@@ -23,9 +23,9 @@ http.Response _json(Object body, [int status = 200]) =>
 
 /// The default model's recorded scan answer for [photo], as the model wrote it.
 String _recordedScan(String photo) {
-  final record = jsonDecode(
-      File('$scanAnswersDir/$photo.json')
-          .readAsStringSync()) as Map<String, Object?>;
+  final record =
+      jsonDecode(File('$scanAnswersDir/$photo.json').readAsStringSync())
+          as Map<String, Object?>;
   final raw = record['raw'];
   return raw is String ? raw : jsonEncode(raw);
 }
@@ -83,7 +83,10 @@ void main() {
   test('the one-tap chain\'s harness against a fake OpenRouter', () async {
     final truth = loadTruth();
     final photos = [
-      for (final name in ['dog-on-a-rug-sideways', 'painted-elephant-with-balloons'])
+      for (final name in [
+        'dog-on-a-rug-sideways',
+        'painted-elephant-with-balloons'
+      ])
         truth.firstWhere((p) => p.name == name),
     ];
     final scanTexts = <String>[];
@@ -150,7 +153,8 @@ void main() {
         report, contains('| dog-on-a-rug-sideways | Der Hund heißt Bello. |'));
     expect(report, contains('Stories: 1 of 2'));
     expect(report, isNot(contains(_fakeKey)));
-    expect(File('${out.path}/raw/dog-on-a-rug-sideways.story.json').existsSync(),
+    expect(
+        File('${out.path}/raw/dog-on-a-rug-sideways.story.json').existsSync(),
         isTrue);
   }, timeout: const Timeout(Duration(minutes: 3)));
 }

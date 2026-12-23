@@ -24,7 +24,7 @@ import 'glow_tags.dart';
 import 'light_tags.dart' show lightRawDir;
 
 /// The light and glow tags' paid run (plan glow-tags, Decision 7): the app's own scan request
-/// (format 3) on the six real photos, two runs (`app-run-1`, `app-run-2`), and the app's
+/// (format 3) on the test photos, two runs (`app-run-1`, `app-run-2`), and the app's
 /// assessment request ("Ask the AI again", format 2) on four figures ([assessedFigures]: the
 /// box cut from the straightened sheet, the paper around it left as it is), with the vision
 /// slot's default model, through the app's gateway and client (`data_collection: deny`, only
@@ -36,7 +36,7 @@ void main() {
   final env = Platform.environment;
   final key = env['KRITZEL_EVAL_OPENROUTER_KEY'];
 
-  test('the app\'s light and glow words on the real photos', () async {
+  test('the app\'s light and glow words on the test photos', () async {
     HttpOverrides.global = null; // real network for this run only
     final budget = double.parse(env['KRITZEL_EVAL_BUDGET_USD'] ?? '0.10');
     final parts = (env['KRITZEL_EVAL_PARTS'] ?? 'scan,assess').split(',');

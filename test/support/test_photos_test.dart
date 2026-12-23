@@ -76,8 +76,9 @@ void main() {
     test(
         'the photo set\'s expected.json is version 2 with regions for every actor',
         () {
-      final json = jsonDecode(File('$photosDir/expected.json').readAsStringSync())
-          as Map<String, dynamic>;
+      final json =
+          jsonDecode(File('$photosDir/expected.json').readAsStringSync())
+              as Map<String, dynamic>;
       expect(json['version'], 2);
       final truth = loadTruth();
       final actors = [for (final p in truth) ...p.actors];
@@ -99,8 +100,7 @@ void main() {
       }
     });
 
-    test(
-        'every photo stands upright with its quarter turns (1 and 3 included)',
+    test('every photo stands upright with its quarter turns (1 and 3 included)',
         () {
       final turns = {for (final p in loadTruth()) p.quarterTurns};
       if (onCommittedPhotos) expect(turns, containsAll([0, 1, 3]));

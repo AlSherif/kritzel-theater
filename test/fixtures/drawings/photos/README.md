@@ -276,6 +276,127 @@ side in the straightened drawing, and cut by the model path), whether its figure
 beak, a snout's mouth); `null` where it can't be told (not counted). The mouths' live check
 (`test/eval/mouths_eval_test.dart`) measures the parts request's `mouth` against it.
 
+## Recorded answers
+- `scan-answers/<name>.json`: the default model's scan answer (`meta/muse-ember-1.1`, effort `minimal`, the app's
+  request and parser), recorded once on 2026-12-23 through OpenRouter with `data_collection: deny` (17 answers,
+  0.0124 USD with a probe; `test/eval/ai_scan_eval_test.dart`). Offline tests use them in place of the AI: the cut
+  assist, the figure proposals, the mouths, one-tap and free-model dry runs. Other models' answers are not recorded.
+- `model-masks/<name>/<finding>.png`: the cut-out model's mask per finding of the recorded scan answer (EfficientSAM-S,
+  the bundled model files, onnxruntime 1.32.0; `manifest.json` holds their hashes and the timings), made with
+  `scripts/cut_out_sam.py --findings` at the working size. `RecordedFigureModel` serves them to the cut-out quality
+  check, so `flutter test` needs no model run.
+- A new answer replaces the old one; the numbers below are then measured again.
+
+## Results
+Measured on 2026-12-23 with this repository's code (plan `replace-real-drawings`, Decision 5: the bars stay, the
+assertions' floors are the measured values, and every miss is a known gap the test skips by name with its measured
+number). Columns: candidates of the automatic segmentation; actors ideal (box IoU ≥ 0.7, automatic); actors
+acceptable after the taps A and B (box IoU ≥ 0.6); items acceptable after the taps (reported only); actors that pass
+the whole-figure check with the fallback cut (boxes and repair, no model) and with the model path (recorded masks).
+
+| Photo | Actors | Items | Candidates | Ideal | Acceptable A | Acceptable B | Items A | Items B | Whole, fallback | Whole, model path |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| knights-and-dragon-sideways | 4 | 2 | 7 | 0 | 1 | 1 | 0 | 0 | 1 | 3 |
+| dog-on-a-rug-sideways | 1 | 3 | 2 | 1 | 1 | 1 | 0 | 0 | 0 | 1 |
+| painted-elephant-with-balloons | 1 | 7 | 5 | 1 | 1 | 1 | 1 | 1 | 0 | 1 |
+| pencil-robots-sideways | 4 | 6 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 4 |
+| sea-animals-in-tanks | 6 | 6 | 8 | 2 | 2 | 2 | 2 | 1 | 1 | 1 |
+| boy-in-the-kitchen | 2 | 10 | 4 | 0 | 0 | 0 | 4 | 3 | 2 | 1 |
+| night-camp-with-moon | 3 | 8 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
+| tadpole-family | 5 | 2 | 7 | 4 | 4 | 4 | 0 | 0 | 2 | 2 |
+| birthday-table | 5 | 8 | 4 | 0 | 1 | 2 | 3 | 2 | 2 | 2 |
+| snail-garden-watercolour | 3 | 5 | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| finger-paint-caterpillar-sideways | 2 | 4 | 18 | 0 | 0 | 0 | 1 | 1 | 1 | 1 |
+| pony-under-a-rainbow | 3 | 6 | 5 | 0 | 0 | 2 | 2 | 2 | 2 | 2 |
+| boats-on-the-lake | 6 | 4 | 14 | 1 | 3 | 3 | 2 | 1 | 1 | 2 |
+| street-with-cars-sideways | 4 | 8 | 6 | 0 | 0 | 0 | 4 | 4 | 1 | 1 |
+| kite-over-the-meadow | 8 | 5 | 11 | 4 | 2 | 2 | 1 | 1 | 2 | 2 |
+| beach-day | 7 | 5 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| road-by-the-river-sideways | 9 | 3 | 9 | 1 | 1 | 2 | 1 | 1 | 3 | 4 |
+| **Total** | **73** | **92** | | **14** | **16** | **20** | **21** | **17** | **21** | **30** |
+
+- **Paper** (`opencv_paper_test.dart`): 11 of 17 within the bounds; the six gaps, each skipped by name with its largest
+  corner error: painted-elephant-with-balloons 6.8 % (curled corner, sheet leaves the frame), snail-garden-watercolour
+  17.5 % (a quad off the sheet), pony-under-a-rainbow 6.4 % (sheet on a carpet), street-with-cars-sideways 13.0 % and
+  kite-over-the-meadow 3.4 % (full-frame sheets where a quad is found instead of the inset), beach-day 38.5 %.
+- **Candidates** (`opencv_segmenter_test.dart`): 15 of 17 reach the actor count; birthday-table (4 for 5 actors) and
+  beach-day (4 for 7) merge figures: known gaps.
+- **Acceptable A and B** (`opencv_figure_cutter_test.dart`): the 57 (A) and 53 (B) actors below 0.6 are the test's
+  `gapsA` and `gapsB`, each with its measured IoU.
+- **Whole figure** (`cut_out_quality_eval_test.dart`): floors 21 (fallback working mask), 22 (its sprite), 30 (model
+  path working mask) and 31 (its sprite). The model path misses 43 actors; what the check found missing:
+  - knights-and-dragon-sideways/tall knight (lower)
+  - sea-animals-in-tanks/striped fish (top)
+  - sea-animals-in-tanks/starfish (top, 1.8 % foreign)
+  - sea-animals-in-tanks/crab (top)
+  - sea-animals-in-tanks/blue fish (top)
+  - sea-animals-in-tanks/green fish (head, top)
+  - boy-in-the-kitchen/cat (top)
+  - tadpole-family/big blue one (lower)
+  - tadpole-family/purple one (lower)
+  - tadpole-family/many-legged animal (top)
+  - birthday-table/girl with plaits (head)
+  - birthday-table/boy with teeth (head)
+  - birthday-table/dog under the table (top)
+  - snail-garden-watercolour/snail (head, top)
+  - snail-garden-watercolour/butterfly (head, top)
+  - snail-garden-watercolour/ladybird (no figure)
+  - finger-paint-caterpillar-sideways/ladybird (bottom)
+  - pony-under-a-rainbow/child with an apple (top)
+  - boats-on-the-lake/rowing boat with a rower (head, top)
+  - boats-on-the-lake/steamship (top)
+  - boats-on-the-lake/jumping fish (lower, bottom)
+  - boats-on-the-lake/gull (bottom)
+  - street-with-cars-sideways/yellow bus (head, top, 5.0 % foreign)
+  - street-with-cars-sideways/child on a bike (head, lower, top)
+  - street-with-cars-sideways/woman with a dog (no figure)
+  - kite-over-the-meadow/child with the kite string (top)
+  - kite-over-the-meadow/kite (no figure)
+  - kite-over-the-meadow/bird (top)
+  - kite-over-the-meadow/yellow butterfly (head, top)
+  - kite-over-the-meadow/pink butterfly (head, top)
+  - kite-over-the-meadow/rabbit (head, top)
+  - beach-day/child with a bucket (no figure)
+  - beach-day/crab (no figure)
+  - beach-day/dolphin (no figure)
+  - beach-day/child with a swim ring (no figure)
+  - beach-day/sailing boat (no figure)
+  - beach-day/gull left (no figure)
+  - beach-day/gull right (no figure)
+  - road-by-the-river-sideways/angler (no figure)
+  - road-by-the-river-sideways/canoe with two paddlers (head, top)
+  - road-by-the-river-sideways/duck family (head, middle, top)
+  - road-by-the-river-sideways/fish (no figure)
+  - road-by-the-river-sideways/heron (bottom)
+- **Cut assist** (`ai_cut_assist_eval_test.dart`, the recorded default answers): actors acceptable 20 → 42 of 73
+  (presort alone → with the assist), items 18 → 38 of 92; floors 42 and 38. The join loses no photo an actor or item.
+  Three actors acceptable with the presort alone fall below 0.6 with the assist (known gaps, skipped by name):
+  boats-on-the-lake/rowing boat with a rower (0.58), kite-over-the-meadow/kite (0.50), road-by-the-river-sideways/duck
+  family (0.39).
+- On the device copies (1000 px, `integration_test/cut_out_model_test.dart`) at least 11 of the six photos' 18 actors
+  pass the whole-figure check with the model (11 on the host at full size).
+
+## Items
+Items are measured and reported only. Acceptable after the taps: 21 of 92 (A) and 17 of 92 (B); with the cut
+assist 38 of 92. Items an actor's figure holds (default answers): the elephant holds the brown ground with the
+fallback and the model path (and the green bush with the fallback); the kitchen boy holds the table (and the chair
+with the fallback); birthday-table's boy singing holds the two cups with the fallback; the pony holds the rainbow with
+the fallback.
+
+## The real set, locally
+The owner's real drawings are not in the repository. They live only in the owner's checkout, in the git-ignored
+`samples/real-set/` (the six photos, `expected.json`, `lights.json`, `mouths.json`, the README, `scan-answers/` and
+`model-masks/`, the layout of this folder). Every test and eval harness that reads test photos takes its folder from
+`KRITZEL_PHOTOS_DIR`:
+
+```sh
+KRITZEL_PHOTOS_DIR=samples/real-set flutter test test/features/drawings/review/cut_out_quality_eval_test.dart
+```
+
+Tests whose numbers are tuned to this set skip their floors and known gaps on another folder, and every harness then
+writes its records to `build/eval/photos-dir/` instead of `docs/evaluations/`. Nothing from the real set is ever
+committed, pushed or uploaded (CLAUDE.md, "Kids' privacy").
+
 ## How the tests use these files
 - **Automatic:** the capture and segmentation code runs on every file without errors and within its time bound;
   candidate counts stay in a plausible range (at least the number of actors listed above, at most 24); the measured

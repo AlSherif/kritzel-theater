@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Today's cut paths on the six real photos (plan cut-out-quality-spike, Decision 4), as the
+// Today's cut paths on the test photos (plan cut-out-quality-spike, Decision 4), as the
 // review makes them, for the whole-figure check (`test/support/test_photos.dart`): the local
 // presort, the seed taps, the cut assist with recorded scan answers, and the sprite `cutOut`
 // saves (what the stage shows). Offline: recorded answers only, no network.

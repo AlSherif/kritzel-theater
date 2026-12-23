@@ -44,8 +44,8 @@ final class ModifierAnswer {
 }
 
 /// Every answer under [dir] (`raw/<model>/<prompt>-c.json`).
-List<ModifierAnswer> readModifierAnswers([String dir = '$modifiersOut/raw']) {
-  final root = Directory(dir);
+List<ModifierAnswer> readModifierAnswers([String? dir]) {
+  final root = Directory(dir ?? '$modifiersOut/raw');
   if (!root.existsSync()) return const [];
   final files = root
       .listSync(recursive: true)
@@ -683,8 +683,8 @@ Map<String, Object?> flattenParts(Map<String, Object?> answer) {
 
 /// Every write job the runner recorded under [dir] (`raw/<model>/<prompt>-write.json`), as
 /// [ModifierAnswer]s (the story is the last answer: the repaired one where repaired).
-List<ModifierAnswer> readRound2Answers([String dir = '$round2Out/raw']) {
-  final root = Directory(dir);
+List<ModifierAnswer> readRound2Answers([String? dir]) {
+  final root = Directory(dir ?? '$round2Out/raw');
   if (!root.existsSync()) return const [];
   final files = root
       .listSync(recursive: true)

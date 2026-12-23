@@ -11,7 +11,7 @@ import 'package:kritzel_theater/features/drawings/review/domain/review_ports.dar
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 
 /// [OpenCvFigureCutter] on the test's isolate (the same code, without the isolate hop): for the
-/// offline evaluations on the real photos.
+/// offline evaluations on the test photos.
 final class SyncCutter implements FigureCutter {
   @override
   Future<ReviewImage> prepare(Uint8List drawing,

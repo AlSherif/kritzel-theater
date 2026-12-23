@@ -16,12 +16,12 @@ import 'package:kritzel_theater/features/drawings/library/presentation/library_p
 import 'package:material_ui/material_ui.dart';
 
 import '../test/support/synthetic_photo.dart';
-import 'fixtures/owl_photo.dart';
+import 'fixtures/test_photos.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
 
 /// The scan flow on a real device with the real OpenCV: a fake photo source hands over a
-/// synthetic photo and the real owl photo; both are cropped (the first twice, after going back
+/// synthetic photo and the made-up elephant photo; both are cropped (the first twice, after going back
 /// to it: one drawing per photo) and appear in "My drawings". Leaving asks while drawings have
 /// no figures cut; the review goes back to the previous picture (plan exploration-fixes).
 /// Screenshots `scan-corners-<locale>` and `scan-library-<locale>`.
@@ -59,7 +59,10 @@ void main() {
           DrawingFiles(() async => root));
       addTearDown(library.close);
       final synthetic = await syntheticPhoto();
-      final photos = [_Photo(synthetic.jpeg), _Photo(owlPhotoJpeg)];
+      final photos = [
+        _Photo(synthetic.jpeg),
+        _Photo(testPhotos['painted-elephant-with-balloons']!),
+      ];
 
       // Android can only capture the Flutter surface after converting it to an image; once per
       // test (a no-op on iOS).

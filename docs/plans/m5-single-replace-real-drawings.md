@@ -567,3 +567,18 @@ authority changed accordingly; Q1–Q4 at their defaults ("i approve").
   `integration_test/fixtures/{test_photos,photo_truth,photo_scan_answers}.dart` for the six counterparts (1.28 MB of
   base64); the two copy tests renamed and passing (skipped on another `KRITZEL_PHOTOS_DIR`).
 - T4 in progress: Decision 17 addition from the coordinator done before T7: 2,225 evaluation records of groups A/B (ai-scan model folders, story-generation, story-modifiers, lighting raw and pictures, looks raw/written and pictures, cut-out-quality, background-clean-up, inpainting-models) copied to the main checkout's `samples/eval-records/` with their `docs/evaluations`-relative paths, 2,225 of 2,225 equal by SHA-256, row added to `samples/README.md`. Paper, segmenter, figure cutter and cut-out quality tests re-tuned (numbers in T8's table); the story eval inputs rewritten on the eight pack photos.
+- T4 done (code; device run noted below): every test, harness, tool and device test on the made-up set. Re-tuned
+  (Decision 5, bars unchanged, floors = measured, misses skipped by name): paper 11/17 (6 gaps), candidates 15/17 (2
+  gaps), taps A 16/73 and B 20/73 (57/53 gaps), cut-out quality floors 21/22 (fallback) and 30/31 (model path),
+  cut assist 42 actors and 38 items (3 actors the assist loses are gaps; on the real set 18/18 and 19/36). Decisions:
+  `recordsDir()` sends every harness's records to `build/eval/photos-dir/` on another `KRITZEL_PHOTOS_DIR` (keeps a
+  real-set run out of `docs/`); tests that only replayed removed records (effects inventory, story bundle, the
+  writer-looks rounds, the light/glow and hints recordings) skip with a reason or print an empty table (the records
+  are in `samples/eval-records/`); the toolkit eval's eight stored scenes became written scenes on the made-up photos;
+  the story eval's path is dog → elephant → knights (tanks → dog → elephant was 11,140 characters, over the limit);
+  `figure_proposals_use_case_test` runs on the tanks: on the knights the use case and the eval's assisted run differ
+  by one pixel on finding 4 with the fallback (7736 vs 7737 px), a follow-up for the owner; the review device test
+  separates the kitchen's boy and cat and cuts the dog off its rug (host run: the line divides it from 0.725 to 0.75 of
+  the height, the test uses 0.74). Evaluation pictures regenerated at 0 USD in `docs/evaluations/made-up-drawings/`
+  (30 files: cut-out regions and overlays, lighting truth sheets, six counterparts; checked by eye). Full suite on
+  this machine: 9:47 (the old suite 9:26), green after the fixes except the T5/T6 test files.
