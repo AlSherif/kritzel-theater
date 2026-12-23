@@ -290,7 +290,9 @@ beak, a snout's mouth); `null` where it can't be told (not counted). The mouths'
 ## Results
 Measured on 2026-12-23 with this repository's code (plan `replace-real-drawings`, Decision 5: the bars stay, the
 assertions' floors are the measured values, and every miss is a known gap the test skips by name with its measured
-number). Columns: candidates of the automatic segmentation; actors ideal (box IoU ≥ 0.7, automatic); actors
+number). Where macOS and the Linux CI runner differ (OpenCV), the floor is the lower count and a figure that passes
+on only one of them is a known gap with both numbers: pony-under-a-rainbow/pony after the taps B is acceptable on
+macOS and 0.41 on Linux, so B is 20/73 on macOS and 19/73 on Linux. Columns: candidates of the automatic segmentation; actors ideal (box IoU ≥ 0.7, automatic); actors
 acceptable after the taps A and B (box IoU ≥ 0.6); items acceptable after the taps (reported only); actors that pass
 the whole-figure check with the fallback cut (boxes and repair, no model) and with the model path (recorded masks).
 
@@ -369,7 +371,9 @@ the whole-figure check with the fallback cut (boxes and repair, no model) and wi
   - road-by-the-river-sideways/fish (no figure)
   - road-by-the-river-sideways/heron (bottom)
 - **Cut assist** (`ai_cut_assist_eval_test.dart`, the recorded default answers): actors acceptable 20 → 42 of 73
-  (presort alone → with the assist), items 18 → 38 of 92; floors 42 and 38. The join loses no photo an actor or item.
+  (presort alone → with the assist), items 18 → 38 of 92 on macOS; on the Linux CI runner actors 21 → 43 and items
+  18 → 37 (OpenCV gives slightly different numbers per platform); floors 42 and 37, the lower of the two. The join loses
+  no photo an actor or item.
   Three actors acceptable with the presort alone fall below 0.6 with the assist (known gaps, skipped by name):
   boats-on-the-lake/rowing boat with a rower (0.58), kite-over-the-meadow/kite (0.50), road-by-the-river-sideways/duck
   family (0.39).

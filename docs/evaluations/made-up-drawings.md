@@ -46,7 +46,7 @@ road and sky movement, scenery mixes, more light sources, faces with clear mouth
 
 ## Before and after
 The bars (IoU 0.6 and 0.7, the paper bound, the whole-figure check) are unchanged; each floor is the made-up set's
-measured value, and every miss is skipped by name with its number (Decision 5 of the plan). The made-up set is harder
+measured value (the lower of macOS and the Linux CI runner where OpenCV gives them different numbers), and every miss is skipped by name with its number (Decision 5 of the plan). The made-up set is harder
 for the local cut than the real one: more figures per sheet (73 actors against 18), more touching outlines and
 scenery.
 
@@ -55,12 +55,12 @@ scenery.
 | opencv_paper_test corner error | family 3.6 (inset), cat 3.8 (inset), owl 2.2, princesses 2.8, animals 1.2, girl 3.8 (inset): all pass | 11/17 pass (knights 3.6 i, dog 3.8 i, robots 2.8, tanks 2.8, kitchen 3.8 i, night-camp 0.2, tadpole 3.8 i, birthday 3.7 i, caterpillar 2.8, boats 2.4, road 2.8); gaps elephant 6.8, snail 17.5, pony 6.4, street 13.0 (full frame, quad), kite 3.4 (full frame, quad), beach 38.5 | bound 3 %/4 % unchanged; 6 named gaps |
 | opencv_segmenter_test candidates ≥ actors | all 6 pass; ideal 2/18 | 15/17 pass; ideal 14/73; gaps birthday-table 4 for 5, beach-day 4 for 7 | range actors..24 unchanged; 2 named gaps |
 | opencv_figure_cutter_test acceptable A (one tap per actor) | 3/18, 15 named gaps | 16/73, 57 named gaps (IoU per figure in the test) | IoU 0.6 unchanged |
-| opencv_figure_cutter_test acceptable B (plus background taps) | 7/18, 11 named gaps | 20/73, 53 named gaps | IoU 0.6 unchanged |
+| opencv_figure_cutter_test acceptable B (plus background taps) | 7/18, 11 named gaps | 20/73 on macOS, 19/73 on the Linux CI runner (the pony 0.41 there); 54 named gaps | IoU 0.6 unchanged |
 | opencv_figure_cutter_test device copy, two taps separate a shared pair | the animals' two red birds | the kitchen's boy and cat (the only upright pair that shares a figure on the 1000 px copy; the knights' two tall knights also do) | — |
 | items acceptable A/B (reported) | 15/36, 15/36 | 21/92, 17/92 | reported only |
 | cut_out_quality_eval_test fallback pass (working mask / sprite) | 17/18, 17/18 (floor 17) | 21/73, 22/73 | floors 21 and 22 |
 | cut_out_quality_eval_test model path pass (working mask / sprite) | 18/18 (every actor) | 30/73, 31/73 | floors 30 and 31; 43 misses listed in the README |
-| ai_cut_assist_eval_test, assisted (default answers) | actors 18/18, items 19/36 | actors 42/73, items 38/92; 3 actors the assist leaves below 0.6 that were acceptable with the presort alone (boats' rowing boat 0.58, kite 0.50, the road's duck family 0.39) | floors 42 and 38; no actor acceptable before the assist may be lost except the three |
+| ai_cut_assist_eval_test, assisted (default answers) | actors 18/18, items 19/36 | actors 42/73 and items 38/92 on macOS, 43/73 and 37/92 on the Linux CI runner; 3 actors the assist leaves below 0.6 that were acceptable with the presort alone (boats' rowing boat 0.58, kite 0.50, the road's duck family 0.39) | floors 42 and 37 (the lower of the two platforms); no actor acceptable before the assist may be lost except the three |
 | integration_test/cut_out_model_test (device, 1000 px copies) | at least 17 of 18 whole | 11 of 18 whole on the six counterparts on an Android emulator (misses: a tall knight's lower half, the tops of five tank animals, the kitchen's cat) | floor 11 (= measured) |
 | light and glow tags (recorded scores) | a candle for the lamp, 2 optional lights | a lamp for the candle, 1 optional light | — |
 | figure_proposals_use_case_test | the six real photos | the tanks (on the knights the use case and the eval differ by one pixel on finding 4 with the fallback: 7736 against 7737 px, a follow-up) | — |

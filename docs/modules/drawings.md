@@ -528,7 +528,7 @@ figures that show one (a background finding on a saved background figure is not 
 finding whose cut fails stays open and offered). If a split or a cut fails, the review loads as without the assist.
 On the six real photos with the default model's answers: actors acceptable without a tap
 2 → 15 of 18 (17 of 18 with the own-area seeds, plan scan-follow-ups); on the 17 made-up photos that replaced them in the
-repository (plan [replace-real-drawings](../plans/m5-single-replace-real-drawings.md), [evaluation](../evaluations/made-up-drawings.md)) 42 of 73 actors and 38 of 92 items ([evaluation](../evaluations/ai-scan.md), "Cut assist", `test/features/drawings/ai_cut_assist_eval_test.dart`). Saving stores the values before the AI in the record and applies the findings to the saved figures
+repository (plan [replace-real-drawings](../plans/m5-single-replace-real-drawings.md), [evaluation](../evaluations/made-up-drawings.md)) 42 of 73 actors and 38 of 92 items (43 and 37 on the Linux CI runner) ([evaluation](../evaluations/ai-scan.md), "Cut assist", `test/features/drawings/ai_cut_assist_eval_test.dart`). Saving stores the values before the AI in the record and applies the findings to the saved figures
 (`applyAnalysisTo`); typed names and picked orientations of new figures are marked as the family's.
 
 **The cut-out model** (plan [cut-out-fix](../plans/m4-single-cut-out-fix.md), [ADR-0025](../architecture/adr/0025-cut-assist-on-device-model.md)):
@@ -727,7 +727,7 @@ figures (owner, 2026-12-11): ideal 2/18, acceptable A 3/18, B 7/18 (with the ear
 6/18). Items (props and scenery, 36, confirmed by the owner on 2026-12-11) are measured the same way
 and reported only: ideal 7/36, acceptable A 15/36, B 15/36. Colour and
 stroke-width cues were measured and left out (they raised no count). On the made-up set: paper corners 11 of 17 within
-the bound, candidates at least the actors on 15 of 17, ideal 14/73, acceptable A 16/73, B 20/73, items A 21/92, B
+the bound, candidates at least the actors on 15 of 17, ideal 14/73, acceptable A 16/73, B 20/73 (19/73 on the Linux CI runner), items A 21/92, B
 17/92; every miss is a named gap in the set's README ([evaluation](../evaluations/made-up-drawings.md)).
 **Time bound:** a 2048 px drawing should segment in under 3 s on the CI simulators and emulators; the integration
 test fails above 10 s and reports the measured time.
