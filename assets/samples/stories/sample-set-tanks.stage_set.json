@@ -1,0 +1,99 @@
+{
+ "format": 1,
+ "id": "sample-set-tanks",
+ "title": "Unterwasser im Aquarium",
+ "setting": "Zwei Aquarien mit Fischen und Meerestieren",
+ "tags": [],
+ "createdAt": "2026-12-23T00:00:00.000Z",
+ "screensVersion": 1,
+ "screens": [
+  {
+   "id": "sample-set-tanks-0",
+   "base": {
+    "type": "plate",
+    "figure": "sample-tanks-plate-0-1-2-3-7-8"
+   },
+   "figures": [
+    {
+     "id": "sample-set-tanks-0-0",
+     "figure": "sample-tanks-0",
+     "x": 0.21973339160839161,
+     "y": 0.9172494172494172,
+     "scale": 1.2354312354312356,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": false,
+     "name": "der orange Oktopus",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-tanks-0-1",
+     "figure": "sample-tanks-3",
+     "x": 0.5340909090909092,
+     "y": 0.9615384615384616,
+     "scale": 0.6926406926406927,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": false,
+     "name": "der rote Krebs",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-tanks-0-2",
+     "figure": "sample-tanks-1",
+     "x": 0.4295236013986014,
+     "y": 0.6025641025641025,
+     "scale": 0.5061605061605062,
+     "facing": "left",
+     "role": "actor",
+     "makesSounds": false,
+     "name": "der gelbe Streifenfisch",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-tanks-0-3",
+     "figure": "sample-tanks-2",
+     "x": 0.3629807692307692,
+     "y": 0.8228438228438228,
+     "scale": 0.2530802530802531,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": false,
+     "name": "der kleine Seestern",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-tanks-0-4",
+     "figure": "sample-tanks-7",
+     "x": 0.7166739510489512,
+     "y": 0.6783216783216783,
+     "scale": 0.22644022644022643,
+     "facing": "left",
+     "role": "actor",
+     "makesSounds": false,
+     "name": "der blaue Fisch",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-tanks-0-5",
+     "figure": "sample-tanks-8",
+     "x": 0.8277972027972028,
+     "y": 0.8251748251748252,
+     "scale": 0.2097902097902098,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": false,
+     "name": "der grüne Fisch",
+     "description": null,
+     "tags": []
+    }
+   ],
+   "way": null
+  }
+ ]
+}

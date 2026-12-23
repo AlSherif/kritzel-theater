@@ -5,11 +5,11 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 
-import '../support/real_photos.dart';
+import '../support/test_photos.dart';
 import 'ai_scan_eval.dart' show RecordingClient;
 import 'one_tap_eval.dart';
 
-/// The one-tap chain's live check on the six real photos (plan one-tap-story, T6). It costs
+/// The one-tap chain's live check on the test photos (plan one-tap-story, T6). It costs
 /// money (at most `KRITZEL_EVAL_BUDGET_USD`, default 0.10) and is skipped unless
 /// `KRITZEL_EVAL_OPENROUTER_KEY` is set; CI never sets it. Run from the repository root:
 ///
@@ -25,7 +25,7 @@ void main() {
   final env = Platform.environment;
   final key = env['KRITZEL_EVAL_OPENROUTER_KEY'];
 
-  test('the one-tap chain on the real photos', () async {
+  test('the one-tap chain on the test photos', () async {
     HttpOverrides.global = null; // real network for this run only
     final only = env['KRITZEL_EVAL_PHOTOS']
         ?.split(',')

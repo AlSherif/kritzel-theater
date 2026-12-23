@@ -1,0 +1,526 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 5,
+ "story": {
+  "id": "sample-story-street-en",
+  "title": "Wait for Us, Yellow Bus!",
+  "language": "en",
+  "createdAt": "2026-12-23T00:00:00.000Z",
+  "updatedAt": "2026-12-23T00:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample"
+  ],
+  "sources": [
+   "sample-street"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": "The child on the bike and the girl by the road want to catch the yellow bus. The bus pulls away, the red car honks, and in the end both just make it on board.",
+   "ownLines": [],
+   "tone": "exciting",
+   "genre": "detective",
+   "seed": null,
+   "stageSets": [
+    "sample-set-street"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "exciting",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "bus",
+      "name": "Yellow Bus",
+      "figure": "sample-street-8",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "child",
+      "name": "Child on the Bike",
+      "figure": "sample-street-9",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "car",
+      "name": "Red Car",
+      "figure": "sample-street-7",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "girl",
+      "name": "Girl by the Road",
+      "figure": "sample-street-10",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "fade",
+        "pace": "normal",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-street/sample-set-street-0"
+      },
+      "onStage": [
+       {
+        "role": "girl",
+        "at": {
+         "x": 0.39,
+         "y": 1.0
+        },
+        "facing": "right",
+        "scale": 0.24242424242424243,
+        "figure": null
+       },
+       {
+        "role": "child",
+        "at": {
+         "x": 0.62,
+         "y": 1.0
+        },
+        "facing": "right",
+        "scale": 0.8126159554730984,
+        "figure": null
+       },
+       {
+        "role": "bus",
+        "at": {
+         "x": 0.56,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 0.5602968460111317,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Oh no! The yellow bus is pulling away!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "girl"
+        },
+        "text": "Wait for us! Wait for us!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "child",
+        "to": {
+         "x": 0.78,
+         "y": 1.0
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "move",
+        "role": "bus",
+        "to": {
+         "x": 0.92,
+         "y": 0.9
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "girl"
+        },
+        "text": "Wait for us! Come back!",
+        "recording": null
+       },
+       {
+        "type": "exit",
+        "role": "bus",
+        "toward": "right",
+        "durationMs": 2000
+       },
+       {
+        "type": "wiggle",
+        "role": "child",
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "clear",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "exciting",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-street/sample-set-street-0"
+      },
+      "onStage": [
+       {
+        "role": "girl",
+        "at": {
+         "x": 0.39,
+         "y": 1.0
+        },
+        "facing": "right",
+        "scale": 0.24242424242424243,
+        "figure": null
+       },
+       {
+        "role": "child",
+        "at": {
+         "x": 0.68,
+         "y": 1.0
+        },
+        "facing": "right",
+        "scale": 0.8126159554730984,
+        "figure": null
+       },
+       {
+        "role": "car",
+        "at": {
+         "x": 0.25,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 0.2714162028447743,
+        "figure": null
+       }
+      ],
+      "travel": {
+       "tile": {
+        "type": "screen",
+        "screen": "sample-set-street/sample-set-street-0"
+       },
+       "screens": 2,
+       "toward": "right",
+       "durationMs": 6000,
+       "travellers": [
+        "girl",
+        "child",
+        "car"
+       ],
+       "during": []
+      },
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "The bus is gone! Detective Girl, what clues can we find?",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "girl"
+        },
+        "text": "I had our bus tickets! Where did they go?",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "child",
+        "to": {
+         "x": 0.5,
+         "y": 1.0
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "car"
+        },
+        "text": "Honk! Honk! Look over here!",
+        "recording": null
+       },
+       {
+        "type": "flip",
+        "role": "girl",
+        "durationMs": 300
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "girl"
+        },
+        "text": "A clue! My tickets were right here!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "girl",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "The red car saw them fall by the road!",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "clear",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "exciting",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-street/sample-set-street-0"
+      },
+      "onStage": [
+       {
+        "role": "girl",
+        "at": {
+         "x": 0.3,
+         "y": 1.0
+        },
+        "facing": "right",
+        "scale": 0.24242424242424243,
+        "figure": null
+       },
+       {
+        "role": "child",
+        "at": {
+         "x": 0.48,
+         "y": 1.0
+        },
+        "facing": "right",
+        "scale": 0.8126159554730984,
+        "figure": null
+       },
+       {
+        "role": "car",
+        "at": {
+         "x": 0.25,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 0.2714162028447743,
+        "figure": null
+       },
+       {
+        "role": "bus",
+        "at": {
+         "x": 0.78,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 0.5602968460111317,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "The bus is coming back! The red car is stopping it for us!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "car"
+        },
+        "text": "Honk! Honk! Wait right here, please!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "bus",
+        "to": {
+         "x": 0.7,
+         "y": 0.9
+        },
+        "durationMs": 1000
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "girl",
+          "to": {
+           "x": 0.62,
+           "y": 1.0
+          },
+          "durationMs": 2000
+         },
+         {
+          "type": "move",
+          "role": "child",
+          "to": {
+           "x": 0.68,
+           "y": 1.0
+          },
+          "durationMs": 2000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "girl"
+        },
+        "text": "Wait for us! We made it!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "girl",
+        "times": 3,
+        "durationMs": 1000
+       },
+       {
+        "type": "bounce",
+        "role": "child",
+        "times": 3,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bus"
+        },
+        "text": "Climb aboard, both of you! You solved the clue!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Hooray! The girl and the child caught the yellow bus!",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "sunny",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "exciting",
+       "season": null
+      }
+     }
+    ],
+    "look": {
+     "mood": "exciting",
+     "season": "none"
+    },
+    "opening": {
+     "kind": "fade",
+     "pace": "slow",
+     "colour": "black",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    },
+    "closing": {
+     "kind": "fade",
+     "pace": "slow",
+     "colour": "black",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    }
+   }
+  },
+  "audience": "child"
+ }
+}

@@ -3,7 +3,7 @@
 // The background clean-up spike (plan background-clean-up-spike; docs/evaluations/
 // background-clean-up.md): the same holes filled by the app's fill and by AI image models.
 //
-// Cases: the six real photos with every expected actor cut out as the review now cuts it (the
+// Cases: the test photos with every expected actor cut out as the review now cuts it (the
 // cut-out fix's recorded EfficientSAM-S masks), the sun or star painted into three of them
 // (the lighting spike's `lights.json`; the owner, 2026-12-20: a painted sun, moon or stars
 // should go at night), and the three synthetic fill cases. Each case's inputs go to
@@ -35,7 +35,7 @@ import 'package:kritzel_theater/features/drawings/review/domain/review.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
 import '../fixtures/drawings/synthetic.dart';
-import '../support/real_photos.dart';
+import '../support/test_photos.dart';
 import 'cut_out/cut_out_paths.dart';
 import 'cut_out/recorded_model.dart';
 
@@ -69,7 +69,7 @@ final class CleanUpCase {
 
   final String name;
 
-  /// `figures` (every actor of a real photo), `light` (a painted sun, moon or star) or
+  /// `figures` (every actor of a test photo), `light` (a painted sun, moon or star) or
   /// `synthetic`.
   final String group;
   final int width, height;
@@ -142,7 +142,7 @@ typedef LightSource = ({String name, String kind, NormBox box});
 /// `optional` entries named as a star.
 Map<String, List<LightSource>> removableLights() {
   final json =
-      jsonDecode(File('$realDir/lights.json').readAsStringSync()) as Map;
+      jsonDecode(File('$photosDir/lights.json').readAsStringSync()) as Map;
   NormBox box(List b) => (
         x0: (b[0] as num).toDouble(),
         y0: (b[1] as num).toDouble(),

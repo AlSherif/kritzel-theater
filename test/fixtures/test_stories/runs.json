@@ -1,0 +1,325 @@
+{
+ "formatVersion": 5,
+ "totalCostUsd": 0.020453,
+ "stories": [
+  {
+   "file": "stories/test-muse-tanks-party.story.json",
+   "story": "test-muse-tanks-party",
+   "job": "tanks-party",
+   "model": "meta/muse-ember-1.1",
+   "effort": "low",
+   "date": "2026-12-23",
+   "costUsd": 0.001626798,
+   "inputTokens": 4829,
+   "outputTokens": 4600,
+   "sends": 1,
+   "firstAnswerTaken": true,
+   "repaired": false,
+   "scenes": 3,
+   "needs": {
+    "a size outside 0.1-3 (start)": 7
+   },
+   "asked": []
+  },
+  {
+   "file": "stories/test-muse-dog-ball.story.json",
+   "story": "test-muse-dog-ball",
+   "job": "dog-ball",
+   "model": "meta/muse-ember-1.1",
+   "effort": "low",
+   "date": "2026-12-23",
+   "costUsd": 0.001165716,
+   "inputTokens": 4465,
+   "outputTokens": 3057,
+   "sends": 1,
+   "firstAnswerTaken": true,
+   "repaired": false,
+   "scenes": 3,
+   "needs": {
+    "a size outside 0.1-3 (enter)": 1
+   },
+   "asked": []
+  },
+  {
+   "file": "stories/test-muse-knights-storm.story.json",
+   "story": "test-muse-knights-storm",
+   "job": "knights-storm",
+   "model": "meta/muse-ember-1.1",
+   "effort": "low",
+   "date": "2026-12-23",
+   "costUsd": 0.001291156,
+   "inputTokens": 4717,
+   "outputTokens": 3365,
+   "sends": 1,
+   "firstAnswerTaken": true,
+   "repaired": false,
+   "scenes": 3,
+   "needs": {},
+   "asked": []
+  },
+  {
+   "file": "stories/test-muse-elephant-night.story.json",
+   "story": "test-muse-elephant-night",
+   "job": "elephant-night",
+   "model": "meta/muse-ember-1.1",
+   "effort": "low",
+   "date": "2026-12-23",
+   "costUsd": 0.001217696,
+   "inputTokens": 4566,
+   "outputTokens": 3434,
+   "sends": 1,
+   "firstAnswerTaken": true,
+   "repaired": false,
+   "scenes": 3,
+   "needs": {
+    "a size outside 0.1-3 (start)": 3
+   },
+   "asked": []
+  },
+  {
+   "file": "stories/test-muse-robots-star.story.json",
+   "story": "test-muse-robots-star",
+   "job": "robots-star",
+   "model": "meta/muse-ember-1.1",
+   "effort": "low",
+   "date": "2026-12-23",
+   "costUsd": 0.001012338,
+   "inputTokens": 4841,
+   "outputTokens": 2842,
+   "sends": 1,
+   "firstAnswerTaken": true,
+   "repaired": false,
+   "scenes": 3,
+   "needs": {
+    "a size outside 0.1-3 (start)": 3
+   },
+   "asked": []
+  },
+  {
+   "file": "stories/test-muse-kitchen-cake.story.json",
+   "story": "test-muse-kitchen-cake",
+   "job": "kitchen-cake",
+   "model": "meta/muse-ember-1.1",
+   "effort": "low",
+   "date": "2026-12-23",
+   "costUsd": 0.001054176,
+   "inputTokens": 4620,
+   "outputTokens": 2956,
+   "sends": 1,
+   "firstAnswerTaken": true,
+   "repaired": false,
+   "scenes": 3,
+   "needs": {
+    "a size outside 0.1-3 (start)": 3
+   },
+   "asked": []
+  },
+  {
+   "file": "stories/test-muse-boats-race.story.json",
+   "story": "test-muse-boats-race",
+   "job": "boats-race",
+   "model": "meta/muse-ember-1.1",
+   "effort": "low",
+   "date": "2026-12-23",
+   "costUsd": 0.001122518,
+   "inputTokens": 4900,
+   "outputTokens": 3145,
+   "sends": 1,
+   "firstAnswerTaken": true,
+   "repaired": false,
+   "scenes": 2,
+   "needs": {},
+   "asked": []
+  },
+  {
+   "file": "stories/test-muse-street-ride.story.json",
+   "story": "test-muse-street-ride",
+   "job": "street-ride",
+   "model": "meta/muse-ember-1.1",
+   "effort": "low",
+   "date": "2026-12-23",
+   "costUsd": 0.001266866,
+   "inputTokens": 4515,
+   "outputTokens": 3336,
+   "sends": 1,
+   "firstAnswerTaken": true,
+   "repaired": false,
+   "scenes": 2,
+   "needs": {},
+   "asked": []
+  },
+  {
+   "file": "stories/test-muse-way-invite.story.json",
+   "story": "test-muse-way-invite",
+   "job": "way-invite",
+   "model": "meta/muse-ember-1.1",
+   "effort": "low",
+   "date": "2026-12-23",
+   "costUsd": 0.001238656,
+   "inputTokens": 5702,
+   "outputTokens": 3018,
+   "sends": 1,
+   "firstAnswerTaken": true,
+   "repaired": false,
+   "scenes": 3,
+   "needs": {
+    "a size outside 0.1-3 (start)": 1
+   },
+   "asked": []
+  },
+  {
+   "file": "stories/test-muse-kitchen-blank-funny.story.json",
+   "story": "test-muse-kitchen-blank-funny",
+   "job": "kitchen-blank-funny",
+   "model": "meta/muse-ember-1.1",
+   "effort": "low",
+   "date": "2026-12-23",
+   "costUsd": 0.001217586,
+   "inputTokens": 4811,
+   "outputTokens": 3136,
+   "sends": 1,
+   "firstAnswerTaken": true,
+   "repaired": false,
+   "scenes": 3,
+   "needs": {
+    "a size outside 0.1-3 (start)": 4
+   },
+   "asked": []
+  },
+  {
+   "file": "stories/test-muse-kitchen-blank-exciting.story.json",
+   "story": "test-muse-kitchen-blank-exciting",
+   "job": "kitchen-blank-exciting",
+   "model": "meta/muse-ember-1.1",
+   "effort": "low",
+   "date": "2026-12-23",
+   "costUsd": 0.001211932,
+   "inputTokens": 4848,
+   "outputTokens": 3386,
+   "sends": 1,
+   "firstAnswerTaken": true,
+   "repaired": false,
+   "scenes": 3,
+   "needs": {
+    "a size outside 0.1-3 (start)": 6
+   },
+   "asked": []
+  },
+  {
+   "file": "stories/test-muse-kitchen-blank-calm.story.json",
+   "story": "test-muse-kitchen-blank-calm",
+   "job": "kitchen-blank-calm",
+   "model": "meta/muse-ember-1.1",
+   "effort": "low",
+   "date": "2026-12-23",
+   "costUsd": 0.001096992,
+   "inputTokens": 4836,
+   "outputTokens": 3060,
+   "sends": 1,
+   "firstAnswerTaken": true,
+   "repaired": false,
+   "scenes": 3,
+   "needs": {
+    "a size outside 0.1-3 (start)": 3
+   },
+   "asked": []
+  },
+  {
+   "file": "stories/test-muse-kitchen-blank-spooky.story.json",
+   "story": "test-muse-kitchen-blank-spooky",
+   "job": "kitchen-blank-spooky",
+   "model": "meta/muse-ember-1.1",
+   "effort": "low",
+   "date": "2026-12-23",
+   "costUsd": 0.001116406,
+   "inputTokens": 4839,
+   "outputTokens": 3090,
+   "sends": 1,
+   "firstAnswerTaken": true,
+   "repaired": false,
+   "scenes": 3,
+   "needs": {
+    "a size outside 0.1-3 (start)": 3
+   },
+   "asked": []
+  },
+  {
+   "file": "stories/test-muse-kitchen-blank-sadHopeful.story.json",
+   "story": "test-muse-kitchen-blank-sadHopeful",
+   "job": "kitchen-blank-sadHopeful",
+   "model": "meta/muse-ember-1.1",
+   "effort": "low",
+   "date": "2026-12-23",
+   "costUsd": 0.001399556,
+   "inputTokens": 4829,
+   "outputTokens": 3901,
+   "sends": 1,
+   "firstAnswerTaken": true,
+   "repaired": false,
+   "scenes": 3,
+   "needs": {
+    "a size outside 0.1-3 (start)": 6,
+    "a scene without a weather": 2
+   },
+   "asked": []
+  },
+  {
+   "file": "stories/test-muse-kitchen-blank-serious.story.json",
+   "story": "test-muse-kitchen-blank-serious",
+   "job": "kitchen-blank-serious",
+   "model": "meta/muse-ember-1.1",
+   "effort": "low",
+   "date": "2026-12-23",
+   "costUsd": 0.000857126,
+   "inputTokens": 4805,
+   "outputTokens": 2356,
+   "sends": 1,
+   "firstAnswerTaken": true,
+   "repaired": false,
+   "scenes": 3,
+   "needs": {
+    "a size outside 0.1-3 (start)": 3,
+    "a scene without a weather": 1
+   },
+   "asked": []
+  },
+  {
+   "file": "stories/test-muse-kitchen-blank-dreamy.story.json",
+   "story": "test-muse-kitchen-blank-dreamy",
+   "job": "kitchen-blank-dreamy",
+   "model": "meta/muse-ember-1.1",
+   "effort": "low",
+   "date": "2026-12-23",
+   "costUsd": 0.001459732,
+   "inputTokens": 4838,
+   "outputTokens": 4096,
+   "sends": 1,
+   "firstAnswerTaken": true,
+   "repaired": false,
+   "scenes": 3,
+   "needs": {
+    "a size outside 0.1-3 (start)": 3
+   },
+   "asked": []
+  },
+  {
+   "file": "stories/test-muse-kitchen-blank-unbearablyBoring.story.json",
+   "story": "test-muse-kitchen-blank-unbearablyBoring",
+   "job": "kitchen-blank-unbearablyBoring",
+   "model": "meta/muse-ember-1.1",
+   "effort": "low",
+   "date": "2026-12-23",
+   "costUsd": 0.001097716,
+   "inputTokens": 4912,
+   "outputTokens": 3022,
+   "sends": 1,
+   "firstAnswerTaken": true,
+   "repaired": false,
+   "scenes": 3,
+   "needs": {
+    "a size outside 0.1-3 (start)": 3
+   },
+   "asked": []
+  }
+ ]
+}

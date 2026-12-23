@@ -1,0 +1,529 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 5,
+ "story": {
+  "id": "sample-story-street-de",
+  "title": "Der gelbe Bus wartet nicht",
+  "language": "de",
+  "createdAt": "2026-12-23T00:00:00.000Z",
+  "updatedAt": "2026-12-23T00:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample"
+  ],
+  "sources": [
+   "sample-street"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": "Das Kind auf dem Rad und das Mädchen am Weg wollen den gelben Bus erwischen. Der Bus fährt los, das rote Auto hupt, und am Ende steigen beide gerade noch ein.",
+   "ownLines": [],
+   "tone": "exciting",
+   "genre": "detective",
+   "seed": null,
+   "stageSets": [
+    "sample-set-street"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "exciting",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "bus",
+      "name": "der gelbe Bus",
+      "figure": "sample-street-8",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "radkind",
+      "name": "das Kind auf dem Rad",
+      "figure": "sample-street-9",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "auto",
+      "name": "das rote Auto",
+      "figure": "sample-street-7",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "maedchen",
+      "name": "das Mädchen am Weg",
+      "figure": "sample-street-10",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "paperDissolve",
+        "pace": "normal",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-street/sample-set-street-0"
+      },
+      "onStage": [
+       {
+        "role": "bus",
+        "at": {
+         "x": 0.56,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 0.5602968460111317,
+        "figure": null
+       },
+       {
+        "role": "radkind",
+        "at": {
+         "x": 0.82,
+         "y": 1.0
+        },
+        "facing": "right",
+        "scale": 0.8126159554730984,
+        "figure": null
+       },
+       {
+        "role": "auto",
+        "at": {
+         "x": 0.25,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 0.2714162028447743,
+        "figure": null
+       },
+       {
+        "role": "maedchen",
+        "at": {
+         "x": 0.39,
+         "y": 1.0
+        },
+        "facing": "right",
+        "scale": 0.24242424242424243,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Oh nein, der gelbe Bus fährt schon los!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Wir müssen den Bus erwischen!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "bus",
+        "to": {
+         "x": 0.78,
+         "y": 0.9
+        },
+        "durationMs": 3000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Halt! Wir wollen noch einsteigen!",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "radkind",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Schnell auf das Rad, wir folgen ihm als Detektive!",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "clear",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-street/sample-set-street-0"
+      },
+      "onStage": [
+       {
+        "role": "bus",
+        "at": {
+         "x": 0.7,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 0.5602968460111317,
+        "figure": null
+       },
+       {
+        "role": "radkind",
+        "at": {
+         "x": 0.3,
+         "y": 1.0
+        },
+        "facing": "right",
+        "scale": 0.8126159554730984,
+        "figure": null
+       },
+       {
+        "role": "auto",
+        "at": {
+         "x": 0.25,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 0.2714162028447743,
+        "figure": null
+       },
+       {
+        "role": "maedchen",
+        "at": {
+         "x": 0.45,
+         "y": 1.0
+        },
+        "facing": "right",
+        "scale": 0.24242424242424243,
+        "figure": null
+       }
+      ],
+      "travel": {
+       "tile": {
+        "type": "screen",
+        "screen": "sample-set-street/sample-set-street-0"
+       },
+       "screens": 2,
+       "toward": "right",
+       "durationMs": 6000,
+       "travellers": [
+        "bus",
+        "radkind",
+        "auto",
+        "maedchen"
+       ],
+       "during": []
+      },
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Wir müssen den Bus erwischen!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "radkind",
+        "to": {
+         "x": 0.62,
+         "y": 1.0
+        },
+        "durationMs": 3000
+       },
+       {
+        "type": "figureEffect",
+        "role": "radkind",
+        "kind": "wobble",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 1300
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Das Rad wackelt! Der Bus ist zu schnell!",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "auto",
+        "kind": "shake",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 800
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "auto"
+        },
+        "text": "Hupe, hupe! Achtung, ich bin auch da!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Der zweite Versuch klappt auch nicht. Was nun?",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "clear",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-street/sample-set-street-0"
+      },
+      "onStage": [
+       {
+        "role": "bus",
+        "at": {
+         "x": 0.68,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 0.5602968460111317,
+        "figure": null
+       },
+       {
+        "role": "radkind",
+        "at": {
+         "x": 0.42,
+         "y": 1.0
+        },
+        "facing": "right",
+        "scale": 0.8126159554730984,
+        "figure": null
+       },
+       {
+        "role": "auto",
+        "at": {
+         "x": 0.25,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 0.2714162028447743,
+        "figure": null
+       },
+       {
+        "role": "maedchen",
+        "at": {
+         "x": 0.52,
+         "y": 1.0
+        },
+        "facing": "right",
+        "scale": 0.24242424242424243,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "auto"
+        },
+        "text": "Ich bleibe stehen und mache Platz!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "bus",
+        "to": {
+         "x": 0.58,
+         "y": 0.9
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bus"
+        },
+        "text": "Ihr habt mich gefunden! Kommt schnell herein!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "maedchen",
+        "to": {
+         "x": 0.6,
+         "y": 1.0
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "move",
+        "role": "radkind",
+        "to": {
+         "x": 0.66,
+         "y": 1.0
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Gerade noch geschafft! Alle steigen ein!",
+        "recording": null
+       },
+       {
+        "type": "exit",
+        "role": "maedchen",
+        "toward": "down",
+        "durationMs": 1000
+       },
+       {
+        "type": "exit",
+        "role": "radkind",
+        "toward": "down",
+        "durationMs": 1000
+       },
+       {
+        "type": "bounce",
+        "role": "bus",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bus"
+        },
+        "text": "Los geht's! Wir fahren zusammen los!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "bus",
+        "to": {
+         "x": 0.9,
+         "y": 0.9
+        },
+        "durationMs": 3000
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "clear",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     }
+    ],
+    "look": {
+     "mood": "exciting",
+     "season": "none"
+    },
+    "opening": {
+     "kind": "paperDissolve",
+     "pace": "normal",
+     "colour": "paper",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    },
+    "closing": {
+     "kind": "fade",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    }
+   }
+  },
+  "audience": "child"
+ }
+}

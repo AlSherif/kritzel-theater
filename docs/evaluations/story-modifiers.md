@@ -7,6 +7,12 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-21T12:00:00Z }
 ---
 
 # Story modifiers: tones, genres and story seeds
+
+> **Removed 2026-12-23:** the pictures and raw records of this page were made from the six real children's drawings
+> and left the public repository (plan [replace-real-drawings](../plans/m5-single-replace-real-drawings.md)); links to
+> them are plain text now, and the numbers below stay as the record. The committed tests use made-up drawings:
+> [Made-up drawings](made-up-drawings.md).
+
 Status: measured 2026-12-19 with plan [story-modifiers-spike](../plans/m4-story-writing-3-story-modifiers-spike.md)
 (batch "Story writing", plan 3 of 11). The batch continues with the recommended list (plan Decision 6); the owner can
 change it later (it becomes a list in `stories/writing/domain` with the writer, plan

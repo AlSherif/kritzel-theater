@@ -1,0 +1,470 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 5,
+ "story": {
+  "id": "test-muse-kitchen-blank-calm",
+  "title": "[Muse] Geburtstag in der ruhigen Küche",
+  "language": "de",
+  "createdAt": "2026-12-22T23:00:00.000Z",
+  "updatedAt": "2026-12-22T23:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample",
+   "test"
+  ],
+  "sources": [
+   "sample-kitchen"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": null,
+   "ownLines": [],
+   "tone": "calm",
+   "genre": null,
+   "seed": null,
+   "stageSets": [
+    "sample-set-kitchen"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "kind",
+      "name": "das fröhliche Kind",
+      "figure": "sample-kitchen-0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "katze",
+      "name": "die orange Katze",
+      "figure": "sample-kitchen-1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "kuchen",
+      "name": "der Geburtstagskuchen",
+      "figure": "sample-kitchen-2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "uhr",
+      "name": "die Uhr",
+      "figure": "sample-kitchen-9",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "fade",
+        "pace": "slow",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-kitchen/sample-set-kitchen-0"
+      },
+      "onStage": [
+       {
+        "role": "kind",
+        "at": {
+         "x": 0.53,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 1.6700530432437293,
+        "figure": null
+       },
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.64,
+         "y": 0.89
+        },
+        "facing": "left",
+        "scale": 0.1680841499595433,
+        "figure": null
+       },
+       {
+        "role": "kuchen",
+        "at": {
+         "x": 0.43,
+         "y": 0.73
+        },
+        "facing": "right",
+        "scale": 0.1774701069855255,
+        "figure": null
+       },
+       {
+        "role": "uhr",
+        "at": {
+         "x": 0.52,
+         "y": 0.24
+        },
+        "facing": "left",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "In der Küche ist es ganz ruhig. Ein Kind steht beim Geburtstagskuchen.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kind"
+        },
+        "text": "Sieh nur, der Kuchen steht schon bereit. Wie schön und rosa er ist!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Miau. Ich sitze ganz brav hier und schaue zu.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "uhr"
+        },
+        "text": "Tick, tack. Der Tag hat noch Zeit für uns alle.",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 1500
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "clear",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "calm",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "crossFade",
+        "pace": "slow",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-kitchen/sample-set-kitchen-0"
+      },
+      "onStage": [
+       {
+        "role": "kind",
+        "at": {
+         "x": 0.53,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 1.6700530432437293,
+        "figure": null
+       },
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.64,
+         "y": 0.89
+        },
+        "facing": "left",
+        "scale": 0.1680841499595433,
+        "figure": null
+       },
+       {
+        "role": "kuchen",
+        "at": {
+         "x": 0.43,
+         "y": 0.73
+        },
+        "facing": "right",
+        "scale": 0.1774701069855255,
+        "figure": null
+       },
+       {
+        "role": "uhr",
+        "at": {
+         "x": 0.52,
+         "y": 0.24
+        },
+        "facing": "left",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Die Sonne sinkt leise. Tick, tack, der Abend kommt ganz sanft.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kind"
+        },
+        "text": "Ich habe einen kleinen Wunsch: Ich möchte die Kerze noch einmal leuchten sehen, bevor ich schlafe.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Ein schöner Wunsch. Warte, ich höre: tick, tack, ganz leise.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "uhr"
+        },
+        "text": "Tick, tack. Ich halte den Abend noch ein Weilchen fest, für dich.",
+        "recording": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 1500
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "clear",
+       "time": "sunset",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "calm",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "crossFade",
+        "pace": "slow",
+        "colour": "night",
+        "edge": "dreamy",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-kitchen/sample-set-kitchen-0"
+      },
+      "onStage": [
+       {
+        "role": "kind",
+        "at": {
+         "x": 0.53,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 1.6700530432437293,
+        "figure": null
+       },
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.64,
+         "y": 0.89
+        },
+        "facing": "left",
+        "scale": 0.1680841499595433,
+        "figure": null
+       },
+       {
+        "role": "kuchen",
+        "at": {
+         "x": 0.43,
+         "y": 0.73
+        },
+        "facing": "right",
+        "scale": 0.1774701069855255,
+        "figure": null
+       },
+       {
+        "role": "uhr",
+        "at": {
+         "x": 0.52,
+         "y": 0.24
+        },
+        "facing": "left",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "glow",
+        "target": {
+         "type": "role",
+         "role": "kuchen"
+        },
+        "strength": "soft",
+        "colour": "warm"
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kind"
+        },
+        "text": "Oh, sie leuchtet! Warm und klein, genau wie ich es mir gewünscht habe.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Miau. Das Licht schläft gleich mit uns ein.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "uhr"
+        },
+        "text": "Tick, tack. Gute Nacht, kleiner Kuchen. Gute Nacht, ihr alle.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Tick, tack, ganz leise. Der Wunsch ist da, und alle ruhen nun aus.",
+        "recording": null
+       },
+       {
+        "type": "figureEffect",
+        "role": "kind",
+        "kind": "rest",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 400
+       },
+       {
+        "type": "figureEffect",
+        "role": "katze",
+        "kind": "rest",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 400
+       },
+       {
+        "type": "wait",
+        "durationMs": 2000
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "clear",
+       "time": "night",
+       "nightStrength": "soft",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "calm",
+       "season": null
+      }
+     }
+    ],
+    "look": {
+     "mood": "calm",
+     "season": "none"
+    },
+    "opening": {
+     "kind": "paperDissolve",
+     "pace": "slow",
+     "colour": "paper",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    },
+    "closing": {
+     "kind": "fade",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "dreamy",
+     "at": null,
+     "toward": null
+    }
+   }
+  },
+  "audience": "child"
+ }
+}

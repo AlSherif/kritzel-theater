@@ -271,7 +271,7 @@ wires them in: `TheaterGame` holds `StageEffects.back` (behind the figures) and 
   `CornerSky`, `DirectedLight`, `DirectedParticles` (magic, impact, smoke, from the shared `ParticleBudget`),
   `ThunderFlash`, `PaperRainbow`, `PaperFog` and `GoldenShimmer`, `FocusMarker`, and `StageTransition` (`shaders/stage_transition.frag`: fade,
   cross-fade, paper dissolve, iris, paper wipe). The developer player's lighting lab (`tool/story_player/lighting_lab.dart`)
-  shows them on the demo meadow, paper or the six real sheets.
+  shows them on the demo meadow, paper or the test photos' sheets with light sources (the made-up set since plan replace-real-drawings).
 - **Looks** from the looks spike, on the stage since plan [scene-looks](../plans/m4-lighting-looks-4-scene-looks.md)
   (the grade, the weather streams with their variants, fog, shimmer, thunder and the rainbow; see "Looks" below; the
   magic glows, the toolkit and the corner sky bodies since plan lights-and-toolkit, see "Lights"). The prototypes ([evaluation](../evaluations/looks.md), plan

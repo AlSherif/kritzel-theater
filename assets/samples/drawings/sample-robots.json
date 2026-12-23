@@ -1,0 +1,676 @@
+{
+ "format": 1,
+ "id": "sample-robots",
+ "analysis": {
+  "analysedAt": "2026-12-23T00:00:00.000Z",
+  "result": {
+   "version": 3,
+   "formatVersion": 3,
+   "model": "meta/muse-ember-1.1",
+   "costUsd": null,
+   "language": "de",
+   "drawing": {
+    "title": "Roboter und Außerirdische im Weltall",
+    "summary": "Ein Roboter und zwei freundliche Außerirdische stehen auf einem Planeten. Daneben steht ein kleines Roboter-Tierchen und eine Rakete. Am Himmel leuchten Sterne und ein Planet mit Ring.",
+    "tags": {
+     "mood": [
+      "cheerful",
+      "curious",
+      "friendly"
+     ],
+     "setting": [
+      "space",
+      "planet",
+      "outer space"
+     ],
+     "style": [
+      "simple",
+      "line_drawing",
+      "cute"
+     ],
+     "technique": [
+      "pencil"
+     ],
+     "theme": [
+      "space",
+      "robots",
+      "aliens",
+      "friendship",
+      "adventure"
+     ]
+    },
+    "stageSetTitle": "Freunde auf einem fremden Planeten",
+    "setting": "auf einem fremden Planeten im Weltall",
+    "extras": {}
+   },
+   "figures": [
+    {
+     "box": [
+      0.005,
+      0.105,
+      0.295,
+      0.8
+     ],
+     "name": "Roboter",
+     "role": "actor",
+     "makesSounds": true,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "large",
+     "what": "Roboter",
+     "summary": "Ein großer, eckiger Roboter mit quadratischem Kopf, lächelndem Gesicht und Zackenarmen. Er hat Räder an den Füßen und Knöpfe auf dem Körper.",
+     "tags": {
+      "character": [
+       "friendly",
+       "cheerful"
+      ],
+      "form": [
+       "rectangular"
+      ],
+      "kind": [
+       "robot",
+       "character"
+      ],
+      "mood": [
+       "cheerful"
+      ],
+      "pose": [
+       "standing"
+      ]
+     },
+     "colours": [
+      "grey"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.245,
+      0.235,
+      0.49,
+      0.8
+     ],
+     "name": "Alien mit Fühlern",
+     "role": "actor",
+     "makesSounds": false,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "medium",
+     "what": "Außerirdischer mit Fühlern",
+     "summary": "Ein Außerirdischer mit rundem Kopf, zwei Fühlern und einem梯förmigen Körper. Er steht mit beiden Beinen auf dem Boden und streckt die Arme aus.",
+     "tags": {
+      "character": [
+       "friendly",
+       "curious"
+      ],
+      "form": [
+       "oval"
+      ],
+      "kind": [
+       "alien",
+       "creature"
+      ],
+      "mood": [
+       "calm",
+       "curious"
+      ],
+      "pose": [
+       "standing",
+       "arms_out"
+      ]
+     },
+     "colours": [
+      "grey"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.475,
+      0.225,
+      0.685,
+      0.795
+     ],
+     "name": "Alien mit drei Augen",
+     "role": "actor",
+     "makesSounds": false,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "medium",
+     "what": "Außerirdischer mit drei Augen",
+     "summary": "Ein fröhlicher Außerirdischer mit großem rundem Kopf, drei Augen und einem Fühler mit Kreis. Er lächelt breit und hat mehrere dünne Beine.",
+     "tags": {
+      "character": [
+       "cheerful",
+       "friendly",
+       "playful"
+      ],
+      "form": [
+       "round",
+       "oval"
+      ],
+      "kind": [
+       "alien",
+       "creature"
+      ],
+      "mood": [
+       "cheerful"
+      ],
+      "pose": [
+       "standing",
+       "waving"
+      ]
+     },
+     "colours": [
+      "grey"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.655,
+      0.555,
+      0.85,
+      0.795
+     ],
+     "name": "Roboter-Hund",
+     "role": "actor",
+     "makesSounds": true,
+     "orientation": {
+      "view": "side",
+      "headingDeg": 0
+     },
+     "sizeClass": "small",
+     "what": "kleines Roboter-Tier",
+     "summary": "Ein kleines eckiges Tier mit quadratischem Kopf, einem Blitzzahn und vier kurzen Beinen. Es steht neben der Rakete.",
+     "tags": {
+      "character": [
+       "friendly",
+       "curious"
+      ],
+      "form": [
+       "rectangular",
+       "square"
+      ],
+      "kind": [
+       "robot",
+       "animal"
+      ],
+      "mood": [
+       "calm",
+       "curious"
+      ],
+      "pose": [
+       "standing"
+      ]
+     },
+     "colours": [
+      "grey"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.85,
+      0.195,
+      1.0,
+      0.715
+     ],
+     "name": "Rakete",
+     "role": "movable",
+     "makesSounds": false,
+     "orientation": {
+      "view": "front",
+      "headingDeg": null
+     },
+     "sizeClass": "large",
+     "what": "Rakete",
+     "summary": "Eine lange Rakete mit spitzer Spitze, zwei runden Fenstern und Flossen an den Seiten. Unten sind Striche, die aussehen wie Feuer beim Start.",
+     "tags": {
+      "form": [
+       "long",
+       "pointed"
+      ],
+      "glow": [
+       "optional",
+       "warm"
+      ],
+      "kind": [
+       "vehicle",
+       "rocket"
+      ],
+      "light": [
+       "fire"
+      ],
+      "mood": [
+       "excited"
+      ],
+      "pose": [
+       "standing"
+      ]
+     },
+     "colours": [
+      "grey"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.33,
+      0.055,
+      0.495,
+      0.18
+     ],
+     "name": "Planet mit Ring",
+     "role": "fixed",
+     "makesSounds": false,
+     "orientation": {
+      "view": "none",
+      "headingDeg": null
+     },
+     "sizeClass": "huge",
+     "what": "Planet mit Ring",
+     "summary": "Ein runder Planet am Himmel mit einem schrägen Ring darum.",
+     "tags": {
+      "form": [
+       "round"
+      ],
+      "glow": [
+       "optional",
+       "white"
+      ],
+      "kind": [
+       "planet",
+       "space object"
+      ],
+      "light": [
+       "other_light"
+      ],
+      "mood": [
+       "dreamy",
+       "mysterious"
+      ],
+      "pose": [
+       "floating"
+      ]
+     },
+     "colours": [
+      "grey"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.66,
+      0.11,
+      0.715,
+      0.18
+     ],
+     "name": null,
+     "role": "fixed",
+     "makesSounds": false,
+     "orientation": {
+      "view": "none",
+      "headingDeg": null
+     },
+     "sizeClass": "tiny",
+     "what": "Stern",
+     "summary": "Ein fünfzackiger Stern am Himmel.",
+     "tags": {
+      "form": [
+       "star_shaped"
+      ],
+      "glow": [
+       "optional",
+       "white"
+      ],
+      "kind": [
+       "object",
+       "star"
+      ],
+      "light": [
+       "star"
+      ],
+      "mood": [
+       "bright"
+      ],
+      "pose": [
+       "floating"
+      ]
+     },
+     "colours": [
+      "grey"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.785,
+      0.26,
+      0.835,
+      0.33
+     ],
+     "name": null,
+     "role": "fixed",
+     "makesSounds": false,
+     "orientation": {
+      "view": "none",
+      "headingDeg": null
+     },
+     "sizeClass": "tiny",
+     "what": "Stern",
+     "summary": "Ein kleiner fünfzackiger Stern am Himmel über der Rakete.",
+     "tags": {
+      "form": [
+       "star_shaped"
+      ],
+      "glow": [
+       "optional",
+       "white"
+      ],
+      "kind": [
+       "object",
+       "star"
+      ],
+      "light": [
+       "star"
+      ],
+      "mood": [
+       "bright"
+      ],
+      "pose": [
+       "floating"
+      ]
+     },
+     "colours": [
+      "grey"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.0,
+      0.035,
+      0.045,
+      0.145
+     ],
+     "name": null,
+     "role": "fixed",
+     "makesSounds": false,
+     "orientation": {
+      "view": "none",
+      "headingDeg": null
+     },
+     "sizeClass": "tiny",
+     "what": "Stern",
+     "summary": "Ein Stern am linken oberen Rand des Bildes.",
+     "tags": {
+      "form": [
+       "star_shaped"
+      ],
+      "glow": [
+       "optional",
+       "white"
+      ],
+      "kind": [
+       "object",
+       "star"
+      ],
+      "light": [
+       "star"
+      ],
+      "mood": [
+       "bright"
+      ],
+      "pose": [
+       "floating"
+      ]
+     },
+     "colours": [
+      "grey"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.24,
+      0.68,
+      0.285,
+      0.8
+     ],
+     "name": "Kleine Flagge",
+     "role": "movable",
+     "makesSounds": false,
+     "orientation": {
+      "view": "side",
+      "headingDeg": 0
+     },
+     "sizeClass": "small",
+     "what": "kleine Flagge",
+     "summary": "Eine winzige Flagge auf einem Stiel, die im Boden steckt.",
+     "tags": {
+      "form": [
+       "triangular"
+      ],
+      "kind": [
+       "object",
+       "flag"
+      ],
+      "mood": [
+       "neutral"
+      ],
+      "pose": [
+       "standing"
+      ]
+     },
+     "colours": [
+      "grey"
+     ],
+     "sameAs": null,
+     "extras": {}
+    }
+   ],
+   "extras": {}
+  }
+ },
+ "cutOuts": [
+  {
+   "id": "sample-robots-0",
+   "box": [
+    11,
+    103,
+    311,
+    671
+   ],
+   "defaultRole": "actor",
+   "name": null,
+   "makesSounds": true,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 0
+  },
+  {
+   "id": "sample-robots-1",
+   "box": [
+    333,
+    243,
+    259,
+    536
+   ],
+   "defaultRole": "actor",
+   "name": null,
+   "makesSounds": true,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 1
+  },
+  {
+   "id": "sample-robots-2",
+   "box": [
+    593,
+    222,
+    257,
+    552
+   ],
+   "defaultRole": "actor",
+   "name": null,
+   "makesSounds": true,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 2
+  },
+  {
+   "id": "sample-robots-3",
+   "box": [
+    802,
+    538,
+    253,
+    237
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 3
+  },
+  {
+   "id": "sample-robots-4",
+   "box": [
+    1061,
+    194,
+    179,
+    505
+   ],
+   "defaultRole": "actor",
+   "name": null,
+   "makesSounds": true,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 4
+  },
+  {
+   "id": "sample-robots-5",
+   "box": [
+    408,
+    55,
+    203,
+    118
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 5
+  },
+  {
+   "id": "sample-robots-6",
+   "box": [
+    820,
+    104,
+    66,
+    68
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 6
+  },
+  {
+   "id": "sample-robots-7",
+   "box": [
+    977,
+    256,
+    54,
+    59
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 7
+  },
+  {
+   "id": "sample-robots-8",
+   "box": [
+    0,
+    46,
+    54,
+    88
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 8
+  },
+  {
+   "id": "sample-robots-9",
+   "box": [
+    304,
+    660,
+    44,
+    113
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 9
+  }
+ ],
+ "plates": [
+  {
+   "id": "sample-robots-plate-0-1-2-3-4-9",
+   "removed": [
+    "sample-robots-0",
+    "sample-robots-1",
+    "sample-robots-2",
+    "sample-robots-3",
+    "sample-robots-4",
+    "sample-robots-9"
+   ]
+  }
+ ]
+}

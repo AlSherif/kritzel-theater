@@ -1,0 +1,484 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 5,
+ "story": {
+  "id": "sample-story-kitchen-de",
+  "title": "Geburtstag mit der Katze",
+  "language": "de",
+  "createdAt": "2026-12-23T00:00:00.000Z",
+  "updatedAt": "2026-12-23T00:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample"
+  ],
+  "sources": [
+   "sample-kitchen"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": "Das Kind ist traurig, weil es draußen regnet und niemand zum Kuchenessen kommt. Es singt ein Lied mit der Katze, die Lampe geht an, und am Ende scheint der Mond durchs Fenster.",
+   "ownLines": [],
+   "tone": "sadHopeful",
+   "genre": "musical",
+   "seed": null,
+   "stageSets": [
+    "sample-set-kitchen"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "kind",
+      "name": "das fröhliche Kind",
+      "figure": "sample-kitchen-0",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "katze",
+      "name": "die orange Katze",
+      "figure": "sample-kitchen-1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "kuchen",
+      "name": "der Geburtstagskuchen",
+      "figure": "sample-kitchen-2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "uhr",
+      "name": "die Uhr",
+      "figure": "sample-kitchen-9",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "paperDissolve",
+        "pace": "slow",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-kitchen/sample-set-kitchen-0"
+      },
+      "onStage": [
+       {
+        "role": "kind",
+        "at": {
+         "x": 0.53,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 1.6700530432437293,
+        "figure": null
+       },
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.64,
+         "y": 0.89
+        },
+        "facing": "left",
+        "scale": 0.1680841499595433,
+        "figure": null
+       },
+       {
+        "role": "kuchen",
+        "at": {
+         "x": 0.43,
+         "y": 0.73
+        },
+        "facing": "right",
+        "scale": 0.1774701069855255,
+        "figure": null
+       },
+       {
+        "role": "uhr",
+        "at": {
+         "x": 0.52,
+         "y": 0.24
+        },
+        "facing": "left",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Draußen regnet es leise, und das Kind schaut traurig auf seinen Geburtstagskuchen.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kind"
+        },
+        "text": "Heute ist mein Geburtstag, aber niemand kommt zum Kuchenessen.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Vielleicht hilft ein lustiges Hüpfen! Hopp, hopp, schau her!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "katze",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kind"
+        },
+        "text": "Ach, Katze, Hüpfen macht mich nicht froh. Mir fehlt einfach Besuch.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Oh, das tut mir leid. Ich höre dir zu. Was wünschst du dir?",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "rainy",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "sadHopeful",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-kitchen/sample-set-kitchen-0"
+      },
+      "onStage": [
+       {
+        "role": "kind",
+        "at": {
+         "x": 0.53,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 1.6700530432437293,
+        "figure": null
+       },
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.64,
+         "y": 0.89
+        },
+        "facing": "left",
+        "scale": 0.1680841499595433,
+        "figure": null
+       },
+       {
+        "role": "kuchen",
+        "at": {
+         "x": 0.43,
+         "y": 0.73
+        },
+        "facing": "right",
+        "scale": 0.1774701069855255,
+        "figure": null
+       },
+       {
+        "role": "uhr",
+        "at": {
+         "x": 0.52,
+         "y": 0.24
+        },
+        "facing": "left",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kind"
+        },
+        "text": "Lass uns zusammen singen, Katze. Singen hat uns schon einmal getröstet.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Das Kind und die Katze singen zusammen ein Lied:",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kind"
+        },
+        "text": "Regen tropft am Fenster sacht,",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "doch dein Lied hell bei mir wacht.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kind"
+        },
+        "text": "Kuchen bleibt und Zeit vergeht,",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "wer dich lieb hat, hier steht.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kind"
+        },
+        "text": "Danke, Katze. Jetzt fühlt sich die Küche wärmer an.",
+        "recording": null
+       }
+      ],
+      "stageWish": "Die Lampe geht an und macht die Küche warm.",
+      "look": {
+       "weather": "cloudy",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "sadHopeful",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "crossFade",
+        "pace": "slow",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-kitchen/sample-set-kitchen-0"
+      },
+      "onStage": [
+       {
+        "role": "kind",
+        "at": {
+         "x": 0.53,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 1.6700530432437293,
+        "figure": null
+       },
+       {
+        "role": "katze",
+        "at": {
+         "x": 0.64,
+         "y": 0.89
+        },
+        "facing": "left",
+        "scale": 0.1680841499595433,
+        "figure": null
+       },
+       {
+        "role": "kuchen",
+        "at": {
+         "x": 0.43,
+         "y": 0.73
+        },
+        "facing": "right",
+        "scale": 0.1774701069855255,
+        "figure": null
+       },
+       {
+        "role": "uhr",
+        "at": {
+         "x": 0.52,
+         "y": 0.24
+        },
+        "facing": "left",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Später scheint der Mond durchs Fenster und legt sanftes Licht auf den Tisch.",
+        "recording": null
+       },
+       {
+        "type": "light",
+        "from": {
+         "type": "lightSource",
+         "kind": "moon",
+         "index": 0
+        },
+        "to": {
+         "type": "role",
+         "role": "kind"
+        },
+        "colour": "silver",
+        "strength": "soft"
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kind"
+        },
+        "text": "Jetzt fühle ich mich nicht mehr allein. Der Mond schaut zu uns herein.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "katze"
+        },
+        "text": "Wir essen Kuchen, ganz gemütlich, zu zweit. Gute Nacht, lieber Mond!",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "kind",
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "cloudy",
+       "time": "moonlitNight",
+       "nightStrength": "soft",
+       "lightOn": "kind",
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "sadHopeful",
+       "season": null
+      }
+     }
+    ],
+    "look": {
+     "mood": "sadHopeful",
+     "season": "none"
+    },
+    "opening": {
+     "kind": "paperDissolve",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    },
+    "closing": {
+     "kind": "fade",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    }
+   }
+  },
+  "audience": "child"
+ }
+}

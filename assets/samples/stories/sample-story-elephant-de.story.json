@@ -1,0 +1,502 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 5,
+ "story": {
+  "id": "sample-story-elephant-de",
+  "title": "Wer fliegt mit den Ballons?",
+  "language": "de",
+  "createdAt": "2026-12-23T00:00:00.000Z",
+  "updatedAt": "2026-12-23T00:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample"
+  ],
+  "sources": [
+   "sample-elephant"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": "In einer windigen Nacht fliegen die Luftballons davon. Der Elefant findet heraus, wer das war: Es ist nur der Wind.",
+   "ownLines": [],
+   "tone": "spooky",
+   "genre": "detective",
+   "seed": null,
+   "stageSets": [
+    "sample-set-elephant"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "spookyButKind",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "elefant",
+      "name": "der blaue Elefant",
+      "figure": "sample-elephant-0",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "gelber",
+      "name": "gelber Ballon",
+      "figure": "sample-elephant-2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "blauer",
+      "name": "blauer Ballon",
+      "figure": "sample-elephant-3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "roter",
+      "name": "roter Ballon",
+      "figure": "sample-elephant-1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "fade",
+        "pace": "slow",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-elephant/sample-set-elephant-0"
+      },
+      "onStage": [
+       {
+        "role": "elefant",
+        "at": {
+         "x": 0.52,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 3.0,
+        "figure": null
+       },
+       {
+        "role": "gelber",
+        "at": {
+         "x": 0.36,
+         "y": 0.49
+        },
+        "facing": "right",
+        "scale": 1.1896419881821345,
+        "figure": null
+       },
+       {
+        "role": "blauer",
+        "at": {
+         "x": 0.47,
+         "y": 0.27
+        },
+        "facing": "right",
+        "scale": 0.5630865484880084,
+        "figure": null
+       },
+       {
+        "role": "roter",
+        "at": {
+         "x": 0.66,
+         "y": 0.23
+        },
+        "facing": "right",
+        "scale": 0.32756343413277716,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffect",
+        "kind": "wind",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Pssst ... In einer windigen Nacht macht es über uns: huuuuuuh!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "elefant"
+        },
+        "text": "Oh! Wer ist da? Meine Ballons fliegen fort!",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "gelber",
+          "to": {
+           "x": 0.18,
+           "y": 0.12
+          },
+          "durationMs": 3000
+         },
+         {
+          "type": "move",
+          "role": "blauer",
+          "to": {
+           "x": 0.5,
+           "y": 0.06
+          },
+          "durationMs": 3000
+         },
+         {
+          "type": "move",
+          "role": "roter",
+          "to": {
+           "x": 0.82,
+           "y": 0.14
+          },
+          "durationMs": 3000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "elefant"
+        },
+        "text": "Halt, wartet! Ich muss herausfinden, wer das war!",
+        "recording": null
+       },
+       {
+        "type": "stageEffectEnd",
+        "kind": "wind"
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "foggy",
+       "time": "moonlitNight",
+       "nightStrength": "soft",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {
+        "moon": "moon.full",
+        "stars": "stars.soft"
+       },
+       "mood": null,
+       "season": null
+      }
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-elephant/sample-set-elephant-0"
+      },
+      "onStage": [
+       {
+        "role": "elefant",
+        "at": {
+         "x": 0.3,
+         "y": 0.9
+        },
+        "facing": "left",
+        "scale": 3.0,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Der Elefant sucht leise weiter. Da ist ein Knarren ... und ein langer Schatten.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "elefant",
+        "to": {
+         "x": 0.62,
+         "y": 0.9
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "wiggle",
+        "role": "elefant",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "elefant"
+        },
+        "text": "Ein Knarren! Wer versteckt sich da? Ich bin mutig und sage: huuuh!",
+        "recording": null
+       },
+       {
+        "type": "flip",
+        "role": "elefant",
+        "durationMs": 300
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "elefant"
+        },
+        "text": "Ein Schatten tanzt! Und er flüstert mit den Bäumen. Wer bist du denn?",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "wind",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Da wirbelt der Wind um ihn herum und macht nur: pssst, kicher, hui!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "elefant"
+        },
+        "text": "Ach! Du bist es nur, lieber Wind! Du hast mit meinen Ballons gespielt.",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "foggy",
+       "time": "moonlitNight",
+       "nightStrength": "soft",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {
+        "moon": "moon.full",
+        "stars": "stars.soft"
+       },
+       "mood": null,
+       "season": null
+      }
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-elephant/sample-set-elephant-0"
+      },
+      "onStage": [
+       {
+        "role": "elefant",
+        "at": {
+         "x": 0.5,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 3.0,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "stageEffectEnd",
+        "kind": "wind"
+       },
+       {
+        "type": "enter",
+        "role": "gelber",
+        "to": {
+         "x": 0.3,
+         "y": 0.45
+        },
+        "from": "up",
+        "scale": 1.1896419881821345,
+        "durationMs": 2000
+       },
+       {
+        "type": "enter",
+        "role": "blauer",
+        "to": {
+         "x": 0.5,
+         "y": 0.35
+        },
+        "from": "up",
+        "scale": 0.5630865484880084,
+        "durationMs": 2000
+       },
+       {
+        "type": "enter",
+        "role": "roter",
+        "to": {
+         "x": 0.68,
+         "y": 0.4
+        },
+        "from": "up",
+        "scale": 0.32756343413277716,
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Seht doch! Die Ballons kommen zurück und tanzen sanft in der Nacht.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "elefant"
+        },
+        "text": "Da seid ihr wieder! Habt ihr mit dem Wind getanzt?",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "elefant",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "elefant"
+        },
+        "text": "Komm, lieber Wind, wir feiern zusammen. Gute Nacht, ihr drei!",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "foggy",
+       "time": "moonlitNight",
+       "nightStrength": "soft",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {
+        "moon": "moon.full",
+        "stars": "stars.soft"
+       },
+       "mood": null,
+       "season": null
+      }
+     }
+    ],
+    "look": {
+     "mood": "spooky",
+     "season": "none"
+    },
+    "opening": {
+     "kind": "paperDissolve",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    },
+    "closing": {
+     "kind": "fade",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    }
+   }
+  },
+  "audience": "child"
+ }
+}

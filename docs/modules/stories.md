@@ -685,7 +685,9 @@ stage sets first, then each story file (`<id>.story.json`, the storage format) u
 an unreadable one); a story must carry the mark `sample`, origin demo, its own id and no `draft` mark, and goes
 through the store's checks like any other. A story that fails is left out and tried again at the next start; the
 shell remembers only what is in the library, so a sample the family deleted is never installed again. The pack is made
-by `tool/sample_stories/` (eighteen stories, nine ideas in German and English, on seven stage sets).
+by `tool/sample_stories/` from eight made-up drawings (pack 2 since plan
+[replace-real-drawings](../plans/m5-single-replace-real-drawings.md): 22 stories, 11 ideas in German and English, on
+nine stage sets; pack 1 had eighteen on seven).
 
 ## Stage sets
 A *stage set* ([ADR-0015](../architecture/adr/0015-role-free-figures-and-stage-sets.md), plan

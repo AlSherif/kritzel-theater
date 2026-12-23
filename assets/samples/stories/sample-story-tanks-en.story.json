@@ -1,0 +1,612 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 5,
+ "story": {
+  "id": "sample-story-tanks-en",
+  "title": "The Crab Who Climbed Out",
+  "language": "en",
+  "createdAt": "2026-12-23T00:00:00.000Z",
+  "updatedAt": "2026-12-23T00:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample"
+  ],
+  "sources": [
+   "sample-tanks"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": "In the aquarium the lamp flickers and it gets dark. The crab climbs out of its tank, and the other animals bring it back together before the light comes on again.",
+   "ownLines": [],
+   "tone": "exciting",
+   "genre": "fable",
+   "seed": null,
+   "stageSets": [
+    "sample-set-tanks"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "exciting",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "octo",
+      "name": "the orange octopus",
+      "figure": "sample-tanks-0",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "crab",
+      "name": "the red crab",
+      "figure": "sample-tanks-3",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "stripe",
+      "name": "the yellow striped fish",
+      "figure": "sample-tanks-1",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "star",
+      "name": "the little starfish",
+      "figure": "sample-tanks-2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "bluefish",
+      "name": "the blue fish",
+      "figure": "sample-tanks-7",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "greenfish",
+      "name": "the green fish",
+      "figure": "sample-tanks-8",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "fade",
+        "pace": "normal",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-tanks/sample-set-tanks-0"
+      },
+      "onStage": [
+       {
+        "role": "octo",
+        "at": {
+         "x": 0.22,
+         "y": 0.92
+        },
+        "facing": "right",
+        "scale": 1.531934731934732,
+        "figure": null
+       },
+       {
+        "role": "crab",
+        "at": {
+         "x": 0.53,
+         "y": 0.96
+        },
+        "facing": "right",
+        "scale": 0.4779220779220779,
+        "figure": null
+       },
+       {
+        "role": "stripe",
+        "at": {
+         "x": 0.43,
+         "y": 0.6
+        },
+        "facing": "left",
+        "scale": 0.2581418581418582,
+        "figure": null
+       },
+       {
+        "role": "star",
+        "at": {
+         "x": 0.36,
+         "y": 0.82
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "bluefish",
+        "at": {
+         "x": 0.72,
+         "y": 0.68
+        },
+        "facing": "left",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "greenfish",
+        "at": {
+         "x": 0.83,
+         "y": 0.83
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Oh no! The aquarium lamp flickers. Blink, blink, blink!",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "night",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "It is dark in the tanks. Who is moving in the dark?",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "crab",
+        "to": {
+         "x": 0.7,
+         "y": 0.84
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "wiggle",
+        "role": "crab",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "It is the red crab! He climbs out of his tank, farther and farther!",
+        "recording": null
+       }
+      ],
+      "stageWish": "The aquarium lamp should flicker once, then go dark.",
+      "look": {
+       "weather": "clear",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "exciting",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-tanks/sample-set-tanks-0"
+      },
+      "onStage": [
+       {
+        "role": "octo",
+        "at": {
+         "x": 0.22,
+         "y": 0.92
+        },
+        "facing": "right",
+        "scale": 1.531934731934732,
+        "figure": null
+       },
+       {
+        "role": "crab",
+        "at": {
+         "x": 0.78,
+         "y": 0.86
+        },
+        "facing": "right",
+        "scale": 0.4779220779220779,
+        "figure": null
+       },
+       {
+        "role": "stripe",
+        "at": {
+         "x": 0.43,
+         "y": 0.6
+        },
+        "facing": "right",
+        "scale": 0.2581418581418582,
+        "figure": null
+       },
+       {
+        "role": "star",
+        "at": {
+         "x": 0.36,
+         "y": 0.82
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "bluefish",
+        "at": {
+         "x": 0.72,
+         "y": 0.68
+        },
+        "facing": "left",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "greenfish",
+        "at": {
+         "x": 0.83,
+         "y": 0.83
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Quick! The orange octopus stretches out a long arm to help the crab.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "octo",
+        "to": {
+         "x": 0.55,
+         "y": 0.88
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "But oh! The crab slips away. Not yet, not yet!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "crab",
+        "to": {
+         "x": 0.9,
+         "y": 0.94
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Together, together, bring him back! The blue fish swims to push him gently.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "bluefish",
+        "to": {
+         "x": 0.84,
+         "y": 0.82
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "wiggle",
+        "role": "crab",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Now the crab wobbles at the edge. This is getting worse!",
+        "recording": null
+       }
+      ],
+      "stageWish": "The crab should look a little stuck and wobbly at the edge of his tank.",
+      "look": {
+       "weather": "clear",
+       "time": "night",
+       "nightStrength": "soft",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "exciting",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-tanks/sample-set-tanks-0"
+      },
+      "onStage": [
+       {
+        "role": "octo",
+        "at": {
+         "x": 0.55,
+         "y": 0.88
+        },
+        "facing": "right",
+        "scale": 1.531934731934732,
+        "figure": null
+       },
+       {
+        "role": "crab",
+        "at": {
+         "x": 0.9,
+         "y": 0.94
+        },
+        "facing": "left",
+        "scale": 0.4779220779220779,
+        "figure": null
+       },
+       {
+        "role": "stripe",
+        "at": {
+         "x": 0.5,
+         "y": 0.62
+        },
+        "facing": "right",
+        "scale": 0.2581418581418582,
+        "figure": null
+       },
+       {
+        "role": "star",
+        "at": {
+         "x": 0.55,
+         "y": 0.84
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "bluefish",
+        "at": {
+         "x": 0.84,
+         "y": 0.82
+        },
+        "facing": "left",
+        "scale": 0.1,
+        "figure": null
+       },
+       {
+        "role": "greenfish",
+        "at": {
+         "x": 0.83,
+         "y": 0.83
+        },
+        "facing": "left",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Look! The smallest one, the little starfish, found a smooth stone path back home.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "star",
+        "to": {
+         "x": 0.72,
+         "y": 0.9
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Together, together, bring him back! Now everybody helps, slowly and gently.",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "crab",
+          "to": {
+           "x": 0.55,
+           "y": 0.95
+          },
+          "durationMs": 3000
+         },
+         {
+          "type": "move",
+          "role": "octo",
+          "to": {
+           "x": 0.3,
+           "y": 0.92
+          },
+          "durationMs": 3000
+         },
+         {
+          "type": "move",
+          "role": "bluefish",
+          "to": {
+           "x": 0.66,
+           "y": 0.72
+          },
+          "durationMs": 3000
+         }
+        ]
+       },
+       {
+        "type": "stageEffect",
+        "kind": "day",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "bounce",
+        "role": "crab",
+        "times": 3,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Sparkle! The light comes back on, and the crab is safely home.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "The crab learned: we are stronger when we help together.",
+        "recording": null
+       }
+      ],
+      "stageWish": "The little starfish should sit on a smooth, safe stone path beside the crab.",
+      "look": {
+       "weather": "clear",
+       "time": "night",
+       "nightStrength": "soft",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "exciting",
+       "season": null
+      }
+     }
+    ],
+    "look": {
+     "mood": "exciting",
+     "season": "none"
+    },
+    "opening": {
+     "kind": "fade",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    },
+    "closing": {
+     "kind": "fade",
+     "pace": "slow",
+     "colour": "paper",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    }
+   }
+  },
+  "audience": "child"
+ }
+}

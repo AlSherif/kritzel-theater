@@ -5,6 +5,8 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 
 import 'story_inputs.dart';
 
+import '../support/test_photos.dart' show recordsDir;
+
 // The story spike's records, read as they were written (plan script-author, review B8): the
 // spike's answers (`docs/evaluations/story-generation/`, `…/story-modifiers/`) are in the
 // prototype's answer shape (`withPrevious`, places `s1`/`b1`, figures `<photo>/<finding>`,
@@ -14,7 +16,7 @@ import 'story_inputs.dart';
 // changed any more except to follow the script model.
 
 /// Where the story spike's records are committed.
-const storyOut = 'docs/evaluations/story-generation';
+final storyOut = recordsDir('docs/evaluations/story-generation');
 
 /// The moods the prototype asked for.
 const moods = ['calm', 'cheerful', 'exciting', 'spookyButKind'];

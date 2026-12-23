@@ -1,0 +1,86 @@
+{
+ "format": 1,
+ "id": "sample-set-kitchen",
+ "title": "Geburtstag in der Küche",
+ "setting": "Küche",
+ "tags": [],
+ "createdAt": "2026-12-23T00:00:00.000Z",
+ "screensVersion": 1,
+ "screens": [
+  {
+   "id": "sample-set-kitchen-0",
+   "base": {
+    "type": "plate",
+    "figure": "sample-kitchen-plate-0-1-2-9-12"
+   },
+   "figures": [
+    {
+     "id": "sample-set-kitchen-0-0",
+     "figure": "sample-kitchen-0",
+     "x": 0.5302666771554437,
+     "y": 0.8993077407174324,
+     "scale": 1.2946147622044413,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "das fröhliche Kind",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-kitchen-0-1",
+     "figure": "sample-kitchen-1",
+     "x": 0.6410674952800504,
+     "y": 0.8854625550660794,
+     "scale": 0.4099613413647398,
+     "facing": "right",
+     "role": "actor",
+     "makesSounds": true,
+     "name": "die orange Katze",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-kitchen-0-2",
+     "figure": "sample-kitchen-2",
+     "x": 0.4281387665198238,
+     "y": 0.7268722466960353,
+     "scale": 0.42254787377506076,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": false,
+     "name": "der Geburtstagskuchen",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-kitchen-0-3",
+     "figure": "sample-kitchen-9",
+     "x": 0.5247797356828194,
+     "y": 0.23914411579609818,
+     "scale": 0.31466331025802396,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": true,
+     "name": "die Uhr",
+     "description": null,
+     "tags": []
+    },
+    {
+     "id": "sample-set-kitchen-0-4",
+     "figure": "sample-kitchen-12",
+     "x": 0.6350495594713657,
+     "y": 0.9534298300818125,
+     "scale": 0.11327879169288863,
+     "facing": "right",
+     "role": "movable",
+     "makesSounds": false,
+     "name": "die Schüssel",
+     "description": null,
+     "tags": []
+    }
+   ],
+   "way": null
+  }
+ ]
+}

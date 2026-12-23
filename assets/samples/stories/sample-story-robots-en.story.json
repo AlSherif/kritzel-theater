@@ -1,0 +1,572 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 5,
+ "story": {
+  "id": "sample-story-robots-en",
+  "title": "Zoopala-Bop! Doggy's Magic",
+  "language": "en",
+  "createdAt": "2026-12-23T00:00:00.000Z",
+  "updatedAt": "2026-12-23T00:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample"
+  ],
+  "sources": [
+   "sample-robots"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": "The little robot dog flies in from above and wants to do magic. The spell goes wrong: the robot becomes huge, the rocket comes up from below, and everyone laughs.",
+   "ownLines": [],
+   "tone": "funny",
+   "genre": "slapstick",
+   "seed": null,
+   "stageSets": [
+    "sample-set-robots"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "robot",
+      "name": "Robot",
+      "figure": "sample-robots-0",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "threeeyes",
+      "name": "Three-Eyed Alien",
+      "figure": "sample-robots-2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "antenna",
+      "name": "Antenna Alien",
+      "figure": "sample-robots-1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "rocket",
+      "name": "Rocket",
+      "figure": "sample-robots-4",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "doggy",
+      "name": "Robot Dog",
+      "figure": "sample-robots-3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "fade",
+        "pace": "slow",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-robots/sample-set-robots-0"
+      },
+      "onStage": [
+       {
+        "role": "robot",
+        "at": {
+         "x": 0.24,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 3.0,
+        "figure": null
+       },
+       {
+        "role": "threeeyes",
+        "at": {
+         "x": 0.56,
+         "y": 0.8
+        },
+        "facing": "left",
+        "scale": 2.6529854046881907,
+        "figure": null
+       },
+       {
+        "role": "antenna",
+        "at": {
+         "x": 0.41,
+         "y": 0.8
+        },
+        "facing": "left",
+        "scale": 2.497066194899012,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Oh, look! A new friend is flying down to us!",
+        "recording": null
+       },
+       {
+        "type": "enter",
+        "role": "doggy",
+        "to": {
+         "x": 0.68,
+         "y": 0.8
+        },
+        "from": "up",
+        "scale": 0.4891640866873065,
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "doggy"
+        },
+        "text": "Hello! I can do magic! Watch this!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "robot"
+        },
+        "text": "Magic? You? With your little paws?",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "doggy",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "doggy"
+        },
+        "text": "Zoopala-Bop! Zoopala-Bop! Zoopala-Bop!",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "doggy",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "wait",
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "sunny",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {
+        "sun": "sun.bright"
+       },
+       "mood": null,
+       "season": null
+      }
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-robots/sample-set-robots-0"
+      },
+      "onStage": [
+       {
+        "role": "robot",
+        "at": {
+         "x": 0.24,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 3.0,
+        "figure": null
+       },
+       {
+        "role": "threeeyes",
+        "at": {
+         "x": 0.56,
+         "y": 0.8
+        },
+        "facing": "left",
+        "scale": 2.6529854046881907,
+        "figure": null
+       },
+       {
+        "role": "antenna",
+        "at": {
+         "x": 0.41,
+         "y": 0.8
+        },
+        "facing": "left",
+        "scale": 2.497066194899012,
+        "figure": null
+       },
+       {
+        "role": "doggy",
+        "at": {
+         "x": 0.68,
+         "y": 0.8
+        },
+        "facing": "left",
+        "scale": 0.4891640866873065,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "doggy"
+        },
+        "text": "Did it work? Am I sparkling?",
+        "recording": null
+       },
+       {
+        "type": "scale",
+        "role": "robot",
+        "factor": 3.0,
+        "durationMs": 500
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "robot"
+        },
+        "text": "Whoa! I am growing and growing! Zoopala-Bop went too far!",
+        "recording": null
+       },
+       {
+        "type": "spin",
+        "role": "threeeyes",
+        "turns": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "bounce",
+        "role": "antenna",
+        "times": 3,
+        "durationMs": 1000
+       },
+       {
+        "type": "enter",
+        "role": "rocket",
+        "to": {
+         "x": 0.81,
+         "y": 0.72
+        },
+        "from": "down",
+        "scale": 1.489016659295297,
+        "durationMs": 2000
+       },
+       {
+        "type": "glow",
+        "target": {
+         "type": "role",
+         "role": "rocket"
+        },
+        "strength": "normal",
+        "colour": "warm"
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "robot"
+        },
+        "text": "And up pops the rocket! Oh my wheels!",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "doggy",
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "sunny",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {
+        "sun": "sun.bright"
+       },
+       "mood": null,
+       "season": null
+      }
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-robots/sample-set-robots-0"
+      },
+      "onStage": [
+       {
+        "role": "robot",
+        "at": {
+         "x": 0.24,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 3.0,
+        "figure": null
+       },
+       {
+        "role": "threeeyes",
+        "at": {
+         "x": 0.56,
+         "y": 0.8
+        },
+        "facing": "left",
+        "scale": 2.6529854046881907,
+        "figure": null
+       },
+       {
+        "role": "antenna",
+        "at": {
+         "x": 0.41,
+         "y": 0.8
+        },
+        "facing": "left",
+        "scale": 2.497066194899012,
+        "figure": null
+       },
+       {
+        "role": "rocket",
+        "at": {
+         "x": 0.81,
+         "y": 0.72
+        },
+        "facing": "left",
+        "scale": 2.2186348223499923,
+        "figure": null
+       },
+       {
+        "role": "doggy",
+        "at": {
+         "x": 0.68,
+         "y": 0.8
+        },
+        "facing": "left",
+        "scale": 0.4891640866873065,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "doggy"
+        },
+        "text": "Oops! Maybe I need the spell backwards!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "doggy"
+        },
+        "text": "Zoopala-Bop! Big to small, please!",
+        "recording": null
+       },
+       {
+        "type": "scale",
+        "role": "robot",
+        "factor": 0.8309597523219814,
+        "durationMs": 500
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "robot",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "robot"
+        },
+        "text": "Phew! I am my old size again. Thank you, little magician!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Everyone laughed and bounced and wiggled together. Hooray!",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "bounce",
+          "role": "robot",
+          "times": 2,
+          "durationMs": 1000
+         },
+         {
+          "type": "wiggle",
+          "role": "doggy",
+          "durationMs": 1000
+         },
+         {
+          "type": "bounce",
+          "role": "threeeyes",
+          "times": 3,
+          "durationMs": 1000
+         },
+         {
+          "type": "wiggle",
+          "role": "antenna",
+          "durationMs": 1000
+         },
+         {
+          "type": "bounce",
+          "role": "rocket",
+          "times": 1,
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "lightingEnd",
+        "kind": "glow",
+        "target": {
+         "type": "role",
+         "role": "rocket"
+        }
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "sunny",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {
+        "sun": "sun.bright"
+       },
+       "mood": null,
+       "season": null
+      }
+     }
+    ],
+    "look": {
+     "mood": "none",
+     "season": "none"
+    },
+    "opening": {
+     "kind": "paperDissolve",
+     "pace": "normal",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    },
+    "closing": {
+     "kind": "fade",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    }
+   }
+  },
+  "audience": "child"
+ }
+}

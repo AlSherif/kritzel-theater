@@ -1,0 +1,420 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 5,
+ "story": {
+  "id": "test-muse-street-ride",
+  "title": "[Muse] Das große Rennen durch die Stadt",
+  "language": "de",
+  "createdAt": "2026-12-22T23:00:00.000Z",
+  "updatedAt": "2026-12-22T23:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample",
+   "test"
+  ],
+  "sources": [
+   "sample-street"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": "The red car and the yellow bus drive through the town, and the child on the bike wants to race them.",
+   "ownLines": [],
+   "tone": null,
+   "genre": null,
+   "seed": null,
+   "stageSets": [
+    "sample-set-street"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "bus",
+      "name": "der gelbe Bus",
+      "figure": "sample-street-8",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "auto",
+      "name": "das rote Auto",
+      "figure": "sample-street-7",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "radkind",
+      "name": "das Kind auf dem Rad",
+      "figure": "sample-street-9",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "maedchen",
+      "name": "das Mädchen am Weg",
+      "figure": "sample-street-10",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-street/sample-set-street-0"
+      },
+      "onStage": [
+       {
+        "role": "auto",
+        "at": {
+         "x": 0.25,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 0.2714162028447743,
+        "figure": null
+       },
+       {
+        "role": "bus",
+        "at": {
+         "x": 0.56,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 0.5602968460111317,
+        "figure": null
+       },
+       {
+        "role": "radkind",
+        "at": {
+         "x": 0.82,
+         "y": 0.98
+        },
+        "facing": "right",
+        "scale": 0.8126159554730984,
+        "figure": null
+       },
+       {
+        "role": "maedchen",
+        "at": {
+         "x": 0.39,
+         "y": 0.98
+        },
+        "facing": "right",
+        "scale": 0.24242424242424243,
+        "figure": null
+       }
+      ],
+      "travel": {
+       "tile": {
+        "type": "screen",
+        "screen": "sample-set-street/sample-set-street-0"
+       },
+       "screens": 2,
+       "toward": "right",
+       "durationMs": 6000,
+       "travellers": [
+        "auto",
+        "bus",
+        "radkind",
+        "maedchen"
+       ],
+       "during": []
+      },
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "In der Stadt stehen das rote Auto und der gelbe Bus bereit. Das Kind auf dem Rad möchte auch mitrennen!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "radkind",
+        "times": 3,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "auto"
+        },
+        "text": "Ich bin bereit! Drei, zwei, eins – los geht’s!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bus"
+        },
+        "text": "Ich fahre schnell und sicher. Kommt mit!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Los geht’s! Ich winke euch zu!",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "auto",
+          "to": {
+           "x": 0.45,
+           "y": 0.8
+          },
+          "durationMs": 2000
+         },
+         {
+          "type": "move",
+          "role": "bus",
+          "to": {
+           "x": 0.72,
+           "y": 0.9
+          },
+          "durationMs": 2000
+         },
+         {
+          "type": "move",
+          "role": "radkind",
+          "to": {
+           "x": 0.92,
+           "y": 0.98
+          },
+          "durationMs": 2000
+         }
+        ]
+       },
+       {
+        "type": "wiggle",
+        "role": "maedchen",
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "sunny",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-street/sample-set-street-0"
+      },
+      "onStage": [
+       {
+        "role": "auto",
+        "at": {
+         "x": 0.3,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 0.2714162028447743,
+        "figure": null
+       },
+       {
+        "role": "bus",
+        "at": {
+         "x": 0.55,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 0.5602968460111317,
+        "figure": null
+       },
+       {
+        "role": "radkind",
+        "at": {
+         "x": 0.8,
+         "y": 0.98
+        },
+        "facing": "right",
+        "scale": 0.8126159554730984,
+        "figure": null
+       },
+       {
+        "role": "maedchen",
+        "at": {
+         "x": 0.9,
+         "y": 0.98
+        },
+        "facing": "left",
+        "scale": 0.24242424242424243,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Sie fahren durch die Stadt, an Bäumen und Häusern vorbei. Bald sind sie am Ziel!",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "auto",
+        "to": {
+         "x": 0.42,
+         "y": 0.8
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "move",
+        "role": "bus",
+        "to": {
+         "x": 0.65,
+         "y": 0.9
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "bounce",
+        "role": "radkind",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Da seid ihr ja! Ihr habt alle toll mitgemacht!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "auto"
+        },
+        "text": "Geschafft! Das war ein lustiges Rennen!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bus"
+        },
+        "text": "Und wir sind alle sicher angekommen. Hurra!",
+        "recording": null
+       },
+       {
+        "type": "spin",
+        "role": "radkind",
+        "turns": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Das rote Auto, der gelbe Bus und das Kind auf dem Rad lächeln. Was für ein schöner Tag in der Stadt!",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "sunny",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     }
+    ],
+    "look": {
+     "mood": "cheerful",
+     "season": "none"
+    },
+    "opening": {
+     "kind": "paperDissolve",
+     "pace": "slow",
+     "colour": "paper",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    },
+    "closing": {
+     "kind": "paperDissolve",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    }
+   }
+  },
+  "audience": "child"
+ }
+}

@@ -15,8 +15,10 @@ import 'package:kritzel_theater/features/drawings/review/data/imaging/opencv_fig
 import 'package:kritzel_theater/features/drawings/review/domain/mask.dart';
 import 'package:kritzel_theater/features/drawings/review/domain/review_ports.dart';
 
+import '../../support/test_photos.dart' show photosDir;
+
 /// The recorded masks the eval asserts: the chosen model's (committed).
-const modelMasksDir = 'test/fixtures/drawings/real/model-masks';
+final String modelMasksDir = '$photosDir/model-masks';
 
 /// Serves the masks recorded in [dir] for [photo]: the box of a finding of [findings] gets the
 /// mask `<dir>/<photo>/<finding>.png` (null when there is none).

@@ -15,21 +15,21 @@ import 'story_modifiers.dart'
     show modifierPrompts, modifierRunsFrom, round2Prompts, round2RunsFrom;
 
 /// The writer's live check (plan script-author, T5; the story spike's run before it): real,
-/// paid text requests through the app's writer on the inputs built from the six real photos'
+/// paid text requests through the app's writer on the inputs built from the test photos'
 /// recorded scan answers. Skipped unless `KRITZEL_EVAL_OPENROUTER_KEY` is set; CI never sets
 /// it. Run from the repository root (the key never enters a file or a log):
 ///
 /// ```sh
 /// KRITZEL_EVAL_OPENROUTER_KEY="$(cat ~/.config/kritzel-eval/openrouter.key)" \
 ///   KRITZEL_EVAL_MODELS=meta/muse-ember-1.1@low,anthropic/claude-haiku-5.5@low \
-///   KRITZEL_STORY_PROMPTS=room-box KRITZEL_STORY_FLOWS=write,change \
+///   KRITZEL_STORY_PROMPTS=kitchen-cake KRITZEL_STORY_FLOWS=write,change \
 ///   KRITZEL_EVAL_BUDGET_USD=0.20 flutter test test/eval/story_eval_test.dart
 /// ```
 ///
 /// Prompts: `KRITZEL_STORY_PROMPTS` (ids of `storyPrompts`, default all), or the spike's
 /// modifier runs (`KRITZEL_STORY_MODIFIER_RUNS` and its id filters, see `story_modifiers.dart`),
 /// or `KRITZEL_WRITER_MODIFIERS` (`tone:dreamy,genre:ballad,seed:rescue` …, Decision 16) each on
-/// the prompt `KRITZEL_WRITER_BASE` (default `room-box`; `KRITZEL_WRITER_BLANK=1`: without its
+/// the prompt `KRITZEL_WRITER_BASE` (default `kitchen-cake`; `KRITZEL_WRITER_BLANK=1`: without its
 /// text, as a family that gave no prompt). `KRITZEL_WRITER_LANGUAGE` (`de`, `en`)
 /// asks every story in that language; `KRITZEL_WRITER_OWN_LINES` (lines split by `|`, e.g.
 /// `Lina: Hallo!|Erzähler: Es war einmal.`) gives the family's own lines.
@@ -46,7 +46,7 @@ void main() {
   final env = Platform.environment;
   final key = env['KRITZEL_EVAL_OPENROUTER_KEY'];
 
-  test('the writer on the real photos\' stage sets', () async {
+  test('the writer on the test photos\' stage sets', () async {
     HttpOverrides.global = null; // real network for this run only
     List<String> list(String? value, {String split = ','}) => [
           for (final v in (value ?? '').split(split))
@@ -76,7 +76,7 @@ void main() {
       if (!library && round2.isEmpty && modifiers.isNotEmpty)
         ...modifierCheckPrompts(() {
           final base = WriterPrompt.of(storyPrompts.firstWhere(
-              (p) => p.id == (env['KRITZEL_WRITER_BASE'] ?? 'room-box')));
+              (p) => p.id == (env['KRITZEL_WRITER_BASE'] ?? 'kitchen-cake')));
           return env['KRITZEL_WRITER_BLANK'] == '1'
               ? base.copyWith(id: '${base.id}-blank', text: '')
               : base;
@@ -132,8 +132,9 @@ void main() {
     );
     expect(jobs, isNotEmpty);
   },
-      skip: key == null || key.isEmpty
-          ? 'Needs KRITZEL_EVAL_OPENROUTER_KEY (costs money; run by the owner)'
-          : false,
+      skip: storyInputsSkip ??
+          (key == null || key.isEmpty
+              ? 'Needs KRITZEL_EVAL_OPENROUTER_KEY (costs money; run by the owner)'
+              : false),
       timeout: Timeout.none);
 }

@@ -1,0 +1,356 @@
+{
+ "photo": {
+  "file": "painted-elephant-with-balloons.jpg",
+  "width": 1190,
+  "height": 1290
+ },
+ "sheet": {
+  "width": 776,
+  "height": 1024
+ },
+ "figures": [
+  {
+   "index": 0,
+   "name": "elephant",
+   "kind": "actor",
+   "what": "elephant",
+   "typical_height_m": 3.0,
+   "moves": "walks"
+  },
+  {
+   "index": 1,
+   "name": "red balloon",
+   "kind": "prop",
+   "what": "balloon",
+   "typical_height_m": 0.3,
+   "moves": "flies"
+  },
+  {
+   "index": 2,
+   "name": "yellow balloon",
+   "kind": "prop",
+   "what": "balloon",
+   "typical_height_m": 0.3,
+   "moves": "flies"
+  },
+  {
+   "index": 3,
+   "name": "blue balloon",
+   "kind": "prop",
+   "what": "balloon",
+   "typical_height_m": 0.3,
+   "moves": "flies"
+  },
+  {
+   "index": 4,
+   "name": "brown ground",
+   "kind": "scenery",
+   "what": "ground",
+   "typical_height_m": null,
+   "moves": "fixed"
+  },
+  {
+   "index": 5,
+   "name": "green bush",
+   "kind": "scenery",
+   "what": "bush",
+   "typical_height_m": 1.0,
+   "moves": "fixed"
+  },
+  {
+   "index": 6,
+   "name": "sun",
+   "kind": "scenery",
+   "what": "sun",
+   "typical_height_m": null,
+   "moves": "fixed",
+   "sky_body": true
+  },
+  {
+   "index": 7,
+   "name": "bird",
+   "kind": "prop",
+   "what": "bird",
+   "typical_height_m": 0.2,
+   "moves": "flies"
+  }
+ ],
+ "horizon_y": 0.817,
+ "zones": [
+  {
+   "kind": "sky",
+   "label": "air above the ground",
+   "polygon": [
+    [
+     1.0,
+     0.0
+    ],
+    [
+     1.0,
+     0.781
+    ],
+    [
+     0.0,
+     0.808
+    ],
+    [
+     0.0,
+     0.232
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "kind": "ground",
+   "label": "brown ground strokes",
+   "polygon": [
+    [
+     0.059,
+     0.81
+    ],
+    [
+     0.939,
+     0.786
+    ],
+    [
+     0.939,
+     0.837
+    ],
+    [
+     0.059,
+     0.859
+    ]
+   ]
+  }
+ ],
+ "masks": [
+  {
+   "file": "masks/0.png",
+   "name": "elephant",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/1.png",
+   "name": "red balloon",
+   "kind": "prop"
+  },
+  {
+   "file": "masks/2.png",
+   "name": "yellow balloon",
+   "kind": "prop"
+  },
+  {
+   "file": "masks/3.png",
+   "name": "blue balloon",
+   "kind": "prop"
+  },
+  {
+   "file": "masks/4.png",
+   "name": "brown ground",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/5.png",
+   "name": "green bush",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/6.png",
+   "name": "sun",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/7.png",
+   "name": "bird",
+   "kind": "prop"
+  }
+ ],
+ "expected": {
+  "quarterTurns": 0,
+  "fullFrame": false,
+  "corners": [
+   [
+    0.11,
+    0.0
+   ],
+   [
+    0.912,
+    0.0
+   ],
+   [
+    0.959,
+    0.977
+   ],
+   [
+    0.138,
+    1.0
+   ]
+  ],
+  "actors": [
+   {
+    "name": "elephant",
+    "box": [
+     0.138,
+     0.22,
+     0.934,
+     0.842
+    ],
+    "seed": [
+     0.465,
+     0.566
+    ],
+    "regions": {
+     "head": [
+      0.724,
+      0.383
+     ],
+     "middle": [
+      0.478,
+      0.524
+     ],
+     "lower": [
+      0.37,
+      0.806
+     ]
+    }
+   }
+  ],
+  "background": [],
+  "items": [
+   {
+    "name": "red balloon",
+    "kind": "prop",
+    "box": [
+     0.749,
+     0.042,
+     0.947,
+     0.261
+    ],
+    "seed": [
+     0.848,
+     0.151
+    ]
+   },
+   {
+    "name": "yellow balloon",
+    "kind": "prop",
+    "box": [
+     0.1,
+     0.107,
+     0.269,
+     0.482
+    ],
+    "seed": [
+     0.183,
+     0.194
+    ]
+   },
+   {
+    "name": "blue balloon",
+    "kind": "prop",
+    "box": [
+     0.335,
+     0.02,
+     0.492,
+     0.288
+    ],
+    "seed": [
+     0.412,
+     0.097
+    ]
+   },
+   {
+    "name": "brown ground",
+    "kind": "scenery",
+    "box": [
+     0.044,
+     0.778,
+     0.96,
+     0.867
+    ],
+    "seed": [
+     0.506,
+     0.823
+    ]
+   },
+   {
+    "name": "green bush",
+    "kind": "scenery",
+    "box": [
+     0.076,
+     0.642,
+     0.23,
+     0.847
+    ],
+    "seed": [
+     0.196,
+     0.733
+    ]
+   },
+   {
+    "name": "sun",
+    "kind": "scenery",
+    "box": [
+     0.554,
+     0.0,
+     0.845,
+     0.13
+    ],
+    "seed": [
+     0.695,
+     0.022
+    ]
+   },
+   {
+    "name": "bird",
+    "kind": "prop",
+    "box": [
+     0.069,
+     0.02,
+     0.228,
+     0.079
+    ],
+    "seed": [
+     0.144,
+     0.057
+    ]
+   }
+  ]
+ },
+ "lights": {
+  "lights": [
+   {
+    "name": "painted yellow sun with short rays",
+    "kind": "sun",
+    "shining": true,
+    "box": [
+     0.554,
+     0.0,
+     0.845,
+     0.13
+    ]
+   }
+  ],
+  "optional": []
+ },
+ "mouths": [
+  {
+   "actor": 0,
+   "mouth": true,
+   "note": "a red painted smile under the trunk"
+  }
+ ],
+ "profile": [
+  "painted figure with filled areas, no outlines",
+  "wrinkled sheet with a curled corner",
+  "table visible: paper-crop case",
+  "light source: sun",
+  "a prop overlaps the figure"
+ ],
+ "media": "poster paint",
+ "age": "about 5",
+ "seed": 33
+}

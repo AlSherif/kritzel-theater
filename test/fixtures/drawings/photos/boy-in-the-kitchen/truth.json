@@ -1,0 +1,517 @@
+{
+ "photo": {
+  "file": "boy-in-the-kitchen.jpg",
+  "width": 1284,
+  "height": 1690
+ },
+ "sheet": {
+  "width": 778,
+  "height": 1024
+ },
+ "figures": [
+  {
+   "index": 0,
+   "name": "boy",
+   "kind": "actor",
+   "what": "boy",
+   "typical_height_m": 1.3,
+   "moves": "walks"
+  },
+  {
+   "index": 1,
+   "name": "cat",
+   "kind": "actor",
+   "what": "cat",
+   "typical_height_m": 0.3,
+   "moves": "walks"
+  },
+  {
+   "index": 2,
+   "name": "ceiling lamp",
+   "kind": "scenery",
+   "what": "ceiling lamp",
+   "typical_height_m": 0.4,
+   "moves": "fixed"
+  },
+  {
+   "index": 3,
+   "name": "window",
+   "kind": "scenery",
+   "what": "window",
+   "typical_height_m": 1.2,
+   "moves": "fixed"
+  },
+  {
+   "index": 4,
+   "name": "clock",
+   "kind": "scenery",
+   "what": "wall clock",
+   "typical_height_m": 0.3,
+   "moves": "fixed"
+  },
+  {
+   "index": 5,
+   "name": "shelf with cups",
+   "kind": "scenery",
+   "what": "shelf",
+   "typical_height_m": 0.8,
+   "moves": "fixed"
+  },
+  {
+   "index": 6,
+   "name": "fridge",
+   "kind": "scenery",
+   "what": "fridge",
+   "typical_height_m": 1.8,
+   "moves": "fixed"
+  },
+  {
+   "index": 7,
+   "name": "table",
+   "kind": "scenery",
+   "what": "table",
+   "typical_height_m": 0.75,
+   "moves": "fixed"
+  },
+  {
+   "index": 8,
+   "name": "cake with a candle",
+   "kind": "prop",
+   "what": "cake",
+   "typical_height_m": 0.2,
+   "moves": "fixed"
+  },
+  {
+   "index": 9,
+   "name": "chair",
+   "kind": "scenery",
+   "what": "chair",
+   "typical_height_m": 0.9,
+   "moves": "fixed"
+  },
+  {
+   "index": 10,
+   "name": "stove with a pot",
+   "kind": "scenery",
+   "what": "stove",
+   "typical_height_m": 1.1,
+   "moves": "fixed"
+  },
+  {
+   "index": 11,
+   "name": "cat bowl",
+   "kind": "prop",
+   "what": "bowl",
+   "typical_height_m": 0.08,
+   "moves": "fixed"
+  }
+ ],
+ "horizon_y": null,
+ "zones": [
+  {
+   "kind": "ground",
+   "label": "kitchen floor",
+   "polygon": [
+    [
+     0.0,
+     0.874
+    ],
+    [
+     1.0,
+     0.858
+    ],
+    [
+     1.0,
+     0.953
+    ],
+    [
+     0.0,
+     0.968
+    ],
+    [
+     0.0,
+     0.902
+    ]
+   ]
+  },
+  {
+   "kind": "surface",
+   "label": "table top",
+   "polygon": [
+    [
+     0.226,
+     0.693
+    ],
+    [
+     0.455,
+     0.69
+    ],
+    [
+     0.455,
+     0.709
+    ],
+    [
+     0.226,
+     0.713
+    ]
+   ]
+  }
+ ],
+ "masks": [
+  {
+   "file": "masks/0.png",
+   "name": "boy",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/1.png",
+   "name": "cat",
+   "kind": "actor"
+  },
+  {
+   "file": "masks/2.png",
+   "name": "ceiling lamp",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/3.png",
+   "name": "window",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/4.png",
+   "name": "clock",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/5.png",
+   "name": "shelf with cups",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/6.png",
+   "name": "fridge",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/7.png",
+   "name": "table",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/8.png",
+   "name": "cake with a candle",
+   "kind": "prop"
+  },
+  {
+   "file": "masks/9.png",
+   "name": "chair",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/10.png",
+   "name": "stove with a pot",
+   "kind": "scenery"
+  },
+  {
+   "file": "masks/11.png",
+   "name": "cat bowl",
+   "kind": "prop"
+  }
+ ],
+ "expected": {
+  "quarterTurns": 0,
+  "fullFrame": true,
+  "corners": [
+   [
+    0.0,
+    0.0
+   ],
+   [
+    1.0,
+    0.0
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ]
+  ],
+  "actors": [
+   {
+    "name": "boy",
+    "box": [
+     0.381,
+     0.439,
+     0.75,
+     0.888
+    ],
+    "seed": [
+     0.56,
+     0.636
+    ],
+    "regions": {
+     "head": [
+      0.607,
+      0.494
+     ],
+     "middle": [
+      0.541,
+      0.691
+     ],
+     "lower": [
+      0.613,
+      0.868
+     ]
+    }
+   },
+   {
+    "name": "cat",
+    "box": [
+     0.723,
+     0.717,
+     0.929,
+     0.875
+    ],
+    "seed": [
+     0.82,
+     0.811
+    ],
+    "regions": {
+     "head": [
+      0.765,
+      0.748
+     ],
+     "middle": [
+      0.819,
+      0.841
+     ],
+     "lower": [
+      0.838,
+      0.86
+     ]
+    }
+   }
+  ],
+  "background": [
+   {
+    "name": "floor scribble",
+    "seed": [
+     0.399,
+     0.893
+    ]
+   },
+   {
+    "name": "table",
+    "seed": [
+     0.341,
+     0.722
+    ]
+   }
+  ],
+  "items": [
+   {
+    "name": "ceiling lamp",
+    "kind": "scenery",
+    "box": [
+     0.394,
+     0.0,
+     0.551,
+     0.174
+    ],
+    "seed": [
+     0.469,
+     0.058
+    ]
+   },
+   {
+    "name": "window",
+    "kind": "scenery",
+    "box": [
+     0.072,
+     0.133,
+     0.331,
+     0.319
+    ],
+    "seed": [
+     0.202,
+     0.226
+    ]
+   },
+   {
+    "name": "clock",
+    "kind": "scenery",
+    "box": [
+     0.478,
+     0.141,
+     0.631,
+     0.268
+    ],
+    "seed": [
+     0.558,
+     0.204
+    ]
+   },
+   {
+    "name": "shelf with cups",
+    "kind": "scenery",
+    "box": [
+     0.685,
+     0.118,
+     0.98,
+     0.296
+    ],
+    "seed": [
+     0.833,
+     0.205
+    ]
+   },
+   {
+    "name": "fridge",
+    "kind": "scenery",
+    "box": [
+     0.011,
+     0.404,
+     0.214,
+     0.891
+    ],
+    "seed": [
+     0.112,
+     0.67
+    ]
+   },
+   {
+    "name": "table",
+    "kind": "scenery",
+    "box": [
+     0.21,
+     0.695,
+     0.474,
+     0.885
+    ],
+    "seed": [
+     0.437,
+     0.721
+    ]
+   },
+   {
+    "name": "cake with a candle",
+    "kind": "prop",
+    "box": [
+     0.268,
+     0.564,
+     0.414,
+     0.726
+    ],
+    "seed": [
+     0.341,
+     0.687
+    ]
+   },
+   {
+    "name": "chair",
+    "kind": "scenery",
+    "box": [
+     0.679,
+     0.649,
+     0.826,
+     0.877
+    ],
+    "seed": [
+     0.706,
+     0.772
+    ]
+   },
+   {
+    "name": "stove with a pot",
+    "kind": "scenery",
+    "box": [
+     0.864,
+     0.52,
+     1.0,
+     0.876
+    ],
+    "seed": [
+     0.999,
+     0.743
+    ]
+   },
+   {
+    "name": "cat bowl",
+    "kind": "prop",
+    "box": [
+     0.739,
+     0.879,
+     0.856,
+     0.938
+    ],
+    "seed": [
+     0.81,
+     0.908
+    ]
+   }
+  ]
+ },
+ "lights": {
+  "lights": [
+   {
+    "name": "ceiling lamp with yellow rays",
+    "kind": "lamp",
+    "shining": true,
+    "box": [
+     0.394,
+     0.0,
+     0.551,
+     0.174
+    ]
+   },
+   {
+    "name": "candle on the cake with a flame",
+    "kind": "candle",
+    "shining": true,
+    "box": [
+     0.294,
+     0.567,
+     0.39,
+     0.663
+    ]
+   }
+  ],
+  "optional": [
+   {
+    "name": "window with the moon in it",
+    "box": [
+     0.072,
+     0.133,
+     0.331,
+     0.319
+    ]
+   }
+  ]
+ },
+ "mouths": [
+  {
+   "actor": 0,
+   "mouth": true,
+   "note": "an open mouth"
+  },
+  {
+   "actor": 1,
+   "mouth": true,
+   "note": "a small w mouth"
+  }
+ ],
+ "profile": [
+  "interior scene with furniture next to a person",
+  "many background elements, several touching",
+  "the person stands on a floor scribble",
+  "light sources: lamp and candle",
+  "a face with a clear mouth"
+ ],
+ "media": "black felt-tip pen with coloured pencil fills",
+ "age": "about 7",
+ "seed": 66
+}

@@ -1,0 +1,473 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 5,
+ "story": {
+  "id": "test-muse-way-invite",
+  "title": "[Muse] Hund lädt alle zum Fest ein",
+  "language": "de",
+  "createdAt": "2026-12-22T23:00:00.000Z",
+  "updatedAt": "2026-12-22T23:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample",
+   "test"
+  ],
+  "sources": [
+   "sample-dog",
+   "sample-elephant",
+   "sample-knights"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": "Der Hund reist von seinem Teppich zum Elefanten und dann zu den Rittern, um alle zu seinem Fest einzuladen.",
+   "ownLines": [],
+   "tone": null,
+   "genre": null,
+   "seed": null,
+   "stageSets": [
+    "test-set-way"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "hund",
+      "name": "der Hund",
+      "figure": "sample-dog-0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "elefant",
+      "name": "der blaue Elefant",
+      "figure": "sample-elephant-0",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "drache",
+      "name": "grüner Drache",
+      "figure": "sample-knights-3",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "ritterrot",
+      "name": "Ritter Rot",
+      "figure": "sample-knights-0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "rittergelb",
+      "name": "Ritter Gelb",
+      "figure": "sample-knights-1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "kleinerritter",
+      "name": "kleiner Ritter",
+      "figure": "sample-knights-2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "cut"
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "test-set-way/test-set-way-0"
+      },
+      "onStage": [
+       {
+        "role": "hund",
+        "at": {
+         "x": 0.5,
+         "y": 0.72
+        },
+        "facing": "left",
+        "scale": 1.7949412183826152,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Der Hund steht auf seinem Teppich und hat eine schöne Idee.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hund"
+        },
+        "text": "Ich lade alle zu meinem Fest ein!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hund"
+        },
+        "text": "Zuerst gehe ich zum Elefanten.",
+        "recording": null
+       },
+       {
+        "type": "flip",
+        "role": "hund",
+        "durationMs": 300
+       },
+       {
+        "type": "move",
+        "role": "hund",
+        "to": {
+         "x": 0.82,
+         "y": 0.72
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "exit",
+        "role": "hund",
+        "toward": "right",
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "sunny",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "cheerful",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "pan",
+       "toward": "right",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "test-set-way/test-set-way-1"
+      },
+      "onStage": [
+       {
+        "role": "elefant",
+        "at": {
+         "x": 0.52,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 3.0,
+        "figure": null
+       },
+       {
+        "role": "hund",
+        "at": {
+         "x": 0.18,
+         "y": 0.85
+        },
+        "facing": "right",
+        "scale": 1.4734592091200571,
+        "figure": null
+       }
+      ],
+      "travel": {
+       "tile": {
+        "type": "screen",
+        "screen": "test-set-way/test-set-way-1"
+       },
+       "screens": 2,
+       "toward": "right",
+       "durationMs": 6000,
+       "travellers": [
+        "elefant",
+        "hund"
+       ],
+       "during": []
+      },
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "elefant"
+        },
+        "text": "Hallo, lieber Hund! Schön, dass du da bist.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hund"
+        },
+        "text": "Ich lade dich zu meinem Fest ein!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "elefant"
+        },
+        "text": "Oh, wie schön! Ich komme gern mit.",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "elefant",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hund"
+        },
+        "text": "Nun gehe ich weiter zu den Rittern.",
+        "recording": null
+       },
+       {
+        "type": "exit",
+        "role": "hund",
+        "toward": "right",
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "sunny",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "cheerful",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "pan",
+       "toward": "right",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "test-set-way/test-set-way-2"
+      },
+      "onStage": [
+       {
+        "role": "hund",
+        "at": {
+         "x": 0.16,
+         "y": 0.82
+        },
+        "facing": "right",
+        "scale": 1.3395083719273246,
+        "figure": null
+       },
+       {
+        "role": "ritterrot",
+        "at": {
+         "x": 0.24,
+         "y": 0.83
+        },
+        "facing": "right",
+        "scale": 2.4371166448230674,
+        "figure": null
+       },
+       {
+        "role": "rittergelb",
+        "at": {
+         "x": 0.41,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 1.8259501965923988,
+        "figure": null
+       },
+       {
+        "role": "kleinerritter",
+        "at": {
+         "x": 0.56,
+         "y": 0.79
+        },
+        "facing": "right",
+        "scale": 1.0166186107470512,
+        "figure": null
+       },
+       {
+        "role": "drache",
+        "at": {
+         "x": 0.76,
+         "y": 0.82
+        },
+        "facing": "left",
+        "scale": 1.4684927916120578,
+        "figure": null
+       }
+      ],
+      "travel": {
+       "tile": {
+        "type": "screen",
+        "screen": "test-set-way/test-set-way-2"
+       },
+       "screens": 2,
+       "toward": "right",
+       "durationMs": 6000,
+       "travellers": [
+        "hund",
+        "ritterrot",
+        "rittergelb",
+        "kleinerritter",
+        "drache"
+       ],
+       "during": []
+      },
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hund"
+        },
+        "text": "Hallo! Ihr seid auch zu meinem Fest eingeladen!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "ritterrot"
+        },
+        "text": "Wir freuen uns! Wir kommen zum Fest!",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "drache"
+        },
+        "text": "Ich komme auch. Das wird ein schönes Fest.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "kleinerritter"
+        },
+        "text": "Hurra! Ich freue mich schon!",
+        "recording": null
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "bounce",
+          "role": "hund",
+          "times": 2,
+          "durationMs": 1000
+         },
+         {
+          "type": "bounce",
+          "role": "kleinerritter",
+          "times": 2,
+          "durationMs": 1000
+         },
+         {
+          "type": "wiggle",
+          "role": "drache",
+          "durationMs": 1000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Alle kommen zum Fest, und der Hund ist sehr glücklich.",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "sunny",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "cheerful",
+       "season": null
+      }
+     }
+    ],
+    "look": {
+     "mood": "cheerful",
+     "season": "none"
+    },
+    "opening": {
+     "kind": "fade",
+     "pace": "slow",
+     "colour": "paper",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    },
+    "closing": {
+     "kind": "fade",
+     "pace": "slow",
+     "colour": "paper",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    }
+   }
+  },
+  "audience": "child"
+ }
+}

@@ -1,0 +1,417 @@
+{
+ "format": 1,
+ "id": "sample-elephant",
+ "analysis": {
+  "analysedAt": "2026-12-23T00:00:00.000Z",
+  "result": {
+   "version": 3,
+   "formatVersion": 3,
+   "model": "meta/muse-ember-1.1",
+   "costUsd": null,
+   "language": "de",
+   "drawing": {
+    "title": "Elefant mit Luftballons",
+    "summary": "Ein blauer Elefant steht auf einer braunen Linie und hält mit seinem Rüssel einen roten Luftballon. Daneben schweben ein gelber und ein blauer Luftballon, oben strahlt die gelbe Sonne und links unten wächst grünes Gras.",
+    "tags": {
+     "mood": [
+      "cheerful",
+      "cute",
+      "bright"
+     ],
+     "setting": [
+      "outdoors"
+     ],
+     "style": [
+      "simple",
+      "colourful",
+      "playful"
+     ],
+     "technique": [
+      "crayon",
+      "coloured_pencil"
+     ],
+     "theme": [
+      "animals",
+      "friendship",
+      "celebration"
+     ]
+    },
+    "stageSetTitle": "Elefant mit Luftballons",
+    "setting": "im Freien unter der Sonne",
+    "extras": {}
+   },
+   "figures": [
+    {
+     "box": [
+      0.155,
+      0.22,
+      0.93,
+      0.87
+     ],
+     "name": "der blaue Elefant",
+     "role": "actor",
+     "makesSounds": true,
+     "orientation": {
+      "view": "side",
+      "headingDeg": 0
+     },
+     "sizeClass": "large",
+     "what": "blauer Elefant",
+     "summary": "Ein großer blauer Elefant mit rundem Körper, vier Beinen und einem nach oben gebogenen Rüssel. Er lächelt, hat ein schwarzes Auge und hält einen roten Luftballon fest.",
+     "tags": {
+      "character": [
+       "friendly",
+       "cheerful",
+       "gentle",
+       "playful"
+      ],
+      "form": [
+       "oval",
+       "round"
+      ],
+      "kind": [
+       "animal",
+       "elephant"
+      ],
+      "mood": [
+       "cheerful",
+       "cute",
+       "friendly"
+      ],
+      "pose": [
+       "standing"
+      ]
+     },
+     "colours": [
+      "blue",
+      "grey",
+      "red"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.77,
+      0.03,
+      0.94,
+      0.24
+     ],
+     "name": "roter Ballon",
+     "role": "movable",
+     "makesSounds": false,
+     "orientation": {
+      "view": "none",
+      "headingDeg": null
+     },
+     "sizeClass": "small",
+     "what": "roter Luftballon",
+     "summary": "Ein großer roter Luftballon oben rechts, den der Elefant mit dem Rüssel hält.",
+     "tags": {
+      "form": [
+       "oval"
+      ],
+      "kind": [
+       "toy",
+       "balloon"
+      ],
+      "mood": [
+       "cheerful",
+       "bright"
+      ],
+      "pose": [
+       "floating"
+      ]
+     },
+     "colours": [
+      "red"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.115,
+      0.105,
+      0.27,
+      0.485
+     ],
+     "name": "gelber Ballon",
+     "role": "movable",
+     "makesSounds": false,
+     "orientation": {
+      "view": "none",
+      "headingDeg": null
+     },
+     "sizeClass": "small",
+     "what": "gelber Luftballon",
+     "summary": "Ein gelber Luftballon mit einer langen schwarzen Schnur, der links oben in der Luft schwebt.",
+     "tags": {
+      "form": [
+       "oval"
+      ],
+      "kind": [
+       "toy",
+       "balloon"
+      ],
+      "mood": [
+       "cheerful",
+       "bright"
+      ],
+      "pose": [
+       "floating"
+      ]
+     },
+     "colours": [
+      "yellow",
+      "black"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.36,
+      0.01,
+      0.5,
+      0.275
+     ],
+     "name": "blauer Ballon",
+     "role": "movable",
+     "makesSounds": false,
+     "orientation": {
+      "view": "none",
+      "headingDeg": null
+     },
+     "sizeClass": "small",
+     "what": "blauer Luftballon",
+     "summary": "Ein blauer Luftballon mit einer schwarzen Schnur, der oben in der Mitte schwebt.",
+     "tags": {
+      "form": [
+       "oval"
+      ],
+      "kind": [
+       "toy",
+       "balloon"
+      ],
+      "mood": [
+       "cheerful",
+       "bright"
+      ],
+      "pose": [
+       "floating"
+      ]
+     },
+     "colours": [
+      "blue",
+      "black"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.565,
+      0.0,
+      0.87,
+      0.105
+     ],
+     "name": "die Sonne",
+     "role": "fixed",
+     "makesSounds": false,
+     "orientation": {
+      "view": "none",
+      "headingDeg": null
+     },
+     "sizeClass": "huge",
+     "what": "gelbe Sonne",
+     "summary": "Eine gelbe Sonne oben rechts mit kurzen Strahlen rund um die runde Scheibe.",
+     "tags": {
+      "form": [
+       "round"
+      ],
+      "glow": [
+       "golden",
+       "warm"
+      ],
+      "kind": [
+       "nature",
+       "sun"
+      ],
+      "light": [
+       "sun"
+      ],
+      "mood": [
+       "bright",
+       "cheerful"
+      ],
+      "pose": [
+       "floating"
+      ]
+     },
+     "colours": [
+      "yellow"
+     ],
+     "sameAs": null,
+     "extras": {}
+    },
+    {
+     "box": [
+      0.085,
+      0.685,
+      0.235,
+      0.885
+     ],
+     "name": "das Gras",
+     "role": "fixed",
+     "makesSounds": false,
+     "orientation": {
+      "view": "none",
+      "headingDeg": null
+     },
+     "sizeClass": "small",
+     "what": "grüne Grashalme",
+     "summary": "Ein paar grüne Grashalme links unten, die auf der braunen Bodenlinie stehen.",
+     "tags": {
+      "form": [
+       "long",
+       "thin"
+      ],
+      "kind": [
+       "plant",
+       "grass"
+      ],
+      "mood": [
+       "calm",
+       "cheerful"
+      ],
+      "pose": [
+       "growing"
+      ]
+     },
+     "colours": [
+      "green"
+     ],
+     "sameAs": null,
+     "extras": {}
+    }
+   ],
+   "extras": {}
+  }
+ },
+ "cutOuts": [
+  {
+   "id": "sample-elephant-0",
+   "box": [
+    120,
+    238,
+    809,
+    867
+   ],
+   "defaultRole": "actor",
+   "name": null,
+   "makesSounds": true,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 0
+  },
+  {
+   "id": "sample-elephant-1",
+   "box": [
+    752,
+    40,
+    165,
+    248
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 1
+  },
+  {
+   "id": "sample-elephant-2",
+   "box": [
+    111,
+    129,
+    154,
+    471
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 2
+  },
+  {
+   "id": "sample-elephant-3",
+   "box": [
+    351,
+    13,
+    134,
+    324
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 3
+  },
+  {
+   "id": "sample-elephant-4",
+   "box": [
+    566,
+    0,
+    257,
+    124
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 4
+  },
+  {
+   "id": "sample-elephant-5",
+   "box": [
+    88,
+    844,
+    137,
+    245
+   ],
+   "defaultRole": "movable",
+   "name": null,
+   "makesSounds": false,
+   "view": "side",
+   "headingDeg": 0,
+   "familyEdited": "",
+   "foundByAi": true,
+   "finding": 5
+  }
+ ],
+ "plates": [
+  {
+   "id": "sample-elephant-plate-0-1-2-3",
+   "removed": [
+    "sample-elephant-0",
+    "sample-elephant-1",
+    "sample-elephant-2",
+    "sample-elephant-3"
+   ]
+  }
+ ]
+}

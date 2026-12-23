@@ -1,0 +1,420 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 5,
+ "story": {
+  "id": "sample-story-voyage-de",
+  "title": "Die Fahrt an den See",
+  "language": "de",
+  "createdAt": "2026-12-23T00:00:00.000Z",
+  "updatedAt": "2026-12-23T00:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample"
+  ],
+  "sources": [
+   "sample-street",
+   "sample-boats"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": "Das Kind auf dem Rad macht sich auf eine Reise: durch die Stadt bis an den See, und dort steigt es ins Ruderboot.",
+   "ownLines": [],
+   "tone": "serious",
+   "genre": "ballad",
+   "seed": null,
+   "stageSets": [
+    "sample-set-voyage"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "kind",
+      "name": "Das Kind auf dem Rad",
+      "figure": "sample-street-9",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "bus",
+      "name": "der gelbe Bus",
+      "figure": "sample-street-8",
+      "voice": {
+       "pitch": 0.8,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "maedchen",
+      "name": "das Mädchen am Weg",
+      "figure": "sample-street-10",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "ruderer",
+      "name": "der Ruderer",
+      "figure": "sample-boats-3",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "boot",
+      "name": "das Ruderboot",
+      "figure": "sample-boats-2",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "ente",
+      "name": "die Ente",
+      "figure": "sample-boats-4",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "fade",
+        "pace": "normal",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-voyage/sample-set-voyage-0"
+      },
+      "onStage": [
+       {
+        "role": "kind",
+        "at": {
+         "x": 0.82,
+         "y": 1.0
+        },
+        "facing": "right",
+        "scale": 0.8126159554730984,
+        "figure": null
+       },
+       {
+        "role": "bus",
+        "at": {
+         "x": 0.56,
+         "y": 0.9
+        },
+        "facing": "right",
+        "scale": 0.5602968460111317,
+        "figure": null
+       },
+       {
+        "role": "maedchen",
+        "at": {
+         "x": 0.39,
+         "y": 1.0
+        },
+        "facing": "right",
+        "scale": 0.24242424242424243,
+        "figure": null
+       }
+      ],
+      "travel": {
+       "tile": {
+        "type": "screen",
+        "screen": "sample-set-voyage/sample-set-voyage-0"
+       },
+       "screens": 2,
+       "toward": "right",
+       "durationMs": 6000,
+       "travellers": [
+        "kind",
+        "bus",
+        "maedchen"
+       ],
+       "during": []
+      },
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Das Kind auf seinem Rad macht sich bereit,",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "denn bis zum See ist es noch weit.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "maedchen"
+        },
+        "text": "Mein Weg ist schwer, ich komme kaum voran.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "bus"
+        },
+        "text": "Die Straße ist voll, ich halte hier still.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "kind",
+        "to": {
+         "x": 0.55,
+         "y": 1.0
+        },
+        "durationMs": 3000
+       },
+       {
+        "type": "wait",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Da wählt das Kind den langsamen Weg",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "und hilft dem Mädchen über Stock und Steg.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "kind",
+        "to": {
+         "x": 0.95,
+         "y": 1.0
+        },
+        "durationMs": 3000
+       },
+       {
+        "type": "exit",
+        "role": "kind",
+        "toward": "right",
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "clear",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "serious",
+       "season": null
+      }
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "pan",
+       "toward": "right",
+       "durationMs": 2000
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-voyage/sample-set-voyage-1"
+      },
+      "onStage": [
+       {
+        "role": "boot",
+        "at": {
+         "x": 0.53,
+         "y": 0.89
+        },
+        "facing": "left",
+        "scale": 0.21300492610837438,
+        "figure": null
+       },
+       {
+        "role": "ruderer",
+        "at": {
+         "x": 0.52,
+         "y": 0.76
+        },
+        "facing": "right",
+        "scale": 0.14476190476190479,
+        "figure": null
+       },
+       {
+        "role": "ente",
+        "at": {
+         "x": 0.34,
+         "y": 0.91
+        },
+        "facing": "left",
+        "scale": 0.11724137931034484,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Am See wartet schon das stille Boot.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "ente"
+        },
+        "text": "Du hast dein Wort gehalten, das ist groß.",
+        "recording": null
+       },
+       {
+        "type": "enter",
+        "role": "kind",
+        "to": {
+         "x": 0.45,
+         "y": 0.92
+        },
+        "from": "left",
+        "scale": 0.9029066171923316,
+        "durationMs": 2000
+       },
+       {
+        "type": "move",
+        "role": "kind",
+        "to": {
+         "x": 0.53,
+         "y": 0.82
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "together",
+        "steps": [
+         {
+          "type": "move",
+          "role": "boot",
+          "to": {
+           "x": 0.68,
+           "y": 0.89
+          },
+          "durationMs": 4000
+         },
+         {
+          "type": "move",
+          "role": "ruderer",
+          "to": {
+           "x": 0.67,
+           "y": 0.76
+          },
+          "durationMs": 4000
+         },
+         {
+          "type": "move",
+          "role": "kind",
+          "to": {
+           "x": 0.68,
+           "y": 0.82
+          },
+          "durationMs": 4000
+         }
+        ]
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "So fährt das Kind mit Mut und klarem Sinn",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "und hält sein Wort, wo immer es auch sei: ein Held beginnt.",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "clear",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": "serious",
+       "season": null
+      }
+     }
+    ],
+    "look": {
+     "mood": "serious",
+     "season": "none"
+    },
+    "opening": {
+     "kind": "paperDissolve",
+     "pace": "slow",
+     "colour": "paper",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    },
+    "closing": {
+     "kind": "paperDissolve",
+     "pace": "slow",
+     "colour": "paper",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    }
+   }
+  },
+  "audience": "child"
+ }
+}

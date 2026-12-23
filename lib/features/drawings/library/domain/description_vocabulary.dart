@@ -6,7 +6,7 @@ import 'drawing_analysis.dart' show AnalysisLimits;
 import 'figure.dart' show PixelBox;
 
 /// A box in 0..1 of the analysed image: left [x0], top [y0], right [x1], bottom [y1] (the
-/// convention of `test/fixtures/drawings/real/expected.json`).
+/// convention of `test/fixtures/drawings/photos/expected.json`).
 final class NormRect {
   NormRect(this.x0, this.y0, this.x1, this.y1) {
     for (final v in [x0, y0, x1, y1]) {

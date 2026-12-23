@@ -5,12 +5,12 @@
 // effects-spike, T3; docs/evaluations/effects.md, "How to watch the effects"). It lives outside
 // lib/, so lib/main.dart never imports it and no release build contains it; it adds no assets. It
 // lists the generated stories of a bundle folder and plays the chosen one on the real stage
-// (`TheaterScreen`), with the figures and plates cut from the six real photos and the story's
+// (`TheaterScreen`), with the figures and plates cut from the test photos and the story's
 // requested stage effects layered over it (story overlay; for a story in format v2 or later, whose
 // stage plays its own effects, the overlay only labels the stage wishes); the effects lab (the
 // flask in the app bar) plays every effect on a demo drawing, paper or a bundle plate; the
 // lighting lab (the bulb; plan lighting-spike, docs/evaluations/lighting.md) plays the lighting
-// prototypes on the demo meadow, paper or the six real sheets; the looks lab (the palette; plan
+// prototypes on the demo meadow, paper or the test photos' sheets; the looks lab (the palette; plan
 // looks-spike, docs/evaluations/looks.md) plays round 2's looks from the draft look definitions;
 // `--dart-define=STORY_PLAYER_LIGHTS_BENCH=1` runs the lights' benchmark on the built stage (plan
 // lights-and-toolkit). Stories in format v5 play their lighting steps on the stage. "Measure all"
@@ -63,7 +63,7 @@ import 'story_player/measure_all.dart';
 import 'story_player/story_overlay.dart';
 
 /// Plays the first story whose file path contains this text at once (for checks without a tap,
-/// e.g. `room-box-c`).
+/// e.g. `kitchen-cake`).
 const _playDefine = String.fromEnvironment('STORY_PLAYER_PLAY');
 
 /// Opens the effects lab at once (`1`; also with EFFECTS_LAB_AUTO=bench or tour).

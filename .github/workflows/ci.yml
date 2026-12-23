@@ -50,7 +50,7 @@ jobs:
         id: test
         run: flutter test
       - name: Upload segmentation outlines
-        # Candidate outlines on the real test drawings (opencv_segmenter_test), to judge by eye.
+        # Candidate outlines on the test photos (opencv_segmenter_test), to judge by eye.
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

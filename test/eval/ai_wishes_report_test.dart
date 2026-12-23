@@ -5,7 +5,6 @@
 // machine.
 
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/stories/ai_wishes/ai_wishes_model.dart';
@@ -15,15 +14,15 @@ import 'ai_wishes_report.dart';
 void main() {
   test('the table counts stories per wish and names the models', () {
     final table = wishesTable({
-      'anthropic/claude-haiku-5.5@low|owl-night|write': const [
+      'anthropic/claude-haiku-5.5@low|elephant-night|write': const [
         AiWish(AiWishKind.weather, 'aurora'),
         AiWish(AiWishKind.effect, null),
       ],
-      'meta/muse-ember-1.1@low|owl-night|write': const [
+      'meta/muse-ember-1.1@low|elephant-night|write': const [
         AiWish(AiWishKind.weather, 'aurora'),
         AiWish(AiWishKind.weather, 'aurora'),
       ],
-      'test-muse-cat-hearts': const [AiWish(AiWishKind.action, 'dance')],
+      'test-muse-dog-ball': const [AiWish(AiWishKind.action, 'dance')],
     });
     final lines = table.split('\n');
     expect(lines[0], '| Kind | Word | Stories | Models |');
@@ -75,16 +74,6 @@ void main() {
           AiWish(AiWishKind.wash, 'swirl'),
         ]));
     expect(wishes['m|b|write'], isEmpty);
-  });
-
-  test('the writer-looks rounds read', () {
-    for (final round in ['round-1', 'round-2']) {
-      final json = jsonDecode(File('docs/evaluations/looks/written/$round.json')
-          .readAsStringSync());
-      final wishes = wishesFromNeeds(json as Map<String, Object?>);
-      expect(wishes, isNotEmpty, reason: round);
-      expect(wishesTable(wishes), startsWith('| Kind |'));
-    }
   });
 
   test('asked goes to JSON and back', () {

@@ -1,0 +1,780 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "pony-under-a-rainbow",
+  "latencyMs": 2886,
+  "costUsd": 0.0006081,
+  "answeredBy": "meta/muse-ember-1.1",
+  "finishReason": "stop",
+  "inputTokens": 3988,
+  "outputTokens": 1410,
+  "reasoningTokens": 59,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "drawing": {
+      "setting": "draußen auf einer grünen Wiese unter einem Regenbogen",
+      "stageSetTitle": "Regenbogen-Wiese mit Pferd",
+      "summary": "Auf einer grünen Wiese steht ein braunes Pferd unter einem großen bunten Regenbogen. Daneben winkt ein Mädchen, ein kleiner Vogel sitzt auf dem Regenbogen, und oben lachen Sonne und Wolken.",
+      "tags": {
+        "mood": [
+          "cheerful",
+          "bright",
+          "cute"
+        ],
+        "setting": [
+          "meadow",
+          "outdoors"
+        ],
+        "style": [
+          "simple",
+          "colourful",
+          "cute"
+        ],
+        "technique": [
+          "coloured_pencil",
+          "felt_pen"
+        ],
+        "theme": [
+          "animals",
+          "friendship",
+          "nature"
+        ]
+      },
+      "title": "Pferd unter dem Regenbogen"
+    },
+    "figures": [
+      {
+        "box": [
+          0.765,
+          0.0,
+          1.0,
+          0.21
+        ],
+        "colours": [
+          "yellow",
+          "orange"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "die lachende Sonne",
+        "role": "fixed",
+        "sizeClass": "huge",
+        "summary": "Eine gelbe, runde Sonne mit Strahlen und einem lächelnden Gesicht leuchtet oben rechts.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round"
+          ],
+          "glow": [
+            "golden"
+          ],
+          "kind": [
+            "sun"
+          ],
+          "light": [
+            "sun"
+          ],
+          "mood": [
+            "cheerful",
+            "bright"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "Sonne mit lächelndem Gesicht"
+      },
+      {
+        "box": [
+          0.545,
+          0.085,
+          0.745,
+          0.185
+        ],
+        "colours": [
+          "blue",
+          "white"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "Wolke oben",
+        "role": "fixed",
+        "sizeClass": "large",
+        "summary": "Eine kleine weiße Wolke mit blauen Linien schwebt oben in der Mitte.",
+        "tags": {
+          "character": [],
+          "form": [
+            "oval",
+            "irregular"
+          ],
+          "glow": [],
+          "kind": [
+            "cloud",
+            "weather"
+          ],
+          "light": [],
+          "mood": [
+            "calm",
+            "cute"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "Wolke oben"
+      },
+      {
+        "box": [
+          0.07,
+          0.155,
+          0.355,
+          0.27
+        ],
+        "colours": [
+          "blue",
+          "white"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "Wolke links",
+        "role": "fixed",
+        "sizeClass": "large",
+        "summary": "Eine längliche weiße Wolke mit blauen Linien steht links oben am Himmel.",
+        "tags": {
+          "character": [],
+          "form": [
+            "oval",
+            "irregular"
+          ],
+          "glow": [],
+          "kind": [
+            "cloud",
+            "weather"
+          ],
+          "light": [],
+          "mood": [
+            "calm",
+            "cute"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "Wolke links"
+      },
+      {
+        "box": [
+          0.355,
+          0.435,
+          0.525,
+          0.52
+        ],
+        "colours": [
+          "blue",
+          "white",
+          "orange"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "kleiner Vogel",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "Ein kleiner Vogel mit blau gestreiftem Körper und orangem Schnabel steht auf dem Regenbogen und schaut nach links.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "curious"
+          ],
+          "form": [
+            "oval",
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "bird"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "curious"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "side_left",
+        "what": "Vogel auf dem Regenbogen"
+      },
+      {
+        "box": [
+          0.0,
+          0.498,
+          0.865,
+          0.86
+        ],
+        "colours": [
+          "red",
+          "orange",
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "großer Regenbogen",
+        "role": "fixed",
+        "sizeClass": "huge",
+        "summary": "Ein großer bunter Regenbogen mit vielen Farben spannt sich als Bogen über das Pferd.",
+        "tags": {
+          "character": [],
+          "form": [
+            "curved"
+          ],
+          "glow": [
+            "changing"
+          ],
+          "kind": [
+            "rainbow",
+            "weather"
+          ],
+          "light": [
+            "rainbow"
+          ],
+          "mood": [
+            "cheerful",
+            "bright",
+            "magical"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "großer bunter Regenbogen"
+      },
+      {
+        "box": [
+          0.275,
+          0.565,
+          0.61,
+          0.83
+        ],
+        "colours": [
+          "brown",
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "Pferd",
+        "role": "actor",
+        "sizeClass": "large",
+        "summary": "Ein braunes Pferd mit gelber Mähne und gelbem Schwanz steht von der Seite unter dem Regenbogen.",
+        "tags": {
+          "character": [
+            "gentle",
+            "calm",
+            "friendly"
+          ],
+          "form": [
+            "rectangular",
+            "long"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "horse"
+          ],
+          "light": [],
+          "mood": [
+            "calm",
+            "gentle"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "side_left",
+        "what": "Pferd von der Seite"
+      },
+      {
+        "box": [
+          0.803,
+          0.595,
+          0.998,
+          0.855
+        ],
+        "colours": [
+          "purple",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "Mädchen",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "Ein Mädchen mit lila Kleid und lächelndem Gesicht steht rechts und hält in der Hand einen kleinen Ball.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "friendly",
+            "kind"
+          ],
+          "form": [
+            "triangular"
+          ],
+          "glow": [],
+          "kind": [
+            "person",
+            "girl"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "friendly"
+          ],
+          "pose": [
+            "standing",
+            "waving"
+          ]
+        },
+        "view": "front",
+        "what": "Mädchen mit Ball"
+      },
+      {
+        "box": [
+          0.802,
+          0.665,
+          0.845,
+          0.695
+        ],
+        "colours": [
+          "red",
+          "white"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "kleiner Ball",
+        "role": "movable",
+        "sizeClass": "tiny",
+        "summary": "Ein kleiner rot-weißer Ball ist in der ausgestreckten Hand des Mädchens.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "toy",
+            "ball"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful"
+          ],
+          "pose": [
+            "held"
+          ]
+        },
+        "view": "none",
+        "what": "kleiner Ball in der Hand"
+      },
+      {
+        "box": [
+          0.265,
+          0.845,
+          0.32,
+          0.925
+        ],
+        "colours": [
+          "pink",
+          "green"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "rosa Blume",
+        "role": "fixed",
+        "sizeClass": "tiny",
+        "summary": "Eine kleine rosa Blume mit grünem Stiel wächst links auf der Wiese.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "plant",
+            "flower"
+          ],
+          "light": [],
+          "mood": [
+            "cute",
+            "cheerful"
+          ],
+          "pose": [
+            "growing"
+          ]
+        },
+        "view": "front",
+        "what": "kleine rosa Blume"
+      },
+      {
+        "box": [
+          0.64,
+          0.87,
+          0.685,
+          0.945
+        ],
+        "colours": [
+          "blue",
+          "green"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "blaue Blume",
+        "role": "fixed",
+        "sizeClass": "tiny",
+        "summary": "Eine kleine blaue Blume mit grünem Stiel wächst rechts auf der Wiese.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "plant",
+            "flower"
+          ],
+          "light": [],
+          "mood": [
+            "cute",
+            "cheerful"
+          ],
+          "pose": [
+            "growing"
+          ]
+        },
+        "view": "front",
+        "what": "kleine blaue Blume"
+      }
+    ]
+  },
+  "parsed": {
+    "formatVersion": 3,
+    "model": "meta/muse-ember-1.1",
+    "costUsd": 0.0006081,
+    "language": "de",
+    "drawing": {
+      "title": "Pferd unter dem Regenbogen",
+      "summary": "Auf einer grünen Wiese steht ein braunes Pferd unter einem großen bunten Regenbogen. Daneben winkt ein Mädchen, ein kleiner Vogel sitzt auf dem Regenbogen, und oben lachen Sonne und Wolken.",
+      "tags": [
+        "style:simple",
+        "style:colourful",
+        "style:cute",
+        "mood:cheerful",
+        "mood:bright",
+        "mood:cute",
+        "theme:animals",
+        "theme:friendship",
+        "theme:nature",
+        "setting:meadow",
+        "setting:outdoors",
+        "technique:coloured_pencil",
+        "technique:felt_pen"
+      ],
+      "stageSetTitle": "Regenbogen-Wiese mit Pferd",
+      "setting": "draußen auf einer grünen Wiese unter einem Regenbogen"
+    },
+    "figures": [
+      {
+        "box": [
+          0.765,
+          0.0,
+          1.0,
+          0.21
+        ],
+        "what": "Sonne mit lächelndem Gesicht",
+        "name": "die lachende Sonne",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow",
+          "orange"
+        ],
+        "summary": "Eine gelbe, runde Sonne mit Strahlen und einem lächelnden Gesicht leuchtet oben rechts.",
+        "tags": [
+          "kind:sun",
+          "form:round",
+          "mood:cheerful",
+          "mood:bright",
+          "light:sun",
+          "glow:golden"
+        ]
+      },
+      {
+        "box": [
+          0.545,
+          0.085,
+          0.745,
+          0.185
+        ],
+        "what": "Wolke oben",
+        "name": "Wolke oben",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "blue",
+          "white"
+        ],
+        "summary": "Eine kleine weiße Wolke mit blauen Linien schwebt oben in der Mitte.",
+        "tags": [
+          "kind:cloud",
+          "kind:weather",
+          "form:oval",
+          "form:irregular",
+          "mood:calm",
+          "mood:cute"
+        ]
+      },
+      {
+        "box": [
+          0.07,
+          0.155,
+          0.355,
+          0.27
+        ],
+        "what": "Wolke links",
+        "name": "Wolke links",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "blue",
+          "white"
+        ],
+        "summary": "Eine längliche weiße Wolke mit blauen Linien steht links oben am Himmel.",
+        "tags": [
+          "kind:cloud",
+          "kind:weather",
+          "form:oval",
+          "form:irregular",
+          "mood:calm",
+          "mood:cute"
+        ]
+      },
+      {
+        "box": [
+          0.355,
+          0.435,
+          0.525,
+          0.52
+        ],
+        "what": "Vogel auf dem Regenbogen",
+        "name": "kleiner Vogel",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "small",
+        "colours": [
+          "blue",
+          "white",
+          "orange"
+        ],
+        "summary": "Ein kleiner Vogel mit blau gestreiftem Körper und orangem Schnabel steht auf dem Regenbogen und schaut nach links.",
+        "tags": [
+          "kind:animal",
+          "kind:bird",
+          "form:oval",
+          "form:round",
+          "mood:cheerful",
+          "mood:curious",
+          "character:cheerful",
+          "character:curious",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.0,
+          0.498,
+          0.865,
+          0.86
+        ],
+        "what": "großer bunter Regenbogen",
+        "name": "großer Regenbogen",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "red",
+          "orange",
+          "yellow"
+        ],
+        "summary": "Ein großer bunter Regenbogen mit vielen Farben spannt sich als Bogen über das Pferd.",
+        "tags": [
+          "kind:rainbow",
+          "kind:weather",
+          "form:curved",
+          "mood:cheerful",
+          "mood:bright",
+          "mood:magical",
+          "light:rainbow",
+          "glow:changing"
+        ]
+      },
+      {
+        "box": [
+          0.275,
+          0.565,
+          0.61,
+          0.83
+        ],
+        "what": "Pferd von der Seite",
+        "name": "Pferd",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "large",
+        "colours": [
+          "brown",
+          "yellow"
+        ],
+        "summary": "Ein braunes Pferd mit gelber Mähne und gelbem Schwanz steht von der Seite unter dem Regenbogen.",
+        "tags": [
+          "kind:animal",
+          "kind:horse",
+          "form:rectangular",
+          "form:long",
+          "mood:calm",
+          "mood:gentle",
+          "character:gentle",
+          "character:calm",
+          "character:friendly",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.803,
+          0.595,
+          0.998,
+          0.855
+        ],
+        "what": "Mädchen mit Ball",
+        "name": "Mädchen",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "purple",
+          "black"
+        ],
+        "summary": "Ein Mädchen mit lila Kleid und lächelndem Gesicht steht rechts und hält in der Hand einen kleinen Ball.",
+        "tags": [
+          "kind:person",
+          "kind:girl",
+          "form:triangular",
+          "mood:cheerful",
+          "mood:friendly",
+          "character:cheerful",
+          "character:friendly",
+          "character:kind",
+          "pose:standing",
+          "pose:waving"
+        ]
+      },
+      {
+        "box": [
+          0.802,
+          0.665,
+          0.845,
+          0.695
+        ],
+        "what": "kleiner Ball in der Hand",
+        "name": "kleiner Ball",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "red",
+          "white"
+        ],
+        "summary": "Ein kleiner rot-weißer Ball ist in der ausgestreckten Hand des Mädchens.",
+        "tags": [
+          "kind:toy",
+          "kind:ball",
+          "form:round",
+          "mood:cheerful",
+          "pose:held"
+        ]
+      },
+      {
+        "box": [
+          0.265,
+          0.845,
+          0.32,
+          0.925
+        ],
+        "what": "kleine rosa Blume",
+        "name": "rosa Blume",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "pink",
+          "green"
+        ],
+        "summary": "Eine kleine rosa Blume mit grünem Stiel wächst links auf der Wiese.",
+        "tags": [
+          "kind:plant",
+          "kind:flower",
+          "form:round",
+          "mood:cute",
+          "mood:cheerful",
+          "pose:growing"
+        ]
+      },
+      {
+        "box": [
+          0.64,
+          0.87,
+          0.685,
+          0.945
+        ],
+        "what": "kleine blaue Blume",
+        "name": "blaue Blume",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "blue",
+          "green"
+        ],
+        "summary": "Eine kleine blaue Blume mit grünem Stiel wächst rechts auf der Wiese.",
+        "tags": [
+          "kind:plant",
+          "kind:flower",
+          "form:round",
+          "mood:cute",
+          "mood:cheerful",
+          "pose:growing"
+        ]
+      }
+    ]
+  }
+}

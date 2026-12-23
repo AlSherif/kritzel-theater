@@ -1,0 +1,544 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 5,
+ "story": {
+  "id": "sample-story-spell-de",
+  "title": "Pling-Plang-Puff auf Planet Pi",
+  "language": "de",
+  "createdAt": "2026-12-23T00:00:00.000Z",
+  "updatedAt": "2026-12-23T00:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample"
+  ],
+  "sources": [
+   "sample-robots"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": "Das Alien mit den drei Augen kann zaubern. Es zaubert, und der Roboter verwandelt sich in die Rakete. Alle staunen. Dann zaubert es den Roboter wieder zurück.",
+   "ownLines": [],
+   "tone": "funny",
+   "genre": "fairyTale",
+   "seed": null,
+   "stageSets": [
+    "sample-set-robots"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "cheerful",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "roboter",
+      "name": "Roboter",
+      "figure": "sample-robots-0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "drei",
+      "name": "Alien mit drei Augen",
+      "figure": "sample-robots-2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "fuehler",
+      "name": "Alien mit Fühlern",
+      "figure": "sample-robots-1",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "hund",
+      "name": "Roboter-Hund",
+      "figure": "sample-robots-3",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "fade",
+        "pace": "normal",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-robots/sample-set-robots-0"
+      },
+      "onStage": [
+       {
+        "role": "roboter",
+        "at": {
+         "x": 0.24,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 3.0,
+        "figure": null
+       },
+       {
+        "role": "fuehler",
+        "at": {
+         "x": 0.41,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 2.497066194899012,
+        "figure": null
+       },
+       {
+        "role": "drei",
+        "at": {
+         "x": 0.56,
+         "y": 0.8
+        },
+        "facing": "left",
+        "scale": 2.6529854046881907,
+        "figure": null
+       },
+       {
+        "role": "hund",
+        "at": {
+         "x": 0.68,
+         "y": 0.8
+        },
+        "facing": "left",
+        "scale": 0.4891640866873065,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Es war einmal auf einem fremden Planeten: ein Roboter, ein Hund und ein Alien mit drei Augen.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "roboter"
+        },
+        "text": "Ich möchte einmal wie eine Rakete fliegen! Kannst du zaubern?",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "drei",
+        "durationMs": 1000
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": "drei",
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "particles",
+        "kind": "magic",
+        "from": {
+         "type": "role",
+         "role": "drei"
+        },
+        "to": {
+         "type": "role",
+         "role": "roboter"
+        },
+        "directionDeg": null,
+        "strength": "normal",
+        "spec": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hund"
+        },
+        "text": "Pling-Plang-Puff! Das Alien zaubert!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "fuehler",
+        "times": 2,
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "sunny",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {
+        "sun": "sun.bright"
+       },
+       "mood": null,
+       "season": null
+      }
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-robots/sample-set-robots-0"
+      },
+      "onStage": [
+       {
+        "role": "roboter",
+        "at": {
+         "x": 0.24,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 3.0,
+        "figure": null
+       },
+       {
+        "role": "fuehler",
+        "at": {
+         "x": 0.41,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 2.497066194899012,
+        "figure": null
+       },
+       {
+        "role": "drei",
+        "at": {
+         "x": 0.56,
+         "y": 0.8
+        },
+        "facing": "left",
+        "scale": 2.6529854046881907,
+        "figure": null
+       },
+       {
+        "role": "hund",
+        "at": {
+         "x": 0.68,
+         "y": 0.8
+        },
+        "facing": "left",
+        "scale": 0.4891640866873065,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hund"
+        },
+        "text": "Pling-Plang-Puff! Jetzt passt gut auf!",
+        "recording": null
+       },
+       {
+        "type": "spin",
+        "role": "drei",
+        "turns": 1,
+        "durationMs": 1000
+       },
+       {
+        "type": "stageEffect",
+        "kind": "sparkle",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "transform",
+        "role": "roboter",
+        "to": "sample-robots-4",
+        "look": "sparkle",
+        "durationMs": 1200
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hund"
+        },
+        "text": "Huch! Aus dem Roboter ist eine Rakete geworden!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "roboter",
+        "times": 3,
+        "durationMs": 1000
+       },
+       {
+        "type": "wiggle",
+        "role": "fuehler",
+        "durationMs": 1000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hund"
+        },
+        "text": "Alle staunen! Pling-Plang-Puff!",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "sunny",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {
+        "sun": "sun.bright"
+       },
+       "mood": null,
+       "season": null
+      }
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "crossFade",
+        "pace": "normal",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-robots/sample-set-robots-0"
+      },
+      "onStage": [
+       {
+        "role": "roboter",
+        "at": {
+         "x": 0.81,
+         "y": 0.72
+        },
+        "facing": "left",
+        "scale": 2.2186348223499923,
+        "figure": "sample-robots-4"
+       },
+       {
+        "role": "fuehler",
+        "at": {
+         "x": 0.41,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 2.497066194899012,
+        "figure": null
+       },
+       {
+        "role": "drei",
+        "at": {
+         "x": 0.56,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 2.6529854046881907,
+        "figure": null
+       },
+       {
+        "role": "hund",
+        "at": {
+         "x": 0.68,
+         "y": 0.8
+        },
+        "facing": "right",
+        "scale": 0.4891640866873065,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hund"
+        },
+        "text": "Pling-Plang-Puff! Und zurück soll er kommen!",
+        "recording": null
+       },
+       {
+        "type": "wiggle",
+        "role": "drei",
+        "durationMs": 1000
+       },
+       {
+        "type": "particles",
+        "kind": "magic",
+        "from": {
+         "type": "role",
+         "role": "drei"
+        },
+        "to": {
+         "type": "role",
+         "role": "roboter"
+        },
+        "directionDeg": null,
+        "strength": "normal",
+        "spec": null
+       },
+       {
+        "type": "transform",
+        "role": "roboter",
+        "to": "sample-robots-0",
+        "look": "sparkle",
+        "durationMs": 1200
+       },
+       {
+        "type": "move",
+        "role": "roboter",
+        "to": {
+         "x": 0.24,
+         "y": 0.8
+        },
+        "durationMs": 2000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "roboter"
+        },
+        "text": "Da bin ich wieder! Das war ein lustiger Flug im Zauber!",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "hund",
+        "times": 3,
+        "durationMs": 1000
+       },
+       {
+        "type": "bounce",
+        "role": "drei",
+        "times": 2,
+        "durationMs": 1000
+       },
+       {
+        "type": "stageEffect",
+        "kind": "rainbow",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": "rainbow.bright"
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Und wenn sie nicht gestorben sind, feiern sie noch heute fröhlich zusammen.",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "sunny",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {
+        "sun": "sun.bright",
+        "rainbow": "rainbow.bright"
+       },
+       "mood": null,
+       "season": null
+      }
+     }
+    ],
+    "look": {
+     "mood": "cheerful",
+     "season": "none"
+    },
+    "opening": {
+     "kind": "fade",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    },
+    "closing": {
+     "kind": "fade",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    }
+   }
+  },
+  "audience": "child"
+ }
+}

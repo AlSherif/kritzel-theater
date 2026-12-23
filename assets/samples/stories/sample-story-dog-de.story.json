@@ -1,0 +1,489 @@
+{
+ "format": "kritzel-theater.story",
+ "version": 5,
+ "story": {
+  "id": "sample-story-dog-de",
+  "title": "Der kleine Hund schläft ein",
+  "language": "de",
+  "createdAt": "2026-12-23T00:00:00.000Z",
+  "updatedAt": "2026-12-23T00:00:00.000Z",
+  "tags": [],
+  "marks": [
+   "sample"
+  ],
+  "sources": [
+   "sample-dog"
+  ],
+  "origin": "demo",
+  "basedOn": null,
+  "brief": {
+   "prompt": "Der kleine Hund wird müde. Wolken ziehen auf, es schneit leise, und sein Ball rollt zu ihm, bis er auf dem Teppich einschläft.",
+   "ownLines": [],
+   "tone": "calm",
+   "genre": "rhyme",
+   "seed": null,
+   "stageSets": [
+    "sample-set-dog"
+   ],
+   "figures": []
+  },
+  "content": {
+   "type": "scripted",
+   "script": {
+    "mood": "calm",
+    "style": "crayon",
+    "cast": [
+     {
+      "id": "hund",
+      "name": "Hund",
+      "figure": "sample-dog-0",
+      "voice": {
+       "pitch": 1.0,
+       "speed": 1.0
+      }
+     },
+     {
+      "id": "ball",
+      "name": "Ball",
+      "figure": "sample-dog-2",
+      "voice": {
+       "pitch": 1.25,
+       "speed": 1.0
+      }
+     }
+    ],
+    "scenes": [
+     {
+      "id": "scene_1",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1100,
+       "change": {
+        "kind": "fade",
+        "pace": "normal",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-dog/sample-set-dog-0"
+      },
+      "onStage": [
+       {
+        "role": "hund",
+        "at": {
+         "x": 0.5,
+         "y": 0.72
+        },
+        "facing": "left",
+        "scale": 1.7949412183826152,
+        "figure": null
+       },
+       {
+        "role": "ball",
+        "at": {
+         "x": 0.82,
+         "y": 0.72
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Schlaf gut, kleiner Hund, schlaf gut ein.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Der kleine Hund wird müde und klein,",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hund"
+        },
+        "text": "Ball, komm doch her, ich will bei dir sein.",
+        "recording": null
+       },
+       {
+        "type": "stageEffect",
+        "kind": "clouds",
+        "target": null,
+        "intensity": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Über ihm ziehen Wolken leise vorbei.",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "clear",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     },
+     {
+      "id": "scene_2",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "crossFade",
+        "pace": "slow",
+        "colour": "paper",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-dog/sample-set-dog-0"
+      },
+      "onStage": [
+       {
+        "role": "hund",
+        "at": {
+         "x": 0.5,
+         "y": 0.72
+        },
+        "facing": "left",
+        "scale": 1.7949412183826152,
+        "figure": null
+       },
+       {
+        "role": "ball",
+        "at": {
+         "x": 0.82,
+         "y": 0.72
+        },
+        "facing": "right",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Es schneit ganz leise, Flocke um Flocke,",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hund"
+        },
+        "text": "und der Ball rollt ohne große Socke.",
+        "recording": null
+       },
+       {
+        "type": "move",
+        "role": "ball",
+        "to": {
+         "x": 0.7,
+         "y": 0.8
+        },
+        "durationMs": 4000
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Roll, kleiner Ball, roll ganz sacht hierher,",
+        "recording": null
+       },
+       {
+        "type": "bounce",
+        "role": "ball",
+        "times": 1,
+        "durationMs": 1000
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "snowy",
+       "time": "day",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {
+        "snow": "snow.light"
+       },
+       "mood": null,
+       "season": null
+      }
+     },
+     {
+      "id": "scene_3",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "crossFade",
+        "pace": "slow",
+        "colour": "night",
+        "edge": "dreamy",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-dog/sample-set-dog-0"
+      },
+      "onStage": [
+       {
+        "role": "hund",
+        "at": {
+         "x": 0.5,
+         "y": 0.76
+        },
+        "facing": "left",
+        "scale": 1.7949412183826152,
+        "figure": null
+       },
+       {
+        "role": "ball",
+        "at": {
+         "x": 0.7,
+         "y": 0.8
+        },
+        "facing": "left",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Der Hund blinzelt zum Abend hinauf.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hund"
+        },
+        "text": "Lieber Mond, mach die Sterne auf.",
+        "recording": null
+       },
+       {
+        "type": "light",
+        "from": {
+         "type": "lightSource",
+         "kind": "moon",
+         "index": 0
+        },
+        "to": {
+         "type": "role",
+         "role": "hund"
+        },
+        "colour": "silver",
+        "strength": "soft"
+       },
+       {
+        "type": "focus",
+        "target": {
+         "type": "role",
+         "role": "hund"
+        },
+        "hint": "spotlight",
+        "strength": "normal"
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Der Mond antwortet mit hellem Schein.",
+        "recording": null
+       }
+      ],
+      "stageWish": null,
+      "look": {
+       "weather": "clear",
+       "time": "sunset",
+       "nightStrength": "normal",
+       "lightOn": null,
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {},
+       "mood": null,
+       "season": null
+      }
+     },
+     {
+      "id": "scene_4",
+      "transition": {
+       "type": "fade",
+       "durationMs": 1800,
+       "change": {
+        "kind": "crossFade",
+        "pace": "slow",
+        "colour": "night",
+        "edge": "soft",
+        "at": null,
+        "toward": null
+       }
+      },
+      "backdrop": {
+       "type": "screen",
+       "screen": "sample-set-dog/sample-set-dog-0"
+      },
+      "onStage": [
+       {
+        "role": "hund",
+        "at": {
+         "x": 0.5,
+         "y": 0.82
+        },
+        "facing": "left",
+        "scale": 1.7949412183826152,
+        "figure": null
+       },
+       {
+        "role": "ball",
+        "at": {
+         "x": 0.66,
+         "y": 0.86
+        },
+        "facing": "left",
+        "scale": 0.1,
+        "figure": null
+       }
+      ],
+      "travel": null,
+      "timeline": [
+       {
+        "type": "move",
+        "role": "ball",
+        "to": {
+         "x": 0.62,
+         "y": 0.86
+        },
+        "durationMs": 3000
+       },
+       {
+        "type": "wiggle",
+        "role": "hund",
+        "durationMs": 1000
+       },
+       {
+        "type": "figureEffect",
+        "role": "hund",
+        "kind": "rest",
+        "strength": 0.6,
+        "direction": null,
+        "durationMs": 400
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Er legt sich hin, der Ball ist nah dabei.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "role",
+         "role": "hund"
+        },
+        "text": "Ach, kleiner Hund, nun schläfst du frei.",
+        "recording": null
+       },
+       {
+        "type": "say",
+        "speaker": {
+         "type": "narrator"
+        },
+        "text": "Schlaf gut, kleiner Hund, schlaf gut ein.",
+        "recording": null
+       }
+      ],
+      "stageWish": "Ein weicher Teppich liegt unter dem Hund und dem Ball.",
+      "look": {
+       "weather": "clear",
+       "time": "moonlitNight",
+       "nightStrength": "soft",
+       "lightOn": "hund",
+       "lightSources": "auto",
+       "skyBodies": "auto",
+       "variants": {
+        "moon": "moon.full",
+        "stars": "stars.soft"
+       },
+       "mood": null,
+       "season": null
+      }
+     }
+    ],
+    "look": {
+     "mood": "calm",
+     "season": "winter"
+    },
+    "opening": {
+     "kind": "fade",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    },
+    "closing": {
+     "kind": "fade",
+     "pace": "slow",
+     "colour": "night",
+     "edge": "soft",
+     "at": null,
+     "toward": null
+    }
+   }
+  },
+  "audience": "child"
+ }
+}
