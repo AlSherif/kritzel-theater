@@ -141,4 +141,37 @@ void main() {
     expect(StoryMaking.idea.hasLibrarySwitch, isFalse);
     expect(StoryMaking.picture.hasLibrarySwitch, isTrue);
   });
+
+  test(
+      'restamping the audience drops none of the story\'s own marks (ADR-0026)',
+      () {
+    final full = [
+      SystemMark.draft,
+      for (var i = 0; i < SystemMark.maxCount - 1; i++) SystemMark('newer-$i'),
+    ];
+    final story = everyTypeStory().copyWith(marks: full);
+    final stamped = withAudience(story, StoryAudience.teen, extraRules: true);
+    expect(stamped.audience, StoryAudience.teen);
+    expect(stamped.marks.toSet(), full.toSet(),
+        reason: 'no room: the new mark gives way');
+
+    final roomy = everyTypeStory()
+        .copyWith(marks: [SystemMark.draft, const SystemMark('newer-0')]);
+    expect(
+        withAudience(roomy, StoryAudience.adult, extraRules: true)
+            .marks
+            .toSet(),
+        {
+          SystemMark.draft,
+          StoryMarks.extraAudienceRules,
+          const SystemMark('newer-0'),
+        });
+    final stamped2 = withAudience(
+        withAudience(roomy, StoryAudience.adult, extraRules: true),
+        StoryAudience.child,
+        extraRules: false);
+    expect(stamped2.marks.toSet(),
+        {SystemMark.draft, const SystemMark('newer-0')});
+    expect(stamped2.audience, StoryAudience.child);
+  });
 }

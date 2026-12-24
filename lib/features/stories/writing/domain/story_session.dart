@@ -221,19 +221,26 @@ Story draftOf(AuthoredStory authored,
 
 /// [story] marked as written under [audience]'s rules (plan audience-setting, Decision 5: a new
 /// text records the rules that made it), with the `extra-audience-rules` mark when the parent's
-/// [extraRules] were in force and without it otherwise; its other marks stay (`draft` and the
-/// new mark first, as many as fit).
+/// [extraRules] were in force and without it otherwise. Its other marks all stay (ADR-0026:
+/// nothing the story holds is dropped): on a story that already holds [SystemMark.maxCount]
+/// other marks the new mark gives way.
 Story withAudience(Story story, StoryAudience audience,
-        {required bool extraRules}) =>
-    story.copyWith(
-      audience: audience,
-      marks: _fitting([
-        if (story.marks.contains(SystemMark.draft)) SystemMark.draft,
-        if (extraRules) StoryMarks.extraAudienceRules,
-        for (final m in story.marks)
-          if (m != StoryMarks.extraAudienceRules && m != SystemMark.draft) m,
-      ]),
-    );
+    {required bool extraRules}) {
+  final others = [
+    for (final m in story.marks.toSet())
+      if (m != StoryMarks.extraAudienceRules && m != SystemMark.draft) m,
+  ];
+  final draft = story.marks.contains(SystemMark.draft);
+  final room = SystemMark.maxCount - others.length - (draft ? 1 : 0);
+  return story.copyWith(
+    audience: audience,
+    marks: [
+      if (draft) SystemMark.draft,
+      if (extraRules && room > 0) StoryMarks.extraAudienceRules,
+      ...others,
+    ],
+  );
+}
 
 /// [marks] without repeats, at most [SystemMark.maxCount] (the first ones win).
 List<SystemMark> _fitting(Iterable<SystemMark> marks) =>
