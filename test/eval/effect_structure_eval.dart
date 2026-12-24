@@ -104,7 +104,9 @@ enum EffectArm {
 
 const _settingsAsWords =
     'Words: a tint (warm, cold, neutral, golden, white, silver, blue, green, pink, purple, red, '
-    'yellow, orange, changing, colourful; give one), a shape (wash, pool, glow, beam), '
+    'yellow, orange, changing, colourful; always give one: the colour the story names, e.g. a '
+    'red warning light: red, moonlight: cold; one light effect for each light the story '
+    'names), a shape (wash, pool, glow, beam), '
     'flickering or failing (a stuttering light), harsh (a hard edge), and the source: '
     'lightsource:<a place\'s light ("lamp", "window 2") or a role>, lightsource:scene (indirect '
     'light on everything) or lightsource:sky.';
@@ -116,9 +118,11 @@ const _settingsAsPairs =
     'or scene (indirect light on everything) or sky>.';
 
 const _statesAndChanges =
-    '  States and changes: "evening", "at night", "a dark cellar" are states (time:, dark:); '
-    '"night falls", "it gets dark", "the sun sets", "the lights go out" are changes '
-    '(transition:). Weather, lights, states and the shadow area last until an "end" step, a new '
+    '  States and changes: a scene that plays "in the evening", "at night" or "in a dark '
+    'cellar" has that state (time:evening, time:night, dark:room) before its first line; '
+    '"night falls" and "it gets dark" are transition:day-to-night, "the sun sets" '
+    'transition:sunset, "the lights go out" transition:lights-out, written at the line where it '
+    'happens. Weather, lights, states and the shadow area last until an "end" step, a new '
     'one of their kind, or the scene\'s end; fall over, tilt, grow and shrink keep their pose '
     'until figure:rest. A light never makes the stage darker: darkness comes from the night, a '
     'dark room or a change to them. Anything else goes into the stageWish.';
@@ -542,8 +546,8 @@ void scoreAnswer(Tally t, Map<String, Object?> answer, EffectLabels labels,
     // A well-formed id: the first token with a ':' (or a bare category word) has an effect
     // id's form.
     final tokens = normalizeEffectWords(e.text).split(' ');
-    final token = tokens.firstWhere((w) => w.contains(':'),
-        orElse: () => tokens.first);
+    final token =
+        tokens.firstWhere((w) => w.contains(':'), orElse: () => tokens.first);
     if (EffectId(token).wellFormed &&
         (token.contains(':') || vocabulary.category(token) != null)) {
       t.add('well-formed');
@@ -596,7 +600,10 @@ void scoreAnswer(Tally t, Map<String, Object?> answer, EffectLabels labels,
       ],
     ];
     if (tints.isNotEmpty) t.add('tint given');
-    if (tints.contains(tint)) t.add('tint right');
+    // A tint of the asked one's family counts (moonlight "silver" for "cold"; round 2).
+    if (tints.any((given) => (_tintFamilies[tint] ?? {tint}).contains(given))) {
+      t.add('tint right');
+    }
   }
   if (lightsResolved.isNotEmpty) {
     t.add('stories with a light effect');
@@ -670,6 +677,13 @@ void scoreAnswer(Tally t, Map<String, Object?> answer, EffectLabels labels,
 }
 
 /// Whether the scene look words [look] name the state [steady]'s time.
+/// The tints that count for an asked one (round 2: the families the menu's words fall in).
+const _tintFamilies = {
+  'cold': {'cold', 'silver', 'blue', 'white'},
+  'warm': {'warm', 'golden', 'orange', 'yellow'},
+  'red': {'red'},
+};
+
 bool _lookNames(String look, String steady) {
   final words = look.toLowerCase();
   return switch (steady) {

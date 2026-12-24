@@ -1,1992 +1,2000 @@
 {
- "format": "kritzel-theater.looks",
- "version": 1,
- "description": "The effects (plan effects-round-2, ADR-0030): open hierarchical ids 'category[:word…]' with labels, a writer hint, German and English aliases, named settings and details. The draft for the structure rounds.",
- "categories": [
-  {
-   "id": "weather",
-   "labels": {
-    "de": "Wetter",
-    "en": "Weather"
-   },
-   "aliases": {
-    "en": [
-     "weathers"
-    ],
-    "de": [
-     "wetter"
-    ]
-   },
-   "default": "weather:clouds"
-  },
-  {
-   "id": "light",
-   "labels": {
-    "de": "Licht",
-    "en": "Light"
-   },
-   "aliases": {
-    "en": [
-     "lights",
-     "lighting"
-    ],
-    "de": [
-     "licht",
-     "lichter",
-     "beleuchtung"
-    ]
-   },
-   "default": "light"
-  },
-  {
-   "id": "transition",
-   "labels": {
-    "de": "Lichtwechsel",
-    "en": "Change of light"
-   },
-   "aliases": {
-    "en": [
-     "transitions",
-     "change"
-    ],
-    "de": [
-     "übergang",
-     "lichtwechsel"
-    ]
-   },
-   "default": "transition:day-to-night"
-  },
-  {
-   "id": "magic",
-   "labels": {
-    "de": "Zauber",
-    "en": "Magic"
-   },
-   "aliases": {
-    "en": [
-     "magical"
-    ],
-    "de": [
-     "zauber",
-     "magie"
-    ]
-   },
-   "default": "magic:sparkle"
-  },
-  {
-   "id": "figure",
-   "labels": {
-    "de": "Figur",
-    "en": "Figure"
-   },
-   "aliases": {
-    "en": [
-     "figures"
-    ],
-    "de": [
-     "figur"
-    ]
-   },
-   "default": "figure:wobble"
-  },
-  {
-   "id": "shadow",
-   "labels": {
-    "de": "Schatten",
-    "en": "Shadow"
-   },
-   "aliases": {
-    "en": [
-     "shadows"
-    ],
-    "de": [
-     "schatten"
-    ]
-   },
-   "default": "shadow:area"
-  },
-  {
-   "id": "time",
-   "labels": {
-    "de": "Tageszeit",
-    "en": "Time of day"
-   },
-   "aliases": {
-    "en": [
-     "times",
-     "daytime"
-    ],
-    "de": [
-     "tageszeit",
-     "zeit"
-    ]
-   },
-   "default": "time:day",
-   "state": true
-  },
-  {
-   "id": "dark",
-   "labels": {
-    "de": "Dunkelheit",
-    "en": "Darkness"
-   },
-   "aliases": {
-    "en": [
-     "darkness"
-    ],
-    "de": [
-     "dunkelheit",
-     "dunkel"
-    ]
-   },
-   "default": "dark:night",
-   "state": true
-  }
- ],
- "tints": [
-  {
-   "when": {
-    "glowTag": true
-   },
-   "tint": "glow"
-  },
-  {
-   "when": {
-    "preset": "light:candle"
-   },
-   "tint": "warm"
-  },
-  {
-   "when": {
-    "preset": "light:fire"
-   },
-   "tint": "warm"
-  },
-  {
-   "when": {
-    "preset": "light:sun",
-    "time": [
-     "sunrise",
-     "sunset"
-    ]
-   },
-   "tint": "orange"
-  },
-  {
-   "when": {
-    "preset": "light:sun"
-   },
-   "tint": "golden"
-  },
-  {
-   "when": {
-    "preset": "light:moon"
-   },
-   "tint": "cold"
-  },
-  {
-   "when": {
-    "preset": "light:star"
-   },
-   "tint": "cold"
-  },
-  {
-   "when": {
-    "preset": "light:magic"
-   },
-   "tint": "changing"
-  },
-  {
-   "when": {
-    "mood": [
-     "spooky"
-    ]
-   },
-   "tint": "cold"
-  },
-  {
-   "when": {
-    "mood": [
-     "serious",
-     "boring",
-     "exciting"
-    ]
-   },
-   "tint": "neutral"
-  },
-  {
-   "when": {
-    "mood": [
-     "cheerful",
-     "calm",
-     "dreamy",
-     "sadHopeful"
-    ]
-   },
-   "tint": "warm"
-  },
-  {
-   "when": {
-    "source": [
-     "scene",
-     "sky"
-    ],
-    "weather": [
-     "rainy",
-     "foggy",
-     "stormy",
-     "snowy"
-    ]
-   },
-   "tint": "cold"
-  },
-  {
-   "when": {
-    "source": [
-     "scene",
-     "sky"
-    ],
-    "time": [
-     "night",
-     "moonlitNight"
-    ]
-   },
-   "tint": "cold"
-  },
-  {
-   "when": {
-    "source": [
-     "scene",
-     "sky"
-    ],
-    "time": [
-     "darkRoom"
-    ]
-   },
-   "tint": "neutral"
-  },
-  {
-   "when": {},
-   "tint": "warm"
-  }
- ],
- "definitions": [
-  {
-   "id": "weather",
-   "axis": "effect",
-   "labels": {
-    "de": "Wetter",
-    "en": "Weather"
-   },
-   "writerHint": "Weather on the stage; name a kind (weather:rain).",
-   "aliases": {
-    "en": [],
-    "de": []
-   }
-  },
-  {
-   "id": "weather:clouds",
-   "axis": "effect",
-   "labels": {
-    "de": "Wolken",
-    "en": "Clouds"
-   },
-   "writerHint": "Clouds drift over the sky; dark ones for a gloomy or stormy sky.",
-   "aliases": {
-    "en": [
-     "clouds",
-     "cloudy",
-     "overcast",
-     "clouds gather",
-     "grey sky",
-     "gray sky"
-    ],
-    "de": [
-     "wolken",
-     "bewölkt",
-     "wolkig",
-     "dunkle wolken"
-    ]
-   },
-   "details": {
-    "dark": {
-     "variant": "clouds.storm"
+  "format": "kritzel-theater.looks",
+  "version": 1,
+  "description": "The effects (plan effects-round-2, ADR-0030): open hierarchical ids 'category[:word…]' with labels, a writer hint, German and English aliases, named settings and details. The draft for the structure rounds.",
+  "categories": [
+    {
+      "id": "weather",
+      "labels": {
+        "de": "Wetter",
+        "en": "Weather"
+      },
+      "aliases": {
+        "en": [
+          "weathers"
+        ],
+        "de": [
+          "wetter"
+        ]
+      },
+      "default": "weather:clouds"
     },
-    "grey": {
-     "variant": "clouds.plainGrey"
+    {
+      "id": "light",
+      "labels": {
+        "de": "Licht",
+        "en": "Light"
+      },
+      "aliases": {
+        "en": [
+          "lights",
+          "lighting"
+        ],
+        "de": [
+          "licht",
+          "lichter",
+          "beleuchtung"
+        ]
+      },
+      "default": "light"
     },
-    "gray": {
-     "variant": "clouds.plainGrey"
+    {
+      "id": "transition",
+      "labels": {
+        "de": "Lichtwechsel",
+        "en": "Change of light"
+      },
+      "aliases": {
+        "en": [
+          "transitions",
+          "change"
+        ],
+        "de": [
+          "übergang",
+          "lichtwechsel"
+        ]
+      },
+      "default": "transition:day-to-night"
     },
-    "fluffy": {
-     "variant": "clouds.fluffy"
+    {
+      "id": "magic",
+      "labels": {
+        "de": "Zauber",
+        "en": "Magic"
+      },
+      "aliases": {
+        "en": [
+          "magical"
+        ],
+        "de": [
+          "zauber",
+          "magie"
+        ]
+      },
+      "default": "magic:sparkle"
     },
-    "dunkel": {
-     "variant": "clouds.storm"
+    {
+      "id": "figure",
+      "labels": {
+        "de": "Figur",
+        "en": "Figure"
+      },
+      "aliases": {
+        "en": [
+          "figures"
+        ],
+        "de": [
+          "figur"
+        ]
+      },
+      "default": "figure:wobble"
     },
-    "grau": {
-     "variant": "clouds.plainGrey"
+    {
+      "id": "shadow",
+      "labels": {
+        "de": "Schatten",
+        "en": "Shadow"
+      },
+      "aliases": {
+        "en": [
+          "shadows"
+        ],
+        "de": [
+          "schatten"
+        ]
+      },
+      "default": "shadow:area"
+    },
+    {
+      "id": "time",
+      "labels": {
+        "de": "Tageszeit",
+        "en": "Time of day"
+      },
+      "aliases": {
+        "en": [
+          "times",
+          "daytime"
+        ],
+        "de": [
+          "tageszeit",
+          "zeit"
+        ]
+      },
+      "default": "time:day",
+      "state": true
+    },
+    {
+      "id": "dark",
+      "labels": {
+        "de": "Dunkelheit",
+        "en": "Darkness"
+      },
+      "aliases": {
+        "en": [
+          "darkness"
+        ],
+        "de": [
+          "dunkelheit",
+          "dunkel"
+        ]
+      },
+      "default": "dark:night",
+      "state": true
     }
-   }
-  },
-  {
-   "id": "weather:rain",
-   "axis": "effect",
-   "labels": {
-    "de": "Regen",
-    "en": "Rain"
-   },
-   "writerHint": "Rain falls; drizzle soft, downpour strong.",
-   "aliases": {
-    "en": [
-     "rain",
-     "rain starts",
-     "raining",
-     "rainy",
-     "rain falls"
-    ],
-    "de": [
-     "regen",
-     "es regnet",
-     "regnet",
-     "regnerisch"
-    ]
-   },
-   "details": {
-    "drizzle": {
-     "variant": "rain.drizzle",
-     "settings": {
-      "strength": 0.3
-     }
+  ],
+  "tints": [
+    {
+      "when": {
+        "glowTag": true
+      },
+      "tint": "glow"
     },
-    "downpour": {
-     "variant": "rain.downpour",
-     "settings": {
-      "strength": 0.9
-     }
-    },
-    "niesel": {
-     "variant": "rain.drizzle",
-     "settings": {
-      "strength": 0.3
-     }
-    },
-    "nieselregen": {
-     "variant": "rain.drizzle",
-     "settings": {
-      "strength": 0.3
-     }
-    },
-    "platzregen": {
-     "variant": "rain.downpour",
-     "settings": {
-      "strength": 0.9
-     }
-    }
-   }
-  },
-  {
-   "id": "weather:rain:drizzle",
-   "axis": "effect",
-   "labels": {
-    "de": "Nieselregen",
-    "en": "Drizzle"
-   },
-   "writerHint": "A fine soft drizzle.",
-   "aliases": {
-    "en": [
-     "drizzle",
-     "sprinkle",
-     "light rain",
-     "weather:drizzle"
-    ],
-    "de": [
-     "niesel",
-     "nieselregen",
-     "sprühregen"
-    ]
-   }
-  },
-  {
-   "id": "weather:rain:downpour",
-   "axis": "effect",
-   "labels": {
-    "de": "Platzregen",
-    "en": "Downpour"
-   },
-   "writerHint": "Heavy pouring rain (a cloudburst), no storm.",
-   "aliases": {
-    "en": [
-     "downpour",
-     "pouring rain",
-     "heavy rain",
-     "cloudburst",
-     "it pours",
-     "weather:downpour",
-     "weather:heavy-rain"
-    ],
-    "de": [
-     "platzregen",
-     "wolkenbruch",
-     "starker regen",
-     "strömender regen",
-     "es schüttet"
-    ]
-   }
-  },
-  {
-   "id": "weather:snow",
-   "axis": "effect",
-   "labels": {
-    "de": "Schnee",
-    "en": "Snow"
-   },
-   "writerHint": "Snow falls softly.",
-   "aliases": {
-    "en": [
-     "snow",
-     "snowing",
-     "snow falls",
-     "snowy"
-    ],
-    "de": [
-     "schnee",
-     "es schneit",
-     "schneit",
-     "schneefall"
-    ]
-   },
-   "details": {
-    "flurry": {
-     "variant": "snow.flurry"
-    },
-    "heavy": {
-     "variant": "snow.heavy",
-     "settings": {
-      "strength": 0.9
-     }
-    },
-    "light": {
-     "variant": "snow.light",
-     "settings": {
-      "strength": 0.3
-     }
-    },
-    "gestöber": {
-     "variant": "snow.flurry"
-    }
-   }
-  },
-  {
-   "id": "weather:snow:flurry",
-   "axis": "effect",
-   "labels": {
-    "de": "Schneegestöber",
-    "en": "Snow flurry"
-   },
-   "writerHint": "A swirling snow flurry.",
-   "aliases": {
-    "en": [
-     "flurry",
-     "snow flurry",
-     "weather:flurry"
-    ],
-    "de": [
-     "schneegestöber",
-     "gestöber"
-    ]
-   }
-  },
-  {
-   "id": "weather:wind",
-   "axis": "effect",
-   "labels": {
-    "de": "Wind",
-    "en": "Wind"
-   },
-   "writerHint": "Wind blows across the stage (side: where it blows).",
-   "aliases": {
-    "en": [
-     "wind",
-     "windy",
-     "breeze",
-     "wind blows",
-     "gust",
-     "gusts"
-    ],
-    "de": [
-     "wind",
-     "windig",
-     "brise",
-     "böe",
-     "wind weht",
-     "weht"
-    ]
-   }
-  },
-  {
-   "id": "weather:fog",
-   "axis": "effect",
-   "labels": {
-    "de": "Nebel",
-    "en": "Fog"
-   },
-   "writerHint": "Fog or mist hides the stage softly.",
-   "aliases": {
-    "en": [
-     "fog",
-     "foggy",
-     "mist",
-     "misty",
-     "haze"
-    ],
-    "de": [
-     "nebel",
-     "neblig",
-     "dunst"
-    ]
-   }
-  },
-  {
-   "id": "weather:leaves",
-   "axis": "effect",
-   "labels": {
-    "de": "Fallende Blätter",
-    "en": "Falling leaves"
-   },
-   "writerHint": "Leaves fall and drift.",
-   "aliases": {
-    "en": [
-     "leaves",
-     "falling leaves",
-     "autumn leaves"
-    ],
-    "de": [
-     "blätter",
-     "fallende blätter",
-     "laub",
-     "herbstlaub"
-    ]
-   }
-  },
-  {
-   "id": "weather:hail",
-   "axis": "effect",
-   "labels": {
-    "de": "Hagel",
-    "en": "Hail"
-   },
-   "writerHint": "Small hail pellets bounce on the ground.",
-   "aliases": {
-    "en": [
-     "hail",
-     "hailing",
-     "hailstones"
-    ],
-    "de": [
-     "hagel",
-     "es hagelt",
-     "hagelkörner"
-    ]
-   }
-  },
-  {
-   "id": "weather:thunder",
-   "axis": "effect",
-   "labels": {
-    "de": "Donner",
-    "en": "Thunder"
-   },
-   "writerHint": "A thunderclap: one or two flashes and a short shake (a burst).",
-   "aliases": {
-    "en": [
-     "thunder",
-     "thunderclap",
-     "flash of lightning",
-     "lightning flash",
-     "a lightning bolt"
-    ],
-    "de": [
-     "donner",
-     "donnerschlag",
-     "blitz",
-     "ein blitz"
-    ]
-   }
-  },
-  {
-   "id": "weather:rainbow",
-   "axis": "effect",
-   "labels": {
-    "de": "Regenbogen",
-    "en": "Rainbow"
-   },
-   "writerHint": "A rainbow across the sky.",
-   "aliases": {
-    "en": [
-     "rainbow"
-    ],
-    "de": [
-     "regenbogen"
-    ]
-   }
-  },
-  {
-   "id": "weather:storm",
-   "axis": "effect",
-   "labels": {
-    "de": "Sturm",
-    "en": "Storm"
-   },
-   "writerHint": "A storm: strong wind with dark fast clouds (a gale); name its kind for rain, snow, hail or thunder.",
-   "aliases": {
-    "en": [
-     "storm",
-     "gale",
-     "stormy",
-     "windstorm",
-     "strong wind",
-     "hurricane",
-     "tornado",
-     "weather:gale"
-    ],
-    "de": [
-     "sturm",
-     "orkan",
-     "stürmisch",
-     "sturmwind",
-     "starker wind"
-    ]
-   }
-  },
-  {
-   "id": "weather:storm:rain",
-   "axis": "effect",
-   "labels": {
-    "de": "Regensturm",
-    "en": "Rainstorm"
-   },
-   "writerHint": "A storm with driving rain.",
-   "aliases": {
-    "en": [
-     "rainstorm",
-     "rain storm",
-     "driving rain",
-     "weather:rainstorm"
-    ],
-    "de": [
-     "regensturm",
-     "sturmregen",
-     "unwetter"
-    ]
-   }
-  },
-  {
-   "id": "weather:storm:snow",
-   "axis": "effect",
-   "labels": {
-    "de": "Schneesturm",
-    "en": "Snowstorm"
-   },
-   "writerHint": "A snowstorm, a blizzard.",
-   "aliases": {
-    "en": [
-     "snowstorm",
-     "snow storm",
-     "blizzard",
-     "weather:snowstorm",
-     "weather:blizzard"
-    ],
-    "de": [
-     "schneesturm",
-     "blizzard"
-    ]
-   }
-  },
-  {
-   "id": "weather:storm:hail",
-   "axis": "effect",
-   "labels": {
-    "de": "Hagelsturm",
-    "en": "Hailstorm"
-   },
-   "writerHint": "A storm with hail.",
-   "aliases": {
-    "en": [
-     "hailstorm",
-     "hail storm",
-     "weather:hailstorm"
-    ],
-    "de": [
-     "hagelsturm",
-     "hagelunwetter"
-    ]
-   }
-  },
-  {
-   "id": "weather:storm:thunder",
-   "axis": "effect",
-   "labels": {
-    "de": "Gewitter",
-    "en": "Thunderstorm"
-   },
-   "writerHint": "A thunderstorm: rain, wind, dark clouds and lightning.",
-   "aliases": {
-    "en": [
-     "thunderstorm",
-     "thunder storm",
-     "lightning storm",
-     "lightning",
-     "weather:thunderstorm",
-     "weather:lightning-storm"
-    ],
-    "de": [
-     "gewitter",
-     "gewittersturm",
-     "blitze",
-     "unwetter mit blitzen"
-    ]
-   },
-   "details": {
-    "lightning": {
-     "settings": {
-      "lightning": "on"
-     }
-    }
-   }
-  },
-  {
-   "id": "light",
-   "axis": "effect",
-   "labels": {
-    "de": "Licht",
-    "en": "Light"
-   },
-   "writerHint": "A light that adds light (never darkens): give a tint; a preset names its source.",
-   "aliases": {
-    "en": [
-     "light",
-     "a light",
-     "glow of light",
-     "light:warm-light"
-    ],
-    "de": [
-     "licht",
-     "ein licht",
-     "schein"
-    ]
-   },
-   "settings": {
-    "source": {
-     "hint": "where it comes from: a place's light (lamp, window 2), a role, scene (indirect on everything) or sky"
-    },
-    "shape": {
-     "values": [
-      "wash",
-      "pool",
-      "glow",
-      "beam"
-     ],
-     "words": {
-      "beam": "beam",
-      "spotlight": "beam",
-      "strahl": "beam",
-      "pool": "pool",
-      "lichtkegel": "pool",
-      "glow": "glow",
-      "schimmer": "glow",
-      "wash": "wash"
-     },
-     "hint": "wash (all over), pool (a lit circle), glow (around the source), beam"
-    },
-    "tint": {
-     "values": [
-      "warm",
-      "cold",
-      "neutral",
-      "golden",
-      "white",
-      "silver",
-      "blue",
-      "green",
-      "pink",
-      "purple",
-      "red",
-      "yellow",
-      "orange",
-      "changing",
-      "colourful"
-     ],
-     "words": {
-      "cool": "cold",
-      "icy": "cold",
-      "kalt": "cold",
-      "kühl": "cold",
-      "kühles": "cold",
-      "kaltes": "cold",
-      "warmes": "warm",
-      "gold": "golden",
-      "goldenes": "golden",
-      "goldig": "golden",
-      "weiß": "white",
-      "weißes": "white",
-      "silber": "silver",
-      "silbern": "silver",
-      "silbernes": "silver",
-      "blau": "blue",
-      "blaues": "blue",
-      "grün": "green",
-      "grünes": "green",
-      "rosa": "pink",
-      "lila": "purple",
-      "violett": "purple",
-      "violet": "purple",
-      "rot": "red",
-      "rotes": "red",
-      "rote": "red",
-      "reddish": "red",
-      "rötlich": "red",
-      "gelb": "yellow",
-      "gelbes": "yellow",
-      "orangenes": "orange",
-      "bunt": "colourful",
-      "buntes": "colourful",
-      "colorful": "colourful",
-      "rainbow-coloured": "colourful",
-      "farbig": "colourful",
-      "wechselnd": "changing",
-      "schillernd": "changing"
-     },
-     "hint": "its colour: warm, cold, neutral, golden, white, silver, blue, green, pink, purple, red, yellow, orange, changing, colourful"
-    },
-    "flicker": {
-     "values": [
-      "none",
-      "soft",
-      "normal",
-      "strong",
-      "stutter"
-     ],
-     "words": {
-      "flickering": "normal",
-      "flickers": "normal",
-      "flicker": "normal",
-      "flackernd": "normal",
-      "flackert": "normal",
-      "flimmert": "soft",
-      "stutter": "stutter",
-      "stuttering": "stutter",
-      "failing": "stutter",
-      "broken": "stutter",
-      "buzzing": "stutter",
-      "kaputt": "stutter",
-      "stottert": "stutter",
-      "steady": "none",
-      "ruhig": "none"
-     },
-     "hint": "none, soft, normal, strong, stutter (a failing light)"
-    },
-    "edge": {
-     "values": [
-      "soft",
-      "hard"
-     ],
-     "words": {
-      "harsh": "hard",
-      "hard": "hard",
-      "sharp": "hard",
-      "grell": "hard",
-      "hart": "hard"
-     },
-     "hint": "soft or hard (harsh)"
-    }
-   },
-   "details": {
-    "warm": {
-     "settings": {
+    {
+      "when": {
+        "preset": "light:candle"
+      },
       "tint": "warm"
-     }
     },
-    "cold": {
-     "settings": {
+    {
+      "when": {
+        "preset": "light:fire"
+      },
+      "tint": "warm"
+    },
+    {
+      "when": {
+        "preset": "light:sun",
+        "time": [
+          "sunrise",
+          "sunset"
+        ]
+      },
+      "tint": "orange"
+    },
+    {
+      "when": {
+        "preset": "light:sun"
+      },
+      "tint": "golden"
+    },
+    {
+      "when": {
+        "preset": "light:moon"
+      },
       "tint": "cold"
-     }
+    },
+    {
+      "when": {
+        "preset": "light:star"
+      },
+      "tint": "cold"
+    },
+    {
+      "when": {
+        "preset": "light:magic"
+      },
+      "tint": "changing"
+    },
+    {
+      "when": {
+        "mood": [
+          "spooky"
+        ]
+      },
+      "tint": "cold"
+    },
+    {
+      "when": {
+        "mood": [
+          "serious",
+          "boring",
+          "exciting"
+        ]
+      },
+      "tint": "neutral"
+    },
+    {
+      "when": {
+        "mood": [
+          "cheerful",
+          "calm",
+          "dreamy",
+          "sadHopeful"
+        ]
+      },
+      "tint": "warm"
+    },
+    {
+      "when": {
+        "source": [
+          "scene",
+          "sky"
+        ],
+        "weather": [
+          "rainy",
+          "foggy",
+          "stormy",
+          "snowy"
+        ]
+      },
+      "tint": "cold"
+    },
+    {
+      "when": {
+        "source": [
+          "scene",
+          "sky"
+        ],
+        "time": [
+          "night",
+          "moonlitNight"
+        ]
+      },
+      "tint": "cold"
+    },
+    {
+      "when": {
+        "source": [
+          "scene",
+          "sky"
+        ],
+        "time": [
+          "darkRoom"
+        ]
+      },
+      "tint": "neutral"
+    },
+    {
+      "when": {},
+      "tint": "warm"
     }
-   }
-  },
-  {
-   "id": "light:warm",
-   "axis": "effect",
-   "labels": {
-    "de": "Warmes Licht",
-    "en": "Warm light"
-   },
-   "writerHint": "A warm light (light with the tint warm).",
-   "aliases": {
-    "en": [
-     "warm light",
-     "warmlight",
-     "cosy light",
-     "cozy light"
-    ],
-    "de": [
-     "warmes licht",
-     "gemütliches licht"
-    ]
-   }
-  },
-  {
-   "id": "light:candle",
-   "axis": "effect",
-   "labels": {
-    "de": "Kerzenlicht",
-    "en": "Candle light"
-   },
-   "writerHint": "The light of a candle: warm, a soft flicker.",
-   "aliases": {
-    "en": [
-     "candle",
-     "candlelight",
-     "candle light",
-     "candles"
-    ],
-    "de": [
-     "kerze",
-     "kerzen",
-     "kerzenlicht",
-     "kerzenschein"
-    ]
-   }
-  },
-  {
-   "id": "light:fire",
-   "axis": "effect",
-   "labels": {
-    "de": "Feuerschein",
-    "en": "Fire light"
-   },
-   "writerHint": "The light of a fire or a torch: warm, flickering.",
-   "aliases": {
-    "en": [
-     "fire",
-     "firelight",
-     "campfire",
-     "torch",
-     "fireplace"
-    ],
-    "de": [
-     "feuer",
-     "feuerschein",
-     "lagerfeuer",
-     "fackel",
-     "kamin"
-    ]
-   }
-  },
-  {
-   "id": "light:lamp",
-   "axis": "effect",
-   "labels": {
-    "de": "Lampenlicht",
-    "en": "Lamp light"
-   },
-   "writerHint": "The light of a lamp or lantern: warm or cold by the story.",
-   "aliases": {
-    "en": [
-     "lamp",
-     "lamplight",
-     "lantern",
-     "street lamp",
-     "torchlight",
-     "flashlight"
-    ],
-    "de": [
-     "lampe",
-     "lampenlicht",
-     "laterne",
-     "taschenlampe",
-     "straßenlaterne"
-    ]
-   }
-  },
-  {
-   "id": "light:sun",
-   "axis": "effect",
-   "labels": {
-    "de": "Sonnenlicht",
-    "en": "Sunlight"
-   },
-   "writerHint": "Sunlight: golden, at sunrise and sunset orange.",
-   "aliases": {
-    "en": [
-     "sunlight",
-     "sunshine",
-     "sunbeam",
-     "sun shines",
-     "sun comes out"
-    ],
-    "de": [
-     "sonnenlicht",
-     "sonnenschein",
-     "sonnenstrahl",
-     "die sonne scheint"
-    ]
-   }
-  },
-  {
-   "id": "light:moon",
-   "axis": "effect",
-   "labels": {
-    "de": "Mondlicht",
-    "en": "Moonlight"
-   },
-   "writerHint": "Moonlight: cold silver light.",
-   "aliases": {
-    "en": [
-     "moonlight",
-     "moonbeam",
-     "moon shines"
-    ],
-    "de": [
-     "mondlicht",
-     "mondschein",
-     "mondstrahl"
-    ]
-   }
-  },
-  {
-   "id": "light:star",
-   "axis": "effect",
-   "labels": {
-    "de": "Sternenlicht",
-    "en": "Starlight"
-   },
-   "writerHint": "Starlight: cold and faint.",
-   "aliases": {
-    "en": [
-     "starlight",
-     "starshine"
-    ],
-    "de": [
-     "sternenlicht",
-     "sternenschein"
-    ]
-   }
-  },
-  {
-   "id": "light:magic",
-   "axis": "effect",
-   "labels": {
-    "de": "Zauberlicht",
-    "en": "Magic light"
-   },
-   "writerHint": "A magical light in a colour or changing colours.",
-   "aliases": {
-    "en": [
-     "magic light",
-     "magical light",
-     "enchanted light"
-    ],
-    "de": [
-     "zauberlicht",
-     "magisches licht"
-    ]
-   }
-  },
-  {
-   "id": "light:window",
-   "axis": "effect",
-   "labels": {
-    "de": "Fensterlicht",
-    "en": "Window light"
-   },
-   "writerHint": "Light through a window.",
-   "aliases": {
-    "en": [
-     "window light",
-     "light from the window"
-    ],
-    "de": [
-     "fensterlicht",
-     "licht aus dem fenster"
-    ]
-   }
-  },
-  {
-   "id": "transition",
-   "axis": "effect",
-   "labels": {
-    "de": "Lichtwechsel",
-    "en": "Change of light"
-   },
-   "writerHint": "A change of light while the scene plays on.",
-   "aliases": {
-    "en": [],
-    "de": []
-   }
-  },
-  {
-   "id": "transition:day-to-night",
-   "axis": "effect",
-   "labels": {
-    "de": "Es wird Nacht",
-    "en": "Night falls"
-   },
-   "writerHint": "Day turns to night while the scene plays (seconds: how long).",
-   "aliases": {
-    "en": [
-     "night falls",
-     "it gets dark",
-     "getting dark",
-     "darkness falls",
-     "nightfall",
-     "night comes",
-     "day:to-night"
-    ],
-    "de": [
-     "es wird nacht",
-     "es wird dunkel",
-     "die nacht bricht herein",
-     "die nacht kommt",
-     "nacht bricht an"
-    ]
-   }
-  },
-  {
-   "id": "transition:night-to-day",
-   "axis": "effect",
-   "labels": {
-    "de": "Es wird Tag",
-    "en": "Day breaks"
-   },
-   "writerHint": "Night turns to day.",
-   "aliases": {
-    "en": [
-     "day breaks",
-     "it gets light",
-     "morning comes",
-     "the night ends",
-     "it brightens"
-    ],
-    "de": [
-     "es wird tag",
-     "es wird hell",
-     "der morgen kommt",
-     "der tag bricht an"
-    ]
-   }
-  },
-  {
-   "id": "transition:sunset",
-   "axis": "effect",
-   "labels": {
-    "de": "Sonnenuntergang",
-    "en": "Sunset"
-   },
-   "writerHint": "The sun sets: day, sunset colours, then night (transition:sunset:evening stops at the sunset colours).",
-   "aliases": {
-    "en": [
-     "the sun sets",
-     "sun sets",
-     "sunset",
-     "the sun goes down",
-     "evening comes",
-     "evening falls"
-    ],
-    "de": [
-     "die sonne geht unter",
-     "sonne geht unter",
-     "sonnenuntergang",
-     "es wird abend"
-    ]
-   }
-  },
-  {
-   "id": "transition:sunset:evening",
-   "axis": "effect",
-   "labels": {
-    "de": "Bis zum Abend",
-    "en": "Into the evening"
-   },
-   "writerHint": "The sun sets and stays at the sunset colours.",
-   "aliases": {
-    "en": [
-     "into the evening",
-     "until evening",
-     "transition:sunset-to-evening",
-     "transition:evening"
-    ],
-    "de": [
-     "bis zum abend"
-    ]
-   }
-  },
-  {
-   "id": "transition:sunrise",
-   "axis": "effect",
-   "labels": {
-    "de": "Sonnenaufgang",
-    "en": "Sunrise"
-   },
-   "writerHint": "The sun rises: night, sunrise colours, then day.",
-   "aliases": {
-    "en": [
-     "the sun rises",
-     "sun rises",
-     "sunrise",
-     "dawn breaks",
-     "the sun comes up"
-    ],
-    "de": [
-     "die sonne geht auf",
-     "sonne geht auf",
-     "sonnenaufgang",
-     "morgendämmerung"
-    ]
-   }
-  },
-  {
-   "id": "transition:lights-out",
-   "axis": "effect",
-   "labels": {
-    "de": "Licht aus",
-    "en": "Lights out"
-   },
-   "writerHint": "The lights go out: the room turns dark (an unlit room).",
-   "aliases": {
-    "en": [
-     "lights out",
-     "the lights go out",
-     "light goes out",
-     "lamp goes out",
-     "lamp goes dark",
-     "switch off the light",
-     "lights off"
-    ],
-    "de": [
-     "licht aus",
-     "das licht geht aus",
-     "lampe geht aus",
-     "licht erlischt",
-     "licht ausgeschaltet"
-    ]
-   }
-  },
-  {
-   "id": "transition:lights-on",
-   "axis": "effect",
-   "labels": {
-    "de": "Licht an",
-    "en": "Lights on"
-   },
-   "writerHint": "The lights go on: back from the dark room.",
-   "aliases": {
-    "en": [
-     "lights on",
-     "the lights go on",
-     "light goes on",
-     "switch on the light"
-    ],
-    "de": [
-     "licht an",
-     "das licht geht an",
-     "lampe geht an",
-     "licht eingeschaltet"
-    ]
-   }
-  },
-  {
-   "id": "magic",
-   "axis": "effect",
-   "labels": {
-    "de": "Zauber",
-    "en": "Magic"
-   },
-   "writerHint": "Something magical happens.",
-   "aliases": {
-    "en": [],
-    "de": []
-   }
-  },
-  {
-   "id": "magic:sparkle",
-   "axis": "effect",
-   "labels": {
-    "de": "Funkeln",
-    "en": "Sparkle"
-   },
-   "writerHint": "A sparkle burst (around who, or the stage).",
-   "aliases": {
-    "en": [
-     "sparkle",
-     "sparkles",
-     "glitter",
-     "twinkle",
-     "magic sparkle",
-     "sparkling"
-    ],
-    "de": [
-     "funkeln",
-     "glitzern",
-     "funkeln und glitzern",
-     "glitzer",
-     "sternchen"
-    ]
-   },
-   "settings": {
-    "tint": {
-     "values": [
-      "warm",
-      "cold",
-      "neutral",
-      "golden",
-      "white",
-      "silver",
-      "blue",
-      "green",
-      "pink",
-      "purple",
-      "red",
-      "yellow",
-      "orange",
-      "changing",
-      "colourful"
-     ],
-     "words": {
-      "cool": "cold",
-      "icy": "cold",
-      "kalt": "cold",
-      "kühl": "cold",
-      "kühles": "cold",
-      "kaltes": "cold",
-      "warmes": "warm",
-      "gold": "golden",
-      "goldenes": "golden",
-      "goldig": "golden",
-      "weiß": "white",
-      "weißes": "white",
-      "silber": "silver",
-      "silbern": "silver",
-      "silbernes": "silver",
-      "blau": "blue",
-      "blaues": "blue",
-      "grün": "green",
-      "grünes": "green",
-      "rosa": "pink",
-      "lila": "purple",
-      "violett": "purple",
-      "violet": "purple",
-      "rot": "red",
-      "rotes": "red",
-      "rote": "red",
-      "reddish": "red",
-      "rötlich": "red",
-      "gelb": "yellow",
-      "gelbes": "yellow",
-      "orangenes": "orange",
-      "bunt": "colourful",
-      "buntes": "colourful",
-      "colorful": "colourful",
-      "rainbow-coloured": "colourful",
-      "farbig": "colourful",
-      "wechselnd": "changing",
-      "schillernd": "changing"
-     },
-     "hint": "its colour: warm, cold, neutral, golden, white, silver, blue, green, pink, purple, red, yellow, orange, changing, colourful"
+  ],
+  "definitions": [
+    {
+      "id": "weather",
+      "axis": "effect",
+      "labels": {
+        "de": "Wetter",
+        "en": "Weather"
+      },
+      "writerHint": "Weather on the stage; name a kind (weather:rain).",
+      "aliases": {
+        "en": [],
+        "de": []
+      }
+    },
+    {
+      "id": "weather:clouds",
+      "axis": "effect",
+      "labels": {
+        "de": "Wolken",
+        "en": "Clouds"
+      },
+      "writerHint": "Clouds drift over the sky; dark ones for a gloomy or stormy sky.",
+      "aliases": {
+        "en": [
+          "clouds",
+          "cloudy",
+          "overcast",
+          "clouds gather",
+          "grey sky",
+          "gray sky"
+        ],
+        "de": [
+          "wolken",
+          "bewölkt",
+          "wolkig",
+          "dunkle wolken"
+        ]
+      },
+      "details": {
+        "dark": {
+          "variant": "clouds.storm"
+        },
+        "grey": {
+          "variant": "clouds.plainGrey"
+        },
+        "gray": {
+          "variant": "clouds.plainGrey"
+        },
+        "fluffy": {
+          "variant": "clouds.fluffy"
+        },
+        "dunkel": {
+          "variant": "clouds.storm"
+        },
+        "grau": {
+          "variant": "clouds.plainGrey"
+        }
+      }
+    },
+    {
+      "id": "weather:rain",
+      "axis": "effect",
+      "labels": {
+        "de": "Regen",
+        "en": "Rain"
+      },
+      "writerHint": "Rain falls; drizzle soft, downpour strong.",
+      "aliases": {
+        "en": [
+          "rain",
+          "rain starts",
+          "raining",
+          "rainy",
+          "rain falls"
+        ],
+        "de": [
+          "regen",
+          "es regnet",
+          "regnet",
+          "regnerisch"
+        ]
+      },
+      "details": {
+        "drizzle": {
+          "variant": "rain.drizzle",
+          "settings": {
+            "strength": 0.3
+          }
+        },
+        "downpour": {
+          "variant": "rain.downpour",
+          "settings": {
+            "strength": 0.9
+          }
+        },
+        "niesel": {
+          "variant": "rain.drizzle",
+          "settings": {
+            "strength": 0.3
+          }
+        },
+        "nieselregen": {
+          "variant": "rain.drizzle",
+          "settings": {
+            "strength": 0.3
+          }
+        },
+        "platzregen": {
+          "variant": "rain.downpour",
+          "settings": {
+            "strength": 0.9
+          }
+        }
+      }
+    },
+    {
+      "id": "weather:rain:drizzle",
+      "axis": "effect",
+      "labels": {
+        "de": "Nieselregen",
+        "en": "Drizzle"
+      },
+      "writerHint": "A fine soft drizzle.",
+      "aliases": {
+        "en": [
+          "drizzle",
+          "sprinkle",
+          "light rain",
+          "weather:drizzle"
+        ],
+        "de": [
+          "niesel",
+          "nieselregen",
+          "sprühregen"
+        ]
+      }
+    },
+    {
+      "id": "weather:rain:downpour",
+      "axis": "effect",
+      "labels": {
+        "de": "Platzregen",
+        "en": "Downpour"
+      },
+      "writerHint": "Heavy pouring rain (a cloudburst), no storm.",
+      "aliases": {
+        "en": [
+          "downpour",
+          "pouring rain",
+          "heavy rain",
+          "cloudburst",
+          "it pours",
+          "weather:downpour",
+          "weather:heavy-rain"
+        ],
+        "de": [
+          "platzregen",
+          "wolkenbruch",
+          "starker regen",
+          "strömender regen",
+          "es schüttet"
+        ]
+      }
+    },
+    {
+      "id": "weather:snow",
+      "axis": "effect",
+      "labels": {
+        "de": "Schnee",
+        "en": "Snow"
+      },
+      "writerHint": "Snow falls softly.",
+      "aliases": {
+        "en": [
+          "snow",
+          "snowing",
+          "snow falls",
+          "snowy"
+        ],
+        "de": [
+          "schnee",
+          "es schneit",
+          "schneit",
+          "schneefall"
+        ]
+      },
+      "details": {
+        "flurry": {
+          "variant": "snow.flurry"
+        },
+        "heavy": {
+          "variant": "snow.heavy",
+          "settings": {
+            "strength": 0.9
+          }
+        },
+        "light": {
+          "variant": "snow.light",
+          "settings": {
+            "strength": 0.3
+          }
+        },
+        "gestöber": {
+          "variant": "snow.flurry"
+        }
+      }
+    },
+    {
+      "id": "weather:snow:flurry",
+      "axis": "effect",
+      "labels": {
+        "de": "Schneegestöber",
+        "en": "Snow flurry"
+      },
+      "writerHint": "A swirling snow flurry.",
+      "aliases": {
+        "en": [
+          "flurry",
+          "snow flurry",
+          "weather:flurry"
+        ],
+        "de": [
+          "schneegestöber",
+          "gestöber"
+        ]
+      }
+    },
+    {
+      "id": "weather:wind",
+      "axis": "effect",
+      "labels": {
+        "de": "Wind",
+        "en": "Wind"
+      },
+      "writerHint": "Wind blows across the stage (side: where it blows).",
+      "aliases": {
+        "en": [
+          "wind",
+          "windy",
+          "breeze",
+          "wind blows",
+          "gust",
+          "gusts"
+        ],
+        "de": [
+          "wind",
+          "windig",
+          "brise",
+          "böe",
+          "wind weht",
+          "weht"
+        ]
+      }
+    },
+    {
+      "id": "weather:fog",
+      "axis": "effect",
+      "labels": {
+        "de": "Nebel",
+        "en": "Fog"
+      },
+      "writerHint": "Fog or mist hides the stage softly.",
+      "aliases": {
+        "en": [
+          "fog",
+          "foggy",
+          "mist",
+          "misty",
+          "haze"
+        ],
+        "de": [
+          "nebel",
+          "neblig",
+          "dunst"
+        ]
+      }
+    },
+    {
+      "id": "weather:leaves",
+      "axis": "effect",
+      "labels": {
+        "de": "Fallende Blätter",
+        "en": "Falling leaves"
+      },
+      "writerHint": "Leaves fall and drift.",
+      "aliases": {
+        "en": [
+          "leaves",
+          "falling leaves",
+          "autumn leaves"
+        ],
+        "de": [
+          "blätter",
+          "fallende blätter",
+          "laub",
+          "herbstlaub"
+        ]
+      }
+    },
+    {
+      "id": "weather:hail",
+      "axis": "effect",
+      "labels": {
+        "de": "Hagel",
+        "en": "Hail"
+      },
+      "writerHint": "Small hail pellets bounce on the ground.",
+      "aliases": {
+        "en": [
+          "hail",
+          "hailing",
+          "hailstones"
+        ],
+        "de": [
+          "hagel",
+          "es hagelt",
+          "hagelkörner"
+        ]
+      }
+    },
+    {
+      "id": "weather:thunder",
+      "axis": "effect",
+      "labels": {
+        "de": "Donner",
+        "en": "Thunder"
+      },
+      "writerHint": "A thunderclap: one or two flashes and a short shake (a burst).",
+      "aliases": {
+        "en": [
+          "thunder",
+          "thunderclap",
+          "flash of lightning",
+          "lightning flash",
+          "a lightning bolt"
+        ],
+        "de": [
+          "donner",
+          "donnerschlag",
+          "blitz",
+          "ein blitz"
+        ]
+      },
+      "details": {
+        "forked": {
+          "variant": "lightning.forked"
+        },
+        "sheet": {
+          "variant": "lightning.sheet"
+        }
+      }
+    },
+    {
+      "id": "weather:rainbow",
+      "axis": "effect",
+      "labels": {
+        "de": "Regenbogen",
+        "en": "Rainbow"
+      },
+      "writerHint": "A rainbow across the sky.",
+      "aliases": {
+        "en": [
+          "rainbow"
+        ],
+        "de": [
+          "regenbogen"
+        ]
+      }
+    },
+    {
+      "id": "weather:storm",
+      "axis": "effect",
+      "labels": {
+        "de": "Sturm",
+        "en": "Storm"
+      },
+      "writerHint": "A storm: strong wind with dark fast clouds (a gale); name its kind for rain, snow, hail or thunder.",
+      "aliases": {
+        "en": [
+          "storm",
+          "gale",
+          "stormy",
+          "windstorm",
+          "strong wind",
+          "hurricane",
+          "tornado",
+          "weather:gale"
+        ],
+        "de": [
+          "sturm",
+          "orkan",
+          "stürmisch",
+          "sturmwind",
+          "starker wind"
+        ]
+      }
+    },
+    {
+      "id": "weather:storm:rain",
+      "axis": "effect",
+      "labels": {
+        "de": "Regensturm",
+        "en": "Rainstorm"
+      },
+      "writerHint": "A storm with driving rain.",
+      "aliases": {
+        "en": [
+          "rainstorm",
+          "rain storm",
+          "driving rain",
+          "weather:rainstorm"
+        ],
+        "de": [
+          "regensturm",
+          "sturmregen",
+          "unwetter"
+        ]
+      }
+    },
+    {
+      "id": "weather:storm:snow",
+      "axis": "effect",
+      "labels": {
+        "de": "Schneesturm",
+        "en": "Snowstorm"
+      },
+      "writerHint": "A snowstorm, a blizzard.",
+      "aliases": {
+        "en": [
+          "snowstorm",
+          "snow storm",
+          "blizzard",
+          "weather:snowstorm",
+          "weather:blizzard"
+        ],
+        "de": [
+          "schneesturm",
+          "blizzard"
+        ]
+      }
+    },
+    {
+      "id": "weather:storm:hail",
+      "axis": "effect",
+      "labels": {
+        "de": "Hagelsturm",
+        "en": "Hailstorm"
+      },
+      "writerHint": "A storm with hail.",
+      "aliases": {
+        "en": [
+          "hailstorm",
+          "hail storm",
+          "weather:hailstorm"
+        ],
+        "de": [
+          "hagelsturm",
+          "hagelunwetter"
+        ]
+      }
+    },
+    {
+      "id": "weather:storm:thunder",
+      "axis": "effect",
+      "labels": {
+        "de": "Gewitter",
+        "en": "Thunderstorm"
+      },
+      "writerHint": "A thunderstorm: rain, wind, dark clouds and lightning.",
+      "aliases": {
+        "en": [
+          "thunderstorm",
+          "thunder storm",
+          "lightning storm",
+          "lightning",
+          "weather:thunderstorm",
+          "weather:lightning-storm"
+        ],
+        "de": [
+          "gewitter",
+          "gewittersturm",
+          "blitze",
+          "unwetter mit blitzen"
+        ]
+      },
+      "details": {
+        "lightning": {
+          "settings": {
+            "lightning": "on"
+          }
+        }
+      }
+    },
+    {
+      "id": "light",
+      "axis": "effect",
+      "labels": {
+        "de": "Licht",
+        "en": "Light"
+      },
+      "writerHint": "A light that adds light (never darkens): give a tint; a preset names its source.",
+      "aliases": {
+        "en": [
+          "light",
+          "a light",
+          "glow of light",
+          "light:warm-light"
+        ],
+        "de": [
+          "licht",
+          "ein licht",
+          "schein"
+        ]
+      },
+      "settings": {
+        "source": {
+          "hint": "where it comes from: a place's light (lamp, window 2), a role, scene (indirect on everything) or sky"
+        },
+        "shape": {
+          "values": [
+            "wash",
+            "pool",
+            "glow",
+            "beam"
+          ],
+          "words": {
+            "beam": "beam",
+            "spotlight": "beam",
+            "strahl": "beam",
+            "pool": "pool",
+            "lichtkegel": "pool",
+            "glow": "glow",
+            "schimmer": "glow",
+            "wash": "wash"
+          },
+          "hint": "wash (all over), pool (a lit circle), glow (around the source), beam"
+        },
+        "tint": {
+          "values": [
+            "warm",
+            "cold",
+            "neutral",
+            "golden",
+            "white",
+            "silver",
+            "blue",
+            "green",
+            "pink",
+            "purple",
+            "red",
+            "yellow",
+            "orange",
+            "changing",
+            "colourful"
+          ],
+          "words": {
+            "cool": "cold",
+            "icy": "cold",
+            "kalt": "cold",
+            "kühl": "cold",
+            "kühles": "cold",
+            "kaltes": "cold",
+            "warmes": "warm",
+            "gold": "golden",
+            "goldenes": "golden",
+            "goldig": "golden",
+            "weiß": "white",
+            "weißes": "white",
+            "silber": "silver",
+            "silbern": "silver",
+            "silbernes": "silver",
+            "blau": "blue",
+            "blaues": "blue",
+            "grün": "green",
+            "grünes": "green",
+            "rosa": "pink",
+            "lila": "purple",
+            "violett": "purple",
+            "violet": "purple",
+            "rot": "red",
+            "rotes": "red",
+            "rote": "red",
+            "reddish": "red",
+            "rötlich": "red",
+            "gelb": "yellow",
+            "gelbes": "yellow",
+            "orangenes": "orange",
+            "bunt": "colourful",
+            "buntes": "colourful",
+            "colorful": "colourful",
+            "rainbow-coloured": "colourful",
+            "farbig": "colourful",
+            "wechselnd": "changing",
+            "schillernd": "changing"
+          },
+          "hint": "its colour: warm, cold, neutral, golden, white, silver, blue, green, pink, purple, red, yellow, orange, changing, colourful"
+        },
+        "flicker": {
+          "values": [
+            "none",
+            "soft",
+            "normal",
+            "strong",
+            "stutter"
+          ],
+          "words": {
+            "flickering": "normal",
+            "flickers": "normal",
+            "flicker": "normal",
+            "flackernd": "normal",
+            "flackert": "normal",
+            "flimmert": "soft",
+            "stutter": "stutter",
+            "stuttering": "stutter",
+            "failing": "stutter",
+            "broken": "stutter",
+            "buzzing": "stutter",
+            "kaputt": "stutter",
+            "stottert": "stutter",
+            "steady": "none",
+            "ruhig": "none"
+          },
+          "hint": "none, soft, normal, strong, stutter (a failing light)"
+        },
+        "edge": {
+          "values": [
+            "soft",
+            "hard"
+          ],
+          "words": {
+            "harsh": "hard",
+            "hard": "hard",
+            "sharp": "hard",
+            "grell": "hard",
+            "hart": "hard"
+          },
+          "hint": "soft or hard (harsh)"
+        }
+      },
+      "details": {
+        "warm": {
+          "settings": {
+            "tint": "warm"
+          }
+        },
+        "cold": {
+          "settings": {
+            "tint": "cold"
+          }
+        }
+      }
+    },
+    {
+      "id": "light:warm",
+      "axis": "effect",
+      "labels": {
+        "de": "Warmes Licht",
+        "en": "Warm light"
+      },
+      "writerHint": "A warm light (light with the tint warm).",
+      "aliases": {
+        "en": [
+          "warm light",
+          "warmlight",
+          "cosy light",
+          "cozy light"
+        ],
+        "de": [
+          "warmes licht",
+          "gemütliches licht"
+        ]
+      }
+    },
+    {
+      "id": "light:candle",
+      "axis": "effect",
+      "labels": {
+        "de": "Kerzenlicht",
+        "en": "Candle light"
+      },
+      "writerHint": "The light of a candle: warm, a soft flicker.",
+      "aliases": {
+        "en": [
+          "candle",
+          "candlelight",
+          "candle light",
+          "candles"
+        ],
+        "de": [
+          "kerze",
+          "kerzen",
+          "kerzenlicht",
+          "kerzenschein"
+        ]
+      }
+    },
+    {
+      "id": "light:fire",
+      "axis": "effect",
+      "labels": {
+        "de": "Feuerschein",
+        "en": "Fire light"
+      },
+      "writerHint": "The light of a fire or a torch: warm, flickering.",
+      "aliases": {
+        "en": [
+          "fire",
+          "firelight",
+          "campfire",
+          "torch",
+          "fireplace"
+        ],
+        "de": [
+          "feuer",
+          "feuerschein",
+          "lagerfeuer",
+          "fackel",
+          "kamin"
+        ]
+      }
+    },
+    {
+      "id": "light:lamp",
+      "axis": "effect",
+      "labels": {
+        "de": "Lampenlicht",
+        "en": "Lamp light"
+      },
+      "writerHint": "The light of a lamp or lantern: warm or cold by the story.",
+      "aliases": {
+        "en": [
+          "lamp",
+          "lamplight",
+          "lantern",
+          "street lamp",
+          "torchlight",
+          "flashlight"
+        ],
+        "de": [
+          "lampe",
+          "lampenlicht",
+          "laterne",
+          "taschenlampe",
+          "straßenlaterne"
+        ]
+      }
+    },
+    {
+      "id": "light:sun",
+      "axis": "effect",
+      "labels": {
+        "de": "Sonnenlicht",
+        "en": "Sunlight"
+      },
+      "writerHint": "Sunlight: golden, at sunrise and sunset orange.",
+      "aliases": {
+        "en": [
+          "sunlight",
+          "sunshine",
+          "sunbeam",
+          "sun shines",
+          "sun comes out"
+        ],
+        "de": [
+          "sonnenlicht",
+          "sonnenschein",
+          "sonnenstrahl",
+          "die sonne scheint"
+        ]
+      }
+    },
+    {
+      "id": "light:moon",
+      "axis": "effect",
+      "labels": {
+        "de": "Mondlicht",
+        "en": "Moonlight"
+      },
+      "writerHint": "Moonlight: cold silver light.",
+      "aliases": {
+        "en": [
+          "moonlight",
+          "moonbeam",
+          "moon shines"
+        ],
+        "de": [
+          "mondlicht",
+          "mondschein",
+          "mondstrahl"
+        ]
+      }
+    },
+    {
+      "id": "light:star",
+      "axis": "effect",
+      "labels": {
+        "de": "Sternenlicht",
+        "en": "Starlight"
+      },
+      "writerHint": "Starlight: cold and faint.",
+      "aliases": {
+        "en": [
+          "starlight",
+          "starshine"
+        ],
+        "de": [
+          "sternenlicht",
+          "sternenschein"
+        ]
+      }
+    },
+    {
+      "id": "light:magic",
+      "axis": "effect",
+      "labels": {
+        "de": "Zauberlicht",
+        "en": "Magic light"
+      },
+      "writerHint": "A magical light in a colour or changing colours.",
+      "aliases": {
+        "en": [
+          "magic light",
+          "magical light",
+          "enchanted light"
+        ],
+        "de": [
+          "zauberlicht",
+          "magisches licht"
+        ]
+      }
+    },
+    {
+      "id": "light:window",
+      "axis": "effect",
+      "labels": {
+        "de": "Fensterlicht",
+        "en": "Window light"
+      },
+      "writerHint": "Light through a window.",
+      "aliases": {
+        "en": [
+          "window light",
+          "light from the window"
+        ],
+        "de": [
+          "fensterlicht",
+          "licht aus dem fenster"
+        ]
+      }
+    },
+    {
+      "id": "transition",
+      "axis": "effect",
+      "labels": {
+        "de": "Lichtwechsel",
+        "en": "Change of light"
+      },
+      "writerHint": "A change of light while the scene plays on.",
+      "aliases": {
+        "en": [],
+        "de": []
+      }
+    },
+    {
+      "id": "transition:day-to-night",
+      "axis": "effect",
+      "labels": {
+        "de": "Es wird Nacht",
+        "en": "Night falls"
+      },
+      "writerHint": "Day turns to night while the scene plays (seconds: how long).",
+      "aliases": {
+        "en": [
+          "night falls",
+          "it gets dark",
+          "getting dark",
+          "darkness falls",
+          "nightfall",
+          "night comes",
+          "day:to-night"
+        ],
+        "de": [
+          "es wird nacht",
+          "es wird dunkel",
+          "die nacht bricht herein",
+          "die nacht kommt",
+          "nacht bricht an"
+        ]
+      }
+    },
+    {
+      "id": "transition:night-to-day",
+      "axis": "effect",
+      "labels": {
+        "de": "Es wird Tag",
+        "en": "Day breaks"
+      },
+      "writerHint": "Night turns to day.",
+      "aliases": {
+        "en": [
+          "day breaks",
+          "it gets light",
+          "morning comes",
+          "the night ends",
+          "it brightens"
+        ],
+        "de": [
+          "es wird tag",
+          "es wird hell",
+          "der morgen kommt",
+          "der tag bricht an"
+        ]
+      }
+    },
+    {
+      "id": "transition:sunset",
+      "axis": "effect",
+      "labels": {
+        "de": "Sonnenuntergang",
+        "en": "Sunset"
+      },
+      "writerHint": "The sun sets: day, sunset colours, then night (transition:sunset:evening stops at the sunset colours).",
+      "aliases": {
+        "en": [
+          "the sun sets",
+          "sun sets",
+          "sunset",
+          "the sun goes down",
+          "evening comes",
+          "evening falls"
+        ],
+        "de": [
+          "die sonne geht unter",
+          "sonne geht unter",
+          "sonnenuntergang",
+          "es wird abend"
+        ]
+      }
+    },
+    {
+      "id": "transition:sunset:evening",
+      "axis": "effect",
+      "labels": {
+        "de": "Bis zum Abend",
+        "en": "Into the evening"
+      },
+      "writerHint": "The sun sets and stays at the sunset colours.",
+      "aliases": {
+        "en": [
+          "into the evening",
+          "until evening",
+          "transition:sunset-to-evening",
+          "transition:evening"
+        ],
+        "de": [
+          "bis zum abend"
+        ]
+      }
+    },
+    {
+      "id": "transition:sunrise",
+      "axis": "effect",
+      "labels": {
+        "de": "Sonnenaufgang",
+        "en": "Sunrise"
+      },
+      "writerHint": "The sun rises: night, sunrise colours, then day.",
+      "aliases": {
+        "en": [
+          "the sun rises",
+          "sun rises",
+          "sunrise",
+          "dawn breaks",
+          "the sun comes up"
+        ],
+        "de": [
+          "die sonne geht auf",
+          "sonne geht auf",
+          "sonnenaufgang",
+          "morgendämmerung"
+        ]
+      }
+    },
+    {
+      "id": "transition:lights-out",
+      "axis": "effect",
+      "labels": {
+        "de": "Licht aus",
+        "en": "Lights out"
+      },
+      "writerHint": "The lights go out: the room turns dark (an unlit room).",
+      "aliases": {
+        "en": [
+          "lights out",
+          "the lights go out",
+          "light goes out",
+          "lamp goes out",
+          "lamp goes dark",
+          "switch off the light",
+          "lights off"
+        ],
+        "de": [
+          "licht aus",
+          "das licht geht aus",
+          "lampe geht aus",
+          "licht erlischt",
+          "licht ausgeschaltet"
+        ]
+      }
+    },
+    {
+      "id": "transition:lights-on",
+      "axis": "effect",
+      "labels": {
+        "de": "Licht an",
+        "en": "Lights on"
+      },
+      "writerHint": "The lights go on: back from the dark room.",
+      "aliases": {
+        "en": [
+          "lights on",
+          "the lights go on",
+          "light goes on",
+          "switch on the light"
+        ],
+        "de": [
+          "licht an",
+          "das licht geht an",
+          "lampe geht an",
+          "licht eingeschaltet"
+        ]
+      }
+    },
+    {
+      "id": "magic",
+      "axis": "effect",
+      "labels": {
+        "de": "Zauber",
+        "en": "Magic"
+      },
+      "writerHint": "Something magical happens.",
+      "aliases": {
+        "en": [],
+        "de": []
+      },
+      "settings": {
+        "tint": {
+          "values": [
+            "warm",
+            "cold",
+            "neutral",
+            "golden",
+            "white",
+            "silver",
+            "blue",
+            "green",
+            "pink",
+            "purple",
+            "red",
+            "yellow",
+            "orange",
+            "changing",
+            "colourful"
+          ],
+          "words": {
+            "cool": "cold",
+            "icy": "cold",
+            "kalt": "cold",
+            "kühl": "cold",
+            "kühles": "cold",
+            "kaltes": "cold",
+            "warmes": "warm",
+            "gold": "golden",
+            "goldenes": "golden",
+            "goldig": "golden",
+            "weiß": "white",
+            "weißes": "white",
+            "silber": "silver",
+            "silbern": "silver",
+            "silbernes": "silver",
+            "blau": "blue",
+            "blaues": "blue",
+            "grün": "green",
+            "grünes": "green",
+            "rosa": "pink",
+            "lila": "purple",
+            "violett": "purple",
+            "violet": "purple",
+            "rot": "red",
+            "rotes": "red",
+            "rote": "red",
+            "reddish": "red",
+            "rötlich": "red",
+            "gelb": "yellow",
+            "gelbes": "yellow",
+            "orangenes": "orange",
+            "bunt": "colourful",
+            "buntes": "colourful",
+            "colorful": "colourful",
+            "rainbow-coloured": "colourful",
+            "farbig": "colourful",
+            "wechselnd": "changing",
+            "schillernd": "changing"
+          },
+          "hint": "its colour: warm, cold, neutral, golden, white, silver, blue, green, pink, purple, red, yellow, orange, changing, colourful"
+        }
+      }
+    },
+    {
+      "id": "magic:sparkle",
+      "axis": "effect",
+      "labels": {
+        "de": "Funkeln",
+        "en": "Sparkle"
+      },
+      "writerHint": "A sparkle burst (around who, or the stage).",
+      "aliases": {
+        "en": [
+          "sparkle",
+          "sparkles",
+          "glitter",
+          "twinkle",
+          "magic sparkle",
+          "sparkling"
+        ],
+        "de": [
+          "funkeln",
+          "glitzern",
+          "funkeln und glitzern",
+          "glitzer",
+          "sternchen"
+        ]
+      }
+    },
+    {
+      "id": "magic:hearts",
+      "axis": "effect",
+      "labels": {
+        "de": "Herzen",
+        "en": "Hearts"
+      },
+      "writerHint": "Little hearts float up.",
+      "aliases": {
+        "en": [
+          "hearts",
+          "love hearts"
+        ],
+        "de": [
+          "herzen",
+          "herzchen"
+        ]
+      }
+    },
+    {
+      "id": "magic:fireflies",
+      "axis": "effect",
+      "labels": {
+        "de": "Glühwürmchen",
+        "en": "Fireflies"
+      },
+      "writerHint": "Fireflies glow and drift.",
+      "aliases": {
+        "en": [
+          "fireflies",
+          "glow-worms"
+        ],
+        "de": [
+          "glühwürmchen",
+          "leuchtkäfer"
+        ]
+      }
+    },
+    {
+      "id": "magic:confetti",
+      "axis": "effect",
+      "labels": {
+        "de": "Konfetti",
+        "en": "Confetti"
+      },
+      "writerHint": "Confetti bursts and falls.",
+      "aliases": {
+        "en": [
+          "confetti",
+          "party confetti"
+        ],
+        "de": [
+          "konfetti"
+        ]
+      }
+    },
+    {
+      "id": "magic:rising-stars",
+      "axis": "effect",
+      "labels": {
+        "de": "Aufsteigende Sterne",
+        "en": "Rising stars"
+      },
+      "writerHint": "Little stars rise and fade.",
+      "aliases": {
+        "en": [
+          "rising stars",
+          "stars rise",
+          "little stars"
+        ],
+        "de": [
+          "aufsteigende sterne",
+          "sterne steigen auf"
+        ]
+      }
+    },
+    {
+      "id": "figure",
+      "axis": "effect",
+      "labels": {
+        "de": "Figur",
+        "en": "Figure"
+      },
+      "writerHint": "An effect on a role.",
+      "aliases": {
+        "en": [],
+        "de": []
+      },
+      "on": "figure"
+    },
+    {
+      "id": "figure:bow",
+      "axis": "effect",
+      "labels": {
+        "de": "Verbeugung",
+        "en": "Bow"
+      },
+      "writerHint": "A bow.",
+      "aliases": {
+        "en": [
+          "bow",
+          "bows",
+          "takes a bow"
+        ],
+        "de": [
+          "verbeugt sich",
+          "verbeugung"
+        ]
+      },
+      "on": "figure"
+    },
+    {
+      "id": "figure:stretch",
+      "axis": "effect",
+      "labels": {
+        "de": "Strecken",
+        "en": "Stretch"
+      },
+      "writerHint": "Stretches up (after sleeping).",
+      "aliases": {
+        "en": [
+          "stretch",
+          "stretches",
+          "wakes up"
+        ],
+        "de": [
+          "streckt sich",
+          "wacht auf"
+        ]
+      },
+      "on": "figure"
+    },
+    {
+      "id": "figure:squash",
+      "axis": "effect",
+      "labels": {
+        "de": "Stauchen",
+        "en": "Squash"
+      },
+      "writerHint": "Squashes down and springs back.",
+      "aliases": {
+        "en": [
+          "squash",
+          "squashes"
+        ],
+        "de": [
+          "staucht sich"
+        ]
+      },
+      "on": "figure"
+    },
+    {
+      "id": "figure:tilt",
+      "axis": "effect",
+      "labels": {
+        "de": "Neigen",
+        "en": "Tilt"
+      },
+      "writerHint": "Tilts and keeps the pose until rest.",
+      "aliases": {
+        "en": [
+          "tilt",
+          "tilts",
+          "leans"
+        ],
+        "de": [
+          "neigt sich"
+        ]
+      },
+      "on": "figure"
+    },
+    {
+      "id": "figure:shake",
+      "axis": "effect",
+      "labels": {
+        "de": "Zittern",
+        "en": "Shake"
+      },
+      "writerHint": "Shakes (cold, fear, laughter).",
+      "aliases": {
+        "en": [
+          "shake",
+          "shakes",
+          "trembles",
+          "shivers"
+        ],
+        "de": [
+          "zittert",
+          "schüttelt sich",
+          "bebt"
+        ]
+      },
+      "on": "figure"
+    },
+    {
+      "id": "figure:wobble",
+      "axis": "effect",
+      "labels": {
+        "de": "Wackeln",
+        "en": "Wobble"
+      },
+      "writerHint": "Wobbles.",
+      "aliases": {
+        "en": [
+          "wobble",
+          "wobbles",
+          "wiggle",
+          "wiggles"
+        ],
+        "de": [
+          "wackelt"
+        ]
+      },
+      "on": "figure"
+    },
+    {
+      "id": "figure:hop",
+      "axis": "effect",
+      "labels": {
+        "de": "Hüpfer",
+        "en": "Hop"
+      },
+      "writerHint": "A small hop.",
+      "aliases": {
+        "en": [
+          "hop",
+          "hops"
+        ],
+        "de": [
+          "hüpft"
+        ]
+      },
+      "on": "figure"
+    },
+    {
+      "id": "figure:fall-over",
+      "axis": "effect",
+      "labels": {
+        "de": "Umfallen",
+        "en": "Fall over"
+      },
+      "writerHint": "Falls over and lies until rest.",
+      "aliases": {
+        "en": [
+          "fall over",
+          "falls over",
+          "faints",
+          "tumbles"
+        ],
+        "de": [
+          "fällt um",
+          "kippt um"
+        ]
+      },
+      "on": "figure"
+    },
+    {
+      "id": "figure:grow",
+      "axis": "effect",
+      "labels": {
+        "de": "Wachsen",
+        "en": "Grow"
+      },
+      "writerHint": "Grows and stays big until rest.",
+      "aliases": {
+        "en": [
+          "grow",
+          "grows"
+        ],
+        "de": [
+          "wächst"
+        ]
+      },
+      "on": "figure"
+    },
+    {
+      "id": "figure:shrink",
+      "axis": "effect",
+      "labels": {
+        "de": "Schrumpfen",
+        "en": "Shrink"
+      },
+      "writerHint": "Shrinks and stays small until rest.",
+      "aliases": {
+        "en": [
+          "shrink",
+          "shrinks"
+        ],
+        "de": [
+          "schrumpft"
+        ]
+      },
+      "on": "figure"
+    },
+    {
+      "id": "figure:rest",
+      "axis": "effect",
+      "labels": {
+        "de": "Ruhe",
+        "en": "Rest"
+      },
+      "writerHint": "Back to rest.",
+      "aliases": {
+        "en": [
+          "rest",
+          "gets up",
+          "stands up"
+        ],
+        "de": [
+          "steht auf",
+          "ruhe"
+        ]
+      },
+      "on": "figure"
+    },
+    {
+      "id": "figure:float",
+      "axis": "effect",
+      "labels": {
+        "de": "Schweben",
+        "en": "Float"
+      },
+      "writerHint": "Floats in the air, bobbing (figure:float:away drifts out).",
+      "aliases": {
+        "en": [
+          "float",
+          "floats",
+          "hovers",
+          "levitates"
+        ],
+        "de": [
+          "schwebt",
+          "schweben"
+        ]
+      },
+      "on": "figure"
+    },
+    {
+      "id": "figure:float:away",
+      "axis": "effect",
+      "labels": {
+        "de": "Wegschweben",
+        "en": "Float away"
+      },
+      "writerHint": "Floats up and drifts out of the stage.",
+      "aliases": {
+        "en": [
+          "floats away",
+          "drifts away",
+          "figure:float-away"
+        ],
+        "de": [
+          "schwebt davon",
+          "schwebt weg"
+        ]
+      },
+      "on": "figure"
+    },
+    {
+      "id": "shadow",
+      "axis": "effect",
+      "labels": {
+        "de": "Schatten",
+        "en": "Shadow"
+      },
+      "writerHint": "A shadow on the stage.",
+      "aliases": {
+        "en": [],
+        "de": []
+      }
+    },
+    {
+      "id": "shadow:area",
+      "axis": "effect",
+      "labels": {
+        "de": "Schattenfläche",
+        "en": "Shadow area"
+      },
+      "writerHint": "A darkened area around who, at x and y, or on the ground, the sky or the stage.",
+      "aliases": {
+        "en": [
+          "shadow",
+          "shadows",
+          "dark area",
+          "shade"
+        ],
+        "de": [
+          "schatten",
+          "schattenfläche",
+          "schattig"
+        ]
+      },
+      "settings": {
+        "region": {
+          "values": [
+            "ground",
+            "sky",
+            "stage"
+          ],
+          "words": {
+            "ground": "ground",
+            "boden": "ground",
+            "floor": "ground",
+            "sky": "sky",
+            "himmel": "sky",
+            "stage": "stage",
+            "bühne": "stage",
+            "wall": "stage",
+            "wand": "stage"
+          },
+          "hint": "ground, sky or stage"
+        }
+      }
+    },
+    {
+      "id": "time:day",
+      "axis": "effect",
+      "labels": {
+        "de": "Tag",
+        "en": "Day"
+      },
+      "writerHint": "A steady state: the scene looks like this (day) from its start or from here.",
+      "aliases": {
+        "en": [
+          "day",
+          "daytime",
+          "daylight",
+          "by day",
+          "sunny day"
+        ],
+        "de": [
+          "tag",
+          "tageslicht",
+          "am tag",
+          "tagsüber"
+        ]
+      },
+      "state": "day"
+    },
+    {
+      "id": "time:morning",
+      "axis": "effect",
+      "labels": {
+        "de": "Morgen",
+        "en": "Morning"
+      },
+      "writerHint": "A steady state: the scene looks like this (morning) from its start or from here.",
+      "aliases": {
+        "en": [
+          "morning",
+          "dawn",
+          "early morning",
+          "time:sunrise"
+        ],
+        "de": [
+          "morgen",
+          "morgens",
+          "früh am morgen",
+          "morgendämmerung"
+        ]
+      },
+      "state": "sunrise"
+    },
+    {
+      "id": "time:evening",
+      "axis": "effect",
+      "labels": {
+        "de": "Abend",
+        "en": "Evening"
+      },
+      "writerHint": "A steady state: the scene looks like this (evening) from its start or from here.",
+      "aliases": {
+        "en": [
+          "evening",
+          "dusk",
+          "twilight",
+          "time:sunset",
+          "sunset light",
+          "half-light"
+        ],
+        "de": [
+          "abend",
+          "abends",
+          "abenddämmerung",
+          "dämmerung",
+          "abendlicht"
+        ]
+      },
+      "state": "sunset"
+    },
+    {
+      "id": "time:night",
+      "axis": "effect",
+      "labels": {
+        "de": "Nacht",
+        "en": "Night"
+      },
+      "writerHint": "A steady state: the scene looks like this (night) from its start or from here.",
+      "aliases": {
+        "en": [
+          "night",
+          "at night",
+          "nighttime",
+          "night-time"
+        ],
+        "de": [
+          "nacht",
+          "nachts",
+          "in der nacht"
+        ]
+      },
+      "state": "night"
+    },
+    {
+      "id": "time:moonlit-night",
+      "axis": "effect",
+      "labels": {
+        "de": "Mondnacht",
+        "en": "Moonlit night"
+      },
+      "writerHint": "A steady state: the scene looks like this (moonlit night) from its start or from here.",
+      "aliases": {
+        "en": [
+          "moonlit night",
+          "moonlit",
+          "under the moon",
+          "time:moonlight"
+        ],
+        "de": [
+          "mondnacht",
+          "mondhelle nacht",
+          "im mondschein"
+        ]
+      },
+      "state": "moonlitNight"
+    },
+    {
+      "id": "dark:night",
+      "axis": "effect",
+      "labels": {
+        "de": "Dunkle Nacht",
+        "en": "Dark night"
+      },
+      "writerHint": "A steady state: the scene looks like this (dark night) from its start or from here.",
+      "aliases": {
+        "en": [
+          "dark night",
+          "darkness of night"
+        ],
+        "de": [
+          "dunkle nacht",
+          "finstere nacht"
+        ]
+      },
+      "state": "night"
+    },
+    {
+      "id": "dark:room",
+      "axis": "effect",
+      "labels": {
+        "de": "Dunkles Zimmer",
+        "en": "Dark room"
+      },
+      "writerHint": "A steady state: the scene looks like this (dark room) from its start or from here.",
+      "aliases": {
+        "en": [
+          "dark room",
+          "unlit room",
+          "dark cellar",
+          "cellar",
+          "basement",
+          "cave",
+          "dark cave",
+          "dark attic",
+          "dark inside",
+          "pitch dark",
+          "in the dark"
+        ],
+        "de": [
+          "dunkles zimmer",
+          "dunkler raum",
+          "keller",
+          "dunkler keller",
+          "höhle",
+          "dunkle höhle",
+          "dachboden",
+          "stockdunkel",
+          "im dunkeln"
+        ]
+      },
+      "state": "darkRoom"
     }
-   }
-  },
-  {
-   "id": "magic:hearts",
-   "axis": "effect",
-   "labels": {
-    "de": "Herzen",
-    "en": "Hearts"
-   },
-   "writerHint": "Little hearts float up.",
-   "aliases": {
-    "en": [
-     "hearts",
-     "love hearts"
-    ],
-    "de": [
-     "herzen",
-     "herzchen"
-    ]
-   }
-  },
-  {
-   "id": "magic:fireflies",
-   "axis": "effect",
-   "labels": {
-    "de": "Glühwürmchen",
-    "en": "Fireflies"
-   },
-   "writerHint": "Fireflies glow and drift.",
-   "aliases": {
-    "en": [
-     "fireflies",
-     "glow-worms"
-    ],
-    "de": [
-     "glühwürmchen",
-     "leuchtkäfer"
-    ]
-   }
-  },
-  {
-   "id": "magic:confetti",
-   "axis": "effect",
-   "labels": {
-    "de": "Konfetti",
-    "en": "Confetti"
-   },
-   "writerHint": "Confetti bursts and falls.",
-   "aliases": {
-    "en": [
-     "confetti",
-     "party confetti"
-    ],
-    "de": [
-     "konfetti"
-    ]
-   }
-  },
-  {
-   "id": "magic:rising-stars",
-   "axis": "effect",
-   "labels": {
-    "de": "Aufsteigende Sterne",
-    "en": "Rising stars"
-   },
-   "writerHint": "Little stars rise and fade.",
-   "aliases": {
-    "en": [
-     "rising stars",
-     "stars rise",
-     "little stars"
-    ],
-    "de": [
-     "aufsteigende sterne",
-     "sterne steigen auf"
-    ]
-   }
-  },
-  {
-   "id": "figure",
-   "axis": "effect",
-   "labels": {
-    "de": "Figur",
-    "en": "Figure"
-   },
-   "writerHint": "An effect on a role.",
-   "aliases": {
-    "en": [],
-    "de": []
-   },
-   "on": "figure"
-  },
-  {
-   "id": "figure:bow",
-   "axis": "effect",
-   "labels": {
-    "de": "Verbeugung",
-    "en": "Bow"
-   },
-   "writerHint": "A bow.",
-   "aliases": {
-    "en": [
-     "bow",
-     "bows",
-     "takes a bow"
-    ],
-    "de": [
-     "verbeugt sich",
-     "verbeugung"
-    ]
-   },
-   "on": "figure"
-  },
-  {
-   "id": "figure:stretch",
-   "axis": "effect",
-   "labels": {
-    "de": "Strecken",
-    "en": "Stretch"
-   },
-   "writerHint": "Stretches up (after sleeping).",
-   "aliases": {
-    "en": [
-     "stretch",
-     "stretches",
-     "wakes up"
-    ],
-    "de": [
-     "streckt sich",
-     "wacht auf"
-    ]
-   },
-   "on": "figure"
-  },
-  {
-   "id": "figure:squash",
-   "axis": "effect",
-   "labels": {
-    "de": "Stauchen",
-    "en": "Squash"
-   },
-   "writerHint": "Squashes down and springs back.",
-   "aliases": {
-    "en": [
-     "squash",
-     "squashes"
-    ],
-    "de": [
-     "staucht sich"
-    ]
-   },
-   "on": "figure"
-  },
-  {
-   "id": "figure:tilt",
-   "axis": "effect",
-   "labels": {
-    "de": "Neigen",
-    "en": "Tilt"
-   },
-   "writerHint": "Tilts and keeps the pose until rest.",
-   "aliases": {
-    "en": [
-     "tilt",
-     "tilts",
-     "leans"
-    ],
-    "de": [
-     "neigt sich"
-    ]
-   },
-   "on": "figure"
-  },
-  {
-   "id": "figure:shake",
-   "axis": "effect",
-   "labels": {
-    "de": "Zittern",
-    "en": "Shake"
-   },
-   "writerHint": "Shakes (cold, fear, laughter).",
-   "aliases": {
-    "en": [
-     "shake",
-     "shakes",
-     "trembles",
-     "shivers"
-    ],
-    "de": [
-     "zittert",
-     "schüttelt sich",
-     "bebt"
-    ]
-   },
-   "on": "figure"
-  },
-  {
-   "id": "figure:wobble",
-   "axis": "effect",
-   "labels": {
-    "de": "Wackeln",
-    "en": "Wobble"
-   },
-   "writerHint": "Wobbles.",
-   "aliases": {
-    "en": [
-     "wobble",
-     "wobbles",
-     "wiggle",
-     "wiggles"
-    ],
-    "de": [
-     "wackelt"
-    ]
-   },
-   "on": "figure"
-  },
-  {
-   "id": "figure:hop",
-   "axis": "effect",
-   "labels": {
-    "de": "Hüpfer",
-    "en": "Hop"
-   },
-   "writerHint": "A small hop.",
-   "aliases": {
-    "en": [
-     "hop",
-     "hops"
-    ],
-    "de": [
-     "hüpft"
-    ]
-   },
-   "on": "figure"
-  },
-  {
-   "id": "figure:fall-over",
-   "axis": "effect",
-   "labels": {
-    "de": "Umfallen",
-    "en": "Fall over"
-   },
-   "writerHint": "Falls over and lies until rest.",
-   "aliases": {
-    "en": [
-     "fall over",
-     "falls over",
-     "faints",
-     "tumbles"
-    ],
-    "de": [
-     "fällt um",
-     "kippt um"
-    ]
-   },
-   "on": "figure"
-  },
-  {
-   "id": "figure:grow",
-   "axis": "effect",
-   "labels": {
-    "de": "Wachsen",
-    "en": "Grow"
-   },
-   "writerHint": "Grows and stays big until rest.",
-   "aliases": {
-    "en": [
-     "grow",
-     "grows"
-    ],
-    "de": [
-     "wächst"
-    ]
-   },
-   "on": "figure"
-  },
-  {
-   "id": "figure:shrink",
-   "axis": "effect",
-   "labels": {
-    "de": "Schrumpfen",
-    "en": "Shrink"
-   },
-   "writerHint": "Shrinks and stays small until rest.",
-   "aliases": {
-    "en": [
-     "shrink",
-     "shrinks"
-    ],
-    "de": [
-     "schrumpft"
-    ]
-   },
-   "on": "figure"
-  },
-  {
-   "id": "figure:rest",
-   "axis": "effect",
-   "labels": {
-    "de": "Ruhe",
-    "en": "Rest"
-   },
-   "writerHint": "Back to rest.",
-   "aliases": {
-    "en": [
-     "rest",
-     "gets up",
-     "stands up"
-    ],
-    "de": [
-     "steht auf",
-     "ruhe"
-    ]
-   },
-   "on": "figure"
-  },
-  {
-   "id": "figure:float",
-   "axis": "effect",
-   "labels": {
-    "de": "Schweben",
-    "en": "Float"
-   },
-   "writerHint": "Floats in the air, bobbing (figure:float:away drifts out).",
-   "aliases": {
-    "en": [
-     "float",
-     "floats",
-     "hovers",
-     "levitates"
-    ],
-    "de": [
-     "schwebt",
-     "schweben"
-    ]
-   },
-   "on": "figure"
-  },
-  {
-   "id": "figure:float:away",
-   "axis": "effect",
-   "labels": {
-    "de": "Wegschweben",
-    "en": "Float away"
-   },
-   "writerHint": "Floats up and drifts out of the stage.",
-   "aliases": {
-    "en": [
-     "floats away",
-     "drifts away",
-     "figure:float-away"
-    ],
-    "de": [
-     "schwebt davon",
-     "schwebt weg"
-    ]
-   },
-   "on": "figure"
-  },
-  {
-   "id": "shadow",
-   "axis": "effect",
-   "labels": {
-    "de": "Schatten",
-    "en": "Shadow"
-   },
-   "writerHint": "A shadow on the stage.",
-   "aliases": {
-    "en": [],
-    "de": []
-   }
-  },
-  {
-   "id": "shadow:area",
-   "axis": "effect",
-   "labels": {
-    "de": "Schattenfläche",
-    "en": "Shadow area"
-   },
-   "writerHint": "A darkened area around who, at x and y, or on the ground, the sky or the stage.",
-   "aliases": {
-    "en": [
-     "shadow",
-     "shadows",
-     "dark area",
-     "shade"
-    ],
-    "de": [
-     "schatten",
-     "schattenfläche",
-     "schattig"
-    ]
-   },
-   "settings": {
-    "region": {
-     "values": [
-      "ground",
-      "sky",
-      "stage"
-     ],
-     "words": {
-      "ground": "ground",
-      "boden": "ground",
-      "floor": "ground",
-      "sky": "sky",
-      "himmel": "sky",
-      "stage": "stage",
-      "bühne": "stage",
-      "wall": "stage",
-      "wand": "stage"
-     },
-     "hint": "ground, sky or stage"
-    }
-   }
-  },
-  {
-   "id": "time:day",
-   "axis": "effect",
-   "labels": {
-    "de": "Tag",
-    "en": "Day"
-   },
-   "writerHint": "A steady state: the scene looks like this (day) from its start or from here.",
-   "aliases": {
-    "en": [
-     "day",
-     "daytime",
-     "daylight",
-     "by day",
-     "sunny day"
-    ],
-    "de": [
-     "tag",
-     "tageslicht",
-     "am tag",
-     "tagsüber"
-    ]
-   },
-   "state": "day"
-  },
-  {
-   "id": "time:morning",
-   "axis": "effect",
-   "labels": {
-    "de": "Morgen",
-    "en": "Morning"
-   },
-   "writerHint": "A steady state: the scene looks like this (morning) from its start or from here.",
-   "aliases": {
-    "en": [
-     "morning",
-     "dawn",
-     "early morning",
-     "time:sunrise"
-    ],
-    "de": [
-     "morgen",
-     "morgens",
-     "früh am morgen",
-     "morgendämmerung"
-    ]
-   },
-   "state": "sunrise"
-  },
-  {
-   "id": "time:evening",
-   "axis": "effect",
-   "labels": {
-    "de": "Abend",
-    "en": "Evening"
-   },
-   "writerHint": "A steady state: the scene looks like this (evening) from its start or from here.",
-   "aliases": {
-    "en": [
-     "evening",
-     "dusk",
-     "twilight",
-     "time:sunset",
-     "sunset light",
-     "half-light"
-    ],
-    "de": [
-     "abend",
-     "abends",
-     "abenddämmerung",
-     "dämmerung",
-     "abendlicht"
-    ]
-   },
-   "state": "sunset"
-  },
-  {
-   "id": "time:night",
-   "axis": "effect",
-   "labels": {
-    "de": "Nacht",
-    "en": "Night"
-   },
-   "writerHint": "A steady state: the scene looks like this (night) from its start or from here.",
-   "aliases": {
-    "en": [
-     "night",
-     "at night",
-     "nighttime",
-     "night-time"
-    ],
-    "de": [
-     "nacht",
-     "nachts",
-     "in der nacht"
-    ]
-   },
-   "state": "night"
-  },
-  {
-   "id": "time:moonlit-night",
-   "axis": "effect",
-   "labels": {
-    "de": "Mondnacht",
-    "en": "Moonlit night"
-   },
-   "writerHint": "A steady state: the scene looks like this (moonlit night) from its start or from here.",
-   "aliases": {
-    "en": [
-     "moonlit night",
-     "moonlit",
-     "under the moon",
-     "time:moonlight"
-    ],
-    "de": [
-     "mondnacht",
-     "mondhelle nacht",
-     "im mondschein"
-    ]
-   },
-   "state": "moonlitNight"
-  },
-  {
-   "id": "dark:night",
-   "axis": "effect",
-   "labels": {
-    "de": "Dunkle Nacht",
-    "en": "Dark night"
-   },
-   "writerHint": "A steady state: the scene looks like this (dark night) from its start or from here.",
-   "aliases": {
-    "en": [
-     "dark night",
-     "darkness of night"
-    ],
-    "de": [
-     "dunkle nacht",
-     "finstere nacht"
-    ]
-   },
-   "state": "night"
-  },
-  {
-   "id": "dark:room",
-   "axis": "effect",
-   "labels": {
-    "de": "Dunkles Zimmer",
-    "en": "Dark room"
-   },
-   "writerHint": "A steady state: the scene looks like this (dark room) from its start or from here.",
-   "aliases": {
-    "en": [
-     "dark room",
-     "unlit room",
-     "dark cellar",
-     "cellar",
-     "basement",
-     "cave",
-     "dark cave",
-     "dark attic",
-     "dark inside",
-     "pitch dark",
-     "in the dark"
-    ],
-    "de": [
-     "dunkles zimmer",
-     "dunkler raum",
-     "keller",
-     "dunkler keller",
-     "höhle",
-     "dunkle höhle",
-     "dachboden",
-     "stockdunkel",
-     "im dunkeln"
-    ]
-   },
-   "state": "darkRoom"
-  }
- ]
+  ]
 }

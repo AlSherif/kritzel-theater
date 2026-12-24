@@ -1,7 +1,7 @@
 ---
 type: Evaluation
 title: "Effect words: what real writers write for light, darkness, weather and changes of light"
-description: "Plan effects-round-2's measurements. T1 (2026-12-24, 0 USD, local): the words of 890 kept writer answers (eight models, mostly Muse Ember 1.1 and Haiku 5.5) counted by state words (evening, night, dark, …) and change phrases (night falls, the lights go out, …) and where they stand (an effect before the scene's first line or later, a stage wish, the narration), light and its tint words, indoor darkness, storm, shadow and gloom words, strength, place, colour and speed words. Only counts; the answers stay in the owner's local samples/eval-records/. The structure rounds (T3) and the rounds on the finished writer (T12) follow below."
+description: "Plan effects-round-2's measurements. T1 (2026-12-24, 0 USD, local): the words of 890 kept writer answers (eight models, mostly Muse Ember 1.1 and Haiku 5.5) counted by state words (evening, night, dark, …) and change phrases (night falls, the lights go out, …) and where they stand (an effect before the scene's first line or later, a stage wish, the narration), light and its tint words, indoor darkness, storm, shadow and gloom words, strength, place, colour and speed words. Only counts; the answers stay in the owner's local samples/eval-records/. T3 (2026-12-24, 0.29 USD): four effect-menu structures tested with both story models on the real drawings and three made-up ones (128 stories), then the chosen one adjusted and retested (32 stories); counts only. The rounds on the finished writer (T12) follow below."
 tags: [evaluation, effects, lights, darkness, weather, transitions, writer, ai, m4]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-24T08:00:00Z }
 ---
@@ -9,7 +9,8 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-24T08:00:00Z }
 # Effect words: what real writers write for light, darkness, weather and changes of light
 
 Status: T1 measured 2026-12-24 with plan [effects round 2](../plans/m4-single-effects-round-2.md) (0 USD, no
-request). The structure rounds (T3) and the rounds on the finished writer (T12) are added below as they run.
+request); the structure rounds (T3) on 2026-12-24 (0.29 USD with the pilot). The rounds on the finished writer (T12)
+are added below as they run.
 
 ## Method (T1)
 The harness `test/eval/effect_words_inventory.dart` reads every kept writer answer under
@@ -89,3 +90,54 @@ inference (Decision 8) cannot be measured on them: it is measured in round 1.
 
 **Kept defaults (T1):** the alias tables, the steady-vs-change word lists and the light tint rules stay as the plan
 lists them; nothing in the counts contradicts them.
+
+## Structure rounds (T3)
+**Method.** The harness `test/eval/effect_structure_eval.dart` runs the app's writer (the `story` models Muse Ember 1.1
+low and Haiku 5.5 low, text-only requests with `provider.data_collection: "deny"`) with its effect lines rewritten to
+one arm's menu, on 16 jobs (J16): four without a prompt and nine prompts on the owner's real drawings (local,
+`samples/real-set/`), three weather prompts on made-up drawings. Each prompt carries labels of what it asks (steady or
+change, tint, darkness, storm kind, a mood that is not cuddly). The answers are read with the draft vocabulary
+(`test/eval/fixtures/effect_structure/vocabulary.json`, T7's input) through the app's own `resolveEffect`. Raw answers
+stay in the local `../kritzel-theater-evaldata/effects-round-2/`; only counts are here.
+
+**Round 1** (2026-12-24, 128 stories, 0.229 USD; pilot 8 stories, 0.013 USD). Arms: *S1* flat ids (`weather:rainstorm`)
+with settings as words, *S2* hierarchical ids (`weather:storm:rain`) with settings as words, *S3* hierarchical ids with
+settings as `name:value`, *S2u* S2 without the request's marked light sources.
+
+| Arm | Effects | Well-formed | Exact or trimmed | Unknown category | Steady/change right | Tint right | Not-cuddly mood present |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| S1 | 62 | 100 % | 83.9 % | 0 | 75 % | 83 % | 100 % |
+| S2 | 62 | 98.4 % | 98.4 % | 0 | 67 % | 100 % | 92 % |
+| S3 | 55 | 100 % | 100 % | 0 | 75 % | 83 % | 100 % |
+| S2u | 68 | 100 % | 100 % | 0 | 67 % | 83 % | 92 % |
+
+(Both models pooled; steady/change and tint are asked in 6 and 3 jobs per model; tint counted by family as in round 2,
+by the exact word every arm had 67 %. Valid after repair 100 % and light used
+where darkness was asked 0 % in every arm; every storm prompt got its storm kind.)
+
+**Choice: S2**, hierarchical ids with settings as plain words. S3 is only 1.6 points ahead (the rule asked for more than
+5), S1 is 14.5 points behind. **Marked light sources stay in the request:** S2u resolves as well, but where the drawing
+had a marked lamp S2 named it as the request does (`lightsource:lamp 1`) while S2u named figures that are no marked
+light (a screen, a girl): the source is less often right without the marks.
+
+**What round 1 missed and what changed for round 2:** "night falls" written as `transition:sunset` and an evening
+scene as a night look (the states and changes wording now says which id each phrase takes and where it stands); a
+moonlight tint written "silver" for an asked "cold" (counted by tint family from round 2: silver, blue and white count
+for cold, golden, orange and yellow for warm; the menu asks for the tint the story names); tail words `1`
+(`lightsource:lamp 1`: the resolver now reads a number after a source as its place), `pink` (magic effects now all
+take a tint) and `forked` (thunder takes the lightning variants as details).
+
+**Round 2** (2026-12-24, S2 adjusted, 32 stories, 0.060 USD):
+
+| Model | Effects | Well-formed | Exact or trimmed | Unknown category | Steady/change right | Tint right | Light for darkness | Not-cuddly present | Valid after repair |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Muse Ember 1.1 | 43 | 100 % | 100 % | 0 | 83 % | 100 % | 0 % | 100 % | 100 % |
+| Haiku 5.5 | 19 | 100 % | 100 % | 0 | 83 % | 100 % | 0 % | 100 % | 100 % |
+
+Every threshold of the plan is met (well-formed ≥ 95 %, exact or trimmed ≥ 85 %, unknown category ≤ 2 %, steady/change
+≥ 80 %, tint ≥ 80 %, light for darkness ≤ 5 %, not-cuddly ≥ 80 %, valid ≥ 98 %); the reserve run is not needed. The
+adjusted draft vocabulary is T7's input for `effects.json`.
+
+**Cover colours.** The arms rewrote only the effect lines, so no answer could use the new `day` and `sunset` cover
+colours: the cover-colour inference (Decision 8) is measured in round 3 on the finished writer, whose menu offers them.
+

@@ -130,6 +130,14 @@ void main() {
         {'shape': 'pool', 'flicker': 'soft', 'source': 'lamp'});
   });
 
+  test('a number after lightsource:<word> is its place (the request\'s form)',
+      () {
+    final r = _resolve('light:lamp warm lightsource:lamp 2 1');
+    expect(
+        r.settings.values, {'tint': 'warm', 'source': 'lamp 2', 'more': '1'});
+    expect(r.unknownTail, ['1']);
+  });
+
   test('settings before the id are no id', () {
     final r = _resolve('shape:pool light:lamp');
     expect(r.entry!.id, const EffectId('light:lamp'));

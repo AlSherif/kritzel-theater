@@ -357,8 +357,17 @@ _Read _readTail(EffectVocabulary vocabulary, EffectId node, List<String> tail,
     if (isExplicit) explicit.add(name);
   }
 
+  String? sourceJustSet;
   for (final word in tail) {
     if (_fillers.contains(word)) continue;
+    // A number right after `lightsource:<word>` is the source's place among those of that word
+    // (`lightsource:lamp 2`, the request's own form).
+    if (sourceJustSet != null && RegExp(r'^[1-9]\d?$').hasMatch(word)) {
+      set(_sourceSetting, '$sourceJustSet $word', isExplicit: true);
+      sourceJustSet = null;
+      continue;
+    }
+    sourceJustSet = null;
     // A detail of the node or an ancestor.
     final detail = [
       for (final e in lineage)
@@ -400,6 +409,7 @@ _Read _readTail(EffectVocabulary vocabulary, EffectId node, List<String> tail,
           }
         } else if (value.length <= EffectSettings.maxWordLength) {
           set(settingName, spec.words[value] ?? value, isExplicit: true);
+          if (settingName == _sourceSetting) sourceJustSet = value;
           continue;
         }
       }
