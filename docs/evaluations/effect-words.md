@@ -1,7 +1,7 @@
 ---
 type: Evaluation
 title: "Effect words: what real writers write for light, darkness, weather and changes of light"
-description: "Plan effects-round-2's measurements. T1 (2026-12-24, 0 USD, local): the words of 890 kept writer answers (eight models, mostly Muse Ember 1.1 and Haiku 5.5) counted by state words (evening, night, dark, …) and change phrases (night falls, the lights go out, …) and where they stand (an effect before the scene's first line or later, a stage wish, the narration), light and its tint words, indoor darkness, storm, shadow and gloom words, strength, place, colour and speed words. Only counts; the answers stay in the owner's local samples/eval-records/. T3 (2026-12-24, 0.29 USD): four effect-menu structures tested with both story models on the real drawings and three made-up ones (128 stories), then the chosen one adjusted and retested (32 stories); counts only. The rounds on the finished writer (T12) follow below."
+description: "Plan effects-round-2's measurements. T1 (2026-12-24, 0 USD, local): the words of 890 kept writer answers (eight models, mostly Muse Ember 1.1 and Haiku 5.5) counted by state words (evening, night, dark, …) and change phrases (night falls, the lights go out, …) and where they stand (an effect before the scene's first line or later, a stage wish, the narration), light and its tint words, indoor darkness, storm, shadow and gloom words, strength, place, colour and speed words. Only counts; the answers stay in the owner's local samples/eval-records/. T3 (2026-12-24, 0.29 USD): four effect-menu structures tested with both story models on the real drawings and three made-up ones (128 stories), then the chosen one adjusted and retested (32 stories); counts only. T12 (2026-12-24, 0.24 USD): rounds 3 and 4 on the finished writer, 30 jobs × both models each; both write the full menu ids (no unknown category in 220 effects), one adjustment between them; counts only."
 tags: [evaluation, effects, lights, darkness, weather, transitions, writer, ai, m4]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-24T08:00:00Z }
 ---
@@ -10,7 +10,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-24T08:00:00Z }
 
 Status: T1 measured 2026-12-24 with plan [effects round 2](../plans/m4-single-effects-round-2.md) (0 USD, no
 request); the structure rounds (T3) on 2026-12-24 (0.29 USD with the pilot). The rounds on the finished writer (T12)
-are added below as they run.
+on 2026-12-24 (0.24 USD): [Rounds 3 and 4](#rounds-3-and-4-t12).
 
 ## Method (T1)
 The harness `test/eval/effect_words_inventory.dart` reads every kept writer answer under
@@ -140,4 +140,52 @@ adjusted draft vocabulary is T7's input for `effects.json`.
 
 **Cover colours.** The arms rewrote only the effect lines, so no answer could use the new `day` and `sunset` cover
 colours: the cover-colour inference (Decision 8) is measured in round 3 on the finished writer, whose menu offers them.
+
+## Rounds 3 and 4 (T12)
+**Method.** The finished app writer (LLM format 3, the compact effect menu from the shipped `effects.json`, arm `app`
+of the harness: no rewrites) on 30 jobs (J30 = J16 plus two real photos without a prompt and twelve prompts: a
+campfire, a cold lamp, a party, a sunrise, a cave, a sunset with noises, a gale, hail, fog and leaves, a red sky, a
+ghost's shadow and a shadow play; 24 on the local real set, 6 on made-up drawings; 6 not cuddly), both story models,
+text only with `provider.data_collection: "deny"`. Scored by the answers (as in T3, now with the shipped vocabulary)
+and by what the app's mapper stored (`scoreWrittenStories`: the decoded v6 script). Raw answers and scripts stay in the
+local evaldata folder.
+
+**Round 3** (60 stories, 0.117 USD) and **round 4** (60 stories, 0.119 USD), per model (Haiku 5.5 low / Muse Ember 1.1
+low):
+
+| Round | Effects | Well-formed | Exact or trimmed | Unknown category | Steady/change right | Tint right | Light for darkness | Not-cuddly present | Storm right | Valid after repair | Unread tails |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 3 | 49 / 52 | 98.0 / 98.1 % | 93.9 / 96.2 % | 0 / 0 | 70 / 60 % | 85.7 / 100 % | 0 / 0 % | 91.7 / 100 % | 66.7 / 83.3 % | 100 / 100 % | 4 / 10 |
+| 4 | 48 / 52 | 97.9 / 100 % | 95.8 / 100 % | 0 / 0 | 70 / 90 % | 85.7 / 85.7 % | 0 / 0 % | 83.3 / 91.7 % | 83.3 / 66.7 % | 100 / 100 % | 3 / 1 |
+
+(Steady/change asked in 10 jobs per model, tint in 7, storms in 6, not cuddly in 12. Pooled steady/change: 65 % in
+round 3, 80 % in round 4.)
+
+**The full ids from the compact menu: yes.** Both models write the menu's hierarchical ids as they stand (depth 2 or 3;
+round 4: 46 of 48 and 49 of 52 exact, the rest one alias, one category default and three trimmed details), no unknown
+category in 220 effects; one repaired category in round 3 (`storm:snow`). The mapper stored 2.6 / 0 % of the effect
+steps by their category's default; every light kept a tint (given or derived) and Muse named a source for every light.
+The request's input stayed at 7,299 characters on average (at most 8,965 of the writer's 12,000).
+
+**Round 4's one adjustment** (from round 3's two misses, both on our side): the "States and changes" rule says a change
+of light while the story goes on is one transition inside the scene at its line, not a new scene with the other time,
+and candlelight is evening; and the resolver reads a setting's name written before its value (`tint orange`,
+`source moon`) as `name:value`. Result: Muse's steady/change 60 → 90 % and its unread tails 10 → 1; Haiku's stayed at
+70 % (it lights a red cellar as a night and puts it out with `transition:lights-out`, and starts a sunrise scene already
+in the sunrise look), its unread tails 4 → 3.
+
+**Below the plan's lines after round 4:** Haiku's steady/change (70 %, pooled 80 %) and the storms (Haiku 83.3, Muse
+66.7 %: the labels are strict; a thunderstorm written as `weather:storm:rain` plus `weather:thunder` and a gale as
+`weather:wind strong` count as misses though they play sensibly). The four rounds are used up; both go to the next
+assessment round (`TASKS.md`).
+
+**Cover colours** (Decision 8, round 3): of 63 scene changes 16 cover with `day` and 15 with `sunset`; Muse once wrote
+`lights-out` as a scene change kind (played as the default change).
+
+**For plan "Shadows":** a shadow was asked in 4 jobs per model and written as `shadow:area` in 3 to 4 of them (rounds 3
+and 4); the ghost's shadow and the shadow play also asked, in the stage wish and the looks, for a figure's own shadow
+against a light (3 to 4 stories a round): the cast shadow is what the writers reach for.
+**For plan B:** the AI wishes of rounds 3 and 4 asked for unread effect words (`effectTail`, 3 to 8 a round), one
+particle kind and a few changes; no piece or prop was asked for by id, as the menu offers none yet: plan B's
+assessment round measures them against these rounds.
 
