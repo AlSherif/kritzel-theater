@@ -488,3 +488,7 @@ S1–S9 stand; self-review done.
 Approved by the owner on 2026-12-24 ("Go ahead"), with Q1 "yes", Q2 the two-level default (mild shadows under the feet
 when a sun is visible or the weather is very sunny, real shadows from a real or directed light; "Let's try that and see
 how it works out") and Q3 the cap 0.20 USD.
+
+## Execution notes (nonbinding)
+- Pre-existing changes at start (2026-12-24): none (working tree clean on `feat/shadows` at `01d4d512`, = `origin/main` with this plan's docs PR #197). Commits follow CLAUDE.md (no `Co-Authored-By`, no `Claude-Session`); the PR is not merged by this session (launch message).
+- T0 done: baseline `01d4d512` (plan baseline `ab433952` + the plan's docs PR); `theater_game.dart` 1,215 lines; `samples/real-set/` and `../kritzel-theater-evaldata/effects-round-2/round-3/` and `round-4/` exist; eval key limit 10 USD, usage 0.5383 (9.46 left). Cap for this plan 0.20 USD.
