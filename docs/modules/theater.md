@@ -58,7 +58,8 @@ when it passes about 9,000 lines (the candidate: a part `lighting` with `StageLi
 `LightingSteps`, `FigureLightGlow` and `SceneLookLayer`). The script's enums reach the stage through exhaustive
 switches (`stage/presentation/script_twins.dart`, review F8: the seven lighting enums, the mood, the style both ways
 and the figure and stage effect kinds), so a value the script adds fails the theater's build;
-`twin_enums_test.dart` maps every value.
+`twin_enums_test.dart` maps every value. After plan [shadows](../plans/m4-single-shadows.md) (2026-12-24): `theater` 21,176; `stage` 9,747 (past the
+revisit mark, a `TASKS.md` follow-up), `effects` 8,521, `looks` 1,545, `performance` 1,319; `theater_game.dart` 1,220.
 
 ## Performance
 The part `performance` holds the shows the family starts ([ADR-0023](../architecture/adr/0023-theater-performs-stories-keep-formats.md),
