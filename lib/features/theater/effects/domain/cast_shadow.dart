@@ -191,8 +191,9 @@ double effectiveAt(CastLight light, ShadowCaster caster) {
 /// - Otherwise the real light with the highest effective strength at the feet ([effectiveAt];
 ///   not the caster's own light) casts it when that is at least [ShadowTuning.minEffective];
 ///   else a `sun` light gives the mild one, else none ([ShadowMode.auto]).
-/// - [ShadowMode.forced]: from [forcedFrom] when given (a placed light, whatever the time),
-///   else from the real light the auto rule picks, else a contact shadow under the feet.
+/// - [ShadowMode.forced]: from [forcedFrom] when given (a placed light, whatever the time; not
+///   for the role carrying it), else from the real light the auto rule picks, else a contact
+///   shadow under the feet.
 CastShadow? castShadowOf(ShadowCaster caster, List<CastLight> lights,
     {ShadowMode mode = ShadowMode.auto,
     CastLight? forcedFrom,
@@ -203,7 +204,10 @@ CastShadow? castShadowOf(ShadowCaster caster, List<CastLight> lights,
       math.max(0.0, 1 - caster.lift / (ShadowTuning.liftFade * caster.height));
   if (fade <= 0) return null;
   final widen = 1 + caster.lift / caster.height;
-  if (mode == ShadowMode.forced && forcedFrom != null) {
+  // The role carrying the forced light casts no shadow from it; the auto rule picks its own.
+  if (mode == ShadowMode.forced &&
+      forcedFrom != null &&
+      (forcedFrom.owner == null || forcedFrom.owner != caster.role)) {
     return _real(caster, forcedFrom, -1, math.max(forcedFrom.strength, 0.5),
         length, hardEdge, fade, widen);
   }

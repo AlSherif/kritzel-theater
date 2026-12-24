@@ -391,6 +391,41 @@ void main() {
       expect(shades, hasLength(3));
       expect(shades.every((w) => w.spec.blend == WashBlend.shade), isTrue);
     });
+
+    testWithGame<TheaterGame>(
+        'shadow areas end only shadow areas, not a shadow:none or a looming',
+        lookGame, (game) async {
+      await game.beginScene(0, withFox('a'));
+      game.update(0.1);
+      game.effect(const StageEffectStep(EffectId('shadow:none'), target: fox));
+      game.effect(const StageEffectStep(EffectId('shadow:looming')));
+      game.update(0.016);
+      for (final x in [0.2, 0.4, 0.6]) {
+        game.effect(StageEffectStep(const EffectId('shadow:area'),
+            at: StagePoint(x, 0.8)));
+        game.update(0.016);
+      }
+      expect(game.effectPlayer.playing,
+          containsAll(['shadow:cast@role:fox', 'shadow:looming@all']));
+      expect(
+          game.effectPlayer.playing.where((k) => k.startsWith('shadow:area@')),
+          hasLength(3));
+    });
+
+    testWithGame<TheaterGame>(
+        'an end of shadow:none leaves a shadow:cast on every figure', lookGame,
+        (game) async {
+      await game.beginScene(0, withFox('a'));
+      game.update(0.1);
+      game.effect(const StageEffectStep(EffectId('shadow:cast')));
+      game.effect(const StageEffectStep(EffectId('shadow:none'), target: fox));
+      game.update(0.016);
+      await game.effect(const StageEffectEnd(effect: EffectId('shadow:none')));
+      game.update(0.016);
+      expect(game.effectPlayer.playing, contains('shadow:cast@all'));
+      expect(
+          game.effectPlayer.playing, isNot(contains('shadow:cast@role:fox')));
+    });
   });
 
   group('the new renderers (T9)', () {

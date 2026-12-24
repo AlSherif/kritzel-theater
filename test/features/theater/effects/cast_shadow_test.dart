@@ -178,6 +178,16 @@ void main() {
       expect(shadow.blur, closeTo(315 * ShadowTuning.blurHard, 1e-9));
     });
 
+    test('the role carrying the forced light casts no shadow from it', () {
+      final own = castShadowOf(_caster(), const [],
+          mode: ShadowMode.forced, forcedFrom: _lamp(1400, owner: 'kid'))!;
+      expect(own.light, -1);
+      expect(own.squash, ShadowTuning.contactSquash);
+      final other = castShadowOf(_caster(role: 'fox'), const [],
+          mode: ShadowMode.forced, forcedFrom: _lamp(1400, owner: 'kid'))!;
+      expect(other.shear, lessThan(0));
+    });
+
     test('none beats auto, and a sky body casts none', () {
       expect(
           castShadowOf(_caster(), [_lamp(400)], mode: ShadowMode.none), isNull);

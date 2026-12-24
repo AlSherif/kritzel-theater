@@ -144,7 +144,9 @@ final class StageEffectPlayer {
     if (end.effect case final id?) {
       final plan = planStageEffect(StageEffectStep(id), catalog);
       for (final p in plan?.parts ?? const <EffectPart>[]) {
-        keys.add(p.key);
+        // `shadow:cast` and `shadow:none` share their key (one replaces the other); an end of
+        // one ends it by its id only, never the other.
+        if (p.renderer != 'castShadow') keys.add(p.key);
         if (_streamKindOf(p.renderer) case final kind?) named.add(kind);
       }
     } else if (end.category == 'weather') {
@@ -574,7 +576,7 @@ final class StageEffectPlayer {
     // At most three shadow areas: a fourth ends the oldest.
     final shades = [
       for (final key in _lasting.keys)
-        if (key.startsWith('shadow') && key != part.key) key
+        if (key.startsWith('shadow:area@') && key != part.key) key
     ];
     if (shades.length >= maxShadowAreas) _stopKey(shades.first);
     final key = part.key;
@@ -624,8 +626,9 @@ final class StageEffectPlayer {
             role == null ? null : StageShadows.enterSideOf(role, sceneSteps()));
   }
 
-  /// `shadow:passing`: a shape or the target role's silhouette sweeping across, from the
-  /// step's side (default from the left), over its length.
+  /// `shadow:passing`: a shape or the target role's silhouette sweeping across, the way the
+  /// step's direction goes (the writer's side is where it comes from: the mapper turns "right"
+  /// into 180°), else from the definition's place (default from the left), over its length.
   void _pass(EffectPart part, EffectPlan plan, StageEffectStep step) {
     final direction = step.direction;
     final fromLeft = direction != null
