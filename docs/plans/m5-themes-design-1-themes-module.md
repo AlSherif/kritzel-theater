@@ -1,0 +1,179 @@
+---
+type: Plan
+title: "M5 · Themes & design · 1/11 · The module themes, its definitions and fonts"
+description: "First plan of the batch: ADR-0031 built. The top-level module themes with its four enforced parts, the look's definitions as versioned files (themes, media, presets) with a tolerant reader and a JSON Schema, the reading fonts and the pen fonts' stroke data with their licence texts, the family's choice in shared_preferences, the boundary rules with foundationModules, and the golden test harness proven on macOS and Linux. Nothing on screen changes yet."
+tags: [plan, themes, design, modules, definitions, fonts, licences, golden-tests, m5]
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-24T20:00:00Z }
+contract_version: 3
+plan_id: themes-module
+milestone: M5
+batch: "Themes & design"
+revision: 1
+mode: detailed
+baseline: 1463e105
+---
+# M5 · Themes & design · 1/11 · The module themes, its definitions and fonts
+
+Ticket: none. `TASKS.md`, M5, batch "Themes & design", line 1; with plans 2 to 4 it replaces the M5 line "UI design
+system from the chosen direction". Inputs: the [design system](../design-system.md),
+[ADR-0031](../architecture/adr/0031-themes-module.md) (proposed; **this plan runs only once the owner accepted
+it**), FIRST_DRAFT.md "UI design, rounds 3 and 4".
+
+Mode **detailed**: a new top-level module, new boundary rules, a new persisted setting, third-party fonts.
+
+**When and where:** after the batch "Easy AI access & content safety" is closed; worktree `../kritzel-theater-next`,
+branch `feat/themes-module` from `origin/main`. The baseline is the planning commit; rebase the facts below on what
+`main` holds then (the part list of `ai_access`, the checker).
+
+## Outcome and scope
+- **Outcome:** `lib/features/themes/` exists with the parts `definitions`, `media`, `components`, `settings`
+  (the last three hold only their entry file until plans 2, 3 and 5). The app can load the four presets, three themes
+  and five medium definitions from `assets/themes/`, knows the family's choice (default `kids`), bundles the five
+  reading fonts and four pen fonts with their licences, and has a golden harness. No screen looks different.
+- **Acceptance:**
+  - `python3 scripts/check_boundaries.py` passes with `themes` in the rules and the level-1 diagram, and its
+    `--self-test` covers `foundationModules`;
+  - reader tests: the bundled files load; an unknown key is kept; a definition with an unknown renderer or a broken
+    value is skipped and reported while the rest load; a preset that names a missing theme, medium or font falls
+    back to `kids`;
+  - the choice store keeps an unknown preset id and reports `kids` as the one to show;
+  - a test fails when a file in `assets/themes/fonts/` or `assets/themes/strokes/` has no licence text and credit
+    beside it, and the app's licences page lists each font;
+  - one golden (a swatch board per preset: ground, ink, palette, a line of each reading font) passes locally on
+    macOS and in CI on Linux with the same files.
+- **Non-goals:** no painter (plan 2), no components or theme applied to `MaterialApp` (plan 3), no settings screen
+  (plan 5), no icons beyond the definition format (plans 3 and 10), no sounds (plan 4).
+
+## Repository and architecture
+```mermaid
+flowchart LR
+  subgraph themes_["themes (new)"]
+    defs["definitions (new): model, rules, reader, schema, choice store"]
+    media["media (new, empty entry)"]
+    comps["components (new, empty entry)"]
+    sett["settings (new, empty entry)"]
+  end
+  assets[("assets/themes (new): themes, media, presets, fonts, strokes")] --> defs
+  prefs[("shared_preferences: themes.* (new)")] --> defs
+  media --> defs
+  comps --> media
+  sett --> comps
+  shell["app shell (changed): registers the font licences"] --> themes_
+  rules["architecture-rules.json, check_boundaries.py (changed): foundationModules"]
+```
+The level-1 diagram gains the block `themes` and the note from ADR-0031; no arrows into it are drawn.
+
+- **Model** (`definitions/domain/`, pure Dart; colours are 32-bit integers, no `dart:ui`):
+
+```dart
+extension type const PresetId(String id) { static const kids = PresetId('kids'); /* little, teens, grown */ }
+final class LookPreset {      // one audience preset
+  final PresetId id; final Map<String, String> names;   // by language code
+  final String theme, medium, readingFont, penFont, iconForm, logo;
+  final int ground, ink; final List<int> palette;
+  final double penWidth, iconPace; final bool twoPasses, dark;
+  final Map<String, Object?> extras;                    // unknown keys, kept
+}
+final class ThemeDefinition { final String id, shapes; /* paperStrips | bookPages | neonMarks */ ... }
+final class MediumDefinition { final String id, renderer; final Map<String, double> settings; ... }
+final class LookCatalog {     // what was read, with fallbacks
+  LookPreset presetOrDefault(PresetId id); List<LookPreset> presets; List<DefinitionProblem> problems;
+}
+abstract interface class LookSource { Future<LookCatalog> load(); }
+enum GraphiteUse { line, shaded, byContent, random }   // a closed list with the fallback random
+final class LookChoice { final PresetId preset; final GraphiteUse graphite; final bool lessMotion, sounds; }
+abstract interface class LookChoiceStore { LookChoice read(); Future<void> write(LookChoice choice); }
+```
+- **Files:** `assets/themes/{themes,media,presets}.json`, each
+  `{"format": "kritzel-theater.themes", "version": 1, "definitions": [...]}`; schema
+  `lib/features/themes/definitions/data/schema/themes.v1.schema.json` (no `additionalProperties: false`). The values
+  are the design system's tables (sections 2 to 4, 6).
+- **Fonts:** `assets/themes/fonts/<Family>/` with the font file, `LICENSE.txt` and `credits.txt`; declared under
+  `fonts:` in `pubspec.yaml`. `assets/themes/strokes/<id>.json` (`hsans`, `tech`, `osmo`, `relief`) with
+  `LICENSE.txt` and `credits.txt` beside them, made by `tool/themes/strokes/convert.py` (the design work's
+  `fontconv.py`, cleaned up) from the fonts' SVG sources, which are fetched by the script and not committed.
+
+## Decisions
+| Decision | Choice | Why / alternative rejected | Source |
+| --- | --- | --- | --- |
+| 1. Module and parts | As ADR-0031 | The owner's approval of the ADR | ADR-0031 |
+| 2. Diagram arrows | `foundationModules: ["themes"]` in `architecture-rules.json`: the block must be in the level-1 diagram, arrows into it need not be; `allowedDependencies` still lists `themes` for each of the six modules | Six more arrows make the diagram unreadable; leaving the module out of the rules would stop the checks of its entry, layers and parts | ADR-0031, T4 |
+| 3. Who may import it | Only `presentation/` and `lib/app`; guard test `test/architecture/themes_use_guard_test.dart` | A look in a module's data or domain code is a misplaced rule | ADR-0031 |
+| 4. Default preset | `kids` | Zeichenblock and the kids are the design's first and main case | owner, build order |
+| 5. Grown-ups' reading font | Playpen Sans; Coming Soon stays bundled as its fallback | The owner named both; Playpen Sans has every German letter and several weights | owner Q11 |
+| 6. OFL-1.1 | Allowed for fonts; `CLAUDE.md` "Hard rules" gains the sentence; the stroke files made from OFL fonts stay under OFL-1.1 and say so | Owner, 2026-12-22: "yes". A hard-rule change, covered by that answer and the batch's approval | owner Q4 |
+| 7. Reserved font names | The app shows no font name to families; the stroke files are named by our ids (`tech`, `osmo`, `relief`, `hsans`) and their credits name the original fonts as sources | OFL forbids a changed font from carrying a reserved name | OFL-1.1 |
+| 8. Hershey Sans | Shipped under the Hershey fonts' terms with their credit line, if the owner agrees (batch question 3); otherwise the little ones write in a second OFL single-line font chosen here | Its terms are permissive but are not one of the listed licences | owner question |
+| 9. Golden files | PNG under `test/features/themes/goldens/`, at most 400 × 300 logical pixels each at pixel ratio 2, compared by `test/support/golden.dart` with a tolerance of 0.5 % of pixels; the bundled fonts are loaded by the harness | Small files in a public repository; macOS and Linux differ in anti-aliasing | ADR-0031, T7 |
+| 10. If macOS and Linux differ by more | Linux is the reference: the goldens are written by a `workflow_dispatch` job that uploads them as an artifact, and the local run skips the comparison with a printed note | A check that only passes on one machine must say so | T7 |
+
+## Tasks
+### T1 — Accept the ADR, scaffold, rules
+- Set ADR-0031 to accepted with the owner's words; `adr/index.md`.
+- `lib/features/themes/themes.dart` and the four parts' entries (`<part>/<part>.dart`, SPDX headers); only
+  `definitions` gets content in this plan.
+- `architecture-rules.json`: `themes: []` and `themes` added to `ai_access`, `audio`, `drawings`, `stories`,
+  `theater`, `editor`; `parts.themes`; `partDiagrams.themes`; `foundationModules`.
+- `scripts/check_boundaries.py`: the key (Decision 2) with a self-test case; the level-1 diagram and its note in
+  `docs/architecture/architecture.md`; `docs/modules/themes.md` with the level-2 diagram (`%% arch:level-2 themes`).
+- `test/architecture/themes_use_guard_test.dart` (Decision 3).
+- Check: `python3 scripts/check_boundaries.py` and `--self-test`; the guard test.
+- Stop if: the ADR is not accepted.
+
+### T2 — Definitions
+- The model, `LookCatalog` with fallbacks and `DefinitionProblem`, the rules that need no painter
+  (`paceFor(preset, firstVisit)`, the time limits, `graphiteVariantFor(use, picturesScreen, random)`), in
+  `definitions/domain/`.
+- The reader and schema in `definitions/data/`, `BundledLookSource`, the three files in `assets/themes/`,
+  `pubspec.yaml` assets; `lookCatalogProvider` in `definitions/presentation/`.
+- Check: unit tests per Acceptance; a schema test validates the bundled files; the rules' tests reuse the look
+  check's cases (5 s limit with pen lifts, 2.5 s later, one random draw per visit with a seeded generator).
+
+### T3 — Fonts and licences
+- Fetch the five reading fonts from `github.com/google/fonts` at pinned commits (the script records URL and hash
+  in `assets/themes/fonts/sources.json`); commit font files with licence and credits.
+- `tool/themes/strokes/convert.py` and the four stroke files with licence and credits. Read each source's real
+  licence notice: the copy in the design work folder holds only the OFL template for the EMS fonts.
+- `registerThemeLicences()` (exported; called by the shell where the voice licences are registered) adds every
+  font to the licences page.
+- `test/features/themes/font_licences_test.dart` (Acceptance); `CLAUDE.md` "Hard rules" (Decision 6).
+- Check: the test; `flutter build apk --debug` contains the fonts (asset manifest).
+- Stop if: a font's real licence is neither Apache-2.0 nor OFL-1.1 (nor, for Hershey, as Decision 8 was answered),
+  or a source can't be fetched at a pinned revision.
+
+### T4 — The family's choice
+- `PreferencesLookChoiceStore` (`themes.preset`, `themes.graphite`, `themes.lessMotion`, `themes.sounds`) in
+  `definitions/data/`; `lookChoiceProvider` (a notifier) and `currentPresetProvider`; an override in
+  `lib/app/app_overrides.dart` only if the integration tests need a fixed choice.
+- Check: store tests (round trip, unknown id kept, defaults `kids`, `random`, motion as the device, sounds on).
+
+### T5 — Golden harness
+- `test/support/golden.dart`: `loadThemeFonts()`, `goldenSizes` (phone 390 × 844, tablet 1024 × 1366, both ways
+  round), the tolerant comparator, `expectGolden(tester, name)`.
+- `test/features/themes/goldens/swatches_<preset>.png` from a test-only swatch widget.
+- Check: `flutter test test/features/themes` locally and in CI; if they differ beyond the tolerance, Decision 10.
+
+### T6 — Docs and delivery
+- `docs/architecture/architecture.md` (§5 table row, dependency rules, §8 "The look", §9, §11 two toolkits),
+  `docs/modules/themes.md`, `docs/modules/index.md`, the glossary (theme, medium, preset, look), the design system's
+  status line, `CLAUDE.md` "Project specifics" (modules, allowed dependencies, parts, commit scope `themes`),
+  `TASKS.md`, `docs/log.md`; `document-with-okf` as the impact check.
+- Batch pipeline; next branch `feat/media-painter`.
+
+## Verification
+All gates of `CLAUDE.md` "Build & test" (format, analyze, `flutter test`, boundaries, SPDX, licences); CI `checks`
+and `platform` (Android phone and tablet) green. No iOS run needed: fonts are Dart-side assets, no native change.
+Deferred: none.
+
+## Authority
+Repository edits in `lib/features/themes/**`, `lib/app/**` (licence registration, overrides), `assets/themes/**`,
+`pubspec.yaml`, `tool/themes/**`, `scripts/check_boundaries.py`, `architecture-rules.json`, `test/**`, `docs/**`,
+`TASKS.md`, `CLAUDE.md`. Network: fetching the fonts from their public sources at pinned revisions. No new Dart
+dependency. No AI spend. VCS writes as the batch pipeline describes. Blocking: the ADR's acceptance and batch
+question 3 (Hershey), both asked with the batch.
+
+## Execution notes (nonbinding)
+
+## Review
+Revision 1: self-review and the `isaqb-software-architect` check in planning mode (2026-12-24, findings T1–T9 in
+ADR-0031). Submitted with the batch for the owner's approval.

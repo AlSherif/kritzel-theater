@@ -1,0 +1,126 @@
+---
+type: Plan
+title: "M5 · Themes & design · 6/11 · The look on home and the library"
+description: "Sixth plan of the batch: the first screens in the new look. Home (logo, written name, three paper strips, the small actions, the child's figures as decoration), the library with its five tabs, grids, cards, doors, figure and story sheets, and the shared widgets in lib/core/widgets (sheets, leave dialog, chips, search field, labels). Solves U13 (phone landscape), U31 and U32. Sets the conversion steps and the checks the next three plans reuse."
+tags: [plan, themes, design, home, library, drawings, stories, audio, core, usability, m5]
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-24T20:00:00Z }
+contract_version: 3
+plan_id: design-home-library
+milestone: M5
+batch: "Themes & design"
+revision: 1
+mode: detailed
+baseline: 1463e105
+---
+# M5 · Themes & design · 6/11 · The look on home and the library
+
+Ticket: none. `TASKS.md`, M5, batch "Themes & design", line 6; with plans 7 to 9 it replaces the M5 line "Apply the
+design to every screen". Inputs: the [design system](../design-system.md) (sections 9, 10 and 12), plans 1 to 5 as
+delivered, the [usability review](../evaluations/usability-review.md) (U13) and the
+[UI/UX exploration](../evaluations/ui-exploration-story-spike.md) (U31, U32).
+
+Mode **detailed** by size and reach (five modules' presentation code and the shared widgets), not by new design:
+the contracts are plan 3's components. No diagram: screens take existing components; no new flow or boundary.
+
+**When and where:** after plan 5 is merged; worktree `../kritzel-theater-next`, branch `feat/design-home-library`.
+Layout questions that the design system leaves open (the tablet home, the library's side rail) are settled by a
+session running on Fable (`CLAUDE.md`, "UX and design work") inside this plan and recorded in the execution notes.
+
+## Outcome and scope
+- **Outcome:** home and the whole library look and move as designed in all four presets, on phones and tablets,
+  both ways round.
+- **Acceptance:**
+  - home: the preset's logo, "Kritzel-Theater" written on two lines, the three main actions as primary actions with
+    two-line labels, settings and the hint as drawn icons, up to three of the family's latest figures as decoration
+    in `CutOutFrame`s (none on a fresh install: the made-up sample pack's figures); landscape: title left, actions
+    right; tablet: a larger logo and the decoration, not a stretched phone;
+  - the library: `DrawnTabs` (top on portrait and tablets, a side rail in phone landscape, so the grid keeps at
+    least 60 % of the height: U13); figures in `CutOutFrame`s; story cards and stage set cards as paper cards,
+    pages or neon panels; the doors as `DrawnTile`s; every sheet a `PaperSheet` (a full-height side panel in phone
+    landscape: U13);
+  - notes such as "saved" appear at the top edge and cover no action (U13);
+  - a figure's main colours show one drawn swatch per distinct colour, each name once (U31);
+  - leave dialogs are `PaperDialog`s: actions in one row or one column, the safe choice last (U32);
+  - no `Icons.` and no `AppBar` title text is left in the files this plan converts (a grep in the PR), except
+    glyphs registered as an icon id's last fallback;
+  - the checks under "Checks for a converted screen".
+- **Non-goals:** the scan, review and find-parts screens (plan 7); story making and the editors (plan 8); settings
+  and the theater (plan 9); new icon drawings (plan 10: until then some icons show the common form); no change of
+  what a screen does, its texts (beyond what a finding needs) or its navigation.
+
+## Conversion steps for a screen
+These hold for plans 6 to 9.
+1. The screen's scaffold sits on `PaperGround`; its title is a `ScreenHeading` with a stable `screenId`, marked
+   `pictures: true` where a picture is the point (home, library tabs, covers, the theater frame).
+2. Every `Icon(Icons.x)` becomes `DrawnIcon(KIcons.y)`; a missing meaning gets a new id in `KIcons` with its
+   common form or a registered glyph.
+3. Primary and secondary actions become `KritzelButton`s; Material's text and outlined buttons stay only inside
+   forms. Tiles and choosers become `DrawnTile`s.
+4. Sheets and dialogs go through `showPaperSheet` and `PaperDialog`; routes through `themedRoute`.
+5. Figures outside the stage are shown in `CutOutFrame`s; drawings and photos keep their own paper.
+6. Keys stay on the tappable widget; a test that found a widget by icon or tooltip finds it by key.
+7. New or changed strings go into `app_en.arb` and `app_de.arb`.
+8. The module imports `themes` only from `presentation/`.
+
+## Checks for a converted screen
+- Widget tests at phone (390 × 844) and tablet (1024 × 1366) sizes, portrait and landscape, in German and English,
+  at text scale 1.0 and 2.0: no overflow, every action reachable, touch targets at least 48 × 48 points.
+- One golden per screen at phone and tablet size in the kids' preset, and one golden of the group's main screen in
+  each other preset at phone size; all with made-up drawings.
+- The screen's integration tests pass on the Android phone and tablet in CI; a new step where a finding was solved.
+- The screen is added to the bench's screen list (`tool/themes_gallery`, plan 2) for plan 11.
+
+## Decisions
+| Decision | Choice | Why / alternative rejected | Source |
+| --- | --- | --- | --- |
+| 1. Order | Home, then the library's frame and tabs, then each tab's body (Figures, Images, Stage sets, Stories, Sounds), then the shared widgets' remaining users | The owner's build order: the home screen first | owner |
+| 2. Home decoration | The family's latest figures through the shell's existing read port; tapping one makes it wave once (a small rotation), no sound | FIRST_DRAFT "the child's own figures as decoration"; cheap with `CutOutFrame` | FIRST_DRAFT |
+| 3. Shared widgets | `lib/core/widgets/full_sheet.dart`, `leave_dialog.dart`, `removable_chip.dart`, `search_field.dart`, `field_row.dart`, `roomy_title.dart`, `used_in.dart`, `usage_unknown.dart` keep their APIs and get the look through Material's theme only; where one needs a component, its users call `themes` directly and the widget shrinks or goes | `lib/core` imports no module, `themes` included | architecture §5 |
+| 4. The parent gate | Stays in `lib/core`, themed through Material; its layout fix (U13: "Cancel" touching the circle) is moot since plan audience-setting made it a maths question; check the new gate in phone landscape here and fix its spacing if needed | Repo state after M5 plan 2 | repo |
+| 5. Tab bodies' owners | `FiguresTab`, `ImagesTab` (`drawings/library_tabs`), `StageSetsTab` (`stories/stage_sets`), `StoriesTab` (`stories/library`), `SoundsTab` (`audio/recordings`) are converted in their own modules; the frame in `lib/app/library_home_screen.dart` | Each module owns its screens | architecture |
+
+## Tasks
+### T1 — Home
+- `lib/app/app.dart` (the start screen), its hint and the decoration; tablet and landscape layouts.
+- Check: the checks above; `integration_test/app_test.dart`.
+
+### T2 — The library's frame, sheets and dialogs
+- `lib/app/library_home_screen.dart` with `DrawnTabs` and the side rail; the shared widgets (Decision 3); notes at
+  the top edge; the parent gate's check (Decision 4).
+- Check: the checks above; `integration_test/library_views_test.dart`; a widget test of phone landscape (the grid's
+  height share, a sheet as side panel).
+
+### T3 — Figures and Images
+- `lib/features/drawings/library_tabs/presentation/` (`figures_tab`, `images_tab`, `figure_sheet`,
+  `analyze_drawing`), `library/presentation/` (`library_widgets`, `figure_sprite`, `drawing_thumbnail`,
+  `role_tiles`, `tag_editor`, `orientation_choice`, `leave_unreviewed`), the AI labels and fields shown in the
+  figure sheet (`ai_scan/presentation/ai_labels`, `figure_fields`, `drawing_fields`, `light_fields`); U31.
+- Check: the checks above; `figure_parts_test.dart`, `library_views_test.dart`, `plates_test.dart`.
+
+### T4 — Stage sets, Stories, Sounds
+- `lib/features/stories/stage_sets/presentation/stage_sets_tab.dart`, `stage_set_users.dart`;
+  `stories/library/presentation/stories_tab.dart`; `stories/one_tap/presentation/library_doors.dart`,
+  `stories/maker/presentation/story_doors.dart`; `lib/features/audio/recordings/presentation/sounds_tab.dart`.
+- Check: the checks above; `stories_test.dart`, `story_versions_test.dart`, `stage_preview_test.dart`,
+  `voice_test.dart`.
+
+### T5 — Docs and delivery
+- The modules' pages where a screen's structure changed, the design system (sections 10 and 12: U13, U31, U32
+  solved), the usability findings' status in `TASKS.md`, `docs/log.md`.
+- Batch pipeline; next branch `feat/design-scan`.
+
+## Verification
+All gates of `CLAUDE.md` "Build & test"; CI `checks` and `platform` green. Deferred to the owner (PR and
+`TASKS.md`): home and the library on the iPhone and the iPad, both ways round, in all four presets; phone landscape
+for U13.
+
+## Authority
+Repository edits in `lib/app/**`, `lib/core/widgets/**`, `lib/core/l10n/*.arb`, the presentation folders named in
+T3 and T4, `lib/features/themes/**` (new icon ids, small component fixes found here), `assets/themes/icons/**`,
+`tool/themes_gallery/**`, `test/**`, `integration_test/**`, `docs/**`, `TASKS.md`. No domain or data code, no
+format, no new dependency, no AI spend. VCS writes as the batch pipeline describes. Blocking questions: none.
+
+## Execution notes (nonbinding)
+
+## Review
+Revision 1: self-review. Submitted with the batch for the owner's approval.

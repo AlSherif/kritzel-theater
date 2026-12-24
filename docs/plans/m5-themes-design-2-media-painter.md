@@ -1,0 +1,146 @@
+---
+type: Plan
+title: "M5 · Themes & design · 2/11 · The media painter"
+description: "Second plan of the batch: the part themes/media. The look check's painter moves into the app, reworked: seeded noise and paper tooth, the four renderers (finger paint, coloured pencil, graphite as line and shaded, neon), pen fonts and written text with pen lifts, icon paths, drawing in at a pace by adding only the new strokes to a kept picture, a picture cache with a byte budget, a fallback for slow devices, a developer gallery with a frame-time bench, goldens per medium, and the first frame-time numbers on the Android tablet emulator and an iPhone."
+tags: [plan, themes, design, painter, media, fonts, performance, golden-tests, m5]
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-24T20:00:00Z }
+contract_version: 3
+plan_id: media-painter
+milestone: M5
+batch: "Themes & design"
+revision: 1
+mode: detailed
+baseline: 1463e105
+---
+# M5 · Themes & design · 2/11 · The media painter
+
+Ticket: none. `TASKS.md`, M5, batch "Themes & design", line 2. Inputs: the [design system](../design-system.md)
+(sections 4 to 6 and 11), [ADR-0031](../architecture/adr/0031-themes-module.md), plan 1 as delivered, and the look
+check's code on the owner's machine: worktree `../kritzel-theater-look`, branch `spike/look-check` (local, never
+pushed), `tool/look_check/kz/` (`base.dart`, `media.dart`, `ops.dart`, `kz.dart`, `icons_data.dart`),
+`tool/look_check/test/`, `tool/look_check/pages/perf_page.dart`.
+
+Mode **detailed**: the batch's main technical risk (smooth drawing in) and the interface every component builds on.
+
+**When and where:** after plan 1 is merged; worktree `../kritzel-theater-next`, branch `feat/media-painter`.
+
+## Outcome and scope
+- **Outcome:** `themes/media` paints an element (a shape, an icon by its path data, a written text, a paper piece)
+  in any of the launch media, finished or drawing in. A developer gallery shows every medium and measures frames.
+- **Acceptance:**
+  - goldens per medium at phone and tablet size: a line, a fill, an icon, a written word with ä ö ü ß, finished;
+    and one frame frozen 40 % into drawing in;
+  - the same seed gives the same picture; a different pixel ratio gives the same grain size in screen points
+    (tests at pixel ratios 2 and 3);
+  - timing tests: a heading at 220 px/s never takes longer than 5 s pen lifts included, 2.5 s at the later pace;
+    an icon at most 3 s and 1.5 s; reduced motion shows the finished picture in the first frame;
+  - drawing in repaints only the new strokes: a test counts the strokes painted per frame;
+  - the cache never holds more than its budget (a test fills it);
+  - the frame-time bench runs on the Android tablet emulator and reports; its limits (Decision 5) hold.
+- **Non-goals:** no widgets for screens (plan 3), no shape languages (strips, pages, neon labels; plan 3), no
+  sounds, no icons beyond the look check's set (plan 10), no sticker edge (plan 3).
+
+## Repository and architecture
+```mermaid
+flowchart LR
+  defs["themes/definitions: MediumDefinition, pace rules"] --> painter
+  strokes[("assets/themes/strokes (plan 1)")] --> fonts["PenFonts (new): stroke data, text layout with pen lifts"]
+  fonts --> painter["MediaPainter (new): four renderers, seeded"]
+  painter --> element["DrawnElement (new): a kept picture, grows stroke by stroke"]
+  element --> cache["PictureCache (new): byte budget, per scope"]
+  element --> widget["DrawnBox (new): the widget that shows one element"]
+  gallery["tool/themes_gallery_main.dart (new): gallery and frame-time bench"] --> widget
+```
+- **The interface of the part** (`media/media.dart`), typed, no string specs:
+
+```dart
+sealed class Drawable {}                      // what to paint
+final class DrawablePath extends Drawable { /* parts: fill or line, palette index, weight; a 48 box */ }
+final class DrawableText extends Drawable { /* text, pen font id, size, align, fit */ }
+final class DrawablePaper extends Drawable { /* a torn or cut piece, colour, shadow */ }
+final class DrawStyle { final MediumDefinition medium; final List<int> palette; final int ink;
+  final double penWidth; final bool twoPasses; final int seed; }
+enum DrawIn { finished, first, later }        // from the pace rules of plan 1
+class DrawnBox extends StatefulWidget {       // one element, sized by its parent
+  const DrawnBox({required this.drawable, required this.style, required this.drawIn,
+      this.showPenTip = false, this.onDone, super.key});
+}
+```
+  `DrawnBox` hides its strokes from the screen reader; the caller gives the semantics (plan 3).
+- **Painting.** An element is painted once into a picture and kept in the `PictureCache` of the nearest
+  `PictureCacheScope` (key: drawable, style, size, pixel ratio). Drawing in keeps a growing picture: each frame
+  paints only the strokes whose time has come onto it, then shows it. The look check repainted the whole growing
+  picture every frame; that is the part to rebuild.
+- **Where the code goes:** `media/presentation/` (everything here needs `dart:ui`); pure helpers without `dart:ui`
+  (the seeded generator, text layout as numbers) in `media/domain/`.
+
+## Decisions
+| Decision | Choice | Why / alternative rejected | Source |
+| --- | --- | --- | --- |
+| 1. Port or rewrite | Port the look check's renderers stroke for stroke, behind the typed interface; the look's numbers move into `media.json` where they are settings | The owner accepted exactly these pictures; a rewrite would need a new design review | owner, round 4 and look check |
+| 2. Neon glow | Three added strokes, no blur filter | As soft at the edge and much cheaper | look check |
+| 3. Grain | Sized in screen points | The same look at every pixel ratio | look check |
+| 4. Cache | Per `PictureCacheScope` (one at the app's root), 48 MB by default, least recently used out first, cleared on memory pressure and when the preset changes | The look check kept 240 pictures whatever their size | design system §11 |
+| 5. Speed limits | On a real phone or tablet in a profile build: while a screen draws in, build and raster p90 at most 8 ms each and no more than 1 frame in 100 over 16.7 ms. On the Android tablet emulator: the work on the UI thread (build and paint) p90 at most 8 ms in a profile build, or 16 ms where the emulator only runs debug builds; its raster times are reported, not judged | The iPhone 12 Pro Max ran the look check at p90 2.4 ms and 1.5 ms. An emulator has no real graphics chip, so only its UI-thread numbers mean something | look check, plan tablet-effects |
+| 6. Slow devices | `DrawnBox` watches its own drawing in: when more than a third of the frames of the first two screens took over 33 ms, the scope switches to "finished" for the rest of the app's run | The look check's fallback "simply there"; a slow device must never stutter through every screen | look check, "plan" list |
+| 7. Missing glyphs | The capital ẞ and „ “ are drawn for all four pen fonts as our own strokes in `assets/themes/strokes/extra.json` (project's own, AGPL); until a font has them the reader falls back to ß and straight quotes | Three of four fonts lack them; German needs „ “ | design system §5 |
+| 8. Real drawings | The gallery and the goldens use only made-up cut-outs from `test/fixtures/drawings/photos/` and the app's own icons | The look check packed real cut-outs into a local file; that file is not carried over | hard rule |
+
+## Tasks
+### T1 — Seeds, noise, paper tooth
+- Port `kz/base.dart` into `media/domain/seeded.dart` (generator, hash) and `media/presentation/tooth.dart`
+  (noise tiles in screen points).
+- Check: unit tests (the same sequence for a seed; tile size in screen points at ratios 2 and 3).
+
+### T2 — Pen fonts and text layout
+- `PenFonts` reads the stroke files (plan 1) and `extra.json` (Decision 7); layout with advances, lines, fit,
+  pen lifts and travel; the dab for the dots of ä ö ü i; the box measured from the strokes.
+- Check: layout tests (capital umlauts inside the box, two-line wrap, fit); the time of a 20- and a 30-letter
+  heading.
+
+### T3 — The four renderers
+- Port `kz/media.dart` and the drawing parts of `kz/ops.dart` as `MediaPainter` with one class per renderer;
+  settings from `MediumDefinition.settings`; the icon path format (`f`, `s`, `w`, `x`, `m` flags, a 48 box) read
+  into `DrawablePath`.
+- Check: goldens per medium (Acceptance), kids' medium first, then neon, finger paint, graphite; determinism test.
+
+### T4 — Drawing in and the cache
+- `DrawnElement` (growing picture, pace, limits, pen tip), `PictureCache` and `PictureCacheScope` (Decision 4),
+  `DrawnBox`; reduced motion from `MediaQuery.disableAnimations` and from the scope's "less motion" flag.
+- Check: timing tests, strokes-per-frame test, cache budget test, widget tests of `DrawnBox` at phone and tablet
+  sizes, portrait and landscape, text scale 1.0 and 2.0.
+
+### T5 — Gallery and bench
+- `tool/themes_gallery_main.dart` with `tool/themes_gallery/` (harness code; `tool/` is declared a harness): a page
+  per medium, a writing page with the pace switch, a bench page (`--dart-define=KRITZEL_LAB=look-bench`) that draws
+  a home-like board in each preset on a first and a later visit and prints one JSON line per case (frames, build
+  and raster p50, p90, max, frames over 16.7 and 33 ms), as the look check's `perf_page.dart` did.
+- The slow-device rule (Decision 6) with a test that feeds it frame times.
+- Check: `flutter run -t tool/themes_gallery_main.dart` on the iPhone simulator and the Android tablet emulator
+  (cold boot, animations off, `.github/scripts/android_settle.sh` first); the bench's lines go into
+  `docs/evaluations/design-speed.md` (new: method, devices, numbers).
+- Stop if: the UI-thread numbers on the emulator miss Decision 5 after the incremental painting is in. Report the
+  numbers and the three largest costs instead of loosening the limit.
+
+### T6 — Docs and delivery
+- `docs/modules/themes.md` (the part `media`, its interface), the design system (section 11: what was carried over),
+  `docs/evaluations/index.md`, `TASKS.md`, `docs/log.md`.
+- Batch pipeline; next branch `feat/theme-components`.
+
+## Verification
+All gates of `CLAUDE.md` "Build & test"; CI `checks` and `platform` green. The bench on the Android tablet emulator
+and the iPhone simulator, locally. Deferred to the owner (listed in the PR and `TASKS.md`): the bench in a profile
+build on the iPhone 12 Pro Max and an iPad (`flutter run --profile -t tool/themes_gallery_main.dart
+--dart-define=KRITZEL_LAB=look-bench -d <device>`), and on a cheap Android tablet when one is at hand.
+
+## Authority
+Repository edits in `lib/features/themes/**`, `assets/themes/**`, `tool/themes_gallery_main.dart`,
+`tool/themes_gallery/**`, `test/**`, `docs/**`, `TASKS.md`. Reading the worktree `../kritzel-theater-look` (never
+its `local/` file's contents into the repository). No new dependency, no AI spend, no native change. VCS writes as
+the batch pipeline describes. Blocking questions: none.
+
+## Execution notes (nonbinding)
+
+## Review
+Revision 1: self-review and the `isaqb-software-architect` check in planning mode (2026-12-24, T5: the painter's
+string specs and global cache stay out of the interface). Submitted with the batch for the owner's approval.

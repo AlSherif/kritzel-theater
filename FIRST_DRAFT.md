@@ -2103,6 +2103,43 @@ chosen; drawing our own lettering is the alternative).
     - the fonts Gaegu (SIL OFL, so the allowlist decision is still open) and Chewy (Apache-2.0).
   - The curtain and footlight ideas above were already dropped (no curtains, owner, 2026-12-19).
 
+### UI design, rounds 3 and 4 and the look check (owner, 2026-12-22 to 2026-12-24): **DECIDED, planned as the batch "Themes & design"**
+The owner's notes on the private design canvases (rounds 3 and 4), the answers to the Flutter look check and the
+answers after its run on an iPhone. The canvases and the look check stay private, because they show cut-outs of real
+drawings; the [design system](docs/design-system.md) is the committed specification.
+- **Direction (2026-12-22):** "Themes / design directions: very good, very nice all of them, we can go with that."
+  Three themes: Zeichenblock, Bilderbuch, Nachtmarker. "The logos and icons: Very Good now, we can go this way."
+  "Fonts per audience looks good." No theme change per screen ("I would not offer theme change per screen yet, maybe
+  never. medium change per screen could be good").
+- **Presets (2026-12-22):** "I want all 4 audience presets"; one medium each at launch ("We could also just go with
+  4 presets and one medium for each"): little ones = Bilderbuch + finger paint, kids = Zeichenblock + coloured
+  pencil filled, teens = Nachtmarker + neon ("neon should be early together with the teen preset"), grown-ups =
+  Zeichenblock + graphite as line only and shaded. Parents can pick any preset for anyone.
+- **Answers of round 3:** OFL-1.1 fonts: "yes" (the licence allowlist gains OFL-1.1 for fonts); a first-start
+  question "Who is the app for?": "sure"; the page turn only from a tab or the page corner: "as proposed"; icon with
+  a word: "whatever is more efficient"; a module for media, themes and presets: "yes. maybe a new themes module";
+  the logo from the child's owl: "yes"; the name on two lines: "yes"; grown-ups' font: "Playpen Sans / Coming Soon";
+  the theater's text: "follow the theme /preset as proposed - it would be nice if you can still override it and set
+  it in the story possibly"; sounds: "on - find good quality sounds that are not obnoxious and play them not to
+  loudly".
+- **Notes of round 4 (2026-12-23):** figures on Nachtmarker get a sticker edge ("Accepted", "yes"); finger paint
+  "All very good"; coloured pencil outlines "Agreed" (icons outlined in the fill's own colour, nothing large
+  outlined); graphite: "do both variants per settings: alternating randomly or usage by screen content type";
+  writing speed: "maybe a tny bit faster but not much" (220 px/s); icons: "they should be drawn always but maybe
+  slow the first time and later a bit faster. It's a great effect let's not waste it"; "we should have a different
+  font per audience preset"; the module: "themes is fine"; "We need no round 5 now".
+- **Answers to the look check (2026-12-23):** strip labels on two lines ("as recommended"); coming back to a
+  screen: "yes icons drawn in at faster pace and headings too"; "slow once per app start, faster after that" (per
+  screen: "per screen is ok for now"); the grown-ups' alternating pencil: "I prefer random"; a new logo for the
+  grown-ups ("Please create a new Logo, and don't use this one in either medium"): "I was thinking more of a
+  drawing block of an artist or architect. so let's go with B for now" (the easel with a drawing block).
+- **For later, low priority (2026-12-23):** "if possible it would be great to have a setting to render the stories
+  in the neon style or dark style somehown."
+- **Planning (2026-12-24):** "yes, start planning the design batch now". The batch "Themes & design" (11 plans) runs
+  after "Easy AI access & content safety" and before plan B; it needs the owner's approval of ADR-0031.
+- **The look check's result:** on an iPhone 12 Pro Max in a profile build every preset ran at a steady 60 frames
+  a second, on the first and on later visits.
+
 ### Website (requirement, 2026-12-09): **PLANNED, in two stages**
 A minimal website at the bought domain `kritzeltheater.app`, on free hosting, in the app's style.
 - **Hosting (recommendation):** GitHub Pages, built from this repository with GitHub Actions: free for public
