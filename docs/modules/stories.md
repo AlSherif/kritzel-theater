@@ -323,8 +323,11 @@ stay, ADR-0026); a together's part carries no `to` or `strength`, so a change ro
 step of its own before the group. A toolkit entry is a preset or its own settings (a preset's values play). The mapping plays
 what the format can't hold the nearest valid way (counted as needs; an unknown effect becomes a stage wish), maps sizes
 over the figure's usual size (its placement, else its start size), a missing look to paper, and lets the tone's mood
-win; an unknown place or figure is a problem. Flow: one answer, one retry on `AiInvalidOutput` (cut off at the token
-cap or unreadable), one repair round with the problem list when the script breaks a rule or loses an own line, then
+win; an unknown place or figure is a problem. Flow (since plan
+[provider-port](../plans/m5-easy-ai-access-content-safety-1-provider-port.md) the loop is `ai_access`'s gateway's: the
+writer passes its check and its repair request): one answer, the gateway's one repair (the same request once more
+for an answer cut off at the token cap or unreadable; the repair round with the problem list when the script breaks a
+rule or loses an own line), then the writer's own domain repair when an own line is still lost, then
 `AuthorInvalid` or `AuthorOwnLinesLost`; gateway failures one to one as `AuthorAiFailed`. Every problem after an
 answer carries the last answer, the cost and the sends (paid for, never dropped); `AuthorOwnLinesLost` carries the valid
 story without the lines. `estimateCostUsd` covers the
@@ -354,7 +357,7 @@ about 8,000; the maker's screens and screen state (2,742 lines) moved to the par
 now has 7,283 (`find lib/features/stories/writing -name '*.dart' ! -name '*.g.dart' ! -name '*.steps.dart' | xargs wc
 -l`), `maker` 2,790, `one_tap` 1,886. The next mark for `writing` is about 8,000 lines again, revisited by the
 architecture review after the easy AI access batch, whose plan 1 (the gateway takes over the send-retry-repair loops)
-lowers it first.
+lowered it first (the translator's adapter 92 lines).
 
 **One write path (`WriteStory`, review E2, plan
 [write-story-one-tap-part](../plans/m4-single-write-story-one-tap-part.md)):** the use case
@@ -492,8 +495,9 @@ The screen is `maker`'s (`maker/presentation/translate_story_screen.dart`); the 
   so "Try again" stores it without a new send. The new draft opens in the review.
 - **Adapter** `OpenRouterStoryTranslator` (`writing/data`, format `llm/translation_format.dart`, v1): text only, on the
   `story` slot; strict schema `{title, texts: [{id, text}]}`; each text is asked within the writer's limit for its kind
-  or 1.5 times the original, below the stored one; one retry on an invalid answer, one repair round for a missing
-  title or id or a text over its stored limit (an unknown id is ignored); the estimate counts three sends. Role names
+  or 1.5 times the original, below the stored one; it passes its check to the gateway, which sends one repair for an
+  invalid answer, a missing title or id or a text over its stored limit (an unknown id is ignored; plan
+  provider-port); the estimate counts both sends. Role names
   that are words are translated, given names kept. Problems: `TranslationAiFailed` (the writer's `AuthorAiProblem`),
   `TranslationInvalid`, `TranslationTooLong` (beyond the gateway's limits; nothing sent).
 - **Role names in the story's language** (Decision 8): the writer's instructions ask for cast names in the story's
