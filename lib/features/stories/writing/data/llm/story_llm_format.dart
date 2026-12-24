@@ -11,11 +11,13 @@ import 'staging_format.dart';
 // `withPrevious`, an `end` step for lasting effects (Decision 15), the look per story (Decision
 // 13), entrances up and down at a size (format v3), places and figures by the request's opaque
 // ids, scene ids for the change round. Version 2 (plan writer-looks) stages format v5: the
-// staging fields and the lighting steps come from `staging_format.dart`.
+// staging fields and the lighting steps come from `staging_format.dart`. Version 3 (plan
+// effects-round-2, T10) names effects by the theater's open ids (ADR-0030): the menu comes from
+// the effect vocabulary in the request, the old words are its aliases; no schema change.
 
 /// The version of this format (what the model is asked and answers); stored nowhere, raised
 /// when the schema or the meaning of a field changes (the eval's records name it).
-const storyLlmFormatVersion = 2;
+const storyLlmFormatVersion = 3;
 
 /// The longest text stored per answer field, in code points: far above what the instructions
 /// ask for ([askedLimits]); an answer over them is refused, never cut (owner, 2026-12-15). The
@@ -84,36 +86,6 @@ const roleLooks = ['left', 'right'];
 /// The story's mood (`StoryMood`) and look (`StoryStyle`) as words.
 final storyMoods = [for (final m in StoryMood.values) m.name];
 final storyLooks = [for (final s in StoryStyle.values) s.name];
-
-/// The effects the stage plays: on the stage (lights and weather last), and on a role.
-const stageEffectWords = [
-  'day',
-  'night',
-  'light',
-  'clouds',
-  'rain',
-  'wind',
-  'snow',
-  'sparkle',
-  'thunder',
-  'rainbow',
-];
-const figureEffectWords = [
-  'bow',
-  'stretch',
-  'squash',
-  'tilt',
-  'shake',
-  'wobble',
-  'hop',
-  'fall over',
-  'grow',
-  'shrink',
-  'rest',
-];
-
-/// The lights and weather a scene starts with (Decision 17: today's kinds).
-const weatherWords = ['day', 'night', 'clouds', 'rain', 'snow', 'wind'];
 
 Map<String, Map<String, Object?>> _stepFields() => {
       'action': PortableSchema.choice(stepActions),
@@ -185,13 +157,10 @@ final storySchema = PortableSchema.object({
   'scenes': PortableSchema.list(sceneSchema),
 });
 
-/// The stage effect words of this format and the effect ids they name (format v6; plan
+/// The stage effect a variant's renderer belongs to (`lightning.forked` → the thunder; plan
 /// effects-round-2, T4: the ids the v5 → v6 migration writes).
-const stageEffectIds = {
+const variantEffectIds = {
   'sparkle': EffectIds.magicSparkle,
-  'night': EffectIds.dayToNight,
-  'day': EffectIds.nightToDay,
-  'light': EffectIds.lightWarm,
   'rain': EffectIds.weatherRain,
   'wind': EffectIds.weatherWind,
   'clouds': EffectIds.weatherClouds,
@@ -200,98 +169,47 @@ const stageEffectIds = {
   'rainbow': EffectIds.weatherRainbow,
 };
 
-/// The figure effect words of this format and the effect ids they name.
-const figureEffectIds = {
-  'bow': EffectIds.figureBow,
-  'stretch': EffectIds.figureStretch,
-  'squash': EffectIds.figureSquash,
-  'tilt': EffectIds.figureTilt,
-  'shake': EffectIds.figureShake,
-  'wobble': EffectIds.figureWobble,
-  'hop': EffectIds.figureHop,
-  'fall over': EffectIds.figureFallOver,
-  'grow': EffectIds.figureGrow,
-  'shrink': EffectIds.figureShrink,
-  'rest': EffectIds.figureRest,
-};
+/// The words of a clause that says something ends ("the rain stops", "der Regen hört auf").
+final _ending = RegExp(r"\bstop|\bends\b|\bendet\b|\b(is|are|'s) (over|gone)\b|"
+    r'\bgoes away\b|\bgo away\b|\bclears?\b|hört\s+(\w+\s+)?auf\b|aufhör|vorbei|'
+    r'\b(zieht|ziehen|ist|sind)\s+(\w+\s+)?weg\b');
 
-/// The stage effect a word or free text names (English or German), the exact words first; null
-/// for one the stage has no id for (a shaking stage stays free text).
-EffectId? stageEffectOf(String effect) {
-  final text = effect.trim().toLowerCase();
-  if (stageEffectWords.contains(text)) return stageEffectIds[text];
-  final word = switch (text) {
-    _ when RegExp(r'rainbow|regenbogen').hasMatch(text) => 'rainbow',
-    _ when RegExp(r'thunder|lightning|gewitter|blitz|donner').hasMatch(text) =>
-      'thunder',
-    _ when RegExp(r'shak|wackel|beb').hasMatch(text) => null,
-    _ when RegExp(r'night|dark|nacht|dunkel|evening|abend').hasMatch(text) =>
-      'night',
-    _
-        when RegExp(r'\bday\b|morning|sunrise|tag\b|morgen|sonne|sun')
-            .hasMatch(text) =>
-      'day',
-    _ when RegExp(r'rain|regen').hasMatch(text) => 'rain',
-    _ when RegExp(r'snow|schnee').hasMatch(text) => 'snow',
-    _ when RegExp(r'wind|storm|sturm|breeze').hasMatch(text) => 'wind',
-    _ when RegExp(r'cloud|wolke|fog|nebel').hasMatch(text) => 'clouds',
-    _ when RegExp(r'spotlight|light|licht|glow|leucht').hasMatch(text) =>
-      'light',
-    _
-        when RegExp(r'sparkle|glitter|glitz|magic|zauber|funkel|star|stern')
-            .hasMatch(text) =>
-      'sparkle',
-    _ => null,
-  };
-  return stageEffectIds[word];
+final _clauses = RegExp(r'[,;.]|\band\b|\bund\b|\bthen\b|\bdann\b');
+
+/// The end step a text naming a lasting effect stands for, read by [vocabulary]: a bare
+/// category (`weather`, `das Wetter`) ends the category, a known effect its definition and the
+/// ones below it; null for a text that names no lasting effect (a state, a change of light or
+/// nothing known).
+StageEffectEnd? effectEndOf(String text, EffectVocabulary vocabulary) {
+  final resolved = resolveEffect(text, vocabulary);
+  final entry = resolved?.entry;
+  if (resolved == null || entry == null) return null;
+  if (entry.isState || entry.id.category == 'transition') return null;
+  if (resolved.how == ResolvedHow.categoryDefault ||
+      entry.id.segments.length == 1) {
+    return StageEffectEnd(category: entry.id.category);
+  }
+  return StageEffectEnd(effect: entry.id);
 }
 
-/// The lasting stage effects a free text names ("rain and wind" → rain, wind), in a fixed
-/// order; empty when it names none.
-List<EffectId> lastingEffectsIn(String text) {
-  final lower = text.toLowerCase();
-  return [
-    for (final (id, words) in [
-      (EffectIds.dayToNight, r'\bnight|nacht|dark|dunkel'),
-      (EffectIds.nightToDay, r'\bday\b|\btag\b|\bsun|sonne'),
-      (EffectIds.lightWarm, r'\blight|licht|lamp|lampe'),
-      (EffectIds.weatherRain, r'\brain(?!bow)|\bregen(?!bogen)|\bregn'),
-      (EffectIds.weatherWind, r'\bwind(?!ow)|\bstorm|\bsturm|\bbreeze'),
-      (EffectIds.weatherClouds, r'\bcloud|wolke|\bfog\b|nebel'),
-      (EffectIds.weatherSnow, r'\bsnow|schnee'),
-      (EffectIds.weatherRainbow, r'rainbow|regenbogen'),
-    ])
-      if (RegExp(words).hasMatch(lower)) id,
-  ];
-}
-
-/// The end steps of a free-text stage effect that ends lasting weather ("rain stops", "der Regen
-/// hört auf"), one per weather kind named in a clause that says it ends, and the [rest]: the
-/// other clauses, which may start something ("rain stops, sun shines": the sun). Without such a
-/// clause no ends, and the whole effect as the rest.
-({List<StageEffectEnd> ends, String rest}) stageEffectEndsOf(String effect) {
-  final ending = RegExp(
-      r"\bstop|\bends\b|\bendet\b|\b(is|are|'s) (over|gone)\b|"
-      r'\bgoes away\b|\bgo away\b|\bclears?\b|hört\s+(\w+\s+)?auf\b|aufhör|vorbei|'
-      r'\b(zieht|ziehen|ist|sind)\s+(\w+\s+)?weg\b');
+/// The end steps of a free-text stage effect that ends lasting effects ("rain stops", "der
+/// Regen hört auf"), one per effect [vocabulary] reads in a clause that says it ends, and the
+/// [rest]: the other clauses, which may start something ("rain stops, sun shines": the sun).
+/// Without such a clause no ends, and the whole effect as the rest.
+({List<StageEffectEnd> ends, String rest}) stageEffectEndsOf(
+    String effect, EffectVocabulary vocabulary) {
   final ends = <StageEffectEnd>[];
   final rest = <String>[];
-  for (final clause in effect
-      .toLowerCase()
-      .split(RegExp(r'[,;.]|\band\b|\bund\b|\bthen\b|\bdann\b'))) {
-    if (!ending.hasMatch(clause)) {
+  for (final clause in effect.toLowerCase().split(_clauses)) {
+    if (!_ending.hasMatch(clause)) {
       if (clause.trim().isNotEmpty) rest.add(clause.trim());
       continue;
     }
-    for (final (id, words) in [
-      (EffectIds.weatherRain, r'\brain(?!bow)|\bregen(?!bogen)|\bregn'),
-      (EffectIds.weatherSnow, r'\bsnow|schnee'),
-      (EffectIds.weatherWind, r'\bwind(?!ow)|\bstorm|\bsturm|\bbreeze'),
-      (EffectIds.weatherClouds, r'\bcloud|wolke|\bfog\b|nebel'),
-    ]) {
-      if (RegExp(words).hasMatch(clause) && !ends.any((e) => e.effect == id)) {
-        ends.add(StageEffectEnd(effect: id));
-      }
+    final end = effectEndOf(clause.replaceAll(_ending, ' '), vocabulary);
+    if (end != null &&
+        !ends
+            .any((e) => e.effect == end.effect && e.category == end.category)) {
+      ends.add(end);
     }
   }
   return ends.isEmpty
@@ -299,41 +217,19 @@ List<EffectId> lastingEffectsIn(String text) {
       : (ends: ends, rest: rest.join(', '));
 }
 
-/// The figure effect a word or free text on a role names (English or German), the exact words
-/// first; null for others.
-EffectId? figureEffectOf(String effect) {
-  final text = effect.trim().toLowerCase();
-  if (text == 'fallover') return EffectIds.figureFallOver;
-  if (figureEffectIds[text] case final id?) return id;
-  final word = switch (text) {
-    _
-        when RegExp(r'\brest\b|ruhe|steht wieder|stands up|gets up')
-            .hasMatch(text) =>
-      'rest',
-    _ when RegExp(r'bow|verbeug').hasMatch(text) => 'bow',
-    _ when RegExp(r'fall|fäll|umkipp|tumble|stolper').hasMatch(text) =>
-      'fall over',
-    _ when RegExp(r'stretch|streck|reck').hasMatch(text) => 'stretch',
-    _ when RegExp(r'squash|squish|duck|zusammen|quetsch').hasMatch(text) =>
-      'squash',
-    _ when RegExp(r'tilt|lean|neig|kipp').hasMatch(text) => 'tilt',
-    _ when RegExp(r'shake|shiver|trembl|zitter|schüttel').hasMatch(text) =>
-      'shake',
-    _ when RegExp(r'wobble|wackel|wobbel').hasMatch(text) => 'wobble',
-    _ when RegExp(r'hop|jump|spring|hüpf').hasMatch(text) => 'hop',
-    _ when RegExp(r'shrink|small|klein|schrumpf').hasMatch(text) => 'shrink',
-    _ when RegExp(r'grow|big|groß|wächst|wachs').hasMatch(text) => 'grow',
-    _ => null,
-  };
-  return figureEffectIds[word];
+/// The end steps an `end` step's text names ("weather:rain", "rain and wind", "light", "all"):
+/// one per clause [vocabulary] reads as a lasting effect or category; empty when it names none
+/// (the caller ends everything).
+List<StageEffectEnd> effectEndsIn(String text, EffectVocabulary vocabulary) {
+  final ends = <StageEffectEnd>[];
+  for (final clause in text.toLowerCase().split(_clauses)) {
+    if (clause.trim().isEmpty) continue;
+    final end = effectEndOf(clause, vocabulary);
+    if (end != null &&
+        !ends
+            .any((e) => e.effect == end.effect && e.category == end.category)) {
+      ends.add(end);
+    }
+  }
+  return ends;
 }
-
-/// The word of a figure effect [id] in this format; the id itself for one without a word.
-String figureEffectWord(EffectId id) =>
-    figureEffectIds.entries.where((e) => e.value == id).firstOrNull?.key ??
-    id.id;
-
-/// The word of a stage effect [id] in this format; the id itself for one without a word.
-String stageEffectWord(EffectId id) =>
-    stageEffectIds.entries.where((e) => e.value == id).firstOrNull?.key ??
-    id.id;

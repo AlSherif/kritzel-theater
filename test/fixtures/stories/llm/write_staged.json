@@ -309,7 +309,7 @@
     {
      "action": "effect",
      "who": "stage",
-     "text": "rainbow",
+     "text": "weather:rainbow",
      "x": 0,
      "y": 0,
      "side": "none",

@@ -1871,6 +1871,8 @@
   "@aiWishKindEffect": {"description": "AI wish kind: a stage effect the stage has no kind for."},
   "aiWishKindStoryMood": "Story mood",
   "@aiWishKindStoryMood": {"description": "AI wish kind: the story's mood."},
+  "aiWishKindEffectTail": "Effect word",
+  "@aiWishKindEffectTail": {"description": "AI wish kind: a word after a stage effect that the effect doesn't read."},
   "aiWishKindStoryLook": "Story look",
   "@aiWishKindStoryLook": {"description": "AI wish kind: the story's look."},
   "aiWishKindOther": "Other ({kind})",

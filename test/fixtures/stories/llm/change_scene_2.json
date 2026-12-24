@@ -65,7 +65,7 @@
     {
      "action": "effect",
      "who": "stage",
-     "text": "clouds",
+     "text": "weather:clouds",
      "x": 0,
      "y": 0,
      "side": "none",
@@ -118,7 +118,7 @@
     {
      "action": "effect",
      "who": "stage",
-     "text": "night",
+     "text": "transition:day-to-night",
      "x": 0,
      "y": 0,
      "side": "none",

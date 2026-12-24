@@ -107,7 +107,12 @@ Map<String, Object?> _story(
           },
         ],
         'steps': [
-          _writerStep('effect', who: 'stage', text: n == 3 ? 'night' : 'day'),
+          // Format 3 (plan effects-round-2): changes of light by their ids.
+          _writerStep('effect',
+              who: 'stage',
+              text: n == 3
+                  ? 'transition:day-to-night'
+                  : 'transition:night-to-day'),
           _writerStep('say',
               text: n == 3 && changedLast != null
                   ? changedLast
@@ -117,7 +122,7 @@ Map<String, Object?> _story(
             _writerStep('move', who: 'kiste', x: 0.6, y: 0.8),
           _writerStep('enter', who: 'kiste', x: 0.7, y: 0.85, side: 'right'),
           _writerStep('bounce', who: 'lina', amount: 2),
-          _writerStep('effect', who: 'stage', text: 'sparkle'),
+          _writerStep('effect', who: 'stage', text: 'magic:sparkle'),
           if (n == 2) _writerStep('glow', who: 'window 1', text: 'warm'),
         ],
         'stageWish': n == 2 ? 'Die Kiste soll leuchten.' : '',

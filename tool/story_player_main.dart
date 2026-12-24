@@ -169,10 +169,9 @@ class _StoryListState extends State<_StoryList> {
       WidgetsBinding.instance.addPostFrameCallback((_) => _openMeasureAll());
     } else if (_lightsBenchDefine.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(
-          Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                  builder: (_) =>
-                      LightsBench(round2: _lightsBenchDefine == 'round2')))));
+          Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) =>
+                  LightsBench(round2: _lightsBenchDefine == 'round2')))));
     } else if (_labDefine.isNotEmpty || _autoDefine.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _openLab());
     } else if (_lightingDefine.isNotEmpty || _lightingAutoDefine.isNotEmpty) {

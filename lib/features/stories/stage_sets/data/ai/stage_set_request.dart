@@ -21,7 +21,7 @@ const stageSetSchemaName = 'stage_set_analysis';
 /// The answer's token cap (as the scan: room for a reasoning model's thinking).
 const stageSetMaxOutputTokens = 12000;
 
-/// The text part stays under this many characters (the gateway allows 20,000 with the
+/// The text part stays under this many characters (the gateway allows 22,000 with the
 /// instructions): figure descriptions are left out first, then the last figures.
 const stageSetMaxText = 16000;
 

@@ -41,6 +41,7 @@ StoryRequest stagedRequest({StoryBrief? brief}) =>
         stageSets: [meadowSet()],
         facts: meadowFacts,
         looks: shippedLookChoices,
+        effects: shippedLookCatalog.effects,
         lights: {
           screenRefOf(const StageSetId('set1'), const ScreenId('b')): [
             LightTags('window', glow: const ['optional']),

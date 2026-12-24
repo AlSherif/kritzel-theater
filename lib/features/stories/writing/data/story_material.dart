@@ -62,6 +62,7 @@ final class StoryMaterial implements StoryRequestSource {
     final looks = LookChoices({
       for (final axis in LookAxis.values) axis: await _looks.entries(axis),
     });
+    final effects = await _looks.effects();
     final setIds = <StageSetId>[...brief.stageSets];
     final figureRefs = <FigureRef>[...brief.figures];
     if (script != null) {
@@ -122,6 +123,7 @@ final class StoryMaterial implements StoryRequestSource {
         stageSets: sets,
         facts: facts,
         looks: looks,
+        effects: effects,
         lights: lights,
         storyFigures: [
           for (final f in figureRefs)

@@ -82,7 +82,9 @@ void main() {
   });
 
   test('kinds are open', () {
-    expect(AiWishKind.known, hasLength(13));
+    // effectTail since plan effects-round-2 (T10).
+    expect(AiWishKind.known, hasLength(14));
+    expect(AiWishKind.effectTail.isKnown, isTrue);
     expect(AiWishKind.weather.isKnown, isTrue);
     expect(const AiWishKind('sound').isKnown, isFalse);
   });

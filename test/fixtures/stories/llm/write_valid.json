@@ -51,7 +51,7 @@
     {
      "action": "effect",
      "who": "stage",
-     "text": "day",
+     "text": "transition:night-to-day",
      "x": 0,
      "y": 0,
      "side": "none",
@@ -84,7 +84,7 @@
     {
      "action": "effect",
      "who": "stage",
-     "text": "rain",
+     "text": "weather:rain",
      "x": 0,
      "y": 0,
      "side": "none",
@@ -177,7 +177,7 @@
     {
      "action": "effect",
      "who": "stage",
-     "text": "clouds",
+     "text": "weather:clouds",
      "x": 0,
      "y": 0,
      "side": "none",
@@ -199,7 +199,7 @@
     {
      "action": "effect",
      "who": "hoppel",
-     "text": "hop",
+     "text": "figure:hop",
      "x": 0,
      "y": 0,
      "side": "none",

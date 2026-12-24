@@ -30,7 +30,7 @@ import 'package:kritzel_theater/features/stories/writing/data/openrouter_script_
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
 
 import '../features/stories/writing/look_vocabulary_fixture.dart'
-    show shippedLookChoices;
+    show shippedLookCatalog, shippedLookChoices;
 import 'ai_scan_eval.dart'
     show CallRecord, RecordingClient, effortOf, modelIdOf, modelSlug;
 import 'ai_wishes_report.dart' show askedJson, askedOf, wishesTable;
@@ -414,6 +414,7 @@ StoryRequestBuild requestOf(StoryInput input, WriterPrompt prompt,
     stageSets: material.stageSets,
     facts: facts,
     looks: shippedLookChoices,
+    effects: shippedLookCatalog.effects,
     lights: withLights ? lightsOf(material.stageSets, input.places) : const {},
   );
 }
@@ -526,6 +527,7 @@ StoryRequestBuild libraryRequestOf(
     optionalStageSets: [for (final c in choice.stageSets) c.stageSet],
     optionalFigures: [for (final c in choice.figures) c.ref],
     looks: shippedLookChoices,
+    effects: shippedLookCatalog.effects,
     lights: lights,
   );
 }
@@ -559,11 +561,13 @@ List<int> endsMissing(StoryScript script) {
         case StageEffectEnd():
           playing.removeWhere(s.ends);
         case SayStep(:final text):
-          for (final end in stageEffectEndsOf(text).ends) {
-            if (!playing.contains(end.effect)) continue;
+          for (final end
+              in stageEffectEndsOf(text, shippedLookCatalog.effects).ends) {
+            final ended = playing.where(end.ends).toList();
+            if (ended.isEmpty) continue;
             // An end step for it must follow before the scene ends.
             final rest = steps.skip(steps.indexOf(s) + 1);
-            if (!rest.any((r) => r is StageEffectEnd && r.ends(end.effect!))) {
+            if (!rest.any((r) => r is StageEffectEnd && ended.any(r.ends))) {
               missing = true;
             }
           }

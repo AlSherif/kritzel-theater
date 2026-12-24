@@ -1529,6 +1529,8 @@
     "de": [
      "licht aus",
      "das licht geht aus",
+     "die lichter gehen aus",
+     "lichter gehen aus",
      "lampe geht aus",
      "licht erlischt",
      "licht ausgeschaltet"
@@ -1560,6 +1562,8 @@
     "de": [
      "licht an",
      "das licht geht an",
+     "die lichter gehen an",
+     "lichter gehen an",
      "lampe geht an",
      "licht eingeschaltet"
     ]

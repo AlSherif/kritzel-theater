@@ -169,7 +169,7 @@ void main() {
             parts: [AiImage(Uint8List(maxImageBytes + 1), 'image/jpeg')])
       ),
       (
-        'more than 20,000 characters of text',
+        'more than 22,000 characters of text',
         visionRequest(
             instructions: 'x' * 10000,
             parts: [AiText('y' * (maxTextCharacters - 10000 + 1))])

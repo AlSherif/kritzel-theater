@@ -9,7 +9,8 @@ import '../../../script/script.dart';
 import '../../domain/story_modifiers.dart' show moodLooks;
 import '../../domain/story_request.dart';
 import 'staging_format.dart';
-import 'story_llm_format.dart' show stageEffectIds;
+import 'effect_mapping.dart' show stateOf;
+import 'story_llm_format.dart' show variantEffectIds;
 
 // The staging part of the writer's answer (plan writer-looks, Decisions 2 and 8): read as
 // written, mapped to format v5 (the story's and the scenes' looks, transitions, lighting steps,
@@ -414,6 +415,14 @@ SceneLook sceneLookOf(DraftLook? look, StoryRequest request,
   var (weatherWord, timeWord, moodWord, seasonWord) =
       (look.weather, look.time, look.mood, look.season);
   for (final word in look.plain) {
+    // A steady state's id or word (`dark:room`, `time:evening`, `evening`; plan
+    // effects-round-2) names the time.
+    final state =
+        _knowsTime(request, word) ? null : stateOf(word, request.effects);
+    if (state != null) {
+      if (timeWord.isEmpty) timeWord = state.id;
+      continue;
+    }
     final id = lookIdOf(word, 'look', report);
     if (id == null) continue;
     final axis = [
@@ -449,6 +458,12 @@ SceneLook sceneLookOf(DraftLook? look, StoryRequest request,
     }
     variants[renderer] = id;
   }
+  // A time word that is no time look but a state (`evening` → sunset, plan effects-round-2).
+  if (timeWord.isNotEmpty && !_knowsTime(request, timeWord)) {
+    if (stateOf('time:$timeWord', request.effects) case final state?) {
+      timeWord = state.id;
+    }
+  }
   final weather = lookIdOf(weatherWord, 'weather', report);
   if (weather == null) report.need('a scene without a weather');
   return SceneLook(
@@ -472,6 +487,12 @@ SceneLook sceneLookOf(DraftLook? look, StoryRequest request,
     season: lookIdOf(seasonWord, 'season', report),
   );
 }
+
+/// Whether [word] is a time look of the request's (exactly, as the writer is asked to write
+/// ids).
+bool _knowsTime(StoryRequest request, String word) =>
+    LookId.isWellFormed(word) &&
+    request.looks.knows(LookAxis.time, LookId(word));
 
 /// What a scene's lighting steps resolve against.
 final class StagingScene {
@@ -940,7 +961,7 @@ LightingEnd? lightingEndOf(
         'lightning' => 'thunder',
         final renderer => renderer,
       };
-  final effect = stageEffectIds[kindName];
+  final effect = variantEffectIds[kindName];
   return effect == null ? null : (effect, id);
 }
 

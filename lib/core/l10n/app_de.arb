@@ -934,6 +934,7 @@
   "aiWishKindAction": "Aktion",
   "aiWishKindEffect": "Bühneneffekt",
   "aiWishKindStoryMood": "Stimmung der Geschichte",
+  "aiWishKindEffectTail": "Effekt-Wort",
   "aiWishKindStoryLook": "Aussehen der Geschichte",
   "aiWishKindOther": "Anderes ({kind})",
   "settingsDeveloper": "Entwickler",

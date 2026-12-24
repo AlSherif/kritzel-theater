@@ -156,9 +156,18 @@ String _line(String instructions, String prefix) {
 }
 
 /// The instruction rewrites of [arm]: the effect, end and look lines, and the staging part's
-/// mention of thunder and rainbows as effects.
+/// mention of thunder and rainbows as effects (format 2's; since the writer's format 3, T10,
+/// only the rewrites whose lines are still there).
 List<({String from, String to})> armRewrites(EffectArm arm) {
   final instructions = storyInstructions(task: writeTask);
+  return [
+    for (final r in _armRewrites(arm, instructions))
+      if (instructions.contains(r.from)) r,
+  ];
+}
+
+List<({String from, String to})> _armRewrites(
+    EffectArm arm, String instructions) {
   return [
     (from: _line(instructions, '  effect: '), to: _menu(arm)),
     (from: _line(instructions, '  end: '), to: _endLine),

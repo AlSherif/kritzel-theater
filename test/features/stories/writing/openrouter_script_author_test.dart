@@ -207,7 +207,7 @@ void main() {
       'the instructions ask for the end step, a look per scene and the '
       'staging rules, and fit the limits with the longest input', () {
     final instructions = storyInstructions(task: writeTask);
-    expect(instructions, contains('write an "end" step'));
+    expect(instructions, contains('write an "end" for it'));
     expect(instructions,
         contains('A scene\'s weather and time of day are its "look"'));
     expect(instructions, contains('the story is king'));
@@ -216,7 +216,7 @@ void main() {
     expect(instructions, isNot(contains('curtain')));
     for (final task in [writeTask, changeTask, repairTask, repairChangeTask]) {
       expect(storyInstructions(task: task).length + maxStoryInputCharacters,
-          lessThanOrEqualTo(20000),
+          lessThanOrEqualTo(maxTextCharacters),
           reason: task);
     }
   });
@@ -234,7 +234,9 @@ void main() {
     final timeline = script.scenes.first.timeline;
     expect(timeline[5], isA<StageEffectEnd>());
     expect((timeline[5] as StageEffectEnd).effect, EffectIds.weatherRain);
-    expect((timeline[6] as StageEffectStep).effect, EffectIds.nightToDay);
+    // Format 3 reads "the sun comes out" by the vocabulary: sunlight.
+    expect(
+        (timeline[6] as StageEffectStep).effect, const EffectId('light:sun'));
     expect(mapped.problems, isEmpty);
   });
 
