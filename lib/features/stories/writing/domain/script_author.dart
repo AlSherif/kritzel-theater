@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import '../../ai_wishes/ai_wishes_model.dart' show AiWish;
+import '../../library/library.dart' show StoryAudience;
 import '../../script/script.dart';
 import 'own_lines.dart';
 import 'story_request.dart';
@@ -59,7 +60,9 @@ final class OutlineEntry {
 /// the model wrote it ([answer]: never cut or dropped, also what the script can't hold, e.g. a
 /// mood other than the tone's or an unknown look), the format's gaps the mapping played the
 /// nearest valid way ([needs]), what the AI asked for that the app lacks ([asked], filtered:
-/// plan ai-wishes-and-test-stories), who answered and what the sends cost.
+/// plan ai-wishes-and-test-stories), who answered and what the sends cost, and the [audience]
+/// whose rules the kept answer was written under, with [extraRules] when the parent's extra rules
+/// were in force (plan audience-setting: the gateway says so in its result).
 final class AuthoredStory {
   AuthoredStory({
     required this.script,
@@ -73,6 +76,8 @@ final class AuthoredStory {
     this.model,
     this.costUsd,
     this.sends = 1,
+    this.audience = StoryAudience.child,
+    this.extraRules = false,
   })  : outline = List.unmodifiable(outline),
         takenFromBackground = List.unmodifiable(takenFromBackground),
         needs = Map.unmodifiable(needs),
@@ -97,6 +102,12 @@ final class AuthoredStory {
 
   /// How many requests were sent (1 to 3).
   final int sends;
+
+  /// The audience whose rules the kept answer was written under.
+  final StoryAudience audience;
+
+  /// Whether the parent's extra rules were added after the fixed rules.
+  final bool extraRules;
 }
 
 /// Why writing failed.

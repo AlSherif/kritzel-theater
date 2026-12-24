@@ -9,6 +9,7 @@ import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_provider_de
 import 'package:kritzel_theater/features/ai_access/gateway/domain/policy_gateway.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_request.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_result.dart';
+import 'package:kritzel_theater/features/ai_access/safety/safety.dart';
 
 /// A recorded OpenRouter response from `test/fixtures/openrouter/`.
 String fixture(String name) =>
@@ -180,7 +181,9 @@ const scriptedModel = AiModelInfo(
 /// estimated.
 class ScriptedGateway implements AiGateway {
   ScriptedGateway(List<Object> answers,
-      {double? costUsd = 0.002, String model = 'meta/muse-ember-1.1'})
+      {double? costUsd = 0.002,
+      String model = 'meta/muse-ember-1.1',
+      AudienceSetting? audience})
       : provider = FakeProvider(costUsd: costUsd, list: [
           AiModelInfo(
             id: model,
@@ -198,6 +201,7 @@ class ScriptedGateway implements AiGateway {
       keys: MemoryKeyStore('sk-or-v1-test'),
       models: FixedModels(model),
       provider: provider,
+      audience: audience,
     );
   }
 

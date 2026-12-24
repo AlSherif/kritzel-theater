@@ -12,6 +12,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
+import 'package:kritzel_theater/features/ai_access/safety/safety.dart'
+    show FixedAudience;
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/library/library.dart';
 import 'package:kritzel_theater/features/stories/script/script.dart';
@@ -293,6 +295,37 @@ void main() {
               .line
               .recording,
           const ClipRef('rec-1'));
+    });
+
+    test(
+        'the translation is for the audience it was written under, with the '
+        'extra rules\' mark only when they were in force (plan '
+        'audience-setting, Decision 5)', () async {
+      library.storiesById[const StoryId('orig')] =
+          meadowStory().copyWith(audience: StoryAudience.adult, marks: [
+        ...meadowStory().marks,
+        StoryMarks.extraAudienceRules,
+      ]);
+      final child = await translateWith([_answer('translate_complete')])
+          .call(const StoryId('orig'));
+      expect(child.audience, StoryAudience.child);
+      expect(child.marks, isNot(contains(StoryMarks.extraAudienceRules)));
+
+      library.storiesById[const StoryId('orig')] = meadowStory();
+      final teen = await TranslateStory(
+        library: library,
+        translator: OpenRouterStoryTranslator(ScriptedGateway(
+            [_answer('translate_complete')],
+            audience: FixedAudience(
+                AudienceRules(AiAudience.teen, extraRules: 'Rhymes.')))),
+        newId: () => const StoryId('copy2'),
+      ).call(const StoryId('orig'));
+      expect(teen.audience, StoryAudience.teen);
+      expect(teen.marks, contains(StoryMarks.extraAudienceRules));
+      expect(teen.marks, contains(SystemMark.draft));
+      // The original keeps its own.
+      expect(library.storiesById[const StoryId('orig')]!.audience,
+          StoryAudience.child);
     });
 
     test('the brief keeps the wish but not the original\'s own lines',

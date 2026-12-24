@@ -5,6 +5,7 @@
 // stage set; a story's cast is checked on the drawings library. Real drift libraries in
 // memory, the synthetic sample pack's story and stage set (test/fixtures/samples/test_pack.dart).
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
@@ -14,6 +15,7 @@ import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/library/data/drift_story_library.dart';
 import 'package:kritzel_theater/features/stories/library/data/pack_sample_stories.dart';
+import 'package:kritzel_theater/features/stories/library/data/story_storage_codec.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/pack_sample_stage_sets.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
@@ -46,6 +48,21 @@ final class _Figures implements FigureCatalog {
 }
 
 void main() {
+  test(
+      'every shipped sample story is for young children (plan audience-setting)',
+      () {
+    final files = Directory('assets/samples/stories')
+        .listSync()
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.story.json'))
+        .toList();
+    expect(files, isNotEmpty);
+    for (final file in files) {
+      final story = decodeStory(jsonDecode(file.readAsStringSync()));
+      expect(story.audience, StoryAudience.child, reason: file.path);
+    }
+  });
+
   late Directory temp;
   late StoriesDatabase db;
   late DriftStageSetLibrary stageSets;

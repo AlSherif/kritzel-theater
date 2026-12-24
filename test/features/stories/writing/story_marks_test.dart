@@ -29,13 +29,18 @@ void main() {
           kept: kept);
 
   test('the known story marks are well-formed open marks', () {
-    for (final mark in [...StoryMarks.ways, StoryMarks.withLibraryThings]) {
+    for (final mark in [
+      ...StoryMarks.ways,
+      StoryMarks.withLibraryThings,
+      StoryMarks.extraAudienceRules,
+    ]) {
       expect(SystemMark.isWellFormed(mark.name), isTrue, reason: mark.name);
     }
     expect(StoryMarks.madeFromPicture.name, 'made-from-picture');
     expect(StoryMarks.madeFromPicks.name, 'made-from-picks');
     expect(StoryMarks.madeFromIdea.name, 'made-from-idea');
     expect(StoryMarks.withLibraryThings.name, 'with-library-things');
+    expect(StoryMarks.extraAudienceRules.name, 'extra-audience-rules');
   });
 
   test('each way sets its mark on the draft', () async {
@@ -51,6 +56,7 @@ void main() {
     final marks = [
       SystemMark.sample,
       StoryMarks.madeFromPicture,
+      StoryMarks.extraAudienceRules,
       const SystemMark('from-a-newer-app'),
     ];
     final inputs =

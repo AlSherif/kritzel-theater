@@ -10,7 +10,7 @@ import '../../library/library.dart'
         newStoryId,
         translationTargetOf;
 import '../../script/script.dart';
-import 'story_session.dart' show newVersionOf;
+import 'story_session.dart' show newVersionOf, withAudience;
 import 'story_translator.dart';
 
 /// "Translate this story" (plan versions-and-translation, Decisions 2–4): the story's texts
@@ -18,7 +18,8 @@ import 'story_translator.dart';
 /// the [StoryTranslator]; the result becomes a new story based on the original
 /// ([newVersionOf]: a new id, `basedOn` the original, the `draft` mark, no `sample` mark, the
 /// original's other marks and what this version doesn't know kept, the brief and the sources
-/// copied) in the other language, with every recording removed (its lines are spoken by the
+/// copied) in the other language, for the audience whose rules the translation was written under
+/// (plan audience-setting, Decision 5), with every recording removed (its lines are spoken by the
 /// new language's voices; the original keeps them). The original is never changed.
 final class TranslateStory {
   TranslateStory({
@@ -66,13 +67,15 @@ final class TranslateStory {
         ], costUsd: translated.costUsd, sends: translated.sends);
     }
     final title = translated.title.trim();
-    final translation =
+    final translation = withAudience(
         newVersionOf(original, id: _newId(), now: _now()).copyWith(
-      title: title.isEmpty ? original.title : title,
-      language: to,
-      brief: () => _briefOf(original.brief),
-      content: original.content.withScript(withoutRecordings(changed)),
-    );
+          title: title.isEmpty ? original.title : title,
+          language: to,
+          brief: () => _briefOf(original.brief),
+          content: original.content.withScript(withoutRecordings(changed)),
+        ),
+        translated.audience,
+        extraRules: translated.extraRules);
     return keep(translation);
   }
 

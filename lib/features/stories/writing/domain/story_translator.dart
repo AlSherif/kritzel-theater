@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import '../../library/library.dart' show StoryAudience;
 import '../../script/script.dart';
 import 'script_author.dart' show AuthorAiProblem;
 
@@ -23,7 +24,9 @@ abstract interface class StoryTranslator {
 }
 
 /// What the translator wrote: the [title] (empty when the story has none) and a text per id, the [answer] as the model wrote it
-/// (never cut or dropped), who answered and what it cost.
+/// (never cut or dropped), who answered and what it cost, and the [audience] whose rules it was
+/// written under, with [extraRules] when the parent's extra rules were in force (plan
+/// audience-setting, Decision 5: a translation records the rules that made its text).
 final class TranslatedTexts {
   TranslatedTexts(
       {required this.title,
@@ -31,7 +34,9 @@ final class TranslatedTexts {
       this.answer = const {},
       this.model,
       this.costUsd,
-      this.sends = 1})
+      this.sends = 1,
+      this.audience = StoryAudience.child,
+      this.extraRules = false})
       : texts = Map.unmodifiable(texts);
 
   final String title;
@@ -44,6 +49,12 @@ final class TranslatedTexts {
 
   /// How many requests were sent (1 to 3).
   final int sends;
+
+  /// The audience whose rules the translation was written under.
+  final StoryAudience audience;
+
+  /// Whether the parent's extra rules were added after the fixed rules.
+  final bool extraRules;
 }
 
 /// Why a translation failed.

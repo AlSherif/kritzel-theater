@@ -15,6 +15,7 @@ import '../../../../core/widgets/tile_label.dart';
 import '../domain/story.dart';
 import '../domain/story_library.dart';
 import '../domain/story_versions.dart';
+import 'story_audience_chip.dart';
 import 'story_editing.dart';
 import 'story_providers.dart';
 import 'story_stage.dart';
@@ -422,6 +423,9 @@ class _StoryCard extends StatelessWidget {
                           visualDensity: VisualDensity.compact,
                         ),
                       ),
+                    if (story.audience case final audience?)
+                      StoryAudienceChip(audience,
+                          key: ValueKey('storyAudience-$id')),
                     // Only the marks this version knows show; others are kept (ADR-0026).
                     for (final (mark, icon, label) in [
                       for (final mark in story.marks)
@@ -710,6 +714,10 @@ class _VersionsSheet extends StatelessWidget {
                           ),
                           Text(MaterialLocalizations.of(context)
                               .formatMediumDate(story.updatedAt.toLocal())),
+                          if (story.audience case final audience?)
+                            StoryAudienceChip(audience,
+                                key: ValueKey(
+                                    'storyVersionAudience-${story.id.value}')),
                           for (final mark in story.marks)
                             if (mark == SystemMark.draft)
                               Chip(
