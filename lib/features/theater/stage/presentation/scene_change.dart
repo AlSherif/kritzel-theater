@@ -158,6 +158,8 @@ class SceneChange extends PositionComponent {
         ChangeColour.black => TransitionColour.black,
         ChangeColour.night => TransitionColour.night,
         ChangeColour.paper => TransitionColour.paper,
+        ChangeColour.day => TransitionColour.day,
+        ChangeColour.sunset => TransitionColour.sunset,
       };
 
   /// A picture of everything the stage draws below this component (for a cross-fade).
@@ -200,13 +202,16 @@ class SceneChange extends PositionComponent {
 }
 
 /// The ARGB a change of [colour] fades through on a scene whose drawing has the main [colours]:
-/// black, warm paper, or the drawing's night colour (its darkest blue, else a night blue; the
-/// effects' night palette in the story's [mood]) darkened, as the lighting spike's lab did.
+/// black, warm paper, the drawing's night colour (its darkest blue, else a night blue; the
+/// effects' night palette in the story's [mood]) darkened, as the lighting spike's lab did, or
+/// (format v6) a bright day sky or warm sunset colours.
 int coverColour(ChangeColour colour, List<({int argb, double share})> colours,
         EffectMood mood) =>
     switch (colour) {
       ChangeColour.black => 0xFF000000,
       ChangeColour.paper => 0xFFFBF6EA,
+      ChangeColour.day => 0xFFCFE6F5,
+      ChangeColour.sunset => 0xFFF0A868,
       ChangeColour.night => mixArgb(
           effectPalette(EffectKind.night, colours, mood: mood).first,
           0xFF000000,

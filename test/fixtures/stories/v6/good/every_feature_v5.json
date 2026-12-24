@@ -1,0 +1,661 @@
+{
+  "format": "kritzel-theater.story",
+  "version": 6,
+  "story": {
+    "id": "s-every",
+    "title": "Every type",
+    "language": "en",
+    "createdAt": "2026-12-08T09:30:15.123456Z",
+    "updatedAt": "2026-12-08T10:00:00.000Z",
+    "tags": [
+      "a",
+      "b"
+    ],
+    "marks": [
+      "draft",
+      "sample"
+    ],
+    "sources": [
+      "d-1",
+      "d-2"
+    ],
+    "origin": "imported",
+    "basedOn": "s-first",
+    "brief": {
+      "prompt": "A cat and a dog find a rainbow.",
+      "ownLines": [
+        "Cat: Meow.",
+        "Narrator: The end."
+      ],
+      "tone": "funny",
+      "genre": "fairyTale",
+      "seed": "aNewFriend",
+      "stageSets": [
+        "set-1"
+      ],
+      "figures": [
+        "f-cat",
+        "f-dog"
+      ]
+    },
+    "content": {
+      "type": "scripted",
+      "script": {
+        "mood": "spookyButKind",
+        "style": "crayon",
+        "cast": [
+          {
+            "id": "cat",
+            "name": "Cat",
+            "figure": "f-cat",
+            "voice": {
+              "pitch": 1.25,
+              "speed": 0.75
+            }
+          },
+          {
+            "id": "dog",
+            "name": "Dog",
+            "figure": "f-dog",
+            "voice": {
+              "pitch": 1.0,
+              "speed": 1.0
+            }
+          }
+        ],
+        "scenes": [
+          {
+            "id": "one",
+            "transition": {
+              "type": "cut"
+            },
+            "backdrop": {
+              "type": "image",
+              "drawing": "d-1"
+            },
+            "onStage": [
+              {
+                "role": "cat",
+                "at": {
+                  "x": 0.25,
+                  "y": 0.75
+                },
+                "facing": "left",
+                "scale": 2.5,
+                "figure": "f-kitten"
+              }
+            ],
+            "travel": null,
+            "timeline": [
+              {
+                "type": "say",
+                "speaker": {
+                  "type": "narrator"
+                },
+                "text": "Once.",
+                "recording": null
+              },
+              {
+                "type": "say",
+                "speaker": {
+                  "type": "role",
+                  "role": "cat"
+                },
+                "text": "Meow.",
+                "recording": "m-1"
+              },
+              {
+                "type": "enter",
+                "role": "dog",
+                "to": {
+                  "x": 0.5,
+                  "y": 1.0
+                },
+                "from": "up",
+                "scale": 0.5,
+                "durationMs": 1200,
+                "peek": false
+              },
+              {
+                "type": "exit",
+                "role": "dog",
+                "toward": "down",
+                "durationMs": 900
+              },
+              {
+                "type": "move",
+                "role": "cat",
+                "to": {
+                  "x": 0.0,
+                  "y": 0.5
+                },
+                "durationMs": 700,
+                "arc": 0.0,
+                "roll": false
+              },
+              {
+                "type": "wait",
+                "durationMs": 250
+              },
+              {
+                "type": "together",
+                "steps": [
+                  {
+                    "type": "bounce",
+                    "role": "cat",
+                    "times": 4,
+                    "durationMs": 1100
+                  },
+                  {
+                    "type": "wiggle",
+                    "role": "dog",
+                    "durationMs": 800
+                  }
+                ]
+              },
+              {
+                "type": "spin",
+                "role": "cat",
+                "turns": 2,
+                "durationMs": 1300
+              },
+              {
+                "type": "flip",
+                "role": "cat",
+                "durationMs": 200
+              },
+              {
+                "type": "scale",
+                "role": "cat",
+                "factor": 0.75,
+                "durationMs": 600
+              },
+              {
+                "type": "figureEffect",
+                "role": "cat",
+                "effect": "figure:fall-over",
+                "strength": 0.9,
+                "direction": "left",
+                "durationMs": 1000,
+                "settings": {}
+              },
+              {
+                "type": "figureEffect",
+                "role": "cat",
+                "effect": "figure:rest",
+                "strength": 0.6,
+                "direction": null,
+                "durationMs": 400,
+                "settings": {}
+              },
+              {
+                "type": "transform",
+                "role": "cat",
+                "to": "f-tiger",
+                "look": "spin",
+                "durationMs": 1500
+              },
+              {
+                "type": "stageEffect",
+                "effect": "magic:sparkle",
+                "target": "cat",
+                "strength": 0.3,
+                "colour": "#FFFFC94D",
+                "at": {
+                  "x": 0.5,
+                  "y": 0.25
+                },
+                "direction": 82.5,
+                "durationMs": 2000,
+                "variant": null,
+                "source": null,
+                "settings": {}
+              },
+              {
+                "type": "stageEffect",
+                "effect": "weather:rain",
+                "target": null,
+                "strength": 0.6,
+                "colour": null,
+                "at": null,
+                "direction": null,
+                "durationMs": null,
+                "variant": null,
+                "source": null,
+                "settings": {}
+              },
+              {
+                "type": "stageEffectEnd",
+                "effect": "weather:rain",
+                "category": null
+              },
+              {
+                "type": "stageEffectEnd",
+                "effect": null,
+                "category": null
+              },
+              {
+                "type": "stageEffect",
+                "effect": "weather:thunder",
+                "target": null,
+                "strength": 0.9,
+                "colour": null,
+                "at": null,
+                "direction": null,
+                "durationMs": null,
+                "variant": "lightning.forked",
+                "source": null,
+                "settings": {}
+              },
+              {
+                "type": "stageEffect",
+                "effect": "weather:rainbow",
+                "target": null,
+                "strength": 0.6,
+                "colour": null,
+                "at": null,
+                "direction": null,
+                "durationMs": null,
+                "variant": null,
+                "source": null,
+                "settings": {}
+              },
+              {
+                "type": "stageEffectEnd",
+                "effect": "weather:rainbow",
+                "category": null
+              },
+              {
+                "type": "look",
+                "weather": "stormy",
+                "time": "sunset",
+                "nightStrength": "soft",
+                "season": "summer",
+                "mood": "exciting",
+                "lightSources": "auto",
+                "skyBodies": "auto",
+                "pace": "slow"
+              },
+              {
+                "type": "look",
+                "weather": "clear",
+                "time": null,
+                "nightStrength": null,
+                "season": null,
+                "mood": null,
+                "lightSources": null,
+                "skyBodies": null,
+                "pace": "normal"
+              },
+              {
+                "type": "glow",
+                "target": {
+                  "type": "lightSource",
+                  "kind": "moon",
+                  "index": 1
+                },
+                "strength": "off",
+                "colour": null
+              },
+              {
+                "type": "glow",
+                "target": {
+                  "type": "role",
+                  "role": "cat"
+                },
+                "strength": "strong",
+                "colour": "changing"
+              },
+              {
+                "type": "focus",
+                "target": {
+                  "type": "point",
+                  "at": {
+                    "x": 0.4,
+                    "y": 0.6
+                  }
+                },
+                "hint": "spotlight",
+                "strength": "soft"
+              },
+              {
+                "type": "light",
+                "from": {
+                  "type": "figure",
+                  "figure": "f-sun"
+                },
+                "to": {
+                  "type": "role",
+                  "role": "cat"
+                },
+                "colour": "pink",
+                "strength": "strong",
+                "flicker": null,
+                "edge": null
+              },
+              {
+                "type": "particles",
+                "kind": "magic",
+                "from": {
+                  "type": "role",
+                  "role": "cat"
+                },
+                "to": {
+                  "type": "point",
+                  "at": {
+                    "x": 0.9,
+                    "y": 0.2
+                  }
+                },
+                "directionDeg": null,
+                "strength": "normal",
+                "spec": null
+              },
+              {
+                "type": "particles",
+                "kind": "impact",
+                "from": {
+                  "type": "role",
+                  "role": "cat"
+                },
+                "to": null,
+                "directionDeg": 270.0,
+                "strength": "normal",
+                "spec": null
+              },
+              {
+                "type": "particles",
+                "kind": "custom",
+                "from": {
+                  "type": "lightSource",
+                  "kind": "lamp",
+                  "index": 0
+                },
+                "to": null,
+                "directionDeg": null,
+                "strength": "soft",
+                "spec": {
+                  "preset": "particles.hearts",
+                  "shape": "sprite",
+                  "sprite": "f-leaf",
+                  "colours": [
+                    "#FFFF0000",
+                    "#80FFFFFF"
+                  ],
+                  "source": "edgeTop",
+                  "speed": 120.0,
+                  "directionDeg": 95.5,
+                  "rate": 10.0,
+                  "reach": 600.0,
+                  "lifetime": 4.0,
+                  "spread": 45.0,
+                  "gravity": -50.0,
+                  "size": 60.0,
+                  "spin": 2.0,
+                  "burst": true,
+                  "durationMs": 5000
+                }
+              },
+              {
+                "type": "wash",
+                "spec": {
+                  "preset": "wash.sunsetSky",
+                  "colours": [
+                    "#FFFF8800",
+                    "#FF8800FF",
+                    "#FF0088FF"
+                  ],
+                  "region": "target",
+                  "target": {
+                    "type": "role",
+                    "role": "cat"
+                  },
+                  "motion": "cycle",
+                  "blend": "glow",
+                  "speed": 6.0,
+                  "angleDeg": 30.0
+                },
+                "strength": 0.4
+              },
+              {
+                "type": "lightingEnd",
+                "kind": "glow",
+                "target": {
+                  "type": "role",
+                  "role": "cat"
+                }
+              },
+              {
+                "type": "lightingEnd",
+                "kind": null,
+                "target": null
+              }
+            ],
+            "stageWish": "A rainbow over the hill",
+            "look": {
+              "weather": "snowy",
+              "time": "moonlitNight",
+              "nightStrength": "strong",
+              "lightOn": "cat",
+              "lightSources": "off",
+              "skyBodies": "asDrawn",
+              "variants": {
+                "lightning": "lightning.forked"
+              },
+              "mood": "calm",
+              "season": "autumn"
+            }
+          },
+          {
+            "id": "two",
+            "transition": {
+              "type": "fade",
+              "durationMs": 1800,
+              "change": {
+                "kind": "crossFade",
+                "pace": "slow",
+                "colour": "paper",
+                "edge": "soft",
+                "at": null,
+                "toward": null
+              }
+            },
+            "backdrop": {
+              "type": "canvas",
+              "fill": {
+                "type": "gradient",
+                "top": "#80ABCDEF",
+                "bottom": "#00000001"
+              },
+              "items": [
+                {
+                  "figure": "f-tree",
+                  "at": {
+                    "x": 0.1,
+                    "y": 0.9
+                  },
+                  "scale": 2.0,
+                  "facing": "asDrawn"
+                }
+              ]
+            },
+            "onStage": [],
+            "travel": null,
+            "timeline": [
+              {
+                "type": "wait",
+                "durationMs": 1000
+              }
+            ],
+            "stageWish": null,
+            "look": {
+              "weather": "neutral",
+              "time": "day",
+              "nightStrength": "normal",
+              "lightOn": null,
+              "lightSources": "auto",
+              "skyBodies": "auto",
+              "variants": {},
+              "mood": null,
+              "season": null
+            }
+          },
+          {
+            "id": "three",
+            "transition": {
+              "type": "fade",
+              "durationMs": 1100,
+              "change": {
+                "kind": "iris",
+                "pace": "normal",
+                "colour": "black",
+                "edge": "crisp",
+                "at": {
+                  "x": 0.8,
+                  "y": 0.8
+                },
+                "toward": null
+              }
+            },
+            "backdrop": {
+              "type": "screen",
+              "screen": "set-1/screen-2"
+            },
+            "onStage": [
+              {
+                "role": "cat",
+                "at": {
+                  "x": 0.5,
+                  "y": 0.8
+                },
+                "facing": "right",
+                "scale": 1.0,
+                "figure": null
+              },
+              {
+                "role": "dog",
+                "at": {
+                  "x": 0.8,
+                  "y": 0.8
+                },
+                "facing": "right",
+                "scale": 1.0,
+                "figure": null
+              }
+            ],
+            "travel": {
+              "tile": {
+                "type": "image",
+                "drawing": "d-tile"
+              },
+              "screens": 3,
+              "toward": "up",
+              "durationMs": 7000,
+              "travellers": [
+                "cat"
+              ],
+              "during": [
+                {
+                  "type": "wait",
+                  "durationMs": 500
+                }
+              ]
+            },
+            "timeline": [],
+            "stageWish": null,
+            "look": {
+              "weather": "neutral",
+              "time": "day",
+              "nightStrength": "normal",
+              "lightOn": null,
+              "lightSources": "auto",
+              "skyBodies": "auto",
+              "variants": {},
+              "mood": null,
+              "season": null
+            }
+          },
+          {
+            "id": "four",
+            "transition": {
+              "type": "pan",
+              "toward": "down",
+              "durationMs": 1800
+            },
+            "backdrop": {
+              "type": "canvas",
+              "fill": {
+                "type": "solid",
+                "color": "#FFFFF8E7"
+              },
+              "items": []
+            },
+            "onStage": [],
+            "travel": {
+              "tile": {
+                "type": "canvas",
+                "fill": {
+                  "type": "solid",
+                  "color": "#FFFFF8E7"
+                },
+                "items": [
+                  {
+                    "figure": "f-bush",
+                    "at": {
+                      "x": 0.5,
+                      "y": 0.5
+                    },
+                    "scale": 1.0,
+                    "facing": "right"
+                  }
+                ]
+              },
+              "screens": 1,
+              "toward": "right",
+              "durationMs": 3000,
+              "travellers": [],
+              "during": []
+            },
+            "timeline": [],
+            "stageWish": null,
+            "look": {
+              "weather": "neutral",
+              "time": "day",
+              "nightStrength": "normal",
+              "lightOn": null,
+              "lightSources": "auto",
+              "skyBodies": "auto",
+              "variants": {},
+              "mood": null,
+              "season": null
+            }
+          }
+        ],
+        "look": {
+          "mood": "dreamy",
+          "season": "winter"
+        },
+        "opening": {
+          "kind": "paperWipe",
+          "pace": "quick",
+          "colour": "black",
+          "edge": "dreamy",
+          "at": null,
+          "toward": "left"
+        },
+        "closing": {
+          "kind": "iris",
+          "pace": "slow",
+          "colour": "paper",
+          "edge": "crisp",
+          "at": {
+            "x": 0.25,
+            "y": 0.5
+          },
+          "toward": null
+        }
+      }
+    },
+    "audience": "family"
+  }
+}

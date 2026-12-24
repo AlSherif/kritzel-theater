@@ -17,28 +17,37 @@ import 'story_format_lighting_reader.dart';
 /// lighting steps of format v5 are [LightingReader.stepTypes].
 const storyStepTypes = {
   'say': ['speaker', 'text', 'recording'],
-  'enter': ['role', 'to', 'from', 'scale', 'durationMs'],
+  'enter': ['role', 'to', 'from', 'scale', 'durationMs', 'peek'],
   'exit': ['role', 'toward', 'durationMs'],
-  'move': ['role', 'to', 'durationMs'],
+  'move': ['role', 'to', 'durationMs', 'arc', 'roll'],
   'wait': ['durationMs'],
   'bounce': ['role', 'times', 'durationMs'],
   'wiggle': ['role', 'durationMs'],
   'spin': ['role', 'turns', 'durationMs'],
   'flip': ['role', 'durationMs'],
   'scale': ['role', 'factor', 'durationMs'],
-  'figureEffect': ['role', 'kind', 'strength', 'direction', 'durationMs'],
+  'figureEffect': [
+    'role',
+    'effect',
+    'strength',
+    'direction',
+    'durationMs',
+    'settings'
+  ],
   'transform': ['role', 'to', 'look', 'durationMs'],
   'stageEffect': [
-    'kind',
+    'effect',
     'target',
-    'intensity',
+    'strength',
     'colour',
     'at',
     'direction',
     'durationMs',
     'variant',
+    'source',
+    'settings',
   ],
-  'stageEffectEnd': ['kind'],
+  'stageEffectEnd': ['effect', 'category'],
   'together': ['steps'],
   ...LightingReader.stepTypes,
 };
@@ -381,6 +390,7 @@ class StoryFormatReader extends JsonReading {
             from: direction(o['from'], o.at('from')),
             scale: number(o['scale'], o.at('scale')),
             duration: ms(),
+            peek: boolean(o['peek'], o.at('peek')),
             extras: extras);
       case 'exit':
         final r = role();
@@ -391,7 +401,10 @@ class StoryFormatReader extends JsonReading {
       case 'move':
         final r = role();
         return MoveStep(r, point(o['to'], o.at('to')),
-            duration: ms(), extras: extras);
+            duration: ms(),
+            arc: number(o['arc'], o.at('arc')),
+            roll: boolean(o['roll'], o.at('roll')),
+            extras: extras);
       case 'wait':
         return WaitStep(ms(), extras: extras);
       case 'bounce':
@@ -418,10 +431,11 @@ class StoryFormatReader extends JsonReading {
         final r = role();
         return FigureEffectStep(
           r,
-          enumValue(FigureEffectKind.values, o['kind'], o.at('kind')),
+          effectId(o['effect'], o.at('effect')),
           strength: number(o['strength'], o.at('strength')),
           direction: nullable(o['direction'], o.at('direction'), side),
           duration: ms(),
+          settings: settings(o['settings'], o.at('settings')),
           extras: extras,
         );
       case 'transform':
@@ -435,22 +449,24 @@ class StoryFormatReader extends JsonReading {
         );
       case 'stageEffect':
         return StageEffectStep(
-          enumValue(StageEffectKind.values, o['kind'], o.at('kind')),
+          effectId(o['effect'], o.at('effect')),
           target: nullable(o['target'], o.at('target'),
               (json, path) => RoleId(string(json, path))),
-          intensity: number(o['intensity'], o.at('intensity')),
+          strength: number(o['strength'], o.at('strength')),
           colour: nullable(o['colour'], o.at('colour'), color),
           at: nullable(o['at'], o.at('at'), point),
           direction: nullable(o['direction'], o.at('direction'), number),
           duration: nullable(o['durationMs'], o.at('durationMs'), duration),
           variant: nullable(o['variant'], o.at('variant'),
               (json, path) => LookId(string(json, path))),
+          source: _lighting.optionalTarget(o['source'], o.at('source')),
+          settings: settings(o['settings'], o.at('settings')),
           extras: extras,
         );
       case 'stageEffectEnd':
-        return StageEffectEnd.kept(
-            nullable(o['kind'], o.at('kind'),
-                (json, path) => enumValue(StageEffectKind.values, json, path)),
+        return StageEffectEnd(
+            effect: nullable(o['effect'], o.at('effect'), effectId),
+            category: nullable(o['category'], o.at('category'), category),
             extras: extras);
       case 'together':
         return TogetherStep(list(o['steps'], o.at('steps'), step),
@@ -458,6 +474,45 @@ class StoryFormatReader extends JsonReading {
       default:
         return _lighting.step(type, o);
     }
+  }
+
+  /// An effect id (format v6): one to five lower-case segments (ADR-0030); a malformed one is
+  /// broken, not unknown.
+  EffectId effectId(Object? json, String path) {
+    final id = string(json, path);
+    if (!EffectId.isWellFormed(id)) {
+      invalidAt(
+          path, 'expected an effect id (category:word, at most 5 segments)');
+    }
+    return EffectId(id);
+  }
+
+  /// An effect category (format v6): one segment of an effect id.
+  String category(Object? json, String path) {
+    final category = string(json, path);
+    if (category.contains(':') || !EffectId.isWellFormed(category)) {
+      invalidAt(path, 'expected an effect category');
+    }
+    return category;
+  }
+
+  /// An effect's settings (format v6): at most [EffectSettings.maxCount] names of the form, each
+  /// a word or a finite number.
+  EffectSettings settings(Object? json, String path) {
+    if (json is! Map<String, Object?>) invalidAt(path, 'expected an object');
+    if (json.length > EffectSettings.maxCount) {
+      invalidAt(path, 'more than ${EffectSettings.maxCount} settings');
+    }
+    return EffectSettings({
+      for (final MapEntry(:key, :value) in json.entries)
+        key: switch (value) {
+          _ when !EffectSettings.isWellFormedName(key) =>
+            invalidAt(childPath(path, key), 'not a setting name'),
+          final Object v when EffectSettings.isWellFormedValue(key, v) => v,
+          _ => invalidAt(
+              childPath(path, key), 'expected a word or a finite number'),
+        },
+    });
   }
 
   Speaker speaker(Object? json, String path) {

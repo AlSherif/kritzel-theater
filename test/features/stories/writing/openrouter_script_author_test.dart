@@ -94,14 +94,14 @@ void main() {
     expect(enter.scale, closeTo(0.7, 1e-9));
     // The rain starts and ends inside the scene (Decision 15); a together group.
     expect(one.timeline.first, isA<StageEffectStep>());
-    expect(one.timeline.whereType<StageEffectEnd>().single.kind,
-        StageEffectKind.rain);
+    expect(one.timeline.whereType<StageEffectEnd>().single.effect,
+        EffectIds.weatherRain);
     expect(one.timeline.last, isA<TogetherStep>());
     // The pan goes the way into screen 2; the rainbow stays a stage wish.
     expect((two.transition as Pan).toward, StageDirection.right);
     expect(two.stageWish, 'Ein Regenbogen am Himmel.');
-    expect(two.timeline.whereType<FigureEffectStep>().single.kind,
-        FigureEffectKind.hop);
+    expect(two.timeline.whereType<FigureEffectStep>().single.effect,
+        EffectIds.figureHop);
   });
 
   test('an answer cut off at the cap or unreadable is asked once more',
@@ -233,8 +233,8 @@ void main() {
         mapWrittenStory(readStory(answer), meadowRequest());
     final timeline = script.scenes.first.timeline;
     expect(timeline[5], isA<StageEffectEnd>());
-    expect((timeline[5] as StageEffectEnd).kind, StageEffectKind.rain);
-    expect((timeline[6] as StageEffectStep).kind, StageEffectKind.day);
+    expect((timeline[5] as StageEffectEnd).effect, EffectIds.weatherRain);
+    expect((timeline[6] as StageEffectStep).effect, EffectIds.nightToDay);
     expect(mapped.problems, isEmpty);
   });
 

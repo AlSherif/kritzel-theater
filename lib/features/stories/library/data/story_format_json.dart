@@ -15,7 +15,7 @@ import 'package:kritzel_theater/features/stories/script/script.dart'
 const storyFormatId = 'kritzel-theater.story';
 
 /// The version `encodeStory` writes and the newest one `decodeStory` reads.
-const storyFormatVersion = 5;
+const storyFormatVersion = 6;
 
 /// Why `decodeStory` rejected a document.
 enum StoryFormatProblem {
@@ -150,6 +150,9 @@ abstract class JsonReading {
 
   double number(Object? json, String path) =>
       json is num ? json.toDouble() : invalidAt(path, 'expected a number');
+
+  bool boolean(Object? json, String path) =>
+      json is bool ? json : invalidAt(path, 'expected true or false');
 
   int integer(Object? json, String path) =>
       asInt(json) ?? invalidAt(path, 'expected an integer');

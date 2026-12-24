@@ -551,10 +551,10 @@ Scene _mapScene(
             case final end?) {
           return [end];
         }
-        final kinds = lastingEffectsIn(step.text);
-        return kinds.isEmpty
+        final ids = lastingEffectsIn(step.text);
+        return ids.isEmpty
             ? [const StageEffectEnd()]
-            : [for (final kind in kinds) StageEffectEnd(kind)];
+            : [for (final id in ids) StageEffectEnd(effect: id)];
       case 'effect':
         final effect = step.text.trim().toLowerCase();
         if (variantEffectOf(step.text, request.looks)
@@ -579,8 +579,8 @@ Scene _mapScene(
         if (figureEffectOf(effect) case final kind?) {
           return [FigureEffectStep(id, kind)];
         }
-        if (stageEffectOf(effect) == StageEffectKind.sparkle) {
-          return [StageEffectStep(StageEffectKind.sparkle, target: id)];
+        if (stageEffectOf(effect) == EffectIds.magicSparkle) {
+          return [StageEffectStep(EffectIds.magicSparkle, target: id)];
         }
         need('an effect on a figure the stage has no kind for');
         report.wish(AiWishKind.effect, null);
@@ -766,20 +766,23 @@ Map<String, Object?> scriptAsAnswer(StoryScript script, StoryRequest request,
           'who': role.value,
           'text': aliasOf(to),
         },
-      FigureEffectStep(:final role, :final kind) => {
+      FigureEffectStep(:final role, :final effect) => {
           'action': 'effect',
           'who': role.value,
-          'text': figureEffectWord(kind),
+          'text': figureEffectWord(effect),
         },
-      StageEffectStep(:final kind, :final target, :final variant) => {
+      StageEffectStep(:final effect, :final target, :final variant) => {
           'action': 'effect',
           'who': target?.value ?? 'stage',
-          'text': variant?.id ?? kind.name,
+          'text': variant?.id ?? stageEffectWord(effect),
         },
-      StageEffectEnd(:final kind) => {
+      StageEffectEnd(:final effect, :final category) => {
           'action': 'end',
           'who': 'stage',
-          'text': kind?.name ?? 'all',
+          'text': switch (effect) {
+            final effect? => stageEffectWord(effect),
+            null => category ?? 'all',
+          },
         },
       OpaqueStep() => throw ArgumentError.value(step, 'step', 'not sent'),
       LookStep() ||

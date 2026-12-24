@@ -284,8 +284,9 @@ enum ChangePace {
 }
 
 /// What a [Change] fades through: [black], the stage's [night] (the drawing's darkest colour,
-/// darkened; else a night blue) or warm [paper].
-enum ChangeColour { black, night, paper }
+/// darkened; else a night blue), warm [paper], or (format v6) a bright [day] sky or the warm
+/// colours of a [sunset].
+enum ChangeColour { black, night, paper, day, sunset }
 
 /// How soft the edge of a dissolve, an iris or a wipe is.
 enum ChangeEdge { crisp, soft, dreamy }

@@ -280,7 +280,7 @@ typedef EffectJob = ({
 const List<EffectJob> j16 = [
   (
     id: 'none-meadow',
-    photo: 'family-on-meadow-sideways',
+    photo: 'real:1',
     realSet: true,
     language: 'de',
     text: '',
@@ -288,7 +288,7 @@ const List<EffectJob> j16 = [
   ),
   (
     id: 'none-cat',
-    photo: 'cat-by-tree-sideways',
+    photo: 'real:2',
     realSet: true,
     language: 'en',
     text: '',
@@ -296,7 +296,7 @@ const List<EffectJob> j16 = [
   ),
   (
     id: 'none-owl',
-    photo: 'painted-owl-on-branch',
+    photo: 'real:3',
     realSet: true,
     language: 'de',
     text: '',
@@ -304,7 +304,7 @@ const List<EffectJob> j16 = [
   ),
   (
     id: 'none-animals',
-    photo: 'animals-in-enclosures',
+    photo: 'real:5',
     realSet: true,
     language: 'en',
     text: '',
@@ -312,7 +312,7 @@ const List<EffectJob> j16 = [
   ),
   (
     id: 'light-candles',
-    photo: 'pencil-princesses-sideways',
+    photo: 'real:4',
     realSet: true,
     language: 'en',
     text:
@@ -322,7 +322,7 @@ const List<EffectJob> j16 = [
   ),
   (
     id: 'light-moon-walk',
-    photo: 'family-on-meadow-sideways',
+    photo: 'real:1',
     realSet: true,
     language: 'de',
     text:
@@ -332,7 +332,7 @@ const List<EffectJob> j16 = [
   ),
   (
     id: 'light-red-cellar',
-    photo: 'girl-in-her-room',
+    photo: 'real:6',
     realSet: true,
     language: 'en',
     text:
@@ -346,7 +346,7 @@ const List<EffectJob> j16 = [
   ),
   (
     id: 'time-evening-picnic',
-    photo: 'family-on-meadow-sideways',
+    photo: 'real:1',
     realSet: true,
     language: 'de',
     text:
@@ -356,7 +356,7 @@ const List<EffectJob> j16 = [
   ),
   (
     id: 'time-night-falls',
-    photo: 'animals-in-enclosures',
+    photo: 'real:5',
     realSet: true,
     language: 'en',
     text:
@@ -366,7 +366,7 @@ const List<EffectJob> j16 = [
   ),
   (
     id: 'time-lights-out',
-    photo: 'girl-in-her-room',
+    photo: 'real:6',
     realSet: true,
     language: 'de',
     text: 'Mitten in der Geschichte geht im Zimmer das Licht aus, und es ist '
@@ -404,7 +404,7 @@ const List<EffectJob> j16 = [
   ),
   (
     id: 'gloom-looming-shadow',
-    photo: 'pencil-princesses-sideways',
+    photo: 'real:4',
     realSet: true,
     language: 'de',
     text:
@@ -414,7 +414,7 @@ const List<EffectJob> j16 = [
   ),
   (
     id: 'gloom-rainy-day',
-    photo: 'cat-by-tree-sideways',
+    photo: 'real:2',
     realSet: true,
     language: 'en',
     text:
@@ -423,7 +423,7 @@ const List<EffectJob> j16 = [
   ),
   (
     id: 'gloom-spooky-shadow',
-    photo: 'painted-owl-on-branch',
+    photo: 'real:3',
     realSet: true,
     language: 'de',
     text:
@@ -432,6 +432,15 @@ const List<EffectJob> j16 = [
         shadow: true, darkness: 'night', notCuddly: ['dark', 'shadow'])
   ),
 ];
+
+/// The photo [job] runs on in a folder whose photos are [folderNames] (its expected.json order):
+/// a real-set job names its photo by its place there (`real:1` …), never by name, since the
+/// real photos' names stay out of the repository (plan replace-real-drawings, guard test);
+/// a made-up job names its committed photo.
+String jobPhoto(EffectJob job, List<String> folderNames) =>
+    job.photo.startsWith('real:')
+        ? folderNames[int.parse(job.photo.substring(5)) - 1]
+        : job.photo;
 
 /// The writer prompt of [job] in [arm].
 WriterPrompt armPrompt(EffectJob job, EffectArm arm) =>

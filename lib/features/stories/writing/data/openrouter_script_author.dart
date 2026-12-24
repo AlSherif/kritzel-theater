@@ -504,8 +504,10 @@ String _hint(ScriptIssueKind kind) => switch (kind) {
       ScriptIssueKind.togetherRoleConflict =>
         'one role does two things together (each part of a together group by another role)',
       ScriptIssueKind.textTooLong => 'a line, name or stage wish is too long',
-      ScriptIssueKind.effectTargetNotAllowed =>
-        'only a sparkle plays around a role; other stage effects are on the "stage"',
+      ScriptIssueKind.malformedEffectId =>
+        'an effect id without the form category:word (lower case, at most 5 words)',
+      ScriptIssueKind.peekOnStage =>
+        'the role peeks in but is already on stage',
       ScriptIssueKind.duplicateRoleId => 'two roles with the same id',
       _ => kind.name,
     };

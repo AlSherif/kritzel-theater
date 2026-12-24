@@ -423,12 +423,12 @@ void main() {
     const lina = RoleSpeaker(RoleId('lina'));
     final script = StoryScript(cast: const [], scenes: [
       scene('a', [
-        const StageEffectStep(StageEffectKind.rain),
+        StageEffectStep(EffectIds.weatherRain),
         const SayStep(lina, 'Der Regen hört auf!'),
-        const StageEffectEnd(StageEffectKind.rain),
+        const StageEffectEnd(effect: EffectIds.weatherRain),
       ]),
       scene('b', [
-        const StageEffectStep(StageEffectKind.rain),
+        StageEffectStep(EffectIds.weatherRain),
         const SayStep(Narrator(), 'The rain stops.'),
       ]),
       scene('c', [
@@ -436,14 +436,14 @@ void main() {
       ]),
       // The rain of an earlier scene is not playing here: no end needed.
       scene('d', [
-        const StageEffectStep(StageEffectKind.day),
+        StageEffectStep(EffectIds.nightToDay),
         const SayStep(Narrator(), 'Der Regen hört auf.'),
       ]),
       // A new day doesn't stop the rain.
       scene('e', [
-        const StageEffectStep(StageEffectKind.rain),
+        StageEffectStep(EffectIds.weatherRain),
         const SayStep(Narrator(), 'Der Regen hört auf.'),
-        const StageEffectStep(StageEffectKind.day),
+        StageEffectStep(EffectIds.nightToDay),
       ]),
     ]);
     expect(endsMissing(script), [2, 5]);

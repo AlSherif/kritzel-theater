@@ -12,8 +12,6 @@ import 'package:kritzel_theater/features/stories/stories.dart'
         RoleId,
         Scene,
         SceneLook,
-        StageEffectEnd,
-        StageEffectKind,
         StageEffectStep,
         StoryLook,
         StoryMood,
@@ -21,6 +19,7 @@ import 'package:kritzel_theater/features/stories/stories.dart'
 
 import '../../effects/effects.dart';
 import '../../looks/looks.dart';
+import 'script_twins.dart' show StagePlay, stagePlayOf;
 import 'stage_tween.dart';
 
 /// One state of the grade: the night's darkness and colour, the combined grade and the sky's.
@@ -92,10 +91,10 @@ class SceneLookLayer {
   /// that kind waits until the step's ends.
   final Set<EffectKind> _stepStreams = {};
 
-  static const _streamKinds = {
-    StageEffectKind.rain: EffectKind.rain,
-    StageEffectKind.snow: EffectKind.snow,
-    StageEffectKind.clouds: EffectKind.clouds,
+  static const _streamPlays = {
+    StagePlay.rain,
+    StagePlay.snow,
+    StagePlay.clouds
   };
   StageLook _look = StageLook.plain;
   List<DrawingColour> _colours = const [];
@@ -151,22 +150,20 @@ class SceneLookLayer {
   }
 
   /// Whether [play] plays [step]: a look change, thunder, the rainbow, the night, the day, rain,
-  /// snow and clouds (and the ends of thunder and the rainbow).
+  /// snow and clouds (their ends come through [end]).
   bool plays(TimelineStep step) => switch (step) {
         LookStep() => true,
-        StageEffectStep(
-          kind: StageEffectKind.thunder ||
-              StageEffectKind.rainbow ||
-              StageEffectKind.night ||
-              StageEffectKind.day ||
-              StageEffectKind.rain ||
-              StageEffectKind.snow ||
-              StageEffectKind.clouds
-        ) ||
-        StageEffectEnd(
-          kind: StageEffectKind.thunder || StageEffectKind.rainbow
-        ) =>
-          true,
+        StageEffectStep(:final effect) => switch (stagePlayOf(effect)) {
+            StagePlay.thunder ||
+            StagePlay.rainbow ||
+            StagePlay.night ||
+            StagePlay.day ||
+            StagePlay.rain ||
+            StagePlay.snow ||
+            StagePlay.clouds =>
+              true,
+            _ => false,
+          },
         _ => false,
       };
 
@@ -182,15 +179,16 @@ class SceneLookLayer {
       case LookStep(:final pace):
         change(step);
         return wait(pace.duration);
-      case StageEffectEnd(:final kind):
-        end(kind);
-        return Future.value();
-      case StageEffectStep(kind: StageEffectKind.thunder):
+      case StageEffectStep(:final effect)
+          when stagePlayOf(effect) == StagePlay.thunder:
         thunder(step);
-      case StageEffectStep(kind: StageEffectKind.rainbow):
+      case StageEffectStep(:final effect)
+          when stagePlayOf(effect) == StagePlay.rainbow:
         rainbow(step);
-      case StageEffectStep(kind: StageEffectKind.night || StageEffectKind.day):
-        final night = step.kind == StageEffectKind.night;
+      case StageEffectStep(:final effect)
+          when const {StagePlay.night, StagePlay.day}
+              .contains(stagePlayOf(effect)):
+        final night = stagePlayOf(effect) == StagePlay.night;
         final time = night ? LookIds.night : LookIds.day;
         if (_catalog.find(DefinitionAxis.time, time.id) == null) {
           // No definition of that time (the empty catalog): the grade can't change it, so the
@@ -212,25 +210,28 @@ class SceneLookLayer {
     return wait(step.stepDuration);
   }
 
-  /// A stage effect's end ([kind] null: every effect), after the stage stopped the ended
+  /// A stage effect end's [plays] (null: every effect), after the stage stopped the ended
   /// effects: the rainbow goes, the time a night or day step changed comes back, and where a
   /// step's rain, snow or clouds ended the scene's weather plays its own again (an end of a
   /// stream only the weather played stops it, as the writer said; ending everything brings
   /// the weather back).
-  void end(StageEffectKind? kind) {
-    if (kind == null || kind == StageEffectKind.rainbow) endRainbow();
-    if (kind == null ||
-        kind == StageEffectKind.night ||
-        kind == StageEffectKind.day) {
+  void end(Set<StagePlay>? plays) {
+    if (plays == null || plays.contains(StagePlay.rainbow)) endRainbow();
+    if (plays == null ||
+        plays.contains(StagePlay.night) ||
+        plays.contains(StagePlay.day)) {
       endTime();
     }
-    if (kind == null) {
+    if (plays == null) {
       _stepStreams.clear();
       _startStreams(_look);
-    } else if (_streamKinds[kind] case final stream?
-        when _stepStreams.remove(stream)) {
-      _startStreams(_look, only: {stream});
+      return;
     }
+    final restarted = {
+      for (final play in plays.intersection(_streamPlays))
+        if (_stepStreams.remove(play.kind)) play.kind!,
+    };
+    if (restarted.isNotEmpty) _startStreams(_look, only: restarted);
   }
 
   /// Crossfades to the look after [step] over its pace (at once under reduced motion).
@@ -261,14 +262,14 @@ class SceneLookLayer {
 
   /// A thunder step: one lightning of its variant.
   void thunder(StageEffectStep step) =>
-      _flash(_lightningOf(step.variant), _strengthOf(step.intensity));
+      _flash(_lightningOf(step.variant), _strengthOf(step.strength));
 
   /// A rainbow step: a rainbow of its variant behind the figures until it ends.
   void rainbow(StageEffectStep step) {
     _rainbow?.stop();
     final rainbow = PaperRainbow(
         style: style,
-        strength: _strengthOf(step.intensity),
+        strength: _strengthOf(step.strength),
         look: _catalog
             .rainbowOf(stepVariant(_catalog, _look, 'rainbow', step.variant)));
     _rainbow = rainbow;
@@ -284,11 +285,11 @@ class SceneLookLayer {
   /// Plays a rain, snow or clouds [step] (its [effect] look) with its variant.
   void playStream(StageEffectStep step, EffectLook effect, {ui.Rect? area}) {
     final catalog = _catalog;
-    final kind = step.kind.name;
-    _stepStreams.add(_streamKinds[step.kind]!);
-    final variant = stepVariant(catalog, _look, kind, step.variant);
+    final play = stagePlayOf(step.effect)!;
+    _stepStreams.add(play.kind!);
+    final variant = stepVariant(catalog, _look, play.name, step.variant);
     final graded = _look.graded;
-    if (step.kind == StageEffectKind.clouds) {
+    if (play == StagePlay.clouds) {
       final c = catalog.cloudsOf(variant);
       effects.play(
           c.colours.isEmpty ? effect : effect.copyWith(palette: c.colours),

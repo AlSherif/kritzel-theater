@@ -75,8 +75,8 @@ class FakeStage implements StagePort {
 
   @override
   Future<void> effect(TimelineStep step) => _visual(switch (step) {
-        StageEffectStep(:final kind) => 'effect ${kind.name}',
-        StageEffectEnd(:final kind) => 'effect end ${kind?.name ?? 'all'}',
+        StageEffectStep(:final effect) => 'effect ${effect.id}',
+        StageEffectEnd(:final effect) => 'effect end ${effect?.id ?? 'all'}',
         _ => 'effect ${step.runtimeType}',
       });
 

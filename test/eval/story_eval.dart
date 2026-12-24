@@ -550,22 +550,20 @@ List<int> endsMissing(StoryScript script) {
   for (final (i, scene) in script.scenes.indexed) {
     final steps = _flat([...?scene.travel?.during, ...scene.timeline]).toList();
     // A kind is playing from its step until an end for it (or for all).
-    final playing = <StageEffectKind>{};
+    final playing = <EffectId>{};
     var missing = false;
     for (final s in steps) {
       switch (s) {
-        case StageEffectStep(:final kind, target: null):
-          playing.add(kind);
-        case StageEffectEnd(:final kind):
-          kind == null ? playing.clear() : playing.remove(kind);
+        case StageEffectStep(:final effect, target: null):
+          playing.add(effect);
+        case StageEffectEnd():
+          playing.removeWhere(s.ends);
         case SayStep(:final text):
           for (final end in stageEffectEndsOf(text).ends) {
-            if (!playing.contains(end.kind)) continue;
+            if (!playing.contains(end.effect)) continue;
             // An end step for it must follow before the scene ends.
             final rest = steps.skip(steps.indexOf(s) + 1);
-            if (!rest.any((r) =>
-                r is StageEffectEnd &&
-                (r.kind == null || r.kind == end.kind))) {
+            if (!rest.any((r) => r is StageEffectEnd && r.ends(end.effect!))) {
               missing = true;
             }
           }

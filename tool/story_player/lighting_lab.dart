@@ -410,6 +410,8 @@ class _LightingLabState extends State<LightingLab> {
         TransitionColour.black => 0xFF000000,
         TransitionColour.night => mixArgb(_nightColour, 0xFF000000, 0.55),
         TransitionColour.paper => 0xFFFBF6EA,
+        TransitionColour.day => 0xFFCFE6F5,
+        TransitionColour.sunset => 0xFFF0A868,
       };
 
   /// How dark the night gets: the effects spike's darkness from the strength and the mood.

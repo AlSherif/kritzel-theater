@@ -122,9 +122,9 @@ void main() {
     });
 
     test('thunder is one-shot and lasts its flashes; a rainbow lasts', () {
-      expect(StageEffectKind.thunder.lasting, isFalse);
-      expect(StageEffectKind.rainbow.lasting, isTrue);
-      expect(const StageEffectStep(StageEffectKind.thunder).stepDuration,
+      expect(StageEffectStep.isBurstEffect(EffectIds.weatherThunder), isTrue);
+      expect(StageEffectStep.isBurstEffect(EffectIds.weatherRainbow), isFalse);
+      expect(StageEffectStep(EffectIds.weatherThunder).stepDuration,
           TimingDefaults.thunder);
     });
   });
@@ -327,7 +327,7 @@ void main() {
       expect(of(const FocusStep(RoleTarget(fox), strength: LookStrength.off)),
           out);
       expect(of(const LookStep()), out);
-      expect(of(const StageEffectEnd(StageEffectKind.thunder)), out);
+      expect(of(const StageEffectEnd(effect: EffectIds.weatherThunder)), out);
     });
 
     test('the particles budget counts a burst once', () {

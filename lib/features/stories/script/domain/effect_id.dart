@@ -109,7 +109,10 @@ final class EffectSettings {
   EffectSettings([Map<String, Object> values = const {}])
       : values = Map.unmodifiable(values);
 
-  static final empty = EffectSettings();
+  const EffectSettings._none() : values = const {};
+
+  /// No settings.
+  static const empty = EffectSettings._none();
 
   /// The name that keeps the writer's unread words.
   static const more = 'more';

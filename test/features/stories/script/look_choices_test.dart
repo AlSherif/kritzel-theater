@@ -58,7 +58,7 @@ void main() {
           variants: const {'lightning': LookId('lightning.forked')}),
       timeline: [
         const LookStep(weather: LookId('neutral'), time: LookId('day')),
-        const StageEffectStep(StageEffectKind.thunder,
+        StageEffectStep(EffectIds.weatherThunder,
             variant: LookId('lightning.forked')),
         const GlowStep(RoleTarget(_hero), colour: LookId('changing')),
         const LightStep(LightSourceTarget(LookId('moon')), RoleTarget(_hero),
@@ -114,9 +114,10 @@ void main() {
         'rain': LookId('rain.downpour'),
       }),
       timeline: const [
-        StageEffectStep(StageEffectKind.rain,
+        StageEffectStep(EffectIds.weatherRain,
             variant: LookId('lightning.forked')),
-        StageEffectStep(StageEffectKind.rain, variant: LookId('rain.downpour')),
+        StageEffectStep(EffectIds.weatherRain,
+            variant: LookId('rain.downpour')),
         GlowStep(RoleTarget(_hero), colour: LookId('teal')),
         LightStep(PointTarget(StagePoint(0.1, 0.1)), RoleTarget(_hero),
             colour: LookId('glow.warm')),
@@ -127,7 +128,7 @@ void main() {
       for (final u in unknown) '${u.where}|${u.what}|${u.id}'
     ], [
       'look variant of lightning|variant|rain.downpour',
-      'step 1 variant of rain|variant|lightning.forked',
+      'step 1 variant of weather:rain|variant|lightning.forked',
       'step 3 glow colour|colour|teal',
       'step 4 light colour|colour|glow.warm',
     ]);

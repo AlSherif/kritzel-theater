@@ -10,7 +10,7 @@ import 'ai_scan_eval.dart' show RecordingClient, evalModels;
 import 'effect_structure_eval.dart';
 import 'story_eval.dart';
 import 'story_inputs.dart';
-import '../support/test_photos.dart' show onCommittedPhotos;
+import '../support/test_photos.dart' show loadTruth, onCommittedPhotos;
 
 /// The structure rounds of plan effects-round-2 (T3): real, paid text requests through the
 /// app's writer with an arm's effect menu. Skipped unless `KRITZEL_EVAL_OPENROUTER_KEY` is set;
@@ -50,6 +50,18 @@ void main() {
           j,
     ];
     if (env['KRITZEL_EFFECT_PILOT'] == '1') jobs = [jobs.last];
+    final folderNames = [for (final t in loadTruth()) t.name];
+    jobs = [
+      for (final j in jobs)
+        (
+          id: j.id,
+          photo: jobPhoto(j, folderNames),
+          realSet: j.realSet,
+          language: j.language,
+          text: j.text,
+          labels: j.labels,
+        ),
+    ];
     final inputs =
         folderInputs(loadInputPhotos(names: {for (final j in jobs) j.photo}));
     final out = env['KRITZEL_EFFECT_OUT']!;

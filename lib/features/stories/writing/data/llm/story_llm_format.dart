@@ -185,57 +185,83 @@ final storySchema = PortableSchema.object({
   'scenes': PortableSchema.list(sceneSchema),
 });
 
+/// The stage effect words of this format and the effect ids they name (format v6; plan
+/// effects-round-2, T4: the ids the v5 → v6 migration writes).
+const stageEffectIds = {
+  'sparkle': EffectIds.magicSparkle,
+  'night': EffectIds.dayToNight,
+  'day': EffectIds.nightToDay,
+  'light': EffectIds.lightWarm,
+  'rain': EffectIds.weatherRain,
+  'wind': EffectIds.weatherWind,
+  'clouds': EffectIds.weatherClouds,
+  'snow': EffectIds.weatherSnow,
+  'thunder': EffectIds.weatherThunder,
+  'rainbow': EffectIds.weatherRainbow,
+};
+
+/// The figure effect words of this format and the effect ids they name.
+const figureEffectIds = {
+  'bow': EffectIds.figureBow,
+  'stretch': EffectIds.figureStretch,
+  'squash': EffectIds.figureSquash,
+  'tilt': EffectIds.figureTilt,
+  'shake': EffectIds.figureShake,
+  'wobble': EffectIds.figureWobble,
+  'hop': EffectIds.figureHop,
+  'fall over': EffectIds.figureFallOver,
+  'grow': EffectIds.figureGrow,
+  'shrink': EffectIds.figureShrink,
+  'rest': EffectIds.figureRest,
+};
+
 /// The stage effect a word or free text names (English or German), the exact words first; null
-/// for one the stage has no kind for (a shaking stage stays free text).
-StageEffectKind? stageEffectOf(String effect) {
+/// for one the stage has no id for (a shaking stage stays free text).
+EffectId? stageEffectOf(String effect) {
   final text = effect.trim().toLowerCase();
-  for (final kind in StageEffectKind.values) {
-    if (text == kind.name && stageEffectWords.contains(kind.name)) return kind;
-  }
-  return switch (text) {
-    _ when RegExp(r'rainbow|regenbogen').hasMatch(text) =>
-      StageEffectKind.rainbow,
+  if (stageEffectWords.contains(text)) return stageEffectIds[text];
+  final word = switch (text) {
+    _ when RegExp(r'rainbow|regenbogen').hasMatch(text) => 'rainbow',
     _ when RegExp(r'thunder|lightning|gewitter|blitz|donner').hasMatch(text) =>
-      StageEffectKind.thunder,
+      'thunder',
     _ when RegExp(r'shak|wackel|beb').hasMatch(text) => null,
     _ when RegExp(r'night|dark|nacht|dunkel|evening|abend').hasMatch(text) =>
-      StageEffectKind.night,
+      'night',
     _
         when RegExp(r'\bday\b|morning|sunrise|tag\b|morgen|sonne|sun')
             .hasMatch(text) =>
-      StageEffectKind.day,
-    _ when RegExp(r'rain|regen').hasMatch(text) => StageEffectKind.rain,
-    _ when RegExp(r'snow|schnee').hasMatch(text) => StageEffectKind.snow,
-    _ when RegExp(r'wind|storm|sturm|breeze').hasMatch(text) =>
-      StageEffectKind.wind,
-    _ when RegExp(r'cloud|wolke|fog|nebel').hasMatch(text) =>
-      StageEffectKind.clouds,
+      'day',
+    _ when RegExp(r'rain|regen').hasMatch(text) => 'rain',
+    _ when RegExp(r'snow|schnee').hasMatch(text) => 'snow',
+    _ when RegExp(r'wind|storm|sturm|breeze').hasMatch(text) => 'wind',
+    _ when RegExp(r'cloud|wolke|fog|nebel').hasMatch(text) => 'clouds',
     _ when RegExp(r'spotlight|light|licht|glow|leucht').hasMatch(text) =>
-      StageEffectKind.light,
+      'light',
     _
         when RegExp(r'sparkle|glitter|glitz|magic|zauber|funkel|star|stern')
             .hasMatch(text) =>
-      StageEffectKind.sparkle,
+      'sparkle',
     _ => null,
   };
+  return stageEffectIds[word];
 }
 
-/// The lasting stage effects a free text names ("rain and wind" → rain, wind), in the order of
-/// [StageEffectKind]; empty when it names none.
-List<StageEffectKind> lastingEffectsIn(String text) {
+/// The lasting stage effects a free text names ("rain and wind" → rain, wind), in a fixed
+/// order; empty when it names none.
+List<EffectId> lastingEffectsIn(String text) {
   final lower = text.toLowerCase();
   return [
-    for (final (kind, words) in [
-      (StageEffectKind.night, r'\bnight|nacht|dark|dunkel'),
-      (StageEffectKind.day, r'\bday\b|\btag\b|\bsun|sonne'),
-      (StageEffectKind.light, r'\blight|licht|lamp|lampe'),
-      (StageEffectKind.rain, r'\brain(?!bow)|\bregen(?!bogen)|\bregn'),
-      (StageEffectKind.wind, r'\bwind(?!ow)|\bstorm|\bsturm|\bbreeze'),
-      (StageEffectKind.clouds, r'\bcloud|wolke|\bfog\b|nebel'),
-      (StageEffectKind.snow, r'\bsnow|schnee'),
-      (StageEffectKind.rainbow, r'rainbow|regenbogen'),
+    for (final (id, words) in [
+      (EffectIds.dayToNight, r'\bnight|nacht|dark|dunkel'),
+      (EffectIds.nightToDay, r'\bday\b|\btag\b|\bsun|sonne'),
+      (EffectIds.lightWarm, r'\blight|licht|lamp|lampe'),
+      (EffectIds.weatherRain, r'\brain(?!bow)|\bregen(?!bogen)|\bregn'),
+      (EffectIds.weatherWind, r'\bwind(?!ow)|\bstorm|\bsturm|\bbreeze'),
+      (EffectIds.weatherClouds, r'\bcloud|wolke|\bfog\b|nebel'),
+      (EffectIds.weatherSnow, r'\bsnow|schnee'),
+      (EffectIds.weatherRainbow, r'rainbow|regenbogen'),
     ])
-      if (RegExp(words).hasMatch(lower)) kind,
+      if (RegExp(words).hasMatch(lower)) id,
   ];
 }
 
@@ -257,14 +283,14 @@ List<StageEffectKind> lastingEffectsIn(String text) {
       if (clause.trim().isNotEmpty) rest.add(clause.trim());
       continue;
     }
-    for (final (kind, words) in [
-      (StageEffectKind.rain, r'\brain(?!bow)|\bregen(?!bogen)|\bregn'),
-      (StageEffectKind.snow, r'\bsnow|schnee'),
-      (StageEffectKind.wind, r'\bwind(?!ow)|\bstorm|\bsturm|\bbreeze'),
-      (StageEffectKind.clouds, r'\bcloud|wolke|\bfog\b|nebel'),
+    for (final (id, words) in [
+      (EffectIds.weatherRain, r'\brain(?!bow)|\bregen(?!bogen)|\bregn'),
+      (EffectIds.weatherSnow, r'\bsnow|schnee'),
+      (EffectIds.weatherWind, r'\bwind(?!ow)|\bstorm|\bsturm|\bbreeze'),
+      (EffectIds.weatherClouds, r'\bcloud|wolke|\bfog\b|nebel'),
     ]) {
-      if (RegExp(words).hasMatch(clause) && !ends.any((e) => e.kind == kind)) {
-        ends.add(StageEffectEnd(kind));
+      if (RegExp(words).hasMatch(clause) && !ends.any((e) => e.effect == id)) {
+        ends.add(StageEffectEnd(effect: id));
       }
     }
   }
@@ -275,42 +301,39 @@ List<StageEffectKind> lastingEffectsIn(String text) {
 
 /// The figure effect a word or free text on a role names (English or German), the exact words
 /// first; null for others.
-FigureEffectKind? figureEffectOf(String effect) {
+EffectId? figureEffectOf(String effect) {
   final text = effect.trim().toLowerCase();
-  if (text == 'fall over' || text == 'fallover') {
-    return FigureEffectKind.fallOver;
-  }
-  for (final kind in FigureEffectKind.values) {
-    if (text == kind.name.toLowerCase()) return kind;
-  }
-  return switch (text) {
+  if (text == 'fallover') return EffectIds.figureFallOver;
+  if (figureEffectIds[text] case final id?) return id;
+  final word = switch (text) {
     _
         when RegExp(r'\brest\b|ruhe|steht wieder|stands up|gets up')
             .hasMatch(text) =>
-      FigureEffectKind.rest,
-    _ when RegExp(r'bow|verbeug').hasMatch(text) => FigureEffectKind.bow,
+      'rest',
+    _ when RegExp(r'bow|verbeug').hasMatch(text) => 'bow',
     _ when RegExp(r'fall|fäll|umkipp|tumble|stolper').hasMatch(text) =>
-      FigureEffectKind.fallOver,
-    _ when RegExp(r'stretch|streck|reck').hasMatch(text) =>
-      FigureEffectKind.stretch,
+      'fall over',
+    _ when RegExp(r'stretch|streck|reck').hasMatch(text) => 'stretch',
     _ when RegExp(r'squash|squish|duck|zusammen|quetsch').hasMatch(text) =>
-      FigureEffectKind.squash,
-    _ when RegExp(r'tilt|lean|neig|kipp').hasMatch(text) =>
-      FigureEffectKind.tilt,
+      'squash',
+    _ when RegExp(r'tilt|lean|neig|kipp').hasMatch(text) => 'tilt',
     _ when RegExp(r'shake|shiver|trembl|zitter|schüttel').hasMatch(text) =>
-      FigureEffectKind.shake,
-    _ when RegExp(r'wobble|wackel|wobbel').hasMatch(text) =>
-      FigureEffectKind.wobble,
-    _ when RegExp(r'hop|jump|spring|hüpf').hasMatch(text) =>
-      FigureEffectKind.hop,
-    _ when RegExp(r'shrink|small|klein|schrumpf').hasMatch(text) =>
-      FigureEffectKind.shrink,
-    _ when RegExp(r'grow|big|groß|wächst|wachs').hasMatch(text) =>
-      FigureEffectKind.grow,
+      'shake',
+    _ when RegExp(r'wobble|wackel|wobbel').hasMatch(text) => 'wobble',
+    _ when RegExp(r'hop|jump|spring|hüpf').hasMatch(text) => 'hop',
+    _ when RegExp(r'shrink|small|klein|schrumpf').hasMatch(text) => 'shrink',
+    _ when RegExp(r'grow|big|groß|wächst|wachs').hasMatch(text) => 'grow',
     _ => null,
   };
+  return figureEffectIds[word];
 }
 
-/// The word of a figure effect [kind] in this format.
-String figureEffectWord(FigureEffectKind kind) =>
-    kind == FigureEffectKind.fallOver ? 'fall over' : kind.name;
+/// The word of a figure effect [id] in this format; the id itself for one without a word.
+String figureEffectWord(EffectId id) =>
+    figureEffectIds.entries.where((e) => e.value == id).firstOrNull?.key ??
+    id.id;
+
+/// The word of a stage effect [id] in this format; the id itself for one without a word.
+String stageEffectWord(EffectId id) =>
+    stageEffectIds.entries.where((e) => e.value == id).firstOrNull?.key ??
+    id.id;

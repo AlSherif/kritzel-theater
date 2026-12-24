@@ -72,6 +72,7 @@ export 'domain/effect_vocabulary.dart'
 export 'domain/json_extras.dart' show JsonExtras;
 export 'domain/lighting.dart'
     show
+        AmbientSource,
         FigureTarget,
         FocusKind,
         LightSourceTarget,
@@ -130,7 +131,6 @@ export 'domain/timeline_step.dart'
         BounceStep,
         EnterStep,
         ExitStep,
-        FigureEffectKind,
         FigureEffectStep,
         FlipStep,
         FocusStep,
@@ -149,7 +149,6 @@ export 'domain/timeline_step.dart'
         Speaker,
         SpinStep,
         StageEffectEnd,
-        StageEffectKind,
         StageEffectStep,
         TimelineStep,
         TogetherStep,

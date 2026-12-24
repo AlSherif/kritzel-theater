@@ -287,7 +287,7 @@ void main() {
     final first = Scene(id: 'a', transition: const Cut(), onStage: const [
       Placement(role: fox, at: StagePoint(0.5, 0.8))
     ], timeline: const [
-      FigureEffectStep(fox, FigureEffectKind.fallOver,
+      FigureEffectStep(fox, EffectIds.figureFallOver,
           duration: Duration(milliseconds: 900)),
       TransformStep(fox, frog,
           look: TransformLook.none, duration: Duration(milliseconds: 100)),
@@ -334,7 +334,7 @@ void main() {
     final first = Scene(id: 'a', transition: const Cut(), onStage: const [
       Placement(role: fox, at: StagePoint(0.5, 0.8))
     ], timeline: const [
-      FigureEffectStep(fox, FigureEffectKind.tilt,
+      FigureEffectStep(fox, EffectIds.figureTilt,
           duration: Duration(milliseconds: 600)),
     ]);
     final second = Scene(
@@ -369,8 +369,8 @@ void main() {
               onStage: const [Placement(role: fox, at: StagePoint(0.5, 0.8))]));
       game.update(0);
       final figure = game.figures[fox]!;
-      final bow = Tracked(game.animate(const FigureEffectStep(
-          fox, FigureEffectKind.bow,
+      final bow = Tracked(game.animate(FigureEffectStep(
+          fox, EffectIds.figureBow,
           duration: Duration(seconds: 1))));
       await advance(game, const Duration(milliseconds: 500));
       expect(figure.effectAtRest, isFalse);
@@ -378,14 +378,14 @@ void main() {
       expect(bow.done, isTrue);
       expect(figure.effectAtRest, isTrue);
 
-      final fall = Tracked(game.animate(const FigureEffectStep(
-          fox, FigureEffectKind.fallOver,
+      final fall = Tracked(game.animate(FigureEffectStep(
+          fox, EffectIds.figureFallOver,
           direction: StageSide.left, duration: Duration(milliseconds: 900))));
       await advance(game, const Duration(milliseconds: 950));
       expect(fall.done, isTrue);
       expect(figure.effectAtRest, isFalse);
-      final rest = Tracked(game.animate(const FigureEffectStep(
-          fox, FigureEffectKind.rest,
+      final rest = Tracked(game.animate(FigureEffectStep(
+          fox, EffectIds.figureRest,
           duration: Duration(milliseconds: 400))));
       await advance(game, const Duration(milliseconds: 450));
       expect(rest.done, isTrue);
@@ -406,18 +406,17 @@ void main() {
       // The scene drawings' colours are fetched once, on load.
       expect(images.asked, [meadow]);
       await game.beginScene(0, meadowScene);
-      final night =
-          Tracked(game.effect(const StageEffectStep(StageEffectKind.night)));
+      final night = Tracked(game.effect(StageEffectStep(EffectIds.dayToNight)));
       await advance(game, const Duration(milliseconds: 1050));
       expect(night.done, isTrue);
       expect(game.effects.playing, {EffectKind.night});
-      final rain = Tracked(game
-          .effect(const StageEffectStep(StageEffectKind.rain, intensity: 1)));
+      final rain = Tracked(
+          game.effect(StageEffectStep(EffectIds.weatherRain, strength: 1)));
       await advance(game, const Duration(milliseconds: 1050));
       expect(rain.done, isTrue);
       expect(game.effects.playing, {EffectKind.night, EffectKind.rain});
       expect(game.effects.particles, greaterThan(0));
-      await game.effect(const StageEffectEnd(StageEffectKind.rain));
+      await game.effect(const StageEffectEnd(effect: EffectIds.weatherRain));
       expect(game.effects.playing, {EffectKind.night});
       await game.beginScene(1, sceneWith('next'));
       expect(game.effects.playing, isEmpty);
@@ -431,8 +430,8 @@ void main() {
           sceneWith('a',
               onStage: const [Placement(role: fox, at: StagePoint(0.2, 0.8))]));
       game.update(0);
-      final sparkle = Tracked(game.effect(const StageEffectStep(
-          StageEffectKind.sparkle,
+      final sparkle = Tracked(game.effect(StageEffectStep(
+          EffectIds.magicSparkle,
           target: fox,
           duration: Duration(milliseconds: 1500))));
       await advance(game, const Duration(milliseconds: 100));

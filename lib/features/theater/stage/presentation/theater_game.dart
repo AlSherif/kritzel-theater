@@ -953,14 +953,17 @@ class TheaterGame extends FlameGame implements StagePort {
 
   /// Plays a figure effect on [figure] (rest: back from a kept pose).
   Future<void> _figureEffect(FigureComponent figure, FigureEffectStep step) {
-    if (step.kind == FigureEffectKind.rest) return figure.rest(step.duration);
+    final kind = figureEffectKindOf(step.effect);
+    final rest = step.effect.startsWith(EffectIds.figureRest);
+    if (rest) return figure.rest(step.duration);
+    if (kind == null) return wait(step.duration);
     final side = step.direction ??
         switch (figure.look) {
           Facing.left => StageSide.left,
           _ => StageSide.right,
         };
     return figure.effect(EffectLook(
-      kind: effectKindOf(step.kind),
+      kind: kind,
       intensity: step.strength.clamp(0, 1).toDouble(),
       mood: _mood,
       style: _style,
@@ -980,7 +983,7 @@ class TheaterGame extends FlameGame implements StagePort {
     switch (step.look) {
       case TransformLook.sparkle:
         effects.play(
-            _look(StageEffectStep(StageEffectKind.sparkle,
+            _look(StageEffectStep(EffectIds.magicSparkle,
                 duration: step.duration)),
             area: figure.stageBounds.inflate(40));
         await wait(half);
@@ -1030,33 +1033,33 @@ class TheaterGame extends FlameGame implements StagePort {
         return Future.value();
       case StageEffectStep(:final target, :final stepDuration):
         final around = target == null ? null : _onStage[target];
-        if (target != null && around == null) return wait(stepDuration);
+        final gone = target != null && around == null;
+        if (gone || stagePlayOf(step.effect) == null) return wait(stepDuration);
         effects.play(_look(step), area: around?.stageBounds.inflate(40));
         return wait(stepDuration);
-      case StageEffectEnd(:final kind):
-        if (kind == null) {
-          for (final lasting in effects.playing) {
+      case StageEffectEnd():
+        final ended = stagePlaysEndedBy(step);
+        for (final lasting in effects.playing) {
+          if (ended == null || ended.any((p) => p.kind == lasting)) {
             effects.stop(lasting);
           }
-        } else {
-          effects.stop(effectKindOfStage(kind));
         }
-        _looks.end(kind);
+        _looks.end(ended);
         return Future.value();
       default:
         throw ArgumentError.value(step, 'step', 'not a stage effect step');
     }
   }
 
-  /// How [step] looks on this stage: its kind, intensity and place, the story's mood and style,
+  /// How [step] looks on this stage: its kind, strength and place, the story's mood and style,
   /// and its colours (its own colour first, then the scene drawing's by the kind's rule).
   EffectLook _look(StageEffectStep step) {
-    final kind = effectKindOfStage(step.kind);
+    final kind = effectKindOfStage(stagePlayOf(step.effect)!);
     final colours = _drawingColours(_scene);
     final at = step.at;
     return EffectLook(
       kind: kind,
-      intensity: step.intensity.clamp(0, 1).toDouble(),
+      intensity: step.strength.clamp(0, 1).toDouble(),
       palette: [
         if (step.colour case final colour?) colour,
         ...effectPalette(kind, colours, mood: _mood),

@@ -4,6 +4,9 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:kritzel_theater/features/stories/stories.dart'
+    show EffectId, EffectIds;
+
 import 'story_spike_records.dart';
 import 'story_modifiers.dart';
 
@@ -418,10 +421,10 @@ final class StorySignals {
           case 'effect':
             final kind = stageEffectOf(step.text);
             if (step.who == 'stage' || step.who.isEmpty) {
-              stageEffects.add(kind?.name ?? 'other');
+              stageEffects.add(_wordOf(kind));
             } else {
               final figure = figureEffectOf(step.text);
-              figureEffects.add(figure?.name ?? kind?.name ?? 'other');
+              figureEffects.add(_wordOf(figure ?? kind));
             }
           case 'bounce' || 'wiggle' || 'spin' || 'turn' || 'grow':
             moves++;
@@ -842,3 +845,14 @@ Map<String, Object?> rubricMeans(Map<String, Object?> rubric) {
       },
   };
 }
+
+/// The v5 effect word of [id] (the last word, `night`/`day` for the changes of light), or
+/// `other`.
+String _wordOf(EffectId? id) => switch (id) {
+      null => 'other',
+      EffectIds.dayToNight => 'night',
+      EffectIds.nightToDay => 'day',
+      EffectIds.lightWarm => 'light',
+      EffectIds.figureFallOver => 'fallOver',
+      _ => id.word,
+    };

@@ -9,10 +9,18 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 
 const _fixtures = 'test/fixtures/stories';
 
-/// Good fixtures of the current version (5): valid storage documents in the encoder's canonical
-/// form. The first six are the version 4 fixtures as the migration writes them;
-/// `every_feature_v5` is [everyTypeStory] (every field of format v5, an unknown audience).
+/// Good fixtures of the current version (6): valid storage documents in the encoder's canonical
+/// form. The first seven are the version 5 fixtures as the migration writes them;
+/// `every_feature_v6` is [everyTypeStory] (every field of format v6, an unknown audience).
 const goodFixtures = [
+  ...v5GoodFixtures,
+  'every_feature_v6.json',
+];
+
+/// Good fixtures of version 5: each migrates to the version 6 fixture of the same name. The
+/// first six are the version 4 fixtures as that migration wrote them; `every_feature_v5` was
+/// [everyTypeStory] in version 5 (every field of format v5).
+const v5GoodFixtures = [
   ...v4GoodFixtures,
   'every_feature_v5.json',
 ];
@@ -35,7 +43,7 @@ const v3GoodFixtures = [
   'every_feature_v3.json',
 ];
 
-/// A document of a newer version (6) whose known parts read: unknown keys, a mark, a style, an
+/// A document of a newer version (7) whose known parts read: unknown keys, a mark, a style, an
 /// unknown step, a known step that doesn't read here, an unknown change kind and audience
 /// (ADR-0026, rule 2).
 const newerFixture = 'newer_version.json';
@@ -143,13 +151,8 @@ const _sinceV4Bad = <String, (StoryFormatProblem, String)>{
   'newer_broken.json': (StoryFormatProblem.newerVersion, r'$.story.title'),
 };
 
-/// Bad fixtures of the current version (5): the version 4 ones in version 5 form, and one per
-/// rule of version 5.
-const badFixtures = <String, (StoryFormatProblem, String)>{
-  ..._sharedBad,
-  ..._sinceV2Bad,
-  ..._sinceV3Bad,
-  ..._sinceV4Bad,
+/// The bad fixtures versions 5 and 6 share (one per rule of version 5).
+const _sinceV5Bad = <String, (StoryFormatProblem, String)>{
   'bad_audience.json': (StoryFormatProblem.invalid, r'$.story.audience'),
   'missing_audience.json': (StoryFormatProblem.invalid, r'$.story.audience'),
   'curtain_in_v5.json': (
@@ -178,6 +181,52 @@ const badFixtures = <String, (StoryFormatProblem, String)>{
     '$_scene0.timeline[0].spec.blend'
   ),
   'bad_variants.json': (StoryFormatProblem.invalid, '$_scene0.look.variants'),
+};
+
+/// Bad fixtures of the current version (6): the version 5 ones in version 6 form (without the
+/// unknown effect kind: version 6's effects are open ids), and one per rule of version 6.
+final badFixtures = <String, (StoryFormatProblem, String)>{
+  ..._sharedBad,
+  ..._sinceV2Bad,
+  ..._sinceV3Bad,
+  ..._sinceV4Bad,
+  ..._sinceV5Bad,
+  'malformed_effect_id.json': (
+    StoryFormatProblem.invalid,
+    '$_scene0.timeline[0].effect'
+  ),
+  'six_segment_effect_id.json': (
+    StoryFormatProblem.invalid,
+    '$_scene0.timeline[0].effect'
+  ),
+  'too_many_settings.json': (
+    StoryFormatProblem.invalid,
+    '$_scene0.timeline[0].settings'
+  ),
+  'non_finite_setting.json': (
+    StoryFormatProblem.invalid,
+    '$_scene0.timeline[0].settings.size'
+  ),
+  'bad_end_category.json': (
+    StoryFormatProblem.invalid,
+    '$_scene0.timeline[0].category'
+  ),
+  'missing_settings.json': (
+    StoryFormatProblem.invalid,
+    '$_scene0.timeline[0].settings'
+  ),
+}..remove('unknown_effect_kind.json');
+
+/// Bad fixtures of version 5, read through the migration. Its `newer_broken.json` (a version 5
+/// story claiming version 6) is now a broken version 6 document; its `unknown_effect_kind.json`
+/// is rejected by the migration at its kind, as the version 5 reader rejected it.
+final v5BadFixtures = <String, (StoryFormatProblem, String)>{
+  ..._sharedBad,
+  ..._sinceV2Bad,
+  ..._sinceV3Bad,
+  ..._sinceV4Bad,
+  ..._sinceV5Bad,
+  'newer_broken.json': (StoryFormatProblem.invalid, r'$.story.title'),
 };
 
 /// Bad fixtures of version 4, read through the migration. Its `newer_version.json` (a version 4
@@ -257,11 +306,11 @@ const v1BadFixtures = <String, (StoryFormatProblem, String)>{
 };
 
 /// The parsed JSON of a good fixture of [version].
-Object? good(String name, {int version = 5}) =>
+Object? good(String name, {int version = 6}) =>
     _read('$_fixtures/v$version/good/$name');
 
 /// The parsed JSON of a bad fixture of [version].
-Object? bad(String name, {int version = 5}) =>
+Object? bad(String name, {int version = 6}) =>
     _read('$_fixtures/v$version/bad/$name');
 
 /// The parsed JSON of a version 5 fixture a version 4 app must open.
@@ -309,7 +358,7 @@ Story everyTypeStory() => Story(
           closing: const Change(
               kind: ChangeKind.iris,
               pace: ChangePace.slow,
-              colour: ChangeColour.paper,
+              colour: ChangeColour.sunset,
               edge: ChangeEdge.crisp,
               at: StagePoint(0.25, 0.5)),
           cast: const [
@@ -351,6 +400,8 @@ Story everyTypeStory() => Story(
                 const SayStep(Narrator(), 'Once.'),
                 const SayStep(RoleSpeaker(RoleId('cat')), 'Meow.',
                     recording: ClipRef('m-1')),
+                const EnterStep(RoleId('dog'), StagePoint(0.1, 0.8),
+                    from: StageDirection.left, peek: true),
                 const EnterStep(RoleId('dog'), StagePoint(0.5, 1),
                     from: StageDirection.up,
                     scale: 0.5,
@@ -360,6 +411,8 @@ Story everyTypeStory() => Story(
                     duration: Duration(milliseconds: 900)),
                 const MoveStep(RoleId('cat'), StagePoint(0, 0.5),
                     duration: Duration(milliseconds: 700)),
+                const MoveStep(RoleId('cat'), StagePoint(0.5, 0.75),
+                    arc: 0.25, roll: true),
                 const WaitStep(Duration(milliseconds: 250)),
                 TogetherStep(const [
                   BounceStep(RoleId('cat'),
@@ -373,28 +426,29 @@ Story everyTypeStory() => Story(
                     duration: Duration(milliseconds: 200)),
                 const ScaleStep(RoleId('cat'), 0.75,
                     duration: Duration(milliseconds: 600)),
-                const FigureEffectStep(RoleId('cat'), FigureEffectKind.fallOver,
+                FigureEffectStep(RoleId('cat'), EffectIds.figureFallOver,
                     strength: 0.9,
                     direction: StageSide.left,
                     duration: Duration(milliseconds: 1000)),
-                const FigureEffectStep(RoleId('cat'), FigureEffectKind.rest),
+                FigureEffectStep(RoleId('cat'), EffectIds.figureRest),
                 const TransformStep(RoleId('cat'), FigureRef('f-tiger'),
                     look: TransformLook.spin,
                     duration: Duration(milliseconds: 1500)),
-                const StageEffectStep(StageEffectKind.sparkle,
+                StageEffectStep(EffectIds.magicSparkle,
                     target: RoleId('cat'),
-                    intensity: 0.3,
+                    strength: 0.3,
                     colour: 0xFFFFC94D,
                     at: StagePoint(0.5, 0.25),
                     direction: 82.5,
                     duration: Duration(milliseconds: 2000)),
-                const StageEffectStep(StageEffectKind.rain),
-                const StageEffectEnd(StageEffectKind.rain),
+                StageEffectStep(EffectIds.weatherRain),
+                const StageEffectEnd(effect: EffectIds.weatherRain),
                 const StageEffectEnd(),
-                const StageEffectStep(StageEffectKind.thunder,
-                    intensity: 0.9, variant: LookId('lightning.forked')),
-                const StageEffectStep(StageEffectKind.rainbow),
-                const StageEffectEnd(StageEffectKind.rainbow),
+                StageEffectStep(EffectIds.weatherThunder,
+                    strength: 0.9, variant: LookId('lightning.forked')),
+                StageEffectStep(EffectIds.weatherRainbow),
+                const StageEffectEnd(effect: EffectIds.weatherRainbow),
+                ...everyEffectV6Step(),
                 ...everyLightingStep(),
               ],
             ),
@@ -457,6 +511,26 @@ Story everyTypeStory() => Story(
         ),
       ),
     );
+
+/// What format v6 adds to the effects (plan effects-round-2), for a scene where the role `cat`
+/// is on stage: a one-segment id, a deep id with a source and settings, an unknown tail, a
+/// virtual source, an end by category, a figure effect with settings and a light step's flicker
+/// and edge.
+List<TimelineStep> everyEffectV6Step() => [
+      const StageEffectStep(EffectId('light')),
+      StageEffectStep(const EffectId('light:lamp:cold'),
+          strength: 0.3,
+          source: const LightSourceTarget(LookId('lamp'), index: 1),
+          settings: EffectSettings(const {'flicker': 'stutter', 'size': 0.4})),
+      const StageEffectStep(EffectIds.light, source: AmbientSource.sky),
+      StageEffectStep(const EffectId('weather:storm:sandstorm:far'),
+          settings: EffectSettings(const {'more': 'very far away'})),
+      const StageEffectEnd(category: 'weather'),
+      FigureEffectStep(const RoleId('cat'), EffectIds.figureFloat,
+          settings: EffectSettings(const {'height': 0.3})),
+      const LightStep(AmbientSource(LookId('scene')), RoleTarget(RoleId('cat')),
+          flicker: LookId('stutter'), edge: LookId('hard')),
+    ];
 
 /// One step of every lighting kind of format v5 with every target and non-default values, for a
 /// scene where the role `cat` is on stage.

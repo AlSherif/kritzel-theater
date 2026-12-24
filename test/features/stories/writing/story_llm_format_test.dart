@@ -68,8 +68,10 @@ void main() {
         [
           for (final step in script.scenes.single.timeline)
             switch (step) {
-              StageEffectStep(:final kind) => 'play ${kind.name}',
-              StageEffectEnd(:final kind) => 'end ${kind?.name}',
+              StageEffectStep(:final effect) =>
+                'play ${stageEffectWord(effect)}',
+              StageEffectEnd(:final effect) =>
+                'end ${effect == null ? null : stageEffectWord(effect)}',
               _ => null,
             },
         ].nonNulls,
@@ -90,7 +92,8 @@ void main() {
 
   test('an end names only the weather of its own clause', () {
     List<String> ends(String effect) => [
-          for (final end in stageEffectEndsOf(effect).ends) end.kind!.name,
+          for (final end in stageEffectEndsOf(effect).ends)
+            stageEffectWord(end.effect!),
         ];
     expect(ends('the rain is over'), ['rain']);
     expect(
@@ -112,20 +115,26 @@ void main() {
   });
 
   test('effect words: the exact ones first, then the free text', () {
-    expect(stageEffectOf('night'), StageEffectKind.night);
-    expect(stageEffectOf('Es wird Nacht'), StageEffectKind.night);
-    expect(stageEffectOf('thunder and lightning'), StageEffectKind.thunder);
-    expect(stageEffectOf('a rainbow'), StageEffectKind.rainbow);
+    expect(stageEffectOf('night'), EffectIds.dayToNight);
+    expect(stageEffectOf('Es wird Nacht'), EffectIds.dayToNight);
+    expect(stageEffectOf('thunder and lightning'), EffectIds.weatherThunder);
+    expect(stageEffectOf('a rainbow'), EffectIds.weatherRainbow);
     expect(stageEffectOf('the stage shakes'), isNull);
-    expect(figureEffectOf('fall over'), FigureEffectKind.fallOver);
-    expect(figureEffectOf('hüpft'), FigureEffectKind.hop);
+    expect(figureEffectOf('fall over'), EffectIds.figureFallOver);
+    expect(figureEffectOf('hüpft'), EffectIds.figureHop);
     expect(figureEffectOf('a song'), isNull);
-    for (final kind in FigureEffectKind.values) {
-      expect(figureEffectOf(figureEffectWord(kind)), kind);
+    for (final id in figureEffectIds.values) {
+      expect(figureEffectOf(figureEffectWord(id)), id);
     }
+    for (final MapEntry(key: word, value: id) in stageEffectIds.entries) {
+      expect(stageEffectOf(word), id);
+      expect(stageEffectWord(id), word);
+    }
+    // An id without a word of this format is written as itself.
+    expect(stageEffectWord(const EffectId('shadow:area')), 'shadow:area');
     expect(lastingEffectsIn('rain and wind'),
-        [StageEffectKind.rain, StageEffectKind.wind]);
-    expect(lastingEffectsIn('the rainbow'), [StageEffectKind.rainbow]);
-    expect(lastingEffectsIn('the rain'), [StageEffectKind.rain]);
+        [EffectIds.weatherRain, EffectIds.weatherWind]);
+    expect(lastingEffectsIn('the rainbow'), [EffectIds.weatherRainbow]);
+    expect(lastingEffectsIn('the rain'), [EffectIds.weatherRain]);
   });
 }

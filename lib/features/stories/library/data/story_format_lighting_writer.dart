@@ -81,6 +81,7 @@ class LightingWriter {
             'index': index,
           },
         FigureTarget(:final figure) => {'type': 'figure', 'figure': figure.id},
+        AmbientSource(:final id) => {'type': 'ambient', 'id': id.id},
       },
       target.extras);
 
@@ -113,12 +114,22 @@ class LightingWriter {
             'hint': hint.name,
             'strength': strength.name,
           },
-        LightStep(:final from, :final to, :final colour, :final strength) => {
+        LightStep(
+          :final from,
+          :final to,
+          :final colour,
+          :final strength,
+          :final flicker,
+          :final edge
+        ) =>
+          {
             'type': 'light',
             'from': target(from, '$path.from'),
             'to': target(to, '$path.to'),
             'colour': colour.id,
             'strength': strength.name,
+            'flicker': flicker?.id,
+            'edge': edge?.id,
           },
         ParticlesStep(
           :final kind,

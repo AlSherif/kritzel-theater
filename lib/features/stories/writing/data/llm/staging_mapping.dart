@@ -9,6 +9,7 @@ import '../../../script/script.dart';
 import '../../domain/story_modifiers.dart' show moodLooks;
 import '../../domain/story_request.dart';
 import 'staging_format.dart';
+import 'story_llm_format.dart' show stageEffectIds;
 
 // The staging part of the writer's answer (plan writer-looks, Decisions 2 and 8): read as
 // written, mapped to format v5 (the story's and the scenes' looks, transitions, lighting steps,
@@ -929,7 +930,7 @@ LightingEnd? lightingEndOf(
 
 /// The stage effect a variant id names (`lightning.forked` → thunder with that variant); null
 /// for a text that is no variant id.
-(StageEffectKind, LookId)? variantEffectOf(String text, LookChoices looks) {
+(EffectId, LookId)? variantEffectOf(String text, LookChoices looks) {
   final word = text.trim();
   if (!word.contains('.') || !LookId.isWellFormed(word)) return null;
   final id = LookId(word);
@@ -939,9 +940,8 @@ LightingEnd? lightingEndOf(
         'lightning' => 'thunder',
         final renderer => renderer,
       };
-  final kind =
-      StageEffectKind.values.where((k) => k.name == kindName).firstOrNull;
-  return kind == null ? null : (kind, id);
+  final effect = stageEffectIds[kindName];
+  return effect == null ? null : (effect, id);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1031,8 +1031,8 @@ Map<String, Object?> particlesAsAnswer(String name, ParticleSpec spec) => {
       ].join('; '),
     };
 
-/// A target in the answer's words: a role id, a figure's alias, a light by kind and number, or
-/// a point.
+/// A target in the answer's words: a role id, a figure's alias, a light by kind and number, a
+/// point, or a virtual source (`scene`, `sky`).
 String targetAsAnswer(LightTarget target, String Function(FigureRef) aliasOf) =>
     switch (target) {
       RoleTarget(:final role) => role.value,
@@ -1041,6 +1041,7 @@ String targetAsAnswer(LightTarget target, String Function(FigureRef) aliasOf) =>
         index == 0 ? kind.id : '${kind.id} ${index + 1}',
       PointTarget(:final at) =>
         'point ${at.x.toStringAsFixed(2)} ${at.y.toStringAsFixed(2)}',
+      AmbientSource(:final id) => id.id,
     };
 
 String _strengthWord(LookStrength s) => s.name;

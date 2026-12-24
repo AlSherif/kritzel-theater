@@ -216,7 +216,8 @@ class StoryFormatWriter {
           :final to,
           :final from,
           :final scale,
-          :final duration
+          :final duration,
+          :final peek
         ) =>
           {
             'type': 'enter',
@@ -225,6 +226,7 @@ class StoryFormatWriter {
             'from': from.name,
             'scale': number(scale, '$path.scale'),
             'durationMs': duration.inMilliseconds,
+            'peek': peek,
           },
         ExitStep(:final role, :final toward, :final duration) => {
             'type': 'exit',
@@ -232,11 +234,20 @@ class StoryFormatWriter {
             'toward': toward.name,
             'durationMs': duration.inMilliseconds,
           },
-        MoveStep(:final role, :final to, :final duration) => {
+        MoveStep(
+          :final role,
+          :final to,
+          :final duration,
+          :final arc,
+          :final roll
+        ) =>
+          {
             'type': 'move',
             'role': role.value,
             'to': point(to, '$path.to'),
             'durationMs': duration.inMilliseconds,
+            'arc': number(arc, '$path.arc'),
+            'roll': roll,
           },
         WaitStep(:final duration) => {
             'type': 'wait',
@@ -272,18 +283,20 @@ class StoryFormatWriter {
           },
         FigureEffectStep(
           :final role,
-          :final kind,
+          :final effect,
           :final strength,
           :final direction,
-          :final duration
+          :final duration,
+          :final settings
         ) =>
           {
             'type': 'figureEffect',
             'role': role.value,
-            'kind': kind.name,
+            'effect': effect.id,
             'strength': number(strength, '$path.strength'),
             'direction': direction?.name,
             'durationMs': duration.inMilliseconds,
+            'settings': this.settings(settings, '$path.settings'),
           },
         TransformStep(:final role, :final to, :final look, :final duration) => {
             'type': 'transform',
@@ -293,29 +306,34 @@ class StoryFormatWriter {
             'durationMs': duration.inMilliseconds,
           },
         StageEffectStep(
-          :final kind,
+          :final effect,
           :final target,
-          :final intensity,
+          :final strength,
           :final colour,
           :final at,
           :final direction,
-          :final duration
+          :final duration,
+          :final source,
+          :final settings
         ) =>
           {
             'type': 'stageEffect',
-            'kind': kind.name,
+            'effect': effect.id,
             'target': target?.value,
-            'intensity': number(intensity, '$path.intensity'),
+            'strength': number(strength, '$path.strength'),
             'colour': colour == null ? null : color(colour, '$path.colour'),
             'at': at == null ? null : point(at, '$path.at'),
             'direction':
                 direction == null ? null : number(direction, '$path.direction'),
             'durationMs': duration?.inMilliseconds,
             'variant': step.variant?.id,
+            'source': _lighting.optionalTarget(source, '$path.source'),
+            'settings': this.settings(settings, '$path.settings'),
           },
-        StageEffectEnd(:final kind) => {
+        StageEffectEnd(:final effect, :final category) => {
             'type': 'stageEffectEnd',
-            'kind': kind?.name,
+            'effect': effect?.id,
+            'category': category,
           },
         TogetherStep(:final steps) => {
             'type': 'together',
@@ -330,6 +348,14 @@ class StoryFormatWriter {
         WashStep() ||
         LightingEnd() =>
           throw StateError('written by step'),
+      };
+
+  /// An effect's settings: words as read, numbers as the format writes them.
+  Map<String, Object?> settings(EffectSettings settings, String path) => {
+        for (final MapEntry(:key, :value) in settings.values.entries)
+          key: value is num
+              ? number(value.toDouble(), childPath(path, key))
+              : value,
       };
 
   Map<String, Object?> point(StagePoint point, String path) => withExtras({
