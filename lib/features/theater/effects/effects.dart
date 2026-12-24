@@ -91,6 +91,9 @@ export 'presentation/stage_geometry.dart' show StageGeometry;
 export 'presentation/stage_grade.dart'
     show LightPool, StageGrade, loadGradeShader;
 export 'presentation/stage_light.dart' show Fading;
+export 'presentation/shadow_shapes.dart'
+    show LoomingShadow, PassingShadow, passingShapes, shapePath, shapeSize;
+export 'presentation/shadow_silhouette.dart' show ShadowSilhouette;
 export 'presentation/stage_transition.dart'
     show StageTransition, TransitionPhase, loadTransitionShader;
 export 'presentation/variant_recipes.dart'

@@ -15,8 +15,6 @@ import 'package:kritzel_theater/features/stories/stories.dart'
         TogetherStep;
 
 import '../../effects/effects.dart';
-import '../../effects/presentation/shadow_shapes.dart';
-import '../../effects/presentation/shadow_silhouette.dart';
 import '../domain/theater_images.dart' show SpriteView;
 import 'figure_component.dart';
 
