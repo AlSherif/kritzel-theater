@@ -1,12 +1,53 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:io';
 import 'dart:math' as math;
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
 import 'package:kritzel_theater/features/theater/effects/effects.dart'
     show LightPool, StageGeometry;
+
+/// The channel of `integration_test`'s Android plugin (its image view's methods).
+const _integrationTest = MethodChannel('plugins.flutter.io/integration_test');
+
+Future<void> _pumpFor(WidgetTester tester, Duration duration) async {
+  final clock = Stopwatch()..start();
+  while (clock.elapsed < duration) {
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await tester.pump();
+  }
+}
+
+/// Takes the screenshot [name] for [expectGradeUpright] through a fresh image view (Android;
+/// elsewhere a plain screenshot). On the CI's x86_64 emulator `integration_test`'s image view,
+/// converted once at the test's start, went stale: the screen kept an earlier page, and the
+/// screenshots showed the graded stage black, while the app's own surface drew it right (Platform
+/// run 51470912837's captures; plan editor-scene-looks). So the image view is reverted to the app's
+/// surface, the runner's capture hook is asked for the real screen (`KRITZEL_CAPTURE <name>-surface`,
+/// as evidence; see `.github/scripts/run_integration_tests.sh`), and the image view is made anew. The
+/// plugin takes the conversion only once the revert has shown a frame (else it does nothing), so it
+/// is asked twice, a few seconds apart; the second does nothing where the first was taken.
+/// The test must have called `convertFlutterSurfaceToImage` before.
+Future<List<int>> takeFreshScreenshot(
+    IntegrationTestWidgetsFlutterBinding binding,
+    WidgetTester tester,
+    String name) async {
+  if (Platform.isAndroid) {
+    await _integrationTest.invokeMethod<void>('revertFlutterImage');
+    await _pumpFor(tester, const Duration(seconds: 3));
+    debugPrint('KRITZEL_CAPTURE $name-surface');
+    await _pumpFor(tester, const Duration(seconds: 3));
+    for (var i = 0; i < 2; i++) {
+      await _integrationTest.invokeMethod<void>('convertFlutterSurfaceToImage');
+      await _pumpFor(tester, const Duration(seconds: 3));
+    }
+  }
+  return binding.takeScreenshot(name);
+}
 
 /// Checks on a device screenshot that a graded stage is drawn the right way up (plan
 /// editor-scene-looks): the grade's light pool farthest from the stage's middle line is

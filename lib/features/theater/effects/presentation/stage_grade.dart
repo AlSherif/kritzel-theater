@@ -94,12 +94,9 @@ class StageGrade extends PositionComponent {
   /// Seconds for the speaker's light to move and to come and go.
   double shadeSeconds = 0.35;
 
-  /// Whether the grade is drawn by the shader: only where its shader filter works
-  /// ([gradeFilterWorks]).
+  /// Whether the grade is drawn by the shader.
   bool get usesShader =>
-      _program != null &&
-      ui.ImageFilter.isShaderFilterSupported &&
-      gradeFilterWorks;
+      _program != null && ui.ImageFilter.isShaderFilterSupported;
 
   ui.FragmentProgram? get _program => program;
 

@@ -25,7 +25,6 @@ import 'package:kritzel_theater/features/theater/stage/presentation/theater_game
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'support/filter_diagnostics.dart';
 import 'support/quiet_hints.dart';
 import 'support/stage_orientation.dart';
 import 'support/start_app.dart';
@@ -210,9 +209,8 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 50));
       await tester.pump();
     }
-    final filters = 'filter flip: ${await measureFilterFlip()}, grade filter '
-        'works: $gradeFilterWorks, transition filter works: '
-        '$transitionFilterWorks, grade by shader: ${editor().grade.usesShader}';
+    final filters = 'filter flip: ${await measureFilterFlip()}, grade by '
+        'shader: ${editor().grade.usesShader}';
     debugPrint('editor stage: $filters');
     // Both stages are measured before either failure stops the test.
     final unmeasured = <String>[];
@@ -225,8 +223,8 @@ void main() {
       }
     }
 
-    await captureRealScreen(tester, 'editor-stage-night');
-    final editorShot = await binding.takeScreenshot('editor-stage-night');
+    final editorShot =
+        await takeFreshScreenshot(binding, tester, 'editor-stage-night');
     await guard(
         'editor stage',
         () => expectGradeUpright(
@@ -276,8 +274,8 @@ void main() {
       await tester.pump();
     }
     await tester.pump();
-    await captureRealScreen(tester, 'show-stage-night');
-    final showShot = await binding.takeScreenshot('show-stage-night');
+    final showShot =
+        await takeFreshScreenshot(binding, tester, 'show-stage-night');
     await guard(
         'show stage',
         () => expectGradeUpright(
@@ -314,31 +312,6 @@ void main() {
     await waitFor(tester, find.byType(TheaterScreen));
     await closeShow(tester);
     expect(tester.takeException(), isNull);
-  });
-
-  // Temporary (plan editor-scene-looks): each filter variant on screen, in the screenshot and in the real
-  // screen's capture, against the same drawn offscreen.
-  testWidgets('filter diagnostics', (tester) async {
-    final variants = (await tester.runAsync(FilterVariants.load))!;
-    const cell = Size(150, 90);
-    final ratio = tester.view.devicePixelRatio;
-    for (final name in FilterVariants.names) {
-      final small = await tester.runAsync(() => variants.offscreen(
-          name, (cell.width * ratio).round(), (cell.height * ratio).round()));
-      final large =
-          await tester.runAsync(() => variants.offscreen(name, 2752, 1548));
-      debugPrint('filter diag offscreen $name: $small; large $large');
-    }
-    await binding.convertFlutterSurfaceToImage();
-    await tester.pumpWidget(variants.grid(cell));
-    await tester.pump(const Duration(milliseconds: 500));
-    await captureRealScreen(tester, 'filter-diag');
-    final shot = await binding.takeScreenshot('filter-diag');
-    for (final name in FilterVariants.names) {
-      final rect = tester.getRect(find.byKey(ValueKey('filterDiag-$name')));
-      debugPrint('filter diag screen $name at $rect: '
-          '${await onScreen(shot, rect, ratio)}');
-    }
   });
 }
 

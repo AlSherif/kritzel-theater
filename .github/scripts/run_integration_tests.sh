@@ -44,8 +44,9 @@
 # has calmed down, because a file that starts during it can miss the app's own time limits (the cut-out model's 30 s:
 # cut_out_model_test failed twice when it ran about two minutes after the boot; plan ask-the-ai-again).
 # Capture: with $CAPTURE_HOOK (a shell command, optional) a line "KRITZEL_CAPTURE <name>" in a test's output runs the
-# hook once per name and attempt, with the file to write as $1 ($SCREENSHOT_DIR/capture-<name>.png); its output goes
-# to $log_dir/captures.log and its failure fails nothing. Android: `adb exec-out screencap`, the real screen as the
+# hook once per name and attempt, with the file to write as $1 ($SCREENSHOT_DIR/captures/capture-<name>.png, outside
+# the screenshot count), for at most 30 s in its own process group; its output goes to $log_dir/captures.log and its
+# failure fails nothing. Android: `adb exec-out screencap`, the real screen as the
 # device composes it, which the test's own screenshot (an image view) may not show (plan editor-scene-looks).
 # Self-test: .github/scripts/test_run_integration_tests.sh (fake `flutter`, runs in the `checks` job).
 # Runs under macOS bash 3.2 and Linux bash 5: no associative arrays, no mapfile.
@@ -83,7 +84,12 @@ capture_watch() {
       case "$handled" in *" $name "*) continue ;; esac
       handled="$handled$name "
       echo "=== capture $name ($watched)" >> "$log_dir/captures.log"
-      bash -c "$CAPTURE_HOOK" capture "$SCREENSHOT_DIR/capture-$name.png" >> "$log_dir/captures.log" 2>&1 || true
+      mkdir -p "$SCREENSHOT_DIR/captures"
+      # Bounded like $HANG_EVIDENCE: a hung adb can't outlive the attempt by more than 30 s.
+      perl -e 'setpgrp(0, 0); my $c = fork; if (!$c) { exec @ARGV or die "exec $ARGV[0]: $!" }
+        $SIG{ALRM} = sub { $SIG{TERM} = "IGNORE"; kill "TERM", -$$; sleep 2; kill "KILL", -$$; exit 124 };
+        alarm 30; waitpid($c, 0); exit($? >> 8)' bash -c "$CAPTURE_HOOK" capture \
+        "$SCREENSHOT_DIR/captures/capture-$name.png" >> "$log_dir/captures.log" 2>&1 || true
     done
     sleep "${CAPTURE_POLL:-1}"
   done

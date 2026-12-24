@@ -243,11 +243,12 @@ expect_line settle_fails '^passed integration_test/pass_test\.dart'
 
 # A capture marker runs the hook once with the capture's file; without a hook nothing is captured.
 run_case capture 0 0 capture_test pass_test -- "CAPTURE_HOOK=printf cap > \"\$1\"; echo hooked >> \"\$FAKE_STATE/captures\""
-if [ "$(cat "$work/capture/shots/capture-stage-night.png" 2>/dev/null)" != cap ]; then fail "capture: no capture file"; fi
+if [ "$(cat "$work/capture/shots/captures/capture-stage-night.png" 2>/dev/null)" != cap ]; then fail "capture: no capture file"; fi
 if [ "$(wc -l < "$work/capture/state/captures" 2>/dev/null | tr -d ' ')" != 1 ]; then fail "capture: hook not run exactly once"; fi
 expect_line capture '^passed integration_test/capture_test\.dart'
+expect_line capture '^screenshots 2$'
 run_case capture_off 0 0 capture_test
-if [ -e "$work/capture_off/shots/capture-stage-night.png" ]; then fail "capture_off: captured without a hook"; fi
+if [ -e "$work/capture_off/shots/captures/capture-stage-night.png" ]; then fail "capture_off: captured without a hook"; fi
 
 run_case prebuilt_missing 2 0 pass_test -- "$reset" APP_BINARY=missing.apk
 if [ -e "$work/prebuilt_missing/state/pass_test.calls" ]; then fail "prebuilt_missing: flutter drive ran"; fi
