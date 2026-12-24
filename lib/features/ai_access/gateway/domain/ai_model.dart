@@ -18,6 +18,8 @@ final class AiModelInfo {
     required this.completionUsdPerToken,
     this.imageUsdPerImage,
     this.requestUsd,
+    this.jsonMode = false,
+    this.contextTokens,
   });
 
   final String id;
@@ -28,6 +30,13 @@ final class AiModelInfo {
 
   /// Whether it supports a strict JSON Schema as the response format.
   final bool structuredOutputs;
+
+  /// Whether it takes a response format at all (JSON mode: `json_object`), the gateway's way for
+  /// a model without [structuredOutputs] (plan provider-port, D3).
+  final bool jsonMode;
+
+  /// Its context window in tokens, when the provider names it.
+  final int? contextTokens;
   final double promptUsdPerToken;
   final double completionUsdPerToken;
 
@@ -40,11 +49,41 @@ final class AiModelInfo {
   /// A fixed price per request, when the provider names one.
   final double? requestUsd;
 
-  /// Whether the model can serve [slot].
-  bool fits(AiModelSlot slot) => switch (slot) {
-        AiModelSlot.vision => takesImages && structuredOutputs,
-        AiModelSlot.story => structuredOutputs,
+  /// Whether the model can serve [slot] ([SlotRequirements]).
+  bool fits(AiModelSlot slot) => SlotRequirements.of(slot).accepts(this);
+}
+
+/// What a slot needs of a model, in one place (plan provider-port): what the model picker may
+/// offer and what the gateway sends to. Image input for [AiModelSlot.vision]; for every slot a
+/// structured answer (a strict JSON Schema, or JSON mode with the gateway's checks) and at least
+/// [minContextTokens] of context (the largest request, about 12,000 tokens with four pictures,
+/// plus the largest output cap, 16,000); a model that names no context passes.
+final class SlotRequirements {
+  const SlotRequirements(
+      {required this.images, required this.minContextTokens});
+
+  /// The requirements of [slot].
+  factory SlotRequirements.of(AiModelSlot slot) => switch (slot) {
+        AiModelSlot.vision =>
+          const SlotRequirements(images: true, minContextTokens: 32000),
+        AiModelSlot.story =>
+          const SlotRequirements(images: false, minContextTokens: 32000),
       };
+
+  /// Whether the slot sends images.
+  final bool images;
+
+  /// The smallest context window the slot's requests fit in.
+  final int minContextTokens;
+
+  /// Whether [model] meets them; with [allowsFreeModels] false (a provider whose definition
+  /// allows no free models) a `…:free` model never does.
+  bool accepts(AiModelInfo model, {bool allowsFreeModels = true}) =>
+      (!images || model.takesImages) &&
+      (model.structuredOutputs || model.jsonMode) &&
+      (model.contextTokens == null ||
+          model.contextTokens! >= minContextTokens) &&
+      (allowsFreeModels || !model.id.endsWith(':free'));
 }
 
 /// Input tokens an image is assumed to cost (a typical figure for a downscaled photo; the real

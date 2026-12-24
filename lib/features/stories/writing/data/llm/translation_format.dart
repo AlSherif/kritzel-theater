@@ -114,7 +114,10 @@ String translationInputOf(List<ScriptText> texts, String title,
     });
 
 /// A request of the translator: text only, the story slot, its schema and stored limits.
-AiRequest translationAiRequest(String instructions, String text) => AiRequest(
+/// With [check] and [repair] the gateway sends at most one repair (plan provider-port, D3).
+AiRequest translationAiRequest(String instructions, String text,
+        {AnswerCheck? check, RepairRequest? repair}) =>
+    AiRequest(
       slot: AiModelSlot.story,
       instructions: instructions,
       parts: [AiText(text)],
@@ -122,6 +125,8 @@ AiRequest translationAiRequest(String instructions, String text) => AiRequest(
       jsonSchema: translationSchema,
       maxOutputTokens: translationMaxOutputTokens,
       fieldLimits: translationFieldLimits,
+      check: check,
+      repair: repair,
     );
 
 /// An answer read: its [title] (null when missing or blank) and the [texts] by id (the first

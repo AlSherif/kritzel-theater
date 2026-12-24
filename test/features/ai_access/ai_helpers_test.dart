@@ -213,6 +213,7 @@ void main() {
           AiInvalidKey(),
           AiNoCredit(),
           AiRateLimited(),
+          AiRateLimited(freeModelBusy: true),
           AiOffline(),
           AiProviderUnavailable(),
           AiModelUnsupported(),
@@ -230,7 +231,7 @@ void main() {
         expect(messages, hasLength(AiProblem.values.length));
       }
       expect([for (final p in AiProblem.values) aiProblemNeedsSettings(p)],
-          [true, false, true, true, false, false, false, true, false]);
+          [true, false, true, true, false, true, false, false, true, false]);
       final resets = DateTime.utc(2026, 12, 18);
       expect(
           aiProblemMessage(en, AiProblem.rateLimited, 'en',

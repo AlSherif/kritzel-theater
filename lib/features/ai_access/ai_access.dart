@@ -29,8 +29,17 @@ export 'gateway/domain/answer_reader.dart' show AnswerReader, numbersOf;
 export 'gateway/domain/portable_schema.dart'
     show checkPortableSchema, PortableSchema;
 export 'gateway/domain/ai_request.dart'
-    show AiImage, AiModelSlot, AiPart, AiRequest, AiText;
-export 'gateway/domain/ai_result.dart' show AiResult, AiUsage, CostEstimate;
+    show
+        AiImage,
+        AiModelSlot,
+        AiPart,
+        AiRequest,
+        AiText,
+        AnswerCheck,
+        AnswerVerdict,
+        RepairRequest;
+export 'gateway/domain/ai_result.dart'
+    show AiRepair, AiResult, AiUsage, CostEstimate;
 export 'gateway/presentation/ai_limit_message.dart'
     show dailyLimitMessage, rateLimitMessage;
 export 'gateway/presentation/ai_problem_message.dart'

@@ -17,60 +17,82 @@ import 'llm/story_llm_mapping.dart';
 /// The writer on `ai_access`'s gateway (plan script-author, Decisions 1, 2, 5), on the `story`
 /// slot with its model and reasoning effort from the settings. The gateway checks consent, the
 /// key and the limits, adds the kid-safe preamble and sends with `data_collection: deny`; only
-/// text is sent (the request's input, never an image). Flow c: one answer, one retry when it is
-/// cut off at the token cap or unreadable (the gateway reports both as `AiInvalidOutput`), one
-/// repair round when the mapped script breaks a rule or loses an own line; at most three sends
-/// per tap, which [estimateCostUsd] covers (review B7). The repair round also gets the look ids
-/// the request's vocabulary doesn't hold (`unknownLookIds`, plan writer-looks, Decision 4) and
-/// the staging hints (a target the scene doesn't have); neither blocks: after the round such an
-/// id is kept (it plays as its axis's neutral look) and counted in the story's needs.
+/// text is sent (the request's input, never an image). Flow c on the gateway's one loop (plan
+/// provider-port, D3): the writer passes its check (the script's blocking issues and the
+/// mapping's problems block; the staging hints and the look ids the request's vocabulary doesn't
+/// hold, `unknownLookIds`, plan writer-looks, Decision 4, don't) and its repair request; the
+/// gateway sends at most one repair, or the request once more when the answer is cut off or
+/// unreadable, and keeps an answer with only hints when the repair can't be sent, fails or comes
+/// back worse. On top the writer keeps its own domain repair: one send when the family's own
+/// lines are lost (taken only when it breaks no rule). At most three sends per tap, which
+/// [estimateCostUsd] covers (review B7). After the rounds an unknown look id is kept (it plays as
+/// its axis's neutral look) and counted in the story's needs, like a staging hint left.
 final class OpenRouterScriptAuthor implements ScriptAuthor {
   OpenRouterScriptAuthor(this._gateway);
 
   final AiGateway _gateway;
 
   @override
-  Future<AuthoredStory> write(StoryRequest request) => _author(
-        request,
-        writeRequestOf(request),
-        map: (story) => mapWrittenStory(story, request),
-        repair: (answer, problems) =>
-            repairRequestOf(request, answer, problems),
-      );
+  Future<AuthoredStory> write(StoryRequest request) {
+    ({StoryScript script, MappedAnswer mapped}) map(DraftStory story) =>
+        mapWrittenStory(story, request);
+    AiRequest repair(Map<String, Object?> answer, List<String> problems) =>
+        repairRequestOf(request, answer, problems);
+    return _author(
+      request,
+      writeRequestOf(request,
+          check: _checkOf(request, map, null), repair: repair),
+      map: map,
+      repair: repair,
+    );
+  }
 
   @override
   Future<AuthoredStory> change(
       StoryRequest request, StoryScript current, List<ChangeRequest> changes,
       {String? title}) {
-    final first = changeRequestOf(request, current, changes, title: title);
+    ({StoryScript script, MappedAnswer mapped}) map(DraftStory story) =>
+        mapChangedStory(story, request, current);
+    AiRequest repair(Map<String, Object?> answer, List<String> problems) =>
+        repairChangeRequestOf(request, current, changes, answer, problems,
+            title: title);
     return _author(
       request,
-      first,
-      map: (story) => mapChangedStory(story, request, current),
-      repair: (answer, problems) => repairChangeRequestOf(
-          request, current, changes, answer, problems,
-          title: title),
+      changeRequestOf(request, current, changes,
+          title: title, check: _checkOf(request, map, current), repair: repair),
+      map: map,
+      repair: repair,
       title: title,
       current: current,
       changes: changes,
     );
   }
 
+  /// The gateway's check, blocking when the script breaks a rule or the mapping found a
+  /// problem. Lost own lines alone are the writer's own repair; when the gateway repairs for
+  /// something else, its repair asks for them too.
+  AnswerCheck _checkOf(
+          StoryRequest request,
+          ({StoryScript script, MappedAnswer mapped}) Function(DraftStory) map,
+          StoryScript? current) =>
+      (answer) {
+        final checked = _check(request, answer, map, current);
+        return AnswerVerdict(
+            problems: checked.problemsBesideLost.isEmpty
+                ? const []
+                : checked.problems,
+            block: checked.issues.isNotEmpty ||
+                checked.mapped.problems.isNotEmpty);
+      };
+
   @override
   Future<double?> estimateCostUsd(StoryRequest request,
       {StoryScript? changing, List<ChangeRequest> changes = const []}) async {
-    final first = changing == null
-        ? writeRequestOf(request)
-        : changeRequestOf(request, changing, changes);
-    final CostEstimate? estimate;
-    try {
-      estimate = await _gateway.estimate(first);
-    } on ArgumentError {
-      return null;
-    }
-    // The first send, the retry and the repair, each up to the full output cap: the repair's
-    // extra input (the answer) is far below one output cap's price.
-    return estimate == null ? null : 3 * estimate.maxUsd;
+    AiRequest first({AnswerCheck? check}) => changing == null
+        ? writeRequestOf(request, check: check)
+        : changeRequestOf(request, changing, changes, check: check);
+    return _estimate(first(check: _anyAnswer), first(),
+        ownLines: request.ownLines.isNotEmpty);
   }
 
   @override
@@ -78,16 +100,30 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
     // The largest input the writer takes, in the language's letters (the instructions are the
     // same in every language).
     final filler = language == 'de' ? 'ä' : 'a';
-    final CostEstimate? estimate;
+    AiRequest first({AnswerCheck? check}) => storyAiRequest(
+        storyInstructions(task: writeTask), filler * maxStoryInputCharacters,
+        check: check);
+    return _estimate(first(check: _anyAnswer), first(), ownLines: true);
+  }
+
+  /// The gateway's estimate of the first send with its repair ([checked]), plus one send
+  /// ([single]) for the writer's own repair when the request has own lines: the repair's extra
+  /// input (the answer) is far below one output cap's price.
+  Future<double?> _estimate(AiRequest checked, AiRequest single,
+      {required bool ownLines}) async {
+    final CostEstimate? both, one;
     try {
-      estimate = await _gateway.estimate(storyAiRequest(
-          storyInstructions(task: writeTask),
-          filler * maxStoryInputCharacters));
+      both = await _gateway.estimate(checked);
+      one = ownLines ? await _gateway.estimate(single) : null;
     } on ArgumentError {
       return null;
     }
-    return estimate == null ? null : 3 * estimate.maxUsd;
+    if (both == null || (ownLines && one == null)) return null;
+    return both.maxUsd + (one?.maxUsd ?? 0);
   }
+
+  static AnswerVerdict _anyAnswer(Map<String, Object?> _) =>
+      AnswerVerdict.passed;
 
   Future<AuthoredStory> _author(
     StoryRequest request,
@@ -100,84 +136,84 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
     StoryScript? current,
     List<ChangeRequest> changes = const [],
   }) async {
-    var sends = 0;
-    double? cost;
-    String? model;
-    // The last answer that came back: a problem after it carries it (paid for, never dropped).
-    Map<String, Object?>? last;
-    Future<Map<String, Object?>> send(AiRequest r, {bool retry = false}) async {
-      for (var attempt = 0;; attempt++) {
-        sends++;
-        try {
-          final result = await _gateway.complete(r);
-          model = result.model;
-          if (result.usage.costUsd case final c?) cost = (cost ?? 0) + c;
-          return result.json;
-        } on AiInvalidOutput {
-          // Cut off at the token cap or unreadable: once more (Decision 5).
-          if (retry && attempt == 0) continue;
-          throw AuthorAiFailed(AuthorAiProblem.invalidOutput,
-              answer: last, costUsd: cost, sends: sends);
-        } on AiFailure catch (failure) {
-          final f = authorFailureOf(failure);
-          throw AuthorAiFailed(f.problem,
-              dailyLimitResetsAt: f.dailyLimitResetsAt,
-              answer: last,
-              costUsd: cost,
-              sends: sends);
-        } on ArgumentError {
-          // Beyond the gateway's limits (a follow-up with a long story): nothing was sent.
-          sends--;
-          rethrow;
-        }
-      }
-    }
-
-    Map<String, Object?> answer;
+    final AiResult result;
     try {
-      answer = last = await send(first, retry: true);
+      result = await _gateway.complete(first);
     } on ArgumentError {
       // A change round on a long story beyond the gateway's limits: nothing was sent.
       throw AuthorInvalid(const [], const ['the story is too long to change']);
-    }
-    var checked = _check(request, answer, map, current);
-    final firstChecked = checked;
-    if (checked.problems.isNotEmpty) {
-      // Only hints and unknown look ids (never blocking): the story is kept as written when
-      // the repair can't be sent, fails or comes back worse (Decision 4; paid for, never
-      // dropped).
-      final first = (answer: answer, checked: checked);
-      final soft = checked.blockingFree;
-      try {
-        answer = last = await send(repair(answer, checked.problems));
-        checked = _check(request, answer, map, current);
-        if (soft && !checked.blockingFree) {
-          (answer: answer, checked: checked) = first;
-          checked.mapped.needs['a repair answer not taken (it broke a rule)'] =
-              1;
-        }
-      } on ArgumentError {
-        if (!soft) {
-          throw AuthorInvalid(
-              checked.issues,
-              [
-                ...checked.mapped.problems,
-                'the story is too long for a repair round',
-              ],
-              answer: answer,
-              costUsd: cost,
-              sends: sends);
-        }
-        checked.mapped.needs['no repair round (the story is too long)'] = 1;
-      } on AuthorAiFailed {
-        if (!soft) rethrow;
-        checked.mapped.needs['no repair answer (the AI failed)'] = 1;
+    } on AiInvalidOutput catch (failure) {
+      final answer = failure.answer;
+      if (answer == null) {
+        throw AuthorAiFailed(AuthorAiProblem.invalidOutput,
+            costUsd: failure.costUsd, sends: failure.sends);
       }
+      // Still breaking a rule after the gateway's repair (paid for, never dropped).
+      final checked = _check(request, answer, map, current);
+      throw AuthorInvalid(
+          checked.issues,
+          [
+            ...checked.mapped.problems,
+            for (final p in failure.problems)
+              if (!checked.problems.contains(p)) p,
+          ],
+          answer: answer,
+          costUsd: failure.costUsd,
+          sends: failure.sends);
+    } on AiFailure catch (failure) {
+      final f = authorFailureOf(failure);
+      throw AuthorAiFailed(f.problem,
+          dailyLimitResetsAt: f.dailyLimitResetsAt,
+          answer: failure.lastAnswer,
+          sends: failure.lastAnswer == null ? 0 : 2);
+    }
+    var sends = result.sends;
+    var cost = result.usage.costUsd;
+    var model = result.model;
+    var answer = result.json;
+    var checked = _check(request, answer, map, current);
+    // Every answer that came back, for what the AI asked for.
+    final seen = [
+      if (result.otherAnswer case final other?)
+        _check(request, other, map, current),
+      checked,
+    ];
+    final needs = <String, int>{};
+    switch (result.repair) {
+      case AiRepair.notTaken:
+        needs['a repair answer not taken (it broke a rule)'] = 1;
+      case AiRepair.notSent:
+        needs['no repair round (the story is too long)'] = 1;
+      case AiRepair.failed:
+        needs['no repair answer (the AI failed)'] = 1;
+      case AiRepair.none || AiRepair.repaired:
+        break;
     }
     if (checked.issues.isNotEmpty || checked.mapped.problems.isNotEmpty) {
       throw AuthorInvalid(checked.issues, checked.mapped.problems,
           answer: answer, costUsd: cost, sends: sends);
     }
+    // The writer's own repair: the family's lines lost; taken only when it breaks no rule.
+    if (checked.lost.isNotEmpty) {
+      try {
+        final again = await _gateway.complete(repair(answer, checked.problems));
+        sends += again.sends;
+        if (again.usage.costUsd case final c?) cost = (cost ?? 0) + c;
+        final repaired = _check(request, again.json, map, current);
+        seen.add(repaired);
+        if (repaired.issues.isEmpty && repaired.mapped.problems.isEmpty) {
+          (answer, checked, model) = (again.json, repaired, again.model);
+        } else {
+          needs['a repair answer not taken (it broke a rule)'] = 1;
+        }
+      } on ArgumentError {
+        needs['no repair round (the story is too long)'] = 1;
+      } on AiFailure {
+        sends++;
+        needs['no repair answer (the AI failed)'] = 1;
+      }
+    }
+    checked.mapped.needs.addAll(needs);
     // Kept as written (never dropped), counted in the answer record.
     if (checked.unknownLooks.isNotEmpty) {
       checked.mapped.needs['an unknown look id (kept)'] =
@@ -198,8 +234,7 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
       takenFromBackground: figuresTakenFromBackground(script, request),
       answer: answer,
       needs: checked.mapped.needs,
-      asked: _askedOf(request, [firstChecked, checked],
-          title: title, changes: changes),
+      asked: _askedOf(request, seen, title: title, changes: changes),
       model: model,
       costUsd: cost,
       sends: sends,
@@ -240,11 +275,13 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
       for (final u in unknownLookIds(script, request.looks))
         if (answered(u)) u
     ];
-    return _Checked(script, mapped, issues, lost, unknownLooks, [
-      ...describeProblems(issues, mapped.problems, script, lost),
-      ...mapped.hints,
-      for (final u in unknownLooks) describeUnknownLook(u),
-    ]);
+    List<String> problems(List<OwnLine> lost) => [
+          ...describeProblems(issues, mapped.problems, script, lost),
+          ...mapped.hints,
+          for (final u in unknownLooks) describeUnknownLook(u),
+        ];
+    return _Checked(script, mapped, issues, lost, unknownLooks, problems(lost),
+        problems(const []));
   }
 }
 
@@ -277,7 +314,7 @@ List<AiWish> _askedOf(StoryRequest request, List<_Checked> checks,
 
 final class _Checked {
   _Checked(this.script, this.mapped, this.issues, this.lost, this.unknownLooks,
-      this.problems);
+      this.problems, this.problemsBesideLost);
 
   final StoryScript script;
   final MappedAnswer mapped;
@@ -286,10 +323,8 @@ final class _Checked {
   final List<UnknownLookId> unknownLooks;
   final List<String> problems;
 
-  /// No blocking issue, mapping problem or lost own line: what's left are hints and unknown
-  /// look ids, which never stop a story.
-  bool get blockingFree =>
-      issues.isEmpty && mapped.problems.isEmpty && lost.isEmpty;
+  /// [problems] without the lost own lines: what the gateway's check reports.
+  final List<String> problemsBesideLost;
 }
 
 /// The repair round's line for a look id the vocabulary doesn't hold.
@@ -304,6 +339,8 @@ AuthorAiFailed authorFailureOf(AiFailure failure) => switch (failure) {
       AiNoConsent() => const AuthorAiFailed(AuthorAiProblem.noConsent),
       AiInvalidKey() => const AuthorAiFailed(AuthorAiProblem.invalidKey),
       AiNoCredit() => const AuthorAiFailed(AuthorAiProblem.noCredit),
+      AiRateLimited(freeModelBusy: true, dailyLimitResetsAt: null) =>
+        const AuthorAiFailed(AuthorAiProblem.freeModelBusy),
       AiRateLimited(:final dailyLimitResetsAt) => AuthorAiFailed(
           AuthorAiProblem.rateLimited,
           dailyLimitResetsAt: dailyLimitResetsAt),
@@ -315,8 +352,11 @@ AuthorAiFailed authorFailureOf(AiFailure failure) => switch (failure) {
       AiInvalidOutput() => const AuthorAiFailed(AuthorAiProblem.invalidOutput),
     };
 
-/// A request of the writer: text only, the story slot, its schema and stored limits.
-AiRequest storyAiRequest(String instructions, String text) => AiRequest(
+/// A request of the writer: text only, the story slot, its schema and stored limits; with
+/// [check] and [repair] the gateway sends at most one repair (plan provider-port, D3).
+AiRequest storyAiRequest(String instructions, String text,
+        {AnswerCheck? check, RepairRequest? repair}) =>
+    AiRequest(
       slot: AiModelSlot.story,
       instructions: instructions,
       parts: [AiText(text)],
@@ -324,11 +364,15 @@ AiRequest storyAiRequest(String instructions, String text) => AiRequest(
       jsonSchema: storySchema,
       maxOutputTokens: storyMaxOutputTokens,
       fieldLimits: storyFieldLimits,
+      check: check,
+      repair: repair,
     );
 
 /// The first request: the whole story.
-AiRequest writeRequestOf(StoryRequest request) =>
-    storyAiRequest(storyInstructions(task: writeTask), request.inputText);
+AiRequest writeRequestOf(StoryRequest request,
+        {AnswerCheck? check, RepairRequest? repair}) =>
+    storyAiRequest(storyInstructions(task: writeTask), request.inputText,
+        check: check, repair: repair);
 
 /// The places and figures (by the request's ids) [answer] uses: its scenes', outline's, cast's,
 /// start's and transformations' ids.
@@ -378,13 +422,15 @@ String _changesText(StoryScript current, List<ChangeRequest> changes) {
 /// A change round: the current story (in the answer's shape) and the family's [changes].
 AiRequest changeRequestOf(
     StoryRequest request, StoryScript current, List<ChangeRequest> changes,
-    {String? title}) {
+    {String? title, AnswerCheck? check, RepairRequest? repair}) {
   final story = scriptAsAnswer(current, request, title: title);
   return storyAiRequest(
       storyInstructions(task: changeTask),
       '${request.describe(only: idsUsedIn(story))}\n'
       'The story:\n${jsonEncode(story)}\n\n'
-      'Change requests:\n${_changesText(current, changes)}\n');
+      'Change requests:\n${_changesText(current, changes)}\n',
+      check: check,
+      repair: repair);
 }
 
 /// The repair round after a first [answer] with [problems].

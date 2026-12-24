@@ -7,8 +7,9 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:kritzel_theater/features/ai_access/gateway/data/open_router_client.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/data/open_ai_compatible_provider.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_failure.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_provider_definition.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_request.dart';
 
 import 'support.dart';
@@ -18,10 +19,11 @@ import 'support.dart';
 void main() {
   late List<http.Request> sent;
 
-  OpenRouterClient clientAnswering(int status, String body, {Uri? baseUrl}) {
+  OpenAiCompatibleProvider clientAnswering(int status, String body,
+      {Uri? baseUrl}) {
     sent = [];
-    return OpenRouterClient(
-      baseUrl: baseUrl,
+    return OpenAiCompatibleProvider(
+      definition: baseUrl == null ? null : _plainEndpoint(baseUrl),
       http: MockClient((request) async {
         sent.add(request);
         return http.Response(body, status,
@@ -30,9 +32,9 @@ void main() {
     );
   }
 
-  Future<Object?> completeError(OpenRouterClient client) async {
+  Future<Object?> completeError(OpenAiCompatibleProvider client) async {
     try {
-      await client.complete(
+      await client.send(
           apiKey: 'sk-test', model: 'm', request: visionRequest());
     } on Object catch (error) {
       return error;
@@ -44,7 +46,7 @@ void main() {
     test('sends the request with the strict schema and data_collection deny',
         () async {
       final client = clientAnswering(200, fixture('chat_completion.json'));
-      await client.complete(
+      await client.send(
           apiKey: 'sk-test',
           model: 'google/gemini-3.1-flash-lite',
           request: visionRequest(maxOutputTokens: 321));
@@ -94,7 +96,7 @@ void main() {
         () async {
       final asked = <(AiModelSlot, String)>[];
       sent = [];
-      final client = OpenRouterClient(
+      final client = OpenAiCompatibleProvider(
         http: MockClient((request) async {
           sent.add(request);
           return http.Response(fixture('chat_completion.json'), 200,
@@ -106,7 +108,7 @@ void main() {
         },
       );
       for (final model in ['tuned/model', 'other/model']) {
-        await client.complete(
+        await client.send(
             apiKey: 'sk-test', model: model, request: visionRequest());
       }
       expect(asked, [
@@ -120,9 +122,9 @@ void main() {
       expect(bodies.first['reasoning'], {'effort': 'low'});
       expect(bodies.last.containsKey('reasoning'), isFalse);
       // Another OpenAI-compatible endpoint gets no OpenRouter-only field.
-      final other = OpenRouterClient(
+      final other = OpenAiCompatibleProvider(
           http: MockClient((_) async => http.Response('', 500)),
-          baseUrl: Uri.parse('https://example.org/v1'));
+          definition: _plainEndpoint(Uri.parse('https://example.org/v1')));
       expect(
           other
               .chatBody('m', visionRequest(), effort: 'low')
@@ -132,7 +134,7 @@ void main() {
 
     test('parses the answer, the model and the usage with its cost', () async {
       final client = clientAnswering(200, fixture('chat_completion.json'));
-      final result = await client.complete(
+      final result = await client.send(
           apiKey: 'sk-test', model: 'asked/model', request: visionRequest());
       expect(result.json, {
         'figures': [
@@ -149,7 +151,7 @@ void main() {
     test('another base URL gets no OpenRouter-only provider field', () async {
       final client = clientAnswering(200, fixture('chat_completion.json'),
           baseUrl: Uri.parse('http://192.168.1.5:8080/v1/'));
-      final result = await client.complete(
+      final result = await client.send(
           apiKey: 'local', model: 'llava', request: visionRequest());
       expect(sent.single.url.toString(),
           'http://192.168.1.5:8080/v1/chat/completions');
@@ -269,11 +271,11 @@ void main() {
 
     test('network trouble is offline, a timeout is the provider', () async {
       Future<Object?> failing(Object error) => completeError(
-          OpenRouterClient(http: MockClient((_) async => throw error)));
+          OpenAiCompatibleProvider(http: MockClient((_) async => throw error)));
       expect(
           await failing(const SocketException('no route')), isA<AiOffline>());
       expect(await failing(http.ClientException('closed')), isA<AiOffline>());
-      final slow = OpenRouterClient(
+      final slow = OpenAiCompatibleProvider(
         completionTimeout: const Duration(milliseconds: 10),
         http: MockClient((_) => Completer<http.Response>().future),
       );
@@ -284,7 +286,7 @@ void main() {
   group('key, models and code exchange', () {
     test('the key check reads label, limit and usage', () async {
       final client = clientAnswering(200, fixture('key.json'));
-      final info = await client.checkKey('sk-test');
+      final info = await client.keyStatus('sk-test');
       expect(sent.single.method, 'GET');
       expect(sent.single.url.toString(), 'https://openrouter.ai/api/v1/key');
       expect(sent.single.headers['Authorization'], 'Bearer sk-test');
@@ -296,7 +298,7 @@ void main() {
           await (() async {
             try {
               await clientAnswering(401, fixture('error_401.json'))
-                  .checkKey('x');
+                  .keyStatus('x');
             } on Object catch (error) {
               return error;
             }
@@ -361,10 +363,10 @@ void main() {
 
     /// A client whose chat request answers 429 with [body] and [headers]; `GET /key` answers
     /// [key] (or 500); records the paths asked.
-    OpenRouterClient limited(String body,
+    OpenAiCompatibleProvider limited(String body,
         {Map<String, String> headers = const {}, Object? key}) {
       sent = [];
-      return OpenRouterClient(
+      return OpenAiCompatibleProvider(
         clock: () => now,
         http: MockClient((request) async {
           sent.add(request);
@@ -378,10 +380,10 @@ void main() {
       );
     }
 
-    Future<AiRateLimited> rateLimit(OpenRouterClient client,
+    Future<AiRateLimited> rateLimit(OpenAiCompatibleProvider client,
         {String model = 'meta/muse-ember-1.1:free'}) async {
       try {
-        await client.complete(
+        await client.send(
             apiKey: 'sk-test', model: model, request: visionRequest());
       } on AiRateLimited catch (failure) {
         return failure;
@@ -406,6 +408,8 @@ void main() {
         },
       }));
       expect(failure.dailyLimitResetsAt, isNull);
+      // OpenRouter's own per-minute limit, not the model's provider.
+      expect(failure.freeModelBusy, isFalse);
     });
 
     test('the daily limit from the headers, with its reset time', () async {
@@ -472,11 +476,35 @@ void main() {
           },
         },
       }));
+      // Free requests left: the free model's provider is busy (plan provider-port, Decision 5).
       expect(left.dailyLimitResetsAt, isNull);
+      expect(left.freeModelBusy, isTrue);
 
-      // The key can't be read: a short wait, as before.
+      // The key can't be read: busy, too.
       final unknown = await rateLimit(limited(fixture('error_429.json')));
       expect(unknown.dailyLimitResetsAt, isNull);
+      expect(unknown.freeModelBusy, isTrue);
+    });
+
+    test('a free model\'s 429 inside a 200 answer is the busy provider',
+        () async {
+      sent = [];
+      final client = OpenAiCompatibleProvider(
+        http: MockClient((request) async {
+          sent.add(request);
+          if (request.url.path.endsWith('/key')) {
+            return http.Response('', 500);
+          }
+          return http.Response(
+              jsonEncode({
+                'error': {'code': 429, 'message': 'Provider returned error'},
+              }),
+              200);
+        }),
+      );
+      final failure = await rateLimit(client);
+      expect(failure.freeModelBusy, isTrue);
+      expect(failure.dailyLimitResetsAt, isNull);
     });
 
     test(
@@ -485,6 +513,7 @@ void main() {
       final failure = await rateLimit(limited(fixture('error_429.json')),
           model: 'anthropic/claude-haiku-5.5');
       expect(failure.dailyLimitResetsAt, isNull);
+      expect(failure.freeModelBusy, isFalse);
       expect(sent, hasLength(1));
       // An upstream provider's own daily quota is not the free models' limit.
       final upstream = await rateLimit(
@@ -504,3 +533,10 @@ void main() {
     });
   });
 }
+
+/// An OpenAI-compatible endpoint at [baseUrl] without OpenRouter's fields.
+AiProviderDefinition _plainEndpoint(Uri baseUrl) => AiProviderDefinition(
+    id: 'own-endpoint',
+    kind: openAiCompatibleKind,
+    baseUrl: baseUrl,
+    keyEntry: 'ai_access.own_key');

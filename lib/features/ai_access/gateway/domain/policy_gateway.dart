@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:convert';
+
 import 'ai_failure.dart';
 import 'ai_model.dart';
 import 'ai_ports.dart';
@@ -10,14 +12,24 @@ import 'kid_safe_prompt.dart';
 import 'output_check.dart';
 import 'request_limits.dart';
 
+/// How long the gateway keeps the provider's model list for choosing the output mode.
+const modelListTtl = Duration(minutes: 30);
+
 /// The gate's policy in front of the provider (ADR-0016), in this order: no current consent, no
 /// request ([AiNoConsent], checked before the key is read or anything is sent); no key,
 /// [AiNotConnected]; a request beyond the limits throws an [ArgumentError] before sending; the
-/// system message starts with the [kidSafePreamble]; the model of the request's slot; the
-/// answer must pass [checkOutput] with the request's field limits ([AiInvalidOutput]). The provider adds the privacy settings
-/// (`data_collection: deny`). What a paid request cost is added to today's spend in [costs] (the
-/// cost gate's total), also when its answer is then refused (by the client: cut off or unreadable;
-/// or by the output check): it was paid.
+/// slot's model, which must meet the slot's [SlotRequirements] and, for a provider whose
+/// definition allows none, be no free model ([AiModelUnsupported]); the output mode from the
+/// model's capabilities (a strict JSON Schema where the provider's model list reports structured
+/// outputs, otherwise JSON mode with the schema in the instructions; a model the list doesn't
+/// name gets the strict schema); the system message starts with the [kidSafePreamble]; the
+/// answer must pass [checkOutput] with the request's field limits ([AiInvalidOutput]) and then
+/// the consumer's [AiRequest.check]. On a problem with a check the gateway sends **one** repair
+/// (the answer and its problems; for an answer it couldn't read, the request once more): the one
+/// send-check-repair loop of every consumer (plan provider-port, D3). The provider adds the
+/// privacy settings of its definition (`data_collection: deny`). What a paid send cost is added
+/// to today's spend in [costs] (the cost gate's total), also when its answer is then refused: it
+/// was paid.
 final class PolicyGateway implements AiGateway {
   PolicyGateway({
     required ConsentCheck consent,
@@ -25,17 +37,22 @@ final class PolicyGateway implements AiGateway {
     required ModelChoice models,
     required AiProvider provider,
     CostGateStore? costs,
+    DateTime Function()? clock,
   })  : _consent = consent,
         _keys = keys,
         _models = models,
         _provider = provider,
-        _costs = costs;
+        _costs = costs,
+        _clock = clock ?? DateTime.now;
 
   final ConsentCheck _consent;
   final KeyStore _keys;
   final ModelChoice _models;
   final AiProvider _provider;
   final CostGateStore? _costs;
+  final DateTime Function() _clock;
+  Future<List<AiModelInfo>>? _modelList;
+  DateTime? _modelListAt;
 
   /// Throws an [AiFailure]; an [ArgumentError] for a request beyond the limits (a consumer bug);
   /// a [StateError] only when the bundled defaults lack the slot (a build error, caught by
@@ -47,26 +64,56 @@ final class PolicyGateway implements AiGateway {
     if (key == null) throw const AiNotConnected();
     checkRequestLimits(request);
     final model = await _models.modelFor(request.slot);
-    final sent = _withPreamble(request);
-    final AiResult result;
-    try {
-      result =
-          await _provider.complete(apiKey: key, model: model, request: sent);
-    } on AiInvalidOutput {
-      // Cut off at the token cap or not readable: the provider charged it all the same, at an
-      // unknown cost; the upper estimate counts.
-      await _addSpent(
-          model, sent, const AiUsage(inputTokens: 0, outputTokens: 0));
-      rethrow;
+    final definition = await _provider.definition();
+    if (!definition.allowsFreeModels && isFreeModel(model)) {
+      throw const AiModelUnsupported();
     }
-    await _addSpent(model, sent, result.usage);
-    return AiResult(
-        json: checkOutput(result.json, fieldLimits: request.fieldLimits),
-        model: result.model,
-        usage: result.usage);
+    final info = await _infoOf(model);
+    if (info != null &&
+        !SlotRequirements.of(request.slot)
+            .accepts(info, allowsFreeModels: definition.allowsFreeModels)) {
+      throw const AiModelUnsupported();
+    }
+    final run = _Run(this, key, model, _modeOf(info), request);
+    final check = request.check;
+    if (check == null) return (await run.send(request)).result;
+    return run.checked(check);
   }
 
-  /// Adds what the request cost to today's spend: the provider's reported cost, else the upper
+  /// The model list's entry for [model], or null when the list can't be had or doesn't name it.
+  Future<AiModelInfo?> _infoOf(String model) async {
+    try {
+      for (final info in await _modelInfos()) {
+        if (info.id == model) return info;
+      }
+    } on Object {
+      // Unknown capabilities: the strict schema, as before.
+    }
+    return null;
+  }
+
+  /// The provider's model list, kept for [modelListTtl]; a failed fetch isn't kept.
+  Future<List<AiModelInfo>> _modelInfos() {
+    final now = _clock();
+    final at = _modelListAt;
+    final kept = _modelList;
+    if (kept != null && at != null && now.difference(at) <= modelListTtl) {
+      return kept;
+    }
+    _modelListAt = now;
+    final fetch = _modelList = _provider.models();
+    fetch.then((_) {}, onError: (Object _) {
+      if (identical(_modelList, fetch)) _modelList = null;
+    });
+    return fetch;
+  }
+
+  static AiOutputMode _modeOf(AiModelInfo? info) =>
+      info == null || info.structuredOutputs
+          ? AiOutputMode.strictSchema
+          : AiOutputMode.jsonObject;
+
+  /// Adds what one send cost to today's spend: the provider's reported cost, else the upper
   /// estimate from the model's prices (nothing when they can't be read); a free model costs
   /// nothing. Only the number is kept; a store that fails never costs the answer.
   Future<void> _addSpent(String model, AiRequest sent, AiUsage usage) async {
@@ -75,7 +122,7 @@ final class PolicyGateway implements AiGateway {
     var cost = usage.costUsd;
     if (cost == null) {
       try {
-        for (final info in await _provider.models()) {
+        for (final info in await _modelInfos()) {
           if (info.id == model) cost = estimateCost(sent, info).maxUsd;
         }
       } on Object {
@@ -89,16 +136,27 @@ final class PolicyGateway implements AiGateway {
     }
   }
 
-  /// [request] as it is sent: the kid-safe preamble before the consumer's instructions.
-  static AiRequest _withPreamble(AiRequest request) => AiRequest(
-        slot: request.slot,
-        instructions: withKidSafePreamble(request.instructions),
-        parts: request.parts,
-        schemaName: request.schemaName,
-        jsonSchema: request.jsonSchema,
-        maxOutputTokens: request.maxOutputTokens,
-        fieldLimits: request.fieldLimits,
-      );
+  /// [request] as it is sent in [mode]: the kid-safe preamble before the consumer's
+  /// instructions, and in JSON mode the schema after them.
+  static AiRequest _prepared(AiRequest request, AiOutputMode mode) =>
+      request.copyWith(
+          instructions: withKidSafePreamble(switch (mode) {
+        AiOutputMode.strictSchema => request.instructions,
+        AiOutputMode.jsonObject => '${request.instructions}\n\n'
+            'Answer with one JSON object, and nothing else, that matches this '
+            'JSON Schema exactly:\n${jsonEncode(request.jsonSchema)}',
+      }));
+
+  /// The gateway's own repair request for [answer] with [problems]: the first request with the
+  /// answer and the problems after its parts.
+  static AiRequest repairOf(AiRequest request, Map<String, Object?> answer,
+          List<String> problems) =>
+      request.copyWith(parts: [
+        ...request.parts,
+        AiText('\n\nYour answer:\n${jsonEncode(answer)}\n\n'
+            'Problems:\n${problems.map((p) => '- $p').join('\n')}\n\n'
+            'Answer again with the whole corrected JSON object.'),
+      ]);
 
   @override
   Future<CostEstimate?> estimate(AiRequest request) async {
@@ -110,11 +168,15 @@ final class PolicyGateway implements AiGateway {
     if (await _keys.read() == null) return null;
     try {
       final id = await _models.modelFor(request.slot);
-      final models = await _provider.models();
-      for (final model in models) {
-        if (model.id == id) {
-          return estimateCost(_withPreamble(request), model);
-        }
+      for (final model in await _modelInfos()) {
+        if (model.id != id) continue;
+        final single = estimateCost(_prepared(request, _modeOf(model)), model);
+        if (request.check == null) return single;
+        // The repair: up to another full send, its input larger by the answer it sends back.
+        return CostEstimate(
+            minUsd: single.minUsd,
+            maxUsd: 2 * single.maxUsd +
+                request.maxOutputTokens * model.promptUsdPerToken);
       }
       return null;
     } on AiFailure {
@@ -125,4 +187,132 @@ final class PolicyGateway implements AiGateway {
       return null;
     }
   }
+}
+
+/// One answer that came back and passed the output check, with the consumer's verdict.
+typedef _Answer = ({AiResult result, AnswerVerdict verdict});
+
+/// One `complete` with its sends: the key, the model and its mode, and the usage so far.
+final class _Run {
+  _Run(this._gateway, this._key, this._model, this._mode, this._request);
+
+  final PolicyGateway _gateway;
+  final String _key;
+  final String _model;
+  final AiOutputMode _mode;
+  final AiRequest _request;
+  var _sends = 0;
+  var _inputTokens = 0;
+  var _outputTokens = 0;
+  double? _cost;
+
+  AiUsage get _usage => AiUsage(
+      inputTokens: _inputTokens, outputTokens: _outputTokens, costUsd: _cost);
+
+  /// Sends [request] once and runs the output check: the answer, or [AiInvalidOutput] (cut off,
+  /// unreadable, or over the output check with the answer kept).
+  Future<({AiResult result})> send(AiRequest request) async {
+    final sent = PolicyGateway._prepared(request, _mode);
+    _sends++;
+    final AiResult result;
+    try {
+      result = await _gateway._provider
+          .send(apiKey: _key, model: _model, request: sent, mode: _mode);
+    } on AiInvalidOutput {
+      // Cut off at the token cap or not readable: the provider charged it all the same, at an
+      // unknown cost; the upper estimate counts.
+      await _gateway._addSpent(
+          _model, sent, const AiUsage(inputTokens: 0, outputTokens: 0));
+      rethrow;
+    }
+    await _gateway._addSpent(_model, sent, result.usage);
+    _inputTokens += result.usage.inputTokens;
+    _outputTokens += result.usage.outputTokens;
+    if (result.usage.costUsd case final c?) _cost = (_cost ?? 0) + c;
+    return (
+      result: AiResult(
+          json: checkOutput(result.json, fieldLimits: _request.fieldLimits),
+          model: result.model,
+          usage: result.usage)
+    );
+  }
+
+  Future<_Answer> _checkedSend(AiRequest request, AnswerCheck check) async {
+    final (:result) = await send(request);
+    return (result: result, verdict: check(result.json));
+  }
+
+  AiInvalidOutput _invalid(
+          Map<String, Object?>? answer, List<String> problems) =>
+      AiInvalidOutput(
+          answer: answer, problems: problems, sends: _sends, costUsd: _cost);
+
+  AiResult _resultOf(_Answer answer, AiRepair repair,
+          {Map<String, Object?>? other}) =>
+      AiResult(
+        json: answer.result.json,
+        model: answer.result.model,
+        usage: _usage,
+        sends: _sends,
+        problems: answer.verdict.problems,
+        repair: repair,
+        otherAnswer: other,
+      );
+
+  /// The loop with [check]: the first answer when it passes; otherwise one repair (or, for an
+  /// answer that couldn't be read, the request once more). An answer with only problems that
+  /// don't block is kept when the repair can't be sent, fails or comes back worse.
+  Future<AiResult> checked(AnswerCheck check) async {
+    _Answer? first;
+    AiInvalidOutput? unread;
+    try {
+      first = await _checkedSend(_request, check);
+    } on AiInvalidOutput catch (failure) {
+      unread = failure;
+    }
+    if (first != null && first.verdict.passes) {
+      return _resultOf(first, AiRepair.none);
+    }
+    final answer = first?.result.json ?? unread?.answer;
+    final problems = first?.verdict.problems ?? unread?.problems ?? const [];
+    final soft = first != null && !first.verdict.blocking;
+    final second = answer == null
+        ? _request
+        : (_request.repair ?? _gatewayRepair)(answer, problems);
+    try {
+      checkRequestLimits(second);
+    } on ArgumentError {
+      if (soft) return _resultOf(first, AiRepair.notSent);
+      throw _invalid(answer, [
+        ...problems,
+        'the repair request would be beyond the limits: no repair was sent',
+      ]);
+    }
+    final _Answer again;
+    try {
+      again = await _checkedSend(second, check);
+    } on AiInvalidOutput catch (failure) {
+      if (soft) {
+        return _resultOf(first, AiRepair.notTaken, other: failure.answer);
+      }
+      final kept = failure.answer;
+      throw _invalid(
+          kept ?? answer, kept == null ? problems : failure.problems);
+    } on AiFailure catch (failure) {
+      if (soft) return _resultOf(first, AiRepair.failed);
+      // The repair's own failure (its message and way out), with the paid answer kept.
+      throw failure.withLastAnswer(answer);
+    }
+    if (!again.verdict.blocking) {
+      return _resultOf(again, AiRepair.repaired, other: answer);
+    }
+    if (soft) {
+      return _resultOf(first, AiRepair.notTaken, other: again.result.json);
+    }
+    throw _invalid(again.result.json, again.verdict.problems);
+  }
+
+  AiRequest _gatewayRepair(
+          Map<String, Object?> answer, List<String> problems) =>
+      PolicyGateway.repairOf(_request, answer, problems);
 }

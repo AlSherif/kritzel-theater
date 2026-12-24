@@ -25,33 +25,65 @@ const defaultFieldLimit = 4000;
 /// (architecture review A3: the limits asked for are lower than the stored ones). What the
 /// fields mean stays with the consumer's parser (ADR-0005); a check of the words themselves is
 /// an M5 task.
+///
+/// A failure keeps the answer and names the problem (`AiInvalidOutput.answer`, `.problems`), so
+/// the gateway's repair can ask for a shorter text (plan provider-port, D3).
 Map<String, Object?> checkOutput(Object? answer,
     {Map<String, int> fieldLimits = const {}}) {
-  if (answer is! Map<String, Object?>) throw const AiInvalidOutput();
+  if (answer is! Map<String, Object?>) {
+    throw const AiInvalidOutput(
+        problems: ['the answer is not one JSON object']);
+  }
   final List<int> encoded;
   try {
     encoded = utf8.encode(jsonEncode(answer));
   } on JsonUnsupportedObjectError {
-    throw const AiInvalidOutput();
+    throw const AiInvalidOutput(
+        problems: ['the answer is not one JSON object']);
   }
-  if (encoded.length > maxOutputBytes) throw const AiInvalidOutput();
-  return _cleanMap(answer, fieldLimits);
+  if (encoded.length > maxOutputBytes) {
+    throw AiInvalidOutput(
+        answer: answer,
+        problems: const ['the answer is far too long: write it much shorter']);
+  }
+  try {
+    return _cleanMap(answer, fieldLimits);
+  } on _TooLong catch (tooLong) {
+    throw AiInvalidOutput(answer: answer, problems: [
+      'a text in "${tooLong.field}" is longer than ${tooLong.limit} characters: '
+          'write it shorter'
+    ]);
+  }
+}
+
+final class _TooLong implements Exception {
+  const _TooLong(this.field, this.limit);
+
+  final String field;
+  final int limit;
 }
 
 Map<String, Object?> _cleanMap(
         Map<String, Object?> map, Map<String, int> limits) =>
     {
       for (final MapEntry(:key, :value) in map.entries)
-        key: _clean(value, limits[key] ?? defaultFieldLimit, limits),
+        key: _clean(value, key, limits[key] ?? defaultFieldLimit, limits),
     };
 
-Object? _clean(Object? value, int limit, Map<String, int> limits) =>
+Object? _clean(
+        Object? value, String field, int limit, Map<String, int> limits) =>
     switch (value) {
-      String() => cleanOutputString(value, limit: limit),
+      String() => _cleanString(value, field, limit),
       Map<String, Object?>() => _cleanMap(value, limits),
-      List() => [for (final item in value) _clean(item, limit, limits)],
+      List() => [for (final item in value) _clean(item, field, limit, limits)],
       _ => value,
     };
+
+String _cleanString(String text, String field, int limit) {
+  final cleaned = text.replaceAll(_controlCharacters, '');
+  if (cleaned.runes.length > limit) throw _TooLong(field, limit);
+  return cleaned;
+}
 
 /// C0 and C1 control characters except the newline (U+000A).
 final _controlCharacters = RegExp(r'[\x00-\x09\x0B-\x1F\x7F-\x9F]');

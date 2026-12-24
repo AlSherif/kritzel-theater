@@ -8,8 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/data/consent_store.dart';
-import 'package:kritzel_theater/features/ai_access/gateway/data/open_router_client.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_connection.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_provider_definition.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_model.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/kid_safe_prompt.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/policy_gateway.dart';
@@ -49,7 +49,7 @@ const _gemini = AiModelInfo(
 
 /// The consent dialog, `ensureAiConsent` and the send notice (plan parent-consent T2).
 void main() {
-  final openRouter = openRouterBaseUrl.toString();
+  const openRouter = openRouterOwnId;
   late List<String> result;
 
   Future<void> pump(

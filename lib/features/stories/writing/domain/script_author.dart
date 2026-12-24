@@ -168,6 +168,7 @@ enum AuthorAiProblem {
   invalidKey,
   noCredit,
   rateLimited,
+  freeModelBusy,
   offline,
   providerUnavailable,
   modelUnsupported,

@@ -26,6 +26,30 @@ void main() {
           l10n.aiErrorRateLimited);
     });
 
+    test(
+        'a busy free model: try again in a few minutes or the paid one '
+        '($language)', () {
+      // A 429 from upstream on a `:free` model (plan provider-port, Decision 5).
+      expect(
+          rateLimitMessage(
+              l10n, const AiRateLimited(freeModelBusy: true), language,
+              now: now),
+          l10n.aiErrorFreeModelBusy);
+      expect(aiProblemMessage(l10n, AiProblem.freeModelBusy, language),
+          l10n.aiErrorFreeModelBusy);
+      expect(aiProblemNeedsSettings(AiProblem.freeModelBusy), isTrue);
+      // The daily limit keeps its own message.
+      expect(
+          rateLimitMessage(
+              l10n,
+              AiRateLimited(
+                  freeModelBusy: true,
+                  dailyLimitResetsAt: DateTime(2026, 12, 16, 13).toUtc()),
+              language,
+              now: now),
+          contains('10 USD'));
+    });
+
     test('the daily limit resets later today ($language)', () {
       final resets = DateTime(2026, 12, 16, 13).toUtc();
       final message = rateLimitMessage(
@@ -48,6 +72,13 @@ void main() {
               DateFormat.jm(language).format(resets))));
     });
   }
+
+  test('the busy message, English and German', () {
+    expect(lookupAppLocalizations(const Locale('en')).aiErrorFreeModelBusy,
+        'This free model is busy; try again in a few minutes or use the paid model.');
+    expect(lookupAppLocalizations(const Locale('de')).aiErrorFreeModelBusy,
+        allOf(contains('kostenlose Modell'), contains('kostenpflichtige')));
+  });
 
   test('the English and German texts name the way out', () {
     expect(lookupAppLocalizations(const Locale('en')).aiErrorDailyLimit('x'),

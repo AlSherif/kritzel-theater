@@ -14,7 +14,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/resources/resources.dart'
     show LightTags;
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
-import 'package:kritzel_theater/features/ai_access/gateway/domain/request_limits.dart';
 import 'package:kritzel_theater/features/stories/ai_wishes/ai_wishes_model.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart'
     show screenRefOf;
@@ -28,6 +27,7 @@ import 'package:kritzel_theater/features/stories/writing/writing.dart';
 
 import 'look_vocabulary_fixture.dart';
 import 'writing_fixtures.dart';
+import '../../ai_access/support.dart' show ScriptedGateway;
 
 Map<String, Object?> answerOf(String name) =>
     jsonDecode(File('test/fixtures/stories/llm/$name.json').readAsStringSync())
@@ -53,32 +53,10 @@ StoryRequest stagedRequest({StoryBrief? brief}) =>
     };
 
 /// Answers in turn; an [AiFailure] among them is thrown.
-final class _Gateway implements AiGateway {
-  _Gateway(this.answers);
-
-  final List<Object> answers;
-  final requests = <AiRequest>[];
-  final estimated = <AiRequest>[];
-
-  @override
-  Future<AiResult> complete(AiRequest request) async {
-    checkRequestLimits(request);
-    requests.add(request);
-    final answer = answers.removeAt(0);
-    if (answer is AiFailure) throw answer;
-    return AiResult(
-        json: answer as Map<String, Object?>,
-        model: 'anthropic/claude-haiku-5.5',
-        usage: const AiUsage(
-            inputTokens: 6000, outputTokens: 4000, costUsd: 0.003));
-  }
-
-  @override
-  Future<CostEstimate?> estimate(AiRequest request) async {
-    checkRequestLimits(request);
-    estimated.add(request);
-    return const CostEstimate(minUsd: 0.001, maxUsd: 0.004);
-  }
+/// The real gateway with its one loop (plan provider-port, D3), answering in turn.
+final class _Gateway extends ScriptedGateway {
+  _Gateway(super.answers)
+      : super(costUsd: 0.003, model: 'anthropic/claude-haiku-5.5');
 }
 
 String _text(AiRequest r) =>

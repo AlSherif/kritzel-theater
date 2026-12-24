@@ -6,8 +6,9 @@ import '../data/consent_store.dart';
 import '../data/cost_gate_prefs.dart';
 import '../data/in_app_browser.dart';
 import '../data/model_settings.dart';
-import '../data/open_router_client.dart';
+import '../data/open_ai_compatible_provider.dart';
 import '../data/pkce_login.dart';
+import '../data/provider_settings.dart';
 import '../data/secure_key_store.dart';
 import '../domain/ai_connection.dart';
 import '../domain/ai_ports.dart';
@@ -15,24 +16,43 @@ import '../domain/consent.dart';
 import '../domain/cost_gate.dart';
 import '../domain/policy_gateway.dart';
 
-/// The OpenRouter client (tests override it with one on a fake HTTP client), with the reasoning
-/// effort per model from the bundled model settings.
-final openRouterClientProvider = Provider<OpenRouterClient>((ref) {
-  final client = OpenRouterClient.onDevice(
-      reasoningEffort: ref.watch(modelSettingsProvider).reasoningEffortFor);
-  ref.onDispose(client.close);
-  return client;
+/// The provider definitions and the chosen one (plan provider-port).
+final providerSettingsProvider =
+    Provider<ProviderSettings>((ref) => ProviderSettings());
+
+/// The provider requests go to: the chosen definition's [OpenAiCompatibleProvider] (tests
+/// override it with one on a fake HTTP client), with the reasoning effort per model from the
+/// bundled model settings.
+final aiProviderProvider = Provider<AiProvider>((ref) {
+  final settings = ref.watch(providerSettingsProvider);
+  final efforts = ref.watch(modelSettingsProvider);
+  final provider = ChosenProvider(
+    settings.current,
+    (definition) => OpenAiCompatibleProvider.onDevice(definition,
+        reasoningEffort: efforts.reasoningEffortFor),
+    release: (adapter) {
+      if (adapter is OpenAiCompatibleProvider) adapter.close();
+    },
+  );
+  ref.onDispose(provider.close);
+  return provider;
 });
 
-/// Where the key is kept: the device's secure storage (tests override it).
-final keyStoreProvider = Provider<KeyStore>((ref) => SecureKeyStore());
+/// Where the key is kept: the device's secure storage, in the chosen definition's entry (tests
+/// override it).
+final keyStoreProvider = Provider<KeyStore>((ref) {
+  final settings = ref.watch(providerSettingsProvider);
+  return SecureKeyStore(null, () async => (await settings.current()).keyEntry);
+});
 
 /// The model per slot (parent's choice over the bundled default).
 final modelSettingsProvider = Provider<ModelSettings>((ref) => ModelSettings());
 
-/// The parent's consent for the provider the client talks to (tests override it).
-final consentStoreProvider = Provider<ConsentStore>((ref) => ConsentStore(
-    provider: ref.watch(openRouterClientProvider).baseUrl.toString()));
+/// The parent's consent for the provider requests go to, by its id (tests override it).
+final consentStoreProvider = Provider<ConsentStore>((ref) {
+  final settings = ref.watch(providerSettingsProvider);
+  return ConsentStore.of(settings.currentId);
+});
 
 /// The in-app browser for the login (tests override it).
 final inAppBrowserProvider =
@@ -46,7 +66,7 @@ final aiGatewayProvider = Provider<AiGateway>((ref) => PolicyGateway(
       consent: ref.watch(consentStoreProvider),
       keys: ref.watch(keyStoreProvider),
       models: ref.watch(modelSettingsProvider),
-      provider: ref.watch(openRouterClientProvider),
+      provider: ref.watch(aiProviderProvider),
       costs: ref.watch(costGateStoreProvider),
     ));
 
@@ -80,7 +100,7 @@ final aiCostGateProvider =
 final aiConnectionServiceProvider = Provider<AiConnectionService>((ref) =>
     AiConnectionService(
         keys: ref.watch(keyStoreProvider),
-        provider: ref.watch(openRouterClientProvider)));
+        provider: ref.watch(aiProviderProvider)));
 
 /// The connection as the settings show it, with the actions that change it. Each action returns
 /// the failure to show (usually an [AiFailure] or a [LoginFailure]) or null.
@@ -101,7 +121,7 @@ class AiConnectionNotifier extends AsyncNotifier<AiConnectionState> {
   Future<Object?> connectByLogin(
       String Function(bool success) callbackPage) async {
     final before = state.value ?? const AiDisconnected();
-    final client = ref.read(openRouterClientProvider);
+    final client = ref.read(aiProviderProvider);
     final browser = ref.read(inAppBrowserProvider);
     final login = _login = PkceLogin(
       openBrowser: browser.open,

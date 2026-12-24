@@ -5,6 +5,8 @@ import 'dart:typed_data';
 
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_model.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_ports.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_provider_definition.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/policy_gateway.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_request.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_result.dart';
 
@@ -86,42 +88,60 @@ final class FakeProvider implements AiProvider {
       this.failure,
       this.list = const [],
       this.answer = const {'ok': true},
-      this.costUsd});
+      this.costUsd,
+      AiProviderDefinition? definition})
+      : defined = definition ?? AiProviderDefinition.openRouterOwn;
 
   KeyInfo? info;
   Object? failure;
   List<AiModelInfo> list;
+  AiProviderDefinition defined;
 
-  /// The JSON object [complete] answers with.
+  /// The JSON object [send] answers with.
   Map<String, Object?> answer;
 
-  /// The cost [complete] reports (null: none).
+  /// Answers [send] gives in turn before [answer] (a map is returned, anything else thrown).
+  final script = <Object>[];
+
+  /// The cost [send] reports (null: none).
   double? costUsd;
 
-  /// What [complete] alone throws (an answer the client rejects after it was paid for).
+  /// What [send] alone throws (an answer the client rejects after it was paid for).
   Object? completeFailure;
   final calls = <String>[];
 
-  /// The request [complete] got last, as the gateway passed it on.
+  /// The request [send] got last, as the gateway passed it on, and every one in turn.
   AiRequest? lastRequest;
+  final requests = <AiRequest>[];
+
+  /// The output mode of every send in turn.
+  final modes = <AiOutputMode>[];
 
   @override
-  Future<AiResult> complete(
+  Future<AiProviderDefinition> definition() async => defined;
+
+  @override
+  Future<AiResult> send(
       {required String apiKey,
       required String model,
-      required AiRequest request}) async {
+      required AiRequest request,
+      AiOutputMode mode = AiOutputMode.strictSchema}) async {
     calls.add('complete $model');
     lastRequest = request;
+    requests.add(request);
+    modes.add(mode);
     if (failure case final failure?) throw failure;
     if (completeFailure case final failure?) throw failure;
+    final next = script.isEmpty ? answer : script.removeAt(0);
+    if (next is! Map<String, Object?>) throw next;
     return AiResult(
-        json: answer,
+        json: next,
         model: model,
         usage: AiUsage(inputTokens: 1, outputTokens: 1, costUsd: costUsd));
   }
 
   @override
-  Future<KeyInfo> checkKey(String apiKey) async {
+  Future<KeyInfo> keyStatus(String apiKey) async {
     calls.add('checkKey $apiKey');
     if (failure case final failure?) throw failure;
     return info ?? const KeyInfo(usageUsd: 0);
@@ -132,5 +152,68 @@ final class FakeProvider implements AiProvider {
     calls.add('models');
     if (failure case final failure?) throw failure;
     return list;
+  }
+
+  @override
+  Future<String> exchangeCode(String code, String verifier) async {
+    calls.add('exchange $code');
+    return 'sk-or-v1-new';
+  }
+}
+
+/// The model a [ScriptedGateway] sends to, with output-only prices (16,000 output tokens: 0.0016
+/// USD).
+const scriptedModel = AiModelInfo(
+  id: 'meta/muse-ember-1.1',
+  name: 'Muse Ember 1.1',
+  takesImages: true,
+  structuredOutputs: true,
+  jsonMode: true,
+  promptUsdPerToken: 0,
+  completionUsdPerToken: 1e-7,
+);
+
+/// The real gateway (its order and its one send-check-repair loop, plan provider-port) with
+/// consent, a key and [scriptedModel] (named [model]), on a [FakeProvider] that answers
+/// [answers] in turn (a map is returned, anything else thrown); each send costs [costUsd].
+/// [requests] are the requests as sent (the kid-safe preamble first), [estimated] the ones
+/// estimated.
+class ScriptedGateway implements AiGateway {
+  ScriptedGateway(List<Object> answers,
+      {double? costUsd = 0.002, String model = 'meta/muse-ember-1.1'})
+      : provider = FakeProvider(costUsd: costUsd, list: [
+          AiModelInfo(
+            id: model,
+            name: model,
+            takesImages: true,
+            structuredOutputs: true,
+            jsonMode: true,
+            promptUsdPerToken: scriptedModel.promptUsdPerToken,
+            completionUsdPerToken: scriptedModel.completionUsdPerToken,
+          ),
+        ])
+          ..script.addAll(answers) {
+    _gateway = PolicyGateway(
+      consent: const FixedConsent(true),
+      keys: MemoryKeyStore('sk-or-v1-test'),
+      models: FixedModels(model),
+      provider: provider,
+    );
+  }
+
+  final FakeProvider provider;
+  late final PolicyGateway _gateway;
+  final estimated = <AiRequest>[];
+
+  /// The requests as the provider got them.
+  List<AiRequest> get requests => provider.requests;
+
+  @override
+  Future<AiResult> complete(AiRequest request) => _gateway.complete(request);
+
+  @override
+  Future<CostEstimate?> estimate(AiRequest request) {
+    estimated.add(request);
+    return _gateway.estimate(request);
   }
 }

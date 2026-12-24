@@ -308,6 +308,10 @@ integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/R
   `stage_sets`, created by its first file) along `parts.stories`; see `docs/modules/stories.md`, "Structure (level 2)" (ADR-0018, ADR-0023).
   `theater` has enforced parts too (`effects`; `looks` → `effects`; `stage` → `effects`, `looks`; `performance` →
   `stage`, `effects`, `looks`) along `parts.theater`; see `docs/modules/theater.md`, "Structure (level 2)" (ADR-0023).
+  `ai_access` has enforced parts too (`gateway`, the bottom part: the gateway, the provider port and its definitions,
+  consent, cost gate; `settings` → `gateway`: the AI settings screen, the model picker and the free models' switch;
+  later `safety`, `kritzel_ai` and `purchases` in the batch "Easy AI access & content safety") along `parts.ai_access`;
+  see `docs/modules/ai_access.md`, "Structure (level 2)" (plan provider-port).
   `audio` has enforced parts too (`playback`, the bottom part with the sound focus; `dictation` → `playback`;
   `voices` → `playback`; `recordings` → `playback`, `hints`; `hints` → `voices`, `playback`) along `parts.audio`;
   the shell's "Sound and speech" page composes the voices, dictation and hint settings; see `docs/modules/audio.md`,
@@ -316,7 +320,7 @@ integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/R
 - **Use cases (owner, 2026-12-20; ADR-0002 amendment):** a process (scan a photo, cut figures, make a stage set, write a story) is a use case in the owning module's (or part's) `domain/` (`…_use_case.dart`, ports in, results or a progress stream out, no `BuildContext`, `Navigator`, widgets or `Ref`); screens and controllers call it and keep only UI state; a cross-module task's orchestrator lives in the module that owns the task; applied from the first plan of "One-tap story" on and by every plan that touches a process, no refactor of the whole app at once.
 - **Outside the modules:** `lib/main.dart` + `lib/app/` = composition root (shell, settings hub, wiring; a router later); `lib/core/` = technical helpers without business rules, imports no module.
 - **Data:** each module owns its own drift database and file folder; other modules refer to its data by id (ADR-0004).
-- **API contracts:** the key service's HTTP API (planned, ADR-0027): an OpenAPI spec generated from the service's code, committed and checked in CI, the app's client generated from it. OpenRouter is consumed through a hand-written client in `ai_access/data` (ADR-0005, deviation approved by the owner). Story formats are serializers in the `data/` of `stories`' parts: the versioned storage/`.story` format (JSON Schema per version, migrations) and the LLM format (ADR-0003).
+- **API contracts:** the key service's HTTP API (planned, ADR-0027): an OpenAPI spec generated from the service's code, committed and checked in CI, the app's client generated from it. OpenRouter is consumed through a hand-written client in `ai_access/gateway/data` (`OpenAiCompatibleProvider`, for every provider definition of its kind; ADR-0005, deviation approved by the owner). Story formats are serializers in the `data/` of `stories`' parts: the versioned storage/`.story` format (JSON Schema per version, migrations) and the LLM format (ADR-0003).
 - **Boundary check:** `python3 scripts/check_boundaries.py` (config `architecture-rules.json`; also compares the level-1 diagram and the modules' level-2 diagrams with the code).
 - **Tests:** `flutter test` (unit, widget, network guard); format and analyze as in "Build & test".
 - **Commit scopes:** the module names (`resources`, `audio` and `editor` included) plus `app`, `core`, `docs`, `ci`, `deps`.

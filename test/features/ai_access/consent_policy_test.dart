@@ -7,8 +7,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/data/consent_store.dart';
-import 'package:kritzel_theater/features/ai_access/gateway/data/open_router_client.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/data/open_ai_compatible_provider.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_failure.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_provider_definition.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_request.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/consent.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/kid_safe_prompt.dart';
@@ -24,7 +25,7 @@ import 'support.dart';
 /// preamble, carries `data_collection: deny`, stays within the limits, and its answer passes the
 /// output check.
 void main() {
-  final openRouter = openRouterBaseUrl.toString();
+  const openRouter = openRouterOwnId;
   late List<http.Request> sent;
   late String answer;
 
@@ -34,6 +35,11 @@ void main() {
   });
 
   MockClient fakeOpenRouter() => MockClient((request) async {
+        // The gateway reads the public model list for the output mode (plan provider-port);
+        // only what carries data is recorded.
+        if (request.url.path.endsWith('/models')) {
+          return http.Response('{"data": []}', 200);
+        }
         sent.add(request);
         return http.Response(
             jsonEncode({
@@ -53,7 +59,7 @@ void main() {
         consent: consent,
         keys: MemoryKeyStore('sk-or-v1-test'),
         models: const FixedModels('google/gemini-3.1-flash-lite'),
-        provider: OpenRouterClient(http: fakeOpenRouter()),
+        provider: OpenAiCompatibleProvider(http: fakeOpenRouter()),
       );
 
   Future<void> storedConsent(
@@ -124,7 +130,7 @@ void main() {
       consent: store,
       keys: keys,
       models: const FixedModels('m'),
-      provider: OpenRouterClient(http: fakeOpenRouter()),
+      provider: OpenAiCompatibleProvider(http: fakeOpenRouter()),
     );
     await gateway.complete(visionRequest());
     await store.withdraw();

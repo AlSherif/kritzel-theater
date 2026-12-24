@@ -18,7 +18,7 @@ import 'translation_eval.dart';
 /// ```
 ///
 /// Optional: `KRITZEL_EVAL_MODEL`, `KRITZEL_EVAL_EFFORT`, `KRITZEL_EVAL_ROLE_NAMES=0` (no
-/// role-name stories), `KRITZEL_EVAL_OUT` (folder of the report and raw answers instead of
+/// role-name stories), `KRITZEL_EVAL_SAMPLES` (sample ids, comma-separated; default all six), `KRITZEL_EVAL_OUT` (folder of the report and raw answers instead of
 /// `build/eval/translation`). The numbers go by hand into `docs/evaluations/story-generation.md`,
 /// section "Translation".
 void main() {
@@ -33,6 +33,10 @@ void main() {
       model: env['KRITZEL_EVAL_MODEL'] ?? 'meta/muse-ember-1.1',
       effort: env['KRITZEL_EVAL_EFFORT'] ?? 'low',
       roleNames: env['KRITZEL_EVAL_ROLE_NAMES'] != '0',
+      samples: [
+        for (final id in (env['KRITZEL_EVAL_SAMPLES'] ?? '').split(','))
+          if (id.trim().isNotEmpty) id.trim(),
+      ].nonEmptyOr(translationSamples),
       budgetUsd: double.parse(env['KRITZEL_EVAL_BUDGET_USD'] ?? '0.05'),
       reportPath: '$out/translation.md',
       rawDir: '$out/raw',
@@ -51,4 +55,10 @@ void main() {
           ? 'Needs KRITZEL_EVAL_OPENROUTER_KEY (costs money)'
           : false,
       timeout: Timeout.none);
+}
+
+extension on List<String> {
+  /// This list, or [fallback] when it is empty.
+  List<String> nonEmptyOr(List<String> fallback) =>
+      this.isEmpty ? fallback : this;
 }

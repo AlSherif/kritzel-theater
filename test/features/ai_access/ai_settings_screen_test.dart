@@ -11,6 +11,7 @@ import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_model.dart'
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_ports.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/presentation/ai_providers.dart';
 import 'package:kritzel_theater/features/ai_access/settings/presentation/ai_settings_screen.dart';
+import 'package:kritzel_theater/features/ai_access/settings/presentation/free_models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -113,8 +114,10 @@ void main() {
       bool connectsAtOnce = false,
       Map<String, Object> prefs = const {},
       List<AiModelInfo> models = _models,
+      bool allowsFreeModels = true,
       String defaults = '{"vision": "google/gemini-3.1-flash-lite", '
-          '"story": "google/gemini-3.1-flash-lite"}'}) async {
+          '"story": "google/gemini-3.1-flash-lite", "recommended": {"vision": '
+          '["qwen/qwen3-vl-8b-instruct", "amazon/ergo-1.0"]}}'}) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -127,10 +130,12 @@ void main() {
             failure: failure, connectsAtOnce: connectsAtOnce)),
         aiModelsProvider.overrideWith(
             (ref) async => offline ? throw const AiOffline() : models),
-        consentStoreProvider.overrideWithValue(
-            ConsentStore(provider: 'https://openrouter.ai/api/v1')),
+        consentStoreProvider
+            .overrideWithValue(ConsentStore(provider: 'openrouter-own')),
         modelSettingsProvider
             .overrideWithValue(ModelSettings(defaults: () async => defaults)),
+        aiAllowsFreeModelsProvider
+            .overrideWith((ref) async => allowsFreeModels),
       ],
       child: MaterialApp(
         locale: locale,
@@ -278,7 +283,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('aiConsent-none')), findsOneWidget);
 
-    // With the current consent stored, connecting again asks nothing.
+    // With the current consent stored, connecting again asks nothing (stored for OpenRouter's
+    // base URL before plan provider-port: it counts for `openrouter-own`).
     await pump(tester, const AiDisconnected(), connectsAtOnce: true, prefs: {
       'ai_access.consent.version': 1,
       'ai_access.consent.givenAt': '2026-12-15T09:00:00.000Z',
@@ -345,7 +351,7 @@ void main() {
       await tester.ensureVisible(choose);
       await tester.tap(choose);
       await tester.pumpAndSettle();
-      // Only models that take images and answer in a schema, cheapest first.
+      // Only the listed models that take images and answer in a schema, recommended first.
       expect(
           find.byKey(const ValueKey('aiModel-amazon/ergo-1.0')), findsNothing);
       final qwen =
@@ -378,8 +384,9 @@ void main() {
     });
   }
 
-  // The bundled recommendation (owner, 2026-12-16): the free Muse Ember 1.1 (default), the paid
-  // Muse Ember, Claude Haiku 5.5; then the others cheapest first.
+  // The bundled recommendation (owner, 2026-12-16): the free Muse Ember 1.1, the paid Muse Ember
+  // (default), Claude Haiku 5.5; a paid model not in models.json stays hidden (plan
+  // provider-port).
   const recommendedModels = [
     AiModelInfo(
       id: 'anthropic/claude-haiku-5.5',
@@ -428,8 +435,8 @@ void main() {
       final l10n = lookupAppLocalizations(locale);
       testWidgets(
           'the default with its price; the picker lists the recommended '
-          'models first, the free one as free ($label, ${locale.languageCode})',
-          (tester) async {
+          'models in order, the free one as free, no unlisted paid one '
+          '($label, ${locale.languageCode})', (tester) async {
         await pump(tester, const AiConnected(_info),
             size: size,
             locale: locale,
@@ -455,7 +462,6 @@ void main() {
           'meta/muse-ember-1.1:free',
           'meta/muse-ember-1.1',
           'anthropic/claude-haiku-5.5',
-          'cheap/vision',
         ];
         final scrollable = find.descendant(
             of: find.byKey(const ValueKey('aiModelList')),
@@ -488,12 +494,12 @@ void main() {
                   findsOneWidget);
               expect(
                   inTile(id, find.textContaining(priceOf(id))), findsOneWidget);
-            default:
-              expect(inTile(id, find.byType(Chip)), findsNothing);
           }
         }
         expect(places, [...places]..sort(),
             reason: 'recommended first, in order');
+        expect(tile('cheap/vision'), findsNothing,
+            reason: 'a paid model not in models.json stays hidden');
         expect(tester.takeException(), isNull);
       });
     }
@@ -530,6 +536,169 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  // The switch "Show unmeasured free models" (plan provider-port): off, the picker lists only
+  // models.json; on, OpenRouter's other free models that meet the slot's requirements follow
+  // under a warning.
+  const unmeasuredModels = [
+    ...recommendedModels,
+    AiModelInfo(
+      id: 'google/gemma-4-31b-it:free',
+      name: 'Google: Gemma 4 31B (free)',
+      takesImages: true,
+      structuredOutputs: false,
+      jsonMode: true,
+      contextTokens: 128000,
+      promptUsdPerToken: 0,
+      completionUsdPerToken: 0,
+    ),
+    AiModelInfo(
+      id: 'z-ai/glm-5.3:free',
+      name: 'Z.ai: GLM 5.3 (free)',
+      takesImages: false,
+      structuredOutputs: false,
+      jsonMode: true,
+      promptUsdPerToken: 0,
+      completionUsdPerToken: 0,
+    ),
+    AiModelInfo(
+      id: 'tiny/vision:free',
+      name: 'Tiny context (free)',
+      takesImages: true,
+      structuredOutputs: true,
+      contextTokens: 8000,
+      promptUsdPerToken: 0,
+      completionUsdPerToken: 0,
+    ),
+  ];
+  for (final (size, label) in const [
+    (Size(390, 844), 'phone portrait'),
+    (Size(844, 390), 'phone landscape'),
+    (Size(820, 1180), 'tablet portrait'),
+    (Size(1366, 1024), 'tablet landscape'),
+  ]) {
+    for (final locale in const [Locale('en'), Locale('de')]) {
+      final l10n = lookupAppLocalizations(locale);
+      final name = '$label, ${locale.languageCode}';
+      Finder tile(String id) => find.byKey(ValueKey('aiModel-$id'));
+
+      Future<void> openPicker(WidgetTester tester, AiModelSlot slot) async {
+        final choose = find.byKey(ValueKey('aiChooseModel-${slot.name}'));
+        await tester.ensureVisible(choose);
+        await tester.tap(choose);
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('switch off: the picker lists only models.json ($name)',
+          (tester) async {
+        await pump(tester, const AiConnected(_info),
+            size: size,
+            locale: locale,
+            models: unmeasuredModels,
+            defaults: recommendedDefaults);
+        final toggle = find.byKey(const ValueKey('aiShowUnmeasuredFree'));
+        await tester.ensureVisible(toggle);
+        expect(find.text(l10n.aiShowUnmeasuredFree), findsOneWidget);
+        expect(find.text(l10n.aiShowUnmeasuredFreeHint), findsOneWidget);
+        expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
+        await openPicker(tester, AiModelSlot.vision);
+        expect(tile('meta/muse-ember-1.1'), findsOneWidget);
+        for (final id in [
+          'google/gemma-4-31b-it:free',
+          'z-ai/glm-5.3:free',
+          'tiny/vision:free',
+          'cheap/vision',
+        ]) {
+          expect(tile(id), findsNothing, reason: id);
+        }
+        expect(find.byKey(const ValueKey('aiUnmeasuredWarning')), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets(
+          'switch on: the free models that meet the slot follow under the '
+          'warning ($name)', (tester) async {
+        await pump(tester, const AiConnected(_info),
+            size: size,
+            locale: locale,
+            models: unmeasuredModels,
+            defaults: recommendedDefaults);
+        final toggle = find.byKey(const ValueKey('aiShowUnmeasuredFree'));
+        await tester.ensureVisible(toggle);
+        await tester.tap(toggle);
+        await tester.pumpAndSettle();
+        expect(tester.widget<SwitchListTile>(toggle).value, isTrue);
+        expect(
+            (await SharedPreferences.getInstance())
+                .getBool('ai_access.showUnmeasuredFree'),
+            isTrue);
+
+        await openPicker(tester, AiModelSlot.vision);
+        final scrollable = find.descendant(
+            of: find.byKey(const ValueKey('aiModelList')),
+            matching: find.byType(Scrollable));
+        final warning = find.byKey(const ValueKey('aiUnmeasuredWarning'));
+        await tester.scrollUntilVisible(warning, 80, scrollable: scrollable);
+        expect(find.text(l10n.aiUnmeasuredWarning), findsOneWidget);
+        final gemma = tile('google/gemma-4-31b-it:free');
+        await tester.scrollUntilVisible(gemma, 80, scrollable: scrollable);
+        await tester.pumpAndSettle();
+        expect(
+            find.descendant(
+                of: gemma, matching: find.text(l10n.aiModelUnmeasured)),
+            findsOneWidget);
+        expect(tester.getTopLeft(gemma).dy,
+            greaterThan(tester.getTopLeft(warning).dy));
+        // A text-only model doesn't fit the scan, one with too little context neither; a paid
+        // one not in models.json stays hidden.
+        for (final id in [
+          'z-ai/glm-5.3:free',
+          'tiny/vision:free',
+          'cheap/vision'
+        ]) {
+          expect(tile(id), findsNothing, reason: id);
+        }
+        await tester.tap(gemma);
+        await tester.pumpAndSettle();
+        expect(
+            (await SharedPreferences.getInstance())
+                .getString('ai_access.model.vision'),
+            'google/gemma-4-31b-it:free');
+
+        // The story slot takes the text-only free model.
+        await openPicker(tester, AiModelSlot.story);
+        final story = find.descendant(
+            of: find.byKey(const ValueKey('aiModelList')),
+            matching: find.byType(Scrollable));
+        await tester.scrollUntilVisible(tile('z-ai/glm-5.3:free'), 80,
+            scrollable: story);
+        expect(tile('z-ai/glm-5.3:free'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+
+  testWidgets(
+      'a provider without free models: no switch and no free model listed',
+      (tester) async {
+    await pump(tester, const AiConnected(_info),
+        models: unmeasuredModels,
+        defaults: recommendedDefaults,
+        allowsFreeModels: false,
+        prefs: const {'ai_access.showUnmeasuredFree': true});
+    expect(find.byKey(const ValueKey('aiShowUnmeasuredFree')), findsNothing);
+    final choose = find.byKey(const ValueKey('aiChooseModel-vision'));
+    await tester.ensureVisible(choose);
+    await tester.tap(choose);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('aiModel-meta/muse-ember-1.1')),
+        findsOneWidget);
+    expect(find.byKey(const ValueKey('aiModel-meta/muse-ember-1.1:free')),
+        findsNothing);
+    expect(find.byKey(const ValueKey('aiModel-google/gemma-4-31b-it:free')),
+        findsNothing);
+    expect(find.byKey(const ValueKey('aiUnmeasuredWarning')), findsNothing);
+  });
 
   testWidgets('the model picker offline keeps the choice and says so',
       (tester) async {

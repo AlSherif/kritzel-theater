@@ -81,6 +81,28 @@ final class ModelSettings implements ModelChoice {
     ];
   }
 
+  static const _showUnmeasuredFreeKey = 'ai_access.showUnmeasuredFree';
+
+  /// Whether the model picker also lists the unmeasured free models (plan provider-port; the
+  /// parent's switch, off by default).
+  Future<bool> showUnmeasuredFree() async {
+    try {
+      return (await _store()).getBool(_showUnmeasuredFreeKey) ?? false;
+    } on Object {
+      return false;
+    }
+  }
+
+  /// Stores the switch for the unmeasured free models.
+  Future<void> setShowUnmeasuredFree(bool show) async {
+    final store = await _store();
+    if (show) {
+      await store.setBool(_showUnmeasuredFreeKey, true);
+    } else {
+      await store.remove(_showUnmeasuredFreeKey);
+    }
+  }
+
   /// The reasoning effort set for [model] in [slot] (one of [reasoningEfforts]), or null: then
   /// the request carries none and the model reasons as its provider's default.
   Future<String?> reasoningEffortFor(AiModelSlot slot, String model) async {

@@ -75,7 +75,7 @@ final class AiConnectionService {
     final key = await _keys.read();
     if (key == null) return const AiDisconnected();
     try {
-      return AiConnected(await _provider.checkKey(key));
+      return AiConnected(await _provider.keyStatus(key));
     } on AiInvalidKey {
       return const AiKeyRejected();
     } on AiFailure {
@@ -88,7 +88,7 @@ final class AiConnectionService {
   Future<AiConnected> connectWithKey(String key) async {
     final trimmed = key.trim();
     if (trimmed.isEmpty) throw const AiInvalidKey();
-    final info = await _provider.checkKey(trimmed);
+    final info = await _provider.keyStatus(trimmed);
     await _keys.write(trimmed);
     return AiConnected(info);
   }
@@ -103,7 +103,7 @@ final class AiConnectionService {
     if (key.isEmpty) throw const AiInvalidKey();
     KeyInfo? info;
     try {
-      info = await _provider.checkKey(key);
+      info = await _provider.keyStatus(key);
     } on AiInvalidKey {
       rethrow;
     } on AiFailure {

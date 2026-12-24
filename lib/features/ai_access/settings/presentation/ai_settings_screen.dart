@@ -11,10 +11,11 @@ import 'package:kritzel_theater/core/widgets/search_field.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../gateway/gateway.dart';
+import 'free_models.dart';
 
 /// The OpenRouter models offered for any slot (tests override it).
 final aiModelsProvider = FutureProvider.autoDispose<List<AiModelInfo>>(
-    (ref) => ref.watch(openRouterClientProvider).models());
+    (ref) => ref.watch(aiProviderProvider).models());
 
 /// The model of a slot: the one in use, the default and the recommended ones (best first).
 typedef SlotModel = ({
@@ -79,6 +80,8 @@ class AiSettingsScreen extends ConsumerWidget {
                         style: Theme.of(context).textTheme.titleLarge),
                     const SizedBox(height: 8),
                     for (final slot in AiModelSlot.values) _SlotTile(slot),
+                    const SizedBox(height: 8),
+                    const FreeModelsSwitch(),
                   ],
                 ],
               ),
@@ -705,8 +708,9 @@ Widget? _marks(AppLocalizations l10n, String model, SlotModel? current) =>
             ? Chip(label: Text(l10n.aiModelRecommended))
             : null;
 
-/// OpenRouter's models that fit [slot], searchable: the recommended ones first (in their
-/// order), then the others cheapest first; the default and the recommended ones are marked.
+/// The models that fit [slot], searchable: the measured ones from `models.json` (recommended
+/// first, in their order; the default and the recommended ones marked), then, with the switch
+/// on, the unmeasured free ones under a warning (plan provider-port).
 class _ModelPicker extends ConsumerStatefulWidget {
   const _ModelPicker(this.slot);
 
@@ -733,7 +737,32 @@ class _ModelPickerState extends ConsumerState<_ModelPicker> {
     final language = Localizations.localeOf(context).toLanguageTag();
     final current = ref.watch(aiSlotModelProvider(widget.slot)).value;
     final models = ref.watch(aiModelsProvider);
+    final allowsFree = ref.watch(aiAllowsFreeModelsProvider);
+    final showFree = ref.watch(aiShowUnmeasuredFreeProvider);
     final query = _query.trim().toLowerCase();
+    bool matches(AiModelInfo model) =>
+        query.isEmpty ||
+        model.id.toLowerCase().contains(query) ||
+        model.name.toLowerCase().contains(query);
+    Widget tile(AiModelInfo model, {bool unmeasured = false}) {
+      final chosen = model.id == current?.model;
+      return ListTile(
+        key: ValueKey('aiModel-${model.id}'),
+        minTileHeight: 72,
+        selected: chosen,
+        leading: Icon(
+            chosen ? Icons.radio_button_checked : Icons.radio_button_unchecked),
+        title: Text(model.name),
+        subtitle: Text(
+            '${model.id}\n${_typicalPrice(l10n, model, language, widget.slot)}'),
+        isThreeLine: true,
+        trailing: unmeasured
+            ? Chip(label: Text(l10n.aiModelUnmeasured))
+            : _marks(l10n, model.id, current),
+        onTap: () => _choose(model.id),
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(title: Text(l10n.aiChooseModel)),
       body: SafeArea(
@@ -751,44 +780,51 @@ class _ModelPickerState extends ConsumerState<_ModelPicker> {
                   ),
                 ),
                 Expanded(
-                  child: switch (models) {
-                    AsyncData(value: final list) => () {
-                        final fitting = [
-                          for (final model in list)
-                            if (model.fits(widget.slot) &&
-                                (query.isEmpty ||
-                                    model.id.toLowerCase().contains(query) ||
-                                    model.name.toLowerCase().contains(query)))
-                              model,
-                        ]..sort(_byRecommendation(
-                            current?.recommended ?? const [], widget.slot));
-                        if (fitting.isEmpty) {
+                  child: switch ((models, allowsFree, showFree)) {
+                    (
+                      AsyncData(value: final list),
+                      AsyncData(value: final allows),
+                      AsyncData(value: final show),
+                    ) =>
+                      () {
+                        final listed = {
+                          if (current != null) ...[
+                            current.model,
+                            current.defaultModel,
+                            ...current.recommended,
+                          ],
+                        };
+                        final picked = pickerModels(list,
+                            slot: widget.slot,
+                            listed: listed,
+                            showUnmeasuredFree: show,
+                            allowsFreeModels: allows);
+                        final order = _byRecommendation(
+                            current?.recommended ?? const [], widget.slot);
+                        final measured = picked.measured.where(matches).toList()
+                          ..sort(order);
+                        final unmeasured = picked.unmeasured
+                            .where(matches)
+                            .toList()
+                          ..sort(order);
+                        if (measured.isEmpty && unmeasured.isEmpty) {
                           return Center(child: Text(l10n.aiNoModels));
                         }
+                        final rows = [
+                          for (final model in measured) tile(model),
+                          if (unmeasured.isNotEmpty)
+                            const UnmeasuredWarning(
+                                key: ValueKey('aiUnmeasuredWarning')),
+                          for (final model in unmeasured)
+                            tile(model, unmeasured: true),
+                        ];
                         return ListView.builder(
                           key: const ValueKey('aiModelList'),
-                          itemCount: fitting.length,
-                          itemBuilder: (context, index) {
-                            final model = fitting[index];
-                            final chosen = model.id == current?.model;
-                            return ListTile(
-                              key: ValueKey('aiModel-${model.id}'),
-                              minTileHeight: 72,
-                              selected: chosen,
-                              leading: Icon(chosen
-                                  ? Icons.radio_button_checked
-                                  : Icons.radio_button_unchecked),
-                              title: Text(model.name),
-                              subtitle: Text(
-                                  '${model.id}\n${_typicalPrice(l10n, model, language, widget.slot)}'),
-                              isThreeLine: true,
-                              trailing: _marks(l10n, model.id, current),
-                              onTap: () => _choose(model.id),
-                            );
-                          },
+                          itemCount: rows.length,
+                          itemBuilder: (context, index) => rows[index],
                         );
                       }(),
-                    AsyncError() => Padding(
+                    (AsyncError(), _, _) => Padding(
                         padding: const EdgeInsets.all(24),
                         child: Text(l10n.aiModelsOffline,
                             key: const ValueKey('aiModelsOffline')),

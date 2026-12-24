@@ -3,7 +3,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:kritzel_theater/features/ai_access/gateway/data/open_router_client.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/data/open_ai_compatible_provider.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_failure.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_model.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_ports.dart';
@@ -53,7 +53,7 @@ void main() {
       consent: const FixedConsent(false),
       keys: keys,
       models: const FixedModels('m'),
-      provider: OpenRouterClient(http: MockClient((_) async {
+      provider: OpenAiCompatibleProvider(http: MockClient((_) async {
         httpCalls++;
         return http.Response('{}', 200);
       })),
@@ -78,7 +78,8 @@ void main() {
     final provider = FakeProvider();
     final result = await gateway(consent: true, provider: provider)
         .complete(visionRequest());
-    expect(provider.calls, ['complete google/gemini-3.1-flash-lite']);
+    // The model list first, for the output mode (plan provider-port), then one send.
+    expect(provider.calls, ['models', 'complete google/gemini-3.1-flash-lite']);
     expect(result.model, 'google/gemini-3.1-flash-lite');
   });
 
@@ -87,7 +88,7 @@ void main() {
     await expectLater(
         gateway(consent: true, provider: provider).complete(visionRequest()),
         throwsA(isA<AiRateLimited>()));
-    expect(provider.calls, hasLength(1));
+    expect(provider.calls.where((c) => c.startsWith('complete')), hasLength(1));
   });
 
   test('estimate uses the prices of the slot model', () async {

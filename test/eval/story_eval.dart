@@ -5,7 +5,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:kritzel_theater/features/ai_access/gateway/data/open_router_client.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/data/open_ai_compatible_provider.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_failure.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_model.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_ports.dart';
@@ -35,13 +35,14 @@ import 'ai_scan_eval.dart'
     show CallRecord, RecordingClient, effortOf, modelIdOf, modelSlug;
 import 'ai_wishes_report.dart' show askedJson, askedOf, wishesTable;
 import '../support/test_photos.dart' show photosDir;
+import 'send_hooks.dart';
 import 'story_inputs.dart';
 
 // The writer's evaluation runner (plan script-author, review B8; grown from the story spike's
 // runner): the app's own request builder (`buildStoryRequest`) over the spike's inputs turned
 // into stage sets and figure facts, and the app's own writer (`OpenRouterScriptAuthor`: one
 // retry, one repair round, the change round) on the app's gateway (`PolicyGateway`: kid-safe
-// preamble, limits, output check) and client (`OpenRouterClient`: `data_collection: deny`),
+// preamble, limits, output check) and client (`OpenAiCompatibleProvider`: `data_collection: deny`),
 // text only. The key comes from the environment only and is never written anywhere. Each job's
 // sends and answers, its playable script (storage format) and its measures are written to
 // `build/eval/script-author/` (not committed); results of earlier rounds are kept (merged by
@@ -133,16 +134,10 @@ AiRequest rewriteRequest(
     }
   }
   if (instructions.isNotEmpty) {
-    request = AiRequest(
-      slot: request.slot,
-      instructions: instructions.fold(
-          request.instructions, (t, r) => t.replaceAll(r.from, r.to)),
-      parts: request.parts,
-      schemaName: request.schemaName,
-      jsonSchema: request.jsonSchema,
-      maxOutputTokens: request.maxOutputTokens,
-      fieldLimits: request.fieldLimits,
-    );
+    // copyWith keeps the request's check and repair (the gateway's loop, plan provider-port).
+    request = request.copyWith(
+        instructions: instructions.fold<String>(
+            request.instructions, (t, r) => t.replaceAll(r.from, r.to)));
   }
   if (rewrites.isEmpty) return request;
   final texts = [
@@ -158,18 +153,10 @@ AiRequest rewriteRequest(
   }
   String apply(String text) =>
       rewrites.fold(text, (t, r) => t.replaceAll(r.from, r.to));
-  return AiRequest(
-    slot: request.slot,
-    instructions: request.instructions,
-    parts: [
-      for (final p in request.parts)
-        if (p is AiText) AiText(apply(p.text)) else p
-    ],
-    schemaName: request.schemaName,
-    jsonSchema: request.jsonSchema,
-    maxOutputTokens: request.maxOutputTokens,
-    fieldLimits: request.fieldLimits,
-  );
+  return request.copyWith(parts: [
+    for (final p in request.parts)
+      if (p is AiText) AiText(apply(p.text)) else p
+  ]);
 }
 
 /// One prompt per modifier of [ids] (`tone:dreamy`, `genre:ballad`, `seed:rescue` …) on the
@@ -901,16 +888,19 @@ final class _Model implements ModelChoice {
   Future<String> modelFor(AiModelSlot slot) async => model;
 }
 
-/// The app's gateway with each send recorded into [calls] and the run's budget held (side by
-/// side, each send reserves a rough cost first).
+/// The app's gateway with the job's rewrites applied to each request, and each send recorded
+/// into [calls] with the run's budget held (side by side, each send reserves a rough cost first):
+/// [before] and [after] are the hooks of the gateway's provider ([SendHooks]), since the
+/// gateway's one repair (plan provider-port) sends inside one `complete`.
 final class _RecordingGateway implements AiGateway {
-  _RecordingGateway(this._inner, this._client, this._reserve, this._settle);
+  _RecordingGateway(this._client, this._reserve, this._settle);
 
-  final AiGateway _inner;
+  late final AiGateway inner;
   final RecordingClient _client;
   final double? Function(AiRequest) _reserve;
   final void Function(double reserved, double? cost, CallRecord) _settle;
   List<StoryCall> calls = [];
+  final _reserved = <AiRequest, ({double reserve, Stopwatch watch})>{};
 
   /// The current job's [WriterPrompt.rewrites] and [WriterPrompt.instructionRewrites].
   List<({String from, String to})> rewrites = const [];
@@ -920,40 +910,47 @@ final class _RecordingGateway implements AiGateway {
         final i when i.contains(repairTask) || i.contains(repairChangeTask) =>
           'repair',
         final i when i.contains(changeTask) => 'change',
+        _
+            when request.parts
+                .whereType<AiText>()
+                .any((p) => p.text.contains('\n\nYour answer:\n')) =>
+          'repair',
         _ => 'story',
       };
 
   @override
-  Future<AiResult> complete(AiRequest original) async {
-    final request = rewriteRequest(original, rewrites,
-        strict: kindOf(original) == 'story', instructions: instructionRewrites);
-    final reserved = _reserve(request);
-    if (reserved == null) throw const BudgetReached();
-    final watch = Stopwatch()..start();
-    try {
-      final result = await _inner.complete(request);
-      watch.stop();
-      final record = _client.last;
-      final cost = record.costUsd ?? result.usage.costUsd;
-      _settle(reserved, cost, record);
-      calls.add(StoryCall(kindOf(request), watch.elapsedMilliseconds, record,
-          null, result.json, cost));
-      return result;
-    } on AiFailure catch (failure) {
-      watch.stop();
-      final record = _client.last;
-      _settle(reserved, record.costUsd, record);
-      calls.add(StoryCall(kindOf(request), watch.elapsedMilliseconds, record,
-          failure.runtimeType.toString(), null, record.costUsd));
-      rethrow;
-    } on ArgumentError {
-      _settle(reserved, 0, CallRecord());
-      rethrow;
-    }
+  Future<AiResult> complete(AiRequest original) =>
+      inner.complete(rewriteRequest(original, rewrites,
+          strict: kindOf(original) == 'story',
+          instructions: instructionRewrites));
+
+  /// A repair the gateway sends inside `complete`, with the job's rewrites (not strict: they
+  /// were checked on the first request); any other request as it is.
+  AiRequest rewriteRepair(AiRequest request) => kindOf(request) == 'repair'
+      ? rewriteRequest(request, rewrites, instructions: instructionRewrites)
+      : request;
+
+  /// Before a send: reserves its rough cost, or throws [BudgetReached].
+  void before(AiRequest request) {
+    final reserve = _reserve(request);
+    if (reserve == null) throw const BudgetReached();
+    _reserved[request] = (reserve: reserve, watch: Stopwatch()..start());
+  }
+
+  /// After a send: settles what it cost and records it.
+  void after(AiRequest request, AiResult? result, AiFailure? failure) {
+    final held = _reserved.remove(request);
+    if (held == null) return;
+    held.watch.stop();
+    final record = _client.last;
+    final cost = record.costUsd ?? result?.usage.costUsd;
+    _settle(held.reserve, cost, record);
+    calls.add(StoryCall(kindOf(request), held.watch.elapsedMilliseconds, record,
+        failure?.runtimeType.toString(), result?.json, cost));
   }
 
   @override
-  Future<CostEstimate?> estimate(AiRequest request) => _inner.estimate(request);
+  Future<CostEstimate?> estimate(AiRequest request) => inner.estimate(request);
 }
 
 /// The inputs by id.
@@ -969,7 +966,7 @@ Future<List<StoryJob>> runStoryEvaluation(StoryEvalConfig config,
   final say = progress ?? (_) {};
   final byId = inputsById(inputs);
   final prices = <String, AiModelInfo>{};
-  final listing = OpenRouterClient(http: http());
+  final listing = OpenAiCompatibleProvider(http: http());
   try {
     for (final model in await listing.models()) {
       prices[model.id] = model;
@@ -987,15 +984,6 @@ Future<List<StoryJob>> runStoryEvaluation(StoryEvalConfig config,
     final client = http();
     final price = prices[modelIdOf(model)];
     final gateway = _RecordingGateway(
-      PolicyGateway(
-        consent: const _Consent(),
-        keys: _Key(config.apiKey),
-        models: _Model(modelIdOf(model)),
-        provider: OpenRouterClient(
-            http: client,
-            completionTimeout: config.completionTimeout,
-            reasoningEffort: (_, __) async => effortOf(model)),
-      ),
       client,
       (request) {
         final text = request.instructions.length +
@@ -1018,6 +1006,19 @@ Future<List<StoryJob>> runStoryEvaluation(StoryEvalConfig config,
                 : record.inputTokens * price.promptUsdPerToken +
                     record.outputTokens * price.completionUsdPerToken);
       },
+    );
+    gateway.inner = PolicyGateway(
+      consent: const _Consent(),
+      keys: _Key(config.apiKey),
+      models: _Model(modelIdOf(model)),
+      provider: SendHooks(
+          OpenAiCompatibleProvider(
+              http: client,
+              completionTimeout: config.completionTimeout,
+              reasoningEffort: (_, __) async => effortOf(model)),
+          transform: gateway.rewriteRepair,
+          before: gateway.before,
+          after: gateway.after),
     );
     final author = OpenRouterScriptAuthor(gateway);
 

@@ -7,7 +7,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
-import 'package:kritzel_theater/features/ai_access/gateway/data/open_router_client.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/data/open_ai_compatible_provider.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_failure.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_ports.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_request.dart';
@@ -32,7 +32,7 @@ import 'ai_scan_eval.dart';
 
 // The free-model spike (plan free-scan-model-spike): do the free vision models on OpenRouter do
 // the AI scan and the parts request well enough? The requests are the app's own (`scanRequest`,
-// `partsRequest`) through the app's gateway (`PolicyGateway`) and client (`OpenRouterClient`:
+// `partsRequest`) through the app's gateway (`PolicyGateway`) and client (`OpenAiCompatibleProvider`:
 // `data_collection: deny`); an eval-only transport ([FreeTransport]) under the client rewrites
 // the body for JSON mode (Decision 3), paces and retries rate-limited requests (Decision 6),
 // refuses any slug that isn't `:free` and stops at any reported cost (Decision 7). Each answer is
@@ -368,7 +368,7 @@ RateLimitEvent classifyRateLimit(String model, Map<String, String> headers,
           isUtc: true);
   bool says(String pattern) =>
       RegExp(pattern, caseSensitive: false).hasMatch(message);
-  // As the app's client tells the daily limit (`OpenRouterClient`): the message, no requests
+  // As the app's client tells the daily limit (`OpenAiCompatibleProvider`): the message, no requests
   // left of 50 or more, or a reset more than 10 minutes away; a message naming the minute or the
   // upstream provider wins over the headers.
   final kind = switch (null) {
@@ -880,7 +880,7 @@ final class FreeLine {
       models: _Model(model),
       // The transport times each send out after 120 s (the app's timeout); this one only
       // covers the back-off waits between them (Decision 6: up to 27.5 minutes).
-      provider: OpenRouterClient(
+      provider: OpenAiCompatibleProvider(
           http: recording, completionTimeout: outerCompletionTimeout),
     );
   }

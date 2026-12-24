@@ -7,7 +7,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
-import 'package:kritzel_theater/features/ai_access/gateway/data/open_router_client.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/data/open_ai_compatible_provider.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_failure.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_model.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_ports.dart';
@@ -36,7 +36,7 @@ import '../support/test_photos.dart';
 // on the test photos for several vision models, measured against expected.json, then the
 // parts request on every expected actor, drawn as overlays for the owner. The requests go through
 // the app's own gateway (`PolicyGateway`: kid-safe preamble, limits, output check) and client
-// (`OpenRouterClient`: `data_collection: deny`), with the key from the environment only; it is
+// (`OpenAiCompatibleProvider`: `data_collection: deny`), with the key from the environment only; it is
 // never written to a file, a report or a log.
 
 /// What the run is given.
@@ -445,7 +445,7 @@ Future<List<ModelRun>> runEvaluation(EvalConfig config,
     void Function(String line)? progress}) async {
   final say = progress ?? (_) {};
   final prices = <String, AiModelInfo>{};
-  final listing = OpenRouterClient(http: http());
+  final listing = OpenAiCompatibleProvider(http: http());
   try {
     for (final model in await listing.models()) {
       prices[model.id] = model;
@@ -543,7 +543,7 @@ Future<List<ModelRun>> runEvaluation(EvalConfig config,
       consent: const _Consent(),
       keys: _Key(config.apiKey),
       models: _Model(modelIdOf(run.model)),
-      provider: OpenRouterClient(
+      provider: OpenAiCompatibleProvider(
           http: client, reasoningEffort: (_, __) async => effortOf(run.model)),
     );
     try {
@@ -995,7 +995,7 @@ void writeReport(EvalConfig config, List<PreparedPhoto> photos,
     ..writeln('## Method')
     ..writeln(
         '- **Request:** `scanRequest` (scan format $scanFormatVersion) through the app\'s own gateway '
-        '(`PolicyGateway`: kid-safe preamble, limits, output check) and client (`OpenRouterClient`: '
+        '(`PolicyGateway`: kid-safe preamble, limits, output check) and client (`OpenAiCompatibleProvider`: '
         '`provider.data_collection: "deny"`, `require_parameters: true`); text in '
         '`${config.language}`; the straightened sheet as the app stores it, scaled to a long side of '
         '$scanMaxLongSide px, JPEG q$aiJpegQuality; each model × photo once; up to '
