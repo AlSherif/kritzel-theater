@@ -14,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
+import 'support/parent_gate.dart';
 
 /// Dictation on a real device (iOS simulator, Android emulator; ADR-0024).
 ///
@@ -81,13 +82,7 @@ void main() {
     }
 
     Future<void> holdGate() async {
-      await waitFor('parent gate', key('parentGateHold'));
-      final hold =
-          await tester.startGesture(tester.getCenter(key('parentGateHold')));
-      for (var i = 0; i < 22; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      await hold.up();
+      await passParentGate(tester);
       await tester.pumpAndSettle();
     }
 

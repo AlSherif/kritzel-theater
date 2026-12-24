@@ -190,9 +190,9 @@ void main() {
     await h.tapKey(tester, 'deleteStory-en');
     expect(find.byKey(const ValueKey('parentGate')), findsOneWidget);
     expect(find.text('Diese Geschichte löschen?'), findsOneWidget);
-    await h.holdGate(tester, const Duration(milliseconds: 1500));
+    await h.answerGate(tester, right: false);
     expect(find.byKey(const ValueKey('story-en')), findsOneWidget);
-    await h.holdGate(tester, const Duration(milliseconds: 2200));
+    await h.answerGate(tester);
     expect(find.byKey(const ValueKey('story-en')), findsNothing);
     expect([
       for (final s in (await tester.runAsync(h.stories.stories))!) s.id.value
@@ -485,7 +485,7 @@ void main() {
     expect(find.byKey(const ValueKey('parentGate')), findsOneWidget);
     expect(
         find.textContaining('1 story was made from this one'), findsOneWidget);
-    await h.holdGate(tester, const Duration(milliseconds: 2200));
+    await h.answerGate(tester);
     final stories = (await tester.runAsync(h.stories.stories))!;
     expect(stories.map((s) => s.id.value), isNot(contains('en')));
     expect(stories.firstWhere((s) => s.id.value == 'draft').basedOn, isNull);

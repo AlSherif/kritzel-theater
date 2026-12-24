@@ -26,6 +26,7 @@ import 'package:material_ui/material_ui.dart';
 import '../test/fixtures/drawings/synthetic.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
+import 'support/parent_gate.dart';
 
 /// The story store on a real device (plan story-store): two stories (German and English) are
 /// seeded through the store, with the fox of a drawing and a stage set's screen. The app runs in
@@ -65,12 +66,7 @@ void main() {
   }
 
   Future<void> holdGate(WidgetTester tester) async {
-    final hold = await tester.startGesture(
-        tester.getCenter(find.byKey(const ValueKey('parentGateHold'))));
-    for (var i = 0; i < 25; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    await hold.up();
+    await passParentGate(tester);
     await settle(tester);
   }
 

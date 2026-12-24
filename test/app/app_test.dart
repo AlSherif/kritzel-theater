@@ -28,6 +28,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/real_io.dart';
+import '../support/parent_gate.dart';
 
 void main() {
   setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
@@ -281,20 +282,14 @@ void main() {
             isFalse);
       }
 
-      // Behind the parent gate: a short press does nothing, holding 2 s opens them.
+      // Behind the parent gate: a wrong answer does nothing, the right one opens them.
       await tester.tap(button);
       await tester.pumpAndSettle();
-      final hold = find.byKey(const ValueKey('parentGateHold'));
-      expect(hold, findsOneWidget);
-      await tester.tap(hold);
+      expect(find.byKey(const ValueKey('parentGate')), findsOneWidget);
+      await answerParentGate(tester, parentGateOf(tester).question.answer + 1);
       await tester.pumpAndSettle();
       expect(find.byType(SettingsScreen), findsNothing);
-      final gesture = await tester.startGesture(tester.getCenter(hold));
-      for (var i = 0; i < 22; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      await gesture.up();
-      await tester.pumpAndSettle();
+      await passParentGate(tester);
       // The hub: stage, sound and speech, and AI.
       expect(find.byType(SettingsScreen), findsOneWidget);
       expect(find.byKey(const ValueKey('settingsAi')), findsOneWidget);

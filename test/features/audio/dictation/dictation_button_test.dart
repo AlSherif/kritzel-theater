@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'dictation_fakes.dart';
+import '../../../support/parent_gate.dart';
 
 const sizes = [
   (Size(390, 844), 'phone portrait'),
@@ -64,15 +65,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> holdGate(WidgetTester tester) async {
-    final hold =
-        await tester.startGesture(tester.getCenter(key('parentGateHold')));
-    for (var i = 0; i < 22; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    await hold.up();
-    await tester.pumpAndSettle();
-  }
+  Future<void> holdGate(WidgetTester tester) => passParentGate(tester);
 
   Future<bool> allowed() => DictationPreferences().allowDeviceService();
 

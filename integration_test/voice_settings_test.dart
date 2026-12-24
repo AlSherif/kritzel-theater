@@ -19,6 +19,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
+import 'support/parent_gate.dart';
 
 /// The voice settings ("Voices") on a real device (iOS simulator, Android emulator), in
 /// English: open them from the start screen through the settings hub, switch the app language to
@@ -92,13 +93,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('settings')));
     await tester.pumpAndSettle();
-    // The parent gate: hold the button for 2 seconds.
-    final hold = await tester.startGesture(
-        tester.getCenter(find.byKey(const ValueKey('parentGateHold'))));
-    for (var i = 0; i < 22; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    await hold.up();
+    // The parent gate: answer its question.
+    await passParentGate(tester);
     // The settings hub, then the voice settings (on "Sound and speech").
     await waitFor('settings hub',
         () => shows(find.byKey(const ValueKey('settingsSoundAndSpeech'))),

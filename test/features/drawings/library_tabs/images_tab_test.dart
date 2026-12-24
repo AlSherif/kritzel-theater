@@ -195,7 +195,7 @@ void main() {
     await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
     await h.tapKey(tester, 'drawingDelete');
     expect(find.text('Für Erwachsene'), findsOneWidget);
-    await h.holdGate(tester, const Duration(milliseconds: 2200));
+    await h.answerGate(tester);
     expect(await tester.runAsync(() => h.library.drawing(h.room.id)), isNull);
     // The tab lists again once the drawing's files are gone (waited for up to 10 s of real
     // time; the deletion runs in the test's zone, so pumping lets it go on).

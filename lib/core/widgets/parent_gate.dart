@@ -1,16 +1,58 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 
-/// How long the parent gate's button must be held.
-const parentGateHold = Duration(seconds: 2);
+/// A multiplication of two factors from 3 to 9, asked in words ("What is seven times eight?").
+final class ParentGateQuestion {
+  const ParentGateQuestion(this.first, this.second);
 
-/// The minimal parent gate (FIRST_DRAFT default "hold to unlock"): a dialog with an adult
-/// wording and a button that must be pressed and held for [parentGateHold], with a progress
-/// ring. Returns true once it was held long enough, false if the dialog was closed. Letting go
-/// early resets the ring and does nothing. The full gate design is an M5 task.
+  /// The smallest and the largest factor.
+  static const minFactor = 3, maxFactor = 9;
+
+  /// A random question; never [previous] again.
+  factory ParentGateQuestion.random(Random random,
+      {ParentGateQuestion? previous}) {
+    while (true) {
+      int factor() => minFactor + random.nextInt(maxFactor - minFactor + 1);
+      final question = ParentGateQuestion(factor(), factor());
+      if (previous == null ||
+          question.first != previous.first ||
+          question.second != previous.second) {
+        return question;
+      }
+    }
+  }
+
+  final int first;
+  final int second;
+
+  int get answer => first * second;
+
+  /// The question in [l10n]'s language, the factors as words.
+  String text(AppLocalizations l10n) =>
+      l10n.parentGateQuestion(_word(l10n, first), _word(l10n, second));
+
+  static String _word(AppLocalizations l10n, int n) => switch (n) {
+        3 => l10n.parentGateNumber3,
+        4 => l10n.parentGateNumber4,
+        5 => l10n.parentGateNumber5,
+        6 => l10n.parentGateNumber6,
+        7 => l10n.parentGateNumber7,
+        8 => l10n.parentGateNumber8,
+        9 => l10n.parentGateNumber9,
+        _ => '$n',
+      };
+}
+
+/// The parent gate (plan audience-setting, Decision 8; "Parent gate as a code or a maths
+/// question", owner 2026-12-17): a dialog with an adult wording and a multiplication asked in
+/// words ([ParentGateQuestion], factors 3 to 9 at random), answered on a number pad. Returns true
+/// once the right answer was confirmed, false if the dialog was closed. After
+/// [ParentGateDialog.triesPerQuestion] wrong answers a new question replaces the old one.
 ///
 /// [action] says what the grown-up is about to allow (e.g. "Delete this drawing?"); [detail],
 /// if given, what else they should know (e.g. who uses what is about to be deleted, key
@@ -19,68 +61,160 @@ Future<bool> confirmByParent(BuildContext context,
     {required String action, String? detail}) async {
   final confirmed = await showDialog<bool>(
     context: context,
-    builder: (_) => _ParentGateDialog(action: action, detail: detail),
+    builder: (_) => ParentGateDialog(action: action, detail: detail),
   );
   return confirmed ?? false;
 }
 
-class _ParentGateDialog extends StatefulWidget {
-  const _ParentGateDialog({required this.action, this.detail});
+/// The parent gate's dialog ([confirmByParent]); public for tests, which read its question.
+class ParentGateDialog extends StatefulWidget {
+  const ParentGateDialog(
+      {super.key, required this.action, this.detail, this.random});
 
   final String action;
   final String? detail;
 
+  /// Where the factors come from; null: a new [Random].
+  final Random? random;
+
+  /// Wrong answers before a new question.
+  static const triesPerQuestion = 3;
+
+  /// The most digits an answer has (9 × 9 = 81).
+  static const maxDigits = 2;
+
   @override
-  State<_ParentGateDialog> createState() => _ParentGateDialogState();
+  State<ParentGateDialog> createState() => ParentGateDialogState();
 }
 
-class _ParentGateDialogState extends State<_ParentGateDialog> {
-  /// Keeps the hold button (its state and the finger on it) when the layout switches between
-  /// beside and below the texts, e.g. when the device turns while it is held (a phone leaving
-  /// the landscape theater): without it the press was lost and the gate never opened.
-  final _hold = GlobalKey();
+/// What the parent gate says under the answer.
+enum _Note { none, wrong, newQuestion }
 
-  /// A screen less high than this (a phone in landscape) puts the circle beside the texts.
+class ParentGateDialogState extends State<ParentGateDialog> {
+  late final Random _random = widget.random ?? Random();
+  late ParentGateQuestion _question = ParentGateQuestion.random(_random);
+  String _typed = '';
+  int _wrong = 0;
+  _Note _note = _Note.none;
+
+  /// The question asked now (tests answer it).
+  @visibleForTesting
+  ParentGateQuestion get question => _question;
+
+  /// A screen less high than this (a phone in landscape) puts the number pad beside the texts.
   static const _shortScreen = 560.0;
 
-  /// What a short screen's dialog needs besides the circle (insets, title, cancel button,
-  /// paddings), about.
-  static const _around = 250.0;
+  void _digit(int d) {
+    if (_typed.length >= ParentGateDialog.maxDigits) return;
+    setState(() {
+      _typed += '$d';
+      _note = _Note.none;
+    });
+  }
+
+  void _delete() {
+    if (_typed.isEmpty) return;
+    setState(() => _typed = _typed.substring(0, _typed.length - 1));
+  }
+
+  void _confirm() {
+    if (_typed.isEmpty) return;
+    if (int.parse(_typed) == _question.answer) {
+      Navigator.of(context).pop(true);
+      return;
+    }
+    setState(() {
+      _typed = '';
+      _wrong++;
+      if (_wrong >= ParentGateDialog.triesPerQuestion) {
+        _wrong = 0;
+        _question = ParentGateQuestion.random(_random, previous: _question);
+        _note = _Note.newQuestion;
+      } else {
+        _note = _Note.wrong;
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
     final media = MediaQuery.of(context);
     final height =
         media.size.height - media.padding.vertical - media.viewInsets.bottom;
-    // A phone in landscape: the circle beside the texts, as big as the height allows (plan
-    // exploration-fixes, U23).
+    // A phone in landscape: the pad beside the texts, four keys a row (as the hold button
+    // before it, plan exploration-fixes, U23).
     final short = height < _shortScreen;
-    final hold = KeyedSubtree(
-      key: _hold,
-      child: HoldToConfirmButton(
-        key: const ValueKey('parentGateHold'),
-        label: l10n.parentGateHold,
-        dimension: short
-            ? (height - _around).clamp(HoldToConfirmButton.minDimension,
-                HoldToConfirmButton.maxDimension)
-            : HoldToConfirmButton.maxDimension,
-        onConfirmed: () => Navigator.of(context).pop(true),
-      ),
-    );
+    final gap = short ? 6.0 : 12.0;
+    final note = switch (_note) {
+      _Note.none => null,
+      _Note.wrong => l10n.parentGateWrong,
+      _Note.newQuestion => l10n.parentGateNewQuestion,
+    };
     final texts = [
-      Text(widget.action, style: Theme.of(context).textTheme.titleMedium),
+      Text(widget.action, style: theme.textTheme.titleMedium),
       if (widget.detail case final detail?) ...[
         const SizedBox(height: 8),
         Text(detail,
             key: const ValueKey('parentGateDetail'),
-            style: Theme.of(context).textTheme.bodyLarge),
+            style: theme.textTheme.bodyLarge),
       ],
-      const SizedBox(height: 12),
+      SizedBox(height: gap),
       Text(l10n.parentGateHint, textAlign: TextAlign.center),
+      SizedBox(height: gap),
+      Text(_question.text(l10n),
+          key: const ValueKey('parentGateQuestion'),
+          textAlign: TextAlign.center,
+          style: theme.textTheme.titleLarge),
+      SizedBox(height: gap),
+      Semantics(
+        label: l10n.parentGateAnswerLabel,
+        value: _typed,
+        liveRegion: true,
+        excludeSemantics: true,
+        child: Container(
+          key: const ValueKey('parentGateAnswer'),
+          constraints:
+              BoxConstraints(minWidth: 120, minHeight: short ? 48 : 56),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            border: Border.all(color: theme.colorScheme.outline, width: 2),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Text(_typed.isEmpty ? '?' : _typed,
+              style: theme.textTheme.headlineMedium?.copyWith(
+                  color: _typed.isEmpty ? theme.colorScheme.outline : null)),
+        ),
+      ),
+      if (note != null) ...[
+        const SizedBox(height: 8),
+        Text(note,
+            key: const ValueKey('parentGateNote'),
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium
+                ?.copyWith(color: theme.colorScheme.error)),
+      ],
     ];
+    final pad = _NumberPad(
+      columns: short ? 4 : 3,
+      keySize: short ? 48 : 64,
+      canConfirm: _typed.isNotEmpty,
+      onDigit: _digit,
+      onDelete: _delete,
+      onConfirm: _confirm,
+    );
+    final cancel = TextButton(
+      key: const ValueKey('parentGateCancel'),
+      onPressed: () => Navigator.of(context).pop(false),
+      child: Text(l10n.cancel),
+    );
     return AlertDialog(
       key: const ValueKey('parentGate'),
+      // A short screen: less margin, and Cancel under the texts instead of its own row.
+      insetPadding: short
+          ? const EdgeInsets.symmetric(horizontal: 24, vertical: 12)
+          : null,
       title: Text(l10n.parentGateTitle),
       content: SingleChildScrollView(
         child: short
@@ -88,125 +222,80 @@ class _ParentGateDialogState extends State<_ParentGateDialog> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Flexible(
-                    child:
-                        Column(mainAxisSize: MainAxisSize.min, children: texts),
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      ...texts,
+                      const SizedBox(height: 4),
+                      Align(alignment: Alignment.centerLeft, child: cancel),
+                    ]),
                   ),
                   const SizedBox(width: 20),
-                  hold,
+                  pad,
                 ],
               )
             : Column(
                 mainAxisSize: MainAxisSize.min,
-                children: [...texts, const SizedBox(height: 20), hold],
+                children: [...texts, const SizedBox(height: 16), pad],
               ),
       ),
-      actions: [
-        TextButton(
-          key: const ValueKey('parentGateCancel'),
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(l10n.cancel),
-        ),
-      ],
+      actions: short ? null : [cancel],
     );
   }
 }
 
-/// A big round button that calls [onConfirmed] after being held for [duration]; a ring shows
-/// the progress, letting go early resets it.
-class HoldToConfirmButton extends StatefulWidget {
-  const HoldToConfirmButton({
-    super.key,
-    required this.label,
-    required this.onConfirmed,
-    this.duration = parentGateHold,
-    this.dimension = maxDimension,
-  }) : assert(dimension >= minDimension);
+/// The digits 1–9 and 0, a delete key and OK, as big keys in [columns] columns (keys
+/// `parentGateDigit<d>`, `parentGateDelete`, `parentGateConfirm`).
+class _NumberPad extends StatelessWidget {
+  const _NumberPad({
+    required this.columns,
+    required this.keySize,
+    required this.canConfirm,
+    required this.onDigit,
+    required this.onDelete,
+    required this.onConfirm,
+  });
 
-  /// The circle's size where there is room.
-  static const maxDimension = 132.0;
+  final int columns;
+  final double keySize;
+  final bool canConfirm;
+  final ValueChanged<int> onDigit;
+  final VoidCallback onDelete;
+  final VoidCallback onConfirm;
 
-  /// The smallest circle (a phone in landscape): still a big target.
-  static const minDimension = 96.0;
-
-  final String label;
-  final VoidCallback onConfirmed;
-  final Duration duration;
-
-  /// The size of the circle, ring included; the label scales down to stay inside.
-  final double dimension;
-
-  @override
-  State<HoldToConfirmButton> createState() => _HoldToConfirmButtonState();
-}
-
-class _HoldToConfirmButtonState extends State<HoldToConfirmButton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _progress =
-      AnimationController(vsync: this, duration: widget.duration)
-        ..addStatusListener((status) {
-          if (status == AnimationStatus.completed) widget.onConfirmed();
-        });
-
-  @override
-  void dispose() {
-    _progress.dispose();
-    super.dispose();
-  }
-
-  void _release() {
-    // The finger may lift after the dialog closed (e.g. Cancel tapped with another finger).
-    if (!mounted) return;
-    if (_progress.status != AnimationStatus.completed) _progress.reset();
-  }
+  static const _gap = 8.0;
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Semantics(
-      button: true,
-      label: widget.label,
-      // Screen readers send no pointer events; their long-press action confirms.
-      onLongPress: widget.onConfirmed,
-      child: Listener(
-        onPointerDown: (_) => _progress.forward(from: 0),
-        onPointerUp: (_) => _release(),
-        onPointerCancel: (_) => _release(),
-        child: SizedBox.square(
-          dimension: widget.dimension,
-          child: AnimatedBuilder(
-            animation: _progress,
-            builder: (context, _) => Stack(
-              alignment: Alignment.center,
-              children: [
-                SizedBox.expand(
-                  child: CircularProgressIndicator(
-                    value: _progress.value,
-                    strokeWidth: 10,
-                    backgroundColor: colors.surfaceContainerHighest,
-                  ),
-                ),
-                Container(
-                  width: widget.dimension - 28,
-                  height: widget.dimension - 28,
-                  decoration: BoxDecoration(
-                      color: colors.primaryContainer, shape: BoxShape.circle),
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.all(8),
-                  // The label stays inside the circle, however small it is.
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(widget.label,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                            color: colors.onPrimaryContainer,
-                            fontWeight: FontWeight.bold)),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+    final l10n = AppLocalizations.of(context);
+    Widget sized(Widget child) =>
+        SizedBox.square(dimension: keySize, child: child);
+    final style = FilledButton.styleFrom(
+        padding: EdgeInsets.zero, minimumSize: Size.square(keySize));
+    Widget digit(int d) => sized(FilledButton.tonal(
+          key: ValueKey('parentGateDigit$d'),
+          style: style,
+          onPressed: () => onDigit(d),
+          child: FittedBox(
+              child: Text('$d', style: const TextStyle(fontSize: 28))),
+        ));
+    return SizedBox(
+      width: columns * keySize + (columns - 1) * _gap,
+      child: Wrap(spacing: _gap, runSpacing: _gap, children: [
+        for (final d in const [1, 2, 3, 4, 5, 6, 7, 8, 9]) digit(d),
+        sized(IconButton.outlined(
+          key: const ValueKey('parentGateDelete'),
+          tooltip: l10n.parentGateDelete,
+          iconSize: 28,
+          onPressed: onDelete,
+          icon: const Icon(Icons.backspace_outlined),
+        )),
+        digit(0),
+        sized(FilledButton(
+          key: const ValueKey('parentGateConfirm'),
+          style: style,
+          onPressed: canConfirm ? onConfirm : null,
+          child: FittedBox(child: Text(l10n.parentGateOk)),
+        )),
+      ]),
     );
   }
 }

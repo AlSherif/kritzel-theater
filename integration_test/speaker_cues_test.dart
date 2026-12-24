@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
+import 'support/parent_gate.dart';
 
 /// Speaker cues on a real device (iOS simulator, Android emulator), in English: open the stage
 /// settings ("Stage") through the parent gate, pick glow + speech bubble, play the sample show and freeze it
@@ -71,13 +72,8 @@ void main() {
     Future<void> openSettings() async {
       await tester.tap(find.byKey(const ValueKey('settings')));
       await tester.pumpAndSettle();
-      // The parent gate: hold the button for 2 seconds.
-      final hold = await tester.startGesture(
-          tester.getCenter(find.byKey(const ValueKey('parentGateHold'))));
-      for (var i = 0; i < 22; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      await hold.up();
+      // The parent gate: answer its question.
+      await passParentGate(tester);
       // The settings hub, then the stage settings.
       await waitFor('settings hub',
           () => shows(find.byKey(const ValueKey('settingsStage'))),

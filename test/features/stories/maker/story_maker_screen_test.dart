@@ -404,7 +404,7 @@ void main() {
       await h.tapKey(tester, 'reviewThrowAway');
       expect(
           find.byKey(const ValueKey('reviewThrowAwayDialog')), findsOneWidget);
-      expect(find.byKey(const ValueKey('parentGateHold')), findsNothing);
+      expect(find.byKey(const ValueKey('parentGate')), findsNothing);
       await h.tapKey(tester, 'reviewThrowAwayYes');
       expect(await tester.runAsync(h.stories.stories), isEmpty);
       expect(find.byKey(const ValueKey('storyReview')), findsNothing);

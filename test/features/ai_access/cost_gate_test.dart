@@ -24,6 +24,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support.dart';
+import '../../support/parent_gate.dart';
 
 const _sizes = [
   (Size(390, 844), 'phone portrait'),
@@ -301,15 +302,7 @@ void main() {
     }
 
     Future<void> hold(WidgetTester tester) async {
-      await tester.ensureVisible(find.byKey(const ValueKey('parentGateHold')));
-      await tester.pumpAndSettle();
-      final gesture = await tester.startGesture(
-          tester.getCenter(find.byKey(const ValueKey('parentGateHold'))));
-      for (var i = 0; i < 22; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      await gesture.up();
-      await tester.pumpAndSettle();
+      await passParentGate(tester);
     }
 
     for (final (size, label) in _sizes) {

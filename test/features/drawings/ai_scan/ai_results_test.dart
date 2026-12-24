@@ -636,7 +636,7 @@ void main() {
         expect(shownHeading(tester), l10n.aiResultsFigure(1, 3));
         await h.tapKey(tester, 'aiResultsToBackground');
         expect(find.text(l10n.aiResultsToBackgroundQuestion), findsOneWidget);
-        expect(find.byKey(const ValueKey('parentGateHold')), findsNothing,
+        expect(find.byKey(const ValueKey('parentGate')), findsNothing,
             reason: 'a correction of the scan: no parent gate');
         await h.tapKey(tester, 'aiResultsToBackgroundNo');
         expect(await figure('Mia'), isNotNull);

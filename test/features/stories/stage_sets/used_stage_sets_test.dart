@@ -244,7 +244,7 @@ void main() {
               .widget<Text>(find.byKey(const ValueKey('parentGateDetail')))
               .data,
           'Verwendet in „Dragon trip“ und „Bedtime“.');
-      await h.holdGate(tester, const Duration(seconds: 3));
+      await h.answerGate(tester);
       expect(await stored(tester), isEmpty);
     });
   }

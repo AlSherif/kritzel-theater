@@ -22,6 +22,7 @@ import 'package:material_ui/material_ui.dart';
 import 'support/quiet_hints.dart';
 import 'support/typing.dart';
 import 'support/start_app.dart';
+import 'support/parent_gate.dart';
 
 /// The AI settings on a real device (iOS simulator, Android emulator) with the real secure
 /// storage, the real preferences and a fake OpenRouter (no network): start screen → settings
@@ -96,13 +97,8 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey('settings')));
       await tester.pumpAndSettle();
-      // The parent gate: hold the button for 2 seconds.
-      final hold = await tester.startGesture(
-          tester.getCenter(find.byKey(const ValueKey('parentGateHold'))));
-      for (var i = 0; i < 22; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      await hold.up();
+      // The parent gate: answer its question.
+      await passParentGate(tester);
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('settingsAi')));
       await tester.pumpAndSettle();
@@ -273,12 +269,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('settings')));
       await tester.pumpAndSettle();
-      final hold = await tester.startGesture(
-          tester.getCenter(find.byKey(const ValueKey('parentGateHold'))));
-      for (var i = 0; i < 22; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      await hold.up();
+      await passParentGate(tester);
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('settingsAi')));
       await tester.pumpAndSettle();

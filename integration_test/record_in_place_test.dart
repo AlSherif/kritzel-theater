@@ -19,6 +19,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
+import 'support/parent_gate.dart';
 
 /// Records with the device's microphone instead of the stand-in (locally, after granting the
 /// simulator the microphone: `xcrun simctl privacy <udid> grant microphone <bundle id>`).
@@ -131,12 +132,7 @@ void main() {
   }
 
   Future<void> holdGate(WidgetTester tester) async {
-    final hold = await tester.startGesture(
-        tester.getCenter(find.byKey(const ValueKey('parentGateHold'))));
-    for (var i = 0; i < 25; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    await hold.up();
+    await passParentGate(tester);
     await settle(tester);
   }
 

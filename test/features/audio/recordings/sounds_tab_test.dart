@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../support/fake_usage.dart';
 import 'recording_fakes.dart';
+import '../../../support/parent_gate.dart';
 
 const sizes = [
   (Size(390, 844), 'phone portrait'),
@@ -59,15 +60,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> holdGate(WidgetTester tester) async {
-    final hold =
-        await tester.startGesture(tester.getCenter(key('parentGateHold')));
-    for (var i = 0; i < 25; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    await hold.up();
-    await tester.pumpAndSettle();
-  }
+  Future<void> holdGate(WidgetTester tester) => passParentGate(tester);
 
   for (final (size, label) in sizes) {
     group('on a $label', () {
