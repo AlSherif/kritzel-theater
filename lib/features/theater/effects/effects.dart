@@ -10,6 +10,23 @@
 /// `scripts/check_boundaries.py` enforces both). See docs/modules/theater.md, "Structure (level 2)".
 library;
 
+export 'domain/cast_shadow.dart'
+    show
+        CastLight,
+        CastLightKind,
+        CastShadow,
+        CasterView,
+        LoomingPlace,
+        ShadowCaster,
+        ShadowLength,
+        ShadowMode,
+        ShadowTuning,
+        SunSignals,
+        castLight,
+        castShadowOf,
+        effectiveAt,
+        loomingOf,
+        mildSunOf;
 export 'domain/effect_look.dart'
     show EffectKind, EffectLook, EffectMood, EffectStyle;
 export 'domain/effect_palette.dart' show DrawingColour, effectPalette, mixArgb;
