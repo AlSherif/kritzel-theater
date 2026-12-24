@@ -398,6 +398,43 @@ Run: `KRITZEL_EVAL_OPENROUTER_KEY=<key> flutter test test/eval/translation_eval_
 - **Decision 8 works:** with the new cast sentence the writer named the German figures "Igel", "Eule", "Fuchs" and
   "Katze" in English (Hedgehog, Owl, Fox, Cat) in both stories.
 
+## Gateway repair
+Measured 2026-12-24 with plan [provider-port](../plans/m5-easy-ai-access-content-safety-1-provider-port.md)
+(Decision 6), on the owner's eval key, text only, made-up drawings only: the writer and the translator after their
+own send-retry-repair loops moved into the gateway (one repair send per request, the writer's domain repair for lost
+own lines on top). Default model Muse Ember 1.1 at `low`, flow c (one call per story). Six stories and three
+translations for **0.0092 USD** by the harness's count (cap 0.10; the key's usage went from 0.6881 to 0.6960 USD
+right after the runs, the translations not yet booked). Runs (results in `build/eval/provider-port/`, not committed):
+`KRITZEL_EVAL_MODELS=meta/muse-ember-1.1@low
+KRITZEL_STORY_PROMPTS=kitchen-cake,tanks-lines,dog-ball,knights-dance,elephant-night,way-lost
+KRITZEL_EVAL_BUDGET_USD=0.06 flutter test test/eval/story_eval_test.dart` and
+`KRITZEL_EVAL_SAMPLES=sample-story-dog-de,sample-story-spell-de,sample-story-knights-en KRITZEL_EVAL_ROLE_NAMES=0
+KRITZEL_EVAL_BUDGET_USD=0.03 flutter test test/eval/translation_eval_test.dart`.
+
+| Writer prompt | Language | Valid | Sends | Scenes | Cost USD |
+| --- | --- | --- | --- | --- | --- |
+| kitchen-cake | de | yes | 1 | 3 | 0.0015 |
+| tanks-lines (own lines) | en | yes | 1 | 2 | 0.0011 |
+| dog-ball | de | yes, after the gateway's repair | 2 | 3 | 0.0021 |
+| knights-dance | en | yes | 1 | 1 | 0.0008 |
+| elephant-night | de | yes | 1 | 2 | 0.0012 |
+| way-lost | en | yes | 1 | 3 | 0.0013 |
+
+| Translation | To | Valid | Sends | Role names changed | Cost USD |
+| --- | --- | --- | --- | --- | --- |
+| dog (de) | en | yes | 1 | 1/2 ("Ball" stays "Ball") | 0.0004 |
+| spell (de) | en | yes | 1 | 4/4 | 0.0004 |
+| knights (en) | de | yes | 1 | 5/5 | 0.0005 |
+
+- **Validity didn't drop:** 6 of 6 stories and 3 of 3 translations valid, as in the stored rounds (story types b and
+  c: 16 of 16 with 2 repaired; translation: 6 of 6 in one send). One story needed the gateway's repair (dog-ball: the
+  story send, then the repair, both recorded by the harness's per-send hook); the own lines of tanks-lines were kept
+  without the domain repair.
+- **The estimate holds:** with a check the writer's upper estimate is two sends plus the domain repair; the dearest
+  story (two sends) cost 0.0021 USD.
+- **Mapping notes:** the stories still note sizes outside 0.1–3 at the start (0–6 per story, as before), notes of
+  the mapping that don't make the check send a repair (tanks-lines kept its six in one send).
+
 ## Further findings
 - **No text slot in `ai_access`.** Only `AiModelSlot.vision` exists. The eval sent text-only requests on it with the
   model set per run. The app needs a story slot (`AiModelSlot.story`) with its own model setting and default

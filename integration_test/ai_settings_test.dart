@@ -9,13 +9,14 @@ import 'package:http/testing.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
-import 'package:kritzel_theater/features/ai_access/data/consent_store.dart';
-import 'package:kritzel_theater/features/ai_access/data/cost_gate_prefs.dart';
-import 'package:kritzel_theater/features/ai_access/data/model_settings.dart';
-import 'package:kritzel_theater/features/ai_access/data/open_router_client.dart';
-import 'package:kritzel_theater/features/ai_access/data/secure_key_store.dart';
-import 'package:kritzel_theater/features/ai_access/domain/cost_gate.dart';
-import 'package:kritzel_theater/features/ai_access/presentation/ai_providers.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/data/consent_store.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/data/cost_gate_prefs.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/data/model_settings.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/data/open_ai_compatible_provider.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/data/secure_key_store.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/cost_gate.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_provider_definition.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/presentation/ai_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/quiet_hints.dart';
@@ -73,21 +74,23 @@ void main() {
       final language = locale.languageCode;
       final keys = SecureKeyStore();
       final models = ModelSettings();
-      final consent = ConsentStore(provider: openRouterBaseUrl.toString());
+      final consent = ConsentStore(provider: openRouterOwnId);
       // Leave the device as other tests expect it: no key, the default model, no consent.
       await keys.delete();
       await consent.withdraw();
       addTearDown(keys.delete);
       addTearDown(consent.withdraw);
       addTearDown(() => models.choose(AiModelSlot.vision, null));
+      await models.setShowUnmeasuredFree(false);
+      addTearDown(() => models.setShowUnmeasuredFree(false));
       requests.clear();
 
       // Android can only capture the Flutter surface after converting it to an image; once per
       // test (a no-op on iOS).
       await binding.convertFlutterSurfaceToImage();
       await pumpKritzelApp(tester, overrides: [
-        openRouterClientProvider
-            .overrideWithValue(OpenRouterClient(http: openRouter)),
+        aiProviderProvider
+            .overrideWithValue(OpenAiCompatibleProvider(http: openRouter)),
       ]);
       await tester.pumpAndSettle();
 
@@ -158,27 +161,63 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(choose);
       await tester.pumpAndSettle();
-      final qwen =
-          find.byKey(const ValueKey('aiModel-qwen/qwen3-vl-8b-instruct'));
-      expect(qwen, findsOneWidget);
-      // The recommended models first: the free variant (shown as free), then the default.
+      // Only the measured models of models.json (plan provider-port), recommended first: the
+      // free variant (shown as free), the default, Claude Haiku 5.5.
       final free =
           find.byKey(const ValueKey('aiModel-meta/muse-ember-1.1:free'));
       final paid = find.byKey(const ValueKey('aiModel-meta/muse-ember-1.1'));
+      final haiku =
+          find.byKey(const ValueKey('aiModel-anthropic/claude-haiku-5.5'));
       expect(tester.getTopLeft(free).dy, lessThan(tester.getTopLeft(paid).dy));
-      expect(tester.getTopLeft(paid).dy, lessThan(tester.getTopLeft(qwen).dy));
+      expect(tester.getTopLeft(paid).dy, lessThan(tester.getTopLeft(haiku).dy));
       expect(
           find.descendant(
               of: free, matching: find.textContaining(l10n.aiPriceFree)),
           findsOneWidget);
-      expect(
-          find.byKey(const ValueKey('aiModel-amazon/ergo-1.0')), findsNothing);
+      for (final id in [
+        'amazon/ergo-1.0',
+        'qwen/qwen3-vl-8b-instruct',
+        'google/gemma-4-31b-it:free',
+      ]) {
+        expect(find.byKey(ValueKey('aiModel-$id')), findsNothing, reason: id);
+      }
+      expect(find.byKey(const ValueKey('aiUnmeasuredWarning')), findsNothing);
       await binding.takeScreenshot('ai-settings-models-$language');
-      await tester.tap(qwen);
+      await tester.tap(haiku);
       await tester.pumpAndSettle();
-      expect(find.text('Qwen: Qwen3 VL 8B Instruct'), findsOneWidget);
+      expect(find.text('Anthropic: Claude Haiku 5.5'), findsOneWidget);
       expect(await models.modelFor(AiModelSlot.vision),
-          'qwen/qwen3-vl-8b-instruct');
+          'anthropic/claude-haiku-5.5');
+
+      // The parent's switch shows the unmeasured free models under a warning.
+      final showFree = find.byKey(const ValueKey('aiShowUnmeasuredFree'));
+      await tester.ensureVisible(showFree);
+      await tester.pumpAndSettle();
+      await tester.tap(showFree);
+      await tester.pumpAndSettle();
+      expect(await models.showUnmeasuredFree(), isTrue);
+      await tester.ensureVisible(choose);
+      await tester.pumpAndSettle();
+      await tester.tap(choose);
+      await tester.pumpAndSettle();
+      final list = find.descendant(
+          of: find.byKey(const ValueKey('aiModelList')),
+          matching: find.byType(Scrollable));
+      final gemma =
+          find.byKey(const ValueKey('aiModel-google/gemma-4-31b-it:free'));
+      await tester.scrollUntilVisible(gemma, 80, scrollable: list);
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.aiUnmeasuredWarning), findsOneWidget);
+      expect(
+          find.descendant(
+              of: gemma, matching: find.text(l10n.aiModelUnmeasured)),
+          findsOneWidget);
+      expect(find.byKey(const ValueKey('aiModel-qwen/qwen3-vl-8b-instruct')),
+          findsNothing);
+      await binding.takeScreenshot('ai-settings-unmeasured-free-$language');
+      // `pageBack` looks for the tooltip 'Back', which reads 'Zurück' in German.
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
 
       // Withdraw the consent: the key stays, nothing can be sent. The button shows once the
       // consent card read the stored consent (a platform channel; slow on a busy emulator).
@@ -217,7 +256,7 @@ void main() {
       final l10n = lookupAppLocalizations(locale);
       final language = locale.languageCode;
       final keys = SecureKeyStore();
-      final consent = ConsentStore(provider: openRouterBaseUrl.toString());
+      final consent = ConsentStore(provider: openRouterOwnId);
       final costs = CostGatePrefs();
       await keys.write('sk-or-v1-integration');
       await consent.give();
@@ -228,9 +267,9 @@ void main() {
       requests.clear();
 
       await binding.convertFlutterSurfaceToImage();
-      final client = OpenRouterClient(http: openRouter);
+      final client = OpenAiCompatibleProvider(http: openRouter);
       await pumpKritzelApp(tester,
-          overrides: [openRouterClientProvider.overrideWithValue(client)]);
+          overrides: [aiProviderProvider.overrideWithValue(client)]);
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('settings')));
       await tester.pumpAndSettle();
@@ -284,7 +323,7 @@ void main() {
       // can't drop when it is updated.
       await tester.pumpWidget(ProviderScope(
         key: UniqueKey(),
-        overrides: [openRouterClientProvider.overrideWithValue(client)],
+        overrides: [aiProviderProvider.overrideWithValue(client)],
         child: MaterialApp(
           locale: locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -324,7 +363,7 @@ void main() {
       final l10n = lookupAppLocalizations(locale);
       final language = locale.languageCode;
       final keys = SecureKeyStore();
-      final consent = ConsentStore(provider: openRouterBaseUrl.toString());
+      final consent = ConsentStore(provider: openRouterOwnId);
       await keys.write('sk-or-v1-integration');
       await consent.give();
       addTearDown(keys.delete);
@@ -335,8 +374,8 @@ void main() {
       // A harness screen: no consumer shows the notice yet (batch "AI scan").
       await tester.pumpWidget(ProviderScope(
         overrides: [
-          openRouterClientProvider
-              .overrideWithValue(OpenRouterClient(http: openRouter)),
+          aiProviderProvider
+              .overrideWithValue(OpenAiCompatibleProvider(http: openRouter)),
         ],
         child: MaterialApp(
           locale: locale,
@@ -403,6 +442,14 @@ const _modelsJson = '{"data": ['
     '"architecture": {"input_modalities": ["text", "image"], "output_modalities": ["text"]}, '
     '"pricing": {"prompt": "0.00000007", "completion": "0.00000035"}, '
     '"supported_parameters": ["max_tokens", "reasoning", "response_format", "structured_outputs"]}, '
+    '{"id": "anthropic/claude-haiku-5.5", "name": "Anthropic: Claude Haiku 5.5", '
+    '"architecture": {"input_modalities": ["text", "image"], "output_modalities": ["text"]}, '
+    '"pricing": {"prompt": "0.000001", "completion": "0.000005"}, '
+    '"supported_parameters": ["max_tokens", "reasoning", "response_format", "structured_outputs"]}, '
+    '{"id": "google/gemma-4-31b-it:free", "name": "Google: Gemma 4 31B (free)", '
+    '"architecture": {"input_modalities": ["text", "image"], "output_modalities": ["text"]}, '
+    '"pricing": {"prompt": "0", "completion": "0"}, "context_length": 131072, '
+    '"supported_parameters": ["max_tokens", "response_format"]}, '
     '{"id": "google/gemini-3.1-flash-lite", "name": "Google: Gemini 3.1 Flash Lite", '
     '"architecture": {"input_modalities": ["text", "image"], "output_modalities": ["text"]}, '
     '"pricing": {"prompt": "0.00000025", "completion": "0.0000015", "image": "0.00000025"}, '

@@ -9,14 +9,15 @@ import 'script_author.dart' show AuthorAiProblem;
 /// [estimateCostUsd] first. Throws a [TranslationProblem].
 abstract interface class StoryTranslator {
   /// [texts] (as `storyTexts` lists them) and the story's [title] from language [from] into
-  /// [to] (BCP 47, `de` or `en`): one answer, one retry when it is cut off or unreadable, one
-  /// repair round when an id is missing or a text is empty or too long. The result names every
+  /// [to] (BCP 47, `de` or `en`): one answer and at most one more send, the AI gateway's repair
+  /// (when it is cut off or unreadable, an id is missing or a text is empty or too long; plan
+  /// provider-port). The result names every
   /// id of [texts], each within its stored limit.
   Future<TranslatedTexts> translate(List<ScriptText> texts, String title,
       {required String from, required String to});
 
-  /// What one [translate] may cost at most in USD: the first send, the retry and the repair
-  /// (review B7); null when the price is unknown (offline, not connected, no consent yet).
+  /// What one [translate] may cost at most in USD: the first send and the gateway's repair
+  /// (review B7, plan provider-port); null when the price is unknown (offline, not connected, no consent yet).
   Future<double?> estimateCostUsd(List<ScriptText> texts, String title,
       {required String from, required String to});
 }

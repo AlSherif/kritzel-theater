@@ -8,18 +8,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
-import 'package:kritzel_theater/features/ai_access/data/consent_store.dart';
-import 'package:kritzel_theater/features/ai_access/data/cost_gate_prefs.dart';
-import 'package:kritzel_theater/features/ai_access/data/model_settings.dart';
-import 'package:kritzel_theater/features/ai_access/data/open_router_client.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_connection.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_model.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_ports.dart';
-import 'package:kritzel_theater/features/ai_access/domain/cost_gate.dart';
-import 'package:kritzel_theater/features/ai_access/domain/output_check.dart';
-import 'package:kritzel_theater/features/ai_access/domain/policy_gateway.dart';
-import 'package:kritzel_theater/features/ai_access/presentation/ai_providers.dart';
-import 'package:kritzel_theater/features/ai_access/presentation/ai_settings_screen.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/data/consent_store.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/data/cost_gate_prefs.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/data/model_settings.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_connection.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_provider_definition.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_model.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_ports.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/cost_gate.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/output_check.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/policy_gateway.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/presentation/ai_providers.dart';
+import 'package:kritzel_theater/features/ai_access/settings/presentation/ai_settings_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -261,7 +261,7 @@ void main() {
       SharedPreferences.setMockInitialValues({
         'ai_access.consent.version': 1,
         'ai_access.consent.givenAt': '2026-12-15T09:00:00.000Z',
-        'ai_access.consent.provider': openRouterBaseUrl.toString(),
+        'ai_access.consent.provider': openRouterOwnId,
         'ai_access.costGate.on': gateOn,
         'ai_access.costGate.limitUsd': 0.01,
         'ai_access.spend.day': today,
@@ -271,8 +271,8 @@ void main() {
       await tester.pumpWidget(ProviderScope(
         key: UniqueKey(),
         overrides: [
-          consentStoreProvider.overrideWithValue(
-              ConsentStore(provider: openRouterBaseUrl.toString())),
+          consentStoreProvider
+              .overrideWithValue(ConsentStore(provider: openRouterOwnId)),
           modelSettingsProvider.overrideWithValue(ModelSettings(
               defaults: () async =>
                   '{"vision": "$model", "story": "${storyModel ?? model}"}')),
@@ -393,8 +393,8 @@ void main() {
         overrides: [
           aiConnectionProvider.overrideWith(_Connected.new),
           aiModelsProvider.overrideWith((ref) async => const <AiModelInfo>[]),
-          consentStoreProvider.overrideWithValue(
-              ConsentStore(provider: openRouterBaseUrl.toString())),
+          consentStoreProvider
+              .overrideWithValue(ConsentStore(provider: openRouterOwnId)),
           modelSettingsProvider.overrideWithValue(ModelSettings(
               defaults: () async =>
                   '{"vision": "paid/model", "story": "paid/model"}')),

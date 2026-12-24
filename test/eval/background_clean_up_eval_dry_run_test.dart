@@ -7,7 +7,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:kritzel_theater/features/ai_access/data/open_router_client.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/data/open_ai_compatible_provider.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
 import 'background_clean_up_eval.dart';
@@ -30,7 +30,7 @@ void main() {
   final synthetic = syntheticCases();
 
   test('the image request is the app\'s body with data_collection deny', () {
-    final client = OpenRouterClient(http: http.Client());
+    final client = OpenAiCompatibleProvider(http: http.Client());
     addTearDown(client.close);
     final c = synthetic.first;
     final body = imageRequestBody(client, 'some/image-model',
@@ -50,7 +50,7 @@ void main() {
   test(
       'an image-only model gets the images endpoint\'s body, data_collection deny',
       () {
-    final client = OpenRouterClient(http: http.Client());
+    final client = OpenAiCompatibleProvider(http: http.Client());
     addTearDown(client.close);
     expect(usesImagesApi('a/b@images'), isTrue);
     expect(modelIdOf('a/b@images'), 'a/b');

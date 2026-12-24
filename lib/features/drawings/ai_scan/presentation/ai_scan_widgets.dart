@@ -18,6 +18,8 @@ AiProblem? _problemOf(AnalysisFailure failure) => switch (failure) {
       AnalysisNoConsent() => AiProblem.noConsent,
       AnalysisInvalidKey() => AiProblem.invalidKey,
       AnalysisNoCredit() => AiProblem.noCredit,
+      AnalysisRateLimited(freeModelBusy: true, dailyLimitResetsAt: null) =>
+        AiProblem.freeModelBusy,
       AnalysisRateLimited() => AiProblem.rateLimited,
       AnalysisOffline() => AiProblem.offline,
       AnalysisProviderUnavailable() => AiProblem.providerUnavailable,

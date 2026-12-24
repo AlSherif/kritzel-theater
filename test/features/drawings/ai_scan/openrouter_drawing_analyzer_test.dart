@@ -190,6 +190,14 @@ void main() {
               .having((f) => f.dailyLimitResetsAt, 'resets', resets)));
     });
 
+    test('a busy free model stays busy (plan provider-port)', () async {
+      gateway.failure = const AiRateLimited(freeModelBusy: true);
+      await expectLater(
+          analyzer.analyze(drawing(200, 100)),
+          throwsA(isA<AnalysisRateLimited>()
+              .having((f) => f.freeModelBusy, 'busy', isTrue)));
+    });
+
     test('an unreadable answer is invalid output', () async {
       gateway.json = const {'objects': []};
       await expectLater(analyzer.analyze(drawing(200, 100)),

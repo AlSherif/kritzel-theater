@@ -74,6 +74,8 @@ StageSetAnalysisFailure stageSetFailureOf(AiFailure failure) =>
         const StageSetAnalysisFailure(StageSetAnalysisProblem.invalidKey),
       AiNoCredit() =>
         const StageSetAnalysisFailure(StageSetAnalysisProblem.noCredit),
+      AiRateLimited(freeModelBusy: true, dailyLimitResetsAt: null) =>
+        const StageSetAnalysisFailure(StageSetAnalysisProblem.freeModelBusy),
       AiRateLimited(:final dailyLimitResetsAt) => StageSetAnalysisFailure(
           StageSetAnalysisProblem.rateLimited,
           dailyLimitResetsAt: dailyLimitResetsAt),

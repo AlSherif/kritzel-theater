@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// The pubspec's `flutter.assets` entries today; a new asset folder needs a deliberate edit.
 const _assets = [
   'assets/ai_access/models.json',
+  'assets/ai_access/providers.json',
   'assets/voices/voices.lock.json',
   'assets/voices/de-thorsten-medium/',
   'assets/voices/en-hifi-tts-92-medium/',

@@ -4,7 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_model.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_model.dart';
 
 /// The cost estimate before a send (ADR-0016 item 1): input from the parts, output 0 … cap.
 void main() {

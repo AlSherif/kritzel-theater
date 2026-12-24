@@ -1,6 +1,6 @@
 # OpenRouter recorded responses
 
-Contract fixtures for `lib/features/ai_access/data/open_router_client.dart` (ADR-0005, ADR-0016). They are
+Contract fixtures for `lib/features/ai_access/gateway/data/open_ai_compatible_provider.dart` (ADR-0005, ADR-0016). They are
 written by hand from OpenRouter's API reference, not captured from a paid call, and hold no keys, prompts or
 images. Sources, read on 2026-12-14:
 

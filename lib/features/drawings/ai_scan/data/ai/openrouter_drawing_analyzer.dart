@@ -176,8 +176,10 @@ AnalysisFailure analysisFailureOf(AiFailure failure) => switch (failure) {
       AiNoConsent() => const AnalysisNoConsent(),
       AiInvalidKey() => const AnalysisInvalidKey(),
       AiNoCredit() => const AnalysisNoCredit(),
-      AiRateLimited(:final dailyLimitResetsAt) =>
-        AnalysisRateLimited(dailyLimitResetsAt: dailyLimitResetsAt),
+      AiRateLimited(:final dailyLimitResetsAt, :final freeModelBusy) =>
+        AnalysisRateLimited(
+            dailyLimitResetsAt: dailyLimitResetsAt,
+            freeModelBusy: freeModelBusy),
       AiOffline() => const AnalysisOffline(),
       AiProviderUnavailable() => const AnalysisProviderUnavailable(),
       AiModelUnsupported() => const AnalysisModelUnsupported(),

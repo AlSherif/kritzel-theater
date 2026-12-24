@@ -22,10 +22,10 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:kritzel_theater/features/ai_access/data/open_router_client.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_ports.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_request.dart';
-import 'package:kritzel_theater/features/ai_access/domain/policy_gateway.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/data/open_ai_compatible_provider.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_ports.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_request.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/policy_gateway.dart';
 import 'package:kritzel_theater/features/stories/writing/data/openrouter_script_author.dart';
 
 import 'sample_build.dart';
@@ -57,7 +57,7 @@ void main() {
           consent: const _Consent(),
           keys: _Key(key),
           models: _Model(env['KRITZEL_SAMPLES_MODEL'] ?? 'meta/muse-ember-1.1'),
-          provider: OpenRouterClient(
+          provider: OpenAiCompatibleProvider(
               http: keeper,
               completionTimeout: const Duration(seconds: 240),
               reasoningEffort: (_, __) async => effort),

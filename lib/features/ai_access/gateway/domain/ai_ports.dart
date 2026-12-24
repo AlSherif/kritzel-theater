@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'ai_failure.dart';
 import 'ai_model.dart';
+import 'ai_provider_definition.dart';
 import 'ai_request.dart';
 import 'ai_result.dart';
 
@@ -52,16 +54,33 @@ final class KeyInfo {
   final double? remainingUsd;
 }
 
-/// The AI provider (OpenRouter or an OpenAI-compatible endpoint). Throws an [AiFailure].
+/// How a request asks for its answer's shape: a strict JSON Schema as the response format where
+/// the model supports structured outputs, otherwise JSON mode (`response_format: json_object`)
+/// with the schema in the instructions; the gateway's output check and the consumer's check
+/// stand in for the provider's (plan provider-port, D3).
+enum AiOutputMode { strictSchema, jsonObject }
+
+/// One AI provider the gateway can send to (ADR-0027 decision 1): built from an
+/// [AiProviderDefinition]. One HTTP send per call, no retries. Throws an [AiFailure].
 abstract interface class AiProvider {
-  Future<AiResult> complete(
+  /// The definition it was built from.
+  Future<AiProviderDefinition> definition();
+
+  /// Sends [request] (as the gateway passes it on: the preamble already added) to [model] with
+  /// [apiKey], asking for the answer's shape by [mode].
+  Future<AiResult> send(
       {required String apiKey,
       required String model,
-      required AiRequest request});
+      required AiRequest request,
+      AiOutputMode mode = AiOutputMode.strictSchema});
 
-  /// Checks [apiKey] and reports its label, limit and usage.
-  Future<KeyInfo> checkKey(String apiKey);
+  /// Checks [apiKey] and reports its label, limit and usage (`GET /key`).
+  Future<KeyInfo> keyStatus(String apiKey);
 
-  /// The models the provider offers.
+  /// The models the provider offers, with their capabilities and prices.
   Future<List<AiModelInfo>> models();
+
+  /// Exchanges a login code with its PKCE verifier for a new key, for a definition whose
+  /// `login` is [openRouterPkceLogin]; [AiModelUnsupported] for any other.
+  Future<String> exchangeCode(String code, String verifier);
 }

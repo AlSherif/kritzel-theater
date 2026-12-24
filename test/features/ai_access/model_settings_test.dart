@@ -4,8 +4,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kritzel_theater/features/ai_access/data/model_settings.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_request.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/data/model_settings.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_request.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The model per slot: the parent's choice over the bundled default (ADR-0016 item 6).

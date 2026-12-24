@@ -3,12 +3,12 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:kritzel_theater/features/ai_access/data/open_router_client.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_failure.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_ports.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_request.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_result.dart';
-import 'package:kritzel_theater/features/ai_access/domain/policy_gateway.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/data/open_ai_compatible_provider.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_failure.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_ports.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_request.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_result.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/policy_gateway.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/data/ai/scan_request.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/data/ai/scan_response.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/domain/drawing_analyzer.dart';
@@ -23,6 +23,7 @@ import '../support/test_photos.dart';
 import 'ai_scan_eval.dart' show PreparedPhoto, RecordingClient;
 import 'ai_wishes_report.dart' show askedJson, wishesTable;
 import 'cut_out/cut_out_paths.dart';
+import 'send_hooks.dart';
 
 // The one-tap chain's live check (plan one-tap-story, T6): per test photo the scan with a
 // prompt that names one figure as its hint, the cut assist with the AI's boxes (the fallback
@@ -168,27 +169,32 @@ final class _Models implements ModelChoice {
       };
 }
 
-/// Counts what the writer's sends cost (it may send up to three times).
+/// Counts what the sends cost (since plan provider-port the gateway's one repair sends inside
+/// one `complete`, so the gateway's provider reports each send: [countSend], hooked in with
+/// [SendHooks]); the newest counter counts.
 final class _CountingGateway implements AiGateway {
-  _CountingGateway(this._inner, this._client);
+  _CountingGateway(this._inner, this._client) {
+    _current = this;
+  }
+
+  static _CountingGateway? _current;
 
   final AiGateway _inner;
   final RecordingClient _client;
   double costUsd = 0;
   int sends = 0;
 
-  @override
-  Future<AiResult> complete(AiRequest request) async {
-    sends++;
-    try {
-      final result = await _inner.complete(request);
-      costUsd += _client.last.costUsd ?? result.usage.costUsd ?? 0;
-      return result;
-    } on AiFailure {
-      costUsd += _client.last.costUsd ?? 0;
-      rethrow;
-    }
+  /// The provider's hook after each send: counts it on the newest counter.
+  static void countSend(AiRequest _, AiResult? result, AiFailure? __) {
+    final counter = _current;
+    if (counter == null) return;
+    counter.sends++;
+    counter.costUsd +=
+        counter._client.last.costUsd ?? result?.usage.costUsd ?? 0;
   }
+
+  @override
+  Future<AiResult> complete(AiRequest request) => _inner.complete(request);
 
   @override
   Future<CostEstimate?> estimate(AiRequest request) => _inner.estimate(request);
@@ -249,7 +255,7 @@ Future<List<OneTapPhotoRun>> runOneTapEvaluation(OneTapEvalConfig config,
     void Function(String line)? progress}) async {
   final say = progress ?? (_) {};
   final client = http();
-  OpenRouterClient provider() => OpenRouterClient(
+  OpenAiCompatibleProvider provider() => OpenAiCompatibleProvider(
       http: client,
       reasoningEffort: (slot, _) async => switch (slot) {
             AiModelSlot.vision => config.visionEffort,
@@ -259,7 +265,7 @@ Future<List<OneTapPhotoRun>> runOneTapEvaluation(OneTapEvalConfig config,
     consent: const _Consent(),
     keys: _Key(config.apiKey),
     models: _Models(config.visionModel, config.storyModel),
-    provider: provider(),
+    provider: SendHooks(provider(), after: _CountingGateway.countSend),
   );
   if (Directory(config.rawDir).existsSync()) {
     Directory(config.rawDir).deleteSync(recursive: true);

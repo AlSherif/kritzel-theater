@@ -11,7 +11,7 @@
 // classical methods and the paler fades on them and draws the side-by-side sheets.
 //
 // The AI path sends only the straightened sheet (the cropped paper area) with
-// `provider.data_collection: "deny"`, built by the app's own client (`OpenRouterClient.chatBody`)
+// `provider.data_collection: "deny"`, built by the app's own client (`OpenAiCompatibleProvider.chatBody`)
 // and changed only where an image answer differs from a JSON one (ADR-0016 amendment draft in
 // the report). Nothing about a request (image, prompt, key) is printed or logged; the answers
 // stay in the local build folder.
@@ -22,8 +22,8 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
-import 'package:kritzel_theater/features/ai_access/data/open_router_client.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_request.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/data/open_ai_compatible_provider.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_request.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/data/imaging/opencv_ai_image.dart';
 import 'package:kritzel_theater/features/drawings/library/data/imaging/opencv_actor_remover.dart';
 import 'package:kritzel_theater/features/drawings/library/data/imaging/opencv_memory.dart'
@@ -412,8 +412,8 @@ String instructionFor(CleanUpCase c, {int version = 1}) {
 /// `provider` field with `data_collection: "deny"` is the app's own), then only what an image
 /// answer needs differs: no JSON `response_format` and no `max_tokens` (image-only providers
 /// don't take them), `modalities: ["image", "text"]`.
-Map<String, Object?> imageRequestBody(
-    OpenRouterClient client, String model, Uint8List jpeg, String instruction) {
+Map<String, Object?> imageRequestBody(OpenAiCompatibleProvider client,
+    String model, Uint8List jpeg, String instruction) {
   final body = client.chatBody(
       model,
       AiRequest(
@@ -442,8 +442,8 @@ String modelIdOf(String entry) => entry.split('@').first;
 /// The images-endpoint body for an image-only model: the instruction as `prompt`, the sheet as
 /// the one `input_references` data URL, and the app's `provider` field reduced to what that
 /// endpoint takes (`data_collection: "deny"`; it has no `require_parameters`).
-Map<String, Object?> imagesApiBody(
-    OpenRouterClient client, String model, Uint8List jpeg, String instruction) {
+Map<String, Object?> imagesApiBody(OpenAiCompatibleProvider client,
+    String model, Uint8List jpeg, String instruction) {
   final chat = imageRequestBody(client, model, jpeg, instruction);
   final provider = chat['provider'];
   return {
@@ -624,7 +624,7 @@ Future<List<AiRun>> runAi({
     }
   }
   final transport = httpClient ?? http.Client();
-  final client = OpenRouterClient(http: transport);
+  final client = OpenAiCompatibleProvider(http: transport);
   final runs = <AiRun>[];
   final file = File('$dir/ai-runs.json');
   final previous = file.existsSync()

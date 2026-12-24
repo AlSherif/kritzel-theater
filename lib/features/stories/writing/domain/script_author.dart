@@ -11,13 +11,14 @@ import 'story_request.dart';
 /// [AuthorProblem]; nothing is sent without the family's tap (the caller asks `ensureAiSend`
 /// with [estimateCostUsd] first).
 abstract interface class ScriptAuthor {
-  /// Writes the whole story: one answer, one retry when the answer is cut off or unreadable, and
-  /// one repair round when it breaks the stage's rules or loses an own line.
+  /// Writes the whole story: one answer, the AI gateway's one repair when the answer is cut off,
+  /// unreadable or breaks the stage's rules (plan provider-port), and one more send of its own
+  /// when an own line is still lost.
   Future<AuthoredStory> write(StoryRequest request);
 
   /// Changes [current] (titled [title]) as the family asks in [changes]: the answer holds the
   /// changed and new scenes and the new outline; every scene it doesn't change stays exactly as
-  /// it is (Decision 7). Retry and repair as [write]. The merged story is checked against
+  /// it is (Decision 7). Repair as [write]. The merged story is checked against
   /// [request]'s own lines: a change the family asks for in one of their own lines changes the
   /// brief's own lines first (the prompt screen's job), so the request holds the new wording.
   Future<AuthoredStory> change(
@@ -168,6 +169,7 @@ enum AuthorAiProblem {
   invalidKey,
   noCredit,
   rateLimited,
+  freeModelBusy,
   offline,
   providerUnavailable,
   modelUnsupported,

@@ -5,11 +5,11 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:kritzel_theater/features/ai_access/data/open_router_client.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_failure.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_ports.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_request.dart';
-import 'package:kritzel_theater/features/ai_access/domain/policy_gateway.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/data/open_ai_compatible_provider.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_failure.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_ports.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_request.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/policy_gateway.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/data/ai/drawing_parts_request.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/data/ai/drawing_parts_response.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/data/ai/parts_request.dart';
@@ -260,7 +260,7 @@ Future<MouthsEvalResult> runMouthsEvaluation(MouthsEvalConfig config,
     consent: const _Consent(),
     keys: _Key(config.apiKey),
     models: _Model(config.model),
-    provider: OpenRouterClient(
+    provider: OpenAiCompatibleProvider(
         http: client, reasoningEffort: (_, __) async => config.effort),
   );
   if (Directory(config.rawDir).existsSync()) {

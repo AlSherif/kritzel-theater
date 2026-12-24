@@ -1,7 +1,7 @@
 ---
 type: Module
 title: ai_access
-description: The access and privacy gate for AI providers - owns the OpenRouter connection (OAuth PKCE or a pasted key, kept in secure storage), the versioned parent consent and the model per slot, and applies the privacy policy (consent, limits, kid-safe preamble, output check, data_collection deny) to every request that leaves the device through one AiGateway.
+description: The access and privacy gate for AI providers - owns the provider definitions (today OpenRouter with the family's own key, by OAuth PKCE or a pasted key kept in secure storage), the versioned parent consent and the model per slot, and applies the privacy policy (consent, limits, kid-safe preamble, output check, the consumer's answer check with one repair, data_collection deny) to every request that leaves the device through one AiGateway.
 tags: [module, generic, privacy, ai, openrouter, consent]
 status: draft
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T12:00:00Z }
@@ -18,11 +18,19 @@ the meaning of results stay with the adapters in `drawings` and `stories`
 limits, the kid-safe preamble and the structural output check too (plan
 [parent-consent](../plans/m3-stable-base-ai-access-4-parent-consent.md)). The first consumer is `drawings`' AI scan
 ([ADR-0017](../architecture/adr/0017-ai-scan.md), batch "AI scan"; on screen since plan
-[ai-scan](../plans/m3-ai-scan-3-ai-scan.md): at the end of a scan and from an image's menu); a check of the answer's words (offensive or scary content) is an M5 task.
+[ai-scan](../plans/m3-ai-scan-3-ai-scan.md): at the end of a scan and from an image's menu); a check of the answer's words (offensive or scary content) is an M5 task. Since plan
+[provider-port](../plans/m5-easy-ai-access-content-safety-1-provider-port.md) the module has two parts (below), the
+provider is a port with definitions as data, the gateway runs every consumer's answer check with one repair (the
+architecture review's D3 and E4), a busy free model has its own message, and the model picker offers only measured
+models unless a parent switches on the unmeasured free ones.
 
-**Owns data:** the OpenRouter key (`flutter_secure_storage`, one entry); the parent's model per slot
-(`shared_preferences`, `ai_access.model.<slot>`); the consent (`shared_preferences`, `ai_access.consent.version`,
-`.givenAt`, `.provider`); the cost gate and today's spend (`shared_preferences`, `ai_access.costGate.on`,
+**Owns data:** the key (`flutter_secure_storage`, the entry the chosen definition names: today
+`ai_access.openrouter_key`); the provider definitions (`assets/ai_access/providers.json`, below) and the chosen one
+(`shared_preferences`, `ai_access.provider`; unset: `openrouter-own`); the parent's model per slot
+(`shared_preferences`, `ai_access.model.<slot>`) and the switch for the unmeasured free models
+(`ai_access.showUnmeasuredFree`, off unless set); the consent (`shared_preferences`, `ai_access.consent.version`,
+`.givenAt`, `.provider`: the definition's id; a consent stored with OpenRouter's base URL before plan provider-port
+reads as `openrouter-own` and is rewritten); the cost gate and today's spend (`shared_preferences`, `ai_access.costGate.on`,
 `.limitUsd`, `ai_access.spend.day`, `.usd`: numbers only). Defaults per slot in
 `assets/ai_access/models.json`, which may also set a reasoning effort per slot and model
 (`"reasoning": {"vision": {"<model>": "low"}}`, one of OpenRouter's `max` … `none`); the client sends it as
@@ -32,31 +40,53 @@ evaluation, owner 2026-12-16). Nothing about requests (prompts, images, results)
 
 **Public interface:** `lib/features/ai_access/ai_access.dart` (exports with `show`):
 - `AiGateway`: `complete(AiRequest) → Future<AiResult>` and `estimate(AiRequest) → Future<CostEstimate?>`.
-- `AiRequest` (`slot`, `instructions`, `parts`, `schemaName`, `jsonSchema`, `maxOutputTokens`, `fieldLimits`),
+- `AiRequest` (`slot`, `instructions`, `parts`, `schemaName`, `jsonSchema`, `maxOutputTokens`, `fieldLimits`, and
+  since plan provider-port `check` and `repair`: the consumer's pure `AnswerCheck` of the parsed answer, giving an
+  `AnswerVerdict` with `problems` (short English sentences) and whether they `block`, and its own `RepairRequest`;
+  without `repair` the gateway asks with the first request, the answer and the problems),
   `AiPart` (`AiText`, `AiImage` with bytes and MIME type), `AiModelSlot` (`vision`: pictures in, structured answer out; `story`: text in, a long structured answer out, plan [script-author](../plans/m4-story-writing-5-script-author.md)).
-- `AiResult` (`json`, `model`, `usage`), `AiUsage` (`inputTokens`, `outputTokens`, `costUsd` when reported),
-  `CostEstimate` (`minUsd` … `maxUsd`: the parts' input plus 0 … `maxOutputTokens` output).
+- `AiResult` (`json`, `model`, `usage` of every send together, `sends` 1 or 2, `problems` the check still finds
+  (never blocking), `repair`: `AiRepair.none`, `repaired`, `notTaken` (the repair came back worse), `notSent` (beyond
+  the limits) or `failed`, and `otherAnswer`, the other answer that came back: paid for, never dropped), `AiUsage`
+  (`inputTokens`, `outputTokens`, `costUsd` when reported), `CostEstimate` (`minUsd` … `maxUsd`: the parts' input
+  plus 0 … `maxOutputTokens` output; for a request with a check `maxUsd` also counts the repair: a second send with
+  the answer as input).
 - `AiFailure` (sealed): `AiNotConnected`, `AiNoConsent`, `AiInvalidKey`, `AiNoCredit`, `AiRateLimited`, `AiOffline`,
-  `AiProviderUnavailable`, `AiModelUnsupported`, `AiInvalidOutput`. No automatic retries: each call may cost money,
-  the consumer offers "try again". `AiRateLimited.dailyLimitResetsAt` (UTC) is set when the free models' daily limit
+  `AiProviderUnavailable`, `AiModelUnsupported`, `AiInvalidOutput` (with the last `answer`, its `problems`, `sends` and
+  `costUsd`). A request without a check is sent once (the scan, the parts, the stage set description); one with a
+  check gets at most one repair (below); beyond that no automatic retries: each call may cost money, the consumer
+  offers "try again". A failure of the repair send carries the first answer in `lastAnswer`.
+  `AiRateLimited.freeModelBusy` is set for a 429 on a `:free` model that is no daily limit (no `X-RateLimit-*`
+  headers, or a 429 inside a 200 body): the model's upstream is busy. `AiRateLimited.dailyLimitResetsAt` (UTC) is set when the free models' daily limit
   is used up (50 requests a day, 1,000 with at least 10 USD of credits bought): told by the 429's message or
   `X-RateLimit-*` headers (as headers or in `error.metadata.headers`), or, for a `:free` model's bare 429, by the
   key's `free_model_daily_requests` (`GET /key`), resetting at the next 00:00 UTC; the per-minute limit leaves it null.
 - `rateLimitMessage(l10n, failure, language)` and `dailyLimitMessage(l10n, resetsAt, language)`: the daily limit's
   message with its reset time in local time ("today at …" or the day) and the way out (a paid model in the AI
-  settings, or 10 USD of credits for 1,000 free requests a day); a short-term limit keeps "try again in a moment".
+  settings, or 10 USD of credits for 1,000 free requests a day); a busy free model reads "This free model is busy;
+  try again in a few minutes or use the paid model" (`AiProblem.freeModelBusy`, which leads to the AI settings); a
+  short-term limit keeps "try again in a moment".
 - `AiSettingsScreen` (connect by login or pasted key, then the consent; connection with label, limit and usage; the
   consent given on a date or not, give or withdraw it; the cost gate's switch, daily limit and today's spend; model per slot with prices; disconnect; opened from the app's
   settings hub behind the parent gate). The model picker's search is the shared `SearchField` (`lib/core/widgets`, an
-  "X" clears it; plan [library-polish](../plans/m4-single-library-polish.md)). The model picker lists the slot's recommended models first, in the order of
-  `"recommended"` in `assets/ai_access/models.json` (marked "Recommended", the default "Default"), then the other
-  fitting models cheapest first; beside each its price for a typical picture (sized like the AI scan: about 1,500
+  "X" clears it; plan [library-polish](../plans/m4-single-library-polish.md)). The model picker lists only the
+  measured models (plan provider-port; owner, 2026-12-20): the slot's default and recommended models of
+  `assets/ai_access/models.json`, in the order of `"recommended"` (marked "Recommended", the default "Default"), and
+  the model in use, so a choice never vanishes; a paid model not in `models.json` stays hidden. The switch "Show
+  unmeasured free models" (below the slots, behind the settings hub's parent gate, off; hidden for a definition with
+  `allowsFreeModels: false`) adds OpenRouter's other `:free` models that meet the slot's `SlotRequirements`, marked
+  "Unmeasured" under a warning (quality not checked; may be slow, busy or gone; the data policy checked by a text
+  probe only). Beside each model its price for a typical picture (sized like the AI scan: about 1,500
   tokens of instructions, one image, 2,000 output tokens; from OpenRouter's live model list), or "free, with a daily
   limit" for a model without a price. The bundled default for `vision` is `meta/muse-ember-1.1` at `minimal` (owner,
   2026-12-16, from the AI scan evaluation); recommended in this order: `meta/muse-ember-1.1:free` (shown only while
   OpenRouter's live list offers it; withdrawn on 2026-12-16), `meta/muse-ember-1.1`, `anthropic/claude-haiku-5.5` at
-  `medium`. A recommended model missing from the live list is left out. The `story` slot ("Stories" / "Geschichten",
-  "Writes and changes stories (text only)") lists models with structured outputs (images not needed) and prices them
+  `medium`. A recommended model missing from the live list is left out. What a slot needs is `SlotRequirements`
+  (`vision`: images; both: structured outputs or JSON mode, at least 32,000 tokens of context when the list names
+  it; no `:free` model where the definition allows none), used by the picker; the gateway checks all but the context
+  minimum (`sendable`), so a model a parent chose earlier with a smaller context keeps working, and the picker keeps
+  the model in use listed. The `story` slot ("Stories" / "Geschichten",
+  "Writes and changes stories (text only)") lists models (images not needed) and prices them
   per typical story (`typicalStoryRequest`: about 12,000 characters of instructions and input, 3,500 output tokens,
   the story spike's medians); its bundled default is `meta/muse-ember-1.1` at `low` (decided 2026-12-18 from the story
   spike), recommended `meta/muse-ember-1.1:free`, `meta/muse-ember-1.1`, `anthropic/claude-haiku-5.5`, all at `low`.
@@ -99,13 +129,26 @@ evaluation, owner 2026-12-16). Nothing about requests (prompts, images, results)
     read numbers and booleans as text and a single word as a one-word list, and keep objects and lists among the
     words as written. `numbersOf` checks a list of numbers. `drawings`' `FieldReader` adds boxes, points and
     `TagSet`s on top; `stories` uses it as it is.
-  - `AiProblem` (one value per `AiFailure`, `AiProblem.of`) for consumers whose domain failure types can't name
+  - `AiProblem` (one value per `AiFailure`, plus `freeModelBusy`; `AiProblem.of`) for consumers whose domain failure types can't name
     `AiFailure`; `aiProblemMessage(l10n, problem, language, dailyLimitResetsAt:)` and
     `aiProblemNeedsSettings(problem, dailyLimitResetsAt:)` give every consumer the same message and way out.
   - `aiTextLanguageOf(context)`: the language a model writes in, the app's (`de` or `en`, else `en`).
 - Providers `aiGatewayProvider`, `aiConnectionProvider` (tests override them) and `aiAccountConnectedProvider` (whether a key is stored, without the network; screens that offer the AI only with an account, plan one-tap-story).
 
-**Depends on:** no module; OpenRouter over HTTPS (`https://openrouter.ai/api/v1`).
+**Depends on:** no module; OpenRouter over HTTPS (`https://openrouter.ai/api/v1`), as the definition
+`openrouter-own`.
+
+**Provider port and definitions (plan provider-port, ADR-0027 decision 1, ADR-0016 amendment of 2026-12-24):** the
+gateway talks to an `AiProvider` port (`definition()`, `send(apiKey:, model:, request:, mode:)`, `keyStatus(apiKey)`,
+`models()`, `exchangeCode(code, verifier)`). A provider is data: `assets/ai_access/providers.json` (format
+`kritzel-theater.ai-providers`, version 1) lists definitions with `id`, `kind` (today only `openai-compatible`),
+`baseUrl` (https only), `keyEntry`, `providerFields` (sent as the request's `provider` object: `data_collection:
+deny`, `require_parameters: true`), `allowsFreeModels`, `reasoning` and `login` (`openrouter-pkce` or none). The
+reader keeps unknown fields and newer versions with a note (ADR-0026) and leaves out broken, non-https or duplicate
+entries with a note; an unknown kind is kept but not usable. `OpenAiCompatibleProvider` (`gateway/data`) is the one
+adapter for that kind; `ChosenProvider` builds it for the chosen definition (`ProviderSettings`, falling back to
+`openrouter-own`, also when the asset can't be read), and `aiProviderProvider` wires it. A new endpoint of the same
+kind (the own endpoint, Kritzel AI in plan 6) is a definition away.
 
 **Invariants:**
 - No AI request without the parent's current consent (today's `consentVersion`, given for the provider's base URL):
@@ -113,7 +156,10 @@ evaluation, owner 2026-12-16). Nothing about requests (prompts, images, results)
   consent: the key check and the public model list, without kids' data.
 - The gateway's order for `complete`: consent (`AiNoConsent`) → key (`AiNotConnected`) → limits (`ArgumentError`, a
   consumer bug: at most 4 images of at most 2 MB each, at most 22,000 characters of instructions and text parts; 20,000 until plan effects-round-2) →
-  the kid-safe preamble before the consumer's instructions in the system message
+  the slot's model, which must be `SlotRequirements.sendable` (images where needed, a structured or JSON answer) and be no `:free` model where the definition allows none
+  (`AiModelUnsupported`, nothing sent) → the output mode from the provider's model list (kept 30 minutes): a strict
+  JSON Schema where the model reports structured outputs, otherwise JSON mode with the schema in the instructions; a
+  model the list doesn't name gets the strict schema → the kid-safe preamble before the consumer's instructions in the system message
   (`domain/kid_safe_prompt.dart`) → the slot's model → the provider → the output check (`AiInvalidOutput`: one JSON
   object of at most 256 KiB; every string value loses its control characters except the newline; a string still
   longer than its field's stored limit fails the whole answer: nothing is cut, since a cut story line would be read
@@ -121,6 +167,17 @@ evaluation, owner 2026-12-16). Nothing about requests (prompts, images, results)
   longest text the consumer stores, in Unicode code points, the unit the stores cut by; a list's strings count for
   the list's field); a field without one may hold `defaultFieldLimit`, 4,000 (architecture review A3, ADR-0016's last
   amendment). `estimate` counts the preamble too.
+- The one send-check-repair loop (plan provider-port, D3 and E4): for a request with a `check`, an answer over the
+  output check or with a problem from the check gets **one** repair send (the consumer's `repair`, or the first
+  request with "Your answer", the problems and "Answer again"); an answer the gateway couldn't read gets the same
+  request once more. An answer with only problems that don't block is returned when its repair would be beyond the
+  limits, fails or comes back worse; two blocking answers end in `AiInvalidOutput` with the last answer (a repair
+  answer over the output check keeps the checked first answer, the repair's in `otherAnswer`); a failed repair send
+  rethrows its failure with the first answer, the sends and their cost. An unreadable first answer uses the one extra
+  send for the same request, so a resent answer that breaks a rule gets no further repair (at most two sends per
+  request, as the plan decided; the old writer allowed three). The cost gate
+  and today's spend count every send. The writer's and the translator's own loops are gone; only the writer's domain
+  repair (own lines lost) is its own extra send.
 - The kid-safe preamble (owner, 2026-12-15): describe only what is drawn; friendly, simple words; gentle and suitable
   for young children (a little fairy-tale suspense is fine; nothing gory, cruel or truly frightening, no mockery); no
   personal data; never identify real people. A parent-gated audience choice is an M4 task.
@@ -132,12 +189,16 @@ evaluation, owner 2026-12-16). Nothing about requests (prompts, images, results)
   consumer retries or shows the error.
 - An answer cut off at the token cap (`finish_reason: "length"`) is `AiInvalidOutput`, even when what came is valid
   JSON; reasoning models need a cap with room for their thinking.
-- Every OpenRouter chat request sets `provider: {data_collection: "deny", require_parameters: true}` and
-  `response_format` with a strict JSON Schema; a base URL other than OpenRouter's gets no `provider` field.
+- Every chat request carries the definition's `providerFields` as `provider` (for `openrouter-own`:
+  `{data_collection: "deny", require_parameters: true}`; on OpenRouter's host the adapter always sets both, whatever
+  the definition says, and a definition whose `providerFields` aren't an object is left out) and `response_format` with a strict JSON Schema, or
+  `json_object` in JSON mode; a definition without `providerFields` sends no `provider` field, and `reasoning` only
+  when the definition says `reasoning: true`.
 - The key lives only in secure storage; it is checked with `GET /key` before it is stored, and a failed check of a
   pasted key stores nothing. Disconnecting deletes it (the parent can also delete the key on OpenRouter's keys page).
-- Nothing about requests is logged (`test/architecture/no_logging_guard_test.dart`); only `ai_access/data` uses network
-  APIs, including the login's loopback server (`test/architecture/network_guard_test.dart`).
+- Nothing about requests is logged (`test/architecture/no_logging_guard_test.dart`); only `ai_access`'s parts' `data/`
+  folders (`ai_access/<part>/data`) use network APIs, including the login's loopback server
+  (`test/architecture/network_guard_test.dart`).
 - No knowledge of figures or stories: model slots are named by capability, not by consumer feature.
 - Consumers call the gateway only from their `data/` adapters behind their own domain ports.
 
@@ -151,20 +212,38 @@ exchanged); it gives up after 10 minutes or on Cancel. A declined login (no code
 while offline keeps the new key, shown as unchecked, so no orphan key is left on the parent's account).
 
 **Consent (ADR-0016 item 5, FIRST_DRAFT Q7):** one-time and versioned (`consentVersion = 1`; a new version asks
-every family again), stored with its date and the provider's base URL, so the own endpoint (batch "AI scan") asks
-again. Asked right after a successful login or paste in the AI settings, and by `ensureAiConsent` before a
+every family again), stored with its date and the provider definition's id, so another provider (the own endpoint,
+Kritzel AI) asks again. Asked right after a successful login or paste in the AI settings, and by `ensureAiConsent` before a
 consumer's first send. The dialog says in short points what is sent (the paper area of a photo the family chooses
 to scan and text such as names and tags, never the whole photo or recordings), to whom (OpenRouter and the provider
 it routes to; providers that store data or train on it are excluded by `data_collection: deny`), when (only when
 someone in the family starts it, never in the background), the cost (the parent's own account, up to the key's
 limit) and how to withdraw it. Withdrawing keeps the key; disconnecting keeps the consent.
 
-**Internal layout:** `domain/` request, result, failure, problem and estimate types, the consent, the kid-safe
-preamble, the request limits, the portable schema, the answer reader, the output check, the gateway policy
-(`PolicyGateway`) and the ports for key store, consent, model settings and provider; `data/` the hand-written `OpenRouterClient` (`http`; chat completions, `GET /key`,
-`GET /models`, `POST /auth/keys`), `PkceLogin`, `SecureKeyStore`, `ModelSettings`, `ConsentStore`; `presentation/` the
-settings screen, the model picker, the consent dialog, `ensureAiConsent`, `AiSendNotice`, the problem messages and the
-providers. Contract tests run the client against recorded responses in
+## Structure (level 2)
+Two enforced parts (plan [provider-port](../plans/m5-easy-ai-access-content-safety-1-provider-port.md), checked by
+`scripts/check_boundaries.py` along `parts.ai_access` in `architecture-rules.json`), each a folder with its own layers
+and an entry `<part>/<part>.dart`; other modules still use only `ai_access.dart`. Later plans of the batch "Easy AI
+access & content safety" add `safety` (below `gateway`), `kritzel_ai` (→ `gateway`) and `purchases`.
+
+```mermaid
+%% arch:level-2 ai_access
+flowchart LR
+  subgraph ai_access_["ai_access (level-1 block; public entry ai_access.dart)"]
+    gateway["gateway<br/>AiGateway, PolicyGateway, AiRequest, AiResult, AiFailure, consent, cost gate,<br/>provider port and definitions, OpenAiCompatibleProvider, connection, ensureAiSend, AiSendNotice"]
+    settings["settings<br/>AiSettingsScreen, model picker, the unmeasured free models' switch"]
+  end
+  settings -- "connection, consent, cost gate, models, slots" --> gateway
+```
+
+**Internal layout:** `gateway/domain/` request, result, failure, problem and estimate types, the provider
+definitions and their reader, `SlotRequirements`, the consent, the kid-safe preamble, the request limits, the portable
+schema, the answer reader, the output check, the gateway policy (`PolicyGateway`) and the ports for key store,
+consent, model settings and provider; `gateway/data/` the hand-written `OpenAiCompatibleProvider` (`http`; chat
+completions, `GET /key`, `GET /models`, `POST /auth/keys`), `ProviderSettings` and `ChosenProvider`, `PkceLogin`,
+`SecureKeyStore`, `ModelSettings`, `ConsentStore`; `gateway/presentation/` the consent dialog, `ensureAiConsent`,
+`AiSendNotice`, the problem messages and the providers; `settings/presentation/` the settings screen, the model
+picker and the free models' switch. Contract tests run the adapter against recorded responses in
 `test/fixtures/openrouter/` (written from OpenRouter's API reference, no keys or prompts).
 
 Level 1 and the dependency rules: [architecture §5](../architecture/architecture.md#5-building-block-view).

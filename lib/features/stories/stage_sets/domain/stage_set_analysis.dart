@@ -124,6 +124,9 @@ enum StageSetAnalysisProblem {
   invalidKey,
   noCredit,
   rateLimited,
+
+  /// A free model's provider is busy (plan provider-port).
+  freeModelBusy,
   offline,
   providerUnavailable,
   modelUnsupported,

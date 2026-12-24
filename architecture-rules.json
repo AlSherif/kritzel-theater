@@ -17,6 +17,10 @@
     "editor": ["theater", "stories", "drawings", "audio", "resources"]
   },
   "parts": {
+    "ai_access": {
+      "gateway": [],
+      "settings": ["gateway"]
+    },
     "drawings": {
       "library": [],
       "rendering": ["library"],
@@ -50,6 +54,7 @@
     }
   },
   "partDiagrams": {
+    "ai_access": "docs/modules/ai_access.md",
     "audio": "docs/modules/audio.md",
     "drawings": "docs/modules/drawings.md",
     "stories": "docs/modules/stories.md",

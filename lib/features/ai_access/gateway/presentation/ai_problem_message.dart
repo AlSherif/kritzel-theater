@@ -21,6 +21,7 @@ String aiProblemMessage(
           final resets? => dailyLimitMessage(l10n, resets, language),
           null => l10n.aiErrorRateLimited,
         },
+      AiProblem.freeModelBusy => l10n.aiErrorFreeModelBusy,
       AiProblem.offline => l10n.aiErrorOffline,
       AiProblem.providerUnavailable => l10n.aiErrorProvider,
       AiProblem.modelUnsupported => l10n.aiScanErrorModel,
@@ -28,14 +29,15 @@ String aiProblemMessage(
     };
 
 /// Whether the way out of [problem] is in the AI settings (connect, another key or model, or a
-/// paid model when the free models' daily limit is used up).
+/// paid model when the free models' daily limit is used up or a free model is busy).
 bool aiProblemNeedsSettings(AiProblem problem,
         {DateTime? dailyLimitResetsAt}) =>
     switch (problem) {
       AiProblem.notConnected ||
       AiProblem.invalidKey ||
       AiProblem.noCredit ||
-      AiProblem.modelUnsupported =>
+      AiProblem.modelUnsupported ||
+      AiProblem.freeModelBusy =>
         true,
       AiProblem.rateLimited => dailyLimitResetsAt != null,
       _ => false,

@@ -29,6 +29,7 @@ import 'package:kritzel_theater/features/stories/writing/writing.dart';
 import 'fake_script_author.dart';
 import 'writing_fixtures.dart';
 import 'look_vocabulary_fixture.dart';
+import '../../ai_access/support.dart' show ScriptedGateway;
 
 Figure _figure(String id, String drawing, DefaultRole role, String? name) =>
     Figure(
@@ -523,23 +524,21 @@ void main() {
 }
 
 /// The gateway answering every send with the recorded staged answer.
-final class _StagedGateway implements AiGateway {
-  final texts = <String>[];
-
-  @override
-  Future<AiResult> complete(AiRequest request) async {
-    texts.add(request.parts.whereType<AiText>().map((t) => t.text).join());
-    return AiResult(
-        json: jsonDecode(File('test/fixtures/stories/llm/write_staged.json')
-            .readAsStringSync()) as Map<String, Object?>,
-        model: 'anthropic/claude-haiku-5.5',
-        usage: const AiUsage(
-            inputTokens: 6000, outputTokens: 4000, costUsd: 0.003));
+/// The real gateway with its one loop (plan provider-port), answering every send with the
+/// recorded staged answer.
+final class _StagedGateway extends ScriptedGateway {
+  _StagedGateway()
+      : super(const [], costUsd: 0.003, model: 'anthropic/claude-haiku-5.5') {
+    provider.answer = jsonDecode(
+        File('test/fixtures/stories/llm/write_staged.json')
+            .readAsStringSync()) as Map<String, Object?>;
   }
 
-  @override
-  Future<CostEstimate?> estimate(AiRequest request) async =>
-      const CostEstimate(minUsd: 0.001, maxUsd: 0.004);
+  /// The text of every request sent.
+  List<String> get texts => [
+        for (final request in requests)
+          request.parts.whereType<AiText>().map((t) => t.text).join(),
+      ];
 }
 
 /// Records what it is asked to record; [throwing] throws at once, [failing] fails the future.

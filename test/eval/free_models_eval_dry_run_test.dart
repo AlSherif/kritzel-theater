@@ -8,7 +8,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:kritzel_theater/features/ai_access/domain/request_limits.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/request_limits.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/data/ai/parts_request.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/data/ai/scan_request.dart';
 

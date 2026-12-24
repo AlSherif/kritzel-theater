@@ -248,11 +248,13 @@ final class AnalysisNoCredit extends AnalysisFailure {
 }
 
 /// Too many requests: try again later; with [dailyLimitResetsAt], the free models' daily limit
-/// is used up until then (UTC).
+/// is used up until then (UTC); with [freeModelBusy], a free model's provider is busy.
 final class AnalysisRateLimited extends AnalysisFailure {
-  const AnalysisRateLimited({this.dailyLimitResetsAt});
+  const AnalysisRateLimited(
+      {this.dailyLimitResetsAt, this.freeModelBusy = false});
 
   final DateTime? dailyLimitResetsAt;
+  final bool freeModelBusy;
 }
 
 /// No network.

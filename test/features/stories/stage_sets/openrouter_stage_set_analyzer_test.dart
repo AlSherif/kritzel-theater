@@ -205,6 +205,10 @@ void main() {
           AiRateLimited(dailyLimitResetsAt: reset),
           StageSetAnalysisProblem.rateLimited
         ),
+        (
+          const AiRateLimited(freeModelBusy: true),
+          StageSetAnalysisProblem.freeModelBusy
+        ),
         (const AiOffline(), StageSetAnalysisProblem.offline),
         (
           const AiProviderUnavailable(),

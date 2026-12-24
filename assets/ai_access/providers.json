@@ -1,0 +1,19 @@
+{
+  "format": "kritzel-theater.ai-providers",
+  "version": 1,
+  "providers": [
+    {
+      "id": "openrouter-own",
+      "kind": "openai-compatible",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "keyEntry": "ai_access.openrouter_key",
+      "providerFields": {
+        "data_collection": "deny",
+        "require_parameters": true
+      },
+      "allowsFreeModels": true,
+      "reasoning": true,
+      "login": "openrouter-pkce"
+    }
+  ]
+}

@@ -21,6 +21,7 @@ AiProblem? _aiProblemOf(StageSetAnalysisProblem problem) => switch (problem) {
       StageSetAnalysisProblem.invalidKey => AiProblem.invalidKey,
       StageSetAnalysisProblem.noCredit => AiProblem.noCredit,
       StageSetAnalysisProblem.rateLimited => AiProblem.rateLimited,
+      StageSetAnalysisProblem.freeModelBusy => AiProblem.freeModelBusy,
       StageSetAnalysisProblem.offline => AiProblem.offline,
       StageSetAnalysisProblem.providerUnavailable =>
         AiProblem.providerUnavailable,

@@ -6,11 +6,11 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:kritzel_theater/features/ai_access/data/open_router_client.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_failure.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_ports.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_request.dart';
-import 'package:kritzel_theater/features/ai_access/domain/policy_gateway.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/data/open_ai_compatible_provider.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_failure.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_ports.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_request.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/policy_gateway.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/data/ai/figure_assessment_request.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/data/ai/scan_request.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/data/ai/scan_response.dart';
@@ -47,7 +47,7 @@ void main() {
       consent: const _Consent(),
       keys: _Key(key),
       models: _Model(appModel.id),
-      provider: OpenRouterClient(
+      provider: OpenAiCompatibleProvider(
           http: client, reasoningEffort: (_, __) async => appModel.effort),
     );
 

@@ -1,0 +1,135 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../domain/ai_model.dart';
+import '../domain/ai_ports.dart';
+import '../domain/ai_provider_definition.dart';
+import '../domain/ai_request.dart';
+import '../domain/ai_result.dart';
+
+/// The provider definitions (`assets/ai_access/providers.json`, plan provider-port) and the
+/// chosen one (`shared_preferences`, `ai_access.provider`, absent = [openRouterOwnId]). A file
+/// that can't be read leaves the built-in [AiProviderDefinition.openRouterOwn]; a chosen id the
+/// file doesn't hold, or holds with a kind no adapter speaks, leaves the default.
+final class ProviderSettings {
+  ProviderSettings({
+    Future<SharedPreferences> Function()? store,
+    Future<String> Function()? source,
+  })  : _store = store ?? SharedPreferences.getInstance,
+        _source = source ?? _bundled;
+
+  final Future<SharedPreferences> Function() _store;
+  final Future<String> Function() _source;
+  Future<AiProviderCatalog>? _catalog;
+
+  static const asset = 'assets/ai_access/providers.json';
+  static const _key = 'ai_access.provider';
+
+  static Future<String> _bundled() => rootBundle.loadString(asset);
+
+  /// The definitions file read once; when it can't be read, the built-in definition with a note.
+  Future<AiProviderCatalog> catalog() => _catalog ??= () async {
+        try {
+          return readProviderCatalog(await _source());
+        } on Object catch (error) {
+          return AiProviderCatalog([AiProviderDefinition.openRouterOwn],
+              notes: ['$asset not read ($error): the built-in definition']);
+        }
+      }();
+
+  /// The chosen provider's id.
+  Future<String> chosenId() async {
+    try {
+      return (await _store()).getString(_key) ?? openRouterOwnId;
+    } on Object {
+      return openRouterOwnId;
+    }
+  }
+
+  /// Stores [id] as the chosen provider; null goes back to the default.
+  Future<void> choose(String? id) async {
+    final store = await _store();
+    if (id == null || id == openRouterOwnId) {
+      await store.remove(_key);
+    } else {
+      await store.setString(_key, id);
+    }
+  }
+
+  /// The id of the definition requests go to now, the same as `current().id`; for the default
+  /// without reading the definitions (whichever definition of it counts, the file's or the
+  /// built-in one, it has that id).
+  Future<String> currentId() async {
+    final chosen = await chosenId();
+    if (chosen == openRouterOwnId) return chosen;
+    return (await current()).id;
+  }
+
+  /// The definition requests go to now.
+  Future<AiProviderDefinition> current() async {
+    final catalog = await this.catalog();
+    final chosen = catalog.byId(await chosenId());
+    if (chosen != null && chosen.usable) return chosen;
+    final fallback = catalog.byId(openRouterOwnId);
+    return fallback != null && fallback.usable
+        ? fallback
+        : AiProviderDefinition.openRouterOwn;
+  }
+}
+
+/// The provider requests go to, as the gateway sees it: the adapter [build] makes for the
+/// definition [definitionOf] names, made on first use (the definitions are read from an asset)
+/// and made anew when the definition changes ([release] lets go of the one it replaces).
+final class ChosenProvider implements AiProvider {
+  ChosenProvider(this._definitionOf, this._build, {this.release});
+
+  final Future<AiProviderDefinition> Function() _definitionOf;
+  final AiProvider Function(AiProviderDefinition definition) _build;
+
+  /// Lets go of an adapter that is no longer used (closes its HTTP client).
+  final void Function(AiProvider adapter)? release;
+  AiProviderDefinition? _builtFor;
+  AiProvider? _adapter;
+
+  Future<AiProvider> _current() async {
+    final definition = await _definitionOf();
+    final adapter = _adapter;
+    if (adapter != null && identical(_builtFor, definition)) return adapter;
+    if (adapter != null) release?.call(adapter);
+    _builtFor = definition;
+    return _adapter = _build(definition);
+  }
+
+  /// Lets go of the current adapter.
+  void close() {
+    final adapter = _adapter;
+    _adapter = null;
+    _builtFor = null;
+    if (adapter != null) release?.call(adapter);
+  }
+
+  @override
+  Future<AiProviderDefinition> definition() => _definitionOf();
+
+  @override
+  Future<AiResult> send(
+          {required String apiKey,
+          required String model,
+          required AiRequest request,
+          AiOutputMode mode = AiOutputMode.strictSchema}) async =>
+      (await _current())
+          .send(apiKey: apiKey, model: model, request: request, mode: mode);
+
+  @override
+  Future<KeyInfo> keyStatus(String apiKey) async =>
+      (await _current()).keyStatus(apiKey);
+
+  @override
+  Future<List<AiModelInfo>> models() async => (await _current()).models();
+
+  @override
+  Future<String> exchangeCode(String code, String verifier) async =>
+      (await _current()).exchangeCode(code, verifier);
+}

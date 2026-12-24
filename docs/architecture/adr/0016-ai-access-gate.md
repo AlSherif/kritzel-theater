@@ -138,3 +138,26 @@ send (the scans' estimates plus the writer's three sends at its largest request,
 figures don't exist yet), and the parent is asked when any of the slots' models is paid and the sum passes the daily
 limit. `aiAccountConnectedProvider` says whether a key is stored (no network), for the screens that only offer the AI
 when an account exists.
+
+## Amendment: the provider port, one repair in the gateway, the output mode (2026-12-24, plan [provider-port](../../plans/m5-easy-ai-access-content-safety-1-provider-port.md), architecture reviews D3 and E4, ADR-0027 decision 1)
+- **Provider port, definitions as data.** The gateway talks to an `AiProvider` port (`definition`, `send`,
+  `keyStatus`, `models`, `exchangeCode`); a provider is a definition in `assets/ai_access/providers.json` (id, kind,
+  https base URL, key entry, the `provider` fields every request carries, whether free models are allowed, reasoning,
+  login), read robustly (ADR-0026). Today's OpenRouter connection is the first definition, `openrouter-own`, served by
+  the one adapter `OpenAiCompatibleProvider`; the consent is stored with the definition's id (a consent stored with
+  OpenRouter's base URL is migrated, so no family is asked again). `ai_access` gets two enforced parts, `gateway` and
+  `settings`.
+- **One send-check-repair loop.** A consumer passes its pure answer check (and, if it wants its own wording, its repair
+  request) with the request; the gateway runs it after the output check and sends **one** repair (for an answer it
+  couldn't read, the request once more). `estimate` counts the repair send, the cost gate and today's spend count
+  every send, and a second failure ends in `AiInvalidOutput` with the last answer kept. A problem that doesn't block
+  (a hint) keeps its answer when the repair can't be sent, fails or comes back worse. This replaces the "no automatic
+  retries" of the first decision for checked requests only: the scan, the parts and the stage set description send
+  once, as before. The writer's and the translator's own loops are gone; the writer keeps its domain repair (own
+  lines lost), so its one tap still sends at most three requests (the amendment of 2026-12-19 stands).
+- **The output mode per model.** A strict JSON Schema where the provider's model list reports structured outputs,
+  otherwise JSON mode with the schema in the instructions; what a slot needs (`SlotRequirements`: images, structured
+  or JSON output, the context) is decided in one place for the gateway and the model picker.
+- **Free models.** A 429 on a `:free` model that is no daily limit reads "This free model is busy" with the way out;
+  the picker offers only measured models unless a parent switches on the unmeasured free ones (owner, 2026-12-20); a
+  definition with `allowsFreeModels: false` never lists or sends them (Kritzel AI, plan 6).

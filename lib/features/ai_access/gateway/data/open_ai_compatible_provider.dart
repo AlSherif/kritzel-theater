@@ -9,59 +9,84 @@ import 'package:http/http.dart' as http;
 import '../domain/ai_failure.dart';
 import '../domain/ai_model.dart';
 import '../domain/ai_ports.dart';
+import '../domain/ai_provider_definition.dart';
 import '../domain/ai_request.dart';
 import '../domain/ai_result.dart';
 
-/// OpenRouter's API.
-final openRouterBaseUrl = Uri.parse('https://openrouter.ai/api/v1');
+/// OpenRouter's API, the base URL of the built-in definition.
+final openRouterBaseUrl = AiProviderDefinition.openRouterOwn.baseUrl;
 
-/// The hand-written client for OpenRouter and other OpenAI-compatible endpoints (ADR-0005,
-/// ADR-0016 item 2): chat completions with a strict JSON Schema, the key check, the model list and
-/// OpenRouter's PKCE code exchange. Every OpenRouter chat request carries
-/// `provider: {data_collection: "deny", require_parameters: true}`; another base URL gets no
-/// `provider` field. No retries; nothing about a request is logged or kept.
-final class OpenRouterClient implements AiProvider {
-  OpenRouterClient({
+/// The hand-written adapter for OpenAI-compatible providers (ADR-0005, ADR-0016 item 2,
+/// ADR-0027 decision 1), built from an [AiProviderDefinition] (today OpenRouter with the
+/// family's own key): chat completions with a strict JSON Schema or in JSON mode, the key check,
+/// the model list and OpenRouter's PKCE code exchange. A definition's `providerFields` go out as
+/// the request's `provider` object (OpenRouter's `{data_collection: "deny",
+/// require_parameters: true}`); a definition without them sends no `provider` field. No
+/// retries; nothing about a request is logged or kept.
+final class OpenAiCompatibleProvider implements AiProvider {
+  OpenAiCompatibleProvider({
     required http.Client http,
-    Uri? baseUrl,
+    AiProviderDefinition? definition,
     this.completionTimeout = const Duration(seconds: 120),
     this.shortTimeout = const Duration(seconds: 20),
     this.reasoningEffort,
     DateTime Function()? clock,
   })  : _http = http,
         _clock = clock ?? DateTime.now,
-        baseUrl = baseUrl ?? openRouterBaseUrl;
+        defined = definition ?? AiProviderDefinition.openRouterOwn;
 
-  /// The client for OpenRouter on this device (its own `http` client).
-  factory OpenRouterClient.onDevice(
+  /// The adapter for [definition] on this device (its own `http` client).
+  factory OpenAiCompatibleProvider.onDevice(AiProviderDefinition definition,
           {Future<String?> Function(AiModelSlot slot, String model)?
               reasoningEffort}) =>
-      OpenRouterClient(http: http.Client(), reasoningEffort: reasoningEffort);
+      OpenAiCompatibleProvider(
+          http: http.Client(),
+          definition: definition,
+          reasoningEffort: reasoningEffort);
 
   final http.Client _http;
   final DateTime Function() _clock;
-  final Uri baseUrl;
+
+  /// The definition it speaks to.
+  final AiProviderDefinition defined;
   final Duration completionTimeout;
   final Duration shortTimeout;
 
   /// The reasoning effort for a model in a slot (from `assets/ai_access/models.json`), sent as
-  /// OpenRouter's `reasoning: {effort: …}`; null or no answer sends none.
+  /// OpenRouter's `reasoning: {effort: …}` when the definition takes it; null or no answer sends
+  /// none.
   final Future<String?> Function(AiModelSlot slot, String model)?
       reasoningEffort;
+
+  /// The provider's base URL.
+  Uri get baseUrl => defined.baseUrl;
+
+  @override
+  Future<AiProviderDefinition> definition() async => defined;
 
   /// Closes the underlying HTTP client.
   void close() => _http.close();
 
-  /// Whether [baseUrl] is OpenRouter (which gets the OpenRouter-only fields).
-  bool get isOpenRouter => baseUrl.host == openRouterBaseUrl.host;
-
   Uri _endpoint(String path) => baseUrl.replace(
       path: '${baseUrl.path.replaceAll(RegExp(r'/+$'), '')}/$path');
 
-  /// The chat-completions body for [request] on [model], with [effort] as OpenRouter's
-  /// reasoning effort when given.
+  /// The `provider` object every request carries: the definition's fields, and on OpenRouter's
+  /// host always `data_collection: deny` and `require_parameters: true`, whatever the
+  /// definition says (the kids' privacy rule is code, not data; review of plan provider-port).
+  Map<String, Object?> get _providerFields => baseUrl.host == _openRouterHost
+      ? {
+          ...defined.providerFields,
+          'data_collection': 'deny',
+          'require_parameters': true,
+        }
+      : defined.providerFields;
+
+  static const _openRouterHost = 'openrouter.ai';
+
+  /// The chat-completions body for [request] on [model] in [mode], with [effort] as
+  /// OpenRouter's reasoning effort when given and the definition takes it.
   Map<String, Object?> chatBody(String model, AiRequest request,
-          {String? effort}) =>
+          {String? effort, AiOutputMode mode = AiOutputMode.strictSchema}) =>
       {
         'model': model,
         'messages': [
@@ -82,47 +107,61 @@ final class OpenRouterClient implements AiProvider {
             ],
           },
         ],
-        'response_format': {
-          'type': 'json_schema',
-          'json_schema': {
-            'name': request.schemaName,
-            'strict': true,
-            'schema': request.jsonSchema,
-          },
+        'response_format': switch (mode) {
+          AiOutputMode.strictSchema => {
+              'type': 'json_schema',
+              'json_schema': {
+                'name': request.schemaName,
+                'strict': true,
+                'schema': request.jsonSchema,
+              },
+            },
+          AiOutputMode.jsonObject => {'type': 'json_object'},
         },
         'max_tokens': request.maxOutputTokens,
-        if (isOpenRouter && effort != null) 'reasoning': {'effort': effort},
-        if (isOpenRouter)
-          'provider': {'data_collection': 'deny', 'require_parameters': true},
+        if (defined.reasoning && effort != null)
+          'reasoning': {'effort': effort},
+        if (_providerFields case final fields when fields.isNotEmpty)
+          'provider': fields,
       };
 
   @override
-  Future<AiResult> complete(
+  Future<AiResult> send(
       {required String apiKey,
       required String model,
-      required AiRequest request}) async {
+      required AiRequest request,
+      AiOutputMode mode = AiOutputMode.strictSchema}) async {
     final effort = await reasoningEffort?.call(request.slot, model);
-    final Map<String, Object?> body;
+    final free = model.endsWith(':free');
     try {
-      body = await _send(
+      final body = await _send(
         () => _http.post(_endpoint('chat/completions'),
             headers: _headers(apiKey),
-            body: jsonEncode(chatBody(model, request, effort: effort))),
+            body: jsonEncode(
+                chatBody(model, request, effort: effort, mode: mode))),
         completionTimeout,
-        freeModel: model.endsWith(':free'),
+        freeModel: free,
       );
+      return _answerOf(body, model, freeModel: free);
     } on AiRateLimited catch (failure) {
-      if (failure.dailyLimitResetsAt != null || !model.endsWith(':free')) {
-        rethrow;
-      }
+      if (!free || !failure.freeModelBusy) rethrow;
+      // A free model's 429 from upstream (no daily limit, no rate-limit headers): the key's free
+      // requests of the day tell the daily limit; otherwise the model's upstream provider is
+      // busy (Decision 5).
       throw await _freeDailyLimit(apiKey) ?? failure;
     }
-    _throwIfError(body);
+  }
+
+  AiResult _answerOf(Map<String, Object?> body, String model,
+      {required bool freeModel}) {
+    _throwIfError(body, freeModel: freeModel);
     final choices = body['choices'];
     if (choices is! List || choices.isEmpty) throw const AiInvalidOutput();
     final choice = choices.first;
     if (choice is! Map) throw const AiInvalidOutput();
-    if (choice['error'] is Map) _throwIfError({'error': choice['error']});
+    if (choice['error'] is Map) {
+      _throwIfError({'error': choice['error']}, freeModel: freeModel);
+    }
     // An answer cut off at the token cap is never read as an answer, even if what came is
     // valid JSON (plan ai-scan-contract, 2026-12-15).
     if (choice['finish_reason'] == 'length') throw const AiInvalidOutput();
@@ -149,7 +188,7 @@ final class OpenRouterClient implements AiProvider {
   }
 
   @override
-  Future<KeyInfo> checkKey(String apiKey) async {
+  Future<KeyInfo> keyStatus(String apiKey) async {
     final body = await _send(
         () => _http.get(_endpoint('key'), headers: _headers(apiKey)),
         shortTimeout);
@@ -180,8 +219,11 @@ final class OpenRouterClient implements AiProvider {
   }
 
   /// Exchanges an OpenRouter login [code] with its PKCE [verifier] for a new key. Throws
-  /// [AiInvalidKey] when OpenRouter refuses the code (400, 403, 405), or another [AiFailure].
+  /// [AiInvalidKey] when OpenRouter refuses the code (400, 403, 405), [AiModelUnsupported] for a
+  /// definition without that login, or another [AiFailure].
+  @override
   Future<String> exchangeCode(String code, String verifier) async {
+    if (defined.login != openRouterPkceLogin) throw const AiModelUnsupported();
     final body = await _send(
       () => _http.post(_endpoint('auth/keys'),
           headers: const {'Content-Type': 'application/json'},
@@ -247,7 +289,8 @@ final class OpenRouterClient implements AiProvider {
   /// A 429: the free models' daily limit when OpenRouter says so (the message names the day, or
   /// the `X-RateLimit-*` headers, sent as headers or in `error.metadata.headers`, show a used-up
   /// limit of at least 50 requests or a reset more than ten minutes away; the per-minute limit
-  /// is 20), otherwise a short-term limit. OpenRouter's limits page (2026-12-16): the reset in
+  /// is 20), a short-term limit when the headers show another limit, and otherwise, without any
+  /// rate-limit header, the model's upstream provider (`freeModelBusy`, plan provider-port). OpenRouter's limits page (2026-12-16): the reset in
   /// milliseconds since the epoch; the daily count resets at 00:00 UTC.
   AiRateLimited _rateLimit(
       String message, Map<String, String> headers, Object? error) {
@@ -280,7 +323,11 @@ final class OpenRouterClient implements AiProvider {
             .hasMatch(message) ||
         (remaining == 0 && limit != null && limit >= 50) ||
         (reset != null && reset.isAfter(now.add(const Duration(minutes: 10))));
-    if (!daily) return const AiRateLimited();
+    if (!daily) {
+      return AiRateLimited(
+          freeModelBusy:
+              limit == null && remaining == null && resetRaw == null);
+    }
     return AiRateLimited(
         dailyLimitResetsAt: reset != null && reset.isAfter(now)
             ? reset
@@ -308,13 +355,17 @@ final class OpenRouterClient implements AiProvider {
     }
   }
 
-  /// OpenRouter reports errors during generation with status 200 and an `error` object.
-  void _throwIfError(Map<String, Object?> body) {
+  /// OpenRouter reports errors during generation with status 200 and an `error` object; a 429
+  /// there comes from the model's upstream provider (for a [freeModel]: `freeModelBusy`).
+  void _throwIfError(Map<String, Object?> body, {bool freeModel = false}) {
     final error = body['error'];
     if (error is! Map) return;
     final code = _int(error['code']);
     final message =
         error['message'] is String ? error['message'] as String : '';
+    if (code == 429 && freeModel) {
+      throw const AiRateLimited(freeModelBusy: true);
+    }
     throw _failureFor(code == 0 ? 502 : code, message);
   }
 
@@ -366,6 +417,10 @@ final class OpenRouterClient implements AiProvider {
       structuredOutputs: parameters is List &&
           parameters.contains('structured_outputs') &&
           parameters.contains('response_format'),
+      jsonMode: parameters is List && parameters.contains('response_format'),
+      contextTokens: entry['context_length'] is num
+          ? (entry['context_length'] as num).toInt()
+          : null,
       promptUsdPerToken: prompt,
       completionUsdPerToken: completion,
       imageUsdPerImage: _price(pricing['image']),

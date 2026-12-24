@@ -11,7 +11,7 @@
 /// store, the model settings and the consent check stay private. See docs/modules/ai_access.md.
 library;
 
-export 'domain/ai_failure.dart'
+export 'gateway/domain/ai_failure.dart'
     show
         AiFailure,
         AiInvalidKey,
@@ -23,19 +23,30 @@ export 'domain/ai_failure.dart'
         AiOffline,
         AiProviderUnavailable,
         AiRateLimited;
-export 'domain/ai_ports.dart' show AiGateway;
-export 'domain/ai_problem.dart' show AiProblem;
-export 'domain/answer_reader.dart' show AnswerReader, numbersOf;
-export 'domain/portable_schema.dart' show checkPortableSchema, PortableSchema;
-export 'domain/ai_request.dart'
-    show AiImage, AiModelSlot, AiPart, AiRequest, AiText;
-export 'domain/ai_result.dart' show AiResult, AiUsage, CostEstimate;
-export 'presentation/ai_limit_message.dart'
+export 'gateway/domain/ai_ports.dart' show AiGateway;
+export 'gateway/domain/ai_problem.dart' show AiProblem;
+export 'gateway/domain/answer_reader.dart' show AnswerReader, numbersOf;
+export 'gateway/domain/portable_schema.dart'
+    show checkPortableSchema, PortableSchema;
+export 'gateway/domain/ai_request.dart'
+    show
+        AiImage,
+        AiModelSlot,
+        AiPart,
+        AiRequest,
+        AiText,
+        AnswerCheck,
+        AnswerVerdict,
+        RepairRequest;
+export 'gateway/domain/ai_result.dart'
+    show AiRepair, AiResult, AiUsage, CostEstimate;
+export 'gateway/presentation/ai_limit_message.dart'
     show dailyLimitMessage, rateLimitMessage;
-export 'presentation/ai_problem_message.dart'
+export 'gateway/presentation/ai_problem_message.dart'
     show aiProblemMessage, aiProblemNeedsSettings, aiTextLanguageOf;
-export 'presentation/ai_providers.dart'
+export 'gateway/presentation/ai_providers.dart'
     show aiAccountConnectedProvider, aiConnectionProvider, aiGatewayProvider;
-export 'presentation/ai_send_notice.dart' show AiSendNotice;
-export 'presentation/ai_settings_screen.dart' show AiSettingsScreen;
-export 'presentation/ensure_ai_consent.dart' show ensureAiConsent, ensureAiSend;
+export 'gateway/presentation/ai_send_notice.dart' show AiSendNotice;
+export 'settings/presentation/ai_settings_screen.dart' show AiSettingsScreen;
+export 'gateway/presentation/ensure_ai_consent.dart'
+    show ensureAiConsent, ensureAiSend;

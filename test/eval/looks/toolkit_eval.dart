@@ -3,11 +3,11 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:kritzel_theater/features/ai_access/data/open_router_client.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_failure.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_ports.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_request.dart';
-import 'package:kritzel_theater/features/ai_access/domain/policy_gateway.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/data/open_ai_compatible_provider.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_failure.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_ports.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_request.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/policy_gateway.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/scene_time.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/toolkit.dart';
 import 'package:kritzel_theater/features/theater/looks/data/look_codec.dart'
@@ -651,7 +651,7 @@ Future<List<ToolkitRun>> runToolkitEvaluation(ToolkitEvalConfig config,
       consent: const _Consent(),
       keys: _Key(config.apiKey),
       models: _Model(m.id),
-      provider: OpenRouterClient(
+      provider: OpenAiCompatibleProvider(
           http: client, reasoningEffort: (_, __) async => m.effort),
     );
     final run = ToolkitRun(m.id, config.round);

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // "Translate this story" (plan versions-and-translation, T3): the translator's adapter on a
-// fake gateway with recorded answers (`test/fixtures/stories/llm/translate_*.json`, written by
+// gateway (its one loop) with recorded answers (`test/fixtures/stories/llm/translate_*.json`, written by
 // hand for the meadow story below: no child's story in them) — one send for a complete
 // answer, a repair round for a missing id or a too long text, then the failure; failures one to
-// one; three sends in the estimate; and the use case that stores a new story based on the
+// one; the gateway's repair in the estimate (plan provider-port); and the use case that stores a new story based on the
 // original, in the other language, without recordings.
 
 import 'dart:convert';
@@ -12,7 +12,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
-import 'package:kritzel_theater/features/ai_access/domain/request_limits.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/library/library.dart';
 import 'package:kritzel_theater/features/stories/script/script.dart';
@@ -24,36 +23,17 @@ import 'package:kritzel_theater/features/stories/writing/data/openrouter_story_t
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
 
 import '../../editor/editor_fakes.dart';
+import '../../ai_access/support.dart' show ScriptedGateway;
 
 Map<String, Object?> _answer(String name) =>
     jsonDecode(File('test/fixtures/stories/llm/$name.json').readAsStringSync())
         as Map<String, Object?>;
 
 /// Answers in turn: a map is returned, an [AiFailure] thrown.
-final class _FakeGateway implements AiGateway {
-  _FakeGateway(this.answers);
-
-  final List<Object> answers;
-  final requests = <AiRequest>[];
-
-  @override
-  Future<AiResult> complete(AiRequest request) async {
-    checkRequestLimits(request);
-    requests.add(request);
-    final next = answers.removeAt(0);
-    if (next is AiFailure) throw next;
-    return AiResult(
-        json: next as Map<String, Object?>,
-        model: 'meta/muse-ember-1.1',
-        usage: const AiUsage(
-            inputTokens: 800, outputTokens: 400, costUsd: 0.0005));
-  }
-
-  @override
-  Future<CostEstimate?> estimate(AiRequest request) async {
-    checkRequestLimits(request);
-    return const CostEstimate(minUsd: 0.0002, maxUsd: 0.001);
-  }
+/// The real gateway with its one loop (plan provider-port, D3), answering in turn.
+final class _FakeGateway extends ScriptedGateway {
+  _FakeGateway(super.answers)
+      : super(costUsd: 0.0005, model: 'meta/muse-ember-1.1');
 }
 
 String _text(AiRequest request) =>
@@ -210,6 +190,10 @@ void main() {
       for (final (failure, problem) in [
         (const AiNoCredit(), AuthorAiProblem.noCredit),
         (const AiOffline(), AuthorAiProblem.offline),
+        (
+          const AiRateLimited(freeModelBusy: true),
+          AuthorAiProblem.freeModelBusy
+        ),
         (const AiNoConsent(), AuthorAiProblem.noConsent),
       ]) {
         final gateway = _FakeGateway([failure]);
@@ -228,12 +212,13 @@ void main() {
       expect(error.sends, 2);
     });
 
-    test('the estimate counts three sends; too long a story sends nothing',
-        () async {
+    test(
+        'the estimate counts the repair (two sends of 8,000 output tokens at '
+        '1e-7 USD); too long a story sends nothing', () async {
       final gateway = _FakeGateway([]);
       final translator = OpenRouterStoryTranslator(gateway);
       expect(await translator.estimateCostUsd(texts, 'T', from: 'de', to: 'en'),
-          closeTo(0.003, 1e-12));
+          closeTo(0.0016, 1e-12));
       final huge = [
         for (var i = 0; i < 12; i++)
           ScriptText('s0.t$i', ScriptTextKind.line, 'x' * 1990),
@@ -367,7 +352,7 @@ void main() {
 
     test('the estimate asks the translator for the story\'s texts', () async {
       final translate = translateWith([]);
-      expect(await translate.estimate(meadowStory()), closeTo(0.003, 1e-12));
+      expect(await translate.estimate(meadowStory()), closeTo(0.0016, 1e-12));
     });
   });
 

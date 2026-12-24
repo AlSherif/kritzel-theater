@@ -12,6 +12,9 @@ enum AiProblem {
   invalidKey,
   noCredit,
   rateLimited,
+
+  /// A free model's provider is busy (plan provider-port, Decision 5).
+  freeModelBusy,
   offline,
   providerUnavailable,
   modelUnsupported,
@@ -23,6 +26,8 @@ enum AiProblem {
         AiNoConsent() => noConsent,
         AiInvalidKey() => invalidKey,
         AiNoCredit() => noCredit,
+        AiRateLimited(freeModelBusy: true, dailyLimitResetsAt: null) =>
+          freeModelBusy,
         AiRateLimited() => rateLimited,
         AiOffline() => offline,
         AiProviderUnavailable() => providerUnavailable,

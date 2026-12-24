@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
-import 'package:kritzel_theater/features/ai_access/domain/request_limits.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/request_limits.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support.dart';
@@ -213,6 +213,7 @@ void main() {
           AiInvalidKey(),
           AiNoCredit(),
           AiRateLimited(),
+          AiRateLimited(freeModelBusy: true),
           AiOffline(),
           AiProviderUnavailable(),
           AiModelUnsupported(),
@@ -230,7 +231,7 @@ void main() {
         expect(messages, hasLength(AiProblem.values.length));
       }
       expect([for (final p in AiProblem.values) aiProblemNeedsSettings(p)],
-          [true, false, true, true, false, false, false, true, false]);
+          [true, false, true, true, false, true, false, false, true, false]);
       final resets = DateTime.utc(2026, 12, 18);
       expect(
           aiProblemMessage(en, AiProblem.rateLimited, 'en',

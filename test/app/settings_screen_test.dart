@@ -9,8 +9,8 @@ import 'package:kritzel_theater/app/settings_screen.dart';
 import 'package:kritzel_theater/app/sound_and_speech_screen.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_connection.dart';
-import 'package:kritzel_theater/features/ai_access/presentation/ai_providers.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_connection.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/presentation/ai_providers.dart';
 import 'package:kritzel_theater/features/stories/stories.dart'
     show AiWishesScreen;
 import 'package:kritzel_theater/features/theater/theater.dart';

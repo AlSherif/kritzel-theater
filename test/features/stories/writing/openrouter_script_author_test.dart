@@ -2,9 +2,10 @@
 
 // The writer's adapter (plan script-author, T3) on a fake gateway with answers in the writer's
 // format (`test/fixtures/stories/llm/`, written by hand for the meadow fixtures: no child's
-// drawing or story in them): one send for a valid answer, one retry when it is cut off or
-// unreadable, one repair round, own lines word for word, failures one to one, three sends in
-// the estimate, the look and the mood, the end step, and the change round that keeps the
+// drawing or story in them), on the gateway's one loop (plan provider-port): one send for a
+// valid answer, one retry when it is cut off or unreadable, one repair round, own lines word for
+// word with the writer's own repair, failures one to one, the repair and the own lines' repair
+// in the estimate, the look and the mood, the end step, and the change round that keeps the
 // scenes it doesn't touch.
 
 import 'dart:convert';
@@ -12,7 +13,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
-import 'package:kritzel_theater/features/ai_access/domain/request_limits.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/request_limits.dart';
 import 'package:kritzel_theater/features/stories/ai_wishes/ai_wishes_model.dart';
 import 'package:kritzel_theater/features/stories/script/script.dart';
 import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_answer.dart';
@@ -21,37 +22,17 @@ import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_mapp
 import 'package:kritzel_theater/features/stories/writing/data/openrouter_script_author.dart';
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
 
+import '../../ai_access/support.dart' show ScriptedGateway;
 import 'writing_fixtures.dart';
 
 Map<String, Object?> _answer(String name) =>
     jsonDecode(File('test/fixtures/stories/llm/$name.json').readAsStringSync())
         as Map<String, Object?>;
 
-/// Answers in turn: a map is returned, an [AiFailure] thrown.
-final class _FakeGateway implements AiGateway {
-  _FakeGateway(this.answers);
-
-  final List<Object> answers;
-  final requests = <AiRequest>[];
-
-  @override
-  Future<AiResult> complete(AiRequest request) async {
-    checkRequestLimits(request);
-    requests.add(request);
-    final next = answers.removeAt(0);
-    if (next is AiFailure) throw next;
-    return AiResult(
-        json: next as Map<String, Object?>,
-        model: 'meta/muse-ember-1.1',
-        usage: const AiUsage(
-            inputTokens: 4000, outputTokens: 3000, costUsd: 0.002));
-  }
-
-  @override
-  Future<CostEstimate?> estimate(AiRequest request) async {
-    checkRequestLimits(request);
-    return const CostEstimate(minUsd: 0.001, maxUsd: 0.004);
-  }
+/// The real gateway with its one loop (plan provider-port, D3) on a provider that answers in
+/// turn: a map is returned, an [AiFailure] thrown; each send costs 0.002 USD.
+final class _FakeGateway extends ScriptedGateway {
+  _FakeGateway(super.answers);
 }
 
 String _text(AiRequest request) =>
@@ -164,6 +145,7 @@ void main() {
     for (final (failure, problem) in [
       (const AiNoCredit(), AuthorAiProblem.noCredit),
       (const AiOffline(), AuthorAiProblem.offline),
+      (const AiRateLimited(freeModelBusy: true), AuthorAiProblem.freeModelBusy),
       (const AiNoConsent(), AuthorAiProblem.noConsent),
     ]) {
       final gateway = _FakeGateway([failure]);
@@ -175,10 +157,17 @@ void main() {
     }
   });
 
-  test('the estimate covers the three sends of one tap (review B7)', () async {
+  test(
+      'the estimate covers the sends of one tap: the gateway\'s repair, and '
+      'the own lines\' repair when there are own lines (review B7)', () async {
+    // Output only (16,000 tokens at 1e-7 USD): one send at most 0.0016 USD.
     final author = OpenRouterScriptAuthor(_FakeGateway([]));
     expect(
-        await author.estimateCostUsd(meadowRequest()), closeTo(0.012, 1e-12));
+        await author.estimateCostUsd(meadowRequest()), closeTo(0.0032, 1e-12));
+    expect(
+        await author.estimateCostUsd(meadowRequest(
+            brief: meadowBrief(ownLines: const ['Mimi: Ich habe Hunger.']))),
+        closeTo(0.0048, 1e-12));
   });
 
   test(
@@ -187,7 +176,7 @@ void main() {
     final gateway = _FakeGateway([]);
     final author = OpenRouterScriptAuthor(gateway);
     for (final language in ['de', 'en']) {
-      expect(await author.maxCostUsd(language), closeTo(0.012, 1e-12));
+      expect(await author.maxCostUsd(language), closeTo(0.0048, 1e-12));
     }
     expect(gateway.requests, isEmpty, reason: 'only estimated');
   });
@@ -390,6 +379,7 @@ void main() {
             .having((i) => i.costUsd, 'cost', closeTo(0.004, 1e-12))
             .having((i) => i.sends, 'sends', 2)));
 
+    // The repair's own failure, with the paid answer kept (the gateway's `lastAnswer`).
     final failed =
         _FakeGateway([_answer('write_unknown_place'), const AiOffline()]);
     await expectLater(
@@ -397,6 +387,8 @@ void main() {
         throwsA(isA<AuthorAiFailed>()
             .having((f) => f.problem, 'problem', AuthorAiProblem.offline)
             .having((f) => f.answer, 'answer', isNotNull)
+            // The paid first send's cost is kept (code review).
+            .having((f) => f.costUsd, 'cost', closeTo(0.002, 1e-12))
             .having((f) => f.sends, 'sends', 2)));
 
     final lost = _FakeGateway([_answer('write_valid'), _answer('write_valid')]);
