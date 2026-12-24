@@ -13,6 +13,11 @@ kuckuck
 hahn
 meerbusen
 churer
+# Compounds a stem lies inside, found by the measurement (docs/evaluations/language-check.md)
+haarsch      # Haarschopf, Haarschleife, Haarschmuck, Haarschweif
+starsch      # Starschauspieler
+tischlampe   # Nachttischlampe, Tischlampe
+shitze       # Mittagshitze, Tageshitze (English "shit" inside)
 # English
 scunthorpe
 fickle
