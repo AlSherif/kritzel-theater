@@ -44,6 +44,8 @@ export 'domain/light_sources.dart'
         skyBodyShown,
         skyTimeOf,
         stageGlow;
+export 'domain/light_tint.dart'
+    show LightFlicker, TintContext, glowWordOfTint, tintOf;
 export 'domain/look_grade.dart' show GlowScale, LookGrade, SkyGrade, lerpArgb;
 export 'domain/look_style.dart' show scaledGlow;
 export 'domain/scene_time.dart' show TimeLightSide, lowSunAt, nightTone;

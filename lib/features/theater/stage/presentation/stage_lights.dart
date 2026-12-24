@@ -297,6 +297,10 @@ class StageLights extends PositionComponent {
         center: corner.bodyAt, radius: corner.bodyDrawn / 2);
   }
 
+  /// The light words of the drawn light source or scenery figure [target] names; null when the
+  /// scene has none (plan effects-round-2: a light effect's tint reads its glow colour).
+  LightWords? sourceLight(LightTarget target) => _sourceOf(target)?.light;
+
   _Source? _sourceOf(LightTarget target) {
     switch (target) {
       case LightSourceTarget(:final kind, :final index):

@@ -27,6 +27,7 @@ import 'stage_image_loading.dart';
 import 'lighting_steps.dart';
 import 'scene_look_layer.dart';
 import 'script_twins.dart';
+import 'stage_effect_player.dart';
 import 'stage_lighting.dart';
 import 'stage_lights.dart';
 import 'stage_tween.dart';
@@ -129,6 +130,14 @@ class TheaterGame extends FlameGame implements StagePort {
     lookOf: () => (look: _looks.look, scene: _looks.sceneLook),
   );
   late final StageLights _lights = _lighting.lights;
+  late final StageEffectPlayer _effectPlayer = StageEffectPlayer(
+      effects: effects,
+      looks: _looks,
+      lighting: _lighting,
+      onStage: () => _onStage,
+      colours: () => _drawingColours(_scene),
+      mood: _mood,
+      wait: wait);
   late final LightingSteps _steps = _lighting.steps;
 
   /// The main colours of the scene drawings (ARGB), read once before the show; absent or null =
@@ -247,6 +256,7 @@ class TheaterGame extends FlameGame implements StagePort {
     final next = effectStyleOf(style);
     if (next == _style) return;
     _style = next;
+    _effectPlayer.style = next;
     _looks.style = next;
     _lighting.style = next;
     if (next == EffectStyle.crayon) {
@@ -265,6 +275,7 @@ class TheaterGame extends FlameGame implements StagePort {
   /// Until then the stage plays the empty catalog's neutral looks (review F6: one mode).
   void useLooks(LookCatalog catalog, {bool weatherLooks = true}) {
     _looks.use(catalog, weatherLooks: weatherLooks);
+    _effectPlayer.catalog = catalog;
     _lighting.use(catalog);
   }
 
@@ -289,6 +300,9 @@ class TheaterGame extends FlameGame implements StagePort {
   /// The lighting steps (for tests and the probe).
   LightingSteps get lightingSteps => _steps;
 
+  /// The effect steps' player (for tests and the probe).
+  StageEffectPlayer get effectPlayer => _effectPlayer;
+
   /// The thunder's shake: the whole stage moves sideways by [dx] stage units.
   void _shake(double dx) => camera.viewfinder.position = Vector2(-dx, 0);
 
@@ -307,6 +321,7 @@ class TheaterGame extends FlameGame implements StagePort {
     effects.front.priority = 40;
     effects.reduceMotion = _reduceMotion;
     _change.reduceMotion = _reduceMotion;
+    _effectPlayer.style = _style;
     _looks
       ..reduceMotion = _reduceMotion
       ..style = _style;
@@ -576,6 +591,7 @@ class TheaterGame extends FlameGame implements StagePort {
     _looks.begin(scene, _drawingColours(scene), fadeSeconds: lookSeconds);
     _lights.begin();
     _steps.endScene();
+    _effectPlayer.endScene();
     for (final arrival in _arriving.values) {
       arrival.figure.removeFromParent();
     }
@@ -931,7 +947,7 @@ class TheaterGame extends FlameGame implements StagePort {
               _sceneScale[role] = factor;
               return figure.scaleTo(factor, duration);
             }(),
-          FigureEffectStep() => _figureEffect(figure, step),
+          FigureEffectStep() => _effectPlayer.figure(figure, step),
           TransformStep() => _transform(figure, step),
         };
       case SayStep() ||
@@ -951,29 +967,6 @@ class TheaterGame extends FlameGame implements StagePort {
     }
   }
 
-  /// Plays a figure effect on [figure] (rest: back from a kept pose).
-  Future<void> _figureEffect(FigureComponent figure, FigureEffectStep step) {
-    final kind = figureEffectKindOf(step.effect);
-    final rest = step.effect.startsWith(EffectIds.figureRest);
-    if (rest) return figure.rest(step.duration);
-    if (kind == null) return wait(step.duration);
-    final side = step.direction ??
-        switch (figure.look) {
-          Facing.left => StageSide.left,
-          _ => StageSide.right,
-        };
-    return figure.effect(EffectLook(
-      kind: kind,
-      intensity: step.strength.clamp(0, 1).toDouble(),
-      mood: _mood,
-      style: _style,
-      duration: step.duration,
-      // The step's duration is exact: undo the mood's pace.
-      speed: 1 / _mood.speed,
-      directionDeg: side == StageSide.left ? 180 : 0,
-    ));
-  }
-
   /// Turns the role of [figure] into the figure [TransformStep.to], with its look: a sparkle
   /// around it (the figure changes at its height), a spin (it changes facing away), or at once.
   Future<void> _transform(FigureComponent figure, TransformStep step) async {
@@ -982,10 +975,7 @@ class TheaterGame extends FlameGame implements StagePort {
     final half = step.duration ~/ 2;
     switch (step.look) {
       case TransformLook.sparkle:
-        effects.play(
-            _look(StageEffectStep(EffectIds.magicSparkle,
-                duration: step.duration)),
-            area: figure.stageBounds.inflate(40));
+        _effectPlayer.sparkle(figure.stageBounds.inflate(40), step.duration);
         await wait(half);
       case TransformLook.spin:
         await figure.spin(1, half);
@@ -1014,14 +1004,14 @@ class TheaterGame extends FlameGame implements StagePort {
   @override
   Future<void> effect(TimelineStep step) {
     switch (step) {
-      // The scene looks (plan scene-looks): a look change, thunder and the rainbow with their
-      // variants and, with definitions, the night, the day and the weather steps.
-      case LookStep() || StageEffectStep() || StageEffectEnd()
-          when _looks.plays(step):
-        return _looks.play(step,
-            wait: wait,
-            effectLook: _look,
-            boundsOf: (role) => _onStage[role]?.stageBounds);
+      // A look change (plan scene-looks) and the effects of format v6 (plan effects-round-2).
+      case LookStep():
+        return _looks.play(step, wait: wait);
+      case StageEffectStep():
+        return _effectPlayer.play(step);
+      case StageEffectEnd():
+        _effectPlayer.end(step);
+        return Future.value();
       // The lighting steps of format v5 (plan lights-and-toolkit): they take no time.
       case GlowStep() ||
             FocusStep() ||
@@ -1031,45 +1021,9 @@ class TheaterGame extends FlameGame implements StagePort {
             LightingEnd():
         _steps.play(step);
         return Future.value();
-      case StageEffectStep(:final target, :final stepDuration):
-        final around = target == null ? null : _onStage[target];
-        final gone = target != null && around == null;
-        if (gone || stagePlayOf(step.effect) == null) return wait(stepDuration);
-        effects.play(_look(step), area: around?.stageBounds.inflate(40));
-        return wait(stepDuration);
-      case StageEffectEnd():
-        final ended = stagePlaysEndedBy(step);
-        for (final lasting in effects.playing) {
-          if (ended == null || ended.any((p) => p.kind == lasting)) {
-            effects.stop(lasting);
-          }
-        }
-        _looks.end(ended);
-        return Future.value();
       default:
         throw ArgumentError.value(step, 'step', 'not a stage effect step');
     }
-  }
-
-  /// How [step] looks on this stage: its kind, strength and place, the story's mood and style,
-  /// and its colours (its own colour first, then the scene drawing's by the kind's rule).
-  EffectLook _look(StageEffectStep step) {
-    final kind = effectKindOfStage(stagePlayOf(step.effect)!);
-    final colours = _drawingColours(_scene);
-    final at = step.at;
-    return EffectLook(
-      kind: kind,
-      intensity: step.strength.clamp(0, 1).toDouble(),
-      palette: [
-        if (step.colour case final colour?) colour,
-        ...effectPalette(kind, colours, mood: _mood),
-      ],
-      mood: _mood,
-      style: _style,
-      duration: step.duration,
-      directionDeg: step.direction,
-      at: at == null ? null : (x: at.x, y: at.y),
-    );
   }
 
   @override

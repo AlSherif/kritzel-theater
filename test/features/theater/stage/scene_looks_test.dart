@@ -241,7 +241,8 @@ void main() {
     await game.beginScene(0, lookScene('a', SceneLook.plain));
     game.update(0.1);
     game.effect(StageEffectStep(EffectIds.dayToNight));
-    await advance(game, const Duration(milliseconds: 1200));
+    // The change of light takes its definition's 2 s (plan effects-round-2).
+    await advance(game, const Duration(milliseconds: 2200));
     expect(game.effects.playing, {EffectKind.night});
     expect(game.looks.sceneLook.time, LookIds.night);
     expect(game.grade.darkness, closeTo(0.78, 1e-6));

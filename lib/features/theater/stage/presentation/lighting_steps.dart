@@ -80,6 +80,11 @@ class LightingSteps extends PositionComponent {
   LightTarget? _washTarget;
   final List<Component> _particles = [];
 
+  /// The washes the stage effects play here (plan effects-round-2: a light effect, shadow
+  /// areas), by the key of what they replace, with the pool each lights in the dark.
+  final Map<String, ColourWash> _effectWashes = {};
+  final Map<String, LightPool Function()> _effectPools = {};
+
   /// The targets each particle effect plays from and to (a lighting end on one ends it).
   final Map<Component, Set<LightTarget>> _particleTargets = {};
 
@@ -99,6 +104,8 @@ class LightingSteps extends PositionComponent {
   /// The pools of light the steps keep in a night (the looks spike's K12: the focus target
   /// first, then the directed light's landing).
   List<LightPool> get pools => [
+        for (final MapEntry(:key, value: pool) in _effectPools.entries)
+          if (_effectWashes[key]?.stopping == false) pool(),
         if (_focus case final focus? when !focus.stopping)
           (
             at: focus.target.center,
@@ -171,8 +178,86 @@ class LightingSteps extends PositionComponent {
     }
   }
 
-  /// The scene ends: every lighting step's look goes with it.
-  void endScene() => end(null);
+  /// The scene ends: every lighting step's look goes with it, and the stage effects' washes.
+  void endScene() {
+    end(null);
+    for (final key in [..._effectWashes.keys]) {
+      endEffectWash(key);
+    }
+  }
+
+  /// Plays a stage effect's wash [spec] under [key] (a new one under the same key replaces it):
+  /// a light effect's light or a shadow area. [pool], when given, is the pool of light it keeps
+  /// in a dark scene (the drawn lights read it).
+  ColourWash effectWash(String key, ColourWashSpec spec,
+      {LightPool Function()? pool}) {
+    endEffectWash(key);
+    final wash =
+        ColourWash(spec: spec, reduceMotion: reduceMotion, priority: -2);
+    _effectWashes[key] = wash;
+    if (pool != null) _effectPools[key] = pool;
+    add(wash);
+    return wash;
+  }
+
+  /// Ends the stage effect's wash under [key].
+  void endEffectWash(String key) {
+    _effectWashes.remove(key)?.stop();
+    _effectPools.remove(key);
+  }
+
+  /// Plays the toolkit's particle preset [id] at [at] (stage units; the stage's middle when
+  /// null) in [colours] (null: the preset's), from the stage's shared budget; null when the
+  /// catalog has no such preset. A lighting end of the particles ends it too.
+  Component? presetParticles(String id, {ui.Offset? at, List<int>? colours}) {
+    final preset = catalog.particles(id);
+    if (preset == null) return null;
+    final point = at ??
+        const ui.Offset(StageGeometry.width / 2, StageGeometry.height / 2);
+    final spec = ParticleSpec(
+      shape: preset.shape,
+      colours: colours ?? preset.colours,
+      source: preset.source == ParticleSource.role ||
+              preset.source == ParticleSource.light
+          ? ParticleSource.point
+          : preset.source,
+      at: (
+        x: point.dx / StageGeometry.width,
+        y: point.dy / StageGeometry.height
+      ),
+      speed: preset.speed,
+      directionDeg: preset.directionDeg,
+      rate: preset.rate,
+      reach: preset.reach,
+      lifetime: preset.lifetime,
+      spread: preset.spread,
+      gravity: preset.gravity,
+      size: preset.size,
+      spin: preset.spin,
+      burst: preset.burst,
+      duration: preset.duration,
+    );
+    final particles = customParticles(spec,
+        budget: budget,
+        style: style,
+        reduceMotion: reduceMotion,
+        seed: _particles.length);
+    _particles.add(particles);
+    _particleTargets[particles] = const {};
+    add(particles);
+    return particles;
+  }
+
+  /// Stops the particles [particles] (one [presetParticles] gave).
+  void stopParticles(Component particles) {
+    if (particles is PaperParticles) {
+      particles.stop();
+    } else {
+      particles.removeFromParent();
+    }
+    _particles.remove(particles);
+    _particleTargets.remove(particles);
+  }
 
   /// A line is shown: a focus placed before it lasts for it.
   void lineShown() {
@@ -410,5 +495,11 @@ class LightingSteps extends PositionComponent {
   FocusMarker? get focus => _focus;
   DirectedLight? get light => _light;
   ColourWash? get wash => _wash;
+
+  /// The stage effects' washes playing now, by key.
+  Map<String, ColourWash> get effectWashes => Map.unmodifiable({
+        for (final e in _effectWashes.entries)
+          if (!e.value.stopping) e.key: e.value
+      });
   List<Component> get particles => List.unmodifiable(_particles);
 }

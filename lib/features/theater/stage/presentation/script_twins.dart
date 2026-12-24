@@ -2,13 +2,10 @@
 
 import 'package:kritzel_theater/features/stories/stories.dart' as script
     show
-        EffectId,
-        EffectIds,
         FocusKind,
         ParticleShape,
         ParticleSource,
         ParticlesKind,
-        StageEffectEnd,
         StoryMood,
         StoryStyle,
         WashBlend,
@@ -18,7 +15,6 @@ import 'package:kritzel_theater/features/stories/stories.dart' as script
 import '../../effects/effects.dart'
     show
         DirectedKind,
-        EffectKind,
         EffectMood,
         EffectStyle,
         FocusHint,
@@ -31,7 +27,7 @@ import '../../effects/effects.dart'
 // The theater's twins of the script's enums (review "Lighting & looks", F8): each an
 // exhaustive `switch` without a default, so a value added on the script's side fails the
 // theater's build, not the show. `lighting_steps.dart` plays the lighting steps through them,
-// `theater_game.dart` the mood, the style and the effect kinds;
+// `theater_game.dart` the mood and the style (the effects resolve by their ids: `effect_plays.dart`);
 // test/features/theater/stage/twin_enums_test.dart maps every value.
 
 /// The effects' pace and colours for the story's [mood].
@@ -53,89 +49,6 @@ script.StoryStyle storyStyleOf(EffectStyle style) => switch (style) {
       EffectStyle.paper => script.StoryStyle.paper,
       EffectStyle.crayon => script.StoryStyle.crayon,
     };
-
-/// What the stage plays for a stage effect (format v6) until the theater's effect definitions
-/// resolve ids (plan effects-round-2, T8): the renderers of format v5, by the id's known prefix.
-enum StagePlay {
-  sparkle(EffectKind.sparkle),
-  night(EffectKind.night),
-  day(EffectKind.day),
-  light(EffectKind.light),
-  rain(EffectKind.rain),
-  wind(EffectKind.wind),
-  clouds(EffectKind.clouds),
-  snow(EffectKind.snow),
-
-  /// Thunder and the rainbow play as scene looks (`SceneLookLayer`), not as stage effects.
-  thunder(null),
-  rainbow(null);
-
-  const StagePlay(this.kind);
-
-  /// The stage effect it draws; null for a scene look.
-  final EffectKind? kind;
-}
-
-/// The plays [end] ends; null when it ends every lasting effect.
-Set<StagePlay>? stagePlaysEndedBy(script.StageEffectEnd end) {
-  if (end.effect == null && end.category == null) return null;
-  final named = end.effect == null ? null : stagePlayOf(end.effect!);
-  return {
-    for (final (id, play) in _stagePlays)
-      if (play == named || end.ends(id)) play,
-  };
-}
-
-/// The renderer of format v5 a stage effect [id] plays; null for an id it doesn't know (the
-/// stage skips it).
-StagePlay? stagePlayOf(script.EffectId id) {
-  for (final (prefix, play) in _stagePlays) {
-    if (id.startsWith(prefix)) return play;
-  }
-  return null;
-}
-
-const _stagePlays = [
-  (script.EffectIds.magicSparkle, StagePlay.sparkle),
-  (script.EffectIds.dayToNight, StagePlay.night),
-  (script.EffectIds.nightToDay, StagePlay.day),
-  (script.EffectIds.light, StagePlay.light),
-  (script.EffectIds.weatherRain, StagePlay.rain),
-  (script.EffectIds.weatherWind, StagePlay.wind),
-  (script.EffectIds.weatherClouds, StagePlay.clouds),
-  (script.EffectIds.weatherSnow, StagePlay.snow),
-  (script.EffectIds.weatherThunder, StagePlay.thunder),
-  (script.EffectIds.weatherRainbow, StagePlay.rainbow),
-];
-
-/// The figure effect a figure effect [id] plays, by its known prefix (until T8); null for one
-/// the stage doesn't know (skipped) and for `figure:rest`, which is no effect: the stage returns
-/// the figure from a kept pose itself.
-EffectKind? figureEffectKindOf(script.EffectId id) {
-  for (final (prefix, kind) in _figureKinds) {
-    if (id.startsWith(prefix)) return kind;
-  }
-  return null;
-}
-
-const _figureKinds = [
-  (script.EffectIds.figureBow, EffectKind.bow),
-  (script.EffectIds.figureStretch, EffectKind.stretch),
-  (script.EffectIds.figureSquash, EffectKind.squash),
-  (script.EffectIds.figureTilt, EffectKind.tilt),
-  (script.EffectIds.figureShake, EffectKind.shake),
-  (script.EffectIds.figureWobble, EffectKind.wobble),
-  (script.EffectIds.figureHop, EffectKind.hop),
-  (script.EffectIds.figureFallOver, EffectKind.fallOver),
-  (script.EffectIds.figureGrow, EffectKind.grow),
-  (script.EffectIds.figureShrink, EffectKind.shrink),
-];
-
-/// The stage effect a stage [play] draws. Thunder and the rainbow play as scene looks
-/// (`SceneLookLayer` takes them first), so asking for them is an error the stage never reaches.
-EffectKind effectKindOfStage(StagePlay play) =>
-    play.kind ??
-    (throw ArgumentError.value(play, 'play', 'plays as a scene look'));
 
 /// The focus look a focus step's [hint] asks for.
 FocusHint focusHintOf(script.FocusKind hint) => switch (hint) {
