@@ -1,0 +1,28 @@
+{
+  "model": "model-a",
+  "first": {
+    "title": "Made up",
+    "scenes": [
+      {
+        "scene": 1,
+        "transition": "curtain",
+        "stageWish": "A gloomy evening with a big shadow",
+        "steps": [
+          {"action": "effect", "who": "stage", "text": "evening light, warm and soft"},
+          {"action": "say", "who": "narrator", "text": "Night falls over the meadow."},
+          {"action": "effect", "who": "stage", "text": "night falls slowly"},
+          {"action": "effect", "who": "stage", "text": "a red lamp flickers in the cellar, dark"}
+        ]
+      },
+      {
+        "scene": 2,
+        "transition": "fade",
+        "stageWish": "Morgen, sonnig",
+        "steps": [
+          {"action": "effect", "who": "stage", "text": "Gewitter mit Blitz und starkem Regen"},
+          {"action": "say", "who": "fox", "text": "Oh!"}
+        ]
+      }
+    ]
+  }
+}

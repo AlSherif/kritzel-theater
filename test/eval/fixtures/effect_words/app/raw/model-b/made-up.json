@@ -1,0 +1,23 @@
+{
+  "model": "model-b",
+  "callLog": [
+    {"kind": "story", "answer": {
+      "title": "Made up too",
+      "scenes": [
+        {
+          "scene": 1,
+          "transition": "cut",
+          "stageWish": "",
+          "steps": [
+            {"action": "say", "who": "narrator", "text": "Es wird dunkel."},
+            {"action": "together", "who": "", "text": "", "parts": [
+              {"action": "effect", "who": "stage", "text": "das Licht geht aus"},
+              {"action": "say", "who": "mimi", "text": "Huch!"}
+            ]},
+            {"action": "effect", "who": "stage", "text": "blizzard"}
+          ]
+        }
+      ]
+    }}
+  ]
+}
