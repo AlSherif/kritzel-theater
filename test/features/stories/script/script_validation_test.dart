@@ -787,6 +787,30 @@ void main() {
       ]);
     });
 
+    test('a shadow effect may name a cast role off stage (plan shadows)', () {
+      final t = P.timeline;
+      final script = oneScene(timeline: const [
+        StageEffectStep(EffectId('shadow:looming'), target: hedgehog),
+        StageEffectStep(EffectId('shadow:area'), target: hedgehog),
+        StageEffectStep(EffectId('shadow:passing:bird'), target: hedgehog),
+      ]);
+      expect(issuesOf(script, except: short), isEmpty);
+      final wrong = oneScene(timeline: const [
+        StageEffectStep(EffectId('shadow:looming'), target: ghost),
+        StageEffectStep(EffectId('light:warm'), target: hedgehog),
+        StageEffectStep(EffectId('weather:rain'), target: hedgehog),
+      ]);
+      expect(issuesOf(wrong, except: short), [
+        issue(K.unknownRole, scene: 0, part: t, index: 0, role: ghost),
+        issue(K.roleNotOnStage, scene: 0, part: t, index: 1, role: hedgehog),
+        issue(K.roleNotOnStage, scene: 0, part: t, index: 2, role: hedgehog),
+      ]);
+      expect(
+          StageEffectStep.mayTargetOffStage(const EffectId('shadow')), isTrue);
+      expect(StageEffectStep.mayTargetOffStage(const EffectId('magic:sparkle')),
+          isFalse);
+    });
+
     test('figure effects and transformations act on roles on stage', () {
       final t = P.timeline;
       final script = oneScene(timeline: [
@@ -889,6 +913,12 @@ void main() {
               .stepDuration,
           TimingDefaults.effectFade);
       expect(const StageEffectStep(EffectId('shadow:area')).isBurst, isFalse);
+      expect(const StageEffectStep(EffectIds.shadowPassing).stepDuration,
+          const Duration(milliseconds: 2500));
+      expect(const StageEffectStep(EffectId('shadow:passing:bird')).isBurst,
+          isTrue);
+      expect(
+          const StageEffectStep(EffectId('shadow:looming')).isBurst, isFalse);
     });
 
     test('a peek needs the role off stage and leaves it there; arcs in range',

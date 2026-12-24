@@ -563,7 +563,17 @@ class _Validator {
           :final source,
           :final settings,
         ):
-        if (target != null) _checkOnStage(target, stage, report);
+        if (target != null) {
+          // A shadow effect may name a cast role off stage (the monster's shadow before it
+          // comes in; plan shadows, Decision 4); an unknown role stays an error.
+          if (StageEffectStep.mayTargetOffStage(effect)) {
+            if (!roles.contains(target)) {
+              report(ScriptIssueKind.unknownRole, role: target);
+            }
+          } else {
+            _checkOnStage(target, stage, report);
+          }
+        }
         _effectFormOk(effect, settings, report);
         if (source != null) _checkTarget(source, stage, report);
         final colourInRange = colour == null || _within(colour, 0, 0xFFFFFFFF);
