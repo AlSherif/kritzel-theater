@@ -59,7 +59,7 @@ void main() {
     expect(game.stageLook.thunder, isFalse);
     // Thunder and the rainbow still draw, with their default variants.
     final thunder =
-        Tracked(game.effect(const StageEffectStep(StageEffectKind.thunder)));
+        Tracked(game.effect(StageEffectStep(EffectIds.weatherThunder)));
     // The flash draws its bolt while it loads.
     await advance(game, const Duration(milliseconds: 100));
     expect(game.looks.flashes, hasLength(1));
@@ -72,14 +72,13 @@ void main() {
       () => lookGame(useLooks: false), (game) async {
     await game.beginScene(0, lookScene('a', SceneLook()));
     game.update(0.1);
-    final night =
-        Tracked(game.effect(const StageEffectStep(StageEffectKind.night)));
+    final night = Tracked(game.effect(StageEffectStep(EffectIds.dayToNight)));
     game.update(0.1);
     // The empty catalog has no night for the grade: the effect lights the stage itself.
     expect(game.stageLook.night, isFalse);
     expect(game.effects.playing, contains(EffectKind.night));
     expect(game.effects.front.children, hasLength(1));
-    game.effect(const StageEffectEnd(StageEffectKind.night));
+    game.effect(const StageEffectEnd(effect: EffectIds.dayToNight));
     expect(game.effects.playing, isNot(contains(EffectKind.night)));
     await advance(game, const Duration(seconds: 3));
     expect(night.done, isTrue);
@@ -216,15 +215,15 @@ void main() {
       (game) async {
     await game.beginScene(0, lookScene('a', SceneLook(weather: LookIds.clear)));
     game.update(0.1);
-    game.effect(const StageEffectStep(StageEffectKind.thunder));
+    game.effect(StageEffectStep(EffectIds.weatherThunder));
     await advance(game, const Duration(milliseconds: 100));
     expect(game.looks.flashes.single.lightning!.shape, BoltShape.forked);
     await advance(game, const Duration(seconds: 2));
-    game.effect(const StageEffectStep(StageEffectKind.thunder,
+    game.effect(StageEffectStep(EffectIds.weatherThunder,
         variant: LookId('lightning.sheet')));
     await advance(game, const Duration(milliseconds: 100));
     expect(game.looks.flashes.last.lightning!.shape, BoltShape.none);
-    game.effect(const StageEffectStep(StageEffectKind.rainbow,
+    game.effect(StageEffectStep(EffectIds.weatherRainbow,
         variant: LookId('rainbow.glowing')));
     game.update(0.016);
     expect(game.looks.rainbowShown, isTrue);
@@ -232,7 +231,7 @@ void main() {
         catalog.rainbowOf(catalog.variant('rainbow', 'rainbow.glowing'));
     expect(glowing.twoArcs, isTrue);
     expect(game.looks.shownRainbow!.look!.twoArcs, isTrue);
-    await game.effect(const StageEffectEnd(StageEffectKind.rainbow));
+    await game.effect(const StageEffectEnd(effect: EffectIds.weatherRainbow));
     expect(game.looks.rainbowShown, isFalse);
   });
 
@@ -241,12 +240,13 @@ void main() {
       lookGame, (game) async {
     await game.beginScene(0, lookScene('a', SceneLook.plain));
     game.update(0.1);
-    game.effect(const StageEffectStep(StageEffectKind.night));
-    await advance(game, const Duration(milliseconds: 1200));
+    game.effect(StageEffectStep(EffectIds.dayToNight));
+    // The change of light takes its definition's 2 s (plan effects-round-2).
+    await advance(game, const Duration(milliseconds: 2200));
     expect(game.effects.playing, {EffectKind.night});
     expect(game.looks.sceneLook.time, LookIds.night);
     expect(game.grade.darkness, closeTo(0.78, 1e-6));
-    await game.effect(const StageEffectEnd(StageEffectKind.night));
+    await game.effect(const StageEffectEnd(effect: EffectIds.dayToNight));
     await advance(game, const Duration(milliseconds: 1200));
     expect(game.effects.playing, isEmpty);
     expect(game.looks.sceneLook.time, LookIds.day);
@@ -257,7 +257,7 @@ void main() {
       (game) async {
     await game.beginScene(0, lookScene('a', SceneLook.plain));
     game.update(0.1);
-    game.effect(const StageEffectStep(StageEffectKind.rain,
+    game.effect(StageEffectStep(EffectIds.weatherRain,
         variant: LookId('rain.drizzle')));
     game.update(0.016);
     expect(game.effects.playing, {EffectKind.rain});
@@ -270,15 +270,15 @@ void main() {
         0, lookScene('a', SceneLook(weather: const LookId('stormy'))));
     game.update(0.1);
     expect(game.effects.playing, {EffectKind.clouds, EffectKind.rain});
-    game.effect(const StageEffectStep(StageEffectKind.rain,
+    game.effect(StageEffectStep(EffectIds.weatherRain,
         variant: LookId('rain.drizzle')));
     game.update(0.016);
-    await game.effect(const StageEffectEnd(StageEffectKind.rain));
+    await game.effect(const StageEffectEnd(effect: EffectIds.weatherRain));
     expect(game.effects.playing, {EffectKind.clouds, EffectKind.rain});
     await game.effect(const StageEffectEnd());
     expect(game.effects.playing, {EffectKind.clouds, EffectKind.rain});
     // Ending a stream only the weather plays stops it.
-    await game.effect(const StageEffectEnd(StageEffectKind.rain));
+    await game.effect(const StageEffectEnd(effect: EffectIds.weatherRain));
     expect(game.effects.playing, {EffectKind.clouds});
   });
 
@@ -286,7 +286,7 @@ void main() {
       'a mood change keeps a step\'s rain playing', lookGame, (game) async {
     await game.beginScene(0, lookScene('a', SceneLook.plain));
     game.update(0.1);
-    game.effect(const StageEffectStep(StageEffectKind.rain,
+    game.effect(StageEffectStep(EffectIds.weatherRain,
         variant: LookId('rain.drizzle')));
     game.update(0.016);
     game.effect(const LookStep(mood: LookIds.spooky));
@@ -299,11 +299,11 @@ void main() {
       (game) async {
     await game.beginScene(0, lookScene('a', SceneLook.plain));
     game.update(0.1);
-    game.effect(const StageEffectStep(StageEffectKind.night));
+    game.effect(StageEffectStep(EffectIds.dayToNight));
     await advance(game, const Duration(milliseconds: 1200));
     game.effect(const LookStep(time: LookId('sunrise')));
     await advance(game, const Duration(milliseconds: 1200));
-    await game.effect(const StageEffectEnd(StageEffectKind.night));
+    await game.effect(const StageEffectEnd(effect: EffectIds.dayToNight));
     expect(game.looks.sceneLook.time, const LookId('sunrise'));
   });
 }

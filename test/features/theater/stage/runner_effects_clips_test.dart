@@ -75,22 +75,22 @@ void main() {
       final stage = FakeStage(log);
       await TimelineRunner(stage: stage, voice: FakeVoice(log), language: 'en')
           .play(valid(oneScene(timeline: [
-        const StageEffectStep(StageEffectKind.night),
+        StageEffectStep(EffectIds.dayToNight),
         TogetherStep(const [
-          FigureEffectStep(fox, FigureEffectKind.bow),
-          StageEffectStep(StageEffectKind.sparkle, target: fox),
+          FigureEffectStep(fox, EffectIds.figureBow),
+          StageEffectStep(EffectIds.magicSparkle, target: fox),
         ]),
         const TransformStep(fox, FigureRef('f-frog')),
-        const StageEffectEnd(StageEffectKind.night),
+        const StageEffectEnd(effect: EffectIds.dayToNight),
         const StageEffectEnd(),
       ])));
       expect(log.calls, [
         'begin 0 s',
-        'effect night',
+        'effect transition:day-to-night',
         'animate FigureEffectStep fox',
-        'effect sparkle',
+        'effect magic:sparkle',
         'animate TransformStep fox',
-        'effect end night',
+        'effect end transition:day-to-night',
         'effect end all',
       ]);
     });

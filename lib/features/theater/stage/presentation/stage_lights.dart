@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 import 'package:flame/components.dart';
 import 'package:kritzel_theater/features/stories/stories.dart'
     show
+        AmbientSource,
         CanvasBackdrop,
         DrawingRef,
         FigureRef,
@@ -264,6 +265,8 @@ class StageLights extends PositionComponent {
                     ? _cornerBody(moon: false)
                     : null,
           },
+        // A virtual source has no box of its own (plan effects-round-2, T8 places it).
+        AmbientSource() => null,
       };
 
   /// A scenery figure of the view without a light word, as a source a glow step can light (a
@@ -294,6 +297,10 @@ class StageLights extends PositionComponent {
         center: corner.bodyAt, radius: corner.bodyDrawn / 2);
   }
 
+  /// The light words of the drawn light source or scenery figure [target] names; null when the
+  /// scene has none (plan effects-round-2: a light effect's tint reads its glow colour).
+  LightWords? sourceLight(LightTarget target) => _sourceOf(target)?.light;
+
   _Source? _sourceOf(LightTarget target) {
     switch (target) {
       case LightSourceTarget(:final kind, :final index):
@@ -313,6 +320,7 @@ class StageLights extends PositionComponent {
         LightSourceTarget(:final kind, :final index) =>
           'source:${kind.id}:$index',
         FigureTarget(:final figure) => 'figure:${figure.id}',
+        AmbientSource(:final id) => 'ambient:${id.id}',
       };
 
   String? _sourceKey(_Source s) {

@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 
 import 'package:flame/components.dart';
 
+import '../domain/light_tint.dart';
 import '../domain/look_grade.dart';
 import '../domain/toolkit.dart';
 import 'stage_geometry.dart';
@@ -20,6 +21,9 @@ class ColourWash extends PositionComponent with Fading {
     required ColourWashSpec spec,
     this.reduceMotion = false,
     this.fadeSeconds = 1.2,
+    this.flicker = LightFlicker.none,
+    this.hardEdge = false,
+    this.seed = 0,
     super.priority,
   })  : spec = spec.clamped(),
         super(size: Vector2(StageGeometry.width, StageGeometry.height));
@@ -29,7 +33,18 @@ class ColourWash extends PositionComponent with Fading {
   @override
   final double fadeSeconds;
 
+  /// How a light wash flickers (plan effects-round-2, the light effect); steady under
+  /// [reduceMotion].
+  final LightFlicker flicker;
+
+  /// A hard (harsh) edge around a target: a sharp rim and a little more contrast.
+  final bool hardEdge;
+  final int seed;
+
   double _clock = 0;
+
+  /// The flicker's brightness factor now (1 when steady).
+  double get flickerLevel => reduceMotion ? 1 : flicker.at(_clock, seed: seed);
 
   @override
   void update(double dt) {
@@ -75,8 +90,8 @@ class ColourWash extends PositionComponent with Fading {
           const ui.Offset(0, h), [on, on, off], const [0, 0.28, 0.55]),
       WashRegion.ground => ui.Gradient.linear(ui.Offset.zero,
           const ui.Offset(0, h), [off, on, on], const [0.55, 0.78, 1]),
-      WashRegion.target => ui.Gradient.radial(
-          _centre, spec.radius * h, [on, on, off], const [0, 0.35, 1]),
+      WashRegion.target => ui.Gradient.radial(_centre, spec.radius * h,
+          [on, on, off], hardEdge ? const [0, 0.78, 0.86] : const [0, 0.35, 1]),
     };
   }
 
@@ -88,7 +103,10 @@ class ColourWash extends PositionComponent with Fading {
   @override
   void render(ui.Canvas canvas) {
     final t = reduceMotion ? 0.0 : _clock;
-    final s = level * (reduceMotion ? spec.strength : spec.strengthAt(t));
+    final s = level *
+        (reduceMotion ? spec.strength : spec.strengthAt(t)) *
+        flickerLevel *
+        (hardEdge ? 1.15 : 1);
     if (s <= 0.005) return;
     final rect = ui.Offset.zero & size.toSize();
     final colours = [for (final c in coloursAt(t)) ui.Color(c)];

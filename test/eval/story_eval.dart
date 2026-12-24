@@ -30,7 +30,7 @@ import 'package:kritzel_theater/features/stories/writing/data/openrouter_script_
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
 
 import '../features/stories/writing/look_vocabulary_fixture.dart'
-    show shippedLookChoices;
+    show shippedLookCatalog, shippedLookChoices;
 import 'ai_scan_eval.dart'
     show CallRecord, RecordingClient, effortOf, modelIdOf, modelSlug;
 import 'ai_wishes_report.dart' show askedJson, askedOf, wishesTable;
@@ -67,6 +67,7 @@ final class WriterPrompt {
       this.seed,
       this.changes = const [],
       this.rewrites = const [],
+      this.instructionRewrites = const [],
       this.variant});
 
   /// The spike's [prompt] as the writer gets it (modifiers by id).
@@ -92,6 +93,10 @@ final class WriterPrompt {
   /// `from`, or the job stops before it is sent.
   final List<({String from, String to})> rewrites;
 
+  /// Parts of the instructions swapped before each send (plan effects-round-2, T3: an arm's
+  /// effect menu); the first send must hold every `from`, or the job stops before it is sent.
+  final List<({String from, String to})> instructionRewrites;
+
   /// Which candidate text the job sends (`tone:funny@r2`, `seed:mixUp@new`), for the results;
   /// null for the app's own texts.
   final String? variant;
@@ -109,14 +114,36 @@ final class WriterPrompt {
           seed: seed,
           changes: changes,
           rewrites: rewrites,
+          instructionRewrites: instructionRewrites,
           variant: variant);
 }
 
-/// [request] with each of [rewrites] applied to its text parts; with [strict], a `from` that no
-/// part holds throws a [StateError] (the candidate would not be sent).
+/// [request] with each of [rewrites] applied to its text parts and each of [instructions] to its
+/// instructions; with [strict], a `from` that no part (or the instructions) holds throws a
+/// [StateError] (the candidate would not be sent).
 AiRequest rewriteRequest(
     AiRequest request, List<({String from, String to})> rewrites,
-    {bool strict = false}) {
+    {bool strict = false,
+    List<({String from, String to})> instructions = const []}) {
+  if (strict) {
+    for (final r in instructions) {
+      if (!request.instructions.contains(r.from)) {
+        throw StateError('rewrite not found in the instructions: ${r.from}');
+      }
+    }
+  }
+  if (instructions.isNotEmpty) {
+    request = AiRequest(
+      slot: request.slot,
+      instructions: instructions.fold(
+          request.instructions, (t, r) => t.replaceAll(r.from, r.to)),
+      parts: request.parts,
+      schemaName: request.schemaName,
+      jsonSchema: request.jsonSchema,
+      maxOutputTokens: request.maxOutputTokens,
+      fieldLimits: request.fieldLimits,
+    );
+  }
   if (rewrites.isEmpty) return request;
   final texts = [
     for (final p in request.parts)
@@ -343,10 +370,36 @@ Map<ScreenRef, List<LightTags>> lightsOf(
               screenRefOf(set.id, screen.id): photoLights[place.photo.name]!,
     };
 
-/// The app's request for [prompt] over [input].
+FigureFacts _withoutLights(FigureFacts f) => FigureFacts(
+      name: f.name,
+      role: f.role,
+      makesSounds: f.makesSounds,
+      what: f.what,
+      summary: f.summary,
+      sizeClass: f.sizeClass,
+      tags: [
+        for (final t in f.tags)
+          if (!t.startsWith('light:') && !t.startsWith('glow:')) t
+      ],
+      looks: f.looks,
+      startScale: f.startScale,
+      drawingTitle: f.drawingTitle,
+      drawingStyle: f.drawingStyle,
+      drawingTechnique: f.drawingTechnique,
+      plate: f.plate,
+    );
+
+/// The app's request for [prompt] over [input]; without [withLights], the places' light words and
+/// the figures' light and glow tags are left out (plan effects-round-2, T3: arm S2u).
 StoryRequestBuild requestOf(StoryInput input, WriterPrompt prompt,
-    {Map<String, InputPhoto> photos = const {}}) {
+    {Map<String, InputPhoto> photos = const {}, bool withLights = true}) {
   final material = inputMaterial(input, photos: photos);
+  final facts = withLights
+      ? material.facts
+      : {
+          for (final MapEntry(:key, :value) in material.facts.entries)
+            key: _withoutLights(value),
+        };
   return buildStoryRequest(
     StoryBrief(
       prompt: prompt.text.isEmpty ? null : prompt.text,
@@ -359,9 +412,10 @@ StoryRequestBuild requestOf(StoryInput input, WriterPrompt prompt,
     ),
     language: prompt.language,
     stageSets: material.stageSets,
-    facts: material.facts,
+    facts: facts,
     looks: shippedLookChoices,
-    lights: lightsOf(material.stageSets, input.places),
+    effects: shippedLookCatalog.effects,
+    lights: withLights ? lightsOf(material.stageSets, input.places) : const {},
   );
 }
 
@@ -473,6 +527,7 @@ StoryRequestBuild libraryRequestOf(
     optionalStageSets: [for (final c in choice.stageSets) c.stageSet],
     optionalFigures: [for (final c in choice.figures) c.ref],
     looks: shippedLookChoices,
+    effects: shippedLookCatalog.effects,
     lights: lights,
   );
 }
@@ -497,22 +552,22 @@ List<int> endsMissing(StoryScript script) {
   for (final (i, scene) in script.scenes.indexed) {
     final steps = _flat([...?scene.travel?.during, ...scene.timeline]).toList();
     // A kind is playing from its step until an end for it (or for all).
-    final playing = <StageEffectKind>{};
+    final playing = <EffectId>{};
     var missing = false;
     for (final s in steps) {
       switch (s) {
-        case StageEffectStep(:final kind, target: null):
-          playing.add(kind);
-        case StageEffectEnd(:final kind):
-          kind == null ? playing.clear() : playing.remove(kind);
+        case StageEffectStep(:final effect, target: null):
+          playing.add(effect);
+        case StageEffectEnd():
+          playing.removeWhere(s.ends);
         case SayStep(:final text):
-          for (final end in stageEffectEndsOf(text).ends) {
-            if (!playing.contains(end.kind)) continue;
+          for (final end
+              in stageEffectEndsOf(text, shippedLookCatalog.effects).ends) {
+            final ended = playing.where(end.ends).toList();
+            if (ended.isEmpty) continue;
             // An end step for it must follow before the scene ends.
             final rest = steps.skip(steps.indexOf(s) + 1);
-            if (!rest.any((r) =>
-                r is StageEffectEnd &&
-                (r.kind == null || r.kind == end.kind))) {
+            if (!rest.any((r) => r is StageEffectEnd && ended.any(r.ends))) {
               missing = true;
             }
           }
@@ -857,8 +912,9 @@ final class _RecordingGateway implements AiGateway {
   final void Function(double reserved, double? cost, CallRecord) _settle;
   List<StoryCall> calls = [];
 
-  /// The current job's [WriterPrompt.rewrites].
+  /// The current job's [WriterPrompt.rewrites] and [WriterPrompt.instructionRewrites].
   List<({String from, String to})> rewrites = const [];
+  List<({String from, String to})> instructionRewrites = const [];
 
   static String kindOf(AiRequest request) => switch (request.instructions) {
         final i when i.contains(repairTask) || i.contains(repairChangeTask) =>
@@ -869,8 +925,8 @@ final class _RecordingGateway implements AiGateway {
 
   @override
   Future<AiResult> complete(AiRequest original) async {
-    final request =
-        rewriteRequest(original, rewrites, strict: kindOf(original) == 'story');
+    final request = rewriteRequest(original, rewrites,
+        strict: kindOf(original) == 'story', instructions: instructionRewrites);
     final reserved = _reserve(request);
     if (reserved == null) throw const BudgetReached();
     final watch = Stopwatch()..start();
@@ -970,7 +1026,8 @@ Future<List<StoryJob>> runStoryEvaluation(StoryEvalConfig config,
       jobs.add(job);
       gateway
         ..calls = job.calls
-        ..rewrites = job.prompt.rewrites;
+        ..rewrites = job.prompt.rewrites
+        ..instructionRewrites = job.prompt.instructionRewrites;
       final stale = File(scriptFile(config.out, job));
       if (stale.existsSync()) stale.deleteSync();
       try {

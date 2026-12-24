@@ -90,6 +90,7 @@ void main() {
     test('load whole, without unknown keys or notes', () {
       expect(catalog.notes, isEmpty);
       expect(catalog.all.where((d) => d.unknownKeys.isNotEmpty), isEmpty);
+      // Every time is a SceneTime (`darkRoom` since plan effects-round-2, T9).
       expect(catalog.ids(DefinitionAxis.time),
           [for (final t in SceneTime.values) t.name]);
       expect(catalog.ids(DefinitionAxis.season),

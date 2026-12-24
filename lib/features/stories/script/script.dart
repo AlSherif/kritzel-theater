@@ -57,13 +57,29 @@ export 'domain/script_edits.dart'
         swapRoleFigure,
         swapSceneFigure,
         Unchanged;
+export 'domain/effect_id.dart' show EffectId, EffectIds, EffectSettings;
+export 'domain/effect_resolution.dart'
+    show ResolvedEffect, ResolvedHow, resolveEffect;
+export 'domain/effect_vocabulary.dart'
+    show
+        EffectCategory,
+        EffectDetail,
+        EffectEntry,
+        EffectPlace,
+        EffectSettingSpec,
+        EffectVocabulary,
+        normalizeEffectWords;
 export 'domain/json_extras.dart' show JsonExtras;
 export 'domain/lighting.dart'
     show
+        AmbientSource,
         FigureTarget,
         FocusKind,
         LightSourceTarget,
         LightTarget,
+        lightSourceKindOf,
+        lightSourceKinds,
+        otherLightKind,
         LightingKind,
         LookStrength,
         ParticleShape,
@@ -118,7 +134,6 @@ export 'domain/timeline_step.dart'
         BounceStep,
         EnterStep,
         ExitStep,
-        FigureEffectKind,
         FigureEffectStep,
         FlipStep,
         FocusStep,
@@ -137,7 +152,6 @@ export 'domain/timeline_step.dart'
         Speaker,
         SpinStep,
         StageEffectEnd,
-        StageEffectKind,
         StageEffectStep,
         TimelineStep,
         TogetherStep,

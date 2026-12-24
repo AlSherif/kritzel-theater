@@ -55,6 +55,10 @@ class _MeasureAllState extends State<MeasureAll> {
     ('Lighting lab', (c) => LightingLab(measured: c)),
     ('Looks lab', (c) => LooksLab(measured: c)),
     ('Lights on the stage', (c) => LightsBench(measured: c)),
+    (
+      'Effects round 2 on the stage',
+      (c) => LightsBench(measured: c, round2: true)
+    ),
   ];
 
   @override

@@ -14,7 +14,7 @@ import 'v4_reader.dart';
 /// `v4_reader.dart`.
 void main() {
   final v5Documents = {
-    for (final name in goodFixtures) 'good/$name': good(name),
+    for (final name in v5GoodFixtures) 'good/$name': good(name, version: 5),
     for (final name in Directory('test/fixtures/stories/v5/newer_for_v4')
         .listSync()
         .map((f) => f.uri.pathSegments.last)
@@ -42,15 +42,16 @@ void main() {
         }
       });
 
-      test('the codec writes what it read', () {
-        expect(encodeStory(decodeStory(json)), json);
+      test('the codec reads it (migrated to version 6)', () {
+        expect(encodeStory(decodeStory(json))['version'], 6);
       });
     });
   }
 
   test('every v5 change, look and step reaches a v4 app as extras or opaque',
       () {
-    final json = good('every_feature_v5.json') as Map<String, Object?>;
+    final json =
+        good('every_feature_v5.json', version: 5) as Map<String, Object?>;
     final read = readAsV4(json);
     final story = read.written['story'] as Map<String, Object?>;
     expect(story['audience'], 'family');

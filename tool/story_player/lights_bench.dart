@@ -20,12 +20,19 @@ import 'bench_summary.dart';
 /// build and raster p50 / p90 / max, frames, the particles' peak). Prints one `LIGHTS_BENCH
 /// {json}` line per scene and `LIGHTS_BENCH done` at the end. Start it with
 /// `--dart-define=STORY_PLAYER_LIGHTS_BENCH=1`.
+///
+/// With [round2] it plays the effects of plan effects-round-2 instead (`EFFECTS2_BENCH`; the
+/// light effects in a dark room, the storms with hail and leaves, the changes of light, fog,
+/// shadow areas, the new particles and the figure moves).
 class LightsBench extends StatefulWidget {
-  const LightsBench({super.key, this.measured});
+  const LightsBench({super.key, this.measured, this.round2 = false});
 
   /// Set by "Measure all" (plan tablet-effects): completed with the scenes' cases when the
   /// show is measured.
   final Completer<List<BenchCase>>? measured;
+
+  /// Whether it measures the effects of plan effects-round-2.
+  final bool round2;
 
   @override
   State<LightsBench> createState() => _LightsBenchState();
@@ -74,7 +81,7 @@ class _LitDemoImages implements TheaterImages {
 
 /// The cases: a name and the scene's look and steps (at most six scenes and two toolkit uses a
 /// scene, the script's limits).
-final _cases = <(String, SceneLook, List<TimelineStep>)>[
+final _lightCases = <(String, SceneLook, List<TimelineStep>)>[
   ('idle (no look)', SceneLook(), const []),
   (
     'sunset: drawn sun, low sun light',
@@ -146,6 +153,96 @@ final _cases = <(String, SceneLook, List<TimelineStep>)>[
   ),
 ];
 
+StageEffectStep _effect(String id,
+        {RoleId? target,
+        StagePoint? at,
+        LightTarget? source,
+        double strength = 0.6,
+        Map<String, Object> settings = const {}}) =>
+    StageEffectStep(EffectId(id),
+        target: target,
+        at: at,
+        source: source,
+        strength: strength,
+        settings: EffectSettings(settings));
+
+/// The cases of plan effects-round-2 (at most six scenes).
+final _round2Cases = <(String, SceneLook, List<TimelineStep>)>[
+  (
+    'dark room: a red stuttering lamp pool, drawn lamp and window glow',
+    SceneLook(time: const LookId('darkRoom'), weather: LookIds.clear),
+    [
+      _effect('light:lamp',
+          source: const LightSourceTarget(LookId('lamp')),
+          strength: 0.9,
+          settings: const {
+            'tint': 'red',
+            'flicker': 'stutter',
+            'shape': 'pool'
+          }),
+      const GlowStep(LightSourceTarget(LookId('window'))),
+    ]
+  ),
+  (
+    'thunderstorm with hail, falling leaves',
+    SceneLook(weather: LookIds.clear),
+    [
+      _effect('weather:storm:thunder'),
+      _effect('weather:hail'),
+      _effect('weather:leaves'),
+    ]
+  ),
+  (
+    'sunset change of light, fog, three shadow areas',
+    SceneLook(weather: LookIds.clear),
+    [
+      _effect('transition:sunset'),
+      _effect('weather:fog', strength: 0.8),
+      _effect('shadow:area', target: _fox),
+      _effect('shadow:area', target: _owl),
+      _effect('shadow:area', settings: const {'region': 'ground'}),
+    ]
+  ),
+  (
+    'night: a cold moon beam with a hard edge, fireflies, rising stars',
+    SceneLook(time: LookIds.night, weather: LookIds.clear),
+    [
+      _effect('light:moon',
+          source: const LightSourceTarget(LookId('moon')),
+          target: _hedgehog,
+          settings: const {'shape': 'beam', 'edge': 'hard'}),
+      _effect('magic:fireflies', at: const StagePoint(0.5, 0.6)),
+      _effect('magic:rising-stars', target: _owl),
+    ]
+  ),
+  (
+    'colourful confetti, hearts, a colourful glow, a float',
+    SceneLook(weather: LookIds.clear),
+    [
+      _effect('magic:confetti',
+          at: const StagePoint(0.5, 0.5),
+          settings: const {'tint': 'colourful'}),
+      _effect('magic:hearts', target: _fox),
+      const GlowStep(RoleTarget(_hedgehog), colour: LookId('colourful')),
+      const FigureEffectStep(_owl, EffectIds.figureFloat,
+          duration: Duration(seconds: 3)),
+    ]
+  ),
+  (
+    'worst: dark room, storm with hail, candle glow, shadow, sparkles',
+    SceneLook(time: const LookId('darkRoom'), weather: LookIds.clear),
+    [
+      _effect('weather:storm:hail'),
+      _effect('light:candle',
+          source: const RoleTarget(_owl),
+          settings: const {'flicker': 'strong'}),
+      _effect('shadow:area', target: _fox),
+      _effect('magic:sparkle', target: _hedgehog),
+      _effect('weather:leaves'),
+    ]
+  ),
+];
+
 /// The fox's cut-out as confetti from the owl: a stream over the whole measurement (the preset
 /// `particles.spriteConfetti` is one burst).
 final _confetti = ParticlesStep(ParticlesKind.custom,
@@ -163,7 +260,8 @@ final _confetti = ParticlesStep(ParticlesKind.custom,
         spin: 3,
         duration: const Duration(seconds: 7)));
 
-ValidScript benchShow() {
+ValidScript benchShow({bool round2 = false}) {
+  final cases = round2 ? _round2Cases : _lightCases;
   final script = StoryScript(
     cast: const [
       CastMember(id: _fox, name: 'Fox', figure: FigureRef('demo-fox')),
@@ -172,7 +270,7 @@ ValidScript benchShow() {
           id: _hedgehog, name: 'Hedgehog', figure: FigureRef('demo-hedgehog')),
     ],
     scenes: [
-      for (final (i, (_, look, steps)) in _cases.indexed)
+      for (final (i, (_, look, steps)) in cases.indexed)
         Scene(
           id: 'case$i',
           backdrop: const ImageBackdrop(_meadow),
@@ -204,6 +302,8 @@ ValidScript benchShow() {
 }
 
 class _LightsBenchState extends State<LightsBench> {
+  late final _cases = widget.round2 ? _round2Cases : _lightCases;
+  late final _tag = widget.round2 ? 'EFFECTS2_BENCH' : 'LIGHTS_BENCH';
   final _timings = <({int scene, double at, ui.FrameTiming timing})>[];
   final _peaks = <int, int>{};
   final _starts = <int, DateTime>{};
@@ -256,7 +356,7 @@ class _LightsBenchState extends State<LightsBench> {
     if (scene == _cases.length - 1 && at > _settle + _measure + 0.1) {
       _report(scene);
       if (_reported == scene) {
-        debugPrint('LIGHTS_BENCH done');
+        debugPrint('$_tag done');
         _poll?.cancel();
         if (widget.measured case final measured? when !measured.isCompleted) {
           measured.complete(List.of(_measured));
@@ -283,12 +383,13 @@ class _LightsBenchState extends State<LightsBench> {
         if (t.scene == scene && t.at >= _settle && t.at <= _settle + _measure)
           t.timing,
     ];
-    _measured.add(benchCaseOfTimings('lights', _cases[scene].$1, measured));
+    _measured.add(benchCaseOfTimings(
+        widget.round2 ? 'effects2' : 'lights', _cases[scene].$1, measured));
     List<double> rounded(({double p50, double p90, double max}) s) => [
           for (final v in [s.p50, s.p90, s.max])
             double.parse(v.toStringAsFixed(1))
         ];
-    debugPrint('LIGHTS_BENCH ${jsonEncode({
+    debugPrint('$_tag ${jsonEncode({
           'case': _cases[scene].$1,
           'frames': measured.length,
           'build':
@@ -305,7 +406,7 @@ class _LightsBenchState extends State<LightsBench> {
   Widget build(BuildContext context) => MediaQuery(
         data: MediaQuery.of(context).copyWith(disableAnimations: false),
         child: TheaterScreen(
-          script: benchShow(),
+          script: benchShow(round2: widget.round2),
           language: 'en-US',
           images: const _LitDemoImages(),
           // ignore: invalid_use_of_visible_for_testing_member

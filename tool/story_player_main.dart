@@ -55,6 +55,7 @@ import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'story_player/bundle.dart';
+import 'story_player/effect_ids_lab.dart';
 import 'story_player/effects_lab.dart';
 import 'story_player/lighting_lab.dart';
 import 'story_player/lights_bench.dart';
@@ -78,7 +79,8 @@ const _lightingAutoDefine = String.fromEnvironment('LIGHTING_LAB_AUTO');
 const _looksDefine = String.fromEnvironment('STORY_PLAYER_LOOKS');
 const _looksAutoDefine = String.fromEnvironment('LOOKS_LAB_AUTO');
 
-/// Runs the lights' benchmark on the built stage at once (`1`; plan lights-and-toolkit).
+/// Runs the lights' benchmark on the built stage at once (`1`; plan lights-and-toolkit), or the
+/// effects of plan effects-round-2 there (`round2`).
 const _lightsBenchDefine = String.fromEnvironment('STORY_PLAYER_LIGHTS_BENCH');
 
 /// `bench-all` runs "Measure all" at once (plan tablet-effects).
@@ -167,8 +169,9 @@ class _StoryListState extends State<_StoryList> {
       WidgetsBinding.instance.addPostFrameCallback((_) => _openMeasureAll());
     } else if (_lightsBenchDefine.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(
-          Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const LightsBench()))));
+          Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) =>
+                  LightsBench(round2: _lightsBenchDefine == 'round2')))));
     } else if (_labDefine.isNotEmpty || _autoDefine.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _openLab());
     } else if (_lightingDefine.isNotEmpty || _lightingAutoDefine.isNotEmpty) {
@@ -214,6 +217,9 @@ class _StoryListState extends State<_StoryList> {
 
   void _openMeasureAll() => unawaited(Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => MeasureAll(bundle: _bundle))));
+
+  void _openEffectIds() => unawaited(Navigator.of(context)
+      .push(MaterialPageRoute<void>(builder: (_) => const EffectIdsLab())));
 
   void _openLab() => unawaited(Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => EffectsLab(bundle: _bundle))));
@@ -267,6 +273,12 @@ class _StoryListState extends State<_StoryList> {
             tooltip: 'Effects lab',
             onPressed: _openLab,
             icon: const Icon(Icons.science),
+          ),
+          IconButton(
+            key: const ValueKey('openEffectIds'),
+            tooltip: 'Effect ids',
+            onPressed: _openEffectIds,
+            icon: const Icon(Icons.auto_fix_high),
           ),
           IconButton(
             key: const ValueKey('openLighting'),

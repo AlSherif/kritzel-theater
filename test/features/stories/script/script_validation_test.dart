@@ -287,6 +287,20 @@ void main() {
       ]);
     });
 
+    test('figure:float:away takes the role off stage, as an exit', () {
+      final script = oneScene(timeline: [
+        FigureEffectStep(fox, const EffectId('figure:float:away')),
+        const EnterStep(fox, middle),
+        const EnterStep(hedgehog, right),
+        FigureEffectStep(hedgehog, const EffectId('figure:float:away')),
+        const BounceStep(hedgehog),
+      ]);
+      expect(issuesOf(script, except: short), [
+        issue(K.roleNotOnStage,
+            scene: 0, part: P.timeline, index: 4, role: hedgehog),
+      ]);
+    });
+
     test('an unknown role reports only unknownRole', () {
       final script = oneScene(timeline: [
         const EnterStep(ghost, middle),
@@ -732,37 +746,36 @@ void main() {
       ]);
     });
 
-    test('stage effects: ranges, a sparkle around a figure on stage', () {
+    test('stage effects: ranges, any effect around a figure on stage', () {
       final t = P.timeline;
       final script = oneScene(timeline: const [
-        StageEffectStep(StageEffectKind.sparkle,
+        StageEffectStep(EffectIds.magicSparkle,
             target: fox,
-            intensity: 1,
+            strength: 1,
             colour: 0xFFFFFFFF,
             at: StagePoint(0, 1),
             duration: Duration(seconds: 10)),
-        StageEffectStep(StageEffectKind.rain,
-            intensity: 0, direction: 82, duration: Duration(seconds: 60)),
-        StageEffectEnd(StageEffectKind.rain),
+        StageEffectStep(EffectIds.weatherRain,
+            strength: 0, direction: 82, duration: Duration(seconds: 60)),
+        StageEffectEnd(effect: EffectIds.weatherRain),
         StageEffectEnd(),
       ]);
       expect(issuesOf(script, except: short), isEmpty);
       final wrong = oneScene(timeline: const [
-        StageEffectStep(StageEffectKind.night, target: fox),
-        StageEffectStep(StageEffectKind.sparkle, target: hedgehog),
-        StageEffectStep(StageEffectKind.sparkle, target: ghost),
-        StageEffectStep(StageEffectKind.snow, intensity: 1.01),
-        StageEffectStep(StageEffectKind.wind, direction: double.infinity),
-        StageEffectStep(StageEffectKind.day, colour: 0x100000000),
-        StageEffectStep(StageEffectKind.light, at: StagePoint(1.5, 0)),
-        StageEffectStep(StageEffectKind.sparkle,
+        StageEffectStep(EffectIds.dayToNight, target: fox),
+        StageEffectStep(EffectIds.magicSparkle, target: hedgehog),
+        StageEffectStep(EffectIds.magicSparkle, target: ghost),
+        StageEffectStep(EffectIds.weatherSnow, strength: 1.01),
+        StageEffectStep(EffectIds.weatherWind, direction: double.infinity),
+        StageEffectStep(EffectIds.nightToDay, colour: 0x100000000),
+        StageEffectStep(EffectIds.lightWarm, at: StagePoint(1.5, 0)),
+        StageEffectStep(EffectIds.magicSparkle,
             duration: Duration(milliseconds: 10001)),
-        StageEffectStep(StageEffectKind.clouds,
+        StageEffectStep(EffectIds.weatherClouds,
             duration: Duration(milliseconds: 60001)),
-        StageEffectEnd(StageEffectKind.sparkle),
+        StageEffectEnd(effect: EffectIds.magicSparkle),
       ]);
       expect(issuesOf(wrong, except: short), [
-        issue(K.effectTargetNotAllowed, scene: 0, part: t, index: 0, role: fox),
         issue(K.roleNotOnStage, scene: 0, part: t, index: 1, role: hedgehog),
         issue(K.unknownRole, scene: 0, part: t, index: 2, role: ghost),
         for (final i in [3, 4, 5])
@@ -777,23 +790,23 @@ void main() {
     test('figure effects and transformations act on roles on stage', () {
       final t = P.timeline;
       final script = oneScene(timeline: [
-        const FigureEffectStep(fox, FigureEffectKind.fallOver,
+        FigureEffectStep(fox, EffectIds.figureFallOver,
             strength: 1, direction: StageSide.left),
-        const FigureEffectStep(fox, FigureEffectKind.rest, strength: 0),
+        FigureEffectStep(fox, EffectIds.figureRest, strength: 0),
         const TransformStep(fox, FigureRef('f-frog'), look: TransformLook.spin),
         TogetherStep(const [
-          FigureEffectStep(fox, FigureEffectKind.hop),
-          StageEffectStep(StageEffectKind.sparkle, target: fox),
+          FigureEffectStep(fox, EffectIds.figureHop),
+          StageEffectStep(EffectIds.magicSparkle, target: fox),
         ]),
       ]);
       expect(issuesOf(script, except: short), isEmpty);
       final wrong = oneScene(timeline: [
-        const FigureEffectStep(hedgehog, FigureEffectKind.bow),
-        const FigureEffectStep(fox, FigureEffectKind.bow, strength: 1.5),
+        FigureEffectStep(hedgehog, EffectIds.figureBow),
+        FigureEffectStep(fox, EffectIds.figureBow, strength: 1.5),
         const TransformStep(ghost, FigureRef('f')),
         const TransformStep(fox, FigureRef('f'), duration: Duration.zero),
         TogetherStep(const [
-          FigureEffectStep(fox, FigureEffectKind.hop),
+          FigureEffectStep(fox, EffectIds.figureHop),
           TransformStep(fox, FigureRef('f')),
         ]),
       ]);
@@ -805,13 +818,98 @@ void main() {
         issue(K.togetherRoleConflict,
             scene: 0, part: t, index: 4, child: 1, role: fox),
       ]);
-      expect(const FigureEffectStep(fox, FigureEffectKind.squash).duration,
-          FigureEffectKind.squash.duration);
-      expect(FigureEffectKind.values.where((k) => k.keepsPose), [
-        FigureEffectKind.tilt,
-        FigureEffectKind.fallOver,
-        FigureEffectKind.grow,
-        FigureEffectKind.shrink,
+      expect(FigureEffectStep(fox, EffectIds.figureSquash).duration,
+          const Duration(milliseconds: 1500));
+      // A deeper id takes its parent's length, an unknown one the fade.
+      expect(FigureEffectStep(fox, const EffectId('figure:hop:high')).duration,
+          const Duration(milliseconds: 750));
+      expect(FigureEffectStep(fox, const EffectId('figure:twirl')).duration,
+          TimingDefaults.effectFade);
+      expect(
+          FigureEffectStep(fox, EffectIds.figureBow,
+                  duration: const Duration(seconds: 2))
+              .duration,
+          const Duration(seconds: 2));
+    });
+
+    test('effect ids and settings need their form (format v6)', () {
+      final t = P.timeline;
+      final good = oneScene(timeline: [
+        const StageEffectStep(EffectId('light')),
+        const StageEffectStep(EffectId('weather:storm:rain:heavy:far')),
+        StageEffectStep(const EffectId('light:lamp'),
+            source: const LightSourceTarget(LookId('lamp')),
+            settings: EffectSettings(const {'tint': 'warm', 'size': 0.4})),
+        const StageEffectStep(EffectIds.light, source: AmbientSource.sky),
+        FigureEffectStep(fox, const EffectId('figure:float'),
+            settings: EffectSettings(const {'height': 0.3})),
+        const StageEffectEnd(category: 'weather'),
+        const StageEffectEnd(effect: EffectId('light:lamp')),
+      ]);
+      expect(issuesOf(good, except: short), isEmpty);
+      final wrong = oneScene(timeline: [
+        const StageEffectStep(EffectId('Weather:Rain')),
+        const StageEffectStep(EffectId('a:b:c:d:e:f')),
+        StageEffectStep(EffectIds.light,
+            settings: EffectSettings({
+              for (var i = 0; i < 13; i++) 'n$i': 1,
+            })),
+        StageEffectStep(EffectIds.light,
+            settings: EffectSettings(const {'size': double.nan})),
+        FigureEffectStep(fox, EffectIds.figureHop,
+            settings: EffectSettings(const {'Bad Name': 'x'})),
+        const StageEffectEnd(category: 'weather:rain'),
+        const StageEffectEnd(effect: EffectId('weather:thunder')),
+        const StageEffectStep(EffectIds.light,
+            source: AmbientSource(LookId('Not An Id'))),
+      ]);
+      expect(issuesOf(wrong, except: short), [
+        for (final i in [0, 1, 2, 3, 4, 5])
+          issue(K.malformedEffectId, scene: 0, part: t, index: i),
+        issue(K.parameterOutOfRange, scene: 0, part: t, index: 6),
+        issue(K.malformedLookId, scene: 0, part: t, index: 7),
+      ]);
+    });
+
+    test('bursts take their own length; lasting effects the fade', () {
+      expect(const StageEffectStep(EffectIds.magicSparkle).stepDuration,
+          TimingDefaults.sparkle);
+      expect(const StageEffectStep(EffectId('magic:sparkle:gold')).stepDuration,
+          TimingDefaults.sparkle);
+      expect(const StageEffectStep(EffectIds.weatherThunder).stepDuration,
+          TimingDefaults.thunder);
+      expect(
+          const StageEffectStep(EffectIds.magicSparkle,
+                  duration: Duration(seconds: 4))
+              .stepDuration,
+          const Duration(seconds: 4));
+      expect(
+          const StageEffectStep(EffectIds.weatherRain,
+                  duration: Duration(seconds: 30))
+              .stepDuration,
+          TimingDefaults.effectFade);
+      expect(const StageEffectStep(EffectId('shadow:area')).isBurst, isFalse);
+    });
+
+    test('a peek needs the role off stage and leaves it there; arcs in range',
+        () {
+      final t = P.timeline;
+      final script = oneScene(onStage: const [], timeline: const [
+        EnterStep(fox, StagePoint(0.2, 0.8), peek: true),
+        // Still off stage after the peek: it can enter.
+        EnterStep(fox, StagePoint(0.3, 0.8)),
+        MoveStep(fox, StagePoint(0.7, 0.8), arc: 0.5, roll: true),
+      ]);
+      expect(issuesOf(script, except: short), isEmpty);
+      final wrong = oneScene(timeline: const [
+        EnterStep(fox, StagePoint(0.2, 0.8), peek: true),
+        MoveStep(fox, StagePoint(0.7, 0.8), arc: 0.6),
+        MoveStep(fox, StagePoint(0.7, 0.8), arc: -0.1),
+      ]);
+      expect(issuesOf(wrong, except: short), [
+        issue(K.peekOnStage, scene: 0, part: t, index: 0, role: fox),
+        issue(K.parameterOutOfRange, scene: 0, part: t, index: 1),
+        issue(K.parameterOutOfRange, scene: 0, part: t, index: 2),
       ]);
     });
 
@@ -864,7 +962,7 @@ void main() {
       expect(Scene(id: 's').stageWish, isNull);
       expect(const Pan().toward, StageDirection.right);
       expect(Travel(tile: Backdrop.paper, screens: 1).travellers, isEmpty);
-      expect(const StageEffectStep(StageEffectKind.rain).stepDuration,
+      expect(StageEffectStep(EffectIds.weatherRain).stepDuration,
           TimingDefaults.effectFade);
       expect(ScriptLimits.maxCharacters, 6);
     });

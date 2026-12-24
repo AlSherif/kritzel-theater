@@ -1,15 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // The writer's effect words (plan script-author, Decision 15; grown from the story spike's
-// dry run): a free text that ends lasting weather maps to its end step, only the weather of its
-// own clause and only where a word says it ends.
+// dry run; LLM format 3, plan effects-round-2, T10): effect texts are read by the theater's
+// effect vocabulary; a free text that ends lasting weather maps to its end step, only the
+// weather of its own clause and only where a word says it ends; states fold into the scene's
+// look, changes are steps; strength, speed, place, tint and source words reach the step; an
+// unknown id is kept and reported, an unread word kept in `more` and reported.
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/stories/ai_wishes/ai_wishes_model.dart'
+    show AiWishKind;
 import 'package:kritzel_theater/features/stories/script/script.dart';
 import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_answer.dart';
 import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_format.dart';
+import 'package:kritzel_theater/features/stories/writing/data/llm/effect_mapping.dart'
+    show effectEndStepsOf;
 import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_mapping.dart';
 
+import 'look_vocabulary_fixture.dart' show shippedLookCatalog;
 import 'writing_fixtures.dart';
 
 Map<String, Object?> _effect(String text) => {
@@ -24,108 +32,335 @@ Map<String, Object?> _effect(String text) => {
       'parts': const [],
     };
 
-void main() {
-  test('a stage effect that ends the weather maps to its end step', () {
-    final (:script, :mapped) = mapWrittenStory(
+Map<String, Object?> _say(String text) =>
+    {..._effect(''), 'action': 'say', 'who': 'narrator', 'text': text};
+
+/// A one-scene story with the cat on stage and [steps], mapped over the meadow.
+({StoryScript script, MappedAnswer mapped}) _scene(
+        List<Map<String, Object?>> steps,
+        {String look = 'clear day'}) =>
+    mapWrittenStory(
         readStory({
-          'title': 'Regen',
+          'title': 'Wiese',
           'mood': 'calm',
           'look': 'paper',
           'outline': const [],
-          'cast': const [],
+          'cast': const [
+            {'role': 'cat', 'name': 'Katze', 'figure': 'f1', 'voice': 'normal'},
+          ],
           'scenes': [
             {
               'scene': 1,
               'id': '',
               'place': 'p1',
               'transition': 'fade',
+              'look': look,
               'journey': false,
-              'start': const [],
-              'steps': [
-                _effect('rain starts'),
+              'start': const [
                 {
-                  ..._effect(''),
-                  'action': 'say',
-                  'who': 'narrator',
-                  'text': 'Es regnet!'
+                  'role': 'cat',
+                  'figure': 'f1',
+                  'x': 0.3,
+                  'y': 0.8,
+                  'size': 0,
+                  'looks': 'right'
                 },
-                _effect('rain stops'),
-                _effect('rain starts'),
-                _effect('rain stops, sun shines bright'),
-                _effect('Der Regen hört auf'),
-                _effect('rainbow over the clouds'),
-                {..._effect('rain'), 'action': 'end'},
-                {..._effect('all'), 'action': 'end'},
               ],
+              'steps': steps,
               'stageWish': '',
             },
           ],
         }),
         meadowRequest());
+
+List<TimelineStep> _timeline(({StoryScript script, MappedAnswer mapped}) m) =>
+    m.script.scenes.single.timeline;
+
+/// [step]'s fields as text (the effect steps have no value equality).
+String _described(TimelineStep step) => switch (step) {
+      StageEffectStep() => 'stage ${step.effect.id} ${step.target} '
+          '${step.strength} ${step.duration} ${step.source} ${step.settings}',
+      FigureEffectStep() => 'figure ${step.role} ${step.effect.id} '
+          '${step.strength} ${step.duration} ${step.settings}',
+      StageEffectEnd() => 'end ${step.effect?.id} ${step.category}',
+      _ => '$step',
+    };
+
+void main() {
+  test('a stage effect that ends the weather maps to its end step', () {
+    final (:script, :mapped) = _scene([
+      _effect('rain starts'),
+      _say('Es regnet!'),
+      _effect('rain stops'),
+      _effect('rain starts'),
+      _effect('rain stops, sun shines bright'),
+      _effect('Der Regen hört auf'),
+      _effect('rainbow'),
+      {..._effect('rain'), 'action': 'end'},
+      {..._effect('weather'), 'action': 'end'},
+      {..._effect('all'), 'action': 'end'},
+    ]);
     expect(mapped.problems, isEmpty);
     expect(validateScript(script), isA<ValidScript>());
     expect(
         [
           for (final step in script.scenes.single.timeline)
             switch (step) {
-              StageEffectStep(:final kind) => 'play ${kind.name}',
-              StageEffectEnd(:final kind) => 'end ${kind?.name}',
+              StageEffectStep(:final effect) => 'play ${effect.id}',
+              StageEffectEnd(:final effect, :final category) =>
+                'end ${effect?.id ?? category}',
               _ => null,
             },
         ].nonNulls,
         [
-          'play rain',
-          'end rain',
-          'play rain',
-          'end rain',
-          'play day',
-          'end rain',
-          'play rainbow',
-          'end rain',
+          'play weather:rain',
+          'end weather:rain',
+          'play weather:rain',
+          'end weather:rain',
+          'play light:sun',
+          'end weather:rain',
+          'play weather:rainbow',
+          'end weather:rain',
+          'end weather',
           'end null',
         ]);
-    // A rainbow is a stage effect now (plan writer-looks); nothing is left for a wish.
     expect(script.scenes.single.stageWish, isNull);
   });
 
   test('an end names only the weather of its own clause', () {
+    final v = shippedLookCatalog.effects;
     List<String> ends(String effect) => [
-          for (final end in stageEffectEndsOf(effect).ends) end.kind!.name,
+          for (final end in stageEffectEndsOf(effect, v).ends)
+            end.effect?.id ?? 'category ${end.category}',
         ];
-    expect(ends('the rain is over'), ['rain']);
-    expect(
-        ends('Der Schnee ist vorbei und der Wind hört auf'), ['snow', 'wind']);
-    expect(ends('the clouds go away and rain starts'), ['clouds']);
-    expect(stageEffectEndsOf('the clouds go away and rain starts').rest,
+    expect(ends('the rain is over'), ['weather:rain']);
+    expect(ends('Der Schnee ist vorbei und der Wind hört auf'),
+        ['weather:snow', 'weather:wind']);
+    expect(ends('the clouds go away and rain starts'), ['weather:clouds']);
+    expect(stageEffectEndsOf('the clouds go away and rain starts', v).rest,
         'rain starts');
-    expect(ends('the rain stops and snow starts'), ['rain']);
-    expect(ends('the rain stops at the window'), ['rain']);
+    expect(ends('the rain stops and snow starts'), ['weather:rain']);
+    expect(ends('the storm is over'), ['weather:storm']);
     for (final starts in [
       'the sun comes back',
       'Es regnet auf den Weg',
-      'Man hört den Wind, es regnet auf das Dach',
       'In the end, rain falls',
     ]) {
       expect(ends(starts), isEmpty, reason: starts);
-      expect(stageEffectEndsOf(starts).rest, starts);
+      expect(stageEffectEndsOf(starts, v).rest, starts);
+    }
+    expect(effectEndsIn('rain and wind', v).map((e) => e.effect?.id),
+        ['weather:rain', 'weather:wind']);
+    expect(effectEndsIn('light', v).single.category, 'light');
+    expect(effectEndsIn('all', v), isEmpty);
+    // A change of light ends only the change (code review: it used to end everything); a
+    // state ends nothing.
+    expect(effectEndsIn('transition:sunset', v).single.category, 'transition');
+    expect(effectEndStepsOf('transition:day-to-night', v),
+        [const StageEffectEnd(category: 'transition')]);
+    expect(effectEndStepsOf('time:evening', v), isEmpty);
+    expect(effectEndStepsOf('all', v), [const StageEffectEnd()]);
+  });
+
+  test('storms resolve by their words, German and English', () {
+    for (final (text, id) in [
+      ('thunderstorm', 'weather:storm:thunder'),
+      ('ein Gewitter', 'weather:storm:thunder'),
+      ('a storm', 'weather:storm'),
+      ('Sturm', 'weather:storm'),
+      ('blizzard', 'weather:storm:snow'),
+      ('cloudburst', 'weather:rain:downpour'),
+      ('weather:storm:hail', 'weather:storm:hail'),
+    ]) {
+      final step = _timeline(_scene([_effect(text)])).single;
+      expect((step as StageEffectStep).effect.id, id, reason: text);
     }
   });
 
-  test('effect words: the exact ones first, then the free text', () {
-    expect(stageEffectOf('night'), StageEffectKind.night);
-    expect(stageEffectOf('Es wird Nacht'), StageEffectKind.night);
-    expect(stageEffectOf('thunder and lightning'), StageEffectKind.thunder);
-    expect(stageEffectOf('a rainbow'), StageEffectKind.rainbow);
-    expect(stageEffectOf('the stage shakes'), isNull);
-    expect(figureEffectOf('fall over'), FigureEffectKind.fallOver);
-    expect(figureEffectOf('hüpft'), FigureEffectKind.hop);
-    expect(figureEffectOf('a song'), isNull);
-    for (final kind in FigureEffectKind.values) {
-      expect(figureEffectOf(figureEffectWord(kind)), kind);
+  test(
+      'states fold into the scene look before the first line; changes are steps',
+      () {
+    // "evening" is a steady sunset light for the scene.
+    var m = _scene([_effect('time:evening'), _say('Abend.')]);
+    expect(m.script.scenes.single.look.time, const LookId('sunset'));
+    expect(_timeline(m).whereType<LookStep>(), isEmpty);
+    m = _scene([_effect('am Abend'), _say('Abend.')]);
+    expect(m.script.scenes.single.look.time, const LookId('sunset'));
+    m = _scene([_effect('dark:room'), _say('Dunkel.')]);
+    expect(m.script.scenes.single.look.time, const LookId('darkRoom'));
+    // After a line, a state is a look step.
+    m = _scene([_say('Tag.'), _effect('night')]);
+    expect(m.script.scenes.single.look.time, LookIds.day);
+    expect((_timeline(m).last as LookStep).time, LookIds.night);
+    // Changes of light are effects.
+    for (final (text, id) in [
+      ('night falls', 'transition:day-to-night'),
+      ('Es wird Nacht', 'transition:day-to-night'),
+      ('the lights go out', 'transition:lights-out'),
+      ('die Lichter gehen aus', 'transition:lights-out'),
+      ('the sun sets', 'transition:sunset'),
+    ]) {
+      final steps = _timeline(_scene([_say('Hallo.'), _effect(text)]));
+      expect((steps.last as StageEffectStep).effect.id, id, reason: text);
     }
-    expect(lastingEffectsIn('rain and wind'),
-        [StageEffectKind.rain, StageEffectKind.wind]);
-    expect(lastingEffectsIn('the rainbow'), [StageEffectKind.rainbow]);
-    expect(lastingEffectsIn('the rain'), [StageEffectKind.rain]);
+    // A look's own words name states too.
+    expect(_scene([], look: 'clear evening').script.scenes.single.look.time,
+        const LookId('sunset'));
+    expect(_scene([], look: 'clear dark:room').script.scenes.single.look.time,
+        const LookId('darkRoom'));
+  });
+
+  test(
+      'light presets, tints, sources, strength, speed and place reach the step',
+      () {
+    final steps = _timeline(_scene([
+      _effect('light:lamp cold flickering lightsource:lamp'),
+      _effect('light red stutter lightsource:scene'),
+      {..._effect('weather:rain strong slowly left'), 'seconds': 0},
+      {..._effect('magic:sparkle golden'), 'who': 'cat', 'strength': 'soft'},
+      _effect('shadow:area ground'),
+      {..._effect('figure:float'), 'who': 'cat', 'seconds': 3},
+    ]));
+    final lamp = steps[0] as StageEffectStep;
+    expect(lamp.effect.id, 'light:lamp');
+    expect(lamp.settings.word('tint'), 'cold');
+    expect(lamp.settings.word('flicker'), 'normal');
+    expect(lamp.source, const LightSourceTarget(LookId('lamp')));
+    expect(lamp.settings.values.containsKey('source'), isFalse);
+    final red = steps[1] as StageEffectStep;
+    expect(red.settings.word('tint'), 'red');
+    expect(red.settings.word('flicker'), 'stutter');
+    expect(red.source, AmbientSource.scene);
+    final rain = steps[2] as StageEffectStep;
+    expect(rain.strength, 0.9);
+    expect(rain.direction, 180);
+    final sparkle = steps[3] as StageEffectStep;
+    expect(sparkle.target, const RoleId('cat'));
+    expect(sparkle.strength, 0.3);
+    expect(sparkle.settings.word('tint'), 'golden');
+    expect((steps[4] as StageEffectStep).settings.word('region'), 'ground');
+    final float = steps[5] as FigureEffectStep;
+    expect(float.effect.id, 'figure:float');
+    expect(float.duration, const Duration(seconds: 3));
+  });
+
+  test('a beam from a source onto a role is a directed light', () {
+    final step = _timeline(_scene([
+      {..._effect('light:moon cold beam hard lightsource:moon'), 'who': 'cat'},
+    ])).single as LightStep;
+    expect(step.from, const LightSourceTarget(LookId('moon')));
+    expect(step.to, const RoleTarget(RoleId('cat')));
+    expect(step.colour, const LookId('cold'));
+    expect(step.edge, const LookId('hard'));
+    // From the sky it stays a light effect: a directed light needs a placed source.
+    final sky = _timeline(_scene([
+      {..._effect('light:moon beam lightsource:sky'), 'who': 'cat'},
+    ])).single as StageEffectStep;
+    expect(sky.source, AmbientSource.sky);
+    expect(sky.settings.word('shape'), 'beam');
+    expect(sky.target, const RoleId('cat'));
+  });
+
+  test('an unknown id is kept and reported; an unread word goes to more', () {
+    var m = _scene([_effect('rocket:launch')]);
+    expect((_timeline(m).single as StageEffectStep).effect.id, 'rocket:launch');
+    expect(m.mapped.asked, contains((AiWishKind.effect, 'rocket')));
+    expect(validateScript(m.script), isA<ValidScript>());
+    m = _scene([_effect('weather:sandstorm')]);
+    expect((_timeline(m).single as StageEffectStep).effect.id,
+        'weather:sandstorm');
+    expect(m.mapped.asked, contains((AiWishKind.effect, 'sandstorm')));
+    // A burst played for a nearer id is stored under the burst's id (the timing agrees).
+    m = _scene([_effect('magic:twinkle')]);
+    expect((_timeline(m).single as StageEffectStep).effect.id, 'magic:sparkle');
+    m = _scene([_effect('weather:thunderclap')]);
+    final clap = _timeline(m).single as StageEffectStep;
+    expect(clap.effect.id, 'weather:thunder');
+    expect(clap.isBurst, isTrue);
+    m = _scene([_effect('magic:sparkle pink glittery')]);
+    final sparkle = _timeline(m).single as StageEffectStep;
+    expect(sparkle.settings.word(EffectSettings.more), 'glittery');
+    expect(sparkle.settings.word('tint'), 'pink');
+    expect(m.mapped.asked, contains((AiWishKind.effectTail, 'glittery')));
+    // A text no effect reads is a wish in the stage wish.
+    m = _scene([_effect('the stage shakes')]);
+    expect(_timeline(m), isEmpty);
+    expect(m.script.scenes.single.stageWish, 'the stage shakes');
+    expect(m.mapped.asked, contains((AiWishKind.effect, null)));
+  });
+
+  test('wiggle on a role, an arc and a roll on a move', () {
+    final steps = _timeline(_scene([
+      {..._effect('wiggle'), 'who': 'cat'},
+      {
+        ..._effect('in a big arc, rolling'),
+        'action': 'move',
+        'who': 'cat',
+        'x': 0.7,
+        'y': 0.8
+      },
+    ]));
+    expect(steps[0], isA<WiggleStep>());
+    final move = steps[1] as MoveStep;
+    expect(move.arc, greaterThan(0));
+    expect(move.roll, isTrue);
+  });
+
+  test('a peek, an arc and a roll survive a change round', () {
+    final m = _scene([
+      {
+        ..._effect('arc roll'),
+        'action': 'move',
+        'who': 'cat',
+        'x': 0.7,
+        'y': 0.8
+      },
+      {..._effect(''), 'action': 'exit', 'who': 'cat', 'side': 'left'},
+      {
+        ..._effect('peek'),
+        'action': 'enter',
+        'who': 'cat',
+        'side': 'right',
+        'x': 0.9,
+        'y': 0.8
+      },
+    ]);
+    final answer = scriptAsAnswer(m.script, meadowRequest());
+    final again = _scene([
+      for (final s in (answer['scenes']! as List).single['steps'] as List)
+        {..._effect(''), ...(s as Map<String, Object?>)},
+    ]);
+    final steps = _timeline(again);
+    final move = steps[0] as MoveStep;
+    expect(move.arc, greaterThan(0));
+    expect(move.roll, isTrue);
+    expect((steps[2] as EnterStep).peek, isTrue);
+    expect((_timeline(m)[2] as EnterStep).peek, isTrue);
+  });
+
+  test('effect steps are written back as ids with their words', () {
+    final m = _scene([
+      _effect('light:lamp cold flickering lightsource:lamp'),
+      {..._effect('weather:rain strong'), 'seconds': 4},
+      {..._effect('figure:hop'), 'who': 'cat'},
+      {..._effect('weather:rain'), 'action': 'end'},
+    ]);
+    final answer = scriptAsAnswer(m.script, meadowRequest());
+    final steps = [
+      for (final s in (answer['scenes']! as List).single['steps'] as List)
+        (s as Map)['text'],
+    ];
+    expect(steps, [
+      'light:lamp lightsource:lamp tint:cold flicker:normal',
+      'weather:rain strong',
+      'figure:hop',
+      'weather:rain',
+    ]);
+    // Read again, they map to the same steps.
+    final again = _scene([
+      for (final s in (answer['scenes']! as List).single['steps'] as List)
+        {..._effect(''), ...(s as Map<String, Object?>)},
+    ]);
+    expect(_timeline(again).map(_described), _timeline(m).map(_described));
   });
 }

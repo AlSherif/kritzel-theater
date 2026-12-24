@@ -177,6 +177,7 @@ String wishKindLabel(AppLocalizations l10n, AiWishKind kind) => switch (kind) {
       AiWishKind.transition => l10n.aiWishKindTransition,
       AiWishKind.action => l10n.aiWishKindAction,
       AiWishKind.effect => l10n.aiWishKindEffect,
+      AiWishKind.effectTail => l10n.aiWishKindEffectTail,
       AiWishKind.storyMood => l10n.aiWishKindStoryMood,
       AiWishKind.storyLook => l10n.aiWishKindStoryLook,
       _ => l10n.aiWishKindOther(kind.name),

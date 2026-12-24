@@ -331,6 +331,26 @@ void main() {
     });
 
     testWithGame<FlameGame>(
+        'a crayon glow with a mask releases its images once, even removed twice',
+        newGame, (game) async {
+      final recorder = ui.PictureRecorder();
+      ui.Canvas(recorder).drawCircle(const ui.Offset(20, 20), 18,
+          ui.Paint()..color = const ui.Color(0xFF000000));
+      final mask = recorder.endRecording().toImageSync(40, 40);
+      final glow = LightGlow(
+          look: glowFor(LightSourceKind.lamp, time: SkyTime.night),
+          box: _box,
+          mask: mask,
+          style: EffectStyle.crayon);
+      await game.ensureAdd(glow);
+      await run(game, 1.3);
+      renderOnce(game);
+      glow.onRemove();
+      expect(mask.debugDisposed, isTrue);
+      expect(glow.onRemove, returnsNormally);
+    });
+
+    testWithGame<FlameGame>(
         'a soft glow is drawn once per colour, then only faded', newGame,
         (game) async {
       final glow = LightGlow(

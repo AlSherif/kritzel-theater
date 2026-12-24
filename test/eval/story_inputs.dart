@@ -111,10 +111,11 @@ final class InputPhoto {
 }
 
 /// Loads the photos' recorded answers ([storyPhotoNames]; on another `KRITZEL_PHOTOS_DIR` every
-/// photo there) and the straightened sheets' sizes.
-List<InputPhoto> loadInputPhotos() => [
-      for (final truth in loadTruth()
-          .where((t) => !onCommittedPhotos || storyPhotoNames.contains(t.name)))
+/// photo there; with [names], those photos of the folder) and the straightened sheets' sizes.
+List<InputPhoto> loadInputPhotos({Set<String>? names}) => [
+      for (final truth in loadTruth().where((t) => names != null
+          ? names.contains(t.name)
+          : !onCommittedPhotos || storyPhotoNames.contains(t.name)))
         () {
           final file = File('$scanAnswersDir/${truth.name}.json');
           final json =
@@ -217,6 +218,30 @@ final class StoryInput {
 final String? storyInputsSkip = onCommittedPhotos
     ? null
     : 'The story inputs and prompts name the committed made-up photos, not $photosDir';
+
+/// One input per photo of any photo folder (plan effects-round-2, T3): a stage set of one screen
+/// made from the photo's recorded scan answer, its live figures placed (the figures' tags and
+/// light words as the app sends them; no figure named by the harness). Unlike [buildInputs] it
+/// names no photo, so it runs on `KRITZEL_PHOTOS_DIR=<samples/real-set>` too.
+List<StoryInput> folderInputs(List<InputPhoto> photos) => [
+      for (final p in photos)
+        StoryInput(
+          id: p.name,
+          kind: InputKind.stageSet,
+          title: p.title,
+          setting: p.setting,
+          places: [
+            InputPlace(id: 's1', photo: p, placed: [
+              for (final f in p.figures)
+                if (f.takenOut) f
+            ]),
+          ],
+          figures: [
+            for (final f in p.figures)
+              if (f.takenOut) f
+          ],
+        ),
+    ];
 
 List<StoryInput> buildInputs(List<InputPhoto> photos) {
   InputPhoto photo(String name) => photos.firstWhere((p) => p.name == name);

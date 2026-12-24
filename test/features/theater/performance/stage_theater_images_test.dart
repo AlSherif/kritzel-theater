@@ -24,7 +24,7 @@ class _Library implements FigureCatalog {
           ? FigureMetadata(
               description: FigureDescription(
                   tags: TagSet({
-                    TagCategory.light: ['magic'],
+                    TagCategory.lightsource: ['magic'],
                     TagCategory.glow: ['changing'],
                   }),
                   source: DescriptionSource.ai))

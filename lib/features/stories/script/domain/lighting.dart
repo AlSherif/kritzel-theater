@@ -6,7 +6,8 @@ import 'story_script.dart';
 
 /// What a lighting step aims at (format v5): a role on stage, a point of the stage, a light
 /// source of the scene's drawing (by its light word and its place among those of that kind, plan
-/// glow-tags) or a scenery figure (a canvas item, e.g. a sky body).
+/// glow-tags), a scenery figure (a canvas item, e.g. a sky body), or (format v6) a virtual
+/// source ([AmbientSource]: `scene`, `sky`).
 sealed class LightTarget {
   const LightTarget({this.extras = JsonExtras.empty});
 
@@ -42,6 +43,32 @@ final class PointTarget extends LightTarget {
   int get hashCode => Object.hash(PointTarget, at, extras);
 }
 
+/// The light source kinds the stage tells apart, as a [LightSourceTarget] names them: the light
+/// words of a figure or drawing (`TagCategory.lightsource`) but `other_light` (plan glow-tags,
+/// Decision 1). Named once here (plan effects-round-2, T6; isaqb G3 on the review-fixes plans).
+const lightSourceKinds = {
+  'sun',
+  'moon',
+  'star',
+  'lamp',
+  'candle',
+  'fire',
+  'window',
+  'rainbow',
+  'magic',
+};
+
+/// The kind every other light word plays as (`other_light` and words outside the list; they
+/// glow as other lights and are numbered together).
+const otherLightKind = 'otherLight';
+
+/// A light word as a [LightSourceTarget] names its kind: one of [lightSourceKinds] as it is,
+/// any other [otherLightKind].
+String lightSourceKindOf(String word) => switch (word.trim()) {
+      final w when lightSourceKinds.contains(w) => w,
+      _ => otherLightKind,
+    };
+
 /// A light source of the scene's drawing: the [index]th one (0 first, in the scan's order) of
 /// the light word [kind] (`sun`, `moon`, `star`, `lamp`, `candle`, `fire`, `window`,
 /// `otherLight`). One the drawing doesn't have is skipped when the story plays.
@@ -74,6 +101,28 @@ final class FigureTarget extends LightTarget {
 
   @override
   int get hashCode => Object.hash(FigureTarget, figure, extras);
+}
+
+/// A virtual light source (format v6, ADR-0030): `scene` (indirect light on everything, the
+/// default source of a light effect) or `sky` (light from above). Open: an id the theater
+/// doesn't know plays as `scene`.
+final class AmbientSource extends LightTarget {
+  const AmbientSource(this.id, {super.extras});
+
+  /// The scene's indirect light.
+  static const scene = AmbientSource(LookId('scene'));
+
+  /// Light from the sky above.
+  static const sky = AmbientSource(LookId('sky'));
+
+  final LookId id;
+
+  @override
+  bool operator ==(Object other) =>
+      other is AmbientSource && other.id == id && other.extras == extras;
+
+  @override
+  int get hashCode => Object.hash(AmbientSource, id, extras);
 }
 
 /// How strong a lighting step is (the effects spike's soft 0.3, normal 0.6, strong 0.9); [off]

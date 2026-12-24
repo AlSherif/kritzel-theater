@@ -281,7 +281,7 @@ enum TransitionPace {
 
 /// The colour a transition fades through: [black], the stage's [night] (the drawing's darkest
 /// colour, else a night blue), or warm [paper].
-enum TransitionColour { black, night, paper }
+enum TransitionColour { black, night, paper, day, sunset }
 
 /// How soft a transition's edge is (dissolve, iris, wipe): a share of the stage.
 enum TransitionSoftness {

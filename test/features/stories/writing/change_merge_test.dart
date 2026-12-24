@@ -126,14 +126,13 @@ void main() {
     test('the answer\'s scene change and variants are the writer\'s now', () {
       const iris = Change(kind: ChangeKind.iris, pace: ChangePace.slow);
       final old = s2.copyWith(transition: iris, timeline: [
-        const StageEffectStep(StageEffectKind.rain,
-            variant: LookId('rain.drizzle')),
+        StageEffectStep(EffectIds.weatherRain, variant: LookId('rain.drizzle')),
         SayStep(RoleSpeaker(b.id), 'two'),
       ]);
       final answer = scene('s2', b.id, 'two, louder').copyWith(
           transition: const Change(colour: ChangeColour.paper),
           timeline: [
-            const StageEffectStep(StageEffectKind.rain, intensity: 0.9),
+            StageEffectStep(EffectIds.weatherRain, strength: 0.9),
             SayStep(RoleSpeaker(b.id), 'two, wetter'),
           ]);
       final merged = merge(old, answer).scenes[1];
@@ -181,8 +180,8 @@ void main() {
     final both = TogetherStep([line, GlowStep(RoleTarget(b.id))]);
     expect(identical(sentPart(both), both), isTrue);
     for (final step in [
-      const StageEffectStep(StageEffectKind.thunder),
-      const StageEffectStep(StageEffectKind.rainbow),
+      StageEffectStep(EffectIds.weatherThunder),
+      StageEffectStep(EffectIds.weatherRainbow),
       const LightingEnd(),
       const LookStep(weather: LookId('rainy')),
       WashStep(WashSpec()),
@@ -198,7 +197,7 @@ void main() {
     ], timeline: [
       TogetherStep([
         const MoveStep(RoleId('m'), StagePoint(0.2, 0.9)),
-        const StageEffectStep(StageEffectKind.sparkle, target: RoleId('t')),
+        StageEffectStep(EffectIds.magicSparkle, target: RoleId('t')),
       ]),
       const BounceStep(RoleId('g')),
       SayStep(const Narrator(), 'n'),

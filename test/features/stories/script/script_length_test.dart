@@ -120,8 +120,8 @@ void main() {
         const ParticlesStep(ParticlesKind.magic, from: RoleTarget(fox)),
         WashStep(WashSpec()),
         const LightingEnd(),
-        const StageEffectStep(StageEffectKind.thunder),
-        const StageEffectStep(StageEffectKind.rainbow),
+        StageEffectStep(EffectIds.weatherThunder),
+        StageEffectStep(EffectIds.weatherRainbow),
       ]),
       // 1.1 + 0.6 + 1 (thunder) + 1 (rainbow fades in)
       ms(1100 + 600 + 1000 + 1000),
@@ -180,13 +180,13 @@ void main() {
       () {
     expect(
       lengthOf(const [
-        StageEffectStep(StageEffectKind.sparkle),
-        StageEffectStep(StageEffectKind.sparkle,
+        StageEffectStep(EffectIds.magicSparkle),
+        StageEffectStep(EffectIds.magicSparkle,
             duration: Duration(milliseconds: 500)),
-        StageEffectStep(StageEffectKind.night, duration: Duration(seconds: 30)),
+        StageEffectStep(EffectIds.dayToNight, duration: Duration(seconds: 30)),
         StageEffectEnd(),
-        FigureEffectStep(fox, FigureEffectKind.bow),
-        FigureEffectStep(fox, FigureEffectKind.rest,
+        FigureEffectStep(fox, EffectIds.figureBow),
+        FigureEffectStep(fox, EffectIds.figureRest,
             duration: Duration(milliseconds: 100)),
         TransformStep(fox, FigureRef('f-frog')),
       ]),

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'backdrop.dart';
+import 'effect_id.dart';
 import 'json_extras.dart';
 import 'lighting.dart';
 import 'look_id.dart';
@@ -57,12 +58,17 @@ final class EnterStep extends TimelineStep {
     this.from = StageDirection.left,
     this.scale = 1.0,
     this.duration = TimingDefaults.enter,
+    this.peek = false,
     super.extras,
   });
 
   final RoleId role;
   final StagePoint to;
   final StageDirection from;
+
+  /// A peek (format v6): the role comes partly in from [from] toward [to] and goes back; it must
+  /// be off stage and stays off stage.
+  final bool peek;
 
   /// The role's size while it enters and after, relative to its figure's base size
   /// ([ScriptLimits.minScale]..[ScriptLimits.maxScale], as `Placement.scale`); it stays until a
@@ -84,14 +90,24 @@ final class ExitStep extends TimelineStep {
   final Duration duration;
 }
 
-/// A role on stage moves to [to].
+/// A role on stage moves to [to]: straight, or along an [arc] (format v6), rolling over
+/// ([roll]) on the way.
 final class MoveStep extends TimelineStep {
   const MoveStep(this.role, this.to,
-      {this.duration = TimingDefaults.move, super.extras});
+      {this.duration = TimingDefaults.move,
+      this.arc = 0,
+      this.roll = false,
+      super.extras});
 
   final RoleId role;
   final StagePoint to;
   final Duration duration;
+
+  /// How high the path bows up, 0..[ScriptLimits.maxArc] of the stage height (0 = straight).
+  final double arc;
+
+  /// Whether the figure rolls over on its way.
+  final bool roll;
 }
 
 /// A pause.
@@ -168,25 +184,29 @@ final class ScaleStep extends GestureStep {
   final Duration duration;
 }
 
-/// A figure effect on a role on stage (effects spike): the figure turns, scales or jumps about its
-/// feet. [FigureEffectKind.keepsPose] kinds keep their end pose until [FigureEffectKind.rest],
-/// the role's next figure effect (which starts from that pose) or the scene's end; the others
-/// return to rest by themselves.
+/// A figure effect on a role on stage (format v6): the figure turns, scales, jumps or floats
+/// about its feet, as the theater's definition of [effect] says (an open id, ADR-0030; an
+/// unknown one plays its nearest). Some keep their end pose until `figure:rest`, the role's next
+/// figure effect or the scene's end (the theater knows which).
 final class FigureEffectStep extends GestureStep {
   const FigureEffectStep(
     this.role,
-    this.kind, {
+    this.effect, {
     this.strength = ScriptLimits.defaultEffectStrength,
     this.direction,
     Duration? duration,
+    EffectSettings? settings,
     super.extras,
-  }) : _duration = duration;
+  })  : _duration = duration,
+        settings = settings ?? EffectSettings.empty;
 
   @override
   final RoleId role;
-  final FigureEffectKind kind;
 
-  /// 0..1: how far it bends, stretches or jumps.
+  /// The effect as written (form-repaired only); the theater resolves it when it plays.
+  final EffectId effect;
+
+  /// 0..1: how far it bends, stretches, jumps or floats.
   final double strength;
 
   /// The side a bow, tilt or fall over goes to; null = where the figure looks.
@@ -194,35 +214,20 @@ final class FigureEffectStep extends GestureStep {
 
   final Duration? _duration;
 
-  /// How long it plays (default: the kind's own [FigureEffectKind.duration]).
+  /// The step's own length as written (null: the effect's own).
+  Duration? get writtenDuration => _duration;
+
+  /// Named settings beyond the fields (ADR-0030).
+  final EffectSettings settings;
+
+  /// How long it plays: as written, else the length of a figure effect the script knows
+  /// ([TimingDefaults.figureEffects]), else [TimingDefaults.effectFade].
   @override
-  Duration get duration => _duration ?? kind.duration;
-}
-
-/// What a [FigureEffectStep] does.
-enum FigureEffectKind {
-  bow(Duration(milliseconds: 1300)),
-  stretch(Duration(milliseconds: 1100)),
-  squash(Duration(milliseconds: 1500)),
-  tilt(Duration(milliseconds: 600)),
-  shake(Duration(milliseconds: 800)),
-  wobble(Duration(milliseconds: 1300)),
-  hop(Duration(milliseconds: 750)),
-  fallOver(Duration(milliseconds: 900)),
-  grow(Duration(milliseconds: 800)),
-  shrink(Duration(milliseconds: 800)),
-
-  /// Back to rest (a fallen figure gets up, a tilted one stands straight).
-  rest(Duration(milliseconds: 400));
-
-  const FigureEffectKind(this.duration);
-
-  /// The kind's own length.
-  final Duration duration;
-
-  /// Whether the figure keeps the end pose (tilt, fall over, grow, shrink).
-  bool get keepsPose =>
-      this == tilt || this == fallOver || this == grow || this == shrink;
+  Duration get duration =>
+      _duration ??
+      TimingDefaults.figureEffects[effect.id] ??
+      TimingDefaults.figureEffects[effect.parent?.id] ??
+      TimingDefaults.effectFade;
 }
 
 /// A role changes its figure (a transformed character): from now on in the scene it is played by
@@ -247,95 +252,92 @@ final class TransformStep extends GestureStep {
 /// or none (the figure changes at once, [none]).
 enum TransformLook { sparkle, spin, none }
 
-/// A stage effect starts (effects spike): a light (night, day, a lamp), weather, or a sparkle
-/// burst.
+/// A stage effect starts (format v6, ADR-0030): weather, a light, a change of light, magic, a
+/// shadow area or a steady state, named by an open hierarchical [effect] id the theater's
+/// definitions resolve when it plays (an unknown id plays its nearest and is kept).
 ///
-/// The step lasts a sparkle's burst, or a lasting kind's fade-in ([TimingDefaults.effectFade]).
-/// A lasting kind ([StageEffectKind.lasting]) then plays on until a [StageEffectEnd] ends it, a
-/// new one replaces it (one light at a time, one of each weather kind) or the scene ends; with a
-/// [duration] it also ends after that long from its start.
+/// The step lasts a burst the script names ([isBurst]: a sparkle's burst, a thunderclap), or
+/// [TimingDefaults.effectFade] for every other effect, which then plays on until a
+/// [StageEffectEnd] ends it, a new one replaces it or the scene ends; with a [duration] a
+/// lasting effect also ends after that long from its start (a change of light takes that long).
 final class StageEffectStep extends TimelineStep {
   const StageEffectStep(
-    this.kind, {
+    this.effect, {
     this.target,
-    this.intensity = ScriptLimits.defaultEffectStrength,
+    this.strength = ScriptLimits.defaultEffectStrength,
     this.colour,
     this.at,
     this.direction,
     this.duration,
     this.variant,
+    this.source,
+    EffectSettings? settings,
     super.extras,
-  });
+  }) : settings = settings ?? EffectSettings.empty;
 
-  final StageEffectKind kind;
+  /// The effect as written (form-repaired only); resolved at play time.
+  final EffectId effect;
 
-  /// A role on stage the sparkle plays around (only [StageEffectKind.sparkle]); null = the stage.
+  /// A role on stage it plays around (any effect; the theater decides how); null = the stage.
   final RoleId? target;
 
   /// 0..1 (soft ≈ 0.3, strong ≈ 0.9).
-  final double intensity;
+  final double strength;
 
-  /// Its main colour as ARGB; null = from the scene's drawing by the kind's rule.
+  /// Its main colour as ARGB; null = from the definition or the scene's drawing.
   final int? colour;
 
-  /// A lamp light's centre or a sparkle's centre; null = the kind's default.
+  /// Its centre (a light's, a sparkle's, a shadow area's); null = the definition's default.
   final StagePoint? at;
 
-  /// Where wind and rain blow, in degrees clockwise from "to the right"; null = the kind's
-  /// default.
+  /// Where wind and rain blow, in degrees clockwise from "to the right"; null = the default.
   final double? direction;
 
-  /// A sparkle's burst, or how long a lasting kind plays; null = the sparkle's own length or
-  /// until ended.
+  /// A burst's length, or how long a lasting effect plays (a change of light: how long the
+  /// change takes); null = the burst's own length, or until ended.
   final Duration? duration;
 
-  /// The variant of the kind's renderer the writer asked for (`lightning.forked`, format v5);
-  /// null = the look picks it. An unknown well-formed one plays the renderer's default.
+  /// The variant of a renderer the writer asked for (`lightning.forked`); null = the look
+  /// picks it. An unknown well-formed one plays the renderer's default.
   final LookId? variant;
 
+  /// A light's source; null = the scene's indirect light ([AmbientSource] `scene`).
+  final LightTarget? source;
+
+  /// Named settings beyond the fields (`tint`, `flicker`, …; ADR-0030).
+  final EffectSettings settings;
+
+  /// Whether the script knows it as a burst ([EffectIds.magicSparkle], [EffectIds.weatherThunder]
+  /// and their deeper ids): it takes its own length in the timeline and can't be ended.
+  bool get isBurst => isBurstEffect(effect);
+
+  /// Whether [effect] is a burst the script names.
+  static bool isBurstEffect(EffectId effect) =>
+      effect.startsWith(EffectIds.magicSparkle) ||
+      effect.startsWith(EffectIds.weatherThunder);
+
   /// How long the step takes in the timeline.
-  Duration get stepDuration => kind.lasting
+  Duration get stepDuration => !isBurst
       ? TimingDefaults.effectFade
       : duration ??
-          (kind == StageEffectKind.thunder
+          (effect.startsWith(EffectIds.weatherThunder)
               ? TimingDefaults.thunder
               : TimingDefaults.sparkle);
 }
 
-/// Ends the lasting stage effect [kind] (null: every lasting effect); it fades out while the next
-/// steps play.
+/// Ends lasting stage effects (format v6): the one [effect] names (and its deeper ids), every
+/// one of a [category], or (both null) every lasting effect; it fades out while the next steps
+/// play.
 final class StageEffectEnd extends TimelineStep {
-  const StageEffectEnd([this.kind]);
+  const StageEffectEnd({this.effect, this.category, super.extras});
 
-  /// A [StageEffectEnd] read with unknown keys ([extras]).
-  const StageEffectEnd.kept(this.kind, {required super.extras});
+  final EffectId? effect;
+  final String? category;
 
-  final StageEffectKind? kind;
-}
-
-/// What a [StageEffectStep] shows.
-enum StageEffectKind {
-  sparkle,
-  night,
-  day,
-  light,
-  rain,
-  wind,
-  clouds,
-  snow,
-
-  /// A thunderstorm's flash: at most two soft flashes and a short shake (format v5; one-shot).
-  thunder,
-
-  /// A rainbow across the sky, lasting like a light (format v5).
-  rainbow;
-
-  /// Whether it plays on until ended (lights, weather, a rainbow; a sparkle and thunder are
-  /// bursts).
-  bool get lasting => this != sparkle && this != thunder;
-
-  /// Whether it is a light (one at a time).
-  bool get isLight => this == night || this == day || this == light;
+  /// Whether it ends [running] (an effect id that plays).
+  bool ends(EffectId running) => effect != null
+      ? running.startsWith(effect!)
+      : category == null || running.category == category;
 }
 
 /// Changes the scene's look from now on (format v5): each axis that is not null, over [pace]
@@ -443,12 +445,20 @@ final class LightStep extends TimelineStep {
   const LightStep(this.from, this.to,
       {this.colour = LookIds.warm,
       this.strength = LookStrength.normal,
+      this.flicker,
+      this.edge,
       super.extras});
 
   final LightTarget from;
   final LightTarget to;
   final LookId colour;
   final LookStrength strength;
+
+  /// How it flickers (format v6: `soft`, `normal`, `strong`, `stutter`); null = steady.
+  final LookId? flicker;
+
+  /// Its rim (format v6: `hard`); null = soft.
+  final LookId? edge;
 
   @override
   bool operator ==(Object other) =>
@@ -457,11 +467,13 @@ final class LightStep extends TimelineStep {
       other.to == to &&
       other.colour == colour &&
       other.strength == strength &&
+      other.flicker == flicker &&
+      other.edge == edge &&
       other.extras == extras;
 
   @override
   int get hashCode =>
-      Object.hash(LightStep, from, to, colour, strength, extras);
+      Object.hash(LightStep, from, to, colour, strength, flicker, edge, extras);
 }
 
 /// Particles (format v5): [ParticlesKind.magic] from [from] to [to], an impact at [from] toward

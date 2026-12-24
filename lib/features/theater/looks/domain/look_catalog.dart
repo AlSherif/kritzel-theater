@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:kritzel_theater/features/stories/stories.dart'
+    show EffectId, EffectVocabulary;
+
 import '../../effects/effects_model.dart';
+import 'effect_definitions.dart';
 import 'look_definition.dart';
 import 'look_source.dart';
 import 'look_values.dart' as v;
@@ -14,8 +18,10 @@ import 'look_values.dart' show StyleValues, TimeValues, WeatherValues;
 /// bundled files) is authoritative; a later source may add ids, never replace one (its
 /// definition is left out with a note).
 final class LookCatalog {
-  LookCatalog._(this._byAxis, List<String> notes)
-      : notes = List.unmodifiable(notes);
+  LookCatalog._(this._byAxis, List<String> notes,
+      List<EffectCategoryDefinition> categories)
+      : notes = List.unmodifiable(notes),
+        effectCategories = List.unmodifiable(categories);
 
   /// A catalog without definitions: every axis plays its built-in neutral look.
   factory LookCatalog.empty() => LookCatalog.merge(const []);
@@ -26,9 +32,17 @@ final class LookCatalog {
       for (final a in DefinitionAxis.values) a: <String, LookDefinition>{}
     };
     final notes = <String>[];
+    final categories = <String, EffectCategoryDefinition>{};
     for (final (index, files) in sources.indexed) {
       for (final file in files) {
         notes.addAll(file.notes);
+        for (final c in file.categories) {
+          if (categories.containsKey(c.id)) {
+            notes.add('${file.name}: category ${c.id} is known, not replaced');
+          } else {
+            categories[c.id] = c;
+          }
+        }
         for (final d in file.definitions) {
           final known = byAxis[d.axis]!;
           if (known.containsKey(d.id)) {
@@ -41,13 +55,40 @@ final class LookCatalog {
         }
       }
     }
-    return LookCatalog._(byAxis, notes);
+    // An effect whose parent isn't defined, or whose category isn't declared, is a note.
+    final effects = byAxis[DefinitionAxis.effect]!;
+    for (final id in effects.keys) {
+      final parent = EffectId(id).parent;
+      if (!categories.containsKey(EffectId(id).category)) {
+        notes.add('effect $id: its category is not declared');
+      } else if (parent != null && !effects.containsKey(parent.id)) {
+        notes.add('effect $id: its parent ${parent.id} is not defined');
+      }
+    }
+    return LookCatalog._(byAxis, notes, [...categories.values]);
   }
 
   final Map<DefinitionAxis, Map<String, LookDefinition>> _byAxis;
 
   /// What the readers noticed: unknown keys, newer files, skipped or duplicate definitions.
   final List<String> notes;
+
+  /// The effect categories, in file order (plan effects-round-2, T7).
+  final List<EffectCategoryDefinition> effectCategories;
+
+  /// The effects as the script's vocabulary: the categories, the effect definitions and the
+  /// steady states the times' tags name (ADR-0030; isaqb H1).
+  late final EffectVocabulary effects = effectVocabularyFrom(effectCategories,
+      definitions(DefinitionAxis.effect), definitions(DefinitionAxis.time));
+
+  /// The renderer parts the effect [id] plays (its own or its nearest ancestor's).
+  List<Map<String, Object?>> effectPartsOf(EffectId id) =>
+      effectParts(id, (i) => find(DefinitionAxis.effect, i));
+
+  /// The tint rules (the light category's `tints`); empty without one.
+  List<Map<String, Object?>> get tintRules =>
+      effectCategories.where((c) => c.id == 'light').firstOrNull?.tints ??
+      const [];
 
   /// Whether the catalog has no definition at all ([LookCatalog.empty], or files without any).
   bool get isEmpty => _byAxis.values.every((byId) => byId.isEmpty);

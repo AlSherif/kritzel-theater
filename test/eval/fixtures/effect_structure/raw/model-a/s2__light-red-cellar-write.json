@@ -1,0 +1,25 @@
+{
+ "model": "model-a",
+ "prompt": "s2__light-red-cellar",
+ "valid": true,
+ "costUsd": 0.002,
+ "callLog": [
+  {"kind": "story", "answer": {
+   "title": "Made up",
+   "scenes": [
+    {"scene": 1, "look": "clear darkRoom", "stageWish": "",
+     "steps": [
+      {"action": "effect", "who": "stage", "text": "dark:room"},
+      {"action": "effect", "who": "stage", "text": "light:lamp red flickering lightsource:lamp"},
+      {"action": "say", "who": "narrator", "text": "Made up."},
+      {"action": "together", "parts": [
+       {"action": "effect", "who": "stage", "text": "light:lamp failing harsh"},
+       {"action": "say", "who": "mimi", "text": "Oh!"}
+      ]},
+      {"action": "effect", "who": "stage", "text": "shadow:looming"},
+      {"action": "end", "who": "stage", "text": "light"}
+     ]}
+   ]
+  }}
+ ]
+}

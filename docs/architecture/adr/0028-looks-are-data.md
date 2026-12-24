@@ -91,3 +91,12 @@ accepted decision: how the theater keeps its definitions.
   are the renderers' defaults; a definitions file the theater can't read leaves the show on that catalog (the error is
   reported) instead of switching the stage into a mode without looks. The story editor's stage view shows each scene's
   start with its look (owner, 2026-12-23).
+- **Amendment "effects" (2026-12-24, plan [effects-round-2](../../plans/m4-single-effects-round-2.md), Decision 14,
+  isaqb H5)** under [ADR-0030](0030-effects-are-open-hierarchical-ids.md): the catalog gains the axis `effect`
+  (`assets/theater/looks/effects.json`: the effect categories, ids with aliases, settings, details, `replaces`, renderer
+  parts and the light tint rules; the schema extended additively, envelope version 1). The `LookVocabulary` port gains
+  `effects()` → `EffectVocabulary`, which `TheaterLookVocabulary` builds from the catalog, the state entries (`time:`,
+  `dark:`) from the time definitions, which gain `tags` (their state ids) and `aliases` (`en`, `de`) so a time's words
+  have one home. The new time `darkRoom` (dark without sky; drawn lamps, candles, fire and windows glow and pool) is a
+  time definition. The writer's request carries the effect menu (LLM format 3); its look hints' cap went from 2,400 to
+  2,600 characters.

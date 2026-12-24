@@ -74,7 +74,8 @@ void main() {
     for (final f in assessedFigures) {
       expect(photos, contains(f.photo), reason: f.id);
       if (f.light != null) {
-        expect(TagCategory.light.fixedWords, contains(f.light), reason: f.id);
+        expect(TagCategory.lightsource.fixedWords, contains(f.light),
+            reason: f.id);
       }
     }
   });

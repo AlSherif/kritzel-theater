@@ -12,8 +12,11 @@ Status: built and measured 2026-12-19 with plan [effects-spike](../plans/m4-stor
 watching is non-blocking); the owner's later choices of look change only presentation code, never the parameters.
 Plan 4 ([script-format-change](../plans/m4-story-foundations-4-script-format-change.md)) put the effect steps into
 the format and wired these components into the stage (2026-12-19). **Current state (2026-12-23):** what plays today
-and what is wanted is listed in the [effects catalog](../effects-catalog.md); the next change is
-[effects-round-2](../plans/m4-single-effects-round-2.md).
+and what is wanted is listed in the [effects catalog](../effects-catalog.md). Since
+[effects-round-2](../plans/m4-single-effects-round-2.md) (2026-12-24, format v6,
+[ADR-0030](../architecture/adr/0030-effects-are-open-hierarchical-ids.md)) the kinds below are open ids
+(`magic:sparkle`, `weather:rain`, `transition:day-to-night`, `figure:bow` …) played from `effects.json`; the
+components measured here are its renderers.
 
 ## Summary
 - **What the stories asked for** (all 184 answers of the story spike): 171 `effect` steps (121 on the stage, 50 on a
@@ -303,6 +306,30 @@ Android tablet when one is available", with the same "Measure all").
 | lights | wash dream cycle, figure confetti, magic particles | 0.5 / 0.9 / 18.5 | 1.7 / 2.3 / 3.0 | 1 | 0.7 / 1.2 / 20.0 | 16.6 / 17.4 / 19.8 | 84 |
 | lights | worst: strong night, winter, spooky, storm, every step (300 cap) | 0.5 / 0.7 / 69.8 | 4.9 / 9.0 / 14.9 | 3 | 0.8 / 1.4 / 72.1 | 16.5 / 17.7 / 166.0 | 65 |
 
+
+### Effects round 2 on the stage
+Plan [effects-round-2](../plans/m4-single-effects-round-2.md), T9, 2026-12-24. "Measure all" gains a sixth bench, the
+effects of format v6 on the built stage (`LightsBench(round2: true)`, alone with
+`--dart-define=STORY_PLAYER_LIGHTS_BENCH=round2`, log lines `EFFECTS2_BENCH`): six scenes through the real
+`TheaterScreen` on the demo meadow, each measured for 4 s after 1.5 s to settle. Android tablet emulator (Pixel Tablet,
+debug, host GPU), the lights' bench run right after for comparison. Build and raster p50 / p90 / max in ms. **Every new
+case's raster p90 (17.5–17.9 ms) stays within the existing worst case's (the lights' worst, 18.3 ms in the same run;
+17.1–19.6 ms in the reference table above)**; the emulator's frame sync again sets the raster time, so the numbers say
+nothing about a slow device. The first case ran below the frame sync (raster p50 1.7 ms) for reasons of the emulator. The
+new effects are to be watched on the owner's iPad with the same "Measure all".
+
+| Case | Particles (peak) | Build | Raster |
+| --- | --- | --- | --- |
+| dark room: a red stuttering lamp pool, drawn lamp and window glow | 0 | 1.1 / 1.7 / 4.8 | 1.7 / 2.1 / 32.4 |
+| thunderstorm with hail, falling leaves | 211 | 1.2 / 1.8 / 51.7 | 16.4 / 17.6 / 126.5 |
+| sunset change of light, fog, three shadow areas | 0 | 1.2 / 1.8 / 4.3 | 16.2 / 17.7 / 33.0 |
+| night: a cold moon beam with a hard edge, fireflies, rising stars | 56 | 1.0 / 1.4 / 6.8 | 16.4 / 17.5 / 23.7 |
+| colourful confetti, hearts, a colourful glow, a float | 64 | 1.3 / 1.9 / 10.9 | 16.4 / 17.9 / 23.3 |
+| worst: dark room, storm with hail, candle glow, shadow, sparkles | 176 | 1.0 / 1.5 / 10.8 | 16.4 / 17.6 / 25.7 |
+| *(lights, same run)* worst: strong night, winter, spooky, storm, every step | 300 | 1.2 / 1.9 / 75.6 | 16.3 / 18.3 / 122.6 |
+
+The single long frames (a raster max of 126.5 ms in the thunderstorm, build 51.7 ms) are first frames as the hail's and
+the leaves' particle atlases build, as in the lights' worst case.
 
 ## How to watch the effects
 The developer player (`tool/story_player_main.dart`, debug builds, since plan tablet-effects profile builds too; outside `lib/`) has two new parts:

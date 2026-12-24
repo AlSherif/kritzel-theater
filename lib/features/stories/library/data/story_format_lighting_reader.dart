@@ -30,7 +30,7 @@ class LightingReader extends JsonReading {
     ],
     'glow': ['target', 'strength', 'colour'],
     'focus': ['target', 'hint', 'strength'],
-    'light': ['from', 'to', 'colour', 'strength'],
+    'light': ['from', 'to', 'colour', 'strength', 'flicker', 'edge'],
     'particles': ['kind', 'from', 'to', 'directionDeg', 'strength', 'spec'],
     'wash': ['spec', 'strength'],
     'lightingEnd': ['kind', 'target'],
@@ -109,8 +109,10 @@ class LightingReader extends JsonReading {
       'point': ['at'],
       'lightSource': ['kind', 'index'],
       'figure': ['figure'],
+      'ambient': ['id'],
     });
     return switch (type) {
+      'ambient' => AmbientSource(lookId(o['id'], o.at('id')), extras: o.extras),
       'role' =>
         RoleTarget(RoleId(string(o['role'], o.at('role'))), extras: o.extras),
       'point' => PointTarget(point(o['at'], o.at('at')), extras: o.extras),
@@ -160,6 +162,8 @@ class LightingReader extends JsonReading {
             target(o['from'], o.at('from')), target(o['to'], o.at('to')),
             colour: lookId(o['colour'], o.at('colour')),
             strength: strength(),
+            flicker: nullable(o['flicker'], o.at('flicker'), lookId),
+            edge: nullable(o['edge'], o.at('edge'), lookId),
             extras: extras);
       case 'particles':
         return ParticlesStep(

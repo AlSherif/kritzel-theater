@@ -112,7 +112,7 @@ evaluation, owner 2026-12-16). Nothing about requests (prompts, images, results)
   the check runs before any key is read or byte is sent. The parent's own settings may talk to OpenRouter before
   consent: the key check and the public model list, without kids' data.
 - The gateway's order for `complete`: consent (`AiNoConsent`) → key (`AiNotConnected`) → limits (`ArgumentError`, a
-  consumer bug: at most 4 images of at most 2 MB each, at most 20,000 characters of instructions and text parts) →
+  consumer bug: at most 4 images of at most 2 MB each, at most 22,000 characters of instructions and text parts; 20,000 until plan effects-round-2) →
   the kid-safe preamble before the consumer's instructions in the system message
   (`domain/kid_safe_prompt.dart`) → the slot's model → the provider → the output check (`AiInvalidOutput`: one JSON
   object of at most 256 KiB; every string value loses its control characters except the newline; a string still

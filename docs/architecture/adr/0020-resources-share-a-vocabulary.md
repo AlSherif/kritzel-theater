@@ -95,3 +95,10 @@ carries figure tags. `TagSet.withCategoriesFrom` and `sameIn` are the rule for o
 admitted because the same words describe two kinds of resources, a figure (its tags) and a drawing (the light findings
 its plate keeps, read with `LightTags.fromWords`), and `drawings`, `stories` and `theater` read them the same way; it
 carries no kind-specific field. What a light kind does on stage (`sun` → a sun's glow) stays the theater's rule.
+
+## Note: `light` becomes `lightsource` (2026-12-24, plan [effects-round-2](../../plans/m4-single-effects-round-2.md), Decision 9)
+`TagCategory.light` is renamed `TagCategory.lightsource` (id `lightsource`; `byId('light')` still returns it, and a
+stored `light:<word>` reads as `lightsource:<word>` and is written back as `lightsource:<word>`; the words are
+unchanged). The glow words gain `yellow`, `orange`, `colourful` and `cold`. The category names a figure's light
+*source*, which a light effect's `source` refers to (ADR-0030); "light" is now the effect. The AI scan's request and
+answer keep the wire key `light` until plan B re-measures the scan (owner, Q2); `drawings` maps it beside the request.

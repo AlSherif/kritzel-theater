@@ -17,16 +17,20 @@ import '../../stage_sets/stage_sets.dart'
         StageSet,
         StageSetId,
         screenRefOf;
+import 'effect_menu_text.dart';
 import 'look_choices_text.dart';
 import 'own_lines.dart';
 import 'story_modifiers.dart';
 
 /// The longest input text a request may carry, in characters: with the writer's longest
-/// instructions (8,995 with the staging part, the change task's; plan writer-looks) it stays under the
-/// gateway's 20,000-character limit (`writing/data` checks the sum in a test). The spike's
-/// inputs measure 2,000 to 7,100, plus the looks (at most 2,400, [lookChoicesCap]); the
-/// whole library of six photos (14,500) is too much: the family picks fewer.
-const maxStoryInputCharacters = 11000;
+/// instructions (9,536 with the staging part and the effect rules, the change task's; plan
+/// effects-round-2, T10) it stays under the gateway's 22,000-character limit (`writing/data`
+/// checks the sum in a test). The evals' largest requests measure about 11,100 with the looks
+/// (about 1,270, at most [lookChoicesCap]) and the effect menu (about 1,040, at most
+/// [effectMenuCap]); the library's candidates fill what is left. 11,000 (with a gateway
+/// limit of 20,000) until plan effects-round-2, whose effect menu and rules grew the request;
+/// the whole library of six photos (14,500) is too much: the family picks fewer.
+const maxStoryInputCharacters = 12000;
 
 /// The place id of an empty paper stage (a scene that plays on no screen).
 const paperPlace = 'paper';
@@ -187,6 +191,7 @@ final class StoryRequest {
     required List<StoryFigure> figures,
     required Map<FigureRef, FigureFacts> plates,
     required this.looks,
+    required this.effects,
   })  : places = List.unmodifiable(places),
         figures = List.unmodifiable(figures),
         _plates = Map.unmodifiable(plates);
@@ -208,6 +213,11 @@ final class StoryRequest {
   /// The looks the writer may name (plan writer-looks, Decision 1), from the theater's
   /// definitions through the `LookVocabulary` port; [LookChoices.none] without one.
   final LookChoices looks;
+
+  /// The effects the writer may name and the mapper reads (plan effects-round-2, T10), from the
+  /// theater's definitions through the `LookVocabulary` port; [EffectVocabulary.empty] without
+  /// one (then no effect resolves and every effect is a wish).
+  final EffectVocabulary effects;
 
   /// The looks the [tone] starts from; null without a tone (or one this version doesn't know).
   ToneLooks? get startLooks => switch (tone?.id) {
@@ -329,6 +339,7 @@ StoryRequestBuild buildStoryRequest(
   List<StageSet> optionalStageSets = const [],
   List<FigureRef> optionalFigures = const [],
   LookChoices? looks,
+  EffectVocabulary? effects,
   Map<ScreenRef, List<LightTags>> lights = const {},
   int limit = maxStoryInputCharacters,
 }) {
@@ -376,6 +387,7 @@ StoryRequestBuild buildStoryRequest(
             if (facts[plate] case final f?) plate: f,
       },
       looks: looks ?? LookChoices.none,
+      effects: effects ?? EffectVocabulary.empty,
     );
   }
 
@@ -601,7 +613,7 @@ String _describe(
           '${d.role.name}; ${d.makesSounds ? 'speaks' : 'silent'}; '
           '${d.sizeClass ?? '?'}; looks ${d.looks ?? '?'}; '
           '${d.summary ?? ''}; ${d.tags.join(', ')}'
-          '${d.light == null ? '' : '; a light: ${_lightText(LightTags(d.light!, glow: d.glow))}'}');
+          '${d.light == null ? '' : '; lightsource:${_lightText(LightTags(d.light!, glow: d.glow))}'}');
     }
   }
   if (only != null) {
@@ -639,6 +651,11 @@ String _describe(
   if (looks.isNotEmpty) {
     out.writeln();
     out.writeln(looks);
+  }
+  final effects = describeEffectMenu(request.effects);
+  if (effects.isNotEmpty) {
+    out.writeln();
+    out.writeln(effects);
   }
   out.writeln();
   out.write(describeWish(request));
@@ -766,22 +783,6 @@ String _lightText(LightTags light, {String? name}) {
       '${colour.isEmpty ? '' : ' (${colour.join(', ')})'}';
 }
 
-/// A light word as a lighting step names its kind, as the theater matches light sources: the
-/// kinds it knows as they are, `other_light` and every word outside them `otherLight` (they
-/// glow as other lights and are numbered together there).
-String lightKindWord(String word) => switch (word.trim()) {
-      final w when _lightKinds.contains(w) => w,
-      _ => 'otherLight',
-    };
-
-const _lightKinds = {
-  'sun',
-  'moon',
-  'star',
-  'lamp',
-  'candle',
-  'fire',
-  'window',
-  'rainbow',
-  'magic',
-};
+/// A light word as a lighting step names its kind, as the theater matches light sources
+/// ([lightSourceKindOf]).
+String lightKindWord(String word) => lightSourceKindOf(word);

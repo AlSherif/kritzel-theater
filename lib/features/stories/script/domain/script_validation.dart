@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'backdrop.dart';
+import 'effect_id.dart';
 import 'lighting.dart';
 import 'look_id.dart';
 import 'scene_look.dart';
@@ -136,8 +137,13 @@ enum ScriptIssueKind {
   /// A travel's traveller isn't placed in the scene's `onStage`, or is named twice.
   travellerNotOnStage,
 
-  /// A stage effect aimed at a role that isn't a sparkle (only a sparkle plays around a figure).
-  effectTargetNotAllowed,
+  /// An effect id (format v6) without the form of one ([EffectId.isWellFormed]), an end's
+  /// category that is no id segment, or a setting's name or value without its form, or more than
+  /// [EffectSettings.maxCount] settings.
+  malformedEffectId,
+
+  /// A peek ([EnterStep.peek]) for a role that is already on stage.
+  peekOnStage,
 
   /// A stage point with x or y outside 0..1.
   positionOutOfRange,
@@ -160,7 +166,7 @@ enum ScriptIssueKind {
   durationOutOfRange,
 
   /// A scale factor, placement or entering scale, bounce count, spin turns, item scale, travel
-  /// screens, an effect's intensity, strength, colour or direction out of range, or the end of a
+  /// screens, an effect's strength, colour or direction out of range, a move's arc, or the end of a
   /// sparkle.
   parameterOutOfRange,
 
@@ -499,11 +505,21 @@ class _Validator {
         if (_tooLong(text, ScriptLimits.maxLineLength)) {
           report(ScriptIssueKind.textTooLong);
         }
-      case EnterStep(:final role, :final to, :final scale, :final duration):
+      case EnterStep(
+          :final role,
+          :final to,
+          :final scale,
+          :final duration,
+          :final peek
+        ):
         if (!roles.contains(role)) {
           report(ScriptIssueKind.unknownRole, role: role);
         } else if (stage.contains(role)) {
-          report(ScriptIssueKind.roleAlreadyOnStage, role: role);
+          report(
+              peek
+                  ? ScriptIssueKind.peekOnStage
+                  : ScriptIssueKind.roleAlreadyOnStage,
+              role: role);
         }
         _checkPosition(to, report);
         _checkDuration(duration, report);
@@ -513,10 +529,13 @@ class _Validator {
       case ExitStep(:final role, :final duration):
         _checkOnStage(role, stage, report);
         _checkDuration(duration, report);
-      case MoveStep(:final role, :final to, :final duration):
+      case MoveStep(:final role, :final to, :final duration, :final arc):
         _checkOnStage(role, stage, report);
         _checkPosition(to, report);
         _checkDuration(duration, report);
+        if (!_within(arc, 0, ScriptLimits.maxArc)) {
+          report(ScriptIssueKind.parameterOutOfRange);
+        }
       case WaitStep(:final duration):
         _checkDuration(duration, report);
       case GestureStep():
@@ -528,28 +547,27 @@ class _Validator {
           SpinStep(:final turns) => _within(turns, 1, ScriptLimits.maxTurns),
           ScaleStep(:final factor) =>
             _within(factor, ScriptLimits.minScale, ScriptLimits.maxScale),
-          FigureEffectStep(:final strength) => _within(strength, 0, 1),
+          FigureEffectStep(:final strength, :final effect, :final settings) =>
+            _within(strength, 0, 1) && _effectFormOk(effect, settings, report),
           WiggleStep() || FlipStep() || TransformStep() => true,
         };
         if (!inRange) report(ScriptIssueKind.parameterOutOfRange);
       case StageEffectStep(
-          :final kind,
+          :final effect,
           :final target,
-          :final intensity,
+          :final strength,
           :final colour,
           :final at,
           :final direction,
           :final duration,
+          :final source,
+          :final settings,
         ):
-        if (target != null) {
-          if (kind != StageEffectKind.sparkle) {
-            report(ScriptIssueKind.effectTargetNotAllowed, role: target);
-          } else {
-            _checkOnStage(target, stage, report);
-          }
-        }
+        if (target != null) _checkOnStage(target, stage, report);
+        _effectFormOk(effect, settings, report);
+        if (source != null) _checkTarget(source, stage, report);
         final colourInRange = colour == null || _within(colour, 0, 0xFFFFFFFF);
-        if (!_within(intensity, 0, 1) ||
+        if (!_within(strength, 0, 1) ||
             !colourInRange ||
             (direction != null && !direction.isFinite)) {
           report(ScriptIssueKind.parameterOutOfRange);
@@ -558,14 +576,17 @@ class _Validator {
         if (duration != null &&
             !_validDuration(
                 duration,
-                kind.lasting
-                    ? ScriptLimits.maxEffectDuration
-                    : ScriptLimits.maxStepDuration)) {
+                step.isBurst
+                    ? ScriptLimits.maxStepDuration
+                    : ScriptLimits.maxEffectDuration)) {
           report(ScriptIssueKind.durationOutOfRange);
         }
-      case StageEffectEnd(:final kind):
-        if (kind == StageEffectKind.sparkle ||
-            kind == StageEffectKind.thunder) {
+      case StageEffectEnd(:final effect, :final category):
+        if ((effect != null && !effect.wellFormed) ||
+            (category != null &&
+                (category.contains(':') || !EffectId(category).wellFormed))) {
+          report(ScriptIssueKind.malformedEffectId);
+        } else if (effect != null && StageEffectStep.isBurstEffect(effect)) {
           report(ScriptIssueKind.parameterOutOfRange);
         }
       case LookStep():
@@ -591,10 +612,21 @@ class _Validator {
         if (strength == LookStrength.off) {
           report(ScriptIssueKind.parameterOutOfRange);
         }
-      case LightStep(:final from, :final to, :final colour, :final strength):
+      case LightStep(
+          :final from,
+          :final to,
+          :final colour,
+          :final strength,
+          :final flicker,
+          :final edge
+        ):
         _checkTarget(from, stage, report);
         _checkTarget(to, stage, report);
-        if (!colour.wellFormed) report(ScriptIssueKind.malformedLookId);
+        if (!colour.wellFormed ||
+            (flicker != null && !flicker.wellFormed) ||
+            (edge != null && !edge.wellFormed)) {
+          report(ScriptIssueKind.malformedLookId);
+        }
         if (strength == LookStrength.off) {
           report(ScriptIssueKind.parameterOutOfRange);
         }
@@ -668,7 +700,22 @@ class _Validator {
         if (index < 0) report(ScriptIssueKind.parameterOutOfRange);
       case FigureTarget():
         break;
+      case AmbientSource(:final id):
+        if (!id.wellFormed) report(ScriptIssueKind.malformedLookId);
     }
+  }
+
+  /// Reports a malformed effect id or settings (their names' and values' form, at most
+  /// [EffectSettings.maxCount]); returns true (the range check is the caller's).
+  bool _effectFormOk(EffectId effect, EffectSettings settings, _Report report) {
+    if (!effect.wellFormed ||
+        settings.values.length > EffectSettings.maxCount ||
+        settings.values.entries.any((e) =>
+            !EffectSettings.isWellFormedName(e.key) ||
+            !EffectSettings.isWellFormedValue(e.key, e.value))) {
+      report(ScriptIssueKind.malformedEffectId);
+    }
+    return true;
   }
 
   void _checkOnStage(RoleId role, Set<RoleId> stage, _Report report) {
@@ -692,15 +739,21 @@ class _Validator {
   /// Applies a step's effect on the stage state.
   void _apply(TimelineStep step, Set<RoleId> stage) {
     switch (step) {
-      case EnterStep(:final role) when roles.contains(role):
+      case EnterStep(:final role, peek: false) when roles.contains(role):
         stage.add(role);
       case ExitStep(:final role):
+        stage.remove(role);
+      // `figure:float:away` drifts the role out over the top: off stage after, as an exit.
+      case FigureEffectStep(:final role, :final effect)
+          when effect.startsWith(_floatAway):
         stage.remove(role);
       default:
         break;
     }
   }
 }
+
+const _floatAway = EffectId('figure:float:away');
 
 /// The role a step acts with or speaks as, if any.
 RoleId? _roleOf(TimelineStep step) => switch (step) {

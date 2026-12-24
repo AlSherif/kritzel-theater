@@ -71,6 +71,22 @@ ParticleRecipe streamRecipe(
   );
 }
 
+/// Hail (plan effects-round-2): a rain variant's stream as small round pellets that fall
+/// under gravity and bounce once on the ground line.
+ParticleRecipe hailRecipe(ParticleRecipe rain) => ParticleRecipe(
+      shapes: const [PaperShape.dot],
+      count: rain.count,
+      life: (rain.life.$1 * 1.6, rain.life.$2 * 1.6),
+      size: (rain.size.$1 * 0.45, rain.size.$2 * 0.55),
+      velocity: rain.velocity,
+      velocitySpread: rain.velocitySpread,
+      gravity: 900,
+      from: rain.from,
+      cellSize: rain.cellSize,
+      alpha: rain.alpha,
+      bounceAt: StageGeometry.height * 0.9,
+    );
+
 /// The paper cut-outs a toolkit shape draws (a sprite answers for any of them).
 List<PaperShape> toolkitShapes(ToolkitShape shape) => switch (shape) {
       ToolkitShape.star => const [PaperShape.star],

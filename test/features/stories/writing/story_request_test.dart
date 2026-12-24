@@ -231,8 +231,11 @@ void _looksTests() {
         request.inputText,
         contains('window 1 (optional: glows only with a glow step); '
             'otherLight; window 2.'));
-    expect(request.inputText, contains('a light: lamp (golden)'));
+    // A figure's light words as the writer names a source (plan effects-round-2, T6).
+    expect(request.inputText, contains('; lightsource:lamp (golden)'));
     expect(lightKindWord('other_light'), 'otherLight');
+    expect(lightKindWord(' lamp '), 'lamp');
+    expect(lightKindWord('lantern'), 'otherLight');
   });
 
   test(

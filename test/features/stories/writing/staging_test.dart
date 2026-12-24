@@ -41,6 +41,7 @@ StoryRequest stagedRequest({StoryBrief? brief}) =>
         stageSets: [meadowSet()],
         facts: meadowFacts,
         looks: shippedLookChoices,
+        effects: shippedLookCatalog.effects,
         lights: {
           screenRefOf(const StageSetId('set1'), const ScreenId('b')): [
             LightTags('window', glow: const ['optional']),
@@ -123,7 +124,7 @@ void main() {
     expect(joy.spec!.burst, isTrue);
     expect(joy.spec!.colours, [0xFFFF6699, 0xFFFFCC00]);
     final thunder = one.timeline.whereType<StageEffectStep>().single;
-    expect(thunder.kind, StageEffectKind.thunder);
+    expect(thunder.effect, EffectIds.weatherThunder);
     expect(thunder.variant, const LookId('lightning.sheet'));
     expect(one.timeline.last,
         const LightingEnd(kind: LightingKind.glow, target: _hoppel));
@@ -153,8 +154,8 @@ void main() {
     expect(
         two.timeline
             .whereType<StageEffectStep>()
-            .map((s) => (s.kind, s.variant)),
-        [(StageEffectKind.rainbow, null)]);
+            .map((s) => (s.effect, s.variant)),
+        [(EffectIds.weatherRainbow, null)]);
     expect(two.timeline.last, const LightingEnd());
   });
 
@@ -560,11 +561,22 @@ void main() {
     test('a transition word the format lacks is asked for; needs unchanged',
         () async {
       final story = await write([
-        staged((_, scene, __) => scene['transition'] = 'fade normal paper day')
+        staged(
+            (_, scene, __) => scene['transition'] = 'fade normal paper glitter')
       ]);
       expect(story.sends, 1);
-      expect(story.asked, [const AiWish(AiWishKind.transition, 'day')]);
-      expect(story.needs, {'a transition word "day"': 1});
+      expect(story.asked, [const AiWish(AiWishKind.transition, 'glitter')]);
+      expect(story.needs, {'a transition word "glitter"': 1});
+    });
+
+    test('the cover colours day and sunset are words of the format (v6)',
+        () async {
+      final story = await write([
+        staged(
+            (_, scene, __) => scene['transition'] = 'fade normal paper sunset')
+      ]);
+      expect(story.asked, isEmpty);
+      expect(story.needs, isEmpty);
     });
 
     test('a word of the story\'s texts is kept without its name', () async {
@@ -643,8 +655,8 @@ Object _plain(TimelineStep step) => switch (step) {
           text
         ),
       EnterStep(:final role, :final to) => ('enter', role, to),
-      StageEffectStep(:final kind, :final target, :final variant) => (
-          kind,
+      StageEffectStep(:final effect, :final target, :final variant) => (
+          effect,
           target,
           variant
         ),

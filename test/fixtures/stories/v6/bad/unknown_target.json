@@ -1,0 +1,87 @@
+{
+  "format": "kritzel-theater.story",
+  "version": 6,
+  "story": {
+    "id": "s-minimal",
+    "title": "Minimal",
+    "language": "en",
+    "createdAt": "2026-12-08T10:00:00.000Z",
+    "updatedAt": "2026-12-08T10:00:00.000Z",
+    "tags": [],
+    "marks": [],
+    "sources": [],
+    "origin": "madeHere",
+    "basedOn": null,
+    "brief": null,
+    "content": {
+      "type": "scripted",
+      "script": {
+        "mood": "cheerful",
+        "style": "paper",
+        "cast": [],
+        "scenes": [
+          {
+            "id": "only",
+            "transition": {
+              "type": "cut"
+            },
+            "backdrop": {
+              "type": "canvas",
+              "fill": {
+                "type": "solid",
+                "color": "#FFFFF8E7"
+              },
+              "items": []
+            },
+            "onStage": [],
+            "travel": null,
+            "timeline": [
+              {
+                "type": "glow",
+                "target": {
+                  "type": "constellation",
+                  "name": "bear"
+                },
+                "strength": "normal",
+                "colour": null
+              }
+            ],
+            "stageWish": null,
+            "look": {
+              "weather": "sunny",
+              "time": "day",
+              "nightStrength": "normal",
+              "lightOn": null,
+              "lightSources": "auto",
+              "skyBodies": "auto",
+              "variants": {},
+              "mood": null,
+              "season": null
+            }
+          }
+        ],
+        "look": {
+          "mood": "cheerful",
+          "season": "none"
+        },
+        "opening": {
+          "kind": "paperDissolve",
+          "pace": "normal",
+          "colour": "night",
+          "edge": "soft",
+          "at": null,
+          "toward": null
+        },
+        "closing": {
+          "kind": "fade",
+          "pace": "slow",
+          "colour": "night",
+          "edge": "soft",
+          "at": null,
+          "toward": null
+        }
+      }
+    },
+    "audience": "child"
+  }
+}

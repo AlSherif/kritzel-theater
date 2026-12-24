@@ -44,6 +44,8 @@ export 'domain/light_sources.dart'
         skyBodyShown,
         skyTimeOf,
         stageGlow;
+export 'domain/light_tint.dart'
+    show LightFlicker, TintContext, glowWordOfTint, tintOf;
 export 'domain/look_grade.dart' show GlowScale, LookGrade, SkyGrade, lerpArgb;
 export 'domain/look_style.dart' show scaledGlow;
 export 'domain/scene_time.dart' show TimeLightSide, lowSunAt, nightTone;
@@ -75,6 +77,6 @@ export 'presentation/stage_light.dart' show Fading;
 export 'presentation/stage_transition.dart'
     show StageTransition, TransitionPhase, loadTransitionShader;
 export 'presentation/variant_recipes.dart'
-    show cloudArea, cloudRecipe, customParticles, streamRecipe;
+    show cloudArea, cloudRecipe, customParticles, hailRecipe, streamRecipe;
 export 'presentation/weather_extras.dart'
     show GoldenShimmer, PaperFog, PaperRainbow, ThunderFlash;

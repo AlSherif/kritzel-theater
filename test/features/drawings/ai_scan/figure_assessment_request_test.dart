@@ -107,7 +107,7 @@ void main() {
       expect(figureAssessmentFormatVersion, 2);
       final result = assessment('assessment_light');
       expect(result.formatVersion, 2);
-      expect(result.finding.tags.words[TagCategory.light], ['lamp']);
+      expect(result.finding.tags.words[TagCategory.lightsource], ['lamp']);
       expect(result.finding.tags.words[TagCategory.glow], ['optional', 'warm']);
       expect(assessmentUnknownsOf(result), isEmpty);
       // The schema asks them like the scan's.

@@ -30,6 +30,7 @@
     { "id": "rain.downpour", "axis": "variant", "renderer": "rain", "labels": { "de": "Platzregen", "en": "Downpour" }, "writerHint": "Heavy, fast, slanting rain.",
       "rain": { "count": 150, "speed": 1.5, "size": 1.25, "slantDeg": 18, "alpha": 0.95, "tint": 0.3 } },
 
+    { "id": "rain.hail", "axis": "variant", "renderer": "rain", "labels": { "de": "Hagel", "en": "Hail" }, "writerHint": "Small white hail pellets falling fast and bouncing on the ground.", "rain": { "count": 90, "speed": 1.3, "size": 0.6, "slantDeg": 6, "alpha": 0.95, "tint": 0.4 } },
     { "id": "snow.light", "axis": "variant", "renderer": "snow", "labels": { "de": "Leichter Schnee", "en": "Light snow" }, "writerHint": "A few flakes floating down.",
       "snow": { "count": 50, "speed": 0.8, "size": 0.8, "slantDeg": 0, "sway": 1, "alpha": 0.85, "tint": 0.06 } },
     { "id": "snow.heavy", "axis": "variant", "renderer": "snow", "labels": { "de": "Dichter Schnee", "en": "Heavy snow" }, "writerHint": "Thick snow falling.", "default": true,
@@ -76,6 +77,10 @@
     { "id": "glow.pink", "axis": "variant", "renderer": "glow", "labels": { "de": "Rosa Leuchten", "en": "Pink glow" }, "writerHint": "A pink glow with sparkles.", "glow": { "colours": ["#FF9FD6"], "strength": 0.75, "reach": 0.5, "pulseHz": 0.5, "sparkles": 0.5 } },
     { "id": "glow.purple", "axis": "variant", "renderer": "glow", "labels": { "de": "Lila Leuchten", "en": "Purple glow" }, "writerHint": "A purple, magical glow.", "glow": { "colours": ["#B98CFF"], "strength": 0.75, "reach": 0.55, "pulseHz": 0.5, "sparkles": 0.4 } },
     { "id": "glow.red", "axis": "variant", "renderer": "glow", "labels": { "de": "Rotes Leuchten", "en": "Red glow" }, "writerHint": "A red glow (anger, fire, a warning).", "glow": { "colours": ["#FF6B5A"], "strength": 0.75, "reach": 0.45, "pulseHz": 0.7 } },
-    { "id": "glow.changing", "axis": "variant", "renderer": "glow", "labels": { "de": "Bunt wechselndes Leuchten", "en": "Changing colours" }, "writerHint": "A magic glow slowly changing through the rainbow's colours, with sparkles.", "glow": { "colours": ["#FF7A7A", "#FFC85A", "#8BE08B", "#7FC8FF", "#B98CFF", "#FF9FD6"], "cycleHz": 0.25, "strength": 0.8, "reach": 0.6, "pulseHz": 0.4, "sparkles": 0.7 } }
+    { "id": "glow.changing", "axis": "variant", "renderer": "glow", "labels": { "de": "Bunt wechselndes Leuchten", "en": "Changing colours" }, "writerHint": "A magic glow slowly changing through the rainbow's colours, with sparkles.", "glow": { "colours": ["#FF7A7A", "#FFC85A", "#8BE08B", "#7FC8FF", "#B98CFF", "#FF9FD6"], "cycleHz": 0.25, "strength": 0.8, "reach": 0.6, "pulseHz": 0.4, "sparkles": 0.7 } },
+    { "id": "glow.yellow", "axis": "variant", "renderer": "glow", "labels": { "de": "Gelbes Leuchten", "en": "Yellow glow" }, "writerHint": "A bright yellow glow.", "glow": { "colours": ["#FFE45A"], "strength": 0.7, "reach": 0.5, "pulseHz": 0.5 } },
+    { "id": "glow.orange", "axis": "variant", "renderer": "glow", "labels": { "de": "Oranges Leuchten", "en": "Orange glow" }, "writerHint": "An orange glow (embers, a low sun).", "glow": { "colours": ["#FFA04A"], "strength": 0.72, "reach": 0.5, "pulseHz": 0.55 } },
+    { "id": "glow.colourful", "axis": "variant", "renderer": "glow", "labels": { "de": "Buntes Leuchten", "en": "Colourful glow" }, "writerHint": "A glow of many colours at once, with sparkles (a party, a magic crystal).", "glow": { "colours": ["#FF7A7A", "#FFC85A", "#8BE08B", "#7FC8FF", "#B98CFF"], "strength": 0.75, "reach": 0.55, "pulseHz": 0.5, "sparkles": 0.5 } },
+    { "id": "glow.cold", "axis": "variant", "renderer": "glow", "labels": { "de": "Kaltes Leuchten", "en": "Cold glow" }, "writerHint": "A cold, pale blue-white glow (moonlight, ice, a ghost).", "glow": { "colours": ["#CFE2FF"], "strength": 0.65, "reach": 0.5, "pulseHz": 0.4 } }
   ]
 }

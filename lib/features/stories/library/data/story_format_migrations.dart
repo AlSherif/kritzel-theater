@@ -14,6 +14,7 @@ Map<String, Object?> migrateStory(Map<String, Object?> document, int version) {
   // v3 → v4 (ADR-0026) changes only the version: v4 adds no key, it keeps unknown ones.
   if (version < 4) migrated = {...migrated, 'version': 4};
   if (version < 5) migrated = _V4ToV5(strict: version < 4).document(migrated);
+  if (version < 6) migrated = _V5ToV6(strict: version < 4).document(migrated);
   return migrated;
 }
 
@@ -473,6 +474,140 @@ final class _V4ToV5 {
     for (final MapEntry(:key, :value) in keys.entries) {
       if (object.containsKey(key)) {
         object.putIfAbsent('${key}V4', () => object[key]);
+      }
+      object[key] = value;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Migration v5 → v6
+
+/// Turns a version 5 document into a version 6 one (ADR-0030; plan effects-round-2, T5), on a
+/// copy, in every timeline, travel and group:
+/// - a stage effect's `kind` becomes its `effect` id (sparkle → `magic:sparkle`, night →
+///   `transition:day-to-night`, day → `transition:night-to-day`, light → `light:warm`, the
+///   weather kinds → `weather:<kind>`), its `intensity` its `strength`; it gets `source: null`
+///   and `settings: {}`;
+/// - a stage effect end's `kind` becomes its `effect` by the same table; it gets
+///   `category: null`;
+/// - a figure effect's `kind` becomes `figure:<kebab-case>` and it gets `settings: {}`;
+/// - an enter step gets `peek: false`, a move `arc: 0.0` and `roll: false`, a light step
+///   `flicker: null` and `edge: null`.
+///
+/// A kind version 5 didn't know is rejected at its path, as the version 5 reader rejected it. A
+/// version 5 key with a version 6 name (an unknown key kept as read) moves aside to `<key>V5`,
+/// kept and written back as an unknown key; in a document of versions 1 to 3 such a key was
+/// already rejected.
+final class _V5ToV6 {
+  _V5ToV6({required this.strict});
+
+  final bool strict;
+
+  static const _stageEffects = {
+    'sparkle': 'magic:sparkle',
+    'night': 'transition:day-to-night',
+    'day': 'transition:night-to-day',
+    'light': 'light:warm',
+    'rain': 'weather:rain',
+    'wind': 'weather:wind',
+    'clouds': 'weather:clouds',
+    'snow': 'weather:snow',
+    'thunder': 'weather:thunder',
+    'rainbow': 'weather:rainbow',
+  };
+
+  static const _figureEffects = {
+    'bow': 'figure:bow',
+    'stretch': 'figure:stretch',
+    'squash': 'figure:squash',
+    'tilt': 'figure:tilt',
+    'shake': 'figure:shake',
+    'wobble': 'figure:wobble',
+    'hop': 'figure:hop',
+    'fallOver': 'figure:fall-over',
+    'grow': 'figure:grow',
+    'shrink': 'figure:shrink',
+    'rest': 'figure:rest',
+  };
+
+  Map<String, Object?> document(Map<String, Object?> json) {
+    final doc = {...json, 'version': 6};
+    final story = _copy(doc['story']);
+    if (story == null) return doc;
+    doc['story'] = story;
+    final content = _copy(story['content']);
+    if (content == null || content['type'] != 'scripted') return doc;
+    story['content'] = content;
+    const scriptPath = r'$.story.content.script';
+    final script = _copy(content['script']);
+    if (script == null) return doc;
+    content['script'] = script;
+    _list(script, 'scenes', (scene, path) {
+      final travel = _copy(scene['travel']);
+      if (travel != null) {
+        scene['travel'] = travel;
+        _list(travel, 'during', _step, '$path.travel.during');
+      }
+      _list(scene, 'timeline', _step, '$path.timeline');
+    }, '$scriptPath.scenes');
+    return doc;
+  }
+
+  void _step(Map<String, Object?> step, String path) {
+    switch (step['type']) {
+      case 'stageEffect':
+        final effect = _kind(step, path, _stageEffects);
+        final strength = step.remove('intensity');
+        _put(step, path, {
+          'effect': effect,
+          if (strength != null) 'strength': strength,
+          'source': null,
+          'settings': <String, Object?>{},
+        });
+      case 'stageEffectEnd':
+        final effect = step['kind'] == null
+            ? step.remove('kind')
+            : _kind(step, path, _stageEffects);
+        _put(step, path, {'effect': effect, 'category': null});
+      case 'figureEffect':
+        _put(step, path, {
+          'effect': _kind(step, path, _figureEffects),
+          'settings': <String, Object?>{},
+        });
+      case 'enter':
+        _put(step, path, {'peek': false});
+      case 'move':
+        _put(step, path, {'arc': 0.0, 'roll': false});
+      case 'light':
+        _put(step, path, {'flicker': null, 'edge': null});
+      case 'together':
+        _list(step, 'steps', _step, '$path.steps');
+    }
+  }
+
+  /// Removes [step]'s `kind` and returns its id from [table]; a missing or unknown kind is
+  /// rejected at its path.
+  String _kind(
+      Map<String, Object?> step, String path, Map<String, String> table) {
+    final kind = step.remove('kind');
+    final id = table[kind];
+    if (id == null) {
+      invalidAt('$path.kind',
+          'expected one of ${table.keys.map((k) => '"$k"').join(', ')}');
+    }
+    return id;
+  }
+
+  void _put(
+      Map<String, Object?> object, String path, Map<String, Object?> keys) {
+    if (strict) {
+      _add(object, path, keys);
+      return;
+    }
+    for (final MapEntry(:key, :value) in keys.entries) {
+      if (object.containsKey(key)) {
+        object.putIfAbsent('${key}V5', () => object[key]);
       }
       object[key] = value;
     }

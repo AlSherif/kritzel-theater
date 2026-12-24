@@ -23,7 +23,7 @@ String tagCategoryLabel(AppLocalizations l10n, TagCategory category) =>
       TagCategory.theme => l10n.tagCategoryTheme,
       TagCategory.setting => l10n.tagCategorySetting,
       TagCategory.technique => l10n.tagCategoryTechnique,
-      TagCategory.light => l10n.tagCategoryLight,
+      TagCategory.lightsource => l10n.tagCategoryLightsource,
       TagCategory.glow => l10n.tagCategoryGlow,
     };
 
@@ -160,4 +160,7 @@ final fixedTagWordLabels = <String, String Function(AppLocalizations)>{
   'purple': (l) => l.tagWordPurple,
   'red': (l) => l.tagWordRed,
   'changing': (l) => l.tagWordChanging,
+  'yellow': (l) => l.tagWordYellow,
+  'orange': (l) => l.tagWordOrange,
+  'cold': (l) => l.tagWordCold,
 };

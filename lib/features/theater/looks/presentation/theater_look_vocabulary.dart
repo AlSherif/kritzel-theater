@@ -2,7 +2,7 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/stories/stories.dart'
-    show LookAxis, LookEntry, LookId, LookVocabulary;
+    show EffectVocabulary, LookAxis, LookEntry, LookId, LookVocabulary;
 
 import '../domain/look_catalog.dart';
 import '../domain/look_definition.dart';
@@ -26,6 +26,10 @@ final class TheaterLookVocabulary implements LookVocabulary {
   @override
   Future<List<LookEntry>> entries(LookAxis axis) async =>
       lookEntries(await _catalog(), axis);
+
+  /// The effect definitions with the times' steady states (plan effects-round-2, T7).
+  @override
+  Future<EffectVocabulary> effects() async => (await _catalog()).effects;
 }
 
 /// The entries of [axis] in [catalog], in the definitions' order: the toolkit's presets split

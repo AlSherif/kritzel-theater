@@ -1,23 +1,28 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'effect_definitions.dart';
 import 'look_definition.dart';
 
 /// One definition file as read (plan scene-looks, Decision 2): its [name], the [version] it
 /// declares, the definitions that read (broken ones are left out) and what the reader noticed
-/// ([notes]: unknown keys, a newer version, skipped definitions; shown in debug builds only).
+/// ([notes]: unknown keys, a newer version, skipped definitions; shown in debug builds only)
+/// and the effect [categories] it declares (`effects.json`; plan effects-round-2, T7).
 final class LookFile {
   LookFile({
     required this.name,
     required this.version,
     required List<LookDefinition> definitions,
     List<String> notes = const [],
+    List<EffectCategoryDefinition> categories = const [],
   })  : definitions = List.unmodifiable(definitions),
-        notes = List.unmodifiable(notes);
+        notes = List.unmodifiable(notes),
+        categories = List.unmodifiable(categories);
 
   final String name;
   final int version;
   final List<LookDefinition> definitions;
   final List<String> notes;
+  final List<EffectCategoryDefinition> categories;
 }
 
 /// Where look definitions come from (port, Decision 3): the bundled files now

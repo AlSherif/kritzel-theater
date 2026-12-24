@@ -245,9 +245,41 @@ figure goes back. The chosen role is outlined.
 
 ## Effects
 What the stage can show and what is wanted, with ids, settings and code paths, is listed in the
-[effects catalog](../effects-catalog.md); a change to effects, looks or lights updates it. Planned next:
-[effects-round-2](../plans/m4-single-effects-round-2.md) (open `category:word` effect ids, warm light from a source,
-changes of light, storms, format v6).
+[effects catalog](../effects-catalog.md); a change to effects, looks or lights updates it.
+
+**Effect ids on the stage (format v6, plan [effects-round-2](../plans/m4-single-effects-round-2.md),
+[ADR-0030](../architecture/adr/0030-effects-are-open-hierarchical-ids.md)).** A stage or figure effect step names an
+open `EffectId`; the stage resolves it (with its stored `more` words) by `stories`' `resolveEffect` over the catalog's
+`effects` and plays the definition's renderer parts (`looks`: `effectPartsOf`, the own parts or the nearest ancestor's).
+`effect_plays.dart` plans a step (`planStageEffect`, `planFigureEffect`): each part's strength by precedence (the
+step's own field, then a setting, a tail word, the definition's default), its variant by step > detail > part >
+strength (`strengthVariants`: rain drizzle/downpour, snow light/heavy, clouds fluffy/rain, lightning sheet/forked), a
+detail naming another renderer's variant adds that renderer (`weather:storm:rain:lightning` flashes), and the key it
+replaces (`replaces`, else the renderer; a shadow area keys by its role, point or region, at most three);
+without definitions the v5 ids play their renderers. `StageEffectPlayer` (`stage_effect_player.dart`) plays the plan on
+`StageEffects`, `SceneLookLayer` (`playStream`, `thunder`, `storm`, `rainbow`, `fog`, `changeTime`, `endTime`) and
+`LightingSteps` (`effectWash` with its pool, `effectBeam`, `presetParticles`): a new part replaces the part under its
+key, an end ends by id, by category or by the ended effect's part keys ("the rain stops" ends a storm's rain), a stream
+only the scene's weather plays stops too; a state id (`time:`, `dark:`) plays as its look step; a change of light
+(`timeChange`) runs its path (`via`, `to`) over its duration while the scene plays on, at once under reduced motion,
+and its end brings the earlier time back; a figure effect maps to a `FigureEffectLayer` move by renderer name
+(`float` a slow lift and bob; `float` with `away` drifts out over the top and leaves the role off stage). The light
+effect (`_light`): `wash` over the stage or, from `sky`, from above; `glow` around its source; `pool` with a
+`LightPool` the dark grade keeps; `beam` a `DirectedLight` from its source to the step's target; the default `glow` on
+a placed source and `wash` for `scene`/`sky`; glow blend only, so it never darkens (a test over six presets in day,
+night and the dark room); `LightFlicker` (none, soft, normal, strong, stutter) and a hard edge on `ColourWash` and
+`DirectedLight` (a `light` step's `flicker` and `edge` too); the tint from `effects/domain/light_tint.dart` (`tintOf`:
+the rule table under the category `light`, first match wins: the source figure's glow colour, the preset, the mood, the
+weather and the time for `scene`/`sky`, warm last). The shadow area plays a `wash` part with blend `shade` around its
+role, at its point or over a region. New renderer pieces: hail as bouncing pellets (`hailRecipe`,
+`ParticleRecipe.bounceAt`), falling leaves (`particles.fallingLeaves`), the peek (an `EnterStep` with `peek`: a third
+of the way in and back, off stage), a move's `arc` and `roll` (`FigureComponent.walkTo`), a colourful `MagicGlow`
+(every colour at once), the cover colours `day` and `sunset`. `theater_game.dart` only hands the steps over
+(`effectPlayer`). The developer player's effect ids lab (`tool/story_player/effect_ids_lab.dart`) plays every id as a
+chip on the real stage; `LightsBench(round2: true)` measures six round-2 cases (`STORY_PLAYER_LIGHTS_BENCH=round2`;
+[evaluation](../evaluations/effects.md), "Effects round 2 on the stage"). For tests: `TheaterGame.effectPlayer`
+(`playing`: the lasting parts' keys), `lightingSteps.pools`, `looks.sceneLook`; the integration test
+`effects_round_2_test` plays a v6 story on the sample pack's kitchen.
 
 The effects spike ([evaluation](../evaluations/effects.md), plan effects-spike) built stage and figure effects as Flame
 components (since plan theater-performance the part `effects`: the pure rules in `effects/domain/`, the components in
@@ -258,7 +290,8 @@ wires them in: `TheaterGame` holds `StageEffects.back` (behind the figures) and 
 - `effects/domain/` (pure Dart): `effect_look.dart`, `effect_palette.dart` and `effect_rules.dart` (`replacedBy`: a
   light replaces every light, a weather kind its own stream, a sparkle nothing; `ParticleBudget`: 150 per effect, 300
   per stage, ADR-0022): `EffectKind` (stage: sparkle, night, day, light, rain,
-  wind, clouds, snow; figure: bow, stretch, squash, tilt, shake, wobble, hop, fall over, grow, shrink, spin),
+  wind, clouds, snow; figure: bow, stretch, squash, tilt, shake, wobble, hop, fall over, grow, shrink, spin, since
+  plan effects-round-2 float; the renderers, which the effect definitions name),
   `EffectMood` (speed, overshoot, darkening), `EffectStyle` (paper, crayon), `EffectLook` (kind, intensity, palette,
   mood, style, duration, direction, point), and `effectPalette`: the effect's colours from the drawing's main colours
   (`TheaterImages.palette`, from `drawings`' measurement) by one rule per kind, with crayon fallback colours. The
@@ -315,7 +348,7 @@ wires them in: `TheaterGame` holds `StageEffects.back` (behind the figures) and 
 ## Looks
 Each scene's look comes from data, the theater's look definitions ([ADR-0028](../architecture/adr/0028-looks-are-data.md),
 plan [scene-looks](../plans/m4-lighting-looks-4-scene-looks.md)); the renderers stay code in `effects`.
-- **Definitions.** `assets/theater/looks/{times,seasons,weathers,moods,variants,toolkit}.json`, each an envelope
+- **Definitions.** `assets/theater/looks/{times,seasons,weathers,moods,variants,toolkit,effects}.json`, each an envelope
   `{"format": "kritzel-theater.looks", "version": 1, "definitions": [...]}` with the schema
   `looks/data/schema/looks.v1.schema.json`. A definition has an `id` (unique per axis), an `axis`, `labels` (`de`, `en`),
   a `writerHint` and its axis's parameters; a variant names its `renderer` (lightning, clouds, rain, snow, stars, sun,
@@ -323,6 +356,19 @@ plan [scene-looks](../plans/m4-lighting-looks-4-scene-looks.md)); the renderers 
   with its definition and is ignored, a newer file is read as far as understood, a broken definition (a wrong type, a
   grade, sky, time, weather or style value out of the schema's range, an unknown renderer) is skipped and the rest
   load, an unknown closed value (a bolt shape, a motion) takes its fallback; each note stays on the catalog (`LookCatalog.notes`, for the tests and the labs), nothing is logged.
+- **Effects** (axis `effect`, `effects.json`, plan [effects-round-2](../plans/m4-single-effects-round-2.md),
+  [ADR-0030](../architecture/adr/0030-effects-are-open-hierarchical-ids.md)): the categories (`weather`, `light`,
+  `transition`, `magic`, `figure`, `shadow`, with aliases and a default id; `time` and `dark` as state categories
+  without definitions) and 58 definitions with labels, writer hint, German and English aliases, `on`, `lasting`,
+  `seconds`, declared settings, details, `replaces` and `plays` (renderer parts: `effectRenderers` in
+  `looks/domain/effect_definitions.dart` names each renderer with the settings it reads; an unknown renderer skips the
+  definition with a note, a missing parent or category is a note); the light tint rules under the category `light`.
+  The times carry `tags` (their state ids) and `aliases`; the catalog builds the state entries from them, so the scene
+  look reader and the effect resolver read one list. The time `darkRoom` (dark without sky: no sky bodies, no corner
+  sky; drawn lamps, candles, fire and windows glow and pool) is `SceneTime.darkRoom`. `variants.json` has the glows
+  `yellow`, `orange`, `colourful`, `cold` and `rain.hail`, `toolkit.json` the particles `fireflies`, `confetti` and
+  `risingStars`. `LookCatalog.effects` is the script's `EffectVocabulary`; `effectPartsOf(id)` and `tintRules` are the
+  theater's reading of it.
 - **Sources.** `LookSource` (`files()`) is the port; `LookCatalog.merge` reads the sources in order, the bundled one
   (`BundledLookSource`, the asset files) first and authoritative: a later source may add ids, never replace a built-in.
   Only the bundled source exists; uploads come with the extensibility spike. `lookCatalogProvider` is the one way to
@@ -345,9 +391,10 @@ plan [scene-looks](../plans/m4-lighting-looks-4-scene-looks.md)); the renderers 
   flashes go over it. A scene starts its look at once under its cover (over the pan for a pan); a `LookStep` changes the
   axes it names and crossfades the grade over its pace (600, 1100 or 1800 ms) on the stage clock, at once under reduced
   motion, and restarts the streams only when the weather, mood or season changes; a stormy look flashes after 2 s and
-  then every 11 s. The `thunder` and `rainbow` steps play their variant (the step's, else the scene's pick, else the
-  default); `rain`, `snow` and `clouds` steps play theirs; the `night` and `day` steps change the time of day (the grade
-  darkens, the effect keeps only its sky cut-outs) and their end brings the earlier time back. **One stage mode**
+  then every 11 s. The `weather:thunder` and `weather:rainbow` effects play their variant (the step's, else the scene's
+  pick, else the default); rain, snow and clouds play theirs; a change of light (`transition:*`, the v5 night and day
+  migrated to `transition:day-to-night` and `night-to-day`) changes the time of day along its path and its end brings
+  the earlier time back (see "Effects"). **One stage mode**
   (review "Lighting & looks" F6, plan [editor-scene-looks](../plans/m4-single-editor-scene-looks.md)): the stage
   always plays looks. Until `useLooks` gives the definitions it holds `LookCatalog.empty()`, whose looks are each
   axis's neutral one (no time of day: every sky body shows) and whose variants and glows are the renderers' defaults;
@@ -357,7 +404,8 @@ plan [scene-looks](../plans/m4-lighting-looks-4-scene-looks.md)); the renderers 
 - **The setting.** "Weather looks" (`theater.weatherLooks`: as the story says, or off) in the stage settings, with the
   live preview in a rainy autumn look; read when a show starts.
 - **For the writer.** `TheaterLookVocabulary` implements `stories`' `LookVocabulary` from the catalog (labels, writer
-  hint, axis; a variant names its stage effect kind: lightning is `thunder`); `lib/app/stage_wiring.dart` wires
+  hint, axis; a variant names its stage effect kind: lightning is `thunder`; `effects()` the effect vocabulary with the
+  states built from the times); `lib/app/stage_wiring.dart` wires
   `TheaterLookVocabulary.of` (on `lookCatalogProvider`) in `appOverrides()`, so an override of the provider reaches the
   stage and the writer alike.
 

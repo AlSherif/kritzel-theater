@@ -41,7 +41,7 @@ class _Catalog implements FigureCatalog {
         'sun' => FigureMetadata(
             description: FigureDescription(
                 tags: TagSet({
-                  TagCategory.light: ['sun'],
+                  TagCategory.lightsource: ['sun'],
                   TagCategory.glow: ['golden'],
                   TagCategory.kind: ['sky'],
                 }),

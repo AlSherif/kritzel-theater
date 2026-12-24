@@ -92,6 +92,7 @@ class FigureEffectLayer extends PositionComponent {
       EffectKind.fallOver => 0.9,
       EffectKind.grow || EffectKind.shrink => 0.8,
       EffectKind.spin => 1.0,
+      EffectKind.float => 2.4,
       _ => 1.0,
     };
     final asked = look.duration;
@@ -369,6 +370,20 @@ class FigureEffectLayer extends PositionComponent {
           dx: 0,
           dy: 0,
           pivot: Vector2(0, -artSize.y / 2),
+        );
+      case EffectKind.float:
+        // Up a little over the first quarter, a slow bob, down again in the last quarter.
+        final lift =
+            StageGeometry.height * 0.06 * a * _bump(t, 0.25, 0.25, curve);
+        final bob =
+            math.sin(t * math.pi * 4) * StageGeometry.height * 0.012 * a;
+        return (
+          angle: 0.04 * side * math.sin(t * math.pi * 2),
+          sx: 1,
+          sy: 1,
+          dx: 0,
+          dy: -lift - bob * (t > 0.25 && t < 0.75 ? 1 : 0),
+          pivot: feet,
         );
       default:
         return _rest;

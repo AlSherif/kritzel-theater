@@ -5,19 +5,7 @@ import 'dart:ui' as ui;
 import 'package:flame/components.dart';
 import 'package:flutter/animation.dart' show Curves;
 import 'package:kritzel_theater/features/stories/stories.dart'
-    show
-        LookId,
-        LookIds,
-        LookStep,
-        RoleId,
-        Scene,
-        SceneLook,
-        StageEffectEnd,
-        StageEffectKind,
-        StageEffectStep,
-        StoryLook,
-        StoryMood,
-        TimelineStep;
+    show LookId, LookStep, Scene, SceneLook, StoryLook, StoryMood;
 
 import '../../effects/effects.dart';
 import '../../looks/looks.dart';
@@ -40,11 +28,13 @@ typedef _GradeFrame = ({
 ///   letterbox paper of a drawing and the figures), the weather's clouds, rain or snow, its fog
 ///   and shimmer, and thunder now and then for a stormy look;
 /// - [change] crossfades to a [LookStep]'s look over its pace on the stage clock (at once under
-///   reduced motion); the `night` and `day` stage effects change the time the same way
-///   ([setTime], [endTime]);
-/// - [thunder] and [rainbow] play those steps with their variant (the step's, else the scene's
-///   pick, else the definition's default: the diagonal lightning);
-/// - [playStream] plays a rain, snow or clouds step with its variant.
+///   reduced motion); a change of light (`transition:*`) changes the time the same way over its
+///   own length ([changeTime], [endTime]);
+/// - [thunder] and [rainbow] play those effect parts with their variant (the part's, else the
+///   scene's pick, else the definition's default: the diagonal lightning);
+/// - [playStream] plays a rain, snow or clouds part with its variant, [fog] a fog part.
+///
+/// `StageEffectPlayer` decides which effect parts come here.
 ///
 /// The stage always plays looks (review "Lighting & looks", F6): until [use] gives the
 /// definitions it holds the empty catalog, whose looks are each axis's neutral one and whose
@@ -93,9 +83,9 @@ class SceneLookLayer {
   final Set<EffectKind> _stepStreams = {};
 
   static const _streamKinds = {
-    StageEffectKind.rain: EffectKind.rain,
-    StageEffectKind.snow: EffectKind.snow,
-    StageEffectKind.clouds: EffectKind.clouds,
+    EffectKind.rain,
+    EffectKind.snow,
+    EffectKind.clouds
   };
   StageLook _look = StageLook.plain;
   List<DrawingColour> _colours = const [];
@@ -114,6 +104,9 @@ class SceneLookLayer {
 
   /// The look playing now.
   StageLook get look => _look;
+
+  /// The mood look playing: the scene's, else the story's.
+  LookId get moodLook => _current.mood ?? _story.mood;
 
   /// The scene's look as changed by its steps so far.
   SceneLook get sceneLook => _current;
@@ -145,132 +138,140 @@ class SceneLookLayer {
     _colours = colours;
     _current = scene.look;
     _timeBeforeEffect = null;
+    _timeStep?.removeFromParent();
+    _timeStep = null;
+    endFog();
     _stepStreams.clear();
     _began = true;
     _apply(fadeSeconds: fadeSeconds, streams: true);
   }
 
-  /// Whether [play] plays [step]: a look change, thunder, the rainbow, the night, the day, rain,
-  /// snow and clouds (and the ends of thunder and the rainbow).
-  bool plays(TimelineStep step) => switch (step) {
-        LookStep() => true,
-        StageEffectStep(
-          kind: StageEffectKind.thunder ||
-              StageEffectKind.rainbow ||
-              StageEffectKind.night ||
-              StageEffectKind.day ||
-              StageEffectKind.rain ||
-              StageEffectKind.snow ||
-              StageEffectKind.clouds
-        ) ||
-        StageEffectEnd(
-          kind: StageEffectKind.thunder || StageEffectKind.rainbow
-        ) =>
-          true,
-        _ => false,
-      };
-
-  /// Plays [step] (one [plays] takes) and completes after its duration on the stage clock
-  /// ([wait]): a look step its pace, a stage effect its step duration, an end at once.
-  /// [effectLook] gives a stage effect step's look (its palette and mood), [boundsOf] a role's
-  /// box on the stage (null: not on stage; a targeted effect then only waits).
-  Future<void> play(TimelineStep step,
-      {required Future<void> Function(Duration) wait,
-      required EffectLook Function(StageEffectStep) effectLook,
-      required ui.Rect? Function(RoleId) boundsOf}) {
-    switch (step) {
-      case LookStep(:final pace):
-        change(step);
-        return wait(pace.duration);
-      case StageEffectEnd(:final kind):
-        end(kind);
-        return Future.value();
-      case StageEffectStep(kind: StageEffectKind.thunder):
-        thunder(step);
-      case StageEffectStep(kind: StageEffectKind.rainbow):
-        rainbow(step);
-      case StageEffectStep(kind: StageEffectKind.night || StageEffectKind.day):
-        final night = step.kind == StageEffectKind.night;
-        final time = night ? LookIds.night : LookIds.day;
-        if (_catalog.find(DefinitionAxis.time, time.id) == null) {
-          // No definition of that time (the empty catalog): the grade can't change it, so the
-          // effect keeps its own light.
-          effects.play(effectLook(step));
-        } else {
-          // The grade darkens; the effect keeps only its sky cut-outs.
-          effects.play(effectLook(step), light: false);
-          setTime(night: night);
-        }
-      case StageEffectStep(:final target):
-        final around = target == null ? null : boundsOf(target);
-        if (target == null || around != null) {
-          playStream(step, effectLook(step), area: around?.inflate(40));
-        }
-      default:
-        return Future.value();
-    }
-    return wait(step.stepDuration);
+  /// Plays the look step [step] and completes after its pace on the stage clock ([wait]).
+  Future<void> play(LookStep step,
+      {required Future<void> Function(Duration) wait}) {
+    change(step);
+    return wait(step.pace.duration);
   }
 
-  /// A stage effect's end ([kind] null: every effect), after the stage stopped the ended
-  /// effects: the rainbow goes, the time a night or day step changed comes back, and where a
-  /// step's rain, snow or clouds ended the scene's weather plays its own again (an end of a
-  /// stream only the weather played stops it, as the writer said; ending everything brings
+  /// Whether the catalog defines the time [id] (the empty catalog defines none: a change of
+  /// light then plays the night or day effect's own light).
+  bool hasTime(LookId id) => _catalog.find(DefinitionAxis.time, id.id) != null;
+
+  /// The stage effect parts' [kinds] ended (null: every effect), after the stage stopped them:
+  /// where a step's rain, snow or clouds ended the scene's weather plays its own again (an end
+  /// of a stream only the weather played stops it, as the writer said; ending everything brings
   /// the weather back).
-  void end(StageEffectKind? kind) {
-    if (kind == null || kind == StageEffectKind.rainbow) endRainbow();
-    if (kind == null ||
-        kind == StageEffectKind.night ||
-        kind == StageEffectKind.day) {
-      endTime();
-    }
-    if (kind == null) {
+  void endStreams(Set<EffectKind>? kinds) {
+    if (kinds == null) {
       _stepStreams.clear();
       _startStreams(_look);
-    } else if (_streamKinds[kind] case final stream?
-        when _stepStreams.remove(stream)) {
-      _startStreams(_look, only: {stream});
+      return;
     }
+    final restarted = {
+      for (final kind in kinds.intersection(_streamKinds))
+        if (_stepStreams.remove(kind)) kind,
+    };
+    if (restarted.isNotEmpty) _startStreams(_look, only: restarted);
   }
 
-  /// Crossfades to the look after [step] over its pace (at once under reduced motion).
-  void change(LookStep step) {
-    // A look step that sets the time keeps it past a night or day effect's end.
-    if (step.time != null) _timeBeforeEffect = null;
+  /// Ends what effects played here: the rainbow, a changed time, the effect fog and the
+  /// streams (every effect ended).
+  void endAll() {
+    endRainbow();
+    endTime();
+    endFog();
+    endStreams(null);
+  }
+
+  /// Crossfades to the look after [step] over its pace or [seconds] (at once under reduced
+  /// motion).
+  void change(LookStep step, {double? seconds}) {
+    // A look step that sets the time keeps it past a change of light's end, and a change of
+    // light still on its way (a sunset towards the night) doesn't overwrite it later.
+    if (step.time != null) {
+      _timeBeforeEffect = null;
+      _timeStep?.removeFromParent();
+      _timeStep = null;
+    }
     _current = lookAfter(_current, step);
     _apply(
-        fadeSeconds: step.pace.duration.inMicroseconds / 1e6,
+        fadeSeconds: seconds ?? step.pace.duration.inMicroseconds / 1e6,
         streams:
             step.weather != null || step.mood != null || step.season != null);
   }
 
-  /// A `night` ([night] true) or `day` stage effect: the time of day changes to it.
-  void setTime({required bool night}) {
+  /// A change of light (plan effects-round-2, Outcome 5): the time of day changes to [to] over
+  /// [seconds] (through [via] first, half the time each: a sunset's colours on the way to the
+  /// night), while the scene plays on; its end ([endTime]) brings the earlier time back. At once
+  /// under reduced motion.
+  void changeTime(LookId to, {LookId? via, double seconds = 2}) {
     final before = _timeBeforeEffect ?? _current.time;
-    change(LookStep(time: night ? LookIds.night : LookIds.day));
+    _timeStep?.removeFromParent();
+    _timeStep = null;
+    if (via != null && !reduceMotion && seconds > 0) {
+      _setTime(via, seconds / 2);
+      final next = TimerComponent(
+          period: seconds / 2,
+          removeOnFinish: true,
+          onTick: () {
+            _timeStep = null;
+            _setTime(to, seconds / 2);
+          });
+      _timeStep = next;
+      front.add(next);
+    } else {
+      _setTime(to, seconds);
+    }
     _timeBeforeEffect = before;
   }
 
-  /// The `night` or `day` effect ended: the time it changed goes back.
-  void endTime() {
+  TimerComponent? _timeStep;
+
+  void _setTime(LookId time, double seconds) {
+    _current = lookAfter(_current, LookStep(time: time));
+    _apply(fadeSeconds: seconds, streams: false);
+  }
+
+  /// A change of light ended (or `lights-on`): the time it changed goes back over [seconds].
+  void endTime({double? seconds}) {
+    _timeStep?.removeFromParent();
+    _timeStep = null;
     final before = _timeBeforeEffect;
     if (before == null) return;
     _timeBeforeEffect = null;
-    change(LookStep(time: before));
+    change(LookStep(time: before), seconds: seconds);
   }
 
-  /// A thunder step: one lightning of its variant.
-  void thunder(StageEffectStep step) =>
-      _flash(_lightningOf(step.variant), _strengthOf(step.intensity));
+  /// A thunder part: one lightning of [variant] (null: the scene's pick, else the default).
+  void thunder(LookId? variant, double strength) =>
+      _flash(_lightningOf(variant), _strengthOf(strength));
 
-  /// A rainbow step: a rainbow of its variant behind the figures until it ends.
-  void rainbow(StageEffectStep step) {
+  /// A lasting thunder part (a thunderstorm): a lightning of [variant] at once and then every
+  /// [stormGap] seconds until the returned stop.
+  void Function() storm(LookId? variant, double strength) {
+    final first = TimerComponent(
+        period: 0.4,
+        removeOnFinish: true,
+        onTick: () => thunder(variant, strength));
+    final again = TimerComponent(
+        period: stormGap,
+        repeat: true,
+        onTick: () => thunder(variant, strength));
+    front.addAll([first, again]);
+    return () {
+      first.removeFromParent();
+      again.removeFromParent();
+    };
+  }
+
+  /// A rainbow part: a rainbow of [variant] behind the figures until it ends.
+  void rainbow(LookId? variant, double strength) {
     _rainbow?.stop();
     final rainbow = PaperRainbow(
         style: style,
-        strength: _strengthOf(step.intensity),
+        strength: _strengthOf(strength),
         look: _catalog
-            .rainbowOf(stepVariant(_catalog, _look, 'rainbow', step.variant)));
+            .rainbowOf(stepVariant(_catalog, _look, 'rainbow', variant)));
     _rainbow = rainbow;
     back.add(rainbow);
   }
@@ -281,27 +282,60 @@ class SceneLookLayer {
     _rainbow = null;
   }
 
-  /// Plays a rain, snow or clouds [step] (its [effect] look) with its variant.
-  void playStream(StageEffectStep step, EffectLook effect, {ui.Rect? area}) {
+  /// Plays a rain, snow or clouds part of [kind] (its [effect] look) with [variant] (null: the
+  /// scene's pick, else the renderer's default); [hail] draws a rain stream as bouncing pellets.
+  void playStream(EffectKind kind, LookId? variant, EffectLook effect,
+      {ui.Rect? area, bool hail = false}) {
     final catalog = _catalog;
-    final kind = step.kind.name;
-    _stepStreams.add(_streamKinds[step.kind]!);
-    final variant = stepVariant(catalog, _look, kind, step.variant);
+    _stepStreams.add(kind);
+    final chosen = stepVariant(catalog, _look, kind.name, variant);
     final graded = _look.graded;
-    if (step.kind == StageEffectKind.clouds) {
-      final c = catalog.cloudsOf(variant);
+    if (kind == EffectKind.clouds) {
+      final c = catalog.cloudsOf(chosen);
       effects.play(
           c.colours.isEmpty ? effect : effect.copyWith(palette: c.colours),
           recipe: cloudRecipe(c),
           tint: graded ? c.shade : 0,
           cloudArea: cloudArea(c));
     } else {
-      final s = catalog.streamOf(variant);
+      final s = catalog.streamOf(chosen);
+      final recipe = streamRecipe(effect.kind, s, style);
       effects.play(effect,
           area: area,
-          recipe: streamRecipe(effect.kind, s, style),
+          recipe: hail ? hailRecipe(recipe) : recipe,
           tint: graded ? s.tint : 0);
     }
+  }
+
+  /// A fog part: fog behind and in front of the figures of [amount] (0..1) until [endFog].
+  void fog(double amount) {
+    endFog();
+    final night = _look.night;
+    _effectFog
+      ..add(PaperFog(
+          amount: amount,
+          style: style,
+          reduceMotion: reduceMotion,
+          seed: _seed++))
+      ..add(PaperFog(
+          amount: amount,
+          colour: night ? 0xFF7D879C : 0xFFE4E7EB,
+          style: style,
+          front: true,
+          reduceMotion: reduceMotion,
+          seed: _seed++));
+    back.add(_effectFog.first);
+    front.add(_effectFog.last);
+  }
+
+  final List<PaperFog> _effectFog = [];
+
+  /// Ends the fog part's fog.
+  void endFog() {
+    for (final f in _effectFog) {
+      f.stop();
+    }
+    _effectFog.clear();
   }
 
   // --- Applying a look ----------------------------------------------------------------------

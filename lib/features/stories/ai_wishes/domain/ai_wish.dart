@@ -24,6 +24,10 @@ extension type const AiWishKind(String name) {
   static const transition = AiWishKind('transition');
   static const action = AiWishKind('action');
   static const effect = AiWishKind('effect');
+
+  /// A word after an effect id the effect doesn't read (plan effects-round-2: kept in the
+  /// step's `more` setting).
+  static const effectTail = AiWishKind('effectTail');
   static const storyMood = AiWishKind('storyMood');
   static const storyLook = AiWishKind('storyLook');
 
@@ -40,6 +44,7 @@ extension type const AiWishKind(String name) {
     transition,
     action,
     effect,
+    effectTail,
     storyMood,
     storyLook,
   ];

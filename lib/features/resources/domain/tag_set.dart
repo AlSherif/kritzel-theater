@@ -37,9 +37,11 @@ enum TagCategory {
   /// How a drawing was made (pencil, paint, felt pen, …).
   technique,
 
-  /// What kind of light a figure is (sun, moon, lamp, window, rainbow, magic, …; plan
-  /// glow-tags): a figure without a light word doesn't glow by itself.
-  light,
+  /// What kind of light source a figure is (sun, moon, lamp, window, rainbow, magic, …; plan
+  /// glow-tags): a figure without one doesn't glow by itself. Its id was `light` until plan
+  /// effects-round-2 (Decision 9): [byId] still reads `light` as this category, and it is
+  /// written back as `lightsource`; the AI scan keeps the wire key `light` (Q2).
+  lightsource,
 
   /// How a light glows: `optional` (it glows only when the story says so) and a colour hint
   /// (warm, golden, …, `changing`; the looks spike's list).
@@ -47,17 +49,22 @@ enum TagCategory {
 
   /// The categories of a figure's tags.
   static const figureCategories = [
-    kind, form, mood, character, pose, light, glow, //
+    kind, form, mood, character, pose, lightsource, glow, //
   ];
 
-  /// The categories of what glows on a figure ([light], [glow]; plan glow-tags).
-  static const lightCategories = [light, glow];
+  /// The categories of what glows on a figure ([lightsource], [glow]; plan glow-tags).
+  static const lightCategories = [lightsource, glow];
 
   /// The categories of a drawing's tags.
   static const drawingCategories = [theme, setting, style, mood, technique];
 
-  /// The category with the id [id]; null for an unknown one.
+  /// The id `light` stored before plan effects-round-2, read as [lightsource].
+  static const oldLightId = 'light';
+
+  /// The category with the id [id] (the old `light` reads as [lightsource]); null for an
+  /// unknown one.
   static TagCategory? byId(String id) {
+    if (id == oldLightId) return lightsource;
     for (final category in values) {
       if (category.name == id) return category;
     }
@@ -114,15 +121,17 @@ const _tagWords = <TagCategory, List<String>>{
   ],
   // Plan glow-tags, Decision 1: the lighting spike's kinds plus rainbow and magic (owner,
   // 2026-12-20).
-  TagCategory.light: [
+  TagCategory.lightsource: [
     'sun', 'moon', 'star', 'lamp', 'candle', 'fire', 'window', 'rainbow', //
     'magic', 'other_light',
   ],
   // `optional` (owner, 2026-12-20: "they only glow if the writer says so") and the looks
   // spike's colour hints (docs/evaluations/looks.md, "Parameters for format v5").
+  // Plan effects-round-2 (T6): yellow, orange, colourful and cold, the tints the writer gives
+  // a light.
   TagCategory.glow: [
     'optional', 'warm', 'golden', 'white', 'silver', 'blue', 'green', 'pink', //
-    'purple', 'red', 'changing',
+    'purple', 'red', 'changing', 'yellow', 'orange', 'colourful', 'cold',
   ],
 };
 
@@ -170,13 +179,14 @@ final class TagSet {
   /// other word stays as written (never dropped, owner 2026-12-16). Shared by every AI answer
   /// with tags (architecture review A5).
   factory TagSet.fromAnswer(Map<String, Iterable<String>> lists) {
-    final words = <TagCategory, Iterable<String>>{};
+    final words = <TagCategory, List<String>>{};
     final extra = <String, Iterable<String>>{};
     for (final MapEntry(key: id, value: list) in lists.entries) {
       if (TagCategory.byId(id) case final category?) {
-        words[category] = [
+        // Two ids of one category (`light` and `lightsource`) add up.
+        (words[category] ??= []).addAll([
           for (final word in list) category.fixedWordOf(word) ?? word,
-        ];
+        ]);
       } else {
         extra[id] = list;
       }

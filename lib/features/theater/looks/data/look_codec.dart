@@ -2,6 +2,9 @@
 
 import 'dart:convert';
 
+import 'package:kritzel_theater/features/stories/stories.dart' show EffectId;
+
+import '../domain/effect_definitions.dart';
 import '../domain/look_definition.dart';
 import '../domain/look_source.dart';
 import '../domain/look_values.dart';
@@ -11,7 +14,9 @@ import '../domain/look_values.dart';
 // by `schema/looks.v1.schema.json`. Reading follows ADR-0026: an unknown key is kept with its
 // definition and ignored (a note); a file of a newer version is read as far as it is
 // understood (a note); a broken definition (a missing id, axis, label or hint, a wrong type, a
-// value out of range, an unknown renderer) is skipped and the rest load (a note).
+// value out of range, an unknown renderer) is skipped and the rest load (a note). An effects
+// file (plan effects-round-2, T7) adds `categories` beside `definitions`; a broken category is
+// skipped (a note).
 
 /// The envelope's format name.
 const lookFormat = 'kritzel-theater.looks';
@@ -27,6 +32,7 @@ const lookFileNames = [
   'moods.json',
   'variants.json',
   'toolkit.json',
+  'effects.json',
 ];
 
 /// Reads the definition file [name] with the contents [text]; null when it is no look file at
@@ -77,8 +83,25 @@ LookFile? decodeLookFile(String name, String text, {List<String>? notes}) {
     }
     definitions.add(d);
   }
+  final categories = <EffectCategoryDefinition>[];
+  final rawCategories = decoded['categories'];
+  for (final (i, entry)
+      in (rawCategories is List ? rawCategories : const []).indexed) {
+    final c = effectCategoryFrom(entry);
+    if (c == null) {
+      fileNotes.add('$name: category $i is broken, skipped');
+    } else if (categories.any((k) => k.id == c.id)) {
+      fileNotes.add('$name: category ${c.id} declared twice, the first kept');
+    } else {
+      categories.add(c);
+    }
+  }
   return LookFile(
-      name: name, version: version, definitions: definitions, notes: fileNotes);
+      name: name,
+      version: version,
+      definitions: definitions,
+      notes: fileNotes,
+      categories: categories);
 }
 
 /// A look file of [definitions] as JSON (the envelope of this version; the definitions' own
@@ -96,8 +119,13 @@ LookDefinition? _definition(Object? raw) {
   if (raw is! Map<String, Object?>) return null;
   final id = raw['id'], axisName = raw['axis'], labels = raw['labels'];
   final hint = raw['writerHint'];
-  if (id is! String || !_idPattern.hasMatch(id) || id.length > 48) return null;
   if (axisName is! String || hint is! String || hint.isEmpty) return null;
+  if (id is! String ||
+      !(axisName == DefinitionAxis.effect.name
+          ? EffectId(id).wellFormed
+          : _idPattern.hasMatch(id) && id.length <= 48)) {
+    return null;
+  }
   if (labels is! Map<String, Object?>) return null;
   final de = labels['de'], en = labels['en'];
   if (de is! String || en is! String || de.isEmpty || en.isEmpty) return null;

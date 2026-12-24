@@ -32,11 +32,14 @@ abstract final class ScriptLimits {
   static const double minScale = 0.1;
   static const double maxScale = 3.0;
 
-  /// Default intensity of a stage effect and strength of a figure effect (0..1).
+  /// Default strength of a stage or figure effect (0..1).
   static const double defaultEffectStrength = 0.6;
 
   /// Longest lasting stage effect with a duration (a sparkle's burst: [maxStepDuration]).
   static const Duration maxEffectDuration = Duration(seconds: 60);
+
+  /// The highest arc of a move, as a share of the stage height (format v6).
+  static const double maxArc = 0.5;
 
   /// Stored text limits, in Unicode code points (decision 8 after the story spike): a role's
   /// name (and a story's title), a line, a scene's stage wish. A safe margin above what the
@@ -90,6 +93,24 @@ abstract final class TimingDefaults {
 
   /// How long a lasting stage effect takes to fade in (its step's length).
   static const Duration effectFade = Duration(seconds: 1);
+
+  /// The own lengths of the figure effects the script knows (format v6; the effects of format
+  /// v5 and the float), by effect id; another figure effect takes [effectFade].
+  static const Map<String, Duration> figureEffects = {
+    'figure:bow': Duration(milliseconds: 1300),
+    'figure:stretch': Duration(milliseconds: 1100),
+    'figure:squash': Duration(milliseconds: 1500),
+    'figure:tilt': Duration(milliseconds: 600),
+    'figure:shake': Duration(milliseconds: 800),
+    'figure:wobble': Duration(milliseconds: 1300),
+    'figure:hop': Duration(milliseconds: 750),
+    'figure:fall-over': Duration(milliseconds: 900),
+    'figure:grow': Duration(milliseconds: 800),
+    'figure:shrink': Duration(milliseconds: 800),
+    'figure:rest': Duration(milliseconds: 400),
+    'figure:float': Duration(milliseconds: 1600),
+    'figure:float:away': Duration(milliseconds: 2000),
+  };
 
   /// Default scroll time per tile repeat of a travel.
   static const Duration travelPerScreen = Duration(seconds: 3);

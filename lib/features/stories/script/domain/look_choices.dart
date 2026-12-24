@@ -133,11 +133,22 @@ List<UnknownLookId> unknownLookIds(StoryScript script, LookChoices choices) {
           check(LookAxis.time, time, '$where time', scene: s);
           check(LookAxis.season, season, '$where season', scene: s);
           check(LookAxis.mood, mood, '$where mood', scene: s);
-        case StageEffectStep(:final kind, :final variant?)
+        case StageEffectStep(:final effect, :final variant?)
             when choices.has(LookAxis.variant):
-          if (!choices.variantsOf(kind.name).any((e) => e.id == variant)) {
+          // A variant belongs to a renderer named by one of the id's words (`thunder` of
+          // `weather:storm:thunder`); an id whose words name no renderer with variants
+          // (`weather:storm`, whose parts the script doesn't know) takes any known one.
+          final named = [
+            for (final kind in effect.segments.skip(1))
+              if (choices.variantsOf(kind).isNotEmpty) kind
+          ];
+          final fits = named.isEmpty
+              ? choices.knows(LookAxis.variant, variant)
+              : named.any((kind) =>
+                  choices.variantsOf(kind).any((e) => e.id == variant));
+          if (!fits) {
             out.add(UnknownLookId(LookAxis.variant, variant,
-                scene: s, where: '$where variant of ${kind.name}'));
+                scene: s, where: '$where variant of ${effect.id}'));
           }
         case GlowStep(:final colour):
           checkColour(colour, '$where glow colour', s);

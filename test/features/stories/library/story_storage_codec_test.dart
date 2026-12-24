@@ -205,7 +205,7 @@ void main() {
       expect(withUnknown.runtimeType, known.runtimeType);
     });
 
-    test('a known step that doesn\'t read is rejected in a version 5 document',
+    test('a known step that doesn\'t read is rejected in a version 6 document',
         () {
       final json = good('minimal.json') as Map<String, Object?>;
       final wait = _objects(json).firstWhere((o) => o['type'] == 'wait');
@@ -219,7 +219,7 @@ void main() {
     test('a newer document reads as far as this version understands it', () {
       final json = good(newerFixture);
       final story = decodeStory(json);
-      expect(story.newerFormatVersion, 6);
+      expect(story.newerFormatVersion, 7);
       expect(story.madeByNewerVersion, isTrue);
       expect(story.marks.map((m) => m.name), ['favourite']);
       // A well-formed audience this version doesn't know is kept.
@@ -239,7 +239,7 @@ void main() {
       expect(timeline[0], isA<WaitStep>());
       expect(timeline[0].extras['ease'], 'in');
       // A known step with a value this version doesn't know, and an unknown step: kept.
-      expect((timeline[1] as OpaqueStep).json['kind'], 'aurora');
+      expect((timeline[1] as OpaqueStep).json['effect'], 'sky:Aurora');
       expect((timeline[2] as OpaqueStep).type, 'dance');
       expect((timeline[3] as OpaqueStep).type, 'glow');
       expect(timeline[4], isA<WaitStep>());
@@ -250,6 +250,125 @@ void main() {
 
     test('a story of this version is not made by a newer one', () {
       expect(decodeStory(good('full.json')).madeByNewerVersion, isFalse);
+    });
+  });
+
+  group('version 5 (migration to version 6)', () {
+    for (final name in v5GoodFixtures) {
+      test('$name migrates to the version 6 fixture of the same name', () {
+        expect(encodeStory(decodeStory(good(name, version: 5))), good(name));
+      });
+    }
+
+    for (final MapEntry(key: name, value: (problem, path))
+        in v5BadFixtures.entries) {
+      test('$name is rejected as before: ${problem.name} at $path', () {
+        expect(() => decodeStory(bad(name, version: 5)),
+            throwsA(_formatError(problem, path)));
+      });
+    }
+
+    test('a version 5 story claiming version 6 is a broken version 6 document',
+        () {
+      expect(
+          () => decodeStory(good('newer_version.json', version: 5)),
+          throwsA(_formatError(StoryFormatProblem.invalid,
+              r'$.story.content.script.scenes[0].timeline[1].effect')));
+    });
+
+    test(
+        'effect kinds become ids, intensity strength; the new keys get defaults',
+        () {
+      final story = decodeStory(good('every_feature_v5.json', version: 5));
+      final steps = [
+        for (final scene in _script(story).scenes) ...scene.timeline,
+      ];
+      final stage = steps.whereType<StageEffectStep>().toList();
+      expect(stage.map((s) => s.effect).toSet(), {
+        EffectIds.magicSparkle,
+        EffectIds.weatherRain,
+        EffectIds.weatherThunder,
+        EffectIds.weatherRainbow,
+      });
+      final sparkle =
+          stage.firstWhere((s) => s.effect == EffectIds.magicSparkle);
+      expect(sparkle.strength, 0.3);
+      expect(stage.map((s) => s.source), everyElement(isNull));
+      expect(stage.map((s) => s.settings), everyElement(EffectSettings.empty));
+      expect(steps.whereType<FigureEffectStep>().map((s) => s.effect),
+          [EffectIds.figureFallOver, EffectIds.figureRest]);
+      expect(steps.whereType<StageEffectEnd>().map((e) => e.effect), [
+        EffectIds.weatherRain,
+        null,
+        EffectIds.weatherRainbow,
+      ]);
+      expect(steps.whereType<EnterStep>().map((e) => e.peek),
+          everyElement(isFalse));
+      expect(steps.whereType<MoveStep>().map((m) => (m.arc, m.roll)),
+          everyElement((0.0, false)));
+      expect(steps.whereType<LightStep>().map((l) => (l.flicker, l.edge)),
+          everyElement((null, null)));
+    });
+
+    test('every old effect kind has its id', () {
+      const kinds = {
+        'sparkle': 'magic:sparkle',
+        'night': 'transition:day-to-night',
+        'day': 'transition:night-to-day',
+        'light': 'light:warm',
+        'rain': 'weather:rain',
+        'wind': 'weather:wind',
+        'clouds': 'weather:clouds',
+        'snow': 'weather:snow',
+        'thunder': 'weather:thunder',
+        'rainbow': 'weather:rainbow',
+      };
+      for (final MapEntry(key: kind, value: id) in kinds.entries) {
+        final json = good('minimal.json', version: 5) as Map<String, Object?>;
+        final timeline = _objects(json)
+            .firstWhere((o) => o.containsKey('timeline'))['timeline'] as List;
+        timeline
+          ..add({
+            'type': 'stageEffect',
+            'kind': kind,
+            'target': null,
+            'intensity': 0.5,
+            'colour': null,
+            'at': null,
+            'direction': null,
+            'durationMs': null,
+            'variant': null,
+          })
+          ..add({'type': 'stageEffectEnd', 'kind': kind});
+        final steps = _script(decodeStory(json)).scenes[0].timeline;
+        expect((steps[1] as StageEffectStep).effect, EffectId(id),
+            reason: kind);
+        expect((steps[2] as StageEffectEnd).effect, EffectId(id), reason: kind);
+      }
+    });
+
+    test('a version 5 key with a version 6 name moves aside and is kept', () {
+      final json = good('minimal.json', version: 5) as Map<String, Object?>;
+      final timeline = _objects(json)
+          .firstWhere((o) => o.containsKey('timeline'))['timeline'] as List;
+      timeline.add({
+        'type': 'move',
+        'role': 'cat',
+        'to': {'x': 0.5, 'y': 0.5},
+        'durationMs': 1000,
+        'arc': 'high',
+      });
+      final story = decodeStory(json);
+      final move = _script(story).scenes[0].timeline[1] as MoveStep;
+      expect(move.arc, 0);
+      expect(move.extras['arcV5'], 'high');
+    });
+
+    test('the migration leaves the given document as it is', () {
+      final json = good('every_feature_v5.json', version: 5);
+      final before = jsonEncode(json);
+      decodeStory(json);
+      expect(jsonEncode(json), before);
     });
   });
 
@@ -272,8 +391,12 @@ void main() {
         () {
       expect(() => decodeStory(good('newer_version.json', version: 4)),
           throwsA(isA<StoryFormatException>()));
-      expect(() => decodeStory(bad('newer_broken.json', version: 4)),
-          throwsA(_formatError(StoryFormatProblem.invalid, r'$.story.title')));
+      // Its unknown effect kind is rejected by the migration to version 6, before the reader
+      // meets the broken title.
+      expect(
+          () => decodeStory(bad('newer_broken.json', version: 4)),
+          throwsA(_formatError(StoryFormatProblem.invalid,
+              r'$.story.content.script.scenes[0].timeline[1].kind')));
     });
 
     test('the audience is child; the mood picks the story look and weather',
@@ -347,8 +470,9 @@ void main() {
     test('thunder, unknown to version 4, opens in a version 4 document now',
         () {
       final story = decodeStory(bad('unknown_effect_kind.json', version: 4));
-      expect((_script(story).scenes[0].timeline.single as StageEffectStep).kind,
-          StageEffectKind.thunder);
+      expect(
+          (_script(story).scenes[0].timeline.single as StageEffectStep).effect,
+          EffectIds.weatherThunder);
     });
 
     test('a v4 story with a stage effect gets its variant: none', () {
@@ -659,12 +783,29 @@ void main() {
           ['A rainbow over the hill', null, null, null]);
       final effects =
           _objects(json).where((o) => o['type'] == 'stageEffect').toList();
-      expect(effects.map((e) => e['colour']), ['#FFFFC94D', null, null, null]);
+      expect(effects.map((e) => e['colour']),
+          ['#FFFFC94D', null, null, null, null, null, null, null]);
       expect(effects.map((e) => e['variant']),
-          [null, null, 'lightning.forked', null]);
+          [null, null, 'lightning.forked', null, null, null, null, null]);
+      expect(effects.map((e) => e['effect']), [
+        'magic:sparkle',
+        'weather:rain',
+        'weather:thunder',
+        'weather:rainbow',
+        'light',
+        'light:lamp:cold',
+        'light',
+        'weather:storm:sandstorm:far',
+      ]);
+      expect(effects[5]['source'],
+          {'type': 'lightSource', 'kind': 'lamp', 'index': 1});
+      expect(effects[5]['settings'], {'flicker': 'stutter', 'size': 0.4});
+      expect(effects[6]['source'], {'type': 'ambient', 'id': 'sky'});
       expect(effects.last['at'], isNull);
       expect(effects.last['durationMs'], isNull);
-      expect(effects.last.length, 9);
+      expect(effects.last.length, 11);
+      expect(_objects(json).where((o) => o['type'] == 'stageEffectEnd').last,
+          {'type': 'stageEffectEnd', 'effect': null, 'category': 'weather'});
       expect((json['story'] as Map)['audience'], 'family');
       final script = _objects(json).firstWhere((o) => o.containsKey('scenes'));
       expect(script.keys.toList(),
@@ -703,8 +844,12 @@ void main() {
         'stageSets',
         'figures',
       ]);
-      final enter = _objects(json).firstWhere((o) => o['type'] == 'enter');
-      expect((enter['from'], enter['scale']), ('up', 0.5));
+      final enters = _objects(json).where((o) => o['type'] == 'enter');
+      expect(enters.map((e) => (e['from'], e['scale'], e['peek'])).take(2),
+          [('left', 1.0, true), ('up', 0.5, false)]);
+      final moves = _objects(json).where((o) => o['type'] == 'move');
+      expect(moves.map((m) => (m['arc'], m['roll'])).take(2),
+          [(0.0, false), (0.25, true)]);
     });
 
     test('writes ints for durations and counts, uppercase colors, Z dates', () {
@@ -717,7 +862,7 @@ void main() {
       expect(durations, isNotEmpty);
       // A stage effect without its own duration writes null.
       expect(durations.nonNulls, everyElement(isA<int>()));
-      expect(durations.where((d) => d == null), hasLength(3));
+      expect(durations.where((d) => d == null), hasLength(7));
       for (final key in ['times', 'turns', 'screens']) {
         expect(objects.firstWhere((o) => o.containsKey(key))[key], isA<int>());
       }

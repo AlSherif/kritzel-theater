@@ -47,10 +47,11 @@ String lightWordOf(LightSourceKind kind) => switch (kind) {
 /// Whether a sky body of the light word [word] shows at [time] (Decision 5, the owner: "if a
 /// moon and stars are found and tagged they should be removed during daytime, the same for a
 /// tagged sun during nighttime"): a sun hides at a night and a moonlit night, a moon and stars
-/// by day; at sunrise and sunset both show; [asDrawn] (the scene keeps them as drawn) and a time
+/// by day; at sunrise and sunset both show; a dark room shows none; [asDrawn] (the scene keeps them as drawn) and a time
 /// without rules ([time] null) show everything; other lights always show.
 bool skyBodyShown(String word, SceneTime? time, {bool asDrawn = false}) {
   if (asDrawn || time == null) return true;
+  if (!time.hasSky) return !const {'sun', 'moon', 'star'}.contains(word);
   return switch (word) {
     'sun' => time != SceneTime.night && time != SceneTime.moonlitNight,
     'moon' || 'star' => time != SceneTime.day,
@@ -132,6 +133,11 @@ const glowHints = {
   'purple',
   'red',
   'changing',
+  // Plan effects-round-2 (Decision 13).
+  'yellow',
+  'orange',
+  'colourful',
+  'cold',
 };
 
 /// The glow variant id of the colour [hint] (`glow.warm` …); null for no or an unknown hint.

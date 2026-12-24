@@ -28,7 +28,10 @@ enum EffectKind {
   fallOver,
   grow,
   shrink,
-  spin;
+  spin,
+
+  /// A slow float: the figure rises a little, bobs and settles back (plan effects-round-2).
+  float;
 
   /// Whether this kind moves a figure (false: a stage effect, or a sparkle).
   bool get isFigure => index >= EffectKind.bow.index;

@@ -4,6 +4,7 @@ import '../../../ai_wishes/ai_wishes_model.dart' show AiWishKind;
 import '../../../script/script.dart';
 import '../../domain/script_author.dart';
 import '../../domain/story_request.dart';
+import 'effect_mapping.dart';
 import 'staging_format.dart';
 import 'staging_mapping.dart';
 import 'story_llm_answer.dart';
@@ -457,6 +458,9 @@ Scene _mapScene(
     number: draft.number,
   );
   var index = 0;
+  // Whether a line was said yet (a state before it is the scene's time, plan effects-round-2).
+  var spoken = false;
+  LookId? foldedTime;
 
   List<TimelineStep> mapStep(DraftStep step) {
     index++;
@@ -482,6 +486,7 @@ Scene _mapScene(
     final dropped = !isNarrator && !isStage && id == null;
     switch (step.action) {
       case 'say':
+        spoken = true;
         if (dropped) {
           return [
             SayStep(const Narrator(),
@@ -499,7 +504,9 @@ Scene _mapScene(
               scale: clampScale(
                   (step.amount <= 0 ? 1.0 : step.amount) * baseOf(role),
                   'enter'),
-              duration: secondsOr(step.seconds, TimingDefaults.enter)),
+              duration: secondsOr(step.seconds, TimingDefaults.enter),
+              // A peek written back by a change round (the writer isn't asked for one).
+              peek: step.text.trim().toLowerCase() == 'peek'),
         ];
       case 'exit' when id != null:
         return [
@@ -508,9 +515,15 @@ Scene _mapScene(
               duration: secondsOr(step.seconds, TimingDefaults.exit)),
         ];
       case 'move' when id != null:
+        final words = step.text.toLowerCase();
         return [
           MoveStep(id, StagePoint(step.x, step.y),
-              duration: secondsOr(step.seconds, TimingDefaults.move)),
+              duration: secondsOr(step.seconds, TimingDefaults.move),
+              arc: RegExp(r'\barc|\bcurve|\bbow|bogen|\bhops? over|\bleaps?')
+                      .hasMatch(words)
+                  ? 0.25
+                  : 0,
+              roll: RegExp(r'\broll|\brollt').hasMatch(words)),
         ];
       case 'wait':
         return [
@@ -551,41 +564,26 @@ Scene _mapScene(
             case final end?) {
           return [end];
         }
-        final kinds = lastingEffectsIn(step.text);
-        return kinds.isEmpty
-            ? [const StageEffectEnd()]
-            : [for (final kind in kinds) StageEffectEnd(kind)];
+        return effectEndStepsOf(step.text, request.effects);
       case 'effect':
-        final effect = step.text.trim().toLowerCase();
-        if (variantEffectOf(step.text, request.looks)
-            case (final kind, final v)?
-            when isNarrator || isStage || id == null) {
-          return [StageEffectStep(kind, variant: v)];
-        }
-        if (isNarrator || isStage || id == null) {
-          if (stageEffectWords.contains(effect)) {
-            return [StageEffectStep(stageEffectOf(effect)!)];
+        final mapped = effectStepsOf(step,
+            role: isNarrator || isStage ? null : id,
+            scene: staging,
+            where: where,
+            wishes: wishes,
+            need: need);
+        if (mapped.state case final state?) {
+          // A steady state before the scene's first line is the scene's time; later a look step.
+          if (!spoken) {
+            foldedTime = state;
+            return mapped.steps;
           }
-          // "rain stops, sun shines": the weather named ends, what the rest names starts.
-          final (:ends, :rest) = stageEffectEndsOf(effect);
-          final kind = stageEffectOf(rest);
-          if (kind == null && rest.trim().isNotEmpty) {
-            need('a stage effect the stage has no kind for');
-            report.wish(AiWishKind.effect, null);
-            wishes.add(step.text.trim());
-          }
-          return [...ends, if (kind != null) StageEffectStep(kind)];
+          return [
+            ...mapped.steps,
+            LookStep(time: state, pace: paceOf(step.seconds)),
+          ];
         }
-        if (figureEffectOf(effect) case final kind?) {
-          return [FigureEffectStep(id, kind)];
-        }
-        if (stageEffectOf(effect) == StageEffectKind.sparkle) {
-          return [StageEffectStep(StageEffectKind.sparkle, target: id)];
-        }
-        need('an effect on a figure the stage has no kind for');
-        report.wish(AiWishKind.effect, null);
-        wishes.add(step.text.trim());
-        return [WiggleStep(id)];
+        return mapped.steps;
       case 'together':
         final parts = [for (final p in step.parts) ...mapStep(p)];
         if (parts.length > 1) return [TogetherStep(parts)];
@@ -623,8 +621,14 @@ Scene _mapScene(
           travellers: [for (final p in onStage) p.role],
         )
       : null;
-  final look = sceneLookOf(draft.look, request, idOf, report,
+  final writtenLook = sceneLookOf(draft.look, request, idOf, report,
       isRole: (who) => castFigure.containsKey(roleIdOf(who)));
+  final look = switch (foldedTime) {
+    null => writtenLook,
+    final time when identical(writtenLook, SceneLook.plain) =>
+      SceneLook(time: time),
+    final time => writtenLook.copyWith(time: time),
+  };
   // A changed scene whose transition or look reads as before keeps the stored one with what
   // the words don't carry (an iris point, unknown fields; ADR-0026).
   return Scene(
@@ -720,25 +724,42 @@ Map<String, Object?> scriptAsAnswer(StoryScript script, StoryRequest request,
           },
           'text': text,
         },
-      EnterStep(:final role, :final to, :final from, :final scale) => {
+      EnterStep(
+        :final role,
+        :final to,
+        :final from,
+        :final scale,
+        :final peek
+      ) =>
+        {
           'action': 'enter',
           'who': role.value,
           'x': n(to.x),
           'y': n(to.y),
           'side': side(from),
           'amount': n(scale / base(role)),
+          if (peek) 'text': 'peek',
         },
       ExitStep(:final role, :final toward) => {
           'action': 'exit',
           'who': role.value,
           'side': side(toward),
         },
-      MoveStep(:final role, :final to, :final duration) => {
+      MoveStep(
+        :final role,
+        :final to,
+        :final duration,
+        :final arc,
+        :final roll
+      ) =>
+        {
           'action': 'move',
           'who': role.value,
           'x': n(to.x),
           'y': n(to.y),
           'seconds': seconds(duration),
+          if (arc != 0 || roll)
+            'text': [if (arc != 0) 'arc', if (roll) 'roll'].join(' '),
         },
       WaitStep(:final duration) => {
           'action': 'wait',
@@ -766,20 +787,24 @@ Map<String, Object?> scriptAsAnswer(StoryScript script, StoryRequest request,
           'who': role.value,
           'text': aliasOf(to),
         },
-      FigureEffectStep(:final role, :final kind) => {
+      FigureEffectStep(:final role) => {
           'action': 'effect',
           'who': role.value,
-          'text': figureEffectWord(kind),
+          'text': figureEffectAsAnswer(step),
+          if (step.writtenDuration case final d?)
+            'seconds': d.inMilliseconds / 1000,
         },
-      StageEffectStep(:final kind, :final target, :final variant) => {
+      StageEffectStep(:final target) => {
           'action': 'effect',
           'who': target?.value ?? 'stage',
-          'text': variant?.id ?? kind.name,
+          'text': stageEffectAsAnswer(step, (t) => targetAsAnswer(t, aliasOf)),
+          if (step.duration case final d?) 'seconds': d.inMilliseconds / 1000,
+          if (step.at case final at?) ...{'x': n(at.x), 'y': n(at.y)},
         },
-      StageEffectEnd(:final kind) => {
+      StageEffectEnd() => {
           'action': 'end',
           'who': 'stage',
-          'text': kind?.name ?? 'all',
+          'text': effectEndAsAnswer(step),
         },
       OpaqueStep() => throw ArgumentError.value(step, 'step', 'not sent'),
       LookStep() ||

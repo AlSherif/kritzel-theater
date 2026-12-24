@@ -11,8 +11,9 @@ const maxImagesPerRequest = 4;
 const maxImageBytes = 2 * 1024 * 1024;
 
 /// At most this many characters of text per request: the consumer's instructions and the text
-/// parts together (the kid-safe preamble is not counted).
-const maxTextCharacters = 20000;
+/// parts together (the kid-safe preamble is not counted). 20,000 until plan effects-round-2
+/// (T10), whose effect menu and rules took the story writer's largest requests past it.
+const maxTextCharacters = 22000;
 
 /// Throws an [ArgumentError] when [request] is beyond the limits, before anything is sent: the
 /// limits stop accidental raw-photo or bulk sends, and its schema must keep to the portable subset

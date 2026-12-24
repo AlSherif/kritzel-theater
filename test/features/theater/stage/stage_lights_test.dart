@@ -8,6 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/effects/effects.dart'
     hide ParticleSource, ParticleSpec, WashBlend, WashMotion, WashRegion;
+import 'package:kritzel_theater/features/theater/effects/effects_model.dart'
+    show SceneTime;
 import 'package:kritzel_theater/features/theater/stage/domain/stage_port.dart';
 import 'package:kritzel_theater/features/theater/stage/domain/stage_style.dart';
 import 'package:kritzel_theater/features/theater/stage/domain/theater_images.dart';
@@ -610,6 +612,101 @@ void main() {
       final recorder = ui.PictureRecorder();
       game.render(ui.Canvas(recorder));
       recorder.endRecording().dispose();
+    });
+  });
+
+  group('effects round 2 (plan effects-round-2, T9)', () {
+    test(
+        'a dark room hides the sky and its bodies; a drawn lamp glows with a lit pool',
+        () async {
+      final scenes = [
+        lightScene('room', SceneLook(time: const LookId('darkRoom')))
+      ];
+      final game = await stage(scenes);
+      await play(game, 0, scenes[0]);
+      expect(game.stageLook.time, SceneTime.darkRoom);
+      expect(game.grade.darkness, greaterThan(0.5));
+      expect(source(game, 'sun').shown, 0);
+      expect(source(game, 'moon').shown, 0);
+      expect(source(game, 'star').shown, 0);
+      expect(game.lights.corner, isNull);
+      expect(source(game, 'lamp').glows, isTrue);
+      expect(game.grade.pools, isNotEmpty);
+    });
+
+    test('a light effect never darkens: the grade stays as without it',
+        () async {
+      for (final time in [
+        LookIds.day,
+        LookIds.night,
+        const LookId('darkRoom')
+      ]) {
+        final scenes = [lightScene('a', SceneLook(time: time))];
+        final game = await stage(scenes);
+        await play(game, 0, scenes[0]);
+        final darkness = game.grade.darkness, level = game.grade.stageLevel;
+        for (final id in [
+          'light',
+          'light:candle',
+          'light:lamp:cold',
+          'light:moon',
+          'light:fire',
+          'light:magic'
+        ]) {
+          game.effect(StageEffectStep(EffectId(id),
+              source: id == 'light:lamp:cold'
+                  ? const LightSourceTarget(LookId('lamp'))
+                  : null,
+              settings: EffectSettings(
+                  {'flicker': 'stutter', 'edge': 'hard', 'tint': 'red'})));
+          await advance(game, const Duration(milliseconds: 100));
+          expect(game.grade.darkness, darkness, reason: '$time $id');
+          expect(game.grade.stageLevel, level, reason: '$time $id');
+          for (final wash in game.lightingSteps.effectWashes.values) {
+            expect(wash.spec.blend.name, 'glow', reason: '$time $id');
+          }
+        }
+      }
+    });
+
+    test(
+        'a pool in the dark room lights where its lamp is; a beam lands a pool',
+        () async {
+      final scenes = [
+        lightScene('room', SceneLook(time: const LookId('darkRoom')))
+      ];
+      final game = await stage(scenes);
+      await play(game, 0, scenes[0]);
+      game.effect(StageEffectStep(const EffectId('light:lamp'),
+          source: const LightSourceTarget(LookId('lamp')),
+          settings: EffectSettings(const {'shape': 'pool', 'tint': 'red'})));
+      await advance(game, const Duration(milliseconds: 100));
+      final lamp =
+          game.lights.boundsOf(const LightSourceTarget(LookId('lamp')))!;
+      expect(game.lightingSteps.pools.first.at, lamp.center);
+      game.effect(StageEffectStep(const EffectId('light:lamp'),
+          source: const LightSourceTarget(LookId('lamp')),
+          target: fox,
+          settings:
+              EffectSettings(const {'shape': 'beam', 'flicker': 'soft'})));
+      await advance(game, const Duration(milliseconds: 100));
+      final beam = game.lightingSteps.effectBeams.values.single;
+      expect(beam.flicker, LightFlicker.soft);
+      expect(game.lightingSteps.effectWashes, isEmpty);
+      expect(game.lightingSteps.pools, isNotEmpty);
+    });
+
+    test('a light step\'s flicker and edge reach its directed light', () async {
+      final scenes = [lightScene('night', SceneLook(time: LookIds.night))];
+      final game = await stage(scenes);
+      await play(game, 0, scenes[0]);
+      await game.effect(const LightStep(
+          LightSourceTarget(LookId('lamp')), RoleTarget(fox),
+          flicker: LookId('stutter'), edge: LookId('hard')));
+      game.update(0.1);
+      final light = game.lightingSteps.light!;
+      expect(light.flicker, LightFlicker.stutter);
+      expect(light.hardEdge, isTrue);
     });
   });
 }

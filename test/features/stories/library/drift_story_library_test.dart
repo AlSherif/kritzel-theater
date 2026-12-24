@@ -166,7 +166,7 @@ void main() {
     expect(loaded.brief!.stageSets, const [StageSetId('set-1')]);
   });
 
-  test('a story stored in format v2 loads migrated and is saved as v5',
+  test('a story stored in format v2 loads migrated and is saved as v6',
       () async {
     await insertRaw('s-full', good('full.json', version: 2));
     final loaded = (await library.story(const StoryId('s-full')))!;
@@ -175,9 +175,9 @@ void main() {
     final row = await (db.select(db.stories)
           ..where((t) => t.id.equals('s-full')))
         .getSingle();
-    expect(row.formatVersion, 5);
+    expect(row.formatVersion, 6);
     final document = jsonDecode(row.documentJson) as Map<String, Object?>;
-    expect(document['version'], 5);
+    expect(document['version'], 6);
     // Only the times (the row's creation, the save) differ from the migrated fixture.
     Map<String, Object?> timeless(Object? story) => {
           ...story as Map<String, Object?>,
@@ -276,7 +276,7 @@ void main() {
     expect(summary.problem, isNull);
     expect(summary.madeByNewerVersion, isTrue);
     final loaded = (await library.story(const StoryId('s-newer')))!;
-    expect(loaded.newerFormatVersion, 6);
+    expect(loaded.newerFormatVersion, 7);
 
     final copy = await library.save(loaded.copyWith(title: 'Mine'));
     expect(copy.id, const StoryId('copy-1'));
@@ -285,10 +285,10 @@ void main() {
       for (final row in await db.select(db.stories).get()) row.id: row
     };
     expect(jsonDecode(rows['s-newer']!.documentJson), newer);
-    expect(rows['s-newer']!.formatVersion, 6);
+    expect(rows['s-newer']!.formatVersion, 7);
     // The copy keeps what this version doesn't know and the newer version; this app wrote it.
     final written = jsonDecode(rows['copy-1']!.documentJson) as Map;
-    expect(written['version'], 6);
+    expect(written['version'], 7);
     expect(written['signature'], 'abc');
     expect(rows['copy-1']!.formatVersion, storyFormatVersion);
     expect((await library.story(const StoryId('copy-1')))!.madeByNewerVersion,

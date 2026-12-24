@@ -1,0 +1,100 @@
+---
+type: Decision
+title: "ADR-0030: Effects are open hierarchical ids with named settings"
+description: "Accepted - every stage and figure effect is an open, hierarchical EffectId (category[:word…], one to five segments, general to specific) defined by the theater in assets/theater/looks/effects.json with aliases, named settings, details and renderer parts; one pure resolver in stories/script (resolveEffect) reads the most specific known id, falls back by trimming from the right, reads the tail as details and setting values, and keeps and reports what it can't read; steady states (time:, dark:) are looks and look steps built from the times, changes of light are transition: effects; light has a tint derived by data rules when the writer gives none and never darkens; the LookVocabulary port gains effects(). Story format v6 and the writer's LLM format 3."
+tags: [adr, stories, script, theater, effects, looks, lights, format, writer, extensibility, accepted]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-24T12:00:00Z }
+---
+
+# ADR-0030: Effects are open hierarchical ids with named settings
+Status: **accepted** 2026-12-23 by the owner with plan [effects-round-2](../../plans/m4-single-effects-round-2.md)
+(revision 2, Decisions 1, 2, 4–9, 11 and 14); built 2026-12-24 by the same plan; checked with
+`isaqb-software-architect` in planning mode (findings G1–G7 and H1–H7, folded in). Under
+[ADR-0026](0026-robustness-and-extensibility.md) (open by default) and [ADR-0028](0028-looks-are-data.md) (looks are
+data), which it amends; amends [ADR-0022](0022-story-script-format-v2.md) (amendment "v6").
+
+## Context
+Until format v5 the stage and figure effects were two closed enums in the script (`StageEffectKind`, 10 values;
+`FigureEffectKind`, 11): every new effect was a format bump, the writer's words were matched by regexes in the mapper,
+and the writer's strength, place, side, length and colour never reached the stage (everything played at 0.6). The
+effect wishes evaluation (1,041 kept writer answers) and the owner's answers of 2026-12-23 asked for an open vocabulary
+"from unspecific to more detailed" (`weather:storm:rain`), accurate aliases in German and English, light that is not
+always warm, darkness with a source (night or an unlit room), steady states apart from changes of light, storms and
+stories that are not only cuddly. The structure was to be "tested against AI and real stories".
+
+## Options
+1. **Keep closed enums, add values**: simple, checked, but a format bump per effect and no room for detail.
+2. **Flat open ids `category:word`** referring to theater definitions: open, but every variant needs its own id and
+   the writer has no way to say more than one word.
+3. **Hierarchical open ids with named settings, resolved by trimming** (chosen): `weather:storm:rain:lightning` means
+   the most specific defined id, and every deeper id has a meaning before it is defined.
+
+Round 1 of the plan's structure rounds compared flat ids (S1), hierarchical ids with settings as words (S2) and as
+`name:value` (S3) with both story models on real stories: exact or trimmed 83.9 % (S1), 98.4 % (S2), 100 % (S3);
+S2 was chosen (S3 not better by more than 5 points, the owner asked for hierarchy;
+[effect words](../../evaluations/effect-words.md), "Structure rounds").
+
+## Decision
+- **The id.** `EffectId` (`stories/script/domain/effect_id.dart`, an extension type over the string, its own type
+  beside `LookId`): segments joined by `:`, each `[a-z][a-z0-9]*(-[a-z0-9]+)*`, one to five segments, at most 80
+  characters. The first segment is the category; a one-segment id (`light`) is the category's own definition; a
+  definition's parent is its id without the last segment. It differs from `LookId` (lower camel, one dot) because its
+  depth carries meaning; both live in one catalog, keyed per axis. The ids the script and the v5 → v6 migration name
+  are `EffectIds`.
+- **Named settings.** `EffectSettings` (name, lower camel ≤ 40 → a word ≤ 40 or a finite number; at most 12):
+  what a definition declares beyond the step's own fields (`tint`, `shape`, `flicker`, `edge`, `region` …). The script
+  checks the form only; the theater reads the names its definition declares and ignores the rest; `more` keeps the
+  writer's words nothing could read. A step's own fields (`strength`, `at`, `direction`, `duration`, `target`,
+  `source`, `colour`, `variant`) keep their meaning for every effect.
+- **The definitions are theater data** (`assets/theater/looks/effects.json`, axis `effect`, the looks envelope at
+  version 1, the schema extended additively): the categories (aliases, a default id), and per id the labels, a writer
+  hint, German and English aliases, `on` (stage or figure), `lasting`, `seconds`, declared `settings` (allowed words or
+  a number range, a default, plain-word synonyms), `details` (tail words naming a setting value or a variant),
+  `replaces` (what a new lasting part replaces; the shadow area keys by its place, at most three) and `plays`, a list of
+  renderer parts over the existing renderers plus `light`, `timeChange`, `hail`, `leaves` and `float`. A child
+  inherits its parent's settings, details and parts unless it gives its own. The tint rules live under the category
+  `light`. A definition whose renderer the theater doesn't know is skipped with a note; a missing parent is a note.
+- **One resolver.** `resolveEffect(words, vocabulary)` (`stories/script/domain/effect_resolution.dart`, pure) reads
+  the id (or the words an alias names), repairs a category alias or a missing category (`storm:rain` →
+  `weather:storm:rain`), descends while the next segment is a child's last word or alias, reads the remaining segments
+  and the words after the id as details, setting values, `name:value`, `lightsource:<word> [n]`, strength, place,
+  speed or colour words, and falls back by a word stem within the category or the category's default. It returns how
+  it resolved (`exact`, `trimmed`, `alias`, `stem`, `categoryDefault`, `categoryRepaired`, `unknownCategory`) and the
+  unknown tail. The writer's mapper calls it at write time (to map and report), the theater at play time (to play): one
+  rule and one word list (the definitions' aliases). The stored effect keeps the writer's id, form-repaired only, so a
+  later definition improves an old story. An unknown category is kept and not played.
+- **Steady states are looks, changes of light are effects.** The time definitions in `times.json` carry `tags` (their
+  state ids: `sunset` is `time:evening`, `night` is `time:night` and `dark:night`, the new time `darkRoom` is
+  `dark:room`) and `aliases`; `effects.json` declares `time` and `dark` as state categories without definitions, and
+  the theater builds their entries from the times, so a time's words have one home (isaqb H1). A state written before
+  a scene's first line becomes the scene's look time, later a `LookStep`; a stored state effect plays as that look
+  step. A change of light is a `transition:` effect (`day-to-night`, `night-to-day`, `sunset`, `sunrise`,
+  `lights-out`, `lights-on`) with a path over its duration while the scene plays on. `darkRoom` sits on the time axis
+  though it is no time of day: the axis means "the scene's light" (isaqb H6).
+- **Light.** `light` and its presets (candle, fire, lamp, sun, moon, star, magic, window) with the settings source,
+  shape (wash, pool, glow, beam), tint, flicker and edge. A light adds light (glow blend) and never darkens; darkness
+  comes from the night, a dark room or a change to them. The source is a light source of the scene (by word and
+  place), a role or figure, or a virtual source: `scene` (indirect light on everything; the default) or `sky`. A tint
+  the writer doesn't give is derived by the rule table (the source's glow colour, the preset, the mood, the weather and
+  the time for `scene` and `sky`; warm last), data the theater evaluates at play time (`effects/domain/light_tint.dart`).
+- **The port.** `LookVocabulary` gains `Future<EffectVocabulary> effects()`; the theater implements it from its
+  catalog (`TheaterLookVocabulary`), the writer puts its menu into the request (LLM format 3) and the mapper resolves
+  the answer's effect texts with it (ADR-0028 amendment "effects").
+- **Reporting.** What the resolver can't read is kept (`settings.more`, or the id itself) and reported as an AI wish
+  (ADR-0029: kinds `effect` for an unknown id, `effectTail` for an unread word).
+- **What stays closed.** The renderers (code), a change's kind, pace, colour and edge, a scene look's night strength,
+  a step's targets, the figure moves a renderer can play; a new step kind is still a format bump (none was added:
+  lights, changes of light, storms and the shadow area are stage effects; the peek is a field of the enter step).
+
+## Consequences
+- A new effect, alias, preset, detail or tint rule is a definition: no format bump, no migration. An older app keeps
+  and stores a newer id and plays its nearest known ancestor or nothing.
+- The story format went to v6 with a migration (kinds → ids, `intensity` → `strength`; ADR-0022 amendment "v6").
+- The writer's request grew by the menu (about 1,050 characters) and the effect rules: the gateway's text limit went
+  from 20,000 to 22,000 characters and `maxStoryInputCharacters` from 11,000 to 12,000 (plan effects-round-2, T10).
+- `settings` is a loosely typed contract (isaqb G4): the mapper writes only declared names or `more`, and a test fails
+  on a declared setting no renderer reads.
+- The figure tag category `light` became `lightsource` (Decision 9; the scan's wire key stays `light` until plan B).
+- Tests: the id form and the resolution steps (`test/features/stories/script/effect_*_test.dart`), the definitions'
+  consistency (`test/features/theater/looks/`), the stage's plays (`effect_player_test.dart`), the mapping
+  (`test/features/stories/writing/`) and the migration fixtures (`test/fixtures/stories/v6/`).

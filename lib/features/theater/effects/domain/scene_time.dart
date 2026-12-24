@@ -15,16 +15,23 @@ enum SceneTime {
   sunrise,
   sunset,
   night,
-  moonlitNight;
+  moonlitNight,
+
+  /// An unlit room (plan effects-round-2, Decision 11): dark without a sky (no sun, moon or
+  /// stars, no corner sky); drawn lamps, candles, fires and windows glow and light pools.
+  darkRoom;
 
   /// The lighting spike's time the glows' rules know ([glowFor]): a dusk counts as day for the
   /// sun (low, still shining) and the lamps start to glow ([TimeLook.lamps]).
   SkyTime get sky => switch (this) {
-        night || moonlitNight => SkyTime.night,
+        night || moonlitNight || darkRoom => SkyTime.night,
         _ => SkyTime.day,
       };
 
-  bool get isNight => this == night || this == moonlitNight;
+  bool get isNight => this == night || this == moonlitNight || this == darkRoom;
+
+  /// Whether it has a sky (sky bodies, the corner sky); false for [darkRoom].
+  bool get hasSky => this != darkRoom;
 }
 
 /// How dark a night is (item 1; the owner: "night can be even darker by default (adjustable by

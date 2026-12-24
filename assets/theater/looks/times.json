@@ -1,13 +1,15 @@
 {
   "format": "kritzel-theater.looks",
   "version": 1,
-  "description": "The times of day (plan looks-spike, items 1 and 2; shipped since plan scene-looks). 'night' is the share of the night's darkness the time takes (the writer's night strength soft, normal or strong gives the darkness itself, 0.66 / 0.78 / 0.88); 'light' is the time's directed light (the low sun from its side, or the moonlight onto a target the writer names).",
+  "description": "The times of day (plan looks-spike, items 1 and 2; shipped since plan scene-looks; darkRoom, 'tags' and 'aliases' since plan effects-round-2: a time's state ids and words, the one home of the steady states the effect vocabulary reads). 'night' is the share of the night's darkness the time takes (the writer's night strength soft, normal or strong gives the darkness itself, 0.66 / 0.78 / 0.88); 'light' is the time's directed light (the low sun from its side, or the moonlight onto a target the writer names).",
   "definitions": [
     {
       "id": "day",
       "axis": "time",
       "labels": { "de": "Tag", "en": "Day" },
       "writerHint": "Ordinary daylight; the default for every scene that has no reason to be another time.",
+      "tags": ["time:day"],
+      "aliases": {"en": ["day", "daytime", "daylight", "by day", "sunny day"], "de": ["tag", "tageslicht", "am tag", "tagsüber"]},
       "night": 0,
       "grade": {},
       "sky": {},
@@ -20,6 +22,8 @@
       "axis": "time",
       "labels": { "de": "Sonnenaufgang", "en": "Sunrise" },
       "writerHint": "Early morning: a soft peach and pink sky, low golden light from the left; for waking up, a new start or a journey setting off.",
+      "tags": ["time:morning", "time:sunrise"],
+      "aliases": {"en": ["morning", "dawn", "early morning"], "de": ["morgen", "morgens", "früh am morgen", "morgendämmerung"]},
       "night": 0.16,
       "nightColour": "#3A2C5C",
       "grade": { "saturation": 1.04, "level": 0.97, "tint": "#FFD2B0", "tintAmount": 0.1, "warm": 1.12, "highlights": "#FFE2C8", "shadows": "#5A4A7A", "split": 0.08 },
@@ -33,6 +37,8 @@
       "axis": "time",
       "labels": { "de": "Sonnenuntergang", "en": "Sunset" },
       "writerHint": "Evening: an orange and pink sky, warm low light from the right and the first lamps; for the end of a day, coming home or a goodbye.",
+      "tags": ["time:evening", "time:sunset"],
+      "aliases": {"en": ["evening", "dusk", "twilight", "sunset light", "half-light"], "de": ["abend", "abends", "abenddämmerung", "dämmerung", "abendlicht"]},
       "night": 0.24,
       "nightColour": "#3B2350",
       "grade": { "saturation": 1.1, "contrast": 1.04, "level": 0.93, "tint": "#FF9E5E", "tintAmount": 0.14, "warm": 1.25, "cool": 0.9, "highlights": "#FFD09A", "shadows": "#4A2E5E", "split": 0.12 },
@@ -46,6 +52,8 @@
       "axis": "time",
       "labels": { "de": "Nacht", "en": "Night" },
       "writerHint": "Night: dark, lamps, candles, fire, windows and the moon glow; pick the night's strength (soft, normal, strong); strong for a deep, quiet or spooky night.",
+      "tags": ["time:night", "dark:night"],
+      "aliases": {"en": ["night", "at night", "nighttime", "night-time", "dark night", "darkness of night"], "de": ["nacht", "nachts", "in der nacht", "dunkle nacht", "finstere nacht"]},
       "night": 1,
       "grade": { "saturation": 0.92 },
       "sky": {},
@@ -58,6 +66,8 @@
       "axis": "time",
       "labels": { "de": "Mondnacht", "en": "Moonlit night" },
       "writerHint": "A night with a big bright moon and soft stars, cool blue light; you may let the moonlight fall on one character or place (name the target).",
+      "tags": ["time:moonlit-night"],
+      "aliases": {"en": ["moonlit night", "moonlit", "under the moon", "time:moonlight"], "de": ["mondnacht", "mondhelle nacht", "im mondschein"]},
       "night": 0.9,
       "nightColour": "#22335F",
       "grade": { "saturation": 0.86, "tint": "#B4C8FF", "tintAmount": 0.12, "cool": 1.15, "warm": 0.9 },
@@ -66,6 +76,21 @@
       "bodies": { "moonScale": 1.4, "moonFull": true, "starSize": 0.8, "twinkle": 0.5 },
       "corner": { "sun": false, "moon": true },
       "light": { "side": "moon", "colour": "#D2E2FF", "strength": 0.45, "spreadDeg": 30, "pool": 0.55 }
+    },
+    {
+      "id": "darkRoom",
+      "axis": "time",
+      "labels": { "de": "Dunkler Raum", "en": "Dark room" },
+      "writerHint": "An unlit room, a cellar or a cave: dark without a sky (no sun, moon, stars or corner sky); drawn lamps, candles, fire and windows glow, and a light lights a pool; strength soft, normal or strong as the night's.",
+      "tags": ["dark:room"],
+      "aliases": {"en": ["dark room", "unlit room", "dark cellar", "cellar", "basement", "cave", "dark cave", "dark attic", "dark inside", "pitch dark", "in the dark"], "de": ["dunkles zimmer", "dunkler raum", "keller", "dunkler keller", "höhle", "dunkle höhle", "dachboden", "stockdunkel", "im dunkeln"]},
+      "night": 1,
+      "nightColour": "#1E1A24",
+      "grade": { "saturation": 0.85 },
+      "sky": {},
+      "glows": { "sun": 0, "moon": 0, "stars": 0, "lamps": 1.2 },
+      "corner": { "sun": false, "moon": false },
+      "light": { "side": "none" }
     }
   ]
 }

@@ -83,9 +83,10 @@ void main() {
           lessThan(text.indexOf("THE FAMILY'S WORDS")));
       expect(scanLightsParagraph, contains('sun, moon and star'));
       expect(scanLightsParagraph, contains('"fixed"'));
-      // Every light and glow word is named in the figure's lines (the assessment's too).
+      // Every light and glow word the scan asks is named in the figure's lines (the
+      // assessment's too); the glow words plan effects-round-2 added are not asked yet (Q2).
       for (final category in TagCategory.lightCategories) {
-        for (final word in category.fixedWords!) {
+        for (final word in scanTagWords(category)!) {
           expect(figureFieldLines(), contains('"$word"'), reason: word);
           expect(
               figureFieldLines(box: false, colours: false), contains('"$word"'),
@@ -100,15 +101,17 @@ void main() {
       final [sun, rainbow, wand, window, girl] = analysis.figures;
       List<String> lights(FigureFinding f) => [
             for (final tag in f.tags.prefixed)
-              if (tag.startsWith('light:') || tag.startsWith('glow:')) tag
+              if (tag.startsWith('lightsource:') || tag.startsWith('glow:')) tag
           ];
       expect(sun.role, DefaultRole.fixed);
-      expect(lights(sun), ['light:sun', 'glow:golden']);
+      expect(lights(sun), ['lightsource:sun', 'glow:golden']);
       expect(rainbow.role, DefaultRole.fixed);
-      expect(lights(rainbow), ['light:rainbow', 'glow:changing']);
+      expect(lights(rainbow), ['lightsource:rainbow', 'glow:changing']);
       // A fixed word written loosely becomes its id.
-      expect(lights(wand), ['light:magic', 'glow:optional', 'glow:purple']);
-      expect(lights(window), ['light:window', 'glow:optional', 'glow:warm']);
+      expect(
+          lights(wand), ['lightsource:magic', 'glow:optional', 'glow:purple']);
+      expect(
+          lights(window), ['lightsource:window', 'glow:optional', 'glow:warm']);
       expect(lights(girl), isEmpty);
       // The app uses every word now: nothing for the note on what it doesn't use.
       expect(scanUnknownsOf(analysis), isEmpty);
@@ -149,7 +152,7 @@ void main() {
       final drawingTags = (((scanSchema['properties']! as Map)['drawing']!
           as Map)['properties']! as Map)['tags']! as Map;
       Object? items(Map tags, TagCategory category) =>
-          ((tags['properties']! as Map)[category.name]! as Map)['items'];
+          ((tags['properties']! as Map)[scanTagKey(category)]! as Map)['items'];
       for (final (tags, categories) in [
         (figureTags, TagCategory.figureCategories),
         (drawingTags, TagCategory.drawingCategories),
@@ -159,10 +162,16 @@ void main() {
               items(tags, category),
               category.fixedWords == null
                   ? {'type': 'string'}
-                  : {'type': 'string', 'enum': category.fixedWords},
+                  : {'type': 'string', 'enum': scanTagWords(category)},
               reason: category.name);
         }
       }
+      // The scan keeps its wire key `light` and its glow words (plan effects-round-2, Q2).
+      expect((figureTags['properties']! as Map).keys,
+          containsAll(['light', 'glow']));
+      expect((figureTags['properties']! as Map).keys,
+          isNot(contains('lightsource')));
+      expect(scanTagWords(TagCategory.glow), isNot(contains('yellow')));
       expect([
         for (final category in TagCategory.values)
           if (category.fixedWords == null) category.name,

@@ -23,7 +23,10 @@ vocabulary, not a store ([ADR-0020](../architecture/adr/0020-resources-share-a-v
   a diacritic next to its base letter, ß as ss, ties by exact spelling), `countTags` with `TagCount` (tags in use and
   how many items carry them, under the spelling that sorts first).
 - The descriptive tags by category (`tag_set.dart`): `TagCategory` (kind, form, style, mood, character, pose, technique,
-  theme, setting, and since plan [glow-tags](../plans/m4-lighting-looks-2-glow-tags.md) light and glow (`lightCategories`);
+  theme, setting, and since plan [glow-tags](../plans/m4-lighting-looks-2-glow-tags.md) light and glow (`lightCategories`;
+  `light` renamed `lightsource` by plan [effects-round-2](../plans/m4-single-effects-round-2.md): `byId('light')`
+  returns it, a stored `light:<word>` reads as `lightsource:<word>`; the glow words gained yellow, orange, colourful and
+  cold);
   fixed English word lists for the closed ones) and `TagSet` (the words per category, English, `fromAnswer`,
   `category:word` strings, `withCategoriesFrom` and `sameIn` for some categories' words). Written by the AI scan for drawings and figures and by the stage set
   description for stage sets, so identical for two kinds; moved from `drawings` by plan
