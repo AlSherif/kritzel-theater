@@ -331,6 +331,31 @@ new effects are to be watched on the owner's iPad with the same "Measure all".
 The single long frames (a raster max of 126.5 ms in the thunderstorm, build 51.7 ms) are first frames as the hail's and
 the leaves' particle atlases build, as in the lights' worst case.
 
+### Shadows on the stage
+Plan [shadows](../plans/m4-single-shadows.md), T7, 2026-12-24. "Measure all" gains a seventh bench, the cast,
+looming and passing shadows on the built stage (`LightsBench(shadows: true)`, alone with
+`--dart-define=STORY_PLAYER_LIGHTS_BENCH=shadows`, log lines `SHADOWS_BENCH`): six scenes through the real
+`TheaterScreen` on the demo meadow with four or six figures, each measured for 4 s after 1.5 s to settle. Android tablet
+emulator (Pixel Tablet AVD, read-only boot, debug, host GPU), run twice with the lights' bench between them for the
+same-run reference. Build and raster p50 / p90 / max in ms, first run / second run. **Every case's raster p90
+(17.1–17.9 ms) stays within the same run's worst case plus 0.5 ms (the lights' worst, 18.0 ms; limit 18.5 ms)**, so
+neither fallback (half-resolution bakes, oval contact shadows beyond four figures) was needed. The emulator's frame sync
+sets the raster time again; the shadows are to be watched on the owner's iPad with the same "Measure all".
+
+| Case | Particles (peak) | Build | Raster |
+| --- | --- | --- | --- |
+| dark room: a light from a point, four figures casting | 0 | 1.5 / 1.9 / 2.9 · 1.9 / 2.8 / 14.7 | 16.2 / 17.8 / 22.9 · 16.2 / 17.4 / 40.6 |
+| sunset: four figures walking with long shadows | 0 | 1.3 / 1.7 / 3.3 · 1.7 / 2.3 / 8.9 | 16.2 / 17.4 / 24.2 · 16.2 / 17.1 / 34.4 |
+| moonlit night: four figures, a moon beam | 0 | 1.4 / 2.0 / 2.6 · 1.3 / 1.8 / 2.8 | 16.3 / 17.3 / 21.0 · 16.3 / 17.9 / 20.2 |
+| a looming shadow of a role off stage, a passing bird, three shadow areas | 0 | 1.1 / 1.7 / 3.4 · 1.6 / 2.1 / 3.9 | 16.4 / 17.4 / 26.5 · 16.3 / 17.6 / 23.7 |
+| worst: dark room, storm with hail, candle, six casting, looming, passing, sparkles | 178 | 1.0 / 1.4 / 10.6 · 1.1 / 1.6 / 10.1 | 16.3 / 17.3 / 35.9 · 16.3 / 17.1 / 22.9 |
+| worst sunny: drawn sun, six mild shadows, a beam on one, a passing bird | 0 | 1.2 / 1.8 / 2.6 · 1.3 / 1.8 / 2.4 | 16.4 / 17.1 / 23.5 · 16.4 / 17.5 / 19.5 |
+| *(lights, same boot)* worst: strong night, winter, spooky, storm, every step | 300 | 1.2 / 1.8 / 75.4 | 16.3 / 18.0 / 104.4 |
+| *(lights, same boot)* night strong: lamp, window, moon layer, stars, magic glows | 0 | 1.5 / 2.1 / 3.0 | 16.2 / 18.3 / 21.9 |
+
+The single long frames (a raster max of 40.6 ms, build 14.7 ms in the first case) are the first frames as the
+silhouettes bake (once per figure and light kind).
+
 ## How to watch the effects
 The developer player (`tool/story_player_main.dart`, debug builds, since plan tablet-effects profile builds too; outside `lib/`) has two new parts:
 - **Effects lab** (the flask in the app bar; works without a bundle): pick the backdrop (demo meadow, paper, or a
