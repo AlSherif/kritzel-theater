@@ -279,6 +279,19 @@ void main() {
         issues.where((i) => i.kind == ScriptIssueKind.roleNotOnStage), isEmpty);
   });
 
+  test('a passing shadow from the right goes to the left', () {
+    final m = _scene([
+      {..._effect('shadow:passing bird'), 'side': 'right'},
+    ]);
+    final step = _timeline(m).whereType<StageEffectStep>().single;
+    expect(step.effect.id, 'shadow:passing');
+    expect(step.direction, 180);
+    final wind = _scene([
+      {..._effect('weather:wind'), 'side': 'right'},
+    ]);
+    expect(_timeline(wind).whereType<StageEffectStep>().single.direction, 0);
+  });
+
   test('an unknown id is kept and reported; an unread word goes to more', () {
     var m = _scene([_effect('rocket:launch')]);
     expect((_timeline(m).single as StageEffectStep).effect.id, 'rocket:launch');

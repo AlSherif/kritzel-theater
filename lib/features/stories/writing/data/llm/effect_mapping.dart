@@ -34,6 +34,14 @@ double? _degreesOf(String? word) => switch (word) {
       _ => null,
     };
 
+String? _oppositeOf(String? word) => switch (word) {
+      'right' => 'left',
+      'left' => 'right',
+      'top' => 'bottom',
+      'bottom' => 'top',
+      _ => word,
+    };
+
 StageSide? _sideOf(String? word) => switch (word) {
       'left' => StageSide.left,
       'right' => StageSide.right,
@@ -221,7 +229,10 @@ MappedEffect effectStepsOf(DraftStep step,
           target: role,
           strength: strength,
           at: at,
-          direction: _degreesOf(side),
+          // A passing shadow comes from the side the writer names, so it goes the other way.
+          direction: _degreesOf(id.startsWith(EffectIds.shadowPassing)
+              ? _oppositeOf(side)
+              : side),
           duration: duration(null),
           variant: resolved.variant,
           source: source,
