@@ -2,7 +2,8 @@
 
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kritzel_theater/features/stories/stories.dart' hide WashBlend;
+import 'package:kritzel_theater/features/stories/stories.dart'
+    hide WashBlend, WashRegion;
 import 'package:kritzel_theater/features/theater/effects/effects.dart';
 import 'package:kritzel_theater/features/theater/looks/looks.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/effect_plays.dart';
@@ -287,6 +288,18 @@ void main() {
     });
 
     testWithGame<TheaterGame>(
+        'a look step\'s time wins over a change of light still on its way',
+        lookGame, (game) async {
+      await game.beginScene(0, lookScene('a', SceneLook.plain));
+      game.update(0.1);
+      game.effect(const StageEffectStep(EffectId('transition:sunset')));
+      await advance(game, const Duration(seconds: 1));
+      game.looks.change(const LookStep(time: LookIds.day));
+      await advance(game, const Duration(seconds: 6));
+      expect(game.looks.sceneLook.time, LookIds.day);
+    });
+
+    testWithGame<TheaterGame>(
         'a sunset passes the sunset colours on the way to the night', lookGame,
         (game) async {
       await game.beginScene(0, lookScene('a', SceneLook.plain));
@@ -321,6 +334,26 @@ void main() {
       expect(wash.spec.colours.first, red.first);
       await game.effect(const StageEffectEnd(category: 'light'));
       expect(game.lightingSteps.effectWashes, isEmpty);
+    });
+
+    testWithGame<TheaterGame>(
+        'a light at a point glows there in its colour and ends after its length',
+        lookGame, (game) async {
+      await game.beginScene(0, lookScene('a', SceneLook.plain));
+      game.update(0.1);
+      // A v5 light, migrated: no source, a point, a colour, a length.
+      game.effect(const StageEffectStep(EffectIds.light,
+          at: StagePoint(0.2, 0.6),
+          colour: 0xFF66AAFF,
+          duration: Duration(seconds: 3)));
+      await advance(game, const Duration(milliseconds: 50));
+      final wash = game.lightingSteps.effectWashes['light']!;
+      expect(wash.spec.region, WashRegion.target);
+      expect(wash.spec.target!.x, closeTo(0.2, 0.01));
+      expect(wash.spec.colours.first, 0xFF66AAFF);
+      expect(game.effectPlayer.playing, contains('light'));
+      await advance(game, const Duration(seconds: 3));
+      expect(game.effectPlayer.playing, isNot(contains('light')));
     });
 
     testWithGame<TheaterGame>('up to three shadow areas lie at once', lookGame,

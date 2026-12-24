@@ -239,6 +239,14 @@ final class StageEffectPlayer {
     void keep(void Function() stop) {
       if (!plan.lasting) return;
       _lasting[part.key] = (id: plan.id, written: step.effect, stop: stop);
+      // A lasting effect with a length ends that long after it starts, unless something
+      // replaced or ended it before (code review: lights, shadows and fog kept on). A change
+      // of light's length is how long the change takes: it stays.
+      if (step.duration case final length? when part.renderer != 'timeChange') {
+        wait(length).then((_) {
+          if (identical(_lasting[part.key]?.stop, stop)) _stopKey(part.key);
+        });
+      }
     }
 
     EffectLook look(EffectKind kind, {List<int> tint = const []}) {
@@ -375,17 +383,24 @@ final class StageEffectPlayer {
       AmbientSource() => null,
       _ => lighting.lights.boundsOf(source),
     };
-    final tint = _tintColours(plan, source: source);
+    final settings = plan.settings;
+    // The step's own colour (a v5 light, migrated) unless the writer named a tint.
+    final tint = step.colour != null && settings.word('tint') == null
+        ? [step.colour!]
+        : _tintColours(plan, source: source);
     final colours = tint.length == 1 ? [tint.first, tint.first] : tint;
     final dark = looks.look.night;
     final sky = source is AmbientSource && source.id.id == 'sky';
-    final settings = plan.settings;
     final flicker = LightFlicker.of(settings.word('flicker'));
     final hard = settings.word('edge') == 'hard';
     final aimed =
         step.target == null ? null : onStage()[step.target!]?.stageBounds;
     final point = _pointArea(step);
-    final shape = settings.word('shape') ?? (box != null ? 'glow' : 'wash');
+    // A light without a source but at a point or around a role glows there (as a v5 light
+    // did); `scene` and `sky` wash.
+    final placed = box != null ||
+        (step.source == null && (aimed != null || point != null));
+    final shape = settings.word('shape') ?? (placed ? 'glow' : 'wash');
     final key = part.key;
     if (shape == 'beam') {
       final from = box?.center ??

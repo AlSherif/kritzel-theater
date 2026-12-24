@@ -186,8 +186,13 @@ class SceneLookLayer {
   /// Crossfades to the look after [step] over its pace or [seconds] (at once under reduced
   /// motion).
   void change(LookStep step, {double? seconds}) {
-    // A look step that sets the time keeps it past a change of light's end.
-    if (step.time != null) _timeBeforeEffect = null;
+    // A look step that sets the time keeps it past a change of light's end, and a change of
+    // light still on its way (a sunset towards the night) doesn't overwrite it later.
+    if (step.time != null) {
+      _timeBeforeEffect = null;
+      _timeStep?.removeFromParent();
+      _timeStep = null;
+    }
     _current = lookAfter(_current, step);
     _apply(
         fadeSeconds: seconds ?? step.pace.duration.inMicroseconds / 1e6,
