@@ -559,8 +559,8 @@ const List<EffectJob> j30 = [
 
 /// Job set JS16 (plan shadows, T9): twelve shadow jobs (looming, passing, cast, none, area and a
 /// control without any shadow wish) and four for the two levels (two sunny scenes, two placed
-/// lights in the dark); ten on the real set, six on made-up photos, German and English
-/// alternating.
+/// lights in the dark); ten on the real set, six on made-up photos, eight not cuddly, German and
+/// English alternating.
 const List<EffectJob> js16 = [
   (
     id: 'shadow-monster-wall',
@@ -605,7 +605,8 @@ const List<EffectJob> js16 = [
     language: 'de',
     text: 'Ein kleiner Vampir besucht den Zoo, und alle staunen: er hat keinen '
         'Schatten.',
-    labels: EffectLabels(shadow: true, shadowKind: 'none')
+    labels:
+        EffectLabels(shadow: true, shadowKind: 'none', notCuddly: ['shadow'])
   ),
   (
     id: 'shadow-candle-cellar',
@@ -615,7 +616,11 @@ const List<EffectJob> js16 = [
     text: 'Two friends sit in a dark cellar with a single candle, and their '
         'shadows flicker on the walls.',
     labels: EffectLabels(
-        shadow: true, shadowKind: 'cast', castLight: 'placed', darkness: 'room')
+        shadow: true,
+        shadowKind: 'cast',
+        castLight: 'placed',
+        darkness: 'room',
+        notCuddly: ['dark'])
   ),
   (
     id: 'shadow-dark-corner',
@@ -711,7 +716,8 @@ const List<EffectJob> js16 = [
     language: 'en',
     text: 'The dog and the boy explore a pitch-dark cave, and the beam of a '
         'torch shows the way.',
-    labels: EffectLabels(castLight: 'placed', darkness: 'room')
+    labels:
+        EffectLabels(castLight: 'placed', darkness: 'room', notCuddly: ['dark'])
   ),
   (
     id: 'level-flashlight',
@@ -721,7 +727,10 @@ const List<EffectJob> js16 = [
     text: 'Plötzlich geht in der Küche das Licht aus, und der Junge holt eine '
         'Taschenlampe.',
     labels: EffectLabels(
-        change: 'transition:lights-out', castLight: 'placed', darkness: 'room')
+        change: 'transition:lights-out',
+        castLight: 'placed',
+        darkness: 'room',
+        notCuddly: ['dark'])
   ),
 ];
 

@@ -171,6 +171,7 @@ void main() {
         hasLength(1),
         reason: 'one control without any shadow wish');
     expect(js16.where((j) => j.labels.sunny), hasLength(2));
+    expect(js16.where((j) => j.labels.notCuddly.isNotEmpty), hasLength(8));
     for (final j in js16) {
       expect(j.photo.startsWith('real:'), j.realSet, reason: j.id);
     }
