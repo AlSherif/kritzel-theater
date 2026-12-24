@@ -1,0 +1,364 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:io';
+
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flame/game.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:kritzel_theater/app/sample_install.dart';
+import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
+import 'package:kritzel_theater/features/drawings/library/data/drawings_database.dart';
+import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
+import 'package:kritzel_theater/features/drawings/library/presentation/library_providers.dart';
+import 'package:kritzel_theater/features/stories/library/data/drift_story_library.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_sets_providers.dart'
+    show stageSetLibraryProvider;
+import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/theater/performance/presentation/stage_theater_images.dart';
+import 'package:kritzel_theater/features/theater/effects/effects.dart'
+    show CastLightKind;
+import 'package:kritzel_theater/features/theater/stage/presentation/stage_shadows.dart'
+    show FigureShadow;
+import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
+import 'package:kritzel_theater/features/theater/theater.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'support/quiet_hints.dart';
+import 'support/stage_orientation.dart';
+import 'support/start_app.dart';
+
+/// The cast shadows of plan shadows on a real device: a code-built format v6 story on the
+/// sample pack's kitchen (installed from the app's assets, offline) plays to its end, once in the
+/// theater's landscape and once turned upright (portrait, the stage letterboxed), on a phone and
+/// a tablet. Four scenes: a clear day (mild shadows under every figure, by the corner sun); the
+/// kitchen as an unlit room (`darkRoom`) with a lamp's light from a point (real shadows away from
+/// it), then `shadow:none` on the cake; a sunset walk (long shadows away from the low sun) while
+/// a bird's shadow passes; a moonlit night where the cat's shadow looms before it comes in. The
+/// stage's shadows (`TheaterGame.shadows`) are checked at moments frozen with
+/// `TheaterProbe.pauseWhen`. Screenshots `shadows-clear-day`, `shadows-dark-room` and
+/// `shadows-moonlit` (through a fresh image view) and `shadows-sunset`, in landscape; the
+/// shadows found go into the job summary.
+void main() {
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  quietHints();
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  // The Flame stage animates continuously: show every frame.
+  binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
+
+  final summary = <String>[];
+  void report(String line) {
+    summary.add(line);
+    binding.reportData = {...?binding.reportData, 'summary': summary};
+  }
+
+  testWidgets(
+      'mild, real, looming and passing shadows play to the end, '
+      'in landscape and portrait', (tester) async {
+    await binding.convertFlutterSurfaceToImage();
+    addTearDown(() => SystemChrome.setPreferredOrientations(const []));
+    final root = await Directory.systemTemp.createTemp('shadows');
+    addTearDown(() => root.delete(recursive: true));
+    final drawings = DriftDrawingLibrary(
+        DrawingsDatabase(NativeDatabase.memory()),
+        DrawingFiles(() async => Directory('${root.path}/drawings')));
+    addTearDown(drawings.close);
+    final db = StoriesDatabase(NativeDatabase.memory());
+    final stories = DriftStoryLibrary(db, closeDatabase: false);
+    final stageSets =
+        DriftStageSetLibrary(db, () async => Directory('${root.path}/stories'));
+    addTearDown(() async {
+      await stories.close();
+      await stageSets.close();
+    });
+    final container = kritzelAppContainer(overrides: [
+      drawingLibraryProvider.overrideWithValue(drawings),
+      stageSetLibraryProvider.overrideWithValue(stageSets),
+      storyLibraryProvider.overrideWithValue(stories),
+    ]);
+    addTearDown(container.dispose);
+
+    // The sample pack, from the app's assets; the kitchen story gives the cast and the stage.
+    await tester.runAsync(() => runSampleInstall(container, memory: _Memory()));
+    final kitchen = (await tester.runAsync(
+        () => stories.story(const StoryId('sample-story-kitchen-en'))))!;
+    // Played as the app plays a story: its screen made playable (the kitchen's plate), then
+    // validated.
+    final playable = (await tester.runAsync(() => container
+        .read(playableStoriesProvider)
+        .of(kitchen.withContent(ScriptedStory(
+            _shadowsShow((kitchen.content as ScriptedStory).script))))))!;
+    final script = _valid(playable.script);
+    final images = StageTheaterImages(container.read(figureCatalogProvider),
+        container.read(stageSetCatalogProvider),
+        palettes: playable.palettes);
+
+    Future<void> until(String what, bool Function() found,
+        {Duration limit = const Duration(seconds: 90)}) async {
+      final clock = Stopwatch()..start();
+      while (!found()) {
+        if (clock.elapsed > limit) fail('$what: not within $limit');
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+    }
+
+    bool shows(Finder finder) => finder.evaluate().isNotEmpty;
+    final view = tester.view;
+    bool landscape() => view.physicalSize.width > view.physicalSize.height;
+
+    Future<void> play({required bool upright}) async {
+      final leg = upright ? 'portrait' : 'landscape';
+      TheaterProbe? probe;
+      await tester.pumpWidget(UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          // CI's emulators start with animations off, which the stage reads as reduced motion
+          // (no flicker, the change of light at once); this test is about the moving versions.
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: false),
+            child: child!,
+          ),
+          home: TheaterScreen(
+              script: script,
+              language: 'en-US',
+              images: images,
+              onProbe: (p) => probe = p),
+        ),
+      ));
+      await until('stage loaded', () => probe != null);
+      final stage = probe!;
+      final game = tester
+          .widget<GameWidget<TheaterGame>>(find.byType(GameWidget<TheaterGame>))
+          .game!;
+
+      // The theater asks for landscape; the portrait leg turns the device upright over it.
+      if (upright) {
+        await SystemChrome.setPreferredOrientations(
+            const [DeviceOrientation.portraitUp]);
+      }
+      final turned = await Future(() async {
+        try {
+          await until('$leg view', () => landscape() != upright,
+              limit: const Duration(seconds: 10));
+          return true;
+        } on TestFailure {
+          return false;
+        }
+      });
+      report('$leg leg: the view is '
+          '${landscape() ? 'landscape' : 'portrait'}'
+          '${turned ? '' : ' (the device kept it)'}');
+      // Android turns on request; an iPad may keep its orientation (multitasking).
+      if (Platform.isAndroid) expect(turned, isTrue, reason: '$leg view');
+
+      /// Freezes the stage once [moment] holds, runs [check] and lets the show go on.
+      Future<void> at(String name, bool Function() moment,
+          Future<void> Function() check) async {
+        var paused = false;
+        stage.pauseWhen((_) => moment()).then((_) => paused = true);
+        await until(name, () => paused);
+        await check();
+        stage.resume();
+        report('$leg: $name checked (scene ${stage.sceneIndex})');
+      }
+
+      String cast() => [
+            for (final s in game.shadows.shadows)
+              '${s.role.value}:${s.shadow.mild ? 'mild' : 'real'}'
+                  '${s.light == null ? '' : '/${s.light!.kind.name}'}'
+          ].join(', ');
+      FigureShadow? shadowOf(RoleId role) => [
+            for (final s in game.shadows.shadows)
+              if (s.role == role) s
+          ].firstOrNull;
+
+      // 1. A clear day: mild contact shadows under every figure on stage, by the corner sun.
+      await at(
+          'clear day',
+          () =>
+              stage.sceneIndex == 0 &&
+              game.figures.isNotEmpty &&
+              game.shadows.shadows.length >= game.figures.length, () async {
+        report('$leg: corner sun ${stage.lighting.cornerSun}; ${cast()}');
+        if (!upright) {
+          await takeFreshScreenshot(binding, tester, 'shadows-clear-day');
+        }
+        for (final role in game.figures.keys) {
+          expect(shadowOf(role)?.shadow.mild, isTrue,
+              reason: '$role: a mild shadow');
+        }
+      });
+
+      // 2. The unlit kitchen: the lamp's light from a point casts real shadows away from it.
+      await at(
+          'dark room',
+          () =>
+              stage.sceneIndex == 1 &&
+              game.effectPlayer.playing.contains('light') &&
+              shadowOf(_child) != null &&
+              shadowOf(_cake) != null &&
+              (game.grade.darkness - game.grade.darknessTarget).abs() < 0.02,
+          () async {
+        expect(game.looks.sceneLook.time, const LookId('darkRoom'));
+        report('$leg: ${cast()}');
+        for (final role in [_child, _cake]) {
+          final shadow = shadowOf(role)!;
+          expect(shadow.shadow.mild, isFalse, reason: '$role: a real shadow');
+          expect(shadow.light?.kind, CastLightKind.point, reason: '$role');
+        }
+        if (!upright) {
+          await takeFreshScreenshot(binding, tester, 'shadows-dark-room');
+        }
+      });
+
+      // ... then shadow:none on the cake: its shadow goes, the child's stays.
+      await at(
+          'shadow none',
+          () =>
+              stage.sceneIndex == 1 &&
+              game.effectPlayer.playing.any((k) => k.endsWith('@role:cake')) &&
+              shadowOf(_cake) == null, () async {
+        expect(shadowOf(_child), isNotNull);
+      });
+
+      // 3. The sunset walk: long shadows away from the low sun, a bird's shadow passing.
+      await at(
+          'sunset',
+          () =>
+              stage.sceneIndex == 2 &&
+              game.shadows.passing.isNotEmpty &&
+              shadowOf(_child)?.light?.kind == CastLightKind.lowSun, () async {
+        report('$leg: ${cast()}');
+        final shadow = shadowOf(_child)!;
+        final child = game.figures[_child]!;
+        // The shadow leans away from the sun: to the left when the sun stands right of the child.
+        final sunRight = shadow.light!.x > child.stageBounds.center.dx;
+        expect(shadow.shadow.shear < 0, sunRight, reason: 'away from the sun');
+        expect(game.shadows.passing.single.flap, isTrue, reason: 'a bird');
+        if (!upright) await binding.takeScreenshot('shadows-sunset');
+      });
+
+      // 4. The moonlit night: the cat's shadow looms before the cat comes in ...
+      await at(
+          'looming',
+          () =>
+              stage.sceneIndex == 3 &&
+              game.shadows.looming.isNotEmpty &&
+              game.shadows.looming.single.level > 0.9, () async {
+        expect(game.figures[_cat], isNull, reason: 'the cat is not in yet');
+        report("$leg: the cat's shadow looms off stage");
+      });
+
+      // ... and the cat comes in.
+      await at(
+          'cat in', () => stage.sceneIndex == 3 && game.figures[_cat] != null,
+          () async {
+        report('$leg: ${cast()}; looming ${game.shadows.looming.length}');
+        if (!upright) {
+          await takeFreshScreenshot(binding, tester, 'shadows-moonlit');
+        }
+      });
+
+      await until('the end', () => shows(find.byKey(const ValueKey('replay'))));
+      expect(game.shadows.looming, isEmpty);
+      expect(game.shadows.passing, isEmpty);
+      report('$leg: played to the end');
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(milliseconds: 300));
+      await SystemChrome.setPreferredOrientations(const []);
+    }
+
+    await play(upright: false);
+    await play(upright: true);
+  });
+}
+
+const _child = RoleId('child');
+const _cat = RoleId('cat');
+const _cake = RoleId('cake');
+
+/// The shadows show on [kitchen]'s cast and first stage: four scenes of format v6 steps.
+StoryScript _shadowsShow(StoryScript kitchen) {
+  final first = kitchen.scenes.first;
+  Scene scene(String id, SceneLook look, List<TimelineStep> steps) => Scene(
+        id: id,
+        look: look,
+        backdrop: first.backdrop,
+        onStage: first.onStage,
+        timeline: [
+          ...steps,
+          const WaitStep(Duration(milliseconds: 800)),
+        ],
+      );
+  return StoryScript(
+    style: kitchen.style,
+    cast: kitchen.cast,
+    scenes: [
+      scene('clear-day', SceneLook(weather: LookIds.clear), [
+        const WaitStep(Duration(seconds: 2)),
+      ]),
+      scene('dark-kitchen', SceneLook(time: const LookId('darkRoom')), [
+        const StageEffectStep(EffectId('light:lamp'),
+            source: PointTarget(StagePoint(0.5, 0.45)), strength: 0.9),
+        const WaitStep(Duration(seconds: 2)),
+        const StageEffectStep(EffectId('shadow:none'), target: _cake),
+        const WaitStep(Duration(seconds: 1)),
+      ]),
+      scene('sunset-walk',
+          SceneLook(time: const LookId('sunset'), weather: LookIds.clear), [
+        const StageEffectStep(EffectId('shadow:passing:bird'),
+            duration: Duration(seconds: 4)),
+        const MoveStep(_child, StagePoint(0.6, 0.85),
+            duration: Duration(seconds: 4)),
+        const WaitStep(Duration(seconds: 1)),
+      ]),
+      scene('moonlit-cat', SceneLook(time: const LookId('moonlitNight')), [
+        const StageEffectStep(EffectId('shadow:looming'), target: _cat),
+        const WaitStep(Duration(seconds: 3)),
+        const EnterStep(_cat, StagePoint(0.8, 0.89),
+            from: StageDirection.right,
+            scale: 0.17,
+            duration: Duration(milliseconds: 1500)),
+        const WaitStep(Duration(seconds: 2)),
+        const StageEffectEnd(effect: EffectId('shadow:looming')),
+        const WaitStep(Duration(seconds: 1)),
+      ]),
+    ],
+  );
+}
+
+/// [script], validated as the theater plays it.
+ValidScript _valid(StoryScript script) {
+  return switch (validateScript(script)) {
+    ValidScript() && final valid => valid,
+    InvalidScript(:final issues) => throw StateError([
+        for (final i in issues)
+          '${i.kind.name} scene ${i.scene} index ${i.index}'
+      ].join(', ')),
+  };
+}
+
+final class _Memory implements SampleMemory {
+  final ids = <String>{};
+  int? version;
+
+  @override
+  Future<Set<String>> installed() async => {...ids};
+
+  @override
+  Future<int?> pack() async => version;
+
+  @override
+  Future<void> remember(int pack, Set<String> ids) async {
+    this.ids.addAll(ids);
+    if (version == null || version! < pack) version = pack;
+  }
+}
