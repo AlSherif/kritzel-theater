@@ -29,7 +29,16 @@ export 'presentation/story_doors.dart'
     show makeNewStoryFrom, openStoryDraft, openStoryMaker;
 export 'presentation/story_maker_screen.dart' show StoryMakerScreen;
 export 'presentation/story_maker_controller.dart'
-    show MakerFailed, MakerNotSaved, MakerProblem, MakerTooMuch, makerProblemOf;
+    show
+        MakerFailed,
+        MakerNotSaved,
+        MakerProblem,
+        MakerTooMuch,
+        MakerUnsuitableAnswer,
+        MakerUnsuitableRequest,
+        makerProblemOf;
+export 'presentation/unsuitable_places.dart'
+    show WritingFixes, resolveWritingRequest;
 export 'presentation/story_review_screen.dart'
     show StoryReviewScreen, storyReviewRoute;
 export 'presentation/translate_story_screen.dart'

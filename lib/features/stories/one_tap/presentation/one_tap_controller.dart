@@ -238,6 +238,24 @@ class OneTapController extends ChangeNotifier {
     return _ended(next);
   }
 
+  /// "Show anyway" after the language check flagged the story (the screen asked the parent
+  /// gate): the kept story is stored as a draft, no new request.
+  Future<OneTapEnd?> showAnyway() async {
+    final end = _end;
+    if (end is! OneTapWriteFailed || _phase == OneTapPhase.running) {
+      return null;
+    }
+    _end = null;
+    _phase = OneTapPhase.running;
+    _again =
+        _run?.session.withRow(OneTapStep.writing, null, OneTapState.running);
+    _notify();
+    final next = await _story.keepFlagged(end);
+    _again = _again?.withRow(OneTapStep.writing, null,
+        next is OneTapDone ? OneTapState.done : OneTapState.failed);
+    return _ended(next);
+  }
+
   static bool againNeedsWriterFor(OneTapWriteFailed end) =>
       !(end.failure == OneTapWriteFailure.notSaved && end.story != null);
 

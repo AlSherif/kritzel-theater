@@ -109,7 +109,7 @@ Future<DescribedStageSet?> describeStageSetWithAi(
       context: context,
       barrierDismissible: false,
       builder: (context) => _DescribeProgress(
-            run: () async {
+            run: ({StageSetAnalysis? flagged}) async {
               // Nothing is paid for that couldn't be stored (architecture review A8).
               if (!await stageSets.canStoreDescription(set.id)) {
                 throw StateError(
@@ -123,11 +123,19 @@ Future<DescribedStageSet?> describeStageSetWithAi(
                 throw const StageSetAnalysisFailure(
                     StageSetAnalysisProblem.imageUnusable);
               }
-              final analysis = await analyzer.analyze(prepared);
+              // "Show anyway" (plan language-check): the kept answer, no new request.
+              final analysis = flagged ?? await analyzer.analyze(prepared);
               return stageSets.applyAnalysis(set.id, analysis);
             },
             offerCheck: offerCheck,
             maxCostUsd: maxCostUsd,
+            figureName: (i) async {
+              try {
+                return (await inputOf()).figures.elementAtOrNull(i)?.name;
+              } on Object {
+                return null;
+              }
+            },
           ));
 }
 
@@ -189,10 +197,16 @@ class _DescribeQuestion extends StatelessWidget {
 /// isn't running.
 class _DescribeProgress extends StatefulWidget {
   const _DescribeProgress(
-      {required this.run, required this.offerCheck, required this.maxCostUsd});
+      {required this.run,
+      required this.offerCheck,
+      required this.maxCostUsd,
+      required this.figureName});
 
-  final Future<({StageSet set, StoredStageSetDescription stored})> Function()
-      run;
+  final Future<({StageSet set, StoredStageSetDescription stored})> Function(
+      {StageSetAnalysis? flagged}) run;
+
+  /// The name of the request's figure [i] (the language check's place).
+  final Future<String?> Function(int i) figureName;
   final bool offerCheck;
 
   /// The request's upper estimate, for the cost gate before "try again".
@@ -213,13 +227,13 @@ class _DescribeProgressState extends State<_DescribeProgress> {
     _start();
   }
 
-  Future<void> _start() async {
+  Future<void> _start({StageSetAnalysis? flagged}) async {
     setState(() {
       _running = true;
       _failure = null;
     });
     try {
-      final result = await widget.run();
+      final result = await widget.run(flagged: flagged);
       if (mounted) setState(() => _result = result);
     } on StageSetAnalysisFailure catch (failure) {
       if (mounted) setState(() => _failure = failure);
@@ -247,6 +261,30 @@ class _DescribeProgressState extends State<_DescribeProgress> {
       return;
     }
     await _start();
+  }
+
+  /// "Show where" (plan language-check): the places of the words, each a figure of the stage
+  /// set (renamed in the stage set's editor, where this dialog comes from) or the extra rules.
+  Future<void> _showWhere(StageSetAnalysisFailure failure) async {
+    final l10n = AppLocalizations.of(context);
+    final names = <String?, String?>{
+      for (final f in failure.findings)
+        f.ref: await widget.figureName(int.tryParse(f.ref ?? '') ?? -1),
+    };
+    if (!mounted) return;
+    await resolveUnsuitableInput(context,
+        audience: failure.audience ?? 'child',
+        findings: failure.findings,
+        placeOf: (kind, ref) => (
+              place: l10n.unsuitablePlaceFigure(names[ref] ?? '…'),
+              fixes: const <InputFix>[],
+            ));
+  }
+
+  /// "Show anyway": the parent gate, then the kept answer is stored as any other.
+  Future<void> _showAnyway(StageSetAnalysis kept) async {
+    if (!await confirmShowAnyway(context) || !mounted) return;
+    await _start(flagged: kept);
   }
 
   Future<void> _settings() async {
@@ -299,6 +337,22 @@ class _DescribeProgressState extends State<_DescribeProgress> {
                 onPressed: _retry,
                 icon: const Icon(Icons.refresh),
                 label: Text(l10n.aiScanRetry),
+              ),
+            if (failure.problem == StageSetAnalysisProblem.unsuitable &&
+                failure.findings.isNotEmpty)
+              FilledButton.tonalIcon(
+                key: const ValueKey('stageSetDescribeShowWhere'),
+                style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+                onPressed: () => _showWhere(failure),
+                icon: const Icon(Icons.search),
+                label: Text(l10n.unsuitableShowWhere),
+              ),
+            if (failure.kept case final kept?)
+              OutlinedButton(
+                key: const ValueKey('stageSetDescribeShowAnyway'),
+                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
+                onPressed: () => _showAnyway(kept),
+                child: Text(l10n.unsuitableShowAnyway),
               ),
             if (stageSetFailureNeedsSettings(failure))
               TextButton.icon(

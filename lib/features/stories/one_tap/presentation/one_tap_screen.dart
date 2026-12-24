@@ -16,11 +16,15 @@ import '../../maker/maker.dart'
         MakerFailed,
         MakerNotSaved,
         MakerTooMuch,
+        MakerUnsuitableAnswer,
+        MakerUnsuitableRequest,
+        WritingFixes,
         WritingProblemCard,
         createStoryChoicesProvider,
         makerProblemOf,
         openStoryMaker,
         openWritingAiSettings,
+        resolveWritingRequest,
         storyReviewRoute,
         withLibrarySwitch,
         writingButtonHeight,
@@ -243,6 +247,24 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
       unawaited(Navigator.of(context)
           .pushReplacement(storyReviewRoute(context, story)));
     }
+  }
+
+  /// "Show where" for a request the language check blocked (plan language-check): the run
+  /// stopped at writing; the idea is changed in the story maker (with this run's stage set and
+  /// idea), a figure on its sheet, a stage set in its editor. Written again when every word was
+  /// marked as fine.
+  Future<void> _showWhere(
+      OneTapWriteFailed failed, MakerUnsuitableRequest problem) async {
+    final again = await resolveWritingRequest(context, ref, problem,
+        WritingFixes(changeIdea: () => _toMaker(failed)));
+    if (again && mounted) await _writeAgain();
+  }
+
+  /// "Show anyway" for a story the language check flagged: the parent gate, then it is kept.
+  Future<void> _showAnyway() async {
+    if (_starting || !await confirmShowAnyway(context) || !mounted) return;
+    final end = await _c.showAnyway();
+    if (end != null) _done(end);
   }
 
   Future<void> _toMaker(OneTapWriteFailed failed) async {
@@ -506,16 +528,7 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
               _close(context),
             ],
           final OneTapWriteFailed failed => [
-              WritingProblemCard(
-                problem: switch (failed.failure) {
-                  OneTapWriteFailure.author => makerProblemOf(failed.problem!),
-                  OneTapWriteFailure.tooMuch => const MakerTooMuch(),
-                  OneTapWriteFailure.notSaved => const MakerNotSaved(),
-                  OneTapWriteFailure.failed => const MakerFailed(),
-                },
-                onRetry: _starting ? null : _writeAgain,
-                retryNotSaved: failed.story != null,
-              ),
+              _writeFailedCard(failed),
               const SizedBox(height: 12),
               Wrap(spacing: 12, runSpacing: 12, children: [
                 OutlinedButton.icon(
@@ -533,6 +546,27 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
         },
       ],
     ));
+  }
+
+  /// The writing problem of [failed] with its ways out.
+  Widget _writeFailedCard(OneTapWriteFailed failed) {
+    final problem = switch (failed.failure) {
+      OneTapWriteFailure.author => makerProblemOf(failed.problem!),
+      OneTapWriteFailure.tooMuch => const MakerTooMuch(),
+      OneTapWriteFailure.notSaved => const MakerNotSaved(),
+      OneTapWriteFailure.failed => const MakerFailed(),
+    };
+    return WritingProblemCard(
+      problem: problem,
+      onRetry: _starting ? null : _writeAgain,
+      retryNotSaved: failed.story != null,
+      onShowWhere: problem is MakerUnsuitableRequest
+          ? () => _showWhere(failed, problem)
+          : null,
+      onShowAnyway: problem is MakerUnsuitableAnswer && failed.toWrite != null
+          ? _showAnyway
+          : null,
+    );
   }
 
   Widget _close(BuildContext context) => Align(

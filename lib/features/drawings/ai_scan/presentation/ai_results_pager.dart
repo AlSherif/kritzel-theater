@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kritzel_theater/features/ai_access/ai_access.dart'
+    show AiModelSlot, ReportContext, reportAiOutput;
 import 'package:kritzel_theater/features/audio/audio.dart' show ScreenHint;
 import 'package:material_ui/material_ui.dart';
 
@@ -194,12 +196,45 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
     );
   }
 
+  /// "Report this" for [page] (plan language-check): what the AI said about the picture (its
+  /// names, title and setting) or the figure; null for the last page.
+  static ReportContext? _reportOf(_Page? page) => switch (page) {
+        _DrawingPage(:final record?) => ReportContext(
+            date: record.analysedAt,
+            slot: AiModelSlot.vision,
+            model: record.analysis.model,
+            text: [
+              record.analysis.drawing.title,
+              record.analysis.drawing.summary,
+              record.analysis.drawing.stageSetTitle,
+              record.analysis.drawing.setting,
+              for (final f in record.analysis.figures) ...[f.name, f.what],
+            ].nonNulls.join('\n'),
+          ),
+        _FigurePage(:final figure, :final metadata) => ReportContext(
+            date: DateTime.now(),
+            slot: AiModelSlot.vision,
+            text: [figure.name, metadata?.description?.summary]
+                .nonNulls
+                .join('\n'),
+          ),
+        _ => null,
+      };
+
   Widget _scaffold(AppLocalizations l10n) {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.aiResultsTitle),
         actions: [
           ScreenHint(id: 'aiResults', text: l10n.hintAiResults),
+          if (_reportOf(_pages?.elementAtOrNull(_index)) case final report?)
+            IconButton(
+              key: const ValueKey('aiResultsReport'),
+              tooltip: l10n.reportThis,
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              icon: const Icon(Icons.flag_outlined),
+              onPressed: () => reportAiOutput(context, report),
+            ),
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: FilledButton.icon(

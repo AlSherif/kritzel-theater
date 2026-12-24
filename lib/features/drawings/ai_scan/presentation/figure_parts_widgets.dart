@@ -7,7 +7,11 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../library/library.dart';
 import '../domain/drawing_analyzer.dart';
 import 'ai_scan_widgets.dart'
-    show aiScanFailureMessage, aiScanFailureNeedsSettings, openAiSettings;
+    show
+        aiScanFailureMessage,
+        aiScanFailureNeedsSettings,
+        aiScanUnsuitableActions,
+        openAiSettings;
 import 'figure_parts_run.dart';
 
 /// A part's label, or "Part n" when the AI gave none.
@@ -325,6 +329,12 @@ class FigurePartsProgress extends StatelessWidget {
                   icon: const Icon(Icons.refresh),
                   label: Text(l10n.aiScanRetry),
                 ),
+              ...aiScanUnsuitableActions(context, failure,
+                  prefix: 'findParts',
+                  index: index,
+                  figureName: item.figure.name,
+                  busy: run.running,
+                  onShowAnyway: () => run.showAnyway(index)),
               if (aiScanFailureNeedsSettings(failure))
                 TextButton.icon(
                   key: ValueKey('findPartsSettings-$index'),

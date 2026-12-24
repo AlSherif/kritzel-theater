@@ -373,6 +373,13 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
         title: Text(l10n.storyReviewTitle),
         actions: [
           ScreenHint(id: 'storyReview', text: l10n.hintStoryReview),
+          IconButton(
+            key: const ValueKey('reviewReport'),
+            tooltip: l10n.reportThis,
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            icon: const Icon(Icons.flag_outlined),
+            onPressed: () => reportStory(context, story),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: FilledButton.tonalIcon(

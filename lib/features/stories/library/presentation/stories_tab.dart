@@ -17,6 +17,7 @@ import '../domain/story_library.dart';
 import '../domain/story_versions.dart';
 import 'story_audience_chip.dart';
 import 'story_editing.dart';
+import 'report_story.dart';
 import 'story_providers.dart';
 import 'story_stage.dart';
 
@@ -143,6 +144,17 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
   }
 
   /// Does [action] for [story] (from its card or the versions sheet).
+  /// "Report this" for [story] (plan language-check): read whole, then the report's gate.
+  Future<void> _report(StorySummary story) async {
+    try {
+      final full = await _library.story(story.id);
+      if (full == null || !mounted) return;
+      await reportStory(context, full);
+    } on Object {
+      // Can't be read now: nothing to report.
+    }
+  }
+
   Future<void> _act(StorySummary story, _VersionAction action) async {
     switch (action) {
       case _VersionAction.open:
@@ -320,6 +332,7 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
                 onTranslate: widget.onTranslate != null && story.problem == null
                     ? () => _act(story, _VersionAction.translate)
                     : null,
+                onReport: story.problem == null ? () => _report(story) : null,
               );
             },
           ),
@@ -341,11 +354,15 @@ class _StoryCard extends StatelessWidget {
       this.onEdit,
       this.onMakeNewFrom,
       this.onTranslate,
+      this.onReport,
       this.version,
       this.languages,
       this.onVersions});
 
   final StorySummary story;
+
+  /// "Report this" (plan language-check).
+  final VoidCallback? onReport;
   final VoidCallback onOpen;
   final VoidCallback onDelete;
   final VoidCallback? onEdit;
@@ -512,12 +529,15 @@ class _StoryCard extends StatelessWidget {
                     icon: const Icon(Icons.edit_note),
                     onPressed: onEdit,
                   ),
-                if (onMakeNewFrom != null || onTranslate != null)
+                if (onMakeNewFrom != null ||
+                    onTranslate != null ||
+                    onReport != null)
                   _StoryMenu(
                       id: id,
                       language: story.language,
                       onMakeNewFrom: onMakeNewFrom,
-                      onTranslate: onTranslate),
+                      onTranslate: onTranslate,
+                      onReport: onReport),
                 IconButton(
                   key: ValueKey('deleteStory-$id'),
                   constraints:
@@ -605,18 +625,21 @@ String _translateLabel(AppLocalizations l10n, String language) =>
         ? l10n.translateIntoGerman
         : l10n.translateIntoEnglish;
 
-/// A story's menu (key `storyMenu-<id>`): "Make a new story from this" and "Translate into …".
+/// A story's menu (key `storyMenu-<id>`): "Make a new story from this", "Translate into …" and
+/// "Report this" (plan language-check).
 class _StoryMenu extends StatelessWidget {
   const _StoryMenu(
       {required this.id,
       required this.language,
       this.onMakeNewFrom,
-      this.onTranslate});
+      this.onTranslate,
+      this.onReport});
 
   final String id;
   final String language;
   final VoidCallback? onMakeNewFrom;
   final VoidCallback? onTranslate;
+  final VoidCallback? onReport;
 
   @override
   Widget build(BuildContext context) {
@@ -648,6 +671,17 @@ class _StoryMenu extends StatelessWidget {
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.translate),
               title: Text(_translateLabel(l10n, language)),
+            ),
+          ),
+        if (onReport case final report?)
+          PopupMenuItem(
+            key: ValueKey('reportStory-$id'),
+            value: report,
+            height: 56,
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.flag_outlined),
+              title: Text(l10n.reportThis),
             ),
           ),
       ],

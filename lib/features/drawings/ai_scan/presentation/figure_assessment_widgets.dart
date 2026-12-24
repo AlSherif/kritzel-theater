@@ -7,7 +7,8 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../library/library.dart';
 import '../domain/drawing_analyzer.dart';
 import '../domain/reassess_figure_use_case.dart';
-import 'ai_scan_widgets.dart' show aiScanFailureNeedsSettings, openAiSettings;
+import 'ai_scan_widgets.dart'
+    show aiScanFailureNeedsSettings, aiScanUnsuitableActions, openAiSettings;
 import 'figure_assessment_run.dart';
 import 'figure_parts_widgets.dart' show partsFailureMessage;
 
@@ -262,6 +263,12 @@ class FigureAssessmentProgress extends StatelessWidget {
                   icon: const Icon(Icons.refresh),
                   label: Text(l10n.aiScanRetry),
                 ),
+              ...aiScanUnsuitableActions(context, failure,
+                  prefix: 'askAgain',
+                  index: index,
+                  figureName: item.figure.name,
+                  busy: run.running,
+                  onShowAnyway: () => run.showAnyway(index)),
               if (aiScanFailureNeedsSettings(failure))
                 TextButton.icon(
                   key: ValueKey('askAgainSettings-$index'),
