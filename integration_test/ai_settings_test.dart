@@ -215,7 +215,8 @@ void main() {
       expect(find.byKey(const ValueKey('aiModel-qwen/qwen3-vl-8b-instruct')),
           findsNothing);
       await binding.takeScreenshot('ai-settings-unmeasured-free-$language');
-      await tester.pageBack();
+      // `pageBack` looks for the tooltip 'Back', which reads 'Zurück' in German.
+      await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
 
       // Withdraw the consent: the key stays, nothing can be sent. The button shows once the
