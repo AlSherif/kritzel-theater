@@ -185,6 +185,7 @@ void main() {
           'clear day',
           () =>
               stage.sceneIndex == 0 &&
+              stage.activity == StageActivity.idle &&
               game.figures.isNotEmpty &&
               game.shadows.shadows.length >= game.figures.length, () async {
         report('$leg: corner sun ${stage.lighting.cornerSun}; ${cast()}');
