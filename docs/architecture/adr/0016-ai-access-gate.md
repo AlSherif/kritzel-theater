@@ -175,4 +175,23 @@ when an account exists.
   follow the fixed rules, cleaned, framed and cut to 1,000 code points, with the line that they only add to the rules.
   `AiResult` says which audience a result was written under and whether extra rules were in force; `stories` records
   both on the story ([ADR-0022](0022-story-script-format-v2.md), amendment of 2026-12-24).
-- A check of the answer's words is still to come (plan language-check, in `safety`).
+- A check of the answer's words is still to come (plan language-check, in `safety`; done, see the next amendment).
+
+## Amendment: the language check (2026-12-24, plan [language-check](../../plans/m5-easy-ai-access-content-safety-3-language-check.md))
+- **One word check, in the gate.** `safety` gets `WordCheck` with hand-written German and English lists
+  (`assets/ai_access/word_lists/`, AGPL, no outside list), an allow list of false friends and the words a parent marked
+  as fine on the device; `safety` now has `data/` and `presentation/` layers for their stores and providers (still the
+  bottom part). Mild words block for `child`, strong ones for `child` and `teen`, nothing for `adult`.
+- **Before anything else.** `PolicyGateway.complete` checks the outgoing package first, before consent, key and limits:
+  the texts each consumer labels with their place (`AiRequest.outgoingText`, `AiTextOrigin` with an open kind and
+  ref), the extra rules, and the whole payload as a backstop. A hit is `AiUnsuitableInput(findings)`: nothing is sent.
+  Each consumer turns the findings into its own failure and offers a fix that opens the screen that already edits the
+  place (CLAUDE.md, "Reuse screens and flows"); `stories` reaches the editor through `StoryEditing.edit(..., at:)` (a
+  compatible extension) and `drawings` exports `openFigure`.
+- **Every answer.** A hit gets one word retry; a retry still with words is `AiUnsuitableContent` with the answer kept, so
+  a parent may still see it behind the parent gate ("Show anyway") and nothing paid for is dropped. With the retry a
+  request sends at most three times (the writer's one tap at most four); `estimate` counts the retry.
+- **Report this.** `reportAiOutput` opens a mail draft to the project's address, the text only when a parent includes
+  it (the app stores' rules for AI-generated content). No server, no account.
+- The check of the answer's words the last amendment left open is done; the measured false
+  hits are in [the evaluation](../../evaluations/language-check.md).

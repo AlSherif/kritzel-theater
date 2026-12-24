@@ -18,7 +18,7 @@ the meaning of results stay with the adapters in `drawings` and `stories`
 limits, the kid-safe preamble and the structural output check too (plan
 [parent-consent](../plans/m3-stable-base-ai-access-4-parent-consent.md)). The first consumer is `drawings`' AI scan
 ([ADR-0017](../architecture/adr/0017-ai-scan.md), batch "AI scan"; on screen since plan
-[ai-scan](../plans/m3-ai-scan-3-ai-scan.md): at the end of a scan and from an image's menu); a check of the answer's words (offensive or scary content) is an M5 task. Since plan
+[ai-scan](../plans/m3-ai-scan-3-ai-scan.md): at the end of a scan and from an image's menu); a check of the words (plan language-check, below) runs since M5. Since plan
 [provider-port](../plans/m5-easy-ai-access-content-safety-1-provider-port.md) the module has two parts (below), the
 provider is a port with definitions as data, the gateway runs every consumer's answer check with one repair (the
 architecture review's D3 and E4), a busy free model has its own message, and the model picker offers only measured
@@ -26,13 +26,18 @@ models unless a parent switches on the unmeasured free ones. Since plan
 [audience-setting](../plans/m5-easy-ai-access-content-safety-2-audience-setting.md) a third part, `safety`, holds the
 audiences and their preambles: a parent picks whom the stories are for ("Who are the stories for?": young children,
 older children and teens, grown-ups) and may add wishes of their own; every request goes out under the preamble of
-the audience chosen at that moment, and its result says which (`AiResult.audience`, `hasExtraRules`).
+the audience chosen at that moment, and its result says which (`AiResult.audience`, `hasExtraRules`). Since plan
+[language-check](../plans/m5-easy-ai-access-content-safety-3-language-check.md) `safety` also holds the **language
+check**: German and English word lists (`assets/ai_access/word_lists/`) that the gateway runs over what leaves the
+device and over every answer, for young children and teens.
 
 **Owns data:** the key (`flutter_secure_storage`, the entry the chosen definition names: today
 `ai_access.openrouter_key`); the provider definitions (`assets/ai_access/providers.json`, below) and the chosen one
 (`shared_preferences`, `ai_access.provider`; unset: `openrouter-own`); the parent's model per slot
 (`shared_preferences`, `ai_access.model.<slot>`), the audience setting (`shared_preferences`, `ai_access.audience`,
-unset: `child`; the family's extra rules `ai_access.audience.extraRules`, at most 1,000 code points, unset when blank)
+unset: `child`; the family's extra rules `ai_access.audience.extraRules`, at most 1,000 code points, unset when blank),
+the words a parent marked as fine on this device (`ai_access.fineWords`, a list, each at most 60 characters; plan
+language-check), the word lists (`assets/ai_access/word_lists/de.txt`, `en.txt`, `allow.txt`: hand-written, AGPL)
 and the switch for the unmeasured free models
 (`ai_access.showUnmeasuredFree`, off unless set); the consent (`shared_preferences`, `ai_access.consent.version`,
 `.givenAt`, `.provider`: the definition's id; a consent stored with OpenRouter's base URL before plan provider-port
@@ -160,7 +165,8 @@ kind (the own endpoint, Kritzel AI in plan 6) is a definition away.
 - No AI request without the parent's current consent (today's `consentVersion`, given for the provider's base URL):
   the check runs before any key is read or byte is sent. The parent's own settings may talk to OpenRouter before
   consent: the key check and the public model list, without kids' data.
-- The gateway's order for `complete`: consent (`AiNoConsent`) → key (`AiNotConnected`) → limits (`ArgumentError`, a
+- The gateway's order for `complete`: the language check of the outgoing package (`AiUnsuitableInput`, nothing sent;
+  below) → consent (`AiNoConsent`) → key (`AiNotConnected`) → limits (`ArgumentError`, a
   consumer bug: at most 4 images of at most 2 MB each, at most 22,000 characters of instructions and text parts; 20,000 until plan effects-round-2) →
   the slot's model, which must be `SlotRequirements.sendable` (images where needed, a structured or JSON answer) and be no `:free` model where the definition allows none
   (`AiModelUnsupported`, nothing sent) → the output mode from the provider's model list (kept 30 minutes): a strict
@@ -173,7 +179,8 @@ kind (the own endpoint, Kritzel AI in plan 6) is a definition away.
   aloud broken off, owner 2026-12-15). The limits come with the request (`AiRequest.fieldLimits`: answer field → the
   longest text the consumer stores, in Unicode code points, the unit the stores cut by; a list's strings count for
   the list's field); a field without one may hold `defaultFieldLimit`, 4,000 (architecture review A3, ADR-0016's last
-  amendment). `estimate` counts the preamble too.
+  amendment). `estimate` counts the preamble too, and the word retry as a third full send when the audience is
+  checked.
 - The one send-check-repair loop (plan provider-port, D3 and E4): for a request with a `check`, an answer over the
   output check or with a problem from the check gets **one** repair send (the consumer's `repair`, or the first
   request with "Your answer", the problems and "Answer again"); an answer the gateway couldn't read gets the same
@@ -182,9 +189,40 @@ kind (the own endpoint, Kritzel AI in plan 6) is a definition away.
   answer over the output check keeps the checked first answer, the repair's in `otherAnswer`); a failed repair send
   rethrows its failure with the first answer, the sends and their cost. An unreadable first answer uses the one extra
   send for the same request, so a resent answer that breaks a rule gets no further repair (at most two sends per
-  request, as the plan decided; the old writer allowed three). The cost gate
+  request, as the plan decided; the old writer allowed three; the language check's word retry adds a third). The cost gate
   and today's spend count every send. The writer's and the translator's own loops are gone; only the writer's domain
   repair (own lines lost) is its own extra send.
+- The language check (`safety` and the gateway, plan language-check; ADR-0016's amendment of 2026-12-24):
+  - `WordCheck` (`safety/domain/word_check.dart`): whole words and `*` stems of the German and English lists, both run
+    over every text (the gateway doesn't know a text's language); a fold for case, accents, umlauts (ä → a), ß,
+    ligatures and full-width forms, zero-width marks dropped; letters spaced out ("A r s c h") joined; digits for
+    letters inside a word ("sch31ß"). Levels: `mild` blocks for young children, `strong` for young children and teens,
+    nothing is checked for grown-ups; an unknown audience counts as young children. The allow list's false friends
+    ("Barsch", "Haarschopf", "Tischlampe") and a parent's fine words cover only the letters they contain.
+  - The input: every consumer labels each text of the family's it sends (`AiRequest.outgoingText`: `AiTextPart` with
+    an `AiTextOrigin`, an open `kind` and `ref` the consumer names, e.g. `figureName:<id>`, `storyLine:s1.t3`); the
+    gateway checks the labelled parts, the extra rules (`extraRules`) and, as a backstop, the whole payload
+    (`unlabelled`, only for a word no labelled part holds). A hit throws `AiUnsuitableInput(findings)` before consent,
+    key or limits: nothing is sent or paid. The app's own fixed texts pass for children
+    (`test/architecture/language_check_instructions_test.dart`), every consumer's labels are pinned
+    (`language_check_labels_test.dart`).
+  - The answer: every string of the answer is checked; a hit gets **one** word retry (the request again with a last
+    part naming the words; the answer isn't sent back); a clean retry is returned (the flagged first answer kept in
+    `AiResult.flaggedAnswer`), a retry that still holds words throws `AiUnsuitableContent(words, result)` with the
+    answer kept (paid for, never dropped); a retry beyond the limits, failed, unreadable or blocked keeps the first
+    answer. Lists that can't load mean no word check (the preamble still applies).
+  - The screens (`settings/presentation/unsuitable_dialogs.dart`, exported): `resolveUnsuitableInput` shows "This can't
+    be sent for …" with a row per place, its words, the consumer's fixes (each opens the screen that already edits
+    that place) and, behind the parent gate, "‘…’ is fine" (into the device's list; "Try again" once every word is);
+    the extra rules' fix opens the AI settings behind the gate. No "send anyway". `confirmShowAnyway` is the gate before
+    a consumer shows a kept flagged answer ("Show anyway"); `resolveUnsuitable` the dialog for it. The AI settings list
+    the fine words (`FineWordsCard`) to remove them.
+  - "Report this" (`gateway/presentation/report_ai_output.dart`, Apple 1.2 and Google's AI-generated content policy):
+    the parent gate, then "Include the text" (off) and a mail draft (`url_launcher`, `mailto:hello@kritzeltheater.app`)
+    with the app version, slot, model, date and audience, and the text only when ticked; never a picture, nothing is
+    sent until the family sends the mail. Offered by the story review, the Stories tab's card menu and the AI results.
+  - Measured (`docs/evaluations/language-check.md`): 0 false hits on 3,287 stored answer and story files after four
+    allow-list entries; the live check's four teen stories were clean.
 - The preambles (`safety`, plan audience-setting, Decision 2), in English like every instruction, each with the same
   fixed rules (describe only what is drawn, no personal data, never identify real people, the answer's format):
   - `child`, the kid-safe preamble (owner, 2026-12-15), unchanged: friendly, simple words; gentle and suitable for
@@ -240,19 +278,20 @@ Three enforced parts (plan [provider-port](../plans/m5-easy-ai-access-content-sa
 `safety`, plan [audience-setting](../plans/m5-easy-ai-access-content-safety-2-audience-setting.md); checked by
 `scripts/check_boundaries.py` along `parts.ai_access` in `architecture-rules.json`), each a folder with its own layers
 and an entry `<part>/<part>.dart`; other modules still use only `ai_access.dart`. Later plans of the batch "Easy AI
-access & content safety" add the word check to `safety`, and `kritzel_ai` (→ `gateway`) and `purchases`.
+access & content safety" add `kritzel_ai` (→ `gateway`) and `purchases`; plan language-check gave `safety` its word
+check, with `data/` (the lists' and fine words' stores) and `presentation/` (their providers).
 
 ```mermaid
 %% arch:level-2 ai_access
 flowchart LR
   subgraph ai_access_["ai_access (level-1 block; public entry ai_access.dart)"]
-    safety["safety (pure domain)<br/>AiAudience, AudienceRules, the preambles, AudienceSetting"]
-    gateway["gateway<br/>AiGateway, PolicyGateway, AiRequest, AiResult, AiFailure, consent, cost gate,<br/>provider port and definitions, OpenAiCompatibleProvider, connection, ensureAiSend, AiSendNotice,<br/>the audience setting's store"]
-    settings["settings<br/>AiSettingsScreen, model picker, the unmeasured free models' switch, Who are the stories for?"]
+    safety["safety<br/>AiAudience, AudienceRules, the preambles, AudienceSetting,<br/>WordCheck, the word lists, fine words"]
+    gateway["gateway<br/>AiGateway, PolicyGateway, AiRequest, AiResult, AiFailure, consent, cost gate,<br/>provider port and definitions, OpenAiCompatibleProvider, connection, ensureAiSend, AiSendNotice,<br/>the audience setting's store, the language check's run, Report this"]
+    settings["settings<br/>AiSettingsScreen, model picker, the unmeasured free models' switch, Who are the stories for?,<br/>the language check's dialogs, fine words"]
   end
-  gateway -- "the audience's preamble" --> safety
+  gateway -- "the audience's preamble, the word check" --> safety
   settings -- "connection, consent, cost gate, models, slots, audience setting" --> gateway
-  settings -- "audiences, extra rules' limit" --> safety
+  settings -- "audiences, extra rules' limit, fine words" --> safety
 ```
 
 **Internal layout:** `gateway/domain/` request, result, failure, problem and estimate types, the provider
@@ -262,9 +301,11 @@ consent, model settings and provider; `gateway/data/` the hand-written `OpenAiCo
 completions, `GET /key`, `GET /models`, `POST /auth/keys`), `ProviderSettings` and `ChosenProvider`, `PkceLogin`,
 `SecureKeyStore`, `ModelSettings`, `ConsentStore`, `AudiencePrefs` (the audience setting's store);
 `gateway/presentation/` the consent dialog, `ensureAiConsent`, `AiSendNotice`, the problem messages and the providers
-(`currentAudienceProvider` among them); `safety/domain/` `AiAudience`, `AudienceRules`, `AudienceSetting` and the
-preambles; `settings/presentation/` the settings screen, the model picker, the free models' switch and the audience
-card. Contract tests run the adapter against recorded responses in
+(`currentAudienceProvider` among them), `reportAiOutput`, and `MailDrafts` in `gateway/data/`; `safety/domain/`
+`AiAudience`, `AudienceRules`, `AudienceSetting`, the preambles, `WordCheck` and its ports (`WordListSource`,
+`FineWords`); `safety/data/` `AssetWordLists` and `FineWordsPrefs`; `safety/presentation/` their providers;
+`settings/presentation/` the settings screen, the model picker, the free models' switch, the audience card, the fine
+words' card and the language check's dialogs. Contract tests run the adapter against recorded responses in
 `test/fixtures/openrouter/` (written from OpenRouter's API reference, no keys or prompts).
 
 Level 1 and the dependency rules: [architecture §5](../architecture/architecture.md#5-building-block-view).

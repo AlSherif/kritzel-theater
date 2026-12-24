@@ -16,7 +16,8 @@ import '../domain/sent_texts.dart';
 /// `data_collection: deny`; only the story's texts are sent. The translator passes its check (an
 /// id missing, a text too long) and its repair request; the gateway's one loop (plan
 /// provider-port, D3) sends at most one repair, or the request once more when the answer is cut
-/// off or unreadable: at most two sends per tap, which the gateway's estimate counts. A story
+/// off or unreadable, and the language check's one word retry (plan language-check): at most three
+/// sends per tap, which the gateway's estimate counts. A story
 /// too long for one request is refused before anything is sent.
 final class OpenRouterStoryTranslator implements StoryTranslator {
   OpenRouterStoryTranslator(this._gateway);

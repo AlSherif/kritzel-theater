@@ -26,8 +26,9 @@ import 'llm/story_llm_mapping.dart';
 /// gateway sends at most one repair, or the request once more when the answer is cut off or
 /// unreadable, and keeps an answer with only hints when the repair can't be sent, fails or comes
 /// back worse. On top the writer keeps its own domain repair: one send when the family's own
-/// lines are lost (taken only when it breaks no rule). At most three sends per tap, which
-/// [estimateCostUsd] covers (review B7). After the rounds an unknown look id is kept (it plays as
+/// lines are lost (taken only when it breaks no rule). With the language check's word retry
+/// (plan language-check) at most four sends per tap, which [estimateCostUsd] covers (review B7;
+/// the gateway's estimate counts the word retry). After the rounds an unknown look id is kept (it plays as
 /// its axis's neutral look) and counted in the story's needs, like a staging hint left.
 final class OpenRouterScriptAuthor implements ScriptAuthor {
   OpenRouterScriptAuthor(this._gateway);

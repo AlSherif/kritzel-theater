@@ -384,6 +384,20 @@ review while the translation's port, use case, format and adapter stay in `writi
 `MakerProblem`, so the widgets move with the controller's problems. `one_tap` sits above both. The names stay as they
 were (`writing_widgets.dart`, `WritingProblemCard`, `writingColumn`, …).
 
+**Language check (plan [language-check](../plans/m5-easy-ai-access-content-safety-3-language-check.md)):** the writer
+and the translator (`writing`) label every family text they send (`SentTextKind`: `prompt`, `ownLine` with its
+number, `figureName` and `stageSetName`/`stageSetDescription` with their ids, `storyLine` with the line's
+`LinePath`, `storyTitle`, `changeRequest`; the stage set description: `StageSetTextKind.figureName` by the figure's
+place) and map the gateway's check to their own failures (`AuthorUnsuitableRequest`/`Answer`,
+`TranslationUnsuitable…`, `StageSetAnalysisProblem.unsuitable`). The maker shows them as `MakerUnsuitableRequest`
+(no retry; "Show where": `writingPlaceOf` names each place and `WritingFixes` opens the screen that already edits it:
+the idea or an own line on the maker screen with the word selected, an own line removed, a figure's sheet through
+`drawings`' `openFigure`, a stage set's editor through `openStageSet`, a story line in the editor through
+`StoryEditing.edit(..., at:)`, the title or a change wish on the review) and `MakerUnsuitableAnswer` ("Show anyway"
+behind the parent gate keeps the answer with no new request: `StoryMakerController.keepFlagged`,
+`TranslateStory.keepFlagged`, `OneTapStory.keepFlagged`; one tap's "Show where" opens the idea in the story maker).
+The review has "Report this" (`reviewReport`).
+
 ### Make a story and the review
 Plan [prompt-screen](../plans/m4-story-writing-7-prompt-screen.md) (2026-12-20). One screen, four doors (Decision 1):
 the Stories tab, a stage set's sheet, picked figures on the Figures tab and a picture's actions on the Images tab
@@ -748,7 +762,9 @@ parent gate) or a screen (the editor's own confirmation) names the stories that 
 **Stories tab:** "Make a story" (also in the empty state), filter chips All, Drafts and (once there is one) Samples;
 cards with the first source picture (`DrawingThumbnail` of `drawings`, else paper), title, language, the marks as
 chips and the date, "Edit" (a readable story; opens the story editor through `StoryEditing`) and a menu
-(`storyMenu-<id>`) with "Make a new story from this" and "Translate into …". Under "All" a chain of versions (the
+(`storyMenu-<id>`) with "Make a new story from this", "Translate into …" and "Report this" (`reportStory-<id>`:
+`reportStory` in `library/presentation/report_story.dart`, the parent gate and a mail draft through `ai_access`, the
+story's texts only when included; plan language-check). Under "All" a chain of versions (the
 stories linked by `basedOn`, `storyChains` in `library/domain/story_versions.dart`, numbered from the chain's start)
 is one card: the newest version, a chip "Version n" that opens the versions sheet (every version with its number,
 language, date and marks and the card's actions), and "EN · DE" when the chain has both languages; "Drafts" and
@@ -1024,7 +1040,8 @@ screens open shows through ports that the theater implements and the app shell w
 ## Editing through the editor
 `stories` doesn't use `editor` (ADR-0023): the Stories tab's "Edit" (`editStory-<id>`) and the review's "Edit"
 (`reviewEdit`; the draft is stored already, the review shows it as edited when the editor closes) call
-`StoryEditing.edit(context, StoryId)` (part `library`, `storyEditingProvider`), which the app shell wires to the
+`StoryEditing.edit(context, StoryId, {LinePath? at})` (part `library`, `storyEditingProvider`; `at` opens that line,
+the language check's fix for a story line, plan language-check), which the app shell wires to the
 editor's `EditorStoryEditing` (`lib/app/editor_wiring.dart`, `editorOverrides()`, applied in `lib/main.dart`).
 Unwired, it throws `StateError('StoryEditing not wired')` (`UnwiredStoryEditing`). The editor loads and saves through
 `StoryLibrary`, edits with the script's pure operations ([Script (part)](#script-part)), shows a scene's screen as
