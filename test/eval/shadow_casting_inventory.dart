@@ -71,10 +71,8 @@ List<StoryScript> storyScriptsIn(String dir) {
 StoryScript? _scriptOf(File file) {
   try {
     final story = decodeStory(jsonDecode(file.readAsStringSync()));
-    return switch (story.content) {
-      ScriptedStory(:final script) => script,
-      _ => null,
-    };
+    final content = story.content;
+    return content is ScriptedStory ? content.script : null;
   } on Object {
     return null;
   }
@@ -158,8 +156,9 @@ Map<String, int> countShadows(Iterable<StoryScript> scripts,
       }
       if (times.contains('moonlitNight')) signals.add(ShadowSignal.moon);
       final day = times.contains('day');
-      if (day && weathers.contains('sunny'))
+      if (day && weathers.contains('sunny')) {
         signals.add(ShadowSignal.sunnyWeather);
+      }
       if (day &&
           weathers
               .any((w) => (sunGlow[w] ?? 1) >= ShadowTuning.minCornerSunGlow)) {
@@ -216,8 +215,9 @@ Map<String, int> countShadows(Iterable<StoryScript> scripts,
             'day scenes without a real shadow (a drawn sun would give mild ones)');
       }
       final wish = scene.stageWish?.toLowerCase() ?? '';
-      if (wish.contains('shadow') || wish.contains('schatten'))
+      if (wish.contains('shadow') || wish.contains('schatten')) {
         count('shadow wishes');
+      }
     }
   }
   return Map.fromEntries(
