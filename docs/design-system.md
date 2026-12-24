@@ -1,0 +1,217 @@
+---
+type: Design system
+title: "Design system: themes, drawing media and audience presets"
+description: "The app's look as decided in design rounds 3 and 4 and the Flutter look check (owner, 2026-12-22 to 2026-12-24): three themes (Zeichenblock, Bilderbuch, Nachtmarker), four launch media painted by the app (finger paint, coloured pencil, graphite as line and shaded, neon), four audience presets that choose theme, medium, fonts and icon forms together, writing and icons that draw in with the medium's stroke, motion, sound, reduced motion and text scale rules, the components and the screens that use them, what carries over from the look check as code and what is rebuilt, and the usability findings the design solves. Built by the batch 'Themes & design'; status: specified, not built."
+tags: [design, themes, media, presets, audience, fonts, icons, motion, sound, accessibility, components, m5]
+status: draft
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-24T20:00:00Z }
+---
+
+# Design system: themes, drawing media and audience presets
+
+**Status:** specified 2026-12-24, not built. The batch "Themes & design" builds it
+([plans](plans/index.md), `m5-themes-design-*`, 11 plans); the module that owns it is `themes`
+([ADR-0031](architecture/adr/0031-themes-module.md), proposed). When a plan changes a value here, it updates this page.
+
+**Sources.** The owner's notes on design rounds 3 and 4, the answers to the look check and the answers after the
+iPhone run (2026-12-22 to 2026-12-24; recorded in [FIRST_DRAFT.md](../FIRST_DRAFT.md), "UI design, rounds 3 and 4").
+The canvases are private and the look check lives on a local branch that is never pushed, because both show cut-outs
+of real drawings. This page describes only what the app paints itself and made-up figures; it holds no picture.
+
+## 1. The three layers
+A **preset** is what a family chooses. It names a theme, a medium, two fonts and an icon form. Screens never choose
+a theme; they only ask for components.
+
+| Layer | What it decides | Launch set | Extending it |
+|---|---|---|---|
+| **Theme** | The ground, how surfaces and buttons are shaped, how screens change | Zeichenblock, Bilderbuch, Nachtmarker | a definition plus, for a new shape language, a renderer |
+| **Medium** | How a line, a fill and a written word are painted | finger paint, coloured pencil (filled), graphite (line only, shaded), neon | a definition for a known renderer; a new renderer is code |
+| **Preset** | Theme + medium + fonts + icon form + palette + pace, for an audience | little ones, kids, teens, grown-ups | a definition only |
+
+Rules (owner, 2026-12-22):
+- One theme for the whole app; no theme change per screen.
+- A medium change per screen only where a preset has more than one medium variant. Today that is the grown-ups'
+  graphite (line only, shaded).
+- All four presets can be chosen by a parent for anyone. No age is stored.
+- The parents' area behind the parent gate (settings) always shows the grown-ups' look with graphite as line only,
+  whatever look the family chose (the round-4 settings sketch: "this area always looks the same"; asked again with
+  the batch, question 5).
+- The look is not the AI audience. "Who are the stories for" is a separate, parent-gated setting of `ai_access`;
+  choosing a look never changes it (ADR-0031).
+
+## 2. Presets
+| | Little ones | Kids (default) | Teens and up | Grown-ups |
+|---|---|---|---|---|
+| Id | `little` | `kids` | `teens` | `grown` |
+| German name | Für die Kleinsten | Für Kinder | Für Große | Für Erwachsene |
+| Theme | Bilderbuch | Zeichenblock | Nachtmarker | Zeichenblock |
+| Medium | finger paint | coloured pencil, filled | neon | graphite: line only and shaded |
+| Reading font | Chewy | Schoolbell | Permanent Marker | Playpen Sans (fallback Coming Soon) |
+| Pen font (written text) | Hershey Sans 1-stroke | EMS Tech | EMS Osmotron | Relief SingleLine |
+| Icon form | round paint blobs, icon first | pencil drawings with a label | street-art marks with a written label | fine pencil sketches |
+| Home logo | owl, in paint | owl, in pencil | owl, in neon | easel with a drawing block ("for now") |
+| Ground | `#FFF9EC` | `#FBF8EF` | `#0D0D11` | `#F4F2EC` |
+| Ink (reading text) | `#33264D` | `#2B2433` | `#F2F2F7` | `#25252A` |
+| Palette | `#E8452C` `#F7B500` `#2F7FD1` `#3AA655` `#F27AA0` | `#D9432F` `#EE7D2B` `#2F7FD1` `#3F9B52` `#8A57B8` | `#39FFB0` `#FF3DF0` `#FFE14A` `#3FD0FF` | `#141418` |
+| Pen width (written text, at 1×) | 7.5 | 3.8 (two passes) | 3.2 | 2.8 |
+| Icon pace, first visit | 150 px/s | 140 px/s | 110 px/s | 130 px/s |
+| Motion character | flaps, tabs, page turn; slow | rip, lay down, tear in | flicker, slow draw-in | short and plain |
+
+- The grown-ups' graphite has four settings: line only, shaded, alternating by content (line on working screens,
+  shaded where a picture is the point: home, library covers, the theater frame) and alternating at random (one draw
+  per visit to a screen, the same for everything on it). **Default: random** (owner, 2026-12-23: "I prefer random").
+- No two presets share a font (owner, round 4).
+- Build order: kids, teens, little ones, grown-ups. Every component is finished for the kids' preset first.
+
+## 3. Themes
+| | Zeichenblock | Bilderbuch | Nachtmarker |
+|---|---|---|---|
+| Idea | a drawing block: torn paper strips lie on the sheet | a picture book: pages, flaps and tabs | marker and neon on a dark wall |
+| Ground | paper with a fine tooth | thicker, warmer page | near black, no texture |
+| Primary action | a torn paper strip, label on two lines | a tab that slides out of the page edge | written neon label, **no box** |
+| Secondary action | a smaller strip or a drawn icon with a label | a flap | a drawn mark |
+| Screen change | the sheet is torn off or laid down | a page turn, only from a tab or the page corner | a short flicker, then the new screen draws in |
+| A figure outside the theater | soft shadow; a white rim is optional | soft shadow; rim optional | **sticker edge**: a rounded white rim of about 3 % of the figure's height |
+| Sheets and dialogs | a sheet of paper laid on top | a fold-out page | a dark panel with a neon line at the top |
+
+No button has an outline rule: a button is a piece of paper, a tab, or just written and drawn. Touch targets stay at
+least 48 × 48 points, and 64 points high for primary actions.
+
+## 4. Media
+Every medium is painted by the app's own painter from seeded random numbers; nothing is a picture file. The same
+seed gives the same picture, so a golden test is stable. Media must look real: no hatch lines, no visible repeats.
+
+| Medium | How it is built | Decided details |
+|---|---|---|
+| Finger paint | thick, opaque, round strokes with a darker rim of pushed paint and round ends | accepted as on the round-4 board; large fills may look ropey, accepted |
+| Coloured pencil, filled | a fill in two passes through the paper's tooth | icons get an outline in the fill's own colour, pressed harder; loose lines are blue; nothing above about 96 points has an outline; never black lines |
+| Graphite, line only | the same shapes with the fill left out | written text pressed harder: `#141418`, 2.8 points |
+| Graphite, shaded | lines plus soft shading through the tooth | |
+| Neon | a bright core with a glow made of three wider strokes (no blur filter: as soft, and faster) | "basically perfect", kept |
+
+- **Grain is sized in screen points**, not device pixels, so it looks the same at pixel ratios 2, 2.6 and 3.
+- Waiting for later, each as a definition with its own check (owner's notes kept in the round-4 "later" list):
+  watercolour (wet-on-wet, controlled washes), chalk, oil, acrylic, wax crayon, coloured pencil as lines only.
+
+## 5. Type
+- **Reading text** (body, lists, settings, captions) uses the preset's reading font as a normal font.
+- **Written text** (screen headings, button labels, the app's name) is drawn stroke by stroke from the preset's pen
+  font, which is stored as stroke data, in the preset's medium.
+- The dots of ä ö ü i are a short dab of the pen (the fonts' own dots vanish at phone size). A written text's box is
+  measured from its strokes, so capital umlauts are not cut.
+- Gaps to close in the batch: no pen font has the capital ẞ (ß is written), three of four lack „ “ (straight quotes
+  are written), and Permanent Marker has capitals only, so ß reads SS.
+- Button labels may take two lines at full size; they are never squeezed onto one.
+- Text scale up to 2.0: reading text doubles; written text grows to what its place allows and wraps; nothing is cut
+  or overlaps.
+
+## 6. Motion
+| Rule | Value |
+|---|---|
+| Writing speed, first visit | 220 px/s; no heading longer than 5 s, pen lifts and travel included (longer text writes faster) |
+| Writing speed, later visits | 440 px/s; at most 2.5 s |
+| Icons, first visit | the preset's pace; at most 3 s an icon, 5 s a logo; they overlap so a screen is done in a few seconds |
+| Icons, later visits | twice as fast; at most 1.5 s an icon, 2 s a logo |
+| "First visit" | the first time a screen is shown since the app started, per screen; nothing is remembered across starts |
+| Coming back to a screen | headings and icons draw in again at the later pace |
+| The pen tip | shown only where drawing is the event: the logo at app start and the first heading after the first start |
+| Touch | a button can be tapped while it is still being drawn |
+| Reduced motion | everything is simply there: no drawing in, no rip, no page turn, no flicker. It follows the device's setting, and the app's own switch "Less motion" turns it on as well |
+
+## 7. Sound
+On by default, quiet, never obnoxious (owner, round 3). One short sound per kind of event: a pencil stroke while a
+heading is written, a paper rip, a page turn, a tab sliding, a soft marker squeak, a finger-paint dab, a plain tap.
+- They follow the device's mute switch and the app's switch "Sounds".
+- They never play over a spoken hint, a recording, dictation or a show: the app's one sound focus decides.
+- Their level is well below speech. The files are generated by a script in the repository or are CC0 recordings
+  whose source is recorded; nothing else.
+
+## 8. Accessibility
+- A written heading is one heading for the screen reader with its text, announced once; its strokes are hidden.
+  A drawn button is one button with its label.
+- Contrast: reading text at least 4.5 : 1 on its ground, written labels and icons at least 3 : 1. Neon colours are
+  used for strokes on the dark ground only, never as text on a light ground.
+- Reduced motion and text scale as above. Colour never carries meaning alone.
+
+## 9. Components
+All live in `themes`; a screen takes them from the module's entry and passes its own texts and callbacks.
+
+| Component | What it is | Used by |
+|---|---|---|
+| `KritzelThemeScope` | the chosen preset for the widget tree, and a Material `ThemeData` built from it (colours, reading font, shapes of fields, sheets and dialogs) | the app shell, once |
+| `ParentAreaScope` | the fixed look of the area behind the parent gate | the settings hub and its pages |
+| `PaperGround` | the theme's ground behind a screen | every screen |
+| `ScreenHeading` | a screen's written title, with the back mark | every screen with a title |
+| `WrittenText` | a short written text in the medium | headings, button labels, the app's name |
+| `DrawnIcon` | an icon by id in the preset's form and medium. The icons a family sees most (home, the library's tabs and doors, the scan's steps, "Create a story", the theater's controls) have four forms; the rest have one common form drawn in the preset's medium; an unknown id shows a plain glyph | every icon in the app |
+| `DrawnLogo` | the preset's logo | home, first start, about |
+| `KritzelButton` | the theme's primary and secondary action (strip, tab or neon label), label on up to two lines | every primary and secondary action |
+| `DrawnTile` | an icon or picture with a label, for grids and choosers | home, "Create a story", choosers, library tabs' doors |
+| `CutOutFrame` | a figure with the theme's shadow or sticker edge | library grids, choosers, home decoration |
+| `PaperSheet`, `PaperDialog` | the theme's sheet and dialog surfaces with their actions in one row or one column, never mixed | every sheet and dialog |
+| `DrawnTabs` | the library's tabs as paper tabs, book tabs or neon words | the library |
+| `ThemedRoute` | the theme's screen change, honouring reduced motion | navigation in the app shell and the modules |
+| `VisitPace` | says whether a screen is on its first visit, and gives the grown-ups' graphite variant for it | every screen, through `ScreenHeading` |
+
+## 10. Screens
+| Group | Screens and surfaces | Plan |
+|---|---|---|
+| Home and library | home, the library with its five tabs and their grids, cards and doors; the shared widgets in `lib/core/widgets` | 6 |
+| Scan | scan, paper crop, review, find parts, their sheets and hints | 7 |
+| Stories | "Create a story", one tap, "Make a story", story review, translation, stage set editor, stage set from an image, the way sheet, "What the AI asked for" | 8 |
+| Editor | the story editor, its record sheet and add-scene dialog | 8 |
+| Settings | the settings hub, the look, sound and speech, AI settings and the model picker, stage settings, the parent gate, licences | 9 |
+| Theater | the frame around the stage, its controls, captions in the preset's reading font, "Try on stage" | 9 |
+
+The stage itself (figures, sets, effects) is not themed: a story looks the same in every preset.
+
+## 11. From the look check
+The look check (`tool/look_check_main.dart` on the local branch `spike/look-check`, about 6,200 lines) proved the
+look in Flutter on an iPhone, an iPad simulator and Android emulators, and ran at a steady 60 frames a second in
+every preset on an iPhone 12 Pro Max in a profile build (first visit and later visits; build p90 at most 2.4 ms,
+raster p90 at most 1.5 ms).
+
+| Carries over, reworked into `themes` | Rebuilt |
+|---|---|
+| the seeded random numbers, noise and paper tooth (`kz/base.dart`) | the string specs (`"icon|n=kids/play|s=46"`) become typed values and definition files |
+| the four media painters (`kz/media.dart`) | the global switches and the global cache become a scoped cache with a byte budget |
+| stroke fonts, text layout with pen lifts, the icon path format, drawing in at a pace (`kz/ops.dart`, `kz/kz.dart`) | drawing in adds only the new strokes to a kept picture per frame (the check repainted the growing picture) |
+| the icon and logo drawings (`kz/icons_data.dart`: the designer's own drawings), the easel logo | the presets as definition files instead of Dart constants |
+| the sticker edge (made once per figure from its outline, kept in memory; the stored cut-out is untouched) | every component in section 9 except the painted element itself |
+| the tests of writing time, reduced motion, text scale and what the screen reader hears | the themes' shape languages: strips and rips, page turns, flaps and tabs, the neon labels. They exist only in the browser prototypes |
+| the measuring page (`pages/perf_page.dart`), as the frame-time check | sounds: there are none yet |
+
+Never carried over: the local file with packed fonts and real cut-outs (`local/local_assets.g.dart`). The gallery and
+the tests use made-up figures from `test/fixtures/drawings/photos/`.
+
+## 12. Usability findings the design solves
+From the [usability review](evaluations/usability-review.md) and the
+[UI/UX exploration](evaluations/ui-exploration-story-spike.md):
+
+| Finding | Solved by | Plan |
+|---|---|---|
+| U7 scan corners: the up-arrow badge overlaps the instruction and is cut off after "Turn"; the title falls back to "Scan picture" | the instruction sits in the heading area as a paper note, the corner handles are drawn marks with their own hit area inside the picture, one `ScreenHeading` per step | 7 |
+| U8 the split badge looks like a button | indicators are drawn marks without a paper piece; only actions are strips, tabs or labels | 7 |
+| U12 the way sheet: no preview of the repeating strip, "Paper" preselected, "1 stage set long" unexplained | a drawn preview strip that repeats the tile, nothing preselected, the length shown as a picture | 8 |
+| U13 phone landscape: sheets show two items, the library's header and tabs take 60 % of the height, "Library" below the fold on home, the parent gate's "Cancel" touches the hold circle; the "saved" note covers "Library" | `PaperSheet` in landscape is a side panel with the full height; `DrawnTabs` move to the side rail in phone landscape; home in landscape puts the title left and the three strips right; notes appear at the top edge | 6, 9 |
+| U31 repeated main colour labels | colour swatches drawn in the medium, one per distinct colour, the name once | 6 |
+| U32 leave dialogs stack their buttons oddly on a phone | `PaperDialog`: actions in one row when they fit, else all in one column, the safe choice last | 6 |
+| U33 Find parts: a number badge sits on the neighbouring figure | badges anchor inside their figure's outline, with a lead line when it is too small | 7 |
+| U34 iPad portrait review: small canvas, large empty side panel | the review's tools become a bottom strip in portrait; the canvas takes the width | 7 |
+| U35 Android: the first system back only dismisses the full-screen hint | not a look question: checked again with the theater frame; fixed there if the frame's own back mark does not cover it | 9 |
+
+## 13. Fonts and other third-party material
+| Item | Use | Licence | Shipped as |
+|---|---|---|---|
+| Chewy, Schoolbell, Permanent Marker, Coming Soon | reading fonts | Apache-2.0 | font files |
+| Playpen Sans | reading font, grown-ups | OFL-1.1 | font file |
+| EMS Tech, EMS Osmotron, Relief SingleLine | pen fonts | OFL-1.1 | stroke data made from the fonts; the data stays under OFL-1.1 |
+| Hershey Sans 1-stroke | pen font, little ones | the Hershey fonts' terms: free use with a credit line | stroke data |
+| Icons and logos | | the project's own drawings | definition files |
+| Reference photos of real media (Wikimedia Commons CC0 and public domain; four Flickr photos CC BY 2.0) | measured only: stroke width, coverage, rim against middle | not embedded, not traced, not in the repository | nothing |
+
+- **OFL-1.1 is allowed for fonts** (owner, 2026-12-22: "yes"). It is a font licence: bundling is allowed, the fonts
+  are not sold on their own, and a changed font may not use a reserved font name.
+- Every font file and stroke file sits beside its licence text and credit; the app's licences page lists them; a test
+  fails when one is missing. `scripts/check_licenses.sh` covers Dart packages only, so this test is the guard.
+- No real child's drawing, and nothing made from one, is in the gallery, the golden files or this page.
