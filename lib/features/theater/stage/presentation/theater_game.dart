@@ -140,7 +140,8 @@ class TheaterGame extends FlameGame implements StagePort {
       mood: _mood,
       wait: wait,
       leave: (role, duration) => animate(
-          ExitStep(role, toward: StageDirection.up, duration: duration)));
+          ExitStep(role, toward: StageDirection.up, duration: duration)),
+      sceneSteps: () => _scene?.timeline ?? const []);
   late final LightingSteps _steps = _lighting.steps;
 
   /// The main colours of the scene drawings (ARGB), read once before the show; absent or null =

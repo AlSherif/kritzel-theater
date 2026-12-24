@@ -4,9 +4,18 @@ import 'dart:ui' as ui;
 
 import 'package:flame/components.dart';
 import 'package:kritzel_theater/features/stories/stories.dart'
-    show AmbientSource, LightTarget, RoleId, RoleTarget;
+    show
+        AmbientSource,
+        EnterStep,
+        LightTarget,
+        RoleId,
+        RoleTarget,
+        StageDirection,
+        TimelineStep,
+        TogetherStep;
 
 import '../../effects/effects.dart';
+import '../../effects/presentation/shadow_shapes.dart';
 import '../../effects/presentation/shadow_silhouette.dart';
 import '../domain/theater_images.dart' show SpriteView;
 import 'figure_component.dart';
@@ -43,6 +52,7 @@ class StageShadows extends PositionComponent {
     required this.lights,
     required this.castsNone,
     required this.placeOf,
+    required this.spriteOf,
   }) : super(
             size: Vector2(StageGeometry.width, StageGeometry.height),
             priority: -1) {
@@ -60,6 +70,16 @@ class StageShadows extends PositionComponent {
 
   /// Where a placed light is on the stage now (stage units); null when it isn't there.
   final ui.Rect? Function(LightTarget target) placeOf;
+
+  /// The decoded sprite of the figure a role plays with (a looming or passing silhouette of a
+  /// role off stage); null when it isn't loaded.
+  final ui.Image? Function(RoleId role) spriteOf;
+
+  /// The most looming shadows at once: a third ends the oldest.
+  static const maxLooming = 2;
+
+  final List<LoomingShadow> _looming = [];
+  final List<PassingShadow> _passing = [];
 
   bool reduceMotion = false;
 
@@ -100,10 +120,186 @@ class StageShadows extends PositionComponent {
     };
   }
 
-  /// A new scene: the asks end and every baked silhouette goes.
+  /// A new scene: the asks end, the looming and passing shadows go, and every baked
+  /// silhouette with them.
   void endScene() {
     _asks.clear();
+    for (final shadow in [..._looming, ..._passing]) {
+      switch (shadow) {
+        case LoomingShadow(:final silhouette) ||
+              PassingShadow(:final silhouette):
+          silhouette.dispose();
+      }
+      shadow.removeFromParent();
+    }
+    _looming.clear();
+    _passing.clear();
     _releaseAll();
+  }
+
+  // --- Looming and passing shadows (T5) -------------------------------------------------------
+
+  /// The silhouette of [role] (its figure's art on stage, else its sprite, else the
+  /// placeholder's shape) at [height] (stage units), with its drawn size; null for no role.
+  ({ShadowSilhouette silhouette, ui.Size size})? _roleSilhouette(RoleId? role,
+      {double height = StageGeometry.figureHeight}) {
+    if (role == null) return null;
+    if (figures()[role] case final figure? when figure.isMounted) {
+      return (
+        silhouette: ShadowSilhouette.ofArt(figure.artComponent, figure.artSize),
+        size: ui.Size(figure.currentWidth, figure.currentHeight),
+      );
+    }
+    final image = spriteOf(role);
+    if (image != null && image.height > 0) {
+      final size = ui.Size(height * image.width / image.height, height);
+      return (
+        silhouette: ShadowSilhouette.ofImage(
+            image,
+            ui.Rect.fromLTWH(
+                0, 0, image.width.toDouble(), image.height.toDouble()),
+            size),
+        size: size,
+      );
+    }
+    // The placeholder's silhouette: a rounded card.
+    final size = ui.Size(height * 0.6, height);
+    return (
+      silhouette: ShadowSilhouette.ofPath(
+          ui.Path()
+            ..addRRect(ui.RRect.fromRectAndRadius(
+                ui.Offset.zero & size, ui.Radius.circular(size.width * 0.3))),
+          size),
+      size: size,
+    );
+  }
+
+  static ({ShadowSilhouette silhouette, ui.Size size}) _shapeSilhouette(
+      String? shape) {
+    final known =
+        shape != null && passingShapes.contains(shape) ? shape : 'blob';
+    final size = shapeSize(known);
+    return (
+      silhouette: ShadowSilhouette.ofPath(shapePath(known), size),
+      size: size
+    );
+  }
+
+  /// The strongest placed light now (a looming shadow stands away from it); null for none.
+  CastLight? get _placedLight {
+    CastLight? best;
+    for (final light in _lights) {
+      if (light.kind == CastLightKind.sun || light.x.isNaN) continue;
+      if (best == null || light.strength > best.strength) best = light;
+    }
+    return best;
+  }
+
+  /// `shadow:looming`: [role]'s silhouette (or a [shape]) [size] times as big on the backdrop
+  /// behind it (off stage at [atX]/[atY], else on the side it enters from ([enterFrom]), else
+  /// in the middle), away from a placed light, at [alpha]. Returns its stop.
+  void Function() loom(RoleId? role,
+      {String? shape,
+      double size = ShadowTuning.loomBig,
+      double alpha = 0.45,
+      double? atX,
+      double? atY,
+      StageDirection? enterFrom}) {
+    final made =
+        (shape == null || shape == 'figure' ? _roleSilhouette(role) : null) ??
+            _shapeSilhouette(shape);
+    final offX = atX ??
+        switch (enterFrom) {
+          StageDirection.left => StageGeometry.width * 0.15,
+          StageDirection.right => StageGeometry.width * 0.85,
+          _ => null,
+        };
+    final shadow = LoomingShadow(
+      silhouette: made.silhouette,
+      alpha: alpha,
+      reduceMotion: reduceMotion,
+      at: () {
+        final figure = role == null ? null : figures()[role];
+        final caster = figure == null ? null : _casterOf(role!, figure);
+        final place = loomingOf(caster, _placedLight,
+            size: size,
+            atX: caster == null ? offX : null,
+            atY: caster == null ? (atY ?? StageGeometry.height * 0.85) : null);
+        return (
+          x: place.x + place.dx,
+          y: place.y,
+          width: made.size.width * size,
+          height: made.size.height * size,
+          mirror: (figure?.mirror ?? 1) < 0 ? -1 : 1,
+        );
+      },
+    );
+    _looming.add(shadow);
+    while (_looming.where((l) => !l.stopping).length > maxLooming) {
+      _looming.firstWhere((l) => !l.stopping).stop();
+    }
+    add(shadow);
+    return shadow.stop;
+  }
+
+  /// `shadow:passing`: [role]'s silhouette (or a [shape]: bird, wings, cloud, blob; anything
+  /// else a blob) sweeping across from the left ([fromLeft]) or the right at [height] (`high`,
+  /// `middle`, `low`) over [seconds], at [alpha].
+  void pass(RoleId? role,
+      {String? shape,
+      String? height,
+      bool fromLeft = true,
+      double seconds = 2.5,
+      double alpha = 0.45}) {
+    final known = shape != null && passingShapes.contains(shape);
+    final made =
+        (!known ? _roleSilhouette(role) : null) ?? _shapeSilhouette(shape);
+    final y = StageGeometry.height *
+        switch (height) {
+          'high' => 0.2,
+          'low' => 0.75,
+          _ => 0.45,
+        };
+    final shadow = PassingShadow(
+      silhouette: made.silhouette,
+      size: made.size,
+      y: y,
+      seconds: seconds,
+      alpha: alpha,
+      fromLeft: fromLeft,
+      flap: shape == 'bird' || shape == 'wings',
+      reduceMotion: reduceMotion,
+    );
+    _passing.add(shadow);
+    add(shadow);
+  }
+
+  /// The looming shadows shown now (not fading out).
+  List<LoomingShadow> get looming => [
+        for (final l in _looming)
+          if (!l.stopping && !l.isRemoved) l
+      ];
+
+  /// The passing shadows crossing now.
+  List<PassingShadow> get passing => [
+        for (final p in _passing)
+          if (!p.isRemoved) p
+      ];
+
+  /// The side [role] first enters from in [steps] (a looming shadow off stage stands there);
+  /// null when it doesn't enter.
+  static StageDirection? enterSideOf(RoleId role, List<TimelineStep> steps) {
+    for (final step in steps) {
+      switch (step) {
+        case EnterStep(role: final r, :final from) when r == role:
+          return from;
+        case TogetherStep(steps: final parts):
+          if (enterSideOf(role, parts) case final side?) return side;
+        default:
+          break;
+      }
+    }
+    return null;
   }
 
   /// The shadows drawn now, one per casting figure.
@@ -119,6 +315,8 @@ class StageShadows extends PositionComponent {
 
   @override
   void update(double dt) {
+    _looming.removeWhere((l) => l.isRemoved);
+    _passing.removeWhere((p) => p.isRemoved);
     final onStage = figures();
     // A figure that left (an exit, a transformation's old figure) releases its silhouettes.
     for (final held in [_soft, _hardOnes]) {

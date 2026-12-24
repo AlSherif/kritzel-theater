@@ -69,6 +69,7 @@ final class StageLighting {
       lights: castLights,
       castsNone: (role) => castsNoShadow(_lightWords[figureOf(role)]),
       placeOf: lights.boundsOf,
+      spriteOf: (role) => sprite(figureOf(role)),
     );
   }
 

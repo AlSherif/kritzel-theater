@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/effects/effects.dart'
     hide ParticleSource, ParticleSpec, WashBlend, WashMotion, WashRegion;
+import 'package:kritzel_theater/features/theater/effects/presentation/shadow_shapes.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/shadow_silhouette.dart';
 import 'package:kritzel_theater/features/theater/stage/domain/theater_images.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/stage_shadows.dart';
@@ -14,7 +15,7 @@ import 'package:kritzel_theater/features/theater/stage/presentation/theater_game
 
 import 'scene_looks_test.dart' show catalog;
 import 'stage_lights_test.dart' show LightImages;
-import 'theater_game_test.dart' show advance, pngBytes;
+import 'theater_game_test.dart' show Tracked, advance, pngBytes;
 
 /// The figures' cast shadows on the stage (plan shadows, T4): real ones from the low sun, a
 /// light effect from a point and a drawn lamp in the dark; mild ones by the corner sun and on
@@ -205,5 +206,92 @@ void main() {
     expect(held.every((x) => x.disposed), isTrue);
     s.onRemove();
     s.onRemove();
+  });
+
+  group('looming and passing (T5)', () {
+    const frog = RoleId('frog');
+
+    test(
+        'a looming shadow of a role off stage shows its sprite and ends with an end',
+        () async {
+      final scene = shadowScene('a', SceneLook(weather: const LookId('cloudy')),
+          timeline: const [
+            EnterStep(frog, StagePoint(0.5, 0.85), from: StageDirection.right)
+          ]);
+      final game = await stage([scene]);
+      await play(game, scene);
+      game.effect(
+          const StageEffectStep(EffectId('shadow:looming:huge'), target: frog));
+      await advance(game, const Duration(milliseconds: 1300));
+      final loom = game.shadows.looming.single;
+      expect(loom.level, closeTo(1, 1e-9));
+      final at = loom.at();
+      // The sprite's 16:9 shape, huge, on the side the frog will enter from.
+      expect(at.height, closeTo(StageGeometry.figureHeight * 2.6, 1e-6));
+      expect(at.width / at.height, closeTo(160 / 90, 1e-6));
+      expect(at.x, greaterThan(StageGeometry.width / 2));
+      game.effect(const StageEffectEnd(effect: EffectId('shadow:looming')));
+      await advance(game, const Duration(milliseconds: 100));
+      expect(game.shadows.looming, isEmpty);
+      await advance(game, const Duration(seconds: 1));
+      expect(loom.silhouette.disposed, isTrue);
+    });
+
+    test('a third looming shadow ends the oldest', () async {
+      final scene =
+          shadowScene('a', SceneLook(weather: const LookId('cloudy')));
+      final game = await stage([scene]);
+      await play(game, scene);
+      for (final role in [fox, owl, frog]) {
+        game.effect(
+            StageEffectStep(const EffectId('shadow:looming'), target: role));
+        await advance(game, const Duration(milliseconds: 50));
+      }
+      expect(game.shadows.looming, hasLength(StageShadows.maxLooming));
+      expect(game.effectPlayer.playing,
+          containsAll(['shadow:looming@role:owl', 'shadow:looming@role:frog']));
+    });
+
+    test('a passing bird crosses from the left in 2.5 s and is gone', () async {
+      final scene =
+          shadowScene('a', SceneLook(weather: const LookId('cloudy')));
+      final game = await stage([scene]);
+      await play(game, scene);
+      final step = Tracked(
+          game.effect(const StageEffectStep(EffectId('shadow:passing:bird'))));
+      await advance(game, const Duration(milliseconds: 500));
+      final bird = game.shadows.passing.single;
+      expect(bird.flap, isTrue);
+      final x0 = bird.x;
+      await advance(game, const Duration(milliseconds: 500));
+      expect(bird.x, greaterThan(x0));
+      await advance(game, const Duration(milliseconds: 1600));
+      expect(step.done, isTrue);
+      expect(game.shadows.passing, isEmpty);
+      expect(bird.silhouette.disposed, isTrue);
+    });
+
+    test('under reduced motion nothing moves; an unknown shape plays as a blob',
+        () async {
+      final scene =
+          shadowScene('a', SceneLook(weather: const LookId('cloudy')));
+      final game = await stage([scene]);
+      game.reduceMotion = true;
+      await play(game, scene);
+      final step = StageEffectStep(const EffectId('shadow:passing'),
+          settings: EffectSettings(const {'shape': 'dragon'}));
+      game.effect(step);
+      game.effect(
+          const StageEffectStep(EffectId('shadow:looming'), target: fox));
+      await advance(game, const Duration(milliseconds: 300));
+      final blob = game.shadows.passing.single;
+      expect(blob.size, shapeSize('blob'));
+      expect(blob.x, StageGeometry.width / 2);
+      await advance(game, const Duration(milliseconds: 500));
+      expect(blob.x, StageGeometry.width / 2);
+      expect(game.shadows.looming.single.growth, 1);
+      // The unknown shape stays in the step.
+      expect(step.settings.word('shape'), 'dragon');
+    });
   });
 }

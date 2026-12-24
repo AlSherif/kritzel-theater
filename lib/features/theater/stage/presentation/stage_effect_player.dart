@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:kritzel_theater/features/stories/stories.dart'
@@ -18,7 +19,8 @@ import 'package:kritzel_theater/features/stories/stories.dart'
         RoleTarget,
         StageEffectEnd,
         StageEffectStep,
-        StageSide;
+        StageSide,
+        TimelineStep;
 
 import '../../effects/effects.dart';
 import '../../looks/looks.dart' show LookCatalog;
@@ -27,6 +29,7 @@ import 'effect_plays.dart';
 import 'figure_component.dart';
 import 'scene_look_layer.dart';
 import 'stage_lighting.dart';
+import 'stage_shadows.dart';
 
 /// One lasting part playing: the effect that started it (as resolved and as written) and how
 /// it stops.
@@ -58,7 +61,14 @@ final class StageEffectPlayer {
     required this.mood,
     required this.wait,
     required this.leave,
+    this.sceneSteps = _noSteps,
   });
+
+  static List<TimelineStep> _noSteps() => const [];
+
+  /// The scene's steps (a looming shadow of a role off stage stands on the side it enters
+  /// from).
+  final List<TimelineStep> Function() sceneSteps;
 
   final StageEffects effects;
   final SceneLookLayer looks;
@@ -312,6 +322,10 @@ final class StageEffectPlayer {
         keep(_shade(part, plan, step));
       case 'castShadow':
         keep(_castShadow(part, plan, step));
+      case 'loomingShadow':
+        keep(_loom(part, plan, step));
+      case 'passingShadow':
+        _pass(part, plan, step);
       case 'particles' || 'leaves':
         final preset = part.word('preset') ??
             (part.renderer == 'leaves' ? 'particles.fallingLeaves' : null);
@@ -583,6 +597,48 @@ final class StageEffectPlayer {
           _ => ShadowLength.normal,
         },
         hard: plan.settings.word('edge') == 'hard');
+  }
+
+  /// A looming or passing shadow's alpha by its strength: soft 0.3, normal 0.45, strong 0.6.
+  static double _shadowAlpha(double strength) => strength < 0.45
+      ? 0.3
+      : strength < 0.8
+          ? 0.45
+          : 0.6;
+
+  /// `shadow:looming`: the target role's big silhouette (on stage or not; without one a
+  /// shape) on the backdrop. Returns its stop.
+  void Function() _loom(
+      EffectPart part, EffectPlan plan, StageEffectStep step) {
+    final role = step.target;
+    final at = step.at;
+    return lighting.shadows.loom(role,
+        shape: plan.settings.word('shape'),
+        size: plan.settings.word('size') == 'huge'
+            ? ShadowTuning.loomHuge
+            : ShadowTuning.loomBig,
+        alpha: _shadowAlpha(part.strength),
+        atX: at == null ? null : at.x * StageGeometry.width,
+        atY: at == null ? null : at.y * StageGeometry.height,
+        enterFrom:
+            role == null ? null : StageShadows.enterSideOf(role, sceneSteps()));
+  }
+
+  /// `shadow:passing`: a shape or the target role's silhouette sweeping across, from the
+  /// step's side (default from the left), over its length.
+  void _pass(EffectPart part, EffectPlan plan, StageEffectStep step) {
+    final direction = step.direction;
+    final fromLeft = direction != null
+        ? math.cos(direction * math.pi / 180) >= 0
+        : plan.place != 'right';
+    final length =
+        step.duration ?? plan.length ?? const Duration(milliseconds: 2500);
+    lighting.shadows.pass(step.target,
+        shape: plan.settings.word('shape'),
+        height: plan.settings.word('height'),
+        fromLeft: fromLeft,
+        seconds: length.inMicroseconds / 1e6,
+        alpha: _shadowAlpha(part.strength));
   }
 
   /// The colours of the plan's tint: its `tint` setting, else (for a light) the tint rules'.
