@@ -189,3 +189,43 @@ against a light (3 to 4 stories a round): the cast shadow is what the writers re
 particle kind and a few changes; no piece or prop was asked for by id, as the menu offers none yet: plan B's
 assessment round measures them against these rounds.
 
+
+## Shadows (plan shadows, T6)
+Measured 2026-12-24 with plan [shadows](../plans/m4-single-shadows.md) (0 USD, no request). The harness
+`test/eval/shadow_casting_inventory.dart` reads three sets in the storage format and, per scene, puts the lights the
+scene's look and steps give (the time light, a `LightStep`, a light effect from a placed source or as a beam, a
+`light:sun` effect, sunny weather, the corner sun of a day whose weather keeps at least 0.75 of the sun) through the
+stage's rule (`castShadowOf`, T1) for a figure in the middle of the stage. The drawings' own lights are not in a script:
+dark scenes, where a drawn lamp would cast, and day scenes without a real shadow, where a drawn sun would give mild
+ones, are counted apart. Sets: the sample pack 2 stories and the test stories (committed, made-up drawings), and plan
+effects-round-2's round-3 and round-4 scripts (written on the real drawings; local, only counted). Counts only
+(`build/shadow_inventory/shadow_inventory.json`).
+
+| Set | Stories | Scenes | Real | Mild | None | Mild by the corner sun alone | Dark scenes | Day scenes without a real shadow |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Sample pack 2 | 22 | 68 | 22 | 34 | 12 | 16 | 18 | 43 |
+| Test stories | 17 | 49 | 13 | 26 | 10 | 11 | 10 | 32 |
+| Round 3 | 60 | 118 | 57 | 31 | 30 | 19 | 45 | 43 |
+| Round 4 | 60 | 114 | 61 | 29 | 24 | 17 | 45 | 38 |
+
+Signals (a scene may have several):
+
+| Set | Low sun | Moon | Beam | Placed light | Sun effect | Sunny weather | Corner sun |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Sample pack 2 | 10 | 11 | 5 | 0 | 0 | 19 | 36 |
+| Test stories | 7 | 6 | 0 | 0 | 0 | 15 | 26 |
+| Round 3 | 34 | 9 | 2 | 17 | 1 | 12 | 33 |
+| Round 4 | 35 | 12 | 3 | 15 | 0 | 14 | 34 |
+
+Shadow ids and wishes written before this plan: rounds 3 and 4 wrote `shadow:area` 8 and 7 times and a shadow stage
+wish 7 times each (the sample pack and the test stories none).
+
+What this says:
+- **Real shadows come with the writer's lights.** In the rounds about half the scenes get real shadows (48 % and
+  54 %), mostly from an evening or a morning (the low sun) and from light effects with a placed source; the sample
+  pack, written before the light effects, has a third.
+- **Mild shadows are the day's default**, about half of them by the corner sun alone (a clear day without a drawn
+  sun or sunny weather). Whether the corner sun alone should give them is the question for the owner's device check
+  (not changed here, as the plan says).
+- **No shadow** stays for cloudy and rainy days and for nights without a moon or a placed light: 10 to 26 % of the
+  scenes; a drawn lamp in a dark scene still casts there.
