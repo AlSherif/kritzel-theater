@@ -25,6 +25,11 @@ class FakeScriptAuthor implements ScriptAuthor {
   /// What every story's AI asked for (plan ai-wishes-and-test-stories).
   List<AiWish> asked = const [];
 
+  /// The audience whose rules every story is written under, and whether the parent's extra
+  /// rules were in force (plan audience-setting).
+  StoryAudience audience = StoryAudience.child;
+  bool extraRules = false;
+
   /// The painted figures the next story casts.
   List<BackgroundFigure> takeFromBackground = const [];
 
@@ -106,6 +111,8 @@ class FakeScriptAuthor implements ScriptAuthor {
       answer: const {'fake': true},
       model: 'fake/writer',
       costUsd: 0.002,
+      audience: audience,
+      extraRules: extraRules,
     );
   }
 
@@ -162,6 +169,8 @@ class FakeScriptAuthor implements ScriptAuthor {
       asked: this.asked,
       answer: const {'fake': true},
       costUsd: 0.001,
+      audience: audience,
+      extraRules: extraRules,
     );
   }
 

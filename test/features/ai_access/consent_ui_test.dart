@@ -11,7 +11,6 @@ import 'package:kritzel_theater/features/ai_access/gateway/data/consent_store.da
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_connection.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_provider_definition.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_model.dart';
-import 'package:kritzel_theater/features/ai_access/gateway/domain/kid_safe_prompt.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/policy_gateway.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/presentation/ai_providers.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/presentation/ai_send_notice.dart';
@@ -20,6 +19,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support.dart';
+import '../../support/parent_gate.dart';
 
 const _sizes = [
   (Size(390, 844), 'phone portrait'),
@@ -187,7 +187,8 @@ void main() {
         CostEstimate expected(AiModelInfo model) => estimateCost(
             visionRequest(
                 maxOutputTokens: 1000,
-                instructions: withKidSafePreamble(request.instructions)),
+                instructions:
+                    AudienceRules.child.systemMessage(request.instructions)),
             model);
         expect(expected(_gemini).maxUsd, lessThan(0.01));
         expect(expected(_pricey).minUsd, greaterThan(0.01));
@@ -369,13 +370,7 @@ void main() {
     Future<void> passGate(WidgetTester tester) async {
       expect(find.byKey(const ValueKey('parentGate')), findsOneWidget);
       expect(find.text('Allow sending to OpenRouter?'), findsOneWidget);
-      final hold = await tester.startGesture(
-          tester.getCenter(find.byKey(const ValueKey('parentGateHold'))));
-      for (var i = 0; i < 22; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      await hold.up();
-      await tester.pumpAndSettle();
+      await passParentGate(tester);
     }
 
     testWidgets('without it: parent gate, then the consent; agree → true',

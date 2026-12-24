@@ -135,7 +135,7 @@ void main() {
     await h.tapKey(tester, 'stageSet-a');
     await h.tapKey(tester, 'stageSetDelete');
     expect(find.byKey(const ValueKey('parentGate')), findsOneWidget);
-    await h.holdGate(tester, const Duration(seconds: 3));
+    await h.answerGate(tester);
     expect(find.text('Park'), findsNothing);
     expect(await tester.runAsync(() => h.stageSets.stageSets()), isEmpty);
   });

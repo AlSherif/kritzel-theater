@@ -235,4 +235,91 @@ void main() {
             .id,
         'rainbow.bright');
   });
+
+  group('the audience\'s limits (plan audience-setting)', () {
+    test('child: every scary variant plays its gentle one, softer flashes', () {
+      final scary = [
+        for (final id
+            in _catalog.variantIds('lightning') + _catalog.variantIds('clouds'))
+          if (_catalog.find(DefinitionAxis.variant, id)!.scary) id
+      ];
+      expect(
+          scary,
+          containsAll(
+              ['lightning.diagonal', 'lightning.forked', 'clouds.storm']));
+      for (final id in scary) {
+        final renderer = id.split('.').first;
+        final gentle =
+            _catalog.forAudience(renderer, id, AudienceLimits.youngChildren);
+        expect(gentle, isNot(id), reason: id);
+        expect(_catalog.find(DefinitionAxis.variant, gentle)!.scary, isFalse,
+            reason: id);
+        expect(
+            _catalog.forAudience(renderer, id, AudienceLimits.asWritten), id);
+      }
+      final look = resolveSceneLook(
+          SceneLook(
+              weather: const LookId('stormy'),
+              variants: const {'lightning': LookId('lightning.forked')}),
+          catalog: _catalog,
+          limits: limitsFor(StoryAudience.child));
+      expect(look.variants['lightning'], 'lightning.sheet');
+      expect(look.variants['clouds'], 'clouds.rain');
+      expect(look.lightning.flash, lessThanOrEqualTo(0.6));
+      expect(look.lightning.sharp, isFalse);
+      expect(look.lightning.darkSky, lessThanOrEqualTo(0.2));
+      // A step asking for the forked lightning plays the sheet lightning too.
+      expect(
+          stepVariant(
+                  _catalog, look, 'lightning', const LookId('lightning.forked'),
+                  limits: AudienceLimits.youngChildren)!
+              .id,
+          'lightning.sheet');
+    });
+
+    test('the young children\'s flash: at most 0.6, no snap-on, a lighter sky',
+        () {
+      const bright = LightningLook(
+          shape: BoltShape.forked, flash: 0.9, sharp: true, darkSky: 0.45);
+      final soft = AudienceLimits.youngChildren.lightning(bright);
+      expect(soft.flash, 0.6);
+      expect(soft.sharp, isFalse);
+      expect(soft.darkSky, 0.2);
+      expect(soft.shape, BoltShape.forked);
+      final same = AudienceLimits.asWritten.lightning(bright);
+      expect((same.flash, same.sharp, same.darkSky), (0.9, true, 0.45));
+    });
+
+    test('teen and adult play as written; an unknown audience as child', () {
+      for (final audience in [StoryAudience.teen, StoryAudience.adult]) {
+        final look = resolveSceneLook(
+            SceneLook(
+                weather: const LookId('stormy'),
+                variants: const {'lightning': LookId('lightning.forked')}),
+            catalog: _catalog,
+            limits: limitsFor(audience));
+        expect(look.variants['lightning'], 'lightning.forked');
+        expect(look.lightning.flash, 0.8);
+        expect(look.lightning.sharp, isTrue);
+      }
+      expect(limitsFor(const StoryAudience('grown-ups-plus')),
+          same(AudienceLimits.youngChildren));
+      expect(
+          limitsFor(StoryAudience.child), same(AudienceLimits.youngChildren));
+    });
+
+    test('a gentle variant of another renderer is not taken', () {
+      final catalog = lookCatalogOf({
+        'variants.json':
+            '''{"format": "kritzel-theater.looks", "version": 1, "definitions": [
+          {"id": "lightning.scary", "axis": "variant", "renderer": "lightning", "labels": {"de": "x", "en": "x"}, "writerHint": "x", "default": true, "scary": true, "gentle": "clouds.soft"},
+          {"id": "clouds.soft", "axis": "variant", "renderer": "clouds", "labels": {"de": "x", "en": "x"}, "writerHint": "x"}
+        ]}''',
+      });
+      expect(
+          catalog.forAudience(
+              'lightning', 'lightning.scary', AudienceLimits.youngChildren),
+          'lightning.scary');
+    });
+  });
 }

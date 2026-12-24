@@ -74,23 +74,28 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   Future<Map<int, _Look>> playLooks(WidgetTester tester, Size size,
-      {WeatherLooks weatherLooks = WeatherLooks.automatic}) async {
+      {WeatherLooks weatherLooks = WeatherLooks.automatic,
+      StoryAudience audience = StoryAudience.adult,
+      ValidScript? show}) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     TheaterProbe? probe;
     await tester.pumpWidget(ProviderScope(
+      // A fresh theater for every show of a test.
+      key: UniqueKey(),
       child: MaterialApp(
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: TheaterScreen(
-          script: _show(),
+          script: show ?? _show(),
           language: 'en-US',
           images: const NoImages(),
           voice: FakeVoice(CallLog()),
           looks: catalog,
           weatherLooks: weatherLooks,
+          audience: audience,
           onProbe: (p) => probe = p,
         ),
       ),
@@ -103,7 +108,10 @@ void main() {
       // last frame of each scene holds its look.
       if (index != null) seen[index] = probe!.look;
     }
-    expect(seen.keys, containsAll(List.generate(_scenes.length, (i) => i)));
+    expect(
+        seen.keys,
+        containsAll(
+            List.generate((show ?? _show()).script.scenes.length, (i) => i)));
     expect(tester.takeException(), isNull);
     return seen;
   }
@@ -133,6 +141,89 @@ void main() {
       expect(keys, hasLength(_scenes.length));
     });
   }
+
+  // The child audience's limits (plan audience-setting, T3): a scary variant the script asks
+  // for plays its gentle one; grown-ups and teens see it as written.
+  ValidScript scaryShow() {
+    final script = StoryScript(
+      cast: const [
+        CastMember(
+            id: RoleId('fox'), name: 'Fox', figure: FigureRef('fig-fox')),
+      ],
+      scenes: [
+        for (final (id, variants) in const [
+          ('forked', {'lightning': LookId('lightning.forked')}),
+          ('stormDefault', <String, LookId>{}),
+          ('stormClouds', {'clouds': LookId('clouds.storm')}),
+        ])
+          Scene(
+            id: id,
+            look:
+                SceneLook(weather: const LookId('stormy'), variants: variants),
+            onStage: const [
+              Placement(role: RoleId('fox'), at: StagePoint(0.5, 0.85))
+            ],
+            timeline: const [WaitStep(Duration(milliseconds: 600))],
+          ),
+      ],
+    );
+    return switch (validateScript(script)) {
+      ValidScript() && final valid => valid,
+      InvalidScript(:final issues) => throw StateError('$issues'),
+    };
+  }
+
+  for (final MapEntry(key: name, value: size) in screens.entries) {
+    testWidgets(
+        'on a $name a child story plays the gentle variants, an adult one as '
+        'written', (tester) async {
+      final child = await playLooks(tester, size,
+          audience: StoryAudience.child, show: scaryShow());
+      expect(child[0]!.variants['lightning'], 'lightning.sheet');
+      expect(child[1]!.variants['lightning'], 'lightning.sheet');
+      expect(child[2]!.variants['clouds'], 'clouds.rain');
+      expect(child[0]!.thunder, isTrue);
+
+      final adult = await playLooks(tester, size,
+          audience: StoryAudience.adult, show: scaryShow());
+      expect(adult[0]!.variants['lightning'], 'lightning.forked');
+      expect(adult[1]!.variants['lightning'], 'lightning.diagonal');
+      expect(adult[2]!.variants['clouds'], 'clouds.storm');
+
+      final teen = await playLooks(tester, size,
+          audience: StoryAudience.teen, show: scaryShow());
+      expect(teen[0]!.variants['lightning'], 'lightning.forked');
+    });
+  }
+
+  testWidgets('a show without an audience plays for young children',
+      (tester) async {
+    tester.view.physicalSize = screens['phone landscape']!;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    TheaterProbe? probe;
+    await tester.pumpWidget(ProviderScope(
+      child: MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: TheaterScreen(
+          script: scaryShow(),
+          language: 'en-US',
+          images: const NoImages(),
+          voice: FakeVoice(CallLog()),
+          looks: catalog,
+          onProbe: (p) => probe = p,
+        ),
+      ),
+    ));
+    for (var i = 0; i < 40 && probe == null; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(probe!.look.variants['lightning'], 'lightning.sheet');
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
 
   testWidgets(
       '"Weather looks: off" keeps the storm and the night, not the tints',

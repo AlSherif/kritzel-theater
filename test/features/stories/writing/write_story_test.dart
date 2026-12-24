@@ -187,6 +187,46 @@ void main() {
   });
 
   test(
+      'every written story is stamped with the audience it was written under '
+      '(plan audience-setting)', () async {
+    var saved = (await writer().write(onMeadow()) as Written).story;
+    expect((await stories.story(saved.id))!.audience, StoryAudience.child);
+    expect(saved.marks, isNot(contains(StoryMarks.extraAudienceRules)));
+
+    author
+      ..audience = StoryAudience.adult
+      ..extraRules = true;
+    saved = (await writer().write(onMeadow()) as Written).story;
+    final stored = (await stories.story(saved.id))!;
+    expect(stored.audience, StoryAudience.adult);
+    expect(stored.marks, contains(StoryMarks.extraAudienceRules));
+    expect(stored.marks, contains(SystemMark.draft));
+
+    // Written again from it under other rules: the new rules' audience, the old mark not kept.
+    author
+      ..audience = StoryAudience.teen
+      ..extraRules = false;
+    final again = await writer().write(StoryToWrite(
+        brief: stored.brief!,
+        language: 'de',
+        kept: StoryMarks.keptBy(stored.marks))) as Written;
+    expect(again.story.audience, StoryAudience.teen);
+    expect(again.story.marks, isNot(contains(StoryMarks.extraAudienceRules)));
+  });
+
+  test('a story kept without the lost lines is stamped too', () async {
+    author
+      ..audience = StoryAudience.teen
+      ..extraRules = true;
+    final authored = await author.write((await writer()
+            .request(onMeadow().brief, language: 'de') as StoryRequestReady)
+        .request);
+    final kept = await writer().keep(authored, onMeadow(), null) as Written;
+    expect(kept.story.audience, StoryAudience.teen);
+    expect(kept.story.marks, contains(StoryMarks.extraAudienceRules));
+  });
+
+  test(
       'an unwired look vocabulary fails the write visibly, nothing is sent '
       '(review G5)', () async {
     material = _Material(StoryMaterial(_Catalog(), _Sets(),
@@ -399,6 +439,36 @@ void main() {
       expect(end.story.sources, contains(const DrawingRef('forest')));
       expect((await stories.story(story.id))!.sources,
           contains(const DrawingRef('forest')));
+    });
+
+    test(
+        'a change round stamps the audience it was written under; a hand-made '
+        'copy keeps the story\'s', () async {
+      final (w, story) = await written();
+      expect(story.audience, StoryAudience.child);
+      author
+        ..audience = StoryAudience.teen
+        ..extraRules = true;
+      final changed = await w.change(
+          story, const [ChangeRequest('s2', 'Der Fuchs kommt.')],
+          request: requestOf(w, story)) as Changed;
+      expect(changed.story.audience, StoryAudience.teen);
+      expect(changed.story.marks, contains(StoryMarks.extraAudienceRules));
+      expect(changed.story.marks, contains(SystemMark.draft));
+      expect((await stories.story(story.id))!.audience, StoryAudience.teen);
+
+      final copy = await w.newVersion(changed.story);
+      expect(copy!.audience, StoryAudience.teen);
+      expect(copy.marks, contains(StoryMarks.extraAudienceRules));
+
+      author
+        ..audience = StoryAudience.child
+        ..extraRules = false;
+      final back = await w.change(
+          changed.story, const [ChangeRequest('s2', 'Sanfter.')],
+          request: requestOf(w, changed.story)) as Changed;
+      expect(back.story.audience, StoryAudience.child);
+      expect(back.story.marks, isNot(contains(StoryMarks.extraAudienceRules)));
     });
 
     test('stopped waiting: the answer goes back to the caller', () async {

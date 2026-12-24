@@ -9,6 +9,7 @@ import 'package:kritzel_theater/features/audio/audio.dart';
 import 'package:kritzel_theater/features/audio/hints/hints.dart';
 import 'package:material_ui/material_ui.dart';
 import 'support/start_app.dart';
+import 'support/parent_gate.dart';
 
 /// Spoken screen hints on a real device (plan screen-hints), with a fresh hint memory and a fake
 /// voice that records the lines (the real voices are checked by the owner by ear):
@@ -68,13 +69,7 @@ void main() {
       }
 
       Future<void> holdGate() async {
-        await waitFor('parent gate', key('parentGateHold'));
-        final hold =
-            await tester.startGesture(tester.getCenter(key('parentGateHold')));
-        for (var i = 0; i < 22; i++) {
-          await tester.pump(const Duration(milliseconds: 100));
-        }
-        await hold.up();
+        await passParentGate(tester);
         await tester.pumpAndSettle();
       }
 

@@ -5,6 +5,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/resources/resources.dart'
     show SystemMark;
@@ -189,9 +190,9 @@ void main() {
     await h.tapKey(tester, 'deleteStory-en');
     expect(find.byKey(const ValueKey('parentGate')), findsOneWidget);
     expect(find.text('Diese Geschichte löschen?'), findsOneWidget);
-    await h.holdGate(tester, const Duration(milliseconds: 1500));
+    await h.answerGate(tester, right: false);
     expect(find.byKey(const ValueKey('story-en')), findsOneWidget);
-    await h.holdGate(tester, const Duration(milliseconds: 2200));
+    await h.answerGate(tester);
     expect(find.byKey(const ValueKey('story-en')), findsNothing);
     expect([
       for (final s in (await tester.runAsync(h.stories.stories))!) s.id.value
@@ -331,6 +332,67 @@ void main() {
     });
   }
 
+  // Every story's audience as a chip on its card and in the versions sheet (plan
+  // audience-setting; an unknown one says so).
+  for (final (size, label) in librarySizes) {
+    for (final locale in const ['en', 'de']) {
+      testWidgets(
+          'the audience chip on every card and version ($label, $locale)',
+          (tester) async {
+        await seedMarks(tester);
+        await tester.runAsync(() async {
+          final de = (await h.stories.story(const StoryId('de')))!;
+          await h.stories.save(de.copyWith(audience: StoryAudience.teen));
+          final sample = (await h.stories.story(const StoryId('sample')))!;
+          await h.stories.save(
+              sample.copyWith(audience: const StoryAudience('grown-ups-plus')));
+          final draft = (await h.stories.story(const StoryId('draft')))!;
+          await h.stories.save(draft.copyWith(audience: StoryAudience.adult));
+        });
+        final l10n = lookupAppLocalizations(Locale(locale));
+        final handle = tester.ensureSemantics();
+        await h.pump(tester, size,
+            StoriesTab(onMakeStory: (_) {}, onOpenDraft: (_, id) async {}),
+            locale: locale);
+        for (final (id, short, full) in [
+          ('de', l10n.audienceChipTeen, l10n.audienceTeen),
+          ('sample', l10n.audienceUnknown, l10n.audienceUnknown),
+          ('draft', l10n.audienceChipAdult, l10n.audienceAdult),
+        ]) {
+          final chip = find.byKey(ValueKey('storyAudience-$id'));
+          await tester.ensureVisible(chip);
+          await tester.pump();
+          expect(find.descendant(of: chip, matching: find.text(short)),
+              findsOneWidget,
+              reason: id);
+          expect(
+              find.bySemanticsLabel(
+                  RegExp(RegExp.escape(l10n.storyAudienceFor(full)))),
+              findsWidgets);
+          final card = tester.getRect(find.byKey(ValueKey('story-$id')));
+          final box = tester.getRect(chip);
+          expect(card.contains(box.topLeft) && card.contains(box.bottomRight),
+              isTrue,
+              reason: id);
+        }
+        // The versions sheet: the draft (adult) and its older version "en" (child).
+        await h.tapKey(tester, 'storyVersions-draft');
+        for (final (id, short) in [
+          ('draft', l10n.audienceChipAdult),
+          ('en', l10n.audienceChipChild),
+        ]) {
+          final chip = find.byKey(ValueKey('storyVersionAudience-$id'));
+          await tester.ensureVisible(chip);
+          expect(find.descendant(of: chip, matching: find.text(short)),
+              findsOneWidget,
+              reason: id);
+        }
+        handle.dispose();
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+
   // A real round "Play" button on every playable card (plan one-tap-story, Decision 13).
   for (final (i, (size, label)) in librarySizes.indexed) {
     final locale = i.isEven ? 'en' : 'de';
@@ -423,7 +485,7 @@ void main() {
     expect(find.byKey(const ValueKey('parentGate')), findsOneWidget);
     expect(
         find.textContaining('1 story was made from this one'), findsOneWidget);
-    await h.holdGate(tester, const Duration(milliseconds: 2200));
+    await h.answerGate(tester);
     final stories = (await tester.runAsync(h.stories.stories))!;
     expect(stories.map((s) => s.id.value), isNot(contains('en')));
     expect(stories.firstWhere((s) => s.id.value == 'draft').basedOn, isNull);

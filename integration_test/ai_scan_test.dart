@@ -287,7 +287,7 @@ void main() {
               findsOneWidget);
           await tapVisible(tester, 'aiResultsToBackground');
           expect(find.text(l10n.aiResultsToBackgroundQuestion), findsOneWidget);
-          expect(find.byKey(const ValueKey('parentGateHold')), findsNothing);
+          expect(find.byKey(const ValueKey('parentGate')), findsNothing);
           await tapKey(tester, 'aiResultsToBackgroundYes');
           expect(await library.figure(second.first.id), isNull);
           expect(await library.figures(drawing: drawings.first.id),

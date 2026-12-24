@@ -34,6 +34,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../audio/recordings/recording_fakes.dart';
 
 import '../../../support/real_io.dart';
+import '../../../support/parent_gate.dart';
 
 /// Shared setup of the library tab tests (`figures_tab_test.dart`, `images_tab_test.dart`,
 /// `stage_sets_tab_test.dart`): in-memory drawing and stage set libraries with fake renderer and
@@ -319,16 +320,11 @@ class LibraryTabHarness {
     await settle(tester);
   }
 
-  /// Holds the parent gate's button for [duration].
-  Future<void> holdGate(WidgetTester tester, Duration duration) async {
-    final gesture = await tester.startGesture(
-        tester.getCenter(find.byKey(const ValueKey('parentGateHold'))));
-    for (var t = Duration.zero;
-        t < duration;
-        t += const Duration(milliseconds: 100)) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    await gesture.up();
+  /// Answers the open parent gate's question: right, or with [right] false a wrong answer (the
+  /// gate stays).
+  Future<void> answerGate(WidgetTester tester, {bool right = true}) async {
+    final answer = parentGateOf(tester).question.answer;
+    await answerParentGate(tester, right ? answer : answer + 1);
     await settle(tester);
   }
 

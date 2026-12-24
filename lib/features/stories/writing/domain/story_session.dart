@@ -8,6 +8,7 @@ import '../../library/library.dart'
         Story,
         StoryBrief,
         StoryBriefLimits,
+        StoryAudience,
         StoryId,
         StoryMarks;
 import '../../script/script.dart';
@@ -184,10 +185,12 @@ bool withinMakerLimits(MakerInputs inputs) {
 }
 
 /// The story [authored] stored as a draft at once (Decision 5): made here, from [sources], with
-/// [brief], in [authored]'s language, with the system marks `draft`, the mark of the way that
-/// made it ([making], plan one-tap-story, Decision 14), `with-library-things` when the AI could
-/// add more from the library ([withLibrary], plan story-types-b-c) and the [kept] marks of the
-/// story it was written again from ([StoryMarks.keptBy]), as many as fit.
+/// [brief], in [authored]'s language, for [authored]'s audience (plan audience-setting), with the
+/// system marks `draft`, the mark of the way that made it ([making], plan one-tap-story,
+/// Decision 14), `extra-audience-rules` when the parent's extra rules were in force,
+/// `with-library-things` when the AI could add more from the library ([withLibrary], plan
+/// story-types-b-c) and the [kept] marks of the story it was written again from
+/// ([StoryMarks.keptBy]), as many as fit.
 Story draftOf(AuthoredStory authored,
         {required StoryId id,
         required StoryBrief brief,
@@ -205,6 +208,7 @@ Story draftOf(AuthoredStory authored,
       marks: _fitting([
         SystemMark.draft,
         making.mark,
+        if (authored.extraRules) StoryMarks.extraAudienceRules,
         if (withLibrary) StoryMarks.withLibraryThings,
         ...StoryMarks.keptBy(kept),
       ]),
@@ -212,7 +216,31 @@ Story draftOf(AuthoredStory authored,
       origin: ResourceOrigin.madeHere,
       brief: brief,
       content: ScriptedStory(authored.script),
+      audience: authored.audience,
     );
+
+/// [story] marked as written under [audience]'s rules (plan audience-setting, Decision 5: a new
+/// text records the rules that made it), with the `extra-audience-rules` mark when the parent's
+/// [extraRules] were in force and without it otherwise. Its other marks all stay (ADR-0026:
+/// nothing the story holds is dropped): on a story that already holds [SystemMark.maxCount]
+/// other marks the new mark gives way.
+Story withAudience(Story story, StoryAudience audience,
+    {required bool extraRules}) {
+  final others = [
+    for (final m in story.marks.toSet())
+      if (m != StoryMarks.extraAudienceRules && m != SystemMark.draft) m,
+  ];
+  final draft = story.marks.contains(SystemMark.draft);
+  final room = SystemMark.maxCount - others.length - (draft ? 1 : 0);
+  return story.copyWith(
+    audience: audience,
+    marks: [
+      if (draft) SystemMark.draft,
+      if (extraRules && room > 0) StoryMarks.extraAudienceRules,
+      ...others,
+    ],
+  );
+}
 
 /// [marks] without repeats, at most [SystemMark.maxCount] (the first ones win).
 List<SystemMark> _fitting(Iterable<SystemMark> marks) =>

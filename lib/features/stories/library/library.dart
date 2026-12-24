@@ -25,6 +25,8 @@ export 'domain/story_library.dart'
 export 'domain/story_versions.dart'
     show StoryChain, StoryVersion, rebaseAfterDelete, storyChains, versionOf;
 export 'presentation/stories_tab.dart' show StoriesTab;
+export 'presentation/story_audience_chip.dart'
+    show StoryAudienceChip, audienceLabels;
 export 'presentation/story_editing.dart'
     show StoryEditing, storyEditingProvider;
 export 'presentation/story_providers.dart'

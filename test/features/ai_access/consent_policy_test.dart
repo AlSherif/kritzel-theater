@@ -12,7 +12,7 @@ import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_failure.dar
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_provider_definition.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_request.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/consent.dart';
-import 'package:kritzel_theater/features/ai_access/gateway/domain/kid_safe_prompt.dart';
+import 'package:kritzel_theater/features/ai_access/safety/safety.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/output_check.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/policy_gateway.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/request_limits.dart';
@@ -358,7 +358,8 @@ void main() {
     final request = visionRequest(maxOutputTokens: 321);
     await gateway.complete(request);
     final passed = provider.lastRequest!;
-    expect(passed.instructions, withKidSafePreamble(request.instructions));
+    expect(passed.instructions,
+        AudienceRules.child.systemMessage(request.instructions));
     expect(passed.parts, same(request.parts));
     expect(passed.schemaName, request.schemaName);
     expect(passed.jsonSchema, same(request.jsonSchema));

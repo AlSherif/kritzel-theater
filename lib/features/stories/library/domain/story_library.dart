@@ -4,6 +4,7 @@ import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/script/script.dart';
 
 import 'story.dart';
+import 'story_audience.dart';
 import 'story_versions.dart' show rebaseAfterDelete;
 
 /// Why a stored story can't be read here (its row still shows in the list).
@@ -30,6 +31,7 @@ final class StorySummary {
     this.basedOn,
     this.problem,
     this.madeByNewerVersion = false,
+    this.audience,
   })  : sources = List.unmodifiable(sources),
         marks = SystemMark.sorted(marks);
 
@@ -60,6 +62,10 @@ final class StorySummary {
   /// Whether a newer app version made the story: it plays as far as this version understands
   /// it ("Made by a newer version of the app; some things may be missing", ADR-0026).
   final bool madeByNewerVersion;
+
+  /// Who the story was written for (plan audience-setting, the chip on its card); null for a
+  /// story that can't be read here.
+  final StoryAudience? audience;
 }
 
 /// A story that uses a resource: its id and title (for "Used in").

@@ -5,7 +5,8 @@ import 'staging_format.dart';
 import 'story_llm_format.dart' show askedLimits;
 
 // The writer's instructions (English, like every model instruction; the gateway puts the
-// kid-safe preamble before them). The task differs per request: write, change, repair.
+// preamble of the audience a parent chose before them, so they name no audience themselves:
+// plan audience-setting, live check). The task differs per request: write, change, repair.
 
 /// The task of a first request: the whole story.
 const writeTask = 'Write the whole story: a title, the mood, the look, the '
@@ -40,7 +41,7 @@ const repairChangeTask = 'Your answer below (fields at their unused value '
 
 /// The writer's instructions with [task].
 String storyInstructions({required String task}) => '''
-You write short puppet-theater stories for a young child and their family. The stage shows paper cut-out figures from the child's drawings in front of painted backgrounds. Keep the family's own lines word for word.
+You write short puppet-theater stories for a family. The stage shows paper cut-out figures from the family's drawings in front of painted backgrounds. Keep the family's own lines word for word.
 
 $task
 

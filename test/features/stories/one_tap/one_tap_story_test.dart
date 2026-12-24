@@ -262,6 +262,20 @@ void main() {
     expect(saved.sources.map((s) => s.id),
         containsAll([for (final p in pictures) p.id.value]));
     expect(saved.brief!.stageSets, [stageSet.id]);
+    // Written under the default rules: for young children (plan audience-setting).
+    expect(saved.audience, StoryAudience.child);
+  });
+
+  test('the one-tap story is stamped with the writer\'s audience', () async {
+    author
+      ..audience = StoryAudience.teen
+      ..extraRules = true;
+    final end = await useCase()
+        .run(pictures, prompt: 'Die Katze heißt Mimi', language: 'de')
+        .done as OneTapDone;
+    final saved = await stored(end.story.id);
+    expect(saved.audience, StoryAudience.teen);
+    expect(saved.marks, contains(StoryMarks.extraAudienceRules));
   });
 
   test('a failed scan still cuts on the device and the story is written',
@@ -428,6 +442,18 @@ void main() {
       // The fake writer casts the first figure: its drawing is a source.
       expect(saved.sources.map((s) => s.id), [pictures.first.id.value]);
       expect(saved.brief!.prompt, 'eine Rittergeschichte');
+      expect(saved.audience, StoryAudience.child);
+    });
+
+    test('the idea\'s story is stamped with the writer\'s audience', () async {
+      await libraryWithFigures();
+      author.audience = StoryAudience.adult;
+      final u = useCase();
+      final end = await u
+          .runIdea(u.briefOfIdea('eine Rittergeschichte', language: 'de'),
+              language: 'de')
+          .done as OneTapDone;
+      expect((await stored(end.story.id)).audience, StoryAudience.adult);
     });
 
     test('an empty idea takes a story idea from the writer\'s list', () async {

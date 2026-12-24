@@ -570,7 +570,15 @@ options it keeps asking for.
 `marks` (the app's system marks, `SystemMark` from `resources`: open words, the app acting on `draft` and `sample`;
 kept apart from the tags, by name, each once), `sources` (the drawings it came from, `DrawingRef`s, for the story card), `origin` (`ResourceOrigin`: made
 here, imported or a demo), `basedOn` (the `StoryId` it was made from, null for a first version), `brief` and a sealed
-`StoryContent`, and since format v5 its `audience` (`StoryAudience`, `library/domain/story_audience.dart`: child, teen, adult or another well-formed word, `^[a-z][a-z0-9-]{0,31}$`, kept as read; default child; kept by `copyWith` and every copy; no drift column). v1 has one kind, `ScriptedStory`, holding a raw `StoryScript` (not a `ValidScript`, see
+`StoryContent`, and since format v5 its `audience` (`StoryAudience`, `library/domain/story_audience.dart`: child, teen, adult or another well-formed word, `^[a-z][a-z0-9-]{0,31}$`, kept as read; default child; kept by `copyWith` and every copy; no drift column). Since plan
+[audience-setting](../plans/m5-easy-ai-access-content-safety-2-audience-setting.md) the writer stamps it: every story and
+every new version records the audience its text was written under (`AiResult.audience` through `storyAudienceOf`, on
+`AuthoredStory` and `TranslatedTexts`), not the original's; the system mark `extra-audience-rules` (`StoryMarks`, not
+kept by a copy) says the family's own extra rules were in force (`StorySession.withAudience` for a change round and a
+translation). The sample stories are `child`. The Stories tab's cards, the versions sheet and the review show it as a
+chip (`StoryAudienceChip`, `library/presentation/story_audience_chip.dart`: "Young kids", "Teens", "Grown-ups", an
+unknown id as written), and the theater plays a `child` story with the young children's limits
+([theater](theater.md#looks)). v1 has one kind, `ScriptedStory`, holding a raw `StoryScript` (not a `ValidScript`, see
 ADR-0006). Since format v4 the story, its brief, its content and every script object carry `extras` (what this version
 doesn't read, written back unchanged), the story also `documentExtras` and `newerFormatVersion` (`madeByNewerVersion`);
 `Story.copyWith` and `StoryContent.withScript` keep them (ADR-0026). `Story.figures` is derived from the content: cast figures in cast order, then per scene the placements'

@@ -29,13 +29,18 @@ void main() {
           kept: kept);
 
   test('the known story marks are well-formed open marks', () {
-    for (final mark in [...StoryMarks.ways, StoryMarks.withLibraryThings]) {
+    for (final mark in [
+      ...StoryMarks.ways,
+      StoryMarks.withLibraryThings,
+      StoryMarks.extraAudienceRules,
+    ]) {
       expect(SystemMark.isWellFormed(mark.name), isTrue, reason: mark.name);
     }
     expect(StoryMarks.madeFromPicture.name, 'made-from-picture');
     expect(StoryMarks.madeFromPicks.name, 'made-from-picks');
     expect(StoryMarks.madeFromIdea.name, 'made-from-idea');
     expect(StoryMarks.withLibraryThings.name, 'with-library-things');
+    expect(StoryMarks.extraAudienceRules.name, 'extra-audience-rules');
   });
 
   test('each way sets its mark on the draft', () async {
@@ -51,6 +56,7 @@ void main() {
     final marks = [
       SystemMark.sample,
       StoryMarks.madeFromPicture,
+      StoryMarks.extraAudienceRules,
       const SystemMark('from-a-newer-app'),
     ];
     final inputs =
@@ -134,5 +140,38 @@ void main() {
     expect(idea.withLibrary, isTrue);
     expect(StoryMaking.idea.hasLibrarySwitch, isFalse);
     expect(StoryMaking.picture.hasLibrarySwitch, isTrue);
+  });
+
+  test(
+      'restamping the audience drops none of the story\'s own marks (ADR-0026)',
+      () {
+    final full = [
+      SystemMark.draft,
+      for (var i = 0; i < SystemMark.maxCount - 1; i++) SystemMark('newer-$i'),
+    ];
+    final story = everyTypeStory().copyWith(marks: full);
+    final stamped = withAudience(story, StoryAudience.teen, extraRules: true);
+    expect(stamped.audience, StoryAudience.teen);
+    expect(stamped.marks.toSet(), full.toSet(),
+        reason: 'no room: the new mark gives way');
+
+    final roomy = everyTypeStory()
+        .copyWith(marks: [SystemMark.draft, const SystemMark('newer-0')]);
+    expect(
+        withAudience(roomy, StoryAudience.adult, extraRules: true)
+            .marks
+            .toSet(),
+        {
+          SystemMark.draft,
+          StoryMarks.extraAudienceRules,
+          const SystemMark('newer-0'),
+        });
+    final stamped2 = withAudience(
+        withAudience(roomy, StoryAudience.adult, extraRules: true),
+        StoryAudience.child,
+        extraRules: false);
+    expect(stamped2.marks.toSet(),
+        {SystemMark.draft, const SystemMark('newer-0')});
+    expect(stamped2.audience, StoryAudience.child);
   });
 }

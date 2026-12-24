@@ -20,6 +20,10 @@ abstract final class StoryMarks {
   /// The AI was allowed to add more from the library (plan 4).
   static const withLibraryThings = SystemMark('with-library-things');
 
+  /// The parent's extra rules were added after the audience's fixed rules when the AI wrote the
+  /// story's text (plan audience-setting): set and cleared with the story's audience.
+  static const extraAudienceRules = SystemMark('extra-audience-rules');
+
   /// The marks that say which way made a story: each story has at most one, set by the way that
   /// made it.
   static const ways = [madeFromPicture, madeFromPicks, madeFromIdea];
@@ -27,12 +31,14 @@ abstract final class StoryMarks {
   /// What a story derived from one with [marks] ("Write again", "Make a new story from this")
   /// keeps of them: every mark except `draft` (it follows the new story's state), `sample` (a
   /// derived story is the family's), the way's and `with-library-things` (both set by the way
-  /// and the switch that make the new one). Marks this version doesn't know stay (ADR-0026).
+  /// and the switch that make the new one) and `extra-audience-rules` (set by the rules the new
+  /// one is written under). Marks this version doesn't know stay (ADR-0026).
   static List<SystemMark> keptBy(Iterable<SystemMark> marks) => [
         for (final m in marks)
           if (m != SystemMark.draft &&
               m != SystemMark.sample &&
               m != withLibraryThings &&
+              m != extraAudienceRules &&
               !ways.contains(m))
             m,
       ];

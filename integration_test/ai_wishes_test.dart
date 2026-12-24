@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'support/library_story.dart';
 import 'support/quiet_hints.dart';
 import 'support/typing.dart';
+import 'support/parent_gate.dart';
 
 /// "What the AI asked for" on a device (plan ai-wishes-and-test-stories, T8) with a fake writer
 /// behind the real one (nothing leaves the device): the fake answers each scene with the look
@@ -48,13 +49,7 @@ void main() {
         .popUntil((route) => route.isFirst);
     await w.settle(tester);
     await w.tapKey(tester, 'settings');
-    await w.waitFor(tester, find.byKey(const ValueKey('parentGateHold')));
-    final hold = await tester.startGesture(
-        tester.getCenter(find.byKey(const ValueKey('parentGateHold'))));
-    for (var i = 0; i < 22; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    await hold.up();
+    await passParentGate(tester);
     await tester.pumpAndSettle();
     await w.tapKey(tester, 'settingsAiWishes');
     await w.waitFor(tester, find.byType(AiWishesScreen));

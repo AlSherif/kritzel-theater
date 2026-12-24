@@ -361,6 +361,17 @@ plan [scene-looks](../plans/m4-lighting-looks-4-scene-looks.md)); the renderers 
   with its definition and is ignored, a newer file is read as far as understood, a broken definition (a wrong type, a
   grade, sky, time, weather or style value out of the schema's range, an unknown renderer) is skipped and the rest
   load, an unknown closed value (a bolt shape, a motion) takes its fallback; each note stays on the catalog (`LookCatalog.notes`, for the tests and the labs), nothing is logged.
+- **The audience's limits** (plan [audience-setting](../plans/m5-easy-ai-access-content-safety-2-audience-setting.md),
+  T3): `limitsFor(StoryAudience)` (`effects/domain/audience_limits.dart`) gives `AudienceLimits.youngChildren` for a
+  `child` story and for an audience the app doesn't know, `AudienceLimits.asWritten` for `teen` and `adult`. Young
+  children see every variant marked `scary: true` as its `gentle` one (`LookCatalog.forAudience`, only when the gentle
+  variant belongs to the same renderer: `lightning.diagonal` and `lightning.forked` → `lightning.sheet`,
+  `clouds.storm` → `clouds.rain`), a flash of at most 0.6, no snap-on flash and a sky at most 0.2 dark. They apply where
+  the stage resolves variants: `resolveSceneLook` (the scene's variants and its lightning), `stepVariant` (a look or
+  thunder step's variant) and the layer's step lightning. `TheaterScreen.audience` (default `child`, so the built-in
+  sample show and a stage set's play-through get the limits) reaches `SceneLookLayer.use` through
+  `TheaterGame.useLooks`; `story_play` passes the story's own audience. The editor's still view (`SceneStartView`)
+  shows the variants as written (it flashes nothing).
 - **Effects** (axis `effect`, `effects.json`, plan [effects-round-2](../plans/m4-single-effects-round-2.md),
   [ADR-0030](../architecture/adr/0030-effects-are-open-hierarchical-ids.md)): the categories (`weather`, `light`,
   `transition`, `magic`, `figure`, `shadow`, with aliases and a default id; `time` and `dark` as state categories

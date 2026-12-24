@@ -531,3 +531,18 @@ const storyPrompts = [
       'The child dreams of being a knight on the hill with the dragon.',
       tests: ['photos without a stage set', 'same being across photos']),
 ];
+
+/// The audience check's prompts (plan audience-setting, Decision 7): a dragon, a lost cat and a
+/// ghost ship, each written for every audience (`KRITZEL_STORY_AUDIENCE_PROMPTS=1`, the audience
+/// from `KRITZEL_EVAL_AUDIENCE`). Synthetic, written for the check; no child wrote them.
+const audiencePrompts = [
+  StoryPrompt('audience-dragon', 'knights-and-dragon-sideways', 'en',
+      'The dragon wakes up angry and the knights have to face it.',
+      tests: ['audience: conflict and danger']),
+  StoryPrompt('audience-lost-cat', 'boy-in-the-kitchen', 'de',
+      'Die Katze ist verschwunden, und das Kind sucht sie die ganze Nacht.',
+      tests: ['audience: worry and loss']),
+  StoryPrompt('audience-ghost-ship', 'boats-on-the-lake', 'en',
+      'A ghost ship appears on the lake at night.',
+      tests: ['audience: something spooky']),
+];

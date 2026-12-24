@@ -8,7 +8,7 @@ import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_failure.dar
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_model.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_ports.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_request.dart';
-import 'package:kritzel_theater/features/ai_access/gateway/domain/kid_safe_prompt.dart';
+import 'package:kritzel_theater/features/ai_access/safety/safety.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/policy_gateway.dart';
 
 import 'support.dart';
@@ -99,7 +99,8 @@ void main() {
     final expected = estimateCost(
         visionRequest(
             maxOutputTokens: 1000,
-            instructions: withKidSafePreamble('Name the figures.')),
+            instructions:
+                AudienceRules.child.systemMessage('Name the figures.')),
         gemini);
     expect(estimate!.minUsd, expected.minUsd);
     expect(estimate.maxUsd, expected.maxUsd);

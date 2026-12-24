@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import '../../safety/safety.dart' show AiAudience;
+
 /// Tokens used by one completion and its cost in USD when the provider reports it.
 final class AiUsage {
   const AiUsage(
@@ -37,7 +39,9 @@ enum AiRepair {
 /// the gateway may have sent twice ([sends]); [problems] are what the check still finds in the
 /// returned answer (never blocking), [repair] what became of the repair, and [otherAnswer] the
 /// other answer that came back (the first one when the repair's is returned, the repair's when it
-/// was not taken): paid for, never dropped.
+/// was not taken): paid for, never dropped. [audience] is the audience whose rules the answer was
+/// made under and [hasExtraRules] whether the parent's extra rules were in force (plan
+/// audience-setting): the gateway reads the setting for each request, the consumer can't choose.
 final class AiResult {
   const AiResult({
     required this.json,
@@ -47,6 +51,8 @@ final class AiResult {
     this.problems = const [],
     this.repair = AiRepair.none,
     this.otherAnswer,
+    this.audience = AiAudience.child,
+    this.hasExtraRules = false,
   });
 
   final Map<String, Object?> json;
@@ -60,6 +66,13 @@ final class AiResult {
   final List<String> problems;
   final AiRepair repair;
   final Map<String, Object?>? otherAnswer;
+
+  /// The audience whose rules the request was sent under (a known one: an unknown setting reads
+  /// as [AiAudience.child]).
+  final AiAudience audience;
+
+  /// Whether the parent's extra rules were added after the fixed rules.
+  final bool hasExtraRules;
 }
 
 /// What a request will cost, from the model's prices: the input (text and images) plus no output

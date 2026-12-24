@@ -14,6 +14,10 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/request_limits.dart';
+import 'package:kritzel_theater/features/ai_access/safety/safety.dart'
+    show FixedAudience;
+import 'package:kritzel_theater/features/stories/library/library.dart'
+    show StoryAudience;
 import 'package:kritzel_theater/features/stories/ai_wishes/ai_wishes_model.dart';
 import 'package:kritzel_theater/features/stories/script/script.dart';
 import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_answer.dart';
@@ -83,6 +87,27 @@ void main() {
     expect(two.stageWish, 'Ein Regenbogen am Himmel.');
     expect(two.timeline.whereType<FigureEffectStep>().single.effect,
         EffectIds.figureHop);
+  });
+
+  test(
+      'the story says whose rules it was written under (plan audience-setting)',
+      () async {
+    final child =
+        await OpenRouterScriptAuthor(_FakeGateway([_answer('write_valid')]))
+            .write(meadowRequest());
+    expect(child.audience, StoryAudience.child);
+    expect(child.extraRules, isFalse);
+
+    final gateway = ScriptedGateway([_answer('write_valid')],
+        audience: FixedAudience(
+            AudienceRules(AiAudience.teen, extraRules: 'No spiders.')));
+    final teen = await OpenRouterScriptAuthor(gateway).write(meadowRequest());
+    expect(
+        gateway.requests.single.instructions,
+        startsWith('You are part of a drawing and puppet theater app that a '
+            'family uses together; the stories are for older children'));
+    expect(teen.audience, StoryAudience.teen);
+    expect(teen.extraRules, isTrue);
   });
 
   test('an answer cut off at the cap or unreadable is asked once more',

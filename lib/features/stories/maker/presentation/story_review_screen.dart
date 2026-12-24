@@ -334,6 +334,11 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
                         border: const OutlineInputBorder()),
                     onSubmitted: (_) => _rename(),
                   ),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: StoryAudienceChip(story.audience,
+                        key: const ValueKey('reviewAudience')),
+                  ),
                   if (story.madeByNewerVersion)
                     // Plays as far as this version understands it (ADR-0026).
                     Padding(

@@ -79,7 +79,8 @@ class DriftStoryLibrary implements StoryLibrary {
               sources: story.sources,
               marks: story.marks,
               basedOn: story.basedOn,
-              madeByNewerVersion: story.madeByNewerVersion),
+              madeByNewerVersion: story.madeByNewerVersion,
+              audience: story.audience),
           (story: null, :final problem) => StorySummary(
               id: StoryId(row.id),
               title: row.title,

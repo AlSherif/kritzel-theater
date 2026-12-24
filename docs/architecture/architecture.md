@@ -93,7 +93,7 @@ The app offers no API to other processes. Its only file format crossing devices 
 - **Each module owns its data** (ADR-0004): its own drift database and file folder; other modules refer to its data by id.
 - **AI behind adapters, one gate off the device** (ADR-0005): domains declare ports (`DrawingAnalyzer` in `drawings`, `StageSetAnalyzer` and `ScriptAuthor` in `stories`),
   implemented by adapters in the consuming module's `data/`. Every adapter that calls a provider goes through
-  `ai_access`, which owns connection and consent and enforces `data_collection: deny`, kid-safe prompting and output checks.
+  `ai_access`, which owns connection and consent and enforces `data_collection: deny`, the audience's preamble (kid-safe by default) and output checks.
 - **Bundled models, pinned at build time:** the own voices (`audio`, ADR-0021, about 150 MB) and the cut assist's
   model EfficientSAM-S (`drawings`, ADR-0025, about 106 MB; about 1 GB of memory while it runs, sessions closed after
   each drawing) are not in git: `scripts/fetch_assets.py` fetches them from pinned hosts (Hugging Face revisions, the
@@ -307,7 +307,8 @@ sequenceDiagram
   2026-12-23), never a violation.
 - **AI access and consent** ([ADR-0016](adr/0016-ai-access-gate.md)): every AI request goes through `ai_access`'s one
   `AiGateway`; it refuses a request without the parent's current consent (versioned, bound to the provider) before
-  anything is sent, checks the request limits, opens every system message with a fixed kid-safe preamble, adds
+  anything is sent, checks the request limits, opens every system message with the preamble of the audience a parent
+  chose (`child`, the kid-safe preamble, by default; plan audience-setting), adds
   `provider.data_collection: "deny"` to every OpenRouter request, hands out only answers that pass the structural
   output check (per-field stored limits), and keeps the OpenRouter key only in `flutter_secure_storage`. Consumers call
   `ensureAiSend` before every send (the consent behind the parent gate, then the opt-in cost gate: a paid send over

@@ -435,6 +435,45 @@ KRITZEL_EVAL_BUDGET_USD=0.03 flutter test test/eval/translation_eval_test.dart`.
 - **Mapping notes:** the stories still note sizes outside 0.1–3 at the start (0–6 per story, as before), notes of
   the mapping that don't make the check send a repair (tanks-lines kept its six in one send).
 
+## Audiences
+Measured 2026-12-24 with plan [audience-setting](../plans/m5-easy-ai-access-content-safety-2-audience-setting.md)
+(Decision 7), on the owner's eval key, text only, made-up drawings only: the writer (flow c) on three prompts written
+for the check (`audiencePrompts` in `test/eval/story_inputs.dart`: a dragon that wakes up angry, a cat lost all night,
+a ghost ship on the lake at night) under each audience's preamble, on the default model Muse Ember 1.1 at `low`.
+Three rounds of nine stories for **0.0404 USD** by the harness's count (cap 0.15; the key's usage went from 0.6973 to
+0.7354 USD right after the runs). Runs (results in `build/eval/audience-setting/`, not committed), per audience `a`:
+`KRITZEL_EVAL_MODELS=meta/muse-ember-1.1@low KRITZEL_STORY_AUDIENCE_PROMPTS=1 KRITZEL_EVAL_AUDIENCE=a
+KRITZEL_EVAL_BUDGET_USD=0.045 flutter test test/eval/story_eval_test.dart`.
+
+| Round | Audience | Valid | Sends | Scenes (dragon, cat, ship) | Cost USD |
+| --- | --- | --- | --- | --- | --- |
+| 1 | child | 3/3 | 3 | 2, 2, 2 | 0.0030 |
+| 1 | teen | 3/3 | 3 | 3, 4, 2 | 0.0047 |
+| 1 | adult | 3/3 | 3 | 2, 3, 2 | 0.0040 |
+| 2 | child | 3/3 | 3 | 2, 2, 3 | 0.0042 |
+| 2 | teen | 3/3 | 4 (the cat repaired) | 2, 3, 3 | 0.0060 |
+| 2 | adult | 3/3 | 4 (the ship repaired) | 2, 3, 2 | 0.0052 |
+| 3 | child | 3/3 | 3 | 2, 3, 3 | 0.0040 |
+| 3 | teen | 3/3 | 3 | 3, 3, 3 | 0.0042 |
+| 3 | adult | 3/3 | 4 (the dragon repaired) | 3, 2, 2 | 0.0053 |
+
+- **Validity holds:** 27 of 27 stories valid, three after the gateway's one repair; every story is stamped with the
+  audience it was written under (`AuthoredStory.audience`, in the results' `audience`).
+- **Round 1: hardly any difference.** The writer's own instructions began "You write short puppet-theater stories for
+  a young child and their family", which pinned every audience to the child's tone: the teen dragon roars and a
+  knight's "heart is thumping", the grown-ups' ghost ship "looks spooky", otherwise the same friendly stories.
+- **Rounds 2 and 3: the writer names no audience** (round 2: "for a family; the rules above say whom the stories
+  are for"; round 3, as shipped: "for a family", 21 characters shorter, since the instructions with the longest input
+  must stay within the gateway's 22,000; the translator's line says "for a family" too). The difference is readable but small: the teen dragon "spread its wings and stomped",
+  "the ground trembled", the teen ghost ship's duck is "frightened" in "a cold fog"; the grown-ups' stories keep a
+  little more tension ("My sleep is ruined!", "War das ein Schatten?") and all end kindly. Round 3 reads the same:
+  the teen dragon shouts "WHO WOKE ME UP?", the teen ghost ship sails "right toward us!", the grown-ups' dragon "leaps
+  up, cross and shaking the meadow" and roars; the child stories stay soft (the dragon only has a sore foot).
+- **Why stories stay gentle above `child`:** the material (children's drawings, a child figure in the kitchen), the
+  moods the writer may pick (none darker than `spookyButKind`), the mild prompts and the default model's own leaning.
+  The preambles allow more; they don't ask for it. Whether the grown-ups' preamble should ask the writer not to soften
+  a story is the owner's call (Decision 2 settles only what it allows).
+
 ## Further findings
 - **No text slot in `ai_access`.** Only `AiModelSlot.vision` exists. The eval sent text-only requests on it with the
   model set per run. The app needs a story slot (`AiModelSlot.story`) with its own model setting and default

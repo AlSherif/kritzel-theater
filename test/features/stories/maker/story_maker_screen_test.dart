@@ -7,6 +7,7 @@
 // fake dictation: nothing leaves the device. Synthetic figures only.
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/stories/library/library.dart'
     show StoryMarks;
 import 'package:kritzel_theater/features/audio/audio.dart';
@@ -174,6 +175,33 @@ void main() {
       expect(find.byKey(const ValueKey('reviewScene-s2')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
+
+    for (final locale in const ['en', 'de']) {
+      testWidgets(
+          'the review shows the audience the story was written for '
+          '($label, $locale)', (tester) async {
+        author.audience = StoryAudience.teen;
+        await pumpMaker(tester, size, locale: locale);
+        await write(tester);
+        final l10n = lookupAppLocalizations(Locale(locale));
+        final chip = find.byKey(const ValueKey('reviewAudience'));
+        await tester.ensureVisible(chip);
+        expect(
+            find.descendant(
+                of: chip, matching: find.text(l10n.audienceChipTeen)),
+            findsOneWidget);
+        // Below the title, inside the screen.
+        expect(
+            tester.getTopLeft(chip).dy,
+            greaterThan(tester
+                .getTopLeft(find.byKey(const ValueKey('reviewStoryTitle')))
+                .dy));
+        expect(tester.getRect(chip).right, lessThanOrEqualTo(size.width));
+        expect((await tester.runAsync(h.stories.stories))!.single.audience,
+            StoryAudience.teen);
+        expect(tester.takeException(), isNull);
+      });
+    }
 
     testWidgets('changes one scene, plays the draft and saves it ($label)',
         (tester) async {
@@ -376,7 +404,7 @@ void main() {
       await h.tapKey(tester, 'reviewThrowAway');
       expect(
           find.byKey(const ValueKey('reviewThrowAwayDialog')), findsOneWidget);
-      expect(find.byKey(const ValueKey('parentGateHold')), findsNothing);
+      expect(find.byKey(const ValueKey('parentGate')), findsNothing);
       await h.tapKey(tester, 'reviewThrowAwayYes');
       expect(await tester.runAsync(h.stories.stories), isEmpty);
       expect(find.byKey(const ValueKey('storyReview')), findsNothing);

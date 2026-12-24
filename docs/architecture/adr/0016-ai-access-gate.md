@@ -161,3 +161,18 @@ when an account exists.
 - **Free models.** A 429 on a `:free` model that is no daily limit reads "This free model is busy" with the way out;
   the picker offers only measured models unless a parent switches on the unmeasured free ones (owner, 2026-12-20); a
   definition with `allowsFreeModels: false` never lists or sends them (Kritzel AI, plan 6).
+
+## Amendment: the preamble per audience (2026-12-24, plan [audience-setting](../../plans/m5-easy-ai-access-content-safety-2-audience-setting.md))
+- **Who the stories are for.** A parent picks the audience behind the parent gate (`child`, the default; `teen`;
+  `adult`) and may add extra rules of their own. `ai_access` gets a third enforced part, `safety` (pure domain, the
+  bottom part: `AiAudience`, `AudienceRules`, `AudienceSetting`, the preambles); `gateway → safety`,
+  `settings → gateway, safety`. The kid-safe preamble of the first decision is the `child` preamble, word for word;
+  `teen` allows suspense and conflict (no gore, no sexual content, no slurs), `adult` creative freedom within the
+  provider's policies. Every preamble keeps the fixed rules: describe only what is drawn, no personal data, never
+  identify real people. An audience the app doesn't know goes out as `child`.
+- **Read per request.** `PolicyGateway` reads the setting once per `complete` (and per `estimate`), so a repair goes
+  out under the rules of its first send, and a setting that can't be read counts as `child`. The family's extra rules
+  follow the fixed rules, cleaned, framed and cut to 1,000 code points, with the line that they only add to the rules.
+  `AiResult` says which audience a result was written under and whether extra rules were in force; `stories` records
+  both on the story ([ADR-0022](0022-story-script-format-v2.md), amendment of 2026-12-24).
+- A check of the answer's words is still to come (plan language-check, in `safety`).

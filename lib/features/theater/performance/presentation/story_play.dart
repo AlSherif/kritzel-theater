@@ -60,7 +60,8 @@ Future<void> playDraftStory(
 }
 
 /// Checks [playable]'s script with `validateScript` and plays it in the theater with the
-/// voices of the story's language; a script that breaks a rule shows a snack bar instead.
+/// voices of the story's language and its audience's limits (plan audience-setting); a script
+/// that breaks a rule shows a snack bar instead.
 Future<void> _play(
     BuildContext context, ProviderContainer providers, PlayableStory playable,
     {VoiceSource? voice, AudioPlayback? playback}) async {
@@ -79,6 +80,7 @@ Future<void> _play(
           voice: voice,
           clips: RecordedClips(providers.read(recordingCatalogProvider)),
           playback: playback,
+          audience: playable.story.audience,
         ),
       ));
     case InvalidScript():

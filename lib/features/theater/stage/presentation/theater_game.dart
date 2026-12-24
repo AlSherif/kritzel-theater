@@ -275,10 +275,13 @@ class TheaterGame extends FlameGame implements StagePort {
 
   /// Plays the scene looks from [catalog] (before the show starts; a scene already playing
   /// changes to its look): each scene's weather, season, time of day and mood look (plan
-  /// scene-looks); [weatherLooks] false is the family's stage setting "Weather looks: off".
-  /// Until then the stage plays the empty catalog's neutral looks (review F6: one mode).
-  void useLooks(LookCatalog catalog, {bool weatherLooks = true}) {
-    _looks.use(catalog, weatherLooks: weatherLooks);
+  /// scene-looks); [weatherLooks] false is the family's stage setting "Weather looks: off";
+  /// [limits] are the story's audience's (plan audience-setting). Until then the stage plays the
+  /// empty catalog's neutral looks (review F6: one mode).
+  void useLooks(LookCatalog catalog,
+      {bool weatherLooks = true,
+      AudienceLimits limits = AudienceLimits.asWritten}) {
+    _looks.use(catalog, weatherLooks: weatherLooks, limits: limits);
     _effectPlayer.catalog = catalog;
     _lighting.use(catalog);
   }

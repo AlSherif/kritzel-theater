@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 
 import '../../ai_wishes/ai_wishes_model.dart';
+import '../../library/library.dart' show StoryAudience;
 import '../../script/script.dart';
 import '../domain/own_lines.dart';
 import '../domain/script_author.dart';
@@ -16,7 +17,7 @@ import 'llm/story_llm_mapping.dart';
 
 /// The writer on `ai_access`'s gateway (plan script-author, Decisions 1, 2, 5), on the `story`
 /// slot with its model and reasoning effort from the settings. The gateway checks consent, the
-/// key and the limits, adds the kid-safe preamble and sends with `data_collection: deny`; only
+/// key and the limits, adds the chosen audience's preamble and sends with `data_collection: deny`; only
 /// text is sent (the request's input, never an image). Flow c on the gateway's one loop (plan
 /// provider-port, D3): the writer passes its check (the script's blocking issues and the
 /// mapping's problems block; the staging hints and the look ids the request's vocabulary doesn't
@@ -172,6 +173,7 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
     var cost = result.usage.costUsd;
     var model = result.model;
     var answer = result.json;
+    var rules = result;
     var checked = _check(request, answer, map, current);
     // Every answer that came back, for what the AI asked for.
     final seen = [
@@ -203,7 +205,8 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
         final repaired = _check(request, again.json, map, current);
         seen.add(repaired);
         if (repaired.issues.isEmpty && repaired.mapped.problems.isEmpty) {
-          (answer, checked, model) = (again.json, repaired, again.model);
+          (answer, checked, model, rules) =
+              (again.json, repaired, again.model, again);
         } else {
           needs['a repair answer not taken (it broke a rule)'] = 1;
         }
@@ -239,6 +242,8 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
       model: model,
       costUsd: cost,
       sends: sends,
+      audience: storyAudienceOf(rules),
+      extraRules: rules.hasExtraRules,
     );
     if (checked.lost.isNotEmpty) {
       throw AuthorOwnLinesLost(checked.lost, story: story);
@@ -333,6 +338,11 @@ String describeUnknownLook(UnknownLookId unknown) =>
     '${unknown.scene == null ? '' : 'scene ${unknown.scene! + 1}, '}'
     '${unknown.where}: "${unknown.id.id}" is no ${unknown.what} of the '
     'looks list; use one of its ids';
+
+/// The story's audience for [result] (plan audience-setting): the audience whose rules the
+/// gateway sent under, mapped by its id (`stories` keeps its own type, never `ai_access`'s).
+StoryAudience storyAudienceOf(AiResult result) =>
+    StoryAudience(result.audience.id);
 
 /// The [AuthorAiFailed] for an [AiFailure], one to one.
 AuthorAiFailed authorFailureOf(AiFailure failure) => switch (failure) {

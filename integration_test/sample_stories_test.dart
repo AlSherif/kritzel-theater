@@ -28,6 +28,7 @@ import 'package:material_ui/material_ui.dart';
 import 'support/quiet_hints.dart';
 import 'support/stage_orientation.dart';
 import 'support/start_app.dart';
+import 'support/parent_gate.dart';
 
 /// The sample stories on a real device (plan sample-stories): a fresh install (empty
 /// libraries) installs the app's sample pack from its assets, offline. The Stories tab lists
@@ -91,12 +92,7 @@ void main() {
   }
 
   Future<void> holdGate(WidgetTester tester) async {
-    final hold = await tester.startGesture(
-        tester.getCenter(find.byKey(const ValueKey('parentGateHold'))));
-    for (var i = 0; i < 25; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    await hold.up();
+    await passParentGate(tester);
     await settle(tester);
   }
 

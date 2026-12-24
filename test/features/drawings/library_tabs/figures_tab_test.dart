@@ -216,10 +216,10 @@ void main() {
       await h.tapKey(tester, 'deleteFigure-${mia.value}');
       expect(find.byKey(const ValueKey('parentGate')), findsOneWidget);
       // Too short: nothing happens.
-      await h.holdGate(tester, const Duration(milliseconds: 1500));
+      await h.answerGate(tester, right: false);
       expect(find.byKey(const ValueKey('parentGate')), findsOneWidget);
       expect(await tester.runAsync(() => h.library.figure(mia)), isNotNull);
-      await h.holdGate(tester, const Duration(milliseconds: 2200));
+      await h.answerGate(tester);
       expect(find.byKey(const ValueKey('parentGate')), findsNothing);
       expect(await tester.runAsync(() => h.library.figure(mia)), isNull);
       await h.settle(tester);

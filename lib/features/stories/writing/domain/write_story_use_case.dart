@@ -307,17 +307,20 @@ final class WriteStory {
     }
   }
 
-  /// [story] with [authored]'s script and title (its own title with [keepTitle]) and the
-  /// drawings of the library's candidates it now uses (named by [request]) in its sources; not
-  /// stored (for a caller that shows it before storing it, as the review does with a late
-  /// change round).
+  /// [story] with [authored]'s script and title (its own title with [keepTitle]), its audience
+  /// (the rules the change round was written under, plan audience-setting) and the drawings of
+  /// the library's candidates it now uses (named by [request]) in its sources; not stored (for a
+  /// caller that shows it before storing it, as the review does with a late change round).
   Future<Story> changedStory(
       Story story, AuthoredStory authored, StoryRequest? request,
       {bool keepTitle = false}) async {
     final sources = await _withUsed(story.sources, authored, request);
-    return storyWith(story,
-            title: keepTitle ? story.title : authored.title,
-            script: authored.script)
+    return withAudience(
+            storyWith(story,
+                title: keepTitle ? story.title : authored.title,
+                script: authored.script),
+            authored.audience,
+            extraRules: authored.extraRules)
         .copyWith(sources: sources);
   }
 

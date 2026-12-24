@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /// ai_access: connects the parent's OpenRouter account and is the only way off the device for AI
-/// requests (consent, kid-safe preamble, limits, output check, `data_collection: deny`, model per
+/// requests (consent, the audience's preamble, limits, output check, `data_collection: deny`, model per
 /// slot, the parent's cost gate; ADR-0005, ADR-0016). Consumers ask for consent and the cost gate
 /// with [ensureAiSend] before every send and show [AiSendNotice] at their send button; they build their schemas with [PortableSchema], read
 /// answers with [AnswerReader] and show failures through [AiProblem] (architecture review A5).
@@ -45,8 +45,13 @@ export 'gateway/presentation/ai_limit_message.dart'
 export 'gateway/presentation/ai_problem_message.dart'
     show aiProblemMessage, aiProblemNeedsSettings, aiTextLanguageOf;
 export 'gateway/presentation/ai_providers.dart'
-    show aiAccountConnectedProvider, aiConnectionProvider, aiGatewayProvider;
+    show
+        aiAccountConnectedProvider,
+        aiConnectionProvider,
+        aiGatewayProvider,
+        currentAudienceProvider;
 export 'gateway/presentation/ai_send_notice.dart' show AiSendNotice;
+export 'safety/domain/audience_rules.dart' show AiAudience, AudienceRules;
 export 'settings/presentation/ai_settings_screen.dart' show AiSettingsScreen;
 export 'gateway/presentation/ensure_ai_consent.dart'
     show ensureAiConsent, ensureAiSend;

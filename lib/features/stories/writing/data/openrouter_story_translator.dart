@@ -6,7 +6,7 @@ import '../../script/script.dart';
 import '../domain/script_author.dart' show AuthorAiProblem;
 import '../domain/story_translator.dart';
 import 'llm/translation_format.dart';
-import 'openrouter_script_author.dart' show authorFailureOf;
+import 'openrouter_script_author.dart' show authorFailureOf, storyAudienceOf;
 
 /// The translator on `ai_access`'s gateway (plan versions-and-translation, Decisions 5 and 6),
 /// on the `story` slot with its model and reasoning effort from the settings. The gateway checks
@@ -70,6 +70,8 @@ final class OpenRouterStoryTranslator implements StoryTranslator {
       model: result.model,
       costUsd: result.usage.costUsd,
       sends: result.sends,
+      audience: storyAudienceOf(result),
+      extraRules: result.hasExtraRules,
     );
   }
 

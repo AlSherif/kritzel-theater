@@ -63,6 +63,9 @@ void main() {
     final library = env['KRITZEL_STORY_LIBRARY'] == '1';
     final round2 = round2RunsFrom(env);
     final round2Rounds = list(env['KRITZEL_STORY_ROUND2_ROUNDS'] ?? 'r1,r2');
+    // The audience check (plan audience-setting, Decision 7).
+    final audience = env['KRITZEL_EVAL_AUDIENCE'] ?? 'child';
+    final audienceCheck = env['KRITZEL_STORY_AUDIENCE_PROMPTS'] == '1';
     var prompts = <WriterPrompt>[
       if (library)
         for (final p in libraryPrompts())
@@ -88,9 +91,17 @@ void main() {
             seedIds: ids('KRITZEL_STORY_SEEDS'),
             inputIds: ids('KRITZEL_STORY_INPUTS')))
           WriterPrompt.of(p),
-      if (!library && round2.isEmpty && modifiers.isEmpty && runs.isEmpty)
+      if (!library &&
+          round2.isEmpty &&
+          modifiers.isEmpty &&
+          runs.isEmpty &&
+          !audienceCheck)
         for (final p in storyPrompts)
           if (only.isEmpty || only.contains(p.id)) WriterPrompt.of(p),
+      if (audienceCheck)
+        for (final p in audiencePrompts)
+          if (only.isEmpty || only.contains(p.id))
+            WriterPrompt.of(p).copyWith(id: '${p.id}__$audience'),
     ];
     if (env['KRITZEL_WRITER_LANGUAGE'] case final language?) {
       prompts = [
@@ -121,6 +132,7 @@ void main() {
         concurrency: int.parse(env['KRITZEL_EVAL_CONCURRENCY'] ?? '4'),
         promptShards: int.parse(env['KRITZEL_STORY_SHARDS'] ?? '1'),
         out: env['KRITZEL_WRITER_OUT'] ?? writerOut,
+        audience: audience,
         request: library
             ? (input, prompt) => libraryRequestOf(input, prompt, inputs,
                 tagLabels: fixedTagLabelsIn)

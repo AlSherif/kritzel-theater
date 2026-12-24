@@ -109,7 +109,7 @@ void main() {
                 .widget<Text>(find.byKey(const ValueKey('parentGateDetail')))
                 .data,
             line);
-        await h.holdGate(tester, const Duration(milliseconds: 2200));
+        await h.answerGate(tester);
         expect(
             await tester.runAsync(() => h.library.figure(h.figures['Fox']!.id)),
             isNull);
@@ -184,7 +184,7 @@ void main() {
           contains(ResourceRef(ResourceKind.drawing, h.sheet.id.value)));
       expect(usage.asked, contains(figure('Fox')));
       expect(usage.asked, contains(figure('Ball')));
-      await h.holdGate(tester, const Duration(milliseconds: 2200));
+      await h.answerGate(tester);
       expect(
           await tester.runAsync(() => h.library.drawing(h.sheet.id)), isNull);
     });

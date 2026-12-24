@@ -18,8 +18,9 @@
   },
   "parts": {
     "ai_access": {
-      "gateway": [],
-      "settings": ["gateway"]
+      "safety": [],
+      "gateway": ["safety"],
+      "settings": ["gateway", "safety"]
     },
     "drawings": {
       "library": [],

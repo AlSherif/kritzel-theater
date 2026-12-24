@@ -8,7 +8,8 @@ import 'ai_ports.dart';
 import 'ai_request.dart';
 import 'ai_result.dart';
 import 'cost_gate.dart';
-import 'kid_safe_prompt.dart';
+import '../../safety/safety.dart'
+    show AudienceRules, AudienceSetting, FixedAudience;
 import 'output_check.dart';
 import 'request_limits.dart';
 
@@ -22,7 +23,9 @@ const modelListTtl = Duration(minutes: 30);
 /// definition allows none, be no free model ([AiModelUnsupported]); the output mode from the
 /// model's capabilities (a strict JSON Schema where the provider's model list reports structured
 /// outputs, otherwise JSON mode with the schema in the instructions; a model the list doesn't
-/// name gets the strict schema); the system message starts with the [kidSafePreamble]; the
+/// name gets the strict schema); the system message starts with the preamble of the audience
+/// the parent chose ([AudienceSetting], read for each request; plan audience-setting), its extra
+/// rules after the fixed ones, and the result says which audience it was ([AiResult.audience]); the
 /// answer must pass [checkOutput] with the request's field limits ([AiInvalidOutput]) and then
 /// the consumer's [AiRequest.check]. On a problem with a check the gateway sends **one** repair
 /// (the answer and its problems; for an answer it couldn't read, the request once more): the one
@@ -37,12 +40,14 @@ final class PolicyGateway implements AiGateway {
     required ModelChoice models,
     required AiProvider provider,
     CostGateStore? costs,
+    AudienceSetting? audience,
     DateTime Function()? clock,
   })  : _consent = consent,
         _keys = keys,
         _models = models,
         _provider = provider,
         _costs = costs,
+        _audience = audience ?? FixedAudience(AudienceRules.child),
         _clock = clock ?? DateTime.now;
 
   final ConsentCheck _consent;
@@ -50,6 +55,7 @@ final class PolicyGateway implements AiGateway {
   final ModelChoice _models;
   final AiProvider _provider;
   final CostGateStore? _costs;
+  final AudienceSetting _audience;
   final DateTime Function() _clock;
   Future<List<AiModelInfo>>? _modelList;
   DateTime? _modelListAt;
@@ -74,10 +80,19 @@ final class PolicyGateway implements AiGateway {
             .sendable(info, allowsFreeModels: definition.allowsFreeModels)) {
       throw const AiModelUnsupported();
     }
-    final run = _Run(this, key, model, _modeOf(info), request);
+    final run = _Run(this, key, model, _modeOf(info), await _rules(), request);
     final check = request.check;
     if (check == null) return (await run.send(request)).result;
     return run.checked(check);
+  }
+
+  /// The audience's rules in force now; the child rules when the setting can't be read.
+  Future<AudienceRules> _rules() async {
+    try {
+      return await _audience.rules();
+    } on Object {
+      return AudienceRules.child;
+    }
   }
 
   /// The model list's entry for [model], or null when the list can't be had or doesn't name it.
@@ -136,11 +151,12 @@ final class PolicyGateway implements AiGateway {
     }
   }
 
-  /// [request] as it is sent in [mode]: the kid-safe preamble before the consumer's
+  /// [request] as it is sent in [mode]: the audience's preamble ([rules]) before the consumer's
   /// instructions, and in JSON mode the schema after them.
-  static AiRequest _prepared(AiRequest request, AiOutputMode mode) =>
+  static AiRequest _prepared(
+          AiRequest request, AiOutputMode mode, AudienceRules rules) =>
       request.copyWith(
-          instructions: withKidSafePreamble(switch (mode) {
+          instructions: rules.systemMessage(switch (mode) {
         AiOutputMode.strictSchema => request.instructions,
         AiOutputMode.jsonObject => '${request.instructions}\n\n'
             'Answer with one JSON object, and nothing else, that matches this '
@@ -168,9 +184,11 @@ final class PolicyGateway implements AiGateway {
     if (await _keys.read() == null) return null;
     try {
       final id = await _models.modelFor(request.slot);
+      final rules = await _rules();
       for (final model in await _modelInfos()) {
         if (model.id != id) continue;
-        final single = estimateCost(_prepared(request, _modeOf(model)), model);
+        final single =
+            estimateCost(_prepared(request, _modeOf(model), rules), model);
         if (request.check == null) return single;
         // The repair: up to another full send, its input larger by the answer it sends back.
         return CostEstimate(
@@ -194,12 +212,17 @@ typedef _Answer = ({AiResult result, AnswerVerdict verdict});
 
 /// One `complete` with its sends: the key, the model and its mode, and the usage so far.
 final class _Run {
-  _Run(this._gateway, this._key, this._model, this._mode, this._request);
+  _Run(this._gateway, this._key, this._model, this._mode, this._rules,
+      this._request);
 
   final PolicyGateway _gateway;
   final String _key;
   final String _model;
   final AiOutputMode _mode;
+
+  /// The audience's rules of every send of this `complete` (read once, so a repair is sent
+  /// under the same rules as the first send).
+  final AudienceRules _rules;
   final AiRequest _request;
   var _sends = 0;
   var _inputTokens = 0;
@@ -212,7 +235,7 @@ final class _Run {
   /// Sends [request] once and runs the output check: the answer, or [AiInvalidOutput] (cut off,
   /// unreadable, or over the output check with the answer kept).
   Future<({AiResult result})> send(AiRequest request) async {
-    final sent = PolicyGateway._prepared(request, _mode);
+    final sent = PolicyGateway._prepared(request, _mode, _rules);
     _sends++;
     final AiResult result;
     try {
@@ -233,7 +256,9 @@ final class _Run {
       result: AiResult(
           json: checkOutput(result.json, fieldLimits: _request.fieldLimits),
           model: result.model,
-          usage: result.usage)
+          usage: result.usage,
+          audience: _rules.audience,
+          hasExtraRules: _rules.hasExtraRules)
     );
   }
 
@@ -261,6 +286,8 @@ final class _Run {
         problems: answer.verdict.problems,
         repair: repair,
         otherAnswer: other,
+        audience: _rules.audience,
+        hasExtraRules: _rules.hasExtraRules,
       );
 
   /// The loop with [check]: the first answer when it passes; otherwise one repair (or, for an

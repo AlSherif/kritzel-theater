@@ -260,3 +260,15 @@ Under [ADR-0030](0030-effects-are-open-hierarchical-ids.md).
    defaults. A version 5 key with a version 6 name moves aside to `<key>V5` and is kept. A kind version 5 didn't know
    is rejected by the migration at its path. Schema `story.v6.schema.json`; fixtures `test/fixtures/stories/v6/`
    (`good` and `bad`, `every_feature_v6.json`, a v7 `newer_version.json`); the test stories load through the migration.
+
+## Amendment: the story's audience is the writer's record (2026-12-24, plan [audience-setting](../../plans/m5-easy-ai-access-content-safety-2-audience-setting.md))
+No format change: format v5 already carries the story's `audience` (open word, default `child`; the v4 → v5 migration
+writes `child`), so the bump the plan held in reserve (its Decision 3) is not needed.
+1. **Stamped by the writer.** Every story the writer makes, every change round and every translation records the
+   audience `ai_access` wrote its text under (`AiResult.audience`), not the original's; the system mark
+   `extra-audience-rules` records that the family's own extra rules were in force (a copy doesn't keep it). The
+   sample stories are `child`.
+2. **Read by the theater.** A `child` story, and one with an audience the app doesn't know, plays with the young
+   children's limits (gentle effect variants, softer flashes); `teen` and `adult` play as written.
+3. The audience a `.story` import may carry above the device's setting opens only behind the parent gate (decided
+   2026-12-21; built with the import).
