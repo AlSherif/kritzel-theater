@@ -138,6 +138,17 @@ void main() {
     expect(r.unknownTail, ['1']);
   });
 
+  test('a setting\'s name before its value reads as name:value (round 3)', () {
+    final r = _resolve('light:lamp tint cold source moon 2 flicker failing');
+    expect(r.settings.values,
+        {'tint': 'cold', 'source': 'moon 2', 'flicker': 'stutter'});
+    expect(r.unknownTail, isEmpty);
+    // Not before a word that is no value of it: the name stays an unknown word.
+    final odd = _resolve('light:lamp flicker warm');
+    expect(odd.settings.word('tint'), 'warm');
+    expect(odd.unknownTail, ['flicker']);
+  });
+
   test('settings before the id are no id', () {
     final r = _resolve('shape:pool light:lamp');
     expect(r.entry!.id, const EffectId('light:lamp'));

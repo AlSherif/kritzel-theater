@@ -357,8 +357,29 @@ _Read _readTail(EffectVocabulary vocabulary, EffectId node, List<String> tail,
     if (isExplicit) explicit.add(name);
   }
 
+  // A declared setting's name written as a word before its value (`tint red`, `source lamp`)
+  // reads as `name:value` (round 3: writers wrote the menu's names that way).
+  final words = <String>[];
+  for (var i = 0; i < tail.length; i++) {
+    final word = tail[i], next = i + 1 < tail.length ? tail[i + 1] : null;
+    final name = word == _sourceTag ? _sourceSetting : word;
+    final spec = specs[name];
+    if (spec != null &&
+        next != null &&
+        !next.contains(':') &&
+        (name == _sourceSetting ||
+            spec.values.contains(next) ||
+            spec.words.containsKey(next) ||
+            (spec.isNumber && num.tryParse(next) != null))) {
+      words.add('$word:$next');
+      i++;
+    } else {
+      words.add(word);
+    }
+  }
+
   String? sourceJustSet;
-  for (final word in tail) {
+  for (final word in words) {
     if (_fillers.contains(word)) continue;
     // A number right after `lightsource:<word>` is the source's place among those of that word
     // (`lightsource:lamp 2`, the request's own form).
