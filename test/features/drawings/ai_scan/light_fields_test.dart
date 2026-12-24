@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// A figure's light and glow fields (plan glow-tags, Decisions 1, 3 and 9): the AI's words as
+// A figure's light source and glow fields (plan glow-tags, Decisions 1, 3 and 9; the row "Light
+// source" since plan effects-round-2): the AI's words as
 // chosen chips, the family's edits, the undo and redo per row, in the library's figure sheet
 // (the AI results show the same `FigureFields`) at phone and tablet sizes.
 
@@ -59,8 +60,11 @@ void main() {
         final l10n = lookupAppLocalizations(Locale(locale));
         await open(tester, size, lamp(), locale: locale);
 
-        // Their own rows, localized; not among the other tags.
+        // Their own rows, localized; not among the other tags. The light row is the figure's
+        // light source (plan effects-round-2, Decision 9).
         expect(find.text(l10n.tagCategoryLightsource), findsOneWidget);
+        expect(find.text(locale == 'en' ? 'Light source' : 'Lichtquelle'),
+            findsOneWidget);
         expect(find.text(l10n.tagCategoryGlow), findsOneWidget);
         expect(
             find.widgetWithText(ChoiceChip, l10n.tagWordLamp), findsOneWidget);
