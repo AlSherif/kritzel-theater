@@ -1,0 +1,64 @@
+# Kritzel-Theater: improper English words for the language check (plan language-check).
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Written by hand for this project (no outside list used; Decision 2), checked against every
+# stored AI answer (docs/evaluations/language-check.md).
+# Format: as de.txt (<word or stem><TAB><level>, a trailing * for a stem, # comments). Words
+# that are harmless in German (e.g. "hell", "mist") or common in children's stories ("cock" for
+# a rooster, "pussy" for a cat, "dick" and "ass", German for fat and ace) are left out on purpose.
+
+# Swear words
+fuck*	strong
+fck	strong
+shit*	strong
+cunt*	strong
+bitch*	strong
+asshole*	strong
+arsehole*	strong
+dickhead	strong
+cocksucker	strong
+motherfucker	strong
+slut*	strong
+whore*	strong
+wanker*	strong
+wank	strong
+twat	strong
+dildo	strong
+porn*	strong
+tits	strong
+titties	strong
+blowjob	strong
+jizz	strong
+milf	strong
+bastard	strong
+bastards	strong
+# Slurs
+nigger*	strong
+nigga*	strong
+faggot*	strong
+fag	strong
+fags	strong
+retard*	strong
+spastic	strong
+spaz	strong
+kike	strong
+paki	strong
+tranny	strong
+wetback	strong
+gook	strong
+spic	strong
+# Mild: rude, crude or grown-up words not for young children
+damn	mild
+damned	mild
+dammit	mild
+goddamn	mild
+crap	mild
+crappy	mild
+piss	mild
+pissed	mild
+bloody	mild
+bollocks	mild
+bugger	mild
+arse	mild
+boobs	mild
+sex	mild
+sexy	mild
