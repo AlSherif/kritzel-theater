@@ -97,6 +97,10 @@ class FigureComponent extends PositionComponent {
   late final _Glow _glow;
   late final PositionComponent _art;
 
+  /// The art drawn (a sprite or the placeholder): its silhouette is the figure's cast shadow
+  /// (plan shadows).
+  PositionComponent get artComponent => _art;
+
   /// The figure's light glow behind its art (plan lights-and-toolkit): driven by the stage's
   /// light layer.
   late final FigureLightGlow lightGlow;

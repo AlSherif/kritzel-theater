@@ -94,7 +94,29 @@ void main() {
           .parts
           .single;
       expect(role.key, isNot(ground.key));
-      expect(plan('shadow:looming').id, const EffectId('shadow:area'));
+      expect(plan('shadow:wobbly').id, const EffectId('shadow:area'));
+    });
+
+    test('shadow:cast and shadow:none share their key per role (plan shadows)',
+        () {
+      final none = planStageEffect(
+              const StageEffectStep(EffectId('shadow:none'), target: fox),
+              catalog)!
+          .parts
+          .single;
+      final cast = planStageEffect(
+              const StageEffectStep(EffectId('shadow:cast'), target: fox),
+              catalog)!
+          .parts
+          .single;
+      expect(none.key, cast.key);
+      expect(none.key, 'shadow:cast@role:fox');
+      expect(none.params['off'], isTrue);
+      expect(plan('shadow:cast').parts.single.key, 'shadow:cast@all');
+      final passing = plan('shadow:passing:bird');
+      expect(passing.lasting, isFalse);
+      expect(passing.length, const Duration(milliseconds: 2500));
+      expect(passing.settings.word('shape'), 'bird');
     });
 
     test(

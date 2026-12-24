@@ -953,6 +953,106 @@ class StageLights extends PositionComponent {
     return [...pools, ...lit].take(3).toList();
   }
 
+  // --- For the cast shadows (plan shadows) ---------------------------------------------------
+
+  /// The drawn lights that cast shadows now (plan shadows, Decision 1): the time's light (the
+  /// low sun of a sunrise or sunset, the moonlight of a moonlit night where a moon shows), each
+  /// drawn lamp, candle, fire or window and each glowing cast figure keeping a pool in the dark,
+  /// and the mild level's sun when a drawn or corner sun shows or the weather is sunny by day.
+  List<CastLight> castLights() {
+    final lights = <CastLight>[];
+    final time = _look.timeLook.light;
+    if (time.shines) {
+      final moon = time.side == TimeLightSide.moon;
+      if (_timeLightFrom(moon: moon) case final from?) {
+        lights.add(castLight(moon ? CastLightKind.moon : CastLightKind.lowSun,
+            x: from.dx,
+            y: from.dy,
+            strength: time.strength * math.min(1, _look.weatherGlow)));
+      }
+    }
+    final offset = _offset;
+    if (_look.night) {
+      for (final s in _sources) {
+        if (s.glow case final LightGlow glow
+            when !glow.stopping && keepsPool(glow.look, night: true)) {
+          final radius =
+              math.max(s.box.width, s.box.height) / 2 * (1 + glow.look.reach);
+          final at = s.box.center + offset;
+          lights.add(castLight(CastLightKind.point,
+              x: at.dx,
+              y: at.dy,
+              strength: math.min(0.9, glow.look.strength * 1.1),
+              reach: radius * ShadowTuning.reachPerRadius,
+              owner: s.figure?.id));
+        }
+      }
+      figures().forEach((role, figure) {
+        final glow = _castLooks[role];
+        if (glow == null) return;
+        if (glow.magic == null && !keepsPool(glow.source!, night: true)) return;
+        final box = figure.stageBounds;
+        lights.add(castLight(CastLightKind.point,
+            x: box.center.dx,
+            y: box.center.dy,
+            strength: glow.magic != null ? 0.8 : glow.source!.strength,
+            reach: box.height * 0.75 * ShadowTuning.reachPerRadius,
+            owner: role.value));
+      });
+    }
+    if (_mildSun(offset) case final sun?) lights.add(sun);
+    return lights;
+  }
+
+  /// The mild level's sun (plan shadows, Outcome 1): a drawn sun shown, the corner sun shown,
+  /// or the weather `sunny` by day; null for none.
+  CastLight? _mildSun(ui.Offset offset) {
+    if (_look.night) return null;
+    final time = _look.time;
+    final asDrawn = _scene.skyBodies == SkyBodies.asDrawn;
+    ui.Offset? at;
+    var drawn = false;
+    for (final s in _sources) {
+      if (s.stepOnly ||
+          s.kind != LightSourceKind.sun ||
+          s.wordKind != LightWordKind.source ||
+          !skyBodyShown('sun', time, asDrawn: asDrawn) ||
+          (s.item?.opacity ?? 1) < 0.5) {
+        continue;
+      }
+      drawn = true;
+      at = s.box.center + offset;
+      break;
+    }
+    if (!drawn) {
+      figures().forEach((role, figure) {
+        final words = roleLight(role);
+        if (drawn ||
+            words == null ||
+            lightKindOf(words.kind) != LightSourceKind.sun) {
+          return;
+        }
+        if (figure.visibility < 0.5) return;
+        drawn = true;
+        at = figure.stageBounds.center;
+      });
+    }
+    final corner = this.corner;
+    // The corner sun counts while the weather doesn't dim it (a cloudy or foggy day still shows
+    // it, dimmed: no shadows there).
+    final cornerSun = corner != null &&
+        corner.sky.sun &&
+        _look.weatherSunGlow >= ShadowTuning.minCornerSunGlow;
+    if (!drawn && cornerSun) at = corner.bodyAt;
+    final sunny = _scene.weather.id == 'sunny';
+    return mildSunOf((
+      drawnSun: drawn,
+      cornerSun: cornerSun,
+      sunEffect: false,
+      sunnyWeather: sunny,
+    ), x: at?.dx ?? double.nan, y: at?.dy ?? double.nan);
+  }
+
   // --- For tests and the probe ----------------------------------------------------------------
 
   /// The glows drawn for the scene's light sources now (not fading out).

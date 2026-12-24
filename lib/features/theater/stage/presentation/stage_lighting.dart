@@ -13,19 +13,29 @@ import 'package:kritzel_theater/features/stories/stories.dart'
         SceneLook;
 
 import '../../effects/effects.dart'
-    show EffectMood, EffectStyle, ParticleBudget, StageGrade, StageLook;
+    show
+        CastLight,
+        EffectMood,
+        EffectStyle,
+        ParticleBudget,
+        StageGrade,
+        StageLook,
+        lightKindOf;
 import '../../looks/looks.dart' show LookCatalog;
 import '../domain/theater_images.dart';
 import 'figure_component.dart';
 import 'lighting_steps.dart';
 import 'stage_lights.dart';
+import 'stage_shadows.dart';
 
 /// The stage's lighting wiring (review "Lighting & looks", F6): the drawn lights
 /// ([StageLights]: the scene drawings' light sources glow, sky bodies follow the time, the
 /// corner sky, the time's light and the speaker's light) and the lighting steps of format v5
 /// ([LightingSteps]), with what they read before the show: each scene drawing's light sources
 /// and each figure's light words. `TheaterGame` builds one, mounts its [lights] and [steps] and
-/// passes the look catalog, the style and reduced motion on through it.
+/// passes the look catalog, the style and reduced motion on through it. It also builds the
+/// figures' cast shadows ([shadows], plan shadows, Decision 5): they read what the lights and
+/// steps shine ([castLights]); the lights never read the shadows.
 final class StageLighting {
   StageLighting({
     required StageGrade grade,
@@ -54,6 +64,31 @@ final class StageLighting {
       palette: palette,
       mood: mood,
     );
+    shadows = StageShadows(
+      figures: figures,
+      lights: castLights,
+      castsNone: (role) => castsNoShadow(_lightWords[figureOf(role)]),
+      placeOf: lights.boundsOf,
+    );
+  }
+
+  /// The figures' cast shadows, the looming and the passing shadows (plan shadows).
+  late final StageShadows shadows;
+
+  /// The lights that cast shadows now: the steps' and the drawn ones.
+  List<CastLight> castLights() => [...steps.castLights, ...lights.castLights()];
+
+  /// Whether a figure with the light words [words] never casts a shadow: a sky body, or a light
+  /// figure that glows by itself (it is the light).
+  static bool castsNoShadow(LightWords? words) =>
+      words != null &&
+      (const {'sun', 'moon', 'star'}.contains(lightKindOf(words.kind).name) ||
+          !words.optional);
+
+  /// A new scene: the drawn lights' glow steps and the shadows' asks end.
+  void begin() {
+    lights.begin();
+    shadows.endScene();
   }
 
   /// The drawn lights.
@@ -83,6 +118,7 @@ final class StageLighting {
   set reduceMotion(bool reduce) {
     lights.reduceMotion = reduce;
     steps.reduceMotion = reduce;
+    shadows.reduceMotion = reduce;
   }
 
   /// Reads the light sources of every drawing [scenes] stand on (their travel tiles' included)

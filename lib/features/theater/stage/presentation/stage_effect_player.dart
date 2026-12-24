@@ -94,7 +94,12 @@ final class StageEffectPlayer {
     final plan = planStageEffect(step, catalog);
     final target = step.target;
     final around = target == null ? null : onStage()[target];
-    if (plan == null || (target != null && around == null)) {
+    // A shadow effect may name a role off stage (plan shadows, Decision 4); any other effect on
+    // a role that isn't there waits its length.
+    if (plan == null ||
+        (target != null &&
+            around == null &&
+            !StageEffectStep.mayTargetOffStage(step.effect))) {
       return wait(step.stepDuration);
     }
     if (plan.state case final time?) {
@@ -305,6 +310,8 @@ final class StageEffectPlayer {
         keep(_light(part, plan, step));
       case 'wash':
         keep(_shade(part, plan, step));
+      case 'castShadow':
+        keep(_castShadow(part, plan, step));
       case 'particles' || 'leaves':
         final preset = part.word('preset') ??
             (part.renderer == 'leaves' ? 'particles.fallingLeaves' : null);
@@ -464,8 +471,36 @@ final class StageEffectPlayer {
     // A pool keeps the dark lit where the light falls (a glow on a placed source in the dark
     // too); a wash lights everything a little and keeps no pool.
     final pools = shape == 'pool' || (shape == 'glow' && dark);
+    // What it casts shadows from (plan shadows): a placed source (or a point) as a point
+    // light reaching its pool or glow radius × 2.5, a sun from `scene` or `sky` as the mild
+    // level's sun.
+    final castRadius = shape == 'pool'
+        ? at.longestSide * reach * 0.6
+        : spec.radius * StageGeometry.height;
+    final castFrom = box != null || (step.source == null && point != null);
+    final owner = source is RoleTarget ? source.role.value : null;
     late final ColourWash wash;
+    CastLight Function()? cast;
+    if (castFrom) {
+      cast = () {
+        final now = (step.source == null
+                ? null
+                : lighting.lights.boundsOf(step.source!)) ??
+            at;
+        return castLight(CastLightKind.point,
+            x: now.center.dx,
+            y: now.center.dy,
+            strength: (0.3 + 0.6 * part.strength) * wash.flickerLevel,
+            reach: castRadius * ShadowTuning.reachPerRadius,
+            owner: owner);
+      };
+    } else if (source is AmbientSource &&
+        plan.id.startsWith(const EffectId('light:sun'))) {
+      cast = () => castLight(CastLightKind.sun,
+          strength: ShadowTuning.visibleSunStrength);
+    }
     wash = lighting.steps.effectWash(key, spec,
+        cast: cast,
         flicker: flicker,
         hardEdge: hard,
         pool: pools
@@ -531,6 +566,23 @@ final class StageEffectPlayer {
     final key = part.key;
     lighting.steps.effectWash(key, spec);
     return () => lighting.steps.endEffectWash(key);
+  }
+
+  /// `shadow:cast` (forced cast shadows on the step's target or every figure, from its placed
+  /// source, else a contact shadow) or `shadow:none` (a part with `off`). Returns its stop.
+  void Function() _castShadow(
+      EffectPart part, EffectPlan plan, StageEffectStep step) {
+    if (part.params['off'] == true) {
+      return lighting.shadows.suppress(step.target);
+    }
+    return lighting.shadows.force(step.target,
+        source: step.source,
+        length: switch (plan.settings.word('length')) {
+          'short' => ShadowLength.short,
+          'long' => ShadowLength.long,
+          _ => ShadowLength.normal,
+        },
+        hard: plan.settings.word('edge') == 'hard');
   }
 
   /// The colours of the plan's tint: its `tint` setting, else (for a light) the tint rules'.

@@ -135,8 +135,9 @@ abstract final class ShadowTuning {
   /// The lift (share of the figure's height) at which a shadow has faded out.
   static const double liftFade = 0.6;
 
-  /// A point light's or beam's reach as a multiple of its pool or glow radius.
-  static const double reachPerRadius = 2.5;
+  /// A point light's reach as a multiple of its pool or glow radius (the plan's 2.5 reached
+  /// only a figure standing in the pool: 4 lights one beside a lamp, T4's tuning).
+  static const double reachPerRadius = 4;
 
   /// The mild level (a visible sun, sunny weather): squash, alpha per strength, blur and the
   /// nudge away from the sun (a share of the figure's width).
@@ -144,6 +145,10 @@ abstract final class ShadowTuning {
   static const double mildAlpha = 0.25;
   static const double mildBlur = 0.04;
   static const double mildNudge = 0.1;
+
+  /// The least weather sun glow at which the corner sun counts as a visible sun (the corner
+  /// sun still shows, dimmed, on a cloudy or foggy day: sun glow 0.6).
+  static const double minCornerSunGlow = 0.75;
 
   /// The sun light's strength for a visible sun and for sunny weather.
   static const double visibleSunStrength = 0.6;

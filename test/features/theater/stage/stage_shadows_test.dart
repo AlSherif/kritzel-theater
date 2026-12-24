@@ -1,0 +1,209 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:typed_data';
+
+import 'package:flame_test/flame_test.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/theater/effects/effects.dart'
+    hide ParticleSource, ParticleSpec, WashBlend, WashMotion, WashRegion;
+import 'package:kritzel_theater/features/theater/effects/presentation/shadow_silhouette.dart';
+import 'package:kritzel_theater/features/theater/stage/domain/theater_images.dart';
+import 'package:kritzel_theater/features/theater/stage/presentation/stage_shadows.dart';
+import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
+
+import 'scene_looks_test.dart' show catalog;
+import 'stage_lights_test.dart' show LightImages;
+import 'theater_game_test.dart' show advance, pngBytes;
+
+/// The figures' cast shadows on the stage (plan shadows, T4): real ones from the low sun, a
+/// light effect from a point and a drawn lamp in the dark; mild ones by the corner sun and on
+/// a sunny day; none on a cloudy day; `shadow:none` and `shadow:cast` per role; the baked
+/// silhouettes made once and released once.
+
+const fox = RoleId('fox');
+const owl = RoleId('owl');
+const room = DrawingRef('room');
+
+final shadowCast = [
+  const CastMember(id: fox, name: 'Fox', figure: FigureRef('fig-fox')),
+  const CastMember(id: owl, name: 'Owl', figure: FigureRef('fig-owl')),
+  const CastMember(
+      id: RoleId('frog'), name: 'Frog', figure: FigureRef('fig-frog')),
+];
+
+Scene shadowScene(String id, SceneLook look,
+        {List<TimelineStep> timeline = const [],
+        Backdrop backdrop = const ImageBackdrop(room)}) =>
+    Scene(
+      id: id,
+      transition: const Cut(),
+      backdrop: backdrop,
+      look: look,
+      onStage: const [
+        Placement(role: fox, at: StagePoint(0.25, 0.85)),
+        Placement(role: owl, at: StagePoint(0.8, 0.85)),
+      ],
+      timeline: timeline,
+    );
+
+/// A lamp painted on the room's plate, left, at head height.
+final lamp = <StageLightSource>[
+  PlateLight(const SpriteBox(0.13, 0.42, 0.2, 0.55), LightWords('lamp')),
+];
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late Uint8List png;
+  setUpAll(() async => png = await pngBytes(160, 90));
+
+  Future<TheaterGame> stage(List<Scene> scenes,
+          {List<StageLightSource> sources = const []}) =>
+      initializeGame(() => TheaterGame(
+            cast: shadowCast,
+            scenes: scenes,
+            images: LightImages(png, sources: {room: sources}),
+          )..useLooks(catalog));
+
+  Future<StageShadows> play(TheaterGame game, Scene scene) async {
+    await game.beginScene(0, scene);
+    await advance(game, const Duration(milliseconds: 1500));
+    return game.shadows;
+  }
+
+  FigureShadow? of(StageShadows s, RoleId role) =>
+      s.shadows.where((x) => x.role == role).firstOrNull;
+
+  test('a sunset gives each figure a long shadow away from the low sun',
+      () async {
+    final scene = shadowScene(
+        'a',
+        SceneLook(
+            time: const LookId('sunset'), weather: const LookId('clear')));
+    final game = await stage([scene]);
+    final s = await play(game, scene);
+    expect(s.shadows, hasLength(2));
+    for (final x in s.shadows) {
+      expect(x.shadow.mild, isFalse);
+      expect(x.light!.kind, CastLightKind.lowSun);
+      // The sunset's sun stands right: the shadows lie toward the left.
+      expect(x.shadow.shear, lessThan(0));
+      expect(x.shadow.squash, greaterThan(ShadowTuning.squashNormal));
+    }
+  });
+
+  test(
+      'a dark room with a light from a point: the near figure casts, the far one not',
+      () async {
+    final scene = shadowScene('a', SceneLook(time: const LookId('darkRoom')),
+        timeline: const [
+          StageEffectStep(EffectId('light:lamp'),
+              source: PointTarget(StagePoint(0.15, 0.55)), strength: 0.8),
+        ]);
+    final game = await stage([scene]);
+    await game.beginScene(0, scene);
+    game.effect(scene.timeline.single as StageEffectStep);
+    await advance(game, const Duration(milliseconds: 1500));
+    final s = game.shadows;
+    expect(of(s, fox), isNotNull);
+    expect(of(s, fox)!.shadow.mild, isFalse);
+    expect(of(s, fox)!.shadow.shear, greaterThan(0));
+    expect(of(s, owl), isNull);
+  });
+
+  test('a dark room with a drawn lamp: the figure near it casts a real shadow',
+      () async {
+    final scene = shadowScene('a', SceneLook(time: const LookId('darkRoom')));
+    final game = await stage([scene], sources: lamp);
+    final s = await play(game, scene);
+    expect(of(s, fox)?.light?.kind, CastLightKind.point);
+    expect(of(s, fox)!.shadow.shear, greaterThan(0));
+    expect(of(s, owl), isNull);
+  });
+
+  test(
+      'a clear day with the corner sun and a sunny day give mild shadows, a cloudy day none',
+      () async {
+    final clear = shadowScene('a', SceneLook(weather: const LookId('clear')));
+    final sunny = shadowScene('b', SceneLook(weather: const LookId('sunny')));
+    final cloudy = shadowScene('c', SceneLook(weather: const LookId('cloudy')));
+    final game = await stage([clear, sunny, cloudy]);
+    var s = await play(game, clear);
+    expect(game.lights.corner?.sky.sun, isTrue);
+    expect(s.shadows, hasLength(2));
+    expect(s.shadows.every((x) => x.shadow.mild), isTrue);
+    s = await play(game, sunny);
+    expect(s.shadows, hasLength(2));
+    expect(s.shadows.every((x) => x.shadow.mild), isTrue);
+    s = await play(game, cloudy);
+    expect(s.shadows, isEmpty);
+  });
+
+  test('shadow:none on one role removes only its shadow; an end brings it back',
+      () async {
+    final scene = shadowScene('a', SceneLook(time: const LookId('sunset')));
+    final game = await stage([scene]);
+    var s = await play(game, scene);
+    expect(s.shadows, hasLength(2));
+    game.effect(const StageEffectStep(EffectId('shadow:none'), target: fox));
+    await advance(game, const Duration(milliseconds: 100));
+    s = game.shadows;
+    expect(of(s, fox), isNull);
+    expect(of(s, owl), isNotNull);
+    game.effect(const StageEffectEnd(effect: EffectId('shadow:none')));
+    await advance(game, const Duration(milliseconds: 100));
+    expect(of(game.shadows, fox), isNotNull);
+    // shadow:none without a target: no figure casts; a cast on one wins for it.
+    game.effect(const StageEffectStep(EffectId('shadow:none')));
+    game.effect(const StageEffectStep(EffectId('shadow:cast'), target: owl));
+    await advance(game, const Duration(milliseconds: 100));
+    expect(of(game.shadows, fox), isNull);
+    expect(of(game.shadows, owl), isNotNull);
+    game.effect(const StageEffectEnd(category: 'shadow'));
+    await advance(game, const Duration(milliseconds: 100));
+    expect(game.shadows.shadows, hasLength(2));
+  });
+
+  test('shadow:cast from the sky gives contact shadows on a cloudy day',
+      () async {
+    final scene = shadowScene('a', SceneLook(weather: const LookId('cloudy')));
+    final game = await stage([scene]);
+    var s = await play(game, scene);
+    expect(s.shadows, isEmpty);
+    game.effect(const StageEffectStep(EffectId('shadow:cast'),
+        source: AmbientSource.sky));
+    await advance(game, const Duration(milliseconds: 100));
+    s = game.shadows;
+    expect(s.shadows, hasLength(2));
+    for (final x in s.shadows) {
+      expect(x.shadow.light, -1);
+      expect(x.shadow.squash, ShadowTuning.contactSquash);
+    }
+  });
+
+  test(
+      'a transformation bakes the new figure once and releases the old image once',
+      () async {
+    final scene = shadowScene('a', SceneLook(time: const LookId('sunset')));
+    final game = await stage([scene]);
+    final s = await play(game, scene);
+    expect(s.silhouettes, hasLength(2));
+    final before = ShadowSilhouette.baked;
+    final old = [...s.silhouettes];
+    await advance(game, const Duration(milliseconds: 500));
+    expect(ShadowSilhouette.baked, before, reason: 'no bake per frame');
+    final done = game.animate(const TransformStep(fox, FigureRef('fig-frog'),
+        look: TransformLook.none));
+    await advance(game, const Duration(seconds: 2));
+    await done;
+    expect(ShadowSilhouette.baked, before + 1);
+    expect(old.where((x) => x.disposed), hasLength(1));
+    expect(s.silhouettes, hasLength(2));
+    // A new scene releases them all; the layer's removal twice releases nothing twice.
+    final held = [...s.silhouettes];
+    s.endScene();
+    expect(held.every((x) => x.disposed), isTrue);
+    s.onRemove();
+    s.onRemove();
+  });
+}
