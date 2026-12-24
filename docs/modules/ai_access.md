@@ -1,7 +1,7 @@
 ---
 type: Module
 title: ai_access
-description: The access and privacy gate for AI providers - owns the provider definitions (today OpenRouter with the family's own key, by OAuth PKCE or a pasted key kept in secure storage), the versioned parent consent and the model per slot, and applies the privacy policy (consent, limits, kid-safe preamble, output check, the consumer's answer check with one repair, data_collection deny) to every request that leaves the device through one AiGateway.
+description: The access and privacy gate for AI providers - owns the provider definitions (today OpenRouter with the family's own key, by OAuth PKCE or a pasted key kept in secure storage), the versioned parent consent and the model per slot, and applies the privacy policy (consent, limits, the preamble of the audience a parent chose, output check, the consumer's answer check with one repair, data_collection deny) to every request that leaves the device through one AiGateway.
 tags: [module, generic, privacy, ai, openrouter, consent]
 status: draft
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T12:00:00Z }
@@ -22,12 +22,18 @@ limits, the kid-safe preamble and the structural output check too (plan
 [provider-port](../plans/m5-easy-ai-access-content-safety-1-provider-port.md) the module has two parts (below), the
 provider is a port with definitions as data, the gateway runs every consumer's answer check with one repair (the
 architecture review's D3 and E4), a busy free model has its own message, and the model picker offers only measured
-models unless a parent switches on the unmeasured free ones.
+models unless a parent switches on the unmeasured free ones. Since plan
+[audience-setting](../plans/m5-easy-ai-access-content-safety-2-audience-setting.md) a third part, `safety`, holds the
+audiences and their preambles: a parent picks whom the stories are for ("Who are the stories for?": young children,
+older children and teens, grown-ups) and may add wishes of their own; every request goes out under the preamble of
+the audience chosen at that moment, and its result says which (`AiResult.audience`, `hasExtraRules`).
 
 **Owns data:** the key (`flutter_secure_storage`, the entry the chosen definition names: today
 `ai_access.openrouter_key`); the provider definitions (`assets/ai_access/providers.json`, below) and the chosen one
 (`shared_preferences`, `ai_access.provider`; unset: `openrouter-own`); the parent's model per slot
-(`shared_preferences`, `ai_access.model.<slot>`) and the switch for the unmeasured free models
+(`shared_preferences`, `ai_access.model.<slot>`), the audience setting (`shared_preferences`, `ai_access.audience`,
+unset: `child`; the family's extra rules `ai_access.audience.extraRules`, at most 1,000 code points, unset when blank)
+and the switch for the unmeasured free models
 (`ai_access.showUnmeasuredFree`, off unless set); the consent (`shared_preferences`, `ai_access.consent.version`,
 `.givenAt`, `.provider`: the definition's id; a consent stored with OpenRouter's base URL before plan provider-port
 reads as `openrouter-own` and is rewritten); the cost gate and today's spend (`shared_preferences`, `ai_access.costGate.on`,
@@ -159,8 +165,9 @@ kind (the own endpoint, Kritzel AI in plan 6) is a definition away.
   the slot's model, which must be `SlotRequirements.sendable` (images where needed, a structured or JSON answer) and be no `:free` model where the definition allows none
   (`AiModelUnsupported`, nothing sent) → the output mode from the provider's model list (kept 30 minutes): a strict
   JSON Schema where the model reports structured outputs, otherwise JSON mode with the schema in the instructions; a
-  model the list doesn't name gets the strict schema → the kid-safe preamble before the consumer's instructions in the system message
-  (`domain/kid_safe_prompt.dart`) → the slot's model → the provider → the output check (`AiInvalidOutput`: one JSON
+  model the list doesn't name gets the strict schema → the audience's preamble before the consumer's instructions in the system message
+  (`safety/domain/preambles.dart`, `AudienceRules.systemMessage`; the setting is read once per `complete`, so the
+  repair goes out under the same rules; a setting that can't be read counts as `child`) → the slot's model → the provider → the output check (`AiInvalidOutput`: one JSON
   object of at most 256 KiB; every string value loses its control characters except the newline; a string still
   longer than its field's stored limit fails the whole answer: nothing is cut, since a cut story line would be read
   aloud broken off, owner 2026-12-15). The limits come with the request (`AiRequest.fieldLimits`: answer field → the
@@ -178,9 +185,17 @@ kind (the own endpoint, Kritzel AI in plan 6) is a definition away.
   request, as the plan decided; the old writer allowed three). The cost gate
   and today's spend count every send. The writer's and the translator's own loops are gone; only the writer's domain
   repair (own lines lost) is its own extra send.
-- The kid-safe preamble (owner, 2026-12-15): describe only what is drawn; friendly, simple words; gentle and suitable
-  for young children (a little fairy-tale suspense is fine; nothing gory, cruel or truly frightening, no mockery); no
-  personal data; never identify real people. A parent-gated audience choice is an M4 task.
+- The preambles (`safety`, plan audience-setting, Decision 2), in English like every instruction, each with the same
+  fixed rules (describe only what is drawn, no personal data, never identify real people, the answer's format):
+  - `child`, the kid-safe preamble (owner, 2026-12-15), unchanged: friendly, simple words; gentle and suitable for
+    young children (a little fairy-tale suspense is fine; nothing gory, cruel or truly frightening, no mockery);
+  - `teen`: suspense and conflict allowed, no gore, no sexual content, no slurs, mild words only where a story needs
+    them;
+  - `adult`: creative freedom within the provider's policies.
+  An audience id the app doesn't know is kept in the store (ADR-0026) and goes out as `child`. The family's extra
+  rules come after the fixed rules, framed in quotes, with the line that they only add to the rules and never replace,
+  loosen or switch off any of them; they are cleaned first (control characters, runs of blank lines and quotes) and
+  cut to 1,000 code points. The setting sits behind the parent gate with the rest of the AI settings.
 - Limits in a consumer's JSON Schema: the gateway passes the consumer's schema unchanged. A schema keeps to the subset
   every candidate provider accepts (the AI scan's first run, 2026-12-15: Anthropic answers 400 to `maxLength`,
   `minLength`, number limits and array limits beyond `minItems` 0/1 and allows few union types; Gemini drops length
@@ -241,13 +256,15 @@ flowchart LR
 ```
 
 **Internal layout:** `gateway/domain/` request, result, failure, problem and estimate types, the provider
-definitions and their reader, `SlotRequirements`, the consent, the kid-safe preamble, the request limits, the portable
+definitions and their reader, `SlotRequirements`, the consent, the request limits, the portable
 schema, the answer reader, the output check, the gateway policy (`PolicyGateway`) and the ports for key store,
 consent, model settings and provider; `gateway/data/` the hand-written `OpenAiCompatibleProvider` (`http`; chat
 completions, `GET /key`, `GET /models`, `POST /auth/keys`), `ProviderSettings` and `ChosenProvider`, `PkceLogin`,
-`SecureKeyStore`, `ModelSettings`, `ConsentStore`; `gateway/presentation/` the consent dialog, `ensureAiConsent`,
-`AiSendNotice`, the problem messages and the providers; `settings/presentation/` the settings screen, the model
-picker and the free models' switch. Contract tests run the adapter against recorded responses in
+`SecureKeyStore`, `ModelSettings`, `ConsentStore`, `AudiencePrefs` (the audience setting's store);
+`gateway/presentation/` the consent dialog, `ensureAiConsent`, `AiSendNotice`, the problem messages and the providers
+(`currentAudienceProvider` among them); `safety/domain/` `AiAudience`, `AudienceRules`, `AudienceSetting` and the
+preambles; `settings/presentation/` the settings screen, the model picker, the free models' switch and the audience
+card. Contract tests run the adapter against recorded responses in
 `test/fixtures/openrouter/` (written from OpenRouter's API reference, no keys or prompts).
 
 Level 1 and the dependency rules: [architecture §5](../architecture/architecture.md#5-building-block-view).
