@@ -12,6 +12,8 @@ import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_ports.dart'
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_request.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_result.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/policy_gateway.dart';
+import 'package:kritzel_theater/features/ai_access/safety/safety.dart'
+    show AiAudience, AudienceRules, FixedAudience;
 import 'package:kritzel_theater/features/drawings/drawings.dart'
     show DefaultRole;
 import 'package:kritzel_theater/features/resources/resources.dart'
@@ -711,9 +713,13 @@ final class StoryEvalConfig {
     this.out = writerOut,
     this.completionTimeout = const Duration(seconds: 240),
     this.request,
+    this.audience = 'child',
   });
 
   final String apiKey;
+
+  /// The audience every request goes out under (plan audience-setting): its preamble.
+  final String audience;
   final List<String> models;
   final List<WriterPrompt> prompts;
   final List<Flow> flows;
@@ -820,6 +826,7 @@ final class StoryJob {
       'costUsd': costUsd,
       'latencyMs': calls.fold<int>(0, (s, c) => s + c.latencyMs),
       'title': story?.title,
+      if (story != null) 'audience': story!.audience.id,
       'scenes': script?.scenes.length,
       'estimatedSeconds':
           script == null ? null : estimateLength(script).inMilliseconds / 1000,
@@ -1011,6 +1018,7 @@ Future<List<StoryJob>> runStoryEvaluation(StoryEvalConfig config,
       consent: const _Consent(),
       keys: _Key(config.apiKey),
       models: _Model(modelIdOf(model)),
+      audience: FixedAudience(AudienceRules(AiAudience(config.audience))),
       provider: SendHooks(
           OpenAiCompatibleProvider(
               http: client,
