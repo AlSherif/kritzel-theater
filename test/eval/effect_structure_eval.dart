@@ -539,10 +539,13 @@ void scoreAnswer(Tally t, Map<String, Object?> answer, EffectLabels labels,
   final resolved = <({ResolvedEffect r, bool before, String text})>[];
   for (final e in texts.effects) {
     t.add('effects');
-    final token = normalizeEffectWords(e.text)
-        .split(' ')
-        .firstWhere((w) => w.contains(':'), orElse: () => '');
-    if (token.isNotEmpty && EffectId(token.split(' ').first).wellFormed) {
+    // A well-formed id: the first token with a ':' (or a bare category word) has an effect
+    // id's form.
+    final tokens = normalizeEffectWords(e.text).split(' ');
+    final token = tokens.firstWhere((w) => w.contains(':'),
+        orElse: () => tokens.first);
+    if (EffectId(token).wellFormed &&
+        (token.contains(':') || vocabulary.category(token) != null)) {
       t.add('well-formed');
     }
     final r = resolveEffect(e.text, vocabulary);
