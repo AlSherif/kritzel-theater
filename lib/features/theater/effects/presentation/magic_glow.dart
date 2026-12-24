@@ -40,6 +40,9 @@ class MagicGlow extends PositionComponent with Fading {
 
   double _clock = 0;
 
+  /// Whether it shows all its colours at once (more than one, not cycling).
+  bool get colourful => look.colours.length > 1 && look.cycleHz <= 0;
+
   /// The colour drawn now.
   int get colourNow => look.colourAt(reduceMotion ? 0 : _clock);
 
@@ -63,24 +66,55 @@ class MagicGlow extends PositionComponent with Fading {
     // The halo hugs the figure: an oval as wide as the figure plus the reach, its gradient
     // squeezed to the same oval so it fades out at the oval's edge on every side.
     final squeeze = (box.width / 2 + r - r0) / r;
+    final halo = ui.Paint()
+      ..shader = ui.Gradient.radial(ui.Offset.zero, r, [
+        colour.withValues(alpha: 0.55 * s),
+        colour.withValues(alpha: 0.3 * s),
+        colour.withValues(alpha: 0),
+      ], const [
+        0,
+        0.55,
+        1
+      ]);
     canvas
       ..save()
       ..translate(c.dx, c.dy)
-      ..scale(squeeze, 1)
-      ..drawCircle(
-          ui.Offset.zero,
-          r,
-          ui.Paint()
-            ..shader = ui.Gradient.radial(ui.Offset.zero, r, [
-              colour.withValues(alpha: 0.55 * s),
-              colour.withValues(alpha: 0.3 * s),
-              colour.withValues(alpha: 0),
-            ], const [
-              0,
-              0.55,
-              1
-            ]))
-      ..restore();
+      ..scale(squeeze, 1);
+    if (colourful) {
+      // Colourful (plan effects-round-2): every colour at once around the figure, slowly
+      // turning, faded out by the halo's own gradient.
+      final colours = [
+        for (final argb in [...look.colours, look.colours.first])
+          ui.Color(argb).withValues(alpha: 0.6 * s)
+      ];
+      final bounds = ui.Rect.fromCircle(center: ui.Offset.zero, radius: r);
+      canvas
+        ..saveLayer(bounds, ui.Paint())
+        ..drawCircle(
+            ui.Offset.zero,
+            r,
+            ui.Paint()
+              ..shader = ui.Gradient.sweep(ui.Offset.zero, colours, null,
+                  ui.TileMode.clamp, t * 0.3, t * 0.3 + 2 * math.pi))
+        ..drawCircle(
+            ui.Offset.zero,
+            r,
+            ui.Paint()
+              ..blendMode = ui.BlendMode.dstIn
+              ..shader = ui.Gradient.radial(ui.Offset.zero, r, const [
+                ui.Color(0xFFFFFFFF),
+                ui.Color(0x88FFFFFF),
+                ui.Color(0x00FFFFFF),
+              ], const [
+                0,
+                0.55,
+                1
+              ]))
+        ..restore();
+    } else {
+      canvas.drawCircle(ui.Offset.zero, r, halo);
+    }
+    canvas.restore();
     canvas.drawCircle(
         c,
         r * 0.7,

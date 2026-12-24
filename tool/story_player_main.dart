@@ -55,6 +55,7 @@ import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'story_player/bundle.dart';
+import 'story_player/effect_ids_lab.dart';
 import 'story_player/effects_lab.dart';
 import 'story_player/lighting_lab.dart';
 import 'story_player/lights_bench.dart';
@@ -215,6 +216,9 @@ class _StoryListState extends State<_StoryList> {
   void _openMeasureAll() => unawaited(Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => MeasureAll(bundle: _bundle))));
 
+  void _openEffectIds() => unawaited(Navigator.of(context)
+      .push(MaterialPageRoute<void>(builder: (_) => const EffectIdsLab())));
+
   void _openLab() => unawaited(Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => EffectsLab(bundle: _bundle))));
 
@@ -267,6 +271,12 @@ class _StoryListState extends State<_StoryList> {
             tooltip: 'Effects lab',
             onPressed: _openLab,
             icon: const Icon(Icons.science),
+          ),
+          IconButton(
+            key: const ValueKey('openEffectIds'),
+            tooltip: 'Effect ids',
+            onPressed: _openEffectIds,
+            icon: const Icon(Icons.auto_fix_high),
           ),
           IconButton(
             key: const ValueKey('openLighting'),

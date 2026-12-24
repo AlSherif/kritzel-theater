@@ -278,9 +278,9 @@ class SceneLookLayer {
   }
 
   /// Plays a rain, snow or clouds part of [kind] (its [effect] look) with [variant] (null: the
-  /// scene's pick, else the renderer's default).
+  /// scene's pick, else the renderer's default); [hail] draws a rain stream as bouncing pellets.
   void playStream(EffectKind kind, LookId? variant, EffectLook effect,
-      {ui.Rect? area}) {
+      {ui.Rect? area, bool hail = false}) {
     final catalog = _catalog;
     _stepStreams.add(kind);
     final chosen = stepVariant(catalog, _look, kind.name, variant);
@@ -294,9 +294,10 @@ class SceneLookLayer {
           cloudArea: cloudArea(c));
     } else {
       final s = catalog.streamOf(chosen);
+      final recipe = streamRecipe(effect.kind, s, style);
       effects.play(effect,
           area: area,
-          recipe: streamRecipe(effect.kind, s, style),
+          recipe: hail ? hailRecipe(recipe) : recipe,
           tint: graded ? s.tint : 0);
     }
   }

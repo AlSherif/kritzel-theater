@@ -6,6 +6,7 @@ import 'package:kritzel_theater/features/stories/stories.dart' hide WashBlend;
 import 'package:kritzel_theater/features/theater/effects/effects.dart';
 import 'package:kritzel_theater/features/theater/looks/looks.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/effect_plays.dart';
+import 'package:kritzel_theater/features/theater/stage/presentation/figure_component.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
 
 import 'scene_looks_test.dart' show catalog, lookGame, lookScene;
@@ -334,6 +335,103 @@ void main() {
       final shades = game.lightingSteps.effectWashes.values.toList();
       expect(shades, hasLength(3));
       expect(shades.every((w) => w.spec.blend == WashBlend.shade), isTrue);
+    });
+  });
+
+  group('the new renderers (T9)', () {
+    testWithGame<TheaterGame>(
+        'a float lifts and settles; float:away drifts the role off stage',
+        lookGame, (game) async {
+      await game.beginScene(0, withFox('a'));
+      game.update(0.1);
+      final figure = game.figures[fox]!;
+      final float = Tracked(game.animate(const FigureEffectStep(
+          fox, EffectIds.figureFloat,
+          duration: Duration(seconds: 2))));
+      await advance(game, const Duration(milliseconds: 700));
+      expect(figure.effectPlaying, EffectKind.float);
+      expect(figure.effectAtRest, isFalse);
+      await advance(game, const Duration(milliseconds: 1400));
+      expect(float.done, isTrue);
+      expect(figure.effectAtRest, isTrue);
+      final away = Tracked(game.animate(const FigureEffectStep(
+          fox, EffectId('figure:float:away'),
+          duration: Duration(seconds: 1))));
+      await advance(game, const Duration(milliseconds: 1100));
+      expect(away.done, isTrue);
+      expect(game.figures, isNot(contains(fox)));
+      expect(figure.position.y, lessThan(0));
+    });
+
+    testWithGame<TheaterGame>(
+        'a peek comes partly in and goes back; the role stays off stage',
+        lookGame, (game) async {
+      await game.beginScene(0, lookScene('a', SceneLook.plain));
+      game.update(0.1);
+      final peek = Tracked(game.animate(const EnterStep(
+          fox, StagePoint(0.5, 0.8),
+          from: StageDirection.left,
+          peek: true,
+          duration: Duration(milliseconds: 1500))));
+      await advance(game, const Duration(milliseconds: 600));
+      expect(game.figures, isNot(contains(fox)));
+      // Partly in at the left edge.
+      final peeking =
+          game.world.descendants().whereType<FigureComponent>().single;
+      expect(peeking.position.x, greaterThan(0));
+      expect(peeking.position.x, lessThan(StageGeometry.width * 0.25));
+      await advance(game, const Duration(milliseconds: 1000));
+      expect(peek.done, isTrue);
+      expect(game.figures, isNot(contains(fox)));
+      expect(game.world.descendants().whereType<FigureComponent>(), isEmpty);
+    });
+
+    testWithGame<TheaterGame>(
+        'a move along an arc lifts the figure on its way', lookGame,
+        (game) async {
+      await game.beginScene(0, withFox('a'));
+      game.update(0.1);
+      final figure = game.figures[fox]!;
+      final move = Tracked(game.animate(const MoveStep(
+          fox, StagePoint(0.8, 0.8),
+          duration: Duration(seconds: 1), arc: 0.3, roll: true)));
+      await advance(game, const Duration(milliseconds: 500));
+      expect(figure.lift, greaterThan(StageGeometry.height * 0.2));
+      expect(figure.turnAngle, isNot(0));
+      await advance(game, const Duration(milliseconds: 600));
+      expect(move.done, isTrue);
+      expect(figure.lift, 0);
+    });
+
+    test('hail falls as round pellets that bounce on the ground line', () {
+      final hail = hailRecipe(streamRecipe(
+          EffectKind.rain,
+          catalog.streamOf(catalog.variant('rain', 'rain.hail')),
+          EffectStyle.paper));
+      expect(hail.bounceAt, StageGeometry.height * 0.9);
+      expect(hail.gravity, greaterThan(0));
+      expect(plan('weather:storm:hail').parts.last.renderer, 'hail');
+    });
+
+    test('a stuttering light drops out now and then; a steady one never', () {
+      final samples = [for (var i = 0; i < 400; i++) i * 0.025];
+      expect(samples.map(LightFlicker.none.at).toSet(), {1.0});
+      final stutter = samples.map(LightFlicker.stutter.at).toList();
+      expect(stutter.where((v) => v < 0.5), isNotEmpty);
+      expect(stutter.where((v) => v == 1).length, greaterThan(300));
+      final soft = samples.map(LightFlicker.soft.at);
+      expect(soft.every((v) => v > 0.85 && v <= 1), isTrue);
+      expect(LightFlicker.of('failing'), LightFlicker.none);
+      expect(LightFlicker.of('stutter'), LightFlicker.stutter);
+    });
+
+    test('colourful shows every colour at once; changing cycles', () {
+      final colourful =
+          catalog.glowOf(catalog.variant('glow', 'glow.colourful'));
+      final changing = catalog.glowOf(catalog.variant('glow', 'glow.changing'));
+      expect(colourful.colours, hasLength(5));
+      expect(colourful.cycleHz, 0);
+      expect(changing.cycleHz, greaterThan(0));
     });
   });
 }

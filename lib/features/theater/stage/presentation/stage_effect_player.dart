@@ -57,6 +57,7 @@ final class StageEffectPlayer {
     required this.colours,
     required this.mood,
     required this.wait,
+    required this.leave,
   });
 
   final StageEffects effects;
@@ -72,6 +73,9 @@ final class StageEffectPlayer {
 
   /// Waits on the stage clock.
   final Future<void> Function(Duration) wait;
+
+  /// Lets a role drift out over the top (`figure:float:away`); it is off stage after.
+  final Future<void> Function(RoleId role, Duration duration) leave;
 
   LookCatalog catalog = LookCatalog.empty();
   EffectStyle style = EffectStyle.paper;
@@ -178,6 +182,9 @@ final class StageEffectPlayer {
     final part = plan?.parts.firstOrNull;
     if (part == null) return wait(step.duration);
     if (part.renderer == 'rest') return figure.rest(step.duration);
+    if (part.renderer == 'float' && part.params['away'] == true) {
+      return leave(step.role, step.duration);
+    }
     final kind = EffectKind.values
         .where((k) => k.isFigure && k.name == part.renderer)
         .firstOrNull;
@@ -265,7 +272,8 @@ final class StageEffectPlayer {
           'snow' => EffectKind.snow,
           _ => EffectKind.rain,
         };
-        looks.playStream(kind, part.variant, look(kind), area: area);
+        looks.playStream(kind, part.variant, look(kind),
+            area: area, hail: part.renderer == 'hail');
         keep(() {
           effects.stop(kind);
           looks.endStreams({kind});
@@ -355,8 +363,11 @@ final class StageEffectPlayer {
     };
   }
 
-  /// A light effect: a light of its tint over the stage, the sky or around its source, adding
-  /// light, never darkening. Returns its stop.
+  /// A light effect (plan effects-round-2, Outcome 3): a light of its tint, adding light and
+  /// never darkening, in its shape: `wash` all over (`sky`: from above), `glow` around its
+  /// source, `pool` a lit circle, `beam` from its source to the step's target. Without a shape: a
+  /// glow on a placed source (with a pool when the stage is dark), a wash for `scene` and `sky`.
+  /// It flickers by its `flicker` and takes a hard rim by `edge: hard`. Returns its stop.
   void Function() _light(
       EffectPart part, EffectPlan plan, StageEffectStep step) {
     final source = step.source ?? const AmbientSource(LookId('scene'));
@@ -365,38 +376,98 @@ final class StageEffectPlayer {
       _ => lighting.lights.boundsOf(source),
     };
     final tint = _tintColours(plan, source: source);
-    final placed = box != null;
+    final colours = tint.length == 1 ? [tint.first, tint.first] : tint;
+    final dark = looks.look.night;
     final sky = source is AmbientSource && source.id.id == 'sky';
+    final settings = plan.settings;
+    final flicker = LightFlicker.of(settings.word('flicker'));
+    final hard = settings.word('edge') == 'hard';
+    final aimed =
+        step.target == null ? null : onStage()[step.target!]?.stageBounds;
+    final point = _pointArea(step);
+    final shape = settings.word('shape') ?? (box != null ? 'glow' : 'wash');
+    final key = part.key;
+    if (shape == 'beam') {
+      final from = box?.center ??
+          ui.Offset((aimed ?? point)?.center.dx ?? StageGeometry.width / 2, 0);
+      final to = aimed ??
+          point ??
+          ui.Rect.fromCenter(
+              center: ui.Offset(from.dx, StageGeometry.height * 0.8),
+              width: 200,
+              height: 200);
+      final beam = DirectedLight(
+        origin: from,
+        target: to,
+        colour: colours.first,
+        strength: _lightStrength(part.strength),
+        style: style,
+        reduceMotion: effects.reduceMotion,
+        flicker: flicker,
+        hardEdge: hard,
+        priority: -1,
+      );
+      lighting.steps.effectBeam(key, beam,
+          pool: () => (
+                at: ui.Offset(beam.target.center.dx,
+                    beam.target.bottom - beam.target.height * 0.15),
+                radius: beam.target.height * 0.8,
+                strength: (0.3 + 0.6 * part.strength) * beam.flickerLevel,
+              ));
+      return () => lighting.steps.endEffectWash(key);
+    }
+    // Where a glow or a pool lies: around its source, else its target or point, else low in the
+    // middle of the stage.
+    final at = box ??
+        aimed ??
+        point ??
+        ui.Rect.fromCenter(
+            center: const ui.Offset(
+                StageGeometry.width / 2, StageGeometry.height * 0.7),
+            width: 360,
+            height: 360);
+    final region = switch (shape) {
+      'wash' => sky ? WashRegion.sky : WashRegion.stage,
+      _ => WashRegion.target,
+    };
+    final reach = shape == 'pool' ? 1.8 : 1.2;
     final spec = ColourWashSpec(
-      colours: tint.length == 1 ? [tint.first, tint.first] : tint,
-      region: placed
-          ? WashRegion.target
-          : sky
-              ? WashRegion.sky
-              : WashRegion.stage,
+      colours: colours,
+      region: region,
       blend: WashBlend.glow,
       strength: 0.15 + 0.35 * part.strength,
-      target: placed
+      target: region == WashRegion.target
           ? (
-              x: box.center.dx / StageGeometry.width,
-              y: box.center.dy / StageGeometry.height
+              x: at.center.dx / StageGeometry.width,
+              y: at.center.dy / StageGeometry.height
             )
           : null,
-      radius: placed
-          ? (box.longestSide / StageGeometry.height * 1.4).clamp(0.12, 0.8)
+      radius: region == WashRegion.target
+          ? (at.longestSide / StageGeometry.height * reach).clamp(0.12, 0.8)
           : 0.3,
     );
-    final key = part.key;
-    lighting.steps.effectWash(key, spec,
-        pool: placed
+    // A pool keeps the dark lit where the light falls (a glow on a placed source in the dark
+    // too); a wash lights everything a little and keeps no pool.
+    final pools = shape == 'pool' || (shape == 'glow' && dark);
+    late final ColourWash wash;
+    wash = lighting.steps.effectWash(key, spec,
+        flicker: flicker,
+        hardEdge: hard,
+        pool: pools
             ? () => (
-                  at: box.center,
-                  radius: box.longestSide * 1.2,
-                  strength: 0.3 + 0.6 * part.strength,
+                  at: at.center,
+                  radius: at.longestSide * reach * 0.6,
+                  strength: (0.3 + 0.6 * part.strength) * wash.flickerLevel,
                 )
             : null);
     return () => lighting.steps.endEffectWash(key);
   }
+
+  static LightStrength _lightStrength(double strength) => strength < 0.45
+      ? LightStrength.soft
+      : strength < 0.8
+          ? LightStrength.normal
+          : LightStrength.strong;
 
   /// A shadow area: a darkened soft area around the target, at the point or over a region.
   /// Returns its stop.

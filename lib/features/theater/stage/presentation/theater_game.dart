@@ -137,7 +137,9 @@ class TheaterGame extends FlameGame implements StagePort {
       onStage: () => _onStage,
       colours: () => _drawingColours(_scene),
       mood: _mood,
-      wait: wait);
+      wait: wait,
+      leave: (role, duration) => animate(
+          ExitStep(role, toward: StageDirection.up, duration: duration)));
   late final LightingSteps _steps = _lighting.steps;
 
   /// The main colours of the scene drawings (ARGB), read once before the show; absent or null =
@@ -912,7 +914,8 @@ class TheaterGame extends FlameGame implements StagePort {
           :final to,
           :final from,
           :final scale,
-          :final duration
+          :final duration,
+          :final peek
         ):
         final target = StageGeometry.position(to);
         _onStage.remove(role)?.removeFromParent();
@@ -920,8 +923,17 @@ class TheaterGame extends FlameGame implements StagePort {
         _sceneScale[role] = scale;
         final figure =
             _place(role, target, enterFacing(_orientationFor(role), from));
-        figure.position.setFrom(_offstage(figure, target, from));
-        return figure.walkTo(target, duration);
+        final outside = _offstage(figure, target, from);
+        figure.position.setFrom(outside);
+        if (!peek) return figure.walkTo(target, duration);
+        // A peek (format v6): a third of the way in, a look, and back; the role stays off stage.
+        _onStage.remove(role);
+        final half = duration ~/ 3;
+        return figure
+            .walkTo(outside + (target - outside) * 0.35, half)
+            .then((_) => wait(half))
+            .then((_) => figure.walkTo(outside, half))
+            .then((_) => figure.removeFromParent());
       case ExitStep(:final role, :final toward, :final duration):
         final figure = _onStage[role];
         if (figure == null) return wait(duration);
@@ -934,7 +946,8 @@ class TheaterGame extends FlameGame implements StagePort {
       case MoveStep(:final role, :final to, :final duration):
         final figure = _onStage[role];
         if (figure == null) return wait(duration);
-        return figure.walkTo(StageGeometry.position(to), duration);
+        return figure.walkTo(StageGeometry.position(to), duration,
+            arc: step.arc, roll: step.roll);
       case GestureStep(:final role, :final duration):
         final figure = _onStage[role];
         if (figure == null) return wait(duration);

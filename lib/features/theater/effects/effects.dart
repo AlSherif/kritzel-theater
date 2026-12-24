@@ -77,6 +77,6 @@ export 'presentation/stage_light.dart' show Fading;
 export 'presentation/stage_transition.dart'
     show StageTransition, TransitionPhase, loadTransitionShader;
 export 'presentation/variant_recipes.dart'
-    show cloudArea, cloudRecipe, customParticles, streamRecipe;
+    show cloudArea, cloudRecipe, customParticles, hailRecipe, streamRecipe;
 export 'presentation/weather_extras.dart'
     show GoldenShimmer, PaperFog, PaperRainbow, ThunderFlash;

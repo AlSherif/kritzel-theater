@@ -83,6 +83,7 @@ class LightingSteps extends PositionComponent {
   /// The washes the stage effects play here (plan effects-round-2: a light effect, shadow
   /// areas), by the key of what they replace, with the pool each lights in the dark.
   final Map<String, ColourWash> _effectWashes = {};
+  final Map<String, DirectedLight> _effectBeams = {};
   final Map<String, LightPool Function()> _effectPools = {};
 
   /// The targets each particle effect plays from and to (a lighting end on one ends it).
@@ -105,7 +106,9 @@ class LightingSteps extends PositionComponent {
   /// first, then the directed light's landing).
   List<LightPool> get pools => [
         for (final MapEntry(:key, value: pool) in _effectPools.entries)
-          if (_effectWashes[key]?.stopping == false) pool(),
+          if (_effectWashes[key]?.stopping == false ||
+              _effectBeams[key]?.stopping == false)
+            pool(),
         if (_focus case final focus? when !focus.stopping)
           (
             at: focus.target.center,
@@ -181,7 +184,7 @@ class LightingSteps extends PositionComponent {
   /// The scene ends: every lighting step's look goes with it, and the stage effects' washes.
   void endScene() {
     end(null);
-    for (final key in [..._effectWashes.keys]) {
+    for (final key in {..._effectWashes.keys, ..._effectBeams.keys}) {
       endEffectWash(key);
     }
   }
@@ -190,19 +193,37 @@ class LightingSteps extends PositionComponent {
   /// a light effect's light or a shadow area. [pool], when given, is the pool of light it keeps
   /// in a dark scene (the drawn lights read it).
   ColourWash effectWash(String key, ColourWashSpec spec,
-      {LightPool Function()? pool}) {
+      {LightPool Function()? pool,
+      LightFlicker flicker = LightFlicker.none,
+      bool hardEdge = false}) {
     endEffectWash(key);
-    final wash =
-        ColourWash(spec: spec, reduceMotion: reduceMotion, priority: -2);
+    final wash = ColourWash(
+        spec: spec,
+        reduceMotion: reduceMotion,
+        flicker: flicker,
+        hardEdge: hardEdge,
+        seed: key.hashCode & 0xFF,
+        priority: -2);
     _effectWashes[key] = wash;
     if (pool != null) _effectPools[key] = pool;
     add(wash);
     return wash;
   }
 
-  /// Ends the stage effect's wash under [key].
+  /// Plays a light effect's beam [light] under [key] (replacing what plays under it), with the
+  /// [pool] it keeps in a dark scene.
+  void effectBeam(String key, DirectedLight light,
+      {LightPool Function()? pool}) {
+    endEffectWash(key);
+    _effectBeams[key] = light;
+    if (pool != null) _effectPools[key] = pool;
+    add(light);
+  }
+
+  /// Ends the stage effect's wash or beam under [key].
   void endEffectWash(String key) {
     _effectWashes.remove(key)?.stop();
+    _effectBeams.remove(key)?.stop();
     _effectPools.remove(key);
   }
 
@@ -315,6 +336,8 @@ class LightingSteps extends PositionComponent {
       strength: strength,
       style: style,
       reduceMotion: reduceMotion,
+      flicker: LightFlicker.of(step.flicker?.id),
+      hardEdge: step.edge?.id == 'hard',
       priority: -1,
     );
     add(_light!);
@@ -495,6 +518,12 @@ class LightingSteps extends PositionComponent {
   FocusMarker? get focus => _focus;
   DirectedLight? get light => _light;
   ColourWash? get wash => _wash;
+
+  /// The stage effects' beams playing now, by key.
+  Map<String, DirectedLight> get effectBeams => Map.unmodifiable({
+        for (final e in _effectBeams.entries)
+          if (!e.value.stopping) e.key: e.value
+      });
 
   /// The stage effects' washes playing now, by key.
   Map<String, ColourWash> get effectWashes => Map.unmodifiable({

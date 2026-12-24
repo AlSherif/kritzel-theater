@@ -429,6 +429,8 @@ class FigureComponent extends PositionComponent {
   final Set<Completer<void>> _pending = {};
   double? _walkClock;
   bool _bob = true;
+  double _arc = 0;
+  double _walkSeconds = 1;
 
   /// The heading turn at the start of a top view's move: from and by (radians), clock and
   /// length (seconds); null when none runs.
@@ -443,7 +445,13 @@ class FigureComponent extends PositionComponent {
   /// x changes and bobs; a top view turns the shortest way to point along the move over
   /// [turnDuration] at its start, keeps that heading and glides; front and undirected figures
   /// keep their look and bob.
-  Future<void> walkTo(Vector2 target, Duration duration) {
+  Future<void> walkTo(Vector2 target, Duration duration,
+      {double arc = 0, bool roll = false}) {
+    // Along an arc (format v6): lifted by [arc] of the stage height at the middle of the way;
+    // a roll turns the figure over once on its way.
+    _arc = arc.clamp(0.0, 0.5) * StageGeometry.height;
+    _walkSeconds = _seconds(duration);
+    if (roll) spin(1, duration).ignore();
     final dx = target.x - position.x, dy = target.y - position.y;
     double? headingDeg;
     switch (orientation.view) {
@@ -479,6 +487,7 @@ class FigureComponent extends PositionComponent {
       () {
         position.setFrom(target);
         _walkClock = null;
+        _arc = 0;
         if (_marchClock == null) _hop.position.y = 0;
         if (headingDeg != null) {
           _headingTurn = null;
@@ -635,7 +644,10 @@ class FigureComponent extends PositionComponent {
     if (clock != null) {
       final next = clock + dt;
       _walkClock = next;
-      if (_bob) {
+      if (_arc > 0) {
+        final t = math.min(1.0, next / math.max(1e-6, _walkSeconds));
+        _hop.position.y = -math.sin(math.pi * t) * _arc / sizeFactor;
+      } else if (_bob) {
         _hop.position.y =
             -(math.sin(next * math.pi * _walkStepsPerSecond)).abs() *
                 _walkBob /

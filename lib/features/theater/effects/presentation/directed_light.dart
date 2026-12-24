@@ -8,6 +8,7 @@ import 'package:kritzel_theater/core/crayon.dart';
 
 import '../domain/effect_look.dart';
 import '../domain/light_rules.dart';
+import '../domain/light_tint.dart';
 import 'stage_geometry.dart';
 import 'stage_light.dart' show Fading;
 
@@ -27,6 +28,8 @@ class DirectedLight extends PositionComponent with Fading {
     this.style = EffectStyle.paper,
     this.reduceMotion = false,
     this.fadeSeconds = 0.8,
+    this.flicker = LightFlicker.none,
+    this.hardEdge = false,
     int seed = 0,
     super.priority,
   })  : _seed = seed,
@@ -44,7 +47,17 @@ class DirectedLight extends PositionComponent with Fading {
   final bool reduceMotion;
   @override
   final double fadeSeconds;
+
+  /// How it flickers (plan effects-round-2: a failing lamp stutters); steady under
+  /// [reduceMotion].
+  final LightFlicker flicker;
+
+  /// A hard (harsh) edge: a sharper rim and more contrast.
+  final bool hardEdge;
   final int _seed;
+
+  /// The flicker's brightness factor now (1 when steady).
+  double get flickerLevel => reduceMotion ? 1 : flicker.at(_clock, seed: _seed);
 
   ui.Image? _hatch;
   double _clock = 0;
@@ -71,7 +84,7 @@ class DirectedLight extends PositionComponent with Fading {
   @override
   void render(ui.Canvas canvas) {
     if (level <= 0) return;
-    final s = strength.value * level;
+    final s = strength.value * level * flickerLevel * (hardEdge ? 1.2 : 1);
     final c = ui.Color(colour);
     final sway = reduceMotion ? 0.0 : math.sin(_clock * 0.7) * 0.015;
     final half = spreadDeg / 2 * math.pi / 180;
@@ -87,8 +100,11 @@ class DirectedLight extends PositionComponent with Fading {
     final end = at(a, l);
     canvas.save();
     // Soft edges: the cone drawn through a blur.
-    canvas.saveLayer(cone.getBounds().inflate(40),
-        ui.Paint()..imageFilter = ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14));
+    final blur = hardEdge ? 3.0 : 14.0;
+    canvas.saveLayer(
+        cone.getBounds().inflate(40),
+        ui.Paint()
+          ..imageFilter = ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur));
     if (style == EffectStyle.crayon) {
       canvas.clipPath(cone);
       final hatch = _hatch ??= _paintHatch(c);

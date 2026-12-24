@@ -31,6 +31,7 @@ final class ParticleRecipe {
     this.cellSize = 64,
     this.alpha = 1,
     this.spreadDeg = 0,
+    this.bounceAt,
   });
 
   final List<PaperShape> shapes;
@@ -69,6 +70,10 @@ final class ParticleRecipe {
   /// Turns each particle's velocity by up to ± half this many degrees (the toolkit's spread,
   /// plan looks-spike, item 8); 0 = the velocity spread box only.
   final double spreadDeg;
+
+  /// The ground line (stage units from the top) falling particles bounce on, at a third of
+  /// their speed (hail, plan effects-round-2); null for none.
+  final double? bounceAt;
 }
 
 /// Where new particles appear in the field's area.
@@ -336,7 +341,14 @@ class PaperParticles extends PositionComponent {
       _age[i] += dt;
       _vy[i] += gravity * dt;
       _x[i] += _vx[i] * dt;
+      final above = _y[i];
       _y[i] += _vy[i] * dt;
+      if (recipe.bounceAt case final ground?
+          when _vy[i] > 0 && above <= ground && _y[i] > ground) {
+        _y[i] = ground;
+        _vy[i] = -_vy[i] * 0.3;
+        _vx[i] *= 0.6;
+      }
       _angle[i] += _spin[i] * dt;
       final gone = !reduceMotion &&
           (_age[i] >= _life[i] ||
