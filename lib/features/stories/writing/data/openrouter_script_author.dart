@@ -17,7 +17,7 @@ import 'llm/story_llm_mapping.dart';
 
 /// The writer on `ai_access`'s gateway (plan script-author, Decisions 1, 2, 5), on the `story`
 /// slot with its model and reasoning effort from the settings. The gateway checks consent, the
-/// key and the limits, adds the kid-safe preamble and sends with `data_collection: deny`; only
+/// key and the limits, adds the chosen audience's preamble and sends with `data_collection: deny`; only
 /// text is sent (the request's input, never an image). Flow c on the gateway's one loop (plan
 /// provider-port, D3): the writer passes its check (the script's blocking issues and the
 /// mapping's problems block; the staging hints and the look ids the request's vocabulary doesn't

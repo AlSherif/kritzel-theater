@@ -85,7 +85,7 @@ const repairTranslationTask = 'Your translation below has the problems listed '
 String translationInstructions(
         {required String from, required String to, required String task}) =>
     '''
-You translate a short puppet-theater story for a young child and their family from ${languageName(from)} into ${languageName(to)}. The family hears the lines spoken and reads them as captions.
+You translate a short puppet-theater story for a family from ${languageName(from)} into ${languageName(to)}. The family hears the lines spoken and reads them as captions.
 
 $task
 

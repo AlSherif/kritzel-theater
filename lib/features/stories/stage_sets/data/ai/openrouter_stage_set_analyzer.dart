@@ -12,7 +12,7 @@ typedef ContactSheetMaker = Future<Uint8List> Function(List<Uint8List> scenes);
 
 /// The stage set analysis on `ai_access`'s gateway (plan stage-set-drafts, Decision 4), on the
 /// `vision` slot with its model and reasoning effort from the settings, like the AI scan. The
-/// gateway checks consent, the key and the limits, adds the kid-safe preamble and sends with
+/// gateway checks consent, the key and the limits, adds the chosen audience's preamble and sends with
 /// `data_collection: deny`; its failures map one to one to [StageSetAnalysisFailure]s. Only the
 /// contact sheet of the painted scenes and the figures' texts are sent.
 final class OpenRouterStageSetAnalyzer implements StageSetAnalyzer {
