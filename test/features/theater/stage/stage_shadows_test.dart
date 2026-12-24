@@ -7,8 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/effects/effects.dart'
     hide ParticleSource, ParticleSpec, WashBlend, WashMotion, WashRegion;
-import 'package:kritzel_theater/features/theater/effects/presentation/shadow_shapes.dart';
-import 'package:kritzel_theater/features/theater/effects/presentation/shadow_silhouette.dart';
 import 'package:kritzel_theater/features/theater/stage/domain/theater_images.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/stage_shadows.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
