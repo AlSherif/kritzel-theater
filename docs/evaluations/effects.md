@@ -12,8 +12,11 @@ Status: built and measured 2026-12-19 with plan [effects-spike](../plans/m4-stor
 watching is non-blocking); the owner's later choices of look change only presentation code, never the parameters.
 Plan 4 ([script-format-change](../plans/m4-story-foundations-4-script-format-change.md)) put the effect steps into
 the format and wired these components into the stage (2026-12-19). **Current state (2026-12-23):** what plays today
-and what is wanted is listed in the [effects catalog](../effects-catalog.md); the next change is
-[effects-round-2](../plans/m4-single-effects-round-2.md).
+and what is wanted is listed in the [effects catalog](../effects-catalog.md). Since
+[effects-round-2](../plans/m4-single-effects-round-2.md) (2026-12-24, format v6,
+[ADR-0030](../architecture/adr/0030-effects-are-open-hierarchical-ids.md)) the kinds below are open ids
+(`magic:sparkle`, `weather:rain`, `transition:day-to-night`, `figure:bow` …) played from `effects.json`; the
+components measured here are its renderers.
 
 ## Summary
 - **What the stories asked for** (all 184 answers of the story spike): 171 `effect` steps (121 on the stage, 50 on a

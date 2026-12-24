@@ -109,14 +109,14 @@ only the owning part's store queries a table: a table's getter, companion and ro
 The part `script` holds the story script model and its validation, the contract between the writer, the editor and
 the theater ([ADR-0003](../architecture/adr/0003-story-model-first.md)).
 
-**Responsibility:** defines the story script model (cast, scenes with backdrops, transitions and scrolling travel, sealed timeline steps, clip and screen references; since format v2 also effects, transformations, journeys with travellers, mood and style, since v3 entrances up, down and at a size, since v5 looks by open ids, scene changes, the story's opening and closing and the lighting steps, [ADR-0022](../architecture/adr/0022-story-script-format-v2.md), [ADR-0028](../architecture/adr/0028-looks-are-data.md)) and validates scripts. Pure Dart; knows no JSON and no format versions ([ADR-0003](../architecture/adr/0003-story-model-first.md)).
+**Responsibility:** defines the story script model (cast, scenes with backdrops, transitions and scrolling travel, sealed timeline steps, clip and screen references; since format v2 also effects, transformations, journeys with travellers, mood and style, since v3 entrances up, down and at a size, since v5 looks by open ids, scene changes, the story's opening and closing and the lighting steps, since v6 effects by open hierarchical ids with named settings and their one resolver, [ADR-0022](../architecture/adr/0022-story-script-format-v2.md), [ADR-0028](../architecture/adr/0028-looks-are-data.md), [ADR-0030](../architecture/adr/0030-effects-are-open-hierarchical-ids.md)) and validates scripts. Pure Dart; knows no JSON and no format versions ([ADR-0003](../architecture/adr/0003-story-model-first.md)).
 **Owns data:** none (the persisted format belongs to the part `library`).
 **Entry:** `lib/features/stories/script/script.dart`, re-exported whole by `stories.dart` (implementation plan: [script-model](../plans/m1-single-script-model.md); a module of its own, `story_script`, until plan [theater-performance](../plans/m4-story-writing-2-theater-performance.md), [ADR-0023](../architecture/adr/0023-theater-performs-stories-keep-formats.md)):
 - Script: `StoryScript` (cast, scenes, `StoryMood` and `StoryStyle`, defaults cheerful and paper), `CastMember` (`RoleId`, display name, `FigureRef`, `Voice` pitch/speed), `Scene` (id, `SceneTransition`, `Backdrop`, `Placement`s on stage, optional `Travel`, timeline, optional `stageWish`: free text, kept, never played), `Placement` (role, `StagePoint`, `Facing`, `scale` 0.1–3, optional `figure`: the role's figure in this scene), `Facing` (the look on stage, "looks left/right", however the sprite is drawn; the theater turns the sprite by its orientation, [ADR-0012](../architecture/adr/0012-figure-orientation.md); `asDrawn`: unturned until the figure first moves), `StageSide` (a figure effect's side), `StageDirection` (left, right, up, down: pans, travels, and since format v3 the way a role enters from and exits toward).
 - Backdrops: sealed `Backdrop` = `ImageBackdrop(DrawingRef)` (a whole scanned drawing or a flat image) | `CanvasBackdrop(Fill, BackdropItem[])` | `ScreenBackdrop(ScreenRef)` (a stage set screen; the opaque reference is resolved by `stories` before playing, an unresolved one plays paper); `Backdrop.paper` is the empty paper canvas. Sealed `Fill` = `SolidFill` | `GradientFill` (ARGB ints).
 - Transitions: sealed `SceneTransition` = `Cut` | `Change` (default `Change.between`: a night fade at the normal pace) | `Pan`. A `Change` (format v5) has a `ChangeKind` (fade, crossFade, paperDissolve, iris, paperWipe), a `ChangePace` (quick 0.6 s, normal 1.1 s, slow 1.8 s), a `ChangeColour` (black, night, paper), a `ChangeEdge` (crisp, soft, dreamy), the iris's `at` and the wipe's `toward`. The script's `opening` (default a paper dissolve) and `closing` (default a slow fade) are `Change`s too; a cross-fade only goes between scenes.
 - Looks (format v5, [ADR-0028](../architecture/adr/0028-looks-are-data.md)): `LookId` (an open id, checked by form; `LookIds` the built-in ones), the script's `StoryLook` (mood look, season) and each scene's `SceneLook` (weather, time, `TimeStrength`, the role the light falls on, `LightSources`, `SkyBodies`, renderer variants, a mood look and season of its own). The pure port `LookVocabulary` (`LookAxis`, `LookEntry`) is how the writer learns the theater's looks; `lookVocabularyProvider` (`writing/presentation`) gives it, unwired an `UnwiredLookVocabulary` that throws `StateError('LookVocabulary not wired')`, wired by the shell (`lib/app/stage_wiring.dart`, `lookVocabularyOverrides`) with the theater's definitions.
-- Timeline: sealed `TimelineStep` = `SayStep` (`Narrator` or `RoleSpeaker`, text, optional `ClipRef` recording) | `EnterStep` (`from` a direction, at its `scale` 0.1–3, default 1.0; format v3) | `ExitStep` (`toward` a direction) | `MoveStep` | `WaitStep` | sealed `GestureStep` (`BounceStep`, `WiggleStep`, `SpinStep`, `FlipStep`, `ScaleStep`, `FigureEffectStep` with `FigureEffectKind`, `TransformStep` with `TransformLook`) | `StageEffectStep` (`StageEffectKind`: sparkle, night, day, light, rain, wind, clouds, snow, since v5 thunder and rainbow; a sparkle may target a role; a `variant` look id) | `StageEffectEnd` | the lighting steps of format v5 (`lighting.dart`, each on a sealed `LightTarget`: `RoleTarget`, `PointTarget`, `LightSourceTarget`, `FigureTarget`): `LookStep` (changes the scene's look at its pace), `GlowStep`, `FocusStep` (`FocusKind`), `LightStep` (from, to, a colour id), `ParticlesStep` (`ParticlesKind` magic, impact, smoke or custom with a `ParticleSpec`), `WashStep` (a `WashSpec`), `LightingEnd`, with a `LookStrength` | `TogetherStep` | `OpaqueStep` (a step this version can't play, its JSON kept as `JsonExtras`;
+- Timeline: sealed `TimelineStep` = `SayStep` (`Narrator` or `RoleSpeaker`, text, optional `ClipRef` recording) | `EnterStep` (`from` a direction, at its `scale` 0.1–3, default 1.0; format v3) | `ExitStep` (`toward` a direction) | `MoveStep` | `WaitStep` | sealed `GestureStep` (`BounceStep`, `WiggleStep`, `SpinStep`, `FlipStep`, `ScaleStep`, `FigureEffectStep` with an `EffectId`, strength, side, length and `EffectSettings` (v6), `TransformStep` with `TransformLook`) | `StageEffectStep` (v6: an `EffectId`, `strength`, `target`, `colour`, `at`, `direction`, `duration`, a `variant` look id, a light's `source` and `EffectSettings`; until v5 the closed `StageEffectKind`) | `StageEffectEnd` (an effect id or a category; neither: everything) | the lighting steps of format v5 (`lighting.dart`, each on a sealed `LightTarget`: `RoleTarget`, `PointTarget`, `LightSourceTarget`, `FigureTarget`): `LookStep` (changes the scene's look at its pace), `GlowStep`, `FocusStep` (`FocusKind`), `LightStep` (from, to, a colour id), `ParticlesStep` (`ParticlesKind` magic, impact, smoke or custom with a `ParticleSpec`), `WashStep` (a `WashSpec`), `LightingEnd`, with a `LookStrength` | `TogetherStep` | `OpaqueStep` (a step this version can't play, its JSON kept as `JsonExtras`;
 valid, kept by the edits, skipped by the theater; what it may name counts in `storyUses` and `rolesOf`; format v4,
 ADR-0026). Every object of the model carries `extras`
 (`JsonExtras`, `json_extras.dart`: unknown keys with value equality); `unknownStepsIn(scene)` counts a scene's
@@ -146,7 +146,7 @@ fields included; refusals come first.
 - **Issue order:** script-level issues (in `ScriptIssueKind` order), then per scene: scene-level issues, then parts in `ScenePart` order, items and steps by index, children in order.
 - **Lights (v5):** at most 24 lighting steps and 2 toolkit uses (washes, custom particles) a scene, 12 renderer variants (`tooManyLightingSteps`); the toolkit's ranges and a budget of 150 particles alive (`parameterOutOfRange`); look ids by form (`malformedLookId`); a light on a role not in the cast is `unknownRole`, on a role off stage the warning `lightTargetNotOnStage`; a cross-fade as the opening or closing is `crossFadeNotBetween`.
 - **Length estimate:** the opening and closing by their pace, plus per scene transition duration (not the first scene's) + travel phase (the longer of the scroll and its `during` steps) + timeline steps. A line takes its word count at 150 words per minute times the speaker's voice speed; a together group takes its longest child; a look step its pace, the other lighting steps none; every other step takes its duration.
-- **Effects:** a lasting stage effect (every kind but the bursts sparkle and thunder) holds until a `StageEffectEnd`, a replacing step or the scene end; a step takes its fade-in (1 s), a sparkle its burst (2.4 s), thunder its flashes (1 s), an end no time; an end of a burst kind is `parameterOutOfRange`. Every stage and figure effect the writer can name, with its settings, is listed in the [effects catalog](../effects-catalog.md). A figure effect lasts its kind's length unless given one; a kept pose lasts until `rest`, the next figure effect of the role or the scene end. A stage effect may target a role only as a sparkle (`effectTargetNotAllowed`).
+- **Effects (v6, [ADR-0030](../architecture/adr/0030-effects-are-open-hierarchical-ids.md)):** `EffectId` (`effect_id.dart`: `category[:word…]`, one to five segments of `[a-z][a-z0-9]*(-[a-z0-9]+)*`, at most 80 characters; `EffectIds` the ones the script and the migration name), `EffectSettings` (at most 12 named words or finite numbers; `more` keeps unread words), `EffectVocabulary` / `EffectCategory` / `EffectEntry` / `EffectSettingSpec` / `EffectDetail` (`effect_vocabulary.dart`, filled by the theater through `LookVocabulary.effects()`) and the one pure resolver `resolveEffect(words, vocabulary)` → `ResolvedEffect` (`effect_resolution.dart`: the most specific known id, trimmed from the right, the tail read as details, setting values, `name:value`, `lightsource:<word> [n]`, strength, place, speed and colour words; how it resolved, `ResolvedHow`, and the unknown tail), used by the writer's mapper and the stage. Validation checks an id's form (`malformedEffectId`), settings' form, a target's role, the peek's off-stage rule (`peekOnStage`), `duration` ≤ 60 s and strength 0..1. A stage effect's timeline length is the effect fade (1 s) except the bursts the script names (`magic:sparkle` 2.4 s, `weather:thunder` 1 s) or its `duration`; an end no time. Every stage and figure effect the writer can name, with its settings, is listed in the [effects catalog](../effects-catalog.md). A figure effect lasts its kind's length unless given one; a kept pose lasts until `rest`, the next figure effect of the role or the scene end. Any stage effect may play around a role (`effectTargetNotAllowed` went with v6).
 - **Texts:** stored limits in code points: a role name 1,000, a line 2,000, a stage wish 2,000 (`textTooLong`).
 - Whether a referenced figure or drawing exists is checked by the other parts of `stories` against the library, not here. Rendering details (image fit, tile seams, sprite sizing) belong to the theater.
 
@@ -246,9 +246,9 @@ screens in path order, with the way in, what stands on them and what is painted 
 (chosen first, then placed), opaque ids the answer echoes; no library id, no image, no system mark leaves the device.
 The wish names the prompt (or asks the writer to make one up), the own lines, the modifiers as label plus instruction
 (`Tone (how the story feels): <label>. <instruction>` …), the tone's mood and the story's language (`de` or `en`,
-whatever the inputs' language). An input over `maxStoryInputCharacters` (11,000 since plan writer-looks; the
-instructions grew to 8,995 characters, and both share the gateway's 20,000) is `StoryRequestTooMuch`: the family
-picks fewer. `suggestedLook` hints crayon when most chosen drawings are drawn with crayons, pencils or felt pens.
+whatever the inputs' language). An input over `maxStoryInputCharacters` (12,000 since plan effects-round-2, 11,000
+before; the instructions grew to about 9,500 characters with the effect rules of LLM format 3, and both share the
+gateway's 22,000, 20,000 before) is `StoryRequestTooMuch`: the family picks fewer. `suggestedLook` hints crayon when most chosen drawings are drawn with crayons, pencils or felt pens.
 
 **Looks in the request (plan [writer-looks](../plans/m4-lighting-looks-6-writer-looks.md), Decision 1):** `StoryMaterial`
 takes the `LookVocabulary` port (`script`; `storyMaterialProvider` watches `lookVocabularyProvider`, wired to the
@@ -264,6 +264,24 @@ stage numbers it), each figure its light and glow words (`FigureFacts.light`,
 time, mood look, variants; `moodLooks` for a mood without a tone) go into the wish; for one own place and no prompt
 the wish asks for two or three scenes there (Decision 9, the owner 2026-12-22).
 
+**Effects in the request and the answer (LLM format 3, plan [effects-round-2](../plans/m4-single-effects-round-2.md),
+T10; [ADR-0030](../architecture/adr/0030-effects-are-open-hierarchical-ids.md)):** `StoryMaterial` also reads the
+theater's `EffectVocabulary` (`LookVocabulary.effects()`) into `StoryRequest.effects`; `describeEffectMenu`
+(`writing/domain/effect_menu_text.dart`) writes it after the looks, by category with the words below each (the ids
+written compactly, `weather: … storm, storm:rain …`), the settings with their words, and hints only while the menu fits
+`effectMenuCap` (1,100; the shipped menu about 1,050, no hints). A figure's light is named `lightsource:<word>` with its
+colours. The instructions carry the effect grammar (an id from general to specific, then plain words), the light rule
+(give a tint and a source; a light never darkens; darkness from the night, `dark:room` or a change to it) and the
+states-vs-changes rule (a state before the scene's first line, a `transition:` at the line where the light changes). The
+mapper (`writing/data/llm/effect_mapping.dart`) resolves every effect and end text with `resolveEffect`: strength words
+when `strength` is normal (soft/gentle → 0.3, strong/heavy → 0.9), speed words when `seconds` is 0, place, tint and
+setting words, `lightsource:<word>` → the step's `source` (`scene`/`sky` → `AmbientSource`); a state before the first
+line becomes the scene look's time, later a `LookStep`; a light with `shape beam`, a source and a target a `LightStep`;
+`wiggle` on a role a `WiggleStep`; a bare category in an `end` ends the category. An unknown id is kept and reported as
+the AI wish kind `effect`, an unread word kept in `settings.more` and reported as `effectTail` (ADR-0029). The answer is
+written back with ids, strength words, `lightsource:` and `name:value` settings (round trip tested); the format 2 words
+stay aliases in the definitions.
+
 **Modifiers (Decision 16):** 8 tones, 7 genres and 25 story ideas (round 2's texts and four new ideas, plan
 modifiers-round-2, [evaluation](../evaluations/story-modifiers.md#round-2)), each with English and German labels and its own
 English instruction (`storyTones`, `storyGenres`, `storySeeds`; ids stored in the brief, unknown ids left out of the
@@ -274,7 +292,7 @@ rest → calm). The list stays open.
 the instructions ask for them word for word, and `lostOwnLines` checks each appears verbatim and in order.
 
 **Writer (`OpenRouterScriptAuthor`, slot `story`):** one request with the writer's format (`writing/data/llm/`,
-format version 2 since plan writer-looks): title, mood, look (paper or crayon, Decision 13), the story's mood look,
+format version 3 since plan effects-round-2, 2 since plan writer-looks): title, mood, look (paper or crayon, Decision 13), the story's mood look,
 season, opening and closing, outline, cast, scenes with ids, places and figures by their request ids, each scene's look
 and transition, its toolkit (`washes`, `particles`: a name, a preset and a settings text), steps including `together`
 groups, `end` steps and the lighting steps (`look`, `glow`, `focus`, `light`, `particles`, `wash`, with `to` and
@@ -523,10 +541,10 @@ dependencies; used by `writing`) counts what the writer's AI asked for that the 
 options it keeps asking for.
 
 - **What is a wish:** a kind (`AiWishKind`, an open id: `weather`, `time`, `mood`, `season`, `variant`, `colour`,
-  `wash`, `particles`, `transition`, `action`, `effect`, `storyMood`, `storyLook`; an unknown kind is kept and shown
+  `wash`, `particles`, `transition`, `action`, `effect`, `effectTail` (since plan effects-round-2), `storyMood`, `storyLook`; an unknown kind is kept and shown
   by its id) and an optional word. `writing`'s mapping reports one where it plays a fallback: an unknown look id
   (`unknownLooks`), a transition, change, pace, colour or edge word it doesn't know, a time strength, a wash or
-  particle word, an unknown action, an effect without a kind, an unknown story mood, a story look the format lacks.
+  particle word, an unknown action, an effect id the vocabulary doesn't know (`effect`, its unread segment as a camel-case word) or an effect word nothing could read (`effectTail`), an unknown story mood, a story look the format lacks.
 - **The privacy filter** (`wishOf`): the word is kept only when it is shaped like an id
   (`^[a-z][A-Za-z0-9]{0,31}`, at most one dotted part) and neither it nor a dotted part nor a camel-case word of
   them (`lenaNight`: `lena`, `night`; the writer joins "Lena night" that way) is a word (case ignored) of the
@@ -578,7 +596,7 @@ in `story_format_lighting_reader.dart` and `story_format_lighting_writer.dart`, 
 [`story.v1.schema.json`](../../lib/features/stories/library/data/schema/story.v1.schema.json) (kept); fixtures in
 `test/fixtures/stories/v1/` to `v6/` (good and bad; `v5/newer_for_v4/` a v5 document a v4 app must open). Rules ([ADR-0006](../architecture/adr/0006-story-storage-format.md),
 [ADR-0022](../architecture/adr/0022-story-script-format-v2.md) with its amendments "v3", "v4", "v5" and "v6",
-[ADR-0028](../architecture/adr/0028-looks-are-data.md), [ADR-0030](../architecture/adr/0030-effects-are-open-ids.md),
+[ADR-0028](../architecture/adr/0028-looks-are-data.md), [ADR-0030](../architecture/adr/0030-effects-are-open-hierarchical-ids.md),
 [ADR-0026](../architecture/adr/0026-robustness-and-extensibility.md)):
 - Envelope `{"format": "kritzel-theater.story", "version": 6, "story": {…}}`; the story has `id`, `title`,
   `language`, `createdAt`, `updatedAt`, `tags`, `marks` (open words such as `"draft"` and `"sample"`, sorted, each

@@ -18,8 +18,9 @@ the batch "Lighting & looks"). Its defaults bind plans 2–6 unless the owner ch
 (Decision 7); the owner's look at this page and the lab is optional ([Owner's review points](#owners-review-points)).
 Plan 3 made the parameters format v5, plan 4 shipped the definitions and plan 5 the lights and the toolkit (all on the
 stage since 2026-12-22); plan 6 (writer-looks) added the writer's live check with the looks:
-[Written](#written-plan-writer-looks-2026-12-22). **Current state (2026-12-23):** the shipped looks are listed in the
-[effects catalog](../effects-catalog.md).
+[Written](#written-plan-writer-looks-2026-12-22). **Current state (2026-12-24):** the shipped looks are listed in the
+[effects catalog](../effects-catalog.md); plan [effects-round-2](../plans/m4-single-effects-round-2.md) added the
+time `darkRoom`, the times' state tags and aliases and the look axis `effect` (`effects.json`).
 
 ## Summary
 - **Definitions, not code:** every look of this page comes from six draft JSON files

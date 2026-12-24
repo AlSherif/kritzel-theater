@@ -14,7 +14,7 @@ clear. Columns:
 - **Code:** the type that holds it.
 
 A word marked **planned** is decided but not yet in the UI; until the change lands, the column also shows the
-current word. Planned: "Light source" / "Lichtquelle" (plan [effects-round-2](plans/m4-single-effects-round-2.md)).
+current word.
 
 ## Images and figures (`drawings`)
 | English | German | Meaning | Code |
@@ -71,7 +71,10 @@ current word. Planned: "Light source" / "Lichtquelle" (plan [effects-round-2](pl
 | Weather looks | Wetterstimmung | Stage setting: the story's weather, season and mood colour the stage ("As the story says"), or no tints ("Off"; rain, snow, thunder and the night stay). | `WeatherLooks` |
 | Light source (tag category) | Lichtquelle | What kind of light source a figure is (sun, moon, star, lamp, candle, fire, window, rainbow, magic, other light): it glows on stage and the writer names it as `lightsource:<word>`. Renamed from `light:` (label "Light" / "Licht") in plan effects-round-2 so it can't be confused with a light effect; a stored `light:` reads as `lightsource:`, and the AI scan keeps its wire key `light` until its wording is measured again. | `TagCategory.lightsource` |
 | Glow (tag category) | Leuchten | How a light glows: `optional` (only when the story says so) and a colour hint. | `TagCategory.glow` |
-| Effect, look, change of light, scene change | – (not shown as words) | Terms of the [effects catalog](effects-catalog.md): an *effect* plays on the stage or a figure (rain, sparkle, a bow); a *look* is a scene's weather, time of day, season and mood; a *change of light* (planned, `transition:*`) changes the time within a scene (night falls, a sunset); a *scene change* is how one scene turns into the next (cut, pan, fade, iris …). A *light effect* (planned, `light:*`) lights from a source; the *directed light* (`light` step) is a beam onto a target. | `StageEffectStep`, `SceneLook`, `SceneTransition`, `LightStep` |
+| Effect, look, change of light, scene change | – (not shown as words) | Terms of the [effects catalog](effects-catalog.md): an *effect* plays on the stage or a figure (rain, sparkle, a bow); a *look* is a scene's weather, time of day, season and mood; a *change of light* (`transition:*`) changes the time within a scene while it plays on (night falls, a sunset, the lights go out), unlike a *state* (`time:evening`, `dark:room`), which sets a scene's light for the whole scene or from a point on; a *scene change* is how one scene turns into the next (cut, pan, fade, iris …). A *light effect* (`light:*`) lights from a source with a tint and never darkens; the *directed light* (`light` step) is a beam onto a target. | `StageEffectStep`, `SceneLook`, `SceneTransition`, `LightStep` |
+| Effect id | – (not shown) | An effect's open name, from general to specific: `weather:storm:rain`, `light:lamp`, `transition:sunset`. The first word is its category; the stage plays the most specific id it knows and keeps the rest ([ADR-0030](architecture/adr/0030-effects-are-open-hierarchical-ids.md)). Words after it set its settings (`light:lamp red flickering`). | `EffectId`, `EffectSettings`, `resolveEffect` |
+| Dark room | – (not shown) | A time of the scene's light that is no time of day: an unlit room, dark without sky; drawn lamps, candles, fire and windows still glow and light a pool (`dark:room`; the lights go out: `transition:lights-out`). | `darkRoom` (`times.json`), `SceneTime.darkRoom` |
+| Shadow area | – (not shown) | A darkened soft area around a role, at a point or over the ground, sky or stage (`shadow:area`); cast and moving shadows come with the plan "Shadows". | `shadow:area` (`effects.json`) |
 
 ## Settings and AI (`app`, `ai_access`)
 | English | German | Meaning | Code |

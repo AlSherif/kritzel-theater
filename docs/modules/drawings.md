@@ -659,7 +659,11 @@ architecture review A8). The schemas are built with `ai_access`' `PortableSchema
 glows"): the scan (format 3) and the assessment (format 2) ask per figure its `light` words (what kind of light it is:
 sun, moon, star, lamp, candle, fire, window, rainbow, magic, other light) and `glow` words (`optional` and a colour
 hint), and the scan asks that every drawn sun, moon and star be a figure of its own with the role `fixed`
-(`scanLightsParagraph`, before the family's words). The words are figure tags (no new stored form); the AI results and
+(`scanLightsParagraph`, before the family's words). The words are figure tags (no new stored form); since plan
+[effects-round-2](../plans/m4-single-effects-round-2.md) their category is `lightsource` ("Light source" /
+"Lichtquelle"), while the scan's request and answer keep the wire key `light` and its format-3 glow words
+(`scanTagKey`, `scanGlowWords`, `scanTagWords` beside the request map them; owner, Q2: until plan B measures the scan
+again); the AI results and
 the figure sheet show and edit them in their own rows (`light_fields.dart`, placed by `FigureFields` after the tags
 row, which leaves them out), one light word and `optional` plus one colour hint, each row with its own undo and redo.
 `FigureCatalog.lights` gives the light findings that no cut figure matches and that don't lie mostly inside a cut

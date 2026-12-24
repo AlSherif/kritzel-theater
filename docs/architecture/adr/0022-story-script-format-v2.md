@@ -237,3 +237,26 @@ One additive bump (v4 → v5) for the batch "Lighting & looks", by the looks spi
    helpers and the read primitives), `story_format_reader.dart` and `story_format_writer.dart`, with the lighting
    objects in `story_format_lighting_reader.dart` and `story_format_lighting_writer.dart`, and
    `story_format_migrations.dart`.
+
+## Amendment: format v6, effects as open ids (2026-12-24, plan [effects-round-2](../../plans/m4-single-effects-round-2.md))
+Under [ADR-0030](0030-effects-are-open-hierarchical-ids.md).
+1. **Effects are ids.** A stage effect step stores `effect` (an `EffectId`, as the writer wrote it, form-repaired
+   only), `strength` (was `intensity`; 0..1, default 0.6), `target`, `colour`, `at`, `direction`, `duration`,
+   `variant`, `source` (a `LightTarget`; `{"type": "ambient", "id": "scene"|"sky"}` is new) and `settings` (at most 12
+   named words or finite numbers; `more` keeps unread words). A figure effect step stores `effect`, `strength`,
+   `direction`, `duration` and `settings`; a stage effect end `effect` or `category` (neither: everything). The closed
+   `StageEffectKind` and `FigureEffectKind` left the script; the timeline length of a stage effect is the effect fade
+   except for the named bursts (`magic:sparkle` 2.4 s, `weather:thunder` 1 s) or its `duration`.
+2. **New fields.** `enter.peek` (a third of the way in and back; the role must be off stage and stays off stage),
+   `move.arc` (0..0.5 of the stage height) and `move.roll`, `light.flicker` and `light.edge` (look ids; null: none,
+   soft), the change colours `day` and `sunset`.
+3. **Validation.** A malformed id, category or setting is rejected as broken (ADR-0026: broken, not unknown);
+   `malformedEffectId`, `peekOnStage` and the settings' form are new rules; `effectTargetNotAllowed` is gone (an open
+   id may play around a role).
+4. **Migration v5 → v6** (older versions chain through it): sparkle → `magic:sparkle`, night →
+   `transition:day-to-night`, day → `transition:night-to-day`, light → `light:warm`, rain, wind, clouds, snow, thunder
+   and rainbow → `weather:<kind>`, figure kinds → `figure:<kebab-case>`, `stageEffectEnd.kind` → `effect` by the same
+   table; `intensity` → `strength`; `source`, `settings`, `peek`, `arc`, `roll`, `flicker` and `edge` get their
+   defaults. A version 5 key with a version 6 name moves aside to `<key>V5` and is kept. A kind version 5 didn't know
+   is rejected by the migration at its path. Schema `story.v6.schema.json`; fixtures `test/fixtures/stories/v6/`
+   (`good` and `bad`, `every_feature_v6.json`, a v7 `newer_version.json`); the test stories load through the migration.

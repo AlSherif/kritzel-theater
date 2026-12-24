@@ -1857,7 +1857,7 @@ owner: "F6: sure why not. plan in all of the fixes as recommended".
   before the M5 batch. Built 2026-12-23 (the stage setting "Effects look" counts there too; the owner's check on a
   phone and a tablet is open).
 
-### Effects round 2: open vocabulary, light sources, changes of light, storms, pieces and props (owner, 2026-12-23): **DECIDED, planned**
+### Effects round 2: open vocabulary, light sources, changes of light, storms, pieces and props (owner, 2026-12-23): **DECIDED; plan A BUILT (2026-12-24)**, "Shadows" and plan B planned
 After the effects spike's short summary, the owner asked (verbatim):
 > 1. all effects that use images or sprites should be modifiable by adding figures in the effects tab and marking them
 > for an effect (ideally tags). 2. every effect should have some modifiable parameters beside the possible
@@ -1925,6 +1925,10 @@ What follows from it:
   evidence and status, and every plan that changes effects keeps it current.
 - Plan: [effects-round-2](docs/plans/m4-single-effects-round-2.md) (plan A), after the review fixes of "Lighting &
   looks", before the M5 batch; plan B in `TASKS.md` (M5, before the beta).
+- **Built (2026-12-24)** by plan A: story format v6 with open effect ids and settings, the theater's `effects.json`,
+  light tints, darkness with a source (`darkRoom`), changes of light within a scene, storms, hail, peeking, rolling,
+  floating, flicker and a shadow area; the writer's LLM format 3 ([ADR-0030](docs/architecture/adr/0030-effects-are-open-hierarchical-ids.md),
+  [effects catalog](docs/effects-catalog.md), [effect words](docs/evaluations/effect-words.md)).
 
 **The owner's answers to plan A, revision 1 (2026-12-23, verbatim; the numbers refer to the plan's seven points: 1 the
 open tag vocabulary, 2 `light` read as warm light, 3 `lightsource:background` vs `scene`, 4 the changes of light day
