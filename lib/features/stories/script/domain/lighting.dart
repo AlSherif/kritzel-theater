@@ -43,6 +43,32 @@ final class PointTarget extends LightTarget {
   int get hashCode => Object.hash(PointTarget, at, extras);
 }
 
+/// The light source kinds the stage tells apart, as a [LightSourceTarget] names them: the light
+/// words of a figure or drawing (`TagCategory.lightsource`) but `other_light` (plan glow-tags,
+/// Decision 1). Named once here (plan effects-round-2, T6; isaqb G3 on the review-fixes plans).
+const lightSourceKinds = {
+  'sun',
+  'moon',
+  'star',
+  'lamp',
+  'candle',
+  'fire',
+  'window',
+  'rainbow',
+  'magic',
+};
+
+/// The kind every other light word plays as (`other_light` and words outside the list; they
+/// glow as other lights and are numbered together).
+const otherLightKind = 'otherLight';
+
+/// A light word as a [LightSourceTarget] names its kind: one of [lightSourceKinds] as it is,
+/// any other [otherLightKind].
+String lightSourceKindOf(String word) => switch (word.trim()) {
+      final w when lightSourceKinds.contains(w) => w,
+      _ => otherLightKind,
+    };
+
 /// A light source of the scene's drawing: the [index]th one (0 first, in the scan's order) of
 /// the light word [kind] (`sun`, `moon`, `star`, `lamp`, `candle`, `fire`, `window`,
 /// `otherLight`). One the drawing doesn't have is skipped when the story plays.

@@ -72,18 +72,7 @@ Map<String, Map<String, Object?>> stagingStoryFields() => {
 
 /// The light words a target may name besides a place's own lights (the theater's light
 /// kinds; `sun` and `moon` also the sky's own).
-const lightKindWords = {
-  'sun',
-  'moon',
-  'star',
-  'lamp',
-  'candle',
-  'fire',
-  'window',
-  'rainbow',
-  'magic',
-  'otherLight',
-};
+const lightKindWords = {...lightSourceKinds, otherLightKind};
 
 /// The words a `focus` step's text may be.
 final focusWords = [for (final f in FocusKind.values) f.name];

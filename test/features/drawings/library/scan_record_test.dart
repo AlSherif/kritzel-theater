@@ -134,9 +134,10 @@ void main() {
         ['blue', 'turquoise']
       ]);
       expect(last['extras'], {'note': 'kept'});
+      // The stored `light` comes back as `lightsource` (plan effects-round-2, T6).
       expect((figures.first as Map)['tags'], {
         'kind': ['sun'],
-        'light': ['sun'],
+        'lightsource': ['sun'],
         'glow': ['golden'],
       });
       final appliedJson = decoded(written.appliedJson.value);
@@ -208,7 +209,8 @@ void main() {
             [List<String> glow = const []]) =>
         FigureFinding(
             box: box,
-            tags: TagSet({TagCategory.light: light, TagCategory.glow: glow}));
+            tags: TagSet(
+                {TagCategory.lightsource: light, TagCategory.glow: glow}));
 
     test('the light findings no cut figure matches, in the findings\' order',
         () {
@@ -223,7 +225,7 @@ void main() {
           found(NormRect(0.4, 0, 0.55, 0.15), ['lamp']),
           FigureFinding(
               tags: TagSet({
-            TagCategory.light: ['star']
+            TagCategory.lightsource: ['star']
           })),
           found(
               NormRect(0.05, 0.3, 0.2, 0.45), ['window'], ['optional', 'warm']),
@@ -294,7 +296,7 @@ void main() {
           box: NormRect(0.4, 0, 0.55, 0.15),
           what: 'Lampe',
           tags: TagSet({
-            TagCategory.light: light,
+            TagCategory.lightsource: light,
             TagCategory.glow: ['warm'],
           }),
         );
@@ -311,7 +313,7 @@ void main() {
         box: sunBox,
         role: DefaultRole.fixed,
         tags: TagSet({
-          TagCategory.light: ['sun'],
+          TagCategory.lightsource: ['sun'],
         }));
 
     test('lights: the light sources the plate still shows', () async {
@@ -339,7 +341,7 @@ void main() {
       final [figure] = await library.saveFigures(drawing.id, [draft(lampBox)]);
       await library.applyAnalysis(drawing.id, analysis([lamp()]));
       final ai = (await library.figureMetadata(figure.id))!.description!;
-      expect(ai.tags.words[TagCategory.light], ['lamp']);
+      expect(ai.tags.words[TagCategory.lightsource], ['lamp']);
       // The family makes it a window that glows only when the story says so.
       await library.setFigureDescription(
           figure.id,
@@ -348,16 +350,16 @@ void main() {
               FigureDescription(
                   tags: ai.tags.withCategoriesFrom(
                       TagSet({
-                        TagCategory.light: ['window'],
+                        TagCategory.lightsource: ['window'],
                         TagCategory.glow: ['optional'],
                       }),
                       TagCategory.lightCategories),
                   source: DescriptionSource.family)));
       List<String> words(FigureDescription d) => [
             for (final tag in d.tags.prefixed)
-              if (tag.startsWith('light:') || tag.startsWith('glow:')) tag
+              if (tag.startsWith('lightsource:') || tag.startsWith('glow:')) tag
           ];
-      const family = ['light:window', 'glow:optional'];
+      const family = ['lightsource:window', 'glow:optional'];
 
       await library.applyAnalysis(drawing.id, analysis([lamp()]));
       expect(words((await library.figureMetadata(figure.id))!.description!),
@@ -372,7 +374,7 @@ void main() {
               finding: FigureFinding(
                   what: 'Lampe',
                   tags: TagSet({
-                    TagCategory.light: ['lamp']
+                    TagCategory.lightsource: ['lamp']
                   }))));
       expect(words((await library.figureMetadata(figure.id))!.description!),
           family,

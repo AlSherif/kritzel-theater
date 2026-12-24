@@ -171,7 +171,8 @@ TagSet tagsFromJson(Object? json) {
     ];
     switch (TagCategory.byId(key)) {
       case final category?:
-        words[category] = list;
+        (words[category] ??= [])
+            .addAll(list); // `light` and `lightsource` add up
       case null:
         extra[key] = list;
     }

@@ -8,7 +8,7 @@ import 'tag_set.dart';
 /// them; this is that reading, so ADR-0020's admission rule holds ("identical for at least two
 /// kinds of resources").
 ///
-/// [kind] is the first light word ([TagCategory.light]: `sun`, `moon`, …, `other_light`, or a
+/// [kind] is the first light word ([TagCategory.lightsource]: `sun`, `moon`, …, `other_light`, or a
 /// word outside the list, kept as stored); [glow] are the glow words as stored
 /// ([TagCategory.glow]: [optionalWord] and a colour hint). What a kind does on the stage (how a
 /// sun glows) is the theater's rule, not this value's.
@@ -22,7 +22,7 @@ final class LightTags {
   /// The light words of [tags]; null when [tags] holds no light word.
   static LightTags? of(TagSet? tags) => tags == null
       ? null
-      : fromWords(tags.words[TagCategory.light] ?? const [],
+      : fromWords(tags.words[TagCategory.lightsource] ?? const [],
           tags.words[TagCategory.glow] ?? const []);
 
   /// The light words of a finding's [light] and [glow] word lists (a scan finding keeps them

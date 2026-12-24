@@ -601,7 +601,7 @@ String _describe(
           '${d.role.name}; ${d.makesSounds ? 'speaks' : 'silent'}; '
           '${d.sizeClass ?? '?'}; looks ${d.looks ?? '?'}; '
           '${d.summary ?? ''}; ${d.tags.join(', ')}'
-          '${d.light == null ? '' : '; a light: ${_lightText(LightTags(d.light!, glow: d.glow))}'}');
+          '${d.light == null ? '' : '; lightsource:${_lightText(LightTags(d.light!, glow: d.glow))}'}');
     }
   }
   if (only != null) {
@@ -766,22 +766,6 @@ String _lightText(LightTags light, {String? name}) {
       '${colour.isEmpty ? '' : ' (${colour.join(', ')})'}';
 }
 
-/// A light word as a lighting step names its kind, as the theater matches light sources: the
-/// kinds it knows as they are, `other_light` and every word outside them `otherLight` (they
-/// glow as other lights and are numbered together there).
-String lightKindWord(String word) => switch (word.trim()) {
-      final w when _lightKinds.contains(w) => w,
-      _ => 'otherLight',
-    };
-
-const _lightKinds = {
-  'sun',
-  'moon',
-  'star',
-  'lamp',
-  'candle',
-  'fire',
-  'window',
-  'rainbow',
-  'magic',
-};
+/// A light word as a lighting step names its kind, as the theater matches light sources
+/// ([lightSourceKindOf]).
+String lightKindWord(String word) => lightSourceKindOf(word);

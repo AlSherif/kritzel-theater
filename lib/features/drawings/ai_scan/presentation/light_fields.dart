@@ -16,7 +16,7 @@ typedef LightTagsChanged = void Function(TagSet tags,
 
 /// A figure's light and glow fields (plan glow-tags, Decisions 1, 3 and 9), shared by the AI
 /// results and the library's figure sheet through `FigureFields`: what kind of light the figure
-/// is (one word of [TagCategory.light]) and, once it is one, how it glows (`optional`: only
+/// is (one word of [TagCategory.lightsource]) and, once it is one, how it glows (`optional`: only
 /// when the story says so, and one colour hint of [TagCategory.glow]). Both are words of the
 /// figure's tags, so an edit is the family's edit of the tags; tapping a chosen word again
 /// clears it. A word the AI wrote outside the lists shows as written, chosen, and can be
@@ -34,7 +34,10 @@ class LightFields extends StatelessWidget {
   });
 
   /// The rows, by id, and the category each edits.
-  static const rows = {'light': TagCategory.light, 'glow': TagCategory.glow};
+  static const rows = {
+    'light': TagCategory.lightsource,
+    'glow': TagCategory.glow
+  };
 
   final TagSet tags;
   final LightTagsChanged onChanged;
@@ -49,7 +52,7 @@ class LightFields extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final light = tags.words[TagCategory.light] ?? const <String>[];
+    final light = tags.words[TagCategory.lightsource] ?? const <String>[];
     final glow = tags.words[TagCategory.glow] ?? const <String>[];
     return Column(
       key: const ValueKey('lightFields'),
@@ -57,11 +60,11 @@ class LightFields extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         _row(context, l10n, 'light', [
-          for (final word in _shown(TagCategory.light, light))
-            _chip(context, l10n, TagCategory.light, word,
+          for (final word in _shown(TagCategory.lightsource, light))
+            _chip(context, l10n, TagCategory.lightsource, word,
                 selected: light.contains(word),
                 onSelected: (on) => _write(
-                    TagCategory.light,
+                    TagCategory.lightsource,
                     'light',
                     on
                         ? [word]

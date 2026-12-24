@@ -26,7 +26,7 @@ void main() {
         what: 'lamp',
         tags: TagSet({
           TagCategory.mood: ['cosy'],
-          TagCategory.light: light,
+          TagCategory.lightsource: light,
           TagCategory.glow: ['warm'],
         }),
       );
@@ -60,12 +60,12 @@ void main() {
         await open(tester, size, lamp(), locale: locale);
 
         // Their own rows, localized; not among the other tags.
-        expect(find.text(l10n.tagCategoryLight), findsOneWidget);
+        expect(find.text(l10n.tagCategoryLightsource), findsOneWidget);
         expect(find.text(l10n.tagCategoryGlow), findsOneWidget);
         expect(
             find.widgetWithText(ChoiceChip, l10n.tagWordLamp), findsOneWidget);
-        expect(chosen(tester, 'light-lamp'), isTrue);
-        expect(chosen(tester, 'light-sun'), isFalse);
+        expect(chosen(tester, 'lightsource-lamp'), isTrue);
+        expect(chosen(tester, 'lightsource-sun'), isFalse);
         expect(chosen(tester, 'glow-warm'), isTrue);
         expect(chosen(tester, 'glow-optional'), isFalse);
         expect(find.byKey(const ValueKey('aiTag-mood-cosy')), findsOneWidget);
@@ -75,14 +75,14 @@ void main() {
 
         // Undo the light: no light, the glow stays; the redo puts the lamp back.
         await h.tapKey(tester, 'fieldUndo-light');
-        expect(chosen(tester, 'light-lamp'), isFalse);
+        expect(chosen(tester, 'lightsource-lamp'), isFalse);
         expect((await storedTags(tester)).prefixed, ['mood:cosy', 'glow:warm']);
         expect(redo('light'), findsOneWidget);
         // The tags are the family's now: the other rows' undo ends.
         expect(undo('glow'), findsNothing);
         expect(undo('tags'), findsNothing);
         await h.tapKey(tester, 'fieldRedo-light');
-        expect(chosen(tester, 'light-lamp'), isTrue);
+        expect(chosen(tester, 'lightsource-lamp'), isTrue);
         expect(undo('light'), findsOneWidget);
 
         // Optional goes with one colour hint; a hint replaces the other.
@@ -96,15 +96,16 @@ void main() {
             (await storedTags(tester)).words[TagCategory.glow], ['optional']);
 
         // Another light replaces the lamp; tapping it again clears it.
-        await h.tapKey(tester, 'light-window');
-        expect(chosen(tester, 'light-window'), isTrue);
-        expect(chosen(tester, 'light-lamp'), isFalse);
+        await h.tapKey(tester, 'lightsource-window');
+        expect(chosen(tester, 'lightsource-window'), isTrue);
+        expect(chosen(tester, 'lightsource-lamp'), isFalse);
         final tags = await storedTags(tester);
-        expect(tags.words[TagCategory.light], ['window']);
+        expect(tags.words[TagCategory.lightsource], ['window']);
         expect(tags.words[TagCategory.mood], ['cosy']);
         expect(undo('light'), findsNothing);
-        await h.tapKey(tester, 'light-window');
-        expect((await storedTags(tester)).words[TagCategory.light], isNull);
+        await h.tapKey(tester, 'lightsource-window');
+        expect(
+            (await storedTags(tester)).words[TagCategory.lightsource], isNull);
         // Glow words left without a light can still be cleared.
         expect(find.byKey(const ValueKey('field-glow')), findsOneWidget);
         expect(tester.takeException(), isNull);
@@ -116,11 +117,11 @@ void main() {
   testWidgets('a light word outside the list shows as written and clears',
       (tester) async {
     await open(tester, librarySizes.first.$1, lamp(light: ['lantern']));
-    expect(chosen(tester, 'light-lantern'), isTrue);
+    expect(chosen(tester, 'lightsource-lantern'), isTrue);
     expect(find.text('lantern'), findsOneWidget);
-    await h.tapKey(tester, 'light-lantern');
-    expect(find.byKey(const ValueKey('light-lantern')), findsNothing);
-    expect((await storedTags(tester)).words[TagCategory.light], isNull);
+    await h.tapKey(tester, 'lightsource-lantern');
+    expect(find.byKey(const ValueKey('lightsource-lantern')), findsNothing);
+    expect((await storedTags(tester)).words[TagCategory.lightsource], isNull);
     await h.closeSheet(tester);
   });
 

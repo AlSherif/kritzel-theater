@@ -157,7 +157,7 @@ void main() {
         () {
       // Light and glow: plan glow-tags.
       expect(TagCategory.figureCategories.map((c) => c.name),
-          ['kind', 'form', 'mood', 'character', 'pose', 'light', 'glow']);
+          ['kind', 'form', 'mood', 'character', 'pose', 'lightsource', 'glow']);
       expect(TagCategory.drawingCategories.map((c) => c.name),
           ['theme', 'setting', 'style', 'mood', 'technique']);
       expect(TagCategory.byId('style'), TagCategory.style);

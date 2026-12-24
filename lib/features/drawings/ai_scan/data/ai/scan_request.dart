@@ -148,15 +148,36 @@ Map<String, Object?> _choice(Iterable<String> values) =>
 /// `minItems` 0 or 1; the count is asked for in the instructions and checked by the parser).
 const Map<String, Object?> numberList = PortableSchema.numbers;
 
-/// The tags of [categories]: a fixed list's words as an enum, open words as text.
+/// The tags of [categories]: a fixed list's words as an enum, open words as text, each under
+/// its wire key ([scanTagKey]) with the words the scan asks ([scanTagWords]).
 Map<String, Object?> tagsSchema(List<TagCategory> categories) =>
     PortableSchema.object({
       for (final category in categories)
-        category.name: PortableSchema.list(switch (category.fixedWords) {
+        scanTagKey(category):
+            PortableSchema.list(switch (scanTagWords(category)) {
           final words? => PortableSchema.choice(words),
           null => _text,
         }),
     });
+
+/// The key the scan's request and answer use for [category] (plan effects-round-2, Q2: the
+/// scan keeps `light` for [TagCategory.lightsource] until its wording is measured again; the
+/// answer's `light` reads back as [TagCategory.lightsource] through [TagCategory.byId]).
+String scanTagKey(TagCategory category) => category == TagCategory.lightsource
+    ? TagCategory.oldLightId
+    : category.name;
+
+/// The glow words the scan asks (format 3, plan glow-tags); the words plan effects-round-2
+/// added (yellow, orange, colourful, cold) are the family's and the writer's until the scan's
+/// wording is measured again (Q2).
+const scanGlowWords = [
+  'optional', 'warm', 'golden', 'white', 'silver', 'blue', 'green', 'pink', //
+  'purple', 'red', 'changing',
+];
+
+/// The fixed words the scan asks for [category]; null for an open category.
+List<String>? scanTagWords(TagCategory category) =>
+    category == TagCategory.glow ? scanGlowWords : category.fixedWords;
 
 /// The figure views the scan offers, as the answer names them.
 const scanViews = ['side_left', 'side_right', 'front', 'top', 'none'];

@@ -210,9 +210,10 @@ final class FigureFinding {
   final AnswerExtras extras;
   final UnknownFields unknown;
 
-  /// The light words of this finding ([TagCategory.light]; plan glow-tags): what kind of light
+  /// The light words of this finding ([TagCategory.lightsource]; plan glow-tags): what kind of light
   /// it is; empty for most findings.
-  List<String> get lightWords => tags.words[TagCategory.light] ?? const [];
+  List<String> get lightWords =>
+      tags.words[TagCategory.lightsource] ?? const [];
 
   /// The glow words of this finding ([TagCategory.glow]): `optional` and a colour hint.
   List<String> get glowWords => tags.words[TagCategory.glow] ?? const [];

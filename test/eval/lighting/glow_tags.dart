@@ -75,7 +75,7 @@ List<MarkedLight> appLights(Map<String, Object?> raw) {
           (
             index: i,
             what: '${f['what'] ?? ''}',
-            kind: TagCategory.light.fixedWordOf(kind) ?? kind,
+            kind: TagCategory.lightsource.fixedWordOf(kind) ?? kind,
             shining: false,
             box: boxOf(f['box']),
           ),

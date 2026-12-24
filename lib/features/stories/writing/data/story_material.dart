@@ -301,4 +301,4 @@ typedef DrawingDescriptionText = ({
   List<String> technique,
 });
 
-final _lightTag = RegExp(r'^(light|glow):');
+final _lightTag = RegExp(r'^(lightsource|light|glow):');
