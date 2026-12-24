@@ -24,6 +24,7 @@ const _model = 'paid/model';
 AiModelInfo _info(
         {String id = _model,
         bool structured = true,
+        bool json = true,
         bool images = true,
         int? context}) =>
     AiModelInfo(
@@ -31,7 +32,7 @@ AiModelInfo _info(
       name: id,
       takesImages: images,
       structuredOutputs: structured,
-      jsonMode: true,
+      jsonMode: json,
       contextTokens: context,
       promptUsdPerToken: 1e-6,
       completionUsdPerToken: 1e-5,
@@ -242,7 +243,30 @@ void main() {
         gateway().complete(_request()),
         throwsA(isA<AiRateLimited>()
             .having((f) => f.freeModelBusy, 'busy', isTrue)
-            .having((f) => f.lastAnswer, 'answer', {'no': 1})));
+            .having((f) => f.lastAnswer, 'answer', {'no': 1})
+            // The paid first send counts: both sends and the reported cost.
+            .having((f) => f.sends, 'sends', 2)
+            .having((f) => f.costUsd, 'cost', closeTo(0.01, 1e-12))));
+  });
+
+  test(
+      'a repair over the output check: the checked first answer is kept, the '
+      'repair\'s beside it', () async {
+    provider.script.addAll([
+      {'no': 1},
+      {'ok': true, 'text': 'far too long a text'},
+    ]);
+    await expectLater(
+        gateway().complete(_request()),
+        throwsA(isA<AiInvalidOutput>()
+            .having((f) => f.answer, 'answer', {'no': 1}).having(
+                (f) => f.otherAnswer, 'other', {
+          'ok': true,
+          'text': 'far too long a text'
+        }).having((f) => f.problems, 'problems', [
+          '"ok" is missing',
+          contains('a text in "text" is longer than 10 characters'),
+        ]).having((f) => f.sends, 'sends', 2)));
   });
 
   test('without a check: one send, as before', () async {
@@ -287,12 +311,21 @@ void main() {
           [AiOutputMode.strictSchema, AiOutputMode.strictSchema]);
     });
 
-    test('a model short of the slot\'s requirements is refused before sending',
+    test('a model that can\'t answer in JSON is refused before sending',
         () async {
-      provider.list = [_info(context: 4000)];
+      provider.list = [_info(structured: false, json: false)];
       await expectLater(
           gateway().complete(_request()), throwsA(isA<AiModelUnsupported>()));
       expect(provider.requests, isEmpty);
+    });
+
+    test('a model a parent chose with a smaller context still gets the request',
+        () async {
+      // The context minimum is only for what the picker offers (code review).
+      provider.list = [_info(context: 4000)];
+      provider.script.add({'ok': true});
+      await gateway().complete(_request());
+      expect(provider.requests, hasLength(1));
     });
 
     test('a provider that allows no free models sends none', () async {

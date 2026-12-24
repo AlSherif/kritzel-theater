@@ -83,7 +83,9 @@ evaluation, owner 2026-12-16). Nothing about requests (prompts, images, results)
   OpenRouter's live list offers it; withdrawn on 2026-12-16), `meta/muse-ember-1.1`, `anthropic/claude-haiku-5.5` at
   `medium`. A recommended model missing from the live list is left out. What a slot needs is `SlotRequirements`
   (`vision`: images; both: structured outputs or JSON mode, at least 32,000 tokens of context when the list names
-  it; no `:free` model where the definition allows none), used by the picker and the gateway alike. The `story` slot ("Stories" / "Geschichten",
+  it; no `:free` model where the definition allows none), used by the picker; the gateway checks all but the context
+  minimum (`sendable`), so a model a parent chose earlier with a smaller context keeps working, and the picker keeps
+  the model in use listed. The `story` slot ("Stories" / "Geschichten",
   "Writes and changes stories (text only)") lists models (images not needed) and prices them
   per typical story (`typicalStoryRequest`: about 12,000 characters of instructions and input, 3,500 output tokens,
   the story spike's medians); its bundled default is `meta/muse-ember-1.1` at `low` (decided 2026-12-18 from the story
@@ -154,7 +156,7 @@ kind (the own endpoint, Kritzel AI in plan 6) is a definition away.
   consent: the key check and the public model list, without kids' data.
 - The gateway's order for `complete`: consent (`AiNoConsent`) → key (`AiNotConnected`) → limits (`ArgumentError`, a
   consumer bug: at most 4 images of at most 2 MB each, at most 22,000 characters of instructions and text parts; 20,000 until plan effects-round-2) →
-  the slot's model, which must meet `SlotRequirements` and be no `:free` model where the definition allows none
+  the slot's model, which must be `SlotRequirements.sendable` (images where needed, a structured or JSON answer) and be no `:free` model where the definition allows none
   (`AiModelUnsupported`, nothing sent) → the output mode from the provider's model list (kept 30 minutes): a strict
   JSON Schema where the model reports structured outputs, otherwise JSON mode with the schema in the instructions; a
   model the list doesn't name gets the strict schema → the kid-safe preamble before the consumer's instructions in the system message
@@ -169,7 +171,11 @@ kind (the own endpoint, Kritzel AI in plan 6) is a definition away.
   output check or with a problem from the check gets **one** repair send (the consumer's `repair`, or the first
   request with "Your answer", the problems and "Answer again"); an answer the gateway couldn't read gets the same
   request once more. An answer with only problems that don't block is returned when its repair would be beyond the
-  limits, fails or comes back worse; two blocking answers end in `AiInvalidOutput` with the last answer. The cost gate
+  limits, fails or comes back worse; two blocking answers end in `AiInvalidOutput` with the last answer (a repair
+  answer over the output check keeps the checked first answer, the repair's in `otherAnswer`); a failed repair send
+  rethrows its failure with the first answer, the sends and their cost. An unreadable first answer uses the one extra
+  send for the same request, so a resent answer that breaks a rule gets no further repair (at most two sends per
+  request, as the plan decided; the old writer allowed three). The cost gate
   and today's spend count every send. The writer's and the translator's own loops are gone; only the writer's domain
   repair (own lines lost) is its own extra send.
 - The kid-safe preamble (owner, 2026-12-15): describe only what is drawn; friendly, simple words; gentle and suitable
@@ -184,7 +190,8 @@ kind (the own endpoint, Kritzel AI in plan 6) is a definition away.
 - An answer cut off at the token cap (`finish_reason: "length"`) is `AiInvalidOutput`, even when what came is valid
   JSON; reasoning models need a cap with room for their thinking.
 - Every chat request carries the definition's `providerFields` as `provider` (for `openrouter-own`:
-  `{data_collection: "deny", require_parameters: true}`) and `response_format` with a strict JSON Schema, or
+  `{data_collection: "deny", require_parameters: true}`; on OpenRouter's host the adapter always sets both, whatever
+  the definition says, and a definition whose `providerFields` aren't an object is left out) and `response_format` with a strict JSON Schema, or
   `json_object` in JSON mode; a definition without `providerFields` sends no `provider` field, and `reasoning` only
   when the definition says `reasoning: true`.
 - The key lives only in secure storage; it is checked with `GET /key` before it is stored, and a failed check of a

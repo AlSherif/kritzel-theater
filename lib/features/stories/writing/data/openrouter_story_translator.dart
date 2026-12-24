@@ -54,7 +54,9 @@ final class OpenRouterStoryTranslator implements StoryTranslator {
     } on AiFailure catch (failure) {
       final f = authorFailureOf(failure);
       throw TranslationAiFailed(f.problem,
-          dailyLimitResetsAt: f.dailyLimitResetsAt);
+          dailyLimitResetsAt: f.dailyLimitResetsAt,
+          costUsd: failure.costUsd,
+          sends: failure.sends);
     }
     final read = readTranslation(result.json);
     final asked = {for (final t in texts) t.id};

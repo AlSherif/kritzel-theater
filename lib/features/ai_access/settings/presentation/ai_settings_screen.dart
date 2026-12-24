@@ -798,7 +798,8 @@ class _ModelPickerState extends ConsumerState<_ModelPicker> {
                             slot: widget.slot,
                             listed: listed,
                             showUnmeasuredFree: show,
-                            allowsFreeModels: allows);
+                            allowsFreeModels: allows,
+                            inUse: current?.model);
                         final order = _byRecommendation(
                             current?.recommended ?? const [], widget.slot);
                         final measured = picked.measured.where(matches).toList()

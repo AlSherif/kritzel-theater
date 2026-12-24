@@ -76,13 +76,20 @@ final class SlotRequirements {
   /// The smallest context window the slot's requests fit in.
   final int minContextTokens;
 
-  /// Whether [model] meets them; with [allowsFreeModels] false (a provider whose definition
-  /// allows no free models) a `…:free` model never does.
+  /// Whether [model] meets them, for the picker to offer it; with [allowsFreeModels] false (a
+  /// provider whose definition allows no free models) a `…:free` model never does.
   bool accepts(AiModelInfo model, {bool allowsFreeModels = true}) =>
+      sendable(model, allowsFreeModels: allowsFreeModels) &&
+      (model.contextTokens == null || model.contextTokens! >= minContextTokens);
+
+  /// Whether the gateway may send to [model]: what the request can't do without (images where
+  /// the slot sends them, a structured or JSON answer, no free model where none is allowed).
+  /// The context minimum is only for what the picker offers: a model a parent chose earlier,
+  /// with a smaller context, keeps working, and a request that doesn't fit comes back as the
+  /// provider's own failure.
+  bool sendable(AiModelInfo model, {bool allowsFreeModels = true}) =>
       (!images || model.takesImages) &&
       (model.structuredOutputs || model.jsonMode) &&
-      (model.contextTokens == null ||
-          model.contextTokens! >= minContextTokens) &&
       (allowsFreeModels || !model.id.endsWith(':free'));
 }
 

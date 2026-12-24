@@ -71,7 +71,7 @@ final class PolicyGateway implements AiGateway {
     final info = await _infoOf(model);
     if (info != null &&
         !SlotRequirements.of(request.slot)
-            .accepts(info, allowsFreeModels: definition.allowsFreeModels)) {
+            .sendable(info, allowsFreeModels: definition.allowsFreeModels)) {
       throw const AiModelUnsupported();
     }
     final run = _Run(this, key, model, _modeOf(info), request);
@@ -242,10 +242,14 @@ final class _Run {
     return (result: result, verdict: check(result.json));
   }
 
-  AiInvalidOutput _invalid(
-          Map<String, Object?>? answer, List<String> problems) =>
+  AiInvalidOutput _invalid(Map<String, Object?>? answer, List<String> problems,
+          {Map<String, Object?>? other}) =>
       AiInvalidOutput(
-          answer: answer, problems: problems, sends: _sends, costUsd: _cost);
+          answer: answer,
+          problems: problems,
+          otherAnswer: other,
+          sends: _sends,
+          costUsd: _cost);
 
   AiResult _resultOf(_Answer answer, AiRepair repair,
           {Map<String, Object?>? other}) =>
@@ -295,13 +299,20 @@ final class _Run {
       if (soft) {
         return _resultOf(first, AiRepair.notTaken, other: failure.answer);
       }
-      final kept = failure.answer;
+      final repaired = failure.answer;
+      if (first != null) {
+        // The checked first answer stays the one to show; the repair's, over the output check,
+        // is kept beside it (paid for, never dropped).
+        throw _invalid(answer, [...problems, ...failure.problems],
+            other: repaired);
+      }
       throw _invalid(
-          kept ?? answer, kept == null ? problems : failure.problems);
+          repaired ?? answer, repaired == null ? problems : failure.problems);
     } on AiFailure catch (failure) {
       if (soft) return _resultOf(first, AiRepair.failed);
-      // The repair's own failure (its message and way out), with the paid answer kept.
-      throw failure.withLastAnswer(answer);
+      // The repair's own failure (its message and way out), with the paid answer, the sends and
+      // their cost kept.
+      throw failure.withRun(answer, sends: _sends, costUsd: _cost);
     }
     if (!again.verdict.blocking) {
       return _resultOf(again, AiRepair.repaired, other: answer);

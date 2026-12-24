@@ -38,18 +38,26 @@ typedef PickerModels = ({
 });
 
 /// The [PickerModels] of [all] for [slot]; [listed] are the slot's models from `models.json`
-/// and the one in use.
+/// and the one in use, [inUse] the model in use (listed while the gateway may send to it).
 PickerModels pickerModels(
   List<AiModelInfo> all, {
   required AiModelSlot slot,
   required Set<String> listed,
   required bool showUnmeasuredFree,
   required bool allowsFreeModels,
+  String? inUse,
 }) {
   final requirements = SlotRequirements.of(slot);
   final measured = <AiModelInfo>[];
   final unmeasured = <AiModelInfo>[];
   for (final model in all) {
+    if (model.id == inUse &&
+        requirements.sendable(model, allowsFreeModels: allowsFreeModels)) {
+      // The model in use never vanishes, even when it falls short of what the picker offers
+      // today (e.g. a smaller context): the gateway still sends to it.
+      measured.add(model);
+      continue;
+    }
     if (!requirements.accepts(model, allowsFreeModels: allowsFreeModels)) {
       continue;
     }

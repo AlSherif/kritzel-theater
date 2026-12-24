@@ -182,11 +182,15 @@ AiProviderCatalog readProviderCatalog(String source) {
       continue;
     }
     final fields = entry['providerFields'];
+    if (fields != null && fields is! Map) {
+      // The privacy fields can't be read: no guess at what the requests would carry.
+      notes.add('$where ("$id"): "providerFields" not an object, left out');
+      continue;
+    }
     final free = entry['allowsFreeModels'];
     final reasoning = entry['reasoning'];
     final login = entry['login'];
     for (final (key, value, ok) in [
-      ('providerFields', fields, fields == null || fields is Map),
       ('allowsFreeModels', free, free == null || free is bool),
       ('reasoning', reasoning, reasoning == null || reasoning is bool),
       ('login', login, login == null || login is String),

@@ -3,53 +3,72 @@
 /// Why a request or the connection failed; never raw HTTP. No failure is retried automatically:
 /// each call may cost money, so the consumer offers "try again".
 sealed class AiFailure implements Exception {
-  const AiFailure({this.lastAnswer});
+  const AiFailure({this.lastAnswer, this.sends = 0, this.costUsd});
 
   /// The last answer that came back before the failure (the gateway's repair could not be sent
   /// or failed: plan provider-port), paid for and kept, never dropped; null when none came.
   final Map<String, Object?>? lastAnswer;
 
-  /// This failure with [answer] as its [lastAnswer].
-  AiFailure withLastAnswer(Map<String, Object?>? answer) => switch (this) {
-        AiNotConnected() => AiNotConnected(lastAnswer: answer),
-        AiNoConsent() => AiNoConsent(lastAnswer: answer),
-        AiInvalidKey() => AiInvalidKey(lastAnswer: answer),
-        AiNoCredit() => AiNoCredit(lastAnswer: answer),
+  /// How many requests the gateway sent for the failed `complete` (0 when the provider
+  /// reported the failure alone).
+  final int sends;
+
+  /// What those sends cost as the provider reported it; null when unknown.
+  final double? costUsd;
+
+  /// This failure with what the gateway's run had come to: [answer] as its [lastAnswer], the
+  /// run's [sends] and [costUsd] (a repair that failed after a paid answer: plan provider-port).
+  AiFailure withRun(Map<String, Object?>? answer,
+          {required int sends, double? costUsd}) =>
+      switch (this) {
+        AiNotConnected() =>
+          AiNotConnected(lastAnswer: answer, sends: sends, costUsd: costUsd),
+        AiNoConsent() =>
+          AiNoConsent(lastAnswer: answer, sends: sends, costUsd: costUsd),
+        AiInvalidKey() =>
+          AiInvalidKey(lastAnswer: answer, sends: sends, costUsd: costUsd),
+        AiNoCredit() =>
+          AiNoCredit(lastAnswer: answer, sends: sends, costUsd: costUsd),
         AiRateLimited(:final dailyLimitResetsAt, :final freeModelBusy) =>
           AiRateLimited(
               dailyLimitResetsAt: dailyLimitResetsAt,
               freeModelBusy: freeModelBusy,
-              lastAnswer: answer),
-        AiOffline() => AiOffline(lastAnswer: answer),
-        AiProviderUnavailable() => AiProviderUnavailable(lastAnswer: answer),
-        AiModelUnsupported() => AiModelUnsupported(lastAnswer: answer),
-        AiInvalidOutput(:final problems, :final sends, :final costUsd) =>
-          AiInvalidOutput(
-              answer: answer,
-              problems: problems,
+              lastAnswer: answer,
               sends: sends,
               costUsd: costUsd),
+        AiOffline() =>
+          AiOffline(lastAnswer: answer, sends: sends, costUsd: costUsd),
+        AiProviderUnavailable() => AiProviderUnavailable(
+            lastAnswer: answer, sends: sends, costUsd: costUsd),
+        AiModelUnsupported() => AiModelUnsupported(
+            lastAnswer: answer, sends: sends, costUsd: costUsd),
+        AiInvalidOutput(:final problems, :final otherAnswer) => AiInvalidOutput(
+            answer: answer,
+            problems: problems,
+            otherAnswer: otherAnswer,
+            sends: sends,
+            costUsd: costUsd),
       };
 }
 
 /// No OpenRouter key on this device: the parent has to connect first.
 final class AiNotConnected extends AiFailure {
-  const AiNotConnected({super.lastAnswer});
+  const AiNotConnected({super.lastAnswer, super.sends, super.costUsd});
 }
 
 /// The parent hasn't given the current consent: nothing was sent (ADR-0016 item 5).
 final class AiNoConsent extends AiFailure {
-  const AiNoConsent({super.lastAnswer});
+  const AiNoConsent({super.lastAnswer, super.sends, super.costUsd});
 }
 
 /// The provider doesn't accept the key (deleted, disabled or mistyped): reconnect.
 final class AiInvalidKey extends AiFailure {
-  const AiInvalidKey({super.lastAnswer});
+  const AiInvalidKey({super.lastAnswer, super.sends, super.costUsd});
 }
 
 /// The key's limit or the account's credit is used up.
 final class AiNoCredit extends AiFailure {
-  const AiNoCredit({super.lastAnswer});
+  const AiNoCredit({super.lastAnswer, super.sends, super.costUsd});
 }
 
 /// Too many requests: try again later. With [dailyLimitResetsAt], the daily request limit of
@@ -60,7 +79,11 @@ final class AiNoCredit extends AiFailure {
 /// 20 requests a minute).
 final class AiRateLimited extends AiFailure {
   const AiRateLimited(
-      {this.dailyLimitResetsAt, this.freeModelBusy = false, super.lastAnswer});
+      {this.dailyLimitResetsAt,
+      this.freeModelBusy = false,
+      super.lastAnswer,
+      super.sends,
+      super.costUsd});
 
   /// When the daily limit resets (UTC), or null for a short-term limit.
   final DateTime? dailyLimitResetsAt;
@@ -71,18 +94,18 @@ final class AiRateLimited extends AiFailure {
 
 /// No network.
 final class AiOffline extends AiFailure {
-  const AiOffline({super.lastAnswer});
+  const AiOffline({super.lastAnswer, super.sends, super.costUsd});
 }
 
 /// The provider or the model is down, timed out or answered with an error.
 final class AiProviderUnavailable extends AiFailure {
-  const AiProviderUnavailable({super.lastAnswer});
+  const AiProviderUnavailable({super.lastAnswer, super.sends, super.costUsd});
 }
 
 /// The chosen model can't handle the request (e.g. no image input or no structured output):
 /// choose another model.
 final class AiModelUnsupported extends AiFailure {
-  const AiModelUnsupported({super.lastAnswer});
+  const AiModelUnsupported({super.lastAnswer, super.sends, super.costUsd});
 }
 
 /// The answer wasn't usable: cut off, refused or malformed, over the output check, or still
@@ -94,8 +117,9 @@ final class AiInvalidOutput extends AiFailure {
   const AiInvalidOutput(
       {Map<String, Object?>? answer,
       this.problems = const [],
-      this.sends = 0,
-      this.costUsd})
+      this.otherAnswer,
+      super.sends,
+      super.costUsd})
       : super(lastAnswer: answer);
 
   /// The last answer that came back, or null when none could be read ([lastAnswer]).
@@ -104,9 +128,7 @@ final class AiInvalidOutput extends AiFailure {
   /// What is wrong with it, as short English sentences (empty when it couldn't be read).
   final List<String> problems;
 
-  /// How many requests the gateway sent for it (0 when the provider reported it alone).
-  final int sends;
-
-  /// What those sends cost as the provider reported it; null when unknown.
-  final double? costUsd;
+  /// The other answer that came back and isn't [answer] (the repair's, when it failed the
+  /// output check and the checked first answer is kept): paid for, never dropped.
+  final Map<String, Object?>? otherAnswer;
 }

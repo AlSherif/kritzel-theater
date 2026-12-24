@@ -21,6 +21,7 @@ import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_ports.dart'
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_provider_definition.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_request.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/consent.dart';
+import 'package:kritzel_theater/features/ai_access/settings/presentation/free_models.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support.dart';
@@ -108,12 +109,20 @@ void main() {
         _entry(id: 'twice'),
         _entry(id: 'twice', baseUrl: 'https://other.example.org/v1'),
         _entry(id: 'odd', more: {'allowsFreeModels': 'yes'}),
+        _entry(id: 'fields', more: {
+          'providerFields': ['data_collection', 'deny']
+        }),
       ]));
       expect(catalog.providers.map((p) => p.id), ['twice', 'odd']);
       expect(catalog.byId('twice')!.baseUrl.host, 'ai.example.org');
       // Unclear means the safer reading: no free models.
       expect(catalog.byId('odd')!.allowsFreeModels, isFalse);
-      expect(catalog.notes, hasLength(6));
+      expect(catalog.notes, hasLength(7));
+      // Privacy fields that can't be read: no guess, the entry is left out.
+      expect(
+          catalog.notes,
+          contains(
+              'provider 8 ("fields"): "providerFields" not an object, left out'));
       expect(catalog.notes,
           contains('provider 3 ("plain"): no https base URL, left out'));
     });
@@ -257,6 +266,25 @@ void main() {
       expect((body['response_format'] as Map)['type'], 'json_schema');
     });
 
+    test(
+        'on OpenRouter\'s host the deny fields go out whatever the definition '
+        'says', () async {
+      final careless = AiProviderDefinition(
+          id: 'openrouter-careless',
+          kind: openAiCompatibleKind,
+          baseUrl: Uri.parse('https://openrouter.ai/api/v1'),
+          keyEntry: 'ai_access.openrouter_key',
+          providerFields: const {'data_collection': 'allow', 'sort': 'price'});
+      await adapter(careless)
+          .send(apiKey: 'k', model: 'm', request: visionRequest());
+      final body = jsonDecode(sent.single.body) as Map<String, Object?>;
+      expect(body['provider'], {
+        'data_collection': 'deny',
+        'require_parameters': true,
+        'sort': 'price',
+      });
+    });
+
     test('a definition without reasoning or fields sends neither', () async {
       final plain = AiProviderDefinition(
           id: 'own-endpoint',
@@ -326,6 +354,38 @@ void main() {
           story.accepts(model('a', structured: false, json: false)), isFalse);
       expect(story.accepts(model('a', context: 8000)), isFalse);
       expect(story.accepts(model('a', context: 128000)), isTrue);
+      // The context minimum is the picker's: the gateway still sends to a model a parent chose
+      // earlier with a smaller context.
+      expect(story.sendable(model('a', context: 8000)), isTrue);
+      expect(vision.sendable(model('a', images: false)), isFalse);
+      expect(
+          story.sendable(model('a', structured: false, json: false)), isFalse);
+      expect(story.sendable(model('m:free'), allowsFreeModels: false), isFalse);
+    });
+
+    test('the picker keeps the model in use, even with a smaller context', () {
+      final all = [
+        model('listed'),
+        model('in-use', context: 8000),
+        model('other:free'),
+        model('paid-unlisted'),
+        model('small:free', context: 8000),
+      ];
+      final off = pickerModels(all,
+          slot: AiModelSlot.story,
+          listed: {'listed', 'in-use'},
+          showUnmeasuredFree: false,
+          allowsFreeModels: true,
+          inUse: 'in-use');
+      expect(off.measured.map((m) => m.id), ['listed', 'in-use']);
+      expect(off.unmeasured, isEmpty);
+      final on = pickerModels(all,
+          slot: AiModelSlot.story,
+          listed: {'listed'},
+          showUnmeasuredFree: true,
+          allowsFreeModels: true);
+      expect(on.measured.map((m) => m.id), ['listed']);
+      expect(on.unmeasured.map((m) => m.id), ['other:free']);
     });
 
     test('a provider that allows no free models never takes one', () {

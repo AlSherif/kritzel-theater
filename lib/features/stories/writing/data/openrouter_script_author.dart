@@ -165,7 +165,8 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
       throw AuthorAiFailed(f.problem,
           dailyLimitResetsAt: f.dailyLimitResetsAt,
           answer: failure.lastAnswer,
-          sends: failure.lastAnswer == null ? 0 : 2);
+          costUsd: failure.costUsd,
+          sends: failure.sends);
     }
     var sends = result.sends;
     var cost = result.usage.costUsd;

@@ -387,6 +387,8 @@ void main() {
         throwsA(isA<AuthorAiFailed>()
             .having((f) => f.problem, 'problem', AuthorAiProblem.offline)
             .having((f) => f.answer, 'answer', isNotNull)
+            // The paid first send's cost is kept (code review).
+            .having((f) => f.costUsd, 'cost', closeTo(0.002, 1e-12))
             .having((f) => f.sends, 'sends', 2)));
 
     final lost = _FakeGateway([_answer('write_valid'), _answer('write_valid')]);

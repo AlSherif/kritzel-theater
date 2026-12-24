@@ -70,6 +70,19 @@ final class OpenAiCompatibleProvider implements AiProvider {
   Uri _endpoint(String path) => baseUrl.replace(
       path: '${baseUrl.path.replaceAll(RegExp(r'/+$'), '')}/$path');
 
+  /// The `provider` object every request carries: the definition's fields, and on OpenRouter's
+  /// host always `data_collection: deny` and `require_parameters: true`, whatever the
+  /// definition says (the kids' privacy rule is code, not data; review of plan provider-port).
+  Map<String, Object?> get _providerFields => baseUrl.host == _openRouterHost
+      ? {
+          ...defined.providerFields,
+          'data_collection': 'deny',
+          'require_parameters': true,
+        }
+      : defined.providerFields;
+
+  static const _openRouterHost = 'openrouter.ai';
+
   /// The chat-completions body for [request] on [model] in [mode], with [effort] as
   /// OpenRouter's reasoning effort when given and the definition takes it.
   Map<String, Object?> chatBody(String model, AiRequest request,
@@ -108,8 +121,8 @@ final class OpenAiCompatibleProvider implements AiProvider {
         'max_tokens': request.maxOutputTokens,
         if (defined.reasoning && effort != null)
           'reasoning': {'effort': effort},
-        if (defined.providerFields.isNotEmpty)
-          'provider': defined.providerFields,
+        if (_providerFields case final fields when fields.isNotEmpty)
+          'provider': fields,
       };
 
   @override
