@@ -23,11 +23,12 @@ import 'own_lines.dart';
 import 'story_modifiers.dart';
 
 /// The longest input text a request may carry, in characters: with the writer's longest
-/// instructions (9,536 with the staging part and the effect rules, the change task's; plan
+/// instructions (9,809 with the staging part, the effect rules and the shadow sentence of plan
+/// shadows, the change task's; plan
 /// effects-round-2, T10) it stays under the gateway's 22,000-character limit (`writing/data`
 /// checks the sum in a test). The evals' largest requests measure about 11,100 with the looks
-/// (about 1,270, at most [lookChoicesCap]) and the effect menu (about 1,040, at most
-/// [effectMenuCap]); the library's candidates fill what is left. 11,000 (with a gateway
+/// (about 1,270, at most [lookChoicesCap]) and the effect menu (about 1,215 since plan shadows,
+/// at most [effectMenuCap]); the library's candidates fill what is left. 11,000 (with a gateway
 /// limit of 20,000) until plan effects-round-2, whose effect menu and rules grew the request;
 /// the whole library of six photos (14,500) is too much: the family picks fewer.
 const maxStoryInputCharacters = 12000;

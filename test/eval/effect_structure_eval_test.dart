@@ -28,9 +28,12 @@ import '../support/test_photos.dart' show loadTruth, onCommittedPhotos;
 /// `KRITZEL_EFFECT_JOBS` filters the job ids; `KRITZEL_EFFECT_PILOT=1` runs one job per arm.
 /// Rounds 3 and 4 (T12) run the app's own format 3 writer on job set J30:
 /// `KRITZEL_EFFECT_ARMS=app KRITZEL_EFFECT_JOBSET=j30`.
+/// The shadow rounds (plan shadows, T9) run it on job set JS16:
+/// `KRITZEL_EFFECT_ARMS=app KRITZEL_EFFECT_JOBSET=js16`.
 /// Scoring (no request): `KRITZEL_EFFECT_SCORE=<round folder>` writes the counts per arm and
 /// model to `build/effect_structure/<round>.json` (for the arm `app` also what the mapper made of
-/// the answers, under `app-written`).
+/// the answers, under `app-written`; with `KRITZEL_EFFECT_JOBSET=js16` the shadow scores, under
+/// `app-shadows`).
 void main() {
   final env = Platform.environment;
   final key = env['KRITZEL_EVAL_OPENROUTER_KEY'];
@@ -46,7 +49,11 @@ void main() {
         EffectArm.values.byName(a),
     ];
     final only = list(env['KRITZEL_EFFECT_JOBS']).toSet();
-    final jobSet = env['KRITZEL_EFFECT_JOBSET'] == 'j30' ? j30 : j16;
+    final jobSet = switch (env['KRITZEL_EFFECT_JOBSET']) {
+      'j30' => j30,
+      'js16' => js16,
+      _ => j16,
+    };
     var jobs = [
       for (final j in jobSet)
         if (j.realSet == !onCommittedPhotos &&
@@ -104,12 +111,16 @@ void main() {
   final score = env['KRITZEL_EFFECT_SCORE'];
   test('scores a round', () {
     final vocabulary = shippedEffectVocabulary();
+    final shadows = env['KRITZEL_EFFECT_JOBSET'] == 'js16';
+    final jobs = shadows ? js16 : j30;
     final scores = {
       for (final arm in EffectArm.values)
         if (Directory('$score/${arm.name}').existsSync())
-          arm.name: scoreRecords('$score/${arm.name}', j30, vocabulary),
+          arm.name: scoreRecords('$score/${arm.name}', jobs, vocabulary),
       if (Directory('$score/app').existsSync())
         'app-written': scoreWrittenStories('$score/app', vocabulary),
+      if (shadows && Directory('$score/app').existsSync())
+        'app-shadows': scoreShadowStories('$score/app', js16),
     };
     final name = score!.split('/').where((p) => p.isNotEmpty).last;
     File('build/effect_structure/$name.json')

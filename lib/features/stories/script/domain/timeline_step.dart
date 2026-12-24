@@ -314,7 +314,15 @@ final class StageEffectStep extends TimelineStep {
   /// Whether [effect] is a burst the script names.
   static bool isBurstEffect(EffectId effect) =>
       effect.startsWith(EffectIds.magicSparkle) ||
-      effect.startsWith(EffectIds.weatherThunder);
+      effect.startsWith(EffectIds.weatherThunder) ||
+      effect.startsWith(EffectIds.shadowPassing);
+
+  /// Whether an effect of [effect]'s kind may name a cast role that is not on stage as its
+  /// target (plan shadows, Decision 4): every effect of the category `shadow` (a looming
+  /// shadow of the monster before it comes in, a role's silhouette passing by). Validation and
+  /// the stage ask this one predicate.
+  static bool mayTargetOffStage(EffectId effect) =>
+      effect.category == EffectIds.shadow;
 
   /// How long the step takes in the timeline.
   Duration get stepDuration => !isBurst
@@ -322,7 +330,9 @@ final class StageEffectStep extends TimelineStep {
       : duration ??
           (effect.startsWith(EffectIds.weatherThunder)
               ? TimingDefaults.thunder
-              : TimingDefaults.sparkle);
+              : effect.startsWith(EffectIds.shadowPassing)
+                  ? TimingDefaults.shadowPassing
+                  : TimingDefaults.sparkle);
 }
 
 /// Ends lasting stage effects (format v6): the one [effect] names (and its deeper ids), every

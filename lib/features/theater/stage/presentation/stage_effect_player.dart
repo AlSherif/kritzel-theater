@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:kritzel_theater/features/stories/stories.dart'
@@ -18,7 +19,8 @@ import 'package:kritzel_theater/features/stories/stories.dart'
         RoleTarget,
         StageEffectEnd,
         StageEffectStep,
-        StageSide;
+        StageSide,
+        TimelineStep;
 
 import '../../effects/effects.dart';
 import '../../looks/looks.dart' show LookCatalog;
@@ -27,6 +29,7 @@ import 'effect_plays.dart';
 import 'figure_component.dart';
 import 'scene_look_layer.dart';
 import 'stage_lighting.dart';
+import 'stage_shadows.dart';
 
 /// One lasting part playing: the effect that started it (as resolved and as written) and how
 /// it stops.
@@ -58,7 +61,14 @@ final class StageEffectPlayer {
     required this.mood,
     required this.wait,
     required this.leave,
+    this.sceneSteps = _noSteps,
   });
+
+  static List<TimelineStep> _noSteps() => const [];
+
+  /// The scene's steps (a looming shadow of a role off stage stands on the side it enters
+  /// from).
+  final List<TimelineStep> Function() sceneSteps;
 
   final StageEffects effects;
   final SceneLookLayer looks;
@@ -94,7 +104,12 @@ final class StageEffectPlayer {
     final plan = planStageEffect(step, catalog);
     final target = step.target;
     final around = target == null ? null : onStage()[target];
-    if (plan == null || (target != null && around == null)) {
+    // A shadow effect may name a role off stage (plan shadows, Decision 4); any other effect on
+    // a role that isn't there waits its length.
+    if (plan == null ||
+        (target != null &&
+            around == null &&
+            !StageEffectStep.mayTargetOffStage(step.effect))) {
       return wait(step.stepDuration);
     }
     if (plan.state case final time?) {
@@ -129,7 +144,9 @@ final class StageEffectPlayer {
     if (end.effect case final id?) {
       final plan = planStageEffect(StageEffectStep(id), catalog);
       for (final p in plan?.parts ?? const <EffectPart>[]) {
-        keys.add(p.key);
+        // `shadow:cast` and `shadow:none` share their key (one replaces the other); an end of
+        // one ends it by its id only, never the other.
+        if (p.renderer != 'castShadow') keys.add(p.key);
         if (_streamKindOf(p.renderer) case final kind?) named.add(kind);
       }
     } else if (end.category == 'weather') {
@@ -305,6 +322,12 @@ final class StageEffectPlayer {
         keep(_light(part, plan, step));
       case 'wash':
         keep(_shade(part, plan, step));
+      case 'castShadow':
+        keep(_castShadow(part, plan, step));
+      case 'loomingShadow':
+        keep(_loom(part, plan, step));
+      case 'passingShadow':
+        _pass(part, plan, step);
       case 'particles' || 'leaves':
         final preset = part.word('preset') ??
             (part.renderer == 'leaves' ? 'particles.fallingLeaves' : null);
@@ -464,8 +487,36 @@ final class StageEffectPlayer {
     // A pool keeps the dark lit where the light falls (a glow on a placed source in the dark
     // too); a wash lights everything a little and keeps no pool.
     final pools = shape == 'pool' || (shape == 'glow' && dark);
+    // What it casts shadows from (plan shadows): a placed source (or a point) as a point
+    // light reaching its pool or glow radius × 2.5, a sun from `scene` or `sky` as the mild
+    // level's sun.
+    final castRadius = shape == 'pool'
+        ? at.longestSide * reach * 0.6
+        : spec.radius * StageGeometry.height;
+    final castFrom = box != null || (step.source == null && point != null);
+    final owner = source is RoleTarget ? source.role.value : null;
     late final ColourWash wash;
+    CastLight Function()? cast;
+    if (castFrom) {
+      cast = () {
+        final now = (step.source == null
+                ? null
+                : lighting.lights.boundsOf(step.source!)) ??
+            at;
+        return castLight(CastLightKind.point,
+            x: now.center.dx,
+            y: now.center.dy,
+            strength: (0.3 + 0.6 * part.strength) * wash.flickerLevel,
+            reach: castRadius * ShadowTuning.reachPerRadius,
+            owner: owner);
+      };
+    } else if (source is AmbientSource &&
+        plan.id.startsWith(const EffectId('light:sun'))) {
+      cast = () => castLight(CastLightKind.sun,
+          strength: ShadowTuning.visibleSunStrength);
+    }
     wash = lighting.steps.effectWash(key, spec,
+        cast: cast,
         flicker: flicker,
         hardEdge: hard,
         pool: pools
@@ -525,12 +576,72 @@ final class StageEffectPlayer {
     // At most three shadow areas: a fourth ends the oldest.
     final shades = [
       for (final key in _lasting.keys)
-        if (key.startsWith('shadow') && key != part.key) key
+        if (key.startsWith('shadow:area@') && key != part.key) key
     ];
     if (shades.length >= maxShadowAreas) _stopKey(shades.first);
     final key = part.key;
     lighting.steps.effectWash(key, spec);
     return () => lighting.steps.endEffectWash(key);
+  }
+
+  /// `shadow:cast` (forced cast shadows on the step's target or every figure, from its placed
+  /// source, else a contact shadow) or `shadow:none` (a part with `off`). Returns its stop.
+  void Function() _castShadow(
+      EffectPart part, EffectPlan plan, StageEffectStep step) {
+    if (part.params['off'] == true) {
+      return lighting.shadows.suppress(step.target);
+    }
+    return lighting.shadows.force(step.target,
+        source: step.source,
+        length: switch (plan.settings.word('length')) {
+          'short' => ShadowLength.short,
+          'long' => ShadowLength.long,
+          _ => ShadowLength.normal,
+        },
+        hard: plan.settings.word('edge') == 'hard');
+  }
+
+  /// A looming or passing shadow's alpha by its strength: soft 0.3, normal 0.45, strong 0.6.
+  static double _shadowAlpha(double strength) => strength < 0.45
+      ? 0.3
+      : strength < 0.8
+          ? 0.45
+          : 0.6;
+
+  /// `shadow:looming`: the target role's big silhouette (on stage or not; without one a
+  /// shape) on the backdrop. Returns its stop.
+  void Function() _loom(
+      EffectPart part, EffectPlan plan, StageEffectStep step) {
+    final role = step.target;
+    final at = step.at;
+    return lighting.shadows.loom(role,
+        shape: plan.settings.word('shape'),
+        size: plan.settings.word('size') == 'huge'
+            ? ShadowTuning.loomHuge
+            : ShadowTuning.loomBig,
+        alpha: _shadowAlpha(part.strength),
+        atX: at == null ? null : at.x * StageGeometry.width,
+        atY: at == null ? null : at.y * StageGeometry.height,
+        enterFrom:
+            role == null ? null : StageShadows.enterSideOf(role, sceneSteps()));
+  }
+
+  /// `shadow:passing`: a shape or the target role's silhouette sweeping across, the way the
+  /// step's direction goes (the writer's side is where it comes from: the mapper turns "right"
+  /// into 180°), else from the definition's place (default from the left), over its length.
+  void _pass(EffectPart part, EffectPlan plan, StageEffectStep step) {
+    final direction = step.direction;
+    final fromLeft = direction != null
+        ? math.cos(direction * math.pi / 180) >= 0
+        : plan.place != 'right';
+    final length =
+        step.duration ?? plan.length ?? const Duration(milliseconds: 2500);
+    lighting.shadows.pass(step.target,
+        shape: plan.settings.word('shape'),
+        height: plan.settings.word('height'),
+        fromLeft: fromLeft,
+        seconds: length.inMicroseconds / 1e6,
+        alpha: _shadowAlpha(part.strength));
   }
 
   /// The colours of the plan's tint: its `tint` setting, else (for a light) the tint rules'.

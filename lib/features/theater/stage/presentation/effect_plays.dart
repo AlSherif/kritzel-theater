@@ -257,6 +257,14 @@ EffectPart _part(Map<String, Object?> part,
           ? detailVariant
           : partVariant ?? picked;
   var key = replaces ?? renderer;
+  // Cast shadows (forced or switched off) and looming shadows key by their role, or every
+  // figure (plan shadows): a per-role one and the one for all lie side by side.
+  if (renderer == 'castShadow' || renderer == 'loomingShadow') {
+    key = '$key@${switch (where) {
+      RoleTarget(:final role) => 'role:${role.value}',
+      _ => 'all',
+    }}';
+  }
   // A shadow area keys by where it lies, so up to three lie at once (isaqb H3).
   if (renderer == 'wash') {
     key = '$key@${switch (where) {

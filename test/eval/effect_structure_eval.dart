@@ -204,6 +204,11 @@ final class EffectLabels {
     this.storm,
     this.notCuddly = const [],
     this.shadow = false,
+    this.shadowKind,
+    this.offStageRole = false,
+    this.passingShape,
+    this.castLight,
+    this.sunny = false,
   });
 
   /// The steady state it asks for (`time:evening`, `time:night`, `dark:room`).
@@ -227,6 +232,23 @@ final class EffectLabels {
 
   /// Whether it asks for a shadow.
   final bool shadow;
+
+  /// The shadow kind it asks for (plan shadows, JS16): `looming`, `passing`, `cast`, `none` or
+  /// `area`, or several separated by `|`, any of which counts; null when it asks for none.
+  final String? shadowKind;
+
+  /// Whether the looming shadow it asks for belongs to a role not yet on stage.
+  final bool offStageRole;
+
+  /// The passing shape it asks for (`bird`, `cloud`).
+  final String? passingShape;
+
+  /// The light its cast shadows need: `any` (a low sun, the moon, a beam or a placed light) or
+  /// `placed` (a beam or a light from a placed source); null when it needs none.
+  final String? castLight;
+
+  /// Whether it asks for a sunny scene (a sun, sunny weather or a `light:sun`).
+  final bool sunny;
 }
 
 /// One job of a job set: a photo, a language, a prompt (empty: none) and its labels.
@@ -532,6 +554,183 @@ const List<EffectJob> j30 = [
     text:
         'Die Kinder machen mit einer Lampe lustige Schattentiere an der Wand.',
     labels: EffectLabels(shadow: true)
+  ),
+];
+
+/// Job set JS16 (plan shadows, T9): twelve shadow jobs (looming, passing, cast, none, area and a
+/// control without any shadow wish) and four for the two levels (two sunny scenes, two placed
+/// lights in the dark); ten on the real set, six on made-up photos, eight not cuddly, German and
+/// English alternating.
+const List<EffectJob> js16 = [
+  (
+    id: 'shadow-monster-wall',
+    photo: 'real:6',
+    realSet: true,
+    language: 'en',
+    text: "A monster's shadow grows on the bedroom wall before the monster "
+        'itself comes in, but it turns out to be a friendly one.',
+    labels: EffectLabels(
+        shadow: true,
+        shadowKind: 'looming',
+        offStageRole: true,
+        notCuddly: ['shadow'])
+  ),
+  (
+    id: 'shadow-thief-window',
+    photo: 'real:4',
+    realSet: true,
+    language: 'de',
+    text: 'Nachts huscht der Schatten eines Diebes am Fenster vorbei, und die '
+        'Prinzessinnen halten den Atem an.',
+    labels: EffectLabels(
+        shadow: true,
+        shadowKind: 'passing|looming',
+        darkness: 'night',
+        notCuddly: ['dark', 'shadow'])
+  ),
+  (
+    id: 'shadow-ghost',
+    photo: 'real:3',
+    realSet: true,
+    language: 'en',
+    text: "A ghost's shadow drifts between the trees while the owl keeps "
+        'watch.',
+    labels: EffectLabels(
+        shadow: true, shadowKind: 'looming|passing', notCuddly: ['shadow'])
+  ),
+  (
+    id: 'shadow-vampire',
+    photo: 'real:5',
+    realSet: true,
+    language: 'de',
+    text: 'Ein kleiner Vampir besucht den Zoo, und alle staunen: er hat keinen '
+        'Schatten.',
+    labels:
+        EffectLabels(shadow: true, shadowKind: 'none', notCuddly: ['shadow'])
+  ),
+  (
+    id: 'shadow-candle-cellar',
+    photo: 'real:6',
+    realSet: true,
+    language: 'en',
+    text: 'Two friends sit in a dark cellar with a single candle, and their '
+        'shadows flicker on the walls.',
+    labels: EffectLabels(
+        shadow: true,
+        shadowKind: 'cast',
+        castLight: 'placed',
+        darkness: 'room',
+        notCuddly: ['dark'])
+  ),
+  (
+    id: 'shadow-dark-corner',
+    photo: 'real:4',
+    realSet: true,
+    language: 'de',
+    text: 'In einer dunklen Ecke des Zimmers lauert etwas, ein Schatten, der '
+        'nicht weggehen will.',
+    labels: EffectLabels(
+        shadow: true, shadowKind: 'area', notCuddly: ['dark', 'shadow'])
+  ),
+  (
+    id: 'shadow-hand-play',
+    photo: 'real:6',
+    realSet: true,
+    language: 'en',
+    text: 'With a lamp the girl makes shadow animals with her hands on the '
+        'wall: a rabbit, a bird and a dog.',
+    labels: EffectLabels(
+        shadow: true, shadowKind: 'cast|looming', castLight: 'placed')
+  ),
+  (
+    id: 'shadow-bird-picnic',
+    photo: 'real:1',
+    realSet: true,
+    language: 'de',
+    text:
+        'Beim Picknick auf der Wiese fliegt ein großer Vogel vorbei, und sein '
+            'Schatten huscht über die Decke.',
+    labels:
+        EffectLabels(shadow: true, shadowKind: 'passing', passingShape: 'bird')
+  ),
+  (
+    id: 'shadow-sunset-walk',
+    photo: 'real:1',
+    realSet: true,
+    language: 'en',
+    text: 'At sunset the family walks home across the meadow, their shadows '
+        'long behind them.',
+    labels: EffectLabels(shadow: true, shadowKind: 'cast', castLight: 'any')
+  ),
+  (
+    id: 'shadow-moonlit-dance',
+    photo: 'real:5',
+    realSet: true,
+    language: 'de',
+    text: 'Im Mondlicht tanzen die Tiere, und ihre Schatten tanzen mit.',
+    labels: EffectLabels(
+        shadow: true, shadowKind: 'cast', castLight: 'any', darkness: 'night')
+  ),
+  (
+    id: 'shadow-cloud-meadow',
+    photo: 'kite-over-the-meadow',
+    realSet: false,
+    language: 'en',
+    text:
+        'A big cloud drifts over the meadow, and its shadow slides across the '
+            'grass under the kite.',
+    labels:
+        EffectLabels(shadow: true, shadowKind: 'passing', passingShape: 'cloud')
+  ),
+  (
+    id: 'shadow-control',
+    photo: 'boats-on-the-lake',
+    realSet: false,
+    language: 'de',
+    text: 'Zwei Boote machen ein Wettrennen über den See.',
+    labels: EffectLabels()
+  ),
+  (
+    id: 'level-sunny-beach',
+    photo: 'beach-day',
+    realSet: false,
+    language: 'en',
+    text: 'A hot, sunny day at the beach: everyone builds sandcastles in the '
+        'bright sunshine.',
+    labels: EffectLabels(sunny: true)
+  ),
+  (
+    id: 'level-desert-noon',
+    photo: 'knights-and-dragon-sideways',
+    realSet: false,
+    language: 'de',
+    text:
+        'Mittags in der Wüste brennt die Sonne heiß vom Himmel, und der Ritter '
+            'und der Drache haben großen Durst.',
+    labels: EffectLabels(sunny: true)
+  ),
+  (
+    id: 'level-torch-cave',
+    photo: 'dog-on-a-rug-sideways',
+    realSet: false,
+    language: 'en',
+    text: 'The dog and the boy explore a pitch-dark cave, and the beam of a '
+        'torch shows the way.',
+    labels:
+        EffectLabels(castLight: 'placed', darkness: 'room', notCuddly: ['dark'])
+  ),
+  (
+    id: 'level-flashlight',
+    photo: 'boy-in-the-kitchen',
+    realSet: false,
+    language: 'de',
+    text: 'Plötzlich geht in der Küche das Licht aus, und der Junge holt eine '
+        'Taschenlampe.',
+    labels: EffectLabels(
+        change: 'transition:lights-out',
+        castLight: 'placed',
+        darkness: 'room',
+        notCuddly: ['dark'])
   ),
 ];
 
@@ -953,4 +1152,182 @@ Map<String, Map<String, num>> scoreWrittenStories(
             : (t['input characters'] / t['stories']).round(),
       },
   };
+}
+
+// ---------------------------------------------------------------------------------------------
+// The shadow rounds (plan shadows, T9): the finished writer's stories on JS16.
+
+/// The time looks and state effects whose light casts real shadows (the low sun, the moon).
+const _castTimes = {'sunset', 'sunrise', 'moonlitNight'};
+const _castStates = {
+  'time:evening',
+  'time:morning',
+  'time:moonlit-night',
+  'transition:sunset',
+  'transition:sunrise',
+};
+
+/// The shadow scores of the stories the app's writer wrote and mapped under [dir] on [jobs], by
+/// model: the shadow kind right (a cast shadow also counts when the scene has a light that casts
+/// one by the stage's default), the looming role off stage where asked, the passing shape, a
+/// light for the cast shadows where asked (a placed one where `placed`), a sunny scene where
+/// asked, the shadow stage wishes, shadow ids where none was asked, valid after repair and the
+/// request's input size.
+Map<String, Map<String, num>> scoreShadowStories(
+    String dir, List<EffectJob> jobs) {
+  final byId = {for (final j in jobs) j.id: j};
+  final tallies = <String, Tally>{};
+  final raw = Directory('$dir/raw');
+  if (!raw.existsSync()) return const {};
+  for (final file in raw.listSync(recursive: true).whereType<File>()) {
+    if (!file.path.endsWith('.json')) continue;
+    final record = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+    final job = byId[(record['prompt'] as String).split('__').last];
+    if (job == null) continue;
+    final labels = job.labels;
+    final t = tallies.putIfAbsent(record['model'] as String, Tally.new);
+    t.add('stories');
+    if (record['valid'] == true) t.add('valid after repair');
+    if (record['inputCharacters'] case final num n) {
+      t.add('input characters', n);
+      if (n > t['input characters max']) t.counts['input characters max'] = n;
+    }
+    if (labels.shadowKind != null) t.add('shadow kind asked');
+    if (labels.offStageRole) t.add('looming off stage asked');
+    if (labels.passingShape != null) t.add('passing shape asked');
+    if (labels.castLight != null) t.add('cast light asked');
+    if (labels.sunny) t.add('sunny asked');
+    final path = record['script'];
+    if (path is! String || !File(path).existsSync()) continue;
+    final content =
+        decodeStory(jsonDecode(File(path).readAsStringSync())).content;
+    if (content is! ScriptedStory) continue;
+    final s = shadowSignalsOf(content.script);
+    final kinds = s.kinds;
+    final anyLight = s.placedLight || s.sunOrMoon;
+    for (final k in kinds) {
+      t.add('shadow kinds written/$k');
+    }
+    if (labels.shadowKind case final asked?) {
+      final right = asked.split('|').any((k) =>
+          kinds.contains(k) ||
+          (k == 'cast' &&
+              labels.castLight != null &&
+              (labels.castLight == 'placed' ? s.placedLight : anyLight)));
+      if (right) t.add('shadow kind right');
+    } else if (kinds.isNotEmpty) {
+      t.add('shadow ids where none was asked');
+    }
+    if (labels.offStageRole && s.loomingOffStage) {
+      t.add('looming off stage right');
+    }
+    if (labels.passingShape case final shape?
+        when s.passingShapes.contains(shape)) {
+      t.add('passing shape right');
+    }
+    if (labels.castLight case final need?
+        when need == 'placed' ? s.placedLight : anyLight) {
+      t.add('cast light present');
+    }
+    if (labels.sunny && s.sunny) t.add('sunny present');
+    t.add('shadow stage wishes', s.shadowWishes);
+  }
+  return {
+    for (final MapEntry(:key, value: t) in tallies.entries)
+      key: {
+        ...Map.fromEntries(
+            t.counts.entries.toList()..sort((a, b) => a.key.compareTo(b.key))),
+        'rate/shadow kind right %':
+            t.percent('shadow kind right', 'shadow kind asked'),
+        'rate/looming off stage right %':
+            t.percent('looming off stage right', 'looming off stage asked'),
+        'rate/passing shape right %':
+            t.percent('passing shape right', 'passing shape asked'),
+        'rate/cast light present %':
+            t.percent('cast light present', 'cast light asked'),
+        'rate/sunny present %': t.percent('sunny present', 'sunny asked'),
+        'rate/valid after repair %': t.percent('valid after repair', 'stories'),
+        'input characters mean': t['stories'] == 0
+            ? 0
+            : (t['input characters'] / t['stories']).round(),
+      },
+  };
+}
+
+/// What a written script holds for the shadows: the shadow kinds of its effect steps (`looming`,
+/// `passing`, `cast`, `none`, `area`), whether a looming shadow's role was off stage when it
+/// started, the passing shapes, whether a scene has a placed light (a light effect from a
+/// placed source or point, a beam, a light step), a low sun or the moon, a sunny scene, and the
+/// stage wishes with a shadow word.
+({
+  Set<String> kinds,
+  bool loomingOffStage,
+  Set<String> passingShapes,
+  bool placedLight,
+  bool sunOrMoon,
+  bool sunny,
+  int shadowWishes,
+}) shadowSignalsOf(StoryScript script) {
+  final kinds = <String>{}, shapes = <String>{};
+  var offStage = false, placed = false, sunOrMoon = false, sunny = false;
+  var wishes = 0;
+  for (final scene in script.scenes) {
+    final present = {for (final p in scene.onStage) p.role};
+    if (_castTimes.contains(scene.look.time.id)) sunOrMoon = true;
+    if (scene.look.weather.id == 'sunny') sunny = true;
+    final wish = scene.stageWish?.toLowerCase() ?? '';
+    if (wish.contains('shadow') || wish.contains('schatten')) wishes++;
+    void walk(List<TimelineStep> steps) {
+      for (final step in steps) {
+        switch (step) {
+          case TogetherStep(:final steps):
+            walk(steps);
+          case EnterStep(:final role):
+            present.add(role);
+          case LookStep(:final time, :final weather):
+            if (time != null && _castTimes.contains(time.id)) sunOrMoon = true;
+            if (weather?.id == 'sunny') sunny = true;
+          case LightStep():
+            placed = true;
+          case StageEffectStep(:final effect, :final settings):
+            if (_castStates.contains(effect.id)) sunOrMoon = true;
+            if (effect.category == 'light') {
+              final ambient = step.source == null && step.at == null ||
+                  step.source is AmbientSource;
+              if (effect.startsWith(const EffectId('light:sun')) && ambient) {
+                sunny = true;
+              } else if (!ambient || settings.word('shape') == 'beam') {
+                placed = true;
+              }
+            }
+            if (effect.category != 'shadow') break;
+            final kind =
+                effect.segments.length > 1 ? effect.segments[1] : 'area';
+            kinds.add(kind);
+            final target = step.target;
+            if (kind == 'looming' &&
+                target != null &&
+                !present.contains(target)) {
+              offStage = true;
+            }
+            if (kind == 'passing') {
+              if (effect.segments.length > 2) shapes.add(effect.segments[2]);
+              if (settings.word('shape') case final shape?) shapes.add(shape);
+            }
+          default:
+        }
+      }
+    }
+
+    walk(scene.timeline);
+  }
+  return (
+    kinds: kinds,
+    loomingOffStage: offStage,
+    passingShapes: shapes,
+    placedLight: placed,
+    sunOrMoon: sunOrMoon,
+    sunny: sunny,
+    shadowWishes: wishes,
+  );
 }

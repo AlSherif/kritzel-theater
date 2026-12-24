@@ -86,6 +86,10 @@ class LightingSteps extends PositionComponent {
   final Map<String, DirectedLight> _effectBeams = {};
   final Map<String, LightPool Function()> _effectPools = {};
 
+  /// The light each stage effect's wash casts shadows from (plan shadows: a light effect with a
+  /// placed source, a `light:sun` from `scene` or `sky`), by key.
+  final Map<String, CastLight Function()> _effectCasts = {};
+
   /// The targets each particle effect plays from and to (a lighting end on one ends it).
   final Map<Component, Set<LightTarget>> _particleTargets = {};
 
@@ -194,6 +198,7 @@ class LightingSteps extends PositionComponent {
   /// in a dark scene (the drawn lights read it).
   ColourWash effectWash(String key, ColourWashSpec spec,
       {LightPool Function()? pool,
+      CastLight Function()? cast,
       LightFlicker flicker = LightFlicker.none,
       bool hardEdge = false}) {
     endEffectWash(key);
@@ -206,6 +211,7 @@ class LightingSteps extends PositionComponent {
         priority: -2);
     _effectWashes[key] = wash;
     if (pool != null) _effectPools[key] = pool;
+    if (cast != null) _effectCasts[key] = cast;
     add(wash);
     return wash;
   }
@@ -225,6 +231,34 @@ class LightingSteps extends PositionComponent {
     _effectWashes.remove(key)?.stop();
     _effectBeams.remove(key)?.stop();
     _effectPools.remove(key);
+    _effectCasts.remove(key);
+  }
+
+  /// The lights the steps shine that cast shadows now (plan shadows): the directed light of a
+  /// light step and each light effect's beam (onto what they light), each light effect with a
+  /// placed source, and a `light:sun` from `scene` or `sky` (the mild level's sun).
+  List<CastLight> get castLights => [
+        if (_light case final light? when !light.stopping) _beamCast(light),
+        for (final beam in _effectBeams.values)
+          if (!beam.stopping) _beamCast(beam),
+        for (final MapEntry(:key, value: cast) in _effectCasts.entries)
+          if (_effectWashes[key]?.stopping == false) cast(),
+      ];
+
+  static CastLight _beamCast(DirectedLight light) {
+    final to = light.target;
+    return castLight(CastLightKind.beam,
+        x: light.origin.dx,
+        y: light.origin.dy,
+        strength: (0.3 + 0.6 * light.strength.value).clamp(0.0, 1.0) *
+            light.flickerLevel,
+        reach: light.length * 1.3,
+        lit: (
+          x: to.center.dx,
+          y: to.center.dy,
+          rx: math.max(to.width, 120) * 0.9,
+          ry: math.max(to.height, 120) * 0.75,
+        ));
   }
 
   /// Plays the toolkit's particle preset [id] at [at] (stage units; the stage's middle when

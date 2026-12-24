@@ -7,6 +7,23 @@
 /// checks that this file exports only `domain/` files.
 library;
 
+export 'domain/cast_shadow.dart'
+    show
+        CastLight,
+        CastLightKind,
+        CastShadow,
+        CasterView,
+        LoomingPlace,
+        ShadowCaster,
+        ShadowLength,
+        ShadowMode,
+        ShadowTuning,
+        SunSignals,
+        castLight,
+        castShadowOf,
+        effectiveAt,
+        loomingOf,
+        mildSunOf;
 export 'domain/effect_look.dart' show EffectMood, EffectStyle;
 export 'domain/effect_variants.dart'
     show

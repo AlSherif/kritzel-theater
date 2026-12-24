@@ -151,6 +151,113 @@ void main() {
     expect(s['rate/tint given %'], 50);
   });
 
+  test('JS16 (plan shadows): 10 jobs on the real set, 6 made up, a control',
+      () {
+    expect(js16, hasLength(16));
+    expect({for (final j in js16) j.id}, hasLength(16));
+    expect(js16.where((j) => j.realSet), hasLength(10));
+    expect({for (final j in js16) j.language}, {'de', 'en'});
+    final kinds = {
+      for (final j in js16)
+        for (final k in (j.labels.shadowKind ?? '').split('|'))
+          if (k.isNotEmpty) k,
+    };
+    expect(kinds, {'looming', 'passing', 'cast', 'none', 'area'});
+    expect(
+        js16.where((j) =>
+            j.labels.shadowKind == null &&
+            !j.labels.sunny &&
+            j.labels.castLight == null),
+        hasLength(1),
+        reason: 'one control without any shadow wish');
+    expect(js16.where((j) => j.labels.sunny), hasLength(2));
+    expect(js16.where((j) => j.labels.notCuddly.isNotEmpty), hasLength(8));
+    for (final j in js16) {
+      expect(j.photo.startsWith('real:'), j.realSet, reason: j.id);
+    }
+    // The made-up jobs' requests build with the app's own writer (the app arm).
+    final madeUp = [
+      for (final j in js16)
+        if (!j.realSet) j
+    ];
+    final inputs = {
+      for (final i in folderInputs(
+          loadInputPhotos(names: {for (final j in madeUp) j.photo})))
+        i.id: i,
+    };
+    for (final j in madeUp) {
+      expect(requestOf(inputs[j.photo]!, armPrompt(j, EffectArm.app)),
+          isA<StoryRequestReady>(),
+          reason: j.id);
+    }
+  });
+
+  test('scores the shadows of a written story (plan shadows)', () {
+    final dir = Directory.systemTemp.createTempSync('shadow-written');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    const girl = RoleId('girl'), monster = RoleId('monster');
+    final script = StoryScript(
+      cast: const [
+        CastMember(id: girl, name: 'Girl', figure: FigureRef('girl')),
+        CastMember(id: monster, name: 'Monster', figure: FigureRef('monster')),
+      ],
+      scenes: [
+        Scene(
+          id: 'a',
+          look: SceneLook(time: const LookId('darkRoom')),
+          onStage: const [Placement(role: girl, at: StagePoint(0.4, 0.85))],
+          stageWish: 'a long shadow on the wall',
+          timeline: const [
+            StageEffectStep(EffectId('light:candle'), source: RoleTarget(girl)),
+            StageEffectStep(EffectId('shadow:looming'), target: monster),
+            EnterStep(monster, StagePoint(0.7, 0.85),
+                from: StageDirection.right),
+            StageEffectStep(EffectId('shadow:passing:bird')),
+          ],
+        ),
+      ],
+    );
+    final now = DateTime.utc(2026, 12, 24);
+    void write(String job, StoryScript script) {
+      final path = '${dir.path}/scripts/model-a/$job.story.json';
+      File(path)
+        ..createSync(recursive: true)
+        ..writeAsStringSync(jsonEncode(encodeStory(Story(
+            id: StoryId(job),
+            title: job,
+            language: 'en',
+            createdAt: now,
+            updatedAt: now,
+            content: ScriptedStory(script)))));
+      File('${dir.path}/raw/model-a/$job-write.json')
+        ..createSync(recursive: true)
+        ..writeAsStringSync(jsonEncode({
+          'model': 'model-a',
+          'prompt': 'app__$job',
+          'script': path,
+          'valid': true,
+          'inputCharacters': 9500,
+        }));
+    }
+
+    write('shadow-monster-wall', script);
+    write('shadow-control', script);
+    final s = scoreShadowStories(dir.path, js16)['model-a']!;
+    expect(s['stories'], 2);
+    expect(s['shadow kind asked'], 1);
+    expect(s['shadow kind right'], 1);
+    expect(s['looming off stage asked'], 1);
+    expect(s['looming off stage right'], 1);
+    expect(s['shadow ids where none was asked'], 1, reason: 'the control');
+    expect(s['shadow kinds written/passing'], 2);
+    expect(s['shadow stage wishes'], 2);
+    expect(s['rate/valid after repair %'], 100);
+    final signals = shadowSignalsOf(script);
+    expect(signals.passingShapes, {'bird'});
+    expect(signals.placedLight, isTrue);
+    expect(signals.sunny, isFalse);
+  });
+
   test('J16 has 16 jobs, 13 on the real set, half the prompts not cuddly', () {
     expect(j16, hasLength(16));
     expect(j16.where((j) => j.realSet), hasLength(13));

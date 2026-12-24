@@ -218,6 +218,34 @@ void main() {
         containsAll(['wind', 'clouds', 'rain', 'thunder']));
   });
 
+  test('the shadows resolve by their words (plan shadows)', () {
+    EffectId idOf(String text) => resolveEffect(text, vocabulary)!.entry!.id;
+    expect(idOf('a big shadow of the cat on the wall'),
+        const EffectId('shadow:looming'));
+    final bird = resolveEffect('shadow:passing bird', vocabulary)!;
+    expect(bird.entry!.id, const EffectId('shadow:passing'));
+    expect(bird.settings.word('shape'), 'bird');
+    expect(idOf('Schatten huscht vorbei'), const EffectId('shadow:passing'));
+    expect(idOf('the vampire has no shadow'), const EffectId('shadow:none'));
+    expect(idOf('ohne Schatten'), const EffectId('shadow:none'));
+    final huge = resolveEffect('shadow:looming:huge', vocabulary)!;
+    expect(huge.entry!.id, const EffectId('shadow:looming'));
+    expect(huge.settings.word('size'), 'huge');
+    final long = resolveEffect('long shadows', vocabulary)!;
+    expect(long.entry!.id, const EffectId('shadow:cast'));
+    expect(
+        resolveEffect('shadow:cast long', vocabulary)!.settings.word('length'),
+        'long');
+    expect(idOf('Schattenriss'), const EffectId('shadow:looming'));
+    // The category's default stays the shadow area; passing is a burst.
+    expect(idOf('shadow'), const EffectId('shadow:area'));
+    expect(
+        catalog.find(DefinitionAxis.effect, 'shadow:passing')!.json['lasting'],
+        isFalse);
+    expect(catalog.effectPartsOf(const EffectId('shadow:none')).single['off'],
+        isTrue);
+  });
+
   test('the codec skips an unknown renderer and notes a missing parent', () {
     final text = jsonEncode({
       'format': lookFormat,

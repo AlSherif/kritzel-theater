@@ -91,6 +91,9 @@ abstract final class TimingDefaults {
   /// Thunder's flashes and shake (format v5).
   static const Duration thunder = Duration(milliseconds: 1000);
 
+  /// A shadow passing across the stage (plan shadows).
+  static const Duration shadowPassing = Duration(milliseconds: 2500);
+
   /// How long a lasting stage effect takes to fade in (its step's length).
   static const Duration effectFade = Duration(seconds: 1);
 

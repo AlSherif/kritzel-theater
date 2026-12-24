@@ -30,6 +30,7 @@ import 'script_twins.dart';
 import 'stage_effect_player.dart';
 import 'stage_lighting.dart';
 import 'stage_lights.dart';
+import 'stage_shadows.dart';
 import 'stage_tween.dart';
 import 'stage_vignette.dart';
 
@@ -139,7 +140,8 @@ class TheaterGame extends FlameGame implements StagePort {
       mood: _mood,
       wait: wait,
       leave: (role, duration) => animate(
-          ExitStep(role, toward: StageDirection.up, duration: duration)));
+          ExitStep(role, toward: StageDirection.up, duration: duration)),
+      sceneSteps: () => _scene?.timeline ?? const []);
   late final LightingSteps _steps = _lighting.steps;
 
   /// The main colours of the scene drawings (ARGB), read once before the show; absent or null =
@@ -305,6 +307,9 @@ class TheaterGame extends FlameGame implements StagePort {
   /// The effect steps' player (for tests and the probe).
   StageEffectPlayer get effectPlayer => _effectPlayer;
 
+  /// The figures' cast, looming and passing shadows (plan shadows).
+  StageShadows get shadows => _lighting.shadows;
+
   /// The thunder's shake: the whole stage moves sideways by [dx] stage units.
   void _shake(double dx) => camera.viewfinder.position = Vector2(-dx, 0);
 
@@ -331,9 +336,9 @@ class TheaterGame extends FlameGame implements StagePort {
       ..reduceMotion = _reduceMotion
       ..style = _style;
     // The grade holds what the looks colour: the scenery (a letterboxed drawing's paper
-    // included), the looks' back layer (rainbow, fog), the effects behind the figures and the
-    // figures; the glows, the front fog, the shimmer and the flashes stay over it.
-    _grade.addAll([_scenery, _looks.back, effects.back]);
+    // included), the looks' back layer (rainbow, fog), the effects behind the figures, the
+    // shadows and the figures; the glows, front fog, shimmer and flashes stay over it.
+    _grade.addAll([_scenery, _looks.back, effects.back, _lighting.shadows]);
     world.addAll([
       _grade,
       _lights,
@@ -591,7 +596,7 @@ class TheaterGame extends FlameGame implements StagePort {
   void _newScene(Scene scene, {double lookSeconds = 0}) {
     effects.stopAll();
     _looks.begin(scene, _drawingColours(scene), fadeSeconds: lookSeconds);
-    _lights.begin();
+    _lighting.begin();
     _steps.endScene();
     _effectPlayer.endScene();
     for (final arrival in _arriving.values) {

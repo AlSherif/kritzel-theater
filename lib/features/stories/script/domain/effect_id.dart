@@ -81,6 +81,9 @@ abstract final class EffectIds {
   static const weatherThunder = EffectId('weather:thunder');
   static const weatherRainbow = EffectId('weather:rainbow');
 
+  /// A shape or silhouette sweeping across the stage (plan shadows): a burst.
+  static const shadowPassing = EffectId('shadow:passing');
+
   /// The figure effects of format v5, as the migration writes them, with their own lengths.
   static const figureBow = EffectId('figure:bow');
   static const figureStretch = EffectId('figure:stretch');
@@ -99,6 +102,9 @@ abstract final class EffectIds {
   static const weather = 'weather';
   static const transition = 'transition';
   static const figure = 'figure';
+
+  /// Shadows (plan shadows): their target may be a cast role off stage.
+  static const shadow = 'shadow';
 }
 
 /// Named settings of an effect beyond the step's own fields (format v6): a name (lower camel, at

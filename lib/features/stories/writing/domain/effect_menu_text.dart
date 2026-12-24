@@ -5,11 +5,12 @@ import '../../script/script.dart'
 
 /// The longest text of the effect menu in a request, in characters (plan effects-round-2, T10):
 /// past it, the writer hints of the later entries are left out, never the ids or settings. The
-/// shipped definitions take about 1,000 without hints; with the looks and the family's
-/// material (the evals' largest requests about 10,050 without the menu) the input stays within
-/// `maxStoryInputCharacters`, and the instructions with that input within the gateway's 22,000
-/// characters.
-const effectMenuCap = 1100;
+/// shipped definitions take about 1,215 without hints (1,044 before plan shadows added the four
+/// shadow ids); with the looks and the family's material (the evals' largest requests about
+/// 10,050 without the menu) the input stays within `maxStoryInputCharacters`, and the
+/// instructions with that input within the gateway's 22,000 characters. 1,100 until plan
+/// shadows (Decision 8).
+const effectMenuCap = 1250;
 
 /// The categories as the menu names them, in this order; a category this version doesn't name
 /// follows under its own id.

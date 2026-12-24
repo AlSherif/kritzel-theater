@@ -38,6 +38,11 @@ const Map<String, Set<String>> effectRenderers = {
   'wash': {'region'},
   'light': {'source', 'shape', 'tint', 'flicker', 'edge'},
   'timeChange': {},
+  // The shadows (plan shadows): cast shadows forced or switched off (`off`), a looming shadow
+  // on the backdrop, a shadow passing across.
+  'castShadow': {'source', 'length', 'edge', 'off'},
+  'loomingShadow': {'size', 'shape'},
+  'passingShadow': {'shape', 'height'},
   // The figure moves (`FigureEffectLayer`).
   'bow': {},
   'stretch': {},

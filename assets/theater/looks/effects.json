@@ -2218,6 +2218,320 @@
      "hint": "ground, sky or stage"
     }
    }
+  },
+  {
+   "id": "shadow:cast",
+   "axis": "effect",
+   "labels": {
+    "de": "Schattenwurf",
+    "en": "Cast shadow"
+   },
+   "writerHint": "The figures' own shadows (who, or every figure) from a placed light (source), else soft under the feet; they come by themselves from a placed light.",
+   "aliases": {
+    "en": [
+     "cast shadow",
+     "casts a shadow",
+     "own shadow",
+     "long shadows",
+     "shadows of the figures",
+     "figure shadows"
+    ],
+    "de": [
+     "schattenwurf",
+     "wirft einen schatten",
+     "eigener schatten",
+     "lange schatten",
+     "schatten der figuren"
+    ]
+   },
+   "settings": {
+    "source": {
+     "hint": "where the light comes from: a place's light (lamp, window 2), a role; scene, sky or none: a soft shadow under the feet"
+    },
+    "length": {
+     "values": [
+      "short",
+      "normal",
+      "long"
+     ],
+     "words": {
+      "short": "short",
+      "kurz": "short",
+      "kurze": "short",
+      "long": "long",
+      "lang": "long",
+      "lange": "long",
+      "langen": "long"
+     },
+     "hint": "short, normal or long"
+    },
+    "edge": {
+     "values": [
+      "soft",
+      "hard"
+     ],
+     "words": {
+      "sharp": "hard",
+      "hard": "hard",
+      "crisp": "hard",
+      "scharf": "hard",
+      "hart": "hard",
+      "blurry": "soft",
+      "weich": "soft"
+     },
+     "hint": "soft or hard"
+    }
+   },
+   "details": {
+    "long": {
+     "settings": {
+      "length": "long"
+     }
+    },
+    "short": {
+     "settings": {
+      "length": "short"
+     }
+    }
+   },
+   "plays": [
+    {
+     "renderer": "castShadow"
+    }
+   ],
+   "replaces": "shadow:cast"
+  },
+  {
+   "id": "shadow:none",
+   "axis": "effect",
+   "labels": {
+    "de": "Kein Schatten",
+    "en": "No shadow"
+   },
+   "writerHint": "No shadow on who (or any figure): the vampire has no shadow.",
+   "aliases": {
+    "en": [
+     "no shadow",
+     "has no shadow",
+     "without a shadow",
+     "without shadow",
+     "shadowless",
+     "casts no shadow"
+    ],
+    "de": [
+     "kein schatten",
+     "keinen schatten",
+     "hat keinen schatten",
+     "ohne schatten",
+     "schattenlos",
+     "wirft keinen schatten"
+    ]
+   },
+   "plays": [
+    {
+     "renderer": "castShadow",
+     "off": true
+    }
+   ],
+   "replaces": "shadow:cast"
+  },
+  {
+   "id": "shadow:looming",
+   "axis": "effect",
+   "labels": {
+    "de": "Großer Schatten",
+    "en": "Looming shadow"
+   },
+   "writerHint": "Who's big silhouette on the wall behind, growing in (also before who comes in); without who a shape.",
+   "aliases": {
+    "en": [
+     "looming shadow",
+     "looming",
+     "silhouette",
+     "big shadow",
+     "a big shadow on the wall",
+     "big shadow on the wall",
+     "shadow on the wall",
+     "a shadow on the wall",
+     "huge shadow",
+     "shadow play",
+     "giant shadow"
+    ],
+    "de": [
+     "schattenriss",
+     "schattenspiel",
+     "großer schatten",
+     "großen schatten",
+     "riesiger schatten",
+     "schatten an der wand",
+     "ein schatten an der wand",
+     "riesenschatten"
+    ]
+   },
+   "settings": {
+    "size": {
+     "values": [
+      "big",
+      "huge"
+     ],
+     "words": {
+      "big": "big",
+      "large": "big",
+      "groß": "big",
+      "große": "big",
+      "großer": "big",
+      "huge": "huge",
+      "giant": "huge",
+      "enormous": "huge",
+      "gigantic": "huge",
+      "riesig": "huge",
+      "riesige": "huge",
+      "riesiger": "huge"
+     },
+     "hint": "big or huge"
+    },
+    "shape": {
+     "values": [
+      "figure",
+      "bird",
+      "wings",
+      "cloud",
+      "blob"
+     ],
+     "words": {
+      "bird": "bird",
+      "vogel": "bird",
+      "wings": "wings",
+      "flügel": "wings",
+      "cloud": "cloud",
+      "wolke": "cloud",
+      "blob": "blob",
+      "klecks": "blob"
+     },
+     "hint": "without who: bird, wings, cloud or blob"
+    }
+   },
+   "details": {
+    "big": {
+     "settings": {
+      "size": "big"
+     }
+    },
+    "huge": {
+     "settings": {
+      "size": "huge"
+     }
+    }
+   },
+   "plays": [
+    {
+     "renderer": "loomingShadow"
+    }
+   ],
+   "replaces": "shadow:looming"
+  },
+  {
+   "id": "shadow:passing",
+   "axis": "effect",
+   "labels": {
+    "de": "Vorbeihuschender Schatten",
+    "en": "Passing shadow"
+   },
+   "writerHint": "A shadow sweeping across the stage (a burst): a bird, wings, a cloud, a blob or who's silhouette; high, middle or low.",
+   "aliases": {
+    "en": [
+     "passing shadow",
+     "shadow passes",
+     "shadow flits past",
+     "flits past",
+     "shadow sweeps across",
+     "shadow passing by",
+     "shadow of a bird",
+     "shadow of a cloud"
+    ],
+    "de": [
+     "huscht vorbei",
+     "schatten huscht vorbei",
+     "vorbeihuschender schatten",
+     "schatten zieht vorbei",
+     "vorbeiziehender schatten",
+     "schatten eines vogels",
+     "wolkenschatten"
+    ]
+   },
+   "settings": {
+    "shape": {
+     "values": [
+      "bird",
+      "wings",
+      "cloud",
+      "blob",
+      "figure"
+     ],
+     "words": {
+      "bird": "bird",
+      "birds": "bird",
+      "vogel": "bird",
+      "vögel": "bird",
+      "wings": "wings",
+      "bat": "wings",
+      "flügel": "wings",
+      "fledermaus": "wings",
+      "cloud": "cloud",
+      "wolke": "cloud",
+      "blob": "blob",
+      "klecks": "blob"
+     },
+     "hint": "bird, wings, cloud, blob, or who's silhouette"
+    },
+    "height": {
+     "values": [
+      "high",
+      "middle",
+      "low"
+     ],
+     "words": {
+      "high": "high",
+      "hoch": "high",
+      "oben": "high",
+      "low": "low",
+      "tief": "low",
+      "unten": "low",
+      "middle": "middle",
+      "mitte": "middle"
+     },
+     "hint": "high, middle or low"
+    }
+   },
+   "details": {
+    "bird": {
+     "settings": {
+      "shape": "bird"
+     }
+    },
+    "wings": {
+     "settings": {
+      "shape": "wings"
+     }
+    },
+    "cloud": {
+     "settings": {
+      "shape": "cloud"
+     }
+    },
+    "blob": {
+     "settings": {
+      "shape": "blob"
+     }
+    }
+   },
+   "plays": [
+    {
+     "renderer": "passingShadow"
+    }
+   ],
+   "seconds": 2.5,
+   "lasting": false
   }
  ]
 }

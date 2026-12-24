@@ -1,7 +1,7 @@
 ---
 type: Evaluation
 title: "Effect words: what real writers write for light, darkness, weather and changes of light"
-description: "Plan effects-round-2's measurements. T1 (2026-12-24, 0 USD, local): the words of 890 kept writer answers (eight models, mostly Muse Ember 1.1 and Haiku 5.5) counted by state words (evening, night, dark, …) and change phrases (night falls, the lights go out, …) and where they stand (an effect before the scene's first line or later, a stage wish, the narration), light and its tint words, indoor darkness, storm, shadow and gloom words, strength, place, colour and speed words. Only counts; the answers stay in the owner's local samples/eval-records/. T3 (2026-12-24, 0.29 USD): four effect-menu structures tested with both story models on the real drawings and three made-up ones (128 stories), then the chosen one adjusted and retested (32 stories); counts only. T12 (2026-12-24, 0.24 USD): rounds 3 and 4 on the finished writer, 30 jobs × both models each; both write the full menu ids (no unknown category in 220 effects), one adjustment between them; counts only."
+description: "Plan effects-round-2's measurements. T1 (2026-12-24, 0 USD, local): the words of 890 kept writer answers (eight models, mostly Muse Ember 1.1 and Haiku 5.5) counted by state words (evening, night, dark, …) and change phrases (night falls, the lights go out, …) and where they stand (an effect before the scene's first line or later, a stage wish, the narration), light and its tint words, indoor darkness, storm, shadow and gloom words, strength, place, colour and speed words. Only counts; the answers stay in the owner's local samples/eval-records/. T3 (2026-12-24, 0.29 USD): four effect-menu structures tested with both story models on the real drawings and three made-up ones (128 stories), then the chosen one adjusted and retested (32 stories); counts only. T12 (2026-12-24, 0.24 USD): rounds 3 and 4 on the finished writer, 30 jobs × both models each; both write the full menu ids (no unknown category in 220 effects), one adjustment between them; counts only. Plan shadows (2026-12-24): T6 counts how the default cast shadows show on the sample pack, the test stories and rounds 3 and 4 (0 USD); T9 three shadow rounds on job set JS16 with both models (0.150 USD), one miss left (Muse 2 shadow stage wishes); counts only."
 tags: [evaluation, effects, lights, darkness, weather, transitions, writer, ai, m4]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-24T08:00:00Z }
 ---
@@ -10,7 +10,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-24T08:00:00Z }
 
 Status: T1 measured 2026-12-24 with plan [effects round 2](../plans/m4-single-effects-round-2.md) (0 USD, no
 request); the structure rounds (T3) on 2026-12-24 (0.29 USD with the pilot). The rounds on the finished writer (T12)
-on 2026-12-24 (0.24 USD): [Rounds 3 and 4](#rounds-3-and-4-t12).
+on 2026-12-24 (0.24 USD): [Rounds 3 and 4](#rounds-3-and-4-t12). Plan [shadows](../plans/m4-single-shadows.md) on 2026-12-24: [Shadows](#shadows-plan-shadows-t6) (0 USD) and [Shadow rounds](#shadow-rounds-plan-shadows-t9) (0.150 USD).
 
 ## Method (T1)
 The harness `test/eval/effect_words_inventory.dart` reads every kept writer answer under
@@ -189,3 +189,92 @@ against a light (3 to 4 stories a round): the cast shadow is what the writers re
 particle kind and a few changes; no piece or prop was asked for by id, as the menu offers none yet: plan B's
 assessment round measures them against these rounds.
 
+
+## Shadows (plan shadows, T6)
+Measured 2026-12-24 with plan [shadows](../plans/m4-single-shadows.md) (0 USD, no request). The harness
+`test/eval/shadow_casting_inventory.dart` reads three sets in the storage format and, per scene, puts the lights the
+scene's look and steps give (the time light, a `LightStep`, a light effect from a placed source or as a beam, a
+`light:sun` effect, sunny weather, the corner sun of a day whose weather keeps at least 0.75 of the sun) through the
+stage's rule (`castShadowOf`, T1) for a figure in the middle of the stage. The drawings' own lights are not in a script:
+dark scenes, where a drawn lamp would cast, and day scenes without a real shadow, where a drawn sun would give mild
+ones, are counted apart. Sets: the sample pack 2 stories and the test stories (committed, made-up drawings), and plan
+effects-round-2's round-3 and round-4 scripts (written on the real drawings; local, only counted). Counts only
+(`build/shadow_inventory/shadow_inventory.json`).
+
+| Set | Stories | Scenes | Real | Mild | None | Mild by the corner sun alone | Dark scenes | Day scenes without a real shadow |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Sample pack 2 | 22 | 68 | 22 | 34 | 12 | 16 | 18 | 43 |
+| Test stories | 17 | 49 | 13 | 26 | 10 | 11 | 10 | 32 |
+| Round 3 | 60 | 118 | 57 | 31 | 30 | 19 | 45 | 43 |
+| Round 4 | 60 | 114 | 61 | 29 | 24 | 17 | 45 | 38 |
+
+Signals (a scene may have several):
+
+| Set | Low sun | Moon | Beam | Placed light | Sun effect | Sunny weather | Corner sun |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Sample pack 2 | 10 | 11 | 5 | 0 | 0 | 19 | 36 |
+| Test stories | 7 | 6 | 0 | 0 | 0 | 15 | 26 |
+| Round 3 | 34 | 9 | 2 | 17 | 1 | 12 | 33 |
+| Round 4 | 35 | 12 | 3 | 15 | 0 | 14 | 34 |
+
+Shadow ids and wishes written before this plan: rounds 3 and 4 wrote `shadow:area` 8 and 7 times and a shadow stage
+wish 7 times each (the sample pack and the test stories none).
+
+What this says:
+- **Real shadows come with the writer's lights.** In the rounds about half the scenes get real shadows (48 % and
+  54 %), mostly from an evening or a morning (the low sun) and from light effects with a placed source; the sample
+  pack, written before the light effects, has a third.
+- **Mild shadows are the day's default**, about half of them by the corner sun alone (a clear day without a drawn
+  sun or sunny weather). Whether the corner sun alone should give them is the question for the owner's device check
+  (not changed here, as the plan says).
+- **No shadow** stays for cloudy and rainy days and for nights without a moon or a placed light: 10 to 26 % of the
+  scenes; a drawn lamp in a dark scene still casts there.
+
+## Shadow rounds (plan shadows, T9)
+Measured 2026-12-24 with plan [shadows](../plans/m4-single-shadows.md): job set JS16 in
+`test/eval/effect_structure_eval.dart` (16 jobs: a monster's shadow before it comes in, a thief's shadow at the window,
+a ghost's shadow, a vampire without a shadow, a candle in a cellar, a dark corner, a shadow play with hands, a bird's
+shadow over a picnic, a sunset walk, a moonlit dance, a cloud's shadow and one control without any shadow wish; a sunny
+beach, a hot desert noon, a torch in a cave and a flashlight after the lights go out; 10 on the local real set, 6 on
+made-up photos, 8 not cuddly) through the app's own writer (arm `app`), Muse Ember 1.1 low and Haiku 5.5 low, text
+only with `provider.data_collection: "deny"`. Raw answers only in the local `../kritzel-theater-evaldata/shadows/`;
+counts only. **0.150 USD** by the key's usage (S1 0.060, S2 0.059, S3 0.031) of the plan's 0.20.
+
+Scores (`scoreShadowStories`): the shadow kind right (a cast shadow also counts when the scene has a light that casts
+one by default), the looming role off stage where asked, the passing shape, a light for the cast shadows where asked
+(a placed one for the candle, the hand play, the torch and the flashlight), a sunny scene where asked, shadow stage
+wishes, shadow ids where none was asked, valid after repair; well-formed and exact or trimmed over every effect
+(`scoreRecords`). Haiku 5.5 / Muse Ember 1.1:
+
+| Score | Threshold (S2) | S1 (32 stories) | S2 (32) | S2 with S3's reruns (7 jobs) |
+| --- | --- | --- | --- | --- |
+| well-formed | ≥ 95 % | 100 / 100 | 100 / 90 | 100 / 100 |
+| exact or trimmed | ≥ 85 % | 100 / 100 | 100 / 90 | 100 / 100 |
+| shadow kind right | ≥ 75 % | 81.8 / 90.9 | 63.6 / 90.9 | 81.8 / 90.9 |
+| looming role off stage | – | 1/1 / 1/1 | 1/1 / 0/1 | 1/1 / 1/1 |
+| passing shape | – | 2/2 / 1/2 | 1/2 / 2/2 | 1/2 / 1/2 |
+| a light for cast shadows | ≥ 75 % | 50 / 100 | 66.7 / 100 | 83.3 / 100 |
+| sunny where asked | ≥ 75 % | 100 / 100 | 100 / 100 | 100 / 100 |
+| shadow stage wishes | ≤ 1 | 8 / 9 | 2 / 2 | 1 / 2 |
+| shadow ids where none was asked | ≤ 1 | 0 / 0 | 0 / 0 | 0 / 0 |
+| valid after repair | ≥ 98 % | 100 / 93.8 | 100 / 100 | 100 / 100 |
+| effects with an unread tail | – | 6 of 23 / 14 of 28 | 4 of 20 / 14 of 30 | 8 of 20 / 17 of 37 |
+
+The request's input: 7,441 characters on average, 8,690 at most.
+
+What changed between the rounds (instructions only, within the gateway's 22,000 for the longest instructions with the
+largest input):
+- **After S1:** both models repeated the shadow effects in the stage wish (8 and 9 of 16 stories), and Haiku gave cast
+  shadows no light that casts them (a hand play without a lamp, a moon from the scene, a flashlight without a source).
+  The shadow sentence now says figures cast shadows by themselves from a placed light (not scene or sky) and "No
+  shadows in the stageWish."
+- **After S2:** Muse copied the sentence's `shadow:looming:` colon into three ids (not well formed) and wrote the
+  monster's looming shadow on the stage instead of the monster; Haiku still missed a candle's source and the
+  vampire's `shadow:none`. The sentence now names the ids without a colon ("shadow:looming is …"), says `who` is the
+  role and that the light needs a lightsource or a role; S3 reran the seven jobs behind the misses.
+
+**After the last round** every threshold holds but one: Muse writes 2 shadow stage wishes (the hand play's animal
+shapes, which the stage can't draw, and a dark corner's wobbling shadow); listed in `TASKS.md`. Muse also writes
+setting names the shadow ids don't declare (`source:`, `edge:`, `region:` on looming and passing shadows): kept and
+reported as AI wishes, a follow-up in `TASKS.md`. A cloud's shadow is written as `shadow:area` or with the shape
+`cloud` about half the time.

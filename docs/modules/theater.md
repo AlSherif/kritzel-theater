@@ -43,9 +43,9 @@ flowchart LR
 
 | Part | Holds | Uses |
 | --- | --- | --- |
-| `effects` | `domain/`: `effect_look.dart` (`EffectKind`, `EffectLook`, `EffectMood`, `EffectStyle`), `effect_palette.dart` (`effectPalette`, `FallbackColours`), `effect_rules.dart` (`replacedBy`: one light at a time, one stream per weather kind, sparkles stack; `ParticleBudget` with the caps 300 and 150, ADR-0022), the looks' parameter types (`stage_look.dart` `StageLook`, `look_grade.dart`, `scene_time.dart`, `look_style.dart`, `effect_variants.dart`, `toolkit.dart`, `light_rules.dart`, `light_sources.dart`; the model entry `effects_model.dart` for `looks`' domain); `presentation/`: `StageEffects`, `StageLight`, `StageGrade`, `LightGlow`, `CornerSky`, `MagicGlow`, `DirectedLight`, `DirectedParticles`, `FocusMarker`, `ColourWash`, `PaperParticles` with the variants' recipes, `PaperShapes`, `ThunderFlash`, `PaperRainbow`, `PaperFog`, `GoldenShimmer`, `FigureEffectLayer`, `StageGeometry` (the 16:9 stage of 1600 × 900 units, ADR-0007) | none |
+| `effects` | `domain/`: `effect_look.dart` (`EffectKind`, `EffectLook`, `EffectMood`, `EffectStyle`), `effect_palette.dart` (`effectPalette`, `FallbackColours`), `effect_rules.dart` (`replacedBy`: one light at a time, one stream per weather kind, sparkles stack; `ParticleBudget` with the caps 300 and 150, ADR-0022), the looks' parameter types (`stage_look.dart` `StageLook`, `look_grade.dart`, `scene_time.dart`, `look_style.dart`, `effect_variants.dart`, `toolkit.dart`, `light_rules.dart`, `light_sources.dart`, `cast_shadow.dart` (`castShadowOf`, `mildSunOf`, `loomingOf`, `ShadowTuning`); the model entry `effects_model.dart` for `looks`' domain); `presentation/`: `StageEffects`, `StageLight`, `StageGrade`, `LightGlow`, `CornerSky`, `MagicGlow`, `DirectedLight`, `DirectedParticles`, `FocusMarker`, `ColourWash`, `PaperParticles` with the variants' recipes, `PaperShapes`, `ThunderFlash`, `PaperRainbow`, `PaperFog`, `GoldenShimmer`, `FigureEffectLayer`, `ShadowSilhouette`, `LoomingShadow` and `PassingShadow` (`shadow_shapes.dart`), `StageGeometry` (the 16:9 stage of 1600 × 900 units, ADR-0007) | none |
 | `looks` | `domain/`: `look_definition.dart` (`DefinitionAxis`, `LookDefinition` with its whole JSON object, `neutralIds`), `look_values.dart` (a definition's typed values, read from its object), `look_source.dart` (`LookFile`, the `LookSource` port), `look_catalog.dart` (`LookCatalog`: the sources merged, the fallbacks), `resolve_scene_look.dart` (`resolveSceneLook`, `lookAfter`, `stepVariant`); `data/`: `look_codec.dart` (the file envelope, ADR-0026 reading), `bundled_look_source.dart` (`BundledLookSource`, `loadLookCatalog`), `schema/looks.v1.schema.json`; `presentation/`: `lookCatalogProvider` (the one way to the catalog), `TheaterLookVocabulary` | `effects` (through `effects_model.dart`) |
-| `stage` | `domain/`: `TimelineRunner`, `StagePort`, `TheaterImages` (with `StageLightSource`, `LightWords`), `TheaterClips`, sprite turn, stage style (`WeatherLooks` among them), role voices; `data/`: `StagePreferences`; `presentation/`: `TheaterScreen` (with `TheaterProbe`), `TheaterGame`, `SceneLookLayer`, `StageLighting` (the lighting wiring: `StageLights`, `LightingSteps`), `stage_image_loading.dart` (which images a scene and the roles need, the decoder), `script_twins.dart`, the components (`FigureLightGlow` among them), `CaptionOverlay`, `StageSettingsScreen`, `StagePreview`, `SceneStartView` | `effects`, `looks` |
+| `stage` | `domain/`: `TimelineRunner`, `StagePort`, `TheaterImages` (with `StageLightSource`, `LightWords`), `TheaterClips`, sprite turn, stage style (`WeatherLooks` among them), role voices; `data/`: `StagePreferences`; `presentation/`: `TheaterScreen` (with `TheaterProbe`), `TheaterGame`, `SceneLookLayer`, `StageLighting` (the lighting wiring: `StageLights`, `LightingSteps`, `StageShadows`), `stage_image_loading.dart` (which images a scene and the roles need, the decoder), `script_twins.dart`, the components (`FigureLightGlow` among them), `CaptionOverlay`, `StageSettingsScreen`, `StagePreview`, `SceneStartView` | `effects`, `looks` |
 | `performance` | `domain/`: `buildPreviewScript` with `ShowTexts` (`stage_preview.dart`), `buildStageSetShow` (`stage_set_show.dart`), `RecordedClips` (`recorded_clips.dart`); `presentation/`: `TryOnStageScreen`, `ShowChoice` (`PaperShow`, `ImageShow`, `StageSetShow`) with `resolveBackdrop`, `playStageSet` and `openShow`, `playStoredStory`, `StageTheaterImages`, `TheaterStoryStage` (implements `stories`' `StoryStage`) | `stage`, `effects`, `looks` |
 
 **Size** (2026-12-23, hand-written lines, `*.g.dart` left out, measured on the branch of plan
@@ -58,7 +58,8 @@ when it passes about 9,000 lines (the candidate: a part `lighting` with `StageLi
 `LightingSteps`, `FigureLightGlow` and `SceneLookLayer`). The script's enums reach the stage through exhaustive
 switches (`stage/presentation/script_twins.dart`, review F8: the seven lighting enums, the mood, the style both ways
 and the figure and stage effect kinds), so a value the script adds fails the theater's build;
-`twin_enums_test.dart` maps every value.
+`twin_enums_test.dart` maps every value. After plan [shadows](../plans/m4-single-shadows.md) (2026-12-24): `theater` 21,176; `stage` 9,747 (past the
+revisit mark, a `TASKS.md` follow-up), `effects` 8,521, `looks` 1,545, `performance` 1,319; `theater_game.dart` 1,220.
 
 ## Performance
 The part `performance` holds the shows the family starts ([ADR-0023](../architecture/adr/0023-theater-performs-stories-keep-formats.md),
@@ -271,7 +272,11 @@ night and the dark room); `LightFlicker` (none, soft, normal, strong, stutter) a
 `DirectedLight` (a `light` step's `flicker` and `edge` too); the tint from `effects/domain/light_tint.dart` (`tintOf`:
 the rule table under the category `light`, first match wins: the source figure's glow colour, the preset, the mood, the
 weather and the time for `scene`/`sky`, warm last). The shadow area plays a `wash` part with blend `shade` around its
-role, at its point or over a region. New renderer pieces: hail as bouncing pellets (`hailRecipe`,
+role, at its point or over a region. The shadow renderers (plan [shadows](../plans/m4-single-shadows.md), see
+"Shadows" under "Lights"): `castShadow` forces a role's (or every figure's) cast shadow on (`source`, `length`, `edge`)
+or, with `off: true` (`shadow:none`), off, keyed by its role, lasting until an end or the scene's end; `loomingShadow`
+lays a big shadow of a role (also off stage) or a shape on the back wall; `passingShadow` sweeps a shape across (a
+burst). New renderer pieces: hail as bouncing pellets (`hailRecipe`,
 `ParticleRecipe.bounceAt`), falling leaves (`particles.fallingLeaves`), the peek (an `EnterStep` with `peek`: a third
 of the way in and back, off stage), a move's `arc` and `roll` (`FigureComponent.walkTo`), a colourful `MagicGlow`
 (every colour at once), the cover colours `day` and `sunset`. `theater_game.dart` only hands the steps over
@@ -468,6 +473,27 @@ The drawn lights and the lighting steps of format v5 (plan
   `LightingSteps`, reads the scene drawings' light sources before the show (each once; a failing read gives none) and
   gives the light layers' figures to load, keeps each figure's light words, gives a backdrop's light layers and passes
   the catalog, the style and reduced motion on; `TheaterGame` holds one and mounts its two components.
+- **Shadows** (plan [shadows](../plans/m4-single-shadows.md), ADR-0030 amendment "Shadows"). `StageShadows`
+  (`stage/presentation/stage_shadows.dart`), built and held by `StageLighting`, mounted by `TheaterGame` in the grade
+  after the effects' back layer and before the figures (priority −1, so under them and darkened with the stage). Each
+  frame it reads the lights (`StageLighting.castLights()`: the time's light from `StageLights` as a low sun or the
+  moon, at night the drawn sources that keep a pool and glowing cast figures as point lights, the mild sun; from
+  `LightingSteps` a light step's beam, the light effects' beams and their placed sources) and gives every figure on
+  stage its shadow by the pure rule `castShadowOf` (`effects/domain/cast_shadow.dart`, all numbers in `ShadowTuning`):
+  the strongest light that reaches the foot casts a real shadow (mirrored below the foot line, squashed, sheared away
+  from the light, longer the lower the light; a beam only inside its lit ellipse; alpha and blur by the light's
+  strength there); without one, a visible sun (a drawn sun, the corner sun whose weather keeps at least 0.75 of the
+  sun, a `light:sun` from `scene`/`sky`) or sunny weather gives a mild contact shadow; else none. A sky body or a
+  light figure that isn't optional casts none; a figure in the air fades its shadow; a figure seen from above gets an
+  offset drop shadow. `shadow:cast` and `shadow:none` force or suppress it per role or for all. Looming shadows
+  (`LoomingShadow` in `effects/presentation/shadow_shapes.dart`: grows in 1.2 s, sways, fades in 0.8 s) stand off
+  stage at the step's point, else on the side the role first enters from in the scene (`StageShadows.enterSideOf`),
+  else in the middle, away from the strongest placed light, and follow the role once it is on stage; at most two (a
+  third ends the oldest). Passing shadows (`PassingShadow`: bird, wings, cloud, blob, paper-cut paths; a bird and wings
+  flap) cross from the step's side at a height in the step's time (default 2.5 s). Reduced motion: no growth, sway or
+  flap; a passing shadow fades in and out in the middle. A new scene clears them (`StageShadows.endScene`).
+  Silhouettes are baked once (see "Image lifecycle"). For tests: `TheaterGame.shadows` (`shadows`, `looming`,
+  `passing`, `silhouettes`).
 - **For tests.** `TheaterGame.lights` and `lightingSteps`; `TheaterProbe.lighting` (sources, corner sky, time's light,
   shade, focus, light, wash, particles). The developer player plays v5 stories with their steps and runs the lights'
   benchmark on the built stage (`--dart-define=STORY_PLAYER_LIGHTS_BENCH=1`, `tool/story_player/lights_bench.dart`).
@@ -617,6 +643,12 @@ Family drawings are up to 2048 px each, so the stage doesn't hold every drawing 
   image outside scenes i and i + 1 is released and scene i + 1 is requested.
 - A released image is disposed on the next frame, after the removed views have left the Flame tree, so no view draws a
   disposed image; a decode that ends after its image was released is disposed at once. Removing the stage disposes all.
+- **Shadow silhouettes** (plan [shadows](../plans/m4-single-shadows.md)): each casting figure's silhouette is baked once
+  into a small image (`ShadowSilhouette`, `effects/presentation/shadow_silhouette.dart`: at most 256 px on the longer
+  side, black, blurred, through `toImageSync`) and drawn per frame with one matrix and an alpha; a new one when the
+  figure's art changes (a transformation) or the shadow turns hard. `StageShadows` releases a figure's silhouette when
+  it leaves, a looming or passing shadow its own on removal, and all at the scene's end and the stage's removal;
+  `dispose` is safe twice.
 
 ```mermaid
 sequenceDiagram
