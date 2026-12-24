@@ -183,7 +183,8 @@ class ScriptedGateway implements AiGateway {
   ScriptedGateway(List<Object> answers,
       {double? costUsd = 0.002,
       String model = 'meta/muse-ember-1.1',
-      AudienceSetting? audience})
+      AudienceSetting? audience,
+      WordListSource? words})
       : provider = FakeProvider(costUsd: costUsd, list: [
           AiModelInfo(
             id: model,
@@ -202,6 +203,7 @@ class ScriptedGateway implements AiGateway {
       models: FixedModels(model),
       provider: provider,
       audience: audience,
+      words: words,
     );
   }
 

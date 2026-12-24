@@ -18,6 +18,14 @@ haarsch      # Haarschopf, Haarschleife, Haarschmuck, Haarschweif
 starsch      # Starschauspieler
 tischlampe   # Nachttischlampe, Tischlampe
 shitze       # Mittagshitze, Tageshitze (English "shit" inside)
+# Found in the code review (German and English words a stem lies inside)
+sparsch      # Sparschwein
+warschau     # Warschau
+radarsch     # Radarschirm
+polarsch     # Polarschnee, Polarschiff
+sporn        # Sporn, Rittersporn, anspornen (English "porn" inside)
+chure        # Broschüre, brochure, embouchure ("hure" inside)
+unutter      # unutterable ("nutte" inside)
 # English
 scunthorpe
 fickle

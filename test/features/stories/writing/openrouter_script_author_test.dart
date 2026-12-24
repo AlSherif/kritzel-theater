@@ -15,7 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/request_limits.dart';
 import 'package:kritzel_theater/features/ai_access/safety/safety.dart'
-    show FixedAudience;
+    show FixedAudience, FixedWordLists, WordLists, parseWordList;
 import 'package:kritzel_theater/features/stories/library/library.dart'
     show StoryAudience;
 import 'package:kritzel_theater/features/stories/ai_wishes/ai_wishes_model.dart';
@@ -423,6 +423,46 @@ void main() {
         throwsA(isA<AuthorOwnLinesLost>()
             .having((l) => l.story?.script.scenes, 'story', hasLength(2))
             .having((l) => l.sends, 'sends', 2)));
+  });
+
+  test(
+      'a flagged answer that lost own lines is not offered; a flagged repair is counted',
+      () async {
+    // A made-up list: the answer fixtures' "Regenbogen" counts as a strong word.
+    final words = FixedWordLists(
+        WordLists(lists: [parseWordList('de', 'regenbogen\tstrong\n')]));
+    final request = meadowRequest(
+        brief: meadowBrief(ownLines: const ['Mimi: Ich habe Hunger.']));
+    // The answer and its word retry both flagged, an own line lost: kept, but no story to show.
+    final flagged = ScriptedGateway(
+        [_answer('write_valid'), _answer('write_valid')],
+        words: words);
+    await expectLater(
+        OpenRouterScriptAuthor(flagged).write(request),
+        throwsA(isA<AuthorUnsuitableAnswer>()
+            .having((a) => a.story, 'story', isNull)
+            .having((a) => a.answer, 'answer', isNotNull)
+            .having((a) => a.sends, 'sends', 2)));
+
+    // A clean answer that lost the line; its repair and the repair's word retry flagged: the
+    // first answer stays, every send and its cost counted, the lost line reported.
+    final clean = jsonDecode(jsonEncode(_answer('write_valid'))
+        .replaceAll('Regenbogen', 'Sonne')) as Map<String, Object?>;
+    final repair = ScriptedGateway([
+      clean,
+      _answer('write_valid'),
+      _answer('write_valid'),
+    ], words: words);
+    await expectLater(
+        OpenRouterScriptAuthor(repair).write(request),
+        throwsA(isA<AuthorOwnLinesLost>()
+            .having((l) => l.sends, 'sends', 3)
+            .having((l) => l.costUsd, 'cost', closeTo(0.006, 1e-12))
+            .having(
+                (l) => l.story?.needs.keys,
+                'needs',
+                contains(
+                    'a repair answer not taken (the language check flagged it)'))));
   });
 
   test('a script goes back to the format unchanged', () async {

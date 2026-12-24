@@ -57,6 +57,11 @@ young children and for teens. The committed corpora are pinned at 0 for young ch
 (`test/eval/language_check_measure_test.dart`), so a list change that would block a sample or a test story fails the
 build.
 
+The code review on the branch found more compounds of the same kind in ordinary words that the stored answers happen
+not to hold ("Sparschwein", "Warschau", "Radarschirm", "Polarschnee", "Rittersporn", "anspornen", "Broschüre",
+"brochure", "unutterable"); seven more allow-list entries cover them (`sparsch`, `warschau`, `radarsch`, `polarsch`,
+`sporn`, `chure`, `unutter`), pinned by the unit tests.
+
 What this shows: the lists don't block what the writer and the scan really write for children. What it can't show is
 recall (the stored answers hold no rough words); the unit tests cover recall (case, umlauts and ß, spaced-out letters,
 digits for letters, compounds, the levels per audience; `test/features/ai_access/safety/word_check_test.dart`).

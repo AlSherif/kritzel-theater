@@ -152,7 +152,11 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
       // Kept (paid for, never dropped): the story it makes, for a parent who chooses to see it.
       final kept = failure.result;
       final checked = _check(request, kept.json, map, current);
-      final valid = checked.issues.isEmpty && checked.mapped.problems.isEmpty;
+      // Offered only when it keeps the family's own lines: "Show anyway" would otherwise store a
+      // story without them and nobody would be told (the answer stays in the failure).
+      final valid = checked.issues.isEmpty &&
+          checked.mapped.problems.isEmpty &&
+          checked.lost.isEmpty;
       throw AuthorUnsuitableAnswer(failure.words,
           audience: kept.audience.id,
           story: valid
@@ -233,8 +237,16 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
         }
       } on ArgumentError {
         needs['no repair round (the story is too long)'] = 1;
-      } on AiFailure {
-        sends++;
+      } on AiUnsuitableContent catch (failure) {
+        // The repair still held words after its word retry: paid for, counted, and its
+        // wishes read; the first answer stays the story (its lost lines are reported below).
+        sends += failure.sends;
+        if (failure.costUsd case final c?) cost = (cost ?? 0) + c;
+        seen.add(_check(request, failure.result.json, map, current));
+        needs['a repair answer not taken (the language check flagged it)'] = 1;
+      } on AiFailure catch (failure) {
+        sends += failure.sends > 0 ? failure.sends : 1;
+        if (failure.costUsd case final c?) cost = (cost ?? 0) + c;
         needs['no repair answer (the AI failed)'] = 1;
       }
     }

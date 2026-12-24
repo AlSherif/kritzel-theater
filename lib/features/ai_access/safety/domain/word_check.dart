@@ -125,7 +125,7 @@ final class WordCheck {
   WordCheck(this.lists, {Iterable<String> fine = const []})
       : fine = Set.unmodifiable({
           for (final f in fine)
-            if (foldWord(f) case final w when w.isNotEmpty) w
+            if (_foldFine(f) case final w when w.isNotEmpty) w
         }) {
     for (final list in lists.lists) {
       for (final entry in list.entries) {
@@ -311,6 +311,17 @@ const _leet = {
 /// letters; no digit mapping): the form list entries and fine words are kept in.
 String foldWord(String word) =>
     word.trim().runes.map(_foldRune).where(_isLetterOrEmpty).join();
+
+/// A fine word folded the way the check folds the word it was flagged as: digits and symbols
+/// inside a word read as letters ("5h1t" as the flagged token's "shit"), so marking a flagged word
+/// as fine always lets it pass; spaced-out letters give their joined word.
+String _foldFine(String word) {
+  final tokens = _tokens(word.trim());
+  if (tokens.isEmpty) return foldWord(word);
+  return tokens
+      .map((t) => t.folded)
+      .reduce((a, b) => b.length > a.length ? b : a);
+}
 
 bool _isLetterOrEmpty(String f) => f.isNotEmpty && _isLetter(f);
 

@@ -94,6 +94,10 @@ void main() {
         'fickle weather',
         'Scunthorpe',
         'flame retardant',
+        'Das Sparschwein fährt nach Warschau.',
+        'Der Rittersporn blüht, das spornt an.',
+        'Eine Broschüre, a brochure.',
+        'Der Radarschirm im Polarschnee.',
       ]) {
         expect(words(text), isEmpty, reason: text);
       }
@@ -147,6 +151,13 @@ void main() {
     final fine = check.withFine(['Arschgesicht', 'VERDAMMT']);
     expect(words('Arschgesicht und verdammt', AiAudience.child, fine), isEmpty);
     expect(words('Arschloch', AiAudience.child, fine), ['Arschloch']);
+  });
+
+  test('a flagged word written with digits passes once marked as fine', () {
+    final flagged = words('So ein 5h1t!');
+    expect(flagged, ['5h1t']);
+    final fine = check.withFine(flagged);
+    expect(words('So ein 5h1t!', AiAudience.child, fine), isEmpty);
   });
 
   test('no lists, no hits', () {
