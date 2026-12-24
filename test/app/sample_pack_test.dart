@@ -3,7 +3,7 @@
 // The sample pack the app ships (assets/samples, plan sample-stories): every file is listed in
 // the manifest with its size and SHA-256 and nothing else is there; each owner's files read;
 // every story is a valid sample; and the whole pack installs into fresh libraries with every
-// figure and screen its stories show.
+// figure and screen its stories show, and every drawing with its automatic plate.
 
 import 'dart:convert';
 import 'dart:io';
@@ -18,7 +18,9 @@ import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
-import 'package:kritzel_theater/features/drawings/library/data/imaging/opencv_actor_remover.dart';
+import 'package:kritzel_theater/features/drawings/library/data/imaging/opencv_actor_remover.dart'
+    show actorMask;
+import 'package:kritzel_theater/features/drawings/library/domain/actor_free.dart';
 import 'package:kritzel_theater/features/drawings/library/data/pack_sample_drawings.dart';
 import 'package:kritzel_theater/features/drawings/library/data/sample_drawing_codec.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
@@ -32,6 +34,31 @@ import 'package:kritzel_theater/features/stories/stage_sets/data/stories_databas
 import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart'
     show screenRefOf;
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:opencv_dart/opencv_dart.dart' as cv;
+
+/// Checks what [OpenCvActorRemover] reads (the drawing decodes; every mask decodes, has its
+/// box's size and lies inside the drawing: [actorMask] throws otherwise) and returns the drawing
+/// unchanged, counting the plates asked for. Painting the holes out (the exemplar fill) took
+/// 6-19 s per drawing, ~78 of the install's ~79 s, and pushed this test past its timeout on
+/// CI; none of its checks look at the painted pixels, which `actor_free_test.dart` and
+/// `sample_install_test.dart` cover.
+final class _CheckingRemover implements ActorRemover {
+  final drawings = <int>[];
+
+  @override
+  Future<Uint8List> removeActors(
+      Uint8List drawingJpeg, List<ActorCutout> actors) async {
+    final image = cv.imdecode(drawingJpeg, cv.IMREAD_COLOR);
+    try {
+      expect(image.isEmpty, isFalse, reason: 'the drawing decodes');
+      actorMask(image.cols, image.rows, actors).dispose();
+    } finally {
+      image.dispose();
+    }
+    drawings.add(actors.length);
+    return drawingJpeg;
+  }
+}
 
 final class _Memory implements SampleMemory {
   final ids = <String>{};
@@ -123,19 +150,28 @@ void main() {
         db, () async => Directory('${temp.path}/stories'),
         closeDatabase: false);
     final stories = DriftStoryLibrary(db);
+    final remover = _CheckingRemover();
     try {
       final done = await installSamples(manifest,
           files: read,
-          drawings: PackSampleDrawings(
-              drawings, BackgroundPlates(drawings, const OpenCvActorRemover())),
+          drawings:
+              PackSampleDrawings(drawings, BackgroundPlates(drawings, remover)),
           stories: PackSampleStories(PackSampleStageSets(stageSets), stories,
               stageSetLibrary: stageSets, figures: drawings),
           memory: _Memory());
       expect(done, manifest.ids);
 
-      final figures = {
-        for (final f in await drawings.figures(withPlates: true)) f.id.value,
-      };
+      final all = await drawings.figures(withPlates: true);
+      final figures = {for (final f in all) f.id.value};
+      // Every drawing has its automatic plate: brought by the pack or painted at install.
+      for (final id in manifest.drawings) {
+        expect(
+            all.where((f) =>
+                f.drawing.value == id && f.plate == const AllCutOutsRemoved()),
+            hasLength(1),
+            reason: id);
+      }
+      expect(remover.drawings, isNotEmpty);
       final screens = {
         for (final set in await stageSets.stageSets())
           for (final screen in set.screens) screenRefOf(set.id, screen.id).id,

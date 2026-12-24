@@ -26,6 +26,7 @@ import 'package:kritzel_theater/features/stories/writing/writing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../support/real_io.dart';
 import '../../drawings/ai_scan/fake_analyzer.dart' show aiTestConsent;
 import '../../drawings/library_tabs/library_tab_harness.dart';
 import '../writing/fake_find_figures.dart';
@@ -358,10 +359,8 @@ void main() {
     await tester.ensureVisible(find.byKey(const ValueKey('writingRetry')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('writingRetry')));
-    for (var i = 0; i < 500 && author.requests.length < 2; i++) {
-      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-      await tester.pump();
-    }
+    await pumpUntilRealIo(tester, () => author.requests.length >= 2,
+        what: 'the second request to the writer', frame: Duration.zero);
     expect(author.requests, hasLength(2));
     expect(find.byKey(const ValueKey('writingProblem')), findsNothing);
     expect(find.byKey(const ValueKey('oneTapToMaker')), findsNothing);
@@ -388,10 +387,8 @@ void main() {
     // Not settled: the writing row's spinner runs until the writer answers.
     await scrollTo(tester, 'oneTapPickPhotos');
     await tester.tap(find.byKey(const ValueKey('oneTapPickPhotos')));
-    for (var i = 0; i < 500 && author.requests.isEmpty; i++) {
-      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-      await tester.pump();
-    }
+    await pumpUntilRealIo(tester, () => author.requests.isNotEmpty,
+        what: 'the request to the writer', frame: Duration.zero);
     expect(author.requests, hasLength(1));
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('oneTapStop')));
