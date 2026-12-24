@@ -158,7 +158,14 @@ MappedEffect effectStepsOf(DraftStep step,
       : resolved.place == 'middle'
           ? const StagePoint(0.5, 0.5)
           : null;
-  final id = resolved.id;
+  // The id as written, but a burst the stage plays for a nearer id (`magic` → `magic:sparkle`,
+  // `weather:thunderclap` → `weather:thunder`) under its own id: the script's timing knows
+  // bursts by id and must agree with the stage.
+  final id = entry != null &&
+          StageEffectStep.isBurstEffect(entry.id) &&
+          !StageEffectStep.isBurstEffect(resolved.id)
+      ? entry.id
+      : resolved.id;
   if (entry?.on == EffectPlace.figure && role != null) {
     return (
       steps: [
@@ -181,7 +188,10 @@ MappedEffect effectStepsOf(DraftStep step,
       entry.id.category == 'light' &&
       settings.word('shape') == 'beam' &&
       source != null &&
+      source is! AmbientSource &&
       to != null) {
+    // A beam from a placed source onto a target is a directed light; from `scene` or `sky`
+    // it stays a light effect, which shines it from above (a directed light needs a place).
     return (
       steps: [
         ...ends,
@@ -221,10 +231,13 @@ MappedEffect effectStepsOf(DraftStep step,
   );
 }
 
-/// The end steps an `end` step's text names; every lasting effect when it names none.
+/// The end steps an `end` step's text names; none for a state (it lasts until another one:
+/// ending it would end everything else); every lasting effect when it names nothing.
 List<TimelineStep> effectEndStepsOf(String text, EffectVocabulary vocabulary) {
   final ends = effectEndsIn(text, vocabulary);
-  return ends.isEmpty ? const [StageEffectEnd()] : ends;
+  if (ends.isNotEmpty) return ends;
+  final named = resolveEffect(text, vocabulary)?.entry;
+  return named != null && named.isState ? const [] : const [StageEffectEnd()];
 }
 
 /// The time look a scene's look word names as a steady state (`time:evening`, `evening`,

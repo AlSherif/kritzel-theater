@@ -149,6 +149,21 @@ void main() {
     expect(odd.unknownTail, ['flicker']);
   });
 
+  test('a colon word that names no effect is no id beside an alias phrase', () {
+    final r = _resolve('rain strength:strong');
+    expect(r.entry!.id, const EffectId('weather:rain'));
+    expect(r.unknownTail, ['strength:strong']);
+    // Alone it stays an unknown category, kept and reported.
+    expect(_resolve('sound:bell').how, ResolvedHow.unknownCategory);
+  });
+
+  test('a camel-case id reads as kebab case', () {
+    final r = _resolve('transition:dayToNight');
+    expect(r.entry!.id, const EffectId('transition:day-to-night'));
+    expect(r.how, ResolvedHow.exact);
+    expect(_resolve('Weather:Rain').entry!.id, const EffectId('weather:rain'));
+  });
+
   test('settings before the id are no id', () {
     final r = _resolve('shape:pool light:lamp');
     expect(r.entry!.id, const EffectId('light:lamp'));

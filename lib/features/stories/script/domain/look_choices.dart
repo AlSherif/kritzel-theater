@@ -136,9 +136,17 @@ List<UnknownLookId> unknownLookIds(StoryScript script, LookChoices choices) {
         case StageEffectStep(:final effect, :final variant?)
             when choices.has(LookAxis.variant):
           // A variant belongs to a renderer named by one of the id's words (`thunder` of
-          // `weather:storm:thunder`).
-          if (!effect.segments.skip(1).any(
-              (kind) => choices.variantsOf(kind).any((e) => e.id == variant))) {
+          // `weather:storm:thunder`); an id whose words name no renderer with variants
+          // (`weather:storm`, whose parts the script doesn't know) takes any known one.
+          final named = [
+            for (final kind in effect.segments.skip(1))
+              if (choices.variantsOf(kind).isNotEmpty) kind
+          ];
+          final fits = named.isEmpty
+              ? choices.knows(LookAxis.variant, variant)
+              : named.any((kind) =>
+                  choices.variantsOf(kind).any((e) => e.id == variant));
+          if (!fits) {
             out.add(UnknownLookId(LookAxis.variant, variant,
                 scene: s, where: '$where variant of ${effect.id}'));
           }

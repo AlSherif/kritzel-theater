@@ -126,18 +126,40 @@ const _sourceSetting = 'source';
 /// An explicit `name:value` wins over a plain word or a detail for the same setting. Returns
 /// null when nothing in [words] names an effect.
 ResolvedEffect? resolveEffect(String words, EffectVocabulary vocabulary) {
-  final tokens = normalizeEffectWords(words)
+  // A camel-case id (`transition:nightToDay`) is kebab case before the words are lowercased.
+  final kebab = words.replaceAllMapped(
+      RegExp(r'\S*:\S*'),
+      (m) => m[0]!.replaceAllMapped(
+          RegExp(r'([a-z0-9])([A-Z])'), (c) => '${c[1]}-${c[2]}'));
+  final tokens = normalizeEffectWords(kebab)
       .split(' ')
       .where((t) => t.isNotEmpty)
       .toList();
   if (tokens.isEmpty) return null;
   final settingNames = _settingNames(vocabulary);
 
-  // 1. The id.
-  final idAt = tokens.indexWhere((t) =>
+  // 1. The id: a colon token that names an effect (its first word a category, a category's
+  // alias or a word below a category, or the whole token an alias); else an alias phrase among
+  // the words (`rain strength:strong`: the rain); else the first colon token, kept as an unknown
+  // category.
+  bool colonWord(String t) =>
       t.contains(':') &&
       !settingNames.contains(t.split(':').first) &&
-      t.split(':').first.isNotEmpty);
+      t.split(':').first.isNotEmpty;
+  bool namesEffect(String t) {
+    final head = t.split(':').first;
+    return vocabulary.aliasIndex[t] != null ||
+        vocabulary.categoryOf(head) != null ||
+        vocabulary.categories
+            .any((c) => _child(vocabulary, EffectId(c.id), head) != null);
+  }
+
+  var idAt = tokens.indexWhere((t) => colonWord(t) && namesEffect(t));
+  if (idAt < 0 &&
+      tokens.any(colonWord) &&
+      _aliasPhrase(tokens, vocabulary) == null) {
+    idAt = tokens.indexWhere(colonWord);
+  }
   List<String> segments;
   final rest = <String>[];
   var alias = false;

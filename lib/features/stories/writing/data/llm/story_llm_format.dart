@@ -178,13 +178,16 @@ final _clauses = RegExp(r'[,;.]|\band\b|\bund\b|\bthen\b|\bdann\b');
 
 /// The end step a text naming a lasting effect stands for, read by [vocabulary]: a bare
 /// category (`weather`, `das Wetter`) ends the category, a known effect its definition and the
-/// ones below it; null for a text that names no lasting effect (a state, a change of light or
-/// nothing known).
+/// ones below it, a change of light (`night`, `transition:sunset`) the change in progress;
+/// null for a text that names no lasting effect (a state or nothing known).
 StageEffectEnd? effectEndOf(String text, EffectVocabulary vocabulary) {
   final resolved = resolveEffect(text, vocabulary);
   final entry = resolved?.entry;
   if (resolved == null || entry == null) return null;
-  if (entry.isState || entry.id.category == 'transition') return null;
+  if (entry.isState) return null;
+  if (entry.id.category == 'transition') {
+    return const StageEffectEnd(category: 'transition');
+  }
   if (resolved.how == ResolvedHow.categoryDefault ||
       entry.id.segments.length == 1) {
     return StageEffectEnd(category: entry.id.category);

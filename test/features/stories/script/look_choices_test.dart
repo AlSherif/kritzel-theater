@@ -118,6 +118,9 @@ void main() {
             variant: LookId('lightning.forked')),
         StageEffectStep(EffectIds.weatherRain,
             variant: LookId('rain.downpour')),
+        // A storm names no renderer: a known variant fits (its thunder takes it).
+        StageEffectStep(EffectId('weather:storm'),
+            variant: LookId('lightning.forked')),
         GlowStep(RoleTarget(_hero), colour: LookId('teal')),
         LightStep(PointTarget(StagePoint(0.1, 0.1)), RoleTarget(_hero),
             colour: LookId('glow.warm')),
@@ -129,8 +132,8 @@ void main() {
     ], [
       'look variant of lightning|variant|rain.downpour',
       'step 1 variant of weather:rain|variant|lightning.forked',
-      'step 3 glow colour|colour|teal',
-      'step 4 light colour|colour|glow.warm',
+      'step 4 glow colour|colour|teal',
+      'step 5 light colour|colour|glow.warm',
     ]);
   });
 

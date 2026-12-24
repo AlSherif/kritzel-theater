@@ -743,11 +743,17 @@ class _Validator {
         stage.add(role);
       case ExitStep(:final role):
         stage.remove(role);
+      // `figure:float:away` drifts the role out over the top: off stage after, as an exit.
+      case FigureEffectStep(:final role, :final effect)
+          when effect.startsWith(_floatAway):
+        stage.remove(role);
       default:
         break;
     }
   }
 }
+
+const _floatAway = EffectId('figure:float:away');
 
 /// The role a step acts with or speaks as, if any.
 RoleId? _roleOf(TimelineStep step) => switch (step) {

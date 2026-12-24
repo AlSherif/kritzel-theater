@@ -13,6 +13,8 @@ import 'package:kritzel_theater/features/stories/ai_wishes/ai_wishes_model.dart'
 import 'package:kritzel_theater/features/stories/script/script.dart';
 import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_answer.dart';
 import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_format.dart';
+import 'package:kritzel_theater/features/stories/writing/data/llm/effect_mapping.dart'
+    show effectEndStepsOf;
 import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_mapping.dart';
 
 import 'look_vocabulary_fixture.dart' show shippedLookCatalog;
@@ -151,6 +153,13 @@ void main() {
         ['weather:rain', 'weather:wind']);
     expect(effectEndsIn('light', v).single.category, 'light');
     expect(effectEndsIn('all', v), isEmpty);
+    // A change of light ends only the change (code review: it used to end everything); a
+    // state ends nothing.
+    expect(effectEndsIn('transition:sunset', v).single.category, 'transition');
+    expect(effectEndStepsOf('transition:day-to-night', v),
+        [const StageEffectEnd(category: 'transition')]);
+    expect(effectEndStepsOf('time:evening', v), isEmpty);
+    expect(effectEndStepsOf('all', v), [const StageEffectEnd()]);
   });
 
   test('storms resolve by their words, German and English', () {
@@ -243,6 +252,13 @@ void main() {
     expect(step.to, const RoleTarget(RoleId('cat')));
     expect(step.colour, const LookId('cold'));
     expect(step.edge, const LookId('hard'));
+    // From the sky it stays a light effect: a directed light needs a placed source.
+    final sky = _timeline(_scene([
+      {..._effect('light:moon beam lightsource:sky'), 'who': 'cat'},
+    ])).single as StageEffectStep;
+    expect(sky.source, AmbientSource.sky);
+    expect(sky.settings.word('shape'), 'beam');
+    expect(sky.target, const RoleId('cat'));
   });
 
   test('an unknown id is kept and reported; an unread word goes to more', () {
@@ -254,6 +270,13 @@ void main() {
     expect((_timeline(m).single as StageEffectStep).effect.id,
         'weather:sandstorm');
     expect(m.mapped.asked, contains((AiWishKind.effect, 'sandstorm')));
+    // A burst played for a nearer id is stored under the burst's id (the timing agrees).
+    m = _scene([_effect('magic:twinkle')]);
+    expect((_timeline(m).single as StageEffectStep).effect.id, 'magic:sparkle');
+    m = _scene([_effect('weather:thunderclap')]);
+    final clap = _timeline(m).single as StageEffectStep;
+    expect(clap.effect.id, 'weather:thunder');
+    expect(clap.isBurst, isTrue);
     m = _scene([_effect('magic:sparkle pink glittery')]);
     final sparkle = _timeline(m).single as StageEffectStep;
     expect(sparkle.settings.word(EffectSettings.more), 'glittery');
@@ -281,6 +304,38 @@ void main() {
     final move = steps[1] as MoveStep;
     expect(move.arc, greaterThan(0));
     expect(move.roll, isTrue);
+  });
+
+  test('a peek, an arc and a roll survive a change round', () {
+    final m = _scene([
+      {
+        ..._effect('arc roll'),
+        'action': 'move',
+        'who': 'cat',
+        'x': 0.7,
+        'y': 0.8
+      },
+      {..._effect(''), 'action': 'exit', 'who': 'cat', 'side': 'left'},
+      {
+        ..._effect('peek'),
+        'action': 'enter',
+        'who': 'cat',
+        'side': 'right',
+        'x': 0.9,
+        'y': 0.8
+      },
+    ]);
+    final answer = scriptAsAnswer(m.script, meadowRequest());
+    final again = _scene([
+      for (final s in (answer['scenes']! as List).single['steps'] as List)
+        {..._effect(''), ...(s as Map<String, Object?>)},
+    ]);
+    final steps = _timeline(again);
+    final move = steps[0] as MoveStep;
+    expect(move.arc, greaterThan(0));
+    expect(move.roll, isTrue);
+    expect((steps[2] as EnterStep).peek, isTrue);
+    expect((_timeline(m)[2] as EnterStep).peek, isTrue);
   });
 
   test('effect steps are written back as ids with their words', () {

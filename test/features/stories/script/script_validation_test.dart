@@ -287,6 +287,20 @@ void main() {
       ]);
     });
 
+    test('figure:float:away takes the role off stage, as an exit', () {
+      final script = oneScene(timeline: [
+        FigureEffectStep(fox, const EffectId('figure:float:away')),
+        const EnterStep(fox, middle),
+        const EnterStep(hedgehog, right),
+        FigureEffectStep(hedgehog, const EffectId('figure:float:away')),
+        const BounceStep(hedgehog),
+      ]);
+      expect(issuesOf(script, except: short), [
+        issue(K.roleNotOnStage,
+            scene: 0, part: P.timeline, index: 4, role: hedgehog),
+      ]);
+    });
+
     test('an unknown role reports only unknownRole', () {
       final script = oneScene(timeline: [
         const EnterStep(ghost, middle),

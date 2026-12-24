@@ -504,7 +504,9 @@ Scene _mapScene(
               scale: clampScale(
                   (step.amount <= 0 ? 1.0 : step.amount) * baseOf(role),
                   'enter'),
-              duration: secondsOr(step.seconds, TimingDefaults.enter)),
+              duration: secondsOr(step.seconds, TimingDefaults.enter),
+              // A peek written back by a change round (the writer isn't asked for one).
+              peek: step.text.trim().toLowerCase() == 'peek'),
         ];
       case 'exit' when id != null:
         return [
@@ -722,25 +724,42 @@ Map<String, Object?> scriptAsAnswer(StoryScript script, StoryRequest request,
           },
           'text': text,
         },
-      EnterStep(:final role, :final to, :final from, :final scale) => {
+      EnterStep(
+        :final role,
+        :final to,
+        :final from,
+        :final scale,
+        :final peek
+      ) =>
+        {
           'action': 'enter',
           'who': role.value,
           'x': n(to.x),
           'y': n(to.y),
           'side': side(from),
           'amount': n(scale / base(role)),
+          if (peek) 'text': 'peek',
         },
       ExitStep(:final role, :final toward) => {
           'action': 'exit',
           'who': role.value,
           'side': side(toward),
         },
-      MoveStep(:final role, :final to, :final duration) => {
+      MoveStep(
+        :final role,
+        :final to,
+        :final duration,
+        :final arc,
+        :final roll
+      ) =>
+        {
           'action': 'move',
           'who': role.value,
           'x': n(to.x),
           'y': n(to.y),
           'seconds': seconds(duration),
+          if (arc != 0 || roll)
+            'text': [if (arc != 0) 'arc', if (roll) 'roll'].join(' '),
         },
       WaitStep(:final duration) => {
           'action': 'wait',
