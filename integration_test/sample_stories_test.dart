@@ -25,6 +25,7 @@ import 'package:kritzel_theater/features/theater/stage/presentation/theater_game
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/filter_diagnostics.dart';
 import 'support/quiet_hints.dart';
 import 'support/stage_orientation.dart';
 import 'support/start_app.dart';
@@ -213,15 +214,29 @@ void main() {
         'works: $gradeFilterWorks, transition filter works: '
         '$transitionFilterWorks, grade by shader: ${editor().grade.usesShader}';
     debugPrint('editor stage: $filters');
+    // Both stages are measured before either failure stops the test.
+    final unmeasured = <String>[];
+    Future<void> guard(String stage, Future<Object> Function() check) async {
+      try {
+        debugPrint('$stage upright: ${await check()}');
+      } on TestFailure catch (failure) {
+        debugPrint('$stage: $failure');
+        unmeasured.add('$stage: $failure');
+      }
+    }
+
+    await captureRealScreen(tester, 'editor-stage-night');
     final editorShot = await binding.takeScreenshot('editor-stage-night');
-    final editorUpright = await expectGradeUpright(
-        editorShot,
-        tester.getRect(find.descendant(
-            of: editorStage, matching: find.byType(GameWidget<TheaterGame>))),
-        tester.view.devicePixelRatio,
-        editor().grade.pools,
-        about: filters);
-    debugPrint('editor stage upright: $editorUpright');
+    await guard(
+        'editor stage',
+        () => expectGradeUpright(
+            editorShot,
+            tester.getRect(find.descendant(
+                of: editorStage,
+                matching: find.byType(GameWidget<TheaterGame>))),
+            tester.view.devicePixelRatio,
+            editor().grade.pools,
+            about: filters));
 
     // The show from this scene: the same night, graded the right way up.
     // The theater never settles: a plain tap.
@@ -261,14 +276,17 @@ void main() {
       await tester.pump();
     }
     await tester.pump();
+    await captureRealScreen(tester, 'show-stage-night');
     final showShot = await binding.takeScreenshot('show-stage-night');
-    final showUpright = await expectGradeUpright(
-        showShot,
-        tester.getRect(find.byKey(const ValueKey('stage'))),
-        tester.view.devicePixelRatio,
-        show.grade.pools,
-        about: 'grade by shader: ${show.grade.usesShader}');
-    debugPrint('show stage upright: $showUpright');
+    await guard(
+        'show stage',
+        () => expectGradeUpright(
+            showShot,
+            tester.getRect(find.byKey(const ValueKey('stage'))),
+            tester.view.devicePixelRatio,
+            show.grade.pools,
+            about: 'grade by shader: ${show.grade.usesShader}'));
+    expect(unmeasured, isEmpty);
     show.resumeEngine();
     await closeShow(tester);
     await tester.pageBack();
@@ -296,6 +314,31 @@ void main() {
     await waitFor(tester, find.byType(TheaterScreen));
     await closeShow(tester);
     expect(tester.takeException(), isNull);
+  });
+
+  // Temporary (plan editor-scene-looks): each filter variant on screen, in the screenshot and in the real
+  // screen's capture, against the same drawn offscreen.
+  testWidgets('filter diagnostics', (tester) async {
+    final variants = (await tester.runAsync(FilterVariants.load))!;
+    const cell = Size(150, 90);
+    final ratio = tester.view.devicePixelRatio;
+    for (final name in FilterVariants.names) {
+      final small = await tester.runAsync(() => variants.offscreen(
+          name, (cell.width * ratio).round(), (cell.height * ratio).round()));
+      final large =
+          await tester.runAsync(() => variants.offscreen(name, 2752, 1548));
+      debugPrint('filter diag offscreen $name: $small; large $large');
+    }
+    await binding.convertFlutterSurfaceToImage();
+    await tester.pumpWidget(variants.grid(cell));
+    await tester.pump(const Duration(milliseconds: 500));
+    await captureRealScreen(tester, 'filter-diag');
+    final shot = await binding.takeScreenshot('filter-diag');
+    for (final name in FilterVariants.names) {
+      final rect = tester.getRect(find.byKey(ValueKey('filterDiag-$name')));
+      debugPrint('filter diag screen $name at $rect: '
+          '${await onScreen(shot, rect, ratio)}');
+    }
   });
 }
 

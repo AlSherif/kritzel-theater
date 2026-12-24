@@ -43,6 +43,10 @@
 # fails nothing. Android: .github/scripts/android_settle.sh waits until the cold-booted emulator's own start-up work
 # has calmed down, because a file that starts during it can miss the app's own time limits (the cut-out model's 30 s:
 # cut_out_model_test failed twice when it ran about two minutes after the boot; plan ask-the-ai-again).
+# Capture: with $CAPTURE_HOOK (a shell command, optional) a line "KRITZEL_CAPTURE <name>" in a test's output runs the
+# hook once per name and attempt, with the file to write as $1 ($SCREENSHOT_DIR/capture-<name>.png); its output goes
+# to $log_dir/captures.log and its failure fails nothing. Android: `adb exec-out screencap`, the real screen as the
+# device composes it, which the test's own screenshot (an image view) may not show (plan editor-scene-looks).
 # Self-test: .github/scripts/test_run_integration_tests.sh (fake `flutter`, runs in the `checks` job).
 # Runs under macOS bash 3.2 and Linux bash 5: no associative arrays, no mapfile.
 # Usage: run_integration_tests.sh <device-id> <screenshot-dir>
@@ -71,6 +75,20 @@ results="$SCREENSHOT_DIR/results.txt"
 # group is killed too and $reported_status is set to that result (0 pass, 1 failure), $reported_note to how it
 # ended. A timeout whose log already holds a result counts the same way.
 # Returns the command's status, 124 on timeout, 125 on a launch hang, or 126 on a reported result.
+# capture_watch <log>: runs $CAPTURE_HOOK for each new "KRITZEL_CAPTURE <name>" line in <log>, until killed.
+capture_watch() {
+  local watched="$1" handled=" " name
+  while :; do
+    for name in $(grep -a -o -E 'KRITZEL_CAPTURE [A-Za-z0-9_-]+' "$watched" 2>/dev/null | cut -d ' ' -f 2 || true); do
+      case "$handled" in *" $name "*) continue ;; esac
+      handled="$handled$name "
+      echo "=== capture $name ($watched)" >> "$log_dir/captures.log"
+      bash -c "$CAPTURE_HOOK" capture "$SCREENSHOT_DIR/capture-$name.png" >> "$log_dir/captures.log" 2>&1 || true
+    done
+    sleep "${CAPTURE_POLL:-1}"
+  done
+}
+
 run_bounded() {
   local secs="$1" log="$2"
   shift 2
@@ -264,6 +282,12 @@ for file in "${files[@]}"; do
     echo "::group::flutter drive $file (attempt $attempt, log $log)"
     shots_before=$(count_shots)
     rc=0
+    capture_pid=""
+    if [ -n "${CAPTURE_HOOK:-}" ]; then
+      : > "$log"
+      capture_watch "$log" > /dev/null 2>&1 &
+      capture_pid=$!
+    fi
     if [ -n "$app_binary" ]; then
       run_bounded "$attempt_timeout" "$log" env KRITZEL_TEST_FILE="$name" \
         flutter drive -v --use-application-binary="$app_binary" --driver=test_driver/integration_test.dart \
@@ -271,6 +295,10 @@ for file in "${files[@]}"; do
     else
       run_bounded "$attempt_timeout" "$log" \
         flutter drive -v --driver=test_driver/integration_test.dart --target="$file" -d "$device" || rc=$?
+    fi
+    if [ -n "$capture_pid" ]; then
+      kill "$capture_pid" 2>/dev/null || true
+      wait "$capture_pid" 2>/dev/null || true
     fi
     cat "$log"
     echo "::endgroup::"

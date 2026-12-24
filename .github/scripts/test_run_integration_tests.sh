@@ -64,6 +64,12 @@ case "$name" in
     echo "[  +70 ms] All tests passed."
     exit 0 ;;
   hang_test) exec sleep 300 ;;
+  capture_test) # asks for a capture, waits for it, then passes
+    echo "[  +10 ms] I/flutter ( 4630): KRITZEL_CAPTURE stage-night"
+    sleep 3
+    shot
+    echo "[  +70 ms] All tests passed."
+    exit 0 ;;
   no_answer_once_test) # the driver's selection got no answer from the app, once
     if [ "$n" -eq 1 ]; then
       echo 'Could not select the integration test file "no_answer_once_test" (KRITZEL_TEST_FILE) in the app: TimeoutException: no answer to ext.kritzel.selectTestFile within 120s (no answer from the app)' >&2
@@ -120,7 +126,7 @@ run_case() {
     cd "$dir"
     export PATH="$work/bin:$PATH" FAKE_STATE="$dir/state" ATTEMPT_TIMEOUT=4 RESULT_GRACE=2 RESULT_POLL=1 \
       LAUNCH_POLL=1
-    unset DEVICE_RESET DEVICE_SETTLE LAUNCH_TIMEOUT SHARD TIME_BUDGET HANG_EVIDENCE LOG_DIR APP_BINARY TEST_ENTRY KRITZEL_TEST_FILE
+    unset CAPTURE_HOOK DEVICE_RESET DEVICE_SETTLE LAUNCH_TIMEOUT SHARD TIME_BUDGET HANG_EVIDENCE LOG_DIR APP_BINARY TEST_ENTRY KRITZEL_TEST_FILE
     for assignment in "$@"; do export "${assignment?}"; done
     "$BASH" "$runner" fake-device "$dir/shots" # the same bash as this test (3.2 on macOS)
   ) > "$dir/out.txt" 2>&1 || rc=$?
@@ -234,6 +240,14 @@ if [ "$(wc -l < "$work/settle/state/settles" | tr -d ' ')" != 1 ]; then fail "se
 run_case settle_fails 0 0 pass_test -- "DEVICE_SETTLE=echo no adb; exit 3"
 expect_line settle_fails '^device settle \(exit 3, [0-9]+s\): no adb$'
 expect_line settle_fails '^passed integration_test/pass_test\.dart'
+
+# A capture marker runs the hook once with the capture's file; without a hook nothing is captured.
+run_case capture 0 0 capture_test pass_test -- "CAPTURE_HOOK=printf cap > \"\$1\"; echo hooked >> \"\$FAKE_STATE/captures\""
+if [ "$(cat "$work/capture/shots/capture-stage-night.png" 2>/dev/null)" != cap ]; then fail "capture: no capture file"; fi
+if [ "$(wc -l < "$work/capture/state/captures" 2>/dev/null | tr -d ' ')" != 1 ]; then fail "capture: hook not run exactly once"; fi
+expect_line capture '^passed integration_test/capture_test\.dart'
+run_case capture_off 0 0 capture_test
+if [ -e "$work/capture_off/shots/capture-stage-night.png" ]; then fail "capture_off: captured without a hook"; fi
 
 run_case prebuilt_missing 2 0 pass_test -- "$reset" APP_BINARY=missing.apk
 if [ -e "$work/prebuilt_missing/state/pass_test.calls" ]; then fail "prebuilt_missing: flutter drive ran"; fi

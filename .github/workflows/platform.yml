@@ -364,6 +364,11 @@ jobs:
           # Before the first file: wait until the cold-booted emulator's start-up work has calmed down (at most 240 s;
           # plan ask-the-ai-again: cut_out_model_test missed the model's 30 s limit two minutes after the boot).
           DEVICE_SETTLE: .github/scripts/android_settle.sh "$EMULATOR_SERIAL"
+          # A test line "KRITZEL_CAPTURE <name>" captures the real screen (plan editor-scene-looks), with the engine's
+          # backend lines from logcat.
+          CAPTURE_HOOK: >-
+            adb -s "$EMULATOR_SERIAL" exec-out screencap -p > "$1";
+            { adb -s "$EMULATOR_SERIAL" logcat -d | grep -i -E "rendering backend|impeller" | tail -n 20; } > "$1.logcat.txt" || true
           SHARD: ${{ matrix.shard }}
           LOG_DIR: build/drive-logs/android-${{ matrix.slug }}
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
