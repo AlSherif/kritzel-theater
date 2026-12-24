@@ -508,3 +508,4 @@ how it works out") and Q3 the cap 0.20 USD.
 - T11 gates on the final state: format (966 files, 0 changed), analyze clean, full `flutter test` 4,205 passed, 26 skipped, 1 failed (the new passing-shadow test, read while it was being written; it and stories, theater, eval, tool and architecture pass on a rerun: 2,130 passed, 25 skipped), boundaries 0, SPDX 0, licenses ok, build_runner no change, OKF conformant. Intent: push `feat/shadows` and open the PR.
 - Intent: open the PR for `feat/shadows` (head d367e421).
 - PR opened: https://github.com/AlSherif/kritzel-theater/pull/198 (head d367e421).
+- CI on head d367e421 green: CI run 51617792502 (checks pass), Platform run 51617792331 (android-build, android-test phone 1–3/3 and tablet 1–3/3, platform pass; iOS skipped on PRs), CLA 51617792420 pass. Not merged (the coordinator merges); these notes commits stay local (no notes-only push on a green head).
