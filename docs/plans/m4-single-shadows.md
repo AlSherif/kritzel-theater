@@ -509,3 +509,4 @@ how it works out") and Q3 the cap 0.20 USD.
 - Intent: open the PR for `feat/shadows` (head d367e421).
 - PR opened: https://github.com/AlSherif/kritzel-theater/pull/198 (head d367e421).
 - CI on head d367e421 green: CI run 51617792502 (checks pass), Platform run 51617792331 (android-build, android-test phone 1–3/3 and tablet 1–3/3, platform pass; iOS skipped on PRs), CLA 51617792420 pass. Not merged (the coordinator merges); these notes commits stay local (no notes-only push on a green head).
+- Done: merged as PR #198 (merge commit e41f17d3) on 2026-12-24 by the coordinator; CI and Platform green at d367e421; 0.1498 of 0.20 USD spent. Not to be resumed.
