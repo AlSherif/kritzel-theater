@@ -79,7 +79,8 @@ const _lightingAutoDefine = String.fromEnvironment('LIGHTING_LAB_AUTO');
 const _looksDefine = String.fromEnvironment('STORY_PLAYER_LOOKS');
 const _looksAutoDefine = String.fromEnvironment('LOOKS_LAB_AUTO');
 
-/// Runs the lights' benchmark on the built stage at once (`1`; plan lights-and-toolkit).
+/// Runs the lights' benchmark on the built stage at once (`1`; plan lights-and-toolkit), or the
+/// effects of plan effects-round-2 there (`round2`).
 const _lightsBenchDefine = String.fromEnvironment('STORY_PLAYER_LIGHTS_BENCH');
 
 /// `bench-all` runs "Measure all" at once (plan tablet-effects).
@@ -169,7 +170,9 @@ class _StoryListState extends State<_StoryList> {
     } else if (_lightsBenchDefine.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(
           Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const LightsBench()))));
+              MaterialPageRoute<void>(
+                  builder: (_) =>
+                      LightsBench(round2: _lightsBenchDefine == 'round2')))));
     } else if (_labDefine.isNotEmpty || _autoDefine.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _openLab());
     } else if (_lightingDefine.isNotEmpty || _lightingAutoDefine.isNotEmpty) {
