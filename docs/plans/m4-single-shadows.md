@@ -1,14 +1,14 @@
 ---
 type: Plan
 title: "M4 · Single plan · Shadows"
-description: "The follow-up plan 'Shadows' to effects-round-2 (owner, 2026-12-23: 'a real shadow effect where figures create a shadow against a light source and shadow without a source as effect at will'; Q3 of plan A answered 'ok': figures cast shadows by default from placed lights). Every figure on stage casts one soft shadow on the ground away from the strongest placed light at it (the low sun of a sunrise or sunset, the moonlight, a beam, a light effect with a placed source, a drawn light that keeps a pool in the dark); none from scene or sky. New effect ids in the open vocabulary: shadow:cast (force one, also from a virtual source as a contact shadow), shadow:none, shadow:looming (a role's big silhouette on the backdrop, also of a role not yet on stage) and shadow:passing (a bird, wings, a cloud, a blob or a role's silhouette sweeping across). No format bump (the ids are open, ADR-0030); one script rule: a shadow effect may name a role off stage. A frame-time check on the tablet emulator against the current worst case, an integration test, and two small writer rounds up to 0.12 USD."
+description: "The follow-up plan 'Shadows' to effects-round-2 (owner, 2026-12-23: 'a real shadow effect where figures create a shadow against a light source and shadow without a source as effect at will'; Q3 of plan A answered 'ok': figures cast shadows by default from placed lights). Revision 2, approved by the owner 2026-12-24 with a two-level default: every figure on stage casts a real shadow on the ground away from the strongest real light at it (the low sun of a sunrise or sunset, the moonlight, a beam, a light effect with a placed source, a drawn lamp, candle, fire or window that keeps a pool in the dark), and a mild soft shadow under its feet when a sun is visible (a drawn sun, the corner sun, a sun light effect) or the weather is sunny; none by plain daylight without a visible sun or from indirect light. New effect ids in the open vocabulary: shadow:cast (force one, also from a virtual source as a contact shadow), shadow:none, shadow:looming (a role's big silhouette on the backdrop, also of a role not yet on stage) and shadow:passing (a bird, wings, a cloud, a blob or a role's silhouette sweeping across). No format bump (the ids are open, ADR-0030); one script rule: a shadow effect may name a role off stage. A frame-time check on the tablet emulator against the current worst case, a count and screenshots of how the default looks on the sample and test stories (to tune after the owner's device check), an integration test, and writer rounds up to 0.20 USD."
 tags: [plan, effects, shadows, lights, theater, stories, writer, eval, m4]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-24T18:00:00Z }
 contract_version: 3
 plan_id: shadows
 milestone: M4
 batch: "Single plan"
-revision: 1
+revision: 2
 mode: detailed
 baseline: ab433952
 ---
@@ -28,8 +28,15 @@ follows what writers put out; tested against AI and real stories, not only cuddl
 Mode **detailed**: a script validation rule changes, new stage components draw every frame (performance), new effect
 definitions reach the writer's menu, and ADR-0030 gets an amendment. No new module, part or module dependency, no data
 moving, **no story format bump** (Decision 2). **Size: M, at its upper end** (12 tasks: the geometry, two stage
-components, the moving shapes, the definitions, the writer, a bench, the checks, two small rounds and the docs; about
-half of plan A). **Budget: up to 0.12 USD** on the eval key (Decision 12).
+components, the moving shapes, the definitions, the writer, a count and screenshots, a bench, the checks, the rounds and
+the docs; about half of plan A). **Budget: up to 0.20 USD** on the eval key (Decision 12).
+
+**What revision 2 changes** (the owner's answers of 2026-12-24, below): drawn lamps, candles, fires and windows that
+pool in the dark cast real shadows (Q1); a two-level default replaces "none by daylight": a visible sun or sunny
+weather gives mild shadows under the feet, a real or directed light gives real shadows (Q2, Outcome 1, Decision 1,
+"Behaviour that binds"); T6 also counts how the default would show on the sample and test stories and takes
+screenshots, to tune after the owner's device check; T7 gains a sunny worst case; the cap is 0.20 USD with bigger
+rounds and an optional third one (Q3, Decision 12, T9).
 
 **Milestone M4, single plan** (CLAUDE.md "Plan names"): it finishes M4's lighting and effects work and runs before the
 M5 batch "Easy AI access & content safety".
@@ -38,15 +45,26 @@ M5 batch "Easy AI access & content safety".
 `../kritzel-theater-next`, branch `feat/shadows` from `origin/main`.
 
 ## Outcome and scope
-1. **Cast shadows by default.** Every figure on stage casts one soft shadow on the ground, away from the strongest
-   placed light at it, whenever one shines: the low sun of a sunrise or sunset (`lowSunAt`, a drawn sun first), the
-   moonlight of a moonlit night (the drawn or corner moon), a beam (a light step, a light effect with `shape:beam`), a
-   light effect with a placed source (a drawn light source, a role, a figure, a point), and a drawn light (a plate
-   light, a light layer, a canvas item or a glowing cast figure) that keeps a pool in the dark (night, moonlit night,
-   `darkRoom`; `keepsPool`) (Q1). None from `scene` or `sky`, none by plain daylight (Q2). The shadow is the figure's
-   silhouette, darkened, blurred, squashed onto the ground at the foot line and sheared away from the light: longer
-   the lower and nearer the light, fainter the farther a point light is. It lies inside the grade, so the night darkens
-   it with the stage.
+1. **Cast shadows by default, on two levels** (Q1, Q2; one shadow per figure, the real one winning):
+   - **Real shadows** from a real light that lights the scene, especially a directed one: the low sun of a sunrise or
+     sunset (`lowSunAt`, a drawn sun first), the moonlight of a moonlit night (the drawn or corner moon), a beam (a
+     light step, a light effect with `shape:beam`), a light effect with a placed source (a drawn light source, a role,
+     a figure, a point), and a drawn lamp, candle, fire or window (a plate light, a light layer, a canvas item or a
+     glowing cast figure) that keeps a pool in the dark (night, moonlit night, `darkRoom`; `keepsPool`). The shadow is
+     the figure's silhouette, darkened, blurred, squashed onto the ground at the foot line and sheared away from the
+     light: longer the lower and nearer the light, fainter the farther a point light is.
+   - **Mild shadows** when a sun is visible or the weather is very sunny: a soft, short shadow under the feet, as
+     `shadow:cast` gives without a placed light, nudged away from the sun when the sun's place is known. "Visible sun",
+     from what the stage already knows: a drawn sun shown on stage (a plate light, light layer, canvas item or cast
+     figure whose light word is `sun`, `lightsource:sun` in the tags, while the time shows it, `skyBodyShown`), the
+     corner sun shown (`CornerSky` with a sun: by day, no drawn sun, weather `sunGlow` ≥ 0.5), or a `light:sun` effect
+     playing from `scene` or `sky`; "very sunny": the weather look `sunny` by day (`time:day`, `morning`, or a scene
+     without a time). Sunrise and sunset suns cast real shadows instead.
+   - **None** by plain daylight without a visible sun (a cloudy, foggy, rainy, snowy or stormy day hides the corner
+     sun) and from indirect light (`scene`, `sky`).
+   Shadows lie inside the grade, so the night darkens them with the stage. Because the corner sun shows in most clear
+   day scenes, mild shadows will be common by day; T6 counts how common, and the owner decides after the device check
+   whether the corner sun keeps counting ("Let's try that and see how it works out").
 2. **Shadows the writer asks for** (ids in the open vocabulary, ADR-0030):
    - `shadow:cast`: forces cast shadows on its target (or every figure) from its `source` (`lightsource:<word>`, a role,
      a point) whatever the time; from `scene`, `sky` or no source a soft contact shadow under the feet. Settings
@@ -71,7 +89,7 @@ M5 batch "Easy AI access & content safety".
 backdrop items (canvas items); shadows falling on other figures or bending up a wall; a stage setting to turn shadows
 off; a family's drawn figure standing in for a passing shape (plan B's `effect:` tags; the shape names are its hook,
 Decision 10); the AI scan finding where light comes from; the sample pack's missing light findings (its own `TASKS.md`
-follow-up); daylight contact shadows (unless Q2 says otherwise); a new step kind or a story format version.
+follow-up); a new step kind or a story format version.
 
 ## Repository and architecture
 **Evidence at the baseline (`ab433952`):**
@@ -144,9 +162,10 @@ flowchart LR
 **Binding model:**
 ```dart
 // theater/effects/domain/cast_shadow.dart (pure Dart, stage units 1600 × 900, y down)
-enum CastLightKind { point, lowSun, moon, beam }
+enum CastLightKind { point, lowSun, moon, beam, sun /*a visible sun or sunny weather: the mild level*/ }
 typedef CastLight = ({CastLightKind kind, double x, double y, double strength /*0..1*/,
     double? reach /*point and beam: how far it lights; null: the whole stage*/, String? owner /*role or source key*/});
+// A `sun` light has x and y when its place is known (a drawn or corner sun), else NaN (sunny weather alone).
 typedef ShadowCaster = ({String role, double footX, double footY, double width, double height, double lift,
     CasterView view /*side, front, top*/, bool castsNone /*a sky body, a light's own figure*/});
 enum ShadowMode { auto, forced, none }
@@ -166,13 +185,20 @@ static bool isBurstEffect(EffectId e) => … || e.startsWith(EffectIds.shadowPas
 ```
 
 **Behaviour that binds:**
-- *Which lights cast (Q1, Q2):* the time's light (low sun at sunrise or sunset, `lowSun`; moon in a moonlit night when
-  a moon shows, `moon`; `reach` null, strength from the time's light × weather glow); a beam (`beam`, from its origin,
-  the figures inside its lit ellipse); a light effect with a placed source (`point`, from the source's centre, `reach`
-  from its pool or glow radius × 2.5); a drawn light keeping a pool in the dark (`point`, from its box centre, `reach`
-  its pool radius × 2.5). Not: `scene`, `sky`, daylight, glows by day, a light that is fading out.
-- *Per figure:* one shadow, from the light with the highest strength × falloff at its feet (point and beam: falloff
-  `1 − d / reach`, clamped 0..1; time lights: 1); below an effective 0.15 none. The figure that is the light's owner
+- *Which lights cast real shadows (Q1, Q2):* the time's light (low sun at sunrise or sunset, `lowSun`; moon in a
+  moonlit night when a moon shows, `moon`; `reach` null, strength from the time's light × weather glow); a beam
+  (`beam`, from its origin, the figures inside its lit ellipse); a light effect with a placed source (`point`, from the
+  source's centre, `reach` from its pool or glow radius × 2.5); a drawn lamp, candle, fire or window keeping a pool in
+  the dark (`point`, from its box centre, `reach` its pool radius × 2.5). Not: `scene`, `sky`, glows by day, a light
+  that is fading out.
+- *The mild level (Q2):* one `sun` light when a sun is visible (Outcome 1: a drawn sun shown, the corner sun shown, a
+  `light:sun` effect from `scene` or `sky`; strength 0.6, its place when known) or the weather is `sunny` by day
+  (strength 0.8, no place). It gives every figure a contact shadow (squash 0.15, alpha 0.25 × strength, blur 4 % of
+  the figure's height, shifted 10 % of its width away from the sun's x when known); a real shadow at the figure wins.
+  The signals and numbers are constants in `cast_shadow.dart`, so the owner's device check can tune them in one place.
+- *Per figure:* one shadow: the real one from the light with the highest strength × falloff at its feet (point and beam: falloff
+  `1 − d / reach`, clamped 0..1; time lights: 1); below an effective 0.15 the mild one if a `sun` light is there, else
+  none. The figure that is the light's owner
   (the role carrying the candle, the glowing cast figure) and sky-body figures (`sun`, `moon`, `star`) cast none.
 - *Geometry:* anchored at the foot point; `shear` = (footX − lightX) / max(60, footY − lightY), clamped ±2.5 (a light
   below the feet: ±2.5 by side); `squash` 0.35 normal, 0.2 short, 0.55 long, × 1.4 for a low sun (clamped 0.6);
@@ -205,7 +231,7 @@ static bool isBurstEffect(EffectId e) => … || e.startsWith(EffectIds.shadowPas
 ## Decisions
 | # | Decision | Choice | Why / alternative rejected | Source |
 | --- | --- | --- | --- | --- |
-| 1 | Cast shadows by default | From placed lights only; none from `scene`/`sky`/daylight; `shadow:cast`/`shadow:none` override | Plan A Q3, answered "ok" | owner |
+| 1 | Cast shadows by default | Two levels: real shadows from real and directed lights (drawn lamps that pool in the dark included), mild shadows under the feet when a sun is visible or the weather is sunny; none by plain daylight without a visible sun or from `scene`/`sky`; `shadow:cast`/`shadow:none` override | Plan A Q3 "ok"; this plan's Q1 "yes" and Q2 (2026-12-24): "when a sun is visible, mild shadows under the feet … When there is an actual lightsource that lights the scene or especially directed light, then we should have real shadows. Let's try that and see how it works out." The visible-sun signals are what the stage already draws (drawn sun, corner sun, sun light effect) plus the weather `sunny` | owner |
 | 2 | Stored form | No format bump: the four ids are open v6 effect ids with settings; old stories play with shadows where their lights are placed; an older build plays an unknown `shadow:*` id as `shadow:area` (ADR-0026) | ADR-0030 made ids open for exactly this. A v7 would add a migration for nothing | ADR-0030 |
 | 3 | One rule, pure | `castShadowOf` and `loomingOf` in `theater/effects/domain/cast_shadow.dart`; `StageShadows` only gathers inputs and draws | Testable without Flame; the stage's default is not written into stories (the mapper never adds a `shadow:cast` for a light) | isaqb S2 |
 | 4 | Off-stage shadows | `StageEffectStep.mayTargetOffStage`: an effect of the category `shadow` may name a cast role that is not on stage (unknown roles stay an error); the theater's player asks the same predicate | The monster's shadow before the monster is the not-cuddly case writers asked for; one predicate in the script, read by validation and the stage (no definition flag that could drift). No released build reads v6 yet (no beta, no `.story` export), so the looser rule breaks no reader | isaqb S1, S5 |
@@ -216,7 +242,7 @@ static bool isBurstEffect(EffectId e) => … || e.startsWith(EffectIds.shadowPas
 | 9 | Performance gate | Each new bench case's raster p90 within the same run's existing worst case (reference 18.3 ms) + 0.5 ms; otherwise the fallback (T7) | The constraint the coordinator set; the emulator's frame sync makes smaller differences noise | owner, repo |
 | 10 | Passing shapes and plan B | Shapes are named (`bird`, `wings`, `cloud`, `blob`) and drawn by code now; plan B's `effect:`-tagged family figures can stand in by the same names later | The owner's direction: effects with sprites modifiable through tagged figures; nothing of plan B built here | owner |
 | 11 | ADR | An amendment "Shadows" to ADR-0030 (cast shadows are a stage default derived from placed lights, not script steps; the category-level off-stage rule; the shadow renderers), not a new ADR | It extends ADR-0030's id design; no new structure or technology | isaqb S9 |
-| 12 | Rounds | Two rounds on job set JS12 (12 shadow jobs, 8 on the local real set, 4 on made-up drawings, 6 not cuddly), both story models (Muse Ember 1.1 low, Haiku 5.5 low), arm `app`: round S1 (24 stories, ≤ 0.05 USD), one adjustment, round S2 (24 stories, ≤ 0.05 USD), reserve 0.02 for repairs = **0.12 USD** (about 0.15 with tax); text only, `provider.data_collection: "deny"`; plus a 0-USD count over plan A's local round-3/4 scripts | The owner: everything checked against AI and real stories; plan A's rounds cost about 0.12 USD for 60 stories, so 24 stories cost about 0.05 | owner, coordinator |
+| 12 | Rounds | Job set JS16 (16 jobs, 10 on the local real set, 6 on made-up drawings, 8 not cuddly), both story models (Muse Ember 1.1 low, Haiku 5.5 low), arm `app`: round S1 (32 stories, ≤ 0.07 USD), one adjustment, round S2 (32 stories, ≤ 0.07 USD), and only if S2 misses a threshold one more adjustment and round S3 on the jobs it missed (≤ 0.04 USD), reserve 0.02 for repairs = **0.20 USD** (about 0.25 with tax); text only, `provider.data_collection: "deny"`; plus the 0-USD counts of T6 | The owner: everything checked against AI and real stories; Q3 (2026-12-24): "that's ok, you can go to 0.20$". The extra buys four sunny and directed-light jobs (the two levels need the writer to give a sun, sunny weather or a placed light) and a third round where it is needed. Plan A's rounds cost about 0.002 USD a story | owner |
 
 ## Tasks
 Each task ends with a commit on the branch and an execution-notes line (CLAUDE.md "stays resumable"). The paid task
@@ -237,8 +263,9 @@ shows no raw answer.
   exported through the effects model entry the stage uses (`effects_model.dart` / `effects.dart`, with `show`).
 - Paths: that file, the effects barrels, `test/features/theater/effects/cast_shadow_test.dart`.
 - Check: `flutter test test/features/theater/effects`; tests: a lamp left of a figure shears its shadow right and a lamp
-  right of it left; a nearer lamp wins over a farther stronger one by the falloff; the candle's own role casts none; a
-  low sun gives a longer shadow than a point light above; daylight with only `scene` gives none, forced from `sky` a
+  right of it left; a visible sun gives a mild contact shadow nudged away from it, sunny weather alone one straight
+  under the feet, a cloudy day without a sun none; a real light at the figure wins over the mild level; a nearer lamp wins over a farther stronger one by the falloff; the candle's own role casts none; a
+  low sun gives a longer shadow than a point light above; daylight with only `scene` and no sun gives none, forced from `sky` a
   contact shadow; `none` beats auto; a lifted figure's shadow fades; a top view gets an offset only; no light → null.
 
 ### T2 — Script and writer rules
@@ -274,15 +301,18 @@ shows no raw answer.
   `ShadowCaster` from its bounds, lift, orientation and light words, `castShadowOf` over `StageLighting.castLights()`,
   then the drawing; `force(target?, source?, length, edge)`, `suppress(target?)`, `endScene()`; `StageLighting` builds
   and holds `shadows`, gathers `castLights()` (read-only getters on `StageLights` for the time light's origin and the
-  pooled sources, on `LightingSteps` for beams and light effects with a placed source; the light effect records its
-  source's centre where `StageEffectPlayer._light` plays it) and forwards the scene's begin; `StageEffectPlayer`
+  pooled sources, the drawn sun shown and the corner sun, on `LightingSteps` for beams and light effects with a placed source; the light effect records its
+  source's centre where `StageEffectPlayer._light` plays it, and a `light:sun` from `scene` or `sky`; the weather
+  `sunny` from `SceneLookLayer`'s look) and forwards the scene's begin; `StageEffectPlayer`
   plays `castShadow` parts on `lighting.shadows` and lets a shadow step with an off-stage target through
   (`mayTargetOffStage`); `TheaterGame` mounts `shadows` in the grade between the back effects and the figures and
   exposes `shadows` for tests (stay under 1,250 lines).
 - Paths: those files, `lib/features/theater/stage/presentation/{stage_lighting,stage_lights,lighting_steps,stage_effect_player,theater_game}.dart`,
   `test/features/theater/stage/stage_shadows_test.dart`, `effect_player_test.dart`.
 - Check: `flutter test test/features/theater`; tests: a sunset scene gives each figure a shadow away from the low sun; a
-  dark room with a light effect from a point gives the near figure a shadow and the far one none; daylight gives none;
+  dark room with a light effect from a point gives the near figure a shadow and the far one none; a dark room with a
+  drawn lamp gives the figure near it a real shadow; a clear day with the corner sun gives mild shadows, a sunny day
+  too, a cloudy day without a drawn sun none;
   `shadow:none` on one role removes only its shadow, an end brings it back; `shadow:cast` from `sky` gives contact
   shadows by day; a figure's transformation re-bakes its silhouette once and the old image is disposed once; removing
   the layer twice disposes nothing twice; screenshots at phone and tablet sizes in the execution notes for the tuning.
@@ -297,20 +327,31 @@ shows no raw answer.
   figure's silhouette and ends with an `end`; a third looming ends the oldest; a passing bird crosses from the left in
   2.5 s and is gone; under reduced motion nothing moves; an unknown shape plays as a blob and is kept.
 
-### T6 — The writer's words, measured for free
-- Behaviour: `test/eval/shadow_casting_inventory.dart` (dry-run test on a made-up fixture) decodes plan A's round-3 and
-  round-4 scripts from `../kritzel-theater-evaldata/effects-round-2/` (skips when absent) and counts, per model: scenes
-  with a placed light by kind (low sun, moon, beam, light effect with a placed source, a dark scene where drawn lights
-  could pool: counted apart, the drawings' lights are not in the scripts), shadow ids written, shadow stage wishes.
-  JSON to `build/shadow_inventory/`; counts only to `docs/evaluations/effect-words.md` ("Shadows").
-- Check: the dry run passes; `git status` shows no raw answer.
+### T6 — How the default shows, measured for free ("Let's try that and see how it works out")
+- Behaviour: `test/eval/shadow_casting_inventory.dart` (dry-run test on a made-up fixture) reads three sets and counts,
+  per scene, which level the default gives (real, mild, none) and by which signal (low sun, moon, beam, light effect
+  with a placed source, drawn lamp in the dark; drawn sun, corner sun alone, sun light effect, sunny weather), using
+  T1's rule with the scene's look and the drawings' light findings where the set has them: (1) the sample pack 2
+  stories and (2) the test stories (`test/fixtures/test_stories/`, committed, made-up drawings), (3) plan A's round-3
+  and round-4 scripts from `../kritzel-theater-evaldata/effects-round-2/` (skips when absent; the drawings' lights are
+  not in the scripts, so drawn lamps and drawn suns count apart as "if the drawing has one"); also the shadow ids and
+  shadow stage wishes written. JSON to `build/shadow_inventory/`; counts only to `docs/evaluations/effect-words.md`
+  ("Shadows"). Then screenshots on the local Android emulators (phone and tablet) of four sample-pack scenes, one per
+  level and signal (a clear day with the corner sun, a sunny day, a sunset, a night or dark room with a light), and of
+  two scenes of the owner's local demo pack (`samples/demo_pack/`, real drawings) through the developer player; all
+  screenshots stay out of the repository (sample pack ones in `build/shadow_looks/`, real ones in
+  `../kritzel-theater-evaldata/shadows/looks/`), and the PR lists them for the owner. Each tuning change of T1's
+  numbers from the screenshots is an execution-notes line; the corner sun's weight is a question for after the owner's
+  device check, not changed here.
+- Check: the dry run passes; the counts are in the evaluation page; `git status` shows no raw answer and no screenshot.
 
 ### T7 — Frame time
 - Behaviour: `LightsBench` gains a shadows round (`--dart-define=STORY_PLAYER_LIGHTS_BENCH=shadows`, log
   `SHADOWS_BENCH`, in "Measure all"): (1) a dark room with a light effect from a point and four figures casting; (2) a
   sunset with four figures walking; (3) a moonlit night with four figures and a moon beam; (4) a looming shadow of an
   off-stage role, a passing bird and three shadow areas; (5) worst: a dark room, a storm with hail, a candle light, six
-  figures casting, a looming and a passing shadow, sparkles. Measured on the Android tablet emulator (Pixel Tablet AVD,
+  figures casting, a looming and a passing shadow, sparkles; (6) worst sunny: a sunny day with a drawn sun, six figures with mild shadows, a beam on one of them
+  (a real shadow) and a passing bird. Measured on the Android tablet emulator (Pixel Tablet AVD,
   read-only boot, debug, as plan A's T9), with the existing worst case (the lights' worst) in the same run.
 - Paths: `tool/story_player/**`, its tests, `docs/evaluations/effects.md` ("Shadows on the stage").
 - Check: every case's raster p90 within the same run's worst case + 0.5 ms (Decision 9); numbers in the execution notes
@@ -320,7 +361,8 @@ shows no raw answer.
 
 ### T8 — User-facing checks
 - Behaviour: `integration_test/shadows_test.dart` on the sample pack (offline, as `effects_round_2_test.dart`): a
-  code-built v6 show on the kitchen story's cast and stage with three scenes: a dark room with a light effect from a
+  code-built v6 show on the kitchen story's cast and stage with four scenes: a clear day with the corner sun (mild
+  shadows under every figure); a dark room with a light effect from a
   point and two roles casting, then `shadow:none` on one; a sunset walk with long shadows and a bird passing; a moonlit
   night with the cat's looming shadow before it enters, then the cat entering; checkpoints with `pauseWhen` on
   `TheaterGame.shadows` (which roles cast, from which side, the looming and passing shapes present and gone); played in
@@ -330,26 +372,30 @@ shows no raw answer.
 - Check: the widget test passes; the integration file passes on the local Android emulators (Pixel 7 and Pixel
   Tablet); CI's Android jobs on the PR. No native or shader change, so iOS runs in the nightly job.
 
-### T9 — Shadow rounds (paid, at most 0.12 USD)
-- Behaviour: job set JS12 in `effect_structure_eval.dart` (labels: the shadow kind asked, `looming` / `passing` /
+### T9 — Shadow rounds (paid, at most 0.20 USD)
+- Behaviour: job set JS16 in `effect_structure_eval.dart` (labels: the shadow kind asked, `looming` / `passing` /
   `cast` / `none` / `area` / not asked, an off-stage looming role, the passing shape, the placed light a cast shadow
   needs): a monster's shadow on the wall before it comes in, a thief's shadow passing the window at night, a ghost's
   shadow, a vampire without a shadow, a candle in a cellar with two figures, a dark corner (not cuddly); a shadow play
   with hands, a bird's shadow over a picnic, a sunset walk with long shadows, a moonlit dance, a cloud's shadow over the
-  meadow, and one control job without any shadow wish; 8 on the local real set (`KRITZEL_PHOTOS_DIR`), 4 on made-up
-  photos. Dry run first (0 USD).
-  - **Round S1** (≤ 0.05 USD): 24 stories. Scores per model: well-formed, exact or trimmed, shadow kind right, the
-    looming role off stage where asked, the passing shape, a placed light present where cast shadows were asked,
+  meadow, and one control job without any shadow wish; plus four for the two levels: a sunny beach day and a hot
+  desert noon (the writer should give a sun, sunny weather or a `light:sun`), a torch beam in a cave and a flashlight
+  after the lights go out (a beam or a light with a placed source); 10 on the local real set (`KRITZEL_PHOTOS_DIR`),
+  6 on made-up photos (JS16). Dry run first (0 USD).
+  - **Round S1** (≤ 0.07 USD): 32 stories. Scores per model: well-formed, exact or trimmed, shadow kind right, the
+    looming role off stage where asked, the passing shape, a placed light present where cast shadows were asked, a
+    visible sun or sunny weather where a sunny scene was asked,
     shadow stage wishes, shadow ids where none was asked, valid after repair, unread tails; the request size.
-  - **Round S2** (≤ 0.05 USD): one adjustment by S1's misses (instructions, aliases, details or menu wording; each change
-    an execution-notes line, tests follow), then JS12 again.
+  - **Round S2** (≤ 0.07 USD): one adjustment by S1's misses (instructions, aliases, details or menu wording; each change
+    an execution-notes line, tests follow), then JS16 again.
+  - **Round S3** (≤ 0.04 USD, only if S2 misses a threshold): one more adjustment, then only the jobs behind the miss.
   - Thresholds (round S2): well-formed ≥ 95 %, exact or trimmed ≥ 85 %, shadow kind right ≥ 75 %, a placed light where
-    cast shadows were asked ≥ 75 %, shadow stage wishes ≤ 1 per model, shadow ids where none was asked ≤ 1 per model,
-    valid after repair ≥ 98 %. A miss is listed in the PR and in `TASKS.md` with its numbers (no third round).
+    cast shadows were asked ≥ 75 %, a visible sun or sunny weather where a sunny scene was asked ≥ 75 %, shadow stage wishes ≤ 1 per model, shadow ids where none was asked ≤ 1 per model,
+    valid after repair ≥ 98 %. A miss after the last round is listed in the PR and in `TASKS.md` with its numbers.
   - Raw answers only in `../kritzel-theater-evaldata/shadows/round-<n>/`; counts to `docs/evaluations/effect-words.md`
     ("Shadow rounds"); never a story sentence, title or figure name; real photos by place (`real:1` …).
 - Check: spend and privacy lines in the execution notes; `git status` shows no raw answer.
-- Stop if: a round would pass its cap plus the unspent caps before it, or the total would pass 0.12 USD.
+- Stop if: a round would pass its cap plus the unspent caps before it, or the total would pass 0.20 USD.
 
 ### T10 — Documentation
 - Behaviour: ADR-0030 amendment "Shadows" (Decision 11) and the ADR index; `docs/modules/theater.md` ("Lights": a
@@ -376,24 +422,26 @@ shows no raw answer.
   `python3 scripts/check_boundaries.py`, `python3 scripts/check_spdx.py`, `scripts/check_licenses.sh`, the OKF validator
   (`/Users/patric.sherif/private/development/kritzel-theater/.venv/bin/python
   /Users/patric.sherif/private/development/kritzel-theater/.claude/skills/validate/scripts/okf_validate.py docs`).
-- Acceptance → checks: shadows from placed lights only (T1, T4 tests); direction and length (T1); `shadow:cast`/`none`
+- Acceptance → checks: real shadows from real lights, mild ones by a visible sun or sunny weather, none otherwise (T1,
+  T4 tests; T6 counts and screenshots); direction and length (T1); `shadow:cast`/`none`
   (T4); looming off stage and passing (T2, T5); definitions and aliases (T3); writers use the ids (T9 thresholds);
   frame time (T7); the user-facing flow at phone and tablet sizes (T8); old stories still play (the full `flutter
   test`, the test stories' test).
 - Deferred, the owner's real-device checks (listed as pending in the PR): on the iPad and an Android phone with a
   developer build (`python3 scripts/dev_build.py run`): the effects lab's shadow chips and "Measure all" with the
   shadows bench (numbers into `docs/evaluations/effects.md`); the T8 show (shadows in the dark room point the right
-  way, long at sunset, the cat's looming shadow, the bird); a few test stories with sunsets and nights (Settings →
+  way, long at sunset, the cat's looming shadow, the bird); mild shadows on a clear and a sunny day (whether the
+  corner sun should keep counting, T6's counts beside it); a few test stories with sunsets and nights (Settings →
   Developer → "Load test stories"); whether shadows look right while figures hop, float and walk; smoothness.
 
 ## Authority
 Repository edits to the paths in the tasks, adjacent tests and generated files; the local checks above; reading the
 owner's `samples/real-set/` and `../kritzel-theater-evaldata/effects-round-2/` read-only; raw output to
 `../kritzel-theater-evaldata/shadows/` and `build/`. Agreed extensions (with the owner's approval of this revision):
-OpenRouter calls with the eval key in T9 only, text only, `data_collection: deny`, at most 0.12 USD in total and each
+OpenRouter calls with the eval key in T9 only, text only, `data_collection: deny`, at most 0.20 USD in total and each
 round within its cap; git branch, commits, push, one PR and its merge as CLAUDE.md's single-plan pipeline and the
 launch message say. No new dependency, no repository setting, nothing from `samples/` or the evaldata folder committed.
-Blocking questions: none (the open questions below have defaults).
+Blocking questions: none (the owner answered all three on 2026-12-24).
 
 ## Architecture check
 `isaqb-software-architect` in planning mode on revision 1 (2026-12-24, nothing written): no new module, part or module
@@ -415,16 +463,28 @@ in:
 - **S8 (low)** passing shapes as names keep plan B's door open without building it (Decision 10).
 - **S9 (low)** an amendment to ADR-0030, not a new ADR: no new structure or technology (Decision 11).
 
-## Open questions for the owner (defaults apply unless answered)
-1. **Drawn lamps in the dark:** do drawn lamps, candles, fires and windows that glow and light a pool at night or in a
-   dark room also cast shadows by default (recommended: yes; a lamp in a dark room is the clearest case of "figures
-   create a shadow against a light source", and your Q3 answer listed placed lights), or only light effects, beams, the
-   low sun and the moonlight?
-2. **Daylight:** no shadows by plain daylight, as Q3 said ("none from scene") (recommended: it keeps today's day scenes
-   as they look, and `shadow:cast` gives contact shadows when a story asks), or a soft contact shadow under every
-   figure by day too (grounds the figures on the plate, but changes the look of every existing day scene)?
-3. **AI cap:** two small writer rounds on shadow prompts, **0.12 USD** in total (about 0.15 with tax) — ok?
+## The owner's answers (2026-12-24, verbatim; binding)
+On revision 1's three questions (1 drawn lamps in the dark, 2 daylight, 3 the AI cap):
+> 1. yes
+> 2. When we have a sun that actually produces light or a direct light source we should have shadows. also potentially
+> in very sunny weather etc. I think when a sun is visible, mild shadows under the feet , like shadows:cast sound slike,
+> is good. When there is an actuall lightsource that lights the scene or especially directed light, then we should
+> have real shadows. Let's try that and see how it works out.
+> 3. that's ok, you can go to 0.20$ .
+> Go ahead
+
+Applied in revision 2: Q1 in Outcome 1 and "Behaviour that binds" (drawn lamps, candles, fires and windows that pool in
+the dark cast real shadows); Q2 as the two levels (Outcome 1, Decision 1, the mild level in "Behaviour that binds", T1,
+T4, T6's counts and screenshots, T7's sunny worst case, T8's clear-day scene, the deferred device check); Q3 as
+Decision 12 and T9 (cap 0.20 USD, JS16, an optional round S3). No open questions remain.
 
 ## Review
 Revision 1 — self-review done (stranger test: paths checked against `ab433952`, the diagram against the tasks);
-checked with `isaqb-software-architect` in planning mode (S1–S9 folded in); submitted for the owner's approval.
+checked with `isaqb-software-architect` in planning mode (S1–S9 folded in); submitted for the owner's approval
+(PR #197).
+Revision 2 (2026-12-24) — the owner's answers applied (above); no structural change (the mild level is part of the same
+pure rule in `effects/domain/cast_shadow.dart` and reads only what `StageLights` and the scene look already know), so
+S1–S9 stand; self-review done.
+Approved by the owner on 2026-12-24 ("Go ahead"), with Q1 "yes", Q2 the two-level default (mild shadows under the feet
+when a sun is visible or the weather is very sunny, real shadows from a real or directed light; "Let's try that and see
+how it works out") and Q3 the cap 0.20 USD.
