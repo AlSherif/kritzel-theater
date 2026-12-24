@@ -117,11 +117,19 @@ class LightGlow extends PositionComponent with Fading {
     }
   }
 
+  bool _maskReleased = false;
+
   @override
   void onRemove() {
+    // Safe to run twice: Flame may remove a glow that is fading out itself and, in the same
+    // frame, with its parent (seen on a slow emulator at a scene change).
     _crayon?.dispose();
+    _crayon = null;
     _disposeSoft();
-    if (ownsMask) mask?.dispose();
+    if (ownsMask && !_maskReleased) {
+      _maskReleased = true;
+      mask?.dispose();
+    }
     super.onRemove();
   }
 
