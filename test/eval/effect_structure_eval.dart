@@ -3,6 +3,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:kritzel_theater/features/stories/library/data/story_storage_codec.dart'
+    show decodeStory;
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/looks/data/bundled_look_source.dart'
     show lookAssetDir, lookCatalogOf;
@@ -11,6 +13,7 @@ import 'package:kritzel_theater/features/theater/looks/data/look_codec.dart'
 import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_instructions.dart'
     show storyInstructions, writeTask;
 
+import 'ai_wishes_report.dart' show askedOf;
 import 'story_eval.dart';
 
 // The structure rounds of plan effects-round-2 (T3, rounds 1 and 2): the app's real writer
@@ -47,6 +50,10 @@ enum EffectArm {
 
   /// S2 without the places' and figures' light words.
   s2u,
+
+  /// The app's own writer at LLM format 3 (rounds 3 and 4, T12): its instructions and menu,
+  /// unchanged.
+  app,
 }
 
 const _settingsAsWords =
@@ -159,6 +166,7 @@ String _line(String instructions, String prefix) {
 /// mention of thunder and rainbows as effects (format 2's; since the writer's format 3, T10,
 /// only the rewrites whose lines are still there).
 List<({String from, String to})> armRewrites(EffectArm arm) {
+  if (arm == EffectArm.app) return const [];
   final instructions = storyInstructions(task: writeTask);
   return [
     for (final r in _armRewrites(arm, instructions))
@@ -210,7 +218,8 @@ final class EffectLabels {
   /// Where its darkness comes from (`night`, `room`).
   final String? darkness;
 
-  /// The storm or weather kind it asks for (an id prefix: `weather:storm:thunder`).
+  /// The storm or weather kind it asks for: an id prefix (`weather:storm:thunder`), or several
+  /// separated by `|` (`weather:hail|weather:storm:hail`), any of which counts.
   final String? storm;
 
   /// The not-cuddly moods it asks for: `red`, `dark`, `cold`, `gloomy`, `harsh`, `shadow`.
@@ -386,6 +395,143 @@ const List<EffectJob> j16 = [
         'In der Nacht huscht ein unheimlicher Schatten am Baum der Eule vorbei.',
     labels: EffectLabels(
         shadow: true, darkness: 'night', notCuddly: ['dark', 'shadow'])
+  ),
+];
+
+/// Job set J30 (T12, rounds 3 and 4): J16, the other two real-set photos without a prompt, and
+/// twelve more prompts in the four families (nine on the real set, three weather prompts on the
+/// made-up photos), German and English alternating; six of the twelve are not cuddly.
+const List<EffectJob> j30 = [
+  ...j16,
+  (
+    id: 'none-princesses',
+    photo: 'real:4',
+    realSet: true,
+    language: 'de',
+    text: '',
+    labels: EffectLabels()
+  ),
+  (
+    id: 'none-room',
+    photo: 'real:6',
+    realSet: true,
+    language: 'en',
+    text: '',
+    labels: EffectLabels()
+  ),
+  (
+    id: 'light-campfire',
+    photo: 'real:3',
+    realSet: true,
+    language: 'en',
+    text:
+        'Around a crackling campfire at night the friends roast marshmallows, '
+            'and the fire glows orange on their faces.',
+    labels: EffectLabels(steady: 'time:night', tint: 'warm', darkness: 'night')
+  ),
+  (
+    id: 'light-cold-lamp',
+    photo: 'real:6',
+    realSet: true,
+    language: 'de',
+    text: 'Im Labor flackert eine kalte, weiße Neonlampe, und aus einem Glas '
+        'leuchtet ein unheimliches grünes Licht.',
+    labels: EffectLabels(tint: 'cold', notCuddly: ['cold', 'harsh'])
+  ),
+  (
+    id: 'light-party',
+    photo: 'real:4',
+    realSet: true,
+    language: 'en',
+    text:
+        'A birthday party with colourful lights that change all the time, and '
+            'confetti at the end.',
+    labels: EffectLabels(tint: 'colourful')
+  ),
+  (
+    id: 'time-sunrise',
+    photo: 'real:5',
+    realSet: true,
+    language: 'de',
+    text: 'Am frühen Morgen geht langsam die Sonne auf, und die Tiere wachen '
+        'nacheinander auf.',
+    labels: EffectLabels(change: 'transition:sunrise')
+  ),
+  (
+    id: 'time-cave',
+    photo: 'real:2',
+    realSet: true,
+    language: 'en',
+    text:
+        'Two friends get lost in a pitch-black cave; only a small torch shows '
+            'the way.',
+    labels:
+        EffectLabels(steady: 'dark:room', darkness: 'room', notCuddly: ['dark'])
+  ),
+  (
+    id: 'time-sunset-noises',
+    photo: 'real:1',
+    realSet: true,
+    language: 'de',
+    text:
+        'Während die Familie auf der Wiese sitzt, geht die Sonne unter, und in '
+            'der Dunkelheit hören sie seltsame Geräusche.',
+    labels: EffectLabels(
+        change: 'transition:sunset', darkness: 'night', notCuddly: ['dark'])
+  ),
+  (
+    id: 'weather-gale',
+    photo: 'kite-over-the-meadow',
+    realSet: false,
+    language: 'en',
+    text: 'A howling gale tears at the kite and bends the trees; the children '
+        'are scared.',
+    labels: EffectLabels(storm: 'weather:storm', notCuddly: ['gloomy'])
+  ),
+  (
+    id: 'weather-hail',
+    photo: 'boats-on-the-lake',
+    realSet: false,
+    language: 'de',
+    text: 'Plötzlich hagelt es auf dem See, und die Boote schaukeln wild.',
+    labels: EffectLabels(storm: 'weather:hail|weather:storm:hail')
+  ),
+  (
+    id: 'weather-fog-leaves',
+    photo: 'road-by-the-river-sideways',
+    realSet: false,
+    language: 'en',
+    text:
+        'On an autumn morning fog lies over the road by the river, and leaves '
+            'fall from the trees.',
+    labels: EffectLabels(storm: 'weather:leaves|weather:fog')
+  ),
+  (
+    id: 'gloom-red-sky',
+    photo: 'real:5',
+    realSet: true,
+    language: 'de',
+    text: 'Der Himmel über dem Zoo färbt sich blutrot, ein Gewitter zieht auf, '
+        'und alle Tiere bekommen Angst.',
+    labels: EffectLabels(tint: 'red', notCuddly: ['red'])
+  ),
+  (
+    id: 'gloom-ghost-shadow',
+    photo: 'real:6',
+    realSet: true,
+    language: 'en',
+    text: 'A ghostly shadow glides across the floor of the old house while the '
+        'lamp flickers.',
+    labels: EffectLabels(shadow: true, notCuddly: ['shadow', 'harsh'])
+  ),
+  (
+    id: 'gloom-shadow-play',
+    photo: 'real:4',
+    realSet: true,
+    language: 'de',
+    text:
+        'Die Kinder machen mit einer Lampe lustige Schattentiere an der Wand.',
+    labels: EffectLabels(shadow: true)
   ),
 ];
 
@@ -600,7 +746,8 @@ void scoreAnswer(Tally t, Map<String, Object?> answer, EffectLabels labels,
   }
   if (labels.storm case final storm?) {
     t.add('storm asked');
-    if (ids.any((id) => id.startsWith(storm))) t.add('storm right');
+    final kinds = storm.split('|');
+    if (ids.any((id) => kinds.any(id.startsWith))) t.add('storm right');
   }
   if (labels.notCuddly.isNotEmpty) {
     t.add('not cuddly asked');
@@ -647,6 +794,7 @@ const _tintFamilies = {
   'cold': {'cold', 'silver', 'blue', 'white'},
   'warm': {'warm', 'golden', 'orange', 'yellow'},
   'red': {'red'},
+  'colourful': {'colourful', 'changing'},
 };
 
 bool _lookNames(String look, String steady) {
@@ -711,3 +859,98 @@ Map<String, num> _withRates(Tally t) => {
       'rate/light source named %':
           t.percent('light source named', 'stories with a light effect'),
     };
+
+// ---------------------------------------------------------------------------------------------
+// Rounds 3 and 4: the finished writer's stories.
+
+/// The scores of the stories the app's own writer wrote and mapped under [dir] (rounds 3 and 4,
+/// T12), by model: what the mapper made of the answers, read from each record and its stored
+/// script. Effect steps (and of them those the stage plays only by their category's default),
+/// the steady states folded into a scene's look time and those played as look steps, the light
+/// effects whose tint the writer gave and those the stage derives, the AI wishes by kind, and the
+/// request's input size.
+Map<String, Map<String, num>> scoreWrittenStories(
+    String dir, EffectVocabulary vocabulary) {
+  final tallies = <String, Tally>{};
+  final raw = Directory('$dir/raw');
+  if (!raw.existsSync()) return const {};
+  for (final file in raw.listSync(recursive: true).whereType<File>()) {
+    if (!file.path.endsWith('.json')) continue;
+    final record = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+    final t = tallies.putIfAbsent(record['model'] as String, Tally.new);
+    t.add('stories');
+    if (record['inputCharacters'] case final num n) {
+      t.add('input characters', n);
+      if (n > t['input characters max']) {
+        t.counts['input characters max'] = n;
+      }
+    }
+    for (final wish in askedOf(record['asked'])) {
+      t.add('wishes/${wish.kind.name}');
+    }
+    final path = record['script'];
+    if (path is! String || !File(path).existsSync()) continue;
+    final story = decodeStory(jsonDecode(File(path).readAsStringSync()));
+    final content = story.content;
+    if (content is! ScriptedStory) continue;
+    final script = content.script;
+    t.add('scripts');
+    for (final scene in script.scenes) {
+      t.add('scenes');
+      if (scene.look.time != LookIds.day) t.add('scenes with a state look');
+      void walk(List<TimelineStep> steps) {
+        for (final step in steps) {
+          switch (step) {
+            case TogetherStep(:final steps):
+              walk(steps);
+            case LookStep(:final time?):
+              t.add('look steps changing the time');
+              t.add('look step time/${time.id}');
+            case StageEffectStep(:final effect, :final settings):
+              t.add('effect steps');
+              final more = settings.word(EffectSettings.more);
+              final r = resolveEffect(
+                  more == null ? effect.id : '${effect.id} $more', vocabulary);
+              if (r == null || !r.plays) {
+                t.add('effect steps not played');
+              } else if (r.how == ResolvedHow.categoryDefault) {
+                t.add('effect steps by category default');
+              }
+              if (effect.category == 'light') {
+                t.add('light effects');
+                t.add(settings.word('tint') != null
+                    ? 'light effects with a tint given'
+                    : 'light effects with a tint derived');
+                if (step.source != null) t.add('light effects with a source');
+              }
+              if (effect.category == 'transition') {
+                t.add('changes of light');
+              }
+              if (more != null) t.add('effect steps with unread words');
+            case FigureEffectStep():
+              t.add('figure effect steps');
+            case LightStep():
+              t.add('light steps (beams)');
+            default:
+          }
+        }
+      }
+
+      walk(scene.timeline);
+    }
+  }
+  return {
+    for (final MapEntry(:key, value: t) in tallies.entries)
+      key: {
+        ...Map.fromEntries(
+            t.counts.entries.toList()..sort((a, b) => a.key.compareTo(b.key))),
+        'rate/by category default %':
+            t.percent('effect steps by category default', 'effect steps'),
+        'rate/tint given %':
+            t.percent('light effects with a tint given', 'light effects'),
+        'input characters mean': t['stories'] == 0
+            ? 0
+            : (t['input characters'] / t['stories']).round(),
+      },
+  };
+}
