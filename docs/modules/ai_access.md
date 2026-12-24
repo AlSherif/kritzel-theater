@@ -221,19 +221,23 @@ someone in the family starts it, never in the background), the cost (the parent'
 limit) and how to withdraw it. Withdrawing keeps the key; disconnecting keeps the consent.
 
 ## Structure (level 2)
-Two enforced parts (plan [provider-port](../plans/m5-easy-ai-access-content-safety-1-provider-port.md), checked by
+Three enforced parts (plan [provider-port](../plans/m5-easy-ai-access-content-safety-1-provider-port.md) and, for
+`safety`, plan [audience-setting](../plans/m5-easy-ai-access-content-safety-2-audience-setting.md); checked by
 `scripts/check_boundaries.py` along `parts.ai_access` in `architecture-rules.json`), each a folder with its own layers
 and an entry `<part>/<part>.dart`; other modules still use only `ai_access.dart`. Later plans of the batch "Easy AI
-access & content safety" add `safety` (below `gateway`), `kritzel_ai` (→ `gateway`) and `purchases`.
+access & content safety" add the word check to `safety`, and `kritzel_ai` (→ `gateway`) and `purchases`.
 
 ```mermaid
 %% arch:level-2 ai_access
 flowchart LR
   subgraph ai_access_["ai_access (level-1 block; public entry ai_access.dart)"]
-    gateway["gateway<br/>AiGateway, PolicyGateway, AiRequest, AiResult, AiFailure, consent, cost gate,<br/>provider port and definitions, OpenAiCompatibleProvider, connection, ensureAiSend, AiSendNotice"]
-    settings["settings<br/>AiSettingsScreen, model picker, the unmeasured free models' switch"]
+    safety["safety (pure domain)<br/>AiAudience, AudienceRules, the preambles, AudienceSetting"]
+    gateway["gateway<br/>AiGateway, PolicyGateway, AiRequest, AiResult, AiFailure, consent, cost gate,<br/>provider port and definitions, OpenAiCompatibleProvider, connection, ensureAiSend, AiSendNotice,<br/>the audience setting's store"]
+    settings["settings<br/>AiSettingsScreen, model picker, the unmeasured free models' switch, Who are the stories for?"]
   end
-  settings -- "connection, consent, cost gate, models, slots" --> gateway
+  gateway -- "the audience's preamble" --> safety
+  settings -- "connection, consent, cost gate, models, slots, audience setting" --> gateway
+  settings -- "audiences, extra rules' limit" --> safety
 ```
 
 **Internal layout:** `gateway/domain/` request, result, failure, problem and estimate types, the provider

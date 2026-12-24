@@ -716,4 +716,104 @@ void main() {
     expect(formatUsd(0, 'en'), 'USD0.00');
     expect(formatUsd(0.75, 'de'), '0,75\u00a0USD');
   });
+
+  // "Who are the stories for?" (plan audience-setting): young children by default, a choice
+  // and the extra rules stored at once, at phone and tablet sizes in both languages.
+  for (final (size, label) in const [
+    (Size(390, 844), 'phone portrait'),
+    (Size(844, 390), 'phone landscape'),
+    (Size(820, 1180), 'tablet portrait'),
+    (Size(1366, 1024), 'tablet landscape'),
+  ]) {
+    for (final locale in const [Locale('en'), Locale('de')]) {
+      final l10n = lookupAppLocalizations(locale);
+      final name = '$label, ${locale.languageCode}';
+
+      testWidgets(
+          'the audience: young children by default, a choice stored ($name)',
+          (tester) async {
+        await pump(tester, const AiDisconnected(), size: size, locale: locale);
+        final card = find.byKey(const ValueKey('aiAudience'));
+        await tester.ensureVisible(card);
+        expect(find.text(l10n.aiAudienceHeading), findsOneWidget);
+        for (final (key, title, hint) in [
+          ('child', l10n.audienceChild, l10n.audienceChildHint),
+          ('teen', l10n.audienceTeen, l10n.audienceTeenHint),
+          ('adult', l10n.audienceAdult, l10n.audienceAdultHint),
+        ]) {
+          final tile = find.byKey(ValueKey('aiAudience-$key'));
+          expect(find.descendant(of: tile, matching: find.text(title)),
+              findsOneWidget);
+          expect(find.descendant(of: tile, matching: find.text(hint)),
+              findsOneWidget);
+          expect(tester.getSize(tile).height, greaterThanOrEqualTo(72));
+        }
+        RadioListTile<String> radio(String id) =>
+            tester.widget<RadioListTile<String>>(
+                find.byKey(ValueKey('aiAudience-$id')));
+        String? selected() => tester
+            .widget<RadioGroup<String>>(find.byType(RadioGroup<String>))
+            .groupValue;
+        expect(radio('child').value, 'child');
+        expect(selected(), 'child');
+
+        final teen = find.byKey(const ValueKey('aiAudience-teen'));
+        await tester.ensureVisible(teen);
+        await tester.tap(teen);
+        await tester.pumpAndSettle();
+        expect(selected(), 'teen');
+        expect(
+            (await SharedPreferences.getInstance())
+                .getString('ai_access.audience'),
+            'teen');
+
+        final extra = find.byKey(const ValueKey('aiExtraRules'));
+        await tester.ensureVisible(extra);
+        await tester.enterText(extra, 'No spiders, please.');
+        await tester.pumpAndSettle();
+        expect(
+            (await SharedPreferences.getInstance())
+                .getString('ai_access.audience.extraRules'),
+            'No spiders, please.');
+        expect(find.text(l10n.aiExtraRulesHint), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+
+  testWidgets(
+      'the stored audience and extra rules show; child removes the entry',
+      (tester) async {
+    await pump(tester, const AiDisconnected(), prefs: const {
+      'ai_access.audience': 'adult',
+      'ai_access.audience.extraRules': 'Only rhymes.',
+    });
+    expect(
+        tester
+            .widget<RadioGroup<String>>(find.byType(RadioGroup<String>))
+            .groupValue,
+        'adult');
+    expect(find.text('Only rhymes.'), findsOneWidget);
+    final child = find.byKey(const ValueKey('aiAudience-child'));
+    await tester.ensureVisible(child);
+    await tester.tap(child);
+    await tester.pumpAndSettle();
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('ai_access.audience'), isNull);
+    expect(prefs.getString('ai_access.audience.extraRules'), 'Only rhymes.');
+    await tester.enterText(find.byKey(const ValueKey('aiExtraRules')), '  ');
+    await tester.pumpAndSettle();
+    expect(prefs.getString('ai_access.audience.extraRules'), isNull);
+  });
+
+  testWidgets('an unknown stored audience reads as young children',
+      (tester) async {
+    await pump(tester, const AiDisconnected(),
+        prefs: const {'ai_access.audience': 'grown-ups-plus'});
+    expect(
+        tester
+            .widget<RadioGroup<String>>(find.byType(RadioGroup<String>))
+            .groupValue,
+        'child');
+  });
 }

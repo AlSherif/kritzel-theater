@@ -2,6 +2,8 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../safety/safety.dart';
+import '../data/audience_prefs.dart';
 import '../data/consent_store.dart';
 import '../data/cost_gate_prefs.dart';
 import '../data/in_app_browser.dart';
@@ -61,6 +63,9 @@ final inAppBrowserProvider =
 /// The cost gate's setting and today's spend (tests override it).
 final costGateStoreProvider = Provider<CostGateStore>((ref) => CostGatePrefs());
 
+/// The parent's audience setting (plan audience-setting; tests override it).
+final audiencePrefsProvider = Provider<AudiencePrefs>((ref) => AudiencePrefs());
+
 /// The one gateway for AI requests (ADR-0016); consumers use it in their `data/` adapters.
 final aiGatewayProvider = Provider<AiGateway>((ref) => PolicyGateway(
       consent: ref.watch(consentStoreProvider),
@@ -68,7 +73,36 @@ final aiGatewayProvider = Provider<AiGateway>((ref) => PolicyGateway(
       models: ref.watch(modelSettingsProvider),
       provider: ref.watch(aiProviderProvider),
       costs: ref.watch(costGateStoreProvider),
+      audience: ref.watch(audiencePrefsProvider),
     ));
+
+/// The audience setting as the AI settings show it ("Who are the stories for?"), with the actions
+/// that change it. The gateway reads the stored setting itself for each request.
+class CurrentAudienceNotifier extends AsyncNotifier<AudienceRules> {
+  AudiencePrefs get _prefs => ref.read(audiencePrefsProvider);
+
+  @override
+  Future<AudienceRules> build() => ref.watch(audiencePrefsProvider).rules();
+
+  /// Chooses [audience]; the extra rules stay.
+  Future<void> setAudience(AiAudience audience) async {
+    final before = await future.catchError((Object _) => AudienceRules.child);
+    await _prefs.saveAudience(audience);
+    state = AsyncData(AudienceRules(audience, extraRules: before.extraRules));
+  }
+
+  /// Sets the parent's extra rules (an empty text: none).
+  Future<void> setExtraRules(String text) async {
+    final before = await future.catchError((Object _) => AudienceRules.child);
+    await _prefs.saveExtraRules(text);
+    state = AsyncData(AudienceRules(before.audience, extraRules: text));
+  }
+}
+
+/// The parent's audience setting (young children unless a parent chose otherwise).
+final currentAudienceProvider =
+    AsyncNotifierProvider<CurrentAudienceNotifier, AudienceRules>(
+        CurrentAudienceNotifier.new);
 
 /// The cost gate as the AI settings show it, with the actions that change it.
 class AiCostGateNotifier extends AsyncNotifier<CostGate> {

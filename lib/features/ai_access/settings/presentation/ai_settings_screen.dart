@@ -11,6 +11,7 @@ import 'package:kritzel_theater/core/widgets/search_field.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../gateway/gateway.dart';
+import 'audience_card.dart';
 import 'free_models.dart';
 
 /// The OpenRouter models offered for any slot (tests override it).
@@ -39,7 +40,8 @@ final aiSlotModelProvider = FutureProvider.autoDispose
 /// The grown-ups' AI settings ("AI (OpenRouter)", behind the parent gate of the settings hub;
 /// ADR-0016): connect by signing in on OpenRouter or by pasting a key (the consent follows right
 /// after), see the key's label, limit and usage, give or withdraw the consent, switch the cost
-/// gate on with its daily limit, choose the model per slot with its price, disconnect.
+/// gate on with its daily limit, choose who the stories are for ([AudienceCard]), choose the
+/// model per slot with its price, disconnect.
 class AiSettingsScreen extends ConsumerWidget {
   const AiSettingsScreen({super.key});
 
@@ -74,6 +76,8 @@ class AiSettingsScreen extends ConsumerWidget {
                   const _ConsentCard(),
                   const SizedBox(height: 16),
                   const _CostGateCard(),
+                  const SizedBox(height: 16),
+                  const AudienceCard(),
                   if (connection.value is AiConnected) ...[
                     const SizedBox(height: 32),
                     Text(l10n.aiModels,
