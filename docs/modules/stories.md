@@ -256,7 +256,7 @@ theater's `TheaterLookVocabulary` by `appOverrides()`; unwired it throws, so a w
 `WriteFailed(failed)`) and reads every axis into `LookChoices` (`StoryRequest.looks`) before the candidates.
 `describeLookChoices` (`writing/domain/look_choices_text.dart`) lists them: weather, time of day, mood look, season,
 the wash and particle presets, the glow colours, the variants per effect; every id always, the definitions' writer
-hints while the text stays within `lookChoicesCap` (2,400; the shipped ids alone take 1,164, so the later hints drop).
+hints while the text stays within `lookChoicesCap` (2,600 since plan effects-round-2, before 2,400; the shipped ids alone take about 1,270, so the later hints drop).
 Each place lists its screen's lights (`screenLights` of `stage_sets` through `lightLookupProvider`: "lamp; window 1
 (optional: glows only with a glow step); window 2"; a word outside the theater's kinds as `otherLight`, numbered as the
 stage numbers it), each figure its light and glow words (`FigureFacts.light`,

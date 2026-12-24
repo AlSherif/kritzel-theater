@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart' show AiText;
 import 'package:kritzel_theater/features/stories/writing/data/openrouter_script_author.dart'
@@ -16,8 +14,7 @@ import 'story_inputs.dart';
 /// app's effect lines in a real request (strict), the made-up inputs build, the draft vocabulary
 /// reads, and two recorded made-up answers score as expected. No key, nothing leaves the machine.
 void main() {
-  final vocabulary =
-      readEffectVocabulary(File(draftVocabularyPath).readAsStringSync());
+  final vocabulary = shippedEffectVocabulary();
 
   test('the draft vocabulary reads, every id well formed and unique', () {
     expect(vocabulary.entries, isNotEmpty);

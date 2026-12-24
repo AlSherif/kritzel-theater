@@ -6,8 +6,10 @@
 // parameters. Pure Dart.
 
 /// The axes of the definition files (`axis` of a definition). A toolkit definition is a colour
-/// wash or a particle preset; stories' `LookAxis` names those two apart.
-enum DefinitionAxis { time, season, weather, mood, variant, toolkit }
+/// wash or a particle preset; stories' `LookAxis` names those two apart. An effect definition
+/// (plan effects-round-2, T7) has an effect id (`weather:storm:rain`) and plays renderer parts
+/// (`effect_definitions.dart`).
+enum DefinitionAxis { time, season, weather, mood, variant, toolkit, effect }
 
 /// The neutral entry of each axis: what an unknown id of that axis plays (ADR-0028). Variants
 /// fall back to their renderer's default instead; the toolkit has none (an unknown preset plays
@@ -46,6 +48,9 @@ const Map<DefinitionAxis, Set<String>> axisKeys = {
     'bodies',
     'corner',
     'light',
+    // The time's steady-state ids and words (plan effects-round-2, T7; isaqb H1).
+    'tags',
+    'aliases',
   },
   DefinitionAxis.season: _styleKeys,
   DefinitionAxis.mood: _styleKeys,
@@ -80,6 +85,16 @@ const Map<DefinitionAxis, Set<String>> axisKeys = {
     'glow',
   },
   DefinitionAxis.toolkit: {'wash', 'particles'},
+  DefinitionAxis.effect: {
+    'aliases',
+    'on',
+    'lasting',
+    'seconds',
+    'settings',
+    'details',
+    'replaces',
+    'plays',
+  },
 };
 
 const Set<String> _styleKeys = {

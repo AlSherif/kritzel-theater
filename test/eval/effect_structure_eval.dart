@@ -4,6 +4,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/theater/looks/data/bundled_look_source.dart'
+    show lookAssetDir, lookCatalogOf;
+import 'package:kritzel_theater/features/theater/looks/data/look_codec.dart'
+    show lookFileNames;
 import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_instructions.dart'
     show storyInstructions, writeTask;
 
@@ -19,70 +23,13 @@ import 'story_eval.dart';
 // only to `../kritzel-theater-evaldata/effects-round-2/` (they are written on the owner's real
 // drawings); only counts are committed (`docs/evaluations/effect-words.md`).
 
-/// The draft vocabulary (the first draft of the theater's `effects.json`), read by
-/// [readEffectVocabulary].
-const draftVocabularyPath =
-    'test/eval/fixtures/effect_structure/vocabulary.json';
-
-/// The effect definitions file [text] (the looks envelope with `categories` and effect
-/// `definitions`; state entries carry `state`) as the script's vocabulary.
-EffectVocabulary readEffectVocabulary(String text) {
-  final json = jsonDecode(text) as Map<String, Object?>;
-  Map<String, List<String>> aliases(Object? raw) => {
-        if (raw is Map)
-          for (final MapEntry(:key, :value) in raw.entries)
-            '$key': [for (final w in value as List) '$w'],
-      };
-  return EffectVocabulary(categories: [
-    for (final c in json['categories']! as List)
-      EffectCategory((c as Map)['id'] as String,
-          aliases: aliases(c['aliases']),
-          defaultId: EffectId(c['default'] as String)),
-  ], entries: [
-    for (final d in json['definitions']! as List)
-      EffectEntry(
-        EffectId((d as Map)['id'] as String),
-        labels: {
-          for (final MapEntry(:key, :value) in (d['labels'] as Map).entries)
-            '$key': '$value',
-        },
-        writerHint: d['writerHint'] as String? ?? '',
-        aliases: aliases(d['aliases']),
-        on: d['on'] == 'figure' ? EffectPlace.figure : EffectPlace.stage,
-        state: d['state'] == null ? null : LookId(d['state'] as String),
-        settings: {
-          if (d['settings'] case final Map settings)
-            for (final MapEntry(:key, value: spec as Map) in settings.entries)
-              '$key': EffectSettingSpec(
-                values: [for (final v in spec['values'] ?? const []) '$v'],
-                words: {
-                  if (spec['words'] case final Map words)
-                    for (final MapEntry(:key, :value) in words.entries)
-                      '$key': '$value',
-                },
-                min: spec['min'] as num?,
-                max: spec['max'] as num?,
-                defaultValue: spec['default'],
-                hint: spec['hint'] as String? ?? '',
-              ),
-        },
-        details: {
-          if (d['details'] case final Map details)
-            for (final MapEntry(:key, value: detail as Map) in details.entries)
-              '$key': EffectDetail(
-                settings: {
-                  if (detail['settings'] case final Map s)
-                    for (final MapEntry(:key, :value) in s.entries)
-                      '$key': value as Object,
-                },
-                variant: detail['variant'] == null
-                    ? null
-                    : LookId(detail['variant'] as String),
-              ),
-        },
-      ),
-  ]);
-}
+/// The shipped effect vocabulary (`assets/theater/looks/effects.json` with the times' state
+/// tags; plan effects-round-2, T7), read as the app reads it. Rounds 1 and 2 ran on its draft
+/// (`test/eval/fixtures/effect_structure/vocabulary.json`, removed with T7).
+EffectVocabulary shippedEffectVocabulary() => lookCatalogOf({
+      for (final f in lookFileNames)
+        f: File('$lookAssetDir/$f').readAsStringSync(),
+    }).effects;
 
 // ---------------------------------------------------------------------------------------------
 // The arms.

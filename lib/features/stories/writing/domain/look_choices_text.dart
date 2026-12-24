@@ -4,9 +4,11 @@ import '../../script/script.dart' show LookAxis, LookChoices, LookEntry;
 
 /// The longest text of the looks in a request, in characters (plan writer-looks, Decision 1;
 /// review G4): past it, the writer hints of the later entries are left out, never the ids.
-/// 2,400 rather than the planned 3,000: with the staging instructions, instructions and input
-/// share the gateway's 20,000 characters, and the shipped ids alone take 1,164.
-const lookChoicesCap = 2400;
+/// 2,600 rather than the planned 3,000: with the staging instructions, instructions and input
+/// share the gateway's 20,000 characters. 2,400 until plan effects-round-2 (T7), whose new glow,
+/// rain and particle presets and the time `darkRoom` take the shipped ids to about 1,270; 2,600
+/// keeps a doubled set's ids within the cap.
+const lookChoicesCap = 2600;
 
 /// The stage effects whose variants the writer may name, in the order the text lists them
 /// (`thunder` is the lightning's).

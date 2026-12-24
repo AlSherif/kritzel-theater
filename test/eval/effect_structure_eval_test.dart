@@ -99,8 +99,7 @@ void main() {
 
   final score = env['KRITZEL_EFFECT_SCORE'];
   test('scores a round', () {
-    final vocabulary =
-        readEffectVocabulary(File(draftVocabularyPath).readAsStringSync());
+    final vocabulary = shippedEffectVocabulary();
     final scores = {
       for (final arm in EffectArm.values)
         if (Directory('$score/${arm.name}').existsSync())

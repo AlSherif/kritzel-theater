@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import '../../effects/effects_model.dart';
+import 'effect_definitions.dart' show checkEffectDefinition;
 import 'look_definition.dart';
 
 // The typed values of a definition (plan scene-looks, Decision 2), read from its JSON object
@@ -61,6 +62,8 @@ void checkDefinition(LookDefinition d) {
       }
       if (wash.isNotEmpty) washFrom(wash);
       if (particles.isNotEmpty) particlesFrom(particles);
+    case DefinitionAxis.effect:
+      checkEffectDefinition(d);
   }
 }
 

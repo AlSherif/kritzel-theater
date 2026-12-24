@@ -28,9 +28,14 @@ void main() {
         expect(entry.writerHint, isNotEmpty, reason: '${entry.id}');
       }
     }
-    expect(count, catalog.all.length);
+    // The effect definitions reach the writer through `effects()` (plan effects-round-2).
+    final looks = [
+      for (final d in catalog.all)
+        if (d.axis != DefinitionAxis.effect) d
+    ];
+    expect(count, looks.length);
     expect({for (final key in listed) key.split(':').last},
-        {for (final d in catalog.all) d.id});
+        {for (final d in looks) d.id});
   });
 
   test('axes hold their definitions; variants name their stage effect',
