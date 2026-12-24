@@ -116,6 +116,17 @@ class FigureAssessmentRun extends ChangeNotifier {
     await _send(index);
   }
 
+  /// "Show anyway" (plan language-check; the card asked the parent gate): stores and applies the
+  /// assessment the language check flagged for figure [index], with no new request.
+  Future<void> showAnyway(int index) async {
+    if (_running) return;
+    final failure = _items[index].failure;
+    if (failure
+        case AnalysisUnsuitableAnswer(kept: final FigureAssessment kept)) {
+      await _send(index, flagged: kept);
+    }
+  }
+
   /// Ends the run after the running request; the figures not sent yet are marked stopped.
   void stop() {
     _stopping = true;
@@ -135,14 +146,14 @@ class FigureAssessmentRun extends ChangeNotifier {
   Future<FigureInput> _input(int index) async => _inputs[index] ??=
       await _reassess.inputOf(_items[index].figure, language);
 
-  Future<void> _send(int index) async {
+  Future<void> _send(int index, {FigureAssessment? flagged}) async {
     final figure = _items[index].figure;
     _running = true;
     _items[index] = AssessItem(figure, status: AssessStatus.running);
     _changed();
     // Stored even when the family left meanwhile: the answer is paid for.
     final outcome = await _reassess.call(figure,
-        language: language, input: () => _input(index));
+        language: language, input: () => _input(index), flagged: flagged);
     _items[index] = switch (outcome) {
       final Reassessed result =>
         AssessItem(result.figure, status: AssessStatus.done, result: result),

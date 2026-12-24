@@ -20,6 +20,7 @@ import 'library_trip.dart';
 import 'maker_providers.dart';
 import 'story_maker_controller.dart';
 import 'story_review_screen.dart';
+import 'unsuitable_places.dart';
 import 'writing_widgets.dart';
 
 /// "Make a story" (plan prompt-screen, Decision 3): the picked stage sets and figures as chips
@@ -53,6 +54,8 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
   );
   late final _prompt = TextEditingController(text: widget.inputs.prompt);
   late final _lines = TextEditingController(text: widget.inputs.ownLines);
+  final _promptFocus = FocusNode();
+  final _linesFocus = FocusNode();
   late final Random _random = widget.random ?? Random();
   // The review took the session over.
   var _handedOver = false;
@@ -81,6 +84,8 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
     if (!_handedOver) _c.dispose();
     _prompt.dispose();
     _lines.dispose();
+    _promptFocus.dispose();
+    _linesFocus.dispose();
     super.dispose();
   }
 
@@ -132,6 +137,106 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
   Future<void> _keepWithoutLostLines() async {
     final navigator = Navigator.of(context);
     if (!await _c.keepWithoutLostLines() || !mounted) return;
+    _handedOver = true;
+    await navigator.pushReplacement(MaterialPageRoute<void>(
+        builder: (_) => StoryReviewScreen(controller: _c)));
+  }
+
+  /// "Show where" for a request the language check blocked (plan language-check): the places
+  /// with their fixes; the idea and the own lines are changed here, a figure on its sheet, a
+  /// stage set in its editor. Sent again when every word was marked as fine.
+  Future<void> _showWhere(MakerUnsuitableRequest problem) async {
+    FocusScope.of(context).unfocus();
+    final again = await resolveWritingRequest(
+        context,
+        ref,
+        problem,
+        WritingFixes(
+          figureName: (id) => _figures[FigureId(id)]?.name,
+          stageSetName: (id) => _sets[StageSetId(id)]?.title,
+          changeIdea: () async => _focusText(
+              ownLines: false,
+              words: [for (final f in problem.findings) ...f.words]),
+          changeOwnLine: (line) async => _focusText(ownLines: true, line: line),
+          removeOwnLine: (line) async => _removeOwnLine(line),
+          afterFix: () async {
+            _c.forgetRequest();
+            await _load();
+            if (mounted) setState(() => _noticeKey++);
+          },
+        ));
+    if (again && mounted) {
+      _c.forgetRequest();
+      await _write();
+    }
+  }
+
+  /// Shows the idea (or the own lines) field focused, with the first flagged [words] (or own line
+  /// [line]) selected.
+  void _focusText(
+      {required bool ownLines, List<String> words = const [], int? line}) {
+    if (!mounted) return;
+    if (_c.inputs.ownLinesMode != ownLines) {
+      _update(_c.inputs.copyWith(ownLinesMode: ownLines));
+    }
+    final controller = ownLines ? _lines : _prompt;
+    final text = controller.text;
+    var selection = TextSelection.collapsed(offset: text.length);
+    if (line != null) {
+      final span = _ownLineSpan(text, line);
+      if (span != null) {
+        selection = TextSelection(baseOffset: span.$1, extentOffset: span.$2);
+      }
+    } else {
+      final lower = text.toLowerCase();
+      for (final word in words) {
+        final at = lower.indexOf(word.toLowerCase());
+        if (at >= 0) {
+          selection =
+              TextSelection(baseOffset: at, extentOffset: at + word.length);
+          break;
+        }
+      }
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      (ownLines ? _linesFocus : _promptFocus).requestFocus();
+      controller.selection = selection;
+    });
+  }
+
+  /// Removes own line [line] (counted as the request counts them: non-empty lines).
+  void _removeOwnLine(int line) {
+    final text = _lines.text;
+    final span = _ownLineSpan(text, line);
+    if (span == null) return;
+    final before = text.substring(0, span.$1);
+    var after = text.substring(span.$2);
+    if (after.startsWith('\n')) after = after.substring(1);
+    final joined = '$before$after';
+    _lines.text = joined;
+    _update(_c.inputs.copyWith(ownLines: joined));
+  }
+
+  /// Where own line [line] (the request's numbering: non-empty lines, 0 first) is in [text].
+  static (int, int)? _ownLineSpan(String text, int line) {
+    var offset = 0, index = 0;
+    for (final raw in text.split('\n')) {
+      if (raw.trim().isNotEmpty) {
+        if (index == line) return (offset, offset + raw.length);
+        index++;
+      }
+      offset += raw.length + 1;
+    }
+    return null;
+  }
+
+  /// "Show anyway" for a story the language check flagged: the parent gate, then it is kept and
+  /// reviewed like any other.
+  Future<void> _showAnyway() async {
+    final navigator = Navigator.of(context);
+    if (!await confirmShowAnyway(context) || !mounted) return;
+    if (!await _c.keepFlagged() || !mounted) return;
     _handedOver = true;
     await navigator.pushReplacement(MaterialPageRoute<void>(
         builder: (_) => StoryReviewScreen(controller: _c)));
@@ -263,7 +368,11 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
                     WritingProblemCard(
                         problem: problem,
                         onRetry: _write,
-                        onKeep: _keepWithoutLostLines),
+                        onKeep: _keepWithoutLostLines,
+                        onShowWhere: problem is MakerUnsuitableRequest
+                            ? () => _showWhere(problem)
+                            : null,
+                        onShowAnyway: _showAnyway),
                     const SizedBox(height: 12),
                   ],
                   storySendNotice(_c.estimateWrite, _noticeKey),
@@ -417,6 +526,7 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
                 ? TextField(
                     key: const ValueKey('makerOwnLines'),
                     controller: _lines,
+                    focusNode: _linesFocus,
                     minLines: 4,
                     maxLines: 10,
                     maxLength: maxMakerOwnLines * (maxMakerLineLength + 1),
@@ -438,6 +548,7 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
                 : TextField(
                     key: const ValueKey('makerPrompt'),
                     controller: _prompt,
+                    focusNode: _promptFocus,
                     minLines: 2,
                     maxLines: 6,
                     maxLength: maxMakerPromptLength,

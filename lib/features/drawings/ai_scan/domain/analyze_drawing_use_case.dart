@@ -65,17 +65,21 @@ final class AnalyzeDrawing {
   }
 
   /// Scans [drawing] (with [input] when the caller keeps it, else [inputOf] in [language]) and
-  /// stores and applies the answer.
+  /// stores and applies the answer. With [flagged] (plan language-check, "Show anyway": the
+  /// answer the language check flagged, kept in [AnalysisUnsuitableAnswer]) nothing is sent:
+  /// that answer is stored and applied.
   Future<AnalyzeOutcome> call(Drawing drawing,
       {required String language,
-      Future<AnalysisInput> Function()? input}) async {
+      Future<AnalysisInput> Function()? input,
+      DrawingAnalysis? flagged}) async {
     try {
       // Nothing is paid for that couldn't be stored (architecture review A8).
       if (!await _library.canStoreAnalysis(drawing.id)) {
         throw StateError('The scan record was written by a newer version');
       }
-      final analysis = await _analyzer
-          .analyze(await (input ?? () => inputOf(drawing, language))());
+      final analysis = flagged ??
+          await _analyzer
+              .analyze(await (input ?? () => inputOf(drawing, language))());
       // Stored even when the family left meanwhile: the answer is paid for.
       return Analysed(await _library.applyAnalysis(drawing.id, analysis));
     } on AnalysisFailure catch (failure) {

@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 
 import '../../../library/library.dart';
+import '../../domain/sent_texts.dart';
 import 'scan_request.dart';
 
 /// The parts request (ADR-0017): one figure, cut out and laid on white, in; its parts that could
@@ -39,6 +40,7 @@ AiRequest partsRequest(Uint8List jpeg, String language,
     slot: AiModelSlot.vision,
     instructions: partsInstructions(language),
     parts: [AiImage(jpeg, 'image/jpeg'), if (known != null) AiText(known)],
+    outgoingText: figureTextParts(name: name, what: what),
     schemaName: partsSchemaName,
     jsonSchema: partsSchema,
     maxOutputTokens: partsMaxOutputTokens,
@@ -48,6 +50,14 @@ AiRequest partsRequest(Uint8List jpeg, String language,
 }
 
 /// The text part naming the figure; null when neither [name] nor [what] is known.
+/// The figure's [name] and [what] it is as labelled outgoing text (plan language-check), with
+/// [ref] the actor's place in a per-drawing request.
+List<AiTextPart> figureTextParts({String? name, String? what, String? ref}) => [
+      for (final text in [name, what])
+        if (text != null && text.trim().isNotEmpty)
+          AiTextPart(text.trim(), AiTextOrigin(ScanTextKind.figureName, ref)),
+    ];
+
 String? partsFigureText({String? name, String? what}) {
   String? trimmed(String? text) =>
       text == null || text.trim().isEmpty ? null : text.trim();

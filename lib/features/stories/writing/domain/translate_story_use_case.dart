@@ -47,13 +47,24 @@ final class TranslateStory {
   /// [TranslationNotStored] (with the translation, paid for) when the store refused it, and a
   /// [StateError] when the story is gone.
   Future<Story> call(StoryId id) async {
-    final original = await _library.story(id);
-    if (original == null) throw StateError('no story $id');
+    final original = await _original(id);
+    final translated = await _translator.translate(
+        storyTexts(_scriptOf(original)), original.title,
+        from: original.language, to: translationTargetOf(original.language));
+    return keep(_translationOf(original, translated));
+  }
+
+  /// "Show anyway" (plan language-check, Decision 4; the screen asked the parent gate): stores
+  /// the translation the language check flagged after its second try ([texts], kept from
+  /// [TranslationUnsuitableAnswer]) like any other: no new request.
+  Future<Story> keepFlagged(StoryId id, TranslatedTexts texts) async =>
+      keep(_translationOf(await _original(id), texts));
+
+  Future<Story> _original(StoryId id) async =>
+      await _library.story(id) ?? (throw StateError('no story $id'));
+
+  Story _translationOf(Story original, TranslatedTexts translated) {
     final script = _scriptOf(original);
-    final to = translationTargetOf(original.language);
-    final texts = storyTexts(script);
-    final translated = await _translator.translate(texts, original.title,
-        from: original.language, to: to);
     final StoryScript changed;
     switch (withTexts(script, translated.texts)) {
       case Edited(script: final s) || Unchanged(script: final s):
@@ -67,16 +78,15 @@ final class TranslateStory {
         ], costUsd: translated.costUsd, sends: translated.sends);
     }
     final title = translated.title.trim();
-    final translation = withAudience(
+    return withAudience(
         newVersionOf(original, id: _newId(), now: _now()).copyWith(
           title: title.isEmpty ? original.title : title,
-          language: to,
+          language: translationTargetOf(original.language),
           brief: () => _briefOf(original.brief),
           content: original.content.withScript(withoutRecordings(changed)),
         ),
         translated.audience,
         extraRules: translated.extraRules);
-    return keep(translation);
   }
 
   /// Stores [translation] (again, after [TranslationNotStored]): no new request.

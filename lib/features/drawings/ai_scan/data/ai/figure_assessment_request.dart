@@ -7,7 +7,8 @@ import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import '../../../library/library.dart';
 import '../../domain/drawing_analyzer.dart';
 import 'answer_reading.dart';
-import 'parts_request.dart' show partsFigureText, partsMaxLongSide;
+import 'parts_request.dart'
+    show figureTextParts, partsFigureText, partsMaxLongSide;
 import 'scan_request.dart';
 import 'scan_response.dart' show readFigureFinding;
 
@@ -46,6 +47,7 @@ AiRequest figureAssessmentRequest(Uint8List jpeg, String language,
     slot: AiModelSlot.vision,
     instructions: figureAssessmentInstructions(language),
     parts: [AiImage(jpeg, 'image/jpeg'), if (known != null) AiText(known)],
+    outgoingText: figureTextParts(name: name, what: what),
     schemaName: figureAssessmentSchemaName,
     jsonSchema: figureAssessmentSchema,
     maxOutputTokens: figureAssessmentMaxOutputTokens,

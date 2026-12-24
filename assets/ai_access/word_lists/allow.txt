@@ -1,0 +1,35 @@
+# Kritzel-Theater: false friends of the language check (plan language-check): words that never
+# match, also where a listed stem lies inside them (e.g. "Barsch" around "arsch").
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Written by hand for this project, tuned on every stored AI answer
+# (docs/evaluations/language-check.md). One word per line, # comments; folded like the lists.
+
+# German
+barsch
+marsch
+harsch
+schimmel
+kuckuck
+hahn
+meerbusen
+churer
+# Compounds a stem lies inside, found by the measurement (docs/evaluations/language-check.md)
+haarsch      # Haarschopf, Haarschleife, Haarschmuck, Haarschweif
+starsch      # Starschauspieler
+tischlampe   # Nachttischlampe, Tischlampe
+shitze       # Mittagshitze, Tageshitze (English "shit" inside)
+# Found in the code review (German and English words a stem lies inside)
+sparsch      # Sparschwein
+warschau     # Warschau
+radarsch     # Radarschirm
+polarsch     # Polarschnee, Polarschiff
+sporn        # Sporn, Rittersporn, anspornen (English "porn" inside)
+chure        # Broschüre, brochure, embouchure ("hure" inside)
+unutter      # unutterable ("nutte" inside)
+# English
+scunthorpe
+fickle
+shitake
+retardant
+retardants
+retardation

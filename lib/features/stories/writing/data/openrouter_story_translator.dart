@@ -6,7 +6,9 @@ import '../../script/script.dart';
 import '../domain/script_author.dart' show AuthorAiProblem;
 import '../domain/story_translator.dart';
 import 'llm/translation_format.dart';
-import 'openrouter_script_author.dart' show authorFailureOf, storyAudienceOf;
+import 'openrouter_script_author.dart'
+    show authorFailureOf, flaggedTextsOf, outgoingOf, storyAudienceOf;
+import '../domain/sent_texts.dart';
 
 /// The translator on `ai_access`'s gateway (plan versions-and-translation, Decisions 5 and 6),
 /// on the `story` slot with its model and reasoning effort from the settings. The gateway checks
@@ -14,7 +16,8 @@ import 'openrouter_script_author.dart' show authorFailureOf, storyAudienceOf;
 /// `data_collection: deny`; only the story's texts are sent. The translator passes its check (an
 /// id missing, a text too long) and its repair request; the gateway's one loop (plan
 /// provider-port, D3) sends at most one repair, or the request once more when the answer is cut
-/// off or unreadable: at most two sends per tap, which the gateway's estimate counts. A story
+/// off or unreadable, and the language check's one word retry (plan language-check): at most three
+/// sends per tap, which the gateway's estimate counts. A story
 /// too long for one request is refused before anything is sent.
 final class OpenRouterStoryTranslator implements StoryTranslator {
   OpenRouterStoryTranslator(this._gateway);
@@ -43,6 +46,16 @@ final class OpenRouterStoryTranslator implements StoryTranslator {
     } on ArgumentError {
       // Beyond the gateway's limits: nothing was sent.
       throw const TranslationTooLong();
+    } on AiUnsuitableInput catch (failure) {
+      throw TranslationUnsuitableRequest(flaggedTextsOf(failure),
+          audience: failure.audience.id);
+    } on AiUnsuitableContent catch (failure) {
+      // Kept (paid for, never dropped), for a parent who chooses to see it.
+      throw TranslationUnsuitableAnswer(failure.words,
+          audience: failure.result.audience.id,
+          texts: _textsOf(failure.result, texts),
+          costUsd: failure.costUsd,
+          sends: failure.sends);
     } on AiInvalidOutput catch (failure) {
       final answer = failure.answer;
       if (answer == null || failure.problems.isEmpty) {
@@ -58,6 +71,11 @@ final class OpenRouterStoryTranslator implements StoryTranslator {
           costUsd: failure.costUsd,
           sends: failure.sends);
     }
+    return _textsOf(result, texts);
+  }
+
+  /// The translation [result] holds for [texts].
+  static TranslatedTexts _textsOf(AiResult result, List<ScriptText> texts) {
     final read = readTranslation(result.json);
     final asked = {for (final t in texts) t.id};
     return TranslatedTexts(
@@ -90,7 +108,17 @@ final class OpenRouterStoryTranslator implements StoryTranslator {
           translationInstructions(
               from: from, to: to, task: repairTranslationTask),
           repairTranslationInputOf(texts, title, answer, problems,
-              from: from, to: to)),
+              from: from, to: to),
+          outgoing: outgoingOf(_sent(texts, title))),
+      outgoing: outgoingOf(_sent(texts, title)),
     );
+  }
+
+  /// The story's texts this translation sends, each by its id, and the title.
+  static Iterable<SentText> _sent(List<ScriptText> texts, String title) sync* {
+    for (final t in texts) {
+      yield (kind: SentTextKind.storyLine, ref: t.id, text: t.text);
+    }
+    yield (kind: SentTextKind.storyTitle, ref: null, text: title);
   }
 }

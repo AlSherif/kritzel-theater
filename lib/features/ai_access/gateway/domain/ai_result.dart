@@ -42,6 +42,8 @@ enum AiRepair {
 /// was not taken): paid for, never dropped. [audience] is the audience whose rules the answer was
 /// made under and [hasExtraRules] whether the parent's extra rules were in force (plan
 /// audience-setting): the gateway reads the setting for each request, the consumer can't choose.
+/// [flaggedAnswer] is the answer the word check flagged before the gateway's word retry (plan
+/// language-check) with its [flaggedWords]: paid for and kept, never shown without the parent.
 final class AiResult {
   const AiResult({
     required this.json,
@@ -53,6 +55,8 @@ final class AiResult {
     this.otherAnswer,
     this.audience = AiAudience.child,
     this.hasExtraRules = false,
+    this.flaggedAnswer,
+    this.flaggedWords = const [],
   });
 
   final Map<String, Object?> json;
@@ -61,7 +65,7 @@ final class AiResult {
   /// The tokens and cost of every send together.
   final AiUsage usage;
 
-  /// How many requests were sent (1 or 2).
+  /// How many requests were sent (1 to 3: the send, the repair and the word retry).
   final int sends;
   final List<String> problems;
   final AiRepair repair;
@@ -73,11 +77,41 @@ final class AiResult {
 
   /// Whether the parent's extra rules were added after the fixed rules.
   final bool hasExtraRules;
+
+  /// The answer the word check flagged, when the gateway's word retry replaced it.
+  final Map<String, Object?>? flaggedAnswer;
+
+  /// The words the word check found in [flaggedAnswer].
+  final List<String> flaggedWords;
+
+  /// This result with [json] (and its [problems]) or other sends, usage and flags.
+  AiResult copyWith({
+    Map<String, Object?>? json,
+    String? model,
+    AiUsage? usage,
+    int? sends,
+    List<String>? problems,
+    Map<String, Object?>? flaggedAnswer,
+    List<String>? flaggedWords,
+  }) =>
+      AiResult(
+        json: json ?? this.json,
+        model: model ?? this.model,
+        usage: usage ?? this.usage,
+        sends: sends ?? this.sends,
+        problems: problems ?? this.problems,
+        repair: repair,
+        otherAnswer: otherAnswer,
+        audience: audience,
+        hasExtraRules: hasExtraRules,
+        flaggedAnswer: flaggedAnswer ?? this.flaggedAnswer,
+        flaggedWords: flaggedWords ?? this.flaggedWords,
+      );
 }
 
 /// What a request will cost, from the model's prices: the input (text and images) plus no output
 /// ([minUsd]) up to the full output cap ([maxUsd]); with a check, [maxUsd] also counts the
-/// gateway's one repair.
+/// gateway's one repair, and for a checked audience the word retry (plan language-check).
 final class CostEstimate {
   const CostEstimate({required this.minUsd, required this.maxUsd});
 

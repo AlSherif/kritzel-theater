@@ -27,6 +27,7 @@ export 'domain/story_versions.dart'
 export 'presentation/stories_tab.dart' show StoriesTab;
 export 'presentation/story_audience_chip.dart'
     show StoryAudienceChip, audienceLabels;
+export 'presentation/report_story.dart' show reportStory;
 export 'presentation/story_editing.dart'
     show StoryEditing, storyEditingProvider;
 export 'presentation/story_providers.dart'

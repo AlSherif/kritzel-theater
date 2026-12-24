@@ -1076,6 +1076,12 @@ Future<List<StoryJob>> runStoryEvaluation(StoryEvalConfig config,
             ],
           AuthorOwnLinesLost(:final lost) => [for (final l in lost) l.text],
           AuthorAiFailed(:final problem) => [problem.name],
+          AuthorUnsuitableRequest(:final findings) => [
+              for (final f in findings) 'unsuitable request: ${f.kind}',
+            ],
+          AuthorUnsuitableAnswer(:final words) => [
+              'unsuitable answer: ${words.length} words',
+            ],
         };
         say('$model · ${job.prompt.id} · ${job.flow.name}: ${job.failure} '
             '${job.problems.take(3).join('; ')}');

@@ -33,6 +33,49 @@ final class AiImage extends AiPart {
   final String mimeType;
 }
 
+/// Where a text the request carries comes from (plan language-check, Decision 9): an open [kind]
+/// the consumer chooses (`prompt`, `ownLine`, `figureName`, …) and the consumer's [ref] of the
+/// place (a figure id, a line id). Opaque to `ai_access`: only the consumer maps it to a place
+/// name and a fix. `ai_access` defines only [extraRules] and [unlabelled].
+final class AiTextOrigin {
+  const AiTextOrigin(this.kind, [this.ref]);
+
+  /// The parent's extra rules of the audience setting (plan audience-setting).
+  static const extraRules = AiTextOrigin(extraRulesKind);
+  static const extraRulesKind = 'extraRules';
+
+  /// A word the gateway's backstop found in the request's text outside every labelled part (the
+  /// consumer's labelling guard keeps this from happening).
+  static const unlabelled = AiTextOrigin(unlabelledKind);
+  static const unlabelledKind = 'unlabelled';
+
+  final String kind;
+  final String? ref;
+
+  @override
+  bool operator ==(Object other) =>
+      other is AiTextOrigin && other.kind == kind && other.ref == ref;
+
+  @override
+  int get hashCode => Object.hash(kind, ref);
+
+  @override
+  String toString() => ref == null ? kind : '$kind:$ref';
+}
+
+/// A text of the family's (or the story's) the request carries, with its [origin]: also when the
+/// consumer splices it into an instruction template, so the gateway's word check can name the
+/// place (plan language-check).
+final class AiTextPart {
+  const AiTextPart(this.text, this.origin);
+
+  final String text;
+  final AiTextOrigin origin;
+
+  @override
+  String toString() => 'AiTextPart($origin, ${text.length} characters)';
+}
+
 /// What the consumer's [AnswerCheck] finds in an answer: [problems] as short English sentences
 /// (the repair request names them), and whether they [block] the answer (an answer with only
 /// problems that don't block, e.g. a hint, is returned when its repair comes back worse).
@@ -65,7 +108,9 @@ typedef RepairRequest = AiRequest Function(
 /// [parts], and the JSON Schema the answer must match (strict), capped at [maxOutputTokens];
 /// [fieldLimits] are the longest texts the consumer stores per answer field. With a [check] the
 /// gateway sends at most one repair (or, for an answer it couldn't read, the request once more)
-/// and its estimate counts it; [repair] builds the repair request.
+/// and its estimate counts it; [repair] builds the repair request. [outgoingText] lists every text
+/// the request carries that is not the app's fixed instruction, each with its origin (plan
+/// language-check): the gateway's word check names the place of a word it finds.
 final class AiRequest {
   AiRequest({
     required this.slot,
@@ -77,7 +122,8 @@ final class AiRequest {
     this.fieldLimits = const {},
     this.check,
     this.repair,
-  }) {
+    List<AiTextPart> outgoingText = const [],
+  }) : outgoingText = List.unmodifiable(outgoingText) {
     if (maxOutputTokens <= 0) {
       throw ArgumentError.value(
           maxOutputTokens, 'maxOutputTokens', 'must be positive');
@@ -112,8 +158,16 @@ final class AiRequest {
   /// The consumer's repair request; null: the gateway's own (see [RepairRequest]).
   final RepairRequest? repair;
 
+  /// Every text of the family's or the story's in [instructions] and [parts], labelled with its
+  /// origin (plan language-check); the gateway checks them before anything is asked or sent.
+  final List<AiTextPart> outgoingText;
+
   /// This request with other [instructions] and [parts], everything else kept.
-  AiRequest copyWith({String? instructions, List<AiPart>? parts}) => AiRequest(
+  AiRequest copyWith(
+          {String? instructions,
+          List<AiPart>? parts,
+          List<AiTextPart>? outgoingText}) =>
+      AiRequest(
         slot: slot,
         instructions: instructions ?? this.instructions,
         parts: parts ?? this.parts,
@@ -123,5 +177,6 @@ final class AiRequest {
         fieldLimits: fieldLimits,
         check: check,
         repair: repair,
+        outgoingText: outgoingText ?? this.outgoingText,
       );
 }

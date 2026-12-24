@@ -18,7 +18,10 @@ enum AiProblem {
   offline,
   providerUnavailable,
   modelUnsupported,
-  invalidOutput;
+  invalidOutput,
+
+  /// The request or the answer holds words not suitable for the audience (plan language-check).
+  unsuitable;
 
   /// The problem of [failure].
   static AiProblem of(AiFailure failure) => switch (failure) {
@@ -33,5 +36,6 @@ enum AiProblem {
         AiProviderUnavailable() => providerUnavailable,
         AiModelUnsupported() => modelUnsupported,
         AiInvalidOutput() => invalidOutput,
+        AiUnsuitableInput() || AiUnsuitableContent() => unsuitable,
       };
 }

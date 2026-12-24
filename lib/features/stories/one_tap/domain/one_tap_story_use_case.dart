@@ -35,13 +35,16 @@ import '../../stage_sets/stage_sets.dart'
 import '../../writing/writing.dart'
     show
         AuthorProblem,
+        AuthorUnsuitableAnswer,
         MakerInputs,
         StoryMaking,
+        StoryRequest,
         StoryRequestBuild,
         StoryRequestReady,
         StoryRequestTooMuch,
         StoryToWrite,
         WriteFailed,
+        WriteEnd,
         WriteFailure,
         WriteStory,
         Written,
@@ -91,7 +94,7 @@ enum OneTapWriteFailure {
 /// and the figures stay.
 final class OneTapWriteFailed extends OneTapEnd {
   const OneTapWriteFailed(this.failure, this.stageSet,
-      {this.problem, this.story});
+      {this.problem, this.story, this.toWrite, this.request});
 
   final OneTapWriteFailure failure;
   final StageSet? stageSet;
@@ -101,6 +104,11 @@ final class OneTapWriteFailed extends OneTapEnd {
 
   /// The story that was written but not stored ([OneTapWriteFailure.notSaved]).
   final Story? story;
+
+  /// What was written and with which request, for "Show anyway" after the language check
+  /// flagged the answer ([AuthorUnsuitableAnswer]; plan language-check).
+  final StoryToWrite? toWrite;
+  final StoryRequest? request;
 }
 
 /// No stage set could be made from the pictures (its plate or its store failed); the figures
@@ -474,6 +482,19 @@ final class OneTapStory {
     return stored == null ? failed : OneTapDone(stored, failed.stageSet);
   }
 
+  /// "Show anyway" (plan language-check; the screen asked the parent gate): stores the story the
+  /// language check flagged after its second try ([AuthorUnsuitableAnswer.story]) as a draft,
+  /// as any written story, without asking the writer again (it is paid for).
+  Future<OneTapEnd> keepFlagged(OneTapWriteFailed failed) async {
+    final toWrite = failed.toWrite;
+    if (failed.problem case AuthorUnsuitableAnswer(story: final authored?)
+        when toWrite != null) {
+      return _ended(await _writer.keep(authored, toWrite, failed.request),
+          toWrite, failed.request, failed.stageSet);
+    }
+    return failed;
+  }
+
   /// Writes the story on [stageSet] (made from [pictures]) with [prompt] in [language] and
   /// stores it as a draft marked `made-from-picture` (and `with-library-things` with
   /// [withLibrary]: the library's candidates join the request). Also "Try again" after a
@@ -505,6 +526,19 @@ final class OneTapStory {
   Future<OneTapEnd> _write(
       StoryToWrite story, StoryRequestBuild build, StageSet? stageSet) async {
     final end = await _writer.write(story, request: Future.value(build));
+    return _ended(
+        end,
+        story,
+        switch (build) {
+          StoryRequestReady(:final request) => request,
+          _ => null,
+        },
+        stageSet);
+  }
+
+  /// How [end] of writing [story] with [request] ended for the run on [stageSet].
+  static OneTapEnd _ended(WriteEnd end, StoryToWrite story,
+      StoryRequest? request, StageSet? stageSet) {
     return switch (end) {
       Written(:final story, saved: true) => OneTapDone(story, stageSet),
       Written(:final story) =>
@@ -513,7 +547,7 @@ final class OneTapStory {
         OneTapWriteFailed(OneTapWriteFailure.tooMuch, stageSet),
       WriteFailed(failure: WriteFailure.author, :final problem) =>
         OneTapWriteFailed(OneTapWriteFailure.author, stageSet,
-            problem: problem),
+            problem: problem, toWrite: story, request: request),
       // No caller stops waiting here: the run ends on "Stop" instead.
       WriteFailed() ||
       WrittenLate() =>

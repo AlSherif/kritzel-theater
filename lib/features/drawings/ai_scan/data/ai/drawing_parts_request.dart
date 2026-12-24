@@ -33,6 +33,10 @@ AiRequest drawingPartsRequest(
         AiImage(jpeg, 'image/jpeg'),
         AiText(drawingPartsActorsText(actors))
       ],
+      outgoingText: [
+        for (final (i, actor) in actors.indexed)
+          ...figureTextParts(name: actor.name, what: actor.what, ref: '$i'),
+      ],
       schemaName: drawingPartsSchemaName,
       jsonSchema: drawingPartsSchema,
       maxOutputTokens: drawingPartsMaxOutputTokens,

@@ -20,6 +20,7 @@ import '../../stage_sets/stage_sets.dart'
 import 'effect_menu_text.dart';
 import 'look_choices_text.dart';
 import 'own_lines.dart';
+import 'sent_texts.dart';
 import 'story_modifiers.dart';
 
 /// The longest input text a request may carry, in characters: with the writer's longest
@@ -283,6 +284,75 @@ final class StoryRequest {
     }
     for (final facts in _plates.values) {
       yield* factsTexts(facts);
+    }
+  }
+
+  /// Every text of the family's this request carries, labelled with its place (plan
+  /// language-check): the same texts as [familyTexts], each with its [SentTextKind] and ref, so
+  /// the gateway's word check can say where a word was found. A figure's facts are labelled
+  /// with the figure (its page edits them), a stage set's setting, tags and placed figures with
+  /// the stage set; the plates' facts with their figure. The modifiers are the app's own texts.
+  Iterable<SentText> get sentTexts sync* {
+    Iterable<SentText> factsTexts(FigureRef ref, FigureFacts facts) => [
+          for (final text in [
+            facts.name,
+            facts.what,
+            facts.summary,
+            facts.drawingTitle,
+            facts.looks,
+            facts.light,
+            ...facts.tags,
+            ...facts.glow,
+          ].nonNulls)
+            (kind: SentTextKind.figureName, ref: ref.id, text: text),
+        ];
+    if (brief.prompt case final prompt?) {
+      yield (kind: SentTextKind.prompt, ref: null, text: prompt);
+    }
+    for (final (i, line) in ownLines.indexed) {
+      yield (
+        kind: SentTextKind.ownLine,
+        ref: '$i',
+        text: [line.speaker, line.text].nonNulls.join(': '),
+      );
+    }
+    for (final figure in figures) {
+      if (figure.facts case final facts?) {
+        yield* factsTexts(figure.ref, facts);
+      }
+    }
+    final named = <StageSetId>{};
+    for (final place in places) {
+      final set = place.stageSet;
+      if (named.add(set.id)) {
+        if (set.title case final title?) {
+          yield (
+            kind: SentTextKind.stageSetName,
+            ref: set.id.value,
+            text: title
+          );
+        }
+        for (final text in [set.setting, ...set.tags].nonNulls) {
+          yield (
+            kind: SentTextKind.stageSetDescription,
+            ref: set.id.value,
+            text: text
+          );
+        }
+      }
+      for (final placed in place.screen.figures) {
+        for (final text
+            in [placed.name, placed.description, ...placed.tags].nonNulls) {
+          yield (
+            kind: SentTextKind.stageSetDescription,
+            ref: set.id.value,
+            text: text
+          );
+        }
+      }
+    }
+    for (final MapEntry(:key, :value) in _plates.entries) {
+      yield* factsTexts(key, value);
     }
   }
 

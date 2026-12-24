@@ -3,6 +3,7 @@
 import '../../library/library.dart' show StoryAudience;
 import '../../script/script.dart';
 import 'script_author.dart' show AuthorAiProblem;
+import 'sent_texts.dart';
 
 /// Translates a story's texts (plan versions-and-translation, Decision 6): the port in
 /// `writing/domain`, its adapter on `ai_access`'s gateway in `writing/data` (the `story` slot,
@@ -103,4 +104,34 @@ final class TranslationTooLong extends TranslationProblem {
 
   @override
   String toString() => 'TranslationTooLong()';
+}
+
+/// The story's texts held words not suitable for the [audience] (plan language-check): nothing
+/// was sent. [findings] name each text ([SentTextKind.storyLine] by its id, or the title).
+final class TranslationUnsuitableRequest extends TranslationProblem {
+  TranslationUnsuitableRequest(List<FlaggedText> findings,
+      {required this.audience})
+      : findings = List.unmodifiable(findings);
+
+  final List<FlaggedText> findings;
+  final String audience;
+
+  @override
+  String toString() => 'TranslationUnsuitableRequest($findings)';
+}
+
+/// The translation still held words not suitable for the [audience] after the gateway's word
+/// retry ([words]); [texts] is the translation kept (paid for, never dropped), for a parent who
+/// chooses to see it.
+final class TranslationUnsuitableAnswer extends TranslationProblem {
+  TranslationUnsuitableAnswer(List<String> words,
+      {required this.audience, required this.texts, super.costUsd, super.sends})
+      : words = List.unmodifiable(words);
+
+  final List<String> words;
+  final String audience;
+  final TranslatedTexts texts;
+
+  @override
+  String toString() => 'TranslationUnsuitableAnswer($words)';
 }

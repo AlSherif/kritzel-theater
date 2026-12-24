@@ -7,6 +7,7 @@ import '../data/audience_prefs.dart';
 import '../data/consent_store.dart';
 import '../data/cost_gate_prefs.dart';
 import '../data/in_app_browser.dart';
+import '../data/mail_drafts.dart';
 import '../data/model_settings.dart';
 import '../data/open_ai_compatible_provider.dart';
 import '../data/pkce_login.dart';
@@ -60,6 +61,9 @@ final consentStoreProvider = Provider<ConsentStore>((ref) {
 final inAppBrowserProvider =
     Provider<InAppBrowser>((ref) => const InAppBrowser());
 
+/// Where "Report this" opens its mail draft (tests override it).
+final mailDraftsProvider = Provider<MailDrafts>((ref) => const MailDrafts());
+
 /// The cost gate's setting and today's spend (tests override it).
 final costGateStoreProvider = Provider<CostGateStore>((ref) => CostGatePrefs());
 
@@ -74,6 +78,8 @@ final aiGatewayProvider = Provider<AiGateway>((ref) => PolicyGateway(
       provider: ref.watch(aiProviderProvider),
       costs: ref.watch(costGateStoreProvider),
       audience: ref.watch(audiencePrefsProvider),
+      words: ref.watch(wordListSourceProvider),
+      fineWords: ref.watch(fineWordsProvider),
     ));
 
 /// The audience setting as the AI settings show it ("Who are the stories for?"), with the actions

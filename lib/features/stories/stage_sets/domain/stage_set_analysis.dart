@@ -136,14 +136,35 @@ enum StageSetAnalysisProblem {
   /// The answer came but couldn't be stored: the description it would replace was written by
   /// a newer app version and is left as it is (architecture review A8).
   notStored,
+
+  /// The request or the answer held words not suitable for the audience (plan language-check).
+  unsuitable,
+}
+
+/// The places of the texts the analysis sends (plan language-check): a placed figure's name,
+/// what it is, its description and tags; ref: its place in [StageSetAnalysisInput.figures].
+abstract final class StageSetTextKind {
+  static const figureName = 'figureName';
 }
 
 /// A failed analysis; [dailyLimitResetsAt] is set when a free model's daily limit is reached.
+/// For [StageSetAnalysisProblem.unsuitable] (plan language-check): [findings] name the places of
+/// the words in the request (nothing was sent), or [words] are the answer's after the gateway's
+/// word retry with the answer [kept] (paid for, never dropped); [audience] is the audience id.
 final class StageSetAnalysisFailure implements Exception {
-  const StageSetAnalysisFailure(this.problem, {this.dailyLimitResetsAt});
+  const StageSetAnalysisFailure(this.problem,
+      {this.dailyLimitResetsAt,
+      this.findings = const [],
+      this.words = const [],
+      this.audience,
+      this.kept});
 
   final StageSetAnalysisProblem problem;
   final DateTime? dailyLimitResetsAt;
+  final List<({String kind, String? ref, List<String> words})> findings;
+  final List<String> words;
+  final String? audience;
+  final StageSetAnalysis? kept;
 
   @override
   String toString() => 'StageSetAnalysisFailure(${problem.name})';

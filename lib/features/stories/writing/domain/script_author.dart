@@ -4,6 +4,7 @@ import '../../ai_wishes/ai_wishes_model.dart' show AiWish;
 import '../../library/library.dart' show StoryAudience;
 import '../../script/script.dart';
 import 'own_lines.dart';
+import 'sent_texts.dart';
 import 'story_request.dart';
 
 /// Writes a story script from a [StoryRequest] and changes it in a round (plan script-author,
@@ -172,6 +173,39 @@ final class AuthorOwnLinesLost extends AuthorProblem {
   String toString() => 'AuthorOwnLinesLost($lost)';
 }
 
+/// The request held words not suitable for the [audience] (an audience id: `child`, `teen`;
+/// plan language-check): nothing was sent or spent. [findings] name each place and its words.
+final class AuthorUnsuitableRequest extends AuthorProblem {
+  AuthorUnsuitableRequest(List<FlaggedText> findings, {required this.audience})
+      : findings = List.unmodifiable(findings);
+
+  final List<FlaggedText> findings;
+  final String audience;
+
+  @override
+  String toString() => 'AuthorUnsuitableRequest($findings)';
+}
+
+/// The answer still held words not suitable for the [audience] after the gateway's one word
+/// retry ([words]); [story] is the story it makes when it is valid, kept so a parent may still
+/// choose to see it (paid for, never dropped).
+final class AuthorUnsuitableAnswer extends AuthorProblem {
+  AuthorUnsuitableAnswer(List<String> words,
+      {required this.audience,
+      this.story,
+      super.answer,
+      super.costUsd,
+      super.sends})
+      : words = List.unmodifiable(words);
+
+  final List<String> words;
+  final String audience;
+  final AuthoredStory? story;
+
+  @override
+  String toString() => 'AuthorUnsuitableAnswer($words)';
+}
+
 /// What went wrong with the AI request: `ai_access`'s problems, one to one (the domain imports
 /// no other module; the presentation maps them to `AiProblem` for the message).
 enum AuthorAiProblem {
@@ -185,6 +219,7 @@ enum AuthorAiProblem {
   providerUnavailable,
   modelUnsupported,
   invalidOutput,
+  unsuitable,
 }
 
 /// One entry of a changed story's order: an existing scene by [id] (kept, or replaced by the

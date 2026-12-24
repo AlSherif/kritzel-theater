@@ -11,6 +11,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../library/library.dart';
 import '../../writing/writing.dart';
 import 'story_maker_controller.dart';
+import 'unsuitable_places.dart';
 import 'story_review_screen.dart';
 import 'writing_widgets.dart';
 
@@ -67,9 +68,34 @@ class _TranslateStoryScreenState extends ConsumerState<TranslateStoryScreen> {
 
   Future<double?> _estimate() => _translate.estimate(widget.story);
 
-  Future<void> _start() async {
+  /// "Show where" for a translation the language check blocked: a story line opens in the
+  /// editor at that line, the title is changed there too.
+  Future<void> _showWhere(MakerUnsuitableRequest problem) async {
+    final again = await resolveWritingRequest(
+        context,
+        ref,
+        problem,
+        WritingFixes(
+            story: widget.story,
+            renameStory: () async {
+              await ref
+                  .read(storyEditingProvider)
+                  .edit(context, widget.story.id);
+            }));
+    if (again && mounted) await _start();
+  }
+
+  /// "Show anyway" for a translation the language check flagged: the parent gate, then it is
+  /// stored and reviewed like any other.
+  Future<void> _showAnyway(TranslatedTexts texts) async {
+    if (_busy || !await confirmShowAnyway(context) || !mounted) return;
+    await _start(flagged: texts);
+  }
+
+  Future<void> _start({TranslatedTexts? flagged}) async {
     if (_busy) return;
     if (_notStored == null &&
+        flagged == null &&
         (!await ensureAiSend(context,
                 slot: AiModelSlot.story, maxCostUsd: _estimate) ||
             !mounted)) {
@@ -84,7 +110,9 @@ class _TranslateStoryScreenState extends ConsumerState<TranslateStoryScreen> {
       final kept = _notStored;
       final translation = kept != null
           ? await _translate.keep(kept)
-          : await _translate(widget.story.id);
+          : flagged != null
+              ? await _translate.keepFlagged(widget.story.id, flagged)
+              : await _translate(widget.story.id);
       if (!mounted) return;
       await navigator.pushReplacement(storyReviewRoute(context, translation));
     } on TranslationNotStored catch (error) {
@@ -96,6 +124,14 @@ class _TranslateStoryScreenState extends ConsumerState<TranslateStoryScreen> {
               dailyLimitResetsAt: dailyLimitResetsAt),
         TranslationInvalid() => const MakerInvalid(),
         TranslationTooLong() => const MakerTooMuch(),
+        TranslationUnsuitableRequest(:final findings, :final audience) =>
+          MakerUnsuitableRequest(findings, audience),
+        TranslationUnsuitableAnswer(
+          :final words,
+          :final audience,
+          :final texts
+        ) =>
+          MakerUnsuitableAnswer(words, audience, texts: texts),
       });
     } on Object {
       _fail(const MakerFailed());
@@ -163,6 +199,14 @@ class _TranslateStoryScreenState extends ConsumerState<TranslateStoryScreen> {
                       problem: problem,
                       onRetry: _start,
                       retryNotSaved: true,
+                      onShowWhere: problem is MakerUnsuitableRequest
+                          ? () => _showWhere(problem)
+                          : null,
+                      onShowAnyway: switch (problem) {
+                        MakerUnsuitableAnswer(:final texts?) => () =>
+                            _showAnyway(texts),
+                        _ => null,
+                      },
                       message: switch (problem) {
                         MakerInvalid() => l10n.translateInvalid,
                         MakerTooMuch() => l10n.translateTooLong,

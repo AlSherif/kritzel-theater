@@ -306,11 +306,14 @@ sequenceDiagram
   applies no module rule to it and prints how many imports of module internals it holds (98 in 12 files on
   2026-12-23), never a violation.
 - **AI access and consent** ([ADR-0016](adr/0016-ai-access-gate.md)): every AI request goes through `ai_access`'s one
-  `AiGateway`; it refuses a request without the parent's current consent (versioned, bound to the provider) before
-  anything is sent, checks the request limits, opens every system message with the preamble of the audience a parent
+  `AiGateway`; it first runs the language check over what would leave the device (each consumer labels the family's
+  texts with their place; plan language-check: a listed word blocks the request before consent, key or cost, and the
+  consumer offers the screen that edits that place), refuses a request without the parent's current consent
+  (versioned, bound to the provider) before anything is sent, checks the request limits, opens every system message with the preamble of the audience a parent
   chose (`child`, the kid-safe preamble, by default; plan audience-setting), adds
   `provider.data_collection: "deny"` to every OpenRouter request, hands out only answers that pass the structural
-  output check (per-field stored limits), and keeps the OpenRouter key only in `flutter_secure_storage`. Consumers call
+  output check (per-field stored limits) and the language check (one word retry, then the answer kept behind the
+  parent gate's "Show anyway"), and keeps the OpenRouter key only in `flutter_secure_storage`. Consumers call
   `ensureAiSend` before every send (the consent behind the parent gate, then the opt-in cost gate: a paid send over
   the parent's daily limit asks for the parent gate; architecture review A7; its `maxCostUsd` covers every send one tap
   may cause, e.g. the writer's story, retry and repair, review B7) and show `AiSendNotice` (what goes out,

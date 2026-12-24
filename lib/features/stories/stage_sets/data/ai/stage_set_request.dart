@@ -49,6 +49,13 @@ AiRequest stageSetRequest(StageSetAnalysisInput input, Uint8List sheet) =>
         AiImage(sheet, 'image/jpeg'),
         AiText(stageSetText(input)),
       ],
+      outgoingText: [
+        for (final (i, f) in input.figures.indexed)
+          for (final text
+              in [f.name, f.what, f.summary, ...f.tags.prefixed].nonNulls)
+            if (text.trim().isNotEmpty)
+              AiTextPart(text, AiTextOrigin(StageSetTextKind.figureName, '$i')),
+      ],
       schemaName: stageSetSchemaName,
       jsonSchema: stageSetSchema,
       maxOutputTokens: stageSetMaxOutputTokens,

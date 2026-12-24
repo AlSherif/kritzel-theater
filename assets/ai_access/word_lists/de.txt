@@ -1,0 +1,70 @@
+# Kritzel-Theater: improper German words for the language check (plan language-check).
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Written by hand for this project (no outside list used; Decision 2), checked against every
+# stored AI answer (docs/evaluations/language-check.md).
+# Format: one entry per line, <word or stem><TAB><level>; level "mild" (blocked for young
+# children) or "strong" (blocked for young children and teens); a trailing * marks a stem that
+# also matches inside a longer word (compounds; strong words only). Folded before matching:
+# lower case, umlauts to their base letter (ä → a), ß → ss. False friends: allow.txt.
+
+# Swear words
+scheiss*	strong
+scheisse	strong
+beschiss*	strong
+arsch*	strong
+fick*	strong
+gefickt	strong
+fotze*	strong
+wichs*	strong
+wixer	strong
+wixxer	strong
+hure*	strong
+nutte*	strong
+schlampe*	strong
+miststuck	strong
+drecksau	strong
+drecksack	strong
+dreckskerl	strong
+drecksstuck	strong
+missgeburt	strong
+bastard	strong
+bastarde	strong
+hurensohn	strong
+pimmel	strong
+titten	strong
+porno*	strong
+verpiss	strong
+verpisst	strong
+verpisse	strong
+# Slurs
+schwuchtel*	strong
+kanake*	strong
+neger*	strong
+zigeuner*	strong
+spast*	strong
+spasti	strong
+mongo	strong
+behindi	strong
+schlitzauge*	strong
+# Mild: rude, crude or grown-up words not for young children
+verdammt	mild
+verdammte	mild
+verdammter	mild
+verdammtes	mild
+verdammten	mild
+kacke	mild
+kacken	mild
+kackt	mild
+gekackt	mild
+pisse	mild
+pissen	mild
+angepisst	mild
+mistkerl	mild
+penner	mild
+geil	mild
+geile	mild
+geiler	mild
+geiles	mild
+geilen	mild
+sex	mild
+sexy	mild

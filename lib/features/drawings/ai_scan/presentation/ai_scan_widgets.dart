@@ -8,6 +8,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/parent_gate.dart';
 import '../../library/library.dart';
 import '../domain/drawing_analyzer.dart';
+import '../domain/sent_texts.dart';
 import 'ai_results_pager.dart';
 import 'ai_scan_run.dart';
 
@@ -25,6 +26,9 @@ AiProblem? _problemOf(AnalysisFailure failure) => switch (failure) {
       AnalysisProviderUnavailable() => AiProblem.providerUnavailable,
       AnalysisModelUnsupported() => AiProblem.modelUnsupported,
       AnalysisInvalidOutput() => AiProblem.invalidOutput,
+      AnalysisUnsuitableInput() ||
+      AnalysisUnsuitableAnswer() =>
+        AiProblem.unsuitable,
       AnalysisImageUnusable() || AnalysisNotStored() => null,
     };
 
@@ -52,6 +56,63 @@ bool aiScanFailureNeedsSettings(AnalysisFailure failure) =>
         aiProblemNeedsSettings(problem, dailyLimitResetsAt: _resetsAt(failure)),
       null => false,
     };
+
+/// "Show where" and "Show anyway" for a request or an answer of the AI scan that the language
+/// check stopped (plan language-check), keyed `<prefix>ShowWhere-<index>` and
+/// `<prefix>ShowAnyway-<index>`. The places are the family's hint and the figure's name or what it
+/// is ([figureName]); the figure is renamed on its own sheet, which the scan's screens come from,
+/// so the row names it without a fix of its own. "Show anyway" asks the parent gate, then
+/// [onShowAnyway] stores the kept answer (no new request).
+List<Widget> aiScanUnsuitableActions(
+    BuildContext context, AnalysisFailure failure,
+    {required String prefix,
+    required int index,
+    String? figureName,
+    bool busy = false,
+    Future<void> Function()? onShowAnyway}) {
+  final l10n = AppLocalizations.of(context);
+  switch (failure) {
+    case AnalysisUnsuitableInput(:final findings, :final audience):
+      return [
+        FilledButton.tonalIcon(
+          key: ValueKey('${prefix}ShowWhere-$index'),
+          style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+          onPressed: () => resolveUnsuitableInput(context,
+              audience: audience,
+              findings: [
+                for (final f in findings)
+                  (kind: f.kind, ref: f.ref, words: f.words)
+              ],
+              placeOf: (kind, ref) => (
+                    place: kind == ScanTextKind.hint
+                        ? l10n.unsuitablePlaceHint
+                        : l10n.unsuitablePlaceFigure(figureName ?? '…'),
+                    fixes: const <InputFix>[],
+                  )),
+          icon: const Icon(Icons.search),
+          label: Text(l10n.unsuitableShowWhere),
+        ),
+      ];
+    case AnalysisUnsuitableAnswer(kept: _?) when onShowAnyway != null:
+      return [
+        OutlinedButton(
+          key: ValueKey('${prefix}ShowAnyway-$index'),
+          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
+          onPressed: busy
+              ? null
+              : () async {
+                  if (!await confirmShowAnyway(context) || !context.mounted) {
+                    return;
+                  }
+                  await onShowAnyway();
+                },
+          child: Text(l10n.unsuitableShowAnyway),
+        ),
+      ];
+    default:
+      return const [];
+  }
+}
 
 /// What a finished scan did, in a few words: when it matched no cut-out figure (a picture
 /// without figures yet, as at the end of a scan) how many the AI found; otherwise how many
@@ -193,6 +254,11 @@ class AiScanProgress extends ConsumerWidget {
                   icon: const Icon(Icons.refresh),
                   label: Text(l10n.aiScanRetry),
                 ),
+              ...aiScanUnsuitableActions(context, failure,
+                  prefix: 'aiScan',
+                  index: index,
+                  busy: run.running,
+                  onShowAnyway: () => run.showAnyway(index)),
               if (aiScanFailureNeedsSettings(failure))
                 TextButton.icon(
                   key: ValueKey('aiScanSettings-$index'),

@@ -43,6 +43,29 @@ final class MakerOwnLinesLost extends MakerProblem {
   final AuthoredStory? story;
 }
 
+/// The request held words not suitable for the [audience] (plan language-check): nothing was
+/// sent; [findings] name each place (a writer's `SentTextKind`, or `ai_access`'s extra rules or
+/// unlabelled text) and its words.
+final class MakerUnsuitableRequest extends MakerProblem {
+  const MakerUnsuitableRequest(this.findings, this.audience);
+
+  final List<FlaggedText> findings;
+  final String audience;
+}
+
+/// The AI's answer still held words not suitable for the [audience] after its second try
+/// ([words]); [story] (a written story or a change round's answer) or [texts] (a translation)
+/// is kept for a parent who chooses to see it (paid for, never dropped).
+final class MakerUnsuitableAnswer extends MakerProblem {
+  const MakerUnsuitableAnswer(this.words, this.audience,
+      {this.story, this.texts});
+
+  final List<String> words;
+  final String audience;
+  final AuthoredStory? story;
+  final TranslatedTexts? texts;
+}
+
 /// The draft couldn't be stored (it stays in this session).
 final class MakerNotSaved extends MakerProblem {
   const MakerNotSaved();
@@ -258,7 +281,25 @@ class StoryMakerController extends ChangeNotifier {
     if (_busy || problem is! MakerOwnLinesLost || problem.story == null) {
       return false;
     }
-    final authored = problem.story!;
+    return _keep(problem.story!);
+  }
+
+  /// "Show anyway" (plan language-check, Decision 4; the screen asked the parent gate): keeps
+  /// the story the language check flagged after its second try, as [keepWithoutLostLines] keeps
+  /// one (paid for, never dropped).
+  Future<bool> keepFlagged() async {
+    final problem = _problem;
+    if (_busy || problem is! MakerUnsuitableAnswer || problem.story == null) {
+      return false;
+    }
+    return _keep(problem.story!);
+  }
+
+  /// The request is read again on the next send (a fix changed a figure, a stage set or a
+  /// story the request describes).
+  void forgetRequest() => _request = null;
+
+  Future<bool> _keep(AuthoredStory authored) async {
     _problem = null;
     _busy = true;
     _notify();
@@ -541,4 +582,8 @@ MakerProblem makerProblemOf(AuthorProblem problem) => switch (problem) {
       AuthorInvalid() => const MakerInvalid(),
       AuthorOwnLinesLost(:final lost, :final story) =>
         MakerOwnLinesLost(lost, story),
+      AuthorUnsuitableRequest(:final findings, :final audience) =>
+        MakerUnsuitableRequest(findings, audience),
+      AuthorUnsuitableAnswer(:final words, :final audience, :final story) =>
+        MakerUnsuitableAnswer(words, audience, story: story),
     };

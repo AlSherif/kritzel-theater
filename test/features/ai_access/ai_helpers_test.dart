@@ -206,8 +206,12 @@ void main() {
     final de = lookupAppLocalizations(const Locale('de'));
 
     test('every AI failure has its problem', () {
+      final kept = AiResult(
+          json: const {},
+          model: 'm',
+          usage: const AiUsage(inputTokens: 0, outputTokens: 0));
       expect([
-        for (final failure in const <AiFailure>[
+        for (final failure in <AiFailure>[
           AiNotConnected(),
           AiNoConsent(),
           AiInvalidKey(),
@@ -218,9 +222,12 @@ void main() {
           AiProviderUnavailable(),
           AiModelUnsupported(),
           AiInvalidOutput(),
+          AiUnsuitableInput(const [], audience: AiAudience.child),
         ])
           AiProblem.of(failure)
       ], AiProblem.values);
+      expect(AiProblem.of(AiUnsuitableContent(const ['x'], kept)),
+          AiProblem.unsuitable);
     });
 
     test('every problem has its own message; some lead to the AI settings', () {
@@ -230,8 +237,21 @@ void main() {
         };
         expect(messages, hasLength(AiProblem.values.length));
       }
-      expect([for (final p in AiProblem.values) aiProblemNeedsSettings(p)],
-          [true, false, true, true, false, true, false, false, true, false]);
+      expect([
+        for (final p in AiProblem.values) aiProblemNeedsSettings(p)
+      ], [
+        true,
+        false,
+        true,
+        true,
+        false,
+        true,
+        false,
+        false,
+        true,
+        false,
+        false
+      ]);
       final resets = DateTime.utc(2026, 12, 18);
       expect(
           aiProblemMessage(en, AiProblem.rateLimited, 'en',
