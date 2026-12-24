@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
-import 'package:kritzel_theater/features/ai_access/domain/request_limits.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/request_limits.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support.dart';

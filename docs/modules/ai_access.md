@@ -159,6 +159,22 @@ it routes to; providers that store data or train on it are excluded by `data_col
 someone in the family starts it, never in the background), the cost (the parent's own account, up to the key's
 limit) and how to withdraw it. Withdrawing keeps the key; disconnecting keeps the consent.
 
+## Structure (level 2)
+Two enforced parts (plan [provider-port](../plans/m5-easy-ai-access-content-safety-1-provider-port.md), checked by
+`scripts/check_boundaries.py` along `parts.ai_access` in `architecture-rules.json`), each a folder with its own layers
+and an entry `<part>/<part>.dart`; other modules still use only `ai_access.dart`. Later plans of the batch "Easy AI
+access & content safety" add `safety` (below `gateway`), `kritzel_ai` (→ `gateway`) and `purchases`.
+
+```mermaid
+%% arch:level-2 ai_access
+flowchart LR
+  subgraph ai_access_["ai_access (level-1 block; public entry ai_access.dart)"]
+    gateway["gateway<br/>AiGateway, PolicyGateway, AiRequest, AiResult, AiFailure, consent, cost gate,<br/>provider port and definitions, OpenAiCompatibleProvider, connection, ensureAiSend, AiSendNotice"]
+    settings["settings<br/>AiSettingsScreen, model picker, the unmeasured free models' switch"]
+  end
+  settings -- "connection, consent, cost gate, models, slots" --> gateway
+```
+
 **Internal layout:** `domain/` request, result, failure, problem and estimate types, the consent, the kid-safe
 preamble, the request limits, the portable schema, the answer reader, the output check, the gateway policy
 (`PolicyGateway`) and the ports for key store, consent, model settings and provider; `data/` the hand-written `OpenRouterClient` (`http`; chat completions, `GET /key`,

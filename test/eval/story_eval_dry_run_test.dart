@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart' show AiText;
-import 'package:kritzel_theater/features/ai_access/domain/request_limits.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/request_limits.dart';
 import 'package:kritzel_theater/features/stories/library/data/story_storage_codec.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/writing/data/openrouter_script_author.dart';

@@ -12,7 +12,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
-import 'package:kritzel_theater/features/ai_access/domain/request_limits.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/request_limits.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/library/library.dart';
 import 'package:kritzel_theater/features/stories/script/script.dart';

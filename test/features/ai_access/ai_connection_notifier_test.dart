@@ -9,11 +9,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
-import 'package:kritzel_theater/features/ai_access/data/in_app_browser.dart';
-import 'package:kritzel_theater/features/ai_access/data/model_settings.dart';
-import 'package:kritzel_theater/features/ai_access/data/open_router_client.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_connection.dart';
-import 'package:kritzel_theater/features/ai_access/presentation/ai_providers.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/data/in_app_browser.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/data/model_settings.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/data/open_router_client.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_connection.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/presentation/ai_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support.dart';

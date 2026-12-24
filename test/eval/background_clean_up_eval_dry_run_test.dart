@@ -7,7 +7,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:kritzel_theater/features/ai_access/data/open_router_client.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/data/open_router_client.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
 import 'background_clean_up_eval.dart';

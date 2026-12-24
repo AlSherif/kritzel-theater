@@ -3,13 +3,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:kritzel_theater/features/ai_access/data/open_router_client.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_failure.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_model.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_ports.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_request.dart';
-import 'package:kritzel_theater/features/ai_access/domain/kid_safe_prompt.dart';
-import 'package:kritzel_theater/features/ai_access/domain/policy_gateway.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/data/open_router_client.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_failure.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_model.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_ports.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_request.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/kid_safe_prompt.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/policy_gateway.dart';
 
 import 'support.dart';
 

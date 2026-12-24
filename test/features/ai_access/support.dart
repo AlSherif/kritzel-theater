@@ -3,10 +3,10 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:kritzel_theater/features/ai_access/domain/ai_model.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_ports.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_request.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_result.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_model.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_ports.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_request.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_result.dart';
 
 /// A recorded OpenRouter response from `test/fixtures/openrouter/`.
 String fixture(String name) =>

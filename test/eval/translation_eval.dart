@@ -3,12 +3,12 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:kritzel_theater/features/ai_access/data/open_router_client.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_failure.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_ports.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_request.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_result.dart';
-import 'package:kritzel_theater/features/ai_access/domain/policy_gateway.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/data/open_router_client.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_failure.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_ports.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_request.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_result.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/policy_gateway.dart';
 import 'package:kritzel_theater/features/stories/library/data/story_storage_codec.dart';
 import 'package:kritzel_theater/features/stories/library/library.dart'
     show translationTargetOf;

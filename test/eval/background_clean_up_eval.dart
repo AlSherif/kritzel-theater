@@ -22,8 +22,8 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
-import 'package:kritzel_theater/features/ai_access/data/open_router_client.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_request.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/data/open_router_client.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_request.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/data/imaging/opencv_ai_image.dart';
 import 'package:kritzel_theater/features/drawings/library/data/imaging/opencv_actor_remover.dart';
 import 'package:kritzel_theater/features/drawings/library/data/imaging/opencv_memory.dart'

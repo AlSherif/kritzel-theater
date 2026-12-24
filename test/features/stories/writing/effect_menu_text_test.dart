@@ -5,7 +5,7 @@
 // request's size budget.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kritzel_theater/features/ai_access/domain/request_limits.dart'
+import 'package:kritzel_theater/features/ai_access/gateway/domain/request_limits.dart'
     show maxTextCharacters;
 import 'package:kritzel_theater/features/stories/script/script.dart';
 import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_instructions.dart';

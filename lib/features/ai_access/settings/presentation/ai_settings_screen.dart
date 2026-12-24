@@ -10,15 +10,7 @@ import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/core/widgets/search_field.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../domain/ai_connection.dart';
-import '../domain/ai_failure.dart';
-import '../domain/ai_model.dart';
-import '../domain/ai_request.dart';
-import '../domain/cost_gate.dart';
-import 'ai_limit_message.dart';
-import 'ai_providers.dart';
-import 'consent_dialog.dart';
-import 'ensure_ai_consent.dart' show usdAmount;
+import '../../gateway/gateway.dart';
 
 /// The OpenRouter models offered for any slot (tests override it).
 final aiModelsProvider = FutureProvider.autoDispose<List<AiModelInfo>>(

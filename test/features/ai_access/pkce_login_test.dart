@@ -5,9 +5,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kritzel_theater/features/ai_access/data/pkce_login.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_connection.dart';
-import 'package:kritzel_theater/features/ai_access/domain/ai_failure.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/data/pkce_login.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_connection.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_failure.dart';
 
 /// The OpenRouter login (ADR-0016 item 3), driven with real loopback HTTP requests; no network.
 void main() {
