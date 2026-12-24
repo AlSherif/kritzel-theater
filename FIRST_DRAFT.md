@@ -1857,7 +1857,7 @@ owner: "F6: sure why not. plan in all of the fixes as recommended".
   before the M5 batch. Built 2026-12-23 (the stage setting "Effects look" counts there too; the owner's check on a
   phone and a tablet is open).
 
-### Effects round 2: open vocabulary, light sources, changes of light, storms, pieces and props (owner, 2026-12-23): **DECIDED; plan A BUILT (2026-12-24)**, "Shadows" and plan B planned
+### Effects round 2: open vocabulary, light sources, changes of light, storms, pieces and props (owner, 2026-12-23): **DECIDED; plan A and "Shadows" BUILT (2026-12-24)**, plan B planned
 After the effects spike's short summary, the owner asked (verbatim):
 > 1. all effects that use images or sprites should be modifiable by adding figures in the effects tab and marking them
 > for an effect (ideally tags). 2. every effect should have some modifiable parameters beside the possible
@@ -1975,6 +1975,14 @@ What follows from it (plan effects-round-2, revision 2):
 - **One indirect source:** `scene`.
 - **Shadows:** a free shadow area (`shadow:area`) in plan A; cast shadows from a light source and moving shadows
   (looming, passing) in their own plan "Shadows" right after it.
+  **Built (2026-12-24)** by plan [shadows](docs/plans/m4-single-shadows.md), with the owner's answers of 2026-12-24
+  ("When we have a sun that actually produces light or a direct light source we should have shadows. also
+  potentially in very sunny weather etc. I think when a sun is visible, mild shadows under the feet … When there is an
+  actuall lightsource that lights the scene or especially directed light, then we should have real shadows. Let's try
+  that and see how it works out."): two levels by default (real shadows from the low sun, the moon, beams, placed
+  lights and drawn lamps in the dark; mild ones under the feet when a sun is visible or the weather is sunny; none
+  otherwise), `shadow:cast` / `shadow:none` to force them, `shadow:looming` and `shadow:passing`. Whether the corner
+  sun alone should give mild shadows waits for the owner's device check.
 - **Assess and adjust:** the structure itself is tested against both story models on real stories in four rounds
   (structure, adjust, the finished writer, adjust), up to 0.80 USD; the spike on how models use effects, props and
   lights is merged into those rounds (light sources) and plan B's last task (pieces and props).

@@ -1,7 +1,7 @@
 ---
 type: Decision
 title: "ADR-0030: Effects are open hierarchical ids with named settings"
-description: "Accepted - every stage and figure effect is an open, hierarchical EffectId (category[:word…], one to five segments, general to specific) defined by the theater in assets/theater/looks/effects.json with aliases, named settings, details and renderer parts; one pure resolver in stories/script (resolveEffect) reads the most specific known id, falls back by trimming from the right, reads the tail as details and setting values, and keeps and reports what it can't read; steady states (time:, dark:) are looks and look steps built from the times, changes of light are transition: effects; light has a tint derived by data rules when the writer gives none and never darkens; the LookVocabulary port gains effects(). Story format v6 and the writer's LLM format 3."
+description: "Accepted - every stage and figure effect is an open, hierarchical EffectId (category[:word…], one to five segments, general to specific) defined by the theater in assets/theater/looks/effects.json with aliases, named settings, details and renderer parts; one pure resolver in stories/script (resolveEffect) reads the most specific known id, falls back by trimming from the right, reads the tail as details and setting values, and keeps and reports what it can't read; steady states (time:, dark:) are looks and look steps built from the times, changes of light are transition: effects; light has a tint derived by data rules when the writer gives none and never darkens; the LookVocabulary port gains effects(). Story format v6 and the writer's LLM format 3. Amendment Shadows (2026-12-24): cast shadows are a stage default derived from the lights (real and mild), shadow:cast, shadow:none, shadow:looming and shadow:passing are open ids, an effect of the category shadow may name a role off stage."
 tags: [adr, stories, script, theater, effects, looks, lights, format, writer, extensibility, accepted]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-24T12:00:00Z }
 ---
@@ -86,6 +86,32 @@ S2 was chosen (S3 not better by more than 5 points, the owner asked for hierarch
   a step's targets, the figure moves a renderer can play; a new step kind is still a format bump (none was added:
   lights, changes of light, storms and the shadow area are stage effects; the peek is a field of the enter step).
 
+## Amendment "Shadows" (2026-12-24, plan shadows)
+Accepted by the owner with plan [shadows](../../plans/m4-single-shadows.md) (revision 2, Decision 11; the owner's
+answers of 2026-12-24); checked with `isaqb-software-architect` (findings S1–S9). No new structure or technology, so an
+amendment, not a new ADR.
+- **Cast shadows are a stage default, not script steps.** The stage derives each figure's shadow from the lights it
+  already draws, with one pure rule (`castShadowOf` in `theater/effects/domain/cast_shadow.dart`): real shadows from
+  the low sun (sunrise, sunset), the moon, a beam (a light step, a light effect shaped `beam`), a light effect from a
+  placed source and, in the dark, a drawn lamp, candle, fire or window that keeps a pool and a glowing cast figure;
+  mild contact shadows under the feet when a sun is visible (a drawn sun, the corner sun of a day whose weather keeps
+  at least 0.75 of the sun, a `light:sun` from `scene` or `sky`) or the weather is `sunny`; otherwise none. The mapper
+  never writes a `shadow:cast` for a light; the stage's default improves old stories without a migration.
+- **Four open ids, no format bump.** `shadow:cast` (settings `source`, `length`, `edge`: a shadow forced on, also from
+  a light the stage wouldn't cast from), `shadow:none` (the same renderer with `off: true`), `shadow:looming` (a big
+  shadow of a role or a shape on the back wall, `size` big or huge) and `shadow:passing` (a shape sweeping across,
+  `bird`, `wings`, `cloud`, `blob`; a burst of 2.5 s). They are v6 effect ids with named settings; an older build plays
+  an unknown `shadow:*` id as the shadow area (ADR-0026). The renderers `castShadow`, `loomingShadow` and
+  `passingShadow` join `effectRenderers` with the settings they read.
+- **Off stage by category.** `StageEffectStep.mayTargetOffStage` (`stories/script`): an effect of the category
+  `shadow` may name a cast role that is not on stage (the monster's shadow before the monster); unknown roles stay an
+  error. Validation and the theater's player ask the same predicate; no definition flag can drift from it.
+- **Where it lives.** `StageShadows` (`theater/stage/presentation/stage_shadows.dart`) gathers the casters and lights
+  (`StageLighting.castLights()`: `StageLights` and `LightingSteps` through read-only getters) and draws; held by
+  `StageLighting` and mounted in the grade under the figures. Shadows read lights; lights never read shadows. Each
+  silhouette is baked once (at most 256 px, blurred, black) and drawn per frame with one matrix and an alpha; it is
+  released exactly once.
+
 ## Consequences
 - A new effect, alias, preset, detail or tint rule is a definition: no format bump, no migration. An older app keeps
   and stores a newer id and plays its nearest known ancestor or nothing.
@@ -95,6 +121,9 @@ S2 was chosen (S3 not better by more than 5 points, the owner asked for hierarch
 - `settings` is a loosely typed contract (isaqb G4): the mapper writes only declared names or `more`, and a test fails
   on a declared setting no renderer reads.
 - The figure tag category `light` became `lightsource` (Decision 9; the scan's wire key stays `light` until plan B).
+- Shadows (amendment): the writer's effect line gained one shadow sentence and the menu cap went from 1,100 to 1,250
+  characters (the shipped menu is 1,215); the cast shadows' rule is tested pure (`cast_shadow_test.dart`), the stage's
+  shadows in `stage_shadows_test.dart`, the off-stage rule in `script_validation_test.dart`.
 - Tests: the id form and the resolution steps (`test/features/stories/script/effect_*_test.dart`), the definitions'
   consistency (`test/features/theater/looks/`), the stage's plays (`effect_player_test.dart`), the mapping
   (`test/features/stories/writing/`) and the migration fixtures (`test/fixtures/stories/v6/`).

@@ -3,7 +3,7 @@ type: Catalog
 title: "Effects catalog: what the stage can show, and what is wanted"
 description: "Every staging capability the writer and the stage share today (stage and figure effects, figure actions, lighting steps, scene and story looks, effect variants, toolkit presets, scene changes, drawn lights and sky bodies, staging tags, prop-like capabilities, stage settings), each with its ids and writer words, settings with ranges and defaults, whether it draws cut-out pieces, and where it lives in code; beside it every requested or desired effect, prop and feature from the effect wishes evaluation (1,041 kept writer answers, 2026-12-23) and the owner's answers, with evidence, status and a suggested id and settings."
 tags: [catalog, effects, looks, lights, props, theater, stories, writer, roadmap]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-23T21:00:00Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-24T18:00:00Z }
 ---
 
 # Effects catalog: what the stage can show, and what is wanted
@@ -37,11 +37,11 @@ Closed menus hid wishes, so counts of missing things are lower bounds.
 - **Built by [effects round 2](plans/m4-single-effects-round-2.md) (2026-12-24):** 42 rows moved from Wanted to
   [What exists](#built-by-effects-round-2-format-v6-writer-llm-format-3); the effect tables above are generated from
   `effects.json` (44 stage effect ids in 6 categories plus the `time`/`dark` states, 14 figure effect ids).
-- **Wanted:** 17 rows: 2 in the follow-up plan "Shadows", 8 in plan B (pieces and props; one of them how models use
-  pieces and props), 7 ideas (some rows group several ids).
-- **Biggest gaps by demand:** pieces from the family's figures (747 stories, plan B), props (48, plan B), shadows cast
-  by figures and lights (plan "Shadows"); effect settings, warm and tinted light, the time words, hierarchical ids and
-  darkness with a source were built by effects round 2.
+- **Wanted:** 15 rows: 8 in plan B (pieces and props; one of them how models use pieces and props), 7 ideas (some
+  rows group several ids).
+- **Biggest gaps by demand:** pieces from the family's figures (747 stories, plan B), props (48, plan B); effect
+  settings, warm and tinted light, the time words, hierarchical ids and darkness with a source were built by effects
+  round 2, cast, looming and passing shadows by plan "Shadows" (2026-12-24).
 
 ## What exists
 ### Stage effects (the `effect` step on the stage; format v6)
@@ -107,6 +107,10 @@ stage. Rows generated from the shipped `effects.json` (aliases: the first few En
 | `magic:rising-stars` | Little stars rise and fade. | rising stars, stars rise, little stars, aufsteigende sterne, sterne steigen auf | tint: warm, cold, neutral, golden, white, silver, blue, green, pink, purple, red, yellow, orange, changing, colourful | until ended or replaced | particles (preset particles.risingStars) |
 | `shadow` | A shadow on the stage. | – | – | until ended or replaced | wash (blend shade) |
 | `shadow:area` | A darkened area around who, at x and y, or on the ground, the sky or the stage. | shadow, shadows, dark area, shade, schatten, schattenfläche, schattig | region: ground, sky, stage | until ended or replaced | wash (blend shade) |
+| `shadow:cast` | The figures' own shadows (who, or every figure) from a placed light (source), else soft under the feet; they come by themselves from a placed light. | cast shadow, casts a shadow, own shadow, long shadows, schattenwurf, wirft einen schatten, eigener schatten | source: a word; length: short, normal, long; edge: soft, hard; details long, short | until ended or replaced | castShadow |
+| `shadow:none` | No shadow on who (or any figure): the vampire has no shadow. | no shadow, has no shadow, without a shadow, without shadow, kein schatten, keinen schatten, hat keinen schatten | – | until ended or replaced | castShadow (off) |
+| `shadow:looming` | Who's big silhouette on the wall behind, growing in (also before who comes in); without who a shape. | looming shadow, looming, silhouette, big shadow, schattenriss, schattenspiel, großer schatten | size: big, huge; shape: figure, bird, wings, cloud, blob; details big, huge | until ended or replaced | loomingShadow |
+| `shadow:passing` | A shadow sweeping across the stage (a burst): a bird, wings, a cloud, a blob or who's silhouette; high, middle or low. | passing shadow, shadow passes, shadow flits past, flits past, huscht vorbei, schatten huscht vorbei, vorbeihuschender schatten | shape: bird, wings, cloud, blob, figure; height: high, middle, low; details bird, wings, cloud, blob | burst (2.5 s) | passingShadow |
 
 ### Figure effects (the `effect` step on a role; format v6)
 `FigureEffectStep(role, effect: EffectId, strength 0..1 default 0.6, direction left/right or null = where it looks,
@@ -361,10 +365,21 @@ in [effect words](evaluations/effect-words.md).
 | Darkness and shadows | Shadow area | A darkened shaped area at will: around someone, at a point, over the ground, the sky or the stage | `shadow:area`; target, x/y, `region:` ground, sky, stage; strength; up to three by place | `StageEffectPlayer._shade` over the shade wash |
 
 
+### Built by plan "Shadows" (2026-12-24)
+The two rows of [Wanted](#wanted) plan [shadows](plans/m4-single-shadows.md) built (ADR-0030 amendment "Shadows");
+the ids and settings as shipped are in the stage effects' table above, the counts in
+[effect words](evaluations/effect-words.md) ("Shadows", "Shadow rounds").
+
+| Group | What | What it does | Ids and settings | Code |
+| --- | --- | --- | --- | --- |
+| Darkness and shadows | Cast shadows | By default every figure casts a shadow away from a real light (the low sun, the moon, a beam, a light effect from a placed source, in the dark a drawn lamp, candle, fire or window keeping a pool), or a mild one under the feet when a sun is visible or the weather is sunny; forced on or off per role | `shadow:cast` (`source`, `length`, `edge`), `shadow:none` | `castShadowOf` (`theater/effects/domain/cast_shadow.dart`), `StageShadows` (`theater/stage/presentation/stage_shadows.dart`), `StageLighting.castLights()` |
+| Darkness and shadows | Looming and passing shadows | A role's big silhouette (also before it comes in) or a shape grows on the back wall; a bird, wings, a cloud or a blob sweeps across | `shadow:looming` (who, `size` big or huge, `shape`), `shadow:passing` (`shape`, `height`, side, seconds; default 2.5 s) | `LoomingShadow`, `PassingShadow` (`theater/effects/presentation/shadow_shapes.dart`), `StageEffectPlayer` |
+
+
 ## Wanted
 Status: the rows plan A ([effects round 2](plans/m4-single-effects-round-2.md)) built moved to
-[Built by effects round 2](#built-by-effects-round-2-format-v6-writer-llm-format-3) on 2026-12-24; **Shadows** = the
-follow-up single plan "Shadows" right after plan A (`TASKS.md`); **B** = plan B "Effect pieces and props" (`TASKS.md`,
+[Built by effects round 2](#built-by-effects-round-2-format-v6-writer-llm-format-3) on 2026-12-24, the two of plan
+"Shadows" to [Built by plan "Shadows"](#built-by-plan-shadows-2026-12-24) the same day; **B** = plan B "Effect pieces and props" (`TASKS.md`,
 with the System tab and the extensibility spike, before the beta; it ends with an assess-and-adjust round for pieces
 and props); **Idea** = recorded, not planned. The separate spike "How models use effects, props and lights" was merged
 into plan A's assess-and-adjust rounds and plan B's last task (owner, 2026-12-23). Suggested ids follow plan A's
@@ -395,10 +410,8 @@ id it knows, trims unknown words from the right, and keeps and reports what it c
 | Light trails and glowing paths | Particles that follow a moving figure; a glowing path from one place to another | 5 stories | Idea | `magic:trail`, `magic:path` |
 
 ### Darkness and shadows
-| Wanted | What it would do | Evidence | Status | Suggested id / settings |
-| --- | --- | --- | --- | --- |
-| Cast shadows | Figures cast shadows away from a light source: a drawn one, a light effect's source, a beam, the low sun or the moonlight; soft contact shadows under indirect light | owner, plan A rev 1 ("figures create a shadow against a light source"); 9 stories ask for a shadow (over 6 inputs) | Shadows | `shadow:cast`; `source`, strength, length, `edge`; `shadow:none` |
-| Looming and passing shadows | A role's or figure's big silhouette grows on the backdrop; a shape (a blob, a cloud, wings, a figure) sweeps across the stage; spooky or funny | 9 stories (a shadow crossing a wall or the ground); owner, plan A rev 1 | Shadows | `shadow:looming` (who, side, size), `shadow:passing` (`shape:blob|cloud|wings|figure`, side, seconds) |
+None open: cast, looming and passing shadows were built by plan "Shadows"
+([Built by plan "Shadows"](#built-by-plan-shadows-2026-12-24)).
 
 ### Figures
 | Wanted | What it would do | Evidence | Status | Suggested id / settings |
