@@ -79,7 +79,8 @@ final class _Editing implements StoryEditing {
   final edited = <String>[];
 
   @override
-  Future<void> edit(BuildContext context, StoryId story) async =>
+  Future<void> edit(BuildContext context, StoryId story,
+          {LinePath? at}) async =>
       edited.add(story.value);
 }
 

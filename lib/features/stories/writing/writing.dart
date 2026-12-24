@@ -25,6 +25,8 @@ export 'domain/script_author.dart'
         AuthorInvalid,
         AuthorOwnLinesLost,
         AuthorProblem,
+        AuthorUnsuitableAnswer,
+        AuthorUnsuitableRequest,
         AuthoredStory,
         ChangeRequest,
         OutlineEntry,
@@ -97,7 +99,10 @@ export 'domain/story_translator.dart'
         TranslationAiFailed,
         TranslationInvalid,
         TranslationProblem,
-        TranslationTooLong;
+        TranslationTooLong,
+        TranslationUnsuitableAnswer,
+        TranslationUnsuitableRequest;
+export 'domain/sent_texts.dart' show FlaggedText, SentText, SentTextKind;
 export 'domain/write_story_use_case.dart'
     show
         ChangeEnd,

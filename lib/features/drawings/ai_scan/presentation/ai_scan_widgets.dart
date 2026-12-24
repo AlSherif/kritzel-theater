@@ -25,6 +25,9 @@ AiProblem? _problemOf(AnalysisFailure failure) => switch (failure) {
       AnalysisProviderUnavailable() => AiProblem.providerUnavailable,
       AnalysisModelUnsupported() => AiProblem.modelUnsupported,
       AnalysisInvalidOutput() => AiProblem.invalidOutput,
+      AnalysisUnsuitableInput() ||
+      AnalysisUnsuitableAnswer() =>
+        AiProblem.unsuitable,
       AnalysisImageUnusable() || AnalysisNotStored() => null,
     };
 

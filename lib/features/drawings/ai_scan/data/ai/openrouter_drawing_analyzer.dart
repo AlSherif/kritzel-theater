@@ -66,26 +66,26 @@ final class OpenRouterDrawingAnalyzer implements DrawingAnalyzer {
       );
 
   @override
-  Future<DrawingAnalysis> analyze(AnalysisInput input) async {
-    final result = await _complete(await _scanRequest(input));
-    return parseScan(result.json,
-        model: result.model,
-        costUsd: result.usage.costUsd,
-        language: input.language);
-  }
+  Future<DrawingAnalysis> analyze(AnalysisInput input) =>
+      _scanRequest(input).then((request) => _complete(
+          request,
+          (result) => parseScan(result.json,
+              model: result.model,
+              costUsd: result.usage.costUsd,
+              language: input.language)));
 
   @override
   Future<AnalysisCost?> estimate(AnalysisInput input) async =>
       _cost(await _gateway.estimate(await _scanRequest(input)));
 
   @override
-  Future<FigureParts> findParts(PartsInput input) async {
-    final result = await _complete(await _partsRequest(input));
-    return parseParts(result.json,
-        model: result.model,
-        costUsd: result.usage.costUsd,
-        language: input.language);
-  }
+  Future<FigureParts> findParts(PartsInput input) =>
+      _partsRequest(input).then((request) => _complete(
+          request,
+          (result) => parseParts(result.json,
+              model: result.model,
+              costUsd: result.usage.costUsd,
+              language: input.language)));
 
   @override
   Future<AnalysisCost?> estimateParts(PartsInput input) async =>
@@ -99,14 +99,14 @@ final class OpenRouterDrawingAnalyzer implements DrawingAnalyzer {
           input.actors);
 
   @override
-  Future<List<FigureParts?>> findDrawingParts(DrawingPartsInput input) async {
-    final result = await _complete(await _drawingPartsRequest(input));
-    return parseDrawingParts(result.json,
-        model: result.model,
-        costUsd: result.usage.costUsd,
-        language: input.language,
-        actors: input.actors);
-  }
+  Future<List<FigureParts?>> findDrawingParts(DrawingPartsInput input) =>
+      _drawingPartsRequest(input).then((request) => _complete(
+          request,
+          (result) => parseDrawingParts(result.json,
+              model: result.model,
+              costUsd: result.usage.costUsd,
+              language: input.language,
+              actors: input.actors)));
 
   @override
   Future<AnalysisCost?> estimatePartsBound(
@@ -145,24 +145,37 @@ final class OpenRouterDrawingAnalyzer implements DrawingAnalyzer {
       );
 
   @override
-  Future<FigureAssessment> assessFigure(FigureInput input) async {
-    final result = await _complete(await _assessmentRequest(input));
-    return parseFigureAssessment(result.json,
-        model: result.model,
-        costUsd: result.usage.costUsd,
-        language: input.language);
-  }
+  Future<FigureAssessment> assessFigure(FigureInput input) =>
+      _assessmentRequest(input).then((request) => _complete(
+          request,
+          (result) => parseFigureAssessment(result.json,
+              model: result.model,
+              costUsd: result.usage.costUsd,
+              language: input.language)));
 
   @override
   Future<AnalysisCost?> estimateFigure(FigureInput input) async =>
       _cost(await _gateway.estimate(await _assessmentRequest(input)));
 
-  Future<AiResult> _complete(AiRequest request) async {
+  /// Sends [request] and reads its answer with [read]; a kept answer the word check flagged is
+  /// read the same way into [AnalysisUnsuitableAnswer.kept].
+  Future<T> _complete<T>(AiRequest request, T Function(AiResult) read) async {
+    final AiResult result;
     try {
-      return await _gateway.complete(request);
+      result = await _gateway.complete(request);
+    } on AiUnsuitableContent catch (failure) {
+      Object? kept;
+      try {
+        kept = read(failure.result);
+      } on Object {
+        kept = null;
+      }
+      throw AnalysisUnsuitableAnswer(failure.words,
+          audience: failure.result.audience.id, kept: kept);
     } on AiFailure catch (failure) {
       throw analysisFailureOf(failure);
     }
+    return read(result);
   }
 
   static AnalysisCost? _cost(CostEstimate? estimate) => estimate == null
@@ -184,4 +197,11 @@ AnalysisFailure analysisFailureOf(AiFailure failure) => switch (failure) {
       AiProviderUnavailable() => const AnalysisProviderUnavailable(),
       AiModelUnsupported() => const AnalysisModelUnsupported(),
       AiInvalidOutput() => const AnalysisInvalidOutput(),
+      AiUnsuitableInput(:final findings, :final audience) =>
+        AnalysisUnsuitableInput([
+          for (final f in findings)
+            (kind: f.origin.kind, ref: f.origin.ref, words: f.words),
+        ], audience: audience.id),
+      AiUnsuitableContent(:final words, :final result) =>
+        AnalysisUnsuitableAnswer(words, audience: result.audience.id),
     };

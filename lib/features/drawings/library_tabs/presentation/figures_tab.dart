@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -425,78 +426,103 @@ class FiguresTab extends ConsumerWidget {
     }
   }
 
-  /// The figure's sheet: its fields and tags (no parent gate: organising).
+  /// The figure's sheet ([openFigureSheet]).
   Future<void> _figureSheet(BuildContext context, WidgetRef ref, Figure figure,
-      _Contents contents) async {
-    final DrawingLibrary library = ref.read(drawingLibraryProvider);
-    // Read once, not at every rebuild of the sheet (the keyboard resizes it); the sheet handles a
-    // failed read.
-    final metadata = library.figureMetadata(figure.id);
-    // The scan record, for the undo back to the values before the AI.
-    final analysis = library.analysis(figure.drawing);
-    // The parts record, for the parts' undo (plan figure-parts).
-    final parts = library.partsRecord(figure.id);
-    // The assessment record, for the undo after "Ask the AI again" (plan ask-the-ai-again).
-    final assessment = library.assessmentRecord(figure.id);
-    final analyzer = ref.read(drawingAnalyzerProvider);
-    // The sheet listens from its first build on; an error before that is not unhandled.
-    metadata.ignore();
-    analysis.ignore();
-    parts.ignore();
-    assessment.ignore();
-    // Full height with a close button; its own messenger, so the sheet's snack bars (a removed
-    // part's "Undo", a failed write) show above it (plan exploration-fixes, U18 and U25).
-    await showFullSheet<void>(
-      context,
-      closeKey: 'figureSheetClose',
-      messenger: true,
-      builder: (context) => SafeArea(
-        child: FigureSheet(
-          figure: figure,
+          _Contents contents) =>
+      openFigureSheet(context, ref.read, figure,
           suggestions: contents.tags,
-          onRename: (name) async {
-            try {
-              await library.updateFigure(figure.id, name: name);
-            } on ArgumentError {
-              // Deleted meanwhile: nothing to rename.
-            }
-          },
-          onTags: (tags) async =>
-              (await library.setFigureTags(figure.id, tags)).tags,
-          onDefaultRole: (role, makesSounds) async {
-            try {
-              await library.updateFigure(figure.id,
-                  defaultRole: role, makesSounds: makesSounds);
-            } on ArgumentError {
-              // Deleted meanwhile: nothing to change.
-            }
-          },
-          onOrientation: (orientation) async {
-            try {
-              await library.updateFigure(figure.id, orientation: orientation);
-            } on ArgumentError {
-              // Deleted meanwhile: nothing to change.
-            }
-          },
-          onDescription: (description) =>
-              library.setFigureDescription(figure.id, description),
-          metadata: metadata,
-          analysis: analysis,
-          parts: parts,
-          usedIn: contents.uses[figure.id.value] ?? const [],
-          assessment: assessment,
-          onFindParts: () async => (await findPartsWithAi(context,
-              figures: [figure],
-              analyzer: analyzer,
-              library: library))[figure.id],
-          onAskAgain: () async => (await askAgainWithAi(context,
-              figures: [figure],
-              analyzer: analyzer,
-              library: library))[figure.id],
-        ),
+          usedIn: contents.uses[figure.id.value] ?? const []);
+}
+
+/// Opens the sheet of the figure [id] (plan language-check: "Rename the figure" from the
+/// language check's fixes, the same sheet the Figures tab opens, with its tags and where it is
+/// used); nothing when it is gone.
+Future<void> openFigure(BuildContext context, FigureId id) async {
+  final container = ProviderScope.containerOf(context, listen: false);
+  final library = container.read(drawingLibraryProvider);
+  final figure = await library.figure(id);
+  if (figure == null || !context.mounted) return;
+  final tags = await library.allTags();
+  final uses = await FiguresTab._uses(container.read(resourceUsageProvider));
+  if (!context.mounted) return;
+  await openFigureSheet(context, container.read, figure,
+      suggestions: tags, usedIn: uses[id.value] ?? const []);
+}
+
+/// The figure's sheet: its fields and tags (no parent gate: organising), with the library's
+/// tags as [suggestions] and who uses it ([usedIn]).
+Future<void> openFigureSheet(BuildContext context,
+    T Function<T>(ProviderListenable<T>) read, Figure figure,
+    {required List<TagCount> suggestions,
+    List<ResourceUse> usedIn = const []}) async {
+  final DrawingLibrary library = read(drawingLibraryProvider);
+  // Read once, not at every rebuild of the sheet (the keyboard resizes it); the sheet handles a
+  // failed read.
+  final metadata = library.figureMetadata(figure.id);
+  // The scan record, for the undo back to the values before the AI.
+  final analysis = library.analysis(figure.drawing);
+  // The parts record, for the parts' undo (plan figure-parts).
+  final parts = library.partsRecord(figure.id);
+  // The assessment record, for the undo after "Ask the AI again" (plan ask-the-ai-again).
+  final assessment = library.assessmentRecord(figure.id);
+  final analyzer = read(drawingAnalyzerProvider);
+  // The sheet listens from its first build on; an error before that is not unhandled.
+  metadata.ignore();
+  analysis.ignore();
+  parts.ignore();
+  assessment.ignore();
+  // Full height with a close button; its own messenger, so the sheet's snack bars (a removed
+  // part's "Undo", a failed write) show above it (plan exploration-fixes, U18 and U25).
+  await showFullSheet<void>(
+    context,
+    closeKey: 'figureSheetClose',
+    messenger: true,
+    builder: (context) => SafeArea(
+      child: FigureSheet(
+        figure: figure,
+        suggestions: suggestions,
+        onRename: (name) async {
+          try {
+            await library.updateFigure(figure.id, name: name);
+          } on ArgumentError {
+            // Deleted meanwhile: nothing to rename.
+          }
+        },
+        onTags: (tags) async =>
+            (await library.setFigureTags(figure.id, tags)).tags,
+        onDefaultRole: (role, makesSounds) async {
+          try {
+            await library.updateFigure(figure.id,
+                defaultRole: role, makesSounds: makesSounds);
+          } on ArgumentError {
+            // Deleted meanwhile: nothing to change.
+          }
+        },
+        onOrientation: (orientation) async {
+          try {
+            await library.updateFigure(figure.id, orientation: orientation);
+          } on ArgumentError {
+            // Deleted meanwhile: nothing to change.
+          }
+        },
+        onDescription: (description) =>
+            library.setFigureDescription(figure.id, description),
+        metadata: metadata,
+        analysis: analysis,
+        parts: parts,
+        usedIn: usedIn,
+        assessment: assessment,
+        onFindParts: () async => (await findPartsWithAi(context,
+            figures: [figure],
+            analyzer: analyzer,
+            library: library))[figure.id],
+        onAskAgain: () async => (await askAgainWithAi(context,
+            figures: [figure],
+            analyzer: analyzer,
+            library: library))[figure.id],
       ),
-    );
-  }
+    ),
+  );
 }
 
 /// The figures picked for a story on the Figures tab; null while not picking. Gone with the

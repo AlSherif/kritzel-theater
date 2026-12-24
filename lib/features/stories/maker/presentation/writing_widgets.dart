@@ -88,6 +88,8 @@ class WritingProblemCard extends StatelessWidget {
       required this.problem,
       this.onRetry,
       this.onKeep,
+      this.onShowWhere,
+      this.onShowAnyway,
       this.retryNotSaved = false,
       this.message});
 
@@ -102,6 +104,13 @@ class WritingProblemCard extends StatelessWidget {
   /// stores the written story again).
   final bool retryNotSaved;
   final VoidCallback? onKeep;
+
+  /// For a request the language check blocked: "Show where" (the places and their fixes).
+  final VoidCallback? onShowWhere;
+
+  /// For an answer the language check flagged with a kept story: "Show anyway" (the caller asks
+  /// the parent gate).
+  final VoidCallback? onShowAnyway;
 
   @override
   Widget build(BuildContext context) {
@@ -123,9 +132,14 @@ class WritingProblemCard extends StatelessWidget {
             ].join(' / ')),
           MakerNotSaved() => l10n.makerNotSaved,
           MakerFailed() => l10n.actionFailed,
+          MakerUnsuitableRequest(:final audience) =>
+            l10n.unsuitableInputSummary(unsuitableAudienceName(l10n, audience)),
+          MakerUnsuitableAnswer(:final audience, :final words) =>
+            '${l10n.unsuitableAnswerTitle(unsuitableAudienceName(l10n, audience))}. '
+                '${l10n.unsuitableAnswerText(words.join(', '))}',
         };
     final retry = switch (problem) {
-      MakerTooMuch() => false,
+      MakerTooMuch() || MakerUnsuitableRequest() => false,
       MakerNotSaved() => retryNotSaved && onRetry != null,
       _ => onRetry != null,
     };
@@ -134,6 +148,10 @@ class WritingProblemCard extends StatelessWidget {
             dailyLimitResetsAt: problem.dailyLimitResetsAt);
     final keep =
         problem is MakerOwnLinesLost && problem.story != null && onKeep != null;
+    final showWhere = problem is MakerUnsuitableRequest && onShowWhere != null;
+    final showAnyway = problem is MakerUnsuitableAnswer &&
+        (problem.story != null || problem.texts != null) &&
+        onShowAnyway != null;
     final colors = Theme.of(context).colorScheme;
     return Card(
       key: const ValueKey('writingProblem'),
@@ -152,7 +170,8 @@ class WritingProblemCard extends StatelessWidget {
                     style: TextStyle(color: colors.onErrorContainer)),
               ),
             ]),
-            if (retry || settings || keep) const SizedBox(height: 12),
+            if (retry || settings || keep || showWhere || showAnyway)
+              const SizedBox(height: 12),
             Wrap(spacing: 12, runSpacing: 8, children: [
               if (retry)
                 FilledButton.icon(
@@ -161,6 +180,22 @@ class WritingProblemCard extends StatelessWidget {
                   onPressed: onRetry,
                   icon: const Icon(Icons.refresh),
                   label: Text(l10n.aiScanRetry),
+                ),
+              if (showWhere)
+                FilledButton.icon(
+                  key: const ValueKey('writingShowWhere'),
+                  style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+                  onPressed: onShowWhere,
+                  icon: const Icon(Icons.search),
+                  label: Text(l10n.unsuitableShowWhere),
+                ),
+              if (showAnyway)
+                OutlinedButton(
+                  key: const ValueKey('writingShowAnyway'),
+                  style:
+                      OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
+                  onPressed: onShowAnyway,
+                  child: Text(l10n.unsuitableShowAnyway),
                 ),
               if (keep)
                 OutlinedButton(

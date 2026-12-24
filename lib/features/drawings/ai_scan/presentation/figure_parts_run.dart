@@ -131,6 +131,16 @@ class FigurePartsRun extends ChangeNotifier {
     await _send(index);
   }
 
+  /// "Show anyway" (plan language-check; the card asked the parent gate): stores and applies the
+  /// parts the language check flagged for figure [index], with no new request.
+  Future<void> showAnyway(int index) async {
+    if (_running) return;
+    final failure = _items[index].failure;
+    if (failure case AnalysisUnsuitableAnswer(kept: final FigureParts kept)) {
+      await _send(index, flagged: kept);
+    }
+  }
+
   /// Ends the run after the running request; the figures not sent yet are marked stopped.
   void stop() {
     _stopping = true;
@@ -152,14 +162,14 @@ class FigurePartsRun extends ChangeNotifier {
   Future<PartsInput> _input(int index) async =>
       _inputs[index] ??= await _parts.inputOf(_items[index].figure, language);
 
-  Future<void> _send(int index) async {
+  Future<void> _send(int index, {FigureParts? flagged}) async {
     final figure = _items[index].figure;
     _running = true;
     _items[index] = PartsItem(figure, status: PartsStatus.running);
     _changed();
     // Stored even when the family left meanwhile: the answer is paid for.
     final outcome = await _parts.call(figure,
-        language: language, input: () => _input(index));
+        language: language, input: () => _input(index), flagged: flagged);
     _items[index] = switch (outcome) {
       PartsStored(:final result) =>
         PartsItem(figure, status: PartsStatus.done, result: result),

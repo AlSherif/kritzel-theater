@@ -17,6 +17,7 @@ import '../../writing/writing.dart';
 import 'story_maker_controller.dart';
 import 'story_maker_screen.dart';
 import 'translate_story_screen.dart';
+import 'unsuitable_places.dart';
 import 'writing_widgets.dart';
 
 /// The review of a written story (plan prompt-screen, Decision 4): its title (editable), the
@@ -69,6 +70,8 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
   final _titleFocus = FocusNode();
   final _sceneFields = <String, TextEditingController>{};
   final _whole = TextEditingController();
+  final _wholeFocus = FocusNode();
+  final _sceneFocus = <String, FocusNode>{};
   var _playing = false;
   Map<StageSetId, StageSet> _sets = const {};
   Map<FigureId, Figure> _figures = const {};
@@ -91,8 +94,12 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
     _title.dispose();
     _titleFocus.dispose();
     _whole.dispose();
+    _wholeFocus.dispose();
     for (final c in _sceneFields.values) {
       c.dispose();
+    }
+    for (final f in _sceneFocus.values) {
+      f.dispose();
     }
     super.dispose();
   }
@@ -165,7 +172,7 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
 
   /// Opens the draft (stored already) in the story editor; afterwards the review shows it as the
   /// editor left it.
-  Future<void> _edit() async {
+  Future<void> _edit({LinePath? at}) async {
     final story = _c.story;
     if (story == null || _playing) return;
     _playing = true;
@@ -175,7 +182,7 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
       final library = ref.read(storyLibraryProvider);
       final madeBefore = await _madeFrom(library, story.id);
       if (!mounted) return;
-      await ref.read(storyEditingProvider).edit(context, story.id);
+      await ref.read(storyEditingProvider).edit(context, story.id, at: at);
       // A story a newer app version wrote is saved as a new story based on it (ADR-0026): the
       // review goes on with that one.
       final copy = (await _madeFrom(library, story.id)).difference(madeBefore);
@@ -190,6 +197,70 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
       // The review keeps showing what it had.
     } finally {
       _playing = false;
+    }
+  }
+
+  /// "Show where" for a change round the language check blocked (plan language-check): a story
+  /// line opens in the editor at that line, the title and the change wishes are changed here.
+  Future<void> _showWhere(MakerUnsuitableRequest problem) async {
+    FocusScope.of(context).unfocus();
+    final again = await resolveWritingRequest(
+        context,
+        ref,
+        problem,
+        WritingFixes(
+          figureName: (id) => _figures[FigureId(id)]?.name,
+          stageSetName: (id) => _sets[StageSetId(id)]?.title,
+          story: _c.story,
+          storyLine: (at) => _edit(at: at),
+          renameStory: () async => _select(_title, _titleFocus, problem),
+          changeRequest: (scene) async => _focusChange(scene, problem),
+          afterFix: () async {
+            _c.forgetRequest();
+            await _load();
+          },
+        ));
+    if (again && mounted) await _sendChanges();
+  }
+
+  /// Focuses [field] with the first flagged word selected.
+  void _select(TextEditingController field, FocusNode? focus,
+      MakerUnsuitableRequest problem) {
+    final lower = field.text.toLowerCase();
+    var selection = TextSelection.collapsed(offset: field.text.length);
+    for (final f in problem.findings) {
+      for (final word in f.words) {
+        final at = lower.indexOf(word.toLowerCase());
+        if (at >= 0) {
+          selection =
+              TextSelection(baseOffset: at, extentOffset: at + word.length);
+          break;
+        }
+      }
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      focus?.requestFocus();
+      field.selection = selection;
+    });
+  }
+
+  /// Focuses the change wish of [scene] (null: the whole story's).
+  void _focusChange(String? scene, MakerUnsuitableRequest problem) {
+    final focus =
+        scene == null ? _wholeFocus : (_sceneFocus[scene] ??= FocusNode());
+    _select(scene == null ? _whole : _fieldOf(scene), focus, problem);
+  }
+
+  /// "Show anyway" for a changed story the language check flagged: the parent gate, then the
+  /// change is applied like any other.
+  Future<void> _showAnyway() async {
+    if (!await confirmShowAnyway(context) || !mounted) return;
+    if (await _c.keepFlagged() && mounted) {
+      _whole.clear();
+      for (final c in _sceneFields.values) {
+        c.clear();
+      }
     }
   }
 
@@ -368,7 +439,7 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
                     key: const ValueKey('reviewEdit'),
                     style: OutlinedButton.styleFrom(
                         minimumSize: const Size(0, writingButtonHeight)),
-                    onPressed: _c.busy ? null : _edit,
+                    onPressed: _c.busy ? null : () => _edit(),
                     icon: const Icon(Icons.edit_note),
                     label: Text(l10n.editStory),
                   ),
@@ -377,7 +448,11 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
                     WritingProblemCard(
                         problem: problem,
                         onRetry: _c.hasChanges ? _sendChanges : null,
-                        onKeep: _c.keepWithoutLostLines),
+                        onKeep: _c.keepWithoutLostLines,
+                        onShowWhere: problem is MakerUnsuitableRequest
+                            ? () => _showWhere(problem)
+                            : null,
+                        onShowAnyway: _showAnyway),
                   ],
                   for (final figure in _c.toAsk) _question(context, figure),
                   for (final name in _c.keptInBackground)
@@ -554,6 +629,7 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
               TextField(
                 key: ValueKey('reviewSceneChange-${scene.id}'),
                 controller: field,
+                focusNode: _sceneFocus[scene.id] ??= FocusNode(),
                 minLines: 1,
                 maxLines: 4,
                 maxLength: maxMakerLineLength,
@@ -585,6 +661,7 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
       TextField(
         key: const ValueKey('reviewWholeChange'),
         controller: _whole,
+        focusNode: _wholeFocus,
         minLines: 1,
         maxLines: 4,
         maxLength: maxMakerLineLength,

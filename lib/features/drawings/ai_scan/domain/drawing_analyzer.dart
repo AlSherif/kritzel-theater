@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import '../../library/library_model.dart';
+import 'sent_texts.dart';
 
 /// The AI scan of a drawing (ADR-0017): one request per straightened drawing returns a rough box
 /// and descriptive findings per figure; a separate request lists the parts (and the mouth, plan
@@ -287,4 +288,29 @@ final class AnalysisImageUnusable extends AnalysisFailure {
 /// written by a newer app version and is left as it is (architecture review A8).
 final class AnalysisNotStored extends AnalysisFailure {
   const AnalysisNotStored();
+}
+
+/// The request held words not suitable for the [audience] (an audience id; plan language-check):
+/// nothing was sent. [findings] name each place ([ScanTextKind]) and its words.
+final class AnalysisUnsuitableInput extends AnalysisFailure {
+  AnalysisUnsuitableInput(List<ScanFlaggedText> findings,
+      {required this.audience})
+      : findings = List.unmodifiable(findings);
+
+  final List<ScanFlaggedText> findings;
+  final String audience;
+}
+
+/// The answer still held words not suitable for the [audience] after the gateway's word retry
+/// ([words]); [kept] is what it says, read as the request's result would be (a
+/// `DrawingAnalysis`, `FigureParts`, a list of them or a `FigureAssessment`; null when it
+/// couldn't be read): paid for, never dropped, for a parent who chooses to see it.
+final class AnalysisUnsuitableAnswer extends AnalysisFailure {
+  AnalysisUnsuitableAnswer(List<String> words,
+      {required this.audience, this.kept})
+      : words = List.unmodifiable(words);
+
+  final List<String> words;
+  final String audience;
+  final Object? kept;
 }

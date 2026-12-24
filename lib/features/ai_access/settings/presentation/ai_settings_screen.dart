@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../gateway/gateway.dart';
 import 'audience_card.dart';
+import 'fine_words_card.dart';
 import 'free_models.dart';
 
 /// The OpenRouter models offered for any slot (tests override it).
@@ -78,6 +79,8 @@ class AiSettingsScreen extends ConsumerWidget {
                   const _CostGateCard(),
                   const SizedBox(height: 16),
                   const AudienceCard(),
+                  const SizedBox(height: 16),
+                  const FineWordsCard(),
                   if (connection.value is AiConnected) ...[
                     const SizedBox(height: 32),
                     Text(l10n.aiModels,

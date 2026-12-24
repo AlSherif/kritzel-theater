@@ -27,6 +27,7 @@ AiProblem? _aiProblemOf(StageSetAnalysisProblem problem) => switch (problem) {
         AiProblem.providerUnavailable,
       StageSetAnalysisProblem.modelUnsupported => AiProblem.modelUnsupported,
       StageSetAnalysisProblem.invalidOutput => AiProblem.invalidOutput,
+      StageSetAnalysisProblem.unsuitable => AiProblem.unsuitable,
       StageSetAnalysisProblem.imageUnusable ||
       StageSetAnalysisProblem.notStored =>
         null,

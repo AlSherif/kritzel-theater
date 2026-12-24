@@ -81,15 +81,19 @@ final class ReassessFigure {
   /// Asks the AI again about [figure] (with [input] when the caller keeps it, else [inputOf] in
   /// [language]) and stores and applies the answer.
   Future<ReassessOutcome> call(Figure figure,
-      {required String language, Future<FigureInput> Function()? input}) async {
+      {required String language,
+      Future<FigureInput> Function()? input,
+      FigureAssessment? flagged}) async {
     try {
       if (!canAssessFigure(figure)) throw const AnalysisImageUnusable();
       // Nothing is paid for that couldn't be stored (architecture review A8).
       if (!await _library.canStoreAssessment(figure.id)) {
         throw const AnalysisNotStored();
       }
-      final assessment = await _analyzer
-          .assessFigure(await (input ?? () => inputOf(figure, language))());
+      // With [flagged] (plan language-check, "Show anyway") nothing is sent: the kept answer.
+      final assessment = flagged ??
+          await _analyzer
+              .assessFigure(await (input ?? () => inputOf(figure, language))());
       final before = await _library.figure(figure.id);
       final described = (await _library.figureMetadata(figure.id))?.description;
       // Stored even when the family left meanwhile: the answer is paid for.

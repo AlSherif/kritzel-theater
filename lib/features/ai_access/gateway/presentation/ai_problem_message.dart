@@ -26,6 +26,7 @@ String aiProblemMessage(
       AiProblem.providerUnavailable => l10n.aiErrorProvider,
       AiProblem.modelUnsupported => l10n.aiScanErrorModel,
       AiProblem.invalidOutput => l10n.aiScanErrorAnswer,
+      AiProblem.unsuitable => l10n.aiErrorUnsuitable,
     };
 
 /// Whether the way out of [problem] is in the AI settings (connect, another key or model, or a

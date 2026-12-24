@@ -11,7 +11,7 @@ final class EditorStoryEditing implements StoryEditing {
   const EditorStoryEditing();
 
   @override
-  Future<void> edit(BuildContext context, StoryId story) =>
+  Future<void> edit(BuildContext context, StoryId story, {LinePath? at}) =>
       Navigator.of(context).push(MaterialPageRoute<void>(
-          builder: (_) => StoryEditorScreen(story: story)));
+          builder: (_) => StoryEditorScreen(story: story, at: at)));
 }

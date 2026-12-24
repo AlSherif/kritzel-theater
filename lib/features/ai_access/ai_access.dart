@@ -22,7 +22,10 @@ export 'gateway/domain/ai_failure.dart'
         AiNotConnected,
         AiOffline,
         AiProviderUnavailable,
-        AiRateLimited;
+        AiRateLimited,
+        AiUnsuitableContent,
+        AiUnsuitableInput,
+        InputFinding;
 export 'gateway/domain/ai_ports.dart' show AiGateway;
 export 'gateway/domain/ai_problem.dart' show AiProblem;
 export 'gateway/domain/answer_reader.dart' show AnswerReader, numbersOf;
@@ -35,6 +38,8 @@ export 'gateway/domain/ai_request.dart'
         AiPart,
         AiRequest,
         AiText,
+        AiTextOrigin,
+        AiTextPart,
         AnswerCheck,
         AnswerVerdict,
         RepairRequest;
@@ -53,5 +58,19 @@ export 'gateway/presentation/ai_providers.dart'
 export 'gateway/presentation/ai_send_notice.dart' show AiSendNotice;
 export 'safety/domain/audience_rules.dart' show AiAudience, AudienceRules;
 export 'settings/presentation/ai_settings_screen.dart' show AiSettingsScreen;
+export 'settings/presentation/unsuitable_dialogs.dart'
+    show
+        InputFix,
+        UnsuitableAnswerChoice,
+        UnsuitableFinding,
+        UnsuitableInputChoice,
+        UnsuitablePlace,
+        confirmShowAnyway,
+        resolveUnsuitable,
+        resolveUnsuitableInput,
+        unsuitableAudienceName;
+export 'gateway/domain/ai_report.dart' show ReportContext, supportAddress;
+export 'gateway/presentation/report_ai_output.dart'
+    show reportAiOutput, reportThisLabel;
 export 'gateway/presentation/ensure_ai_consent.dart'
     show ensureAiConsent, ensureAiSend;

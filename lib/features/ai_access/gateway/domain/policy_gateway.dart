@@ -9,14 +9,25 @@ import 'ai_request.dart';
 import 'ai_result.dart';
 import 'cost_gate.dart';
 import '../../safety/safety.dart'
-    show AudienceRules, AudienceSetting, FixedAudience;
+    show
+        AiAudience,
+        AudienceRules,
+        AudienceSetting,
+        FineWords,
+        FixedAudience,
+        WordCheck,
+        WordListSource,
+        WordLists;
 import 'output_check.dart';
 import 'request_limits.dart';
 
 /// How long the gateway keeps the provider's model list for choosing the output mode.
 const modelListTtl = Duration(minutes: 30);
 
-/// The gate's policy in front of the provider (ADR-0016), in this order: no current consent, no
+/// The gate's policy in front of the provider (ADR-0016), in this order: for young children and
+/// teens the word check of the whole outgoing package first ([AiUnsuitableInput]: every labelled
+/// text, the parent's extra rules and, as a backstop, the request's complete text; local, before
+/// anything is asked or sent; plan language-check); no current consent, no
 /// request ([AiNoConsent], checked before the key is read or anything is sent); no key,
 /// [AiNotConnected]; a request beyond the limits throws an [ArgumentError] before sending; the
 /// slot's model, which must meet the slot's [SlotRequirements] and, for a provider whose
@@ -30,9 +41,11 @@ const modelListTtl = Duration(minutes: 30);
 /// the consumer's [AiRequest.check]. On a problem with a check the gateway sends **one** repair
 /// (the answer and its problems; for an answer it couldn't read, the request once more): the one
 /// send-check-repair loop of every consumer (plan provider-port, D3). The provider adds the
-/// privacy settings of its definition (`data_collection: deny`). What a paid send cost is added
-/// to today's spend in [costs] (the cost gate's total), also when its answer is then refused: it
-/// was paid.
+/// privacy settings of its definition (`data_collection: deny`). Last, for young children and
+/// teens, the word check of every string of the answer: one word retry naming the words, then
+/// [AiUnsuitableContent] with the answer kept. At most three sends per request (the send, the
+/// repair, the word retry). What a paid send cost is added to today's spend in [costs] (the cost
+/// gate's total), also when its answer is then refused: it was paid.
 final class PolicyGateway implements AiGateway {
   PolicyGateway({
     required ConsentCheck consent,
@@ -41,8 +54,12 @@ final class PolicyGateway implements AiGateway {
     required AiProvider provider,
     CostGateStore? costs,
     AudienceSetting? audience,
+    WordListSource? words,
+    FineWords? fineWords,
     DateTime Function()? clock,
   })  : _consent = consent,
+        _words = words,
+        _fineWords = fineWords,
         _keys = keys,
         _models = models,
         _provider = provider,
@@ -56,6 +73,8 @@ final class PolicyGateway implements AiGateway {
   final AiProvider _provider;
   final CostGateStore? _costs;
   final AudienceSetting _audience;
+  final WordListSource? _words;
+  final FineWords? _fineWords;
   final DateTime Function() _clock;
   Future<List<AiModelInfo>>? _modelList;
   DateTime? _modelListAt;
@@ -65,6 +84,14 @@ final class PolicyGateway implements AiGateway {
   /// `model_settings_test`).
   @override
   Future<AiResult> complete(AiRequest request) async {
+    final rules = await _rules();
+    final words = await _wordCheck(rules.audience);
+    if (words != null) {
+      final findings = inputFindings(request, rules, words);
+      if (findings.isNotEmpty) {
+        throw AiUnsuitableInput(findings, audience: rules.audience);
+      }
+    }
     if (!await _consent.hasCurrentConsent()) throw const AiNoConsent();
     final key = await _keys.read();
     if (key == null) throw const AiNotConnected();
@@ -80,11 +107,112 @@ final class PolicyGateway implements AiGateway {
             .sendable(info, allowsFreeModels: definition.allowsFreeModels)) {
       throw const AiModelUnsupported();
     }
-    final run = _Run(this, key, model, _modeOf(info), await _rules(), request);
+    final run = _Run(this, key, model, _modeOf(info), rules, request);
     final check = request.check;
-    if (check == null) return (await run.send(request)).result;
-    return run.checked(check);
+    final result = check == null
+        ? (await run.send(request)).result
+        : await run.checked(check);
+    return words == null ? result : run.wordChecked(result, words);
   }
+
+  /// The word check for [audience] with the parent's fine words; null for an audience that isn't
+  /// checked (grown-ups) and for a gateway built without lists. Lists that can't be read check nothing (they are bundled with the app,
+  /// and a test reads them; the audience's preamble still applies), fine words that can't be read
+  /// count as none.
+  Future<WordCheck?> _wordCheck(AiAudience audience) async {
+    final source = _words;
+    if (source == null || !WordCheck.checks(audience)) return null;
+    WordLists lists;
+    try {
+      lists = await source.load();
+    } on Object {
+      lists = WordLists.empty;
+    }
+    List<String> fine;
+    try {
+      fine = await (_fineWords?.read() ?? Future.value(const <String>[]));
+    } on Object {
+      fine = const [];
+    }
+    return WordCheck(lists, fine: fine);
+  }
+
+  /// What the word check finds in [request]'s outgoing package for [rules]' audience (plan
+  /// language-check): per labelled text its words, the parent's extra rules
+  /// ([AiTextOrigin.extraRules]) and, as a backstop over the instructions and every text part,
+  /// the words no labelled text already holds ([AiTextOrigin.unlabelled]). One finding per
+  /// origin, in the request's order.
+  static List<InputFinding> inputFindings(
+      AiRequest request, AudienceRules rules, WordCheck words) {
+    final audience = rules.audience;
+    final byOrigin = <AiTextOrigin, List<String>>{};
+    final entries = <String>{};
+    void add(AiTextOrigin origin, String text) {
+      for (final hit in words.check(text, audience)) {
+        entries.add(hit.entry);
+        final list = byOrigin.putIfAbsent(origin, () => []);
+        if (!list.contains(hit.word)) list.add(hit.word);
+      }
+    }
+
+    for (final part in request.outgoingText) {
+      add(part.origin, part.text);
+    }
+    if (rules.extraRules case final extra?) {
+      add(AiTextOrigin.extraRules, extra);
+    }
+    final whole = [
+      request.instructions,
+      for (final part in request.parts)
+        if (part is AiText) part.text,
+    ].join('\n');
+    final unlabelled = [
+      for (final hit in words.check(whole, audience))
+        if (!entries.contains(hit.entry)) hit.word,
+    ];
+    if (unlabelled.isNotEmpty) {
+      byOrigin[AiTextOrigin.unlabelled] = unlabelled;
+    }
+    return [
+      for (final MapEntry(:key, :value) in byOrigin.entries)
+        InputFinding(key, value),
+    ];
+  }
+
+  /// The words of [answer] (every string in it, at any depth) blocked for [audience].
+  static List<String> answerWords(
+      Map<String, Object?> answer, WordCheck words, AiAudience audience) {
+    final strings = <String>[];
+    void walk(Object? value) {
+      switch (value) {
+        case final String s:
+          strings.add(s);
+        case final Map<Object?, Object?> m:
+          m.values.forEach(walk);
+        case final List<Object?> l:
+          l.forEach(walk);
+      }
+    }
+
+    walk(answer);
+    return [
+      for (final hit in words.check(strings.join('\n'), audience)) hit.word
+    ];
+  }
+
+  /// The word retry's request: [request] with a last part naming [words] (plan language-check,
+  /// Decision 4; the answer itself isn't sent back).
+  static AiRequest wordRetryOf(
+          AiRequest request, AiAudience audience, List<String> words) =>
+      request.copyWith(parts: [
+        ...request.parts,
+        AiText('\n\nYour previous answer used words not suitable for '
+            '${switch (audience) {
+          AiAudience.teen => 'teens',
+          _ => 'young children',
+        }}: ${words.map((w) => '"$w"').join(', ')}. Write it again without '
+            'them, as the whole JSON object.'),
+      ]);
 
   /// The audience's rules in force now; the child rules when the setting can't be read.
   Future<AudienceRules> _rules() async {
@@ -185,15 +313,20 @@ final class PolicyGateway implements AiGateway {
     try {
       final id = await _models.modelFor(request.slot);
       final rules = await _rules();
+      // The word retry: another full send for an audience the word check runs for.
+      final retry = _words != null && WordCheck.checks(rules.audience) ? 1 : 0;
       for (final model in await _modelInfos()) {
         if (model.id != id) continue;
         final single =
             estimateCost(_prepared(request, _modeOf(model), rules), model);
-        if (request.check == null) return single;
+        if (request.check == null) {
+          return CostEstimate(
+              minUsd: single.minUsd, maxUsd: (1 + retry) * single.maxUsd);
+        }
         // The repair: up to another full send, its input larger by the answer it sends back.
         return CostEstimate(
             minUsd: single.minUsd,
-            maxUsd: 2 * single.maxUsd +
+            maxUsd: (2 + retry) * single.maxUsd +
                 request.maxOutputTokens * model.promptUsdPerToken);
       }
       return null;
@@ -353,4 +486,54 @@ final class _Run {
   AiRequest _gatewayRepair(
           Map<String, Object?> answer, List<String> problems) =>
       PolicyGateway.repairOf(_request, answer, problems);
+
+  /// The word check of [result]'s answer (plan language-check, Decision 4): clean, it is
+  /// returned; otherwise one retry naming the words (the checked package unchanged, the words in
+  /// a last part). A clean retry that the consumer's check doesn't block is returned, with the
+  /// flagged answer kept in [AiResult.flaggedAnswer]; anything else ends in
+  /// [AiUnsuitableContent] with an answer kept: the retry's when it still holds words, else the
+  /// first (the retry beyond the limits, failed, unreadable or broken).
+  Future<AiResult> wordChecked(AiResult result, WordCheck words) async {
+    final audience = _rules.audience;
+    final hits = PolicyGateway.answerWords(result.json, words, audience);
+    if (hits.isEmpty) return result;
+    AiUnsuitableContent kept({Map<String, Object?>? other}) =>
+        AiUnsuitableContent(hits, result.copyWith(sends: _sends, usage: _usage),
+            otherAnswer: other, sends: _sends, costUsd: _cost);
+    final retry = PolicyGateway.wordRetryOf(_request, audience, hits);
+    try {
+      checkRequestLimits(retry);
+    } on ArgumentError {
+      throw kept();
+    }
+    final AiResult again;
+    try {
+      (result: again) = await send(retry);
+    } on AiInvalidOutput catch (failure) {
+      throw kept(other: failure.answer);
+    } on AiFailure {
+      throw kept();
+    }
+    final verdict = _request.check?.call(again.json) ?? AnswerVerdict.passed;
+    if (verdict.blocking) throw kept(other: again.json);
+    final retried = AiResult(
+      json: again.json,
+      model: again.model,
+      usage: _usage,
+      sends: _sends,
+      problems: verdict.problems,
+      repair: result.repair,
+      otherAnswer: result.otherAnswer,
+      audience: _rules.audience,
+      hasExtraRules: _rules.hasExtraRules,
+      flaggedAnswer: result.json,
+      flaggedWords: hits,
+    );
+    final still = PolicyGateway.answerWords(again.json, words, audience);
+    if (still.isNotEmpty) {
+      throw AiUnsuitableContent(still, retried,
+          otherAnswer: result.json, sends: _sends, costUsd: _cost);
+    }
+    return retried;
+  }
 }

@@ -139,6 +139,17 @@ class AiScanRun extends ChangeNotifier {
     await _send(index);
   }
 
+  /// "Show anyway" (plan language-check; the card asked the parent gate): stores and applies the
+  /// answer the language check flagged for picture [index], with no new request.
+  Future<void> showAnyway(int index) async {
+    if (_running) return;
+    final failure = _items[index].failure;
+    if (failure
+        case AnalysisUnsuitableAnswer(kept: final DrawingAnalysis kept)) {
+      await _send(index, flagged: kept);
+    }
+  }
+
   /// Ends the run after the running request; the pictures not sent yet are marked stopped.
   void stop() {
     _stopping = true;
@@ -161,13 +172,13 @@ class AiScanRun extends ChangeNotifier {
         await _analyze.inputOf(_items[index].drawing, language);
   }
 
-  Future<void> _send(int index) async {
+  Future<void> _send(int index, {DrawingAnalysis? flagged}) async {
     final drawing = _items[index].drawing;
     _running = true;
     _items[index] = AiScanItem(drawing, status: AiScanStatus.running);
     _changed();
-    final outcome =
-        await _analyze(drawing, language: language, input: () => _input(index));
+    final outcome = await _analyze(drawing,
+        language: language, input: () => _input(index), flagged: flagged);
     _items[index] = switch (outcome) {
       Analysed(:final result) =>
         AiScanItem(drawing, status: AiScanStatus.done, result: result),

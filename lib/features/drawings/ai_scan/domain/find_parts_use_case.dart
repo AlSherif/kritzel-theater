@@ -113,16 +113,20 @@ final class FindParts {
   }
 
   /// Asks for the parts of [figure] (with [input] when the caller keeps it, else [inputOf] in
-  /// [language]) and stores and applies the answer.
+  /// [language]) and stores and applies the answer. With [flagged] (plan language-check, "Show
+  /// anyway") nothing is sent: the kept answer is stored and applied.
   Future<PartsOutcome> call(Figure figure,
-      {required String language, Future<PartsInput> Function()? input}) async {
+      {required String language,
+      Future<PartsInput> Function()? input,
+      FigureParts? flagged}) async {
     try {
       // Nothing is paid for that couldn't be stored (architecture review A8).
       if (!await _library.canStoreParts(figure.id)) {
         throw StateError('The parts were written by a newer version');
       }
-      final parts = await _analyzer
-          .findParts(await (input ?? () => inputOf(figure, language))());
+      final parts = flagged ??
+          await _analyzer
+              .findParts(await (input ?? () => inputOf(figure, language))());
       // Stored even when the family left meanwhile: the answer is paid for.
       return PartsStored(await _library.applyParts(figure.id, parts));
     } on AnalysisFailure catch (failure) {

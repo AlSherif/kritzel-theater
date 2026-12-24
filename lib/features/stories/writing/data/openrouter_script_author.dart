@@ -9,6 +9,7 @@ import '../../library/library.dart' show StoryAudience;
 import '../../script/script.dart';
 import '../domain/own_lines.dart';
 import '../domain/script_author.dart';
+import '../domain/sent_texts.dart';
 import '../domain/story_request.dart';
 import 'llm/story_llm_answer.dart';
 import 'llm/story_llm_format.dart';
@@ -143,6 +144,25 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
     } on ArgumentError {
       // A change round on a long story beyond the gateway's limits: nothing was sent.
       throw AuthorInvalid(const [], const ['the story is too long to change']);
+    } on AiUnsuitableInput catch (failure) {
+      throw AuthorUnsuitableRequest(flaggedTextsOf(failure),
+          audience: failure.audience.id);
+    } on AiUnsuitableContent catch (failure) {
+      // Kept (paid for, never dropped): the story it makes, for a parent who chooses to see it.
+      final kept = failure.result;
+      final checked = _check(request, kept.json, map, current);
+      final valid = checked.issues.isEmpty && checked.mapped.problems.isEmpty;
+      throw AuthorUnsuitableAnswer(failure.words,
+          audience: kept.audience.id,
+          story: valid
+              ? _authored(request, checked, kept,
+                  title: title,
+                  asked: _askedOf(request, [checked],
+                      title: title, changes: changes))
+              : null,
+          answer: kept.json,
+          costUsd: failure.costUsd,
+          sends: failure.sends);
     } on AiInvalidOutput catch (failure) {
       final answer = failure.answer;
       if (answer == null) {
@@ -227,8 +247,31 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
       checked.mapped.needs['a staging hint left after the repair'] =
           checked.mapped.hints.length;
     }
+    final story = _authored(request, checked, rules,
+        title: title,
+        asked: _askedOf(request, seen, title: title, changes: changes),
+        answer: answer,
+        model: model,
+        costUsd: cost,
+        sends: sends);
+    if (checked.lost.isNotEmpty) {
+      throw AuthorOwnLinesLost(checked.lost, story: story);
+    }
+    return story;
+  }
+
+  /// The story [checked] makes, written under [rules]' audience; [answer], [model], [costUsd] and
+  /// [sends] default to [rules]' own.
+  AuthoredStory _authored(
+      StoryRequest request, _Checked checked, AiResult rules,
+      {String? title,
+      List<AiWish> asked = const [],
+      Map<String, Object?>? answer,
+      String? model,
+      double? costUsd,
+      int? sends}) {
     final script = checked.script;
-    final story = AuthoredStory(
+    return AuthoredStory(
       script: script,
       title: checked.mapped.title.trim().isEmpty
           ? (title ?? '')
@@ -236,19 +279,15 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
       language: request.language,
       outline: checked.mapped.outline,
       takenFromBackground: figuresTakenFromBackground(script, request),
-      answer: answer,
+      answer: answer ?? rules.json,
       needs: checked.mapped.needs,
-      asked: _askedOf(request, seen, title: title, changes: changes),
-      model: model,
-      costUsd: cost,
-      sends: sends,
+      asked: asked,
+      model: model ?? rules.model,
+      costUsd: costUsd ?? rules.usage.costUsd,
+      sends: sends ?? rules.sends,
       audience: storyAudienceOf(rules),
       extraRules: rules.hasExtraRules,
     );
-    if (checked.lost.isNotEmpty) {
-      throw AuthorOwnLinesLost(checked.lost, story: story);
-    }
-    return story;
   }
 
   /// [answer] read, mapped and checked: the script's blocking issues, the mapping's problems,
@@ -361,12 +400,48 @@ AuthorAiFailed authorFailureOf(AiFailure failure) => switch (failure) {
       AiModelUnsupported() =>
         const AuthorAiFailed(AuthorAiProblem.modelUnsupported),
       AiInvalidOutput() => const AuthorAiFailed(AuthorAiProblem.invalidOutput),
+      AiUnsuitableInput() ||
+      AiUnsuitableContent() =>
+        const AuthorAiFailed(AuthorAiProblem.unsuitable),
     };
+
+/// The places and words of [failure] in the writer's terms (its kinds are [SentTextKind]'s; a
+/// place `ai_access` found itself keeps its own kind: the extra rules, an unlabelled text).
+List<FlaggedText> flaggedTextsOf(AiUnsuitableInput failure) => [
+      for (final f in failure.findings)
+        (kind: f.origin.kind, ref: f.origin.ref, words: f.words),
+    ];
+
+/// [texts] as the gateway's labelled outgoing text.
+List<AiTextPart> outgoingOf(Iterable<SentText> texts) => [
+      for (final t in texts)
+        if (t.text.trim().isNotEmpty)
+          AiTextPart(t.text, AiTextOrigin(t.kind, t.ref)),
+    ];
+
+/// The texts of a stored story a change round or a translation sends: each of `storyTexts`
+/// ([SentTextKind.storyLine] by its id) and the [title].
+Iterable<SentText> storySentTexts(StoryScript script, String? title) sync* {
+  for (final t in storyTexts(script)) {
+    yield (kind: SentTextKind.storyLine, ref: t.id, text: t.text);
+  }
+  if (title != null) {
+    yield (kind: SentTextKind.storyTitle, ref: null, text: title);
+  }
+}
+
+/// The family's change requests of a round.
+Iterable<SentText> changeSentTexts(List<ChangeRequest> changes) => [
+      for (final c in changes)
+        (kind: SentTextKind.changeRequest, ref: c.scene, text: c.text),
+    ];
 
 /// A request of the writer: text only, the story slot, its schema and stored limits; with
 /// [check] and [repair] the gateway sends at most one repair (plan provider-port, D3).
 AiRequest storyAiRequest(String instructions, String text,
-        {AnswerCheck? check, RepairRequest? repair}) =>
+        {AnswerCheck? check,
+        RepairRequest? repair,
+        Iterable<SentText> sent = const []}) =>
     AiRequest(
       slot: AiModelSlot.story,
       instructions: instructions,
@@ -377,13 +452,14 @@ AiRequest storyAiRequest(String instructions, String text,
       fieldLimits: storyFieldLimits,
       check: check,
       repair: repair,
+      outgoingText: outgoingOf(sent),
     );
 
 /// The first request: the whole story.
 AiRequest writeRequestOf(StoryRequest request,
         {AnswerCheck? check, RepairRequest? repair}) =>
     storyAiRequest(storyInstructions(task: writeTask), request.inputText,
-        check: check, repair: repair);
+        check: check, repair: repair, sent: request.sentTexts);
 
 /// The places and figures (by the request's ids) [answer] uses: its scenes', outline's, cast's,
 /// start's and transformations' ids.
@@ -441,7 +517,12 @@ AiRequest changeRequestOf(
       'The story:\n${jsonEncode(story)}\n\n'
       'Change requests:\n${_changesText(current, changes)}\n',
       check: check,
-      repair: repair);
+      repair: repair,
+      sent: [
+        ...request.sentTexts,
+        ...storySentTexts(current, title),
+        ...changeSentTexts(changes),
+      ]);
 }
 
 /// The repair round after a first [answer] with [problems].
@@ -451,7 +532,8 @@ AiRequest repairRequestOf(StoryRequest request, Map<String, Object?> answer,
         storyInstructions(task: repairTask),
         '${request.describe(only: idsUsedIn(answer))}\n'
         'The story:\n${jsonEncode(compactAnswer(answer))}\n\n'
-        'Problems:\n${problems.map((p) => '- $p').join('\n')}\n');
+        'Problems:\n${problems.map((p) => '- $p').join('\n')}\n',
+        sent: request.sentTexts);
 
 /// The repair round after a change round's [answer] with [problems]: the story as it was, the
 /// changes asked and the answer.
@@ -473,7 +555,12 @@ AiRequest repairChangeRequestOf(
       'The story before the change:\n${jsonEncode(story)}\n\n'
       'Change requests:\n${_changesText(current, changes)}\n\n'
       'Your answer:\n${jsonEncode(compactAnswer(answer))}\n\n'
-      'Problems:\n${problems.map((p) => '- $p').join('\n')}\n');
+      'Problems:\n${problems.map((p) => '- $p').join('\n')}\n',
+      sent: [
+        ...request.sentTexts,
+        ...storySentTexts(current, title),
+        ...changeSentTexts(changes),
+      ]);
 }
 
 /// [answer] as a repair round sends it back: every step's, part's and scene's field at its

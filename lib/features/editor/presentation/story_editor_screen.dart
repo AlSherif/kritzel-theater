@@ -36,9 +36,13 @@ import 'story_editor_controller.dart';
 /// story or in this scene only, "Swap background" puts the scene on another stage set screen or
 /// paper (`stories`' [showScreenChooser]).
 class StoryEditorScreen extends ConsumerStatefulWidget {
-  const StoryEditorScreen({super.key, required this.story});
+  const StoryEditorScreen({super.key, required this.story, this.at});
 
   final StoryId story;
+
+  /// The line to open first (plan language-check: "Change the line" from the language check):
+  /// its scene is shown and the line's sheet opens once the story is loaded.
+  final LinePath? at;
 
   @override
   ConsumerState<StoryEditorScreen> createState() => _StoryEditorScreenState();
@@ -63,7 +67,23 @@ class _StoryEditorScreenState extends ConsumerState<StoryEditorScreen> {
   void initState() {
     super.initState();
     _c.addListener(_changed);
-    _c.open();
+    _c.open().then((_) => _openAt());
+  }
+
+  /// Shows [StoryEditorScreen.at]'s scene and opens its line; nothing for a line that is gone.
+  Future<void> _openAt() async {
+    final at = widget.at;
+    final session = _c.session;
+    if (at == null || session == null || !mounted) return;
+    final scene = session.script.scenes.indexWhere((s) => s.id == at.scene);
+    if (scene < 0) return;
+    _c.selectScene(scene);
+    final line = linesWithPaths(session.script.scenes[scene])
+        .where((l) => l.path == at)
+        .firstOrNull;
+    if (line == null) return;
+    await WidgetsBinding.instance.endOfFrame;
+    if (mounted) await _openLine(line);
   }
 
   @override

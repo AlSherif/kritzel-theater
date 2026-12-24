@@ -44,6 +44,16 @@ final class OpenRouterStageSetAnalyzer implements StageSetAnalyzer {
     final AiResult result;
     try {
       result = await _gateway.complete(request);
+    } on AiUnsuitableContent catch (failure) {
+      // Kept (paid for, never dropped), for a parent who chooses to see it.
+      final kept = failure.result;
+      throw StageSetAnalysisFailure(StageSetAnalysisProblem.unsuitable,
+          words: failure.words,
+          audience: kept.audience.id,
+          kept: parseStageSetAnswer(kept.json,
+              model: kept.model,
+              costUsd: kept.usage.costUsd,
+              language: input.language));
     } on AiFailure catch (failure) {
       throw stageSetFailureOf(failure);
     }
@@ -87,4 +97,14 @@ StageSetAnalysisFailure stageSetFailureOf(AiFailure failure) =>
         const StageSetAnalysisFailure(StageSetAnalysisProblem.modelUnsupported),
       AiInvalidOutput() =>
         const StageSetAnalysisFailure(StageSetAnalysisProblem.invalidOutput),
+      AiUnsuitableInput(:final findings, :final audience) =>
+        StageSetAnalysisFailure(StageSetAnalysisProblem.unsuitable,
+            findings: [
+              for (final f in findings)
+                (kind: f.origin.kind, ref: f.origin.ref, words: f.words),
+            ],
+            audience: audience.id),
+      AiUnsuitableContent(:final words, :final result) =>
+        StageSetAnalysisFailure(StageSetAnalysisProblem.unsuitable,
+            words: words, audience: result.audience.id),
     };

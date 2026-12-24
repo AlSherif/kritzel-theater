@@ -190,8 +190,9 @@ void main() {
       // Stems only for strong words (Decision 5).
       for (final list in lists.lists) {
         for (final entry in list.entries) {
-          if (entry.stem)
+          if (entry.stem) {
             expect(entry.level, WordLevel.strong, reason: entry.word);
+          }
         }
       }
     });

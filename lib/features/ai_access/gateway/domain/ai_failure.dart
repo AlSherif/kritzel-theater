@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import '../../safety/safety.dart' show AiAudience;
+import 'ai_request.dart' show AiTextOrigin;
+import 'ai_result.dart';
+
 /// Why a request or the connection failed; never raw HTTP. No failure is retried automatically:
 /// each call may cost money, so the consumer offers "try again".
 sealed class AiFailure implements Exception {
@@ -42,6 +46,13 @@ sealed class AiFailure implements Exception {
             lastAnswer: answer, sends: sends, costUsd: costUsd),
         AiModelUnsupported() => AiModelUnsupported(
             lastAnswer: answer, sends: sends, costUsd: costUsd),
+        AiUnsuitableInput(:final findings, :final audience) =>
+          AiUnsuitableInput(findings, audience: audience),
+        AiUnsuitableContent(:final words, :final result, :final otherAnswer) =>
+          AiUnsuitableContent(words, result,
+              otherAnswer: otherAnswer ?? answer,
+              sends: sends,
+              costUsd: costUsd),
         AiInvalidOutput(:final problems, :final otherAnswer) => AiInvalidOutput(
             answer: answer,
             problems: problems,
@@ -130,5 +141,48 @@ final class AiInvalidOutput extends AiFailure {
 
   /// The other answer that came back and isn't [answer] (the repair's, when it failed the
   /// output check and the checked first answer is kept): paid for, never dropped.
+  final Map<String, Object?>? otherAnswer;
+}
+
+/// Where the word check found words in the outgoing package (plan language-check): the text's
+/// [origin] as the consumer labelled it and the [words] as they are written there.
+final class InputFinding {
+  InputFinding(this.origin, List<String> words)
+      : words = List.unmodifiable(words);
+
+  final AiTextOrigin origin;
+  final List<String> words;
+
+  @override
+  String toString() => 'InputFinding($origin, $words)';
+}
+
+/// The outgoing package holds words not suitable for [audience] (plan language-check, Decision
+/// 3): nothing was asked, sent or spent. Each of the [findings] names the place (its origin) and
+/// the words; the consumer shows where and offers that place's fix. No "send anyway".
+final class AiUnsuitableInput extends AiFailure {
+  AiUnsuitableInput(List<InputFinding> findings, {required this.audience})
+      : findings = List.unmodifiable(findings);
+
+  final List<InputFinding> findings;
+  final AiAudience audience;
+
+  /// Every word found, each once.
+  List<String> get words =>
+      {for (final f in findings) ...f.words}.toList(growable: false);
+}
+
+/// The answer still held words not suitable for the audience after the gateway's one word retry
+/// (plan language-check, Decision 4): the [words] and the kept answer as a [result] (paid for,
+/// never dropped: a parent may choose "Show anyway", and the consumer continues with it as if it
+/// had succeeded); [otherAnswer] is the other answer that came back.
+final class AiUnsuitableContent extends AiFailure {
+  AiUnsuitableContent(List<String> words, this.result,
+      {this.otherAnswer, super.sends, super.costUsd})
+      : words = List.unmodifiable(words),
+        super(lastAnswer: result.json);
+
+  final List<String> words;
+  final AiResult result;
   final Map<String, Object?>? otherAnswer;
 }

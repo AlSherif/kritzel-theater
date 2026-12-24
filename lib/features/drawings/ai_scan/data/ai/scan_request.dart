@@ -7,6 +7,7 @@ import 'package:kritzel_theater/features/resources/resources.dart'
     show TagCategory;
 
 import '../../../library/library.dart';
+import '../../domain/sent_texts.dart';
 import 'answer_reading.dart';
 
 /// The AI scan's request (ADR-0017): one straightened drawing in, per figure a rough box and
@@ -42,6 +43,10 @@ AiRequest scanRequest(Uint8List jpeg, String language, {String? hint}) =>
       parts: [
         AiImage(jpeg, 'image/jpeg'),
         if (scanHintText(hint) case final text?) AiText(text),
+      ],
+      outgoingText: [
+        if (hint != null && hint.trim().isNotEmpty)
+          AiTextPart(hint.trim(), const AiTextOrigin(ScanTextKind.hint)),
       ],
       schemaName: scanSchemaName,
       jsonSchema: scanSchema,

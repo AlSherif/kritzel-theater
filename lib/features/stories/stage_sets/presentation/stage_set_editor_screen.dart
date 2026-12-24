@@ -1076,3 +1076,15 @@ final class _UsedChoice {
 
   final String? copyTitle;
 }
+
+/// Opens the stage set [id] in its editor with its description shown (plan language-check:
+/// "Change the stage set" from the language check's fixes); nothing when it is gone.
+Future<void> openStageSet(BuildContext context, StageSetId id) async {
+  final library = ProviderScope.containerOf(context, listen: false)
+      .read(stageSetLibraryProvider);
+  final set = await library.stageSet(id);
+  if (set == null || !context.mounted) return;
+  await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) =>
+          StageSetEditorScreen(stageSet: set, showDescription: true)));
+}

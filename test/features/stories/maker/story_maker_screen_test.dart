@@ -52,7 +52,7 @@ final class _Editing implements StoryEditing {
   Future<void> Function(StoryId id)? onEdit;
 
   @override
-  Future<void> edit(BuildContext context, StoryId story) async {
+  Future<void> edit(BuildContext context, StoryId story, {LinePath? at}) async {
     edited.add(story);
     final run = onEdit;
     if (run != null) await run(story);
