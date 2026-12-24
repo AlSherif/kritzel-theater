@@ -91,8 +91,8 @@ typedef _StepGlow = ({bool off, LightStrength strength, String? colour});
 /// - Up to three pools of light keep the night lit where it shines (the looks spike's K12: the
 ///   steps' targets first, then the time's light, then the strongest sources).
 ///
-/// Glows, hiding, the corner sky and the time's light play only with the scene looks
-/// ([active]); the speaker's light always.
+/// They always play (review "Lighting & looks", F6): until [use] gives the look definitions
+/// the empty catalog's fallbacks colour the glows.
 class StageLights extends PositionComponent {
   StageLights({
     required this.grade,
@@ -123,7 +123,7 @@ class StageLights extends PositionComponent {
   /// every frame, a new one refreshes the lights.
   final ({StageLook look, SceneLook scene}) Function() lookOf;
 
-  LookCatalog? _catalog;
+  LookCatalog _catalog = LookCatalog.empty();
   EffectStyle style = EffectStyle.paper;
   bool _reduceMotion = false;
 
@@ -155,10 +155,7 @@ class StageLights extends PositionComponent {
   bool _snap = true;
   int _figureCount = 0;
 
-  /// Whether the lights play (the scene looks are on).
-  bool get active => _catalog != null;
-
-  /// Plays the lights with [catalog]'s glow colours (the scene looks are on).
+  /// Plays the lights with [catalog]'s glow colours.
   void use(LookCatalog catalog) {
     _catalog = catalog;
     _dirty = true;
@@ -419,8 +416,8 @@ class StageLights extends PositionComponent {
     } else if (count != _figureCount) {
       // A role entered or left: the corner sky counts a cast sun or moon, and a time's light
       // without a figure to land on finds one now.
-      _refreshCorner(active);
-      if (_timeLight == null) _refreshTimeLight(active);
+      _refreshCorner();
+      if (_timeLight == null) _refreshTimeLight();
     }
     _figureCount = count;
     final offset = _offset;
@@ -435,15 +432,14 @@ class StageLights extends PositionComponent {
   }
 
   void _refresh() {
-    final on = active;
     final lightsOff = _scene.lightSources == LightSources.off;
     for (final s in _sources) {
       final key = _sourceKey(s);
       final step = key == null ? null : _steps[key];
-      _setGlow(s, on ? _wanted(s, step, lightsOff: lightsOff) : null);
+      _setGlow(s, _wanted(s, step, lightsOff: lightsOff));
     }
-    _refreshCorner(on);
-    _refreshTimeLight(on);
+    _refreshCorner();
+    _refreshTimeLight();
   }
 
   /// What [s] glows as now: a light glow ([GlowLook]), a magic glow, or nothing.
@@ -482,9 +478,8 @@ class StageLights extends PositionComponent {
   /// [glow] in the colour of the hint [colour] (its glow variant's first colour).
   GlowLook _coloured(GlowLook glow, String? colour) {
     final variant = glowVariantOf(colour);
-    final catalog = _catalog;
-    if (variant == null || catalog == null) return glow;
-    final colours = catalog.glowOf(catalog.variant('glow', variant)).colours;
+    if (variant == null) return glow;
+    final colours = _catalog.glowOf(_catalog.variant('glow', variant)).colours;
     if (colours.isEmpty) return glow;
     return GlowLook(
       kind: glow.kind,
@@ -502,11 +497,8 @@ class StageLights extends PositionComponent {
 
   /// The magic glow of the colour hint [hint] (`glow.warm` without one) at [strength].
   MagicGlowLook _magicOf(String? hint, LightStrength strength) {
-    final catalog = _catalog;
-    final base = catalog == null
-        ? const MagicGlowLook(colours: [0xFFFFD36B])
-        : catalog.glowOf(
-            catalog.variant('glow', glowVariantOf(hint) ?? 'glow.warm'));
+    final base = _catalog
+        .glowOf(_catalog.variant('glow', glowVariantOf(hint) ?? 'glow.warm'));
     final scale = _look.glow.strength;
     return MagicGlowLook(
       colours: base.colours,
@@ -579,11 +571,12 @@ class StageLights extends PositionComponent {
           if (roleLight(role) case final words?) lightKindOf(words.kind),
       };
 
-  void _refreshCorner(bool on) {
+  void _refreshCorner() {
     final look = _look;
     final night = look.night;
-    final wants = on &&
-        (night ? look.timeLook.cornerMoon : look.timeLook.cornerSun) &&
+    final wants = (night
+            ? look.timeLook.cornerMoon
+            : look.timeLook.cornerSun) &&
         // No sun added to snow, rain or storm, no moon where the weather hides the stars.
         (night ? look.stars > 0 : look.weatherSunGlow >= 0.5);
     final time = skyTimeOf(look);
@@ -664,11 +657,10 @@ class StageLights extends PositionComponent {
 
   /// Shines the time's light, or keeps the one shining when nothing about it changed (a glow
   /// step or a lighting end must not make it fade out and in again).
-  void _refreshTimeLight(bool on) {
+  void _refreshTimeLight() {
     final light = _look.timeLook.light;
     final moon = light.side == TimeLightSide.moon;
-    final shines = on &&
-        light.shines &&
+    final shines = light.shines &&
         (!moon || _scene.lightOn != null) &&
         figures().isNotEmpty;
     final from = shines ? _timeLightFrom(moon: moon) : null;
@@ -765,9 +757,8 @@ class StageLights extends PositionComponent {
 
   // --- Hiding, cast glows, the shade and the pools ------------------------------------------
 
-  double _target(String word) => !active ||
-          skyBodyShown(word, _look.time,
-              asDrawn: _scene.skyBodies == SkyBodies.asDrawn)
+  double _target(String word) => skyBodyShown(word, _look.time,
+          asDrawn: _scene.skyBodies == SkyBodies.asDrawn)
       ? 1
       : 0;
 
@@ -796,7 +787,6 @@ class StageLights extends PositionComponent {
   final Map<RoleId, FigureGlow?> _castLooks = {};
 
   void _castGlows() {
-    final on = active;
     final lightsOff = _scene.lightSources == LightSources.off;
     figures().forEach((role, figure) {
       final step = _steps['role:${role.value}'];
@@ -809,7 +799,7 @@ class StageLights extends PositionComponent {
             magic: _magicOf(step.colour ?? words?.colour, step.strength)
           );
         }
-      } else if (on && words != null && !lightsOff && !words.optional) {
+      } else if (words != null && !lightsOff && !words.optional) {
         if (skyBodyShown(words.kind, _look.time,
             asDrawn: _scene.skyBodies == SkyBodies.asDrawn)) {
           glow = switch (lightWordKind(words.kind)) {

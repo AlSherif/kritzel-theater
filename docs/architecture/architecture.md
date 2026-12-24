@@ -82,7 +82,8 @@ The app offers no API to other processes. Its only file format crossing devices 
   `stories`' screens reach them through the `StoryStage` port the app shell wires, so `stories` doesn't use `theater`.
   The `editor` module composes the story editor from `stories` (load, save, the script's pure edit operations, play
   through `StoryStage`, the screen chooser), `audio` (the record sheet), the theater's `SceneStartView` (a scene's
-  start as the show draws it, with drag and pinch; plan manual-adjustment) and `drawings`' figure chooser, and owns
+  start as the show draws it, with its look since plan editor-scene-looks, with drag and pinch; plan
+  manual-adjustment) and `drawings`' figure chooser, and owns
   no stories; `stories`' screens open it through the
   `StoryEditing` port the shell wires.
 - **Robustness and extensibility** (ADR-0026, the owner's rule for the whole application, 2026-12-20): readers accept
@@ -535,19 +536,20 @@ sequenceDiagram
   2,790, `one_tap` 1,886, `stories` 29,370 (`stage_sets` 8,560, `library` 4,448, `script` 3,731, `ai_wishes` 536). The
   next mark for `writing` stays about 8,000 lines, revisited by the review after the easy AI access batch (its plan 1
   drops the writer's send-retry-repair loops first).
-- **`theater` holds the performance** (ADR-0023): 17,661 hand-written lines in four enforced parts (`stage` 7,708,
-  `effects` 7,397, `performance` 1,319, `looks` 1,193; measured 2026-12-23 on the branch of plan
-  [review-fixes-lighting-looks](../plans/m4-single-review-fixes-lighting-looks.md); 15,200 on 2026-12-22 before plan
-  lights-and-toolkit; `effects` grew with the lighting and looks spikes' renderers), depending on `stories`, `drawings`,
-  `audio` and `resources`. The `editor` (plan record-in-place) composes the story editor instead of growing it.
-  `theater_game.dart` was to get no more than about 1,250 lines (review D9: mouths in
+- **`theater` holds the performance** (ADR-0023): 17,907 hand-written lines in four enforced parts (`stage` 7,951,
+  `effects` 7,397, `performance` 1,319, `looks` 1,196; measured 2026-12-23 on the branch of plan
+  [editor-scene-looks](../plans/m4-single-editor-scene-looks.md); 17,661 the same day before it, 15,200 on 2026-12-22
+  before plan lights-and-toolkit; `effects` grew with the lighting and looks spikes' renderers), depending on
+  `stories`, `drawings`, `audio` and `resources`. The `editor` (plan record-in-place) composes the story editor instead
+  of growing it. `theater_game.dart` was to get no more than about 1,250 lines (review D9: mouths in
   `stage/presentation/figure_component.dart`, the looks in the part `looks` and the stage's `SceneLookLayer`); plan
-  lights-and-toolkit took it to 1,353 with the lighting wiring, and it stays above the line until plan
-  [editor-scene-looks](../plans/m4-single-editor-scene-looks.md). Rules from now on (review "Lighting & looks" F6):
-  (1) the lighting wiring leaves `theater_game.dart` for `StageLights` and `LightingSteps` the next time a plan touches
-  the file (planned: editor-scene-looks, back under 1,250); (2) a new stage feature comes as its own layer or component,
-  not into the game; (3) `stage` is revisited when it passes about 9,000 lines, the candidate being a part `lighting`
-  with `StageLights`, `LightingSteps`, `FigureLightGlow` and `SceneLookLayer` (about 1,900 lines).
+  lights-and-toolkit took it to 1,353 with the lighting wiring, and plan editor-scene-looks brought it back to 1,245
+  (the wiring in `StageLighting`, the image loading helpers in `stage_image_loading.dart`). Rules (review "Lighting &
+  looks" F6): (1) the lighting wiring left `theater_game.dart` (done, plan editor-scene-looks), and the file stays
+  under about 1,250 lines; (2) a new stage feature comes as its own layer or component, not into the game; (3) `stage`
+  (7,951) is revisited when it passes about 9,000 lines, the candidate being a part `lighting` with `StageLighting`,
+  `StageLights`, `LightingSteps`, `FigureLightGlow` and `SceneLookLayer` (about 2,000 lines). The stage has one mode
+  since that plan: it always plays looks (the empty catalog's neutral ones until the definitions come, ADR-0028).
 - **`audio` keeps sounds and voices** (ADR-0019): about 7,390 lines in five enforced parts (`voices` 3,790, `recordings`
   1,830, `dictation` 830, `hints` 580, `playback` 290; measured 2026-12-21), with two native channels (on-device dictation,
   ADR-0024) and its own database (`audio.sqlite`). The own voices are about 150 MB of bundled models (see above).

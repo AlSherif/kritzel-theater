@@ -6,11 +6,14 @@ import 'dart:ui' as ui;
 import 'package:flame/components.dart';
 
 import '../domain/light_rules.dart';
+import 'filter_orientation.dart';
 import 'stage_geometry.dart';
 
-/// Loads the transition shader (`shaders/stage_transition.frag`); null where it can't load.
+/// Loads the transition shader (`shaders/stage_transition.frag`), once the filter input's
+/// orientation is measured ([measureFilterFlip]); null where it can't load.
 Future<ui.FragmentProgram?> loadTransitionShader() async {
   try {
+    await measureFilterFlip();
     return await ui.FragmentProgram.fromAsset('shaders/stage_transition.frag');
   } on Object {
     return null;
@@ -159,6 +162,8 @@ class StageTransition extends PositionComponent {
       final point = look.kind == TransitionKind.paperWipe ? toward : centre;
       set(point.dx);
       set(point.dy);
+      set(filterFlip.coordinates);
+      set(filterFlip.input);
       canvas.saveLayer(
           rect, ui.Paint()..imageFilter = ui.ImageFilter.shader(shader));
       canvas.drawRect(rect, ui.Paint()..color = const ui.Color(0xFFFFFFFF));

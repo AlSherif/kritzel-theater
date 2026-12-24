@@ -12,8 +12,10 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T23:00:00Z }
 [manual-adjustment](../plans/m4-story-writing-9-manual-adjustment.md),
 [ADR-0023](../architecture/adr/0023-theater-performs-stories-keep-formats.md)): a stored story's scenes as a strip, the
 chosen scene's lines as big cards; a tapped line opens large to change its text and to record it in place (`audio`'s
-record sheet; the recording plays instead of the voice); the scene's **Stage** shows its start as the show draws it
-(the theater's `SceneStartView`): dragging a role moves its start place, pinching sizes it (0.1–3), "Swap figure" lets
+record sheet; the recording plays instead of the voice); the scene's **Stage** shows its start as the show draws it,
+with its look (the theater's `SceneStartView`; plan [editor-scene-looks](../plans/m4-single-editor-scene-looks.md):
+the colours of its time, season, weather and the story's mood, the drawn lights' glows, the sky bodies by time and the
+weather's first frame, still; the look is not edited here): dragging a role moves its start place, pinching sizes it (0.1–3), "Swap figure" lets
 another figure play the chosen role in the whole story or in this scene only (a prop is a role too), "Swap background"
 puts the scene on another stage set screen or paper; "Play from this scene" plays the story as edited from there;
 "Save" stores it; undo and redo; leaving with unsaved changes asks. It composes `stories`, `audio`, the theater's stage
@@ -83,7 +85,7 @@ sequenceDiagram
   participant E as StoryEditorScreen (editor)
   participant V as SceneStartView (theater)
   participant S as script edit operations (stories)
-  E->>V: cast, the scene with its screen resolved, images, chosen role
+  E->>V: cast, the scene with its look and its screen resolved, the story's look, mood and style, images, chosen role
   V-->>E: onMove(role, StagePoint) or onScale(role, size)
   E->>S: moveStart or scaleStart (pure, checked)
   S-->>E: Edited(script), Unchanged or EditRefused(reason)

@@ -49,6 +49,9 @@ final class LookCatalog {
   /// What the readers noticed: unknown keys, newer files, skipped or duplicate definitions.
   final List<String> notes;
 
+  /// Whether the catalog has no definition at all ([LookCatalog.empty], or files without any).
+  bool get isEmpty => _byAxis.values.every((byId) => byId.isEmpty);
+
   /// The ids of [axis], in file order.
   List<String> ids(DefinitionAxis axis) => [..._byAxis[axis]!.keys];
 

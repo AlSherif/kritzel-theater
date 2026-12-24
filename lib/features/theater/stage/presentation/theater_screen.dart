@@ -159,19 +159,19 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
     final look = widget.effectsLook ?? await preferences.effectsLook();
     final weatherLooks =
         widget.weatherLooks ?? await preferences.weatherLooks();
-    final looks = widget.looks ?? await definitions;
+    final looks = widget.looks ?? await definitions!;
     await _game.loaded;
     if (!mounted) return;
     await _game.useStyle(look.styleFor(widget.script.script.style));
     if (!mounted) return;
-    if (looks != null) _game.useLooks(looks, weatherLooks: weatherLooks.on);
+    _game.useLooks(looks, weatherLooks: weatherLooks.on);
     _game.cueStyle = cue;
     setState(() => _captionStyle = caption);
   }
 
-  /// The theater's look definitions; null when they can't be read (the show plays without
-  /// looks).
-  Future<LookCatalog?> _lookCatalog() async {
+  /// The theater's look definitions; the empty catalog when they can't be read (the show
+  /// plays the neutral looks with the fallback glows; the error is reported).
+  Future<LookCatalog> _lookCatalog() async {
     final catalog = ref.read(lookCatalogProvider.future);
     try {
       return await catalog;
@@ -182,7 +182,7 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
         library: 'theater',
         context: ErrorDescription('while reading the look definitions'),
       ));
-      return null;
+      return LookCatalog.empty();
     }
   }
 

@@ -64,7 +64,9 @@ class LightingSteps extends PositionComponent {
   final List<int> Function() palette;
   final EffectMood mood;
 
-  LookCatalog? catalog;
+  /// The look definitions (the toolkit's presets, the glow colours); the empty catalog until
+  /// the stage's `useLooks` gives them.
+  LookCatalog catalog = LookCatalog.empty();
   EffectStyle style = EffectStyle.paper;
   bool reduceMotion = false;
 
@@ -233,13 +235,11 @@ class LightingSteps extends PositionComponent {
     add(_light!);
   }
 
-  /// The first colour of the glow variant of the colour id [id] (`warm` without a catalog).
+  /// The first colour of the glow variant of the colour id [id] (`warm` without a definition).
   int _colourOf(String id) {
-    final catalog = this.catalog;
-    if (catalog == null) return 0xFFFFC46B;
-    final colours = catalog
-        .glowOf(catalog.variant('glow', glowVariantOf(id) ?? 'glow.warm'))
-        .colours;
+    final variant = catalog.variant('glow', glowVariantOf(id) ?? 'glow.warm');
+    if (variant == null) return 0xFFFFC46B;
+    final colours = catalog.glowOf(variant).colours;
     return colours.isEmpty ? 0xFFFFC46B : colours.first;
   }
 
@@ -310,7 +310,7 @@ class LightingSteps extends PositionComponent {
     final at = norm(from) ?? (x: 0.5, y: 0.5);
     final toward = norm(to);
     final preset =
-        spec.preset == null ? null : catalog?.particles(spec.preset!.id);
+        spec.preset == null ? null : catalog.particles(spec.preset!.id);
     final source = particleSourceOf(spec.source);
     if (preset != null) {
       return ParticleSpec(
@@ -368,7 +368,7 @@ class LightingSteps extends PositionComponent {
   }
 
   ColourWashSpec? _washOf(script.WashSpec spec, double strength) {
-    final preset = spec.preset == null ? null : catalog?.wash(spec.preset!.id);
+    final preset = spec.preset == null ? null : catalog.wash(spec.preset!.id);
     final box = spec.target == null ? null : lights.boundsOf(spec.target!);
     final target = box == null
         ? null

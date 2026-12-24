@@ -24,11 +24,12 @@ abstract interface class TheaterProbe {
   /// The style the effects play in: the story's, or the stage setting "Effects look"'s.
   StoryStyle get effectsStyle;
 
-  /// The scene look playing now (plan scene-looks): whether the stage plays looks at all, how
+  /// The scene look playing now (plan scene-looks): whether the stage has look definitions
+  /// (false: it plays the empty catalog's neutral looks, review "Lighting & looks" F6), how
   /// dark the night is (0..1), whether the weather, season and mood tints play ("Weather looks"),
   /// the variants chosen per renderer, and whether the storm's thunder and a rainbow play.
   ({
-    bool active,
+    bool defined,
     double darkness,
     bool graded,
     Map<String, String> variants,
@@ -94,7 +95,7 @@ class _GameProbe implements TheaterProbe {
 
   @override
   ({
-    bool active,
+    bool defined,
     double darkness,
     bool graded,
     Map<String, String> variants,
@@ -104,7 +105,7 @@ class _GameProbe implements TheaterProbe {
     final look = _game.stageLook;
     final state = _game.lookState;
     return (
-      active: state.active,
+      defined: state.defined,
       darkness: look.darkness,
       graded: look.graded,
       variants: look.variants,

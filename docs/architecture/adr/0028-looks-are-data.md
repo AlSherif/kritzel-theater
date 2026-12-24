@@ -85,3 +85,9 @@ accepted decision: how the theater keeps its definitions.
   step's own values. A new colour hint or preset is a definition; a new light source kind still glows as "other light".
 - Tests: the id syntax, the fallbacks, and that unknown ids round-trip through the codec (fixtures
   `every_feature_v5.json`, `newer_version.json`).
+- **One stage mode (review "Lighting & looks" F6), 2026-12-23**, plan
+  [editor-scene-looks](../../plans/m4-single-editor-scene-looks.md): the stage always plays looks. Until the
+  definitions are given it holds the empty catalog, whose looks are the axes' neutral ones and whose variants and glows
+  are the renderers' defaults; a definitions file the theater can't read leaves the show on that catalog (the error is
+  reported) instead of switching the stage into a mode without looks. The story editor's stage view shows each scene's
+  start with its look (owner, 2026-12-23).

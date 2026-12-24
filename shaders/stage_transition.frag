@@ -19,6 +19,7 @@ uniform float uCover;   // 0..1
 uniform float uMode;    // 0 fade, 1 dissolve, 2 iris, 3 wipe
 uniform float uSoft;    // edge width 0..1
 uniform vec2 uCentre;   // the iris's centre (0..1); the wipe's direction
+uniform vec2 uFlip;     // 1: the coordinates (x) and the input (y) come in upside down (filter_orientation.dart)
 
 uniform sampler2D uTexture;
 
@@ -43,9 +44,13 @@ float paper(vec2 p) {
 
 void main() {
   vec2 uv = FlutterFragCoord().xy / uSize;
-#ifdef IMPELLER_TARGET_OPENGLES
-  uv.y = 1.0 - uv.y;
-#endif
+  // Which way up the coordinates and the input come in is measured on the device
+  // (filter_probe.frag), not assumed for OpenGL ES: the fixed flip dart:ui's docs ask for turned
+  // the stage upside down there with Flutter 3.50's Impeller (plan editor-scene-looks; guarded by
+  // integration_test/sample_stories_test.dart). uv is the position on the stage (0 at the top);
+  // the input is sampled at the same place.
+  if (uFlip.x > 0.5) uv.y = 1.0 - uv.y;
+  vec2 at = vec2(uv.x, uFlip.y > 0.5 ? 1.0 - uv.y : uv.y);
   // Stage units (1600 wide), so the grain keeps its size on any screen.
   vec2 p = uv * vec2(1600.0, 900.0);
   float s = max(uSoft, 0.005);
@@ -70,6 +75,6 @@ void main() {
     float front = c * (1.0 + 2.0 * s) - s;
     a = 1.0 - smoothstep(front - s, front + s, w);
   }
-  a = clamp(a, 0.0, 1.0) * texture(uTexture, uv).a;
+  a = clamp(a, 0.0, 1.0) * texture(uTexture, at).a;
   fragColor = vec4(uColour.rgb * a, a);
 }

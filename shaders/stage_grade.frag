@@ -40,6 +40,7 @@ uniform vec4 uSplitHi;    // rgb: the highlights' tone; a: -
 uniform vec4 uSky;        // rgb: the sky region's colour; a: how much
 uniform vec4 uSkyShape;   // the region's height (share of the stage), its soft share, how much brightness it keeps, -
 uniform vec4 uVig;        // a vignette: amount, then rgb of its colour
+uniform vec2 uFlip;       // 1: the coordinates (x) and the input (y) come in upside down (filter_orientation.dart)
 
 uniform sampler2D uTexture;
 
@@ -67,10 +68,14 @@ float pool(vec4 p, vec2 uv) {
 void main() {
   vec2 frag = FlutterFragCoord().xy;
   vec2 uv = frag / uSize;
-#ifdef IMPELLER_TARGET_OPENGLES
-  uv.y = 1.0 - uv.y;
-#endif
-  vec4 c = texture(uTexture, uv);
+  // Which way up the coordinates and the input come in is measured on the device
+  // (filter_probe.frag), not assumed for OpenGL ES: the fixed flip dart:ui's docs ask for turned
+  // the stage upside down there with Flutter 3.50's Impeller (plan editor-scene-looks; guarded by
+  // integration_test/sample_stories_test.dart). uv is the position on the stage (0 at the top);
+  // the input is sampled at the same place.
+  if (uFlip.x > 0.5) uv.y = 1.0 - uv.y;
+  vec2 at = vec2(uv.x, uFlip.y > 0.5 ? 1.0 - uv.y : uv.y);
+  vec4 c = texture(uTexture, at);
   // Brightness of the un-premultiplied colour.
   vec3 rgb = c.a > 0.0 ? c.rgb / c.a : vec3(0.0);
   const vec3 lum = vec3(0.2126, 0.7152, 0.0722);

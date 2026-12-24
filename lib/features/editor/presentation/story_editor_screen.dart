@@ -31,7 +31,7 @@ import 'story_editor_controller.dart';
 /// session.
 ///
 /// The scene's "Stage" view (plan manual-adjustment) is the theater's [SceneStartView]: the
-/// scene's start as the show draws it; dragging a role moves its start place, pinching sizes it;
+/// scene's start as the show draws it, with its look (plan editor-scene-looks); dragging a role moves its start place, pinching sizes it;
 /// "Swap figure" lets another figure (`drawings`' chooser) play the chosen role in the whole
 /// story or in this scene only, "Swap background" puts the scene on another stage set screen or
 /// paper (`stories`' [showScreenChooser]).
@@ -404,11 +404,17 @@ class _StoryEditorScreenState extends ConsumerState<StoryEditorScreen> {
         child: SceneStartView(
           key: const ValueKey('editorStage'),
           cast: script.cast,
+          // The scene's start with its look (plan editor-scene-looks); only the backdrop is
+          // the one shown (a stage set screen resolved).
           scene: Scene(
             id: scene.id,
             backdrop: _c.shownBackdrop(scene),
+            look: scene.look,
             onStage: scene.onStage,
           ),
+          look: script.look,
+          mood: script.mood,
+          style: script.style,
           images: ref.watch(theaterImagesProvider),
           selected: role,
           onTap: (tapped) => setState(() => _role = tapped),

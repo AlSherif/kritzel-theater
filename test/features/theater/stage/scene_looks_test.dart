@@ -45,14 +45,18 @@ extension on TheaterGame {
 }
 
 void main() {
-  testWithGame<TheaterGame>('without definitions the stage plays no looks',
+  testWithGame<TheaterGame>(
+      'without definitions the empty catalog plays the neutral looks',
       () => lookGame(useLooks: false), (game) async {
     await game.beginScene(
         0, lookScene('a', SceneLook(weather: const LookId('stormy'))));
     game.update(0.1);
-    expect(game.looks.active, isFalse);
+    // One stage mode (review F6): an unknown weather plays the neutral one.
+    expect(game.looks.defined, isFalse);
+    expect(game.lookState.defined, isFalse);
     expect(game.grade.active, isFalse);
     expect(game.effects.playing, isEmpty);
+    expect(game.stageLook.thunder, isFalse);
     // Thunder and the rainbow still draw, with their default variants.
     final thunder =
         Tracked(game.effect(const StageEffectStep(StageEffectKind.thunder)));
@@ -61,6 +65,24 @@ void main() {
     expect(game.looks.flashes, hasLength(1));
     await advance(game, const Duration(seconds: 2));
     expect(thunder.done, isTrue);
+  });
+
+  testWithGame<TheaterGame>(
+      'without definitions a night step darkens with its own light',
+      () => lookGame(useLooks: false), (game) async {
+    await game.beginScene(0, lookScene('a', SceneLook()));
+    game.update(0.1);
+    final night =
+        Tracked(game.effect(const StageEffectStep(StageEffectKind.night)));
+    game.update(0.1);
+    // The empty catalog has no night for the grade: the effect lights the stage itself.
+    expect(game.stageLook.night, isFalse);
+    expect(game.effects.playing, contains(EffectKind.night));
+    expect(game.effects.front.children, hasLength(1));
+    game.effect(const StageEffectEnd(StageEffectKind.night));
+    expect(game.effects.playing, isNot(contains(EffectKind.night)));
+    await advance(game, const Duration(seconds: 3));
+    expect(night.done, isTrue);
   });
 
   testWithGame<TheaterGame>(

@@ -1,14 +1,24 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:typed_data';
+
 import 'package:flame/game.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/effects/effects.dart';
+import 'package:kritzel_theater/features/theater/looks/looks.dart'
+    show LookCatalog, lookCatalogProvider;
+import 'package:kritzel_theater/features/theater/stage/domain/stage_style.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/placeholder_sprite.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'scene_looks_test.dart' show catalog;
+import 'stage_lights_test.dart' show LightImages, screen, screenLights;
+import 'theater_game_test.dart' show pngBytes;
 import 'theater_screen_test.dart' show NoImages;
 
 const fox = RoleId('fox');
@@ -54,10 +64,18 @@ StoryScript script() => StoryScript(
 /// A parent like the editor: applies each reported change with the script's edit operations
 /// (a refused one changes nothing) and selects the tapped role.
 class _Harness extends StatefulWidget {
-  const _Harness({super.key, required this.initial, required this.log});
+  const _Harness({
+    super.key,
+    required this.initial,
+    required this.log,
+    this.images = const NoImages(),
+    this.weatherLooks,
+  });
 
   final StoryScript initial;
   final List<String> log;
+  final TheaterImages images;
+  final WeatherLooks? weatherLooks;
 
   @override
   State<_Harness> createState() => _HarnessState();
@@ -73,6 +91,26 @@ class _HarnessState extends State<_Harness> {
   void edit(EditResult result) =>
       setState(() => script = (result as Edited).script);
 
+  /// Gives the scene the look [look] (the editor can't change it yet; another screen may).
+  void setLook(SceneLook look) {
+    final scene = script.scenes.single;
+    setState(() => script = StoryScript(
+          cast: script.cast,
+          mood: script.mood,
+          look: script.look,
+          scenes: [
+            Scene(
+              id: scene.id,
+              transition: scene.transition,
+              look: look,
+              backdrop: scene.backdrop,
+              onStage: scene.onStage,
+              timeline: scene.timeline,
+            ),
+          ],
+        ));
+  }
+
   void _apply(String entry, EditResult result) {
     if (refuse) result = EditRefused(EditRefusal.breaksRule);
     widget.log.add('$entry ${result is Edited ? 'edited' : 'refused'}');
@@ -86,7 +124,10 @@ class _HarnessState extends State<_Harness> {
         child: SceneStartView(
           cast: script.cast,
           scene: script.scenes.single,
-          images: const NoImages(),
+          images: widget.images,
+          look: script.look,
+          mood: script.mood,
+          weatherLooks: widget.weatherLooks,
           selected: selected,
           onTap: (role) {
             widget.log.add('tap ${role?.value}');
@@ -107,18 +148,41 @@ void main() {
   setUp(() {
     log = [];
     harness = GlobalKey();
+    SharedPreferences.setMockInitialValues({});
   });
 
   Future<void> pump(WidgetTester tester, Size size,
-      {StoryScript? initial}) async {
+      {StoryScript? initial,
+      TheaterImages images = const NoImages(),
+      WeatherLooks? weatherLooks,
+      Future<LookCatalog> Function()? looks}) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-            body: _Harness(
-                key: harness, initial: initial ?? script(), log: log))));
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        lookCatalogProvider
+            .overrideWith((ref) => looks?.call() ?? Future.value(catalog)),
+      ],
+      child: MaterialApp(
+          home: Scaffold(
+              body: _Harness(
+                  key: harness,
+                  initial: initial ?? script(),
+                  log: log,
+                  images: images,
+                  weatherLooks: weatherLooks))),
+    ));
     await tester.pumpAndSettle();
+    // Real images decode outside the fake clock: wait until the view shows its first frame.
+    for (var i = 0;
+        i < 50 &&
+            find.byKey(const ValueKey('sceneStartRole-fox')).evaluate().isEmpty;
+        i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pumpAndSettle();
+    }
   }
 
   TheaterGame game(WidgetTester tester) => tester
@@ -364,5 +428,116 @@ void main() {
     await tester.pumpAndSettle();
     expect(game(tester).figures[fox]!.position.x,
         closeTo(0.1 * StageGeometry.width, 1e-6));
+  });
+
+  group('the scene\'s look (plan editor-scene-looks)', () {
+    late Uint8List png;
+    setUpAll(() async => png = await pngBytes(40, 40));
+
+    /// [script]'s scene with [look] on the stage set screen with a sun, a moon and a lamp.
+    StoryScript lookScript(SceneLook look,
+        {StoryLook story = StoryLook.plain}) {
+      final scene = script().scenes.single;
+      return StoryScript(cast: script().cast, look: story, scenes: [
+        Scene(
+            id: 's',
+            look: look,
+            backdrop: const ImageBackdrop(screen),
+            onStage: scene.onStage,
+            timeline: scene.timeline),
+      ]);
+    }
+
+    ({double shown, bool glows}) source(TheaterGame game, String word) =>
+        game.lights.sources
+            .where((s) => s.light.kind == word)
+            .map((s) => (shown: s.shown, glows: s.glows))
+            .first;
+
+    for (final (size, label) in sizes) {
+      testWidgets(
+          'on a $label a night scene\'s start shows the night and hides the '
+          'drawn sun', (tester) async {
+        await pump(tester, size,
+            initial: lookScript(SceneLook(time: LookIds.night)),
+            images: LightImages(png, sources: {screen: screenLights}));
+        final g = game(tester);
+        expect(g.lookState.defined, isTrue);
+        expect(g.stageLook.night, isTrue);
+        expect(g.stageLook.darkness, greaterThan(0.3));
+        expect(g.grade.darknessTarget, g.stageLook.darkness);
+        // The drawn lights as the show draws them at night: the sun hides, the moon and the
+        // lamp glow.
+        expect(source(g, 'sun').shown, 0);
+        expect(source(g, 'moon'), (shown: 1.0, glows: true));
+        expect(source(g, 'lamp').glows, isTrue);
+        // Gestures work as before.
+        await tester.tapAt(roleCenter(tester, owl));
+        await tester.pumpAndSettle();
+        expect(log, ['tap owl']);
+      });
+    }
+
+    testWidgets('the plain look stays a plain day', (tester) async {
+      await pump(tester, const Size(844, 390),
+          initial: lookScript(SceneLook()),
+          images: LightImages(png, sources: {screen: screenLights}));
+      final g = game(tester);
+      expect(g.stageLook.night, isFalse);
+      expect(g.stageLook.darkness, 0);
+      expect(source(g, 'sun').shown, 1);
+    });
+
+    testWidgets('"Weather looks: off" drops the weather tint, keeps the night',
+        (tester) async {
+      final look =
+          SceneLook(time: LookIds.night, weather: const LookId('sunny'));
+      await pump(tester, const Size(844, 390),
+          initial: lookScript(look,
+              story: const StoryLook(season: LookId('summer'))));
+      expect(game(tester).stageLook.graded, isTrue);
+      final night = game(tester).stageLook.darkness;
+
+      await tester.pumpWidget(const SizedBox());
+      await pump(tester, const Size(844, 390),
+          initial: lookScript(look,
+              story: const StoryLook(season: LookId('summer'))),
+          weatherLooks: WeatherLooks.off);
+      expect(game(tester).stageLook.graded, isFalse);
+      expect(game(tester).stageLook.darkness, night);
+    });
+
+    testWidgets('the weather\'s streams show their first, still frame',
+        (tester) async {
+      await pump(tester, const Size(1366, 1024),
+          initial: lookScript(SceneLook(weather: const LookId('rainy'))));
+      expect(game(tester).effects.playing, contains(EffectKind.rain));
+    });
+
+    testWidgets('unreadable definitions still show the scene, neutral',
+        (tester) async {
+      await pump(tester, const Size(820, 1180),
+          initial: lookScript(SceneLook(time: LookIds.night)),
+          looks: () => Future.error(StateError('unreadable')));
+      expect(tester.takeException(), isA<StateError>());
+      final g = game(tester);
+      expect(g.figures.keys, unorderedEquals([fox, owl]));
+      expect(g.lookState.defined, isFalse);
+      expect(g.stageLook.darkness, 0);
+    });
+
+    testWidgets('a change of the scene\'s look shows it at once',
+        (tester) async {
+      await pump(tester, const Size(844, 390),
+          initial: lookScript(SceneLook()));
+      final before = game(tester);
+      expect(before.stageLook.night, isFalse);
+      harness.currentState!.setLook(SceneLook(time: LookIds.night));
+      await tester.pumpAndSettle();
+      // The same stage begins the scene again, with its new look.
+      expect(game(tester), same(before));
+      expect(game(tester).stageLook.night, isTrue);
+      expect(game(tester).figures.keys, unorderedEquals([fox, owl]));
+    });
   });
 }

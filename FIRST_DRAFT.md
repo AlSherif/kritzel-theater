@@ -1843,7 +1843,7 @@ anything that flows into our development, finetuning, spikes etc. please use the
   (plan [replace-real-drawings](docs/plans/m5-single-replace-real-drawings.md), "After the merge: history rewrite").
 - Measured on the made-up set: [Made-up drawings](docs/evaluations/made-up-drawings.md).
 
-### The scene's look in the story editor (owner, 2026-12-23): **DECIDED, planned**
+### The scene's look in the story editor (owner, 2026-12-23): **DECIDED, built**
 The architecture review of "Lighting & looks" (F6) asked: "should a scene's start in the editor show its look?" The
 owner: "F6: sure why not. plan in all of the fixes as recommended".
 - The story editor's stage view shows each scene's start with its look, as the show's first frame after a cut. That
@@ -1854,7 +1854,8 @@ owner: "F6: sure why not. plan in all of the fixes as recommended".
   not edited there.
 - With it the stage always plays looks; there is no stage without them any more.
 - Plan: [editor-scene-looks](docs/plans/m4-single-editor-scene-looks.md), after the review fixes and the part `maker`,
-  before the M5 batch.
+  before the M5 batch. Built 2026-12-23 (the stage setting "Effects look" counts there too; the owner's check on a
+  phone and a tablet is open).
 
 ### Effects round 2: open vocabulary, light sources, changes of light, storms, pieces and props (owner, 2026-12-23): **DECIDED, planned**
 After the effects spike's short summary, the owner asked (verbatim):

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // The eleven script enums the theater mirrors (review "Lighting & looks", F8): every value maps
-// to the theater's twin of the same name. The seven lighting enums go through the exhaustive
-// switches of script_twins.dart; the four older pairs (mood, style, the figure and stage effect
-// kinds) are still reached by name in theater_game.dart (until plan editor-scene-looks), so
-// this test is their guard: a value added on the script's side without a twin fails here.
+// to the theater's twin of the same name, through the exhaustive switches of script_twins.dart
+// (the seven lighting enums since plan review-fixes-lighting-looks; mood, style and the figure
+// and stage effect kinds since plan editor-scene-looks). A value added on the script's side
+// fails the theater's build; this test guards that each maps to the twin of its name.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/stories/stories.dart' as script;
@@ -62,32 +62,36 @@ void main() {
     });
   });
 
-  group('the pairs theater_game.dart maps by name', () {
-    /// The names of [values] that [twins] has no value for.
-    Set<String> withoutTwin(List<Enum> values, List<Enum> twins) {
-      final names = {for (final t in twins) t.name};
-      return {
-        for (final v in values)
-          if (!names.contains(v.name)) v.name
-      };
-    }
-
-    test('mood and style', () {
-      expect(withoutTwin(script.StoryMood.values, EffectMood.values), isEmpty);
-      expect(
-          withoutTwin(script.StoryStyle.values, EffectStyle.values), isEmpty);
-      // The style goes both ways (TheaterGame.style).
-      expect(
-          withoutTwin(EffectStyle.values, script.StoryStyle.values), isEmpty);
+  group('the mood, the style and the effect kinds (exhaustive switches)', () {
+    test('mood and style, the style both ways', () {
+      sameNames(script.StoryMood.values, effectMoodOf);
+      sameNames(script.StoryStyle.values, effectStyleOf);
+      sameNames(EffectStyle.values, storyStyleOf);
+      expect(EffectMood.values, hasLength(script.StoryMood.values.length));
+      expect(EffectStyle.values, hasLength(script.StoryStyle.values.length));
     });
 
     test('figure and stage effect kinds; the rest the game plays itself', () {
-      // `rest` returns a figure from a kept pose (TheaterGame._figureEffect), never by name.
-      expect(withoutTwin(script.FigureEffectKind.values, EffectKind.values),
-          {'rest'});
-      // Thunder and the rainbow play as scene looks (SceneLookLayer), never by name.
-      expect(withoutTwin(script.StageEffectKind.values, EffectKind.values),
-          {'thunder', 'rainbow'});
+      // `rest` returns a figure from a kept pose (TheaterGame._figureEffect), never as an
+      // effect.
+      sameNames([
+        for (final k in script.FigureEffectKind.values)
+          if (k != script.FigureEffectKind.rest) k
+      ], effectKindOf);
+      expect(() => effectKindOf(script.FigureEffectKind.rest),
+          throwsArgumentError);
+      // Thunder and the rainbow play as scene looks (SceneLookLayer), never as effects.
+      const looks = {
+        script.StageEffectKind.thunder,
+        script.StageEffectKind.rainbow
+      };
+      sameNames([
+        for (final k in script.StageEffectKind.values)
+          if (!looks.contains(k)) k
+      ], effectKindOfStage);
+      for (final kind in looks) {
+        expect(() => effectKindOfStage(kind), throwsArgumentError);
+      }
     });
   });
 }

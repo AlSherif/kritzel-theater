@@ -66,6 +66,7 @@ flutter:
     - assets/theater/looks/
   # The effects spike's light shader (plan effects-spike, Decision 3): crayon-hatched night.
   shaders:
+    - shaders/filter_probe.frag
     - shaders/paper_light.frag
     - shaders/stage_grade.frag
     - shaders/stage_transition.frag
