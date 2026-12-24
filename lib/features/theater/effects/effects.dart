@@ -10,6 +10,7 @@
 /// `scripts/check_boundaries.py` enforces both). See docs/modules/theater.md, "Structure (level 2)".
 library;
 
+export 'domain/audience_limits.dart' show AudienceLimits, limitsFor;
 export 'domain/cast_shadow.dart'
     show
         CastLight,

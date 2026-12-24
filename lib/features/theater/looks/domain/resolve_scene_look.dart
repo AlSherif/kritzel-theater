@@ -29,7 +29,9 @@ const _renderers = [
 /// family's stage setting "Weather looks: off", Decision 6) plays the weather, the season and
 /// the mood look neutral (no grades, fog, shimmer, glow scaling or cloud tint) and keeps the
 /// rain, the snow, the clouds, the thunder and the time of day with its strength. A `neutral`
-/// weather leaves the stage as drawn the same way (the definition's rule).
+/// weather leaves the stage as drawn the same way (the definition's rule). [limits] are the
+/// story's audience's (plan audience-setting): for young children a scary variant plays its
+/// gentle one and the lightning flashes softer.
 ///
 /// The grades combine in the spike's order: time, season, weather, mood look (the mood colours
 /// the whole scene), eased for the night ([LookGrade.atNight]).
@@ -39,6 +41,7 @@ StageLook resolveSceneLook(
   StoryMood storyMood = StoryMood.cheerful,
   required LookCatalog catalog,
   bool weatherLooks = true,
+  AudienceLimits limits = AudienceLimits.asWritten,
 }) {
   final timeDef = catalog.time(scene.time.id);
   final isNight = timeDef.time?.isNight ?? timeDef.look.night >= 0.5;
@@ -66,12 +69,15 @@ StageLook resolveSceneLook(
   ]).atNight(darkness);
   final variants = {
     for (final renderer in _renderers)
-      renderer: variantFor(renderer,
-          chosen: scene.variants[renderer]?.id,
-          mood: graded ? mood.style : LookStyle.none,
-          season: graded ? season.style : LookStyle.none,
-          weather: weather.variants,
-          fallback: catalog.defaultVariant(renderer)),
+      renderer: catalog.forAudience(
+          renderer,
+          variantFor(renderer,
+              chosen: scene.variants[renderer]?.id,
+              mood: graded ? mood.style : LookStyle.none,
+              season: graded ? season.style : LookStyle.none,
+              weather: weather.variants,
+              fallback: catalog.defaultVariant(renderer)),
+          limits),
   };
   LookDefinition? variant(String renderer) =>
       catalog.variant(renderer, variants[renderer]);
@@ -128,7 +134,7 @@ StageLook resolveSceneLook(
     rain: stream('rain'),
     snow: stream('snow'),
     thunder: weather.thunder,
-    lightning: lightningOf(variant('lightning')),
+    lightning: limits.lightning(lightningOf(variant('lightning'))),
     rainbow: rainbowOf(variant('rainbow')),
     // A sky-body variant someone picked wins over the time's bodies; a renderer's default
     // doesn't (the moonlit night's full moon would be lost to the default crescent).
@@ -163,11 +169,14 @@ SceneLook lookAfter(SceneLook look, LookStep step) => SceneLook(
 
 /// The variant of [renderer] a stage effect step plays (Decision 7): the step's own [chosen]
 /// one when it belongs to [renderer], else the scene's ([look]'s pick: the writer's, the mood
-/// look's, the season's, the weather's or the default).
+/// look's, the season's, the weather's or the default); under [limits] (plan audience-setting)
+/// a scary one plays its gentle counterpart.
 LookDefinition? stepVariant(
-        LookCatalog catalog, StageLook look, String renderer, LookId? chosen) =>
-    catalog.variant(
-        renderer,
-        chosen != null && chosen.id.startsWith('$renderer.')
-            ? chosen.id
-            : look.variants[renderer]);
+    LookCatalog catalog, StageLook look, String renderer, LookId? chosen,
+    {AudienceLimits limits = AudienceLimits.asWritten}) {
+  final id = chosen != null && chosen.id.startsWith('$renderer.')
+      ? chosen.id
+      : look.variants[renderer];
+  return catalog.variant(
+      renderer, id == null ? null : catalog.forAudience(renderer, id, limits));
+}

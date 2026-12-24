@@ -72,6 +72,7 @@ class SceneLookLayer {
 
   LookCatalog _catalog = LookCatalog.empty();
   bool _weatherLooks = true;
+  AudienceLimits _limits = AudienceLimits.asWritten;
   EffectStyle style = EffectStyle.paper;
   bool reduceMotion = false;
 
@@ -115,12 +116,17 @@ class SceneLookLayer {
   bool get rainbowShown => _rainbow?.stopping == false;
 
   /// Plays looks from [catalog]; [weatherLooks] false is the family's "Weather looks: off"
-  /// (Decision 6). A scene already playing changes to its look over [fadeSeconds] (the stage
-  /// settings' preview); a show calls it before its first scene.
+  /// (Decision 6); [limits] are the story's audience's (plan audience-setting: for young
+  /// children the gentle variants and a softer flash). A scene already playing changes to its
+  /// look over [fadeSeconds] (the stage settings' preview); a show calls it before its first
+  /// scene.
   void use(LookCatalog catalog,
-      {bool weatherLooks = true, double fadeSeconds = 0.6}) {
+      {bool weatherLooks = true,
+      AudienceLimits limits = AudienceLimits.asWritten,
+      double fadeSeconds = 0.6}) {
     _catalog = catalog;
     _weatherLooks = weatherLooks;
+    _limits = limits;
     if (_began) _apply(fadeSeconds: fadeSeconds, streams: true);
   }
 
@@ -270,8 +276,8 @@ class SceneLookLayer {
     final rainbow = PaperRainbow(
         style: style,
         strength: _strengthOf(strength),
-        look: _catalog
-            .rainbowOf(stepVariant(_catalog, _look, 'rainbow', variant)));
+        look: _catalog.rainbowOf(
+            stepVariant(_catalog, _look, 'rainbow', variant, limits: _limits)));
     _rainbow = rainbow;
     back.add(rainbow);
   }
@@ -288,7 +294,8 @@ class SceneLookLayer {
       {ui.Rect? area, bool hail = false}) {
     final catalog = _catalog;
     _stepStreams.add(kind);
-    final chosen = stepVariant(catalog, _look, kind.name, variant);
+    final chosen =
+        stepVariant(catalog, _look, kind.name, variant, limits: _limits);
     final graded = _look.graded;
     if (kind == EffectKind.clouds) {
       final c = catalog.cloudsOf(chosen);
@@ -346,7 +353,8 @@ class SceneLookLayer {
         story: _story,
         storyMood: _mood,
         catalog: catalog,
-        weatherLooks: _weatherLooks);
+        weatherLooks: _weatherLooks,
+        limits: _limits);
     final previous = _look;
     _look = next;
     _fadeGrade(_frameOf(next), reduceMotion ? 0 : fadeSeconds);
@@ -501,8 +509,8 @@ class SceneLookLayer {
   }
 
   LightningLook _lightningOf(LookId? chosen) {
-    return _catalog
-        .lightningOf(stepVariant(_catalog, _look, 'lightning', chosen));
+    return _limits.lightning(_catalog.lightningOf(
+        stepVariant(_catalog, _look, 'lightning', chosen, limits: _limits)));
   }
 
   void _flash(LightningLook lightning, LightStrength strength) {

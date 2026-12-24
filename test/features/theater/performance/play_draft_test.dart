@@ -13,7 +13,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../drawings/library_tabs/library_tab_harness.dart';
 import '../../stories/library/stories_tab_test.dart' show LanguageVoice;
 
-Story _draft(String text) => Story(
+Story _draft(String text, {StoryAudience audience = StoryAudience.child}) =>
+    Story(
       id: const StoryId('draft'),
       title: 'Entwurf',
       language: 'de',
@@ -22,6 +23,7 @@ Story _draft(String text) => Story(
       content: ScriptedStory(StoryScript(cast: const [], scenes: [
         Scene(id: 'one', timeline: [SayStep(const Narrator(), text)]),
       ])),
+      audience: audience,
     );
 
 void main() {
@@ -58,10 +60,36 @@ void main() {
         tester, () => find.byType(TheaterScreen).evaluate().isNotEmpty);
     expect(tester.widget<TheaterScreen>(find.byType(TheaterScreen)).language,
         'de-DE');
+    // Played with the story's audience (plan audience-setting).
+    expect(tester.widget<TheaterScreen>(find.byType(TheaterScreen)).audience,
+        StoryAudience.child);
     await pumpUntil(tester, () => voice.languages.isNotEmpty);
     expect(voice.languages, ['de-DE']);
     // Never stored.
     expect(await tester.runAsync(h.stories.stories), isEmpty);
+  });
+
+  testWidgets('a grown-ups\' story plays with its audience', (tester) async {
+    tester.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, (_) async => null);
+    addTearDown(() => tester.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, null));
+    final stage = TheaterStoryStage(voice: LanguageVoice());
+    await h.pump(
+        tester,
+        const Size(1180, 820),
+        Consumer(
+            builder: (context, ref, _) => FilledButton(
+                key: const ValueKey('play'),
+                onPressed: () => stage.playDraft(context,
+                    _draft('Es war einmal.', audience: StoryAudience.adult)),
+                child: const Text('Play'))),
+        locale: 'en');
+    await tester.tap(find.byKey(const ValueKey('play')));
+    await pumpUntil(
+        tester, () => find.byType(TheaterScreen).evaluate().isNotEmpty);
+    expect(tester.widget<TheaterScreen>(find.byType(TheaterScreen)).audience,
+        StoryAudience.adult);
   });
 
   testWidgets('a draft that breaks a rule shows a note instead',

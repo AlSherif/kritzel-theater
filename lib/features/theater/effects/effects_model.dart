@@ -7,6 +7,7 @@
 /// checks that this file exports only `domain/` files.
 library;
 
+export 'domain/audience_limits.dart' show AudienceLimits, limitsFor;
 export 'domain/cast_shadow.dart'
     show
         CastLight,

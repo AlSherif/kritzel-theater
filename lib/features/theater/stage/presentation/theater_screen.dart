@@ -44,6 +44,7 @@ class TheaterScreen extends ConsumerStatefulWidget {
     this.effectsLook,
     this.weatherLooks,
     this.looks,
+    this.audience = StoryAudience.child,
     this.onProbe,
   });
 
@@ -80,6 +81,10 @@ class TheaterScreen extends ConsumerStatefulWidget {
 
   /// The look definitions the scenes play; null = the theater's ([lookCatalogProvider]).
   final LookCatalog? looks;
+
+  /// Who the story was written for (plan audience-setting): young children (the default, also
+  /// for a show without a story) play the scary effect variants gentle ([limitsFor]).
+  final StoryAudience audience;
 
   /// Gets a [TheaterProbe] of the stage once it has loaded (tests only).
   @visibleForTesting
@@ -164,7 +169,8 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
     if (!mounted) return;
     await _game.useStyle(look.styleFor(widget.script.script.style));
     if (!mounted) return;
-    _game.useLooks(looks, weatherLooks: weatherLooks.on);
+    _game.useLooks(looks,
+        weatherLooks: weatherLooks.on, limits: limitsFor(widget.audience));
     _game.cueStyle = cue;
     setState(() => _captionStyle = caption);
   }

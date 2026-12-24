@@ -133,6 +133,19 @@ final class LookCatalog {
         '$renderer.none';
   }
 
+  /// The variant id of [renderer] that plays for [id] under [limits] (plan audience-setting):
+  /// for young children a variant marked `scary` plays its `gentle` counterpart when that is a
+  /// variant of the same renderer; otherwise [id] as it is (an unknown id stays, the renderer's
+  /// default plays it).
+  String forAudience(String renderer, String id, AudienceLimits limits) {
+    if (!limits.gentleVariants) return id;
+    final d = variant(renderer, id);
+    final gentle = d != null && d.scary ? d.gentle : null;
+    if (gentle == null) return id;
+    final g = find(DefinitionAxis.variant, gentle);
+    return g != null && g.renderer == renderer ? g.id : id;
+  }
+
   /// The variant of [renderer] named [id], else the renderer's default.
   LookDefinition? variant(String renderer, String? id) {
     final d = id == null ? null : find(DefinitionAxis.variant, id);
