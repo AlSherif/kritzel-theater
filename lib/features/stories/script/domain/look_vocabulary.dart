@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'effect_vocabulary.dart';
 import 'look_id.dart';
 
 /// The axes of the theater's look definitions the writer can choose from (ADR-0028).
@@ -27,4 +28,8 @@ final class LookEntry {
 abstract interface class LookVocabulary {
   /// The looks of [axis], in the definitions' order.
   Future<List<LookEntry>> entries(LookAxis axis);
+
+  /// The effects the theater can play (ADR-0030): their categories and definitions, the steady
+  /// states built from the times; the writer's mapper reads effect texts with them.
+  Future<EffectVocabulary> effects();
 }

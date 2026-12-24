@@ -3,7 +3,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
-import '../../script/script.dart' show LookAxis, LookEntry, LookVocabulary;
+import '../../script/script.dart'
+    show EffectVocabulary, LookAxis, LookEntry, LookVocabulary;
 
 /// The vocabulary before the app shell wired one (plan scene-looks, Decision 8): every call
 /// throws `StateError('LookVocabulary not wired')`, so a writer without the theater's looks
@@ -13,6 +14,10 @@ class UnwiredLookVocabulary implements LookVocabulary {
 
   @override
   Future<List<LookEntry>> entries(LookAxis axis) =>
+      throw StateError('LookVocabulary not wired');
+
+  @override
+  Future<EffectVocabulary> effects() =>
       throw StateError('LookVocabulary not wired');
 }
 
