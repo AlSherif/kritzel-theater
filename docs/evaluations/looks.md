@@ -474,7 +474,7 @@ wash preset, a particle preset ("Particles"), a piece of the backdrop as particl
 
 1. The six real sheets (local only, not committed): `KRITZEL_LIGHT_SHEETS=1 flutter test
    test/eval/lighting/light_tags_test.dart` writes `build/eval/lighting/`.
-2. iPhone or iPad simulator: `flutter run -t tool/story_player_main.dart -d <simulator>
+2. iPhone or iPad simulator: `flutter run --flavor lab -t tool/story_player_main.dart -d <simulator>
    --dart-define=STORY_PLAYER_LOOKS=1 --dart-define=LIGHTING_DIR=$PWD/build/eval/lighting`.
 3. The definitions: since plan [scene-looks](../plans/m4-lighting-looks-4-scene-looks.md) the lab reads the shipped
    files (`assets/theater/looks/`) through the theater's part `looks`, as the stage does;

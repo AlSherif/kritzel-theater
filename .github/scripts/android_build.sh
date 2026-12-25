@@ -15,7 +15,7 @@
 # how many files Gradle added to its dependency cache. With KEEP_OFFLINE=true the init script stays after an offline
 # success, so the job's later Gradle builds of the same app stay offline too (android-test: none since it runs every
 # file on the warm build's APK, APP_BINARY; one per `flutter drive` after a rollback to per-file builds).
-# The app has two Android flavours (plan build-flavours): the arguments must name one (`--flavor play` for the device
+# The app has two Android store flavours (plan build-flavours; plus `lab`, the developer story player, never built here): the arguments must name one (`--flavor play` for the device
 # tests and the Play APK, `--flavor fdroid -t lib/main_fdroid.dart` for the F-Droid APK); without one Flutter would
 # build both and find neither APK, so the script fails at once.
 # Usage: android_build.sh <flutter build apk arguments, with --flavor>

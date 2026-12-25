@@ -204,20 +204,22 @@ The labs' own `bench` modes and their log lines are unchanged. The developer pla
 
 ### The owner's iPad: pending
 Not measured yet: the iPad was not connected during the session (2026-12-22, `xcrun devicectl list devices` listed only
-simulators and the owner's iPhone). The iPhone was not used either: the developer player has the app's bundle id, so it
-would have replaced the owner's installed test build there. The owner's steps:
+simulators and the owner's iPhone). The iPhone was not used either: the developer player then had the app's bundle id,
+so it would have replaced the owner's installed test build there. Since 2026-12-25 it is the developer lab with its own
+bundle id (`app.kritzeltheater.kritzelTheater.lab`, "Kritzel Lab"; see "How to watch the effects") and installs beside
+the app. The owner's steps:
 1. Connect the iPad to this Mac by cable, unlock it and tap "Trust"; if iOS asks, switch on Developer Mode (Settings →
    Privacy & Security → Developer Mode) and restart.
 2. Check that `xcrun devicectl list devices` lists the iPad as `available (paired)` and `flutter devices` shows its id.
 3. Signing is already set (automatic, with the team in `ios/Runner.xcodeproj`); if the run says the device is not
-   registered, open `ios/Runner.xcworkspace` in Xcode → Runner → Signing & Capabilities and let Xcode register it.
+   registered, or the lab's bundle id has no profile yet, open `ios/Runner.xcworkspace` in Xcode, pick the scheme Lab →
+   Runner → Signing & Capabilities and let Xcode register it.
 4. In the checkout, on power, iPad unlocked and left alone for about ten minutes (one line):
-   `flutter run --profile -t tool/story_player_main.dart --dart-define=KRITZEL_LAB=bench-all --dart-define=BENCH_DEVICE="<iPad model and year>" -d <iPad id>`
+   `flutter run --profile --flavor lab -t tool/story_player_main.dart --dart-define=KRITZEL_LAB=bench-all --dart-define=BENCH_DEVICE="<iPad model and year>" -d <iPad id>`
 5. When the iPad shows "Done", tap the copy icon and paste the summary into a message (or copy the terminal's
    `EFFECTS_BENCH` block). The next session adds it here and a `TASKS.md` line (a lighter variant for slow devices) for
    every case under "Build or raster p90 over 16.7 ms".
-6. The player replaced the installed Kritzel-Theater on the iPad (same bundle id; the app's data stays): install the app
-   again with `flutter run` from the checkout.
+6. The lab ("Kritzel Lab") stays installed beside Kritzel-Theater; the app and its data are untouched.
 
 ### Reference: the iPad simulator and the Android tablet emulator
 Debug builds (neither runs profile builds), so build times include debug overhead; both run on this Mac's GPU, so
@@ -357,7 +359,12 @@ The single long frames (a raster max of 40.6 ms, build 14.7 ms in the first case
 silhouettes bake (once per figure and light kind).
 
 ## How to watch the effects
-The developer player (`tool/story_player_main.dart`, debug builds, since plan tablet-effects profile builds too; outside `lib/`) has two new parts:
+The developer player (`tool/story_player_main.dart`, debug builds, since plan tablet-effects profile builds too; outside `lib/`) has two new parts.
+Since 2026-12-25 (owner: "can you give the effects lab its own id?") it is built as the developer lab, the flavour
+`lab` on Android and iOS: application id `app.kritzeltheater.kritzel_theater.lab`, bundle id
+`app.kritzeltheater.kritzelTheater.lab` (Xcode scheme Lab), shown as "Kritzel Lab". It installs beside the app, never
+over it, and has its own documents folder; it is never a store build (no release variant on Android, no Release-Lab
+configuration on iOS).
 - **Effects lab** (the flask in the app bar; works without a bundle): pick the backdrop (demo meadow, paper, or a
   bundle plate), a figure (demo fox, owl, hedgehog, or a bundle cut-out), an effect, paper or crayon, intensity, mood,
   colours from the drawing or the fallback, sparkle around the figure, reduced motion, repeat one-shots; "Play",
@@ -379,11 +386,15 @@ The developer player (`tool/story_player_main.dart`, debug builds, since plan ta
 Run it:
 1. Build the bundle (local only): `KRITZEL_STORY_BUNDLE=1 flutter test test/eval/story_player_bundle_test.dart`
    (now also writes each plate's colours and each story's effects into `index.json`).
-2. iPhone or iPad simulator: `flutter run -t tool/story_player_main.dart -d <simulator>
+2. iPhone or iPad simulator: `flutter run --flavor lab -t tool/story_player_main.dart -d <simulator>
    --dart-define=STORY_PLAYER_DIR=$PWD/build/eval/story-player`; `--dart-define=STORY_PLAYER_LAB=1` opens the lab at
    once.
-3. Phone (Android or iPhone): install as in [story-generation, "How to watch the stories"](story-generation.md#how-to-watch-the-stories)
-   and copy the bundle the same way; the lab needs no bundle.
+3. Phone or tablet (Android, iPhone or iPad), connected to the Mac: install the lab with
+   `python3 scripts/dev_build.py apk --lab -d <adb serial>` (Android) or `python3 scripts/dev_build.py ios --lab -d <device id>`
+   (iPhone, iPad), both profile builds that start on their own and install over an older lab, never over the app
+   (`run --lab -d <device>` for a debug run attached to the Mac). Then push the bundle with
+   `python3 scripts/push_test_pack.py --story-player --android <adb serial>` or `--ios-device <device id>` and reopen
+   Kritzel Lab; the labs need no bundle.
 
 **Good stories with effects:** `z-ai-glm-5.3-free-low/library-winter-c` (snow at once), `anthropic-claude-haiku-5.5-low/room-screen-c`
 (sparkle at once), `anthropic-claude-haiku-5.5-low/owl-night-c` (wind), `anthropic-claude-sonnet-5.5-low/room-goodnight-c`
