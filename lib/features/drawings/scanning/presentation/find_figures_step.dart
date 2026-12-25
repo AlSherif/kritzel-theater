@@ -47,6 +47,10 @@ class _FindFiguresStepState extends ConsumerState<FindFiguresStep> {
   /// The AI scan of the pictures, once the family asked for it (or its cost).
   AiScanRun? _run;
   bool? _withAi;
+
+  /// Whether the family set the AI switch on this screen (it then counts even while the AI still
+  /// needs setting up).
+  var _chosenHere = false;
   var _busy = false;
 
   @override
@@ -94,7 +98,10 @@ class _FindFiguresStepState extends ConsumerState<FindFiguresStep> {
   }
 
   Future<void> _setWithAi(bool on) async {
-    setState(() => _withAi = on);
+    setState(() {
+      _withAi = on;
+      _chosenHere = true;
+    });
     await ref.read(findFiguresPreferencesProvider).setWithAi(on);
   }
 
@@ -119,13 +126,17 @@ class _FindFiguresStepState extends ConsumerState<FindFiguresStep> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final connected = ref.watch(aiAccountConnectedProvider).value ?? false;
+    // Kritzel AI not set up yet: the AI starts off here until the family turns it on, so a scan
+    // never opens the set-up (parent gate, consent, invite code) unasked.
+    final needsSetUp = ref.watch(aiNeedsSetUpProvider).value ?? false;
+    final withAi = needsSetUp && !_chosenHere ? false : (_withAi ?? true);
     final run = _run?..include(widget.drawings);
     final remaining = run == null ? widget.drawings.length : run.remaining;
     final analysing = run?.running ?? false;
     // Pictures the AI hasn't been asked about (all of them before the run, then the photos
     // scanned later).
     final unsent = run == null ? widget.drawings.length : run.waiting;
-    final useAi = connected && (_withAi ?? true) && unsent > 0;
+    final useAi = connected && withAi && unsent > 0;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -145,7 +156,7 @@ class _FindFiguresStepState extends ConsumerState<FindFiguresStep> {
               children: [
                 SwitchListTile(
                   key: const ValueKey('findFiguresWithAi'),
-                  value: _withAi ?? true,
+                  value: withAi,
                   onChanged: _withAi == null ? null : _setWithAi,
                   secondary: const Icon(Icons.auto_awesome),
                   title: Text(l10n.findFiguresWithAi),

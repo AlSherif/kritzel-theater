@@ -85,7 +85,9 @@ Future<bool> setUpKritzelAi(BuildContext context,
 /// Reads the connection, "AI available" and the allowance again after a change.
 void refreshKritzelAi(ProviderContainer container) {
   container.invalidate(aiConnectionProvider);
-  container.invalidate(aiAccountConnectedProvider);
+  container
+    ..invalidate(aiAccountConnectedProvider)
+    ..invalidate(aiNeedsSetUpProvider);
   container.invalidate(kritzelAiMonthlyProvider);
 }
 

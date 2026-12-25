@@ -59,6 +59,7 @@ export 'gateway/presentation/ai_providers.dart'
         aiAllowanceInUseProvider,
         aiConnectionProvider,
         aiGatewayProvider,
+        aiNeedsSetUpProvider,
         currentAudienceProvider;
 export 'gateway/presentation/ai_send_notice.dart' show AiSendNotice;
 export 'safety/domain/audience_rules.dart' show AiAudience, AudienceRules;

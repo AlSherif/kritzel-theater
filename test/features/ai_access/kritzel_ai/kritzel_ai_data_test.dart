@@ -4,10 +4,13 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:kritzel_theater/features/ai_access/ai_access_store.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/presentation/ai_providers.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/data/consent_store.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/data/open_ai_compatible_provider.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/data/provider_settings.dart';
@@ -368,6 +371,60 @@ void main() {
       FlutterSecureStorage.setMockInitialValues(
           {SecureKeyStore.defaultEntry: 'sk-own'});
       expect(await SecureKeyStore().read(), 'sk-own');
+    });
+  });
+
+  group('an update of an install that has an own key', () {
+    // The bundled definitions come through the asset bundle.
+    setUpAll(TestWidgetsFlutterBinding.ensureInitialized);
+
+    test(
+        'keeps the own account: the way, the key and the consent, also when '
+        'the key goes later', () async {
+      SharedPreferences.setMockInitialValues({
+        'ai_access.consent.version': 1,
+        'ai_access.consent.givenAt': '2026-12-15T09:00:00.000Z',
+        'ai_access.consent.provider': 'openrouter-own',
+      });
+      FlutterSecureStorage.setMockInitialValues(
+          {'ai_access.openrouter_key': 'sk-or-v1-own'});
+      // The store build's wiring, as lib/main.dart brings it.
+      final container = ProviderContainer(overrides: aiAccessStoreOverrides());
+      addTearDown(container.dispose);
+      expect(await container.read(aiWayProvider.future), openRouterOwnId);
+      expect(await container.read(keyStoreProvider).read(), 'sk-or-v1-own');
+      expect(await container.read(consentStoreProvider).currentConsent(),
+          isNotNull);
+      expect(await container.read(aiNeedsSetUpProvider.future), isFalse);
+      expect(await container.read(aiAllowanceInUseProvider.future), isFalse);
+      expect(await container.read(aiAccountConnectedProvider.future), isTrue);
+
+      await container.read(keyStoreProvider).delete();
+      container
+        ..invalidate(aiWayProvider)
+        ..invalidate(aiNeedsSetUpProvider);
+      expect(await container.read(aiWayProvider.future), openRouterOwnId);
+      expect(await container.read(aiNeedsSetUpProvider.future), isFalse);
+    });
+
+    test('a store install without an own key starts on Kritzel AI, not set up',
+        () async {
+      SharedPreferences.setMockInitialValues({});
+      FlutterSecureStorage.setMockInitialValues({});
+      final container = ProviderContainer(overrides: aiAccessStoreOverrides());
+      addTearDown(container.dispose);
+      expect(await container.read(aiWayProvider.future), 'kritzel-ai');
+      expect(await container.read(aiNeedsSetUpProvider.future), isTrue);
+      expect(await container.read(aiAllowanceInUseProvider.future), isTrue);
+    });
+
+    test('the F-Droid build has no managed way: the own account', () async {
+      SharedPreferences.setMockInitialValues({});
+      FlutterSecureStorage.setMockInitialValues({});
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      expect(await container.read(aiWayProvider.future), openRouterOwnId);
+      expect(await container.read(aiNeedsSetUpProvider.future), isFalse);
     });
   });
 

@@ -84,7 +84,9 @@ class AiWayNotifier extends AsyncNotifier<String> {
     state = AsyncData(await ref.read(providerSettingsProvider).currentId());
     ref.invalidate(aiConnectionProvider);
     ref.invalidate(aiConsentProvider);
-    ref.invalidate(aiAccountConnectedProvider);
+    ref
+      ..invalidate(aiAccountConnectedProvider)
+      ..invalidate(aiNeedsSetUpProvider);
   }
 }
 
@@ -219,7 +221,9 @@ class AiConnectionNotifier extends AsyncNotifier<AiConnectionState> {
     state = const AsyncData(AiWaitingForLogin());
     try {
       state = AsyncData(await _service.connectByLogin(login.run));
-      ref.invalidate(aiAccountConnectedProvider);
+      ref
+        ..invalidate(aiAccountConnectedProvider)
+        ..invalidate(aiNeedsSetUpProvider);
       return null;
     } on Object catch (failure) {
       // Any failure, errors included, ends the waiting state.
@@ -237,7 +241,9 @@ class AiConnectionNotifier extends AsyncNotifier<AiConnectionState> {
   Future<Object?> pasteKey(String key) async {
     try {
       state = AsyncData(await _service.connectWithKey(key));
-      ref.invalidate(aiAccountConnectedProvider);
+      ref
+        ..invalidate(aiAccountConnectedProvider)
+        ..invalidate(aiNeedsSetUpProvider);
       return null;
     } on Object catch (failure) {
       return failure;
@@ -248,7 +254,9 @@ class AiConnectionNotifier extends AsyncNotifier<AiConnectionState> {
   Future<void> disconnect() async {
     await _service.disconnect();
     state = const AsyncData(AiDisconnected());
-    ref.invalidate(aiAccountConnectedProvider);
+    ref
+      ..invalidate(aiAccountConnectedProvider)
+      ..invalidate(aiNeedsSetUpProvider);
   }
 }
 
@@ -265,6 +273,24 @@ final aiAccountConnectedProvider = FutureProvider<bool>((ref) async {
     return managed != null &&
         await ref.watch(providerSettingsProvider).currentId() ==
             managed.providerId;
+  } on Object {
+    return false;
+  }
+});
+
+/// Whether the way requests go is Kritzel AI and it is not set up yet (no key stored): the first
+/// AI send will ask a parent to set it up (plan kritzel-ai-provider). Screens that would send by
+/// default ("Find figures" with the AI) start with the AI off then, so a scan never opens the set-up
+/// unasked. Read again with [aiAccountConnectedProvider].
+final aiNeedsSetUpProvider = FutureProvider<bool>((ref) async {
+  try {
+    final managed = ref.watch(managedAiAccessProvider);
+    if (managed == null) return false;
+    if (await ref.watch(providerSettingsProvider).currentId() !=
+        managed.providerId) {
+      return false;
+    }
+    return await ref.watch(keyStoreProvider).read() == null;
   } on Object {
     return false;
   }
