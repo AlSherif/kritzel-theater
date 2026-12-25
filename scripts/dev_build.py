@@ -9,8 +9,9 @@ nothing else, prints each command before it runs it, and names the next step (pu
     python3 scripts/dev_build.py ios [--mode profile|release] [-d <device>]         # flutter build ios (+ flutter install)
     python3 scripts/dev_build.py ... --dry-run                                      # print the commands only
 
-On Android it builds the Play flavour (`--flavor play`, plan build-flavours; `run` asks `flutter devices` whether
--d names an iOS device, which has one build and gets no flavour). Android builds run without the computer in every
+On Android it builds the Play flavour (`--flavor play`, plan build-flavours); iOS has one build and gets no flavour.
+`run` asks `flutter devices` which platform -d (or, without -d, every connected phone, tablet, emulator and simulator)
+is: Android gets the flavour, iOS none; when it can't tell, it adds none and says so (pass -d). Android builds run without the computer in every
 mode. On iOS a debug build starts only while `flutter run` is
 attached (iOS 14 and later); profile and release builds run on their own. Never a store build: store builds come only
 from `flutter build appbundle --flavor play` / `flutter build ipa` without the define, checked with
@@ -30,24 +31,48 @@ DEFINE = "--dart-define=KRITZEL_DEV=true"
 FLAVOR = ["--flavor", "play"]
 
 
-def is_ios_device(device):
-    """Whether `flutter devices` lists [device] (an id or a name) as an iOS device; False when it can't tell."""
+def run_platforms(device):
+    """The platforms (`android`, `ios`) of [device] (an id or a name; None: every connected mobile device), as
+    `flutter devices` lists them; None when it can't tell (no answer, or no such device)."""
     try:
         listed = subprocess.run(["flutter", "devices", "--machine"], cwd=ROOT, capture_output=True, text=True,
                                 timeout=120).stdout
         devices = json.loads(listed[listed.index("["):])
     except (OSError, ValueError, subprocess.TimeoutExpired):
-        return False
-    return any(device in (d.get("id"), d.get("name")) and str(d.get("targetPlatform", "")).startswith("ios")
-               for d in devices)
+        return None
+    platforms = set()
+    for d in devices:
+        if device and device not in (d.get("id"), d.get("name")):
+            continue
+        platform = str(d.get("targetPlatform", ""))
+        if platform.startswith("android"):
+            platforms.add("android")
+        elif platform.startswith("ios"):
+            platforms.add("ios")
+    return platforms or None
 
 
-def commands(action, mode, device, ios=False):
-    """The commands for [action] in [mode] on [device] (None: the default device; [ios]: an iOS device)."""
+def run_flavor(platforms):
+    """The flavour flags of `flutter run` on [platforms] (see [run_platforms]), with a note when it can't tell."""
+    if platforms == {"ios"}:
+        return []
+    if platforms == {"android"}:
+        return FLAVOR
+    if platforms is None:
+        print("Note: can't tell the device's platform, so no flavour; on Android pass -d <serial> "
+              "(it needs --flavor play).", flush=True)
+        return []
+    print("Note: Android and iOS devices are connected; building the Play flavour for Android. For iOS pass -d.",
+          flush=True)
+    return FLAVOR
+
+
+def commands(action, mode, device, run_flags=()):
+    """The commands for [action] in [mode] on [device] (None: the default device); [run_flags]: `run`'s flavour."""
     on = ["-d", device] if device else []
     mode_flag = [] if mode == "debug" else [f"--{mode}"]
     if action == "run":
-        return [["flutter", "run", *mode_flag, *([] if ios else FLAVOR), DEFINE, *on]]
+        return [["flutter", "run", *mode_flag, *run_flags, DEFINE, *on]]
     if action == "apk":
         built = [["flutter", "build", "apk", f"--{mode}", *FLAVOR, DEFINE]]
         apk = f"build/app/outputs/flutter-apk/app-{FLAVOR[1]}-{mode}.apk"
@@ -69,8 +94,8 @@ def main():
     parser.add_argument("--dry-run", action="store_true", help="print the commands, run nothing")
     args = parser.parse_args()
     mode = args.mode or ("debug" if args.action == "run" else "release")
-    ios = args.action == "run" and bool(args.device) and is_ios_device(args.device)
-    for command in commands(args.action, mode, args.device, ios):
+    run_flags = run_flavor(run_platforms(args.device)) if args.action == "run" else ()
+    for command in commands(args.action, mode, args.device, run_flags):
         print("$ " + shlex.join(command), flush=True)
         if not args.dry_run:
             result = subprocess.run(command, cwd=ROOT)
