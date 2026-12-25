@@ -264,3 +264,28 @@ This revision: decision 11 and the Play Integrity licence exception marked as de
   play` and `--flavor fdroid -t lib/main_fdroid.dart` built; `check_fdroid_apk.py` on the fdroid APK: 14,878 classes,
   no Google proprietary class (the play APK has them, as allowed); channel home guard passed;
   `platform_attestation_test.dart` 4 passed. The iOS simulator build follows with T5's local runs.
+- T4 done (`f4be8f11`): `kritzel_ai_ui_test.dart` (29 widget tests: the way card and the Kritzel AI section not set
+  up and ready, the first use through gate, managed consent, invite and registration at phone and tablet sizes,
+  portrait and landscape, en and de; "device can't be checked" without a code; a set-up install sends at once; set
+  up from the settings with a used-up allowance and "use your own account"; invite and disconnect from the settings;
+  the allowance message of `AiNoCredit`), `integration_test/kritzel_ai_test.dart` (fake key service and OpenRouter,
+  real secure storage). Decision: the seven integration tests that preset the own account's consent now also preset
+  the way `openrouter-own` (the store build's default would otherwise be Kritzel AI), and `ai_settings_test` chooses
+  the own account in the way card first: the device tests run the store build.
+- T5 (part): local end-to-end (decision 5) passed against `wrangler dev --local` (local D1 in the scratchpad, a fake
+  OpenRouter management API on 127.0.0.1:8790, dummy local vars on the command line, invites from `make_invites.ts`
+  with `--max-uses 1`; no `.dev.vars`, nothing written to the repository): 403 without attestation or code, 201 with
+  an invite (key created and assigned to the guardrail), the same code again 200 (no second use), a rotation 201 (a
+  new key, the old one deleted, the install secret kept, as the service is built), a second code redeemed. The test
+  (`key_service_local_e2e_test.dart`) is skipped unless `KRITZEL_KEY_SERVICE_LOCAL` and `KRITZEL_KEY_SERVICE_INVITES`
+  are set and refuses any host but localhost. Two of its first expectations were wrong about the service (a repeated
+  code is no new use; a rotation keeps the secret) and were corrected to the service's behaviour. Docs: architecture
+  §3, §5, §6, §7, §8, §12; ADR-0016 note; `docs/modules/ai_access.md`; `docs/glossary.md`; `fdroid/README.md`;
+  CLAUDE.md "Project specifics" (the `ai_access` parts; outside the plan's paths, kept in step as CLAUDE.md asks);
+  `TASKS.md` (ticked, follow-ups); `docs/log.md`. OKF validator conformant (3 old warnings).
+- Code review (`/code-review` medium, origin/main...branch): three findings, all confirmed and fixed (`df84a9be`): (1)
+  a store build whose own key was found without a stored way switched to Kritzel AI when the key was disconnected:
+  the found own way is now stored; (2) an install the service no longer knows (403 or 401 on a rotation) could never
+  set up again: it starts over once as a new install with an attestation, like `install_secret_mismatch`; (3) a
+  secure-storage or channel error escaped the set-up as an uncaught error: every non-service error is now
+  `KritzelAiProblem.failed`. Tests added for each.
