@@ -293,3 +293,10 @@ This revision: the target countries (UK, DE, AT, CH, IE; German for DE, AT, CH, 
   line and the store category as follow-ups; the Impressum's fields, `PAGES_ENABLED`, the stores' forms from the
   drafts and the mailbox provider's DPA in the owner steps); the policy and record name Cloudflare Email Routing for
   the support address (`TASKS.md` M0). No close-out branch (the coordinator's step).
+- Local gates: `dart format` 0 changed; `flutter analyze` no issues; full `flutter test` 4,595 passed, 29 skipped, 1
+  failed (the developer build guard's asset list lacked `assets/legal/impressum.json`; added, the file passes);
+  `build_runner` no diff; `check_boundaries.py` 0 violations (+ self-test); `check_spdx.py` 0; `check_licenses.sh`
+  allowlisted only; the website, store text and release text checks with self-tests; `test_classify_changes.sh`
+  passed; OKF validator conformant (3 known warnings). `/code-review` medium on `origin/main...HEAD`: no findings.
+  Not run locally: the integration tests on a device (CI's Android jobs run `about_test.dart`; no native change, so
+  no local iOS run). Intent: push the branch and open the PR.
