@@ -233,3 +233,12 @@ This revision: the target countries (UK, DE, AT, CH, IE; German for DE, AT, CH, 
   is a controller of its own for request metadata (IP address, timestamps, model, tokens) and may keep outputs 48 hours
   unless turned off (owner step); (4) Apple remits UK and Swiss VAT, Google not the Swiss (only from CHF 100,000 of
   worldwide turnover); (5) reg. 37 CCR 2013 gives the UK cancellation wording. Owner steps added to `TASKS.md`.
+- T1 done: `test/features/drawings/metadata_stripping_test.dart` (a JPEG with an EXIF block, device model and GPS, and an
+  XMP packet, made in the test by `test/support/metadata_jpeg.dart`, through `straightenSync`, `aiImageSync` (scaled,
+  not scaled, on white) and `contactSheetSync`: no metadata segment, no `Exif` or XMP signature, no model or tool string
+  anywhere; the unchanged photo fails the same check). Decision: the gateway guard is a check of the bytes
+  (`gateway/domain/image_metadata.dart`, JPEG segments before the image data and PNG chunks, never the pixels) in
+  `checkRequestLimits`, which refuses an image with EXIF, XMP or IPTC as a consumer bug before anything is sent: simpler
+  than a guard on `AiImage`'s constructors (five consumers build them in their `data/`) and it also covers a future
+  consumer. Tests: `image_metadata_test.dart`, two new cases in `consent_policy_test.dart`; `ai_access` and architecture
+  tests 550 passed, analyze clean.

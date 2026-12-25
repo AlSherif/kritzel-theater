@@ -18,6 +18,7 @@ import 'package:kritzel_theater/features/ai_access/gateway/domain/policy_gateway
 import 'package:kritzel_theater/features/ai_access/gateway/domain/request_limits.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../support/metadata_jpeg.dart';
 import 'support.dart';
 
 /// The parent's consent and the request rules (ADR-0016 item 5, plan parent-consent): no
@@ -173,6 +174,18 @@ void main() {
         'an image over 2 MB',
         visionRequest(
             parts: [AiImage(Uint8List(maxImageBytes + 1), 'image/jpeg')])
+      ),
+      (
+        'an image with EXIF (device model, GPS)',
+        visionRequest(parts: [
+          AiImage(bareJpegWithMetadata(withXmp: false), 'image/jpeg')
+        ])
+      ),
+      (
+        'an image with an XMP packet',
+        visionRequest(parts: [
+          AiImage(bareJpegWithMetadata(withExif: false), 'image/jpeg')
+        ])
       ),
       (
         'more than 22,000 characters of text',
