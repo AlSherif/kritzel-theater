@@ -287,3 +287,14 @@ This revision: decision 11 (no `:free` models on Kritzel AI keys) marked as deci
   the service keeps only its hash; a lost response can't lock the app out); with an invite, an App Attest
   attestation is optional and only its key id is kept when it verifies; Play Integrity or App Attest unreachable or not
   configured answers 503 (nothing stored). `npm test` 67 passed, typecheck clean.
+- T4 done: `test/privacy.test.ts` (no `console` outside `src/log.ts`, the one log call passes only the route
+  template, status and duration, the connection address is read only in `src/index.ts` to be hashed for the rate
+  limiter, `[observability] enabled = false`, the `RATE_LIMITER` binding declared, no secret in `wrangler.toml`; a run
+  that records every console line of a registration and an invite finds no install id, code, key, secret, address or
+  user agent; a planted `console.log` in `d1.ts` made it fail), `scripts/make_invites.ts` with
+  `test/make_invites.test.ts` (codes on stderr once, SQL with hashes only on stdout; a made code registers through the
+  routes in any case, with or without dashes). Decisions: codes are 10 characters of Crockford base32 (50 random bits),
+  shown as `XXXX-XXXX-XX`; the script prints the SQL for `wrangler d1 execute --file` rather than calling wrangler
+  itself (it never needs the owner's Cloudflare login); the rate limiter's key is an HMAC of the address with the
+  pepper, never the address (ADR-0027 allows the address in the short-term in-memory limit; hashing costs nothing).
+  `npm test` 77 passed, typecheck clean.
