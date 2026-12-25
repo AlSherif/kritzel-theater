@@ -238,7 +238,9 @@ class FigureAssessmentProgress extends StatelessWidget {
           key: key,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(partsFailureMessage(l10n, failure, language),
+            Text(
+                partsFailureMessage(l10n, failure, language,
+                    allowance: aiUsesAllowance(context)),
                 key: ValueKey('askAgainError-$index'),
                 style: TextStyle(color: Theme.of(context).colorScheme.error)),
             const SizedBox(height: 4),

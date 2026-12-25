@@ -171,6 +171,9 @@ or a per-install Kritzel AI key.
   Only permissive dependency licences (MIT, BSD, Apache-2.0, Zlib, ISC) plus MPL-2.0 (file-level copyleft, App Store compatible), enforced by `scripts/check_licenses.sh`. No GPL, LGPL or AGPL: it would block App Store builds and dual licensing; an exception needs the owner's decision.
   Exception (owner, 2026-12-21, ADR-0027): Google's proprietary Play Integrity and Play Billing libraries, in the
   Android `play` flavour only (native Gradle dependencies, outside the Dart check; the `fdroid` flavour carries neither).
+  Development tools that never ship (owner, 2026-12-25: wrangler and Miniflare for `services/key_service`) may bring
+  transitive packages outside the allowlist (LGPL libvips binaries via sharp, 0BSD, CC0); the licence checks cover
+  shipped packages only.
 - **F-Droid-friendly:** no Firebase / Google Play Services / ML Kit in the default build (optional flavor at most). With
   ADR-0027 only the Android `play` flavour may carry Play Integrity and Play Billing; the `fdroid` flavour has neither,
   nor Kritzel AI or purchases (planned in the batch "Easy AI access & content safety").
@@ -326,8 +329,11 @@ integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/R
   `ai_access` has enforced parts too (`safety`, the bottom part, pure domain: the audiences and their preambles;
   `gateway` → `safety`: the gateway, the provider port and its definitions, consent, cost gate, the audience setting's
   store; `settings` → `gateway`, `safety`: the AI settings screen, the model picker, the free models' switch and "Who
-  are the stories for?"; later `kritzel_ai` and `purchases` in the batch "Easy AI access & content safety") along
-  `parts.ai_access`; see `docs/modules/ai_access.md`, "Structure (level 2)" (plans provider-port, audience-setting).
+  are the stories for?" and the way choice; `kritzel_ai` → `gateway`, `safety`: Kritzel AI, store builds only, reached
+  only through the module's store entry `ai_access_store.dart`, which only `lib/app/store_wiring.dart` imports
+  (`storeEntry`, `storeParts` in `architecture-rules.json`); later `purchases` in the batch "Easy AI access & content
+  safety") along `parts.ai_access`; see `docs/modules/ai_access.md`, "Structure (level 2)" (plans provider-port,
+  audience-setting, kritzel-ai-provider).
   `audio` has enforced parts too (`playback`, the bottom part with the sound focus; `dictation` → `playback`;
   `voices` → `playback`; `recordings` → `playback`, `hints`; `hints` → `voices`, `playback`) along `parts.audio`;
   the shell's "Sound and speech" page composes the voices, dictation and hint settings; see `docs/modules/audio.md`,

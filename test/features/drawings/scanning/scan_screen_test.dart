@@ -10,7 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart'
-    show aiAccountConnectedProvider;
+    show aiAccountConnectedProvider, aiNeedsSetUpProvider;
 import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
@@ -179,6 +179,7 @@ void main() {
       List<_FakePhoto> photos = const [],
       DrawingAnalyzer? analyzer,
       bool connected = false,
+      bool needsSetUp = false,
       Map<String, Object> prefs = const {},
       Locale? locale}) async {
     SharedPreferences.setMockInitialValues({...aiTestConsent, ...prefs});
@@ -196,6 +197,7 @@ void main() {
         drawingAnalyzerProvider
             .overrideWithValue(analyzer ?? FakeAnalyzer(const [])),
         aiAccountConnectedProvider.overrideWith((ref) async => connected),
+        aiNeedsSetUpProvider.overrideWith((ref) async => needsSetUp),
       ],
       child: MaterialApp(
         locale: locale,
@@ -633,6 +635,38 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets(
+      'Kritzel AI not set up yet: the switch starts off, "Find figures" sends '
+      'nothing, the family can turn it on', (tester) async {
+    final analyzer = FakeAnalyzer(const []);
+    await pump(tester, const ScanScreen(),
+        size: const Size(390, 844),
+        photos: [_FakePhoto(_jpeg)],
+        analyzer: analyzer,
+        connected: true,
+        needsSetUp: true);
+    await tester.tap(find.byKey(const ValueKey('scanPickPhotos')));
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('scanSave')));
+    await settle(tester);
+    final toggle = find.byKey(const ValueKey('findFiguresWithAi'));
+    await tester.ensureVisible(toggle);
+    await tester.pumpAndSettle();
+    expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
+    expect(find.byKey(const ValueKey('scanAnalyzeNotice')), findsNothing);
+    await tester.tap(toggle);
+    await settle(tester);
+    expect(tester.widget<SwitchListTile>(toggle).value, isTrue);
+    await tester.tap(toggle);
+    await settle(tester);
+    await tester.ensureVisible(find.byKey(const ValueKey('scanReviewFigures')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('scanReviewFigures')));
+    await settleRealIo(tester);
+    expect(analyzer.sent, isEmpty);
+    expect(find.byType(FigureReviewScreen), findsOneWidget);
+  });
 
   testWidgets('the switch starts as last chosen; no account: no switch',
       (tester) async {

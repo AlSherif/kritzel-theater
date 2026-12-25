@@ -122,7 +122,8 @@ class WritingProblemCard extends StatelessWidget {
           MakerTooMuch() => l10n.makerTooMuch,
           MakerAiFailed(:final problem, :final dailyLimitResetsAt) =>
             aiProblemMessage(l10n, problem, language,
-                dailyLimitResetsAt: dailyLimitResetsAt),
+                dailyLimitResetsAt: dailyLimitResetsAt,
+                allowance: aiUsesAllowance(context)),
           MakerInvalid() => l10n.makerInvalid,
           MakerOwnLinesLost(:final lost) => l10n.makerOwnLinesLost([
               for (final line in lost)

@@ -29,6 +29,11 @@ can carry A (an export with a `show` list naming A, or one without a list), and 
 it reaches. So a domain file may use a barrel's pure names by naming them; an import without `show`
 follows everything the barrel exports.
 
+Store-only code (optional): "storeEntry": "{module}_store.dart" is a module's second entry, for the store
+builds only, and "storeWiring": "lib/app/store_wiring.dart" the one file that may import it (the F-Droid build never
+reaches that file). "storeParts": {"<module>": ["<part>", ...]} names parts reached only through that entry: no other
+part (and not the public entry) may import them, and nothing inside the module imports the store entry.
+
 Self-test:  python3 check_boundaries.py --self-test
 """
 import ast
@@ -170,6 +175,9 @@ class Checker:
         # harness code (tool/): internals allowed, counted ({path: [imports, files]})
         self.harness = [Path(h).parts for h in cfg.get("harness", [])]
         self.harness_counts = {Path(h).as_posix(): [0, 0] for h in cfg.get("harness", [])}
+        self.store_entry = cfg.get("storeEntry")
+        self.store_wiring = cfg.get("storeWiring")
+        self.store_parts = {k: set(v) for k, v in cfg.get("storeParts", {}).items()}
         w = cfg.get("wiringEntry")
         self.wiring = w.rsplit(".", 1)[0] if w else None
         # parts: {module key: {part: [parts it may use]}}
@@ -205,6 +213,9 @@ class Checker:
 
     def is_entry(self, name, folder=None):
         return any(name == e.replace("{module}", folder or "") if "{module}" in e else name == e for e in self.entries)
+
+    def is_store_entry(self, name, module):
+        return bool(self.store_entry) and name == self.store_entry.replace("{module}", module or "")
 
     def is_wiring(self, name):
         return self.wiring is not None and name.rsplit(".", 1)[0] == self.wiring
@@ -377,7 +388,10 @@ class Checker:
                     self.report(where, f"{self.inner}/ imports shared technical code ({tgt_shared['path']}); pass it in through a port")
                 if outside and tgt and tgt["module"]:
                     rest = tgt["rest"]
-                    if not (len(rest) == 1 and self.is_entry(rest[0], tgt["module"])):
+                    if len(rest) == 1 and self.is_store_entry(rest[0], tgt["module"]):
+                        if rel.as_posix() != self.store_wiring:
+                            self.report(where, f"only {self.store_wiring} may import {tgt['key']}'s store entry {rest[0]}")
+                    elif not (len(rest) == 1 and self.is_entry(rest[0], tgt["module"])):
                         self.report(where, f"outside the modules, imports {tgt['key']}'s internal "
                                            f"{'/'.join(rest)}; use {tgt['module']}.dart")
                 if not src or not tgt:
@@ -432,6 +446,14 @@ class Checker:
             self.report(where, f"module imports its own group's '{'/'.join(rest)}'; import the sibling module's entry instead")
             return
         if src["module"] and src["module"] == tgt["module"]:
+            if len(rest) == 1 and self.is_store_entry(rest[0], tgt["module"]):
+                self.report(where, f"imports the store entry {rest[0]} inside '{tgt['key']}'; "
+                                   f"only {self.store_wiring} may import it")
+            tp = self.part_of(tgt)
+            if (tp in self.store_parts.get(tgt["key"], set()) and self.part_of(src) != tp
+                    and not (len(src["rest"]) == 1 and self.is_store_entry(src["rest"][0], src["module"]))):
+                self.report(where, f"store-only part '{tp}' is reached only through the store entry "
+                                   f"{self.store_entry.replace('{module}', tgt['module'])}")
             tgt_layer = self.layer_of(tgt)
             if src["key"] in self.parts:
                 self.check_part_edge(where, node, src, tgt, src_layer, tgt_layer)
@@ -452,7 +474,7 @@ class Checker:
         if not parts:
             return
         rest = src["rest"]
-        if len(rest) == 1 and self.is_entry(rest[0], src["module"]):
+        if len(rest) == 1 and (self.is_entry(rest[0], src["module"]) or self.is_store_entry(rest[0], src["module"])):
             return
         part = self.part_of(src)
         if part is None:
@@ -719,6 +741,24 @@ def _self_test():
         expect("harness code may import internals", checker.violations)
         assert checker.harness_counts == {"tool": [1, 1]}, checker.harness_counts
         assert "harness tool: 1 imports of module internals in 1 files" in out.getvalue(), out.getvalue()
+    # Store-only code (plan kritzel-ai-provider): a part reached only through the module's store entry, which only
+    # the store wiring imports.
+    store_cfg = {"storeEntry": "{module}_store.dart", "storeWiring": "lib/app/store_wiring.dart",
+                 "storeParts": {"m": ["s"]}, "parts": {"m": {"a": [], "b": ["a"], "s": ["a"]}}}
+    store_files = {"lib/features/m/s/s.dart": "export 'presentation/x.dart' show S;\n",
+                   "lib/features/m/s/presentation/x.dart": "import '../../a/a.dart';\nclass S { T? t; }\n",
+                   "lib/features/m/m_store.dart": "export 's/s.dart' show S;\n",
+                   "lib/app/store_wiring.dart": "import 'package:demo/features/m/m_store.dart';\nS? s;\n",
+                   "docs/parts.md": "```mermaid\nflowchart LR\n  %% arch:level-2 m\n  b --> a\n  s --> a\n```\n"}
+    expect("the store entry from the store wiring", run(store_files, cfg_changes=store_cfg))
+    expect("the store entry from elsewhere",
+           run(dict(store_files, **{"lib/app/other.dart": "import '../features/m/m_store.dart';\n",
+                                    "lib/features/m/m.dart": "export 'm_store.dart' show S;\n"}), cfg_changes=store_cfg),
+           "lib/app/other.dart:1: only lib/app/store_wiring.dart may import m's store entry m_store.dart",
+           "imports the store entry m_store.dart inside 'm'")
+    expect("a store-only part from the public entry",
+           run(dict(store_files, **{"lib/features/m/m.dart": "export 's/s.dart' show S;\n"}), cfg_changes=store_cfg),
+           "store-only part 's' is reached only through the store entry m_store.dart")
     expect("modules without parts are unchanged",
            run({"lib/features/n/n.dart": "import 'package:demo/features/m/a/domain/t.dart';\nT? t;\n"}),
            "imports internals of 'm' (a/domain/t.dart)")

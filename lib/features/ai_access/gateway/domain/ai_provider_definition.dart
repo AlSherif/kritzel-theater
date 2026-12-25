@@ -26,6 +26,7 @@ final class AiProviderDefinition {
     this.allowsFreeModels = true,
     this.reasoning = false,
     this.login,
+    this.managed = false,
     this.extras = const {},
   });
 
@@ -70,6 +71,10 @@ final class AiProviderDefinition {
 
   /// The login it offers ([openRouterPkceLogin]), or null: then only a pasted key.
   final String? login;
+
+  /// Whether it is a way the app provides itself (Kritzel AI, plan kritzel-ai-provider): usable only
+  /// in a build that wires it (the store builds' `ManagedAiAccess`), never chosen otherwise.
+  final bool managed;
 
   /// The definition's keys nobody here knows, kept as written (ADR-0026).
   final Map<String, Object?> extras;
@@ -117,6 +122,7 @@ const _knownProviderKeys = {
   'allowsFreeModels',
   'reasoning',
   'login',
+  'managed',
 };
 final _id = RegExp(r'^[a-z0-9][a-z0-9-]{0,63}$');
 
@@ -190,7 +196,9 @@ AiProviderCatalog readProviderCatalog(String source) {
     final free = entry['allowsFreeModels'];
     final reasoning = entry['reasoning'];
     final login = entry['login'];
+    final managed = entry['managed'];
     for (final (key, value, ok) in [
+      ('managed', managed, managed == null || managed is bool),
       ('allowsFreeModels', free, free == null || free is bool),
       ('reasoning', reasoning, reasoning == null || reasoning is bool),
       ('login', login, login == null || login is String),
@@ -216,6 +224,8 @@ AiProviderCatalog readProviderCatalog(String source) {
       allowsFreeModels: free is bool ? free : free == null,
       reasoning: reasoning is bool && reasoning,
       login: login is String ? login : null,
+      // Unclear means the safer reading: managed, so only a build that wires it uses it.
+      managed: managed is bool ? managed : managed != null,
       extras: Map.unmodifiable(extras),
     );
     if (!definition.usable) {

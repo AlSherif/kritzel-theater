@@ -14,6 +14,8 @@ class MainActivity : FlutterActivity() {
         // Own platform channels: one file per channel next to this activity (native code home
         // rule, architecture §8).
         dictation = AudioDictationChannel(this, flutterEngine.dartExecutor.binaryMessenger)
+        // The flavour's own channels: Play Integrity in `play` (src/play/), none in `fdroid`.
+        FlavourChannels.register(this, flutterEngine)
     }
 
     override fun onRequestPermissionsResult(

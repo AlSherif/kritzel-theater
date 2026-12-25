@@ -104,6 +104,13 @@ jobs:
           dart run build_runner build
           git diff --exit-code
           test -z "$(git status --porcelain --untracked-files=all -- lib test)"
+      # The app's key service client is generated from the committed spec (CLAUDE.md "API contracts"; openapi-generator
+      # through npx at pinned versions, with the runner's Java and Node).
+      - name: The key service client is the generated one
+        run: |
+          scripts/generate_key_service_client.sh
+          git diff --exit-code -- lib/features/ai_access/kritzel_ai/data/key_service_api
+          test -z "$(git status --porcelain --untracked-files=all -- lib/features/ai_access/kritzel_ai/data/key_service_api)"
       - name: Format
         run: dart format --output=none --set-exit-if-changed $(git ls-files 'lib/*.dart' 'test/*.dart' 'integration_test/*.dart' 'test_driver/*.dart')
       - name: Analyze

@@ -28,6 +28,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test/fixtures/drawings/synthetic.dart';
+import 'support/own_ai_account.dart';
 import 'support/quiet_hints.dart';
 import 'support/typing.dart';
 import 'support/start_app.dart';
@@ -127,11 +128,7 @@ void main() {
   Future<void> seed(WidgetTester tester) async {
     tester.platformDispatcher.localesTestValue = [const Locale('en')];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-    SharedPreferences.setMockInitialValues({
-      'ai_access.consent.version': 1,
-      'ai_access.consent.givenAt': '2026-12-15T09:00:00.000Z',
-      'ai_access.consent.provider': 'https://openrouter.ai/api/v1',
-    });
+    SharedPreferences.setMockInitialValues(ownAiAccountPrefs());
     root = await Directory.systemTemp.createTemp('make_story_test');
     addTearDown(() => root.delete(recursive: true));
     library = DriftDrawingLibrary(DrawingsDatabase(NativeDatabase.memory()),

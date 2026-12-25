@@ -10,13 +10,28 @@ import '../domain/ai_request.dart';
 import '../domain/cost_gate.dart' show isFreeModel;
 import 'ai_providers.dart';
 import 'consent_dialog.dart';
+import 'managed_ai_access.dart';
 
 /// For a consumer's send button: true at once when the parent's current consent is stored;
 /// otherwise asks behind the parent gate, then shows the consent. Returns false when the gate
 /// is closed or the grown-up chooses "Not now" (nothing is stored then). The gateway refuses
 /// requests without consent anyway; this lets the family give it at the moment it is needed.
+///
+/// When requests go through a managed way that isn't set up yet (Kritzel AI in a store build
+/// without an own key, plan kritzel-ai-provider), its set-up runs instead: the parent gate, its
+/// consent, an optional invite code and the registration.
 Future<bool> ensureAiConsent(BuildContext context) async {
   final container = ProviderScope.containerOf(context, listen: false);
+  final managed = container.read(managedAiAccessProvider);
+  // Known before a failure needs it (a used-up allowance reads as the allowance's).
+  container.read(aiAllowanceInUseProvider);
+  if (managed != null &&
+      await container.read(providerSettingsProvider).currentId() ==
+          managed.providerId &&
+      !await managed.isSetUp()) {
+    if (!context.mounted) return false;
+    return managed.setUp(context);
+  }
   // The store, not a cached state: the same check the gateway makes.
   if (await container.read(consentStoreProvider).hasCurrentConsent()) {
     return true;

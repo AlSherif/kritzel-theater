@@ -467,7 +467,9 @@ Android uses the system photo picker and the camera intent.
 
 **One "Find figures"** (plan [one-tap-story](../plans/m4-one-tap-story-2-one-tap-story.md), 2026-12-20): the end of a
 scan offers one "Find figures". With an AI account connected (`aiAccountConnectedProvider`) and the switch "With the
-AI" on (default on, remembered on the device), the AI scan runs first for the saved pictures (consent and cost gate as
+AI" on (default on, remembered on the device; off on the screen while Kritzel AI is the way and not set up yet,
+`aiNeedsSetUpProvider`, until the family turns it on, so a scan never opens its set-up unasked; plan
+kritzel-ai-provider), the AI scan runs first for the saved pictures (consent and cost gate as
 below), then the review cuts with the AI's boxes and the model; without it the review cuts as before. "Stage set from
 an image" offers "Find the figures" for a picture without cut-outs and comes back with the AI's draft preselected.
 

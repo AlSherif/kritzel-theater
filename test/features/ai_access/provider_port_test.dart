@@ -49,11 +49,23 @@ Map<String, Object?> _entry(
 
 void main() {
   group('the definitions file', () {
-    test('the bundled file holds the built-in definition, nothing more', () {
+    test(
+        'the bundled file holds the built-in definition and Kritzel AI, '
+        'nothing more', () {
       final catalog = readProviderCatalog(
           File('assets/ai_access/providers.json').readAsStringSync());
       expect(catalog.notes, isEmpty);
-      final [own] = catalog.providers;
+      final [own, kritzelAi] = catalog.providers;
+      // Kritzel AI (plan kritzel-ai-provider): OpenRouter with the per-install key, deny, no free
+      // models, a managed way only a store build uses.
+      expect(kritzelAi.id, 'kritzel-ai');
+      expect(kritzelAi.baseUrl, Uri.parse('https://openrouter.ai/api/v1'));
+      expect(kritzelAi.keyEntry, 'ai_access.kritzelAi.key');
+      expect(kritzelAi.providerFields['data_collection'], 'deny');
+      expect(kritzelAi.allowsFreeModels, isFalse);
+      expect(kritzelAi.managed, isTrue);
+      expect(kritzelAi.login, isNull);
+      expect(own.managed, isFalse);
       final builtIn = AiProviderDefinition.openRouterOwn;
       expect(own.id, builtIn.id);
       expect(own.kind, builtIn.kind);

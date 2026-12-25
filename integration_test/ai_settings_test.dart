@@ -13,6 +13,7 @@ import 'package:kritzel_theater/features/ai_access/gateway/data/consent_store.da
 import 'package:kritzel_theater/features/ai_access/gateway/data/cost_gate_prefs.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/data/model_settings.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/data/open_ai_compatible_provider.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/data/provider_settings.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/data/secure_key_store.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/cost_gate.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_provider_definition.dart';
@@ -81,6 +82,8 @@ void main() {
       await consent.withdraw();
       addTearDown(keys.delete);
       addTearDown(consent.withdraw);
+      // And the way back at its default (Kritzel AI in the store build; plan kritzel-ai-provider).
+      addTearDown(() => ProviderSettings().choose(null));
       addTearDown(() => models.choose(AiModelSlot.vision, null));
       await models.setShowUnmeasuredFree(false);
       addTearDown(() => models.setShowUnmeasuredFree(false));
@@ -101,6 +104,11 @@ void main() {
       await passParentGate(tester);
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('settingsAi')));
+      await tester.pumpAndSettle();
+      // The store build opens on Kritzel AI without an own key: choose the own account.
+      final own = find.byKey(const ValueKey('aiWay-openrouter-own'));
+      await waitFor(tester, own, 'the way choice');
+      await tester.tap(own);
       await tester.pumpAndSettle();
       // The connection is read from the secure storage first.
       await waitFor(tester, find.text(l10n.aiNotConnected),

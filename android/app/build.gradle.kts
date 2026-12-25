@@ -33,7 +33,7 @@ android {
     // (F-Droid), with the same application id (F-Droid signs with its own key, so the two never
     // install over each other). Google's proprietary libraries (Play Integrity, Play Billing) may
     // only be `playImplementation(...)` dependencies, and Play-only Kotlin code only sits in
-    // src/play/; `fdroid` adds nothing. The F-Droid build compiles lib/main_fdroid.dart from a tree
+    // src/play/; `fdroid` adds only an empty FlavourChannels (src/fdroid/). The F-Droid build compiles lib/main_fdroid.dart from a tree
     // prepared by scripts/fdroid_prepare.py (fdroid/README.md); CI checks its APK's classes.
     flavorDimensions += "store"
     productFlavors {
@@ -67,4 +67,10 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // Play Integrity for Kritzel AI (plan kritzel-ai-provider): Google's proprietary SDK, Play build only
+    // (owner's exception, CLAUDE.md "Hard rules"; ADR-0027 decision 6).
+    "playImplementation"("com.google.android.play:integrity:1.7.0")
 }

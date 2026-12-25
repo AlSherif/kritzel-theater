@@ -24,6 +24,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test/fixtures/drawings/synthetic.dart';
+import 'support/own_ai_account.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
 
@@ -70,11 +71,7 @@ void main() {
       addTearDown(tester.platformDispatcher.clearLocalesTestValue);
       final l10n = lookupAppLocalizations(Locale(locale));
       // The parent's consent, as given before.
-      SharedPreferences.setMockInitialValues({
-        'ai_access.consent.version': 1,
-        'ai_access.consent.givenAt': '2026-12-15T09:00:00.000Z',
-        'ai_access.consent.provider': 'https://openrouter.ai/api/v1',
-      });
+      SharedPreferences.setMockInitialValues(ownAiAccountPrefs());
       final root = await Directory.systemTemp.createTemp('figure_parts');
       addTearDown(() => root.delete(recursive: true));
       final library = DriftDrawingLibrary(

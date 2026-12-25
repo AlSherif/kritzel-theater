@@ -20,7 +20,8 @@
     "ai_access": {
       "safety": [],
       "gateway": ["safety"],
-      "settings": ["gateway", "safety"]
+      "settings": ["gateway", "safety"],
+      "kritzel_ai": ["gateway", "safety"]
     },
     "drawings": {
       "library": [],
@@ -62,6 +63,9 @@
     "theater": "docs/modules/theater.md"
   },
   "shared": [{ "path": "lib/core" }],
+  "storeEntry": "{module}_store.dart",
+  "storeWiring": "lib/app/store_wiring.dart",
+  "storeParts": { "ai_access": ["kritzel_ai"] },
   "compositionRoots": ["lib/main.dart", "lib/main_fdroid.dart", "lib/app/app.dart"],
   "harness": ["tool"],
   "diagram": "docs/architecture/architecture.md"

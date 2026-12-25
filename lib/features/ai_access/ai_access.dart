@@ -48,12 +48,18 @@ export 'gateway/domain/ai_result.dart'
 export 'gateway/presentation/ai_limit_message.dart'
     show dailyLimitMessage, rateLimitMessage;
 export 'gateway/presentation/ai_problem_message.dart'
-    show aiProblemMessage, aiProblemNeedsSettings, aiTextLanguageOf;
+    show
+        aiProblemMessage,
+        aiProblemNeedsSettings,
+        aiTextLanguageOf,
+        aiUsesAllowance;
 export 'gateway/presentation/ai_providers.dart'
     show
         aiAccountConnectedProvider,
+        aiAllowanceInUseProvider,
         aiConnectionProvider,
         aiGatewayProvider,
+        aiNeedsSetUpProvider,
         currentAudienceProvider;
 export 'gateway/presentation/ai_send_notice.dart' show AiSendNotice;
 export 'safety/domain/audience_rules.dart' show AiAudience, AudienceRules;

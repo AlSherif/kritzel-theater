@@ -22,5 +22,8 @@ import UIKit
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "AudioDictation") {
       AudioDictationChannel.register(with: registrar.messenger())
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "AiAccessAppAttest") {
+      AiAccessAppAttestChannel.register(with: registrar.messenger())
+    }
   }
 }

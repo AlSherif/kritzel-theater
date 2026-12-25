@@ -14,6 +14,7 @@
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		4B7E0C2C1F00A1D200C0FFEE /* AudioDictationChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B7E0C2D1F00A1D200C0FFEE /* AudioDictationChannel.swift */; };
 		4B7E0C2A1F00A1D200C0FFEE /* AudioPersonalVoiceChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B7E0C2B1F00A1D200C0FFEE /* AudioPersonalVoiceChannel.swift */; };
+		5C8F1D3A2A00B1E300C0FFEE /* AiAccessAppAttestChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C8F1D3B2A00B1E300C0FFEE /* AiAccessAppAttestChannel.swift */; };
 		7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
@@ -59,6 +60,8 @@
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		4B7E0C2D1F00A1D200C0FFEE /* AudioDictationChannel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AudioDictationChannel.swift; sourceTree = "<group>"; };
 		4B7E0C2B1F00A1D200C0FFEE /* AudioPersonalVoiceChannel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AudioPersonalVoiceChannel.swift; sourceTree = "<group>"; };
+		5C8F1D3B2A00B1E300C0FFEE /* AiAccessAppAttestChannel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AiAccessAppAttestChannel.swift; sourceTree = "<group>"; };
+		5C8F1D3C2A00B1E300C0FFEE /* Runner.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
 		7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
@@ -175,6 +178,8 @@
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
 				4B7E0C2D1F00A1D200C0FFEE /* AudioDictationChannel.swift */,
 				4B7E0C2B1F00A1D200C0FFEE /* AudioPersonalVoiceChannel.swift */,
+				5C8F1D3B2A00B1E300C0FFEE /* AiAccessAppAttestChannel.swift */,
+				5C8F1D3C2A00B1E300C0FFEE /* Runner.entitlements */,
 				7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 			);
@@ -386,6 +391,7 @@
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
 				4B7E0C2C1F00A1D200C0FFEE /* AudioDictationChannel.swift in Sources */,
 				4B7E0C2A1F00A1D200C0FFEE /* AudioPersonalVoiceChannel.swift in Sources */,
+				5C8F1D3A2A00B1E300C0FFEE /* AiAccessAppAttestChannel.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 				7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */,
 			);
@@ -489,6 +495,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = YKQ2TJ484H;
 				ENABLE_BITCODE = NO;
@@ -674,6 +681,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = YKQ2TJ484H;
 				ENABLE_BITCODE = NO;
@@ -697,6 +705,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = YKQ2TJ484H;
 				ENABLE_BITCODE = NO;

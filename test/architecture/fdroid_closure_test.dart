@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// The F-Droid build's guard (plan build-flavours, ADR-0027 decision 6): nothing that
 /// `lib/main_fdroid.dart` reaches through its imports, exports and parts imports a package listed
 /// in `fdroid/play_only_packages.txt` or `lib/app/store_wiring.dart` (the store builds' adapters),
+/// nor a store-only file of a module (its store entry `<module>_store.dart` and the parts behind it, e.g.
+/// `ai_access/kritzel_ai/`: plan kritzel-ai-provider, `storeEntry` in `architecture-rules.json`),
 /// so the F-Droid tree can drop those packages (`scripts/fdroid_prepare.py`, which checks the same
 /// in the build tree) and its APK carries no Google code (`scripts/check_fdroid_apk.py` in CI).
 
@@ -37,8 +39,13 @@ List<String> directivesOf(String source) {
   ];
 }
 
+/// The store-only code below `lib/` (paths relative to it): a module's store entry and the parts only it reaches.
+final storeOnly = RegExp(
+    r'^features/([a-z_]+)/\1_store\.dart$|^features/ai_access/kritzel_ai/');
+
 /// `<file>: <uri>` for every directive in the closure of [entry] (a path below [root]'s `lib/`)
-/// that names one of [packages] or `lib/app/store_wiring.dart`; [ownPackage] is the app's name.
+/// that names one of [packages], `lib/app/store_wiring.dart` or [storeOnly] code; [ownPackage] is
+/// the app's name.
 /// Also returns how many files the closure holds.
 ({List<String> offenders, int files}) fdroidOffenders(Directory root,
     {required String entry,
@@ -68,7 +75,11 @@ List<String> directivesOf(String source) {
       } else {
         target = file.resolve(uri);
       }
-      if (target == storeWiring) {
+      final relative = target.path.startsWith(lib.path)
+          ? target.path.substring(lib.path.length)
+          : null;
+      if (target == storeWiring ||
+          (relative != null && storeOnly.hasMatch(relative))) {
         offenders.add('lib/$name: $uri');
       } else if (target.path.endsWith('.dart') &&
           File.fromUri(target).existsSync()) {
@@ -144,6 +155,18 @@ void main() {
       plant('app/other.dart', "import '../app/store_wiring.dart';\n");
       plant('app/io.dart', "import 'package:demo/app/store_wiring.dart';\n");
       expect(offenders(), hasLength(2));
+    });
+
+    test('store-only code of a module', () {
+      plant('app/other.dart', "import '../features/m/m_store.dart';\n");
+      plant('app/io.dart',
+          "import 'package:demo/features/ai_access/kritzel_ai/kritzel_ai.dart';\n");
+      plant('features/m/m_store.dart', '');
+      plant('features/ai_access/kritzel_ai/kritzel_ai.dart', '');
+      expect(offenders(), [
+        'lib/app/io.dart: package:demo/features/ai_access/kritzel_ai/kritzel_ai.dart',
+        'lib/app/other.dart: ../features/m/m_store.dart',
+      ]);
     });
 
     test('the list without comments', () {

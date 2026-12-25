@@ -5,9 +5,9 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Quality goal 1 (kids' privacy, ADR-0005): only the `data/` of an `ai_access` part
-/// (`ai_access/<part>/data/`, today `gateway`) may talk to the network. Fails when network APIs
-/// show up anywhere else in `lib/` (the OpenRouter login's loopback `HttpServer` included,
-/// ADR-0016).
+/// (`ai_access/<part>/data/`: `gateway`, and `kritzel_ai` for the key service) may talk to the
+/// network. Fails when network APIs show up anywhere else in `lib/` (the OpenRouter login's
+/// loopback `HttpServer` included, ADR-0016).
 void main() {
   final allowedDir = RegExp(r'^lib/features/ai_access/[a-z_]+/data/');
   final networkApi = RegExp(
