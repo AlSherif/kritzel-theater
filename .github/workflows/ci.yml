@@ -14,10 +14,72 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The key service (services/key_service, ADR-0027): typecheck, tests in the Workers runtime (Miniflare, local D1),
+  # the OpenAPI spec generated from the routes and the shipped npm licences. A pull request runs its steps only when it
+  # touches services/ (a push to main always). `checks` waits for this job and fails when it failed, so the one
+  # required check `checks` covers the service without a new required check.
+  key-service:
+    name: key-service
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: services/key_service
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Does this change touch services/?
+        id: changed
+        working-directory: .
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "$EVENT" != pull_request ]; then echo 'run=true' | tee -a "$GITHUB_OUTPUT"; exit 0; fi
+          if ! files="$(git diff --name-only --no-renames "$BASE...HEAD")"; then
+            echo "::warning::could not diff $BASE...HEAD; checking the key service"
+            echo 'run=true' | tee -a "$GITHUB_OUTPUT"; exit 0
+          fi
+          if printf '%s\n' "$files" | grep -q '^services/'; then run=true; else run=false; fi
+          echo "run=$run" | tee -a "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.changed.outputs.run == 'true'
+        with:
+          node-version-file: services/key_service/.nvmrc
+          cache: npm
+          cache-dependency-path: services/key_service/package-lock.json
+      - name: Install
+        if: steps.changed.outputs.run == 'true'
+        run: npm ci
+      - name: Typecheck
+        if: steps.changed.outputs.run == 'true'
+        run: npm run typecheck
+      - name: Test
+        if: steps.changed.outputs.run == 'true'
+        run: npm test
+      - name: The committed OpenAPI spec is the generated one
+        if: steps.changed.outputs.run == 'true'
+        run: |
+          npm run spec
+          git diff --exit-code openapi.json
+      - name: Shipped npm licences
+        if: steps.changed.outputs.run == 'true'
+        run: node scripts/check_licenses.mjs
+
   checks:
+    needs: key-service
+    # Runs even when key-service failed, and then fails itself (a skipped required check would count as passed).
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
+      - name: The key service passed
+        env:
+          RESULT: ${{ needs.key-service.result }}
+        run: |
+          echo "key-service: $RESULT"
+          test "$RESULT" = success
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
@@ -78,6 +140,8 @@ jobs:
       # `flutter`), and the test entry generator.
       - name: Integration test runner self-test
         run: bash .github/scripts/test_run_integration_tests.sh
+      - name: Change classifier self-test
+        run: bash .github/scripts/test_classify_changes.sh
       - name: Cache pruning self-test
         run: python3 .github/scripts/prune_caches.py --self-test
       # The F-Droid build's tools (plan build-flavours, fdroid/README.md): preparing a tree, and the APK's class check.
