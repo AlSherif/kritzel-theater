@@ -273,3 +273,17 @@ This revision: decision 11 (no `:free` models on Kritzel AI keys) marked as deci
   challenges (the plan's API has no challenge field for Play Integrity); the App Attest assertion header for later
   calls is not checked yet: it needs the attested public key and a counter, which the plan's data list doesn't hold,
   and the install secret already authenticates (follow-up for plan 6/7). `npm test` 63 passed, typecheck clean.
+- T3 done: `src/app.ts` (the four routes with zod schemas and OpenAPI metadata, error bodies `{ error }`, 32 KB body
+  limit, `Cache-Control: no-store`, the per-connection limit before every route but health), `src/index.ts` (the
+  Worker: real adapters from env, missing secrets fail closed with 503), `scripts/spec.ts`, `openapi.json` (OpenAPI
+  3.0.3, generated); tests: every acceptance case through the routes (`test/routes.test.ts`), the committed spec equals
+  the generated one (`test/spec.test.ts`), the real Worker without secrets (`test/worker.test.ts`). Decisions: routes
+  in `src/app.ts` and the wiring in `src/index.ts` (the plan had both in `index.ts`) so the spec and the tests build
+  the routes without the Worker's env; OpenAPI 3.0.3 rather than 3.1 (wider Dart client generator support for plan 6);
+  an unknown invite code answers 410 `invite_unknown` like a used-up or expired one (the plan lists 410 for those two;
+  one status for "this code doesn't work" reveals nothing); the invite route answers 401 `unauthorized` for an unknown
+  install or a wrong secret (the plan named only 200 and 410); error codes are an open string in the spec (ADR-0026:
+  clients act on the status for codes they don't know); the rotated key keeps the install secret (the client sent it,
+  the service keeps only its hash; a lost response can't lock the app out); with an invite, an App Attest
+  attestation is optional and only its key id is kept when it verifies; Play Integrity or App Attest unreachable or not
+  configured answers 503 (nothing stored). `npm test` 67 passed, typecheck clean.
