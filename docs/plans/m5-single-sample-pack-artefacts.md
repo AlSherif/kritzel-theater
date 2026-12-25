@@ -1,0 +1,245 @@
+---
+type: Plan
+title: "M5 · Single plan · Sample pack artefacts"
+description: "Sample pack 2 ships every artefact that a real scan and the one-tap flow leave behind for a picture, so a sample picture has the same structure as a scanned one and the first start installs the pack in seconds. The changes: the automatic plate of every drawing (builder only; this removes the 6–19 s exemplar fill per drawing at first start), the measured looks of the drawings, cut-outs and plates (sample drawing format 2), the parts and mouths of the actors (one paid parts run on the made-up drawings, up to 0.05 USD, recorded and kept), the stage sets' flat images painted right after the install as a real save paints them, and the mark of the way that made each sample story. Only the made-up drawings are used."
+tags: [plan, samples, drawings, stories, first-start, m5]
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-25T12:00:00Z }
+contract_version: 3
+plan_id: sample-pack-artefacts
+milestone: M5
+batch: "Single plan"
+revision: 1
+mode: detailed
+baseline: f395c9c6
+---
+# M5 · Single plan · Sample pack artefacts
+
+Ticket: none. This plan picks up the follow-up of plan replace-real-drawings in `TASKS.md` (M5): "pack 2 is ~16 MB … 7 of
+the 8 drawings ship no plate with every cut-out removed …". The owner widened that follow-up on 2026-12-25.
+
+**The owner, 2026-12-25 (binding):** "The made up stories should be using the same structures as real stories and
+require all the artefacts etc. so you have to copy everything that is needed."
+
+Mode **detailed**. Closing the gaps changes the sample drawing JSON (format 1 → 2), the installers in `drawings` and
+`stories`, and the app's sample install in `lib/app`. It also needs one paid AI run. So it is not a builder-only fix.
+
+**When and where:** in a worktree of its own, branch `feat/sample-pack-artefacts` from `origin/main`, and not alongside
+another PR that touches `assets/samples/` or `TASKS.md`. Baseline `f395c9c6`. If `main` has moved, adapt the paths and
+record each adjustment in the execution notes.
+
+## Outcome and scope
+**After this plan:**
+- On the first start, the stage sets and stories of pack 2 appear right after the drawings are written. No plate is
+  painted on the device. Targets for the time from first frame to the 22 stories in the library: under 10 s on an
+  iOS simulator, and under 20 s on an Android emulator (play flavour, cold boot), both debug builds. Before this plan:
+  about 80 s on a Mac (JIT) and about 2 min on the emulator.
+- A sample picture has the same rows and files as a picture that was scanned and used by the one-tap flow (see
+  the inventory below). The only exceptions are the ones listed under "Not a gap".
+- The pack grows by at most 3 MB. The expected total is about 17.8 MB (16 MB + about 1.75 MB of plates + JSON).
+- **Only the made-up drawings** from `test/fixtures/drawings/photos/` are used, with the answers kept for pack 2 in
+  `../kritzel-theater-evaldata/samples-2/`. **Never** use `samples/`, the folder `../kritzel-theater-evaldata/samples/`
+  (pack 1, real drawings), the demo pack, or their names. `test/architecture/no_real_drawings_guard_test.dart` passes.
+
+**Non-goals:** the stories' texts, the stage set recipes and the ids stay as they are. No new pack version (Decision 4).
+The test pack (`tool/test_pack/`) and the local demo pack are not touched. The final sample check before the beta stays
+open. The sample figures' AI texts stay in German, as recorded (a separate question; see "Not a gap").
+
+### Inventory (2026-12-25, against `f395c9c6`)
+What a real scan, followed by the one-tap flow, stores for one picture (`FindFiguresChain`, `StageSetFromPictures.save`,
+`OneTapStory`, `draftOf` in `story_session.dart`), compared with what pack 2 ships (`tool/sample_stories/sample_build.dart`)
+and what its installers create (`PackSampleDrawings` → `DriftDrawingLibrary.installSample`, `PackSampleStageSets`,
+`PackSampleStories`):
+
+| Artefact (owner) | Real scan + one-tap | Pack 2 today | Gap |
+| --- | --- | --- | --- |
+| Straightened crop `drawings/<id>.jpg`, thumbnail, row `drawings` (origin scanned) | yes. The photo is discarded and the paper corners are not stored | crop shipped, thumbnail made at install | none |
+| Scan record `drawing_analyses`, drawing description (`drawing_metadata.description_json`) | yes | shipped, applied through the scan's own `apply` | none |
+| Cut-outs: rows `figures`, sprite PNG, mask PNG, box, role, view, family names, `found_by_ai`, AI names and descriptions (`applyTo`), AI tags in the description | yes | shipped | none |
+| **Automatic plate** (`plate = all`) | painted at every save | shipped only for `sample-dog`. The other 7 are painted at install (`BackgroundPlates.refresh`, 6–19 s each), and the stage sets and stories wait for them | **G1** |
+| Plates made on request (`plate = chosen`) for the stage sets | yes | shipped | none |
+| **Measured look of the drawing** (`drawing_metadata.measured_json`) | measured in `addDrawing` | not shipped. `MetadataBackfill` measures it later | **G2** |
+| **Measured looks of the cut-outs** (`figure_metadata.measured_json`) | measured with the cut (`draftOf` → `FigureDraft.measured`) | the builder has the values, but the sample codec drops them. `MetadataBackfill` measures them later | **G2** |
+| **Measured looks of the plates** | measured in `storePlate` | not shipped. `installSample` writes plates with `writePlate`, which does not measure | **G2** |
+| **Parts and mouth of each actor** (`figure_part_analyses`, the parts in the figure description) | asked for every actor of at least 200 px (`FindParts.forActors`, one request per drawing) | none. The sample actors wobble when they speak instead of moving their mouths | **G3** (paid) |
+| Stage sets: row, screens on the plates, title and setting from the scan's hints, no tags | yes | shipped, made by the builder as "make a stage set" makes them | none |
+| **Stage set flat images** (`stage_set_flats`, `flats/<id>.jpg`) | painted at save (`StageSetFromPictures.save` → `flatOf`, `tileFlatOf`) | painted on first use | **G4** |
+| Stories: document, `sources`, `brief`, `audience`, `story_uses` | yes | shipped, saved through the store | none |
+| **Mark of the way that made the story** (`made-from-picture`, `made-from-idea`, `made-from-picks`) | set by `draftOf` | none. The stories carry only `sample` and origin `demo` (both stay, the installer requires them) | **G5** |
+
+**Not a gap:**
+- The stage set description (`stage_set_descriptions`) and the figure assessment (`figure_assessments`) exist only after
+  "Ask the AI" or "Ask the AI again".
+- Family tags exist only after the family adds them.
+- The AI-wish log (`ai_wishes`) is a device-wide developer log, not part of a picture.
+- `draft` is gone once a story is kept.
+- The light findings of pack 2's scan records are present: the kitchen's lamp, window, moon and candle carry their
+  light words. The `TASKS.md` follow-up of effects-round-2 about the pack's lights dates from pack 1.
+- Language: the recorded scan answers are German, as if a German family had scanned the pictures. So the English sample
+  stories show German figure names in the library. This is a product question for the final sample check, not a
+  structural gap.
+
+## Repository and architecture
+- **Builder** (developer tool, `flutter test`, never shipped): `tool/sample_stories/sample_build.dart`,
+  `sample_recipe.dart` (`samplePackVersion = 2`), entry `sample_stories_test.dart`. Offline rebuild:
+  `KRITZEL_SAMPLES=1 KRITZEL_SAMPLES_ANSWERS=../kritzel-theater-evaldata/samples-2 flutter test tool/sample_stories/sample_stories_test.dart`
+  from the repository root. The recorded scan answers are in `test/fixtures/drawings/photos/scan-answers/`, the model
+  masks in `test/fixtures/drawings/photos/model-masks/`.
+- **drawings** (`library` part): `data/sample_drawing_codec.dart` (format `sampleDrawingFormat = 1`, strict),
+  `domain/sample_drawings.dart` (`SampleDrawing`, `SampleCutOut`, `SamplePlate`), `data/pack_sample_drawings.dart`,
+  `data/drift_drawing_library.dart` `installSample`, `data/metadata_codec.dart` (`encodeMeasuredLook`,
+  `measuredVersion`), `data/parts_record_codec.dart`, `data/imaging/opencv_metadata.dart` (`DrawingMeasurer`,
+  `StoredMeasurer`).
+- **stories** (`stage_sets` and `library` parts): `stage_sets/data/pack_sample_stage_sets.dart`,
+  `stage_sets/domain/stage_set_flats.dart` (`StageSetFlats.flatOf`, `tileFlatOf`; a flat is keyed by its recipe and by
+  the drawings' sprite stamp, so a flat painted on the device equals one made by the builder),
+  `library/data/pack_sample_stories.dart`, `library/domain/sample_stories.dart` (`SampleStories` port),
+  `writing/domain/story_making.dart` (`StoryMaking.picks.mark`).
+- **lib/app**: `sample_install.dart` (`installSamples`, `runSampleInstall`).
+- Tests that cover the pack: `test/app/sample_pack_test.dart` (size cap 25 MB; "every drawing has its automatic plate";
+  a counting remover), `test/tool/sample_pack_build_test.dart`, `test/features/drawings/library/sample_drawing_codec_test.dart`,
+  `test/features/stories/stage_sets/sample_stage_set_codec_test.dart`, `test/features/stories/library/sample_stories_test.dart`,
+  `test/app/sample_home_test.dart`, `test/app/app_test.dart`. Integration tests: `integration_test/sample_stories_test.dart`,
+  `sample_show_test.dart`, `effects_round_2_test.dart`, `shadows_test.dart`.
+
+**Binding rules:**
+- Each owner still installs only its own data (ADR-0004). No new module dependency and no new part dependency: `stories`
+  paints flats with its own `StageSetFlats`, whose painter already uses `drawings`' `FlatImages`.
+- A sample install never overwrites anything already stored (as today). A failure leaves nothing of that drawing and is
+  retried at the next start (as today).
+- Strict readers stay strict. `readSampleDrawing` reads only format 2, because the pack is bundled with the app that
+  reads it.
+- Painting flats never delays the stories. It runs after `memory.remember`, never throws, and a flat that fails is
+  painted on first use (as today).
+
+```mermaid
+sequenceDiagram
+  participant B as Builder (tool/sample_stories) [changed]
+  participant P as assets/samples (pack 2) [changed]
+  participant A as lib/app installSamples [changed]
+  participant D as drawings: PackSampleDrawings / installSample [changed]
+  participant S as stories: PackSampleStories / PackSampleStageSets [changed]
+  B->>P: drawing JSON v2: automatic plate, measured looks, parts records [new]
+  B->>P: stories with the made-from-picks mark [new]
+  A->>D: install drawings
+  D->>D: write rows, files, measured looks, parts. No painting [changed]
+  A->>S: install stage sets and stories
+  A->>A: memory.remember
+  A->>S: paintFlats(stage sets) in the background [new]
+```
+
+## Decisions
+| # | Decision | Choice | Why / alternative rejected | Source |
+| --- | --- | --- | --- | --- |
+| 1 | Automatic plates (G1) | The builder adds one plate per drawing with every cut-out removed, id `<drawing>-plate`, painted with `removeActorsSync`, the function behind `OpenCvActorRemover`. The installer already maps it to `AllCutOutsRemoved`. | Byte-for-byte what the device would paint, without the device's time. The alternative "install stories before painting" keeps the structural gap. | repo, PR #195 |
+| 2 | Measured looks (G2) | Ship them in the sample drawing JSON (format 2): `measured` per cut-out (from `FigureDraft.measured`), per plate and for the drawing (from the app's measurers in the builder), each with its `measuredVersion`. `installSample` writes them in its transaction. A value of another `measuredVersion` is left for `MetadataBackfill`, as for any stored drawing. | No measuring at install keeps the first start fast. Measuring at install is the alternative: no format change, but several decodes per drawing on a slow tablet. | repo |
+| 3 | Parts and mouths (G3) | **Pending Q1.** Recommended: one paid run of `FindParts.forActors` (per drawing, the app's default `vision` model, `data_collection: deny`) on the 8 made-up drawings' actors in the builder, up to **0.05 USD** on the eval key (about 15 actors, 8 requests). Each parsed answer is recorded in `test/fixtures/drawings/photos/parts-answers/<photo>.json` (made-up pictures only), and the raw responses in `../kritzel-theater-evaldata/samples-2/parts-raw/`. Later rebuilds read the recorded answers (0 USD). The pack carries each figure's parts record (`parts_record_codec`), and `installSample` stores it as `applyParts` would, in its transaction. | A scanned actor has parts and a mouth, so the samples should too. Without them the samples show the wobble instead of a talking mouth. | owner's rule, repo |
+| 4 | Pack version and ids | `samplePackVersion` stays 2, and every id stays. A device that already installed pack 2 keeps what it has: installs never overwrite, and its backfills have finished it. | A new pack with new ids would duplicate every sample. Only beta and developer devices have pack 2 so far. | repo |
+| 5 | Flat images (G4) | **Pending Q2.** Recommended: no flats in the pack. A new `SampleStories.paintFlats(Iterable<String> stageSets)` calls `StageSetFlats.flatOf` and `tileFlatOf` for every screen of the newly installed sample stage sets, as `StageSetFromPictures.save` does. `installSamples` calls it after `memory.remember`, without awaiting it from the start, and swallows failures. | Same rows and files as a real save at 0 MB. Shipping 10 flats plus 1 tile at 2048 × 1152 would add about 3–5 MB and break the 3 MB limit. | repo |
+| 6 | Making mark (G5) | Each sample story gets `StoryMaking.picks.mark` (`made-from-picks`) besides `sample`. The recipes are the maker's picks: chosen stage sets and a brief. | Real stories carry the mark of their way, and the library reads it (`StoryMaking.of`). | repo |
+| 7 | T1 first, on its own | T1 (G1, builder only) is delivered first in its own PR, which may merge before Q1 is answered. The remaining tasks follow in a second PR. | It removes the long first start right away (about 8 min on a low-end tablet in debug), and the paid run does not hold it up. | Q3 |
+
+## Tasks
+### T1: automatic plates in the pack (G1, builder only; its own PR)
+- Behavior: `buildSampleDrawings` adds, for every drawing with cut-outs, the plate `plateId(recipe.id, cutFindings, cutFindings)`
+  with every cut-out removed, unless a screen already made it. Rebuild the pack offline (command above). Only the 7 new
+  plate JPEGs and the manifest change; every other file keeps its SHA-256 (check with `git diff --stat assets/samples`).
+- Paths: `tool/sample_stories/sample_build.dart`, `assets/samples/**`, `test/app/sample_pack_test.dart` (the counting
+  remover now expects 0 plates painted at install), `test/tool/sample_pack_build_test.dart` if it counts plates.
+  `TASKS.md`: reword the pack follow-up line (plates shipped, the remaining gaps → this plan).
+- Check: `flutter test test/app/sample_pack_test.dart test/tool/sample_pack_build_test.dart test/architecture/no_real_drawings_guard_test.dart`
+  → pass. `du -sh assets/samples` before and after (expected about +1.75 MB). First-start time before and after on an
+  iOS simulator and on an own Android AVD (Verification).
+- Stop if: the pack grows by more than 3 MB, or a file other than the new plates and the manifest changes.
+
+### T2: sample drawing format 2 with measured looks (G2)
+- Behavior: `SampleCutOut` keeps `draft.measured`. `SampleDrawing` gets `measured` (a `MeasuredDrawing?`), and
+  `SamplePlate` gets `measured`. The codec writes and reads `measured` objects in the stored form of `metadata_codec.dart`
+  (look plus `measuredVersion`), and `sampleDrawingFormat` becomes 2. `installSample` inserts the drawing's, the
+  cut-outs' and the plates' measured looks in its transaction, as `addDrawing`, `addCutOuts` and `storePlate` do. The
+  builder's `SampleLibraries` and `buildSampleDrawings` measure with `measureDrawingSync` and the stored measurer
+  (`opencv_metadata.dart`). Update the doc comment of `installSample` (no more "left for the background measuring").
+- Paths: `lib/features/drawings/library/{domain/sample_drawings.dart,data/sample_drawing_codec.dart,data/drift_drawing_library.dart,data/metadata_access.dart}`,
+  `tool/sample_stories/sample_build.dart`, `test/features/drawings/library/sample_drawing_codec_test.dart`, adjacent tests.
+- Check: the codec test (round trip, format 1 rejected, unknown key rejected). In `sample_pack_test`,
+  `pendingMeasuring()` is empty right after the install.
+- Depends on: T1.
+
+### T3: parts and mouths (G3; only after Q1 is answered yes)
+- Behavior: a builder step `findSampleParts`. With `KRITZEL_EVAL_OPENROUTER_KEY` set and no recorded answer, it runs
+  `FindParts.forActors` on the build library's actors (`actorsOf`), within `KRITZEL_SAMPLES_PARTS_BUDGET_USD`
+  (default 0.05). It writes the parsed answers to `test/fixtures/drawings/photos/parts-answers/<photo>.json` and the raw
+  responses to `../kritzel-theater-evaldata/samples-2/parts-raw/`. Without a key it applies the recorded answers. The
+  pack JSON carries per cut-out `parts` (the stored parts record, `parts_record_codec`; null when none), and
+  `installSample` stores it in its transaction as `applyParts` does (record and the description's parts). The key only
+  inside the command, never printed.
+- Paths: `tool/sample_stories/{sample_build.dart,sample_stories_test.dart}`, `test/fixtures/drawings/photos/parts-answers/**`
+  (new), `lib/features/drawings/library/{domain/sample_drawings.dart,data/sample_drawing_codec.dart,data/drift_drawing_library.dart,data/parts_record_access.dart}`,
+  codec and pack tests.
+- Check: a parts dry run with a fake analyzer in `test/tool/sample_pack_build_test.dart`. In `sample_pack_test`, every
+  actor in `parts-answers` has a `partsRecord` after the install. Record the spend in the execution notes.
+- Stop if: the estimate passes 0.05 USD, or an answer is refused by the language check (record it, never drop it, ask).
+- Depends on: T2.
+
+### T4: flats right after the install (G4, per Q2)
+- Behavior: `SampleStories.paintFlats(Iterable<String> stageSets)` (port in `library/domain/sample_stories.dart`) is
+  implemented in `PackSampleStories` through the `stage_sets` part (`SampleStageSets.paintFlats`, which calls
+  `StageSetFlats.flatOf` and `tileFlatOf` per screen). `installSamples` calls it for the stage sets installed by this run,
+  after `memory.remember`, without blocking the return. `runSampleInstall` still never throws. Wire `stageSetFlatsProvider`
+  into `PackSampleStageSets` in `stage_sets_providers.dart`.
+- Paths: `lib/features/stories/stage_sets/{domain/sample_stage_sets.dart,data/pack_sample_stage_sets.dart,presentation/stage_sets_providers.dart}`,
+  `lib/features/stories/library/{domain/sample_stories.dart,data/pack_sample_stories.dart}`, `lib/app/sample_install.dart`,
+  their tests.
+- Check: `sample_pack_test`: after `paintFlats` every sample screen has a flat (`flatId` not null). A failing painter
+  leaves the stories installed.
+- Depends on: T1.
+
+### T5: making marks (G5)
+- Behavior: `buildStories` saves each sample story with the marks `[SystemMark.sample, StoryMaking.picks.mark]`. Rebuild
+  the pack offline.
+- Paths: `tool/sample_stories/sample_build.dart`, `assets/samples/stories/**`, `test/features/stories/library/sample_stories_test.dart`.
+- Check: the sample stories test reads `made-from-picks` on every sample story.
+
+### T6: rebuild, documentation and delivery
+- Rebuild the whole pack offline (plus the paid parts step once, if Q1 says yes). Run the privacy check: read the
+  contact sheets (`KRITZEL_SAMPLES_SHEETS`), made-up pictures only.
+- Docs: `docs/modules/drawings.md` and `docs/modules/stories.md` (the sample pack's contents and the install order,
+  flats after the install), `TASKS.md` (tick the pack follow-up line). Then `document-with-okf` as an impact check, and
+  the OKF validator.
+- Gates, `/code-review` at medium effort, PR (second PR, after T1's).
+
+## Verification
+- Local gates: `dart format --output=none --set-exit-if-changed lib test integration_test test_driver`, `flutter analyze`,
+  the full `flutter test`, `python3 scripts/check_boundaries.py`, `python3 scripts/check_spdx.py`,
+  `scripts/check_licenses.sh`. Plus `test/architecture/no_real_drawings_guard_test.dart`.
+- Pack size before and after: `du -sh assets/samples`, and the manifest's byte sum.
+- **First start**, before and after each PR: on an iOS simulator (phone) and on an own Android AVD (play flavour, cold
+  boot, animations off), both debug builds with a fresh install. Measure the time from the first frame to all 22
+  sample stories in the Stories tab: a stopwatch on the screen, or a temporary local log line that is not committed.
+  Never use the owner's physical devices.
+- Integration tests on the own AVD: `sample_stories_test`, `sample_show_test`, `effects_round_2_test`,
+  `shadows_test`.
+- CI: the `platform` and `checks` checks green. The owner's check on the low-end Android tablet is deferred acceptance.
+
+## Authority
+- Repository edits to the paths in the tasks, local builds and tests, own simulators and emulators.
+- Branch, commits, pushes and the two PRs (Conventional Commits; no `Co-Authored-By`, no `Claude-Session`, no
+  "Generated with" line; head-commit links in the PR body). Merge only as the batch pipeline of `CLAUDE.md` allows.
+- **Extension (only with Q1 = yes):** OpenRouter parts requests on the eval key for the made-up drawings, up to
+  **0.05 USD**, raw responses outside the repository.
+- No new dependencies, no repository settings, no physical devices, no real drawings.
+- Blocking questions: none for T1, T2, T5. T3 waits for Q1; T4 follows Q2's default.
+
+## Open questions for the owner (defaults apply unless answered)
+1. **Parts and mouths for the sample actors (costs money).** About 15 actors in 8 drawings, one request per drawing,
+   up to 0.05 USD on the eval key, recorded once and kept. The alternative is no parts: the sample actors wobble when
+   they speak and differ from scanned ones. **Recommended: yes, 0.05 USD.** Without an answer, T3 is left out and
+   recorded in `TASKS.md`.
+2. **Flat images.** Recommended: paint them on the device right after the install (0 MB; the same files as a real
+   save, ready before the first play). Alternative: ship them (about +3–5 MB, past the 3 MB limit). **Default: paint
+   after install.**
+3. **T1 ahead of the rest.** Ship the automatic plates alone first as a small PR, which removes the long first start
+   now, and the rest after approval of Q1. **Default: yes.**
+
+## Review
+Revision 1. Self-reviewed (stranger test): the inventory was checked against the code at `f395c9c6`, every path exists
+or is marked new, and the diagram matches T1–T5. Submitted for the owner's approval.
