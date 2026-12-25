@@ -68,8 +68,10 @@ Future<bool> confirmByParent(BuildContext context,
 
 /// The parent gate's dialog ([confirmByParent]); public for tests, which read its question.
 ///
-/// Every question fits without scrolling on phones and tablets, portrait and landscape, in German
-/// and English, with every key at least 48 px (`test/core/parent_gate_test.dart` checks all 49).
+/// As it opens with a short action and no detail, every question fits without scrolling on phones
+/// and tablets, portrait and landscape, in German and English, with every key at least 48 px
+/// (`test/core/parent_gate_test.dart` checks all 49). A long [detail] or the note after a wrong
+/// answer can still need a little scrolling on a short screen; the content scrolls then.
 class ParentGateDialog extends StatefulWidget {
   const ParentGateDialog(
       {super.key, required this.action, this.detail, this.random});
