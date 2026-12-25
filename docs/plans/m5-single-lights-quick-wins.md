@@ -351,3 +351,35 @@ Revision 1 — self-review (2026-12-25) against the stranger test and `architect
 part, dependency or data owner, the public surface changes only in the test probe's lighting record, so an
 `isaqb-software-architect` run had nothing to decide. Approved by the owner 2026-12-25 ("Quick wins now -> ok"), scope
 = the lights round's items 1–3.
+
+## Execution notes (nonbinding)
+- Start (2026-12-26): worktree `../kritzel-theater-next`, branch `feat/lights-quick-wins` from `origin/main` `1e7a2e2a`
+  (baseline `3c1156a5` plus this plan's docs PR and the lab app id fix; nothing the plan relies on changed). Clean tree
+  before the first edit. The plan's three owner questions have no answer yet: each default is built (Decisions 1, 3
+  and 4: mild shadows on a clear day without a drawn sun, a figure beside the picture rests at its edge, lamp, window
+  and magic glows lose their crayon strokes too), "default built, owner question open". Extra from the coordinator: the
+  nightly iOS failure of issue #68 (iPad: `shadows_test`, `effects_round_2_test`).
+- T1 done: "Measure all" on `origin/main`'s state, iPad Pro 13-inch (M5) simulator (iOS 27.2, debug, the lab built
+  with `--flavor lab` and the bench defines, `simctl install` + `simctl launch`, the summary from `log stream`): all
+  six labs' 85 cases (effects 20, lighting 18, looks 18, lights 6, effects2 6, shadows 6), none over 16.7 ms; kept in
+  `build/eval/lights-quick-wins/before.md`.
+- Issue #68 cause (before T2): not a slow device and not a stage bug. The iPad simulator keeps portrait ("The current
+  windowing mode does not allow for programmatic changes to interface orientation", seen in the lab's log too), so the
+  landscape leg's 10-second wait for a turn ran out while the show played on; the first scene (`clear day`, `dark
+  room`) was over when the first `pauseWhen` was set, and its moment never came again: "not within 0:01:30". The
+  iPhone turns at once, Android too. Fix: both tests pause the stage through the probe until the orientation is
+  settled, then resume (`0f4af275`). The later files' "time budget" skips in the nightly shard were the two failures'
+  4 × ~110 s.
+- T2 + T3 done (one commit, `23b73267`): `stage_opening.dart` (`OpeningRect`, `wholeStage`, `restInOpening`: the margin
+  only on a side where the picture ends inside the stage, so `wholeStage` keeps every point), `StageOpeningMask` (even-odd
+  path, `Path.combine` only when openings overlap, cached until they change), mounted at priority 200 in `TheaterGame`
+  with the views' openings each frame; `_letterbox` and the labs black, the lighting lab (also the looks lab's game)
+  and the effects lab mask their picture. Every resting point (placements, travel arrivals, pan targets, enter and move
+  targets) goes through `_restAt` with the scene's own picture (from its decoded sprite, `containRect`); the scene start
+  view's drag ends there (`TheaterGame.restAt`). Tests in `test/features/theater/effects/stage_opening_test.dart`;
+  no existing test expected a figure beside a picture (none updated).
+- T4 done (`16977b3c`): corner sky, `SkyCutouts`, `TimeLook.cornerSun/cornerMoon`, the `corner` entries of
+  `times.json` and the probe's two fields gone; `SunSignals.clearSky`, `ShadowTuning.minClearSkyGlow`; the inventory's
+  signal renamed `clearSky` ("mild by a clear sky alone"), counts unchanged (its test passes with the same numbers).
+  The lighting and looks labs lose their corner cases: lighting "corner-day/night" tour shots and the switch, looks
+  "variant-…-corner" shots; two lighting bench cases renamed ("glows day (drawn sun)", "night flat (curve 0) + glows").
