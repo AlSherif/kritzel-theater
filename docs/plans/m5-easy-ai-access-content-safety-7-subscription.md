@@ -320,3 +320,4 @@ This revision: the presentation ("about 150 stories a month") and the Play Billi
   run on main at 4625121 fails with the same two messages on the iPad (issue #68). PR body updated with the results
   and links to `f9c34eae`. Handed back to the coordinator with CI running (not merged); this notes commit stays local
   (no notes-only push).
+- Done: merged as PR #208 (merge commit f395c9c6) on 2026-12-25 by the coordinator; CI and Platform green at f9c34eae; 0 USD. Owner questions (registration at the public release, purchase binding) passed to the owner. Not to be resumed.
