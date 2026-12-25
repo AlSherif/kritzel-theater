@@ -205,6 +205,18 @@ void main() {
           expect(shadowOf(role)?.shadow.mild, isTrue,
               reason: '$role: a mild shadow');
         }
+        // The stage opening is the kitchen's tall picture (1207 x 1589): black beside it, and
+        // every figure's foot inside it (plan lights-quick-wins).
+        final opening = game.openingMask.openings.single;
+        report('$leg: opening $opening');
+        expect(opening.height, closeTo(900, 1));
+        expect(opening.width / opening.height, closeTo(1207 / 1589, 0.02));
+        expect(opening.center.dx, closeTo(800, 1));
+        for (final MapEntry(key: role, value: figure) in game.figures.entries) {
+          expect(
+              figure.position.x, inInclusiveRange(opening.left, opening.right),
+              reason: '$role stands in the picture');
+        }
       });
 
       // 2. The unlit kitchen: the lamp's light from a point casts real shadows away from it.
