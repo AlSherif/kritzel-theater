@@ -72,7 +72,8 @@ TimeValues timeValues(LookDefinition? d) {
   final j = d?.json ?? const <String, Object?>{};
   final light = _map(j['light']);
   final glows = _map(j['glows']);
-  final corner = _map(j['corner']);
+  // `corner` (the corner sky's sun and moon, gone since plan lights-quick-wins) is accepted and
+  // unused (ADR-0026): the stage adds no sky bodies.
   return (
     time: SceneTime.values.where((t) => t.name == d?.id).firstOrNull,
     look: TimeLook(
@@ -92,8 +93,6 @@ TimeValues timeValues(LookDefinition? d) {
         height: _num(light['height'], 0.35, 0, 1),
         pool: _num(light['pool'], 0.6, 0, 1),
       ),
-      cornerSun: _bool(corner['sun'], false),
-      cornerMoon: _bool(corner['moon'], false),
     ),
     bodies: _bodies(j['bodies']),
   );

@@ -46,6 +46,7 @@ const Map<DefinitionAxis, Set<String>> axisKeys = {
     'sky',
     'glows',
     'bodies',
+    // Accepted and unused since plan lights-quick-wins (the stage adds no sky bodies).
     'corner',
     'light',
     // The time's steady-state ids and words (plan effects-round-2, T7; isaqb H1).

@@ -197,19 +197,15 @@ void main() {
             (game) async {
           final look = EffectLook(kind: kind, style: style);
           final light = StageLight(look: look);
-          final sky = SkyCutouts(look: look);
-          await game.ensureAddAll([light, sky]);
+          await game.ensureAdd(light);
           await run(game, 3);
           renderOnce(game);
           expect(light.level, 1);
           // Without a shader program the crayon look falls back to the tint.
           expect(light.usesShader, isFalse);
-          if (kind == EffectKind.night) expect(sky.starCount, greaterThan(0));
           light.stop();
-          sky.stop();
           await run(game, 3);
           expect(light.isMounted, isFalse);
-          expect(sky.isMounted, isFalse);
         });
       }
     }
@@ -296,6 +292,20 @@ void main() {
       expect(effects.playing, {EffectKind.day});
       await run(game, 3);
       expect(night.every((c) => !c.isMounted), isTrue);
+    });
+
+    testWithGame<FlameGame>(
+        'a night and a day add no sun, moon or stars (lights-quick-wins)',
+        newGame, (game) async {
+      final effects = StageEffects();
+      await game.ensureAddAll([effects.back, effects.front]);
+      for (final kind in [EffectKind.night, EffectKind.day]) {
+        effects.play(EffectLook(kind: kind));
+        effects.play(EffectLook(kind: kind), light: false);
+        await run(game, 0.1);
+        expect(effects.back.children, isEmpty, reason: '$kind');
+        expect(effects.playing, {kind});
+      }
     });
 
     testWithGame<FlameGame>(

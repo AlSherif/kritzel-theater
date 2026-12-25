@@ -92,8 +92,8 @@ void main() {
   group('the mild level', () {
     test('a visible sun gives a mild contact shadow nudged away from it', () {
       final sun = mildSunOf((
-        drawnSun: false,
-        cornerSun: true,
+        drawnSun: true,
+        clearSky: false,
         sunEffect: false,
         sunnyWeather: false
       ), x: 1500, y: 100)!;
@@ -105,10 +105,25 @@ void main() {
       expect(shadow.alpha, closeTo(0.25 * 0.6, 1e-9));
     });
 
+    test('a clear sky alone (no sun drawn) gives one straight under the feet',
+        () {
+      // Plan lights-quick-wins, Decision 1: in place of the corner sun.
+      final sun = mildSunOf((
+        drawnSun: false,
+        clearSky: true,
+        sunEffect: false,
+        sunnyWeather: false
+      ))!;
+      final shadow = castShadowOf(_caster(), [sun])!;
+      expect(shadow.mild, isTrue);
+      expect(shadow.dx, 0);
+      expect(shadow.alpha, closeTo(0.25 * 0.6, 1e-9));
+    });
+
     test('sunny weather alone gives one straight under the feet', () {
       final sun = mildSunOf((
         drawnSun: false,
-        cornerSun: false,
+        clearSky: false,
         sunEffect: false,
         sunnyWeather: true
       ))!;
@@ -122,7 +137,7 @@ void main() {
       expect(
           mildSunOf((
             drawnSun: false,
-            cornerSun: false,
+            clearSky: false,
             sunEffect: false,
             sunnyWeather: false
           )),
@@ -133,7 +148,7 @@ void main() {
     test('a real light at the figure wins over the mild level', () {
       final sun = mildSunOf((
         drawnSun: true,
-        cornerSun: false,
+        clearSky: false,
         sunEffect: false,
         sunnyWeather: false
       ))!;
@@ -145,7 +160,7 @@ void main() {
     test('a weak far light falls back to the mild one', () {
       final sun = mildSunOf((
         drawnSun: false,
-        cornerSun: false,
+        clearSky: false,
         sunEffect: false,
         sunnyWeather: true
       ))!;

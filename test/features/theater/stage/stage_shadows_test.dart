@@ -16,8 +16,8 @@ import 'stage_lights_test.dart' show LightImages;
 import 'theater_game_test.dart' show Tracked, advance, pngBytes;
 
 /// The figures' cast shadows on the stage (plan shadows, T4): real ones from the low sun, a
-/// light effect from a point and a drawn lamp in the dark; mild ones by the corner sun and on
-/// a sunny day; none on a cloudy day; `shadow:none` and `shadow:cast` per role; the baked
+/// light effect from a point and a drawn lamp in the dark; mild ones on a clear day (plan
+/// lights-quick-wins, in place of the corner sun) and on a sunny day; none on a cloudy day; `shadow:none` and `shadow:cast` per role; the baked
 /// silhouettes made once and released once.
 
 const fox = RoleId('fox');
@@ -121,20 +121,31 @@ void main() {
   });
 
   test(
-      'a clear day with the corner sun and a sunny day give mild shadows, a cloudy day none',
-      () async {
+      'a clear day and a sunny day give mild shadows; a cloudy, foggy, rainy, '
+      'snowy or stormy day and a night none', () async {
     final clear = shadowScene('a', SceneLook(weather: const LookId('clear')));
     final sunny = shadowScene('b', SceneLook(weather: const LookId('sunny')));
-    final cloudy = shadowScene('c', SceneLook(weather: const LookId('cloudy')));
-    final game = await stage([clear, sunny, cloudy]);
+    final dull = [
+      for (final w in ['cloudy', 'foggy', 'rainy', 'snowy', 'stormy'])
+        shadowScene(w, SceneLook(weather: LookId(w))),
+    ];
+    final night = shadowScene('n', SceneLook(time: LookIds.night));
+    final game = await stage([clear, sunny, ...dull, night]);
     var s = await play(game, clear);
-    expect(game.lights.corner?.sky.sun, isTrue);
+    // No sun is drawn and none is added (plan lights-quick-wins): a clear sky alone, the
+    // shadows straight under the feet.
+    expect(game.lights.descendants().whereType<LightGlow>(), isEmpty);
     expect(s.shadows, hasLength(2));
     expect(s.shadows.every((x) => x.shadow.mild), isTrue);
+    expect(s.shadows.every((x) => x.shadow.dx == 0), isTrue);
     s = await play(game, sunny);
     expect(s.shadows, hasLength(2));
     expect(s.shadows.every((x) => x.shadow.mild), isTrue);
-    s = await play(game, cloudy);
+    for (final scene in dull) {
+      s = await play(game, scene);
+      expect(s.shadows, isEmpty, reason: scene.id);
+    }
+    s = await play(game, night);
     expect(s.shadows, isEmpty);
   });
 

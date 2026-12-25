@@ -86,8 +86,6 @@ ValidScript _show() {
 
 typedef _Lighting = ({
   List<({String word, double shown, bool glows})> sources,
-  bool cornerSun,
-  bool cornerMoon,
   bool timeLight,
   double shade,
   String? focus,
@@ -146,11 +144,10 @@ void main() {
       bool glows(_Lighting l, String word) =>
           l.sources.firstWhere((s) => s.word == word).glows;
 
-      // By day the drawn sun glows (no corner sun), the lamp and the window don't.
+      // By day the drawn sun glows, the lamp and the window don't.
       final noon = day.last;
       expect(glows(noon, 'sun'), isTrue);
       expect(glows(noon, 'window'), isFalse);
-      expect(noon.cornerSun, isFalse);
 
       // At night the lamp glows, the window after its glow step; a focus spotlight darkens the
       // stage for the line, a directed light, the wash and the particles play.

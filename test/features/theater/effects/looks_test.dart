@@ -15,7 +15,6 @@ import 'package:kritzel_theater/features/theater/effects/domain/look_style.dart'
 import 'package:kritzel_theater/features/theater/effects/domain/scene_time.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/toolkit.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/colour_wash.dart';
-import 'package:kritzel_theater/features/theater/effects/presentation/light_glow.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/magic_glow.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/paper_particles.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_grade.dart';
@@ -437,26 +436,6 @@ void main() {
       target.stop();
       await run(game, 2.2);
       expect(wash.isMounted, isFalse);
-    });
-
-    testWithGame<FlameGame>(
-        'the corner sky takes the boring look: small bodies, drooping rays',
-        FlameGame.new, (game) async {
-      final sky = CornerSky(
-        time: SkyTime.day,
-        sky: (sun: true, moon: false, stars: 0, right: false),
-        bodies: const SkyBodiesLook(sunScale: 0.6, rays: 5, droop: 1),
-        glowScale: const GlowScale(reach: 0.2, core: 1, colour: 0.4),
-        bodyPosition: const ui.Offset(120, 420),
-      );
-      await game.ensureAdd(sky);
-      await run(game, 1.8);
-      expect(sky.bodyAt, const ui.Offset(120, 420));
-      expect(sky.bodyDrawn, closeTo(CornerSky.sunSize * 0.6, 1e-9));
-      final glow = sky.children.whereType<LightGlow>().single;
-      expect(glow.look.rayCount, 5);
-      expect(glow.look.droop, 1);
-      renderOnce(game);
     });
 
     testWithGame<FlameGame>(

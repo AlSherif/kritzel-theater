@@ -99,40 +99,6 @@ void main() {
     });
   });
 
-  group('corner sky', () {
-    test('a sun by day and a moon by night, only when none is drawn', () {
-      expect(cornerSky(time: SkyTime.day, drawn: const {}).sun, isTrue);
-      expect(
-          cornerSky(time: SkyTime.day, drawn: const {LightSourceKind.sun}).sun,
-          isFalse);
-      final night = cornerSky(time: SkyTime.night, drawn: const {});
-      expect(night.moon, isTrue);
-      expect(night.stars, greaterThan(0));
-      final drawnMoon =
-          cornerSky(time: SkyTime.night, drawn: const {LightSourceKind.moon});
-      expect(drawnMoon.moon, isFalse);
-      expect(drawnMoon.stars, greaterThan(0), reason: 'stars may be added');
-      final neutral = cornerSky(time: SkyTime.neutral, drawn: const {});
-      expect([neutral.sun, neutral.moon, neutral.stars], [false, false, 0]);
-    });
-
-    test('the body takes the other corner when a drawn light sits there', () {
-      expect(cornerSky(time: SkyTime.night, drawn: const {}).right, isTrue);
-      expect(
-          cornerSky(time: SkyTime.night, drawn: const {}, busyRight: true)
-              .right,
-          isFalse);
-      // By day the sun stands top left and moves only away from a drawn light there.
-      expect(cornerSky(time: SkyTime.day, drawn: const {}).right, isFalse);
-      expect(
-          cornerSky(time: SkyTime.day, drawn: const {}, busyRight: true).right,
-          isFalse);
-      expect(
-          cornerSky(time: SkyTime.day, drawn: const {}, busyLeft: true).right,
-          isTrue);
-    });
-  });
-
   group('night by brightness', () {
     test('lighter colours darken more; curve 0 is the flat multiply', () {
       expect(nightFactor(1, 0.6), lessThan(nightFactor(0.2, 0.6)));
@@ -376,22 +342,6 @@ void main() {
       expect(data.getUint8(middle + 3), closeTo(0.45 * 255, 3));
       expect(data.getUint8(middle) / data.getUint8(middle + 3),
           closeTo(colour.r, 0.05));
-    });
-
-    testWithGame<FlameGame>(
-        'the corner sky adds a moon and stars by night', newGame, (game) async {
-      final sky = CornerSky(
-          time: SkyTime.night,
-          sky: cornerSky(time: SkyTime.night, drawn: const {}));
-      await game.ensureAdd(sky);
-      await run(game, 1.8);
-      expect(sky.children.whereType<LightGlow>().length,
-          1 + cornerSky(time: SkyTime.night, drawn: const {}).stars);
-      expect(sky.bodyAt.dx, greaterThan(1400), reason: 'top right');
-      renderOnce(game);
-      sky.stop();
-      await run(game, 2);
-      expect(sky.isMounted, isFalse);
     });
 
     testWithGame<FlameGame>(

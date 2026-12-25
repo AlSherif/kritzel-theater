@@ -37,9 +37,9 @@ import 'support/start_app.dart';
 /// The cast shadows of plan shadows on a real device: a code-built format v6 story on the
 /// sample pack's kitchen (installed from the app's assets, offline) plays to its end, once in the
 /// theater's landscape and once turned upright (portrait, the stage letterboxed), on a phone and
-/// a tablet. Four scenes: a clear day (mild shadows under every figure, by the corner sun); the
-/// kitchen as an unlit room (`darkRoom`) with a lamp's light from a point (real shadows away from
-/// it), then `shadow:none` on the cake; a sunset walk (long shadows away from the low sun) while
+/// a tablet. Four scenes: a clear day (mild shadows under every figure, by the clear sky: plan
+/// lights-quick-wins); the kitchen as an unlit room (`darkRoom`) with a lamp's light from a
+/// point (real shadows away from it), then `shadow:none` on the cake; a sunset walk (long shadows away from the low sun) while
 /// a bird's shadow passes; a moonlit night where the cat's shadow looms before it comes in. The
 /// stage's shadows (`TheaterGame.shadows`) are checked at moments frozen with
 /// `TheaterProbe.pauseWhen`. Screenshots `shadows-clear-day`, `shadows-dark-room` and
@@ -188,7 +188,8 @@ void main() {
               if (s.role == role) s
           ].firstOrNull;
 
-      // 1. A clear day: mild contact shadows under every figure on stage, by the corner sun.
+      // 1. A clear day: mild contact shadows under every figure on stage, by the clear sky (no
+      // sun drawn, none added: plan lights-quick-wins).
       await at(
           'clear day',
           () =>
@@ -196,7 +197,7 @@ void main() {
               stage.activity == StageActivity.idle &&
               game.figures.isNotEmpty &&
               game.shadows.shadows.length >= game.figures.length, () async {
-        report('$leg: corner sun ${stage.lighting.cornerSun}; ${cast()}');
+        report('$leg: ${cast()}');
         if (!upright) {
           await takeFreshScreenshot(binding, tester, 'shadows-clear-day');
         }

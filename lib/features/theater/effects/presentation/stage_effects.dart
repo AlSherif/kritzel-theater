@@ -22,7 +22,7 @@ Future<ui.FragmentProgram?> loadLightShader() async {
 }
 
 /// Plays stage effects (plan effects-spike, Decisions 1, 5 and 6) on two layers its host mounts:
-/// [back] between the scenery and the figures (clouds, the moon, the sun, the stars), [front]
+/// [back] between the scenery and the figures (clouds, the rain and snow behind), [front]
 /// over the figures (light tints, rain, snow, wind, sparkles).
 ///
 /// How effects combine ([replacedBy], [ParticleBudget]):
@@ -66,7 +66,8 @@ class StageEffects {
   /// [recipe] instead of the kind's ([recipeFor]), the strength of the stage tint a cloud, rain
   /// or snow brings ([tint]; 0 for none) and the clouds' band ([cloudArea], stage units).
   ///
-  /// [light] false plays a night or day without its stage tint, only its sky cut-outs: the scene
+  /// [light] false plays a night or day without its stage tint (and, since plan lights-quick-wins,
+  /// without sky cut-outs: nothing is drawn, the effect only counts as playing): the scene
   /// look's grade darkens the stage instead (plan scene-looks).
   List<Component> play(EffectLook look,
       {ui.Rect? area,
@@ -96,10 +97,6 @@ class StageEffects {
                 look: look,
                 program: program,
                 devicePixelRatio: devicePixelRatio));
-      }
-      if (look.kind != EffectKind.light) {
-        add(back,
-            SkyCutouts(look: look, reduceMotion: reduceMotion, seed: seed));
       }
     } else if (look.kind == EffectKind.sparkle) {
       final around = area ?? stage.deflate(80);
@@ -191,7 +188,7 @@ class StageEffects {
   }
 
   /// Keeps a lasting effect until [stop], or until its [EffectLook.duration] has run (then it
-  /// stops as a whole: particles, tint, light and sky cut-outs).
+  /// stops as a whole: particles, tint and light).
   void _keep(EffectLook look, List<Component> added) {
     _lasting[look.kind] = added;
     final duration = look.duration;

@@ -194,7 +194,7 @@ void main() {
     expect(editor().grade.darknessTarget, greaterThan(0.3));
     final glowing = editor().lights.sources.where((s) => s.glows).length;
     debugPrint('editor stage: ${editor().lights.sources.length} drawn lights, '
-        '$glowing glowing, corner ${editor().lights.corner != null}');
+        '$glowing glowing, opening ${editor().openingMask.openings}');
     // The still stage's night has reached its darkness and its pools.
     final graded = Stopwatch()..start();
     while ((editor().grade.darkness - editor().grade.darknessTarget).abs() >

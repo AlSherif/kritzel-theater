@@ -22,7 +22,7 @@ import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_s
     show stageSetLibraryProvider;
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/effects/effects.dart'
-    show EffectKind;
+    show EffectKind, LightGlow, LightSourceKind;
 import 'package:kritzel_theater/features/theater/performance/presentation/stage_theater_images.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
@@ -191,7 +191,14 @@ void main() {
         expect(game.grade.darkness, greaterThan(0.3));
         expect(game.lightingSteps.pools, isNotEmpty,
             reason: 'the lamp lights a pool in the dark');
-        expect(stage.lighting.cornerSun || stage.lighting.cornerMoon, isFalse,
+        expect(
+            game.lights.descendants().whereType<LightGlow>().where((g) {
+              final kind = g.look.kind;
+              return kind == LightSourceKind.sun ||
+                  kind == LightSourceKind.moon ||
+                  kind == LightSourceKind.star;
+            }),
+            isEmpty,
             reason: 'a room has no sky');
         expect(game.figures[_cat], isNull, reason: 'the cat only peeked in');
         report('$leg: light sources '

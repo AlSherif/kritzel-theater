@@ -18,7 +18,7 @@ enum SceneTime {
   moonlitNight,
 
   /// An unlit room (plan effects-round-2, Decision 11): dark without a sky (no sun, moon or
-  /// stars, no corner sky); drawn lamps, candles, fires and windows glow and light pools.
+  /// stars); drawn lamps, candles, fires and windows glow and light pools.
   darkRoom;
 
   /// The lighting spike's time the glows' rules know ([glowFor]): a dusk counts as day for the
@@ -30,7 +30,7 @@ enum SceneTime {
 
   bool get isNight => this == night || this == moonlitNight || this == darkRoom;
 
-  /// Whether it has a sky (sky bodies, the corner sky); false for [darkRoom].
+  /// Whether it has a sky (sky bodies); false for [darkRoom].
   bool get hasSky => this != darkRoom;
 }
 
@@ -119,8 +119,8 @@ final class TimeLight {
 }
 
 /// Where a time's directed light comes from: the low sun's side (sunrise from the left, sunset
-/// from the right: east and west as children draw them), the moon ([moon]: the drawn or the
-/// corner moon), or none.
+/// from the right: east and west as children draw them), the moon ([moon]: a drawn moon), or
+/// none.
 enum TimeLightSide { none, left, right, moon }
 
 /// What one time of day does to the stage (the values come from `times.json`).
@@ -135,8 +135,6 @@ final class TimeLook {
     this.stars = 1,
     this.lamps = 1,
     this.light = TimeLight.none,
-    this.cornerSun = false,
-    this.cornerMoon = false,
   });
 
   static const TimeLook neutral = TimeLook();
@@ -158,10 +156,6 @@ final class TimeLook {
 
   /// The directed light of the time (the low sun, the moonlight).
   final TimeLight light;
-
-  /// Whether the corner sky adds a sun or a moon when the drawing has none.
-  final bool cornerSun;
-  final bool cornerMoon;
 }
 
 /// The darkness of a scene at [time] (its share [TimeLook.night]) for a night of [strength],

@@ -7,7 +7,8 @@ import 'look_grade.dart';
 
 // The effect variants of the looks spike (plan looks-spike, items 5–7; Decision 4): every
 // variant is a parameter set of one renderer (the lightning of `ThunderFlash`, the clouds, rain
-// and snow of `PaperParticles`, the stars, sun and moon of `CornerSky`, the rainbow of
+// and snow of `PaperParticles`, the stars, sun and moon (once of the corner sky, gone since plan
+// lights-quick-wins; their values are kept and unused), the rainbow of
 // `PaperRainbow`, the magic glow), picked by a mood look or named by the writer by id
 // (`lightning.diagonal`, `clouds.storm` …). The values come from the draft definitions
 // (`variants.json`); these types, their ranges and the rules stay code. Pure Dart.
@@ -177,11 +178,12 @@ final class StreamLook {
       );
 }
 
-/// The stars, sun and moon of the sky (the corner sky and the drawn ones' glows): [sunScale] and
-/// [moonScale] the corner bodies' size; [rays] the sun's ray count (0: none); [moonFull] a full
-/// moon instead of the crescent; [starCount] a factor on the corner sky's stars; [starSize] a
-/// factor on their size; [twinkle] a factor on their twinkle; [glow] a factor on the bodies'
-/// glows; [droop] 0..1 the boring look's sagging rays and slower twinkle (the "lame scale").
+/// The stars, sun and moon of the sky (the drawn ones' glows): [rays] the sun's ray count (0:
+/// none); [glow] a factor on the bodies' glows; [droop] 0..1 the boring look's sagging rays and
+/// slower twinkle (the "lame scale"). [sunScale], [moonScale] (the bodies' size), [moonFull] (a
+/// full moon), [starCount], [starSize] and [twinkle] (the stars') were the corner sky's: since
+/// plan lights-quick-wins the stage adds no sky bodies, so they are read, kept and unused
+/// (Decision 5) where a drawn body doesn't use them.
 final class SkyBodiesLook {
   const SkyBodiesLook({
     this.sunScale = 1,
