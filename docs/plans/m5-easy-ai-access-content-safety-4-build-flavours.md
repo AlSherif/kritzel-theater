@@ -153,3 +153,61 @@ setting; none on Kritzel AI keys); the parent gate as a maths question in words;
 stories a month"; Q1–Q8 as recommended (Q3 replaced by the image answer). The image check left the batch (it runs
 only on export or upload, planned after its spike), so the batch has 8 plans and the privacy plan is now plan 8.
 This revision: the F-Droid texts' plan is plan 8; the numbering. No change of scope.
+
+## Execution notes (nonbinding)
+- Start 2026-12-25 on `feat/build-flavours` (from main `8dfab3f5`, with plan 3's two closing notes commits); no
+  uncommitted changes before the first edit.
+- T1 done: flavour dimension `store` with `play` and `fdroid` (`android/app/build.gradle.kts`, `src/play/` and
+  `src/fdroid/` with `.gitkeep`); `StoreBuild` (`lib/app/store_build.dart`), `runKritzelTheater` (`lib/app/run_kritzel_theater.dart`,
+  the former body of `main`), `lib/main.dart` (`StoreBuild.ofStoreEntry(defaultTargetPlatform)` and `storeOverrides()`)
+  and `lib/main_fdroid.dart`; `appOverrides(storeBuild:, storeWiring:)`. Decisions: `appOverrides` takes the store
+  wiring as a list from `lib/main.dart` instead of importing `store_wiring.dart` (it is reached by the F-Droid entry);
+  `storeBuild` is required so no caller forgets it; the integration tests' start helper wires as `lib/main.dart` does
+  (store build of the platform plus `storeOverrides()`); `lib/main_fdroid.dart` joins `compositionRoots` in
+  `architecture-rules.json`. `flutter build apk --debug --flavor play` built `app-play-debug.apk` locally;
+  `flutter test test/app/` passed (148).
+- T2 done: `fdroid/play_only_packages.txt` (empty), `fdroid/README.md`, `scripts/fdroid_prepare.py` (prepare a tree,
+  `--check`, `--self-test`), `scripts/check_fdroid_apk.py` (the dex check, `--self-test`), the guard
+  `test/architecture/fdroid_closure_test.dart`, both self-tests in `ci.yml`'s `checks`. Decisions: the dex check is
+  a small standard-library Python reader of the APK's `classes*.dex` class definitions instead of `apkanalyzer` or
+  `dexdump` (runs and self-tests anywhere, no SDK path guessing; it agreed with `dexdump` on the Play APK: 14,877
+  classes) and counts only defined classes (Flutter's embedding refers to Play Core classes for deferred components
+  without carrying them); the prepare script refuses a git checkout (a tree with `.git`) without `--in-place`
+  rather than only "this checkout" (a copy carries the script too; CI and F-Droid's build server pass
+  `--in-place` in their disposable checkouts); after preparing, `--check` also fails when `pubspec.lock` still holds
+  a listed package (pulled in by another one); the channel home guard is unchanged: it checks only the Dart side,
+  which stays in a module's `data/` for flavour code too (the native side's home in `src/play/` is documented in
+  architecture §8). Local: `fdroid_prepare.py` on a copy of the worktree (nothing to remove, check ok, 555 files
+  reached), but building in that copy failed on the copied OpenCV CMake cache (absolute paths), so the F-Droid APK
+  was built in the worktree (`flutter build apk --debug --flavor fdroid -t lib/main_fdroid.dart`, identical tree
+  while the list is empty): 14,877 classes, none forbidden; CI's `android-build (fdroid)` covers the prepared tree.
+- T3 done: `platform.yml`: `android-test` warms `--flavor play` and runs every file on `app-play-debug.apk`
+  (`FLAVOR: play` for the per-file rollback); `android-build` is a matrix `android-build (play)` /
+  `android-build (fdroid)` (the F-Droid leg prepares the checkout in place, `flutter pub get`, `--check`, builds
+  `--flavor fdroid -t lib/main_fdroid.dart`, runs `check_fdroid_apk.py`); artifacts `kritzel-theater-android-<flavour>-debug`;
+  `android_build.sh` refuses arguments without `--flavor`; `run_integration_tests.sh` takes `FLAVOR` for a build per
+  file (self-test cases `flavor`, `no_flavor`); `dev_build.py` builds and runs `--flavor play` on Android (`run` asks
+  `flutter devices` whether `-d` is iOS); `check_release_bundle.py` and `push_test_pack.py` docstrings name the
+  flavoured paths. Decisions: one matrix job instead of a second job (no duplicated steps; `platform` counts both legs
+  through `needs.android-build.result`, so `platform_result.sh` and the required checks stay as they are); only the
+  play leg saves the native and Gradle caches (two legs would race for one key); the F-Droid leg prepares CI's own
+  disposable checkout (`--in-place`) instead of a copy, so the restored caches and fetched assets keep their paths;
+  `flutter drive --use-application-binary` needs no flavour (checked locally). Local checks: the runner's self-test
+  passed; on an Android emulator (agent AVD `kt_langcheck_phone`, arm64, cold boot, animations off) the suite entry
+  built with `--flavor play` and `SHARD=1/12` ran 3 files on it, all passed (ai_scan, manual_adjustment,
+  segmentation); the F-Droid debug APK installed and started to the home screen with no crash.
+- T4 done: architecture §2 and §8 ("Builds", native code in `src/play/`), the module pages' wiring mentions
+  (`runKritzelTheater`), CLAUDE.md "Build & test" and "Platform tests", README, `fdroid/README.md` (with what stays
+  open before a submission: ONNX Runtime's prebuilt libraries, the assets fetched at build time), `TASKS.md` (line
+  ticked; the release-APK follow-up says it is not part of this plan: its CI builds debug APKs), `docs/log.md`;
+  docs validator conformant (3 old warnings).
+- Code review (`/code-review` medium on the branch, 1 finding, fixed): `dev_build.py run` without `-d` (or with an
+  iOS device it couldn't look up) always added `--flavor play`, which fails on iOS; it now asks `flutter devices` for
+  the platform of `-d` or of every connected mobile device, adds the flavour for Android, none for iOS, and none with
+  a note when it can't tell.
+- Gates on the branch: format, analyze, boundaries (and self-test), SPDX, licences, build_runner (no change) passed;
+  `flutter test`: 4,436 passed, 28 skipped, 1 failed: `test/core/parent_gate_test.dart` "every key fits whole, nothing
+  to scroll (small phone landscape, de)" fails by chance (2 of 3 runs of the file alone): the gate's random maths
+  question (plan audience-setting) sometimes needs 11 px of scrolling in German on a small phone in landscape; not
+  touched by this plan (lib/core), reported for a follow-up. Intent: push `feat/build-flavours` and open the PR (not
+  merged by this session).

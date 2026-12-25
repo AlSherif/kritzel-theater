@@ -9,13 +9,17 @@ nothing else, prints each command before it runs it, and names the next step (pu
     python3 scripts/dev_build.py ios [--mode profile|release] [-d <device>]         # flutter build ios (+ flutter install)
     python3 scripts/dev_build.py ... --dry-run                                      # print the commands only
 
-Android builds run without the computer in every mode. On iOS a debug build starts only while `flutter run` is
+On Android it builds the Play flavour (`--flavor play`, plan build-flavours); iOS has one build and gets no flavour.
+`run` asks `flutter devices` which platform -d (or, without -d, every connected phone, tablet, emulator and simulator)
+is: Android gets the flavour, iOS none; when it can't tell, it adds none and says so (pass -d). Android builds run without the computer in every
+mode. On iOS a debug build starts only while `flutter run` is
 attached (iOS 14 and later); profile and release builds run on their own. Never a store build: store builds come only
-from `flutter build appbundle` / `flutter build ipa` without the define, checked with
+from `flutter build appbundle --flavor play` / `flutter build ipa` without the define, checked with
 scripts/check_release_bundle.py, never from an Xcode archive right after a developer build
 (ios/Flutter/Generated.xcconfig keeps the last command's defines).
 """
 import argparse
+import json
 import shlex
 import subprocess
 import sys
@@ -23,17 +27,55 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFINE = "--dart-define=KRITZEL_DEV=true"
+# The Android flavour of a developer build: the store build the device tests run on (plan build-flavours).
+FLAVOR = ["--flavor", "play"]
 
 
-def commands(action, mode, device):
-    """The commands for [action] in [mode] on [device] (None: the default device)."""
+def run_platforms(device):
+    """The platforms (`android`, `ios`) of [device] (an id or a name; None: every connected mobile device), as
+    `flutter devices` lists them; None when it can't tell (no answer, or no such device)."""
+    try:
+        listed = subprocess.run(["flutter", "devices", "--machine"], cwd=ROOT, capture_output=True, text=True,
+                                timeout=120).stdout
+        devices = json.loads(listed[listed.index("["):])
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return None
+    platforms = set()
+    for d in devices:
+        if device and device not in (d.get("id"), d.get("name")):
+            continue
+        platform = str(d.get("targetPlatform", ""))
+        if platform.startswith("android"):
+            platforms.add("android")
+        elif platform.startswith("ios"):
+            platforms.add("ios")
+    return platforms or None
+
+
+def run_flavor(platforms):
+    """The flavour flags of `flutter run` on [platforms] (see [run_platforms]), with a note when it can't tell."""
+    if platforms == {"ios"}:
+        return []
+    if platforms == {"android"}:
+        return FLAVOR
+    if platforms is None:
+        print("Note: can't tell the device's platform, so no flavour; on Android pass -d <serial> "
+              "(it needs --flavor play).", flush=True)
+        return []
+    print("Note: Android and iOS devices are connected; building the Play flavour for Android. For iOS pass -d.",
+          flush=True)
+    return FLAVOR
+
+
+def commands(action, mode, device, run_flags=()):
+    """The commands for [action] in [mode] on [device] (None: the default device); [run_flags]: `run`'s flavour."""
     on = ["-d", device] if device else []
     mode_flag = [] if mode == "debug" else [f"--{mode}"]
     if action == "run":
-        return [["flutter", "run", *mode_flag, DEFINE, *on]]
+        return [["flutter", "run", *mode_flag, *run_flags, DEFINE, *on]]
     if action == "apk":
-        built = [["flutter", "build", "apk", f"--{mode}", DEFINE]]
-        apk = f"build/app/outputs/flutter-apk/app-{mode}.apk"
+        built = [["flutter", "build", "apk", f"--{mode}", *FLAVOR, DEFINE]]
+        apk = f"build/app/outputs/flutter-apk/app-{FLAVOR[1]}-{mode}.apk"
         if device:
             built.append(["adb", "-s", device, "install", "-r", apk])
         return built
@@ -52,7 +94,8 @@ def main():
     parser.add_argument("--dry-run", action="store_true", help="print the commands, run nothing")
     args = parser.parse_args()
     mode = args.mode or ("debug" if args.action == "run" else "release")
-    for command in commands(args.action, mode, args.device):
+    run_flags = run_flavor(run_platforms(args.device)) if args.action == "run" else ()
+    for command in commands(args.action, mode, args.device, run_flags):
         print("$ " + shlex.join(command), flush=True)
         if not args.dry_run:
             result = subprocess.run(command, cwd=ROOT)

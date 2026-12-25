@@ -20,7 +20,8 @@ Requirements: [Flutter](https://docs.flutter.dev/get-started/install) 3.50 (stab
 
 ```bash
 flutter pub get        # dependencies, also generates the German/English strings
-flutter run            # on a connected device, emulator or simulator
+flutter run --flavor play   # on an Android device or emulator (the Play flavour)
+flutter run                 # on an iOS device or simulator (one build)
 ```
 
 Checks (all run in CI):

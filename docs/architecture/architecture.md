@@ -30,7 +30,8 @@ paper-puppet show with captions and on-device voices. Parent and kid use it toge
 
 ## 2. Constraints
 - **AGPL-3.0** with a CLA for outside contributions; SPDX header in every source file; only AGPL-compatible dependencies.
-- **F-Droid-friendly default build:** no Firebase, Google Play Services or ML Kit.
+- **F-Droid-friendly default build:** no Firebase, Google Play Services or ML Kit; with ADR-0027 only the Android
+  `play` flavour may carry Play Integrity and Play Billing, the `fdroid` flavour carries none (§8 "Builds").
 - **Kids' data (GDPR-K / COPPA):** no accounts, no analytics, uploads only after parent consent.
 - **App only, no own backend** in v1; AI through the parent's own OpenRouter account (bring your own key).
 - **Given stack:** Flutter + Flame, Riverpod, drift, opencv_dart, flutter_tts, on-device speech-to-text (ADR-0001;
@@ -167,13 +168,13 @@ it uses no module.
 | [`stories`](../modules/stories.md) | Writes, keeps and shares stories and keeps their formats (the script model and its validation, `Story`, the storage and LLM formats) and the stage sets. Level 2: enforced parts (`script`, `stage_sets`, `library`, `writing`: the writer, `ScriptAuthor` on `ai_access`, the one write path `WriteStory`, the translator, no screens; `maker`: "Make a story" and the review, the doors, the library trip, "Translate this story"'s screen (review "Lighting & looks" F1); `one_tap`: the "Create a story" chooser, the one-tap ways and the library tabs' story doors; `ai_wishes`: what the writer's AI asked for, ADR-0029; later `sharing`), [structure](../modules/stories.md#structure-level-2). | stage sets with their tags, flat images and the AI's descriptions (`stories.sqlite`, ADR-0015, ADR-0017); stories in the storage format (v6, ADR-0022, ADR-0026: unknown parts kept, newer stories read as far as understood; ADR-0028: looks by open ids; ADR-0030: effects by open hierarchical ids) with what each uses, their marks and "based on" (schema v4, plan prompt-screen), attachments (M4); what the writer's AI asked for (`shared_preferences` key `stories.aiWishes`, ADR-0029) | `stories.dart`: the script model whole (`StoryScript`, `validateScript` → `ValidScript`, limits; format v6, ADR-0022, ADR-0028, ADR-0030); Story model (`Story`, sealed `StoryContent`, `ScriptedStory`, `StoryBrief`); the `StoryStage` port (`storyStageOverrides`, wired by the shell), what the theater reads (`playableStoriesProvider`, `StageSetCatalog`, `stageSetCasting`, `ShowFigure`, the stage set canvas); the library's `StageSetsTab` and `StoriesTab` (the stored stories: make, filter, play in their language, open a draft, make a new story from one, delete), the writer's doors `openStoryMaker`, `openStoryDraft`, `makeNewStoryFrom` (passed by the shell to the tabs), `StageSetFromImageScreen`, `makeStageSetFromImages` and `makeStageSetDrafts` (drafts from the AI scan), `storiesResourceUsageProvider` and `storiesUsageOverrides` (its `ResourceUsage` answer for the shell to wire); the script's pure edit operations (`LinePath`, `setLineText`, `attachRecording`, `removeRecording`), `StoryLibrary` and the `StoryEditing` port (`storyEditingOverrides`, wired by the shell); the `SampleStories` and `SampleStageSets` ports (install the sample pack's stories and stage sets, plan sample-stories; `SampleStories.removeMarked` and `castOnDevice` for the developer entry, ADR-0029); `AiWishesScreen` ("What the AI asked for", for the settings hub; ADR-0029); no stage set write port: other modules read stage sets only through `StageSetCatalog` (review "Lighting & looks" F4) |
 | [`ai_access`](../modules/ai_access.md) | Access and privacy gate for AI providers: connection, consent, policy on every request, the consumers' answer checks with one repair. Level 2: enforced parts (`gateway`: the gateway, the provider port with definitions as data, consent, cost gate; `settings`: the AI settings screen, the model picker and the free models' switch; plan provider-port), [structure](../modules/ai_access.md#structure-level-2). | API key (secure storage), the provider definitions (`assets/ai_access/providers.json`) and the chosen one, consent, model per slot (ADR-0016), the free models' switch, the cost gate's setting and today's spend (`shared_preferences`) | `ai_access.dart`: `AiGateway` (structured completion per model slot with the consumer's answer check and one repair, cost estimate), request, result and failure types, `AiProblem` with its messages, `PortableSchema` and `checkPortableSchema`, `AnswerReader`, `AiSettingsScreen` (connect, consent, model per slot, daily limit), `ensureAiConsent`, `ensureAiSend`, `AiSendNotice`, providers |
 | [`resources`](../modules/resources.md) | The vocabulary the modules share about the family's things: resource references and the tag rules (ADR-0020). | none | `resources.dart`: `ResourceRef`, `ResourceKind`, `ResourceOrigin`, `TagLimits`, `normalizeTag(s)`, `tagKey`, `compareTags`, `countTags` with `TagCount`, `SampleFiles` (how an owner reads its part of the sample pack), `LightTags` (the one reading of the light and glow words, review "Lighting & looks" F2), the `ResourceUsage` port with `ResourceUse` and `NoResourceUsage` ("where used", answered by the using module); later `ResourceInfo`, `ResourceSearch` |
-| `app shell` (`lib/app`, `lib/main.dart`) | Composition root: home, the library screen (`LibraryHomeScreen`: tabs Stories, Figures, Stage sets, Images, Sounds, bodies from the modules), the settings hub (`SettingsScreen`: Language, Stage, Sound and speech, AI, Licences; behind the parent gate; `SoundAndSpeechScreen` composes `audio`'s voices section, dictation card and hint card), the home's and the library's spoken hints (`audio`'s `ScreenHint`), wiring (`usage_wiring.dart`: `stories`' "where used" answer into `drawings` and `stories`' `stage_sets`; `stage_wiring.dart`: the theater as `stories`' `StoryStage` and its look definitions as the writer's `LookVocabulary`, from the theater's `lookCatalogProvider`, the one way to them (review "Lighting & looks" F5); `editor_wiring.dart`: the editor as `stories`' `StoryEditing`; the answer into `audio`'s recordings), the sample install (`sample_install.dart`: after the first frame each owner installs its part of the sample pack once, the home plays its sample story), the hub's "What the AI asked for" (`stories`' `AiWishesScreen`) and, only in `KRITZEL_DEV` developer builds, the developer entry (`lib/app/developer/`: "Load test stories", ADR-0029); planned: a router (deep links, many routes) and an about screen (M5). | app settings (language), the library's last tab (in memory), the installed sample ids and pack version (`shared_preferences`) | none |
+| `app shell` (`lib/app`, `lib/main.dart`, `lib/main_fdroid.dart`) | Composition root: the two entry points (`lib/main.dart` for Play and the App Store with the store-only adapters of `store_wiring.dart`, `lib/main_fdroid.dart` for F-Droid; both call `runKritzelTheater(StoreBuild)`, §8 "Builds"), home, the library screen (`LibraryHomeScreen`: tabs Stories, Figures, Stage sets, Images, Sounds, bodies from the modules), the settings hub (`SettingsScreen`: Language, Stage, Sound and speech, AI, Licences; behind the parent gate; `SoundAndSpeechScreen` composes `audio`'s voices section, dictation card and hint card), the home's and the library's spoken hints (`audio`'s `ScreenHint`), wiring (`usage_wiring.dart`: `stories`' "where used" answer into `drawings` and `stories`' `stage_sets`; `stage_wiring.dart`: the theater as `stories`' `StoryStage` and its look definitions as the writer's `LookVocabulary`, from the theater's `lookCatalogProvider`, the one way to them (review "Lighting & looks" F5); `editor_wiring.dart`: the editor as `stories`' `StoryEditing`; the answer into `audio`'s recordings), the sample install (`sample_install.dart`: after the first frame each owner installs its part of the sample pack once, the home plays its sample story), the hub's "What the AI asked for" (`stories`' `AiWishesScreen`) and, only in `KRITZEL_DEV` developer builds, the developer entry (`lib/app/developer/`: "Load test stories", ADR-0029); planned: a router (deep links, many routes) and an about screen (M5). | app settings (language), the library's last tab (in memory), the installed sample ids and pack version (`shared_preferences`) | none |
 | `core` (`lib/core`) | Technical helpers without business rules: storage paths, theme, l10n, parent gate, the `Crayon` drawing toolkit, pinned asset files (`pinned_assets.dart`: the voice packs' and the cut-out model's locks, checked copies and licence texts). | none | imported directly |
 
 **Dependency rules:** modules use only each other's barrel file `lib/features/<module>/<module>.dart`; inside a module,
 `presentation → data → domain`, and `domain/` imports no Flutter, plugin, database or HTTP package and no `lib/core`;
 `data/` is never exported; `lib/core` imports no module. Allowed module dependencies are exactly the arrows above; no cycles.
-The app shell (`lib/main.dart`, `lib/app/`, any Dart file under `lib/` outside the modules and `lib/core`) uses a module
+The app shell (`lib/main.dart`, `lib/main_fdroid.dart`, `lib/app/`, any Dart file under `lib/` outside the modules and `lib/core`) uses a module
 only through its barrel file too, checked since review "Lighting & looks" (F3); `tool/` is harness code (§8).
 A module may have **parts** (`drawings` since plan
 [drawings-inner-parts](../plans/m4-story-spike-1-drawings-inner-parts.md), `stories` since plan
@@ -294,12 +295,27 @@ sequenceDiagram
   builds: nothing ships (no test asset), nothing is reachable without the define (a compile-time constant), and no
   tracked file sets the define outside the developer scripts (`test/architecture/developer_build_guard_test.dart`);
   `scripts/check_release_bundle.py <apk|aab|ipa|Runner.app>` proves it on a built app. Store builds come only from
-  `flutter build appbundle` / `flutter build ipa` without the define, each checked; never an Xcode archive after a
-  developer run (`Generated.xcconfig` keeps the last `DART_DEFINES`). Its "Load demo pack" installs a sample pack kept
+  `flutter build appbundle --flavor play` (F-Droid: `fdroid/README.md`) / `flutter build ipa` without the define,
+  each checked; never an Xcode archive after a developer run (`Generated.xcconfig` keeps the last `DART_DEFINES`). Its "Load demo pack" installs a sample pack kept
   outside the repository (the owner's pack 1 on the real drawings, `scripts/push_test_pack.py --demo`) through the same
   checks and `installSamples`, with a memory that forgets, so it never touches the shipped pack's memory; the guard
   `test/architecture/no_real_drawings_guard_test.dart` keeps the real drawings' names and the local `samples/` folder
   out of the tracked files.
+- **Builds** (plan [build-flavours](../plans/m5-easy-ai-access-content-safety-4-build-flavours.md),
+  [ADR-0027](adr/0027-kritzel-ai-per-install-keys.md) decision 6): Android has two product flavours, dimension
+  `store`, with one application id: `play` (Google Play) and `fdroid` (F-Droid); iOS has one build. The entry point
+  chooses the store build: `lib/main.dart` (`flutter run --flavor play` on Android, plain `flutter run` on iOS) starts
+  `runKritzelTheater(StoreBuild.play | appStore)` with the store-only adapters of `lib/app/store_wiring.dart` (none yet;
+  Kritzel AI's attestation and the purchases join there), `lib/main_fdroid.dart` (`--flavor fdroid -t
+  lib/main_fdroid.dart`) starts `runKritzelTheater(StoreBuild.fdroid)` without them; `appOverrides(storeBuild:,
+  storeWiring:)` wires them only for a store build. Flutter registers every plugin for every flavour, so a Play-only
+  package is listed in `fdroid/play_only_packages.txt` and removed from the F-Droid tree by `scripts/fdroid_prepare.py`;
+  three guards keep Google's proprietary code out of the F-Droid build: `test/architecture/fdroid_closure_test.dart` (nothing
+  `lib/main_fdroid.dart` reaches imports a listed package or the store wiring), the prepare script's check (the same,
+  and `pubspec.lock` without the listed packages) and `scripts/check_fdroid_apk.py` (no class under
+  `com/google/android/gms`, `com/google/android/play`, `com/android/billingclient` or `com/google/firebase` in the
+  APK), the last two in CI's `android-build (fdroid)`. The device tests run the `play` flavour. Details:
+  `fdroid/README.md`.
 - **Harness code** (`tool/`, review "Lighting & looks" F3): the labs, benches and pack builders (`tool/story_player/`,
   `tool/sample_stories/`, `tool/test_pack/`, …) may import module internals to measure renderers or build packs
   directly; they never ship. `architecture-rules.json` declares `tool` a `harness`: `scripts/check_boundaries.py`
@@ -331,7 +347,10 @@ sequenceDiagram
   that module's `data/` or one of its parts' `data/` (`test/architecture/channel_home_guard_test.dart`; today
   `kritzel/audio/personal_voice`, `ios/Runner/AudioPersonalVoiceChannel.swift`, ADR-0019; `kritzel/audio/dictation`,
   `ios/Runner/AudioDictationChannel.swift` and `android/…/AudioDictationChannel.kt`, registered by `AppDelegate` and
-  `MainActivity`, ADR-0024); native code logs no content and opens no network connection.
+  `MainActivity`, ADR-0024); native code logs no content and opens no network connection. Play-only native code (a
+  channel over a Google library, plans kritzel-ai-provider and subscription) sits in the `play` flavour's source set
+  `android/app/src/play/kotlin/…`, its library a `playImplementation(...)` dependency; its Dart side stays in the
+  module's `data/` and is wired only through `lib/app/store_wiring.dart` (§8 "Builds").
 - **Phone and tablet:** layouts adapt by width (one column on phones, side by side on tablets); the stage keeps a fixed
   aspect ratio (16:9) with letterboxing ([ADR-0007](adr/0007-theater-stage.md)); touch targets are large enough for kids.
 - **Parent gate:** settings, OpenRouter connection, costs (paid AI sends over the opt-in daily limit), sharing and
@@ -357,7 +376,7 @@ sequenceDiagram
   (`PlayableStories`, `StageSetCatalog`, [ADR-0023](adr/0023-theater-performs-stories-keep-formats.md)).
   A deleted screen plays paper. Saving a stage set whose used screens change asks "Overwrite" or "Save as a new copy";
   deleting one names the stories behind the parent gate (plan story-store).
-- **State:** Riverpod providers in each module's `presentation/`, overridden in tests; `ProviderScope` in `lib/main.dart`.
+- **State:** Riverpod providers in each module's `presentation/`, overridden in tests; the container in `runKritzelTheater` (`lib/app/run_kritzel_theater.dart`), started by both entry points.
 - **Database migrations:** a module's drift schema change raises `schemaVersion`, adds a `stepByStep` migration step and
   runs `dart run drift_dev make-migrations` (configured per database in `build.yaml`): schema dumps in
   `drift_schemas/<database>/`, generated test helpers, and a migration test that upgrades data from every old version

@@ -62,7 +62,7 @@
     "theater": "docs/modules/theater.md"
   },
   "shared": [{ "path": "lib/core" }],
-  "compositionRoots": ["lib/main.dart", "lib/app/app.dart"],
+  "compositionRoots": ["lib/main.dart", "lib/main_fdroid.dart", "lib/app/app.dart"],
   "harness": ["tool"],
   "diagram": "docs/architecture/architecture.md"
 }

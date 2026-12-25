@@ -3,8 +3,9 @@
 """Check a release (or profile) build for developer code and test material (plan ai-wishes-and-test-stories,
 ADR-0029): the third layer of the store-build guard.
 
-    python3 scripts/check_release_bundle.py build/app/outputs/flutter-apk/app-release.apk
-    python3 scripts/check_release_bundle.py build/app/outputs/bundle/release/app-release.aab
+    python3 scripts/check_release_bundle.py build/app/outputs/flutter-apk/app-play-release.apk
+    python3 scripts/check_release_bundle.py build/app/outputs/bundle/playRelease/app-play-release.aab
+    python3 scripts/check_release_bundle.py build/app/outputs/flutter-apk/app-fdroid-release.apk
     python3 scripts/check_release_bundle.py build/ios/ipa/kritzel_theater.ipa
     python3 scripts/check_release_bundle.py build/ios/iphoneos/Runner.app
     python3 scripts/check_release_bundle.py --self-test

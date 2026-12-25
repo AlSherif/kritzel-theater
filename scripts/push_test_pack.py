@@ -16,7 +16,7 @@ The pack (build/test_pack/, generated from the kept stories in test/fixtures/tes
 manifest is missing or older than the kept stories (the tool's build step, 0 USD, no key). A pack given with --pack is
 pushed as it is, never rebuilt (it may hold other stories, e.g. the owner's local samples/test_pack/pack). It replaces
 an older pack:
-- Android, every build mode: the app's own external files folder
+- Android, every build mode (and both flavours, one application id): the app's own external files folder
   (/sdcard/Android/data/app.kritzeltheater.kritzel_theater/files/test_pack), pushed to /data/local/tmp and copied
   there by the shell (adb's push itself may not create folders below Android/data); no `run-as`, no debuggable build.
   If that folder is missing, open Settings → Developer once (it creates it).

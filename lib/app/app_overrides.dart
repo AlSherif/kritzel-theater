@@ -7,21 +7,30 @@ import '../features/theater/theater.dart' show TheaterStoryStage;
 import 'editor_wiring.dart';
 import 'library_trip_wiring.dart';
 import 'stage_wiring.dart';
+import 'store_build.dart';
 import 'usage_wiring.dart';
 
 /// Every port the composition root wires between the modules (review D6), in one place that
 /// later batches extend: "where is this used" ([usageOverrides]), the stage `stories`' screens
 /// play on and the theater's looks the writer may name ([stageOverrides]; a test may pass its
-/// own [stage], e.g. a theater with a held voice), the story editor they open ([editorOverrides]) and the story maker's trip into the
-/// library ([libraryTripOverrides], plan story-types-b-c). Applied by `lib/main.dart`'s
-/// scope and by every integration test that starts the app, through
+/// own [stage], e.g. a theater with a held voice), the story editor they open ([editorOverrides]), the story maker's trip into the
+/// library ([libraryTripOverrides], plan story-types-b-c) and, only for a store build
+/// ([StoreBuild.hasStoreServices], plan build-flavours), the store-only adapters [storeWiring]
+/// that `lib/main.dart` passes from `lib/app/store_wiring.dart` (this file never imports it: the
+/// F-Droid build reaches this file). Applied by both entry points through `runKritzelTheater` and by every integration test that starts the app, through
 /// `integration_test/support/start_app.dart` (review E5; `test/architecture/integration_app_guard_test.dart`
 /// checks it); `test/app/app_overrides_test.dart`
 /// checks that each port provider resolves to a wired implementation. A port left unwired
 /// fails safe: its default refuses (a delete doesn't go ahead, a stage throws).
-List<Override> appOverrides({StoryStage stage = const TheaterStoryStage()}) => [
+List<Override> appOverrides({
+  required StoreBuild storeBuild,
+  List<Override> storeWiring = const [],
+  StoryStage stage = const TheaterStoryStage(),
+}) =>
+    [
       ...usageOverrides(),
       ...stageOverrides(stage: stage),
       ...editorOverrides(),
       ...libraryTripOverrides(),
+      if (storeBuild.hasStoreServices) ...storeWiring,
     ];

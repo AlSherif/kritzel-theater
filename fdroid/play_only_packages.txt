@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Dart packages the F-Droid build must not contain (plan build-flavours, fdroid/README.md): one name per line.
+# scripts/fdroid_prepare.py removes them from pubspec.yaml in the F-Droid build tree and checks that nothing
+# lib/main_fdroid.dart reaches imports them; test/architecture/fdroid_closure_test.dart checks the same in every
+# `flutter test`. A package belongs here when it brings Google's proprietary code (Play Billing, Play Services) or
+# only works with a store. Plan subscription adds in_app_purchase and its platform packages.
