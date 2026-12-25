@@ -1,0 +1,171 @@
+---
+type: Plan
+title: "M5 · Lights & stage · 7/8 · Figure balancing"
+description: "Seventh plan of the batch: a pure balancing rule in stories/stage_sets brings a stage set's actors to between 14 and 46 % of the stage height, keeps part of the drawn size differences, fits the widest row and the cast's area into the picture, lets props follow and leaves scenery alone. It runs when a stage set is made from pictures or from the AI scan's drafts and behind a 'Balance sizes' button in the stage set editor, never during a show; the sample pack is rebalanced once; the writer's size steps are limited on the stage. No format change: only placement values in new or rebalanced stage sets."
+tags: [plan, stories, stage-sets, theater, figures, layout, samples, editor, m5]
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-25T23:30:00Z }
+contract_version: 3
+plan_id: figure-balancing
+milestone: M5
+batch: "Lights & stage"
+revision: 1
+mode: detailed
+baseline: 3c1156a5
+---
+# M5 · Lights & stage · 7/8 · Figure balancing
+
+Ticket: none. `TASKS.md`, M5, batch "Lights & stage", line 7. Inputs:
+- the lights round's report, section 6 ("Figure scale"): over the 39 committed stories (117 scenes, 616 placements)
+  the height as a share of the stage has a median of 0.13 and a 90th percentile of 0.85; 281 placements are under
+  0.10, 25 over 1.0; the tallest role is 7.2 times the smallest in the median scene; the size classes don't match the
+  sizes. Its rule is `tools/balance.py` (`../kritzel-theater-work/lights-round/tools/`, local; copied below);
+- the owner, 2026-12-25 (FIRST_DRAFT.md, "Lights round (owner, 2026-12-25)"), Q6: balancing when a stage set is
+  made, plus a "Balance" button in the editor, never during a show; rebalance the sample pack once: "yep".
+
+Mode **detailed**: a rule that changes every new stage set's placements and the shipped sample pack.
+
+**When and where:** after plan 6 is merged; worktree `../kritzel-theater-next`, branch `feat/figure-balancing`
+from `origin/main`. It doesn't depend on plans 1 to 6 in code (the picture's rectangle comes from the quick wins);
+its place in the batch keeps the stage's look changing in one go.
+
+## Outcome and scope
+- **Outcome:**
+  - a stage set made from a picture (`makeStageSetFromImages`) or from the AI scan's drafts starts with a cast that
+    can be seen and fits: no actor smaller than 14 % or taller than 46 % of the stage height (a `huge` one up to
+    80 %), the figures inside the picture, neighbours hardly overlapping;
+  - the stage set editor has "Balance sizes" ("Größen ausgleichen"), which applies the same rule to the open screen
+    and can be undone;
+  - a show never rebalances: it plays the stored placements;
+  - the sample pack's nine stage sets and their stories are rebalanced once and ship as pack 3;
+  - on the stage, the writer's size steps and the effects `figure:grow` and `figure:shrink` keep a figure between
+    10 % and 100 % of the stage height.
+- **Acceptance:**
+  - unit tests of the rule: the lights round's five sets within ±0.01 of its table (below); a cast of one; no
+    actors (nothing changes); a `huge` actor; a row wider than the picture; a tall picture (43 % of the stage width);
+    props never enlarged and never under 6 %; scenery untouched; the result always inside the picture with the
+    margins; the rule applied twice changes nothing the second time (within 0.005);
+  - `makeStageSetFromImages` and the drafts use it (tests assert the actors' heights of the made-up kitchen and
+    knights drawings); a stage set made before this plan is unchanged until the button is used;
+  - widget tests at phone and tablet sizes, portrait and landscape: the button in the stage set editor, its undo,
+    its disabled state for a screen without actors;
+  - `integration_test/stage_sets_from_image_test.dart`, `stage_set_drafts_test.dart` and `sample_stories_test.dart`
+    pass on Android phone and tablet in CI; a sample story's first scene has every actor between 0.14 and 0.46 of
+    the stage height (through the probe);
+  - the inventory of section 6 (`scale_inventory.py`'s numbers, re-run on the rebuilt sample stories by a Dart
+    test in `tool/sample_stories/`) shows no placement under 0.06 or over 1.0 in the sample pack.
+- **Non-goals:** rebalancing families' existing stage sets or stories automatically; a zoom for tall pictures (its
+  own `TASKS.md` line: the owner agreed to keep the black bars and "plan zoom for later"); changing where the scan
+  thinks a figure is; depth (larger figures behind smaller ones stays as it is).
+
+## Repository and architecture
+The rule is pure domain code of the part that owns placements:
+`stories/stage_sets/domain/balance_figures.dart`.
+
+```dart
+enum BalanceKind { actor, prop, scenery }
+typedef BalanceFigure = ({
+  PlacedFigureId id, double x, double y,   // centre and foot line, 0..1 of the stage
+  double height,                           // share of the stage height
+  double aspect,                           // sprite width ÷ height
+  BalanceKind kind, bool huge,
+});
+/// The same figures with new x, y and height. [picture] is the picture's rectangle on the stage (0..1).
+List<BalanceFigure> balanceFigures(List<BalanceFigure> figures, ({double l, double t, double r, double b}) picture);
+abstract final class BalanceTuning { /* the numbers below, in one place */ }
+```
+
+The rule (heights as shares of the stage height; the lights round's numbers):
+1. Actors only decide. Middle height = the cast's median, clamped to 0.20..0.46.
+2. New height = middle × (drawn ÷ the drawn median)^0.6, clamped to 0.14..0.46 (`huge`: up to 0.80).
+3. The widest row (foot lines within 0.10) takes at most 78 % of the picture's width, and all actors' boxes
+   together at most 32 % of the picture's area; otherwise all shrink by one factor, not under 0.12.
+4. Props change by the cast's mean factor, are never enlarged and never under 0.06. Scenery is untouched.
+5. Everything inside the picture: 2 % margin, 5 % headroom; neighbours in a row overlap by at most 15 % of the
+   narrower one (pushed apart, kept inside).
+
+| Sample set | Heights today (% of the stage) | Balanced |
+| --- | --- | --- |
+| elephant | 70, 38, 26, 20 | 46, 25, 17, 13 |
+| robots | 69, 57, 55, 52, 24 | 46, 46, 46, 44, 28 |
+| kitchen | 45, 14, 15, 11, 4 | 36, 18, 15, 11, 4 |
+| tanks | 43, 24, 18, 9, 8, 7 | 32, 23, 19, 12, 12, 12 |
+| knights | 42, 55, 47, 35 | 37, 39, 39, 33 |
+
+Who calls it:
+- `stories/stage_sets/domain/stage_set_from_pictures_use_case.dart` after `originalPlaces` (`drawings` keeps
+  `originalPlace`: where a figure was drawn is the drawing's fact; how big it stands on a stage is the stage set's);
+- the drafts from the AI scan (`stage_set_drafts.dart`);
+- `stories/stage_sets/presentation/stage_set_editor_screen.dart`: the button (in the screen's tool row; a snackbar
+  with "Undo"); the screen file is at 1,090 lines, so the button, its state and the mapping to `BalanceFigure` come
+  as `presentation/balance_button.dart`;
+- `tool/sample_stories/` rebuilds the sample sets and stories; `assets/samples/manifest.json` goes to pack 3.
+
+A placed figure's kind for the rule: `actor` when its role acts or speaks, `prop` when it is movable, `scenery` when
+fixed; `huge` from the figure's size class (`startSizeOf`, as `start_size.dart` reads it). A scale outside
+`PlacedFigure.scaleRange` after balancing is clamped to the range (and the rule's result re-checked for the margins).
+
+On the stage (`theater/stage/presentation/figure_component.dart`, where size steps apply): the figure's height after
+a size step or a grow or shrink effect is clamped to 0.10..1.00 of the stage height (`effects/domain/effect_rules.dart`
+holds the two numbers).
+
+```mermaid
+flowchart LR
+  pictures["makeStageSetFromImages, scan drafts (changed)"] --> rule["balanceFigures (new, stories/stage_sets/domain)"]
+  button["Stage set editor: Balance sizes (new)"] --> rule
+  tool["tool/sample_stories (changed): rebuild, pack 3"] --> rule
+  rule --> sets[("stage sets: placement values")]
+  sets --> show["a show plays the stored placements (unchanged)"]
+  steps["size steps, grow, shrink"] --> clamp["the stage's limit 0.10..1.00 (new)"]
+```
+
+## Decisions
+| Decision | Choice | Why / alternative rejected | Source |
+| --- | --- | --- | --- |
+| 1. When | At making and on the button, never in a show | The owner's answer; a show that resizes would move what the family placed | owner Q6 |
+| 2. Where the rule lives | `stories/stage_sets/domain` | Stage sets own placements (ADR-0015); `drawings` keeps the drawn place | isaqb |
+| 3. Existing stage sets and stories | Untouched; the button is the way | No silent change of the family's work; no migration | owner ("a Balance button") |
+| 4. The sample pack | Rebuilt once, pack 3; installed samples update as a new pack does today | The owner: "rebalance the sample pack once" | owner Q6 |
+| 5. Formats | None changes: scales and places are values of the stage set format and the story format as they are | Hard rule: a bump only for a format change | repo |
+| 6. Size steps | Limited at play time on the stage | The inventory's 3.15 came from a size step; the script stays as written (ADR-0026) | lights round section 6 |
+| 7. The button and "Themes & design" | Built with the editor's existing controls; plan 12 of "Themes & design" (stories and editor screens) restyles it with the rest | That batch runs after this one | batch order |
+
+## Tasks
+### T1 — The rule
+- `balance_figures.dart` with `BalanceTuning`; export in the part's entries as needed.
+- Check: `flutter test test/features/stories/stage_sets/balance_figures_test.dart` (new; Acceptance's cases).
+
+### T2 — Making a stage set
+- The use case and the drafts call the rule (the picture's rectangle from the drawing's size, as `originalPlace`
+  computes its fit).
+- Check: `flutter test test/features/stories/stage_sets`; `integration_test/stage_sets_from_image_test.dart`.
+
+### T3 — The editor's button
+- `balance_button.dart`, the editor's wiring, ARB strings (German and English), the undo.
+- Check: widget tests of Acceptance (`test/features/stories/stage_sets/`), `flutter analyze`.
+
+### T4 — The stage's limit on size steps
+- `effect_rules.dart`, `figure_component.dart`.
+- Check: `test/features/theater/stage/theater_game_test.dart` (a size step past the limit), `effect_player_test.dart`.
+
+### T5 — The sample pack, docs, delivery
+- Rebuild with `tool/sample_stories` (its test `sample_stories_test.dart` and the pack's manifest hashes); the
+  inventory test; `scripts/` checks that read the manifest.
+- Docs: `docs/modules/stories.md` (the rule, the button), `docs/modules/theater.md` (the limit),
+  `docs/modules/drawings.md` (a line: `originalPlace` is the drawn place only), the glossary ("Balance sizes"),
+  `TASKS.md`, `docs/log.md`.
+- Batch pipeline; next branch `feat/writer-lights`.
+
+## Verification
+All gates of CLAUDE.md "Build & test"; the three integration tests of Acceptance on Android phone and tablet in CI.
+Deferred: the owner's look at the nine sample stories on a phone and a tablet, and at "Balance sizes" on a stage set
+of his own.
+
+## Authority
+Repository edits in `lib/features/stories/stage_sets/**`, `lib/features/theater/**`, `lib/core/l10n/*.arb`,
+`assets/samples/**`, `tool/sample_stories/**`, `test/**`, `integration_test/**`, `docs/**`, `TASKS.md`. No format
+change, no dependency, no paid request. VCS writes as the batch pipeline describes. Blocking questions: none.
+
+## Review
+Revision 1: self-review and an `isaqb-software-architect` check in planning mode (2026-12-25: the rule is the stage
+sets' domain rule; `drawings` keeps the drawn place; no new dependency). Submitted for the owner's approval with the
+batch.
