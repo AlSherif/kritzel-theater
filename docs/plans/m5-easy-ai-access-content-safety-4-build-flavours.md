@@ -196,3 +196,18 @@ This revision: the F-Droid texts' plan is plan 8; the numbering. No change of sc
   passed; on an Android emulator (agent AVD `kt_langcheck_phone`, arm64, cold boot, animations off) the suite entry
   built with `--flavor play` and `SHARD=1/12` ran 3 files on it, all passed (ai_scan, manual_adjustment,
   segmentation); the F-Droid debug APK installed and started to the home screen with no crash.
+- T4 done: architecture §2 and §8 ("Builds", native code in `src/play/`), the module pages' wiring mentions
+  (`runKritzelTheater`), CLAUDE.md "Build & test" and "Platform tests", README, `fdroid/README.md` (with what stays
+  open before a submission: ONNX Runtime's prebuilt libraries, the assets fetched at build time), `TASKS.md` (line
+  ticked; the release-APK follow-up says it is not part of this plan: its CI builds debug APKs), `docs/log.md`;
+  docs validator conformant (3 old warnings).
+- Code review (`/code-review` medium on the branch, 1 finding, fixed): `dev_build.py run` without `-d` (or with an
+  iOS device it couldn't look up) always added `--flavor play`, which fails on iOS; it now asks `flutter devices` for
+  the platform of `-d` or of every connected mobile device, adds the flavour for Android, none for iOS, and none with
+  a note when it can't tell.
+- Gates on the branch: format, analyze, boundaries (and self-test), SPDX, licences, build_runner (no change) passed;
+  `flutter test`: 4,436 passed, 28 skipped, 1 failed: `test/core/parent_gate_test.dart` "every key fits whole, nothing
+  to scroll (small phone landscape, de)" fails by chance (2 of 3 runs of the file alone): the gate's random maths
+  question (plan audience-setting) sometimes needs 11 px of scrolling in German on a small phone in landscape; not
+  touched by this plan (lib/core), reported for a follow-up. Intent: push `feat/build-flavours` and open the PR (not
+  merged by this session).
