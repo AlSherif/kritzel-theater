@@ -268,3 +268,17 @@ This revision: the target countries (UK, DE, AT, CH, IE; German for DE, AT, CH, 
   open outside the app through `url_launcher` (already a dependency; opening a page sends nothing) behind
   `openExternalProvider` for tests; the app version is not shown (no package-info dependency). `flutter test test/app`
   162 passed, analyze clean.
+- T4 done: `fastlane/metadata/android/{de-DE,en-US}/` (title, short and full description, `changelogs/1.txt`) and
+  `fastlane/metadata/ios/{de-DE,en-US}/` (name, subtitle, description, keywords, the three URLs, release notes), for
+  parents with a section per audience (plan 2's labels and rules) and the beta's invite codes; `scripts/check_store_texts.py`
+  (limits as characters, both locales, the URLs are existing `kritzeltheater.app` pages of the right language, the
+  "for kids" / "für Kinder" / "Kinder-App" check; `--self-test`); `docs/legal/` (index, store privacy answers,
+  record of processing, Children's Code, DSA trader details; `type: Legal`, "drafted without legal review"). The
+  consent texts reviewed: `aiConsentWhat` now names the cut-out figure, ideas and story lines (the slots plans 1–7
+  send), `kritzelAiConsentWho` what the key service gets, `kritzelAiConsentCost` "nothing more" (a subscription may be
+  paid later), `kritzelAiInviteHint` says the beta needs a code (the starter is off), and a new line `aiConsentPolicy`
+  points to the policy. Decisions: no new consent version (the texts now describe flows that already existed, Kritzel
+  AI has reached no user yet, and the own key's meaning is unchanged); `release_notes.txt` and the Android changelog
+  added (the beta's first build); the Play "Ephemeral" answer for pictures and text, Apple's "collected" answered yes
+  (conservative, reasons on the page); a store phone number is required even if the Impressum omits it (owner step).
+  `check_store_texts.py` 0 problems; OKF validator conformant.

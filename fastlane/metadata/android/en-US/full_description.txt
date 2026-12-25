@@ -1,0 +1,29 @@
+Kritzel-Theater turns your family's drawings into a little paper puppet theater. Parents make it with their children and watch the show together.
+
+HOW IT WORKS
+• Photograph a drawing: the app finds the sheet, straightens it and cuts out the figures on the device.
+• Make up a story: write your own lines, speak them, or let the AI suggest a short story for your figures.
+• Curtain up: the figures play on the stage, with voices, captions, light, weather and scene changes.
+
+WHO THE STORIES ARE FOR
+A grown-up chooses in the settings whom the AI writes for. The rules on personal data and real people apply to every choice.
+• Young children (the default): gentle stories in simple words, a little suspense as in a fairy tale, nothing frightening. The app checks the words before sending and in the answer.
+• Older children and teens: suspense, danger and conflict are allowed and not watered down; nothing gory, nothing sexual, no slurs. The word check stays on.
+• Grown-ups: free in tone and theme, within the AI provider's rules, not softened and without the word check.
+• Extra rules, such as "No spiders, please.", add to any choice. They can't switch off a fixed rule.
+
+YOUR PICTURES STAY WITH YOU
+• Drawings, figures, stories and recordings stay on the device. No account, no advertising, no analytics.
+• Something goes to the AI only when you start an AI feature and a grown-up has agreed: the photo's paper area without camera data such as the place, and the text it needs. Only AI providers that neither store nor train on it.
+• Settings, the AI and costs are behind a parent gate.
+
+TWO WAYS TO THE AI
+• Kritzel AI (versions from the App Store and Google Play): no account, with a monthly allowance shown as stories in the AI settings. In the beta in Germany, Kritzel AI comes with an invite code.
+• Your own OpenRouter account: connect your key and pay OpenRouter directly. The F-Droid version uses only this way.
+Cutting out, your own stories, the voices and the stage also work without any AI and without the internet.
+
+FREE SOFTWARE
+Kritzel-Theater is free software under the AGPL-3.0. Its source code is on GitHub.
+
+Privacy: https://kritzeltheater.app/en/privacy.html
+Help and contact: https://kritzeltheater.app/en/support.html
