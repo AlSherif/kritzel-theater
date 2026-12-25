@@ -67,6 +67,11 @@ Future<bool> confirmByParent(BuildContext context,
 }
 
 /// The parent gate's dialog ([confirmByParent]); public for tests, which read its question.
+///
+/// As it opens with a short action and no detail, every question fits without scrolling on phones
+/// and tablets, portrait and landscape, in German and English, with every key at least 48 px
+/// (`test/core/parent_gate_test.dart` checks all 49). A long [detail] or the note after a wrong
+/// answer can still need a little scrolling on a short screen; the content scrolls then.
 class ParentGateDialog extends StatefulWidget {
   const ParentGateDialog(
       {super.key, required this.action, this.detail, this.random});
@@ -152,6 +157,29 @@ class ParentGateDialogState extends State<ParentGateDialog> {
       _Note.wrong => l10n.parentGateWrong,
       _Note.newQuestion => l10n.parentGateNewQuestion,
     };
+    final cancel = TextButton(
+      key: const ValueKey('parentGateCancel'),
+      onPressed: () => Navigator.of(context).pop(false),
+      child: Text(l10n.cancel),
+    );
+    final answer = Semantics(
+      label: l10n.parentGateAnswerLabel,
+      value: _typed,
+      liveRegion: true,
+      excludeSemantics: true,
+      child: Container(
+        key: const ValueKey('parentGateAnswer'),
+        constraints: BoxConstraints(minWidth: 120, minHeight: short ? 48 : 56),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          border: Border.all(color: theme.colorScheme.outline, width: 2),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Text(_typed.isEmpty ? '?' : _typed,
+            style: theme.textTheme.headlineMedium?.copyWith(
+                color: _typed.isEmpty ? theme.colorScheme.outline : null)),
+      ),
+    );
     final texts = [
       Text(widget.action, style: theme.textTheme.titleMedium),
       if (widget.detail case final detail?) ...[
@@ -168,25 +196,17 @@ class ParentGateDialogState extends State<ParentGateDialog> {
           textAlign: TextAlign.center,
           style: theme.textTheme.titleLarge),
       SizedBox(height: gap),
-      Semantics(
-        label: l10n.parentGateAnswerLabel,
-        value: _typed,
-        liveRegion: true,
-        excludeSemantics: true,
-        child: Container(
-          key: const ValueKey('parentGateAnswer'),
-          constraints:
-              BoxConstraints(minWidth: 120, minHeight: short ? 48 : 56),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            border: Border.all(color: theme.colorScheme.outline, width: 2),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Text(_typed.isEmpty ? '?' : _typed,
-              style: theme.textTheme.headlineMedium?.copyWith(
-                  color: _typed.isEmpty ? theme.colorScheme.outline : null)),
-        ),
-      ),
+      // A short screen: Cancel beside the answer, not in a row of its own, so that a
+      // question wrapped to two lines (German, "Wie viel ist sieben mal sieben?") still fits
+      // a small phone in landscape without scrolling.
+      if (short)
+        Row(children: [
+          cancel,
+          const SizedBox(width: 8),
+          Expanded(child: Center(child: answer)),
+        ])
+      else
+        answer,
       if (note != null) ...[
         const SizedBox(height: 8),
         Text(note,
@@ -204,14 +224,9 @@ class ParentGateDialogState extends State<ParentGateDialog> {
       onDelete: _delete,
       onConfirm: _confirm,
     );
-    final cancel = TextButton(
-      key: const ValueKey('parentGateCancel'),
-      onPressed: () => Navigator.of(context).pop(false),
-      child: Text(l10n.cancel),
-    );
     return AlertDialog(
       key: const ValueKey('parentGate'),
-      // A short screen: less margin, and Cancel under the texts instead of its own row.
+      // A short screen: less margin, and Cancel beside the answer instead of its own row.
       insetPadding: short
           ? const EdgeInsets.symmetric(horizontal: 24, vertical: 12)
           : null,
@@ -222,11 +237,8 @@ class ParentGateDialogState extends State<ParentGateDialog> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Flexible(
-                    child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      ...texts,
-                      const SizedBox(height: 4),
-                      Align(alignment: Alignment.centerLeft, child: cancel),
-                    ]),
+                    child:
+                        Column(mainAxisSize: MainAxisSize.min, children: texts),
                   ),
                   const SizedBox(width: 20),
                   pad,
