@@ -315,3 +315,8 @@ This revision: the presentation ("about 150 stories a month") and the Play Billi
   adjusted); a prepared copy now exits 0. iPhone 18 Pro suite locally: 37/37 passed, all on the first attempt.
 - Intent: push the fix.
 - Pushed `f9c34eae`; runs on it: CI 51833592985, Platform 51833592958, CLA 51833591679 (passed).
+- iPad Pro 13-inch (M5) suite locally: 35/37 passed; `shadows_test` ("clear day: not within 1:30") and
+  `effects_round_2_test` ("dark room: not within 1:30") failed, also when rerun alone; pre-existing: the nightly
+  run on main at 4625121 fails with the same two messages on the iPad (issue #68). PR body updated with the results
+  and links to `f9c34eae`. Handed back to the coordinator with CI running (not merged); this notes commit stays local
+  (no notes-only push).
