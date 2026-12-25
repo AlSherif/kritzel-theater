@@ -90,6 +90,10 @@ class AiConsentDialog extends StatelessWidget {
                 managed ? l10n.kritzelAiConsentCost : l10n.aiConsentCost),
             point(Icons.undo, l10n.aiConsentWithdrawTitle,
                 l10n.aiConsentWithdraw),
+            const SizedBox(height: 8),
+            Text(l10n.aiConsentPolicy,
+                key: const ValueKey('aiConsentPolicy'),
+                style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: 24),
             Align(
               alignment: AlignmentDirectional.centerEnd,
