@@ -1,6 +1,6 @@
 {
  "format": "kritzel-theater.story",
- "version": 5,
+ "version": 6,
  "story": {
   "id": "sample-story-boats-en",
   "title": "Quack-Zoom Race",
@@ -176,7 +176,9 @@
          "x": 0.45,
          "y": 0.9
         },
-        "durationMs": 2000
+        "durationMs": 2000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "move",
@@ -185,7 +187,9 @@
          "x": 0.7,
          "y": 0.8
         },
-        "durationMs": 2000
+        "durationMs": 2000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "bounce",
@@ -297,14 +301,16 @@
       "timeline": [
        {
         "type": "stageEffect",
-        "kind": "wind",
+        "effect": "weather:wind",
         "target": null,
-        "intensity": 0.6,
+        "strength": 0.6,
         "colour": null,
         "at": null,
         "direction": null,
         "durationMs": null,
-        "variant": null
+        "variant": null,
+        "source": null,
+        "settings": {}
        },
        {
         "type": "say",
@@ -322,7 +328,9 @@
          "x": 0.85,
          "y": 0.6
         },
-        "durationMs": 1000
+        "durationMs": 1000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "wiggle",
@@ -349,7 +357,8 @@
        },
        {
         "type": "stageEffectEnd",
-        "kind": "wind"
+        "effect": "weather:wind",
+        "category": null
        }
       ],
       "stageWish": null,
@@ -468,7 +477,9 @@
          "x": 0.55,
          "y": 0.88
         },
-        "durationMs": 3000
+        "durationMs": 3000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "say",
@@ -495,7 +506,9 @@
          "x": 0.65,
          "y": 0.9
         },
-        "durationMs": 2000
+        "durationMs": 2000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "wiggle",
@@ -595,7 +608,9 @@
          "x": 0.88,
          "y": 0.88
         },
-        "durationMs": 3000
+        "durationMs": 3000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "say",

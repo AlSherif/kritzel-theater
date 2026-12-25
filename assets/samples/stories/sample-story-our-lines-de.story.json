@@ -1,6 +1,6 @@
 {
  "format": "kritzel-theater.story",
- "version": 5,
+ "version": 6,
  "story": {
   "id": "sample-story-our-lines-de",
   "title": "Die langweilige Steinsuche",
@@ -131,10 +131,11 @@
        {
         "type": "figureEffect",
         "role": "krake",
-        "kind": "shake",
+        "effect": "figure:shake",
         "strength": 0.6,
         "direction": null,
-        "durationMs": 800
+        "durationMs": 800,
+        "settings": {}
        }
       ],
       "stageWish": null,
@@ -207,7 +208,9 @@
          "x": 0.42,
          "y": 0.92
         },
-        "durationMs": 2000
+        "durationMs": 2000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "move",
@@ -216,7 +219,9 @@
          "x": 0.62,
          "y": 0.96
         },
-        "durationMs": 2000
+        "durationMs": 2000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "say",
@@ -311,14 +316,16 @@
        },
        {
         "type": "stageEffect",
-        "kind": "sparkle",
+        "effect": "magic:sparkle",
         "target": null,
-        "intensity": 0.6,
+        "strength": 0.6,
         "colour": null,
         "at": null,
         "direction": null,
         "durationMs": null,
-        "variant": null
+        "variant": null,
+        "source": null,
+        "settings": {}
        },
        {
         "type": "move",
@@ -327,7 +334,9 @@
          "x": 0.78,
          "y": 0.92
         },
-        "durationMs": 2000
+        "durationMs": 2000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "say",
@@ -358,10 +367,11 @@
        {
         "type": "figureEffect",
         "role": "krake",
-        "kind": "rest",
+        "effect": "figure:rest",
         "strength": 0.6,
         "direction": null,
-        "durationMs": 400
+        "durationMs": 400,
+        "settings": {}
        }
       ],
       "stageWish": "Ein kleiner grauer Stein liegt neben der Sandburg.",

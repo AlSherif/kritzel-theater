@@ -159,7 +159,7 @@
        "food",
        "cake"
       ],
-      "light": [
+      "lightsource": [
        "candle"
       ],
       "mood": [
@@ -311,7 +311,7 @@
        "furniture",
        "lamp"
       ],
-      "light": [
+      "lightsource": [
        "lamp"
       ],
       "mood": [
@@ -354,7 +354,7 @@
        "building",
        "window"
       ],
-      "light": [
+      "lightsource": [
        "window"
       ],
       "mood": [
@@ -397,7 +397,7 @@
       "kind": [
        "moon"
       ],
-      "light": [
+      "lightsource": [
        "moon"
       ],
       "mood": [
@@ -790,6 +790,24 @@
     "sample-kitchen-1",
     "sample-kitchen-12",
     "sample-kitchen-2",
+    "sample-kitchen-9"
+   ]
+  },
+  {
+   "id": "sample-kitchen-plate",
+   "removed": [
+    "sample-kitchen-0",
+    "sample-kitchen-1",
+    "sample-kitchen-10",
+    "sample-kitchen-11",
+    "sample-kitchen-12",
+    "sample-kitchen-2",
+    "sample-kitchen-3",
+    "sample-kitchen-4",
+    "sample-kitchen-5",
+    "sample-kitchen-6",
+    "sample-kitchen-7",
+    "sample-kitchen-8",
     "sample-kitchen-9"
    ]
   }

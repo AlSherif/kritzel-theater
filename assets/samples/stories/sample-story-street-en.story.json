@@ -1,6 +1,6 @@
 {
  "format": "kritzel-theater.story",
- "version": 5,
+ "version": 6,
  "story": {
   "id": "sample-story-street-en",
   "title": "Wait for Us, Yellow Bus!",
@@ -147,7 +147,9 @@
          "x": 0.78,
          "y": 1.0
         },
-        "durationMs": 2000
+        "durationMs": 2000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "move",
@@ -156,7 +158,9 @@
          "x": 0.92,
          "y": 0.9
         },
-        "durationMs": 2000
+        "durationMs": 2000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "say",
@@ -282,7 +286,9 @@
          "x": 0.5,
          "y": 1.0
         },
-        "durationMs": 2000
+        "durationMs": 2000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "say",
@@ -421,7 +427,9 @@
          "x": 0.7,
          "y": 0.9
         },
-        "durationMs": 1000
+        "durationMs": 1000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "together",
@@ -433,7 +441,9 @@
            "x": 0.62,
            "y": 1.0
           },
-          "durationMs": 2000
+          "durationMs": 2000,
+          "arc": 0.0,
+          "roll": false
          },
          {
           "type": "move",
@@ -442,7 +452,9 @@
            "x": 0.68,
            "y": 1.0
           },
-          "durationMs": 2000
+          "durationMs": 2000,
+          "arc": 0.0,
+          "roll": false
          }
         ]
        },

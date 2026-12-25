@@ -9,8 +9,9 @@
 //   KRITZEL_SAMPLES=1 KRITZEL_EVAL_OPENROUTER_KEY="$(cat <key file>)" \
 //     flutter test tool/sample_stories/sample_stories_test.dart
 //
-// Optional: KRITZEL_SAMPLES_ANSWERS (the kept answers, default
-// ../kritzel-theater-evaldata/samples: outside the repository, every raw response under raw/),
+// Optional: KRITZEL_SAMPLES_ANSWERS (the kept answers of pack 2, default
+// ../kritzel-theater-evaldata/samples-2: outside the repository, every raw response under raw/;
+// never `samples`, pack 1's answers on the real drawings),
 // KRITZEL_SAMPLES_OUT (default assets/samples), KRITZEL_SAMPLES_BUDGET_USD (default 0.40),
 // KRITZEL_SAMPLES_SPENT (spent in earlier runs), KRITZEL_SAMPLES_MODEL (default the app's story
 // model, meta/muse-ember-1.1 at low effort), KRITZEL_SAMPLES_ONLY (comma-separated story ids
@@ -40,7 +41,7 @@ void main() {
   test('the sample pack', () async {
     HttpOverrides.global = null; // real network for this run only
     final answers = Directory(env['KRITZEL_SAMPLES_ANSWERS'] ??
-        '../kritzel-theater-evaldata/samples');
+        '../kritzel-theater-evaldata/samples-2');
     final out = Directory(env['KRITZEL_SAMPLES_OUT'] ?? 'assets/samples');
     final temp = await Directory.systemTemp.createTemp('sample_pack');
     final libs = await SampleLibraries.open(temp);

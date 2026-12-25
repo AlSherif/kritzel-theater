@@ -38,10 +38,10 @@ import 'package:opencv_dart/opencv_dart.dart' as cv;
 
 /// Checks what [OpenCvActorRemover] reads (the drawing decodes; every mask decodes, has its
 /// box's size and lies inside the drawing: [actorMask] throws otherwise) and returns the drawing
-/// unchanged, counting the plates asked for. Painting the holes out (the exemplar fill) took
-/// 6-19 s per drawing, ~78 of the install's ~79 s, and pushed this test past its timeout on
-/// CI; none of its checks look at the painted pixels, which `actor_free_test.dart` and
-/// `sample_install_test.dart` cover.
+/// unchanged, counting the plates asked for. The pack brings every drawing's automatic plate,
+/// so the install asks for none: painting them out (the exemplar fill) took 6-19 s per drawing,
+/// ~78 of the install's ~79 s on a Mac, and minutes at a device's first start; the painted
+/// pixels are covered by `actor_free_test.dart` and `sample_install_test.dart`.
 final class _CheckingRemover implements ActorRemover {
   final drawings = <int>[];
 
@@ -163,7 +163,7 @@ void main() {
 
       final all = await drawings.figures(withPlates: true);
       final figures = {for (final f in all) f.id.value};
-      // Every drawing has its automatic plate: brought by the pack or painted at install.
+      // Every drawing has its automatic plate, brought by the pack: none is painted at install.
       for (final id in manifest.drawings) {
         expect(
             all.where((f) =>
@@ -171,7 +171,7 @@ void main() {
             hasLength(1),
             reason: id);
       }
-      expect(remover.drawings, isNotEmpty);
+      expect(remover.drawings, isEmpty);
       final screens = {
         for (final set in await stageSets.stageSets())
           for (final screen in set.screens) screenRefOf(set.id, screen.id).id,

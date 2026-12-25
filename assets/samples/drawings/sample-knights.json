@@ -292,7 +292,7 @@
        "nature",
        "sun"
       ],
-      "light": [
+      "lightsource": [
        "sun"
       ],
       "mood": [
@@ -422,6 +422,17 @@
     "sample-knights-1",
     "sample-knights-2",
     "sample-knights-3",
+    "sample-knights-5"
+   ]
+  },
+  {
+   "id": "sample-knights-plate",
+   "removed": [
+    "sample-knights-0",
+    "sample-knights-1",
+    "sample-knights-2",
+    "sample-knights-3",
+    "sample-knights-4",
     "sample-knights-5"
    ]
   }

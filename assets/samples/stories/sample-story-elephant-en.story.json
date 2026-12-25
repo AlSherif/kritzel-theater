@@ -1,6 +1,6 @@
 {
  "format": "kritzel-theater.story",
- "version": 5,
+ "version": 6,
  "story": {
   "id": "sample-story-elephant-en",
   "title": "The Windy Balloon Mystery",
@@ -143,14 +143,16 @@
        },
        {
         "type": "stageEffect",
-        "kind": "wind",
+        "effect": "weather:wind",
         "target": null,
-        "intensity": 0.6,
+        "strength": 0.6,
         "colour": null,
         "at": null,
         "direction": null,
         "durationMs": null,
-        "variant": null
+        "variant": null,
+        "source": null,
+        "settings": {}
        },
        {
         "type": "say",
@@ -168,7 +170,9 @@
          "x": 0.58,
          "y": 0.28
         },
-        "durationMs": 2000
+        "durationMs": 2000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "exit",
@@ -183,7 +187,9 @@
          "x": 0.8,
          "y": 0.16
         },
-        "durationMs": 2000
+        "durationMs": 2000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "wiggle",
@@ -258,14 +264,16 @@
        },
        {
         "type": "stageEffect",
-        "kind": "wind",
+        "effect": "weather:wind",
         "target": null,
-        "intensity": 0.6,
+        "strength": 0.6,
         "colour": null,
         "at": null,
         "direction": null,
         "durationMs": null,
-        "variant": null
+        "variant": null,
+        "source": null,
+        "settings": {}
        },
        {
         "type": "enter",
@@ -276,7 +284,8 @@
         },
         "from": "down",
         "scale": 1.1896419881821345,
-        "durationMs": 2000
+        "durationMs": 2000,
+        "peek": false
        },
        {
         "type": "move",
@@ -285,7 +294,9 @@
          "x": 0.42,
          "y": 0.9
         },
-        "durationMs": 2000
+        "durationMs": 2000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "bounce",
@@ -372,14 +383,16 @@
       "timeline": [
        {
         "type": "stageEffect",
-        "kind": "wind",
+        "effect": "weather:wind",
         "target": null,
-        "intensity": 0.6,
+        "strength": 0.6,
         "colour": null,
         "at": null,
         "direction": null,
         "durationMs": null,
-        "variant": null
+        "variant": null,
+        "source": null,
+        "settings": {}
        },
        {
         "type": "say",
@@ -398,7 +411,8 @@
         },
         "from": "up",
         "scale": 0.5630865484880084,
-        "durationMs": 2000
+        "durationMs": 2000,
+        "peek": false
        },
        {
         "type": "enter",
@@ -409,11 +423,13 @@
         },
         "from": "up",
         "scale": 0.32756343413277716,
-        "durationMs": 2000
+        "durationMs": 2000,
+        "peek": false
        },
        {
         "type": "stageEffectEnd",
-        "kind": "wind"
+        "effect": "weather:wind",
+        "category": null
        },
        {
         "type": "bounce",

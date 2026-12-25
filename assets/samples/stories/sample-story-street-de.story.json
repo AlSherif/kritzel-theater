@@ -1,6 +1,6 @@
 {
  "format": "kritzel-theater.story",
- "version": 5,
+ "version": 6,
  "story": {
   "id": "sample-story-street-de",
   "title": "Der gelbe Bus wartet nicht",
@@ -157,7 +157,9 @@
          "x": 0.78,
          "y": 0.9
         },
-        "durationMs": 3000
+        "durationMs": 3000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "say",
@@ -279,15 +281,18 @@
          "x": 0.62,
          "y": 1.0
         },
-        "durationMs": 3000
+        "durationMs": 3000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "figureEffect",
         "role": "radkind",
-        "kind": "wobble",
+        "effect": "figure:wobble",
         "strength": 0.6,
         "direction": null,
-        "durationMs": 1300
+        "durationMs": 1300,
+        "settings": {}
        },
        {
         "type": "say",
@@ -300,10 +305,11 @@
        {
         "type": "figureEffect",
         "role": "auto",
-        "kind": "shake",
+        "effect": "figure:shake",
         "strength": 0.6,
         "direction": null,
-        "durationMs": 800
+        "durationMs": 800,
+        "settings": {}
        },
        {
         "type": "say",
@@ -414,7 +420,9 @@
          "x": 0.58,
          "y": 0.9
         },
-        "durationMs": 2000
+        "durationMs": 2000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "say",
@@ -432,7 +440,9 @@
          "x": 0.6,
          "y": 1.0
         },
-        "durationMs": 2000
+        "durationMs": 2000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "move",
@@ -441,7 +451,9 @@
          "x": 0.66,
          "y": 1.0
         },
-        "durationMs": 2000
+        "durationMs": 2000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "say",
@@ -485,7 +497,9 @@
          "x": 0.9,
          "y": 0.9
         },
-        "durationMs": 3000
+        "durationMs": 3000,
+        "arc": 0.0,
+        "roll": false
        }
       ],
       "stageWish": null,

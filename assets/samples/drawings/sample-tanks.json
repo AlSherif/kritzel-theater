@@ -325,7 +325,7 @@
       "kind": [
        "lamp"
       ],
-      "light": [
+      "lightsource": [
        "lamp"
       ],
       "mood": [
@@ -654,6 +654,21 @@
     "sample-tanks-3",
     "sample-tanks-7",
     "sample-tanks-8"
+   ]
+  },
+  {
+   "id": "sample-tanks-plate",
+   "removed": [
+    "sample-tanks-0",
+    "sample-tanks-1",
+    "sample-tanks-2",
+    "sample-tanks-3",
+    "sample-tanks-4",
+    "sample-tanks-5",
+    "sample-tanks-6",
+    "sample-tanks-7",
+    "sample-tanks-8",
+    "sample-tanks-9"
    ]
   }
  ]

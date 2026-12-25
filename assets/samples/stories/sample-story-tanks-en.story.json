@@ -1,6 +1,6 @@
 {
  "format": "kritzel-theater.story",
- "version": 5,
+ "version": 6,
  "story": {
   "id": "sample-story-tanks-en",
   "title": "The Crab Who Climbed Out",
@@ -181,14 +181,16 @@
        },
        {
         "type": "stageEffect",
-        "kind": "night",
+        "effect": "transition:day-to-night",
         "target": null,
-        "intensity": 0.6,
+        "strength": 0.6,
         "colour": null,
         "at": null,
         "direction": null,
         "durationMs": null,
-        "variant": null
+        "variant": null,
+        "source": null,
+        "settings": {}
        },
        {
         "type": "wait",
@@ -209,7 +211,9 @@
          "x": 0.7,
          "y": 0.84
         },
-        "durationMs": 2000
+        "durationMs": 2000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "wiggle",
@@ -335,7 +339,9 @@
          "x": 0.55,
          "y": 0.88
         },
-        "durationMs": 2000
+        "durationMs": 2000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "say",
@@ -352,7 +358,9 @@
          "x": 0.9,
          "y": 0.94
         },
-        "durationMs": 2000
+        "durationMs": 2000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "say",
@@ -369,7 +377,9 @@
          "x": 0.84,
          "y": 0.82
         },
-        "durationMs": 2000
+        "durationMs": 2000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "wiggle",
@@ -495,7 +505,9 @@
          "x": 0.72,
          "y": 0.9
         },
-        "durationMs": 2000
+        "durationMs": 2000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "say",
@@ -515,7 +527,9 @@
            "x": 0.55,
            "y": 0.95
           },
-          "durationMs": 3000
+          "durationMs": 3000,
+          "arc": 0.0,
+          "roll": false
          },
          {
           "type": "move",
@@ -524,7 +538,9 @@
            "x": 0.3,
            "y": 0.92
           },
-          "durationMs": 3000
+          "durationMs": 3000,
+          "arc": 0.0,
+          "roll": false
          },
          {
           "type": "move",
@@ -533,20 +549,24 @@
            "x": 0.66,
            "y": 0.72
           },
-          "durationMs": 3000
+          "durationMs": 3000,
+          "arc": 0.0,
+          "roll": false
          }
         ]
        },
        {
         "type": "stageEffect",
-        "kind": "day",
+        "effect": "transition:night-to-day",
         "target": null,
-        "intensity": 0.6,
+        "strength": 0.6,
         "colour": null,
         "at": null,
         "direction": null,
         "durationMs": null,
-        "variant": null
+        "variant": null,
+        "source": null,
+        "settings": {}
        },
        {
         "type": "bounce",

@@ -249,7 +249,7 @@
        "vehicle",
        "rocket"
       ],
-      "light": [
+      "lightsource": [
        "fire"
       ],
       "mood": [
@@ -294,7 +294,7 @@
        "planet",
        "space object"
       ],
-      "light": [
+      "lightsource": [
        "other_light"
       ],
       "mood": [
@@ -340,7 +340,7 @@
        "object",
        "star"
       ],
-      "light": [
+      "lightsource": [
        "star"
       ],
       "mood": [
@@ -385,7 +385,7 @@
        "object",
        "star"
       ],
-      "light": [
+      "lightsource": [
        "star"
       ],
       "mood": [
@@ -430,7 +430,7 @@
        "object",
        "star"
       ],
-      "light": [
+      "lightsource": [
        "star"
       ],
       "mood": [
@@ -669,6 +669,21 @@
     "sample-robots-2",
     "sample-robots-3",
     "sample-robots-4",
+    "sample-robots-9"
+   ]
+  },
+  {
+   "id": "sample-robots-plate",
+   "removed": [
+    "sample-robots-0",
+    "sample-robots-1",
+    "sample-robots-2",
+    "sample-robots-3",
+    "sample-robots-4",
+    "sample-robots-5",
+    "sample-robots-6",
+    "sample-robots-7",
+    "sample-robots-8",
     "sample-robots-9"
    ]
   }

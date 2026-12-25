@@ -333,7 +333,7 @@
        "building",
        "lighthouse"
       ],
-      "light": [
+      "lightsource": [
        "lamp"
       ],
       "mood": [
@@ -381,7 +381,7 @@
        "nature",
        "sun"
       ],
-      "light": [
+      "lightsource": [
        "sun"
       ],
       "mood": [
@@ -709,6 +709,21 @@
     "sample-boats-3",
     "sample-boats-4",
     "sample-boats-5",
+    "sample-boats-9"
+   ]
+  },
+  {
+   "id": "sample-boats-plate",
+   "removed": [
+    "sample-boats-0",
+    "sample-boats-1",
+    "sample-boats-10",
+    "sample-boats-2",
+    "sample-boats-3",
+    "sample-boats-4",
+    "sample-boats-5",
+    "sample-boats-7",
+    "sample-boats-8",
     "sample-boats-9"
    ]
   }

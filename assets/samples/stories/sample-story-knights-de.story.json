@@ -1,6 +1,6 @@
 {
  "format": "kritzel-theater.story",
- "version": 5,
+ "version": 6,
  "story": {
   "id": "sample-story-knights-de",
   "title": "Die Ritter und der Drache",
@@ -437,7 +437,9 @@
          "x": 0.34,
          "y": 0.83
         },
-        "durationMs": 2000
+        "durationMs": 2000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "move",
@@ -446,7 +448,9 @@
          "x": 0.48,
          "y": 0.8
         },
-        "durationMs": 2000
+        "durationMs": 2000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "move",
@@ -455,7 +459,9 @@
          "x": 0.6,
          "y": 0.79
         },
-        "durationMs": 2000
+        "durationMs": 2000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "move",
@@ -464,7 +470,9 @@
          "x": 0.71,
          "y": 0.82
         },
-        "durationMs": 2000
+        "durationMs": 2000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "say",
@@ -486,14 +494,16 @@
        },
        {
         "type": "stageEffect",
-        "kind": "sparkle",
+        "effect": "magic:sparkle",
         "target": null,
-        "intensity": 0.6,
+        "strength": 0.6,
         "colour": null,
         "at": null,
         "direction": null,
         "durationMs": null,
-        "variant": null
+        "variant": null,
+        "source": null,
+        "settings": {}
        }
       ],
       "stageWish": null,
@@ -603,14 +613,16 @@
        },
        {
         "type": "stageEffect",
-        "kind": "sparkle",
+        "effect": "magic:sparkle",
         "target": "klein",
-        "intensity": 0.6,
+        "strength": 0.6,
         "colour": null,
         "at": null,
         "direction": null,
         "durationMs": null,
-        "variant": null
+        "variant": null,
+        "source": null,
+        "settings": {}
        },
        {
         "type": "bounce",

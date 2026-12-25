@@ -1,6 +1,6 @@
 {
  "format": "kritzel-theater.story",
- "version": 5,
+ "version": 6,
  "story": {
   "id": "sample-story-our-lines-en",
   "title": "A Very Boring Day in the Aquarium",
@@ -122,7 +122,9 @@
          "x": 0.3,
          "y": 0.92
         },
-        "durationMs": 2000
+        "durationMs": 2000,
+        "arc": 0.0,
+        "roll": false
        }
       ],
       "stageWish": null,
@@ -216,7 +218,9 @@
          "x": 0.65,
          "y": 0.96
         },
-        "durationMs": 2000
+        "durationMs": 2000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "say",
@@ -299,7 +303,9 @@
          "x": 0.75,
          "y": 0.92
         },
-        "durationMs": 2000
+        "durationMs": 2000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "say",
@@ -320,14 +326,16 @@
        },
        {
         "type": "stageEffect",
-        "kind": "rainbow",
+        "effect": "weather:rainbow",
         "target": null,
-        "intensity": 0.6,
+        "strength": 0.6,
         "colour": null,
         "at": null,
         "direction": null,
         "durationMs": null,
-        "variant": "rainbow.pale"
+        "variant": "rainbow.pale",
+        "source": null,
+        "settings": {}
        },
        {
         "type": "say",

@@ -1,6 +1,6 @@
 {
  "format": "kritzel-theater.story",
- "version": 5,
+ "version": 6,
  "story": {
   "id": "sample-story-kitchen-de",
   "title": "Geburtstag mit der Katze",
@@ -417,7 +417,9 @@
          "role": "kind"
         },
         "colour": "silver",
-        "strength": "soft"
+        "strength": "soft",
+        "flicker": null,
+        "edge": null
        },
        {
         "type": "say",
