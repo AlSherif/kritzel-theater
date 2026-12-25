@@ -3,12 +3,12 @@ type: Plan
 title: "M5 · Lights & stage · 4/8 · Light sources by colour temperature, spot, side and patch, stars and pitch black"
 description: "Fourth plan of the batch: every light source has a colour temperature (candle, fire, lamp, cool lamp, torch, moon, lightning, magic) and becomes a practical light of the rig with a radius and an edge; the light effects gain the settings kelvin, from, radius and beam and the shapes side (a second key) and patch (a window's light on the floor); scene.lightOn is a spot without a beam; a drawn sun or moon decides the key's side and travels in a change of time; drawn lights keep their brightness in the dark; stars are used when drawn and are tiny point lights when a story asks; the time pitchBlack shows only faint outlines; rooms get no sun. No story format change."
 tags: [plan, theater, lighting, looks, effects, lights, stars, darkness, writer, m5]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-25T23:30:00Z }
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-26T12:00:00Z }
 contract_version: 3
 plan_id: light-sources-and-shapes
 milestone: M5
 batch: "Lights & stage"
-revision: 1
+revision: 2
 mode: detailed
 baseline: 3c1156a5
 ---
@@ -24,6 +24,10 @@ Ticket: none. `TASKS.md`, M5, batch "Lights & stage", line 4. Inputs:
   - beams only on request: "ok";
   - "maybe add an extra setting for 'pitch black' where only the outlines are visible faintly? only if the story
     asks for something like that";
+- the owner's follow-up, 2026-12-26 (FIRST_DRAFT.md, "Lights & stage: the owner's follow-up (2026-12-26)"): "we replace the previous sun with a
+  directed light or similar which casts shadows … not regressing our nice sun effects"; "in some cases there were
+  two suns added for some scenes"; a rainbow: "no figures/sprites unless prop or figure by the families, in that case
+  it is used and emanates" (revision 2: "One sun" under "Drawn lights", Decisions 10 and 11, T3);
 - the owner, 2026-12-23 (FIRST_DRAFT.md, "Effects round 2 …"): "light is NOT always warm"; named settings the AI can
   use; a source for every light;
 - [ADR-0036](../architecture/adr/0036-the-stages-light-is-one-rig.md),
@@ -43,6 +47,9 @@ children.
     and whether its beam shows (`beam: visible`); `side` lights the scene from one side, `patch` is a window's light
     on the floor;
   - `scene.lightOn` lights its role with an ellipse of light on the figure and the floor, no beam, no dot;
+  - the scene has one sun: a drawn sun is the key's place and keeps its halo, a `light:sun` effect turns the key and
+    draws no sun, and the stage adds none (plan 2's rule, kept here where the sources change);
+  - a drawn rainbow keeps glowing along its bands and is what a rainbow effect uses (plan 5);
   - a drawn sun or moon decides where the key comes from; in a change of time a drawn sun that is a figure travels the
     arc and sets, a drawn moon rises; a drawn lamp, window or fire keeps its brightness at night;
   - stars: drawn ones show at night (figures, plate areas and a stage set's placed stars); none are added, unless the
@@ -64,7 +71,11 @@ children.
   - `integration_test/lights_stage_test.dart` gains a scene: `pitchBlack`, then `light:torch` on a role; and
     `effects_round_2_test.dart` passes with the new light definitions (Android phone and tablet in CI);
   - the committed stories (`assets/samples/stories`, `test/fixtures/stories/`) still validate and play; a test lists
-    every light effect they use with the practical it now gives.
+    every light effect they use with the practical it now gives;
+  - one sun: plan 2's `one_sun_test.dart` and the probe's check in `sample_stories_test.dart` still pass; a widget
+    test plays `light:sun` in a scene with a drawn sun and in one without: `TheaterProbe.suns` has one entry or none,
+    the rig has one key and one edge glow, and no sun, disc or ray component is mounted by the effect; with two drawn
+    suns the larger decides the arc and the probe names both.
 - **Non-goals:** the writer's menu and prompt (plan 8: the new ids, settings and `pitchBlack` are defined here with
   `offered: false` where they would change the menu); the scan's wire key `light` (plan B); a scene-level field for
   the key's side (plan 2, Decision 6); coloured shadows from practicals.
@@ -113,6 +124,18 @@ the picture's bottom centre (a sun at the top right gives about 120°). In a `ti
 layer figure (`LayerLight`) moves along the arc's path across the picture and fades at the horizon, then stands at
 its drawn place again when the next scene starts; one painted on the plate stays and only dims.
 
+**One sun** (revision 2; plan 2, "One sun"). The key is the scene's sun. `light:sun` (and `light:moon`) is the key
+itself: the effect raises or tints it and, with `from`, moves its arc; it mounts no body, no rays and no second edge
+glow, also where today's effect draws a glow at a place in the sky. The sun variants (`sun.bright`, `sun.gentle`,
+`sun.lame`) only scale a drawn sun's halo (`drawnOnly`, as under "Stars"). When a picture has two drawn suns
+(a child may draw two) both are shown as drawn, the larger one decides the key's arc, and the probe names both; the
+stage never draws one of its own beside them.
+
+**A drawn rainbow** (the `lightsource` word `rainbow`, `LightWordKind.rainbow`) is no practical: it lights nothing
+but itself. It keeps its glow along its bands (the halo of `LightGlow`, screen blend, no crayon dashes), is not
+counted among the six practicals, keeps its drawn brightness at night like the other drawn lights, and reports
+itself as `StageLights.drawnRainbow` for plan 5, which raises that glow when a story asks for a rainbow.
+
 **Stars** (`effects/presentation/star_lights.dart`, new): drawn stars are used as today's rule says (shown from blue
 hour on, hidden by day, `SkyBodies.asDrawn` keeps them); a stage set's placed star figures count as drawn. Without
 drawn stars the night has none. A story's `light:star` effect or a scene's `stars` variant adds point lights: 12
@@ -160,6 +183,8 @@ flowchart LR
 | 7. A drawn sun in a change of time | It travels when it is a figure; on a plate it only dims | The owner: "sun moving from left side morning to overhead … to right side evening". **Owner question (not blocking):** if a child's sun should never leave its place, say so and it only dims and brightens | owner 2026-12-25, recommended |
 | 8. Indoors | By the time `darkRoom` or the setting's words, not by a window tag alone | A house drawn from outside has windows too | lights round 4.5, corrected |
 | 9. Emissive drawn lights | A practical that lifts its box to "as drawn" | No extra draw or mask; the halo stays the visible glow | ADR-0036 |
+| 10. One sun (revision 2) | `light:sun` and `light:moon` are the key, never a second body; the larger of two drawn suns decides the arc | The owner saw two suns; plan 2 tests the rule and this plan is where the light effects change | owner 2026-12-26 |
+| 11. A drawn rainbow (revision 2) | An emissive glow, not a practical; reported for plan 5 | It gives no light to the ground; the owner: "it is used and emanates" | owner 2026-12-26 |
 
 ## Tasks
 ### T1 — Sources, settings and tints as data
@@ -178,6 +203,8 @@ flowchart LR
 
 ### T3 — The key from a drawn sun or moon, and their journey
 - `arcOfPlace`; `StageLights` hands the look layer the drawn body's arc; the layer figure's path in a `timeChange`.
+- One sun: `light:sun` and `light:moon` through the key (`stage_effect_player.dart`'s `_light()`), the sun variants'
+  `drawnOnly` values, the larger of two drawn suns; `StageLights.drawnRainbow`.
 - Check: unit and widget tests (a sun top right at `morning` lights from the right; `day-to-night` moves the layer
   and returns it at the next scene).
 
@@ -211,3 +238,7 @@ as recommended unless the owner says otherwise before the batch starts).
 Revision 1: self-review and an `isaqb-software-architect` check in planning mode (2026-12-25; ADR-0036: sources are
 data, drawn lights are practicals, `pitchBlack` a time so the story format stays; the port addition is compatible).
 Submitted for the owner's approval with the batch.
+
+Revision 2 (2026-12-26, the owner's follow-up): the one-sun rule written out for the light effects and the sun
+variants with its test, and the drawn rainbow as an emissive glow that plan 5 uses. No new interface beyond
+`StageLights.drawnRainbow`; no format change.

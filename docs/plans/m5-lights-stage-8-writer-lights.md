@@ -3,12 +3,12 @@ type: Plan
 title: "M5 · Lights & stage · 8/8 · The writer's light vocabulary, a live check and the batch close-out"
 description: "Eighth plan of the batch: the seven new times of day, pitch black, the new light sources, the settings kelvin, from, radius and beam and the shapes side and patch are offered to the story writer with one line each and the rule 'light has a source and a side; name it'; a live check with the story models (two assess-and-adjust rounds, up to 0.30 USD on the eval key, the owner's question) measures which times they choose, whether they name sources and sides, when they ask for pitch black and whether stories stay valid; aliases and hints are adjusted from it; two sample stories show the new light; the effects catalog, the module pages and the batch close-out."
 tags: [plan, stories, writing, theater, looks, lights, writer, prompt, eval, budget, close-out, m5]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-25T23:30:00Z }
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-26T12:00:00Z }
 contract_version: 3
 plan_id: writer-lights
 milestone: M5
 batch: "Lights & stage"
-revision: 1
+revision: 2
 mode: detailed
 baseline: 3c1156a5
 ---
@@ -21,6 +21,9 @@ Ticket: none. `TASKS.md`, M5, batch "Lights & stage", line 8. Inputs:
   create should be checked against ai for real usage at some point", "Q7 live check essential, may use more credits
   if sensible";
 - plans 2 and 4 of this batch, which defined the new times, sources, settings and shapes with `offered: false`;
+- the owner's follow-up, 2026-12-26 (FIRST_DRAFT.md, "Lights & stage: the owner's follow-up (2026-12-26)"): "default should probably be a clear day
+  (noon)"; a rainbow "based on lighting" (revision 2: the default's line, the rainbow's hint and count, the boats
+  sample);
 - how plan [effects-round-2](m4-single-effects-round-2.md) ran its assess-and-adjust rounds
   (`test/eval/effect_structure_eval.dart`, `test/eval/story_eval.dart`, [effect-words](../evaluations/effect-words.md)).
 
@@ -35,13 +38,19 @@ Mode **detailed**: the writer's request (a measured prompt), paid requests and t
     effect menu offers `light:torch`, `light:cool`, `light:lightning`, the settings `kelvin`, `from`, `radius`,
     `beam` and the shapes `side` and `patch`; the instructions say: light has a source and a side, name it; pitch
     black only when the story needs total darkness;
+  - the writer knows the default: a scene with no reason for another time is `day`, which plays a clear day at noon
+    (plan 2); `noon`'s line says so, and `day` stays the word a model may write;
+  - `weather:rainbow`'s line says what plays now: "A rainbow of light opposite the sun; best with sun and rain or
+    just after rain" (it also comes by itself when rain ends under a low sun, plan 5);
   - the request stays within `maxStoryInputCharacters` (12,000) and the caps `lookChoicesCap` and `effectMenuCap`
     (the menu was 1,215 of 1,250 characters after plan shadows; the caps may rise only as Decision 3 says);
   - a measured answer to: which times the models choose, whether they name a light's source and side, how often
-    `lightOn`, `side` and `patch` appear, when `pitchBlack` appears, which words they invent, and whether size steps
+    `lightOn`, `side` and `patch` appear, when `pitchBlack` appears, how often a rainbow is asked for and whether
+    rain or sun goes with it, which words they invent, and whether size steps
     still push figures past the stage after balancing;
   - aliases, hints and defaults adjusted from the first round and measured again;
-  - two sample stories use the new light (the boats: a day that turns to night; the knights: golden hour);
+  - two sample stories use the new light (the boats: a morning shower that ends with a rainbow, then a day that
+    turns to night; the knights: golden hour);
   - the batch is closed: docs, `TASKS.md`, `CLAUDE.md`'s batch paragraph, the close-out PR.
 - **Acceptance:**
   - unit tests: the look choices and the effect menu list the new entries within their caps; the mapper
@@ -49,7 +58,7 @@ Mode **detailed**: the writer's request (a measured prompt), paid requests and t
     `from` as a word or a role) and keeps an unknown time id as written (ADR-0026); the dry-run evals pass
     (`story_eval_dry_run_test.dart`, `effect_structure_eval_dry_run_test.dart`);
   - the live check's thresholds on the default writer model, after the second round: at least five of the ten times
-    appear across the 16 stories and at most half of the scenes are `afternoon`/`day` or `night`; at least 60 % of
+    appear across the 16 stories and at most half of the scenes are `noon`/`day` or `night`; at least 60 % of
     the light effects name a source or `from`; `pitchBlack` appears in no story whose prompt doesn't ask for total
     darkness; valid stories no fewer than the last recorded rate minus one story; no figure past the stage after
     size steps. A missed threshold is reported with the numbers and options, not tuned away by a third paid round;
@@ -156,6 +165,10 @@ pipeline describes.
 don't wait for it.
 
 ## Review
+Revision 2 (2026-12-26, the owner's follow-up): the default is `day` = a clear day at noon (plan 2), so the
+threshold counts `noon`/`day`; the rainbow's writer hint, its count in the live check and the boats sample's shower
+with a rainbow. No new paid step.
+
 Revision 1: self-review (2026-12-25): the stored format is untouched, the request's caps are named, every paid
 request is text built from made-up material, and the thresholds are fixed before the first send. Submitted for the
 owner's approval with the batch.

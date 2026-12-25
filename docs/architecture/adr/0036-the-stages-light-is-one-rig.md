@@ -64,6 +64,15 @@ combinations at 28–40 ms raster p90 ([effects](../../evaluations/effects.md#a-
   for placed lights).
 - **Sources have a temperature.** A light's colour is the black-body colour of its `kelvin` mixed toward white, or
   a named tint; a bare `light` is neutral (4500 K). The warm default goes.
+- **The key is the sun** (owner, 2026-12-26). The key light replaces the sun the stage used to add in a corner:
+  its edge glow is the sun's warm light from the sun's side, and it casts the figures' shadows (short under the feet
+  at noon, long for a low key). A scene has one key, so it has one sun; a `light:sun` effect turns the key and draws
+  nothing; the test probe counts the sun bodies shown and a test walks the sample and test packs.
+- **The default is a clear day at noon** (owner, 2026-12-26). A scene that names no time and no weather is lit by
+  `noon` × `clear`: `day` and an unknown time id play `noon`, a scene built without a look is `clear`. A stored
+  `neutral` weather keeps meaning "as drawn" (no rig).
+- **A rainbow is light** (owner, 2026-12-26): a colour ramp drawn along an arc opposite the key that tints the light
+  on the picture and glows on a dark one; no sprite. A rainbow the family drew is used in its place and glows.
 - **Nothing is added to the picture.** No sun, moon, stars or clouds of the stage's own. Stars a story asks for are
   point lights in the picture's sky. Bad weather darkens the top of the sky (`skyBand`) and lets rain or snow fall.
 - **Floors.** The ambient's luminance stays at or above 0.20 (0.25 for a night, 0.20 for a strong one), except the
@@ -86,12 +95,12 @@ combinations at 28–40 ms raster p90 ([effects](../../evaluations/effects.md#a-
 - **L6 Cost is a budget, not a hope:** the rig's pass is measured against today's grade on the low-end tablet
   ([ADR-0037](0037-stage-detail-by-measured-speed.md)).
 - **L7 The crayon style** (`StoryStyle.crayon`, the setting "Effects look") stays in the format and the settings and
-  no longer changes light, darkness, rain, snow, sparks or lightning; what it still changes is listed in the effects
+  no longer changes light, darkness, rain, snow, sparks, lightning or the rainbow; what it still changes is listed in the effects
   catalog.
 
 ## Consequences
 - A new time of day, weather or source is a definition. The six old times stay as ids (`day` an alias of
-  `afternoon`, `sunrise` of `dawn`).
+  `noon`, the default; `sunrise` of `dawn`).
 - `CornerSky`, the time's cone and hatch are gone with the quick wins; this decision removes the remaining painted
   lights (`ColourWash` for light, the pools as overlays).
 - The looks lab, the lighting lab and the stage's tests change their expected values; the labs get the rig's

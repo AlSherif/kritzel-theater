@@ -2066,6 +2066,29 @@ Plans: `docs/plans/m5-lights-stage-*` (8); decisions: ADR-0036 and ADR-0037 (pro
 mock-up: `docs/evaluations/weather-renderers.md`. Open for the owner: review finding G2 (how `theater/stage` is cut)
 and the live check's budget (up to 0.30 USD).
 
+### Lights & stage: the owner's follow-up (2026-12-26): **PLANNED, in the batch's revision 2**
+The owner, on the batch "Lights & stage" (verbatim):
+- On the sun: "'Your rule stays: mild shadows when a sun is visible or the weather is sunny, real shadows from real and directed light' -> this only makes sense if we replace the previous sun with a directed light or similar which casts shadows, as in 'the Lights, colours, frame and figure scale proposals' according to Times of day and also 'clear' 'moonlit light' etc. default should probably be a clear day (noon). Just trying to make sure we are on the same page and going with the proposals and not regressing our nice sun effects."
+- On a rainbow: "Also: if possible add a rainbow effect based on lighting, multicolored shimmering arcs like a real rainbow? no figures/sprites unless prop or figure by the families, in that case it is used and emanates."
+- From the manual review on the tablet: "the performance was fine for most things. in some cases there were two suns added for some scenes - but i hope we have none now."
+
+What follows from it (plans 2, 4, 5, 6 and 8 of the batch at revision 2):
+- **The key light is the sun.** The rig's key replaces the corner sun the stage used to add: its warm edge glow
+  comes from the sun's side and it casts the shadows, mild (short, under the feet) under a clear sky at noon, real
+  for a low or strong key. The weathers and times shape it.
+- **The default is a clear day at noon.** A scene that names no time and no weather plays `noon` × `clear`; a story
+  that names a time or a weather keeps it. (The first plan had made `day` an afternoon lit from the right.)
+- **One sun.** The stage never adds a sun; a sunlight effect turns the key and draws none; a test walks the sample
+  and test packs so that no scene shows two. Between the quick wins and the rig the stage has no visible sun glow
+  unless a sun is drawn, and keeps its shadows.
+- **A rainbow made of light.** A bow opposite the key light, red outside, with a fainter reversed second bow, the
+  darker band between them and a slow shimmer, drawn without a sprite and without the crayon look; it plays when a
+  story asks and by itself when rain ends under a low sun; a rainbow the family drew is used in its place and glows.
+  No story, scan or stage set format change.
+
+Open for the owner (neither blocks): whether the rainbow may appear by itself after rain (plan 5, Decision 11), and
+whether stories that stored the weather `neutral` by default should be migrated to `clear` (plan 2, Decision 13).
+
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:
 explore with Claude Design alongside M3/M4 (mood board, two or three directions, clickable prototypes of the key

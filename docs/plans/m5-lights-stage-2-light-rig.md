@@ -1,14 +1,14 @@
 ---
 type: Plan
 title: "M5 · Lights & stage · 2/8 · The light rig, ten times of day and the moving sun"
-description: "Second plan of the batch: one light rig per scene (ambient pair, key on the sun's arc, edge glow, practical lights) computed in stage_grade.frag so light multiplies the drawing; ten times of day and the weathers as rig definitions (looks format v2 with a schema and a read mapping for version 1); a change of time moves the key along the arc through the times between, and the cast shadows follow it; the rig's cost measured against today's grade, also on the low-end tablet. ADR-0036. No story format change."
+description: "Second plan of the batch: one light rig per scene (ambient pair, key on the sun's arc, edge glow, practical lights) computed in stage_grade.frag so light multiplies the drawing; the key replaces the old corner sun (its warm glow from the sun's side, its shadows); ten times of day and the weathers as rig definitions (looks format v2 with a schema and a read mapping for version 1); a scene that names no time and no weather plays a clear day at noon; the stage never adds a sun, checked over the sample and test packs; a change of time moves the key along the arc through the times between, and the cast shadows follow it; the rig's cost measured against today's grade, also on the low-end tablet. ADR-0036. No story format change."
 tags: [plan, theater, lighting, looks, effects, shader, shadows, times, weather, format, adr, m5]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-25T23:30:00Z }
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-26T12:00:00Z }
 contract_version: 3
 plan_id: light-rig
 milestone: M5
 batch: "Lights & stage"
-revision: 1
+revision: 2
 mode: detailed
 baseline: 3c1156a5
 ---
@@ -22,6 +22,8 @@ Ticket: none. `TASKS.md`, M5, batch "Lights & stage", line 2. Inputs:
   times of day: "perfect"; night at about a quarter, strong a fifth: "okay"; and **new**: "a transition (day<->night)
   should not only cover colours but also the direction: sun moving from left side morning to overhead center at noon
   to right side evening with moving shadows etc.";
+- the owner's follow-up, 2026-12-26 (FIRST_DRAFT.md, "Lights & stage: the owner's follow-up (2026-12-26)"), see
+  "Revision 2" below;
 - the mock-up of the moving sun: https://claude.ai/artifact/Df8DQVZhY5hwB4D6WKuPdo (private to the owner; source in
   `../kritzel-theater-work/lights-stage/page/`);
 - the low-end tablet's numbers ([effects](../evaluations/effects.md#a-real-low-end-android-tablet-2026-12-25));
@@ -34,8 +36,38 @@ Mode **detailed**: a definition format version, the stage's shader and every sce
 `stage/presentation/`. Assumes the quick wins are merged (no cone, hatch, `CornerSky`; the picture's rectangle in
 `StageGeometry` and the clip to it).
 
+## Revision 2 (owner, 2026-12-26)
+The owner, on the batch: "'Your rule stays: mild shadows when a sun is visible or the weather is sunny, real shadows from real and directed light' -> this only makes sense if we replace the previous sun with a directed light or similar which casts shadows, as in 'the Lights, colours, frame and figure scale proposals' according to Times of day and also 'clear' 'moonlit light' etc. default should probably be a clear day (noon). Just trying to make sure we are on the same page and going with the proposals and not regressing our nice sun effects."
+
+We are on the same page; revision 1 meant it and did not say it. Revision 2 writes it down and changes one thing:
+- **the key light is the sun** (or the moon): it replaces the old corner sun's light. "The sun's look, piece by
+  piece" below lists what each old sun effect becomes;
+- **the default is a clear day at noon** (changed: revision 1 made `day` an alias of `afternoon`, so every scene
+  without a time would have been lit from the right): "The default" below, Decision 11, T2 and T6;
+- **the stage never adds a sun, and no scene shows two**: "One sun" below, Decision 12 and T6;
+- the weathers and times shape the key (unchanged, now said in the tables' lead);
+- the integration test's first scene names `morning`, so the shadow still changes its side once.
+
+## Context: between the quick wins and this plan
+The owner saw two suns in some scenes on the tablet: most likely the stage's added corner sun beside a drawn sun
+(or beside a `light:sun` effect's glow); the cause was not traced on the device. The single plan [lights-quick-wins](m5-single-lights-quick-wins.md) removes the
+added sun, moon and stars, the time's cone and the hatch. Until this plan is merged the stage is in between:
+- **no visible sun glow** unless the child drew a sun (a drawn sun keeps its glow and its pool); the corner sun's
+  disc, rays and warm corner are gone and nothing stands in for them yet;
+- **the shadows are kept**: mild under the feet on a clear day (the quick wins' `clearSky` signal in place of the
+  corner sun), real from the low sun at `sunrise` and `sunset` and from the moon, none in bad weather;
+- the time of day is still the grade's colours.
+
+This plan closes the gap: the warm light comes back as the rig's key and its edge glow, from the sun's side, and the
+same key casts the shadows.
+
 ## Outcome and scope
 - **Outcome:**
+  - the rig's key light replaces the old corner sun: it lights the picture from the sun's side, its warm edge glow
+    comes from that side, and it casts the figures' shadows, mild under a clear sky at noon, real for a low or a
+    strong key; the stage adds no sun of its own, so no scene shows two suns;
+  - a scene that names no time and no weather plays **a clear day at noon** (the owner's default); a story that
+    names a time or a weather keeps it;
   - every scene is lit by one `LightRig`; the picture is multiplied by it in the grade's pass; nothing light-like is
     painted over the stage by the time of day or the weather;
   - ten times of day (`dawn`, `morning`, `noon`, `afternoon`, `goldenHour`, `sunset`, `blueHour`, `dusk`, `night`,
@@ -53,12 +85,23 @@ Mode **detailed**: a definition format version, the stage's shader and every sce
     version 1 file still loads (fixture kept);
   - widget tests at phone and tablet sizes, portrait and landscape: each time and each weather on the built stage,
     `TheaterProbe.rig` equals the resolved rig; no component of the removed overlays is mounted;
+  - the default: unit tests that `day`, a missing time and an unknown time id all resolve to `noon`'s rig, that a
+    scene built without a look (`SceneLook()`) is `clear` and `day`, and that its rig is the tables' `noon` × `clear`
+    (key 5600 K at 0.16, arc 90, shadows on); a widget test that such a scene shows a short shadow under each figure
+    and no edge glow, and with `sunny` weather a soft warm glow from above; `sunrise`, `sunset`, `night` and
+    `moonlitNight` scenes of the committed stories resolve to the same time ids as before this plan;
+  - one sun: `TheaterProbe.suns` lists the sun bodies shown (origin `plate`, `layer` or `figure`, with their boxes);
+    a test builds the start of every scene of the sample pack (`assets/samples/stories`) and the test pack
+    (`test/fixtures/test_stories`) and expects at most one sun and exactly one key per scene, no sun component of
+    the stage's own in any of them, and no sun body mounted by a `light:sun` effect (its glow becomes the key itself in plan 4); `sample_stories_test.dart` expects
+    the same from the probe at every scene start on the devices;
   - a new integration test `integration_test/lights_stage_test.dart` (Android phone and tablet in CI) plays a
-    made-up two-scene story with `transition:day-to-night`: the probe's key arc rises monotonically from the start
+    made-up two-scene story whose first scene names `morning`, with `transition:day-to-night`: the probe's key arc
+    rises monotonically from the start
     time's to beyond 180°, a figure's shadow offset changes sign once, and the stage ends at the night's rig;
   - cost: on the iPad simulator the rig's lab cases stay within the grade's raster p90 of the same run + 0.5 ms;
     on the low-end tablet (the coordinator's "Measure all", profile build) the lighting lab's median stays at or
-    under 8.4 ms and no case that only uses the rig passes 18.2 ms. A miss is reported, not hidden (Stop rule in T6).
+    under 8.4 ms and no case that only uses the rig passes 18.2 ms. A miss is reported, not hidden (Stop rule in T7).
 - **Non-goals:** the figures' lit edge, the shadows' colour and the detail levels (plan 3); sources by Kelvin, spot,
   `side`, `patch`, stars, `pitchBlack`, the indoor rule (plan 4); weather particles (plan 5); the writer's menu and
   prompt (plan 8: the seven new times are defined here with `"offered": false` and are switched on there).
@@ -117,8 +160,8 @@ arc); a note says so. `SceneTime` (the closed enum in `effects/domain/scene_time
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `dawn` (alias `sunrise`: strength 0.35, arc 6) | `#8B9AD2` | `#F0C4BC` | 2400 | 0.16 | 3 | `#FFB59A` | 0.00 |
 | `morning` | `#BFD3F2` | `#F6EAD6` | 4000 | 0.30 | 28 | `#FFE2B8` | 0.12 |
-| `noon` | `#DDE6F5` | `#F0EEE6` | 5600 | 0.16 | 90 | none | 0.25 |
-| `afternoon` (alias `day`) | `#C9D8F0` | `#F4E9D4` | 4800 | 0.30 | 142 | `#FFE6C2` | 0.38 |
+| `noon` (alias `day`: the default) | `#DDE6F5` | `#F0EEE6` | 5600 | 0.16 | 90 | none (`sunny`: `#FFEFD0`) | 0.25 |
+| `afternoon` | `#C9D8F0` | `#F4E9D4` | 4800 | 0.30 | 142 | `#FFE6C2` | 0.38 |
 | `goldenHour` | `#A9B4E0` | `#F2D6AE` | 3400 | 0.50 | 168 | `#FFC98A` | 0.50 |
 | `sunset` | `#7C78C2` | `#EBA98A` | 2300 | 0.50 | 175 | `#FFA15C` | 0.58 |
 | `blueHour` | `#566FC0` | `#8B93D2` | none | 0 | 184 | `#F08C8C` | 0.66 |
@@ -131,16 +174,57 @@ arc); a note says so. `SceneTime` (the closed enum in `effects/domain/scene_time
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `neutral` | as drawn: the rig is skipped, as today | | | | | | |
 | `clear` | `#FFFFFF` | 1.0 | 1.0 | 1.0 | yes | none | 0 |
-| `sunny` | `#FFFFFF` | 1.15 | 1.1 | 1.04 | yes | none | 0 |
+| `sunny` (edge glow × 1.25; a time without one gets `#FFEFD0` at reach 0.4) | `#FFFFFF` | 1.15 | 1.1 | 1.04 | yes | none | 0 |
 | `cloudy` | `#D3D9E1` | 0.15 | 0.78 | 0.92 | no | none | 0.15 |
 | `foggy` | `#E3E6EA` | 0.3 | 0.62 | 0.8 | no | `#DADFE4`, 0.42 top to 0.16 bottom | 0 |
 | `rainy` | `#B2BCCB` | 0 | 0.7 | 0.95 | no | none | 0.25 |
 | `stormy` | `#7C879C` | 0 | 0.6 | 1.05 | no | none | 0.5 |
 | `snowy` | `#EAF0F8` (ground × 1.06) | 0.6 | 0.85 | 0.95 | soft | none | 0.08 |
 
+The times give the key its colour, strength and place; the weathers scale it (`clear` leaves it as the time made
+it, `sunny` strengthens it, clouds, rain and storm take it away, `moonlitNight`'s key is the moon). `neutral` stays
+what it is today, the writer's "leave the stage exactly as drawn": no rig, and by day the mild shadow under the feet.
+
+**The sun's look, piece by piece.** Nothing of the old sun is dropped without a successor:
+
+| What the old sun gave | After the quick wins | With the rig |
+| --- | --- | --- |
+| The corner sun: a disc with rays in a top corner, added by the stage | Gone | Not replaced by a picture. A drawn sun is shown as drawn with its halo (plan 4); the stage adds none |
+| The warm corner around it, and `sunny`'s golden shimmer | The shimmer stays; no warm corner | The edge glow: a warm screen term from the key's side (left in the morning, right from the afternoon on, from above under `sunny` at noon), in the time's colour, reaching 0.4 to 0.6 of the width; `sunny` makes it stronger. The shimmer overlay goes |
+| The time's cone onto one figure | Gone | The key lights the whole picture from its side (`sideFalloff`: 1 at the sun's side to 0.45 at the far side); the figures' lit edge is plan 3 |
+| Mild shadows on a clear day | Kept (`clearSky`) | The key's own shadow: at noon the key stands overhead, so the shadow is short and lies under the feet |
+| Real shadows from the low sun and the moon | Kept | The key's shadow by its arc: long and to the far side for a low key, stronger for a strong one |
+| A drawn sun's glow and pool | Kept | Kept as its halo; its place decides the key's side (plan 4) |
+
+**The default.** A scene that names no time and no weather plays a clear day at noon:
+- today (`looks/domain/look_definition.dart`, `look_catalog.dart`, `resolve_scene_look.dart`,
+  `stories/script/domain/scene_look.dart`, `stories/writing/data/llm/staging_mapping.dart`): a missing or unknown
+  time plays `day` (`neutralIds`), whose definition is empty (no grade, no light side): the picture as drawn. A
+  writer's scene without a weather gets `clear` (nothing added but the mood's colours); a scene built without a look
+  (`SceneLook()`: the family's own lines, a code-built script) gets `neutral` (as drawn, not even the mood). The
+  stored format always writes both ids (`story.v6.schema.json` requires them). In the committed packs 110 of 150
+  scene looks are `day`, so what `day` plays is what most scenes look like;
+- with this plan: `day` is an alias of `noon` (not of `afternoon`), `neutralIds[time]` becomes `noon`, and
+  `SceneLook()`'s weather becomes `LookIds.clear`. `LookIds.day` stays the script's id for "no special time": no
+  story format change, no migration, stored stories keep their ids. A story that names `sunrise`, `sunset`, `night`,
+  `moonlitNight` or `darkRoom` keeps that time (`sunrise` plays as the alias it is in the table); a stored `neutral`
+  weather keeps meaning "as drawn" (Decision 13);
+- what the default looks like: the key overhead at 5600 K and strength 0.16, the sky and ground ambient of `noon`,
+  a short shadow under each figure, no edge glow (the sun is above the picture); `sunny` adds the warm glow from
+  above and a stronger key. With a drawn sun the key comes from the drawn sun's side (plan 4), so a sun in the top
+  right corner leans the shadows a little to the left, as faint as the noon key is.
+
+**One sun.** The key is the scene's one sun (at night its one moon). The stage mounts no sun, moon or star of its
+own: the quick wins removed `CornerSky` and `SkyCutouts`, and this plan adds none back. A `light:sun` effect draws
+no sun; from plan 4 on it is the key itself (its strength, colour and, with `from`, its side) with no glow of its
+own, and until then it keeps today's glow. A drawn sun is shown
+once: a sun cut out as a figure that still stands on the plate where the plate shows the same sun (boxes overlapping
+by more than half) is one sun to the probe and is reported by the pack test as a stage set to repair, not hidden.
+`TheaterProbe.suns` and the pack test of Acceptance keep it that way.
+
 **The moving sun.** The scene look layer (`lighting/presentation/scene_look_layer.dart`) is the rig's one writer: it
 holds the scene's rig, and a `timeChange` plays `mixRigs` along a path: from the current time through every time
-whose `order` lies between the two (forward in the day: `day-to-night` passes `goldenHour`, `sunset`, `blueHour`,
+whose `order` lies between the two (forward in the day: `day-to-night` from the default noon passes `afternoon`, `goldenHour`, `sunset`, `blueHour`,
 `dusk`; `night-to-day` passes `dawn`, `morning`, `noon`), each leg taking a share of the change's seconds. The key's
 arc therefore travels left to overhead to right; below the horizon (arc under 0 or over 180) its strength is 0.
 `moonlitNight`'s key is the moon: it fades in from its own arc while the sun's fades out. With reduced motion the
@@ -176,6 +260,9 @@ flowchart LR
 | 8. Mood and season grades | Unchanged, after the rig | Colour grading, not light (ADR-0036, L4) | isaqb |
 | 9. The seven new times and the writer | Defined, resolved by id and alias, `offered: false` until plan 8 | The writer's menu changes only with a live check (the owner: "everything … checked against ai for real usage") | owner 2026-12-23 |
 | 10. Existing glows and pools in this plan | The grade's three pools become practicals (same places, colours as today); `LightGlow` and `ColourWash` stay until plan 4 | Keeps this plan to the rig; plan 4 converts the sources | scope |
+| 11. The default scene (revision 2) | A clear day at noon: `day` and an unknown time play `noon`; a scene built without a look is `clear` | The owner: "default should probably be a clear day (noon)". Rejected: `day` as `afternoon` (revision 1: most scenes lit from the right with long shadows, the opposite of "no special time"); a new stored default (format v7 for nothing) | owner 2026-12-26 |
+| 12. One sun (revision 2) | The key is the only sun; the stage adds none; a `light:sun` effect turns the key; the probe counts sun bodies and a test walks the packs | The owner saw two suns on the tablet; a rule that is not tested comes back | owner 2026-12-26 |
+| 13. A stored `neutral` weather (revision 2) | Keeps meaning "as drawn": no rig, mild shadows by day. No migration to `clear` | The writer's hint for `neutral` says exactly that, and the file can't tell a chosen `neutral` from a defaulted one. **Owner question (not blocking):** stories made from a family's own lines before this plan stored `neutral` by default and stay unlit until their look is changed in the editor; say so if they should be migrated to `clear` instead (a v6 → v7 migration, your decision) | repo; ADR-0028 |
 
 ## Tasks
 ### T1 — The rig and the Kelvin table
@@ -185,7 +272,9 @@ flowchart LR
 ### T2 — Definitions at version 2
 - `times.json` and `weathers.json` per the tables (labels and writer hints in German and English for the seven new
   times; `tags` `time:dawn` … and aliases moved from `sunrise` and `sunset` where they name the new time, e.g.
-  "dusk", "twilight" → `dusk`, "dawn" → `dawn`); `lookVersion = 2`, `looks.v2.schema.json`, `rigFromVersion1`,
+  "dusk", "twilight" → `dusk`, "dawn" → `dawn`; `day`, "daytime", "daylight" and their German words → `noon`, with
+  `noon`'s writer hint saying it is the default); `neutralIds[DefinitionAxis.time]` becomes `noon`; `sunny`'s edge
+  glow keys; `lookVersion = 2`, `looks.v2.schema.json`, `rigFromVersion1`,
   `TimeLook` and `WeatherLook` in `look_values.dart`; `offered` read by `TheaterLookVocabulary`; the other look files
   (`effects.json`, `variants.json`, `moods.json`, `seasons.json`, `toolkit.json`) only raise their `version`.
 - `SceneTime` removed; its users read `TimeLook` (`light_sources.dart`, `stage_look.dart`, `resolve_scene_look.dart`,
@@ -209,13 +298,28 @@ flowchart LR
 - Check: `cast_shadow_test.dart` (a table of arcs → shear and squash; noon gives the contact shadow),
   `stage_shadows_test.dart`, `integration_test/shadows_test.dart` adjusted, `lights_stage_test.dart` new.
 
-### T6 — Measure, docs, delivery
+### T6 — The default and one sun
+- `stories/script/domain/scene_look.dart`: `SceneLook()`'s weather default `LookIds.clear` (the doc comment of
+  `SceneLook.plain` with it); the mapper's fallbacks (`staging_mapping.dart`) are already `clear` and `day` and stay.
+  No schema, fixture or migration changes: the stored format writes both ids.
+- `TheaterProbe.suns` (the lighting record; `StageLights` reports the sun bodies shown with origin and box, a figure
+  over the same plate sun counted once and flagged); `test/features/theater/lighting/one_sun_test.dart` over the
+  sample and test packs; `integration_test/sample_stories_test.dart` reads the probe at every scene start.
+- Check: the default's and the one-sun tests of Acceptance; `flutter test test/features/stories/script
+  test/features/stories/writing` (expectations that named `neutral` for a scene without a look).
+- Stop if: the pack test finds a made-up scene with two suns: repair that stage set or story in the pack
+  (`tool/sample_stories`, `test/fixtures/test_stories`), list it in the PR, and add a `TASKS.md` line if the cause is
+  in how stage sets are made (a sun cut out but left on the plate).
+
+### T7 — Measure, docs, delivery
 - "Measure all" on the iPad simulator (profile, `tool/story_player_main.dart`); the numbers into
   [effects](../evaluations/effects.md) ("The rig"). The low-end tablet's run is the coordinator's step with the
   owner's device; its numbers are added when they exist and listed as pending in the PR until then.
 - Docs: `docs/modules/theater.md`, `docs/effects-catalog.md` (times, weathers, the rows of the removed overlays),
   ADR-0036 set to accepted with the batch's approval, an ADR-0028 amendment "the rig" (looks version 2), the
   glossary ("Light rig", "Key light", "Ambient"), `TASKS.md`, `docs/log.md`.
+- `docs/modules/stories.md` (the script part: a scene without a look is a clear day), FIRST_DRAFT.md's section
+  "Lights & stage: the owner's follow-up (2026-12-26)" marked as built for its items 1 to 3.
 - Stop if: the rig's pass is more than 1 ms slower (raster p90) than the grade it replaces on the simulator: report
   with the numbers before merging.
 - Batch pipeline; next branch `feat/lit-figures-and-shadows`.
@@ -227,11 +331,19 @@ change on a phone and a tablet; the tablet's "Measure all".
 
 ## Authority
 Repository edits in `lib/features/theater/**`, `shaders/**`, `assets/theater/looks/**`, `tool/story_player/**`,
-`test/**`, `integration_test/**`, `docs/**`, `TASKS.md`. No dependency. No paid request. VCS writes as the batch
-pipeline describes. Blocking questions: none (Decision 6 runs as recommended; the owner may ask for the scene field
-before the batch starts).
+`lib/features/stories/script/domain/scene_look.dart` (the one default of T6; no interface or format change),
+`test/**`, `integration_test/**`, `docs/**`, `TASKS.md`, `FIRST_DRAFT.md`. No dependency. No paid request. VCS writes as the batch
+pipeline describes. Blocking questions: none (Decisions 6 and 13 run as recommended; the owner may ask for the scene field
+or the migration before the batch starts).
 
 ## Review
 Revision 1: self-review and an `isaqb-software-architect` check in planning mode (2026-12-25; ADR-0036, findings
 L1–L4 and L6: the rig in the bottom part, one writer, the looks version, the grades kept, the cost a budget).
 Submitted for the owner's approval with the batch.
+
+Revision 2 (2026-12-26, the owner's follow-up): the key named as the old sun's successor with the table "The sun's
+look, piece by piece"; the default changed from `day` = `afternoon` to a clear day at noon after reading the code
+(`neutralIds`, `SceneLook()`, the mapper, the stored format); the one-sun rule with its probe and pack test; the gap
+after the quick wins stated. Self-review: the default touches one line of `stories/script`'s domain (a constructor
+default, no interface, format or dependency change), the rig, its one writer and the looks version are as the
+architecture check of revision 1 found them.

@@ -3,12 +3,12 @@ type: Plan
 title: "M5 · Lights & stage · 6/8 · Drawn clouds darken and drift"
 description: "Sixth plan of the batch: a cloud the child drew is found through the AI scan's open kind tag (the word cloud, which the scan already answers), read in one place in resources; a cloud cut out as a fixed figure leaves the stage set's flat image and plays as a layer that darkens with rain and storm, drifts with the wind and wraps at the picture's edge; a cloud painted on the plate darkens in place. No scan record, scan answer or story format change; a 0 USD inventory checks how often the scan names clouds, and only a poor result leads to a reworded scan question, measured for up to 0.10 USD with the owner's go."
 tags: [plan, theater, lighting, drawings, stories, stage-sets, resources, clouds, ai-scan, weather, m5]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-25T23:30:00Z }
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-26T12:00:00Z }
 contract_version: 3
 plan_id: drawn-clouds
 milestone: M5
 batch: "Lights & stage"
-revision: 1
+revision: 2
 mode: detailed
 baseline: 3c1156a5
 ---
@@ -67,7 +67,8 @@ item. The only owner item is Decision 5's conditional budget.
 - **`resources/domain/sky_tags.dart` (new, pure):** `SkyTags.of(TagSet?)` and `SkyTags.fromKindWords(words)` →
   `SkyKind.cloud` or null: the one reading of "this is a cloud", used by `drawings` (plate findings), `stories`
   (stage set screens) and `theater` (figures), so ADR-0020's admission rule holds, as for `LightTags`. Open for
-  later kinds (a drawn rainbow, a drawn star field) without a format.
+  later kinds (a drawn star field) without a format. A drawn rainbow needs no `SkyTags` kind (revision 2): the scan
+  already names it with the `lightsource` word `rainbow` (`LightTags`, plan glow-tags), and plan 5 uses that.
 - **`drawings`:** `DrawingCloud {box, finding}` (`library/domain/drawing_clouds.dart`) and
   `FigureCatalog.clouds(DrawingId)` beside `lights` (the findings whose kind is a cloud and which the plate still
   shows); `drawings.dart` exports both.
@@ -152,3 +153,7 @@ describes. Blocking questions: none.
 Revision 1: self-review and an `isaqb-software-architect` check in planning mode (2026-12-25: the reading of the
 word lives once in `resources`; each module keeps its own data and adds a read method; no cycle, no new arrow).
 Submitted for the owner's approval with the batch.
+
+Revision 2 (2026-12-26, the owner's follow-up on a rainbow: "no figures/sprites unless prop or figure by the
+families, in that case it is used and emanates"): one sentence corrected. The drawn rainbow is found through the
+light tags that exist, so it is not a later `SkyTags` kind; nothing else in this plan changes.
