@@ -301,3 +301,9 @@ This revision: the presentation ("about 150 stories a month") and the Play Billi
     `obfuscatedAccountId` changes what Apple and Google receive and the restore rules, so it waits for the public
     release (purchases are off until then).
   Service tests now 139 (T1's note said 133; the real count at T1 was 131).
+- Local gates on the final code: `dart format` clean, `flutter analyze` no issues, `flutter test` 4570 passed
+  (29 skipped), `build_runner` no diff, boundaries 0 violations (self-test passed), SPDX 0 missing,
+  `check_licenses.sh` passed, the generated client current, key service `typecheck` clean, `npm test` 139 passed,
+  spec unchanged, licences 0 outside; `fdroid_prepare.py --self-test` passed and `--check` on a prepared copy ok;
+  OKF validator conformant. iOS simulator build of the suite passed; the iPhone and iPad suites run locally.
+- Intent: push `feat/subscription` and open the PR (not merged by this session).
