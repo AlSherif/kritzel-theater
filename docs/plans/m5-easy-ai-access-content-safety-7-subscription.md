@@ -307,3 +307,5 @@ This revision: the presentation ("about 150 stories a month") and the Play Billi
   spec unchanged, licences 0 outside; `fdroid_prepare.py --self-test` passed and `--check` on a prepared copy ok;
   OKF validator conformant. iOS simulator build of the suite passed; the iPhone and iPad suites run locally.
 - Intent: push `feat/subscription` and open the PR (not merged by this session).
+- Pushed `feat/subscription` at `c31c010b`; PR #208 https://github.com/AlSherif/kritzel-theater/pull/208 (open,
+  not merged); runs on that head: CI 51830905456, Platform 51830905470, CLA 51830905607.
