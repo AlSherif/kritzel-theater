@@ -257,3 +257,19 @@ This revision: decision 11 (no `:free` models on Kritzel AI keys) marked as deci
   default 1, two columns `rotated_month`, `rotations`) and a one-off allowance carries only what is left (OpenRouter
   counts usage per key, so an uncapped rotation would refill a monthly 1 USD each time up to the whole prepaid
   balance); rotations count toward the daily cap. Checks: `npm run typecheck` clean, `npm test` (rules) passed.
+- T2 done: `src/adapters/` `openrouter.ts` (create with limit and `limit_reset`, guardrail assignment, a key without
+  its guardrail deleted again; GET for `limit_remaining`; PATCH; DELETE with 404 as deleted), `d1.ts` (atomic
+  reservations of the daily cap and invite uses, one-batch writes), `app_attest.ts` (Apple's steps against a root
+  from config), `play_integrity.ts` (service-account JWT, decode call, verdict checks), `cbor.ts`, `x509.ts`,
+  `secrets.ts`, `bytes.ts`; `migrations/0001_init.sql`; tests: adapter request shapes against a fake OpenRouter
+  (shapes read from OpenRouter's API reference pages on 2026-12-25, documentation only, no API call), App Attest test
+  vectors from a test CA made in the test (the valid case and each step broken once), Play Integrity with a fake fetch
+  and a test service account, the schema test (exactly the planned tables, no column named like an address, agent,
+  body, header, e-mail or name). Decisions: Apple's App Attestation Root CA is a `wrangler.toml` var
+  (`APP_ATTEST_ROOT_CA`, empty until the owner sets it at deploy) instead of an embedded file, since fetching it from
+  Apple was out of bounds; empty or broken it fails closed ("unavailable", no starter); the Play Integrity service
+  account is a fourth host secret (`GOOGLE_SERVICE_ACCOUNT_JSON`); its decode call checks package, `PLAY_RECOGNIZED`,
+  `MEETS_DEVICE_INTEGRITY`, a 10-minute freshness and takes the request's nonce, which must be one of the service's
+  challenges (the plan's API has no challenge field for Play Integrity); the App Attest assertion header for later
+  calls is not checked yet: it needs the attested public key and a counter, which the plan's data list doesn't hold,
+  and the install secret already authenticates (follow-up for plan 6/7). `npm test` 63 passed, typecheck clean.
