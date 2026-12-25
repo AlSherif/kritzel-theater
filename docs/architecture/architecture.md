@@ -45,10 +45,18 @@ paper-puppet show with captions and on-device voices. Parent and kid use it toge
 ## 3. Context and scope
 ```mermaid
 flowchart LR
-  family([Parent and kid]) -- "drawing photos, prompts, own lines, recorded lines, watch stories" --> sys[Kritzel-Theater app]
-  sys -- "the straightened drawing, story requests" --> openrouter[[OpenRouter]]
+  family([Parent and kid]) -- "drawing photos, prompts, own lines, recorded lines, watch stories" --> sys
+  subgraph boundary[Kritzel-Theater: app + key service]
+    sys[Kritzel-Theater app]
+    keys[Kritzel key service]
+  end
+  sys -- "install id, attestation, invite code (Kritzel AI; never drawings, prompts or stories)" --> keys
+  keys -- "a per-install key, its allowance" --> sys
+  sys -- "the straightened drawing, story requests (own key or the Kritzel AI key)" --> openrouter[[OpenRouter]]
   openrouter -- "names, roles, descriptions, boxes; story scripts as JSON" --> sys
-  sys -- "camera, photos, microphone (recordings), TTS, speech-to-text (on device; the device service only by a parent's choice), secure key storage" --> device[[Device platform]]
+  keys -- "create, limit, delete keys" --> management[[OpenRouter's management API]]
+  keys -- "decode the integrity verdict" --> play[[Google Play Integrity]]
+  sys -- "camera, photos, microphone (recordings), TTS, speech-to-text (on device; the device service only by a parent's choice), secure key storage, App Attest, Play Integrity" --> device[[Device platform]]
   sys -- ".story bundles via share sheet" --> others([Other families])
   sys -- "source code link, AGPL section 13" --> repo[[Source repository]]
 ```
@@ -56,13 +64,13 @@ flowchart LR
 | External system | Purpose | Protocol / format |
 |---|---|---|
 | OpenRouter | Connect account (OAuth PKCE returns a user API key); vision model describes a drawing and names its figures (AI scan, ADR-0017) and describes a stage set from one contact sheet of its scenes (`stories`, ADR-0017 amendment); text model writes scripts | HTTPS, OpenAI-compatible chat completions with JSON-schema output, hand-written client (ADR-0005) |
-| Device platform | Camera and photo picker, microphone (recorded lines, kept on the device), text-to-speech, speech-to-text (on the device; the platform's recognition service, which may send the voice to Apple or Google, only when a parent switched it on, ADR-0024), Keychain/Keystore for the key, share sheet | Flutter plugins (the recorder: `record`); own method channels (Personal Voice, dictation) |
+| Kritzel key service (ours, inside the system boundary) | Kritzel AI (plan kritzel-ai-provider): registers an install (anonymous install id, attestation or an invite code) and answers its own OpenRouter key with an allowance; redeems an invite code later; never receives drawings, prompts or story text (ADR-0027) | HTTPS JSON, client generated from the committed OpenAPI spec (`services/key_service/openapi.json`) |
+| Device platform | Camera and photo picker, microphone (recorded lines, kept on the device), text-to-speech, speech-to-text (on the device; the platform's recognition service, which may send the voice to Apple or Google, only when a parent switched it on, ADR-0024), Keychain/Keystore for the keys, share sheet; App Attest (iOS) and Play Integrity (Play build only) for Kritzel AI's registration | Flutter plugins (the recorder: `record`); own method channels (Personal Voice, dictation, App Attest, Play Integrity) |
 | Other families | Receive and import shared stories | `.story` file: zip with the story in the versioned storage format, figure PNGs and attachments (ADR-0003) |
 | Source repository | AGPL "Source code" link in About | browser link |
 
 The key service ([page](../services/key-service.md), [ADR-0027](adr/0027-kritzel-ai-per-install-keys.md); built,
-not yet deployed and not yet used by the app, so the context diagram above stays as it is until plan
-kritzel-ai-provider connects them) talks to these systems:
+used by the app's store builds since plan kritzel-ai-provider, not yet deployed) talks to these systems:
 
 | External system (key service) | Purpose | Protocol / format |
 |---|---|---|
@@ -159,6 +167,7 @@ flowchart LR
   drawings -- "AI scan: describe, name, find figures" --> ai_access
   drawings -- "spoken screen hints" --> audio
   ai_access -- "chat + vision, OAuth PKCE" --> openrouter[[OpenRouter]]
+  ai_access -- "register, invite (Kritzel AI)" --> keys[[Kritzel key service]]
   drawings -- "camera, photos" --> device[[Device platform]]
   audio -- "text-to-speech, audio out, voice packs, Personal Voice, speech-to-text, microphone" --> device
 ```
@@ -259,11 +268,37 @@ sequenceDiagram
   M->>M: re-read the library, pick what was added, mark what is new
 ```
 
+**Kritzel AI's registration** (plan [kritzel-ai-provider](../plans/m5-easy-ai-access-content-safety-6-kritzel-ai-provider.md),
+ADR-0027): in a store build without an own key the gateway's way is Kritzel AI. The first AI send (`ensureAiSend`), or
+"Set up Kritzel AI" in the AI settings, passes the parent gate, asks Kritzel AI's own consent, offers an invite code
+and registers the install; the key and the install secret go to the secure storage only, and every AI request then
+goes straight to OpenRouter with that key and `data_collection: deny`. The key service never sees a drawing, a prompt
+or a story.
+
+```mermaid
+sequenceDiagram
+  participant P as Parent
+  participant A as app: ai_access/kritzel_ai
+  participant N as attestation channel (App Attest, Play Integrity)
+  participant K as key service
+  participant O as OpenRouter
+  P->>A: first AI use (parent gate, Kritzel AI consent, optional invite code)
+  A->>K: GET /v1/challenge
+  A->>N: attest(challenge)
+  A->>K: POST /v1/installs (install id, attestation, invite code)
+  K->>O: create key, guardrail, limit
+  K-->>A: key and install secret (once)
+  A->>A: secure storage
+  A->>O: AI requests with the key, data_collection deny
+  A->>O: GET /key (what is left → about N stories)
+```
+
 ## 7. Deployment view
 Two deployables (ADR-0001 with ADR-0027's exception): the app on the family's devices and the key service on
 Cloudflare. Drawings, prompts and stories go from the app straight to OpenRouter; the key service only hands out and
 manages per-install keys and never sees them. The service is not deployed yet (the owner's step, runbook on its
-[page](../services/key-service.md)); the app uses it from plan kritzel-ai-provider on.
+[page](../services/key-service.md)); the app's store builds use it since plan kritzel-ai-provider (its address in
+`assets/ai_access/kritzel_ai.json`).
 
 ```mermaid
 flowchart LR
@@ -343,13 +378,15 @@ flowchart LR
   [ADR-0027](adr/0027-kritzel-ai-per-install-keys.md) decision 6): Android has two product flavours, dimension
   `store`, with one application id: `play` (Google Play) and `fdroid` (F-Droid); iOS has one build. The entry point
   chooses the store build: `lib/main.dart` (`flutter run --flavor play` on Android, plain `flutter run` on iOS) starts
-  `runKritzelTheater(StoreBuild.play | appStore)` with the store-only adapters of `lib/app/store_wiring.dart` (none yet;
-  Kritzel AI's attestation and the purchases join there), `lib/main_fdroid.dart` (`--flavor fdroid -t
+  `runKritzelTheater(StoreBuild.play | appStore)` with the store-only adapters of `lib/app/store_wiring.dart` (Kritzel AI
+  since plan kritzel-ai-provider, through `ai_access`'s store entry `ai_access_store.dart`; the purchases join there),
+  `lib/main_fdroid.dart` (`--flavor fdroid -t
   lib/main_fdroid.dart`) starts `runKritzelTheater(StoreBuild.fdroid)` without them; `appOverrides(storeBuild:,
   storeWiring:)` wires them only for a store build. Flutter registers every plugin for every flavour, so a Play-only
   package is listed in `fdroid/play_only_packages.txt` and removed from the F-Droid tree by `scripts/fdroid_prepare.py`;
   three guards keep Google's proprietary code out of the F-Droid build: `test/architecture/fdroid_closure_test.dart` (nothing
-  `lib/main_fdroid.dart` reaches imports a listed package or the store wiring), the prepare script's check (the same,
+  `lib/main_fdroid.dart` reaches imports a listed package, the store wiring, a module's store entry
+  `<module>_store.dart` or a file of `ai_access/kritzel_ai/`), the prepare script's check (the same,
   and `pubspec.lock` without the listed packages) and `scripts/check_fdroid_apk.py` (no class under
   `com/google/android/gms`, `com/google/android/play`, `com/android/billingclient` or `com/google/firebase` in the
   APK), the last two in CI's `android-build (fdroid)`. The device tests run the `play` flavour. Details:
@@ -385,7 +422,10 @@ flowchart LR
   that module's `data/` or one of its parts' `data/` (`test/architecture/channel_home_guard_test.dart`; today
   `kritzel/audio/personal_voice`, `ios/Runner/AudioPersonalVoiceChannel.swift`, ADR-0019; `kritzel/audio/dictation`,
   `ios/Runner/AudioDictationChannel.swift` and `android/…/AudioDictationChannel.kt`, registered by `AppDelegate` and
-  `MainActivity`, ADR-0024); native code logs no content and opens no network connection. Play-only native code (a
+  `MainActivity`, ADR-0024; `kritzel/ai_access/app_attest`, `ios/Runner/AiAccessAppAttestChannel.swift` with the App
+Attest entitlement in `ios/Runner/Runner.entitlements`, and `kritzel/ai_access/play_integrity`,
+`android/app/src/play/…/AiAccessPlayIntegrityChannel.kt`, registered by the flavour's `FlavourChannels`, plan
+kritzel-ai-provider); native code logs no content and opens no network connection. Play-only native code (a
   channel over a Google library, plans kritzel-ai-provider and subscription) sits in the `play` flavour's source set
   `android/app/src/play/kotlin/…`, its library a `playImplementation(...)` dependency; its Dart side stays in the
   module's `data/` and is wired only through `lib/app/store_wiring.dart` (§8 "Builds").
@@ -739,5 +779,8 @@ flowchart LR
 | Effects look | A stage setting: effects as each story says (the writer's paper or crayon from the drawings), or always paper, or always crayon (`theater`). |
 | Weather looks | A stage setting: the weather, season and mood looks colour the stage as each story says, or off (no tints, fog or shimmer; the rain, snow, thunder and the time of day stay) (`theater`). |
 | Look definition | One weather, season, time of day, mood look, effect variant or toolkit preset as data: an id, labels, a writer hint and its renderer's parameters, in the theater's versioned look files (`theater/looks`, ADR-0028). |
+| Kritzel AI | The project's own way to the AI (ADR-0027, plan kritzel-ai-provider): a per-install OpenRouter key with a small allowance from the Kritzel key service, the default way in a store build without an own key; never in the F-Droid build (`ai_access`, part `kritzel_ai`). |
+| Install id | An anonymous random UUID made on the device for Kritzel AI's registration, kept in the secure storage with the key and the install secret; no personal account (`ai_access`, ADR-0027 decision 7). |
+| Allowance | What a Kritzel AI key may spend: an invite's monthly allowance or the one-off starter allowance, shown as "about N stories" (what is left divided by a story's typical cost, from `assets/ai_access/kritzel_ai.json`) (`ai_access`). |
 
 [^first-draft]: FIRST_DRAFT.md (product decisions and research)

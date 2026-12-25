@@ -19,15 +19,18 @@ never install over each other.
 ## How Play-only code stays out
 
 - **Kotlin and native libraries:** Play-only code sits in `android/app/src/play/`, its libraries are
-  `playImplementation(...)` dependencies. `src/fdroid/` adds nothing.
+  `playImplementation(...)` dependencies (today Play Integrity, `AiAccessPlayIntegrityChannel.kt`, registered by
+  `src/play/…/FlavourChannels.kt`). `src/fdroid/` adds only an empty `FlavourChannels.kt`.
 - **Dart:** the store builds' adapters are wired only in `lib/app/store_wiring.dart`, which only `lib/main.dart`
-  imports. `lib/main_fdroid.dart` starts the same app (`runKritzelTheater(StoreBuild.fdroid)`) without them.
+  imports; it takes a module's store-only code from the module's store entry `<module>_store.dart` (today
+  `ai_access_store.dart` with the part `kritzel_ai`: Kritzel AI), which only it may import (`scripts/check_boundaries.py`). `lib/main_fdroid.dart` starts the same app (`runKritzelTheater(StoreBuild.fdroid)`) without them.
 - **Plugins:** Flutter registers every plugin in `pubspec.yaml` for every flavour, so a Play-only plugin has to leave
   the F-Droid tree's `pubspec.yaml`. [`play_only_packages.txt`](play_only_packages.txt) lists those packages (none yet;
   plan subscription adds `in_app_purchase` and its platform packages).
 - **Guards:**
   - `test/architecture/fdroid_closure_test.dart` (in every `flutter test`) fails when a file that
-    `lib/main_fdroid.dart` reaches imports a listed package or `store_wiring.dart`;
+    `lib/main_fdroid.dart` reaches imports a listed package, `store_wiring.dart`, a module's store entry or a file of
+    `ai_access/kritzel_ai/`;
   - `scripts/fdroid_prepare.py --check` does the same in a build tree, and after preparing it checks that
     `pubspec.lock` holds none of the listed packages;
   - `scripts/check_fdroid_apk.py` fails when the APK defines a class under `com/google/android/gms`,

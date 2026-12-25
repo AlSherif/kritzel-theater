@@ -195,3 +195,18 @@ when an account exists.
   it (the app stores' rules for AI-generated content). No server, no account.
 - The check of the answer's words the last amendment left open is done; the measured false
   hits are in [the evaluation](../../evaluations/language-check.md).
+
+## Note: Kritzel AI, a second way with its own consent (2026-12-25, plan [kritzel-ai-provider](../../plans/m5-easy-ai-access-content-safety-6-kritzel-ai-provider.md), ADR-0027)
+- The store builds have a second provider definition, `kritzel-ai` (`"managed": true`): OpenRouter with a per-install
+  key from the key service, `allowsFreeModels: false`, the same `data_collection: deny` and `require_parameters`. The
+  gateway and its policy are unchanged: every request still goes through the one gateway with consent, limits,
+  preamble, language check and output check.
+- **Its own consent:** the consent is recorded per provider with that provider's version
+  (`ai_access.consent.<id>.version`/`.givenAt`; the own account keeps its legacy entries); Kritzel AI starts at
+  version 1 with its own dialog text (who: the Kritzel-Theater project, which hands out the key, and OpenRouter, which
+  receives the requests; the cost: the project's allowance, not the family's money). Consent to one way is not consent
+  to the other; withdrawing it stops that way's sends.
+- **The gate's first step:** `ensureAiConsent` (and so `ensureAiSend`) sets Kritzel AI up when it is the way in use
+  and not set up yet, behind the parent gate, before the consent check; the cost gate still follows.
+- **Which definition can be chosen:** a managed definition is used only when the build wires its `ManagedAiAccess`
+  (store builds); the F-Droid build reads it from the bundled file and never chooses it.

@@ -329,8 +329,11 @@ integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/R
   `ai_access` has enforced parts too (`safety`, the bottom part, pure domain: the audiences and their preambles;
   `gateway` → `safety`: the gateway, the provider port and its definitions, consent, cost gate, the audience setting's
   store; `settings` → `gateway`, `safety`: the AI settings screen, the model picker, the free models' switch and "Who
-  are the stories for?"; later `kritzel_ai` and `purchases` in the batch "Easy AI access & content safety") along
-  `parts.ai_access`; see `docs/modules/ai_access.md`, "Structure (level 2)" (plans provider-port, audience-setting).
+  are the stories for?" and the way choice; `kritzel_ai` → `gateway`, `safety`: Kritzel AI, store builds only, reached
+  only through the module's store entry `ai_access_store.dart`, which only `lib/app/store_wiring.dart` imports
+  (`storeEntry`, `storeParts` in `architecture-rules.json`); later `purchases` in the batch "Easy AI access & content
+  safety") along `parts.ai_access`; see `docs/modules/ai_access.md`, "Structure (level 2)" (plans provider-port,
+  audience-setting, kritzel-ai-provider).
   `audio` has enforced parts too (`playback`, the bottom part with the sound focus; `dictation` → `playback`;
   `voices` → `playback`; `recordings` → `playback`, `hints`; `hints` → `voices`, `playback`) along `parts.audio`;
   the shell's "Sound and speech" page composes the voices, dictation and hint settings; see `docs/modules/audio.md`,
