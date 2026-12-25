@@ -29,8 +29,9 @@ const ErrorBody = z
     error: z.string().openapi({
       description:
         'A stable error code. Known codes: invalid_request, too_large, unauthorized, attestation_required, ' +
-        'attestation_invalid, install_secret_mismatch, invite_unknown, invite_expired, invite_used_up, daily_cap, ' +
-        'rotation_cap, rate_limited, unavailable, not_found, internal. Clients treat unknown codes by status.',
+        'attestation_invalid, install_secret_mismatch, install_busy, invite_unknown, invite_expired, invite_used_up, ' +
+        'allowance_spent, daily_cap, rotation_cap, rate_limited, unavailable, not_found, internal. Clients treat unknown ' +
+        'codes by status.',
       example: 'invite_used_up',
     }),
   })
@@ -100,8 +101,11 @@ const registerRoute = createRoute({
     201: { description: 'Registered (or rotated).', content: { 'application/json': { schema: RegisterResponse } } },
     400: failure('Invalid request.'),
     403: failure('No invite code and no valid attestation (attestation_required, attestation_invalid).'),
-    409: failure('The install is known and the secret is missing or wrong (install_secret_mismatch).'),
-    410: failure('The invite code is unknown, used up or expired.'),
+    409: failure(
+      'The install is known and the secret is missing or wrong (install_secret_mismatch), or another rotation or ' +
+        'redemption of it came first (install_busy: ask again).',
+    ),
+    410: failure('The invite code is unknown, used up or expired, or a one-off allowance is spent (allowance_spent).'),
     413: failure('Request too large.'),
     429: failure('A cap was reached (daily_cap, rotation_cap, rate_limited).'),
     503: failure('OpenRouter or another outside system is unreachable; nothing was stored.'),
@@ -113,6 +117,9 @@ const inviteRoute = createRoute({
   path: '/v1/installs/{installId}/invite',
   operationId: 'redeemInvite',
   summary: 'Redeem an invite code for a registered install',
+  description:
+    'Only a code that makes the allowance better is used (monthly beats one-off, then the larger amount); otherwise ' +
+    'the answer is the current allowance and the code stays unused.',
   security: [{ installSecret: [] }],
   request: {
     params: z.object({ installId: z.uuid().openapi({ param: { name: 'installId', in: 'path' } }) }),
@@ -128,6 +135,7 @@ const inviteRoute = createRoute({
     },
     400: failure('Invalid request.'),
     401: failure('Unknown install or wrong install secret.'),
+    409: failure('A rotation or another redemption of the install came first (install_busy: ask again).'),
     410: failure('The invite code is unknown, used up or expired.'),
     413: failure('Request too large.'),
     429: failure('Too many requests (rate_limited).'),
@@ -170,7 +178,9 @@ const STATUS: Record<RegisterError | RedeemError, 401 | 403 | 409 | 410 | 429> =
   attestation_required: 403,
   attestation_invalid: 403,
   install_secret_mismatch: 409,
+  install_busy: 409,
   invite_unknown: 410,
+  allowance_spent: 410,
   invite_expired: 410,
   invite_used_up: 410,
   daily_cap: 429,
@@ -231,7 +241,7 @@ export function createApp<E extends object = object>(resolve: Resolve<E>): OpenA
       presentedSecret: bearer(c.req.header('Authorization')),
       inviteCode: c.req.valid('json').inviteCode,
     });
-    if (!result.ok) return c.json({ error: result.error }, STATUS[result.error] as 401 | 410);
+    if (!result.ok) return c.json({ error: result.error }, STATUS[result.error] as 401 | 409 | 410);
     return c.json({ allowance: result.allowance }, 200);
   });
 

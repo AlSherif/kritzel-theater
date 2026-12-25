@@ -47,8 +47,8 @@ don't know.
 
 | Route | Does | Answers |
 |---|---|---|
-| `POST /v1/installs` | registers a new install: an invite code earns the invite's allowance; without one, a verified attestation earns the starter. A known install with its secret gets a new key, the old one is deleted, the secret stays | 201 key, secret, allowance · 400 · 403 `attestation_required`/`attestation_invalid` · 409 `install_secret_mismatch` · 410 `invite_unknown`/`invite_expired`/`invite_used_up` · 413 · 429 `daily_cap`/`rotation_cap`/`rate_limited` · 503 (nothing stored) |
-| `POST /v1/installs/{installId}/invite` | redeems a code for a registered install: the key's limit becomes its best invite allowance; the same code twice changes nothing | 200 allowance · 401 · 410 · 429 · 503 |
+| `POST /v1/installs` | registers a new install: an invite code earns the invite's allowance; without one, a verified attestation earns the starter. A known install with its secret gets a new key, the old one is deleted, the secret stays | 201 key, secret, allowance · 400 · 403 `attestation_required`/`attestation_invalid` · 409 `install_secret_mismatch`/`install_busy` · 410 `invite_unknown`/`invite_expired`/`invite_used_up`/`allowance_spent` · 413 · 429 `daily_cap`/`rotation_cap`/`rate_limited` · 503 (nothing stored) |
+| `POST /v1/installs/{installId}/invite` | redeems a code for a registered install, only if it makes the allowance better (monthly beats one-off, then the larger amount; otherwise the code stays unused): a monthly code sets the key's monthly limit, a one-off code adds its increase to the key's limit; the same code twice changes nothing | 200 allowance · 401 · 409 `install_busy` · 410 · 429 · 503 |
 | `GET /v1/challenge` | a one-time challenge for App Attest (clientDataHash = SHA-256 of its UTF-8 bytes) or Play Integrity (the request's nonce), valid 5 minutes | 200 · 429 · 503 |
 | `GET /v1/health` | liveness and version | 200 |
 
@@ -56,7 +56,7 @@ don't know.
 D1 holds only (`migrations/0001_init.sql`):
 - `installs`: the install id's hash, platform, the install secret's hash, the App Attest key id after a verified
   attestation, OpenRouter's id of the current key, the allowance kind, the day it registered, the last rotation's
-  month and count;
+  month and count, and a version that every rotation and redemption bumps;
 - `invites` and `invite_uses`: a code's hash, allowance, monthly or one-off, uses, last day; which install redeemed
   which code;
 - `ledger`: verified purchases (written by plan 7);
@@ -81,7 +81,11 @@ per-connection rate limiter, as an HMAC, counted in memory at the edge. The test
   minute per connection (`[[ratelimits]]`); the prepaid OpenRouter balance (about 20 USD, no auto top-up) as the hard
   ceiling.
 - **Rotation:** OpenRouter counts usage per key, so a new key starts at zero. A one-off allowance carries over only
-  what is left on the old key; a monthly one gets its full limit, which is why rotations are capped.
+  what is left on the old key (nothing left: 410 `allowance_spent`, no key made); a monthly one gets its full limit,
+  which is why rotations are capped.
+- **Concurrency:** a rotation and a redemption each write only if the install's version is still the one they read.
+  The loser undoes its work (deletes its new key, or puts the old limit back) and answers 409 `install_busy`; the app
+  asks again.
 - **Consistency:** OpenRouter is called before D1 is written; the daily cap and an invite use are reserved atomically
   first and given back when anything fails; a key made before a failed D1 write is deleted again.
 

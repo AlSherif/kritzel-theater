@@ -19,8 +19,8 @@ export class Unavailable extends Error {
 export interface KeyProvisioner {
   /** Creates a key and assigns the guardrail; on any failure nothing stays behind. Returns the key once. */
   create(request: { name: string; limitUsd: number; reset: Reset }): Promise<{ key: string; hash: string }>;
-  /** USD left on the key, or null when the key no longer exists. */
-  remainingUsd(hash: string): Promise<number | null>;
+  /** The key's limit and what is left of it (USD), or null when the key no longer exists. */
+  limitOf(hash: string): Promise<{ limitUsd: number; remainingUsd: number; reset: Reset } | null>;
   setLimit(hash: string, limit: { limitUsd: number; reset: Reset }): Promise<void>;
   /** Deletes the key; a key that is already gone counts as deleted. */
   delete(hash: string): Promise<void>;
@@ -72,10 +72,21 @@ export interface Store {
 
   /** Writes a new install (and its invite use) in one transaction. */
   saveNewInstall(entry: NewInstall): Promise<void>;
-  /** Points an install at its new key and counts the rotation. */
-  saveRotation(installHash: string, keyHash: string, rotation: { rotatedMonth: string; rotations: number }): Promise<void>;
-  /** Records a redeemed code and the install's new allowance kind in one transaction. */
-  saveRedemption(installHash: string, codeHash: string): Promise<void>;
+  /**
+   * Points an install at its new key and counts the rotation, only if the install is still at `version`; false when
+   * another rotation or redemption came first.
+   */
+  saveRotation(
+    installHash: string,
+    version: number,
+    keyHash: string,
+    rotation: { rotatedMonth: string; rotations: number },
+  ): Promise<boolean>;
+  /**
+   * Records a redeemed code and the install's allowance kind in one transaction, only if the install is still at
+   * `version` and hasn't recorded this code yet; false otherwise.
+   */
+  saveRedemption(installHash: string, version: number, codeHash: string): Promise<boolean>;
 
   /** Keeps a challenge until `expiresAt` and deletes the ones expired at `now` (seconds). */
   saveChallenge(challenge: string, expiresAt: number, now: number): Promise<void>;

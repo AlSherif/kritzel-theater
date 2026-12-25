@@ -42,7 +42,9 @@ export type RegisterError =
   | 'invite_expired'
   | 'invite_used_up'
   | 'daily_cap'
-  | 'rotation_cap';
+  | 'rotation_cap'
+  | 'allowance_spent'
+  | 'install_busy';
 
 export type RegisterResult =
   | { ok: true; openRouterKey: string; installSecret: string; allowance: Allowance }
@@ -74,27 +76,38 @@ async function rotate(ports: RegisterPorts, install: Install, presentedSecret: s
   const month = monthOf(now);
   if (!canRotate(install, month, limits)) return { ok: false, error: 'rotation_cap' };
   const allowance = bestInviteAllowance(await store.invitesOf(install.installHash)) ?? starterAllowance(limits);
+  // A one-off allowance carries over only what is left; with nothing left there is no key to hand out.
+  let limitUsd = allowance.limitUsd;
+  if (allowance.resets === 'never') {
+    const old = await provisioner.limitOf(install.openRouterKeyHash);
+    limitUsd = rotatedLimitUsd(allowance, old?.remainingUsd ?? null);
+    if (limitUsd <= 0) return { ok: false, error: 'allowance_spent' };
+  }
   const day = dayOf(now);
   if (!(await store.reserveNewKey(day, limits.maxNewKeysPerDay))) return { ok: false, error: 'daily_cap' };
 
   let created: { key: string; hash: string };
   try {
-    const remaining = allowance.resets === 'never' ? await provisioner.remainingUsd(install.openRouterKeyHash) : null;
-    created = await provisioner.create({
-      name: keyName(install.installHash),
-      limitUsd: rotatedLimitUsd(allowance, remaining),
-      reset: allowance.resets,
-    });
+    created = await provisioner.create({ name: keyName(install.installHash), limitUsd, reset: allowance.resets });
   } catch (error) {
     await bestEffort(() => store.releaseNewKey(day));
     throw error;
   }
-  try {
-    await store.saveRotation(install.installHash, created.hash, afterRotation(install, month));
-  } catch (error) {
+  const undo = async () => {
     await bestEffort(() => provisioner.delete(created.hash));
     await bestEffort(() => store.releaseNewKey(day));
+  };
+  let saved: boolean;
+  try {
+    saved = await store.saveRotation(install.installHash, install.version, created.hash, afterRotation(install, month));
+  } catch (error) {
+    await undo();
     throw new Unavailable('store', { cause: error });
+  }
+  // Another rotation or a redemption of this install came first: its key stands, this one goes.
+  if (!saved) {
+    await undo();
+    return { ok: false, error: 'install_busy' };
   }
   // The install now points at the new key. If deleting the old one fails, it keeps only its own limit.
   await bestEffort(() => provisioner.delete(install.openRouterKeyHash));
@@ -169,6 +182,7 @@ async function registerNew(ports: RegisterPorts, installHash: string, request: R
         createdDay: day,
         rotatedMonth: null,
         rotations: 0,
+        version: 0,
       },
       inviteCodeHash,
     });

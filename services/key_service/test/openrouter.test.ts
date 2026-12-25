@@ -25,13 +25,15 @@ describe('OpenRouterProvisioner', () => {
     expect((fake.requests[0]!.body as { limit_reset: unknown }).limit_reset).toBeNull();
   });
 
-  it('reads what is left, null for a gone key', async () => {
+  it('reads the limit and what is left, null for a gone key', async () => {
     const fake = new FakeOpenRouter();
     const p = provisioner(fake);
     const { hash } = await p.create({ name: 'n', limitUsd: 0.05, reset: 'never' });
     fake.keys.get(hash)!.usage = 0.01;
-    expect(await p.remainingUsd(hash)).toBeCloseTo(0.04);
-    expect(await p.remainingUsd('gone')).toBeNull();
+    const limit = await p.limitOf(hash);
+    expect(limit).toMatchObject({ limitUsd: 0.05, reset: 'never' });
+    expect(limit!.remainingUsd).toBeCloseTo(0.04);
+    expect(await p.limitOf('gone')).toBeNull();
     expect(fake.requests.at(-1)).toMatchObject({ method: 'GET', path: '/keys/gone' });
   });
 
@@ -54,7 +56,7 @@ describe('OpenRouterProvisioner', () => {
     const offline = new OpenRouterProvisioner({ apiBase: 'https://x', managementKey: 'm', guardrailId: 'g' }, async () => {
       throw new TypeError('network');
     });
-    await expect(offline.remainingUsd('h')).rejects.toBeInstanceOf(Unavailable);
+    await expect(offline.limitOf('h')).rejects.toBeInstanceOf(Unavailable);
   });
 
   it('refuses to run without the management key or the guardrail', () => {

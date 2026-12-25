@@ -13,6 +13,7 @@ interface InstallRow {
   created_day: string;
   rotated_month: string | null;
   rotations: number;
+  version: number;
 }
 
 interface InviteRow {
@@ -35,6 +36,7 @@ function toInstall(row: InstallRow): Install {
     createdDay: row.created_day,
     rotatedMonth: row.rotated_month,
     rotations: row.rotations,
+    version: row.version,
   };
 }
 
@@ -117,7 +119,7 @@ export class D1Store implements Store {
       this.db
         .prepare(
           `INSERT INTO installs (install_hash, platform, secret_hash, attest_key_id, openrouter_key_hash, allowance_kind,
-             created_day, rotated_month, rotations) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+             created_day, rotated_month, rotations, version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         )
         .bind(
           install.installHash,
@@ -129,6 +131,7 @@ export class D1Store implements Store {
           install.createdDay,
           install.rotatedMonth,
           install.rotations,
+          install.version,
         ),
     ];
     if (inviteCodeHash !== null) {
@@ -139,19 +142,41 @@ export class D1Store implements Store {
     await this.db.batch(statements);
   }
 
-  async saveRotation(installHash: string, keyHash: string, rotation: { rotatedMonth: string; rotations: number }): Promise<void> {
+  async saveRotation(
+    installHash: string,
+    version: number,
+    keyHash: string,
+    rotation: { rotatedMonth: string; rotations: number },
+  ): Promise<boolean> {
     const result = await this.db
-      .prepare('UPDATE installs SET openrouter_key_hash = ?, rotated_month = ?, rotations = ? WHERE install_hash = ?')
-      .bind(keyHash, rotation.rotatedMonth, rotation.rotations, installHash)
+      .prepare(
+        `UPDATE installs SET openrouter_key_hash = ?, rotated_month = ?, rotations = ?, version = version + 1
+           WHERE install_hash = ? AND version = ?`,
+      )
+      .bind(keyHash, rotation.rotatedMonth, rotation.rotations, installHash, version)
       .run();
-    if (result.meta.changes !== 1) throw new Error('install not found');
+    return result.meta.changes === 1;
   }
 
-  async saveRedemption(installHash: string, codeHash: string): Promise<void> {
-    await this.db.batch([
-      this.db.prepare('INSERT INTO invite_uses (code_hash, install_hash) VALUES (?, ?)').bind(codeHash, installHash),
-      this.db.prepare("UPDATE installs SET allowance_kind = 'invite' WHERE install_hash = ?").bind(installHash),
+  async saveRedemption(installHash: string, version: number, codeHash: string): Promise<boolean> {
+    // One transaction. Recording a code always bumps the version, so a code already recorded or a rotation in between
+    // leaves the version changed and both statements do nothing.
+    const [use] = await this.db.batch([
+      this.db
+        .prepare(
+          `INSERT OR IGNORE INTO invite_uses (code_hash, install_hash)
+             SELECT ?1, ?2 WHERE EXISTS (SELECT 1 FROM installs WHERE install_hash = ?2 AND version = ?3)`,
+        )
+        .bind(codeHash, installHash, version),
+      this.db
+        .prepare(
+          `UPDATE installs SET allowance_kind = 'invite', version = version + 1
+             WHERE install_hash = ?1 AND version = ?2
+               AND EXISTS (SELECT 1 FROM invite_uses WHERE code_hash = ?3 AND install_hash = ?1)`,
+        )
+        .bind(installHash, version, codeHash),
     ]);
+    return use!.meta.changes === 1;
   }
 
   async saveChallenge(challenge: string, expiresAt: number, now: number): Promise<void> {

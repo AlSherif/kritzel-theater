@@ -12,7 +12,8 @@ CREATE TABLE installs (
   allowance_kind TEXT NOT NULL CHECK (allowance_kind IN ('invite', 'starter')),
   created_day TEXT NOT NULL,               -- YYYY-MM-DD (UTC)
   rotated_month TEXT,                      -- YYYY-MM of the last rotation (UTC), else null
-  rotations INTEGER NOT NULL DEFAULT 0     -- rotations in rotated_month
+  rotations INTEGER NOT NULL DEFAULT 0,    -- rotations in rotated_month
+  version INTEGER NOT NULL DEFAULT 0       -- bumped by every rotation and redemption (optimistic concurrency)
 );
 
 -- Invite codes (beta), made by scripts/make_invites.ts; only their hashes are stored.

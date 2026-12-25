@@ -290,6 +290,38 @@ describe('POST /v1/installs', () => {
     expect(await response.json()).toEqual({ error: 'rate_limited' });
     expect((await h.app.request('/v1/health')).status).toBe(200);
   });
+  it('lets only one of two rotations that run at once win; the loser deletes its key and gives the slot back', async () => {
+    const h = harness({ maxRotationsPerMonth: 5 });
+    await addInvite('RACE0001');
+    const installId = '3f0b7c1e-8a4d-4f2b-9c6e-1d2a3b4c5d63';
+    const { installSecret } = (await (await post(h.app, '/v1/installs', iosNone(installId, 'RACE0001'))).json()) as { installSecret: string };
+    // The other rotation lands while this one makes its key.
+    h.openRouter.onRequest = async (r) => {
+      if (r.method === 'POST' && r.path === '/keys') await env.DB.prepare('UPDATE installs SET version = version + 1').run();
+    };
+    const response = await post(h.app, '/v1/installs', iosNone(installId), installSecret);
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({ error: 'install_busy' });
+    expect([...h.openRouter.keys.keys()]).toEqual(['hash1']);
+    expect(await env.DB.prepare('SELECT openrouter_key_hash, rotations FROM installs').first()).toEqual({ openrouter_key_hash: 'hash1', rotations: 0 });
+    expect((await env.DB.prepare('SELECT count FROM new_keys').first<{ count: number }>())!.count).toBe(1);
+  });
+
+  it('makes no key when a one-off allowance is spent (410), and uses neither a slot nor a rotation', async () => {
+    const h = harness();
+    h.playIntegrity.nonce = await challenge(h.app);
+    const installId = '3f0b7c1e-8a4d-4f2b-9c6e-1d2a3b4c5d64';
+    const { installSecret } = (await (
+      await post(h.app, '/v1/installs', { installId, platform: 'android', attestation: { kind: 'playIntegrity', token: 't' } })
+    ).json()) as { installSecret: string };
+    h.openRouter.keys.get('hash1')!.usage = 0.05;
+    const response = await post(h.app, '/v1/installs', { installId, platform: 'android', attestation: { kind: 'none' } }, installSecret);
+    expect(response.status).toBe(410);
+    expect(await response.json()).toEqual({ error: 'allowance_spent' });
+    expect(h.openRouter.count('POST', /^\/keys$/)).toBe(1);
+    expect((await env.DB.prepare('SELECT count FROM new_keys').first<{ count: number }>())!.count).toBe(1);
+    expect((await env.DB.prepare('SELECT rotations FROM installs').first<{ rotations: number }>())!.rotations).toBe(0);
+  });
 });
 
 describe('POST /v1/installs/{installId}/invite', () => {
@@ -328,6 +360,87 @@ describe('POST /v1/installs/{installId}/invite', () => {
     expect((await post(h.app, `/v1/installs/${installId}/invite`, { inviteCode: 'FULL0001' }, 'nope')).status).toBe(401);
     expect((await post(h.app, `/v1/installs/${installId}/invite`, { inviteCode: 'FULL0001' })).status).toBe(401);
     expect((await post(h.app, '/v1/installs/3f0b7c1e-8a4d-4f2b-9c6e-1d2a3b4c5d79/invite', { inviteCode: 'FULL0001' }, secret)).status).toBe(401);
+  });
+
+  it('adds only the increase of a better one-off code to a rotated key, and leaves a smaller code unused', async () => {
+    const h = harness();
+    await addInvite('ONEOFF01', { allowanceUsd: 1, monthly: false });
+    await addInvite('SMALL001', { allowanceUsd: 0.1, monthly: false });
+    await addInvite('LARGER01', { allowanceUsd: 2, monthly: false });
+    const installId = '3f0b7c1e-8a4d-4f2b-9c6e-1d2a3b4c5d74';
+    const { installSecret } = (await (await post(h.app, '/v1/installs', iosNone(installId, 'ONEOFF01'))).json()) as { installSecret: string };
+    h.openRouter.keys.get('hash1')!.usage = 0.95;
+    expect((await post(h.app, '/v1/installs', iosNone(installId), installSecret)).status).toBe(201);
+    expect(h.openRouter.keys.get('hash2')!.limit).toBeCloseTo(0.05);
+
+    const small = await post(h.app, `/v1/installs/${installId}/invite`, { inviteCode: 'SMALL001' }, installSecret);
+    expect(small.status).toBe(200);
+    expect(await small.json()).toEqual({ allowance: { kind: 'invite', limitUsd: 1, resets: 'never' } });
+    expect(h.openRouter.count('PATCH', /.*/)).toBe(0);
+    expect(await env.DB.prepare('SELECT uses FROM invites WHERE allowance_usd = 0.1').first()).toEqual({ uses: 0 });
+
+    const larger = await post(h.app, `/v1/installs/${installId}/invite`, { inviteCode: 'LARGER01' }, installSecret);
+    expect(await larger.json()).toEqual({ allowance: { kind: 'invite', limitUsd: 2, resets: 'never' } });
+    expect(h.openRouter.keys.get('hash2')!.limit).toBeCloseTo(1.05);
+    expect(h.openRouter.keys.get('hash2')!.limit_reset).toBeNull();
+  });
+
+  it('puts the limit back and gives the use back when D1 fails after the limit was raised', async () => {
+    const h = harness();
+    await addInvite('D1REDEEM');
+    const installId = '3f0b7c1e-8a4d-4f2b-9c6e-1d2a3b4c5d75';
+    const secret = await starterInstall(h, installId);
+    await env.DB.prepare("CREATE TRIGGER block_use BEFORE INSERT ON invite_uses BEGIN SELECT RAISE(ABORT, 'simulated D1 failure'); END").run();
+    try {
+      const response = await post(h.app, `/v1/installs/${installId}/invite`, { inviteCode: 'D1REDEEM' }, secret);
+      expect(response.status).toBe(503);
+      expect(h.openRouter.keys.get('hash1')).toMatchObject({ limit: 0.05, limit_reset: null });
+      expect((await env.DB.prepare('SELECT uses FROM invites').first<{ uses: number }>())!.uses).toBe(0);
+      expect((await env.DB.prepare('SELECT allowance_kind FROM installs').first())!).toEqual({ allowance_kind: 'starter' });
+    } finally {
+      await env.DB.prepare('DROP TRIGGER block_use').run();
+    }
+  });
+
+  it('answers 409 and puts the limit back when a rotation lands in between', async () => {
+    const h = harness();
+    await addInvite('RACE0002');
+    const installId = '3f0b7c1e-8a4d-4f2b-9c6e-1d2a3b4c5d76';
+    const secret = await starterInstall(h, installId);
+    h.openRouter.onRequest = async (r) => {
+      if (r.method === 'PATCH' && (r.body as { limit: number }).limit === 1) {
+        await env.DB.prepare('UPDATE installs SET version = version + 1').run();
+      }
+    };
+    const response = await post(h.app, `/v1/installs/${installId}/invite`, { inviteCode: 'RACE0002' }, secret);
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({ error: 'install_busy' });
+    expect(h.openRouter.keys.get('hash1')).toMatchObject({ limit: 0.05, limit_reset: null });
+    expect((await env.DB.prepare('SELECT uses FROM invites').first<{ uses: number }>())!.uses).toBe(0);
+    expect(await env.DB.prepare('SELECT COUNT(*) AS n FROM invite_uses').first()).toEqual({ n: 0 });
+  });
+
+  it('answers 200 when the same code is redeemed at the same moment from the same install (the twin wins)', async () => {
+    const h = harness();
+    await addInvite('TWIN0001');
+    const installId = '3f0b7c1e-8a4d-4f2b-9c6e-1d2a3b4c5d77';
+    const secret = await starterInstall(h, installId);
+    const code = await h.secrets.hash('invite', 'TWIN0001');
+    const install = await h.secrets.hash('install', installId);
+    h.openRouter.onRequest = async (r) => {
+      if (r.method !== 'PATCH') return;
+      // The twin request records the same code (with its own use) while this one raises the limit.
+      await env.DB.batch([
+        env.DB.prepare('INSERT INTO invite_uses (code_hash, install_hash) VALUES (?, ?)').bind(code, install),
+        env.DB.prepare("UPDATE installs SET version = version + 1, allowance_kind = 'invite'"),
+        env.DB.prepare('UPDATE invites SET uses = uses + 1'),
+      ]);
+    };
+    const response = await post(h.app, `/v1/installs/${installId}/invite`, { inviteCode: 'TWIN0001' }, secret);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ allowance: { kind: 'invite', limitUsd: 1, resets: 'monthly' } });
+    expect(h.openRouter.keys.get('hash1')).toMatchObject({ limit: 1, limit_reset: 'monthly' });
+    expect((await env.DB.prepare('SELECT uses FROM invites').first<{ uses: number }>())!.uses).toBe(1);
   });
 
   it('gives the use back when OpenRouter fails', async () => {

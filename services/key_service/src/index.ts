@@ -28,9 +28,9 @@ export interface Env {
   GOOGLE_SERVICE_ACCOUNT_JSON?: string;
 }
 
-function number(value: string, name: string): number {
+function number(value: string, name: string, min = 0): number {
   const parsed = Number(value);
-  if (value.trim() === '' || !Number.isFinite(parsed) || parsed < 0) throw new Unavailable(`config ${name}`);
+  if (value.trim() === '' || !Number.isFinite(parsed) || parsed < min) throw new Unavailable(`config ${name}`);
   return parsed;
 }
 
@@ -70,7 +70,8 @@ export function depsFromEnv(env: Env): Deps {
     secrets,
     clock,
     limits: {
-      starterUsd: number(env.STARTER_USD, 'STARTER_USD'),
+      // A key with limit 0 is never made: the starter must be above 0.
+      starterUsd: number(env.STARTER_USD, 'STARTER_USD', 0.000001),
       maxNewKeysPerDay: number(env.MAX_NEW_KEYS_PER_DAY, 'MAX_NEW_KEYS_PER_DAY'),
       maxRotationsPerMonth: number(env.MAX_ROTATIONS_PER_MONTH, 'MAX_ROTATIONS_PER_MONTH'),
     },

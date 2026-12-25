@@ -36,6 +36,8 @@ export class FakeOpenRouter {
   readonly keys = new Map<string, FakeKey>();
   /** Answer this status instead when the predicate matches (e.g. to make a create fail). */
   failWith: { when: (r: RecordedRequest) => boolean; status: number } | null = null;
+  /** Runs before a request is answered, e.g. to let a concurrent change land in between. */
+  onRequest: ((r: RecordedRequest) => Promise<void>) | null = null;
   private counter = 0;
 
   readonly fetch = async (input: string, init: RequestInit): Promise<Response> => {
@@ -48,6 +50,7 @@ export class FakeOpenRouter {
       body: typeof init.body === 'string' ? JSON.parse(init.body) : null,
     };
     this.requests.push(request);
+    if (this.onRequest) await this.onRequest(request);
     if (this.failWith?.when(request)) return Response.json({ error: { code: this.failWith.status } }, { status: this.failWith.status });
     const keyMatch = path.match(/^\/keys\/([^/]+)$/);
     if (request.method === 'POST' && path === '/keys') {

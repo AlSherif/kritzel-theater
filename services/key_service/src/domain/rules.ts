@@ -33,6 +33,8 @@ export interface Install {
   createdDay: string;
   rotatedMonth: string | null;
   rotations: number;
+  /** Bumped by every rotation and redemption, so two that run at once can't both win. */
+  version: number;
 }
 
 export interface Limits {
@@ -75,23 +77,31 @@ export function starterAllowance(limits: Limits): Allowance {
   return { kind: 'starter', limitUsd: limits.starterUsd, resets: 'never' };
 }
 
-/**
- * The allowance of an install that redeemed these codes: the largest, a monthly one before a one-off of the same
- * amount. Null when it redeemed none (a starter install).
- */
+/** Whether `a` is a better allowance than `b`: monthly beats any one-off (it comes back), then the larger amount. */
+export function better(a: Allowance, b: Allowance): boolean {
+  if (a.resets !== b.resets) return a.resets === 'monthly';
+  return a.limitUsd > b.limitUsd;
+}
+
+/** The allowance of an install that redeemed these codes: the best one. Null when it redeemed none (a starter). */
 export function bestInviteAllowance(invites: Pick<Invite, 'allowanceUsd' | 'monthly'>[]): Allowance | null {
   let best: Allowance | null = null;
   for (const invite of invites) {
     const candidate = inviteAllowance(invite);
-    if (
-      best === null ||
-      candidate.limitUsd > best.limitUsd ||
-      (candidate.limitUsd === best.limitUsd && candidate.resets === 'monthly' && best.resets === 'never')
-    ) {
-      best = candidate;
-    }
+    if (best === null || better(candidate, best)) best = candidate;
   }
   return best;
+}
+
+/**
+ * The key's new limit when a redeemed code changes the install's allowance from `before` to `after` (a better one).
+ * A monthly allowance sets its full monthly limit. A one-off one adds only the increase to what the key already has
+ * (`currentLimitUsd`, which counts everything spent on this key), so a rotated key that carried over a remainder is
+ * never refilled.
+ */
+export function redeemedLimitUsd(before: Allowance, after: Allowance, currentLimitUsd: number): number {
+  if (after.resets === 'monthly') return after.limitUsd;
+  return currentLimitUsd + Math.max(0, after.limitUsd - before.limitUsd);
 }
 
 /** The OpenRouter key's name: no install id, only the first 8 characters of its hash. */
