@@ -615,7 +615,10 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
   20 USD, no auto top-up), each key's own limit and guardrail, the daily cap on new keys, the monthly cap on rotations
   and invite codes (the beta: invite codes only, the starter off, so at most the codes' total uses); a leaked
   management key spends at most that balance. Purchases (plan subscription) need a registered install: with the
-  starter off only a code registers, so the public release needs the starter or another path first (`TASKS.md`). A lost `INSTALL_PEPPER` orphans every
+  starter off only a code registers, so the public release needs the starter or another path first (`TASKS.md`).
+  A purchase isn't bound to the install that bought it: whoever holds a family's signed transaction or purchase token
+  could move that period's rest to another install (at most one period's allowance; a follow-up binds purchases with
+  `appAccountToken` and `obfuscatedAccountId` before the public release, `TASKS.md`). A lost `INSTALL_PEPPER` orphans every
   install (they register again). The real adapters have never called OpenRouter, Apple or Google: the owner's live
   check after the deploy is the first time (debt until then).
 - **LLM output reliability** (invalid JSON, broken caps, unsafe text): schema-constrained output in the LLM format,

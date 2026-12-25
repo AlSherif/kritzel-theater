@@ -278,3 +278,26 @@ This revision: the presentation ("about 150 stories a month") and the Play Billi
   §5, §6 (the purchase sequence, Disconnect), §7, §11, the glossary ("Monthly allowance"), CLAUDE.md "Project
   specifics" and "Hard rules", `fdroid/README.md`, `TASKS.md` (line ticked; follow-ups: the public release's
   registration path, the store set-up, the manual Xcode test-store purchase), `docs/log.md`. OKF validator conformant.
+- `/code-review` (medium) on the branch: 9 findings, 8 fixed, 1 left for the public release:
+  - fixed: a monthly key reconnected with a held amount kept the small limit after OpenRouter's monthly reset → the
+    reconnect stores a refill day and the daily job (`refillHeldKeys`, before the clean-up) gives the full limit back;
+  - fixed: a restore's move capped the old key before saving, so a retry after a lost write moved 0 → the old key is
+    read first and capped only after the save (a failed cap then leaves at most one period's rest on it, documented);
+  - fixed: the old install kept its held amount after a move → `savePeriod` forgets it in the same transaction
+    (`releaseHeldOf`);
+  - fixed: an ended subscription also lost the install's monthly invite → the key falls back to the invite's monthly
+    limit (allowance kind `invite`); a one-off or starter allowance stays replaced (decision changed from T1);
+  - fixed: a refund of an earlier period ended the running one → Apple: only recorded when the refunded transaction's
+    period end is before the subscription's; Google: a voided order is re-read and only recorded while the
+    subscription is still active;
+  - fixed: a Disconnect-reconnect loop could use up the daily cap of new keys → a reconnect counts on the rotation
+    counter, with `RECONNECTS_PER_MONTH` (3) more than rotations;
+  - fixed: `STARTER_ENABLED = "false"` zeroed the starter's amount for earlier starter installs → `STARTER_USD` is
+    always read, the switch only gates new starters;
+  - fixed: on Google Play the app never learned of a renewal and offered "Subscribe" again → once the stored period
+    is over, the app's start quietly restores on Play and confirms again (`refreshRenewal`; iOS hands renewals over);
+  - left (owner question, follow-up in `TASKS.md`): a purchase isn't bound to the install that bought it, so a leaked
+    signed transaction or purchase token could move one period's rest elsewhere; binding with `appAccountToken` /
+    `obfuscatedAccountId` changes what Apple and Google receive and the restore rules, so it waits for the public
+    release (purchases are off until then).
+  Service tests now 139 (T1's note said 133; the real count at T1 was 131).

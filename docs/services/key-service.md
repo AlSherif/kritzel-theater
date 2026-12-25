@@ -91,13 +91,21 @@ per-connection rate limiter, as an HMAC, counted in memory at the edge. The test
   without a code answers 403 `invite_required` before any attestation is looked at. The F-Droid build never registers.
 - **Subscription keys** (plan subscription): no `limit_reset`; on every verified period start the service reads the
   key's usage and sets `limit = usage + ALLOWANCE_USD` (1.08 USD ≈ 1 EUR; sandbox purchases `SANDBOX_ALLOWANCE_USD`,
-  0.01 USD); on a refund, revoke or expiry `limit = usage`. While a subscription runs, it replaces an invite's or the
+  0.01 USD); on a refund, revoke or expiry the key falls back to the install's monthly invite if it has one (its limit with the
+  monthly reset), otherwise `limit = usage`; a refund or revoke of an earlier period than the running one (Apple: an
+  earlier period end; Google: a refunded order while the subscription still runs) is only recorded. While a subscription runs, it replaces an invite's or the
   starter's allowance; a code redeemed meanwhile stays unused. Derivable from the ledger and OpenRouter's usage
   (ADR-0027 decision 5).
 - **Disconnect** (owner, 2026-12-25): `limit − usage` is held (a subscription's or a monthly invite's until the
   period's or month's last day, a one-off amount until spent), the key deleted; the next set-up gets a key with that
-  limit, so a reconnect neither refills nor loses credit. The app keeps the install id and secret.
-- **The clean-up** (owner, 2026-12-25): a cron trigger (`17 3 * * *`) deletes keys that were not used for
+  limit, so a reconnect neither refills nor loses credit. A monthly key reconnected with a held amount gets its full
+  limit back from the daily job once that month is over (OpenRouter's monthly reset keeps the smaller limit). A
+  reconnect counts on the rotation counter, with three more a month than rotations, so a Disconnect loop can't use up
+  the daily cap of new keys. A restore on another device moves the period's rest there; the old key is capped only
+  after the move is saved (a lost write is repeated with the same amount) and the old install forgets what it held.
+  The app keeps the install id and secret.
+- **The daily job** (owner, 2026-12-25): a cron trigger (`17 3 * * *`) first refills reconnected monthly keys (above),
+  then deletes keys that were not used for
   `UNUSED_KEY_DAYS` (60). "Unused" is OpenRouter's total `usage` of the key, unchanged since the install's usage mark;
   only marks older than 60 days are looked at, at most `CLEANUP_BATCH` (20) a run, so each key is read at most once in
   two months. A deleted key's rest is held like a Disconnect. Nothing about a request is used or logged.
