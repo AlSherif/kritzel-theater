@@ -8,7 +8,7 @@ describe('D1 schema', () => {
     const { results } = await env.DB.prepare(
       "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' AND name <> 'd1_migrations' ORDER BY name",
     ).all<{ name: string }>();
-    expect(results.map((r) => r.name)).toEqual(['challenges', 'installs', 'invite_uses', 'invites', 'ledger', 'new_keys']);
+    expect(results.map((r) => r.name)).toEqual(['challenges', 'installs', 'invite_uses', 'invites', 'ledger', 'new_keys', 'subscriptions']);
   });
 
   it('has no column named like an IP address, a user agent, a body or a header', async () => {

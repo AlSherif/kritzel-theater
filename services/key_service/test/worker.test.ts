@@ -8,7 +8,7 @@ describe('the Worker without secrets', () => {
   it('answers health', async () => {
     const response = await exports.default.fetch('https://keys.test/v1/health');
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ ok: true, version: '0.1.0' });
+    expect(await response.json()).toEqual({ ok: true, version: '0.2.0' });
   });
 
   it('answers 503 for every other route, storing nothing', async () => {
@@ -20,5 +20,15 @@ describe('the Worker without secrets', () => {
     expect(register.status).toBe(503);
     expect(await register.json()).toEqual({ error: 'unavailable' });
     expect((await exports.default.fetch('https://keys.test/v1/challenge')).status).toBe(503);
+  });
+});
+
+describe('wrangler.toml for the beta', () => {
+  it('runs the clean-up daily and starts with the starter and purchases off', async () => {
+    const { default: wrangler } = await import('../wrangler.toml?raw');
+    expect(wrangler).toMatch(/\[triggers\]\s*\ncrons = \["17 3 \* \* \*"\]/);
+    expect(wrangler).toMatch(/^STARTER_ENABLED = "false"$/m);
+    expect(wrangler).toMatch(/^PURCHASES_MODE = "off"$/m);
+    expect(wrangler).toMatch(/^UNUSED_KEY_DAYS = "60"$/m);
   });
 });

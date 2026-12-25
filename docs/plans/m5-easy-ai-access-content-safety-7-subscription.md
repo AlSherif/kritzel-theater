@@ -184,3 +184,61 @@ setting; none on Kritzel AI keys); the parent gate as a maths question in words;
 stories a month"; Q1–Q8 as recommended (Q3 replaced by the image answer). The image check left the batch (it runs
 only on export or upload, planned after its spike), so the batch has 8 plans and the privacy plan is now plan 8.
 This revision: the presentation ("about 150 stories a month") and the Play Billing licence exception marked as decided; the next plan is privacy-and-store-texts. No change of scope.
+
+## Execution notes (nonbinding)
+- Start 2026-12-25 on `feat/subscription` (from main `f7e0b01e` with plan 6's closing notes commit `bfff30a6`, kept);
+  no uncommitted changes before the first edit. Planning baseline `e2b967d` predates the history rewrite; re-read on
+  `f7e0b01e`: the key service of plan 5 (Hono + zod-openapi, D1, ports with fakes, OpenAPI 3.0.3) and the part
+  `kritzel_ai` of plan 6 (generated client, vault, `ManagedAiAccess`, store entry `ai_access_store.dart`). Commits
+  follow CLAUDE.md (no `Co-Authored-By`, no `Claude-Session`); the PR is not merged by this session.
+- **Owner decisions of 2026-12-25 added to this plan** (relayed by the coordinator):
+  1. Delete the key on disconnect, keeping the remaining credit. Owner: "ideally we delete the key on disconnect and
+     unsubscribe but on disconnect we maybe need to hold the credit amount in storage if the user is subscribed".
+     A service route deletes an install's key (install secret), holding what is left for the current period in D1;
+     a reconnect or restore gets a key limited to it; the app's "Disconnect" calls it, keeps the install id and secret,
+     and offers the store's manage-subscription link (the app can't cancel a store subscription).
+  2. A scheduled Worker (cron trigger) deletes keys unused for two months, decided privacy-preservingly.
+  3. Beta access is invite codes only. Owner: "we should just make a fixed set of codes with a limited amount of keys
+     and that should be it for the beta". The starter is switchable off, OFF by default for the beta; a total cap if
+     not covered by `max_uses` and `MAX_NEW_KEYS_PER_DAY`; the runbook shows 25 codes × 3 devices; App Attest and Play
+     Integrity need not be live for the beta (the code stays).
+  4. App Attest assertions on later calls: not added (the coordinator's recommendation after the owner's question;
+     purchases carry store-signed receipts). The `TASKS.md` follow-up stays.
+- T1 done (service): migration `0002_subscriptions.sql` (installs rebuilt: key-less installs, kind `subscription`,
+  `held_usd`/`held_until_day`, `usage_mark`/`usage_mark_day`; table `subscriptions`), `src/domain/allowance.ts` (the
+  limit math), `install_allowance.ts`, `purchase_use_case.ts` (confirm, Apple and Google notifications, restore moves),
+  `release_key_use_case.ts` (delete route, clean-up), adapters `apple_store.ts` (JWS + x5c to `APPLE_ROOT_CA`),
+  `google_play.ts` (subscriptionsv2, Pub/Sub OIDC), `google_auth.ts` (shared with Play Integrity); routes
+  `POST /v1/purchases`, `POST /v1/notifications/apple`, `POST /v1/notifications/google`,
+  `DELETE /v1/installs/{installId}/key`; the Worker's `scheduled` handler and `[triggers] crons`; `STARTER_ENABLED`
+  ("false"), `PURCHASES_MODE` ("off"), `PRODUCT_ID`, `ALLOWANCE_USD` (1.08), `SANDBOX_ALLOWANCE_USD` (0.01),
+  `APP_BUNDLE_ID`, `APPLE_ROOT_CA`, `PUBSUB_AUDIENCE`, `PUBSUB_SERVICE_ACCOUNT`, `UNUSED_KEY_DAYS` (60),
+  `CLEANUP_BATCH` (20); service version 0.2.0, `openapi.json` regenerated. Decisions (one line each):
+  - **No App Store Server API key** (`APPLE_ISSUER_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` not needed): StoreKit 2's
+    signed transactions and V2 notifications carry their own x5c chain and are verified locally, as Apple's library does.
+  - **Apple Root CA - G3 as a var** (`APPLE_ROOT_CA`, empty until owner step e, fails closed with 503), like plan 5's
+    App Attest root: fetching it from Apple was out of bounds.
+  - **Store ids are hashed** (`store` purpose) in `subscriptions` and the ledger, like every other id in D1.
+  - **One ledger row per event id** (`period:<transactionId>`, `<kind>:<transactionId>`); OpenRouter is changed before
+    D1, so a lost write is repeated by the store's or the app's retry and the formula gives the same limit again.
+  - **Allowance in the API:** kind `subscription`, resets `period`, optional `periodEnd` (the app keeps unknown values,
+    ADR-0026); internally a period key has no `limit_reset`.
+  - **A restore on another install moves the period's rest** there (ledger kind `transfer`, beyond the plan's five):
+    one subscription, one install at a time; the old key is limited to its usage.
+  - **An ended subscription limits the key to its usage** (the plan's rule), the invite is not restored; purchases are
+    off while invites run (beta), so the two don't meet before the public release.
+  - **Held credit for every allowance kind** on a key deletion (period rest until the period's end, a monthly invite's
+    until the month's end, a one-off amount until spent): otherwise a reconnect would refill a monthly invite or lose
+    a one-off amount. A key-less install's reconnect is no rotation (no rotation cap), since nothing is refilled.
+  - **"Unused" = OpenRouter's total `usage` unchanged since the install's usage mark**; only marks older than 60 days
+    are looked at (one GET per install per two months at most), at most `CLEANUP_BATCH` a run; no log, no IP.
+  - **No new total cap:** with the starter off, every install needs an invite use, so installs ≤ Σ `max_uses` (25 codes ×
+    3 = 75), each with at most one live key; `MAX_NEW_KEYS_PER_DAY` caps the rate. The owner's "if not already
+    covered" applies.
+  - **Without the starter, a registration without a code answers 403 `invite_required`** before any attestation is
+    checked.
+  - **A key-less install redeeming a code answers 409 `no_key`** (the app sets up again first).
+  - **Notifications skip the per-connection limit** (Apple and Google send from few addresses, in bursts; they are
+    authenticated by signature or OIDC); a conflicting write answers 503 so the store retries.
+  Checks: `npm run typecheck` clean; `npm test` 133 passed (new: `purchases.test.ts`, `release_key.test.ts`,
+  `store_adapters.test.ts`, `allowance.test.ts`); `npm run spec` written; licences 7 shipped, 0 outside.

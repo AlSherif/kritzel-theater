@@ -14,10 +14,10 @@ function length(n: number): Uint8Array {
   return Uint8Array.of(0x80 | bytes.length, ...bytes);
 }
 const tlv = (tag: number, content: Uint8Array) => concat(Uint8Array.of(tag), length(content.length), content);
-const seq = (...items: Uint8Array[]) => tlv(0x30, concat(...items));
+export const seq = (...items: Uint8Array[]) => tlv(0x30, concat(...items));
 const set = (...items: Uint8Array[]) => tlv(0x31, concat(...items));
 const explicit = (n: number, content: Uint8Array) => tlv(0xa0 + n, content);
-const octets = (content: Uint8Array) => tlv(0x04, content);
+export const octets = (content: Uint8Array) => tlv(0x04, content);
 const bits = (content: Uint8Array) => tlv(0x03, concat(Uint8Array.of(0), content));
 const bool = (value: boolean) => tlv(0x01, Uint8Array.of(value ? 0xff : 0));
 function integer(bytes: Uint8Array): Uint8Array {
@@ -26,7 +26,7 @@ function integer(bytes: Uint8Array): Uint8Array {
   const trimmed = bytes.subarray(start);
   return tlv(0x02, trimmed[0]! & 0x80 ? concat(Uint8Array.of(0), trimmed) : trimmed);
 }
-function oid(dotted: string): Uint8Array {
+export function oid(dotted: string): Uint8Array {
   const [a, b, ...rest] = dotted.split('.').map(Number);
   const out = [a! * 40 + b!];
   for (const part of rest) {
@@ -73,18 +73,18 @@ const SIG: Record<Curve, { oid: string; hash: string; size: number }> = {
   'P-384': { oid: '1.2.840.10045.4.3.3', hash: 'SHA-384', size: 48 },
 };
 
-interface Party {
+export interface Party {
   keys: CryptoKeyPair;
   curve: Curve;
   cn: string;
 }
 
-async function party(curve: Curve, cn: string): Promise<Party> {
+export async function party(curve: Curve, cn: string): Promise<Party> {
   const keys = (await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: curve }, true, ['sign', 'verify'])) as CryptoKeyPair;
   return { keys, curve, cn };
 }
 
-async function certificate(
+export async function certificate(
   subject: Party,
   issuer: Party,
   options: { ca: boolean; notBefore: Date; notAfter: Date; extensions?: Uint8Array[] },
@@ -108,7 +108,7 @@ async function certificate(
   return seq(tbs, seq(oid(sig.oid)), bits(signature));
 }
 
-function pem(der: Uint8Array): string {
+export function pem(der: Uint8Array): string {
   return `-----BEGIN CERTIFICATE-----\n${toBase64(der).replace(/(.{64})/g, '$1\n')}\n-----END CERTIFICATE-----\n`;
 }
 

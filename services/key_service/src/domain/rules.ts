@@ -3,14 +3,20 @@
 // D1, HTTP or crypto; the use cases feed them values and the ports carry them out.
 
 export type Platform = 'ios' | 'android';
-export type AllowanceKind = 'invite' | 'starter';
-export type Reset = 'monthly' | 'never';
+export type AllowanceKind = 'invite' | 'starter' | 'subscription';
+/**
+ * monthly: OpenRouter resets the key's usage on the 1st (UTC); never: a one-off amount; period: the store
+ * subscription's allowance, renewed by the service at each verified period start (the key itself has no reset).
+ */
+export type Reset = 'monthly' | 'never' | 'period';
 
 /** What an install may spend through its OpenRouter key. */
 export interface Allowance {
   kind: AllowanceKind;
   limitUsd: number;
   resets: Reset;
+  /** The last day of the subscription's current period, YYYY-MM-DD (UTC); only for `period`. */
+  periodEndDay?: string;
 }
 
 export interface Invite {
@@ -28,16 +34,27 @@ export interface Install {
   platform: Platform;
   secretHash: string;
   attestKeyId: string | null;
-  openRouterKeyHash: string;
+  /** OpenRouter's id of the install's current key; null after a disconnect or the clean-up deleted it. */
+  openRouterKeyHash: string | null;
   allowanceKind: AllowanceKind;
   createdDay: string;
   rotatedMonth: string | null;
   rotations: number;
-  /** Bumped by every rotation and redemption, so two that run at once can't both win. */
+  /** Bumped by every rotation, redemption, purchase event and key deletion, so two that run at once can't both win. */
   version: number;
+  /** What was left of the allowance when the key was deleted (USD); null when nothing is held. */
+  heldUsd: number | null;
+  /** The last day `heldUsd` counts (the period's or month's end); null: until it is spent (a one-off allowance). */
+  heldUntilDay: string | null;
+  /** The key's total usage when it was last seen changing (USD), for the clean-up of unused keys. */
+  usageMark: number;
+  /** The day of `usageMark`, YYYY-MM-DD (UTC). */
+  usageMarkDay: string;
 }
 
 export interface Limits {
+  /** Whether a public install without an invite code gets the starter (off for the invite-only beta). */
+  starterEnabled: boolean;
   /** The one-time allowance of an attested public install (USD). */
   starterUsd: number;
   maxNewKeysPerDay: number;
@@ -83,6 +100,16 @@ export function better(a: Allowance, b: Allowance): boolean {
   return a.limitUsd > b.limitUsd;
 }
 
+/** The last day of `at`'s month, YYYY-MM-DD (UTC). */
+export function monthEndDay(at: Date): string {
+  return dayOf(new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth() + 1, 0)));
+}
+
+/** The day `days` days before `day` (YYYY-MM-DD, UTC). */
+export function daysBefore(day: string, days: number): string {
+  return dayOf(new Date(Date.parse(`${day}T00:00:00Z`) - days * 86_400_000));
+}
+
 /** The allowance of an install that redeemed these codes: the best one. Null when it redeemed none (a starter). */
 export function bestInviteAllowance(invites: Pick<Invite, 'allowanceUsd' | 'monthly'>[]): Allowance | null {
   let best: Allowance | null = null;
@@ -112,15 +139,18 @@ export function keyName(installHash: string): string {
 export type Path =
   | { kind: 'invite'; code: string }
   | { kind: 'attestation' }
-  | { kind: 'denied' };
+  | { kind: 'denied' }
+  | { kind: 'invite_required' };
 
 /**
  * How a new install registers: an invite code wins (the larger allowance); without one, only a verified attestation
- * earns the starter; with neither the request is denied.
+ * earns the starter, and only while the starter is on (`starterEnabled`; off in the invite-only beta); with neither the
+ * request is denied.
  */
-export function registrationPath(inviteCode: string | undefined, attestationKind: string): Path {
+export function registrationPath(inviteCode: string | undefined, attestationKind: string, starterEnabled = true): Path {
   const code = inviteCode === undefined ? '' : normalizeInviteCode(inviteCode);
   if (code !== '') return { kind: 'invite', code };
+  if (!starterEnabled) return { kind: 'invite_required' };
   if (attestationKind !== 'none') return { kind: 'attestation' };
   return { kind: 'denied' };
 }
@@ -148,4 +178,31 @@ export function afterRotation(install: Pick<Install, 'rotatedMonth' | 'rotations
 export function rotatedLimitUsd(allowance: Allowance, oldRemainingUsd: number | null): number {
   if (allowance.resets === 'monthly') return allowance.limitUsd;
   return Math.max(0, Math.min(allowance.limitUsd, oldRemainingUsd ?? 0));
+}
+
+/**
+ * The limit of the key a key-less install gets back (a reconnect after a disconnect or the clean-up): what was held
+ * when its key was deleted, while the held period lasts; after that a monthly invite or a running subscription starts
+ * full again, a one-off allowance keeps what was held (nothing when nothing was).
+ */
+export function restoredLimitUsd(
+  allowance: Allowance,
+  held: Pick<Install, 'heldUsd' | 'heldUntilDay'>,
+  today: string,
+): number {
+  const holding = held.heldUsd !== null && (held.heldUntilDay === null || today <= held.heldUntilDay);
+  if (holding) return Math.max(0, Math.min(allowance.limitUsd, held.heldUsd!));
+  if (allowance.resets === 'never') return Math.max(0, Math.min(allowance.limitUsd, held.heldUsd ?? 0));
+  return allowance.limitUsd;
+}
+
+/**
+ * What an install keeps when its key is deleted: the key's remaining allowance, until the end of the current period
+ * (a subscription's period end, the month's end for a monthly invite) or, for a one-off allowance, until it is spent.
+ */
+export function heldOnDelete(allowance: Allowance, remainingUsd: number, now: Date): { heldUsd: number; heldUntilDay: string | null } {
+  const heldUsd = Math.round(Math.max(0, remainingUsd) * 1e6) / 1e6;
+  if (allowance.resets === 'period') return { heldUsd, heldUntilDay: allowance.periodEndDay ?? dayOf(now) };
+  if (allowance.resets === 'monthly') return { heldUsd, heldUntilDay: monthEndDay(now) };
+  return { heldUsd, heldUntilDay: null };
 }

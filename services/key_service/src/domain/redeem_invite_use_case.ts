@@ -6,6 +6,7 @@
 // limit goes back and the app asks again. Redeeming the same code twice from one install changes nothing.
 import { Unavailable } from '../ports.ts';
 import type { Clock, KeyProvisioner, Secrets, Store } from '../ports.ts';
+import { currentAllowance } from './install_allowance.ts';
 import {
   better,
   bestInviteAllowance,
@@ -14,7 +15,6 @@ import {
   inviteState,
   normalizeInviteCode,
   redeemedLimitUsd,
-  starterAllowance,
 } from './rules.ts';
 import type { Allowance, InviteState, Limits, Reset } from './rules.ts';
 
@@ -24,7 +24,7 @@ export interface RedeemRequest {
   inviteCode: string;
 }
 
-export type RedeemError = 'unauthorized' | 'invite_unknown' | 'invite_expired' | 'invite_used_up' | 'install_busy';
+export type RedeemError = 'unauthorized' | 'invite_unknown' | 'invite_expired' | 'invite_used_up' | 'install_busy' | 'no_key';
 
 export type RedeemResult = { ok: true; allowance: Allowance } | { ok: false; error: RedeemError };
 
@@ -54,10 +54,15 @@ export async function redeemInvite(ports: RedeemPorts, request: RedeemRequest): 
   if (code === '') return { ok: false, error: 'invite_unknown' };
   const codeHash = await secrets.hash('invite', code);
 
-  const before = bestInviteAllowance(await store.invitesOf(install.installHash)) ?? starterAllowance(limits);
-  if (await store.hasRedeemed(codeHash, install.installHash)) return { ok: true, allowance: before };
-
   const day = dayOf(clock.now());
+  const before = await currentAllowance(store, install, limits, day);
+  if (await store.hasRedeemed(codeHash, install.installHash)) return { ok: true, allowance: before };
+  // A running subscription stands; a code stays unused for another device of the family.
+  if (before.kind === 'subscription') return { ok: true, allowance: before };
+  // A key-less install (disconnected) sets up again first; the code is redeemed then.
+  const key = install.openRouterKeyHash;
+  if (key === null) return { ok: false, error: 'no_key' };
+
   const invite = await store.findInvite(codeHash);
   const state = inviteState(invite, day);
   if (invite === null || state !== 'ok') return { ok: false, error: inviteError(state) };
@@ -71,14 +76,14 @@ export async function redeemInvite(ports: RedeemPorts, request: RedeemRequest): 
 
   let previous: { limitUsd: number; reset: Reset };
   try {
-    const current = await provisioner.limitOf(install.openRouterKeyHash);
+    const current = await provisioner.limitOf(key);
     if (current === null) {
       // The key is gone (a rotation just replaced it): the app asks again.
       await release();
       return { ok: false, error: 'install_busy' };
     }
     previous = { limitUsd: current.limitUsd, reset: current.reset };
-    await provisioner.setLimit(install.openRouterKeyHash, {
+    await provisioner.setLimit(key, {
       limitUsd: redeemedLimitUsd(before, after, current.limitUsd),
       reset: after.resets,
     });
@@ -91,7 +96,7 @@ export async function redeemInvite(ports: RedeemPorts, request: RedeemRequest): 
   try {
     saved = await store.saveRedemption(install.installHash, install.version, codeHash);
   } catch (error) {
-    await restore(provisioner, install.openRouterKeyHash, previous);
+    await restore(provisioner, key, previous);
     await release();
     throw new Unavailable('store', { cause: error });
   }
@@ -103,7 +108,7 @@ export async function redeemInvite(ports: RedeemPorts, request: RedeemRequest): 
     return { ok: true, allowance: bestInviteAllowance(await store.invitesOf(install.installHash)) ?? after };
   }
   // A rotation or another redemption came first: put the limit back (the key may be gone already).
-  await restore(provisioner, install.openRouterKeyHash, previous);
+  await restore(provisioner, key, previous);
   return { ok: false, error: 'install_busy' };
 }
 
