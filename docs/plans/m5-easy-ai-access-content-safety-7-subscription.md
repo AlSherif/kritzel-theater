@@ -314,3 +314,4 @@ This revision: the presentation ("about 150 stories a month") and the Play Billi
   until now). Fixed: preparing checks only the closure, `--check` after `pub get` checks the lock (self-test
   adjusted); a prepared copy now exits 0. iPhone 18 Pro suite locally: 37/37 passed, all on the first attempt.
 - Intent: push the fix.
+- Pushed `f9c34eae`; runs on it: CI 51833592985, Platform 51833592958, CLA 51833591679 (passed).
