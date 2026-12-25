@@ -322,3 +322,7 @@ This revision: decision 11 (no `:free` models on Kritzel AI keys) marked as deci
   the key's limit, and is written after the PATCH conditionally on the version, putting the limit back otherwise; a
   rotation with nothing left answers 410 `allowance_spent` without a key; `STARTER_USD` must be above 0; the port's
   `remainingUsd` became `limitOf` (limit, remaining, reset). Tests for each (86 in all).
+- Gates on the branch: `flutter analyze`, `dart format`, `flutter test` (4,437 passed, 28 skipped), boundary check and
+  its self-test, SPDX, `scripts/check_licenses.sh`, the runner self-test, the classifier self-test, OKF validator
+  (conformant, 3 old warnings); in `services/key_service`: typecheck, `npm test` (86 passed), spec diff none, licences
+  (7 shipped, 0 outside). Intent: push `feat/key-service` and open the PR (not merged by this session).
