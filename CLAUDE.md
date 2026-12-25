@@ -241,9 +241,17 @@ flutter test                                                 # includes the netw
 python3 scripts/check_boundaries.py
 python3 scripts/check_spdx.py
 scripts/check_licenses.sh                                    # needs very_good_cli (dart pub global activate)
-flutter run                                                  # device, emulator or simulator
+flutter run --flavor play                                    # Android device or emulator: the Play flavour
+flutter run                                                  # iOS device or simulator: one build, no flavour
 python3 scripts/dev_build.py run|apk|ios [--mode release] [-d <device>]   # developer build (KRITZEL_DEV), never for store builds
+python3 scripts/fdroid_prepare.py <copy>                     # F-Droid build: on a copy, then flutter pub get and
+                                                             #   flutter build apk --flavor fdroid -t lib/main_fdroid.dart
 ```
+Android has two product flavours (plan build-flavours, ADR-0027): `play` (`lib/main.dart`, with the store-only
+adapters of `lib/app/store_wiring.dart`) and `fdroid` (`lib/main_fdroid.dart`, without them, from a tree without the
+packages in `fdroid/play_only_packages.txt`); every Android build or run names its flavour (`--flavor play`, which the
+device tests use); APKs are `build/app/outputs/flutter-apk/app-<flavour>-<mode>.apk`. iOS has one build. Google
+libraries only as `playImplementation(...)`, Play-only Kotlin only in `android/app/src/play/`; see `fdroid/README.md`.
 Native builds compile OpenCV from source (ADR-0008) and need `cmake` and `ninja` on the `PATH` (e.g.
 `brew install cmake ninja`); the first build per platform takes a while, later ones reuse `.dart_tool/hooks_runner`. If a native build fails once (e.g. "Check size of size_t - failed", then `jsimd.c: expected
 expression`), CMake keeps the failed check: delete `.dart_tool/hooks_runner` and build again. The same after an Xcode
@@ -253,7 +261,8 @@ UI strings: add them to `lib/core/l10n/app_en.arb` and `app_de.arb`.
 
 **Platform tests run on GitHub** (`.github/workflows/platform.yml`, from plan `platform-ci`): integration tests on an
 iOS simulator (macOS runner) and an Android emulator (Linux runner with KVM), phone and tablet, plus iOS-simulator and
-Android debug builds. Use what GitHub Actions offers: matrix runs, caching, build artifacts (debug APK to install on a
+Android debug builds (`android-build (play)` and `android-build (fdroid)`; the F-Droid leg prepares its checkout with
+`scripts/fdroid_prepare.py` and checks its APK with `scripts/check_fdroid_apk.py`). Use what GitHub Actions offers: matrix runs, caching, build artifacts (debug APK to install on a
 phone, simulator app), screenshots as artifacts, test results in the job summary, Dependabot for actions, and the
 platform jobs as required status checks. Actions are pinned by commit SHA (as in `ci.yml`). Changing repository
 settings or rulesets (e.g. required checks) is the owner's step; paid (larger) runners need the owner's go-ahead.
@@ -285,7 +294,8 @@ Before the first file the runner runs the optional `DEVICE_SETTLE` hook once (bo
 which waits until the cold-booted emulator's own start-up work has calmed down (1-minute load below 2, at most 240 s).
 A local Android run matches CI with a cold boot, animations off and the same hook. Every integration test starts the
 app through `integration_test/support/start_app.dart`, which applies `appOverrides()` (a guard test checks it).
-Locally, with full Xcode + CocoaPods: `flutter test integration_test -d <simulator>`, or one file the way CI ran it
+Locally (on an Android emulator add `--flavor play` to `flutter test` / `flutter drive`, and use
+`app-play-debug.apk` as `APP_BINARY`), with full Xcode + CocoaPods: `flutter test integration_test -d <simulator>`, or one file the way CI ran it
 before: `flutter drive --driver=test_driver/integration_test.dart --target=integration_test/<file> -d <udid>`
 (`python3 .github/scripts/pick_simulator.py phone|tablet` prints the simulator CI picks), or the whole suite the way
 CI runs it now: `.github/scripts/write_test_entry.sh && flutter build ios --simulator --debug --target

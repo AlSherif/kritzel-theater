@@ -743,7 +743,7 @@ migration v2 → v3 adds them; dump `drift_schemas/stories/drift_schema_v3.json`
 **Where used** ([ADR-0020](../architecture/adr/0020-resources-share-a-vocabulary.md)): `StoriesResourceUsage`
 (`library/data`) implements `resources`' `ResourceUsage`: the stage sets that show a figure or plate
 (`StageSet.usedFigures`) first, then the stories from `story_uses`; `changes` follows both libraries. The composition
-root wires it: `lib/main.dart` applies `usageOverrides()` (`lib/app/usage_wiring.dart`): `storiesUsageOverrides()`
+root wires it: `runKritzelTheater` (both entry points) applies `usageOverrides()` (`lib/app/usage_wiring.dart`): `storiesUsageOverrides()`
 points `stage_sets`' `stageSetUsageProvider` at `storiesResourceUsageProvider`, and `drawings`' `resourceUsageProvider`
 gets the same. Unwired (tests), both answer "no users".
 
@@ -1025,7 +1025,7 @@ flowchart LR
 ## Playing through the theater
 `stories` doesn't use `theater` ([ADR-0023](../architecture/adr/0023-theater-performs-stories-keep-formats.md)): its
 screens open shows through ports that the theater implements and the app shell wires (`lib/app/stage_wiring.dart`,
-`stageOverrides()`, applied in `lib/main.dart` like `usageOverrides()`):
+`stageOverrides()`, applied by `runKritzelTheater` like `usageOverrides()`):
 - `ShowStage` (part `stage_sets`, `showStageProvider`): `playStageSet(context, set, available:, extras:, stored:)` (the
   Stage sets tab's and the editor's "Play through": the editor plays the unsaved draft with `stored: false`) and
   `tryOnStage(context, stageSet:)`.
@@ -1042,7 +1042,7 @@ screens open shows through ports that the theater implements and the app shell w
 (`reviewEdit`; the draft is stored already, the review shows it as edited when the editor closes) call
 `StoryEditing.edit(context, StoryId, {LinePath? at})` (part `library`, `storyEditingProvider`; `at` opens that line,
 the language check's fix for a story line, plan language-check), which the app shell wires to the
-editor's `EditorStoryEditing` (`lib/app/editor_wiring.dart`, `editorOverrides()`, applied in `lib/main.dart`).
+editor's `EditorStoryEditing` (`lib/app/editor_wiring.dart`, `editorOverrides()`, applied by `runKritzelTheater`).
 Unwired, it throws `StateError('StoryEditing not wired')` (`UnwiredStoryEditing`). The editor loads and saves through
 `StoryLibrary`, edits with the script's pure operations ([Script (part)](#script-part)), shows a scene's screen as
 `PlayableStories.of` resolves it, swaps a scene's background with `showScreenChooser` (part `stage_sets`: paper and

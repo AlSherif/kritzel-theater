@@ -549,7 +549,7 @@ smallest; never one holding another finding's centre; `withLeftovers`), holes fi
 (`boxesArbitrate`), holes filled; the repaired figures arbitrate with actors first. The model's files come through
 `BundledCutOutModel` on `lib/core/pinned_assets.dart` (iOS in place, Android a checked copy in
 `<app support>/drawings/cut-out-model/efficientsam-s-v1/`); `EfficientSamFigureModel` opens its sessions per call and
-closes them; its licence is on the licence page (`registerCutOutModelLicence`, called from `lib/main.dart`). On the
+closes them; its licence is on the licence page (`registerCutOutModelLicence`, called from `runKritzelTheater`, `lib/app/run_kritzel_theater.dart`). On the
 six real photos with the default model's answers ([evaluation](../evaluations/cut-out-quality.md), "Fix"): the model
 path 18 of 18 actors whole, the fallback 17 of 18 (`checkWholeFigure`, sprite included,
 `test/features/drawings/review/cut_out_quality_eval_test.dart` with the recorded model masks, now on the made-up set

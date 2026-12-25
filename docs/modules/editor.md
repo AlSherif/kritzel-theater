@@ -23,7 +23,7 @@ view and `drawings`' figure chooser.
 **Owns data:** none. The story stays `stories`' (loaded and saved through `StoryLibrary`), the recordings `audio`'s.
 **Public interface:** `lib/features/editor/editor.dart`: `StoryEditorScreen(story:)` and `EditorStoryEditing` (the
 editor behind `stories`' `StoryEditing` port; the shell wires it in `lib/app/editor_wiring.dart`, `editorOverrides()`,
-applied by `lib/main.dart` and by integration tests that edit from a `stories` screen).
+applied by both entry points through `runKritzelTheater` and by integration tests that edit from a `stories` screen).
 **Depends on:** `stories` (`StoryLibrary`, `Story`, the script model and its edit operations `LinePath`, `linesWithPaths`,
 `lineAt`, `setLineText`, `attachRecording`, `removeRecording`, `scriptFromScene`, `moveStart`, `scaleStart`,
 `swapRoleFigure`, `swapSceneFigure`, `swapBackdrop`; `storyStageProvider` for "Play from this scene", which the shell

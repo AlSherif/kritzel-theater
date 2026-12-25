@@ -61,7 +61,7 @@ unpacked once into `<app support>/theater/voice-packs/<pack>-v<version>/`) and t
 runner's channel `kritzel/audio/personal_voice` and both runners' channel `kritzel/audio/dictation` (architecture §8).
 **Used by:** `stories` (the prompt screen's `DictationButton`, plan prompt-screen), `theater` (speaks a show's lines
 with `deviceVoiceProvider` and plays recorded clips with `DevicePlayback`; its `RecordedClips` answers `TheaterClips`
-from `RecordingCatalog`), `editor` (the record sheet, the tidier), `lib/main.dart` (licences) and `lib/app` (the
+from `RecordingCatalog`), `editor` (the record sheet, the tidier), `lib/app/run_kritzel_theater.dart` (licences) and `lib/app` (the
 settings hub's "Voices", the library's Sounds tab, the usage wiring).
 **Invariants:** `audio` imports no other module but `resources` (no script, story, theater or AI type); a line is
 synthesized on the device only: a voice that needs the network or isn't installed is never chosen or listed
