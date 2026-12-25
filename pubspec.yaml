@@ -9,6 +9,8 @@ environment:
 # Dependencies are added with the milestone that first needs them (see TASKS.md).
 dependencies:
   audioplayers: ^6.8.1
+  # collection and meta: imported by the generated key service client (plan kritzel-ai-provider); pinned by the SDK.
+  collection: any
   crypto: ^3.0.8
   drift: ^2.36.0
   flame: ^1.38.2
@@ -24,6 +26,7 @@ dependencies:
   image_picker: ^1.2.4
   intl: any
   material_ui: ^1.13.0
+  meta: any
   opencv_dart: ^2.3.3
   path_provider: ^2.1.6
   record: ^7.2.0
