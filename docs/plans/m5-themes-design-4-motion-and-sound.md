@@ -1,6 +1,6 @@
 ---
 type: Plan
-title: "M5 · Themes & design · 4/11 · Motion and sound"
+title: "M5 · Themes & design · 4/15 · Motion and sound"
 description: "Fourth plan of the batch: how the look moves and sounds. The visit pace (slow the first time a screen is shown after an app start, twice as fast afterwards and on coming back; the grown-ups' graphite variant per visit), the three themes' screen changes (tear off and lay down, page turn from a tab or the corner, flicker) with reduced motion, and the interface sounds: a port in themes that the app shell wires to audio's playback under the one sound focus, with a small set of generated sounds, quiet and on by default."
 tags: [plan, themes, design, motion, transitions, sound, audio, accessibility, m5]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-12-24T20:00:00Z }
@@ -8,11 +8,12 @@ contract_version: 3
 plan_id: motion-and-sound
 milestone: M5
 batch: "Themes & design"
-revision: 1
+revision: 2
 mode: detailed
-baseline: 1463e105
+baseline: 06016929
+approved: "owner, 2026-12-25 (batch questions 1 to 6 and OFL-1.1: yes); revision 2 folds in usability round 5"
 ---
-# M5 · Themes & design · 4/11 · Motion and sound
+# M5 · Themes & design · 4/15 · Motion and sound
 
 Ticket: none. `TASKS.md`, M5, batch "Themes & design", line 4. Inputs: the [design system](../design-system.md)
 (sections 6 and 7), [ADR-0031](../architecture/adr/0031-themes-module.md) (the `InterfaceSounds` port), plans 1 to 3
@@ -36,10 +37,12 @@ Mode **detailed**: a port wired across modules, navigation behaviour in every mo
   - Bilderbuch's page turn starts only from a tab or the page corner, never from a swipe across content;
   - sound tests with a fake player: one sound per event kind, none when "Sounds" is off, none while the sound focus
     is held by a hint, a recording, dictation or a show, none more often than every 80 ms;
+  - setting and removing a filter mark plays the medium's existing tape or tab sound (revision 2, usability
+    round 5); no new sound file;
   - the sound files: each at most 1.5 s and 40 KB, peak at most −12 dBFS; a test checks length, size and level;
   - an integration test walks home → library → a figure → back on the Android phone and tablet with the kids'
     preset and passes with animations on.
-- **Non-goals:** no screen is rebuilt (plans 6 to 9); no chooser or switches on a settings page (plan 5; the
+- **Non-goals:** no screen is rebuilt (plans 10 to 13); no chooser or switches on a settings page (plan 5; the
   switches are read from the choice of plan 1); no sounds for the stage; no haptics.
 
 ## Repository and architecture
@@ -124,10 +127,12 @@ the mute switch on and off; the page turn and the tear by hand.
 Repository edits in `lib/features/themes/**`, `lib/app/**`, `lib/features/audio/playback/**` (Decision 8 only),
 `assets/themes/**`, `pubspec.yaml` (assets), `tool/themes/sounds/**`, `tool/themes_gallery/**`, `test/**`,
 `integration_test/**`, `docs/**`, `TASKS.md`. No new Dart dependency, no AI spend. VCS writes as the batch pipeline
-describes. Blocking questions: none (batch question 4 runs as recommended unless the owner changes it).
+describes. Blocking questions: none (batch question 4, generated sounds: answered yes by the owner on 2026-12-25).
 
 ## Execution notes (nonbinding)
 
 ## Review
 Revision 1: self-review and the `isaqb-software-architect` check in planning mode (2026-12-24, T2: sounds through
 a port, no `themes → audio`). Submitted with the batch for the owner's approval.
+
+Revision 2 (2026-12-25). Revision 1 was **approved by the owner on 2026-12-25** with the batch (PR #200); the answers as the coordinator recorded them: question 1 (ADR-0031, the module `themes`): yes; question 2 (the look and the AI audience as two settings): yes; question 3 (Hershey Sans with its credit line): yes; question 4 (generated sounds): yes; question 5 (the parents' area always in the grown-ups' look): yes; question 6 (four forms for tier 1 icons only): yes; OFL-1.1 for fonts: yes; on the icon page of usability round 5: "it'S okay for now". Usability round 5 (2026-12-25) is folded in with the owner's answers of the same day (FIRST_DRAFT.md, "Usability round 5"); the batch has 15 plans, the four functional plans 6 to 9 run before the screen plans ("hm ok"). Changes in this plan: setting and removing a filter mark uses the existing tape or tab sound (one acceptance line); nothing new.

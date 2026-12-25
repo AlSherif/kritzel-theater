@@ -1,6 +1,6 @@
 ---
 type: Plan
-title: "M5 · Themes & design · 2/11 · The media painter"
+title: "M5 · Themes & design · 2/15 · The media painter"
 description: "Second plan of the batch: the part themes/media. The look check's painter moves into the app, reworked: seeded noise and paper tooth, the four renderers (finger paint, coloured pencil, graphite as line and shaded, neon), pen fonts and written text with pen lifts, icon paths, drawing in at a pace by adding only the new strokes to a kept picture, a picture cache with a byte budget, a fallback for slow devices, a developer gallery with a frame-time bench, goldens per medium, and the first frame-time numbers on the Android tablet emulator and an iPhone."
 tags: [plan, themes, design, painter, media, fonts, performance, golden-tests, m5]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-12-24T20:00:00Z }
@@ -8,11 +8,12 @@ contract_version: 3
 plan_id: media-painter
 milestone: M5
 batch: "Themes & design"
-revision: 1
+revision: 2
 mode: detailed
-baseline: 1463e105
+baseline: 06016929
+approved: "owner, 2026-12-25 (batch questions 1 to 6 and OFL-1.1: yes); revision 2 folds in usability round 5"
 ---
-# M5 · Themes & design · 2/11 · The media painter
+# M5 · Themes & design · 2/15 · The media painter
 
 Ticket: none. `TASKS.md`, M5, batch "Themes & design", line 2. Inputs: the [design system](../design-system.md)
 (sections 4 to 6 and 11), [ADR-0031](../architecture/adr/0031-themes-module.md), plan 1 as delivered, and the look
@@ -38,7 +39,7 @@ Mode **detailed**: the batch's main technical risk (smooth drawing in) and the i
   - the cache never holds more than its budget (a test fills it);
   - the frame-time bench runs on the Android tablet emulator and reports; its limits (Decision 5) hold.
 - **Non-goals:** no widgets for screens (plan 3), no shape languages (strips, pages, neon labels; plan 3), no
-  sounds, no icons beyond the look check's set (plan 10), no sticker edge (plan 3).
+  sounds, no icons beyond the look check's set (plan 14), no sticker edge (plan 3).
 
 ## Repository and architecture
 ```mermaid
@@ -144,3 +145,5 @@ the batch pipeline describes. Blocking questions: none.
 ## Review
 Revision 1: self-review and the `isaqb-software-architect` check in planning mode (2026-12-24, T5: the painter's
 string specs and global cache stay out of the interface). Submitted with the batch for the owner's approval.
+
+Revision 2 (2026-12-25). Revision 1 was **approved by the owner on 2026-12-25** with the batch (PR #200); the answers as the coordinator recorded them: question 1 (ADR-0031, the module `themes`): yes; question 2 (the look and the AI audience as two settings): yes; question 3 (Hershey Sans with its credit line): yes; question 4 (generated sounds): yes; question 5 (the parents' area always in the grown-ups' look): yes; question 6 (four forms for tier 1 icons only): yes; OFL-1.1 for fonts: yes; on the icon page of usability round 5: "it'S okay for now". Usability round 5 (2026-12-25) is folded in with the owner's answers of the same day (FIRST_DRAFT.md, "Usability round 5"); the batch has 15 plans, the four functional plans 6 to 9 run before the screen plans ("hm ok"). Changes in this plan: none.

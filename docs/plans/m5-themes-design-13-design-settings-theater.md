@@ -1,6 +1,6 @@
 ---
 type: Plan
-title: "M5 · Themes & design · 9/11 · The look on settings and around the stage"
+title: "M5 · Themes & design · 13/15 · The look on settings and around the stage"
 description: "Ninth plan of the batch: the last screens. The settings hub and its pages (sound and speech, AI settings with the model picker, stage settings, licences, the developer page), the parent gate, and the theater: the frame around the stage, its controls, the show choice, 'Try on stage', and captions in the preset's reading font with a stage setting to override it. The stage itself stays unthemed. Looks at U35 again."
 tags: [plan, themes, design, settings, theater, ai_access, audio, captions, usability, m5]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-12-24T20:00:00Z }
@@ -8,14 +8,15 @@ contract_version: 3
 plan_id: design-settings-theater
 milestone: M5
 batch: "Themes & design"
-revision: 1
+revision: 2
 mode: detailed
-baseline: 1463e105
+baseline: 06016929
+approved: "owner, 2026-12-25 (batch questions 1 to 6 and OFL-1.1: yes); revision 2 folds in usability round 5"
 ---
-# M5 · Themes & design · 9/11 · The look on settings and around the stage
+# M5 · Themes & design · 13/15 · The look on settings and around the stage
 
-Ticket: none. `TASKS.md`, M5, batch "Themes & design", line 9. Inputs: the [design system](../design-system.md)
-(sections 9, 10 and 12), plans 1 to 8 as delivered (plan 6's "Conversion steps for a screen" and "Checks for a
+Ticket: none. `TASKS.md`, M5, batch "Themes & design", line 13. Inputs: the [design system](../design-system.md)
+(sections 9, 10 and 12), plans 1 to 12 as delivered (plan 10's "Conversion steps for a screen" and "Checks for a
 converted screen" hold here), [ADR-0007](../architecture/adr/0007-theater-stage.md) (the fixed stage),
 `docs/modules/theater.md` (stage settings, the caption style), the
 [UI/UX exploration](../evaluations/ui-exploration-story-spike.md) (U35), and the batch "Easy AI access & content
@@ -25,8 +26,8 @@ pages, "About and legal").
 Mode **detailed**: a new stage setting (persisted) and the theater's frame on every device. No diagram: one
 setting read by one overlay; the rest takes existing components.
 
-**When and where:** after plan 8 is merged; worktree `../kritzel-theater-next`, branch
-`feat/design-settings-theater`. Open layout questions go to a session running on Fable, as in plan 6.
+**When and where:** after plan 12 is merged; worktree `../kritzel-theater-next`, branch
+`feat/design-settings-theater`. Open layout questions go to a session running on Fable, as in plan 10.
 
 ## Outcome and scope
 - **Outcome:** no screen of the app is plain Material any more. The parents' area behind the gate is calm and
@@ -40,6 +41,8 @@ setting read by one overlay; the rest takes existing components.
   - the theater: the stage's letterbox bars carry the theme's ground (paper edge, page edge, dark wall), the
     controls (play, pause, skip, close, captions) are drawn icons that fade after three seconds, the "turn the
     device" hint on an iPad in portrait is a drawn note; nothing of the frame overlaps the 1600 × 900 stage;
+  - revision 2: the end of a show offers "Play again", "Edit" and "Made together" (plan 9) as drawn actions on
+    the frame, outside the stage;
   - captions use the preset's reading font by default; Stage settings → "Caption font" offers "As the look" and
     each bundled reading font; a `child`-audience or any other story plays with the same captions' size rules as
     today; the caption style's existing options (size, background) keep working;
@@ -48,7 +51,7 @@ setting read by one overlay; the rest takes existing components.
   - U35 checked on the Android phone emulator: with the frame's own close mark visible, the first system back
     either leaves the show or the remaining platform hint is documented as Android's own with a screenshot-free
     description in the PR; fixed if the fix stays inside the frame;
-  - the checks of plan 6, "Checks for a converted screen"; the theater's bench (`KRITZEL_LAB=bench-all`, plan
+  - the checks of plan 10, "Checks for a converted screen"; the theater's bench (`KRITZEL_LAB=bench-all`, plan
     tablet-effects) is not slower with the frame than before the plan, on the Android tablet emulator.
 - **Non-goals:** a text style stored in a story (a `TASKS.md` line: "ideally settable in the story", a format
   change); stories rendered in a preset's medium or a dark style (the owner's later idea, its own `TASKS.md` line);
@@ -69,7 +72,7 @@ setting read by one overlay; the rest takes existing components.
   `lib/features/audio/` (`voices/presentation/voice_settings_section`, `personal_voice_card`,
   `dictation/presentation/dictation_setting_card`, `hints/presentation/hint_setting_card`);
   `lib/features/theater/stage/presentation/stage_settings_screen.dart`, `stage_settings_section.dart`.
-- Check: plan 6's checks; `ai_settings_test.dart`, `voice_settings_test.dart`, `own_voice_test.dart`,
+- Check: plan 10's checks; `ai_settings_test.dart`, `voice_settings_test.dart`, `own_voice_test.dart`,
   `screen_hints_test.dart`.
 
 ### T2 — The parent gate
@@ -81,7 +84,7 @@ setting read by one overlay; the rest takes existing components.
 ### T3 — The theater's frame and controls
 - `lib/features/theater/stage/presentation/theater_screen.dart` (frame, controls, the portrait hint),
   `performance/presentation/` (`show_choice`, `try_on_stage_screen`, `story_play`, `stage_set_play`); U35.
-- Check: plan 6's checks (goldens of the frame with a made-up stage set); the theater's existing tests unchanged;
+- Check: plan 10's checks (goldens of the frame with a made-up stage set); the theater's existing tests unchanged;
   `sample_show_test.dart`, `shadows_test.dart`, `stage_preview_test.dart`; the bench before and after.
 
 ### T4 — Captions
@@ -106,9 +109,11 @@ Repository edits in `lib/app/**`, `lib/core/widgets/parent_gate.dart`,
 (the one new key), `lib/features/themes/**` (icon ids, small component fixes), `assets/themes/icons/**`,
 `lib/core/l10n/*.arb`, `tool/themes_gallery/**`, `test/**`, `integration_test/**`, `docs/**`, `TASKS.md`. No story
 format change, no new dependency, no AI spend. VCS writes as the batch pipeline describes. Blocking questions: none
-(batch question 5 runs as recommended unless the owner changes it).
+(batch question 5, the parents' area: answered yes by the owner on 2026-12-25).
 
 ## Execution notes (nonbinding)
 
 ## Review
 Revision 1: self-review. Submitted with the batch for the owner's approval.
+
+Revision 2 (2026-12-25). Revision 1 was **approved by the owner on 2026-12-25** with the batch (PR #200); the answers as the coordinator recorded them: question 1 (ADR-0031, the module `themes`): yes; question 2 (the look and the AI audience as two settings): yes; question 3 (Hershey Sans with its credit line): yes; question 4 (generated sounds): yes; question 5 (the parents' area always in the grown-ups' look): yes; question 6 (four forms for tier 1 icons only): yes; OFL-1.1 for fonts: yes; on the icon page of usability round 5: "it'S okay for now". Usability round 5 (2026-12-25) is folded in with the owner's answers of the same day (FIRST_DRAFT.md, "Usability round 5"); the batch has 15 plans, the four functional plans 6 to 9 run before the screen plans ("hm ok"). Changes in this plan (was plan 9): the end of a show's three links ("Play again", "Edit", "Made together") get the frame's look (one acceptance line); batch question 5 answered yes.

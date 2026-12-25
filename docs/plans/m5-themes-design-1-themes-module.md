@@ -1,6 +1,6 @@
 ---
 type: Plan
-title: "M5 · Themes & design · 1/11 · The module themes, its definitions and fonts"
+title: "M5 · Themes & design · 1/15 · The module themes, its definitions and fonts"
 description: "First plan of the batch: ADR-0031 built. The top-level module themes with its four enforced parts, the look's definitions as versioned files (themes, media, presets) with a tolerant reader and a JSON Schema, the reading fonts and the pen fonts' stroke data with their licence texts, the family's choice in shared_preferences, the boundary rules with foundationModules, and the golden test harness proven on macOS and Linux. Nothing on screen changes yet."
 tags: [plan, themes, design, modules, definitions, fonts, licences, golden-tests, m5]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-12-24T20:00:00Z }
@@ -8,11 +8,12 @@ contract_version: 3
 plan_id: themes-module
 milestone: M5
 batch: "Themes & design"
-revision: 1
+revision: 2
 mode: detailed
-baseline: 1463e105
+baseline: 06016929
+approved: "owner, 2026-12-25 (batch questions 1 to 6 and OFL-1.1: yes); revision 2 folds in usability round 5"
 ---
-# M5 · Themes & design · 1/11 · The module themes, its definitions and fonts
+# M5 · Themes & design · 1/15 · The module themes, its definitions and fonts
 
 Ticket: none. `TASKS.md`, M5, batch "Themes & design", line 1; with plans 2 to 4 it replaces the M5 line "UI design
 system from the chosen direction". Inputs: the [design system](../design-system.md),
@@ -42,7 +43,7 @@ branch `feat/themes-module` from `origin/main`. The baseline is the planning com
   - one golden (a swatch board per preset: ground, ink, palette, a line of each reading font) passes locally on
     macOS and in CI on Linux with the same files.
 - **Non-goals:** no painter (plan 2), no components or theme applied to `MaterialApp` (plan 3), no settings screen
-  (plan 5), no icons beyond the definition format (plans 3 and 10), no sounds (plan 4).
+  (plan 5), no icons beyond the definition format (plans 3 and 14), no sounds (plan 4).
 
 ## Repository and architecture
 ```mermaid
@@ -103,7 +104,7 @@ abstract interface class LookChoiceStore { LookChoice read(); Future<void> write
 | 5. Grown-ups' reading font | Playpen Sans; Coming Soon stays bundled as its fallback | The owner named both; Playpen Sans has every German letter and several weights | owner Q11 |
 | 6. OFL-1.1 | Allowed for fonts; `CLAUDE.md` "Hard rules" gains the sentence; the stroke files made from OFL fonts stay under OFL-1.1 and say so | Owner, 2026-12-22: "yes". A hard-rule change, covered by that answer and the batch's approval | owner Q4 |
 | 7. Reserved font names | The app shows no font name to families; the stroke files are named by our ids (`tech`, `osmo`, `relief`, `hsans`) and their credits name the original fonts as sources | OFL forbids a changed font from carrying a reserved name | OFL-1.1 |
-| 8. Hershey Sans | Shipped under the Hershey fonts' terms with their credit line, if the owner agrees (batch question 3); otherwise the little ones write in a second OFL single-line font chosen here | Its terms are permissive but are not one of the listed licences | owner question |
+| 8. Hershey Sans | Shipped under the Hershey fonts' terms with their credit line, as the owner agreed (batch question 3, 2026-12-25: yes) | Its terms are permissive but are not one of the listed licences | owner, 2026-12-25 |
 | 9. Golden files | PNG under `test/features/themes/goldens/`, at most 400 × 300 logical pixels each at pixel ratio 2, compared by `test/support/golden.dart` with a tolerance of 0.5 % of pixels; the bundled fonts are loaded by the harness | Small files in a public repository; macOS and Linux differ in anti-aliasing | ADR-0031, T7 |
 | 10. If macOS and Linux differ by more | Linux is the reference: the goldens are written by a `workflow_dispatch` job that uploads them as an artifact, and the local run skips the comparison with a printed note | A check that only passes on one machine must say so | T7 |
 
@@ -169,11 +170,13 @@ Deferred: none.
 Repository edits in `lib/features/themes/**`, `lib/app/**` (licence registration, overrides), `assets/themes/**`,
 `pubspec.yaml`, `tool/themes/**`, `scripts/check_boundaries.py`, `architecture-rules.json`, `test/**`, `docs/**`,
 `TASKS.md`, `CLAUDE.md`. Network: fetching the fonts from their public sources at pinned revisions. No new Dart
-dependency. No AI spend. VCS writes as the batch pipeline describes. Blocking: the ADR's acceptance and batch
-question 3 (Hershey), both asked with the batch.
+dependency. No AI spend. VCS writes as the batch pipeline describes. Blocking: none (ADR-0031 accepted and batch
+question 3, Hershey, answered yes by the owner on 2026-12-25).
 
 ## Execution notes (nonbinding)
 
 ## Review
 Revision 1: self-review and the `isaqb-software-architect` check in planning mode (2026-12-24, findings T1–T9 in
 ADR-0031). Submitted with the batch for the owner's approval.
+
+Revision 2 (2026-12-25). Revision 1 was **approved by the owner on 2026-12-25** with the batch (PR #200); the answers as the coordinator recorded them: question 1 (ADR-0031, the module `themes`): yes; question 2 (the look and the AI audience as two settings): yes; question 3 (Hershey Sans with its credit line): yes; question 4 (generated sounds): yes; question 5 (the parents' area always in the grown-ups' look): yes; question 6 (four forms for tier 1 icons only): yes; OFL-1.1 for fonts: yes; on the icon page of usability round 5: "it'S okay for now". Usability round 5 (2026-12-25) is folded in with the owner's answers of the same day (FIRST_DRAFT.md, "Usability round 5"); the batch has 15 plans, the four functional plans 6 to 9 run before the screen plans ("hm ok"). Changes in this plan: none in scope; Decision 8 and the blocking line carry the owner's answers (ADR-0031 accepted, Hershey Sans allowed with its credit line).

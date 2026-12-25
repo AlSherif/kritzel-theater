@@ -1,6 +1,6 @@
 ---
 type: Plan
-title: "M5 · Themes & design · 5/11 · Choosing the look"
+title: "M5 · Themes & design · 5/15 · Choosing the look"
 description: "Fifth plan of the batch: the part themes/settings. The first-start question 'Who is the app for?' with the four presets drawn in, the settings section 'Look' (preset, the grown-ups' four pencil choices, less motion, sounds) with a live preview, and the app shell's offer of the matching look after a parent changed the AI audience of plan audience-setting. The look never changes the AI audience. German and English, widget, golden and integration tests."
 tags: [plan, themes, design, settings, presets, audience, first-start, i18n, m5]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-12-24T20:00:00Z }
@@ -8,11 +8,12 @@ contract_version: 3
 plan_id: look-setting
 milestone: M5
 batch: "Themes & design"
-revision: 1
+revision: 2
 mode: detailed
-baseline: 1463e105
+baseline: 06016929
+approved: "owner, 2026-12-25 (batch questions 1 to 6 and OFL-1.1: yes); revision 2 folds in usability round 5"
 ---
-# M5 · Themes & design · 5/11 · Choosing the look
+# M5 · Themes & design · 5/15 · Choosing the look
 
 Ticket: none. `TASKS.md`, M5, batch "Themes & design", line 5. Inputs: the [design system](../design-system.md)
 (section 2), [ADR-0031](../architecture/adr/0031-themes-module.md) ("The look and the AI audience are two
@@ -46,7 +47,7 @@ settings of different modules.
     the first-start screen and the Look section in the kids' preset at phone and tablet size;
   - integration test `integration_test/look_setting_test.dart`: first start → pick Teens → home is dark → Settings
     (parent gate) → Look → Kids → home is paper.
-- **Non-goals:** no story or stage setting (the theater's caption font is plan 9); no per-child profiles; no age
+- **Non-goals:** no story or stage setting (the theater's caption font is plan 13); no per-child profiles; no age
   stored; the AI audience's own screen is unchanged; no preview of media that are not launch media.
 
 ## Repository and architecture
@@ -103,7 +104,7 @@ flowchart LR
 - `docs/modules/themes.md` (the part `settings`), `docs/architecture/architecture.md` (§5: the shell's row),
   the glossary (the presets' names in German and English), FIRST_DRAFT.md if a wording was decided here, the
   design system (section 2), `TASKS.md`, `docs/log.md`.
-- Batch pipeline; next branch `feat/design-home-library`.
+- Batch pipeline; next branch `feat/library-filter-sort`.
 
 ## Verification
 All gates of `CLAUDE.md` "Build & test"; CI `checks` and `platform` (Android phone and tablet, the new integration
@@ -113,10 +114,12 @@ each preset picked once; the offer after changing the AI audience.
 ## Authority
 Repository edits in `lib/features/themes/**`, `lib/app/**`, `lib/core/l10n/*.arb`, `test/**`, `integration_test/**`,
 `docs/**`, `TASKS.md`, `FIRST_DRAFT.md`. No new dependency, no AI spend. VCS writes as the batch pipeline describes.
-Blocking questions: none (batch question 2 runs as recommended unless the owner changes it).
+Blocking questions: none (batch question 2, two settings: answered yes by the owner on 2026-12-25).
 
 ## Execution notes (nonbinding)
 
 ## Review
 Revision 1: self-review and the `isaqb-software-architect` check in planning mode (2026-12-24, T3: the look and the
 AI audience are two settings). Submitted with the batch for the owner's approval.
+
+Revision 2 (2026-12-25). Revision 1 was **approved by the owner on 2026-12-25** with the batch (PR #200); the answers as the coordinator recorded them: question 1 (ADR-0031, the module `themes`): yes; question 2 (the look and the AI audience as two settings): yes; question 3 (Hershey Sans with its credit line): yes; question 4 (generated sounds): yes; question 5 (the parents' area always in the grown-ups' look): yes; question 6 (four forms for tier 1 icons only): yes; OFL-1.1 for fonts: yes; on the icon page of usability round 5: "it'S okay for now". Usability round 5 (2026-12-25) is folded in with the owner's answers of the same day (FIRST_DRAFT.md, "Usability round 5"); the batch has 15 plans, the four functional plans 6 to 9 run before the screen plans ("hm ok"). Changes in this plan: none in scope; the next branch is `feat/library-filter-sort` (plan 6).

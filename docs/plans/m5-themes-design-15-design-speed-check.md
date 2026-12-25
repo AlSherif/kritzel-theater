@@ -1,6 +1,6 @@
 ---
 type: Plan
-title: "M5 · Themes & design · 11/11 · Speed check and close-out"
+title: "M5 · Themes & design · 15/15 · Speed check and close-out"
 description: "Last plan of the batch: every converted screen measured. The frame-time bench over all screen groups in all four presets on the Android tablet emulator and an iPhone simulator, memory of the picture cache, the app's size, fixes for whatever misses its limit, the look check's leftovers removed, the owner's real-device checks listed (iPhone, iPad, a cheap Android tablet when one is at hand), and the batch close-out."
 tags: [plan, themes, design, performance, memory, device-checks, close-out, m5]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-12-24T20:00:00Z }
@@ -8,31 +8,35 @@ contract_version: 3
 plan_id: design-speed-check
 milestone: M5
 batch: "Themes & design"
-revision: 1
+revision: 2
 mode: detailed
-baseline: 1463e105
+baseline: 06016929
+approved: "owner, 2026-12-25 (batch questions 1 to 6 and OFL-1.1: yes); revision 2 folds in usability round 5"
 ---
-# M5 · Themes & design · 11/11 · Speed check and close-out
+# M5 · Themes & design · 15/15 · Speed check and close-out
 
-Ticket: none. `TASKS.md`, M5, batch "Themes & design", line 11. Inputs: plans 1 to 10 as delivered,
+Ticket: none. `TASKS.md`, M5, batch "Themes & design", line 15. Inputs: plans 1 to 14 as delivered,
 `docs/evaluations/design-speed.md` (plan 2: method and first numbers), plan 2's limits (Decision 5) and
 slow-device rule (Decision 6), the [effects evaluation](../evaluations/effects.md#on-a-tablet) (why an emulator
 says nothing about a slow graphics chip).
 
 Mode **detailed**: measured limits decide whether the look ships as built. No diagram: measurement and fixes.
 
-**When and where:** after plan 10 is merged; worktree `../kritzel-theater-next`, branch `feat/design-speed-check`.
+**When and where:** after plan 14 is merged; worktree `../kritzel-theater-next`, branch `feat/design-speed-check`.
 As the batch's last plan it carries the close-out (`CLAUDE.md`, "Batch pipeline").
 
 ## Outcome and scope
 - **Outcome:** numbers for every screen group in every preset, fixes where a limit was missed, and one list of what
   the owner checks on real devices.
 - **Acceptance:**
-  - the bench's screen list (filled by plans 6 to 9) runs unattended: per screen and preset a first visit, a later
+  - the bench's screen list (filled by plans 6 to 13) runs unattended: per screen and preset a first visit, a later
     visit and a scroll or drag where the screen has one; one JSON line each;
   - on the Android tablet emulator (Pixel Tablet image as in CI, cold boot, animations on for the bench,
     `android_settle.sh` first): UI-thread build and paint p90 at most 8 ms in a profile build, or 16 ms where only
     a debug build runs; raster times reported, not judged;
+  - revision 2, two cases from usability round 5 on the Android tablet emulator, within the same limit: typing
+    five letters into the Figures tab's search field with 200 made-up figures in the grid, and opening the filter
+    side panel there;
   - on the iPhone simulator the same list, reported;
   - memory: after visiting every screen once in each preset the picture cache stays inside its budget and the
     app's resident memory is at most 60 MB above the same walk at the batch's baseline (measured on the Android
@@ -102,3 +106,5 @@ runner. VCS writes as the batch pipeline describes. Blocking questions: none.
 
 ## Review
 Revision 1: self-review. Submitted with the batch for the owner's approval.
+
+Revision 2 (2026-12-25). Revision 1 was **approved by the owner on 2026-12-25** with the batch (PR #200); the answers as the coordinator recorded them: question 1 (ADR-0031, the module `themes`): yes; question 2 (the look and the AI audience as two settings): yes; question 3 (Hershey Sans with its credit line): yes; question 4 (generated sounds): yes; question 5 (the parents' area always in the grown-ups' look): yes; question 6 (four forms for tier 1 icons only): yes; OFL-1.1 for fonts: yes; on the icon page of usability round 5: "it'S okay for now". Usability round 5 (2026-12-25) is folded in with the owner's answers of the same day (FIRST_DRAFT.md, "Usability round 5"); the batch has 15 plans, the four functional plans 6 to 9 run before the screen plans ("hm ok"). Changes in this plan (was plan 11): two bench cases (typing in the search field over 200 figures; opening the filter side panel on the Android tablet); the screen list is filled by plans 6 to 13.

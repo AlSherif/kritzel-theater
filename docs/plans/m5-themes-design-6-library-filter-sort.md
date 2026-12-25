@@ -1,0 +1,205 @@
+---
+type: Plan
+title: "M5 · Themes & design · 6/15 · Finding things: search, filters, sorting and one pick mode on every library tab"
+description: "Sixth plan of the batch and the first of four functional plans from usability round 5: one bar on every library tab with a single search field that reads several things at once, a small button to narrow what is searched, a filter sheet with removable marks, sorting as its own control and grouping; the query shape in resources (ADR-0032), the fields in each owner; one pick mode with one bar on all five tabs, the library trip and the makers' choosers; the tab order Stories, Pictures, Figures, Stage sets, Sounds; everything kept for the app run and reset on restart. No persisted data, no new dependency, 0 USD."
+tags: [plan, themes, design, library, search, filter, sort, resources, drawings, stories, audio, usability, m5]
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-25T18:00:00Z }
+contract_version: 3
+plan_id: library-filter-sort
+milestone: M5
+batch: "Themes & design"
+revision: 1
+mode: detailed
+baseline: 06016929
+---
+# M5 · Themes & design · 6/15 · Finding things: search, filters, sorting and one pick mode on every library tab
+
+Ticket: none. `TASKS.md`, M5, batch "Themes & design", line 6. Inputs: usability round 5 (2026-12-25: findings
+R5-03, R5-10, R5-12, R5-15, R5-17, R5-18; proposals P1, P9, P10; recorded in FIRST_DRAFT.md, "Usability round 5"),
+the owner's answers 5, 6 and 7 of the same day, [ADR-0032](../architecture/adr/0032-one-query-shape-for-the-library.md),
+the [design system](../design-system.md) (section 9: `FilterBar`, `FilterSheet`, `FilterMark`, `SortButton`,
+`CountBadge`, `PickBar`), plans 1 to 5 as delivered.
+
+Mode **detailed**: a new shared interface in `resources` and the same behaviour in three modules.
+
+**When and where:** after plan 5 is merged; worktree `../kritzel-theater-next`, branch `feat/library-filter-sort`.
+Layout questions the design system leaves open go to a session running on Fable (`CLAUDE.md`, "UX and design work").
+
+## The owner's answers this plan builds (2026-12-25)
+- Tab order and first tab: "okay" (Stories, Pictures, Figures, Stage sets, Sounds, opening on the tab used last).
+- Search, filter and sort: "there should be a single search field where you can just type stuff the searches for
+  multiple things, then maybe a tiny button for a dropdown to specify search targets if necessary. sort can be a
+  separate dialog/ui element". Filters stay as proposed, fitted to this.
+- What is remembered: "just keep everything in the same app run on restart it can be reset , tahts sufficient for
+  now."
+- Earlier the same day: filter and order on every tab by all relevant properties.
+
+## Outcome and scope
+- **Outcome:** every library tab is searched, narrowed, sorted, grouped and picked from in the same way.
+- **Acceptance:**
+  - **the bar**, the same on all five tabs, in this order: the search field; a small button at its end that opens a
+    dropdown of the search targets (all on at first; at least one stays on; the button shows a mark when not all are
+    on); the filter button with the number of filter groups in use; the sort button; then the tab's primary door;
+  - **search:** typing narrows the grid at once; every word must be found in at least one switched-on target; upper
+    and lower case, diacritics and ß/ss make no difference; the field has a clear mark;
+  - **filters:** the filter button opens the sheet (a bottom sheet on phones in portrait, a side panel in phone
+    landscape and on tablets) with the tab's filter groups and "Group by"; each option shows how many items would
+    remain; choices inside a group add up, groups narrow each other; filters in use show as removable marks under
+    the bar, with "Clear"; each tab has one quick mark that is always offered there (table below);
+  - **sort:** the sort button opens a dialog with the tab's sort keys and the direction; the button's label names
+    the key in use;
+  - **an empty result** says which filter or search word to drop and offers "Clear";
+  - **what is kept:** the tab, and per tab its search text, targets, filters, sort and grouping, for the app run,
+    also when the library is closed and opened again; a restart starts on Stories with nothing set;
+  - **the tab order** is Stories, Pictures, Figures, Stage sets, Sounds;
+  - **pick mode:** a long press or "Pick" starts it on every tab; one `PickBar` shows the count, "All", "None",
+    "Done" and the tab's actions; on the library trip the same bar says "Add to my story"; deleting several asks
+    the parent gate once and names the users of all picked items once;
+  - **the choosers** of the story maker and the editors that list figures or stage sets have the same search field
+    and sort button, from the same fields;
+  - today's views stay reachable: "By picture", "By tag" and "By story" are groupings; a picture's "Existing
+    figures" sets the filter "From picture: <title>" as a mark;
+  - screen readers hear "Filter, 2 on", "Sorted by name", "Searching in: name, tags" and for each mark "Remove
+    filter …"; every target is at least 48 × 48 points;
+  - widget tests at phone (390 × 844) and tablet (1024 × 1366) sizes, portrait and landscape, German and English,
+    text scale 1.0 and 2.0: the bar never overflows (on a narrow phone the filter and sort buttons show icons
+    only; the search field keeps at least 160 points); the integration tests below pass on the Android phone and
+    tablet in CI.
+- **Non-goals:** item pages and links (plan 7); "Story in one tap" in the pick bar (plan 8); "Carry on" on home
+  (plan 9); the final look of the bar in each theme beyond what the components give (plan 10); saved searches;
+  anything written to disk; new tag storage (several items are tagged at once only where the kind has family tags
+  today).
+
+## What each tab offers
+The owner's fields. Ids are open strings; labels are ARB strings. "Used" and "most used" come from `ResourceUsage`.
+
+| Tab (owner) | Search targets | Filter groups | Sort (default first) | Group by | Quick mark |
+|---|---|---|---|---|---|
+| Stories (`stories/library`) | title; role names; the idea (the brief's prompt); tags; lines | state (draft, finished, sample); language; made how (picture, idea, built, own lines); audience; with own voices; stage set; figure; newest version only | last changed; newest; title; length | none; stage set; picture; tag | Drafts |
+| Pictures (`drawings/library_tabs`) | title; summary; tags; names of its figures | the AI looked; figures cut; has a stage set; has a story; tags; sample or own | newest; oldest; title; most figures | none; day scanned; tag | Nothing made yet |
+| Figures (`drawings/library_tabs`) | name; what it is; summary; tags | kind (figure, background); starting role; speaks; tags by category; main colour; size; has mouth and parts; named or not; used or not; from picture | newest; name; most used; biggest | none; picture; tag; story | Not used yet |
+| Stage sets (`stories/stage_sets`) | title; setting; names of placed figures; tags | tags; scenes (one, several); from a picture or on paper; has actors; used or not; from picture | last changed; newest; title; most scenes | none; picture; tag; story | Not used yet |
+| Sounds (`audio/recordings`) | name; description; the words spoken; tags | kind (line, sound); tags; used or not; length; sample or own | newest; name; longest; most used | none; story; kind | Not used yet |
+
+A field the owner's data does not hold today is left out and noted in the execution notes; no new data is stored
+for a filter.
+
+## Repository and architecture
+```mermaid
+flowchart LR
+  rq["resources: ResourceQuery, ResourceFields, applyQuery (new)"]
+  df["drawings: figureFields, pictureFields + tab state (new)"]
+  sf["stories: storyFields, stageSetFields + tab state (new)"]
+  af["audio: soundFields + tab state (new)"]
+  th["themes/components: FilterBar, FilterSheet, FilterMark, SortButton, PickBar (plan 3)"]
+  shell["lib/app/library_home_screen.dart (changed): tab order, tab kept for the run"]
+  df --> rq
+  sf --> rq
+  af --> rq
+  df -->|"plain values, presentation only"| th
+  sf -->|"plain values, presentation only"| th
+  af -->|"plain values, presentation only"| th
+  shell --> df
+  shell --> sf
+  shell --> af
+```
+The interface, as [ADR-0032](../architecture/adr/0032-one-query-shape-for-the-library.md) decides it:
+
+```dart
+// lib/features/resources/domain/resource_query.dart (pure Dart, exported by resources.dart)
+final class ResourceQuery {
+  const ResourceQuery({this.text = '', this.targets = const {}, this.chosen = const {},
+      this.sort, this.descending = false, this.group});
+  final String text;
+  final Set<String> targets;                 // empty: all
+  final Map<String, Set<String>> chosen;     // filter group id -> option ids
+  final String? sort;                        // null: the fields' first sort key
+  final bool descending;
+  final String? group;
+  int get groupsInUse;
+  bool get isNarrowing;
+}
+final class ResourceFields<T> {
+  final List<SearchTarget<T>> targets;       // id, Iterable<String> Function(T)
+  final List<FilterGroup<T>> filters;        // id, options or null for open options, Set<String> Function(T)
+  final List<SortKey<T>> sorts;              // id, int Function(T, T)
+  final List<Grouping<T>> groupings;         // id, List<String> Function(T)
+}
+List<ResourceGroup<T>> applyQuery<T>(Iterable<T> items, ResourceFields<T> fields, ResourceQuery query);
+Map<String, Map<String, int>> optionCounts<T>(Iterable<T> items, ResourceFields<T> fields, ResourceQuery query);
+bool matchesText(String text, Iterable<String> haystacks);   // the one text rule
+```
+Values of another owner (a figure's stories) are read before the fields are built and handed to the extractors as
+a plain map, so `resources` and the fields stay synchronous and pure.
+
+## Decisions
+| Decision | Choice | Why / alternative rejected | Source |
+| --- | --- | --- | --- |
+| 1. Where the shape lives | `resources`; the fields in each owner; `themes` takes plain values | ADR-0032; no new module dependency | ADR-0032 |
+| 2. One search field, targets behind a small button | As the owner described; all targets on by default | Owner, answer 6; replaces round 5's "one Filter button holds everything" | owner |
+| 3. Sort is its own control | A button with a dialog, not inside the filter sheet; grouping stays in the sheet | Owner, answer 6: "sort can be a separate dialog/ui element"; grouping changes what the grid shows, like a filter | owner |
+| 4. What is kept | Riverpod notifiers per tab that live for the app run; nothing on disk; the trip and the choosers have their own state, so a trip does not change the tab's | Owner, answer 7; rejected: `shared_preferences`-style storage (not asked for) | owner |
+| 5. First tab | Stories at the start of the app, the tab used last afterwards | Owner, answers 5 and 7 together | owner |
+| 6. Today's group views | `LibraryView` and its chooser are replaced by the query's grouping; `showFiguresOf` and `showStageSetsOf` set the filter "from picture" | One way to narrow a tab; the reuse rule (`CLAUDE.md`, "Reuse screens and flows") | round 5 |
+| 7. One pick mode | The four modes (Figures, Pictures, the maker's choosers, the trip) become one `PickBar` with actions handed in | R5-10, R5-15 | round 5 |
+| 8. Filtering in memory | Each tab filters its loaded list; counts are computed with the list | Libraries are small; plan 15 measures 200 figures | ADR-0032 |
+| 9. `lib/core/widgets/search_field.dart` | Its users (the model picker) move to `FilterBar`'s field or keep it; the three hand-made search buttons go | One search control (R5-10) | round 5 |
+
+## Tasks
+### T1 — The query in `resources`
+- `lib/features/resources/domain/resource_query.dart`, exports in `resources.dart`; `docs/modules/resources.md`.
+- Check: unit tests of `matchesText` (case, diacritics, ß, several words, an empty text), `applyQuery` (targets,
+  groups add and narrow, unknown ids ignored, sort and direction, groupings with an item in several groups),
+  `optionCounts`; `python3 scripts/check_boundaries.py` (pure Dart, no dependency).
+
+### T2 — The fields and tab state per owner
+- `drawings/library_tabs/domain/figure_fields.dart`, `picture_fields.dart`; `stories/library/domain/story_fields.dart`;
+  `stories/stage_sets/domain/stage_set_fields.dart`; `audio/recordings/domain/sound_fields.dart`; one notifier per
+  tab beside the tab's providers; `LibraryView`, `LibraryViewNotifier` and `LibraryViewChooser` removed with their
+  callers changed.
+- Check: unit tests per fields file with made-up items (every target, filter, sort and grouping of the table);
+  notifier tests (kept when the library closes, separate for a trip).
+
+### T3 — The bar on the five tabs
+- One adapter per module in `presentation/` (fields and labels to the components' values); `figures_tab.dart`,
+  `images_tab.dart`, `stage_sets_tab.dart`, `stories_tab.dart`, `sounds_tab.dart`; the empty result;
+  `lib/app/library_home_screen.dart` (the tab order, the first tab, the focus calls); ARB strings in German and
+  English.
+- Check: the widget tests of the acceptance; semantics tests of the announced texts.
+
+### T4 — One pick mode
+- `PickBar` on all five tabs and in the trip (`stories/maker/presentation/library_trip.dart`,
+  `stories/one_tap/presentation/library_doors.dart`); tag several, delete several with one gate and one usage
+  question; the makers' and editors' choosers (`drawings/review/presentation/drawing_figure_chooser.dart`,
+  `editor/presentation/figure_chooser_sheet.dart`, `stories/stage_sets/presentation/screen_chooser.dart`, the
+  maker's choosers) get the search field and the sort button.
+- Check: widget tests of the pick bar per tab and on the trip; a delete of several with a used item names its
+  users once and does not go ahead when usage is unknown.
+
+### T5 — Integration tests, docs, delivery
+- `integration_test/library_views_test.dart` (changed: groupings in place of views, the focus from a picture) and
+  a new `integration_test/library_find_test.dart`: type a word on Figures, narrow the targets, set and remove a
+  filter, sort by name, close and reopen the library (all kept), pick two and tag them; phone and tablet.
+- `docs/modules/resources.md`, `drawings.md`, `stories.md`, `audio.md`, the design system (sections 9 and 12),
+  ADR-0032's status, the glossary ("Filter", "Search target", "Pick mode"), `TASKS.md`, `docs/log.md`.
+- Batch pipeline; next branch `feat/item-pages-and-links`.
+
+## Verification
+All gates of `CLAUDE.md` "Build & test"; CI `checks` and `platform` green (Android phone and tablet). No native
+change, so no local iOS run; the nightly run covers iOS. Deferred to the owner: finding a figure by a word and by a
+filter on the iPhone and the iPad, both ways round.
+
+## Authority
+Repository edits in `lib/features/resources/**`, `lib/features/{drawings,stories,audio,editor}/**` (the tabs, the
+choosers, their fields and state), `lib/features/themes/**` (small component fixes, icon ids), `lib/app/**`,
+`lib/core/widgets/**`, `lib/core/l10n/*.arb`, `test/**`, `integration_test/**`, `docs/**`, `TASKS.md`. No data or
+format change, no new dependency, no new module dependency (`architecture-rules.json` unchanged), no AI spend
+(0 USD). VCS writes as the batch pipeline describes. Blocking questions: none.
+
+## Execution notes (nonbinding)
+
+## Review
+Revision 1 (2026-12-25): written from usability round 5 and the owner's answers of the same day; self-review and
+the `isaqb-software-architect` check in planning mode (question A1: the shape in `resources`, no `themes →
+resources`). The owner agreed to run the functional plans before the screen plans ("hm ok"); the plan itself has
+not been read by the owner yet.
