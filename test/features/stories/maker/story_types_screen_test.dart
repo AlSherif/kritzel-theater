@@ -132,26 +132,27 @@ void main() {
       final picture = find.byKey(const ValueKey('oneTapWithLibrary'));
       expect(picture, findsOneWidget);
       expect(find.text(l10n.withLibrarySwitch), findsOneWidget);
-      expect(tester.widget<SwitchListTile>(picture).value, isTrue);
-      await h.tapKey(tester, 'oneTapWithLibrary');
+      // Off by default (owner, 2026-12-25).
       expect(tester.widget<SwitchListTile>(picture).value, isFalse);
+      await h.tapKey(tester, 'oneTapWithLibrary');
+      expect(tester.widget<SwitchListTile>(picture).value, isTrue);
       expect(
           await tester.runAsync(
               () => CreateStoryChoices().withLibrary(StoryMaking.picture)),
-          isFalse);
+          isTrue);
       await tester.tap(find.byType(BackButton));
       await h.settle(tester);
 
-      // The maker's own switch starts on and keeps its own state.
+      // The maker's own switch starts off and keeps its own state.
       await h.tapKey(tester, 'openMaker');
       final maker = find.byKey(const ValueKey('makerWithLibrary'));
-      expect(tester.widget<SwitchListTile>(maker).value, isTrue);
-      await h.tapKey(tester, 'makerWithLibrary');
       expect(tester.widget<SwitchListTile>(maker).value, isFalse);
+      await h.tapKey(tester, 'makerWithLibrary');
+      expect(tester.widget<SwitchListTile>(maker).value, isTrue);
       expect(
           await tester.runAsync(
               () => CreateStoryChoices().withLibrary(StoryMaking.picks)),
-          isFalse);
+          isTrue);
       expect(tester.takeException(), isNull);
     });
 

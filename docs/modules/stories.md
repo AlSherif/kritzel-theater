@@ -473,7 +473,7 @@ things from the family's library that the family didn't pick:
   library", and the instructions say to use only those that fit and keep the family's own things central. Only text
   facts are sent, never an image. The drawings of the candidates the story uses (`usedOptional`) join its `sources`.
 - **The switch** "The AI may add more from the library" on "One picture, one tap" and in the builder, remembered per
-  way on the device (`CreateStoryChoices`, `stories.createStory.withLibrary.<way>`, on by default). A story made with
+  way on the device (`CreateStoryChoices`, `stories.createStory.withLibrary.<way>`, off by default, owner 2026-12-25). A story made with
   it carries the mark `with-library-things`; "Write again" reads it back, and a derived story doesn't keep it.
 - **One idea, one tap** (`StoryMaking.idea`, mark `made-from-idea`): the idea typed or said (or none, for a surprise
   idea from the writer's list), the language, one tap; `OneTapStory.runIdea` chooses (row "choosing") and writes (row

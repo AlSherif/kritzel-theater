@@ -6,8 +6,15 @@ nothing else, prints each command before it runs it, and names the next step (pu
 
     python3 scripts/dev_build.py run [--mode debug|profile|release] [-d <device>]   # flutter run
     python3 scripts/dev_build.py apk [--mode profile|release] [-d <serial>]         # flutter build apk (+ adb install)
-    python3 scripts/dev_build.py ios [--mode profile|release] [-d <device>]         # flutter build ios (+ flutter install)
+    python3 scripts/dev_build.py ios [--mode profile|release] [-d <device>]         # flutter build ios (+ devicectl install)
+    python3 scripts/dev_build.py ios -d <simulator>                                 # flutter build ios --simulator (+ simctl install)
     python3 scripts/dev_build.py ... --dry-run                                      # print the commands only
+
+Every install updates the app in place and keeps its data (stories, figures, settings, keys): Android with
+`adb install -r`, an iPhone or iPad with `xcrun devicectl device install app`, a simulator with `xcrun simctl install`.
+Never `flutter install`: it uninstalls the old app first, which wipes its data (owner, 2026-12-25). `ios` asks
+`xcrun simctl list` whether -d is a simulator (its UDID or name; it must be booted to install); a simulator gets a
+debug build (`--simulator`; profile and release builds run only on a device), anything else a device build.
 
 On Android it builds the Play flavour (`--flavor play`, plan build-flavours); iOS has one build and gets no flavour.
 `run` asks `flutter devices` which platform -d (or, without -d, every connected phone, tablet, emulator and simulator)
@@ -31,17 +38,21 @@ DEFINE = "--dart-define=KRITZEL_DEV=true"
 FLAVOR = ["--flavor", "play"]
 
 
-def run_platforms(device):
-    """The platforms (`android`, `ios`) of [device] (an id or a name; None: every connected mobile device), as
-    `flutter devices` lists them; None when it can't tell (no answer, or no such device)."""
+def flutter_devices():
+    """The connected devices as `flutter devices --machine` lists them; None when it gives no answer."""
     try:
         listed = subprocess.run(["flutter", "devices", "--machine"], cwd=ROOT, capture_output=True, text=True,
                                 timeout=120).stdout
-        devices = json.loads(listed[listed.index("["):])
+        return json.loads(listed[listed.index("["):])
     except (OSError, ValueError, subprocess.TimeoutExpired):
         return None
+
+
+def run_platforms(device):
+    """The platforms (`android`, `ios`) of [device] (an id or a name; None: every connected mobile device), as
+    `flutter devices` lists them; None when it can't tell (no answer, or no such device)."""
     platforms = set()
-    for d in devices:
+    for d in flutter_devices() or []:
         if device and device not in (d.get("id"), d.get("name")):
             continue
         platform = str(d.get("targetPlatform", ""))
@@ -50,6 +61,22 @@ def run_platforms(device):
         elif platform.startswith("ios"):
             platforms.add("ios")
     return platforms or None
+
+
+def ios_target(device):
+    """[device] (a UDID or a name) for `ios`: its id and whether it is an iOS simulator, as `xcrun simctl list` lists
+    it (a simulator's name becomes its UDID); ([device], False) when it is no simulator or `simctl` gives no answer:
+    then it is taken for a device (`devicectl` takes its UDID or its name)."""
+    try:
+        listed = subprocess.run(["xcrun", "simctl", "list", "devices", "available", "--json"], capture_output=True,
+                                text=True, timeout=60).stdout
+        runtimes = json.loads(listed).get("devices", {})
+    except (OSError, ValueError, AttributeError, subprocess.TimeoutExpired):
+        return device, False
+    found = [d for ds in runtimes.values() for d in ds if device in (d.get("udid"), d.get("name"))]
+    # A name may stand for several simulators (one per runtime): prefer a booted one.
+    found.sort(key=lambda d: d.get("state") != "Booted")
+    return (found[0]["udid"], True) if found else (device, False)
 
 
 def run_flavor(platforms):
@@ -67,8 +94,10 @@ def run_flavor(platforms):
     return FLAVOR
 
 
-def commands(action, mode, device, run_flags=()):
-    """The commands for [action] in [mode] on [device] (None: the default device); [run_flags]: `run`'s flavour."""
+def commands(action, mode, device, run_flags=(), simulator=False):
+    """The commands for [action] in [mode] on [device] (None: the default device); [run_flags]: `run`'s flavour;
+    [simulator]: `ios` on an iOS simulator. Installs update in place and keep the app's data (never
+    `flutter install`, which uninstalls first)."""
     on = ["-d", device] if device else []
     mode_flag = [] if mode == "debug" else [f"--{mode}"]
     if action == "run":
@@ -79,9 +108,15 @@ def commands(action, mode, device, run_flags=()):
         if device:
             built.append(["adb", "-s", device, "install", "-r", apk])
         return built
+    if simulator:
+        built = [["flutter", "build", "ios", "--simulator", f"--{mode}", DEFINE]]
+        if device:
+            built.append(["xcrun", "simctl", "install", device, "build/ios/iphonesimulator/Runner.app"])
+        return built
     built = [["flutter", "build", "ios", f"--{mode}", DEFINE]]
     if device:
-        built.append(["flutter", "install", f"--{mode}", "-d", device])
+        built.append(["xcrun", "devicectl", "device", "install", "app", "--device", device,
+                      "build/ios/iphoneos/Runner.app"])
     return built
 
 
@@ -89,23 +124,30 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("action", choices=["run", "apk", "ios"])
     parser.add_argument("--mode", choices=["debug", "profile", "release"], default=None,
-                        help="build mode (run: debug by default; apk and ios: release by default)")
+                        help="build mode (run and an iOS simulator: debug by default; apk and ios: release by default)")
     parser.add_argument("-d", "--device", help="device id (adb serial for apk)")
     parser.add_argument("--dry-run", action="store_true", help="print the commands, run nothing")
     args = parser.parse_args()
-    mode = args.mode or ("debug" if args.action == "run" else "release")
+    device, simulator = ios_target(args.device) if args.action == "ios" and args.device else (args.device, False)
+    mode = args.mode or ("debug" if args.action == "run" or simulator else "release")
+    if simulator and mode != "debug":
+        print(f"An iOS simulator runs only debug builds (not {mode}): leave out --mode or pass --mode debug.",
+              file=sys.stderr)
+        return 2
     run_flags = run_flavor(run_platforms(args.device)) if args.action == "run" else ()
-    for command in commands(args.action, mode, args.device, run_flags):
+    for command in commands(args.action, mode, device, run_flags, simulator):
         print("$ " + shlex.join(command), flush=True)
         if not args.dry_run:
             result = subprocess.run(command, cwd=ROOT)
             if result.returncode != 0:
                 return result.returncode
     target = {"run": "--android <serial> | --ios-simulator <udid> | --ios-device <id>",
-              "apk": "--android <serial>", "ios": "--ios-device <id>"}[args.action]
+              "apk": "--android <serial>",
+              "ios": f"--ios-simulator {device}" if simulator else "--ios-device <id>"}[args.action]
     print(f"Next: python3 scripts/push_test_pack.py {target}, then in the app: Settings → Developer → "
           "Load test stories.")
-    if args.action == "ios" or (args.action == "run" and args.device and not args.device.startswith("emulator")):
+    if (args.action == "ios" and not simulator) or (args.action == "run" and args.device
+                                                    and not args.device.startswith("emulator")):
         print("Note: before a store build, run `flutter build ipa` without the define (never archive in Xcode now).")
     return 0
 

@@ -243,8 +243,10 @@ kind (the own endpoint, Kritzel AI in plan 6) is a definition away.
   - `child`, the kid-safe preamble (owner, 2026-12-15), unchanged: friendly, simple words; gentle and suitable for
     young children (a little fairy-tale suspense is fine; nothing gory, cruel or truly frightening, no mockery);
   - `teen`: suspense and conflict allowed, no gore, no sexual content, no slurs, mild words only where a story needs
-    them;
-  - `adult`: creative freedom within the provider's policies.
+    them; within those limits the suspense, danger, conflict or sadness a story needs is not watered down (owner,
+    2026-12-25);
+  - `adult`: creative freedom within the provider's policies; what the family asks for is not softened (tension,
+    sadness, danger and dark humour are fine when the story calls for them; owner, 2026-12-25).
   An audience id the app doesn't know is kept in the store (ADR-0026) and goes out as `child`. The family's extra
   rules come after the fixed rules, framed in quotes, with the line that they only add to the rules and never replace,
   loosen or switch off any of them; they are cleaned first (control characters, runs of blank lines and quotes) and

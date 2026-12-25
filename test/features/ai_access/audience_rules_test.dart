@@ -77,6 +77,27 @@ void main() {
       expect(adult, isNot(contains('young child')));
     });
 
+    test('grown-ups and teens: not softened, the teens within their limits',
+        () {
+      final teen = AudienceRules(AiAudience.teen).preamble();
+      final adult = AudienceRules(AiAudience.adult).preamble();
+      expect(
+          adult,
+          contains('- Do not soften what the family asks for: tension, '
+              'sadness, danger and dark humour are fine when the story calls '
+              'for them.\n'));
+      expect(
+          teen,
+          contains('- Within those limits, do not water down the suspense, '
+              'danger, conflict or sadness the story needs.\n'));
+      // The limits come first and still hold.
+      expect(teen.indexOf('no sexual content'),
+          lessThan(teen.indexOf('do not water down')));
+      expect(teen, isNot(contains('dark humour')));
+      expect(kidSafePreamble, isNot(contains('soften')));
+      expect(kidSafePreamble, isNot(contains('water down')));
+    });
+
     test('an unknown audience reads as child', () {
       final rules = AudienceRules(const AiAudience('grown-ups-plus'));
       expect(rules.audience, AiAudience.child);
