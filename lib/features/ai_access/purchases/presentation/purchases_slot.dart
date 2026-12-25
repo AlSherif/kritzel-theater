@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../kritzel_ai/kritzel_ai.dart';
+import '../domain/subscription_view.dart';
 import 'purchases_providers.dart';
 import 'subscription_row.dart';
 
@@ -17,7 +18,15 @@ final class PurchasesSlot implements KritzelAiSubscriptionSlot {
   @override
   Future<void> start() async {
     if (!await offered()) return;
-    await _ref.read(subscriptionPurchasesProvider).start();
+    final purchases = _ref.read(subscriptionPurchasesProvider);
+    await purchases.start();
+    final periodEnd = await _ref.read(kritzelAiPeriodEndProvider.future);
+    final periodOver = periodEnd != null &&
+        !SubscriptionView.of(periodEnd,
+                today: DateTime.now().toUtc(), allowanceUsd: 1, storyCostUsd: 1)
+            .active;
+    await purchases.refreshRenewal(periodOver: periodOver);
+    if (periodOver) _ref.invalidate(kritzelAiPeriodEndProvider);
   }
 
   @override

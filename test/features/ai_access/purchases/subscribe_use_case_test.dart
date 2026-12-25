@@ -164,6 +164,39 @@ void main() {
     });
   });
 
+  group('a renewal on Google Play', () {
+    test('is fetched quietly once the stored period is over', () async {
+      final play = FakeStore(store: StoreKind.googlePlay)
+        ..restored = [
+          const StorePurchase(
+              productId: 'kritzel_ai_monthly',
+              state: PurchaseState.restored,
+              verification: 'token',
+              needsFinish: false)
+        ];
+      final onPlay = SubscriptionPurchases(
+          store: play,
+          confirmation: confirmation,
+          productId: 'kritzel_ai_monthly',
+          restoreWait: Duration.zero);
+      await onPlay.start();
+      await onPlay.refreshRenewal(periodOver: false);
+      expect(play.events, isEmpty);
+      await onPlay.refreshRenewal(periodOver: true);
+      expect(play.events, ['restore']);
+      expect(confirmation.confirmed, [(StoreKind.googlePlay, 'token')]);
+      await onPlay.dispose();
+    });
+
+    test(
+        'is never asked for on the App Store, which hands renewals over itself',
+        () async {
+      await purchases.start();
+      await purchases.refreshRenewal(periodOver: true);
+      expect(store.events, isEmpty);
+    });
+  });
+
   group('restore', () {
     test('re-sends the active subscription to the service', () async {
       store.restored = [

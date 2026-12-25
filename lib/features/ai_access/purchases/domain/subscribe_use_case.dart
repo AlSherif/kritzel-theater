@@ -106,6 +106,15 @@ final class SubscriptionPurchases {
     return buying.future;
   }
 
+  /// After [start]: Google Play tells the app nothing when a subscription renews (the store tells
+  /// the service), so when the stored period has ended ([periodOver]) the app asks the store
+  /// quietly for its active subscription and confirms it again, which brings the new period end.
+  /// The App Store hands renewals to the app itself; nothing is asked there.
+  Future<void> refreshRenewal({required bool periodOver}) async {
+    if (!periodOver || _store.store != StoreKind.googlePlay) return;
+    await restore();
+  }
+
   /// Re-sends the active subscription to the service (a new device, a reinstall). Null when the
   /// store reported nothing to restore.
   Future<SubscribeOutcome?> restore() async {
