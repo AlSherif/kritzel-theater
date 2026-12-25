@@ -242,3 +242,39 @@ This revision: the presentation ("about 150 stories a month") and the Play Billi
     authenticated by signature or OIDC); a conflicting write answers 503 so the store retries.
   Checks: `npm run typecheck` clean; `npm test` 133 passed (new: `purchases.test.ts`, `release_key.test.ts`,
   `store_adapters.test.ts`, `allowance.test.ts`); `npm run spec` written; licences 7 shipped, 0 outside.
+- T2 + T3 code done (app): `in_app_purchase` ^3.3.2 and `in_app_purchase_android` added (BSD-3-Clause; listed
+  Play-only with `in_app_purchase_storekit` and `in_app_purchase_platform_interface`; `fdroid_prepare.py` on a copy:
+  removed, `pub get`, `--check` ok); the generated client regenerated; the part `purchases` (`domain/`:
+  `StorePurchases`, `SubscriptionPurchases`, `SubscriptionView`; `data/`: `InAppPurchaseStore`,
+  `ManageSubscriptionLink`; `presentation/`: providers, the subscribe/restore/manage row, the Disconnect note,
+  `PurchasesSlot`), wired by `ai_access_store.dart`; `kritzel_ai` gains `deleteKey`/`confirmPurchase`, the period end
+  in the vault, `clearKey`, the new problems and `KritzelAiSubscriptionSlot`; the gateway's `ManagedAiAccess` gains
+  `start()` and `offersSubscription()`, `startAiAccess` runs after the first frame; `AiAllowanceUse` replaces the
+  `allowance` flag of `aiProblemMessage` (drawings and stories callers changed, signature only);
+  `ios/Runner/KritzelAi.storekit` (1.99 EUR, storefront DEU) referenced by the Runner scheme. Decisions:
+  - **The subscription plugs into Kritzel AI's screens through a slot** (`KritzelAiSubscriptionSlot`, null unless the
+    store entry wires it): `purchases` → `kritzel_ai` as the plan says, without `kritzel_ai` knowing `purchases`.
+  - **The checker lets a store-only part import another store-only part** along its declared dependency
+    (`scripts/check_boundaries.py`, with self-tests): the plan's `purchases` → `kritzel_ai` needs it; an ordinary part
+    still can't (outside the plan's listed paths, but the plan's own structure requires it).
+  - **The parent gate always comes before the store's sheet** (it spends money), restore and manage need none
+    (restore buys nothing; manage opens the store, which asks its own questions).
+  - **A purchase is finished only after the service confirmed it**; a failed confirmation leaves it unfinished, the
+    next start sends it again (`startAiAccess` → `PurchasesSlot.start` → Play's unacknowledged purchases, iOS's
+    re-delivered unfinished transactions); restore re-sends but never finishes (already finished).
+  - **Disconnect calls `deleteKey` best-effort** (busy retried) and always forgets the key here: an offline
+    Disconnect still disconnects this device; the key then stays until the service's clean-up. The dialog's text
+    says the credit is kept for this device.
+  - **"About 150 stories a month"** is `subscriptionUsd` (1.08) / `storyCostUsd`, the price is the store's localized
+    one; config keys `purchases` (false), `productId`, `subscriptionUsd` in `kritzel_ai.json`, same format version
+    (new optional keys, ADR-0026).
+  - **A used-up allowance names the subscription** only when it is offered (`AiAllowanceUse.subscribable`); the action
+    stays "open the AI settings", where the row is.
+  - **The Play manage link** uses `https://play.google.com/store/account/subscriptions?sku=…&package=…`, Apple's
+    `https://apps.apple.com/account/subscriptions`.
+- T4 docs done: `docs/services/key-service.md` (routes, D1, limits, Disconnect, the clean-up, configuration, the beta
+  runbook with 25 codes × 3 devices and no App Attest or Play Integrity needed, the store set-up runbook),
+  `docs/modules/ai_access.md` (part `purchases`, level-2 diagram), architecture §3 (the stores as external systems),
+  §5, §6 (the purchase sequence, Disconnect), §7, §11, the glossary ("Monthly allowance"), CLAUDE.md "Project
+  specifics" and "Hard rules", `fdroid/README.md`, `TASKS.md` (line ticked; follow-ups: the public release's
+  registration path, the store set-up, the manual Xcode test-store purchase), `docs/log.md`. OKF validator conformant.

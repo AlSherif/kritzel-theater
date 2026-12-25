@@ -50,12 +50,14 @@ flowchart LR
     sys[Kritzel-Theater app]
     keys[Kritzel key service]
   end
-  sys -- "install id, attestation, invite code (Kritzel AI; never drawings, prompts or stories)" --> keys
+  sys -- "install id, attestation, invite code, store purchase proofs (Kritzel AI; never drawings, prompts or stories)" --> keys
   keys -- "a per-install key, its allowance" --> sys
   sys -- "the straightened drawing, story requests (own key or the Kritzel AI key)" --> openrouter[[OpenRouter]]
   openrouter -- "names, roles, descriptions, boxes; story scripts as JSON" --> sys
   keys -- "create, limit, delete keys" --> management[[OpenRouter's management API]]
   keys -- "decode the integrity verdict" --> play[[Google Play Integrity]]
+  sys -- "buy, restore, finish the Kritzel AI subscription (store builds)" --> stores[[App Store, Google Play]]
+  stores -- "renewal, refund, expiry notifications; subscription state" --> keys
   sys -- "camera, photos, microphone (recordings), TTS, speech-to-text (on device; the device service only by a parent's choice), secure key storage, App Attest, Play Integrity" --> device[[Device platform]]
   sys -- ".story bundles via share sheet" --> others([Other families])
   sys -- "source code link, AGPL section 13" --> repo[[Source repository]]
@@ -64,8 +66,9 @@ flowchart LR
 | External system | Purpose | Protocol / format |
 |---|---|---|
 | OpenRouter | Connect account (OAuth PKCE returns a user API key); vision model describes a drawing and names its figures (AI scan, ADR-0017) and describes a stage set from one contact sheet of its scenes (`stories`, ADR-0017 amendment); text model writes scripts | HTTPS, OpenAI-compatible chat completions with JSON-schema output, hand-written client (ADR-0005) |
-| Kritzel key service (ours, inside the system boundary) | Kritzel AI (plan kritzel-ai-provider): registers an install (anonymous install id, attestation or an invite code) and answers its own OpenRouter key with an allowance; redeems an invite code later; never receives drawings, prompts or story text (ADR-0027) | HTTPS JSON, client generated from the committed OpenAPI spec (`services/key_service/openapi.json`) |
+| Kritzel key service (ours, inside the system boundary) | Kritzel AI (plan kritzel-ai-provider): registers an install (anonymous install id, attestation or an invite code) and answers its own OpenRouter key with an allowance; redeems an invite code later; confirms a store subscription and deletes the key on Disconnect (plan subscription); never receives drawings, prompts or story text (ADR-0027) | HTTPS JSON, client generated from the committed OpenAPI spec (`services/key_service/openapi.json`) |
 | Device platform | Camera and photo picker, microphone (recorded lines, kept on the device), text-to-speech, speech-to-text (on the device; the platform's recognition service, which may send the voice to Apple or Google, only when a parent switched it on, ADR-0024), Keychain/Keystore for the keys, share sheet; App Attest (iOS) and Play Integrity (Play build only) for Kritzel AI's registration | Flutter plugins (the recorder: `record`); own method channels (Personal Voice, dictation, App Attest, Play Integrity) |
+| App Store, Google Play (store builds) | The Kritzel AI subscription (plan subscription, off until the public release): the store sells and renews it, the app buys, restores and finishes it through `in_app_purchase` (Play Billing in the `play` flavour only) | StoreKit 2, Play Billing; the app sends the signed transaction or purchase token to the key service |
 | Other families | Receive and import shared stories | `.story` file: zip with the story in the versioned storage format, figure PNGs and attachments (ADR-0003) |
 | Source repository | AGPL "Source code" link in About | browser link |
 
@@ -78,6 +81,8 @@ used by the app's store builds since plan kritzel-ai-provider, not yet deployed)
 | OpenRouter's management API | creates one key per install with a limit, assigns the project's guardrail, reads what is left, changes and deletes keys; the management key can't call models | HTTPS JSON, `/api/v1/keys`, `/api/v1/guardrails/{id}/assignments/keys` |
 | Apple App Attest | the iOS app's attestation, verified in the service against Apple's App Attestation Root CA (no call to Apple) | CBOR attestation object with an X.509 chain |
 | Google Play Integrity | the Play build's integrity verdict, decoded through Google's API with a service account | HTTPS JSON, `decodeIntegrityToken`, OAuth JWT bearer |
+| App Store (plan subscription) | signed transactions and App Store Server Notifications V2, verified in the service against Apple Root CA - G3 (no call to Apple, no API key) | JWS (ES256) with an `x5c` chain; notifications POSTed to `/v1/notifications/apple` |
+| Google Play Developer API, Cloud Pub/Sub (plan subscription) | a subscription's state (`purchases.subscriptionsv2`) with the same service account; real-time developer notifications pushed by Pub/Sub with an OIDC token | HTTPS JSON; Pub/Sub push to `/v1/notifications/google` |
 
 The app offers no API to other processes. Its only file format crossing devices is `.story`, whose contract is the versioned storage format owned by `stories` (documented by a JSON Schema per version).
 
@@ -167,7 +172,7 @@ flowchart LR
   drawings -- "AI scan: describe, name, find figures" --> ai_access
   drawings -- "spoken screen hints" --> audio
   ai_access -- "chat + vision, OAuth PKCE" --> openrouter[[OpenRouter]]
-  ai_access -- "register, invite (Kritzel AI)" --> keys[[Kritzel key service]]
+  ai_access -- "register, invite, purchases, disconnect (Kritzel AI)" --> keys[[Kritzel key service]]
   drawings -- "camera, photos" --> device[[Device platform]]
   audio -- "text-to-speech, audio out, voice packs, Personal Voice, speech-to-text, microphone" --> device
 ```
@@ -293,6 +298,37 @@ sequenceDiagram
   A->>O: GET /key (what is left → about N stories)
 ```
 
+**The Kritzel AI subscription** (plan [subscription](../plans/m5-easy-ai-access-content-safety-7-subscription.md),
+off until the public release): "Subscribe" in Kritzel AI's settings passes the parent gate, the store sells the
+product, and the app sends the store's proof to the key service; only after the service raised the key's limit does
+the app finish the purchase (Play: acknowledge within three days), so nobody pays without an allowance. A purchase
+the service didn't confirm stays unfinished and is sent again at the next start. Renewals, refunds and expiries reach
+the service from the stores directly.
+
+```mermaid
+sequenceDiagram
+  participant P as Parent
+  participant A as app: ai_access/purchases
+  participant S as App Store or Google Play
+  participant K as key service
+  participant O as OpenRouter
+  P->>A: Subscribe (parent gate)
+  A->>S: buy kritzel_ai_monthly
+  S-->>A: signed transaction or purchase token
+  A->>K: POST /v1/purchases (install secret)
+  K->>S: verify (JWS chain, or the Play Developer API)
+  K->>O: read usage, set limit = usage + allowance
+  K-->>A: allowance (subscription, period end)
+  A->>S: finish or acknowledge
+  S-)K: renewal, refund, expiry notifications
+  K->>O: set limit
+```
+
+**Disconnect** (owner, 2026-12-25): "Disconnect Kritzel AI" calls `DELETE /v1/installs/{id}/key`; the service holds
+what is left of the period's allowance and deletes the key; the app forgets the key and keeps the install id and
+secret, so setting up again gets back the held amount, not a fresh one. A daily cron of the service deletes keys
+unused for two months the same way.
+
 ## 7. Deployment view
 Two deployables (ADR-0001 with ADR-0027's exception): the app on the family's devices and the key service on
 Cloudflare. Drawings, prompts and stories go from the app straight to OpenRouter; the key service only hands out and
@@ -309,10 +345,13 @@ flowchart LR
     ks["key service (Worker, services/key_service)"] --> d1[("D1: hashes, days, counters")]
   end
   app -- "AI requests with the family's or the install's key, data_collection deny" --> or[["OpenRouter"]]
-  app -- "register, invite (HTTPS, generated client; not the F-Droid build)" --> ks
+  app -- "register, invite, purchases, disconnect (HTTPS, generated client; not the F-Droid build)" --> ks
   ks -- "management API: create, limit, guardrail, delete" --> or
   ks -- "decode integrity token" --> pi[["Google Play Integrity"]]
-  app -. "App Attest (Apple), Play Integrity (Google) on the device" .-> stores[["Apple, Google"]]
+  ks -- "subscriptionsv2 (Play Developer API)" --> gp[["Google Play"]]
+  stores -- "App Store Server Notifications, Pub/Sub push" --> ks
+  cron(["Cloudflare cron trigger, daily"]) --> ks
+  app -. "App Attest (Apple), Play Integrity (Google), StoreKit and Play Billing on the device" .-> stores[["Apple, Google"]]
 ```
 
 | Node | Runs | Built and shipped by |
@@ -574,7 +613,9 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
   the project depends on OpenRouter's terms and its management API (the provider port keeps a relay or another
   provider an adapter away) and on Cloudflare as the host. Loss is capped by the prepaid OpenRouter balance (about
   20 USD, no auto top-up), each key's own limit and guardrail, the daily cap on new keys, the monthly cap on rotations
-  and invite codes; a leaked management key spends at most that balance. A lost `INSTALL_PEPPER` orphans every
+  and invite codes (the beta: invite codes only, the starter off, so at most the codes' total uses); a leaked
+  management key spends at most that balance. Purchases (plan subscription) need a registered install: with the
+  starter off only a code registers, so the public release needs the starter or another path first (`TASKS.md`). A lost `INSTALL_PEPPER` orphans every
   install (they register again). The real adapters have never called OpenRouter, Apple or Google: the owner's live
   check after the deploy is the first time (debt until then).
 - **LLM output reliability** (invalid JSON, broken caps, unsafe text): schema-constrained output in the LLM format,
@@ -781,6 +822,7 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
 | Look definition | One weather, season, time of day, mood look, effect variant or toolkit preset as data: an id, labels, a writer hint and its renderer's parameters, in the theater's versioned look files (`theater/looks`, ADR-0028). |
 | Kritzel AI | The project's own way to the AI (ADR-0027, plan kritzel-ai-provider): a per-install OpenRouter key with a small allowance from the Kritzel key service, the default way in a store build without an own key; never in the F-Droid build (`ai_access`, part `kritzel_ai`). |
 | Install id | An anonymous random UUID made on the device for Kritzel AI's registration, kept in the secure storage with the key and the install secret; no personal account (`ai_access`, ADR-0027 decision 7). |
-| Allowance | What a Kritzel AI key may spend: an invite's monthly allowance or the one-off starter allowance, shown as "about N stories" (what is left divided by a story's typical cost, from `assets/ai_access/kritzel_ai.json`) (`ai_access`). |
+| Monthly allowance | What the Kritzel AI subscription gives each store period: the key's limit is set to its usage plus `ALLOWANCE_USD` (about 1 EUR) at every renewal and to its usage when the subscription ends; shown as "about 150 stories a month", never as euros of credit (`ai_access`, part `purchases`; the key service). |
+| Allowance | What a Kritzel AI key may spend: an invite's monthly allowance, the subscription's monthly allowance or the one-off starter allowance, shown as "about N stories" (what is left divided by a story's typical cost, from `assets/ai_access/kritzel_ai.json`) (`ai_access`). |
 
 [^first-draft]: FIRST_DRAFT.md (product decisions and research)

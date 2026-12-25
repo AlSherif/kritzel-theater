@@ -35,7 +35,14 @@ device and over every answer, for young children and teens. Since plan
 (ADR-0027) with a small allowance, the default way in a store build when no own key is stored. The AI settings offer
 the choice of the way ("Kritzel AI" or "My own OpenRouter account"); the first AI use without a key sets Kritzel AI
 up (parent gate, its own consent, an optional invite code, the registration); the allowance shows as "about N
-stories"; a used-up allowance offers the own account.
+stories"; a used-up allowance offers the own account. Since plan
+[subscription](../plans/m5-easy-ai-access-content-safety-7-subscription.md) a fifth part, `purchases` (store builds
+only, switched off until the public release: `purchases: false`), sells the **Kritzel AI subscription**: one monthly
+store product (`kritzel_ai_monthly`, 1.99 EUR in the stores) shown as "about 150 stories a month for <the store's
+price>", bought behind the parent gate, confirmed by the key service before the app finishes it, restored and managed
+in the store; a used-up allowance then also offers it. "Disconnect Kritzel AI" deletes the key at the service, which
+holds what is left for this install, and keeps the install id and secret (owner, 2026-12-25); it can't cancel a store
+subscription and says so, with the store's page.
 
 **Owns data:** the key (`flutter_secure_storage`, the entry the chosen definition names: today
 `ai_access.openrouter_key`); the provider definitions (`assets/ai_access/providers.json`, below) and the chosen one
@@ -51,11 +58,14 @@ reads as `openrouter-own` and is rewritten); the cost gate and today's spend (`s
 `.limitUsd`, `ai_access.spend.day`, `.usd`: numbers only). The consent of another provider than `openrouter-own` has
 its own entries `ai_access.consent.<id>.version`/`.givenAt` and its own version (Kritzel AI: 1), so agreeing to one
 way is never consent to the other. Kritzel AI's own data (part `kritzel_ai`, store builds only): the anonymous install
-id (a UUID v4), the per-install key, the install secret and whether its allowance renews monthly, all in
-`flutter_secure_storage` (`ai_access.kritzelAi.installId`, `.key`, `.secret`, `.monthly`; the key entry is the one
-the `kritzel-ai` definition names), forgotten by "Disconnect Kritzel AI"; the service's address and the allowance's
-story numbers in `assets/ai_access/kritzel_ai.json` (format `kritzel-theater.kritzel-ai` v1: `serviceUrl`,
-`storyCostUsd`, `cleanUpStories`, `playCloudProjectNumber`). Defaults per slot in
+id (a UUID v4), the per-install key, the install secret, whether its allowance renews monthly and a subscription's
+period end, all in `flutter_secure_storage` (`ai_access.kritzelAi.installId`, `.key`, `.secret`, `.monthly`,
+`.periodEnd`; the key entry is the one the `kritzel-ai` definition names); "Disconnect Kritzel AI" forgets the key,
+`.monthly` and `.periodEnd` and keeps the install id and secret, so setting up again gets back what the service held;
+the service's address, the allowance's story numbers and the subscription's switch in
+`assets/ai_access/kritzel_ai.json` (format `kritzel-theater.kritzel-ai` v1: `serviceUrl`, `storyCostUsd`,
+`cleanUpStories`, `playCloudProjectNumber`, `purchases`, `productId`, `subscriptionUsd`). Purchases themselves live
+in the store; the app keeps none. Defaults per slot in
 `assets/ai_access/models.json`, which may also set a reasoning effort per slot and model
 (`"reasoning": {"vision": {"<model>": "low"}}`, one of OpenRouter's `max` … `none`); the client sends it as
 `reasoning: {effort: …}` only for the models named there (a model without reasoning support has no endpoint for such a
@@ -289,21 +299,25 @@ someone in the family starts it, never in the background), the cost (the parent'
 limit) and how to withdraw it. Withdrawing keeps the key; disconnecting keeps the consent.
 
 ## Structure (level 2)
-Four enforced parts (plan [provider-port](../plans/m5-easy-ai-access-content-safety-1-provider-port.md), for
+Five enforced parts (plan [provider-port](../plans/m5-easy-ai-access-content-safety-1-provider-port.md), for
 `safety` plan [audience-setting](../plans/m5-easy-ai-access-content-safety-2-audience-setting.md), for `kritzel_ai`
-plan [kritzel-ai-provider](../plans/m5-easy-ai-access-content-safety-6-kritzel-ai-provider.md); checked by
+plan [kritzel-ai-provider](../plans/m5-easy-ai-access-content-safety-6-kritzel-ai-provider.md), for `purchases` plan
+[subscription](../plans/m5-easy-ai-access-content-safety-7-subscription.md); checked by
 `scripts/check_boundaries.py` along `parts.ai_access` in `architecture-rules.json`), each a folder with its own layers
-and an entry `<part>/<part>.dart`; other modules still use only `ai_access.dart`. A later plan of the batch adds
-`purchases`; plan language-check gave `safety` its word check, with `data/` (the lists' and fine words' stores) and
-`presentation/` (their providers).
+and an entry `<part>/<part>.dart`; other modules still use only `ai_access.dart`. Plan language-check gave `safety`
+its word check, with `data/` (the lists' and fine words' stores) and `presentation/` (their providers).
 
-**Store-only part:** `kritzel_ai` is reached only through the module's **store entry**
+**Store-only parts:** `kritzel_ai` and `purchases` are reached only through the module's **store entry**
 `lib/features/ai_access/ai_access_store.dart` (`aiAccessStoreOverrides()`), which only `lib/app/store_wiring.dart`
 imports (the checker's `storeEntry`, `storeWiring` and `storeParts`; the F-Droid closure guard,
 `test/architecture/fdroid_closure_test.dart`, fails when `lib/main_fdroid.dart` reaches it). The gateway knows Kritzel
 AI only as the `ManagedAiAccess` port (`gateway/presentation/managed_ai_access.dart`: its provider id and consent
 version, whether it is set up, its set-up flow and its settings section), unset (null) in the F-Droid build, where the
-`kritzel-ai` definition is never chosen.
+`kritzel-ai` definition is never chosen. `purchases` may use `kritzel_ai` (both store-only; the checker allows a
+store-only part along its declared part dependency); `kritzel_ai` knows the subscription only as the
+`KritzelAiSubscriptionSlot` port (start-up recovery, whether it is offered, its settings row, the Disconnect dialog's
+note), null unless the store entry wires `PurchasesSlot`. The app shell calls `startAiAccess` after the first frame,
+which lets the managed way finish purchases the service hasn't confirmed yet.
 
 ```mermaid
 %% arch:level-2 ai_access
@@ -312,12 +326,14 @@ flowchart LR
     safety["safety<br/>AiAudience, AudienceRules, the preambles, AudienceSetting,<br/>WordCheck, the word lists, fine words"]
     gateway["gateway<br/>AiGateway, PolicyGateway, AiRequest, AiResult, AiFailure, consent, cost gate,<br/>provider port and definitions, OpenAiCompatibleProvider, connection, ensureAiSend, AiSendNotice,<br/>the audience setting's store, the language check's run, Report this"]
     settings["settings<br/>AiSettingsScreen, model picker, the unmeasured free models' switch, Who are the stories for?,<br/>the language check's dialogs, fine words, the way choice"]
-    kritzel_ai["kritzel_ai (store builds only, entry ai_access_store.dart)<br/>KritzelAiRegistration, InstallId, AllowanceView, the generated key service client,<br/>App Attest and Play Integrity channels, the install's secure entries, its settings rows"]
+    kritzel_ai["kritzel_ai (store builds only, entry ai_access_store.dart)<br/>KritzelAiRegistration, InstallId, AllowanceView, the generated key service client,<br/>App Attest and Play Integrity channels, the install's secure entries, its settings rows,<br/>KritzelAiSubscriptionSlot"]
+    purchases["purchases (store builds only, entry ai_access_store.dart)<br/>StorePurchases, SubscriptionPurchases, SubscriptionView, the in_app_purchase adapter,<br/>the subscribe, restore and manage row"]
   end
   gateway -- "the audience's preamble, the word check" --> safety
   settings -- "connection, consent, cost gate, models, slots, audience setting" --> gateway
   settings -- "audiences, extra rules' limit, fine words" --> safety
   kritzel_ai -- "ManagedAiAccess, consent, connection, parent gate" --> gateway
+  purchases -- "confirmPurchase, the subscription slot, config, period end" --> kritzel_ai
 ```
 
 **Internal layout:** `gateway/domain/` request, result, failure, problem and estimate types, the provider
@@ -340,7 +356,14 @@ and `AllowanceView`; `kritzel_ai/data/` the key service client generated from `s
 `GeneratedKeyService`, `SecureKritzelAiVault`, `KritzelAiConfig` and `PlatformAttestation` (channels
 `kritzel/ai_access/app_attest` on iOS, `kritzel/ai_access/play_integrity` in the Play build only; any failure sends no
 attestation, which the service answers with "an invite code is needed"); `kritzel_ai/presentation/` `KritzelAiAccess`
-(the `ManagedAiAccess`), the invite code dialog and the settings section. Contract tests run the adapter against recorded responses in
+(the `ManagedAiAccess`), the invite code dialog, the settings section and the subscription slot; `purchases/domain/`
+the port `StorePurchases` (available, product, a stream of updates, buy, restore, unfinished purchases, finish), the
+use case `SubscriptionPurchases` (buy → confirm with the service → finish; a failed confirmation leaves the purchase
+unfinished, so the store hands it back at the next start, Play within its three days; restore re-sends) and
+`SubscriptionView` (active, renews on, about how many stories); `purchases/data/` `InAppPurchaseStore` (the
+`in_app_purchase` adapter, StoreKit 2's signed transaction on iOS, the purchase token on Android, Play's unacknowledged
+purchases through `queryPastPurchases`) and `ManageSubscriptionLink` (the stores' subscription pages);
+`purchases/presentation/` the providers, the subscribe, restore and manage row and the Disconnect note. Contract tests run the adapter against recorded responses in
 `test/fixtures/openrouter/` (written from OpenRouter's API reference, no keys or prompts).
 
 Level 1 and the dependency rules: [architecture §5](../architecture/architecture.md#5-building-block-view).

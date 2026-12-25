@@ -176,7 +176,7 @@ or a per-install Kritzel AI key.
   shipped packages only.
 - **F-Droid-friendly:** no Firebase / Google Play Services / ML Kit in the default build (optional flavor at most). With
   ADR-0027 only the Android `play` flavour may carry Play Integrity and Play Billing; the `fdroid` flavour has neither,
-  nor Kritzel AI or purchases (planned in the batch "Easy AI access & content safety").
+  nor Kritzel AI or purchases (plans kritzel-ai-provider and subscription; `fdroid/play_only_packages.txt`).
 - **CLA:** no outside contribution is merged until its author has signed the CLA (needed for App Store builds and dual licensing).
 - **No real drawings in the repository (owner, 2026-12-22 and 2026-12-23):** no real child's drawing, nor anything
   made from one (photos, crops, masks, AI answers, stories), is committed; committed tests and the sample pack use the
@@ -331,9 +331,10 @@ integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/R
   store; `settings` → `gateway`, `safety`: the AI settings screen, the model picker, the free models' switch and "Who
   are the stories for?" and the way choice; `kritzel_ai` → `gateway`, `safety`: Kritzel AI, store builds only, reached
   only through the module's store entry `ai_access_store.dart`, which only `lib/app/store_wiring.dart` imports
-  (`storeEntry`, `storeParts` in `architecture-rules.json`); later `purchases` in the batch "Easy AI access & content
-  safety") along `parts.ai_access`; see `docs/modules/ai_access.md`, "Structure (level 2)" (plans provider-port,
-  audience-setting, kritzel-ai-provider).
+  (`storeEntry`, `storeParts` in `architecture-rules.json`); `purchases` → `kritzel_ai`, `gateway`: the Kritzel AI
+  subscription through `in_app_purchase`, store builds only like `kritzel_ai`, off until the public release) along
+  `parts.ai_access`; see `docs/modules/ai_access.md`, "Structure (level 2)" (plans provider-port, audience-setting,
+  kritzel-ai-provider, subscription).
   `audio` has enforced parts too (`playback`, the bottom part with the sound focus; `dictation` → `playback`;
   `voices` → `playback`; `recordings` → `playback`, `hints`; `hints` → `voices`, `playback`) along `parts.audio`;
   the shell's "Sound and speech" page composes the voices, dictation and hint settings; see `docs/modules/audio.md`,
