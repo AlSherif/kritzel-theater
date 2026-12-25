@@ -24,8 +24,9 @@ import 'theater_game.dart';
 ///
 /// The scene's look plays as in the show (plan editor-scene-looks): the colours of the scene's
 /// time, season, weather and the story's [look] and [mood], the drawn lights' glows, the sky
-/// bodies by time, the corner sky and the time's light, and the weather's streams as their
-/// first frame. It reads the theater's look definitions (`lookCatalogProvider`; unreadable: the
+/// bodies by time and the time's light, and the weather's streams as their first frame, inside
+/// the stage opening (plan lights-quick-wins: black beside the picture; a dragged role stays in
+/// the picture). It reads the theater's look definitions (`lookCatalogProvider`; unreadable: the
 /// neutral looks, reported) and the family's stage settings "Weather looks" and "Effects look"
 /// before its first frame, so it never shows the scene without its look first. Not shown: the
 /// scene's look steps, the speaker's light, thunder flashes and the opening's cover.
@@ -347,10 +348,14 @@ class _SceneStartViewState extends ConsumerState<SceneStartView> {
         ..scale.setValues(scale, scale);
     } else {
       final moved = (details.localFocalPoint - gesture.focal) * _units(width);
-      figure.position.setValues(
-        (gesture.x + moved.dx).clamp(0, StageGeometry.width),
-        (gesture.y + moved.dy).clamp(0, StageGeometry.height),
-      );
+      // On the stage, and inside the picture: a figure can't be dropped beside it, where the
+      // black frame would hide it (plan lights-quick-wins).
+      figure.position.setFrom(_game.restAt(StagePoint(
+        (gesture.x + moved.dx).clamp(0, StageGeometry.width) /
+            StageGeometry.width,
+        (gesture.y + moved.dy).clamp(0, StageGeometry.height) /
+            StageGeometry.height,
+      )));
     }
     _step();
   }

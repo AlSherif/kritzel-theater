@@ -67,6 +67,7 @@ export 'domain/light_tint.dart'
 export 'domain/look_grade.dart' show GlowScale, LookGrade, SkyGrade, lerpArgb;
 export 'domain/look_style.dart' show scaledGlow;
 export 'domain/scene_time.dart' show TimeLightSide, lowSunAt, nightTone;
+export 'domain/stage_opening.dart' show OpeningRect, restInOpening, wholeStage;
 export 'domain/stage_look.dart' show StageLook;
 export 'domain/effect_rules.dart' show ParticleBudget;
 export 'domain/toolkit.dart'
@@ -91,6 +92,7 @@ export 'presentation/stage_effects.dart' show StageEffects, loadLightShader;
 export 'presentation/stage_geometry.dart' show StageGeometry;
 export 'presentation/stage_grade.dart'
     show LightPool, StageGrade, loadGradeShader;
+export 'presentation/stage_opening_mask.dart' show StageOpeningMask;
 export 'presentation/stage_light.dart' show Fading;
 export 'presentation/shadow_shapes.dart'
     show LoomingShadow, PassingShadow, passingShapes, shapePath, shapeSize;

@@ -1462,10 +1462,10 @@ class _LooksLabState extends State<LooksLab> {
       ]);
     });
     if (_auto) {
-      return Scaffold(backgroundColor: const Color(0xFF2A0E14), body: stage);
+      return Scaffold(backgroundColor: const Color(0xFF000000), body: stage);
     }
     return Scaffold(
-      backgroundColor: const Color(0xFF2A0E14),
+      backgroundColor: const Color(0xFF000000),
       body: SafeArea(
         child: Row(children: [
           Expanded(

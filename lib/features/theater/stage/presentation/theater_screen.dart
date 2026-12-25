@@ -104,8 +104,9 @@ class TheaterScreen extends ConsumerStatefulWidget {
   ConsumerState<TheaterScreen> createState() => _TheaterScreenState();
 }
 
-/// Letterbox color around the stage: a dark theater red.
-const _letterbox = Color(0xFF2A0E14);
+/// Letterbox color around the stage: black, like the frame around the stage opening (plan
+/// lights-quick-wins).
+const _letterbox = Color(0xFF000000);
 
 class _TheaterScreenState extends ConsumerState<TheaterScreen> {
   late final TheaterGame _game = TheaterGame(

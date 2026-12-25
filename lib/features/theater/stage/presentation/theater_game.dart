@@ -225,6 +225,10 @@ class TheaterGame extends FlameGame implements StagePort {
   final PositionComponent _scenery = PositionComponent(priority: -3);
   final List<BackdropComponent> _views = [];
   final SceneChange _change = SceneChange(priority: 100);
+
+  /// The black frame around the stage opening (plan lights-quick-wins): over everything, so a
+  /// scene change plays inside the picture too.
+  final StageOpeningMask _mask = StageOpeningMask(priority: 200);
   Scene? _scene;
   int? _sceneIndex;
   StageActivity _activity = StageActivity.idle;
@@ -349,7 +353,8 @@ class TheaterGame extends FlameGame implements StagePort {
       _looks.front,
       effects.front,
       vignette,
-      _change
+      _change,
+      _mask
     ]);
     // Without the shader (or until it has loaded) every change plays as the even fade.
     loadTransitionShader().then((program) => _change.program = program);
@@ -454,9 +459,28 @@ class TheaterGame extends FlameGame implements StagePort {
     processLifecycleEvents();
     _drawings.flushReleased();
     super.updateTree(dt);
+    _mask.openings = _openings();
     _updateSpeakerHead();
     _checkPause();
   }
+
+  /// The stage openings now (stage units): each mounted view's picture, or the whole stage for
+  /// a view without one, where the view stands (a pan or a travel moves it).
+  List<ui.Rect> _openings() {
+    final scenery = _scenery.position;
+    return [
+      for (final view in _views)
+        if (view.parent != null)
+          (view.drawingRect ??
+                  const ui.Rect.fromLTWH(
+                      0, 0, StageGeometry.width, StageGeometry.height))
+              .shift(Offset(
+                  view.position.x + scenery.x, view.position.y + scenery.y)),
+    ];
+  }
+
+  /// The black frame around the stage opening (tests and the probe).
+  StageOpeningMask get openingMask => _mask;
 
   void _updateSpeakerHead() {
     final role = caption.value?.role;
@@ -587,8 +611,7 @@ class TheaterGame extends FlameGame implements StagePort {
     _onStage.clear();
     _setViews([_view(_opening(scene))]);
     for (final placement in _startingOn(scene)) {
-      _place(placement.role, StageGeometry.position(placement.at),
-          placement.facing);
+      _place(placement.role, _restAt(placement.at, scene), placement.facing);
     }
     _placeArrivals(scene);
   }
@@ -649,7 +672,7 @@ class TheaterGame extends FlameGame implements StagePort {
       ..scale(math.max(0, travel.screens).toDouble());
     for (final placement in scene.onStage) {
       if (travellers.contains(placement.role)) continue;
-      final foot = StageGeometry.position(placement.at) + end;
+      final foot = _restAt(placement.at, scene) + end;
       final figure = _figure(placement.role, foot, placement.facing);
       _grade.add(figure);
       _arriving[placement.role] = (figure: figure, foot: foot);
@@ -700,7 +723,7 @@ class TheaterGame extends FlameGame implements StagePort {
       }
       carried[figure] = (
         from: figure.position.clone(),
-        to: StageGeometry.position(placement.at),
+        to: _restAt(placement.at, scene),
         size: figure.sizeFactor,
         toSize: placement.scale,
       );
@@ -718,7 +741,7 @@ class TheaterGame extends FlameGame implements StagePort {
     final arriving = <FigureComponent, Vector2>{};
     for (final placement in placements.values) {
       if (_onStage.containsKey(placement.role)) continue;
-      final foot = StageGeometry.position(placement.at);
+      final foot = _restAt(placement.at, scene);
       final figure = _place(placement.role, foot, placement.facing);
       figure.position.setFrom(foot + offset);
       arriving[figure] = foot;
@@ -925,7 +948,7 @@ class TheaterGame extends FlameGame implements StagePort {
           :final duration,
           :final peek
         ):
-        final target = StageGeometry.position(to);
+        final target = _restAt(to);
         _onStage.remove(role)?.removeFromParent();
         // The role enters at its size and keeps it until a scale step (format v3).
         _sceneScale[role] = scale;
@@ -954,7 +977,7 @@ class TheaterGame extends FlameGame implements StagePort {
       case MoveStep(:final role, :final to, :final duration):
         final figure = _onStage[role];
         if (figure == null) return wait(duration);
-        return figure.walkTo(StageGeometry.position(to), duration,
+        return figure.walkTo(_restAt(to), duration,
             arc: step.arc, roll: step.roll);
       case GestureStep(:final role, :final duration):
         final figure = _onStage[role];
@@ -1135,6 +1158,29 @@ class TheaterGame extends FlameGame implements StagePort {
     // under the spotlight darkens with the stage).
     if (role == speaker) _restartCue();
   }
+
+  /// The stage opening of [scene] (stage units): its picture's rectangle, or the whole stage
+  /// for a scene without a picture (or one whose picture isn't decoded).
+  OpeningRect _openingOf(Scene? scene) {
+    if (scene?.backdrop case ImageBackdrop(:final drawing)) {
+      final sprite = _drawings.sprite(drawingImage(drawing));
+      if (sprite != null && sprite.srcSize.x > 0 && sprite.srcSize.y > 0) {
+        final r = BackdropComponent.containRect(sprite.srcSize);
+        return (left: r.left, top: r.top, right: r.right, bottom: r.bottom);
+      }
+    }
+    return wholeStage;
+  }
+
+  /// Where a role told to rest at [at] stands (stage units): inside [scene]'s (default: the
+  /// scene playing now) stage opening, at the picture's edge when [at] lies beside it (plan
+  /// lights-quick-wins, Decision 4); off-stage points are kept.
+  Vector2 _restAt(StagePoint at, [Scene? scene]) =>
+      StageGeometry.position(restInOpening(at, _openingOf(scene ?? _scene)));
+
+  /// Where a role told to rest at [at] stands in the scene playing now (stage units): inside
+  /// its stage opening (the scene start view's drag ends there too).
+  Vector2 restAt(StagePoint at) => _restAt(at);
 
   /// The figure [role] plays with in this scene.
   FigureRef _figureRefOf(RoleId role) =>

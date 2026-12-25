@@ -28,6 +28,7 @@ import 'package:kritzel_theater/features/theater/effects/presentation/light_glow
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_effects.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_geometry.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_grade.dart';
+import 'package:kritzel_theater/features/theater/effects/presentation/stage_opening_mask.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_transition.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/weather_extras.dart';
 import 'package:material_ui/material_ui.dart';
@@ -84,6 +85,9 @@ class LightingLabGame extends FlameGame {
   final PositionComponent particles = PositionComponent(priority: 3);
   final PositionComponent cover = PositionComponent(priority: 10);
 
+  /// The black frame around the picture (plan lights-quick-wins), as on the stage.
+  final StageOpeningMask opening = StageOpeningMask(priority: 20);
+
   /// The backdrop image and where it stands (stage units).
   ui.Image? backdropImage;
   ui.Rect backdropRect = ui.Rect.zero;
@@ -106,7 +110,7 @@ class LightingLabGame extends FlameGame {
     grade.addAll([paper, backdrop, oldBackdrop, extras, effects.back, figures]);
     effects.front.priority = 2;
     root.addAll([grade..priority = 0, glows, effects.front, particles]);
-    world.addAll([root, cover]);
+    world.addAll([root, cover, opening]);
     for (final (i, id) in _figureIds.indexed) {
       final data = await const DemoImages().figure(FigureRef(id));
       if (data == null) continue;
@@ -145,6 +149,7 @@ class LightingLabGame extends FlameGame {
         (StageGeometry.height - size.y) / 2);
     backdropImage = image;
     backdropRect = ui.Rect.fromLTWH(at.x, at.y, size.x, size.y);
+    opening.openings = [backdropRect];
     backdrop
         .add(SpriteComponent(sprite: Sprite(image), size: size, position: at));
   }
@@ -1350,10 +1355,10 @@ class _LightingLabState extends State<LightingLab> {
       ]);
     });
     if (_auto) {
-      return Scaffold(backgroundColor: const Color(0xFF2A0E14), body: stage);
+      return Scaffold(backgroundColor: const Color(0xFF000000), body: stage);
     }
     return Scaffold(
-      backgroundColor: const Color(0xFF2A0E14),
+      backgroundColor: const Color(0xFF000000),
       body: SafeArea(
         child: Row(children: [
           Expanded(
