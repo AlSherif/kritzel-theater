@@ -300,3 +300,7 @@ This revision: the target countries (UK, DE, AT, CH, IE; German for DE, AT, CH, 
   passed; OKF validator conformant (3 known warnings). `/code-review` medium on `origin/main...HEAD`: no findings.
   Not run locally: the integration tests on a device (CI's Android jobs run `about_test.dart`; no native change, so
   no local iOS run). Intent: push the branch and open the PR.
+- Pushed `feat/privacy-and-store-texts` (head eb9c6d0f) and opened PR #211
+  (https://github.com/AlSherif/kritzel-theater/pull/211). Runs: CI 51843194214, Platform 51843194293, Pages
+  51843194331, CLA 51843194276. Handed back to the coordinator to watch CI; not merged.
+- Done: merged as PR #211 (merge commit 9867ce4f) on 2026-12-25 by the coordinator; CI and Platform green at eb9c6d0f; 0 USD. Batch "Easy AI access & content safety" closed on `docs/close-easy-ai-access-content-safety`. Not to be resumed.

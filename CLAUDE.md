@@ -85,12 +85,14 @@ or a per-install Kritzel AI key.
   `samples/`; 0.0709 of 0.10 USD) merged as PR #190 (close-out #191), the history rewritten on 2026-12-23; **current:
   the three review-fix single plans**, one after another (approved by the owner 2026-12-23: "Okay"): review-fixes-lighting-looks
   (`docs/plans/m4-single-review-fixes-lighting-looks.md`: F2–F5, F7, F8 and F6's rules) merged as PR #192, then
-  story-maker-part (`docs/plans/m4-single-story-maker-part.md`: F1; built, its PR open) and editor-scene-looks (`docs/plans/m4-single-editor-scene-looks.md`:
-  F6); then the M5 batch "Easy AI access & content safety" (approved
+  story-maker-part (`docs/plans/m4-single-story-maker-part.md`: F1) merged as PR #193 and editor-scene-looks (`docs/plans/m4-single-editor-scene-looks.md`:
+  F6) as PR #194; then the M5 batch "Easy AI access & content safety" (approved
   by the owner 2026-12-21 with the changes recorded in the plans: "The rest as recommended."; revision 2 of each plan,
   `docs/plans/m5-easy-ai-access-content-safety-*`, 8 plans: provider-port → audience-setting → language-check →
   build-flavours → key-service → kritzel-ai-provider → subscription → privacy-and-store-texts (with the batch
-  close-out); ADR-0027 accepted), then the extensibility spike; the offline batch, `.story` export and import, the M5
+  close-out); ADR-0027 accepted) is done, merged as PRs #199, #201, #202, #203, #205, #206, #208 and #211 (with its
+  close-out PR; the owner's steps before the beta and device checks are open, listed in `TASKS.md`); its architecture
+  review follows; then the batch "Themes & design" (revision 2 awaiting the owner, PR #200), then the extensibility spike; the offline batch, `.story` export and import, the M5
   audio spike and the basic figure animation, then the beta preparation (owner, 2026-12-21: beta in Germany; target
   countries the UK, Germany, Austria, Switzerland and Ireland). The image check spike
   (`docs/plans/m5-single-image-check-spike.md`, 0 USD, its own worktree) runs alongside, off the batch's path; the image
