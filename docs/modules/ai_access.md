@@ -39,7 +39,7 @@ stories"; a used-up allowance offers the own account.
 
 **Owns data:** the key (`flutter_secure_storage`, the entry the chosen definition names: today
 `ai_access.openrouter_key`); the provider definitions (`assets/ai_access/providers.json`, below) and the chosen one
-(`shared_preferences`, `ai_access.provider`; unset: `openrouter-own`); the parent's model per slot
+(`shared_preferences`, `ai_access.provider`; unset: `openrouter-own`, in a store build `kritzel-ai` unless an own key is stored, in which case `openrouter-own` is stored at once, so an update never moves a family with its own key to Kritzel AI); the parent's model per slot
 (`shared_preferences`, `ai_access.model.<slot>`), the audience setting (`shared_preferences`, `ai_access.audience`,
 unset: `child`; the family's extra rules `ai_access.audience.extraRules`, at most 1,000 code points, unset when blank),
 the words a parent marked as fine on this device (`ai_access.fineWords`, a list, each at most 60 characters; plan
@@ -159,7 +159,7 @@ evaluation, owner 2026-12-16). Nothing about requests (prompts, images, results)
     `allowance: aiUsesAllowance(context)` (true while Kritzel AI is the way in use, `aiAllowanceInUseProvider`) a used-up
     credit reads "This month's AI allowance is used up …" instead of the own account's top-up message.
   - `aiTextLanguageOf(context)`: the language a model writes in, the app's (`de` or `en`, else `en`).
-- Providers `aiGatewayProvider`, `aiConnectionProvider` (tests override them) and `aiAccountConnectedProvider` (whether a key is stored, without the network, or Kritzel AI is the way: its first use sets it up; screens that offer the AI only with an account, plan one-tap-story).
+- Providers `aiGatewayProvider`, `aiConnectionProvider` (tests override them) and `aiAccountConnectedProvider` (whether a key is stored, without the network, or Kritzel AI is the way: its first use sets it up; screens that offer the AI only with an account, plan one-tap-story), `aiNeedsSetUpProvider` (Kritzel AI is the way and has no key yet: a screen that would send by default, "Find figures", starts with the AI off).
 
 **Depends on:** no module; OpenRouter over HTTPS (`https://openrouter.ai/api/v1`), as the definition
 `openrouter-own`.
