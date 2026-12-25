@@ -237,3 +237,23 @@ setting; none on Kritzel AI keys); the parent gate as a maths question in words;
 stories a month"; Q1–Q8 as recommended (Q3 replaced by the image answer). The image check left the batch (it runs
 only on export or upload, planned after its spike), so the batch has 8 plans and the privacy plan is now plan 8.
 This revision: decision 11 (no `:free` models on Kritzel AI keys) marked as decided; the privacy plan is plan 8. No change of scope.
+
+## Execution notes (nonbinding)
+- Start 2026-12-25 on `feat/key-service` (from main `7ce5b434` with plan 4's three closing notes commits, kept); no
+  uncommitted changes before the first edit. Planning baseline `e2b967d` predates the history rewrite; plans 1–4 touched
+  no service code (plan 4 left `services/` alone), so nothing changes the design. Commit scope: `key_service` (the
+  folder's name, like the module scopes).
+- T1 done: `services/key_service/` (`package.json`, `package-lock.json`, `.nvmrc` 24, `tsconfig.json` strict,
+  `wrangler.toml`, `vitest.config.ts`), `src/domain/rules.ts` (allowances, invite states, daily cap, rotation) and the
+  use cases `register_install_use_case.ts` / `redeem_invite_use_case.ts` with `src/ports.ts`; `scripts/check_spdx.py`
+  covers `services/**/*.{ts,mjs,sql}` (a header-less `.ts` was caught). Decisions: `@cloudflare/vitest-plugin` instead
+  of `@cloudflare/vitest-pool-workers` (the plan's package is deprecated and renamed; same Miniflare pool, and its
+  pinned old wrangler/miniflare carried known vulnerabilities, the successor has none: `npm audit` 0); Vitest 5,
+  Hono 5, zod 4, TypeScript 7 (current majors that fit together); Node 24 LTS in `.nvmrc` (the machine's LTS; scripts
+  run as `.ts` with Node's type stripping, no extra runner); no X.509 library: `@peculiar/x509` pulls `tslib`
+  (0BSD, outside the allowlist), so a small DER reader in `src/adapters/x509.ts` does App Attest's chain check with Web
+  Crypto (the shipped tree is MIT/ISC only); hashes are HMAC-SHA-256 with the pepper, separated by purpose (the plan's
+  "SHA-256 with a pepper", done the keyed way); rotations are capped per install and month (`MAX_ROTATIONS_PER_MONTH`,
+  default 1, two columns `rotated_month`, `rotations`) and a one-off allowance carries only what is left (OpenRouter
+  counts usage per key, so an uncapped rotation would refill a monthly 1 USD each time up to the whole prepaid
+  balance); rotations count toward the daily cap. Checks: `npm run typecheck` clean, `npm test` (rules) passed.
