@@ -9,6 +9,8 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/app/app_overrides.dart';
+import 'package:kritzel_theater/app/store_build.dart';
+import 'package:kritzel_theater/app/store_wiring.dart';
 import 'package:kritzel_theater/features/stories/stories.dart' show StoryStage;
 import 'package:kritzel_theater/features/theater/theater.dart'
     show TheaterStoryStage;
@@ -69,5 +71,10 @@ Future<void> upright(WidgetTester tester) async {
   await SystemChrome.setPreferredOrientations(const []);
 }
 
-List<Override> _wiring(StoryStage? stage) =>
-    appOverrides(stage: stage ?? const TheaterStoryStage());
+/// `lib/main.dart`'s wiring: the device tests run the store build (Android flavour `play`, plan
+/// build-flavours; iOS has one build) with its store-only adapters.
+List<Override> _wiring(StoryStage? stage) => appOverrides(
+      storeBuild: StoreBuild.ofStoreEntry(defaultTargetPlatform),
+      storeWiring: storeOverrides(),
+      stage: stage ?? const TheaterStoryStage(),
+    );

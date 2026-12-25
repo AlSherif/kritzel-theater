@@ -153,3 +153,16 @@ setting; none on Kritzel AI keys); the parent gate as a maths question in words;
 stories a month"; Q1–Q8 as recommended (Q3 replaced by the image answer). The image check left the batch (it runs
 only on export or upload, planned after its spike), so the batch has 8 plans and the privacy plan is now plan 8.
 This revision: the F-Droid texts' plan is plan 8; the numbering. No change of scope.
+
+## Execution notes (nonbinding)
+- Start 2026-12-25 on `feat/build-flavours` (from main `8dfab3f5`, with plan 3's two closing notes commits); no
+  uncommitted changes before the first edit.
+- T1 done: flavour dimension `store` with `play` and `fdroid` (`android/app/build.gradle.kts`, `src/play/` and
+  `src/fdroid/` with `.gitkeep`); `StoreBuild` (`lib/app/store_build.dart`), `runKritzelTheater` (`lib/app/run_kritzel_theater.dart`,
+  the former body of `main`), `lib/main.dart` (`StoreBuild.ofStoreEntry(defaultTargetPlatform)` and `storeOverrides()`)
+  and `lib/main_fdroid.dart`; `appOverrides(storeBuild:, storeWiring:)`. Decisions: `appOverrides` takes the store
+  wiring as a list from `lib/main.dart` instead of importing `store_wiring.dart` (it is reached by the F-Droid entry);
+  `storeBuild` is required so no caller forgets it; the integration tests' start helper wires as `lib/main.dart` does
+  (store build of the platform plus `storeOverrides()`); `lib/main_fdroid.dart` joins `compositionRoots` in
+  `architecture-rules.json`. `flutter build apk --debug --flavor play` built `app-play-debug.apk` locally;
+  `flutter test test/app/` passed (148).

@@ -29,6 +29,22 @@ android {
         versionName = flutter.versionName
     }
 
+    // Two store builds (plan build-flavours, ADR-0027 decision 6): `play` (Google Play) and `fdroid`
+    // (F-Droid), with the same application id (F-Droid signs with its own key, so the two never
+    // install over each other). Google's proprietary libraries (Play Integrity, Play Billing) may
+    // only be `playImplementation(...)` dependencies, and Play-only Kotlin code only sits in
+    // src/play/; `fdroid` adds nothing. The F-Droid build compiles lib/main_fdroid.dart from a tree
+    // prepared by scripts/fdroid_prepare.py (fdroid/README.md); CI checks its APK's classes.
+    flavorDimensions += "store"
+    productFlavors {
+        create("play") {
+            dimension = "store"
+        }
+        create("fdroid") {
+            dimension = "store"
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.

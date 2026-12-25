@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:flutter/foundation.dart' show TargetPlatform;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/app/app_overrides.dart';
 import 'package:kritzel_theater/app/library_home_screen.dart' show visitLibrary;
+import 'package:kritzel_theater/app/store_build.dart';
 import 'package:kritzel_theater/features/audio/audio.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/editor/editor.dart';
@@ -63,7 +66,7 @@ void main() {
   test('appOverrides wires every port provider', () {
     final answer = _Usage();
     final container = ProviderContainer(overrides: [
-      ...appOverrides(),
+      ...appOverrides(storeBuild: StoreBuild.play),
       storiesResourceUsageProvider.overrideWithValue(answer),
     ]);
     addTearDown(container.dispose);
@@ -81,7 +84,8 @@ void main() {
 
   test('the wired writer reads the bundled looks', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    final container = ProviderContainer(overrides: appOverrides());
+    final container =
+        ProviderContainer(overrides: appOverrides(storeBuild: StoreBuild.play));
     addTearDown(container.dispose);
     final weather =
         await container.read(lookVocabularyProvider).entries(LookAxis.weather);
@@ -93,7 +97,7 @@ void main() {
       '(review "Lighting & looks", F5)', () async {
     final mine = lookCatalogOf(const {});
     final container = ProviderContainer(overrides: [
-      ...appOverrides(),
+      ...appOverrides(storeBuild: StoreBuild.play),
       lookCatalogProvider.overrideWith((ref) async => mine),
     ]);
     addTearDown(container.dispose);
@@ -113,10 +117,39 @@ void main() {
 
   test('appOverrides takes another stage for every stories screen', () {
     const stage = TheaterStoryStage();
-    final container = ProviderContainer(overrides: appOverrides(stage: stage));
+    final container = ProviderContainer(
+        overrides: appOverrides(storeBuild: StoreBuild.play, stage: stage));
     addTearDown(container.dispose);
     expect(container.read(storyStageProvider), same(stage));
     expect(container.read(showStageProvider), same(stage));
+  });
+
+  group('the store-only adapters (plan build-flavours)', () {
+    // A stand-in for a store adapter (none exists yet).
+    final adapter = storiesResourceUsageProvider.overrideWithValue(_Usage());
+    List<Override> wired(StoreBuild build) =>
+        appOverrides(storeBuild: build, storeWiring: [adapter]);
+
+    test('the F-Droid build wires none of them', () {
+      expect(wired(StoreBuild.fdroid), isNot(contains(adapter)));
+      expect(wired(StoreBuild.fdroid),
+          hasLength(appOverrides(storeBuild: StoreBuild.fdroid).length));
+    });
+
+    for (final build in [StoreBuild.play, StoreBuild.appStore]) {
+      test('the ${build.name} build wires the store wiring\'s set', () {
+        expect(wired(build), contains(adapter));
+        expect(wired(build).last, same(adapter));
+      });
+    }
+
+    test('lib/main.dart starts Play on Android and the App Store on iOS', () {
+      expect(StoreBuild.ofStoreEntry(TargetPlatform.android), StoreBuild.play);
+      expect(StoreBuild.ofStoreEntry(TargetPlatform.iOS), StoreBuild.appStore);
+      expect(StoreBuild.fdroid.hasStoreServices, isFalse);
+      expect(StoreBuild.play.hasStoreServices, isTrue);
+      expect(StoreBuild.appStore.hasStoreServices, isTrue);
+    });
   });
 
   test('an unwired usage stops a delete: usesOfAll fails on unknown', () async {
