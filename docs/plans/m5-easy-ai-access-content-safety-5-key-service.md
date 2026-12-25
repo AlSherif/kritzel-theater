@@ -326,3 +326,4 @@ This revision: decision 11 (no `:free` models on Kritzel AI keys) marked as deci
   its self-test, SPDX, `scripts/check_licenses.sh`, the runner self-test, the classifier self-test, OKF validator
   (conformant, 3 old warnings); in `services/key_service`: typecheck, `npm test` (86 passed), spec diff none, licences
   (7 shipped, 0 outside). Intent: push `feat/key-service` and open the PR (not merged by this session).
+- Pushed `feat/key-service` at `b314348d`; PR #205 opened (https://github.com/AlSherif/kritzel-theater/pull/205), not merged by this session. CI run 51704899354, Platform run 51704899357 (both started; the Platform device jobs run because this PR also changes `scripts/`, `.github/` and `CLAUDE.md`). This note stays local (no notes-only push).
