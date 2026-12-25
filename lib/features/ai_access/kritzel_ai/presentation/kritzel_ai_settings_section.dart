@@ -10,6 +10,7 @@ import '../domain/kritzel_ai_registration_use_case.dart';
 import 'invite_code_dialog.dart';
 import 'kritzel_ai_access.dart';
 import 'kritzel_ai_providers.dart';
+import 'kritzel_ai_subscription_slot.dart';
 
 final _bigButton = FilledButton.styleFrom(
   minimumSize: const Size(240, 64),
@@ -36,6 +37,7 @@ class KritzelAiSettingsSection extends ConsumerWidget {
     final connection = ref.watch(aiConnectionProvider);
     final config = ref.watch(kritzelAiConfigProvider).value;
     final monthly = ref.watch(kritzelAiMonthlyProvider).value ?? true;
+    final subscription = ref.watch(kritzelAiSubscriptionSlotProvider);
 
     final setUp = FilledButton.icon(
       key: const ValueKey('kritzelAiSetUp'),
@@ -108,6 +110,7 @@ class KritzelAiSettingsSection extends ConsumerWidget {
               ),
               const SizedBox(height: 4),
               Text(l10n.kritzelAiCleanUpNote(config?.cleanUpStories ?? 12)),
+              if (subscription != null) subscription.settingsRow(),
               const SizedBox(height: 16),
               Wrap(spacing: 12, runSpacing: 12, children: [
                 if (view?.usedUp ?? false) useOwn,
@@ -189,7 +192,18 @@ class KritzelAiSettingsSection extends ConsumerWidget {
       builder: (context) => AlertDialog(
         key: const ValueKey('kritzelAiDisconnectDialog'),
         title: Text(l10n.kritzelAiDisconnectQuestion),
-        content: Text(l10n.kritzelAiDisconnectHint),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.kritzelAiDisconnectHint),
+              if (container.read(kritzelAiSubscriptionSlotProvider)
+                  case final slot?)
+                slot.disconnectNote(),
+            ],
+          ),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),

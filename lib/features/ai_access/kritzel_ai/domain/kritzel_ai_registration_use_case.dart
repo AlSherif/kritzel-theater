@@ -10,6 +10,22 @@ enum KritzelAiProblem {
   /// 403: no invite code and no valid attestation.
   deviceNotChecked,
 
+  /// 403 `invite_required`: the service takes invite codes only (the beta).
+  inviteRequired,
+
+  /// 400 `purchase_invalid`: the store's purchase didn't verify.
+  purchaseInvalid,
+
+  /// 403 `purchase_not_accepted`: another product, or a real purchase while the service takes only
+  /// sandbox ones.
+  purchaseNotAccepted,
+
+  /// 410 `purchase_inactive`: the subscription is expired, refunded or revoked.
+  purchaseInactive,
+
+  /// 404 on a purchase: the service sells nothing (yet).
+  purchasesOff,
+
   /// 410: the invite code is unknown, used up or expired.
   inviteNotValid,
 
@@ -94,6 +110,7 @@ final class KritzelAiRegistration {
             key: registration.key,
             installSecret: registration.installSecret,
             monthly: registration.allowance.monthly);
+        await _vault.savePeriodEnd(registration.allowance.periodEnd);
         if (secret != null && code != null) {
           return await _redeemInvite(code);
         }
@@ -155,9 +172,57 @@ final class KritzelAiRegistration {
     }
   }
 
-  /// Forgets Kritzel AI on this device (the key stays at OpenRouter until the service removes
-  /// unused keys: a later plan line).
-  Future<void> disconnect() => _vault.clear();
+  /// Disconnects Kritzel AI on this device (owner, 2026-12-25): the service deletes the key and
+  /// keeps what is left of the allowance; the device forgets the key but keeps the install id and
+  /// secret, so setting up again gets back what was held. Offline or failing, the key is still
+  /// forgotten here (the service's clean-up deletes it after two months unused, and a reconnect
+  /// replaces it). Returns whether the service deleted it. A store subscription runs on: only the
+  /// store can cancel it.
+  Future<bool> disconnect() async {
+    final credentials = await _read();
+    final installId = credentials.installId;
+    final secret = credentials.installSecret;
+    var deleted = false;
+    if (installId != null && secret != null && credentials.key != null) {
+      try {
+        await _busyRetried(() =>
+            _service.deleteKey(installId: installId, installSecret: secret));
+        deleted = true;
+      } on Object {
+        deleted = false;
+      }
+    }
+    try {
+      await _vault.clearKey();
+    } on Object {
+      // An unreadable store has no key to forget.
+    }
+    return deleted;
+  }
+
+  /// Confirms a store purchase or restore with the service ([verification]: the signed
+  /// transaction or purchase token) and keeps the allowance it answers. Throws [KritzelAiFailure].
+  Future<Allowance> confirmPurchase(PurchaseStore store, String verification) =>
+      _failingAsProblem(() async {
+        final credentials = await _read();
+        final installId = credentials.installId;
+        final secret = credentials.installSecret;
+        if (installId == null || secret == null || credentials.key == null) {
+          throw const KritzelAiFailure(KritzelAiProblem.notRegistered);
+        }
+        try {
+          final allowance = await _busyRetried(() => _service.confirmPurchase(
+              installId: installId,
+              installSecret: secret,
+              store: store,
+              verification: verification));
+          await _vault.saveMonthly(allowance.monthly);
+          await _vault.savePeriodEnd(allowance.periodEnd);
+          return allowance;
+        } on KeyServiceFailure catch (failure) {
+          throw KritzelAiFailure(problemOf(failure));
+        }
+      });
 
   Future<KritzelAiCredentials> _read() async {
     try {
@@ -199,8 +264,17 @@ final class KritzelAiRegistration {
   static KritzelAiProblem problemOf(KeyServiceFailure failure) =>
       switch (failure.status) {
         0 => KritzelAiProblem.offline,
+        400 when failure.code == 'purchase_invalid' =>
+          KritzelAiProblem.purchaseInvalid,
         401 => KritzelAiProblem.notRegistered,
+        403 when failure.code == 'invite_required' =>
+          KritzelAiProblem.inviteRequired,
+        403 when failure.code == 'purchase_not_accepted' =>
+          KritzelAiProblem.purchaseNotAccepted,
         403 => KritzelAiProblem.deviceNotChecked,
+        404 => KritzelAiProblem.purchasesOff,
+        410 when failure.code == 'purchase_inactive' =>
+          KritzelAiProblem.purchaseInactive,
         410 when failure.code == 'allowance_spent' =>
           KritzelAiProblem.allowanceSpent,
         410 => KritzelAiProblem.inviteNotValid,

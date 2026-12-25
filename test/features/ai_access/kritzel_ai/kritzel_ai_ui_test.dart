@@ -265,17 +265,27 @@ void main() {
     expect(service.calls, ['invite CODE']);
     expect(find.text(l10n.kritzelAiInviteRedeemed), findsOneWidget);
     await tapKey(tester, 'kritzelAiDisconnect');
+    // Purchases are off: no subscription note in the dialog.
+    expect(find.byKey(const ValueKey('kritzelAiDisconnectSubscriptionNote')),
+        findsNothing);
     await tapKey(tester, 'kritzelAiDisconnectConfirm');
+    expect(service.calls.last, 'delete');
     expect(vault.credentials.key, isNull);
+    expect(vault.credentials.installSecret, 's');
     expect(find.text(l10n.kritzelAiNotSetUp), findsOneWidget);
   });
 
   test('a used-up credit with Kritzel AI reads as this month\'s allowance', () {
     final l10n = lookupAppLocalizations(const Locale('en'));
     expect(
-        aiProblemMessage(l10n, AiProblem.noCredit, 'en', allowance: true),
+        aiProblemMessage(l10n, AiProblem.noCredit, 'en',
+            allowance: AiAllowanceUse.allowance),
         "This month's AI allowance is used up. A grown-up can connect your own "
         'OpenRouter account in the AI settings.');
+    expect(
+        aiProblemMessage(l10n, AiProblem.noCredit, 'en',
+            allowance: AiAllowanceUse.subscribable),
+        l10n.kritzelAiAllowanceUsedUpSubscribe);
     expect(
         aiProblemMessage(l10n, AiProblem.noCredit, 'en'), l10n.aiErrorNoCredit);
     expect(aiProblemNeedsSettings(AiProblem.noCredit), isTrue);

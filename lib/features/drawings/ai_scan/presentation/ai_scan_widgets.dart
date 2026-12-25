@@ -42,7 +42,7 @@ DateTime? _resetsAt(AnalysisFailure failure) =>
 /// ([aiUsesAllowance]).
 String aiScanFailureMessage(
         AppLocalizations l10n, AnalysisFailure failure, String language,
-        {bool allowance = false}) =>
+        {AiAllowanceUse allowance = AiAllowanceUse.none}) =>
     switch (_problemOf(failure)) {
       final problem? => aiProblemMessage(l10n, problem, language,
           dailyLimitResetsAt: _resetsAt(failure), allowance: allowance),

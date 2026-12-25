@@ -2,23 +2,34 @@
 
 import 'install_id.dart';
 
-/// What an install may spend (the key service's `Allowance`): an invite's or the [starter]'s
-/// amount in USD, renewed each month or once only.
+/// What an install may spend (the key service's `Allowance`): an invite's, the [starter]'s or the
+/// [subscription]'s amount in USD, renewed each month (or each store period) or once only.
 final class Allowance {
   const Allowance(
-      {required this.kind, required this.limitUsd, required this.monthly});
+      {required this.kind,
+      required this.limitUsd,
+      required this.monthly,
+      this.periodEnd});
 
-  /// `invite` or `starter`; an id this app doesn't know is kept (ADR-0026).
+  /// `invite`, `starter` or `subscription`; an id this app doesn't know is kept (ADR-0026).
   final String kind;
 
-  /// The key's limit in USD.
+  /// The allowance in USD (a subscription's: per period).
   final double limitUsd;
 
-  /// Renewed on the 1st of each month; false: a one-off amount.
+  /// Renewed each month (an invite on the 1st, a subscription with each store period); false: a
+  /// one-off amount.
   final bool monthly;
 
+  /// The subscription period's last day (`YYYY-MM-DD`, UTC); null for other kinds.
+  final String? periodEnd;
+
   bool get starter => kind == 'starter';
+  bool get subscription => kind == 'subscription';
 }
+
+/// The store a subscription was bought in.
+enum PurchaseStore { appStore, googlePlay }
 
 /// What a registration returns once: the install's OpenRouter key and its install secret.
 final class Registration {
@@ -109,12 +120,29 @@ abstract interface class KeyService {
       {required InstallId installId,
       required String installSecret,
       required String inviteCode});
+
+  /// Deletes the install's key at the service, which keeps what is left of the allowance for a
+  /// later registration with [installSecret] (owner, 2026-12-25).
+  Future<void> deleteKey(
+      {required InstallId installId, required String installSecret});
+
+  /// Confirms a store subscription purchase or restore ([verification]: StoreKit 2's signed
+  /// transaction or Google Play's purchase token); returns the allowance with it.
+  Future<Allowance> confirmPurchase(
+      {required InstallId installId,
+      required String installSecret,
+      required PurchaseStore store,
+      required String verification});
 }
 
 /// What the device keeps of Kritzel AI, all in its secure storage only.
 final class KritzelAiCredentials {
   const KritzelAiCredentials(
-      {this.installId, this.key, this.installSecret, this.monthly});
+      {this.installId,
+      this.key,
+      this.installSecret,
+      this.monthly,
+      this.periodEnd});
 
   final InstallId? installId;
   final String? key;
@@ -122,6 +150,9 @@ final class KritzelAiCredentials {
 
   /// Whether the allowance renews each month (null: not known yet).
   final bool? monthly;
+
+  /// The subscription period's last day as the service last said (`YYYY-MM-DD`); null: none.
+  final String? periodEnd;
 
   // Never prints the id, the key or the secret.
   @override
@@ -142,6 +173,13 @@ abstract interface class KritzelAiVault {
   /// Keeps whether the allowance renews each month (after redeeming a code).
   Future<void> saveMonthly(bool monthly);
 
-  /// Forgets everything (disconnect, or an install the service no longer knows).
+  /// Keeps the subscription period's last day (null: no subscription).
+  Future<void> savePeriodEnd(String? periodEnd);
+
+  /// Forgets the key (a disconnect) and what came with it, keeping the install id and the
+  /// install secret, so a reconnect gets back what the service held (owner, 2026-12-25).
+  Future<void> clearKey();
+
+  /// Forgets everything (an install the service no longer knows).
   Future<void> clear();
 }

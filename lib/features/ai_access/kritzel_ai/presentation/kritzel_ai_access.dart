@@ -10,6 +10,7 @@ import '../domain/kritzel_ai_registration_use_case.dart';
 import 'invite_code_dialog.dart';
 import 'kritzel_ai_providers.dart';
 import 'kritzel_ai_settings_section.dart';
+import 'kritzel_ai_subscription_slot.dart';
 
 /// Kritzel AI as the gateway's [ManagedAiAccess] (plan kritzel-ai-provider): wired only by the
 /// store builds (`ai_access_store.dart`).
@@ -39,6 +40,25 @@ final class KritzelAiAccess implements ManagedAiAccess {
 
   @override
   Widget settingsSection() => const KritzelAiSettingsSection();
+
+  @override
+  Future<void> start() async {
+    try {
+      await _ref.read(kritzelAiSubscriptionSlotProvider)?.start();
+    } on Object {
+      // Never blocks or breaks the start; the next start tries again.
+    }
+  }
+
+  @override
+  Future<bool> offersSubscription() async {
+    try {
+      return await _ref.read(kritzelAiSubscriptionSlotProvider)?.offered() ??
+          false;
+    } on Object {
+      return false;
+    }
+  }
 }
 
 /// Sets Kritzel AI up: the parent gate (unless [gatePassed]), its consent when not given yet, the
@@ -88,7 +108,10 @@ void refreshKritzelAi(ProviderContainer container) {
   container
     ..invalidate(aiAccountConnectedProvider)
     ..invalidate(aiNeedsSetUpProvider);
-  container.invalidate(kritzelAiMonthlyProvider);
+  container
+    ..invalidate(kritzelAiMonthlyProvider)
+    ..invalidate(kritzelAiPeriodEndProvider)
+    ..invalidate(aiSubscriptionOfferedProvider);
 }
 
 /// Runs [work] behind a dialog that can't be closed ("Setting up Kritzel AI…").
@@ -125,6 +148,12 @@ String kritzelAiProblemMessage(
         AppLocalizations l10n, KritzelAiProblem problem) =>
     switch (problem) {
       KritzelAiProblem.deviceNotChecked => l10n.kritzelAiErrorDevice,
+      KritzelAiProblem.inviteRequired => l10n.kritzelAiErrorInviteRequired,
+      KritzelAiProblem.purchaseInvalid => l10n.kritzelAiErrorPurchaseInvalid,
+      KritzelAiProblem.purchaseNotAccepted =>
+        l10n.kritzelAiErrorPurchaseNotAccepted,
+      KritzelAiProblem.purchaseInactive => l10n.kritzelAiErrorPurchaseInactive,
+      KritzelAiProblem.purchasesOff => l10n.kritzelAiErrorPurchasesOff,
       KritzelAiProblem.inviteNotValid => l10n.kritzelAiErrorInvite,
       KritzelAiProblem.allowanceSpent => l10n.kritzelAiErrorSpent,
       KritzelAiProblem.tooMany => l10n.kritzelAiErrorTooMany,

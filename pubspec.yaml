@@ -24,6 +24,8 @@ dependencies:
   flutter_tts: ^4.2.5
   http: ^1.7.0
   image_picker: ^1.2.4
+  in_app_purchase: ^3.3.2
+  in_app_purchase_android: ^0.5.5
   intl: any
   material_ui: ^1.13.0
   meta: any

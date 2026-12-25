@@ -24,7 +24,9 @@ Future<bool> ensureAiConsent(BuildContext context) async {
   final container = ProviderScope.containerOf(context, listen: false);
   final managed = container.read(managedAiAccessProvider);
   // Known before a failure needs it (a used-up allowance reads as the allowance's).
-  container.read(aiAllowanceInUseProvider);
+  container
+    ..read(aiAllowanceInUseProvider)
+    ..read(aiSubscriptionOfferedProvider);
   if (managed != null &&
       await container.read(providerSettingsProvider).currentId() ==
           managed.providerId &&

@@ -17,7 +17,7 @@ class Error {
     required this.error,
   });
 
-  /// A stable error code. Known codes: invalid_request, too_large, unauthorized, attestation_required, attestation_invalid, install_secret_mismatch, install_busy, invite_unknown, invite_expired, invite_used_up, allowance_spent, daily_cap, rotation_cap, rate_limited, unavailable, not_found, internal. Clients treat unknown codes by status.
+  /// A stable error code. Known codes: invalid_request, too_large, unauthorized, invite_required, attestation_required, attestation_invalid, install_secret_mismatch, install_busy, no_key, invite_unknown, invite_expired, invite_used_up, allowance_spent, daily_cap, rotation_cap, rate_limited, purchase_invalid, purchase_not_accepted, purchase_inactive, unavailable, not_found, internal. Clients treat unknown codes by status.
   String error;
 
   @override

@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
+import '../features/ai_access/ai_access.dart' show startAiAccess;
 import '../features/audio/audio.dart';
 import '../features/drawings/drawings.dart' show registerCutOutModelLicence;
 import 'app.dart';
@@ -38,7 +39,10 @@ Future<void> runKritzelTheater(StoreBuild storeBuild,
     container: container,
     child: const KritzelTheaterApp(),
   ));
-  // The sample pack's new samples, after the first frame: never blocks the start.
-  WidgetsBinding.instance
-      .addPostFrameCallback((_) => unawaited(runSampleInstall(container)));
+  // The sample pack's new samples, after the first frame: never blocks the start. The managed AI
+  // way's start-up too (plan subscription: store purchases the key service hasn't confirmed yet).
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    unawaited(runSampleInstall(container));
+    unawaited(startAiAccess(container));
+  });
 }

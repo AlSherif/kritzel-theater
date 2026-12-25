@@ -4,5 +4,8 @@
   "serviceUrl": "https://keys.kritzeltheater.app",
   "storyCostUsd": 0.0072,
   "cleanUpStories": 12,
-  "playCloudProjectNumber": null
+  "playCloudProjectNumber": null,
+  "purchases": false,
+  "productId": "kritzel_ai_monthly",
+  "subscriptionUsd": 1.08
 }

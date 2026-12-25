@@ -209,10 +209,14 @@ class ApiClient {
           return Allowance.fromJson(value);
         case 'AppAttestAttestation':
           return AppAttestAttestation.fromJson(value);
+        case 'AppleNotificationRequest':
+          return AppleNotificationRequest.fromJson(value);
         case 'Attestation':
           return Attestation.fromJson(value);
         case 'ChallengeResponse':
           return ChallengeResponse.fromJson(value);
+        case 'DeleteKeyResponse':
+          return DeleteKeyResponse.fromJson(value);
         case 'Error':
           return Error.fromJson(value);
         case 'HealthResponse':
@@ -223,8 +227,18 @@ class ApiClient {
           return InviteResponse.fromJson(value);
         case 'NoAttestation':
           return NoAttestation.fromJson(value);
+        case 'NotificationResponse':
+          return NotificationResponse.fromJson(value);
         case 'PlayIntegrityAttestation':
           return PlayIntegrityAttestation.fromJson(value);
+        case 'PubSubPush':
+          return PubSubPush.fromJson(value);
+        case 'PubSubPushMessage':
+          return PubSubPushMessage.fromJson(value);
+        case 'PurchaseRequest':
+          return PurchaseRequest.fromJson(value);
+        case 'PurchaseResponse':
+          return PurchaseResponse.fromJson(value);
         case 'RegisterRequest':
           return RegisterRequest.fromJson(value);
         case 'RegisterResponse':

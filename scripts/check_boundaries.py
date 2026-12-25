@@ -32,7 +32,9 @@ follows everything the barrel exports.
 Store-only code (optional): "storeEntry": "{module}_store.dart" is a module's second entry, for the store
 builds only, and "storeWiring": "lib/app/store_wiring.dart" the one file that may import it (the F-Droid build never
 reaches that file). "storeParts": {"<module>": ["<part>", ...]} names parts reached only through that entry: no other
-part (and not the public entry) may import them, and nothing inside the module imports the store entry.
+part (and not the public entry) may import them, except another store-only part along its declared part dependency
+(plan subscription: `purchases` → `kritzel_ai`, both behind the store entry), and nothing inside the module imports
+the store entry.
 
 Self-test:  python3 check_boundaries.py --self-test
 """
@@ -450,7 +452,8 @@ class Checker:
                 self.report(where, f"imports the store entry {rest[0]} inside '{tgt['key']}'; "
                                    f"only {self.store_wiring} may import it")
             tp = self.part_of(tgt)
-            if (tp in self.store_parts.get(tgt["key"], set()) and self.part_of(src) != tp
+            store_parts = self.store_parts.get(tgt["key"], set())
+            if (tp in store_parts and self.part_of(src) not in store_parts
                     and not (len(src["rest"]) == 1 and self.is_store_entry(src["rest"][0], src["module"]))):
                 self.report(where, f"store-only part '{tp}' is reached only through the store entry "
                                    f"{self.store_entry.replace('{module}', tgt['module'])}")
@@ -756,6 +759,16 @@ def _self_test():
                                     "lib/features/m/m.dart": "export 'm_store.dart' show S;\n"}), cfg_changes=store_cfg),
            "lib/app/other.dart:1: only lib/app/store_wiring.dart may import m's store entry m_store.dart",
            "imports the store entry m_store.dart inside 'm'")
+    two_store = dict(store_cfg, storeParts={"m": ["s", "p"]}, parts={"m": {"a": [], "b": ["a"], "s": ["a"], "p": ["s"]}})
+    expect("a store-only part from another store-only part along its dependency",
+           run(dict(store_files, **{"lib/features/m/p/p.dart": "export 'presentation/y.dart' show P;\n",
+                                    "lib/features/m/p/presentation/y.dart": "import '../../s/s.dart';\nclass P { S? s; }\n",
+                                    "docs/parts.md": "```mermaid\nflowchart LR\n  %% arch:level-2 m\n  b --> a\n  s --> a\n  p --> s\n```\n"}),
+               cfg_changes=two_store))
+    expect("a store-only part from an ordinary part",
+           run(dict(store_files, **{"lib/features/m/b/presentation/z.dart": "import '../../s/s.dart';\nS? s;\n"}),
+               cfg_changes=store_cfg),
+           "store-only part 's' is reached only through the store entry m_store.dart")
     expect("a store-only part from the public entry",
            run(dict(store_files, **{"lib/features/m/m.dart": "export 's/s.dart' show S;\n"}), cfg_changes=store_cfg),
            "store-only part 's' is reached only through the store entry m_store.dart")

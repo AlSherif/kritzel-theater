@@ -25,9 +25,19 @@ final class SecureKritzelAiVault implements KritzelAiVault {
   static const keyEntry = 'ai_access.kritzelAi.key';
   static const secretEntry = 'ai_access.kritzelAi.secret';
   static const monthlyEntry = 'ai_access.kritzelAi.monthly';
+  static const periodEndEntry = 'ai_access.kritzelAi.periodEnd';
 
   /// Every entry it writes.
-  static const entries = [installIdEntry, keyEntry, secretEntry, monthlyEntry];
+  static const entries = [
+    installIdEntry,
+    keyEntry,
+    secretEntry,
+    monthlyEntry,
+    periodEndEntry
+  ];
+
+  /// The entries a disconnect forgets (the install id and secret stay).
+  static const keyEntries = [keyEntry, monthlyEntry, periodEndEntry];
 
   @override
   Future<KritzelAiCredentials> read() async {
@@ -37,6 +47,7 @@ final class SecureKritzelAiVault implements KritzelAiVault {
       key: await _storage.read(key: keyEntry),
       installSecret: await _storage.read(key: secretEntry),
       monthly: monthly == null ? null : monthly == 'true',
+      periodEnd: await _storage.read(key: periodEndEntry),
     );
   }
 
@@ -58,6 +69,18 @@ final class SecureKritzelAiVault implements KritzelAiVault {
   @override
   Future<void> saveMonthly(bool monthly) =>
       _storage.write(key: monthlyEntry, value: '$monthly');
+
+  @override
+  Future<void> savePeriodEnd(String? periodEnd) => periodEnd == null
+      ? _storage.delete(key: periodEndEntry)
+      : _storage.write(key: periodEndEntry, value: periodEnd);
+
+  @override
+  Future<void> clearKey() async {
+    for (final entry in keyEntries) {
+      await _storage.delete(key: entry);
+    }
+  }
 
   @override
   Future<void> clear() async {

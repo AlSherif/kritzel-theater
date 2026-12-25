@@ -3,4 +3,9 @@
 # scripts/fdroid_prepare.py removes them from pubspec.yaml in the F-Droid build tree and checks that nothing
 # lib/main_fdroid.dart reaches imports them; test/architecture/fdroid_closure_test.dart checks the same in every
 # `flutter test`. A package belongs here when it brings Google's proprietary code (Play Billing, Play Services) or
-# only works with a store. Plan subscription adds in_app_purchase and its platform packages.
+# only works with a store. Plan subscription: in_app_purchase and its platform packages (the Android one brings
+# Google's Play Billing library; the part ai_access/purchases is their only user, store builds only).
+in_app_purchase
+in_app_purchase_android
+in_app_purchase_storekit
+in_app_purchase_platform_interface

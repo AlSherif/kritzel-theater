@@ -106,6 +106,18 @@ final aiAllowanceInUseProvider = FutureProvider<bool>((ref) async {
   }
 });
 
+/// Whether the managed way offers a subscription when its allowance is used up (plan
+/// subscription); false without a managed way or while purchases are off.
+final aiSubscriptionOfferedProvider = FutureProvider<bool>((ref) async {
+  final managed = ref.watch(managedAiAccessProvider);
+  if (managed == null) return false;
+  try {
+    return await managed.offersSubscription();
+  } on Object {
+    return false;
+  }
+});
+
 /// The in-app browser for the login (tests override it).
 final inAppBrowserProvider =
     Provider<InAppBrowser>((ref) => const InAppBrowser());

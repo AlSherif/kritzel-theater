@@ -50,7 +50,7 @@ String partTooltip(AppLocalizations l10n, List<PartFinding> parts, int index) {
 /// the figure's own wording when it couldn't be prepared.
 String partsFailureMessage(
         AppLocalizations l10n, AnalysisFailure failure, String language,
-        {bool allowance = false}) =>
+        {AiAllowanceUse allowance = AiAllowanceUse.none}) =>
     failure is AnalysisImageUnusable
         ? l10n.findPartsErrorImage
         : aiScanFailureMessage(l10n, failure, language, allowance: allowance);

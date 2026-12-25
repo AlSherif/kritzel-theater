@@ -33,14 +33,21 @@ part 'api/default_api.dart';
 
 part 'model/allowance.dart';
 part 'model/app_attest_attestation.dart';
+part 'model/apple_notification_request.dart';
 part 'model/attestation.dart';
 part 'model/challenge_response.dart';
+part 'model/delete_key_response.dart';
 part 'model/error.dart';
 part 'model/health_response.dart';
 part 'model/invite_request.dart';
 part 'model/invite_response.dart';
 part 'model/no_attestation.dart';
+part 'model/notification_response.dart';
 part 'model/play_integrity_attestation.dart';
+part 'model/pub_sub_push.dart';
+part 'model/pub_sub_push_message.dart';
+part 'model/purchase_request.dart';
+part 'model/purchase_response.dart';
 part 'model/register_request.dart';
 part 'model/register_response.dart';
 
