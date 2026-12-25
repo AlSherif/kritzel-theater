@@ -204,3 +204,21 @@ setting; none on Kritzel AI keys); the parent gate as a maths question in words;
 stories a month"; Q1–Q8 as recommended (Q3 replaced by the image answer). The image check left the batch (it runs
 only on export or upload, planned after its spike), so the batch has 8 plans and the privacy plan is now plan 8.
 This revision: decision 11 and the Play Integrity licence exception marked as decided; the privacy plan is plan 8. No change of scope.
+
+## Execution notes (nonbinding)
+- Start 2026-12-25 on `feat/kritzel-ai-provider` (from main `06016929` with plan 5's two closing notes commits, kept); no
+  uncommitted changes before the first edit. Planning baseline `e2b967d` predates the history rewrite; re-read on
+  `06016929`: `ai_access` has the parts `safety`, `gateway`, `settings` (plans 1–3), the provider port and definitions
+  as data (plan 1), the store builds and `lib/app/store_wiring.dart` (plan 4), the key service with its OpenAPI 3.0.3
+  spec (plan 5: `installId` is a UUID, error codes an open string, 409 `install_busy`, a rotation needs only the
+  install secret). Commits follow CLAUDE.md (no `Co-Authored-By`, no `Claude-Session`); the PR is not merged by this
+  session.
+- T1 done: `scripts/generate_key_service_client.sh` (openapi-generator-cli 2.45.0 via npx, generator 7.29.0, `dart`
+  generator, only its `lib/` kept, SPDX header added, `dart format`), the generated client in
+  `lib/features/ai_access/kritzel_ai/data/key_service_api/` (22 files), the CI step "The key service client is the
+  generated one" in `checks` (regenerate, diff). Decisions: the folder is excluded from `analyze` (generator style;
+  `analysis_options.yaml`), formatted by the script so the format check passes; `collection` and `meta` become direct
+  dependencies (`any`, pinned by the SDK, BSD-3; the generated library imports them; they were transitive); the
+  generator merges the spec's `oneOf` attestation into one class with every field required, so the adapter (T2) sends
+  each variant's own generated model through a thin subclass (the service's zod objects would strip extra keys
+  anyway, but no empty fields are sent). Running the script twice gives no diff.
