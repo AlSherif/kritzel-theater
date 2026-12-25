@@ -9,9 +9,9 @@ generated: { by: claude-code/claude-fable-5-2, at: 2026-12-24T20:00:00Z }
 
 # Design system: themes, drawing media and audience presets
 
-**Status:** specified 2026-12-24, not built. The batch "Themes & design" builds it
-([plans](plans/index.md), `m5-themes-design-*`, 11 plans); the module that owns it is `themes`
-([ADR-0031](architecture/adr/0031-themes-module.md), proposed). When a plan changes a value here, it updates this page.
+**Status:** specified 2026-12-24, revised 2026-12-25 after usability round 5, not built. The batch "Themes & design"
+builds it ([plans](plans/index.md), `m5-themes-design-*`, 15 plans, approved by the owner on 2026-12-25); the module
+that owns it is `themes` ([ADR-0031](architecture/adr/0031-themes-module.md), accepted). When a plan changes a value here, it updates this page.
 
 **Sources.** The owner's notes on design rounds 3 and 4, the answers to the look check and the answers after the
 iPhone run (2026-12-22 to 2026-12-24; recorded in [FIRST_DRAFT.md](../FIRST_DRAFT.md), "UI design, rounds 3 and 4").
@@ -152,16 +152,43 @@ All live in `themes`; a screen takes them from the module's entry and passes its
 | `DrawnTabs` | the library's tabs as paper tabs, book tabs or neon words | the library |
 | `ThemedRoute` | the theme's screen change, honouring reduced motion | navigation in the app shell and the modules |
 | `VisitPace` | says whether a screen is on its first visit, and gives the grown-ups' graphite variant for it | every screen, through `ScreenHeading` |
+| `FilterBar` | one search field that reads several things at once, a small button at its end for the search targets, the filter button with the number of filter groups in use, the sort button, the tab's door | every library tab, the library trip, the choosers |
+| `FilterSheet` | the filter groups with counts and "Group by"; a bottom sheet in phone portrait, a side panel in phone landscape and on tablets | every library tab |
+| `FilterMark` | a filter in use, removable, in the theme's form | under the bar |
+| `SortButton` and its dialog | the sort key in use and the choice of key and direction | every library tab, the choosers |
+| `CountBadge` | a small number on a button or tile | the filter button, tabs, rows |
+| `PickBar` | the one bar of pick mode: count, all, none, done and the actions handed in | every library tab, the trip |
+| `ItemPage` | one thing's page in three zones (what it is, what it belongs to, what you can do); zones under the picture when narrow, beside it when wide | the pages of a picture, figure, stage set, story and sound |
+| `RelationRow` | "Made from" or "Made into" as a row of the real things | item pages, the story review |
+| `StepRow` | one step of a chain: waiting, running, done, already there, partly, failed or open with its action | one tap, "Made together" |
+
+The finding and page components take plain values (ids, labels, counts, callbacks). What a tab can be searched,
+filtered and sorted by is its owner's; the query's shape is `resources`'
+([ADR-0032](architecture/adr/0032-one-query-shape-for-the-library.md)).
+
+Finding things in the three themes:
+
+| | Zeichenblock | Bilderbuch | Nachtmarker |
+|---|---|---|---|
+| Search field | a field with a drawn underline | a rounded field | an underline only |
+| Targets button | a small drawn arrow at the field's end | the same, on the field's rim | a small neon arrow |
+| Filter and sort buttons | small torn strips with the drawn funnel and the drawn sort mark | tabs at the bar's end | written words with a drawn mark, no box |
+| A filter in use | a scrap of tape with a drawn × | a bookmark ribbon | an underlined neon word |
+| Count | a drawn dot with the number | the same | the same, in the second neon colour |
+| Sheet | paper laid on top; a side panel when wide | a fold-out page | a dark panel with a neon line |
 
 ## 10. Screens
 | Group | Screens and surfaces | Plan |
 |---|---|---|
-| Home and library | home, the library with its five tabs and their grids, cards and doors; the shared widgets in `lib/core/widgets` | 6 |
-| Scan | scan, paper crop, review, find parts, their sheets and hints | 7 |
-| Stories | "Create a story", one tap, "Make a story", story review, translation, stage set editor, stage set from an image, the way sheet, "What the AI asked for" | 8 |
-| Editor | the story editor, its record sheet and add-scene dialog | 8 |
-| Settings | the settings hub, the look, sound and speech, AI settings and the model picker, stage settings, the parent gate, licences | 9 |
-| Theater | the frame around the stage, its controls, captions in the preset's reading font, "Try on stage" | 9 |
+| Home and library | home with "Carry on", the library with its five tabs (Stories, Pictures, Figures, Stage sets, Sounds), their bar, marks, grids, cards and doors, the item pages; the shared widgets in `lib/core/widgets` | 10 (built by 6, 7 and 9) |
+| Scan | scan, paper crop, review, find parts, their sheets and hints, "What next" | 11 (built by 7 and 8) |
+| Stories | "Create a story", one tap, "Make a story", story review, translation, stage set editor, stage set from an image, the way sheet, "What the AI asked for", "Made together" | 12 (built by 8 and 9) |
+| Editor | the story editor, its record sheet and add-scene dialog | 12 |
+| Settings | the settings hub, the look, sound and speech, AI settings and the model picker, stage settings, the parent gate, licences | 13 |
+| Theater | the frame around the stage, its controls, captions in the preset's reading font, "Try on stage", the end of a show | 13 |
+
+Three kinds of screen (usability round 5): a **tab** is for finding, an **item page** is for one thing and what it
+belongs to, a **flow** makes something and ends on the page of what it made.
 
 The stage itself (figures, sets, effects) is not themed: a story looks the same in every preset.
 
@@ -190,15 +217,27 @@ From the [usability review](evaluations/usability-review.md) and the
 
 | Finding | Solved by | Plan |
 |---|---|---|
-| U7 scan corners: the up-arrow badge overlaps the instruction and is cut off after "Turn"; the title falls back to "Scan picture" | the instruction sits in the heading area as a paper note, the corner handles are drawn marks with their own hit area inside the picture, one `ScreenHeading` per step | 7 |
-| U8 the split badge looks like a button | indicators are drawn marks without a paper piece; only actions are strips, tabs or labels | 7 |
-| U12 the way sheet: no preview of the repeating strip, "Paper" preselected, "1 stage set long" unexplained | a drawn preview strip that repeats the tile, nothing preselected, the length shown as a picture | 8 |
-| U13 phone landscape: sheets show two items, the library's header and tabs take 60 % of the height, "Library" below the fold on home, the parent gate's "Cancel" touches the hold circle; the "saved" note covers "Library" | `PaperSheet` in landscape is a side panel with the full height; `DrawnTabs` move to the side rail in phone landscape; home in landscape puts the title left and the three strips right; notes appear at the top edge | 6, 9 |
-| U31 repeated main colour labels | colour swatches drawn in the medium, one per distinct colour, the name once | 6 |
-| U32 leave dialogs stack their buttons oddly on a phone | `PaperDialog`: actions in one row when they fit, else all in one column, the safe choice last | 6 |
-| U33 Find parts: a number badge sits on the neighbouring figure | badges anchor inside their figure's outline, with a lead line when it is too small | 7 |
-| U34 iPad portrait review: small canvas, large empty side panel | the review's tools become a bottom strip in portrait; the canvas takes the width | 7 |
-| U35 Android: the first system back only dismisses the full-screen hint | not a look question: checked again with the theater frame; fixed there if the frame's own back mark does not cover it | 9 |
+| U7 scan corners: the up-arrow badge overlaps the instruction and is cut off after "Turn"; the title falls back to "Scan picture" | the instruction sits in the heading area as a paper note, the corner handles are drawn marks with their own hit area inside the picture, one `ScreenHeading` per step | 11 |
+| U8 the split badge looks like a button | indicators are drawn marks without a paper piece; only actions are strips, tabs or labels | 11 |
+| U12 the way sheet: no preview of the repeating strip, "Paper" preselected, "1 stage set long" unexplained | a drawn preview strip that repeats the tile, nothing preselected, the length shown as a picture | 12 |
+| U13 phone landscape: sheets show two items, the library's header and tabs take 60 % of the height, "Library" below the fold on home, the parent gate's "Cancel" touches the hold circle; the "saved" note covers "Library" | `PaperSheet` in landscape is a side panel with the full height; `DrawnTabs` move to the side rail in phone landscape; home in landscape puts the title left and the three strips right; notes appear at the top edge | 10, 13 |
+| U31 repeated main colour labels | colour swatches drawn in the medium, one per distinct colour, the name once | 10 |
+| U32 leave dialogs stack their buttons oddly on a phone | `PaperDialog`: actions in one row when they fit, else all in one column, the safe choice last | 10 |
+| U33 Find parts: a number badge sits on the neighbouring figure | badges anchor inside their figure's outline, with a lead line when it is too small | 11 |
+| U34 iPad portrait review: small canvas, large empty side panel | the review's tools become a bottom strip in portrait; the canvas takes the width | 11 |
+| U35 Android: the first system back only dismisses the full-screen hint | not a look question: checked again with the theater frame; fixed there if the frame's own back mark does not cover it | 13 |
+
+From usability round 5 (2026-12-25; the owner's decisions in [FIRST_DRAFT.md](../FIRST_DRAFT.md), "Usability round 5"):
+
+| Finding | Solved by | Plan |
+|---|---|---|
+| R5-03, R5-10, R5-12, R5-15, R5-17, R5-18: no tab can be searched or sorted, narrowing and picking differ per tab, the tab order follows no use | one bar, one filter sheet, one sort control and one pick mode on every tab; the order Stories, Pictures, Figures, Stage sets, Sounds; everything kept for the app run | 6 |
+| R5-04, R5-08, R5-09, R5-13, U24, U28: the picture has no page, links run one way, flows end somewhere unrelated | one page per kind of thing, "Made from" and "Made into", flows end on what they made with "What next" | 7 |
+| R5-05: removing a wrong figure has three forms and two gate rules | "Not a figure" wherever a cut-out shows, one wording, a question without the parent gate; the plates that hid it are painted again | 7 |
+| R5-01, R5-11: one tap starts only from new photos | one tap from saved pictures or a stage set, skipping what is there | 8 |
+| R5-06, R5-14: the family cannot say that every figure must play | "Everyone plays", single figures left out by a tap, a note above six | 8 |
+| R5-02, R5-16: a run leaves no trace, home has no way back into unfinished work | "Made together" read from what is stored; "Carry on" on home | 9 |
+| R5-07: the library switch is on by default | off by default | a small fix before the batch |
 
 ## 13. Fonts and other third-party material
 | Item | Use | Licence | Shipped as |

@@ -1,17 +1,17 @@
 ---
 type: Decision
 title: "ADR-0031: The look lives in a module `themes`"
-description: "Proposed - a new top-level module themes owns the app's look: themes, drawing media, audience presets, icon forms, logos, pen fonts and interface sounds as definition files (ADR-0026), the family's chosen look, the painter that draws them and the components screens are built from. It uses no other module; every module with screens may use it from its presentation code only. It plays its sounds through a port the app shell wires to audio. The look and the AI audience are two settings: the look never changes what the AI may write. The older Crayon toolkit stays in lib/core for the stage."
-tags: [adr, themes, design, modules, presets, media, definitions, extensibility, proposed]
+description: "Accepted - a new top-level module themes owns the app's look: themes, drawing media, audience presets, icon forms, logos, pen fonts and interface sounds as definition files (ADR-0026), the family's chosen look, the painter that draws them and the components screens are built from. It uses no other module; every module with screens may use it from its presentation code only. It plays its sounds through a port the app shell wires to audio. The look and the AI audience are two settings: the look never changes what the AI may write. The older Crayon toolkit stays in lib/core for the stage."
+tags: [adr, themes, design, modules, presets, media, definitions, extensibility, accepted]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-12-24T20:00:00Z }
 ---
 
 # ADR-0031: The look lives in a module `themes`
-Status: **proposed** 2026-12-24, for the owner's approval with the batch "Themes & design" (a new top-level module
-is the owner's decision; the owner agreed to the idea and the name on 2026-12-22 and 2026-12-23: "yes. maybe a new
+Status: **accepted** 2026-12-25 by the owner with the batch "Themes & design" (batch question 1: yes; a new top-level
+module is the owner's decision; proposed 2026-12-24; the owner agreed to the idea and the name on 2026-12-22 and 2026-12-23: "yes. maybe a new
 themes module for mediums, themes and presets", "themes is fine"). Designed with `isaqb-software-architect` in
 planning mode; findings T1–T9 below. Built by plan
-[themes-module](../../plans/m5-themes-design-1-themes-module.md) once accepted. Under
+[themes-module](../../plans/m5-themes-design-1-themes-module.md). Under
 [ADR-0002](0002-module-layout.md) (modules by domain) and [ADR-0026](0026-robustness-and-extensibility.md) (open by
 default); it follows [ADR-0028](0028-looks-are-data.md)'s pattern for definitions.
 
