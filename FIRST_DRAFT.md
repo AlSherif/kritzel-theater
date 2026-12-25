@@ -1257,7 +1257,9 @@ stories need to be soft, we don'T have only tiny kids, but i guess we will adres
   [prompt-screen](docs/plans/m4-story-writing-7-prompt-screen.md) (revision 3, up to 0.05 USD), and its looks (tiny
   centre-only glows, less colour but not grey, lame lightning, slow grey clouds) come with the batch "Lighting & looks"
   (section "Lighting & looks (owner, 2026-12-20)" below).
-- **Not every story is soft:** how soft stories are follows the AI audience setting (before the beta, `TASKS.md`).
+- **Not every story is soft:** how soft stories are follows the AI audience setting (before the beta, `TASKS.md`);
+  grown-ups' and teens' stories are not softened (owner, 2026-12-25, section "Library switch off by default, stories
+  not softened").
 
 ### Lighting & looks (owner, 2026-12-20): **DECIDED, M4 batch "Lighting & looks"**
 The owner's feedback on the [lighting spike](docs/evaluations/lighting.md) and its lab, and on the cut-out fix's
@@ -1989,11 +1991,17 @@ What follows from it (plan effects-round-2, revision 2):
   lights is merged into those rounds (light sources) and plan B's last task (pieces and props).
 
 ### Library switch off by default, stories not softened (owner, 2026-12-25): **DECIDED, built**
-The owner's words (2026-12-25, verbatim): "the option to use other figures from lib should be default off in story gen".
+The owner's words (2026-12-25, verbatim): "the option to use other figures from lib should be default off in story gen"
+and, on stories that are not softened for grown-ups, "this must also apply for teens though, within limits".
 - **The library switch starts off:** "The AI may add more from the library" on "One picture, one tap" and in "Build
   from your library" is off until the family switches it on; the device still remembers the last state per way, so a
   family that switched it on keeps it on. "One idea, one tap" still always uses the library. (Replaces "on by default"
   in "Ways to create a story, the library switch and the trip" above.)
+- **Not softened, by audience:** the grown-ups' preamble asks the writer not to soften what the family asks for
+  (tension, sadness, danger and dark humour are fine when the story calls for them); the teens' preamble asks it not to
+  water down the suspense, danger, conflict or sadness a story needs, within its limits (no gore or cruelty in detail,
+  no sexual content, no slurs, mild words only). The young children's preamble is unchanged. (Follows "Not every story
+  is soft" in "Story modifiers" above.)
 
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:

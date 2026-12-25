@@ -21,7 +21,8 @@ const kidSafePreamble =
 
 /// The preamble for older children and teens (plan audience-setting, Decision 2): suspense and
 /// conflict allowed, no gore, no sexual content, no slurs, mild words only where a story needs
-/// them; the rules on pictures, personal data and real people as for young children.
+/// them, and not watered down within those limits (owner, 2026-12-25); the rules on pictures,
+/// personal data and real people as for young children.
 const teenPreamble =
     'You are part of a drawing and puppet theater app that a family uses together; the stories '
     'are for older children and teenagers. Everything you write may be read aloud.\n'
@@ -29,17 +30,21 @@ const teenPreamble =
     '- Suspense, danger, conflict and sad moments are fine where the story needs them; nothing '
     'gory or cruel in detail, no sexual content, no slurs or hateful words, and only mild words '
     'where a story needs them.\n'
+    '- Within those limits, do not water down the suspense, danger, conflict or sadness the '
+    'story needs.\n'
     '$personalDataRule\n'
     '$realPeopleRule\n'
     '$formatRule';
 
 /// The preamble for grown-ups (Decision 2): creative freedom within the provider's policies,
-/// still no personal data and no identifying real people.
+/// not softened (owner, 2026-12-25), still no personal data and no identifying real people.
 const adultPreamble =
     'You are part of a drawing and puppet theater app; the stories are for grown-ups. '
     'Everything you write may be read aloud.\n'
     '$pictureRule\n'
     '- You are free in tone and theme within your usage policies.\n'
+    '- Do not soften what the family asks for: tension, sadness, danger and dark humour are '
+    'fine when the story calls for them.\n'
     '$personalDataRule\n'
     '$realPeopleRule\n'
     '$formatRule';
