@@ -204,10 +204,6 @@ class _EffectsLabState extends State<EffectsLab> {
 
   Future<void> _setUp() async {
     await _game.loaded;
-    _effects
-      ..program = await loadLightShader()
-      ..devicePixelRatio =
-          ui.PlatformDispatcher.instance.views.first.devicePixelRatio;
     await _applyBackdrop();
     await _applyFigure();
     if (widget.measured case final measured?) {
@@ -421,7 +417,6 @@ class _EffectsLabState extends State<EffectsLab> {
             'case': name,
             'frames': _timings.length,
             'peakParticles': peak,
-            'shader': _effects.program != null,
             'build': [build.p50, build.p90, build.max],
             'raster': [raster.p50, raster.p90, raster.max],
             'total': [total.p50, total.p90, total.max],

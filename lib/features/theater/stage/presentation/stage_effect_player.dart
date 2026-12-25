@@ -439,7 +439,6 @@ final class StageEffectPlayer {
         target: to,
         colour: colours.first,
         strength: _lightStrength(part.strength),
-        style: style,
         reduceMotion: effects.reduceMotion,
         flicker: flicker,
         hardEdge: hard,

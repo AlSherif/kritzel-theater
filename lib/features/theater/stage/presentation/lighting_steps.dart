@@ -368,7 +368,6 @@ class LightingSteps extends PositionComponent {
       target: to,
       colour: _colourOf(step.colour.id),
       strength: strength,
-      style: style,
       reduceMotion: reduceMotion,
       flicker: LightFlicker.of(step.flicker?.id),
       hardEdge: step.edge?.id == 'hard',

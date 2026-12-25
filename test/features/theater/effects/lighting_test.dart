@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -97,6 +98,25 @@ void main() {
       expect(StageWeather.of(const [EffectKind.snow], thunder: true),
           StageWeather.thunder);
     });
+  });
+
+  test('the grade shader declares the floats the grade writes, and no hatch',
+      () {
+    final source = File('shaders/stage_grade.frag').readAsStringSync();
+    var floats = 0;
+    for (final m
+        in RegExp(r'^uniform (float|vec2|vec3|vec4) (\w+);', multiLine: true)
+            .allMatches(source)) {
+      floats += switch (m.group(1)) {
+        'float' => 1,
+        'vec2' => 2,
+        'vec3' => 3,
+        _ => 4,
+      };
+    }
+    expect(floats, StageGrade.uniformFloats);
+    expect(source, isNot(contains('uHatch')));
+    expect(StageGrade().writeUniforms((_, __) {}, 2), StageGrade.uniformFloats);
   });
 
   group('night by brightness', () {
@@ -266,10 +286,8 @@ void main() {
       for (final kind in LightSourceKind.values) {
         testWithGame<FlameGame>('$kind glow ($style) fades in and out', newGame,
             (game) async {
-          final glow = LightGlow(
-              look: glowFor(kind, time: SkyTime.night),
-              box: _box,
-              style: style);
+          final glow =
+              LightGlow(look: glowFor(kind, time: SkyTime.night), box: _box);
           await game.ensureAdd(glow);
           await run(game, 1.5);
           expect(glow.level, 1);
@@ -306,8 +324,7 @@ void main() {
       final glow = LightGlow(
           look: glowFor(LightSourceKind.lamp, time: SkyTime.night),
           box: _box,
-          mask: mask,
-          style: EffectStyle.crayon);
+          mask: mask);
       await game.ensureAdd(glow);
       await run(game, 1.3);
       renderOnce(game);
@@ -372,6 +389,11 @@ void main() {
       expect(grade.air.tint, closeTo(0.1, 1e-9));
       expect(grade.usesShader, isFalse);
       renderOnce(game);
+      // With the pools set too, the grade writes as many floats as the shader declares.
+      grade.pools = const [
+        (at: ui.Offset(400, 300), radius: 120, strength: 0.7),
+      ];
+      expect(grade.writeUniforms((_, __) {}, 1), StageGrade.uniformFloats);
       grade.shadeTarget = ui.Rect.zero; // the narrator: the whole stage
       renderOnce(game);
       grade.shadeTarget = null;
@@ -419,8 +441,7 @@ void main() {
         final light = DirectedLight(
             origin: const ui.Offset(100, 60),
             target: const ui.Rect.fromLTWH(900, 400, 200, 360),
-            colour: 0xFFFF7FC8,
-            style: style);
+            colour: 0xFFFF7FC8);
         await game.ensureAdd(light);
         expect(light.direction, inExclusiveRange(0, math.pi / 2));
         await run(game, 1);

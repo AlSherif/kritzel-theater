@@ -82,9 +82,9 @@ typedef _StepGlow = ({bool off, LightStrength strength, String? colour});
 ///   drawn.
 /// - The stage adds no sun, moon or stars of its own (plan lights-quick-wins); only drawn ones
 ///   show.
-/// - The time's directed light: the low sun of a sunrise or sunset across the stage (onto the
-///   scene's `lightOn` role or the figure farthest from the sun), the moonlight of a moonlit
-///   night onto its `lightOn` role.
+/// - The time's light (plan lights-quick-wins, Decision 2): a pool of light on the scene's
+///   `lightOn` role while it is on stage, following it; no beam, and no pool when the scene names
+///   no role. Its sun or moon only places the cast shadows ([castLights]).
 /// - The speaker's light (Decision 8): the grade darkens the stage outside the speaker's
 ///   ellipse (spotlight, glow) or evenly (the narrator); light sources outside it darken with
 ///   it ([shadedGlow]); a focus spotlight of a step wins over it.
@@ -124,7 +124,6 @@ class StageLights extends PositionComponent {
   final ({StageLook look, SceneLook scene}) Function() lookOf;
 
   LookCatalog _catalog = LookCatalog.empty();
-  EffectStyle style = EffectStyle.paper;
   bool _reduceMotion = false;
 
   bool get reduceMotion => _reduceMotion;
@@ -147,11 +146,9 @@ class StageLights extends PositionComponent {
   final List<_Source> _sources = [];
   final Map<String, _StepGlow> _steps = {};
   final Map<String, MagicGlow> _pointGlows = {};
-  DirectedLight? _timeLight;
   ({RoleId? role, SpeakerCueStyle style})? _speaker;
   bool _dirty = false;
   bool _snap = true;
-  int _figureCount = 0;
 
   /// Plays the lights with [catalog]'s glow colours.
   void use(LookCatalog catalog) {
@@ -184,7 +181,7 @@ class StageLights extends PositionComponent {
   }
 
   /// The attached view came to rest (the end of a pan): what depends on where its drawn lights
-  /// stand on the stage (the time's light from a drawn sun or moon) is placed again.
+  /// stand on the stage (the cast shadows' light from a drawn sun or moon) is placed again.
   void settle() => _dirty = true;
 
   /// The line playing now: [role]'s (null: the narrator) with the cue [style]; null: none.
@@ -218,7 +215,6 @@ class StageLights extends PositionComponent {
           look: _magicOf(step.colour?.id, strength),
           box: ui.Rect.fromCenter(
               center: ui.Offset(c.x, c.y), width: 120, height: 120),
-          style: style,
           reduceMotion: _reduceMotion,
         );
         _pointGlows[key] = glow;
@@ -403,22 +399,16 @@ class StageLights extends PositionComponent {
       _scene = now.scene;
       _dirty = true;
     }
-    final count = figures().length;
     if (_dirty) {
       _dirty = false;
       _refresh();
-    } else if (count != _figureCount) {
-      // A role entered or left: a time's light without a figure to land on finds one now.
-      if (_timeLight == null) _refreshTimeLight();
     }
-    _figureCount = count;
     final offset = _offset;
     _set?.position.setValues(offset.dx, offset.dy);
     _hideSkyBodies(dt);
     _castGlows();
     final shade = _shade();
     _shadeGlows(shade, offset);
-    _followTimeLight();
     grade.pools = _pools(offset);
     _snap = false;
   }
@@ -430,7 +420,6 @@ class StageLights extends PositionComponent {
       final step = key == null ? null : _steps[key];
       _setGlow(s, _wanted(s, step, lightsOff: lightsOff));
     }
-    _refreshTimeLight();
   }
 
   /// What [s] glows as now: a light glow ([GlowLook]), a magic glow, or nothing.
@@ -525,7 +514,6 @@ class StageLights extends PositionComponent {
             box: s.box,
             mask: image,
             mirrored: (s.item?.scale.x ?? 1) < 0,
-            style: style,
             reduceMotion: _reduceMotion,
             seed: _sources.indexOf(s),
           );
@@ -541,7 +529,6 @@ class StageLights extends PositionComponent {
         s.glow = MagicGlow(
             look: look,
             box: s.box,
-            style: style,
             reduceMotion: _reduceMotion,
             seed: _sources.indexOf(s));
         set.add(s.glow!);
@@ -553,65 +540,17 @@ class StageLights extends PositionComponent {
 
   // --- The time's light ----------------------------------------------------------------------
 
-  RoleId? _timeLightOn;
-  String? _timeLightKey;
-
-  /// Shines the time's light, or keeps the one shining when nothing about it changed (a glow
-  /// step or a lighting end must not make it fade out and in again).
-  void _refreshTimeLight() {
-    final light = _look.timeLook.light;
-    final moon = light.side == TimeLightSide.moon;
-    final shines = light.shines &&
-        (!moon || _scene.lightOn != null) &&
-        figures().isNotEmpty;
-    final from = shines ? _timeLightFrom(moon: moon) : null;
-    final target = from == null
-        ? null
-        : _scene.lightOn != null && figures().containsKey(_scene.lightOn)
-            ? _scene.lightOn!
-            : moon
-                ? null
-                : _farthestFrom(from);
-    final strength = light.strength * math.min(1, _look.weatherGlow);
-    final level = strength > 0.6
-        ? LightStrength.strong
-        : strength > 0.35
-            ? LightStrength.normal
-            : LightStrength.soft;
-    final key = target == null
-        ? null
-        : [
-            from!.dx.round(),
-            from.dy.round(),
-            target.value,
-            light.colour,
-            light.spreadDeg,
-            level,
-            style,
-            _reduceMotion,
-          ].join('/');
-    if (key != null && key == _timeLightKey && _timeLight?.stopping == false) {
-      return;
-    }
-    _timeLightKey = key;
-    _timeLight?.stop();
-    _timeLight = null;
-    _timeLightOn = null;
-    if (target == null) return;
-    _timeLightOn = target;
-    _timeLight = DirectedLight(
-      origin: from!,
-      target: figures()[target]!.stageBounds,
-      colour: light.colour,
-      spreadDeg: light.spreadDeg,
-      strength: level,
-      style: style,
-      reduceMotion: _reduceMotion,
-      priority: -2,
-    );
-    add(_timeLight!);
+  /// The role the time's light lights now: the scene's `lightOn` while it is on stage and the
+  /// time has a light (plan lights-quick-wins, Decision 2: a grade pool on it, no beam; no role
+  /// named, no pool). A moonlit night's pool needs no moon on stage.
+  RoleId? get timeLightOn {
+    final on = _scene.lightOn;
+    if (on == null || !_look.timeLook.light.shines) return null;
+    return figures().containsKey(on) ? on : null;
   }
 
+  /// Where the time's light comes from for the cast shadows: the low sun of a sunrise or sunset
+  /// (a drawn sun first, else the time's side and height), or a drawn moon; null for none.
   ui.Offset? _timeLightFrom({required bool moon}) {
     if (moon) {
       final drawn =
@@ -629,30 +568,6 @@ class StageLights extends PositionComponent {
                 y: (drawn.box.center.dy + _offset.dy) / size.y
               ));
     return low == null ? null : ui.Offset(low.x * size.x, low.y * size.y);
-  }
-
-  RoleId? _farthestFrom(ui.Offset from) {
-    RoleId? far;
-    var best = -1.0;
-    figures().forEach((role, figure) {
-      final d = (figure.stageBounds.center - from).distance;
-      if (d > best) {
-        best = d;
-        far = role;
-      }
-    });
-    return far;
-  }
-
-  void _followTimeLight() {
-    final light = _timeLight, role = _timeLightOn;
-    if (light == null || role == null) return;
-    final figure = figures()[role];
-    if (figure == null) {
-      _dirty = true;
-      return;
-    }
-    light.target = figure.stageBounds;
   }
 
   // --- Hiding, cast glows, the shade and the pools ------------------------------------------
@@ -808,8 +723,8 @@ class StageLights extends PositionComponent {
         pools.add(pool);
       }
     });
-    if (_timeLight case final light? when !light.stopping) {
-      final box = light.target;
+    if (timeLightOn case final role?) {
+      final box = figures()[role]!.stageBounds;
       pools.add((
         at: box.center,
         radius: box.height * 0.8,
@@ -943,10 +858,6 @@ class StageLights extends PositionComponent {
         for (final s in _sources)
           if (s.glow case final g? when g is! Fading || !g.stopping) g,
       ];
-
-  /// The time's directed light now; null for none.
-  DirectedLight? get timeLight =>
-      _timeLight?.stopping == false ? _timeLight : null;
 
   /// The scene's light sources: their light words, and whether a layer or item shows them.
   List<({LightWords light, double shown, bool glows})> get sources => [

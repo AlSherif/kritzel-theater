@@ -85,14 +85,11 @@ class StageTint extends PositionComponent with Fading {
 ///   [EffectLook.at] (default: upper middle);
 /// - day: a soft warm wash (screen), which also lifts a night that fades out under it.
 ///
-/// [EffectStyle.paper]: a flat tint. [EffectStyle.crayon]: the darkness hatched by the
-/// `paper_light.frag` shader ([program]); without a program it falls back to the flat tint
-/// ([usesShader] false).
+/// A flat tint in every effect style (the crayon hatching of the darkness and its shader went
+/// with plan lights-quick-wins).
 class StageLight extends PositionComponent with Fading {
   StageLight({
     required this.look,
-    this.program,
-    this.devicePixelRatio = 1,
     super.priority,
   }) : super(size: Vector2(StageGeometry.width, StageGeometry.height)) {
     final palette = look.palette.isEmpty
@@ -100,24 +97,10 @@ class StageLight extends PositionComponent with Fading {
         : look.palette;
     _colour = palette.first;
     _second = palette.length > 1 ? palette[1] : FallbackColours.cream;
-    final shader =
-        look.style == EffectStyle.crayon && look.kind != EffectKind.day
-            ? program?.fragmentShader()
-            : null;
-    _shader = shader;
   }
 
   final EffectLook look;
-  final ui.FragmentProgram? program;
-
-  /// Device pixels per logical pixel (the shader keeps its strokes' size with it).
-  final double devicePixelRatio;
-
   late final int _colour, _second;
-  ui.FragmentShader? _shader;
-
-  /// Whether the darkness is drawn by the shader.
-  bool get usesShader => _shader != null;
 
   /// How dark the night or the lamp's surroundings get (0..1), from the intensity and the mood.
   double get darkness =>
@@ -138,13 +121,6 @@ class StageLight extends PositionComponent with Fading {
   void update(double dt) => fade(dt);
 
   @override
-  void onRemove() {
-    _shader?.dispose();
-    _shader = null;
-    super.onRemove();
-  }
-
-  @override
   void render(ui.Canvas canvas) {
     if (level <= 0) return;
     final rect = ui.Offset.zero & size.toSize();
@@ -159,22 +135,8 @@ class StageLight extends PositionComponent with Fading {
     }
     final lamp = look.kind == EffectKind.light;
     final darkness = math.min(0.9, this.darkness);
-    final ui.Paint fill;
-    if (_shader case final shader?) {
-      final unit = canvas.getTransform()[0].abs() * devicePixelRatio;
-      final c = ui.Color(_colour);
-      shader
-        ..setFloat(0, unit)
-        ..setFloat(1, c.r)
-        ..setFloat(2, c.g)
-        ..setFloat(3, c.b)
-        ..setFloat(4, darkness)
-        ..setFloat(5, level);
-      fill = ui.Paint()..shader = shader;
-    } else {
-      fill = ui.Paint()
-        ..color = ui.Color(mixArgb(0xFFFFFFFF, _colour, darkness * level));
-    }
+    final fill = ui.Paint()
+      ..color = ui.Color(mixArgb(0xFFFFFFFF, _colour, darkness * level));
     if (!lamp) {
       canvas.drawRect(rect, fill..blendMode = ui.BlendMode.multiply);
       return;

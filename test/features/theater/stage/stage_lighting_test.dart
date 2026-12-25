@@ -124,14 +124,13 @@ void main() {
   });
 
   test(
-      'the style, reduced motion and the catalog reach the lights and the steps',
+      'reduced motion and the catalog reach the lights and the steps, the style the steps',
       () {
     final lighting = _lighting()
       ..style = EffectStyle.crayon
       ..reduceMotion = true
       ..use(catalog);
 
-    expect(lighting.lights.style, EffectStyle.crayon);
     expect(lighting.steps.style, EffectStyle.crayon);
     expect(lighting.lights.reduceMotion, isTrue);
     expect(lighting.steps.reduceMotion, isTrue);

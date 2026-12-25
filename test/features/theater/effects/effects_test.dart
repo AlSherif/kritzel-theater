@@ -201,8 +201,6 @@ void main() {
           await run(game, 3);
           renderOnce(game);
           expect(light.level, 1);
-          // Without a shader program the crayon look falls back to the tint.
-          expect(light.usesShader, isFalse);
           light.stop();
           await run(game, 3);
           expect(light.isMounted, isFalse);
@@ -211,29 +209,24 @@ void main() {
     }
 
     for (final kind in [EffectKind.night, EffectKind.light]) {
-      testWithGame<FlameGame>(
-          '$kind in crayon style draws with the shader', newGame, (game) async {
-        final program = await loadLightShader();
-        expect(program, isNotNull);
-        final light = StageLight(
-            look: EffectLook(kind: kind, style: EffectStyle.crayon),
-            program: program);
-        await game.ensureAdd(light);
-        await run(game, 1);
-        expect(light.usesShader, isTrue);
-        renderOnce(game);
-        // The paper style and day never use it.
-        expect(
-            StageLight(look: EffectLook(kind: kind), program: program)
-                .usesShader,
-            isFalse);
-        expect(
-            StageLight(
-                    look: EffectLook(
-                        kind: EffectKind.day, style: EffectStyle.crayon),
-                    program: program)
-                .usesShader,
-            isFalse);
+      testWidgets(
+          '$kind draws the same flat tint in crayon style as in paper (plan '
+          'lights-quick-wins: no hatching shader)', (tester) async {
+        Future<List<int>> pixels(EffectStyle style) async {
+          final light = StageLight(look: EffectLook(kind: kind, style: style))
+            ..level = 1;
+          final recorder = ui.PictureRecorder();
+          light.render(ui.Canvas(recorder));
+          final image = await tester
+              .runAsync(() => recorder.endRecording().toImage(160, 90));
+          final bytes = await tester.runAsync(() => image!.toByteData());
+          image!.dispose();
+          return bytes!.buffer.asUint8List().toList();
+        }
+
+        final paper = await pixels(EffectStyle.paper);
+        expect(await pixels(EffectStyle.crayon), paper);
+        expect(paper.any((b) => b != 0), isTrue);
       });
     }
 

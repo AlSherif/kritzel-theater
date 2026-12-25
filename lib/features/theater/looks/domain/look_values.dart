@@ -73,7 +73,8 @@ TimeValues timeValues(LookDefinition? d) {
   final light = _map(j['light']);
   final glows = _map(j['glows']);
   // `corner` (the corner sky's sun and moon, gone since plan lights-quick-wins) is accepted and
-  // unused (ADR-0026): the stage adds no sky bodies.
+  // unused (ADR-0026): the stage adds no sky bodies. So is `light.spreadDeg` (the time's beam,
+  // gone with the same plan: the time's light is a pool on the scene's `lightOn` role).
   return (
     time: SceneTime.values.where((t) => t.name == d?.id).firstOrNull,
     look: TimeLook(
@@ -88,7 +89,6 @@ TimeValues timeValues(LookDefinition? d) {
       light: TimeLight(
         colour: _colour(light['colour'], 0xFFFFC46B),
         strength: _num(light['strength'], 0, 0, 1),
-        spreadDeg: _num(light['spreadDeg'], 40, 5, 90),
         side: _enum(TimeLightSide.values, light['side'], TimeLightSide.none),
         height: _num(light['height'], 0.35, 0, 1),
         pool: _num(light['pool'], 0.6, 0, 1),

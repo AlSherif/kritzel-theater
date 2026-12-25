@@ -109,9 +109,9 @@ final class StageLighting {
     steps.catalog = catalog;
   }
 
-  /// The style the lights and the steps draw in.
+  /// The style the steps' particles and focus marker draw in (the lights look the same in every
+  /// style since plan lights-quick-wins).
   set style(EffectStyle style) {
-    lights.style = style;
     steps.style = style;
   }
 

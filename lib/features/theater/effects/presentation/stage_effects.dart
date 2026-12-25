@@ -11,16 +11,6 @@ import '../domain/effect_rules.dart';
 import 'paper_particles.dart';
 import 'stage_light.dart';
 
-/// Loads the light shader (`shaders/paper_light.frag`); null where it can't load (the lights
-/// then use their flat tint).
-Future<ui.FragmentProgram?> loadLightShader() async {
-  try {
-    return await ui.FragmentProgram.fromAsset('shaders/paper_light.frag');
-  } on Object {
-    return null;
-  }
-}
-
 /// Plays stage effects (plan effects-spike, Decisions 1, 5 and 6) on two layers its host mounts:
 /// [back] between the scenery and the figures (clouds, the rain and snow behind), [front]
 /// over the figures (light tints, rain, snow, wind, sparkles).
@@ -32,15 +22,9 @@ Future<ui.FragmentProgram?> loadLightShader() async {
 /// - sparkles are bursts: they stack;
 /// - all particles share one [budget] (each effect is also capped by itself).
 class StageEffects {
-  StageEffects(
-      {ParticleBudget? budget, this.program, this.devicePixelRatio = 1})
-      : budget = budget ?? ParticleBudget();
+  StageEffects({ParticleBudget? budget}) : budget = budget ?? ParticleBudget();
 
   final ParticleBudget budget;
-
-  /// The light shader for [EffectStyle.crayon] lights; null = flat tint.
-  ui.FragmentProgram? program;
-  double devicePixelRatio;
 
   /// Whether falling and flying particles stand still (and lights don't move).
   bool reduceMotion = false;
@@ -91,12 +75,7 @@ class StageEffects {
     replacedBy(look.kind).forEach(stop);
     if (look.kind.isLight) {
       if (light || look.kind == EffectKind.light) {
-        add(
-            front,
-            StageLight(
-                look: look,
-                program: program,
-                devicePixelRatio: devicePixelRatio));
+        add(front, StageLight(look: look));
       }
     } else if (look.kind == EffectKind.sparkle) {
       final around = area ?? stage.deflate(80);

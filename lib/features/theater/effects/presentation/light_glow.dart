@@ -5,9 +5,7 @@ import 'dart:ui' as ui;
 
 import 'package:flame/components.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
-import 'package:kritzel_theater/core/crayon.dart';
 
-import '../domain/effect_look.dart';
 import '../domain/light_rules.dart';
 import 'stage_geometry.dart';
 import 'stage_light.dart' show Fading;
@@ -24,39 +22,36 @@ import 'stage_light.dart' show Fading;
 ///   [mirrored] for a figure looking left). The glow owns the [mask] and disposes it when
 ///   removed, unless [ownsMask] is false (a sprite the stage holds).
 ///
-/// [EffectStyle.paper]: a smooth glow (the sun with soft paper rays); [EffectStyle.crayon]: the
-/// a soft glow under short diagonal crayon strokes near the source. Stars twinkle slowly (0.3 Hz), flames breathe
-/// (0.8 Hz, never a flicker), the sun's rays turn slowly; nothing moves under [reduceMotion].
+/// A smooth glow (the sun with soft paper rays) in every effect style: no crayon strokes since
+/// plan lights-quick-wins. Stars twinkle slowly (0.3 Hz), flames breathe (0.8 Hz, never a
+/// flicker), the sun's rays turn slowly, in steps of 1/12 s; nothing moves under [reduceMotion].
 class LightGlow extends PositionComponent with Fading {
   LightGlow({
-    required GlowLook look,
+    required this.look,
     required this.box,
     this.mask,
     this.ownsMask = true,
     this.mirrored = false,
-    this.style = EffectStyle.paper,
     this.reduceMotion = false,
     this.fadeSeconds = 1.2,
     int seed = 0,
     super.priority,
-  })  : _look = look,
-        _seed = seed,
+  })  : _seed = seed,
         super(size: Vector2(StageGeometry.width, StageGeometry.height));
 
-  GlowLook _look;
+  /// The look (day and night, weather, strength); the host may change it, the strength eases
+  /// over 0.8 s.
+  GlowLook look;
 
   /// The source's box (stage units); the host may move it.
   ui.Rect box;
   final ui.Image? mask;
   final bool ownsMask;
   final bool mirrored;
-  final EffectStyle style;
   final bool reduceMotion;
   @override
   final double fadeSeconds;
   final int _seed;
-
-  ui.Image? _crayon;
 
   /// The soft glow's halo and core, drawn once per colour and shape (at full strength) and
   /// then only scaled and faded: a gradient drawn anew each frame costs too much on a slow
@@ -66,36 +61,24 @@ class LightGlow extends PositionComponent with Fading {
   double _shownClock = 0;
   double _strength = -1;
 
-  GlowLook get look => _look;
-
-  /// Changes the look (day and night, weather, strength): the strength eases over 0.8 s.
-  set look(GlowLook value) {
-    final rebuild = value.colour != _look.colour || value.reach != _look.reach;
-    _look = value;
-    if (rebuild && _crayon != null) {
-      _crayon!.dispose();
-      _crayon = null;
-    }
-  }
-
   /// The radius of the source (stage units): half its box's longer side.
   double get sourceRadius => math.max(box.width, box.height) / 2;
 
   /// The glow's outer radius (stage units).
-  double get outerRadius => sourceRadius * (1 + _look.reach);
+  double get outerRadius => sourceRadius * (1 + look.reach);
 
   /// The strength drawn now (eased, with the twinkle or the breathing).
   double get shownStrength {
     var s = math.max(0.0, _strength) * level;
     if (reduceMotion) return s;
     final t = _shownClock;
-    if (_look.twinkleHz > 0) {
-      s *= 0.72 + 0.28 * math.sin(t * 2 * math.pi * _look.twinkleHz + _seed);
+    if (look.twinkleHz > 0) {
+      s *= 0.72 + 0.28 * math.sin(t * 2 * math.pi * look.twinkleHz + _seed);
     }
-    if (_look.flickerHz > 0) {
+    if (look.flickerHz > 0) {
       s *= 0.88 +
-          0.08 * math.sin(t * 2 * math.pi * _look.flickerHz) +
-          0.04 * math.sin(t * 2 * math.pi * _look.flickerHz * 2.3 + 1);
+          0.08 * math.sin(t * 2 * math.pi * look.flickerHz) +
+          0.04 * math.sin(t * 2 * math.pi * look.flickerHz * 2.3 + 1);
     }
     return s;
   }
@@ -105,10 +88,10 @@ class LightGlow extends PositionComponent with Fading {
     if (!fade(dt)) return;
     _clock += dt;
     _strength = _strength < 0
-        ? _look.strength
-        : _strength + (_look.strength - _strength) * math.min(1, dt / 0.8);
-    // The paper style moves in steps of 1/12 s, like the particles.
-    if (style == EffectStyle.crayon || _clock - _shownClock >= 1 / 12) {
+        ? look.strength
+        : _strength + (look.strength - _strength) * math.min(1, dt / 0.8);
+    // It moves in steps of 1/12 s, like the paper particles.
+    if (_clock - _shownClock >= 1 / 12) {
       _shownClock = _clock;
     }
   }
@@ -119,8 +102,6 @@ class LightGlow extends PositionComponent with Fading {
   void onRemove() {
     // Safe to run twice: Flame may remove a glow that is fading out itself and, in the same
     // frame, with its parent (seen on a slow emulator at a scene change).
-    _crayon?.dispose();
-    _crayon = null;
     _disposeSoft();
     if (ownsMask && !_maskReleased) {
       _maskReleased = true;
@@ -133,24 +114,21 @@ class LightGlow extends PositionComponent with Fading {
   void render(ui.Canvas canvas) {
     final s = shownStrength;
     if (s <= 0.005) return;
-    final colour = ui.Color(_look.colour);
+    final colour = ui.Color(look.colour);
     if (mask != null) {
       _maskGlow(canvas, colour, s);
-    } else if (style == EffectStyle.crayon) {
-      _softGlow(canvas, colour, s * 0.6);
-      _crayonGlow(canvas, s);
     } else {
       _softGlow(canvas, colour, s);
     }
-    if (_look.rays) _rays(canvas, colour, s);
-    if (_look.kind == LightSourceKind.star) _sparkle(canvas, colour, s);
+    if (look.rays) _rays(canvas, colour, s);
+    if (look.kind == LightSourceKind.star) _sparkle(canvas, colour, s);
   }
 
   void _softGlow(ui.Canvas canvas, ui.Color colour, double s) {
     final c = box.center;
     final r0 = sourceRadius, r = outerRadius;
     if (r <= 0) return;
-    final inner = (r0 * _look.core / r).clamp(0.0, 0.9);
+    final inner = (r0 * look.core / r).clamp(0.0, 0.9);
     final ring = math.max(inner, r0 / r);
     final key = '${colour.toARGB32()}/${ring.toStringAsFixed(3)}';
     final soft = _soft?.key == key ? _soft! : _paintSoft(key, colour, ring);
@@ -225,57 +203,11 @@ class LightGlow extends PositionComponent with Fading {
     _soft = null;
   }
 
-  void _crayonGlow(ui.Canvas canvas, double s) {
-    final image = _crayon ??= _paintCrayonGlow();
-    // The strokes stay near the source; the soft glow under them carries the reach.
-    final r = sourceRadius + (outerRadius - sourceRadius) * 0.55;
-    canvas.drawImageRect(
-        image,
-        ui.Offset.zero &
-            ui.Size(image.width.toDouble(), image.height.toDouble()),
-        ui.Rect.fromCircle(center: box.center, radius: r),
-        ui.Paint()
-          ..color = ui.Color.fromRGBO(0, 0, 0, (0.8 * s).clamp(0.0, 1.0))
-          ..filterQuality = ui.FilterQuality.low);
-  }
-
-  /// The glow coloured in with crayon: short diagonal strokes, dense near the source and
-  /// fading outward, like a child colouring a halo.
-  ui.Image _paintCrayonGlow() {
-    const size = 512.0;
-    final recorder = ui.PictureRecorder();
-    final canvas = ui.Canvas(recorder);
-    final crayon = Crayon(canvas, seed: _seed);
-    final random = math.Random(_seed);
-    const c = ui.Offset(size / 2, size / 2);
-    final r0 = size / 2 / (1 + _look.reach);
-    final colour = ui.Color(_look.colour);
-    const dir = ui.Offset(0.8, -0.6);
-    for (var i = 0; i < 180; i++) {
-      final a = random.nextDouble() * 2 * math.pi;
-      final t = math.sqrt(random.nextDouble());
-      final r = r0 * 0.7 + t * (size / 2 - r0 * 0.7) * 0.92;
-      final at = c + ui.Offset(math.cos(a), math.sin(a)) * r;
-      final length = 14 + random.nextDouble() * 22;
-      final fade = math.pow(1 - t, 1.4).toDouble();
-      crayon.line([
-        at - dir * (length / 2),
-        at + dir * (length / 2)
-      ], colour.withValues(alpha: 0.1 + 0.55 * fade), width: 4.5);
-    }
-    final picture = recorder.endRecording();
-    try {
-      return picture.toImageSync(size.toInt(), size.toInt());
-    } finally {
-      picture.dispose();
-    }
-  }
-
   /// The silhouette widened by the reach, tinted and blurred, twice: a wide soft halo and a
   /// tight bright rim (like the stage's speaker glow).
   void _maskGlow(ui.Canvas canvas, ui.Color colour, double s) {
     final image = mask!;
-    final reach = sourceRadius * _look.reach;
+    final reach = sourceRadius * look.reach;
     void layer(double radius, double alpha, ui.BlendMode mode) {
       final sigma = radius * 0.5 + 0.5;
       canvas.saveLayer(
@@ -311,13 +243,13 @@ class LightGlow extends PositionComponent with Fading {
     if (mirrored) canvas.restore();
   }
 
-  /// The sun's rays: soft wedges turning slowly (paper), or crayon strokes (crayon).
+  /// The sun's rays: soft wedges turning slowly.
   void _rays(ui.Canvas canvas, ui.Color colour, double s) {
     final c = box.center;
     final r0 = sourceRadius * 0.9, r1 = outerRadius * 0.95;
     final turn = reduceMotion ? 0.0 : _shownClock * 0.05;
-    final count = _look.rayCount;
-    final droop = _look.droop.clamp(0.0, 1.0);
+    final count = look.rayCount;
+    final droop = look.droop.clamp(0.0, 1.0);
     for (var i = 0; i < count; i++) {
       final a = turn + i * 2 * math.pi / count;
       final long = i.isEven ? 1.0 : 0.75;

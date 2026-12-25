@@ -275,9 +275,6 @@ class _LightingLabState extends State<LightingLab> {
   Future<void> _setUp() async {
     await _game.loaded;
     final dpr = ui.PlatformDispatcher.instance.views.first.devicePixelRatio;
-    _effects
-      ..program = await loadLightShader()
-      ..devicePixelRatio = dpr;
     _game.grade
       ..program = await loadGradeShader()
       ..devicePixelRatio = dpr;
@@ -457,7 +454,6 @@ class _LightingLabState extends State<LightingLab> {
       ..nightColour = _nightColour
       ..darknessTarget = night ? _nightDarkness : 0
       ..curve = _curve
-      ..hatch = _style == EffectStyle.crayon ? 1 : 0
       ..stageLevelTarget = _airLook.level
       ..saturationTarget = _airLook.saturation
       ..contrastTarget = _airLook.contrast
@@ -534,7 +530,6 @@ class _LightingLabState extends State<LightingLab> {
           look: look,
           box: box,
           mask: masks[i],
-          style: _style,
           reduceMotion: _reduceMotion,
           seed: i,
         );
@@ -563,7 +558,6 @@ class _LightingLabState extends State<LightingLab> {
           target: _game.figureBoxes[i],
           colour: _lightColour,
           strength: _strength,
-          style: _style,
           reduceMotion: _reduceMotion);
       _game.glows.add(light);
       _lights.add(light);
@@ -838,7 +832,7 @@ class _LightingLabState extends State<LightingLab> {
         _curve = 0.7;
         await _applyLights();
       },
-      'night crayon (hatched grade, crayon glows)': () async {
+      'night crayon (grade, glows)': () async {
         _time = SkyTime.night;
         _style = EffectStyle.crayon;
         await _applyLights();

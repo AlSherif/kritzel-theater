@@ -87,7 +87,7 @@ export 'presentation/directed_light.dart' show DirectedLight;
 export 'presentation/figure_effects.dart' show FigureEffectLayer;
 export 'presentation/light_glow.dart' show LightGlow;
 export 'presentation/magic_glow.dart' show MagicGlow;
-export 'presentation/stage_effects.dart' show StageEffects, loadLightShader;
+export 'presentation/stage_effects.dart' show StageEffects;
 export 'presentation/stage_geometry.dart' show StageGeometry;
 export 'presentation/stage_grade.dart'
     show LightPool, StageGrade, loadGradeShader;

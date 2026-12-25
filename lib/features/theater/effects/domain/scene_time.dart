@@ -94,7 +94,6 @@ final class TimeLight {
   const TimeLight({
     this.colour = 0xFFFFC46B,
     this.strength = 0,
-    this.spreadDeg = 40,
     this.side = TimeLightSide.none,
     this.height = 0.35,
     this.pool = 0.6,
@@ -104,9 +103,9 @@ final class TimeLight {
 
   final int colour;
 
-  /// 0..1; 0 = no directed light.
+  /// 0..1; 0 = no light from the time (no pool on the scene's `lightOn` role, no low sun's or
+  /// moon's cast shadows).
   final double strength;
-  final double spreadDeg;
   final TimeLightSide side;
 
   /// How high the low sun stands when none is drawn (share of the stage's height from the top).

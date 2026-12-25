@@ -258,8 +258,9 @@ class TheaterGame extends FlameGame implements StagePort {
   int? get sceneIndex => _sceneIndex;
 
   /// Plays the effects in [style] from now on (the stage setting "Effects look", plan
-  /// script-author Decision 14, applied before the show starts): the crayon light shader is
-  /// loaded when needed, paper drops it.
+  /// script-author Decision 14, applied before the show starts): the particles' and weather's
+  /// forms; the lights and the grade look the same in both (plan lights-quick-wins: no crayon
+  /// light shader any more).
   Future<void> useStyle(StoryStyle style) async {
     final next = effectStyleOf(style);
     if (next == _style) return;
@@ -267,11 +268,6 @@ class TheaterGame extends FlameGame implements StagePort {
     _effectPlayer.style = next;
     _looks.style = next;
     _lighting.style = next;
-    if (next == EffectStyle.crayon) {
-      await _loadCrayonLight();
-    } else {
-      effects.program = null;
-    }
   }
 
   /// The style the effects play in.
@@ -320,14 +316,6 @@ class TheaterGame extends FlameGame implements StagePort {
   /// The thunder's shake: the whole stage moves sideways by [dx] stage units.
   void _shake(double dx) => camera.viewfinder.position = Vector2(-dx, 0);
 
-  Future<void> _loadCrayonLight() async {
-    effects
-      ..program = await loadLightShader()
-      ..devicePixelRatio =
-          ui.PlatformDispatcher.instance.views.firstOrNull?.devicePixelRatio ??
-              1;
-  }
-
   @override
   Future<void> onLoad() async {
     camera.viewfinder.anchor = Anchor.topLeft;
@@ -364,7 +352,6 @@ class TheaterGame extends FlameGame implements StagePort {
       ..devicePixelRatio =
           ui.PlatformDispatcher.instance.views.firstOrNull?.devicePixelRatio ??
               1);
-    if (_style == EffectStyle.crayon) await _loadCrayonLight();
     // The roles' sprites (cast, scene and transformation figures), the scene drawings' colours
     // and the first scene's images before the show starts; the second scene's images are
     // decoded while the first one plays.
