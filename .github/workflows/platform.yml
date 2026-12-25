@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Platform tests (plan docs/plans/m1-script-player-1-platform-ci.md): integration tests on an iOS simulator and an Android emulator,
-# phone and tablet each, with screenshots as artifacts; plus an iOS simulator app and an Android debug APK. The iOS
+# phone and tablet each, with screenshots as artifacts; plus an iOS simulator app and Android debug APKs (play, fdroid). The iOS
 # tablet suite runs as two parallel shards (ios-test (tablet 1/2) and (tablet 2/2), plan ci-hardening; owner,
 # 2026-12-14), so each has room for launch-hang retries; the iOS phone suite too since 2026-12-20 (ios-test (phone
 # 1/2) and (phone 2/2)): in one job it no longer fitted into its time budget (nightly runs 50458849908 and
@@ -14,7 +14,7 @@
 # owner decisions 2026-12-08 and 2026-12-14, to spare the scarce macOS runners):
 # - pull request, docs only: nothing; `platform` still passes;
 # - pull request, code (native changes included), push to main and workflow_dispatch: Android phone + tablet and
-#   the Android APK, no iOS (owner, 2026-12-14: iOS runs on GitHub only at night; a change that needs an iOS check
+#   the Android APKs, no iOS (owner, 2026-12-14: iOS runs on GitHub only at night; a change that needs an iOS check
 #   runs the integration tests locally on an iPhone and an iPad simulator and reports them in its pull request, see
 #   CLAUDE.md);
 # - nightly (schedule): everything, iOS included; a failed nightly run opens or updates an issue and can be rerun
@@ -320,7 +320,7 @@ jobs:
       - name: Write the test entry
         run: .github/scripts/write_test_entry.sh
       # Builds the APK every test file of this shard runs on (and OpenCV for the emulator's x86_64), outside the
-      # bounded test attempts.
+      # bounded test attempts: the Play flavour (plan build-flavours), the build the store gets.
       - name: Warm the Android build
         id: warm
         timeout-minutes: 45
@@ -329,7 +329,7 @@ jobs:
         # rollback to per-file builds).
         env:
           KEEP_OFFLINE: true
-        run: .github/scripts/android_build.sh --debug --target-platform android-x64 --target integration_test/suite_entry.dart
+        run: .github/scripts/android_build.sh --debug --flavor play --target-platform android-x64 --target integration_test/suite_entry.dart
       - name: Save the native build cache
         if: steps.native-cache.outputs.cache-hit != 'true' && steps.warm.outcome == 'success'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -350,7 +350,8 @@ jobs:
         id: tests
         timeout-minutes: 70
         env:
-          APP_BINARY: build/app/outputs/flutter-apk/app-debug.apk
+          APP_BINARY: build/app/outputs/flutter-apk/app-play-debug.apk
+          FLAVOR: play # only for a build per file (no APP_BINARY, the rollback)
           ATTEMPT_TIMEOUT: 600
           TIME_BUDGET: 3500
           EMULATOR_SERIAL: emulator-5554 # the device the script line below names
@@ -490,12 +491,22 @@ jobs:
             echo "Artifact \`kritzel-theater-ios-simulator\`: unzip, then \`xcrun simctl install booted Runner.app\`."
           } >> "$GITHUB_STEP_SUMMARY"
 
+  # One debug APK per Android flavour (plan build-flavours, fdroid/README.md): `play` (the store build the device
+  # tests run on) and `fdroid`, built from this checkout after scripts/fdroid_prepare.py removed the Play-only
+  # packages, then checked for Google proprietary classes (scripts/check_fdroid_apk.py). Only the play leg saves the
+  # caches (two legs would race for the same keys). `platform` counts both legs (needs.android-build.result).
   android-build:
-    name: android-build
+    name: android-build (${{ matrix.flavour }})
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {flavour: play, build: --debug --flavor play}
+          - {flavour: fdroid, build: --debug --flavor fdroid -t lib/main_fdroid.dart}
     env:
       # Gradle's default home on GitHub's Ubuntu runners, spelled out because the cache steps below name it: the
       # same path string as setup-java's former Gradle cache, so its entries match as a fallback.
@@ -568,12 +579,23 @@ jobs:
           # Older keys of the same platform are a safe fallback: the hook runner rebuilds whatever its own
           # input hash (target, toolchain, sources) no longer matches.
           restore-keys: native-android-all-
+      # The F-Droid tree: this disposable checkout without the Play-only packages (fdroid/play_only_packages.txt),
+      # resolved again, then checked (lib/main_fdroid.dart's closure, pubspec.lock).
+      - name: Prepare the F-Droid tree
+        if: matrix.flavour == 'fdroid'
+        run: |
+          python3 scripts/fdroid_prepare.py . --in-place
+          flutter pub get
+          python3 scripts/fdroid_prepare.py . --check
       - name: Build the debug APK
         id: build
         # Offline from the Gradle cache first, online only if that lacks something, then one more try.
-        run: .github/scripts/android_build.sh --debug
+        run: .github/scripts/android_build.sh ${{ matrix.build }}
+      - name: Check the F-Droid APK for Google proprietary classes
+        if: matrix.flavour == 'fdroid'
+        run: python3 scripts/check_fdroid_apk.py build/app/outputs/flutter-apk/app-fdroid-debug.apk
       - name: Save the native build cache
-        if: steps.native-cache.outputs.cache-hit != 'true' && steps.build.outcome == 'success'
+        if: matrix.flavour == 'play' && steps.native-cache.outputs.cache-hit != 'true' && steps.build.outcome == 'success'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .dart_tool/hooks_runner
@@ -581,7 +603,7 @@ jobs:
       # An entry can't be overwritten: with an incomplete entry under the current key every run would build online
       # until the key changes, so say so.
       - name: Warn about an incomplete Gradle cache
-        if: steps.build.outcome == 'success' && steps.gradle-cache.outputs.cache-hit == 'true' && steps.build.outputs.offline != 'true'
+        if: matrix.flavour == 'play' && steps.build.outcome == 'success' && steps.gradle-cache.outputs.cache-hit == 'true' && steps.build.outputs.offline != 'true'
         env:
           KEY: ${{ steps.gradle-cache.outputs.cache-primary-key }}
         run: echo "::warning::The Gradle cache $KEY lacks something (the offline build failed); delete it (gh cache delete \"$KEY\") so the next run saves a complete one"
@@ -590,7 +612,7 @@ jobs:
       # Gradle's lock files are removed first, as Gradle advises for cached Gradle homes.
       - name: Prepare the Gradle caches for saving
         id: gradle-save
-        if: steps.build.outcome == 'success' && ((steps.build.outputs.offline != 'true' && steps.gradle-cache.outputs.cache-hit != 'true') || steps.gradle-wrapper.outputs.cache-hit != 'true')
+        if: matrix.flavour == 'play' && steps.build.outcome == 'success' && ((steps.build.outputs.offline != 'true' && steps.gradle-cache.outputs.cache-hit != 'true') || steps.gradle-wrapper.outputs.cache-hit != 'true')
         run: |
           (cd android && ./gradlew --stop) || true
           find "$GRADLE_USER_HOME/caches" "$GRADLE_USER_HOME/wrapper" -type f \( -name '*.lock' -o -name gc.properties \) -delete
@@ -609,15 +631,17 @@ jobs:
           key: ${{ steps.gradle-wrapper.outputs.cache-primary-key }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: kritzel-theater-android-debug
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          name: kritzel-theater-android-${{ matrix.flavour }}-debug
+          path: build/app/outputs/flutter-apk/app-${{ matrix.flavour }}-debug.apk
           if-no-files-found: error
           retention-days: 14
       - name: Job summary
+        env:
+          FLAVOUR: ${{ matrix.flavour }}
         run: |
           {
-            echo "### Android debug APK"
-            echo "Artifact \`kritzel-theater-android-debug\`: unzip, then install \`app-debug.apk\` on a phone (allow unknown sources) or \`adb install app-debug.apk\`."
+            echo "### Android debug APK ($FLAVOUR)"
+            echo "Artifact \`kritzel-theater-android-$FLAVOUR-debug\`: unzip, then install \`app-$FLAVOUR-debug.apk\` on a phone (allow unknown sources) or \`adb install app-$FLAVOUR-debug.apk\`."
           } >> "$GITHUB_STEP_SUMMARY"
 
   # The one required check of this workflow (rules in .github/scripts/platform_result.sh).

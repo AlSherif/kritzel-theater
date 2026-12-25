@@ -18,7 +18,9 @@
 # If the app restarts after the selection (on Android the activity can be recreated on a cold emulator, and its new
 # engine runs main again in a new isolate of the same process, where the file can't run again), the driver ends the
 # attempt at once ("(app restarted)"); it is retried after a device reset up to $RESTART_RETRIES times (default 2).
-# Without $APP_BINARY each `flutter drive` builds its own file (--target=<file>), as before.
+# Without $APP_BINARY each `flutter drive` builds its own file (--target=<file>), as before; on Android with
+# `--flavor $FLAVOR` (play for the device tests, plan build-flavours; leave $FLAVOR unset on iOS, which has one build).
+# A prebuilt binary needs no flavour.
 #
 # Hang guards. A test that fails is never retried; only an attempt without any result is:
 # - Result reported, drive still running ($RESULT_GRACE seconds, default 60): the log already holds the final
@@ -62,6 +64,7 @@ restart_retries="${RESTART_RETRIES:-2}"
 result_grace="${RESULT_GRACE:-60}"
 time_budget="${TIME_BUDGET:-}"
 app_binary="${APP_BINARY:-}"
+flavor="${FLAVOR:-}"
 test_entry="${TEST_ENTRY:-integration_test/suite_entry.dart}"
 reset_timeout=300
 settle_timeout="${SETTLE_TIMEOUT:-300}"
@@ -300,7 +303,8 @@ for file in "${files[@]}"; do
         --target="$test_entry" -d "$device" || rc=$?
     else
       run_bounded "$attempt_timeout" "$log" \
-        flutter drive -v --driver=test_driver/integration_test.dart --target="$file" -d "$device" || rc=$?
+        flutter drive -v ${flavor:+--flavor "$flavor"} --driver=test_driver/integration_test.dart --target="$file" \
+        -d "$device" || rc=$?
     fi
     if [ -n "$capture_pid" ]; then
       kill "$capture_pid" 2>/dev/null || true

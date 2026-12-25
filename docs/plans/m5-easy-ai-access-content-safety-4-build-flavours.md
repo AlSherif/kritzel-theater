@@ -181,3 +181,18 @@ This revision: the F-Droid texts' plan is plan 8; the numbering. No change of sc
   reached), but building in that copy failed on the copied OpenCV CMake cache (absolute paths), so the F-Droid APK
   was built in the worktree (`flutter build apk --debug --flavor fdroid -t lib/main_fdroid.dart`, identical tree
   while the list is empty): 14,877 classes, none forbidden; CI's `android-build (fdroid)` covers the prepared tree.
+- T3 done: `platform.yml`: `android-test` warms `--flavor play` and runs every file on `app-play-debug.apk`
+  (`FLAVOR: play` for the per-file rollback); `android-build` is a matrix `android-build (play)` /
+  `android-build (fdroid)` (the F-Droid leg prepares the checkout in place, `flutter pub get`, `--check`, builds
+  `--flavor fdroid -t lib/main_fdroid.dart`, runs `check_fdroid_apk.py`); artifacts `kritzel-theater-android-<flavour>-debug`;
+  `android_build.sh` refuses arguments without `--flavor`; `run_integration_tests.sh` takes `FLAVOR` for a build per
+  file (self-test cases `flavor`, `no_flavor`); `dev_build.py` builds and runs `--flavor play` on Android (`run` asks
+  `flutter devices` whether `-d` is iOS); `check_release_bundle.py` and `push_test_pack.py` docstrings name the
+  flavoured paths. Decisions: one matrix job instead of a second job (no duplicated steps; `platform` counts both legs
+  through `needs.android-build.result`, so `platform_result.sh` and the required checks stay as they are); only the
+  play leg saves the native and Gradle caches (two legs would race for one key); the F-Droid leg prepares CI's own
+  disposable checkout (`--in-place`) instead of a copy, so the restored caches and fetched assets keep their paths;
+  `flutter drive --use-application-binary` needs no flavour (checked locally). Local checks: the runner's self-test
+  passed; on an Android emulator (agent AVD `kt_langcheck_phone`, arm64, cold boot, animations off) the suite entry
+  built with `--flavor play` and `SHARD=1/12` ran 3 files on it, all passed (ai_scan, manual_adjustment,
+  segmentation); the F-Droid debug APK installed and started to the home screen with no crash.

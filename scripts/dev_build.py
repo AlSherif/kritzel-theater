@@ -9,13 +9,16 @@ nothing else, prints each command before it runs it, and names the next step (pu
     python3 scripts/dev_build.py ios [--mode profile|release] [-d <device>]         # flutter build ios (+ flutter install)
     python3 scripts/dev_build.py ... --dry-run                                      # print the commands only
 
-Android builds run without the computer in every mode. On iOS a debug build starts only while `flutter run` is
+On Android it builds the Play flavour (`--flavor play`, plan build-flavours; `run` asks `flutter devices` whether
+-d names an iOS device, which has one build and gets no flavour). Android builds run without the computer in every
+mode. On iOS a debug build starts only while `flutter run` is
 attached (iOS 14 and later); profile and release builds run on their own. Never a store build: store builds come only
-from `flutter build appbundle` / `flutter build ipa` without the define, checked with
+from `flutter build appbundle --flavor play` / `flutter build ipa` without the define, checked with
 scripts/check_release_bundle.py, never from an Xcode archive right after a developer build
 (ios/Flutter/Generated.xcconfig keeps the last command's defines).
 """
 import argparse
+import json
 import shlex
 import subprocess
 import sys
@@ -23,17 +26,31 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFINE = "--dart-define=KRITZEL_DEV=true"
+# The Android flavour of a developer build: the store build the device tests run on (plan build-flavours).
+FLAVOR = ["--flavor", "play"]
 
 
-def commands(action, mode, device):
-    """The commands for [action] in [mode] on [device] (None: the default device)."""
+def is_ios_device(device):
+    """Whether `flutter devices` lists [device] (an id or a name) as an iOS device; False when it can't tell."""
+    try:
+        listed = subprocess.run(["flutter", "devices", "--machine"], cwd=ROOT, capture_output=True, text=True,
+                                timeout=120).stdout
+        devices = json.loads(listed[listed.index("["):])
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return False
+    return any(device in (d.get("id"), d.get("name")) and str(d.get("targetPlatform", "")).startswith("ios")
+               for d in devices)
+
+
+def commands(action, mode, device, ios=False):
+    """The commands for [action] in [mode] on [device] (None: the default device; [ios]: an iOS device)."""
     on = ["-d", device] if device else []
     mode_flag = [] if mode == "debug" else [f"--{mode}"]
     if action == "run":
-        return [["flutter", "run", *mode_flag, DEFINE, *on]]
+        return [["flutter", "run", *mode_flag, *([] if ios else FLAVOR), DEFINE, *on]]
     if action == "apk":
-        built = [["flutter", "build", "apk", f"--{mode}", DEFINE]]
-        apk = f"build/app/outputs/flutter-apk/app-{mode}.apk"
+        built = [["flutter", "build", "apk", f"--{mode}", *FLAVOR, DEFINE]]
+        apk = f"build/app/outputs/flutter-apk/app-{FLAVOR[1]}-{mode}.apk"
         if device:
             built.append(["adb", "-s", device, "install", "-r", apk])
         return built
@@ -52,7 +69,8 @@ def main():
     parser.add_argument("--dry-run", action="store_true", help="print the commands, run nothing")
     args = parser.parse_args()
     mode = args.mode or ("debug" if args.action == "run" else "release")
-    for command in commands(args.action, mode, args.device):
+    ios = args.action == "run" and bool(args.device) and is_ios_device(args.device)
+    for command in commands(args.action, mode, args.device, ios):
         print("$ " + shlex.join(command), flush=True)
         if not args.dry_run:
             result = subprocess.run(command, cwd=ROOT)

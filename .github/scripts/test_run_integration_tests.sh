@@ -4,8 +4,8 @@
 # that, per target file name, passes, fails, hangs after printing a result line, hangs without output (always or
 # only on the first attempt) or hangs before the VM Service URL; checks the runner's exit status, results.txt and
 # how often the fake $DEVICE_RESET ran; the $SHARD selection; the build-once mode ($APP_BINARY: the fake takes the
-# file from $KRITZEL_TEST_FILE; selection hangs and errors, an app restart) and the entry generator
-# write_test_entry.sh. Short timeouts, about a minute in all.
+# file from $KRITZEL_TEST_FILE; selection hangs and errors, an app restart), the flavour of a build per file
+# ($FLAVOR) and the entry generator write_test_entry.sh. Short timeouts, about a minute in all.
 # Runs under macOS bash 3.2 and Linux bash 5 (the `checks` job in ci.yml).
 # Usage: .github/scripts/test_run_integration_tests.sh (from anywhere)
 set -euo pipefail
@@ -18,7 +18,7 @@ mkdir -p "$work/bin"
 cat > "$work/bin/flutter" <<'FAKE'
 #!/usr/bin/env bash
 # Fake `flutter drive`: the behaviour comes from the target file's name, or with --use-application-binary from
-# $KRITZEL_TEST_FILE (the arguments are then kept in $FAKE_STATE/<name>.args).
+# $KRITZEL_TEST_FILE (the arguments are kept in $FAKE_STATE/<name>.args either way).
 set -u
 target="" prebuilt=""
 for arg in "$@"; do
@@ -32,6 +32,7 @@ if [ -n "$prebuilt" ]; then
   echo "$*" > "$FAKE_STATE/$name.args"
 else
   name="$(basename "$target" .dart)"
+  echo "$*" > "$FAKE_STATE/$name.args"
 fi
 calls="$FAKE_STATE/$name.calls"
 n=$(($(cat "$calls" 2>/dev/null || echo 0) + 1))
@@ -113,8 +114,8 @@ run_case() {
   shift 3
   local dir="$work/$case_name"
   mkdir -p "$dir/integration_test" "$dir/state"
-  # For the build-once cases (APP_BINARY=app-debug.apk); not a *_test.dart file, so no test file.
-  : > "$dir/app-debug.apk"
+  # For the build-once cases (APP_BINARY=app-play-debug.apk); not a *_test.dart file, so no test file.
+  : > "$dir/app-play-debug.apk"
   : > "$dir/integration_test/suite_entry.dart"
   while [ "$#" -gt 0 ] && [ "$1" != -- ]; do
     : > "$dir/integration_test/$1.dart"
@@ -126,7 +127,7 @@ run_case() {
     cd "$dir"
     export PATH="$work/bin:$PATH" FAKE_STATE="$dir/state" ATTEMPT_TIMEOUT=4 RESULT_GRACE=2 RESULT_POLL=1 \
       LAUNCH_POLL=1
-    unset CAPTURE_HOOK DEVICE_RESET DEVICE_SETTLE LAUNCH_TIMEOUT SHARD TIME_BUDGET HANG_EVIDENCE LOG_DIR APP_BINARY TEST_ENTRY KRITZEL_TEST_FILE
+    unset FLAVOR CAPTURE_HOOK DEVICE_RESET DEVICE_SETTLE LAUNCH_TIMEOUT SHARD TIME_BUDGET HANG_EVIDENCE LOG_DIR APP_BINARY TEST_ENTRY KRITZEL_TEST_FILE
     for assignment in "$@"; do export "${assignment?}"; done
     "$BASH" "$runner" fake-device "$dir/shots" # the same bash as this test (3.2 on macOS)
   ) > "$dir/out.txt" 2>&1 || rc=$?
@@ -197,10 +198,22 @@ expect_line shard_1of1 '^passed integration_test/pass_b_test\.dart '
 
 run_case shard_invalid 2 0 pass_a_test -- SHARD=3/2
 
+# Without a prebuilt app each file builds itself: on Android with the device tests' flavour (plan build-flavours),
+# on iOS (FLAVOR unset) without one.
+run_case flavor 0 0 pass_test -- FLAVOR=play
+case "$(cat "$work/flavor/state/pass_test.args" 2>/dev/null || true)" in
+  "drive -v --flavor play --driver="*"--target=integration_test/pass_test.dart "*) ;;
+  *) fail "flavor: flutter drive got '$(cat "$work/flavor/state/pass_test.args" 2>/dev/null)'" ;;
+esac
+run_case no_flavor 0 0 pass_test
+case "$(cat "$work/no_flavor/state/pass_test.args" 2>/dev/null || true)" in
+  *--flavor*) fail "no_flavor: flutter drive got a flavour" ;;
+esac
+
 # Build once: every file on the prebuilt app, picked through KRITZEL_TEST_FILE; failures and retries as before.
-prebuilt="APP_BINARY=app-debug.apk"
+prebuilt="APP_BINARY=app-play-debug.apk"
 run_case prebuilt 1 1 fail_test hang_once_test pass_test -- "$reset" "$prebuilt"
-if [ "$(head -n 1 "$results_file")" != "app built once: app-debug.apk" ]; then
+if [ "$(head -n 1 "$results_file")" != "app built once: app-play-debug.apk" ]; then
   fail "prebuilt: first line of results.txt is '$(head -n 1 "$results_file")'"
 fi
 expect_line prebuilt '^passed integration_test/pass_test\.dart \(attempt 1, [0-9]+s\)$'
@@ -210,7 +223,7 @@ expect_line prebuilt '^passed integration_test/hang_once_test\.dart \(attempt 2,
 expect_no_line prebuilt 'rebuilt'
 args="$(cat "$work/prebuilt/state/pass_test.args" 2>/dev/null || true)"
 case "$args" in
-  *"--use-application-binary=app-debug.apk "*"--target=integration_test/suite_entry.dart "*) ;;
+  *"--use-application-binary=app-play-debug.apk "*"--target=integration_test/suite_entry.dart "*) ;;
   *) fail "prebuilt: flutter drive got '$args'" ;;
 esac
 
