@@ -1,0 +1,534 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Kritzel AI key service",
+    "version": "0.1.0",
+    "description": "Per-install OpenRouter keys for Kritzel AI (ADR-0027). AGPL-3.0-or-later.",
+    "license": {
+      "name": "AGPL-3.0-or-later",
+      "url": "https://www.gnu.org/licenses/agpl-3.0.html"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://keys.kritzeltheater.app"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "installSecret": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "The install secret from the registration."
+      }
+    },
+    "schemas": {
+      "RegisterResponse": {
+        "type": "object",
+        "properties": {
+          "openRouterKey": {
+            "type": "string",
+            "description": "The install's OpenRouter key, returned only here."
+          },
+          "installSecret": {
+            "type": "string",
+            "description": "Authenticates later calls (Authorization: Bearer); unchanged on a rotation."
+          },
+          "allowance": {
+            "$ref": "#/components/schemas/Allowance"
+          }
+        },
+        "required": [
+          "openRouterKey",
+          "installSecret",
+          "allowance"
+        ]
+      },
+      "Allowance": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "invite",
+              "starter"
+            ]
+          },
+          "limitUsd": {
+            "type": "number",
+            "description": "The key's limit in USD.",
+            "example": 1
+          },
+          "resets": {
+            "type": "string",
+            "enum": [
+              "monthly",
+              "never"
+            ],
+            "description": "monthly: on the 1st (UTC); never: a one-off amount."
+          }
+        },
+        "required": [
+          "kind",
+          "limitUsd",
+          "resets"
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "A stable error code. Known codes: invalid_request, too_large, unauthorized, attestation_required, attestation_invalid, install_secret_mismatch, invite_unknown, invite_expired, invite_used_up, daily_cap, rotation_cap, rate_limited, unavailable, not_found, internal. Clients treat unknown codes by status.",
+            "example": "invite_used_up"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "RegisterRequest": {
+        "type": "object",
+        "properties": {
+          "installId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The app's random install id (no personal data)."
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "ios",
+              "android"
+            ]
+          },
+          "attestation": {
+            "$ref": "#/components/schemas/Attestation"
+          },
+          "inviteCode": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "A beta invite code; case, spaces and dashes are ignored."
+          }
+        },
+        "required": [
+          "installId",
+          "platform",
+          "attestation"
+        ]
+      },
+      "Attestation": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/AppAttestAttestation"
+          },
+          {
+            "$ref": "#/components/schemas/PlayIntegrityAttestation"
+          },
+          {
+            "$ref": "#/components/schemas/NoAttestation"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "appAttest": "#/components/schemas/AppAttestAttestation",
+            "playIntegrity": "#/components/schemas/PlayIntegrityAttestation",
+            "none": "#/components/schemas/NoAttestation"
+          }
+        }
+      },
+      "AppAttestAttestation": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "appAttest"
+            ]
+          },
+          "keyId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "App Attest key id (base64)."
+          },
+          "attestationObject": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16384,
+            "description": "CBOR attestation object (base64)."
+          },
+          "challenge": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "A challenge from GET /v1/challenge; clientDataHash = SHA-256 of its UTF-8 bytes."
+          }
+        },
+        "required": [
+          "kind",
+          "keyId",
+          "attestationObject",
+          "challenge"
+        ]
+      },
+      "PlayIntegrityAttestation": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "playIntegrity"
+            ]
+          },
+          "token": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192,
+            "description": "A Play Integrity token whose nonce is a challenge from GET /v1/challenge."
+          }
+        },
+        "required": [
+          "kind",
+          "token"
+        ]
+      },
+      "NoAttestation": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "none"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "InviteResponse": {
+        "type": "object",
+        "properties": {
+          "allowance": {
+            "$ref": "#/components/schemas/Allowance"
+          }
+        },
+        "required": [
+          "allowance"
+        ]
+      },
+      "InviteRequest": {
+        "type": "object",
+        "properties": {
+          "inviteCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "inviteCode"
+        ]
+      },
+      "ChallengeResponse": {
+        "type": "object",
+        "properties": {
+          "challenge": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "challenge"
+        ]
+      },
+      "HealthResponse": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "version"
+        ]
+      }
+    },
+    "parameters": {}
+  },
+  "paths": {
+    "/v1/installs": {
+      "post": {
+        "operationId": "registerInstall",
+        "summary": "Register an install, or rotate its key",
+        "description": "A new install gets an OpenRouter key for an invite code or, without one, a verified attestation (the starter). A known install that sends its install secret as a bearer token gets a new key; the old one is deleted.",
+        "security": [
+          {},
+          {
+            "installSecret": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Registered (or rotated).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegisterResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No invite code and no valid attestation (attestation_required, attestation_invalid).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The install is known and the secret is missing or wrong (install_secret_mismatch).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "The invite code is unknown, used up or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request too large.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "A cap was reached (daily_cap, rotation_cap, rate_limited).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "OpenRouter or another outside system is unreachable; nothing was stored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/installs/{installId}/invite": {
+      "post": {
+        "operationId": "redeemInvite",
+        "summary": "Redeem an invite code for a registered install",
+        "security": [
+          {
+            "installSecret": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "installId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The install's allowance after redeeming the code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unknown install or wrong install secret.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "The invite code is unknown, used up or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request too large.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (rate_limited).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "OpenRouter is unreachable; nothing changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/challenge": {
+      "get": {
+        "operationId": "getChallenge",
+        "summary": "A one-time challenge for App Attest or Play Integrity (valid 5 minutes)",
+        "responses": {
+          "200": {
+            "description": "A fresh challenge.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChallengeResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (rate_limited).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Storage unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Liveness",
+        "responses": {
+          "200": {
+            "description": "The service answers.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
