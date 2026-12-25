@@ -106,8 +106,9 @@ def push_android(pack, serial, run_as, folder=TEST_FOLDER):
     if run_as:
         call(base + ["shell", "rm", "-rf", tmp])
         call(base + ["push", pack, tmp])
-        call(base + ["shell", "run-as", ANDROID_ID, "sh", "-c",
-                     f"rm -rf app_flutter/{folder} && cp -r {tmp} app_flutter/{folder}"])
+        # One quoted string: `adb shell` joins its arguments and the device's shell splits them again.
+        copy = f"mkdir -p app_flutter && rm -rf app_flutter/{folder} && cp -r {tmp} app_flutter/{folder}"
+        call(base + ["shell", f"run-as {ANDROID_ID} sh -c {shlex.quote(copy)}"])
         call(base + ["shell", "rm", "-rf", tmp])
         return
     there = call(base + ["shell", "ls", ANDROID_FILES], check=False, capture=True)
