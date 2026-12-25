@@ -18,8 +18,14 @@
 // benchmark in turn and shows one summary to copy (docs/evaluations/effects.md, "On a tablet");
 // for real numbers run it in a profile build on a device:
 //
-//   flutter run --profile -t tool/story_player_main.dart --dart-define=KRITZEL_LAB=bench-all \
+//   flutter run --profile --flavor lab -t tool/story_player_main.dart --dart-define=KRITZEL_LAB=bench-all \
 //     --dart-define=BENCH_DEVICE="<model and year>" -d <device>
+//
+// It is built as the developer lab, the flavour `lab` (owner, 2026-12-25): its own ids (Android
+// app.kritzeltheater.kritzel_theater.lab, iOS app.kritzeltheater.kritzelTheater.lab, the Xcode
+// scheme Lab), shown as "Kritzel Lab", so it installs beside the app instead of over it, with its
+// own documents folder; debug and profile only. `python3 scripts/dev_build.py run|apk|ios --lab`
+// builds and installs it (never uninstalling).
 //
 // Build the bundle first (local only; real photo derivatives are never committed):
 //
@@ -27,17 +33,18 @@
 //
 // iOS simulator (it reads the host folder):
 //
-//   flutter run -t tool/story_player_main.dart -d <simulator> \
+//   flutter run --flavor lab -t tool/story_player_main.dart -d <simulator> \
 //     --dart-define=STORY_PLAYER_DIR=$PWD/build/eval/story-player
 //
 // Android emulator or phone, iPhone or iPad: without STORY_PLAYER_DIR it reads
-// `story-player/` in the app's documents folder; copy the bundle there (see the evaluation).
-// The lab works without a bundle (demo drawings and paper).
+// `story-player/` in the lab's documents folder; push the bundle there with
+// `python3 scripts/push_test_pack.py --story-player --android <serial> | --ios-simulator <udid> |
+// --ios-device <id>`. The labs work without a bundle (demo drawings and paper).
 //
 // "Copy into my stories" (the copy icon of a story, plan story-store, Decision 8) saves the story
-// into the app's own story store (`stories.sqlite` in the app's documents folder), so the
-// library's Stories tab can be checked before the story writer exists; figures and pictures the
-// app's library doesn't have play as placeholders and paper there.
+// into the player's own story store (`stories.sqlite` in its documents folder). Since the lab has
+// its own id that is the lab's store, not the app's: to get stories into the app, use the test
+// pack (Settings → Developer → Load test stories, scripts/push_test_pack.py).
 
 import 'dart:async';
 import 'dart:convert';

@@ -4,7 +4,7 @@
     <!-- Dictation (audio, ADR-0024): asked at the first tap on the microphone; later recordings. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <application
-        android:label="kritzel_theater"
+        android:label="${appLabel}"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
