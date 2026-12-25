@@ -1785,7 +1785,8 @@ stories themselves know via tag/mark."
 - **Three ways in "Create a story":** "One picture, one tap", "One idea, one tap" (an idea or none; the AI builds the
   story from the library; needs at least one cut-out figure) and "Build from your library".
 - **The switch** "The AI may add more from the library" on the first and the third way, remembered per way on the
-  device, on by default; no setting. The device picks candidates by their text metadata; only text goes to the AI.
+  device, on by default (off by default since 2026-12-25, section "Library switch off by default, stories not
+  softened"); no setting. The device picks candidates by their text metadata; only text goes to the AI.
 - **Marks:** `made-from-idea` and `with-library-things` (with `made-from-picture`, `made-from-picks`).
 - **The trip:** "Get more from the library" in the builder opens the library (scan, cut, stage sets as always), "Add to
   my story" collects, "Back to my story" returns with everything kept; what is new is marked.
@@ -1986,6 +1987,13 @@ What follows from it (plan effects-round-2, revision 2):
 - **Assess and adjust:** the structure itself is tested against both story models on real stories in four rounds
   (structure, adjust, the finished writer, adjust), up to 0.80 USD; the spike on how models use effects, props and
   lights is merged into those rounds (light sources) and plan B's last task (pieces and props).
+
+### Library switch off by default, stories not softened (owner, 2026-12-25): **DECIDED, built**
+The owner's words (2026-12-25, verbatim): "the option to use other figures from lib should be default off in story gen".
+- **The library switch starts off:** "The AI may add more from the library" on "One picture, one tap" and in "Build
+  from your library" is off until the family switches it on; the device still remembers the last state per way, so a
+  family that switched it on keeps it on. "One idea, one tap" still always uses the library. (Replaces "on by default"
+  in "Ways to create a story, the library switch and the trip" above.)
 
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:

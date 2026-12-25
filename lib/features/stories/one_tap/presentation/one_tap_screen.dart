@@ -70,8 +70,8 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
     findFigures: ref.read(findFiguresProvider),
     language: widget.language,
     making: widget.making,
-    // The stored default until the device's memory is read.
-    withLibrary: true,
+    // The default (off, owner 2026-12-25) until the device's memory is read.
+    withLibrary: false,
   )..addListener(_changed);
   final _prompt = TextEditingController();
 

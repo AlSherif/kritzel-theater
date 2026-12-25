@@ -41,13 +41,14 @@ class CreateStoryChoices {
   static String withLibraryKey(StoryMaking making) =>
       'stories.createStory.withLibrary.${making.name}';
 
-  /// The last state of [making]'s library switch on this device; on when never set or when
-  /// the store can't be read.
+  /// The last state of [making]'s library switch on this device; off when never set or when
+  /// the store can't be read (owner, 2026-12-25: the AI uses only what the family picked unless
+  /// they switch it on). A stored choice is kept, on or off.
   Future<bool> withLibrary(StoryMaking making) async {
     try {
-      return (await _store()).getBool(withLibraryKey(making)) ?? true;
+      return (await _store()).getBool(withLibraryKey(making)) ?? false;
     } on Object {
-      return true;
+      return false;
     }
   }
 
@@ -55,7 +56,7 @@ class CreateStoryChoices {
     try {
       await (await _store()).setBool(withLibraryKey(making), on);
     } on Object {
-      // Not remembered: the switch starts on next time.
+      // Not remembered: the switch starts off next time.
     }
   }
 }

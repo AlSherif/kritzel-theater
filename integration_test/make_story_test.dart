@@ -206,14 +206,14 @@ void main() {
     await tapKey(tester, 'storiesMakeStory');
     await tapKey(tester, 'createFromLibrary');
     expect(find.byKey(const ValueKey('storyMaker')), findsOneWidget);
-    // The library switch (plan story-types-b-c) starts on.
+    // The library switch (plan story-types-b-c) starts off (owner, 2026-12-25).
     await waitFor(tester, find.byKey(const ValueKey('makerWithLibrary')));
     expect(
         tester
             .widget<SwitchListTile>(
                 find.byKey(const ValueKey('makerWithLibrary')))
             .value,
-        isTrue);
+        isFalse);
     await tapKey(tester, 'makerAddStageSet');
     await tapKey(tester, 'makerChooseStageSet-meadow');
     expect(find.byKey(const ValueKey('makerStageSet-meadow')), findsOneWidget);
@@ -230,7 +230,7 @@ void main() {
     final id = await onlyStory(stories);
     expect((await stories.stories()).single.isDraft, isTrue);
     expect((await stories.story(StoryId(id)))!.marks,
-        contains(StoryMarks.withLibraryThings));
+        isNot(contains(StoryMarks.withLibraryThings)));
     expect(find.byKey(const ValueKey('reviewScene-scene_1')), findsOneWidget);
     await binding.takeScreenshot('make-story-review');
 
