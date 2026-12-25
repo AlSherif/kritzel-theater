@@ -309,3 +309,8 @@ This revision: the presentation ("about 150 stories a month") and the Play Billi
 - Intent: push `feat/subscription` and open the PR (not merged by this session).
 - Pushed `feat/subscription` at `c31c010b`; PR #208 https://github.com/AlSherif/kritzel-theater/pull/208 (open,
   not merged); runs on that head: CI 51830905456, Platform 51830905470, CLA 51830905607.
+- CI run 51830905470: `android-build (fdroid)` failed: `fdroid_prepare.py` (plan build-flavours) checked
+  `pubspec.lock` right after removing the packages, before `flutter pub get`, so the step stopped (the list was empty
+  until now). Fixed: preparing checks only the closure, `--check` after `pub get` checks the lock (self-test
+  adjusted); a prepared copy now exits 0. iPhone 18 Pro suite locally: 37/37 passed, all on the first attempt.
+- Intent: push the fix.
