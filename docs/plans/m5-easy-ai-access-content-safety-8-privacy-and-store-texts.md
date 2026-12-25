@@ -214,3 +214,89 @@ setting; none on Kritzel AI keys); the parent gate as a maths question in words;
 stories a month"; Q1–Q8 as recommended (Q3 replaced by the image answer). The image check left the batch (it runs
 only on export or upload, planned after its spike), so the batch has 8 plans and the privacy plan is now plan 8.
 This revision: the target countries (UK, DE, AT, CH, IE; German for DE, AT, CH, English for the UK and IE) replace the EU list; a new first task T0 verifies the UK and Swiss points of the rules research's new section (the first pass was done in planning); the policy and the allowance terms gain UK and Swiss parts; a Children's Code table; it now follows plan 7.
+
+## Execution notes (nonbinding)
+- Start 2026-12-25 on `feat/privacy-and-store-texts` (from main `f395c9c6` with plan 7's three closing notes commits,
+  kept); no uncommitted changes before the first edit. Planning baseline `e2b967d` predates the history rewrite; re-read
+  on `f395c9c6`: the key service (migrations 0001 and 0002, Disconnect with held credit, the daily clean-up, starter off,
+  `PURCHASES_MODE = "off"`), the parts `kritzel_ai` and `purchases`, the audiences' preambles ("don't soften" for teens
+  and grown-ups, `d3d30c08`) and the library switch off by default (`933ee443`). The texts describe these. Commits follow
+  CLAUDE.md (no `Co-Authored-By`, no `Claude-Session`); the PR is not merged by this session; the batch close-out is the
+  coordinator's (launch message), so T5's close-out part is left out here.
+- T0 done: the section "The target countries UK and Switzerland" of `docs/evaluations/easy-ai-access-rules.md` checked in
+  the primary sources (web reads only, 0 USD; ICO and some Ofcom pages refuse automated reads, those rows stay
+  *unverified* with that reason). What changes the texts: (1) a UK representative is likely needed once the UK store
+  offers Kritzel AI (Art. 27(2)(a) needs occasional processing; changed from "likely exempt"): an owner question, no
+  representative named in the policy; (2) no Swiss representative for now (Art. 14 needs large scale); the policy covers
+  Art. 19 revFADP and names the FDPIC; (3) OpenRouter's DPA (2026-12-02) and Cloudflare's (6.4) carry the EU SCCs, the
+  UK Addendum and Swiss amendments, Cloudflare is DPF-certified: the policy names the USA and these safeguards; OpenRouter
+  is a controller of its own for request metadata (IP address, timestamps, model, tokens) and may keep outputs 48 hours
+  unless turned off (owner step); (4) Apple remits UK and Swiss VAT, Google not the Swiss (only from CHF 100,000 of
+  worldwide turnover); (5) reg. 37 CCR 2013 gives the UK cancellation wording. Owner steps added to `TASKS.md`.
+- T1 done: `test/features/drawings/metadata_stripping_test.dart` (a JPEG with an EXIF block, device model and GPS, and an
+  XMP packet, made in the test by `test/support/metadata_jpeg.dart`, through `straightenSync`, `aiImageSync` (scaled,
+  not scaled, on white) and `contactSheetSync`: no metadata segment, no `Exif` or XMP signature, no model or tool string
+  anywhere; the unchanged photo fails the same check). Decision: the gateway guard is a check of the bytes
+  (`gateway/domain/image_metadata.dart`, JPEG segments before the image data and PNG chunks, never the pixels) in
+  `checkRequestLimits`, which refuses an image with EXIF, XMP or IPTC as a consumer bug before anything is sent: simpler
+  than a guard on `AiImage`'s constructors (five consumers build them in their `data/`) and it also covers a future
+  consumer. Tests: `image_metadata_test.dart`, two new cases in `consent_policy_test.dart`; `ai_access` and architecture
+  tests 550 passed, analyze clean.
+- T3 done: `website/` (start page, privacy policy, allowance terms, help, imprint in `de/` and `en/`, a bilingual
+  `index.html`, `style.css` with system fonts, `README.md` with the owner's steps), `scripts/build_website.py` (fills the
+  imprint's fields from `assets/legal/impressum.json`, the app's source too; `--self-test`), `scripts/check_website.py`
+  (well-formed pages, `lang`, charset, viewport, title, balanced tags, both languages, site links exist, no script,
+  iframe, handler, inline style or outside resource; `--self-test`), `.github/workflows/pages.yml` (builds and checks
+  on every change; deploys from `main` only when the owner has enabled Pages and set `PAGES_ENABLED`, after
+  `check_release_texts.py --strict`; actions pinned by SHA: upload-pages-artifact v5.0.1, deploy-pages v5.0.1).
+  Decisions: the HTML check is the Python structural check (no W3C validator jar on this machine); outside **links**
+  (navigations, not requests) may go beyond the plan's allowlist to the stores' refund help and GitHub's privacy
+  statement, which the terms and the policy cite; outside **resources** stay forbidden; the policy names the supervisory
+  authority through a new Impressum field `supervisoryAuthority` (the owner's state decides it) and a UK representative
+  only once `ukRepresentative` is set (T0); `website/**` and `fastlane/**` count as "not the app" in
+  `classify_changes.sh` (self-test cases added), so a text-only PR skips the device jobs. The policy states that
+  OpenRouter's temporary output storage is off: an owner step before publishing (README, TASKS.md).
+- T2 done: `lib/app/about_screen.dart` ("About and legal": the Impressum, the privacy summary with the link to the
+  policy, the allowance terms in store builds, help and contact, the source code, the licences page moved here from the
+  hub), `lib/app/impressum.dart` (`Impressum`, `impressumProvider` from `assets/legal/impressum.json` with `<<…>>`
+  placeholders), the hub's entry `settingsAbout` (last, where the licences were), 28 strings in en and de (the licences'
+  now unused hint removed); tests `test/app/about_screen_test.dart` (phone and tablet, portrait and landscape, en and
+  de; every link's address; the F-Droid build without terms; the real asset; the asset's e-mail equals
+  `supportAddress`; every linked page exists in `website/`) and `settings_screen_test.dart`; new
+  `integration_test/about_test.dart` (hub → about → licences on a device). Decisions: `storeBuildProvider` in
+  `lib/app/store_build.dart`, wired by `appOverrides` (the about page needs to know the build, nothing else did); links
+  open outside the app through `url_launcher` (already a dependency; opening a page sends nothing) behind
+  `openExternalProvider` for tests; the app version is not shown (no package-info dependency). `flutter test test/app`
+  162 passed, analyze clean.
+- T4 done: `fastlane/metadata/android/{de-DE,en-US}/` (title, short and full description, `changelogs/1.txt`) and
+  `fastlane/metadata/ios/{de-DE,en-US}/` (name, subtitle, description, keywords, the three URLs, release notes), for
+  parents with a section per audience (plan 2's labels and rules) and the beta's invite codes; `scripts/check_store_texts.py`
+  (limits as characters, both locales, the URLs are existing `kritzeltheater.app` pages of the right language, the
+  "for kids" / "für Kinder" / "Kinder-App" check; `--self-test`); `docs/legal/` (index, store privacy answers,
+  record of processing, Children's Code, DSA trader details; `type: Legal`, "drafted without legal review"). The
+  consent texts reviewed: `aiConsentWhat` now names the cut-out figure, ideas and story lines (the slots plans 1–7
+  send), `kritzelAiConsentWho` what the key service gets, `kritzelAiConsentCost` "nothing more" (a subscription may be
+  paid later), `kritzelAiInviteHint` says the beta needs a code (the starter is off), and a new line `aiConsentPolicy`
+  points to the policy. Decisions: no new consent version (the texts now describe flows that already existed, Kritzel
+  AI has reached no user yet, and the own key's meaning is unchanged); `release_notes.txt` and the Android changelog
+  added (the beta's first build); the Play "Ephemeral" answer for pictures and text, Apple's "collected" answered yes
+  (conservative, reasons on the page); a store phone number is required even if the Impressum omits it (owner step).
+  `check_store_texts.py` 0 problems; OKF validator conformant.
+- T5 done: `scripts/check_release_texts.py` (the Impressum's and store texts' `<<…>>` placeholders: a warning, as a
+  GitHub annotation, by default; `--strict` fails; `--self-test`); `ci.yml` `checks` runs the website, store text and
+  release text checks with their self-tests, strict on a release tag (`push.tags: ['v*']` added, so a tag runs `CI`).
+  Docs: architecture §3 (the website as our published artifact, a context arrow and row), §5 (the shell's "About and
+  legal"; the hub's list), §8 (pictures carry no metadata; the legal texts follow the flows); `docs/modules/ai_access.md`
+  (the gateway's metadata refusal), `docs/modules/audio.md` (the licences' new place), `docs/index.md` (legal drafts),
+  `docs/log.md`, `CLAUDE.md` "Build & test" (the three scripts), `TASKS.md` (plan line, metadata line and website stage
+  1 ticked; the owner's reading, the key-less install retention and delete route as an owner question, a child-friendly
+  line and the store category as follow-ups; the Impressum's fields, `PAGES_ENABLED`, the stores' forms from the
+  drafts and the mailbox provider's DPA in the owner steps); the policy and record name Cloudflare Email Routing for
+  the support address (`TASKS.md` M0). No close-out branch (the coordinator's step).
+- Local gates: `dart format` 0 changed; `flutter analyze` no issues; full `flutter test` 4,595 passed, 29 skipped, 1
+  failed (the developer build guard's asset list lacked `assets/legal/impressum.json`; added, the file passes);
+  `build_runner` no diff; `check_boundaries.py` 0 violations (+ self-test); `check_spdx.py` 0; `check_licenses.sh`
+  allowlisted only; the website, store text and release text checks with self-tests; `test_classify_changes.sh`
+  passed; OKF validator conformant (3 known warnings). `/code-review` medium on `origin/main...HEAD`: no findings.
+  Not run locally: the integration tests on a device (CI's Android jobs run `about_test.dart`; no native change, so
+  no local iOS run). Intent: push the branch and open the PR.

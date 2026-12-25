@@ -1,0 +1,51 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Kritzel-Theater website, stage 1: system fonts only, no outside requests. */
+:root {
+  --paper: #fffdf7;
+  --ink: #2b2620;
+  --muted: #6b6257;
+  --accent: #b4441c;
+  --line: #e6dfd2;
+  --card: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #1d1a16;
+    --ink: #f3ede3;
+    --muted: #b9ad9c;
+    --accent: #f08a5d;
+    --line: #3a342c;
+    --card: #26221d;
+  }
+}
+* { box-sizing: border-box; }
+html { font-size: 112.5%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.55;
+}
+a { color: var(--accent); }
+a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+header, main, footer { max-width: 46rem; margin: 0 auto; padding: 0 1.25rem; }
+header { padding-top: 1.25rem; }
+.brand { font-size: 1.6rem; font-weight: 700; text-decoration: none; color: var(--ink); }
+nav ul { list-style: none; padding: 0; margin: 0.75rem 0 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+nav a { display: inline-block; padding: 0.4rem 0; }
+nav a[aria-current="page"] { color: var(--ink); font-weight: 700; text-decoration: none; }
+.lang { float: right; margin-top: 0.4rem; }
+main { padding-top: 1rem; padding-bottom: 2rem; }
+h1 { font-size: 1.9rem; line-height: 1.2; margin: 1.25rem 0 0.75rem; }
+h2 { font-size: 1.3rem; margin: 2rem 0 0.5rem; }
+h3 { font-size: 1.05rem; margin: 1.5rem 0 0.25rem; }
+.lead { font-size: 1.15rem; }
+.steps { padding-left: 1.4rem; }
+.steps li { margin-bottom: 0.6rem; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.25rem; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; margin: 0.75rem 0; font-size: 0.95rem; }
+th, td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); padding: 0.45rem 0.5rem 0.45rem 0; }
+.muted { color: var(--muted); }
+address { font-style: normal; }
+footer { border-top: 1px solid var(--line); padding-top: 1rem; padding-bottom: 2rem; color: var(--muted); font-size: 0.9rem; }

@@ -59,6 +59,8 @@ flutter:
     - assets/ai_access/providers.json
     - assets/ai_access/kritzel_ai.json
     - assets/ai_access/word_lists/
+    # The Impressum (plan privacy-and-store-texts): the owner fills its placeholders before a store release.
+    - assets/legal/impressum.json
     # The app's own voices (ADR-0021) and the cut-out model (ADR-0025): fetched by scripts/fetch_assets.py, not
     # committed; only credits.txt is in git, so a build without the files still works (the packs read as missing).
     - assets/voices/voices.lock.json

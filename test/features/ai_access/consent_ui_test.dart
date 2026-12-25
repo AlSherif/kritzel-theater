@@ -114,6 +114,7 @@ void main() {
           l10n.aiConsentWhen,
           l10n.aiConsentCost,
           l10n.aiConsentWithdraw,
+          l10n.aiConsentPolicy,
         ]) {
           final found = find.text(text);
           await tester.ensureVisible(found);

@@ -1,0 +1,29 @@
+Kritzel-Theater macht aus den Zeichnungen eurer Familie ein kleines Papiertheater. Eltern bauen es mit ihren Kindern und schauen die Vorstellung zusammen an.
+
+SO GEHT'S
+• Zeichnung fotografieren: Die App findet das Blatt, richtet es gerade und schneidet die Figuren auf dem Gerät aus.
+• Geschichte ausdenken: Schreibt eigene Sätze, sprecht sie ein oder lasst euch von der KI eine kurze Geschichte zu euren Figuren vorschlagen.
+• Vorhang auf: Die Figuren spielen auf der Bühne, mit Stimmen, Untertiteln, Licht, Wetter und Szenenwechseln.
+
+FÜR WEN DIE GESCHICHTEN SIND
+Ein Erwachsener stellt in den Einstellungen ein, für wen die KI schreibt. Die Regeln zu persönlichen Daten und echten Menschen gelten bei jeder Wahl.
+• Kleine Kinder (voreingestellt): sanfte Geschichten in einfachen Worten, ein wenig Spannung wie im Märchen, nichts Gruseliges. Die App prüft Wörter vor dem Senden und in der Antwort.
+• Größere Kinder und Jugendliche: Spannung, Gefahr und Streit sind erlaubt und werden nicht verwässert; nichts Blutiges, nichts Sexuelles, keine Beschimpfungen. Die Wortprüfung bleibt an.
+• Erwachsene: frei in Ton und Thema, im Rahmen der Regeln des KI-Anbieters, ohne Abschwächen und ohne Wortprüfung.
+• Eigene Regeln, zum Beispiel „Bitte keine Spinnen.“, kommen bei jeder Wahl dazu. Eine feste Regel schalten sie nicht ab.
+
+EURE BILDER BLEIBEN BEI EUCH
+• Zeichnungen, Figuren, Geschichten und Aufnahmen bleiben auf dem Gerät. Kein Konto, keine Werbung, keine Analyse.
+• An die KI geht nur etwas, wenn ihr eine KI-Funktion startet und ein Erwachsener zugestimmt hat: der Papierbereich des Fotos ohne Kameradaten wie den Ort, und der nötige Text. Nur KI-Anbieter, die nichts speichern und nicht damit trainieren.
+• Einstellungen, KI und Kosten liegen hinter einer Elternsperre.
+
+ZWEI WEGE ZUR KI
+• Kritzel AI (Versionen aus dem App Store und von Google Play): ohne Konto, mit einem monatlichen Kontingent, in den KI-Einstellungen als Geschichten angezeigt. In der Beta in Deutschland gibt es Kritzel AI mit einem Einladungscode.
+• Euer eigenes OpenRouter-Konto: Ihr verbindet euren Schlüssel und zahlt direkt bei OpenRouter. Die F-Droid-Version nutzt nur diesen Weg.
+Ausschneiden, eigene Geschichten, Stimmen und Bühne gehen auch ganz ohne KI und ohne Internet.
+
+FREIE SOFTWARE
+Kritzel-Theater ist freie Software unter der AGPL-3.0. Den Quellcode findet ihr auf GitHub.
+
+Datenschutz: https://kritzeltheater.app/de/datenschutz.html
+Hilfe und Kontakt: https://kritzeltheater.app/de/hilfe.html

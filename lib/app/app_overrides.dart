@@ -17,7 +17,7 @@ import 'usage_wiring.dart';
 /// library ([libraryTripOverrides], plan story-types-b-c) and, only for a store build
 /// ([StoreBuild.hasStoreServices], plan build-flavours), the store-only adapters [storeWiring]
 /// that `lib/main.dart` passes from `lib/app/store_wiring.dart` (this file never imports it: the
-/// F-Droid build reaches this file). Applied by both entry points through `runKritzelTheater` and by every integration test that starts the app, through
+/// F-Droid build reaches this file); the build itself as [storeBuildProvider]. Applied by both entry points through `runKritzelTheater` and by every integration test that starts the app, through
 /// `integration_test/support/start_app.dart` (review E5; `test/architecture/integration_app_guard_test.dart`
 /// checks it); `test/app/app_overrides_test.dart`
 /// checks that each port provider resolves to a wired implementation. A port left unwired
@@ -28,6 +28,7 @@ List<Override> appOverrides({
   StoryStage stage = const TheaterStoryStage(),
 }) =>
     [
+      storeBuildProvider.overrideWithValue(storeBuild),
       ...usageOverrides(),
       ...stageOverrides(stage: stage),
       ...editorOverrides(),

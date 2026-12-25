@@ -7,6 +7,7 @@ import '../core/l10n/app_localizations.dart';
 import '../features/ai_access/ai_access.dart';
 import '../features/stories/stories.dart' show AiWishesScreen;
 import '../features/theater/theater.dart';
+import 'about_screen.dart';
 import 'app_language.dart';
 import 'developer/developer_build.dart';
 import 'developer/developer_screen.dart';
@@ -16,7 +17,9 @@ import 'sound_and_speech_screen.dart';
 /// language on top (no gate of its own: the hub is gated), the stage settings (theater), "Sound
 /// and speech" (`audio`'s voices, dictation and spoken hints, composed here), the AI settings
 /// (OpenRouter connection and models), "What the AI asked for" (`stories`' [AiWishesScreen]) and
-/// the licences page (with the own voices' credits, ADR-0021); in a developer build only
+/// "About and legal" ([AboutScreen]: the Impressum, privacy, the allowance terms, support, the
+/// source code and the licences page with the own voices' credits, ADR-0021; plan
+/// privacy-and-store-texts); in a developer build only
 /// (`KRITZEL_DEV`, ADR-0029) also "Developer" with "Load test stories".
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -93,21 +96,8 @@ class SettingsScreen extends ConsumerWidget {
                       () => const AiWishesScreen()),
                   if (kritzelDev) const DeveloperEntry(),
                   const SizedBox(height: 12),
-                  Card(
-                    child: ListTile(
-                      key: const ValueKey('settingsLicences'),
-                      minTileHeight: 88,
-                      contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 20, vertical: 8),
-                      leading: const Icon(Icons.description_outlined, size: 40),
-                      title: Text(l10n.settingsLicences,
-                          style: textTheme.titleLarge),
-                      subtitle: Text(l10n.settingsLicencesHint),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => showLicensePage(
-                          context: context, applicationName: l10n.appTitle),
-                    ),
-                  ),
+                  entry('settingsAbout', Icons.info_outline, l10n.settingsAbout,
+                      l10n.settingsAboutHint, () => const AboutScreen()),
                 ],
               ),
             ),

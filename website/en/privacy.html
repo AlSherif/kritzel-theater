@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy policy · Kritzel-Theater</title>
+  <meta name="description" content="How Kritzel-Theater, Kritzel AI and its key service handle data.">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="alternate" hreflang="de" href="../de/datenschutz.html">
+</head>
+<body>
+  <header>
+    <a class="lang" href="../de/datenschutz.html" hreflang="de" lang="de">Deutsch</a>
+    <a class="brand" href="index.html">Kritzel-Theater</a>
+    <nav aria-label="Pages">
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="privacy.html" aria-current="page">Privacy</a></li>
+      <li><a href="terms.html">Terms</a></li>
+      <li><a href="support.html">Help</a></li>
+      <li><a href="imprint.html">Imprint</a></li>
+    </ul>
+    </nav>
+  </header>
+  <main>
+<h1>Privacy policy</h1>
+    <p class="muted">For the Kritzel-Theater app, Kritzel AI with its key service, and this website. As of 25 December 2026.</p>
+
+    <h2>In short</h2>
+    <ul>
+      <li>Drawings, photos, figures, stories and recordings stay on your device.</li>
+      <li>No account, no advertising, no analytics, no tracking, no cookies.</li>
+      <li>Something goes to the AI only when you start an AI feature and a grown-up has agreed: the paper area of a photo without camera data, and the text it needs.</li>
+      <li>Our key service for Kritzel AI keeps only scrambled (hashed) numbers, days and amounts, never pictures, prompts, stories or IP addresses.</li>
+    </ul>
+
+    <h2>1. Who is responsible</h2>
+    <address>{{name}}<br>{{street}}<br>{{postalCode}} {{city}}<br>Germany<br>E-mail: <a href="mailto:{{email}}">{{email}}</a></address>
+    <p>We have no data protection officer; none is required for us. Write to the address above with any question.</p>
+    <!--if:ukRepresentative--><p>Representative in the United Kingdom (Art. 27 UK GDPR): {{ukRepresentative}}</p><!--end:ukRepresentative-->
+
+    <h2>2. What stays on your device</h2>
+    <p>The app keeps photos, drawings, cut-out figures, stage sets, stories, your own recordings and all settings on the device only. We receive none of it. The app uses the camera only when you take a photo, the microphone only when you record or dictate. Reading aloud and the voices run on the device. Deleting the app deletes this data. If you back up your device with Apple or Google, the backup may include the app&rsquo;s data; that is between you and Apple or Google.</p>
+    <p>The app recognises speech on the device. The operating system&rsquo;s speech recognition, which may send the voice to Apple or Google, is used only if a grown-up switches it on in the settings; their terms apply then.</p>
+
+    <h2>3. AI features</h2>
+    <p>AI features are, for example: finding and naming the figures in a photo, describing a stage set, writing or translating a story. They run only when someone in your family starts them, never in the background, and only after a grown-up has agreed behind the parent gate (consent, Art. 6(1)(a) and Art. 8 GDPR). You can withdraw the consent at any time in the AI settings; nothing is sent after that.</p>
+    <h3>What is sent</h3>
+    <ul>
+      <li>Pictures: only the paper area of a photo, a cut-out figure, or an overview of your stage sets. Every picture is saved anew first, without camera data such as the device, time or place (EXIF, XMP); a test in the app checks this. Never the whole photo, never recordings.</li>
+      <li>Text: what the task needs, such as your figures&rsquo; names and descriptions, your idea or your own lines, a story to translate, the rules for the chosen audience and your extra rules. If &ldquo;The AI may add more from the library&rdquo; is on (off by default), the names and descriptions of more figures and stage sets go along too, as text.</li>
+      <li>Tip: if a drawing shows a name, crop the sheet so that the name is outside the picture.</li>
+    </ul>
+    <p>Every request is sent with the setting that only AI providers that neither store the data nor train on it may receive it (<code>data_collection: deny</code>). Reports (&ldquo;Report this&rdquo;) you send yourself by e-mail (section 6).</p>
+
+    <h3>Way 1: Kritzel AI (App Store and Google Play)</h3>
+    <p>We run Kritzel AI. The app sends your requests directly to <strong>OpenRouter, Inc.</strong> (USA), our processor, with a key of its own for this install only. OpenRouter passes the request on to an AI provider our settings allow and, under its agreement with us, deletes inputs and answers promptly after the answer. We have switched off the temporary storage of answers that OpenRouter offers. Account and usage data (such as the time, the device&rsquo;s IP address, the model chosen and the number of tokens) OpenRouter processes as a controller of its own under its <a href="https://openrouter.ai/privacy">privacy policy</a>.</p>
+    <h3>Way 2: Your own OpenRouter account</h3>
+    <p>If you connect your own account, the app sends the requests with your key directly to OpenRouter; the contract is between you and OpenRouter, and we receive nothing. The key is kept only in the device&rsquo;s secure storage. The F-Droid version knows only this way.</p>
+
+    <h2>4. Kritzel AI&rsquo;s key service</h2>
+    <p>So that every install gets its own, limited key without an account, we run a small service at <strong>Cloudflare, Inc.</strong> (USA, processor). It never receives pictures, prompts or stories.</p>
+    <h3>What the app sends it</h3>
+    <ul>
+      <li>a random install number the app makes when it sets up, and the platform (iOS or Android);</li>
+      <li>a secret the service hands out at the first set-up, on later requests;</li>
+      <li>your invite code, when you enter one;</li>
+      <li>at the first set-up, a device check from Apple (App Attest) or Google (Play Integrity) confirming that the genuine app is asking. In the beta, Kritzel AI works only with an invite code, and the service doesn&rsquo;t use this check then. With App Attest it keeps only the checked key&rsquo;s identifier;</li>
+      <li>once there is a subscription (not in the beta): the store&rsquo;s proof of purchase.</li>
+    </ul>
+    <h3>What it keeps</h3>
+    <p>Every number and code is hashed with a secret key before it is stored; dates are days or months only.</p>
+    <table>
+      <tr><th scope="col">What</th><th scope="col">What for</th></tr>
+      <tr><td>Hash of the install number, platform, hash of the secret, App Attest identifier if any, OpenRouter&rsquo;s identifier of the current key, kind of allowance, day of registration, month and number of key changes, after &ldquo;Disconnect&rdquo; the amount left and its last day, the key&rsquo;s usage reading with its day, a counter for changes at the same time</td><td>Hand out, change, limit and delete keys; keep the allowance</td></tr>
+      <tr><td>Hash of an invite code, its allowance, monthly or one-off, devices allowed and used, last day; which install uses which code</td><td>Redeem invite codes, limit misuse</td></tr>
+      <tr><td>Subscriptions (once offered): hash of the store&rsquo;s subscription identifier, store, product, test or real purchase, active or ended, the period&rsquo;s last day, the period&rsquo;s allowance; per store event (purchase, renewal, refund, revocation, expiry, move) one row with a hash, the install, product, day and amount</td><td>Check purchases and set the allowance</td></tr>
+      <tr><td>Number of new keys per day; open check challenges (5 minutes)</td><td>Limits against misuse; the device check</td></tr>
+    </table>
+    <p><strong>Never stored or logged:</strong> pictures, prompts, stories, IP addresses, device or browser details, request contents, the keys themselves, the secret or codes in clear. Every connection needs the IP address; the service uses it only briefly, in Cloudflare&rsquo;s memory and as a hash, to count how many requests a connection makes per minute.</p>
+    <h3>How long</h3>
+    <ul>
+      <li>&ldquo;Disconnect Kritzel AI&rdquo; in the AI settings deletes the key at OpenRouter. What is left of the current month&rsquo;s or subscription period&rsquo;s allowance the service keeps for this install until the period ends: set Kritzel AI up again and you get it back.</li>
+      <li>Keys not used for 60 days are deleted by a daily run, with what is left kept the same way.</li>
+      <li>An install&rsquo;s row stays as long as it can use Kritzel AI. Because everything is hashed, we can&rsquo;t link it to a person (Art. 11 GDPR).</li>
+    </ul>
+    <p>Legal bases: Art. 6(1)(b) GDPR (Kritzel AI, which you set up) and (f) (our legitimate interest in limiting misuse and cost).</p>
+
+    <h2>5. Purchases</h2>
+    <p>There are no purchases in the beta. Later you buy a subscription from Apple or Google; they handle payment, invoices, refunds and cancelling and are responsible for that themselves. We receive only the proof of purchase, check it and keep what section 4 lists. Apple and Google notify the service of renewals and refunds.</p>
+
+    <h2>6. Contact and &ldquo;Report this&rdquo;</h2>
+    <p>If you e-mail us, also through &ldquo;Report this&rdquo; on an AI text, we process the message and your address to answer and to fix problems (Art. 6(1)(b) and (f) GDPR). &ldquo;Report this&rdquo; only opens a draft in your mail app; the AI text is included only if you send it along, a picture never. We delete messages once the matter is settled, at the latest after a year, unless the law asks for longer. Cloudflare forwards mail sent to kritzeltheater.app to our mailbox (Cloudflare Email Routing, without storing it); our e-mail provider stores it for us.</p>
+
+    <h2>7. This website</h2>
+    <p>The website is hosted on GitHub Pages (GitHub, Inc., USA). It sets no cookies, loads no fonts or scripts from other servers and counts no visitors. When you open it, GitHub processes your IP address to deliver and protect the site, under its <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">privacy statement</a> (Art. 6(1)(f) GDPR).</p>
+
+    <h2>8. Children</h2>
+    <p>Kritzel-Theater is made for families: parents set the app up and use it with their children. Settings, the AI, costs, sharing and deleting are behind a parent gate. A grown-up with parental responsibility gives the consent for the AI (Art. 8 GDPR). The app builds no profiles, knows no location and shows no advertising.</p>
+
+    <h2>9. Recipients and transfers outside the EU</h2>
+    <table>
+      <tr><th scope="col">Recipient</th><th scope="col">Role</th><th scope="col">Country and safeguard</th></tr>
+      <tr><td>OpenRouter, Inc. and the AI provider it passes the request to</td><td>Processor for Kritzel AI (sub-processor); a controller of its own for account and usage data</td><td>USA; EU standard contractual clauses with the UK Addendum and Swiss amendments in the agreement with OpenRouter</td></tr>
+      <tr><td>Cloudflare, Inc.</td><td>Processor (key service)</td><td>USA; Data Privacy Framework (EU, UK, Switzerland) and standard contractual clauses</td></tr>
+      <tr><td>Apple, Google</td><td>Controllers of their own (store, purchases, device check, speech recognition if switched on)</td><td>under their terms</td></tr>
+      <tr><td>GitHub, Inc.</td><td>Hosting of the website</td><td>USA; under its terms</td></tr>
+    </table>
+    <p>There is no automated decision-making within the meaning of Art. 22 GDPR.</p>
+
+    <h2>10. Your rights</h2>
+    <p>You have the right of access, rectification, erasure, restriction, data portability and to object to processing under Art. 6(1)(f) GDPR, and you can withdraw a consent at any time (Art. 15&ndash;21, Art. 7(3) GDPR). Write to <a href="mailto:{{email}}">{{email}}</a>. Because the key service keeps only hashes, we can find a row only if you help us match it.</p>
+    <p>You can complain to a data protection supervisory authority, for example where you live. The one responsible for us: {{supervisoryAuthority}}.</p>
+
+    <h2>11. United Kingdom</h2>
+    <p>For people in the United Kingdom the UK GDPR and the Data Protection Act 2018 apply, with the same rights as above; the supervisory authority is the Information Commissioner&rsquo;s Office (ICO). The app follows the standards of the ICO&rsquo;s Children&rsquo;s Code: data on the device, as little as possible and only with consent to the AI, no profiling, no location, no nudges to share more, settings behind the parent gate.</p>
+
+    <h2>12. Switzerland</h2>
+    <p>For people in Switzerland the Federal Act on Data Protection (FADP) applies. This policy gives the information of Art. 19 FADP: the controller (section 1), the purposes (sections 2&ndash;7), the recipients and the USA as the country with the safeguards named (section 9). The supervisory authority is the Federal Data Protection and Information Commissioner (FDPIC).</p>
+
+    <h2>13. Changes</h2>
+    <p>When what the app or the service does with data changes, we update this policy and the date above. When the meaning of the AI consent changes, the app asks again.</p>
+  </main>
+  <footer>
+    <p>Kritzel-Theater is free software (AGPL-3.0-or-later). This site sets no cookies, loads nothing from other servers and counts no visitors. <a href="https://github.com/AlSherif/kritzel-theater">Source code</a></p>
+  </footer>
+</body>
+</html>
