@@ -50,5 +50,12 @@ flutter build apk --release --flavor fdroid -t lib/main_fdroid.dart
 python3 scripts/check_fdroid_apk.py build/app/outputs/flutter-apk/app-fdroid-release.apk
 ```
 
-The F-Droid metadata texts come with plan privacy-and-store-texts; the submission to F-Droid is the owner's step after
-the beta.
+## Open before a submission
+
+- The F-Droid metadata texts come with plan privacy-and-store-texts; the submission is the owner's step after the beta.
+- ONNX Runtime (the own voices and the cut-out model) ships prebuilt native libraries, which F-Droid may not accept: a
+  follow-up builds it from source for this flavour or leaves the features out
+  ([ADR-0021](../docs/architecture/adr/0021-spoken-lines-clips-voice-packs.md),
+  [ADR-0025](../docs/architecture/adr/0025-cut-assist-on-device-model.md)).
+- `scripts/fetch_assets.py` downloads the voices and the model at build time; F-Droid's recipe has to allow that or
+  bundle them another way.
