@@ -356,6 +356,34 @@ sets the raster time again; the shadows are to be watched on the owner's iPad wi
 The single long frames (a raster max of 40.6 ms, build 14.7 ms in the first case) are the first frames as the
 silhouettes bake (once per figure and light kind).
 
+### A real low-end Android tablet (2026-12-25)
+"Measure all" on a VALE V10E (Android 16, about 3.8 GB RAM, Unisoc ums512 with a Mali GPU, 1280 × 736 px, **55 Hz**,
+so a frame has 18.2 ms), profile build of `main` at f7e0b01e, all 74 cases, run by the coordinator on the owner's
+tablet. This is the first real low-end Android measurement; the Android emulator's numbers follow its frame sync and
+say nothing about speed. Raster p90 per lab (median, range, cases over 18.2 ms):
+
+| Lab | Cases | Median | Range | Over 18.2 ms |
+| --- | --- | --- | --- | --- |
+| effects | 20 | 5.4 ms | 3.2–28.0 ms | 1 |
+| lighting | 18 | 8.4 ms | 6.2–28.0 ms | 4 |
+| looks | 18 | 9.1 ms | 5.5–34.0 ms | 6 |
+| lights (built stage) | 6 | 10.8 ms | 7.9–39.6 ms | 2 |
+| effects round 2 | 6 | 15.2 ms | 8.9–29.7 ms | 3 |
+| shadows | 6 | 20.4 ms | 8.5–24.0 ms | 5 |
+
+- Build p90 is at most 6.7 ms everywhere; the raster thread is the limit.
+- Worst: the lights' worst case (300 cap) 39.6 ms (about 28 fps), the looks' worst case 34.0 ms, the effects round 2
+  worst combinations about 29.7 ms, the effects cap combination 28.0 ms.
+- About ten cases sit at a raster p50 of 18.0 ms whatever they draw (sunny, rainbow, magic glow changing, both washes,
+  the shadows' sunset, moonlit and sunny cases) and still reach 216–224 frames in 4 s: they run at about the screen's
+  pace.
+- First use: "rainbow glowing" had one 1317.7 ms frame (probably a shader or atlas being built), lightning about 50 ms.
+- Shadows: every case but the dark room is over 18.2 ms (19.6–24.0 ms); by the shadows plan's rule (the same run's
+  lights worst case + 0.5 ms) they pass, but in real time the plan's fallbacks (half-resolution bakes, oval contact
+  shadows beyond four figures) look needed on this class of device.
+- Compared with the iPad simulator (raster p90 at most 9.0 ms), the middle cases are about 2–4× slower and the heavy
+  combinations 3–5×. The lights rework should keep its rig within these numbers (follow-ups in `TASKS.md`).
+
 ## How to watch the effects
 The developer player (`tool/story_player_main.dart`, debug builds, since plan tablet-effects profile builds too; outside `lib/`) has two new parts:
 - **Effects lab** (the flask in the app bar; works without a bundle): pick the backdrop (demo meadow, paper, or a
