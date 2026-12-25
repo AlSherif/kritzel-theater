@@ -3,7 +3,7 @@
 // The parent gate (plan audience-setting, Decision 8): a multiplication asked in words, answered
 // on a number pad; only the right answer passes, three wrong answers bring a new question. The
 // dialog fits on every screen (plan exploration-fixes, U23): every key whole, at least 48 px,
-// nothing to scroll; the question survives the device turning.
+// nothing to scroll, whichever question is asked; the question survives the device turning.
 
 import 'dart:math';
 
@@ -18,6 +18,7 @@ const _sizes = [
   (Size(390, 844), 'phone portrait'),
   (Size(844, 390), 'phone landscape'),
   (Size(667, 375), 'small phone landscape'),
+  (Size(800, 360), 'narrow phone landscape'),
   (Size(1024, 1366), 'tablet portrait'),
   (Size(1366, 1024), 'tablet landscape'),
 ];
@@ -35,6 +36,56 @@ Widget _app(void Function(bool confirmed) onResult,
             child: TextButton(
               onPressed: () async => onResult(await confirmByParent(context,
                   action: 'Delete this drawing?')),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+/// A [Random] that makes the gate ask [first] times [second] first; later questions (after three
+/// wrong answers) come from a seeded [Random].
+final class _Factors implements Random {
+  _Factors(this.first, this.second);
+
+  final int first;
+  final int second;
+  final _later = Random(1);
+  var _calls = 0;
+
+  @override
+  int nextInt(int max) => switch (_calls++) {
+        0 => first - ParentGateQuestion.minFactor,
+        1 => second - ParentGateQuestion.minFactor,
+        _ => _later.nextInt(max),
+      };
+
+  @override
+  double nextDouble() => _later.nextDouble();
+
+  @override
+  bool nextBool() => _later.nextBool();
+}
+
+/// An app with a button that opens the gate asking [first] times [second]; [onResult] gets its
+/// answer.
+Widget _appAsking(int first, int second, void Function(bool confirmed) onResult,
+        {required Locale locale}) =>
+    MaterialApp(
+      locale: locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: Builder(
+          builder: (context) => Center(
+            child: TextButton(
+              onPressed: () async => onResult(await showDialog<bool>(
+                    context: context,
+                    builder: (_) => ParentGateDialog(
+                        action: 'Delete this drawing?',
+                        random: _Factors(first, second)),
+                  ) ??
+                  false),
               child: const Text('open'),
             ),
           ),
@@ -172,41 +223,63 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  // Every question (factors 3 to 9, so 49 of them) at every size, in both languages: the longest
+  // German ones wrap to two lines, and the test must not pass only when a short one was drawn.
   for (final (size, label) in _sizes) {
     for (final locale in const [Locale('en'), Locale('de')]) {
       testWidgets(
-          'every key fits whole, nothing to scroll '
+          'every key fits whole, nothing to scroll, for every question '
           '($label, ${locale.languageCode})', (tester) async {
-        bool? confirmed;
-        await tester
-            .pumpWidget(_app((answer) => confirmed = answer, locale: locale));
-        await _open(tester, size);
-        final dialog = tester.getRect(find.byType(Dialog));
-        const pad = [
-          'parentGateDigit0', 'parentGateDigit1', 'parentGateDigit2', //
-          'parentGateDigit3', 'parentGateDigit4', 'parentGateDigit5',
-          'parentGateDigit6', 'parentGateDigit7', 'parentGateDigit8',
-          'parentGateDigit9', 'parentGateDelete', 'parentGateConfirm',
-        ];
-        for (final key in [...pad, 'parentGateAnswer', 'parentGateQuestion']) {
-          final rect = tester.getRect(find.byKey(ValueKey(key)));
-          if (pad.contains(key)) {
-            expect(rect.width, greaterThanOrEqualTo(48), reason: key);
-            expect(rect.height, greaterThanOrEqualTo(48), reason: key);
-          }
-          expect(dialog.contains(rect.topLeft), isTrue, reason: key);
-          expect(dialog.contains(rect.bottomRight - const Offset(1, 1)), isTrue,
-              reason: key);
-          expect(rect.bottom, lessThanOrEqualTo(size.height), reason: key);
-        }
-        final scroll = tester.state<ScrollableState>(find.descendant(
-            of: find.byKey(const ValueKey('parentGate')),
-            matching: find.byType(Scrollable)));
-        expect(scroll.position.maxScrollExtent, 0, reason: 'not clipped');
-        expect(tester.takeException(), isNull);
+        const min = ParentGateQuestion.minFactor,
+            max = ParentGateQuestion.maxFactor;
+        for (var first = min; first <= max; first++) {
+          for (var second = min; second <= max; second++) {
+            final asked = '$first × $second';
+            bool? confirmed;
+            await tester.pumpWidget(_appAsking(
+                first, second, (answer) => confirmed = answer,
+                locale: locale));
+            await _open(tester, size);
+            final question = parentGateOf(tester).question;
+            expect((question.first, question.second), (first, second),
+                reason: asked);
+            final dialog = tester.getRect(find.byType(Dialog));
+            const pad = [
+              'parentGateDigit0', 'parentGateDigit1', 'parentGateDigit2', //
+              'parentGateDigit3', 'parentGateDigit4', 'parentGateDigit5',
+              'parentGateDigit6', 'parentGateDigit7', 'parentGateDigit8',
+              'parentGateDigit9', 'parentGateDelete', 'parentGateConfirm',
+            ];
+            for (final key in [
+              ...pad,
+              'parentGateAnswer',
+              'parentGateQuestion',
+              'parentGateCancel',
+            ]) {
+              final rect = tester.getRect(find.byKey(ValueKey(key)));
+              final reason = '$key, $asked';
+              if (pad.contains(key)) {
+                expect(rect.width, greaterThanOrEqualTo(48), reason: reason);
+                expect(rect.height, greaterThanOrEqualTo(48), reason: reason);
+              }
+              expect(dialog.contains(rect.topLeft), isTrue, reason: reason);
+              expect(dialog.contains(rect.bottomRight - const Offset(1, 1)),
+                  isTrue,
+                  reason: reason);
+              expect(rect.bottom, lessThanOrEqualTo(size.height),
+                  reason: reason);
+            }
+            final scroll = tester.state<ScrollableState>(find.descendant(
+                of: find.byKey(const ValueKey('parentGate')),
+                matching: find.byType(Scrollable)));
+            expect(scroll.position.maxScrollExtent, 0,
+                reason: 'not clipped, $asked');
+            expect(tester.takeException(), isNull, reason: asked);
 
-        await passParentGate(tester);
-        expect(confirmed, isTrue);
+            await passParentGate(tester);
+            expect(confirmed, isTrue, reason: asked);
+          }
+        }
       });
     }
   }
