@@ -298,3 +298,17 @@ This revision: decision 11 and the Play Integrity licence exception marked as de
 - Pushed `96fa76c1` and opened PR #206 (https://github.com/AlSherif/kritzel-theater/pull/206); runs CI 51805587578,
   Platform 51805587559, CLA 51805587616 (passed). This line is a local notes commit, not pushed (each push reruns the
   platform run); it goes on with the next plan's branch.
+- CI fix after PR #206's first platform run (51805587559: every Android device job failed; the store build now
+  defaults to Kritzel AI): (1) `FindFiguresStep` offered the AI scan by default while Kritzel AI was the way but not
+  set up, so "Find figures" opened the set-up in every scan test (review, plates, stage sets from an image, wide stage
+  sets, scan, stage preview). Decision: new `aiNeedsSetUpProvider` (Kritzel AI is the way and has no key); the scan's
+  switch starts off then until the family turns it on, so a scan never opens the set-up unasked (`4b2c177a`, widget
+  test added). (2) The library-story world (one-tap idea, story versions, AI wishes, story trip) seeded the own
+  account's consent without the way: one helper `integration_test/support/own_ai_account.dart` now seeds the way and
+  the consent for all eight files that need it (`f15c2425`). (3) The update case is covered at the wiring level: an
+  install with an own key and no stored way keeps the own account (way, key, consent) also after the key goes; a fresh
+  store install starts on Kritzel AI not set up; the F-Droid wiring has no managed way. Checks: `flutter analyze`;
+  `flutter test` of `ai_access`, `drawings`, `architecture`, `app` (1,908 passed); local AVD `kt_langcheck_phone`
+  (play suite binary built as CI builds it, a fresh install per file): one_tap_idea, review, scan, stage_preview,
+  plates, stage_sets_from_image, wide_stage_sets, story_versions, ai_wishes, story_trip, kritzel_ai: 11 of 11 passed.
+  Intent: push the fix with the notes commit `5dcfb630`.
