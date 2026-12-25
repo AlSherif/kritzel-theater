@@ -171,6 +171,9 @@ or a per-install Kritzel AI key.
   Only permissive dependency licences (MIT, BSD, Apache-2.0, Zlib, ISC) plus MPL-2.0 (file-level copyleft, App Store compatible), enforced by `scripts/check_licenses.sh`. No GPL, LGPL or AGPL: it would block App Store builds and dual licensing; an exception needs the owner's decision.
   Exception (owner, 2026-12-21, ADR-0027): Google's proprietary Play Integrity and Play Billing libraries, in the
   Android `play` flavour only (native Gradle dependencies, outside the Dart check; the `fdroid` flavour carries neither).
+  Development tools that never ship (owner, 2026-12-25: wrangler and Miniflare for `services/key_service`) may bring
+  transitive packages outside the allowlist (LGPL libvips binaries via sharp, 0BSD, CC0); the licence checks cover
+  shipped packages only.
 - **F-Droid-friendly:** no Firebase / Google Play Services / ML Kit in the default build (optional flavor at most). With
   ADR-0027 only the Android `play` flavour may carry Play Integrity and Play Billing; the `fdroid` flavour has neither,
   nor Kritzel AI or purchases (planned in the batch "Easy AI access & content safety").
