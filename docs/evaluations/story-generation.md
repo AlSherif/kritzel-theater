@@ -574,24 +574,18 @@ with figures and plates cut from the six real photos.
 
    Last run: 178 stories, 41 figures, 12 plates.
 2. **iPhone or iPad simulator** (reads the Mac's folder):
-   `flutter run -t tool/story_player_main.dart -d <simulator> --dart-define=STORY_PLAYER_DIR=$PWD/build/eval/story-player`.
+   `flutter run --flavor lab -t tool/story_player_main.dart -d <simulator> --dart-define=STORY_PLAYER_DIR=$PWD/build/eval/story-player`.
    `--dart-define=STORY_PLAYER_PLAY=<part of a file path>` plays one story at once
    (e.g. `meta-muse-ember-1.1-low/path-invite-c`).
-3. **Android emulator or phone:** install and start once with `flutter run -t tool/story_player_main.dart -d <device>`
-   (it shows "no bundle"). Then copy the bundle into the app's documents folder and restart the app:
-   ```
-   adb push build/eval/story-player /data/local/tmp/
-   adb shell "run-as app.kritzeltheater.kritzel_theater sh -c 'mkdir -p app_flutter && rm -rf app_flutter/story-player && cp -r /data/local/tmp/story-player app_flutter/'"
-   ```
-4. **The owner's iPhone** (connected to the Mac): start once with
-   `flutter run -t tool/story_player_main.dart -d <device id>`. Then copy the bundle into the app's documents and
-   restart the app:
-   ```
-   xcrun devicectl device copy to --device <device id> --domain-type appDataContainer --domain-identifier app.kritzeltheater.kritzelTheater --source build/eval/story-player --destination Documents/story-player
-   ```
-   Not tried on a device yet; the simulator and the emulator ran (screenshots in `build/eval/story-player-shots/`).
+3. **Android emulator, phone or tablet:** install the developer lab with `python3 scripts/dev_build.py apk --lab -d <adb serial>`
+   (or `run --lab -d <adb serial>` for a debug run). Then push the bundle into the lab's documents folder and reopen it:
+   `python3 scripts/push_test_pack.py --story-player --android <adb serial>`.
+4. **The owner's iPhone or iPad** (connected to the Mac): install with `python3 scripts/dev_build.py ios --lab -d <device id>`,
+   then `python3 scripts/push_test_pack.py --story-player --ios-device <device id>` and reopen it.
 
-The debug player replaces the installed debug app of the same id. Run the app again with `flutter run` afterwards.
+Since 2026-12-25 the player is the developer lab, the flavour `lab` with its own ids (Android
+`app.kritzeltheater.kritzel_theater.lab`, iOS `app.kritzeltheater.kritzelTheater.lab`, shown as "Kritzel Lab"): it
+installs beside the app and never replaces it (before, it had the app's id and replaced the installed app).
 
 **Good stories to start with:**
 - `path-invite` (three screens with journeys, every model);

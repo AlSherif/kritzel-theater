@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Kritzel Theater</string>
+	<string>$(APP_DISPLAY_NAME)</string>
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>en</string>

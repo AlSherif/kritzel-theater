@@ -6,6 +6,7 @@
     python3 scripts/push_test_pack.py --ios-simulator <udid>
     python3 scripts/push_test_pack.py --ios-device <id>
     ... [--pack build/test_pack] [--demo] [--dry-run]
+    python3 scripts/push_test_pack.py --story-player --android [<serial>] | --ios-simulator <udid> | --ios-device <id>
 
 --demo (plan replace-real-drawings, Decision 18) pushes a demo pack instead: a sample pack in the shipped format kept
 outside the repository, by default the main checkout's git-ignored samples/demo_pack (the first sample pack, with the
@@ -28,7 +29,14 @@ an older pack:
   over it with `scripts/dev_build.py ios` (an update keeps the data container; never `flutter install`, which
   uninstalls first).
 The app must be a developer build: python3 scripts/dev_build.py (it builds with --dart-define=KRITZEL_DEV=true).
-Then in the app: Settings → Developer → Load test stories. Python 3, standard library only.
+Then in the app: Settings → Developer → Load test stories.
+
+--story-player pushes the developer story player's bundle (build/eval/story-player, built by
+`KRITZEL_STORY_BUNDLE=1 flutter test test/eval/story_player_bundle_test.dart`; or --pack) into the developer lab
+(`scripts/dev_build.py --lab`), which has its own ids (Android app.kritzeltheater.kritzel_theater.lab, iOS
+app.kritzeltheater.kritzelTheater.lab; owner, 2026-12-25): its documents folder's story-player/, the folder the player
+reads. On Android always with `run-as` (the lab is debug or profile only); then reopen Kritzel Lab.
+Python 3, standard library only.
 """
 import argparse
 import os
@@ -45,6 +53,10 @@ IOS_ID = "app.kritzeltheater.kritzelTheater"
 ANDROID_FILES = f"/sdcard/Android/data/{ANDROID_ID}/files"
 TEST_FOLDER = "test_pack"
 DEMO_FOLDER = "demo_pack"
+# The developer lab (flavour lab, scripts/dev_build.py --lab) and the folder its story player reads.
+LAB_ANDROID_ID = f"{ANDROID_ID}.lab"
+LAB_IOS_ID = f"{IOS_ID}.lab"
+PLAYER_FOLDER = "story-player"
 
 DRY = False
 
@@ -100,14 +112,15 @@ def ensure_pack(pack):
         subprocess.run(command, cwd=ROOT, env=env, check=True)
 
 
-def push_android(pack, serial, run_as, folder=TEST_FOLDER):
+def push_android(pack, serial, run_as, folder=TEST_FOLDER, app_id=ANDROID_ID):
     base = [adb()] + (["-s", serial] if serial else [])
     tmp = f"/data/local/tmp/{folder}"
     if run_as:
         call(base + ["shell", "rm", "-rf", tmp])
         call(base + ["push", pack, tmp])
-        call(base + ["shell", "run-as", ANDROID_ID, "sh", "-c",
-                     f"rm -rf app_flutter/{folder} && cp -r {tmp} app_flutter/{folder}"])
+        # One quoted string: `adb shell` joins its arguments and the device's shell splits them again.
+        copy = f"mkdir -p app_flutter && rm -rf app_flutter/{folder} && cp -r {tmp} app_flutter/{folder}"
+        call(base + ["shell", f"run-as {app_id} sh -c {shlex.quote(copy)}"])
         call(base + ["shell", "rm", "-rf", tmp])
         return
     there = call(base + ["shell", "ls", ANDROID_FILES], check=False, capture=True)
@@ -120,8 +133,8 @@ def push_android(pack, serial, run_as, folder=TEST_FOLDER):
     call(base + ["shell", f"cp -r {tmp} {ANDROID_FILES}/{folder} && rm -rf {tmp}"])
 
 
-def push_ios_simulator(pack, udid, folder=TEST_FOLDER):
-    found = call(["xcrun", "simctl", "get_app_container", udid, IOS_ID, "data"], capture=True)
+def push_ios_simulator(pack, udid, folder=TEST_FOLDER, app_id=IOS_ID):
+    found = call(["xcrun", "simctl", "get_app_container", udid, app_id, "data"], capture=True)
     container = Path((found.stdout or "").strip() or "<container>")
     target = container / "Documents" / folder
     show(["rm", "-rf", target])
@@ -132,9 +145,9 @@ def push_ios_simulator(pack, udid, folder=TEST_FOLDER):
         shutil.copytree(pack, target)
 
 
-def push_ios_device(pack, device, folder=TEST_FOLDER):
+def push_ios_device(pack, device, folder=TEST_FOLDER, app_id=IOS_ID):
     call(["xcrun", "devicectl", "device", "copy", "to", "--device", device, "--domain-type", "appDataContainer",
-          "--domain-identifier", IOS_ID, "--source", pack, "--destination", f"Documents/{folder}"])
+          "--domain-identifier", app_id, "--source", pack, "--destination", f"Documents/{folder}"])
 
 
 def main():
@@ -147,10 +160,26 @@ def main():
     parser.add_argument("--run-as", action="store_true", help="Android fallback for debug and profile builds")
     parser.add_argument("--pack", help="the pack folder (default build/test_pack, with --demo the main checkout's "
                                        "samples/demo_pack)")
-    parser.add_argument("--demo", action="store_true", help="push a demo pack (Load demo pack) instead of the test pack")
+    kind = parser.add_mutually_exclusive_group()
+    kind.add_argument("--demo", action="store_true", help="push a demo pack (Load demo pack) instead of the test pack")
+    kind.add_argument("--story-player", action="store_true",
+                      help="push the story player's bundle (default build/eval/story-player) into the developer lab")
     parser.add_argument("--dry-run", action="store_true", help="print the commands, change nothing")
     args = parser.parse_args()
     DRY = args.dry_run
+    if args.story_player:
+        bundle = Path(args.pack or ROOT / "build" / "eval" / "story-player").resolve()
+        if not (bundle / "index.json").exists():
+            sys.exit(f"no story-player bundle in {bundle} (index.json missing): build it with "
+                     "KRITZEL_STORY_BUNDLE=1 flutter test test/eval/story_player_bundle_test.dart")
+        if args.android is not None:
+            push_android(bundle, args.android or None, True, PLAYER_FOLDER, LAB_ANDROID_ID)
+        elif args.ios_simulator:
+            push_ios_simulator(bundle, args.ios_simulator, PLAYER_FOLDER, LAB_IOS_ID)
+        else:
+            push_ios_device(bundle, args.ios_device, PLAYER_FOLDER, LAB_IOS_ID)
+        print("Next: reopen Kritzel Lab (the developer lab); its list shows the bundle's stories.")
+        return 0
     folder = DEMO_FOLDER if args.demo else TEST_FOLDER
     default = main_checkout() / "samples" / "demo_pack" if args.demo else ROOT / "build" / "test_pack"
     pack = Path(args.pack or default).resolve()

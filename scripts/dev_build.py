@@ -8,6 +8,7 @@ nothing else, prints each command before it runs it, and names the next step (pu
     python3 scripts/dev_build.py apk [--mode profile|release] [-d <serial>]         # flutter build apk (+ adb install)
     python3 scripts/dev_build.py ios [--mode profile|release] [-d <device>]         # flutter build ios (+ devicectl install)
     python3 scripts/dev_build.py ios -d <simulator>                                 # flutter build ios --simulator (+ simctl install)
+    python3 scripts/dev_build.py ... --lab                                          # the developer lab instead
     python3 scripts/dev_build.py ... --dry-run                                      # print the commands only
 
 Every install updates the app in place and keeps its data (stories, figures, settings, keys): Android with
@@ -24,6 +25,13 @@ attached (iOS 14 and later); profile and release builds run on their own. Never 
 from `flutter build appbundle --flavor play` / `flutter build ipa` without the define, checked with
 scripts/check_release_bundle.py, never from an Xcode archive right after a developer build
 (ios/Flutter/Generated.xcconfig keeps the last command's defines).
+
+--lab builds the developer story player and its labs (tool/story_player_main.dart) instead of the app: the flavour
+`lab` on Android and iOS (Android application id app.kritzeltheater.kritzel_theater.lab, iOS bundle id
+app.kritzeltheater.kritzelTheater.lab, the Xcode scheme Lab; shown as "Kritzel Lab"), so it installs beside the app
+and never over it (owner, 2026-12-25). It has its own data: push the story-player bundle with
+`scripts/push_test_pack.py --story-player`. Debug and profile only (`apk` and `ios` on a device default to profile;
+the lab has no release build), without the developer define (the player doesn't read it).
 """
 import argparse
 import json
@@ -36,6 +44,8 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFINE = "--dart-define=KRITZEL_DEV=true"
 # The Android flavour of a developer build: the store build the device tests run on (plan build-flavours).
 FLAVOR = ["--flavor", "play"]
+# The developer lab (--lab): its own flavour on both platforms and its own entry point.
+LAB = ["--flavor", "lab", "-t", "tool/story_player_main.dart"]
 
 
 def flutter_devices():
@@ -94,26 +104,28 @@ def run_flavor(platforms):
     return FLAVOR
 
 
-def commands(action, mode, device, run_flags=(), simulator=False):
+def commands(action, mode, device, run_flags=(), simulator=False, lab=False):
     """The commands for [action] in [mode] on [device] (None: the default device); [run_flags]: `run`'s flavour;
-    [simulator]: `ios` on an iOS simulator. Installs update in place and keep the app's data (never
-    `flutter install`, which uninstalls first)."""
+    [simulator]: `ios` on an iOS simulator; [lab]: the developer lab instead of the app. Installs update in place and
+    keep the app's data (never `flutter install`, which uninstalls first)."""
     on = ["-d", device] if device else []
     mode_flag = [] if mode == "debug" else [f"--{mode}"]
+    android = LAB if lab else [*FLAVOR, DEFINE]
+    ios = LAB if lab else [DEFINE]
     if action == "run":
-        return [["flutter", "run", *mode_flag, *run_flags, DEFINE, *on]]
+        return [["flutter", "run", *mode_flag, *(LAB if lab else [*run_flags, DEFINE]), *on]]
     if action == "apk":
-        built = [["flutter", "build", "apk", f"--{mode}", *FLAVOR, DEFINE]]
-        apk = f"build/app/outputs/flutter-apk/app-{FLAVOR[1]}-{mode}.apk"
+        built = [["flutter", "build", "apk", f"--{mode}", *android]]
+        apk = f"build/app/outputs/flutter-apk/app-{'lab' if lab else FLAVOR[1]}-{mode}.apk"
         if device:
             built.append(["adb", "-s", device, "install", "-r", apk])
         return built
     if simulator:
-        built = [["flutter", "build", "ios", "--simulator", f"--{mode}", DEFINE]]
+        built = [["flutter", "build", "ios", "--simulator", f"--{mode}", *ios]]
         if device:
             built.append(["xcrun", "simctl", "install", device, "build/ios/iphonesimulator/Runner.app"])
         return built
-    built = [["flutter", "build", "ios", f"--{mode}", DEFINE]]
+    built = [["flutter", "build", "ios", f"--{mode}", *ios]]
     if device:
         built.append(["xcrun", "devicectl", "device", "install", "app", "--device", device,
                       "build/ios/iphoneos/Runner.app"])
@@ -126,16 +138,22 @@ def main():
     parser.add_argument("--mode", choices=["debug", "profile", "release"], default=None,
                         help="build mode (run and an iOS simulator: debug by default; apk and ios: release by default)")
     parser.add_argument("-d", "--device", help="device id (adb serial for apk)")
+    parser.add_argument("--lab", action="store_true",
+                        help="the developer lab (tool/story_player_main.dart, flavour lab) instead of the app")
     parser.add_argument("--dry-run", action="store_true", help="print the commands, run nothing")
     args = parser.parse_args()
     device, simulator = ios_target(args.device) if args.action == "ios" and args.device else (args.device, False)
-    mode = args.mode or ("debug" if args.action == "run" or simulator else "release")
+    mode = args.mode or ("debug" if args.action == "run" or simulator else "profile" if args.lab else "release")
     if simulator and mode != "debug":
         print(f"An iOS simulator runs only debug builds (not {mode}): leave out --mode or pass --mode debug.",
               file=sys.stderr)
         return 2
-    run_flags = run_flavor(run_platforms(args.device)) if args.action == "run" else ()
-    for command in commands(args.action, mode, device, run_flags, simulator):
+    if args.lab and mode == "release":
+        print("The lab has no release build (debug and profile only): leave out --mode or pass --mode profile.",
+              file=sys.stderr)
+        return 2
+    run_flags = run_flavor(run_platforms(args.device)) if args.action == "run" and not args.lab else ()
+    for command in commands(args.action, mode, device, run_flags, simulator, args.lab):
         print("$ " + shlex.join(command), flush=True)
         if not args.dry_run:
             result = subprocess.run(command, cwd=ROOT)
@@ -144,6 +162,10 @@ def main():
     target = {"run": "--android <serial> | --ios-simulator <udid> | --ios-device <id>",
               "apk": "--android <serial>",
               "ios": f"--ios-simulator {device}" if simulator else "--ios-device <id>"}[args.action]
+    if args.lab:
+        print(f"Next (for the stories; the labs need no bundle): python3 scripts/push_test_pack.py --story-player "
+              f"{target}, then reopen Kritzel Lab.")
+        return 0
     print(f"Next: python3 scripts/push_test_pack.py {target}, then in the app: Settings → Developer → "
           "Load test stories.")
     if (args.action == "ios" and not simulator) or (args.action == "run" and args.device

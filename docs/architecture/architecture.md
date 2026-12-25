@@ -436,7 +436,13 @@ flowchart LR
   and `pubspec.lock` without the listed packages) and `scripts/check_fdroid_apk.py` (no class under
   `com/google/android/gms`, `com/google/android/play`, `com/android/billingclient` or `com/google/firebase` in the
   APK), the last two in CI's `android-build (fdroid)`. The device tests run the `play` flavour. Details:
-  `fdroid/README.md`.
+  `fdroid/README.md`. A third flavour, `lab` (owner, 2026-12-25), is no store build: the developer story player
+  (`tool/story_player_main.dart`) with its own application id (suffix `.lab`) and label "Kritzel Lab", so it installs
+  beside the app; it has no release variant and no Google library of its own (an empty `FlavourChannels` in
+  `src/lab/`). iOS mirrors it with the build configurations Debug-Lab and Profile-Lab and the scheme Lab (bundle id
+  `app.kritzeltheater.kritzelTheater.lab`, no entitlements), which Flutter picks with `--flavor lab`; plain builds keep
+  using the scheme Runner. Built with `scripts/dev_build.py --lab`. Chosen over a second iOS target or a renamed
+  copy: flavours are Flutter's own way to vary the id per build, and the store builds keep their ids, names and contents.
 - **Harness code** (`tool/`, review "Lighting & looks" F3): the labs, benches and pack builders (`tool/story_player/`,
   `tool/sample_stories/`, `tool/test_pack/`, …) may import module internals to measure renderers or build packs
   directly; they never ship. `architecture-rules.json` declares `tool` a `harness`: `scripts/check_boundaries.py`

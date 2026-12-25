@@ -27,6 +27,8 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // The launcher label (AndroidManifest.xml); the developer lab below has its own.
+        manifestPlaceholders["appLabel"] = "kritzel_theater"
     }
 
     // Two store builds (plan build-flavours, ADR-0027 decision 6): `play` (Google Play) and `fdroid`
@@ -43,6 +45,16 @@ android {
         create("fdroid") {
             dimension = "store"
         }
+        // The developer story player and its labs (tool/story_player_main.dart; owner, 2026-12-25): never a store
+        // build. Its own application id (app.kritzeltheater.kritzel_theater.lab) and label install it beside the
+        // app instead of over it; built with `--flavor lab -t tool/story_player_main.dart` (scripts/dev_build.py
+        // lab). Like `fdroid` it carries no Google library of its own (no `labImplementation`, an empty
+        // FlavourChannels in src/lab/), and it has no release variant (see androidComponents below).
+        create("lab") {
+            dimension = "store"
+            applicationIdSuffix = ".lab"
+            manifestPlaceholders["appLabel"] = "Kritzel Lab"
+        }
     }
 
     buildTypes {
@@ -57,6 +69,12 @@ android {
             )
         }
     }
+}
+
+// The lab is debug and profile only (the player refuses release builds too): no labRelease variant, so
+// `flutter build apk|appbundle --release --flavor lab` fails at once.
+androidComponents {
+    beforeVariants(selector().withFlavor("store" to "lab").withBuildType("release")) { it.enable = false }
 }
 
 kotlin {

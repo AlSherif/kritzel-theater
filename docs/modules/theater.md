@@ -311,7 +311,8 @@ wires them in: `TheaterGame` holds `StageEffects.back` (behind the figures) and 
 - Reduced motion: particle fields become a few still cut-outs that fade; figure one-shots don't move; lasting poses are
   taken in 0.2 s.
 - The developer story player (`tool/story_player_main.dart`, debug builds; profile builds too since plan
-  [tablet-effects](../plans/m4-single-tablet-effects.md)) has an effects lab and plays the story spike's answers
+  [tablet-effects](../plans/m4-single-tablet-effects.md); built as the developer lab, flavour `lab` with its own app id,
+  since 2026-12-25) has an effects lab and plays the story spike's answers
   mapped to format v2 (see the evaluation, "How to watch the effects"); "Measure all" runs the effects, lighting and
   looks labs' benchmarks and the lights on the built stage in turn and shows one summary (evaluation, "On a tablet").
 - **Lighting** from the lighting spike (on the stage since plan

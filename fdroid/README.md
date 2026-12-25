@@ -3,7 +3,8 @@
 Kritzel-Theater has two Android builds, the product flavours `play` (Google Play) and `fdroid` (F-Droid), dimension
 `store` in `android/app/build.gradle.kts` (plan
 [build-flavours](../docs/plans/m5-easy-ai-access-content-safety-4-build-flavours.md),
-[ADR-0027](../docs/architecture/adr/0027-kritzel-ai-per-install-keys.md) decision 6). iOS has one build.
+[ADR-0027](../docs/architecture/adr/0027-kritzel-ai-per-install-keys.md) decision 6). iOS has one build. A third
+flavour, `lab`, is the developer story player (`tool/story_player_main.dart`) under its own id, never a store build.
 
 | | Play (`--flavor play`, `lib/main.dart`) | F-Droid (`--flavor fdroid`, `lib/main_fdroid.dart`) |
 | --- | --- | --- |

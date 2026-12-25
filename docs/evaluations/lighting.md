@@ -323,7 +323,7 @@ focus (a figure or the first light source) with its hint, the directed light (ta
 
 1. The six real sheets (local only, not committed): `KRITZEL_LIGHT_SHEETS=1 flutter test
    test/eval/lighting/light_tags_test.dart` writes `build/eval/lighting/` (the straightened sheets and `lights.json`).
-2. iPhone or iPad simulator: `flutter run -t tool/story_player_main.dart -d <simulator>
+2. iPhone or iPad simulator: `flutter run --flavor lab -t tool/story_player_main.dart -d <simulator>
    --dart-define=STORY_PLAYER_LIGHTING=1 --dart-define=LIGHTING_DIR=$PWD/build/eval/lighting`. Without the folder the
    lab has the demo meadow and paper.
 3. `--dart-define=LIGHTING_LAB_AUTO=tour` (with `LIGHTING_SHOTS=<folder>`) writes every picture of this page;

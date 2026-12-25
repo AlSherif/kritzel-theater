@@ -252,6 +252,7 @@ python3 scripts/build_website.py                             # the website into 
 flutter run --flavor play                                    # Android device or emulator: the Play flavour
 flutter run                                                  # iOS device or simulator: one build, no flavour
 python3 scripts/dev_build.py run|apk|ios [--mode release] [-d <device>]   # developer build (KRITZEL_DEV), never for store builds
+python3 scripts/dev_build.py run|apk|ios --lab [-d <device>]             # the developer lab (story player, flavour lab, own app id)
 python3 scripts/fdroid_prepare.py <copy>                     # F-Droid build: on a copy, then flutter pub get and
                                                              #   flutter build apk --flavor fdroid -t lib/main_fdroid.dart
 ```

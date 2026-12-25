@@ -5,10 +5,14 @@ platform :ios, '16.0'
 # CocoaPods analytics sends network stats synchronously affecting flutter build latency.
 ENV['COCOAPODS_DISABLE_STATS'] = 'true'
 
+# Debug-Lab and Profile-Lab: the developer lab (`--flavor lab`, scheme Lab; tool/story_player_main.dart with its own
+# bundle id app.kritzeltheater.kritzelTheater.lab), never a store build, so no Release-Lab.
 project 'Runner', {
   'Debug' => :debug,
   'Profile' => :release,
   'Release' => :release,
+  'Debug-Lab' => :debug,
+  'Profile-Lab' => :release,
 }
 
 def flutter_root
