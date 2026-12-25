@@ -214,3 +214,22 @@ setting; none on Kritzel AI keys); the parent gate as a maths question in words;
 stories a month"; Q1–Q8 as recommended (Q3 replaced by the image answer). The image check left the batch (it runs
 only on export or upload, planned after its spike), so the batch has 8 plans and the privacy plan is now plan 8.
 This revision: the target countries (UK, DE, AT, CH, IE; German for DE, AT, CH, English for the UK and IE) replace the EU list; a new first task T0 verifies the UK and Swiss points of the rules research's new section (the first pass was done in planning); the policy and the allowance terms gain UK and Swiss parts; a Children's Code table; it now follows plan 7.
+
+## Execution notes (nonbinding)
+- Start 2026-12-25 on `feat/privacy-and-store-texts` (from main `f395c9c6` with plan 7's three closing notes commits,
+  kept); no uncommitted changes before the first edit. Planning baseline `e2b967d` predates the history rewrite; re-read
+  on `f395c9c6`: the key service (migrations 0001 and 0002, Disconnect with held credit, the daily clean-up, starter off,
+  `PURCHASES_MODE = "off"`), the parts `kritzel_ai` and `purchases`, the audiences' preambles ("don't soften" for teens
+  and grown-ups, `d3d30c08`) and the library switch off by default (`933ee443`). The texts describe these. Commits follow
+  CLAUDE.md (no `Co-Authored-By`, no `Claude-Session`); the PR is not merged by this session; the batch close-out is the
+  coordinator's (launch message), so T5's close-out part is left out here.
+- T0 done: the section "The target countries UK and Switzerland" of `docs/evaluations/easy-ai-access-rules.md` checked in
+  the primary sources (web reads only, 0 USD; ICO and some Ofcom pages refuse automated reads, those rows stay
+  *unverified* with that reason). What changes the texts: (1) a UK representative is likely needed once the UK store
+  offers Kritzel AI (Art. 27(2)(a) needs occasional processing; changed from "likely exempt"): an owner question, no
+  representative named in the policy; (2) no Swiss representative for now (Art. 14 needs large scale); the policy covers
+  Art. 19 revFADP and names the FDPIC; (3) OpenRouter's DPA (2026-12-02) and Cloudflare's (6.4) carry the EU SCCs, the
+  UK Addendum and Swiss amendments, Cloudflare is DPF-certified: the policy names the USA and these safeguards; OpenRouter
+  is a controller of its own for request metadata (IP address, timestamps, model, tokens) and may keep outputs 48 hours
+  unless turned off (owner step); (4) Apple remits UK and Swiss VAT, Google not the Swiss (only from CHF 100,000 of
+  worldwide turnover); (5) reg. 37 CCR 2013 gives the UK cancellation wording. Owner steps added to `TASKS.md`.
