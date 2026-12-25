@@ -242,3 +242,17 @@ This revision: the target countries (UK, DE, AT, CH, IE; German for DE, AT, CH, 
   than a guard on `AiImage`'s constructors (five consumers build them in their `data/`) and it also covers a future
   consumer. Tests: `image_metadata_test.dart`, two new cases in `consent_policy_test.dart`; `ai_access` and architecture
   tests 550 passed, analyze clean.
+- T3 done: `website/` (start page, privacy policy, allowance terms, help, imprint in `de/` and `en/`, a bilingual
+  `index.html`, `style.css` with system fonts, `README.md` with the owner's steps), `scripts/build_website.py` (fills the
+  imprint's fields from `assets/legal/impressum.json`, the app's source too; `--self-test`), `scripts/check_website.py`
+  (well-formed pages, `lang`, charset, viewport, title, balanced tags, both languages, site links exist, no script,
+  iframe, handler, inline style or outside resource; `--self-test`), `.github/workflows/pages.yml` (builds and checks
+  on every change; deploys from `main` only when the owner has enabled Pages and set `PAGES_ENABLED`, after
+  `check_release_texts.py --strict`; actions pinned by SHA: upload-pages-artifact v5.0.1, deploy-pages v5.0.1).
+  Decisions: the HTML check is the Python structural check (no W3C validator jar on this machine); outside **links**
+  (navigations, not requests) may go beyond the plan's allowlist to the stores' refund help and GitHub's privacy
+  statement, which the terms and the policy cite; outside **resources** stay forbidden; the policy names the supervisory
+  authority through a new Impressum field `supervisoryAuthority` (the owner's state decides it) and a UK representative
+  only once `ukRepresentative` is set (T0); `website/**` and `fastlane/**` count as "not the app" in
+  `classify_changes.sh` (self-test cases added), so a text-only PR skips the device jobs. The policy states that
+  OpenRouter's temporary output storage is off: an owner step before publishing (README, TASKS.md).

@@ -1,0 +1,69 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# The website, stage 1 (plan privacy-and-store-texts): plain HTML and CSS from website/, the Impressum filled from
+# assets/legal/impressum.json by scripts/build_website.py, checked by scripts/check_website.py (no outside requests,
+# well-formed pages). Every change builds and checks it; only main deploys it to GitHub Pages, and only once the owner
+# has enabled Pages (source: GitHub Actions) and set the repository variable PAGES_ENABLED to "true"
+# (website/README.md). Publishing needs the Impressum filled: no placeholder may be left.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - website/**
+      - assets/legal/**
+      - scripts/build_website.py
+      - scripts/check_website.py
+      - scripts/check_release_texts.py
+      - .github/workflows/pages.yml
+  pull_request:
+    paths:
+      - website/**
+      - assets/legal/**
+      - scripts/build_website.py
+      - scripts/check_website.py
+      - scripts/check_release_texts.py
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check the website
+        run: |
+          python3 scripts/check_website.py --self-test
+          python3 scripts/check_website.py
+      - name: Build the website
+        run: python3 scripts/build_website.py --out build/website
+      - name: The Impressum is filled (before publishing)
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.PAGES_ENABLED == 'true'
+        run: python3 scripts/check_release_texts.py --strict
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.PAGES_ENABLED == 'true'
+        with:
+          path: build/website
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.PAGES_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
