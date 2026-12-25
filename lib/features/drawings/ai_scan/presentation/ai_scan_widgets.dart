@@ -38,12 +38,14 @@ DateTime? _resetsAt(AnalysisFailure failure) =>
 /// The friendly message for a failed AI scan of one picture (plan ai-scan, Decision 8): an AI
 /// problem's from [aiProblemMessage] (the free models' daily limit says when it resets and the
 /// way out), the scan's own for an image it couldn't prepare or an answer it couldn't store.
-/// [language] is the app's locale tag.
+/// [language] is the app's locale tag; [allowance]: requests go through Kritzel AI's allowance
+/// ([aiUsesAllowance]).
 String aiScanFailureMessage(
-        AppLocalizations l10n, AnalysisFailure failure, String language) =>
+        AppLocalizations l10n, AnalysisFailure failure, String language,
+        {bool allowance = false}) =>
     switch (_problemOf(failure)) {
       final problem? => aiProblemMessage(l10n, problem, language,
-          dailyLimitResetsAt: _resetsAt(failure)),
+          dailyLimitResetsAt: _resetsAt(failure), allowance: allowance),
       null => failure is AnalysisNotStored
           ? l10n.actionFailed
           : l10n.aiScanErrorImage,
@@ -237,7 +239,9 @@ class AiScanProgress extends ConsumerWidget {
           key: key,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(aiScanFailureMessage(l10n, failure, language),
+            Text(
+                aiScanFailureMessage(l10n, failure, language,
+                    allowance: aiUsesAllowance(context)),
                 key: ValueKey('aiScanError-$index'),
                 style: TextStyle(color: Theme.of(context).colorScheme.error)),
             const SizedBox(height: 4),

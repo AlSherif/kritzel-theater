@@ -49,10 +49,11 @@ String partTooltip(AppLocalizations l10n, List<PartFinding> parts, int index) {
 /// The friendly message for a failed parts request of one figure: the scan's messages, with
 /// the figure's own wording when it couldn't be prepared.
 String partsFailureMessage(
-        AppLocalizations l10n, AnalysisFailure failure, String language) =>
+        AppLocalizations l10n, AnalysisFailure failure, String language,
+        {bool allowance = false}) =>
     failure is AnalysisImageUnusable
         ? l10n.findPartsErrorImage
-        : aiScanFailureMessage(l10n, failure, language);
+        : aiScanFailureMessage(l10n, failure, language, allowance: allowance);
 
 /// "Find parts (AI)" for [figures] (plan figure-parts, Decision 5): the question with the send
 /// notice for one request per figure (and, when some have parts already, that finding them
@@ -304,7 +305,9 @@ class FigurePartsProgress extends StatelessWidget {
           key: key,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(partsFailureMessage(l10n, failure, language),
+            Text(
+                partsFailureMessage(l10n, failure, language,
+                    allowance: aiUsesAllowance(context)),
                 key: ValueKey('findPartsError-$index'),
                 style: TextStyle(color: Theme.of(context).colorScheme.error)),
             const SizedBox(height: 4),

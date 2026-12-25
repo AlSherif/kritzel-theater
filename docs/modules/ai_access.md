@@ -287,11 +287,13 @@ flowchart LR
   subgraph ai_access_["ai_access (level-1 block; public entry ai_access.dart)"]
     safety["safety<br/>AiAudience, AudienceRules, the preambles, AudienceSetting,<br/>WordCheck, the word lists, fine words"]
     gateway["gateway<br/>AiGateway, PolicyGateway, AiRequest, AiResult, AiFailure, consent, cost gate,<br/>provider port and definitions, OpenAiCompatibleProvider, connection, ensureAiSend, AiSendNotice,<br/>the audience setting's store, the language check's run, Report this"]
-    settings["settings<br/>AiSettingsScreen, model picker, the unmeasured free models' switch, Who are the stories for?,<br/>the language check's dialogs, fine words"]
+    settings["settings<br/>AiSettingsScreen, model picker, the unmeasured free models' switch, Who are the stories for?,<br/>the language check's dialogs, fine words, the way choice"]
+    kritzel_ai["kritzel_ai (store builds only, entry ai_access_store.dart)<br/>KritzelAiRegistration, InstallId, AllowanceView, the generated key service client,<br/>App Attest and Play Integrity channels, the install's secure entries, its settings rows"]
   end
   gateway -- "the audience's preamble, the word check" --> safety
   settings -- "connection, consent, cost gate, models, slots, audience setting" --> gateway
   settings -- "audiences, extra rules' limit, fine words" --> safety
+  kritzel_ai -- "ManagedAiAccess, consent, connection, parent gate" --> gateway
 ```
 
 **Internal layout:** `gateway/domain/` request, result, failure, problem and estimate types, the provider

@@ -50,6 +50,9 @@ class AiSettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final connection = ref.watch(aiConnectionProvider);
+    final managed = ref.watch(managedAiAccessProvider);
+    final way = ref.watch(aiWayProvider).value;
+    final managedWay = managed != null && way == managed.providerId;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsAi)),
       body: SafeArea(
@@ -62,17 +65,24 @@ class AiSettingsScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(l10n.aiIntro,
+                  Text(managed == null ? l10n.aiIntro : l10n.aiIntroManaged,
                       style: Theme.of(context).textTheme.bodyLarge),
                   const SizedBox(height: 24),
-                  switch (connection) {
-                    AsyncData(:final value) => _ConnectionCard(value),
-                    AsyncError() => const _ConnectionCard(AiDisconnected()),
-                    _ => const Padding(
-                        padding: EdgeInsets.all(24),
-                        child: Center(child: CircularProgressIndicator()),
-                      ),
-                  },
+                  if (managed != null) ...[
+                    _WayCard(managed: managed, way: way),
+                    const SizedBox(height: 16),
+                  ],
+                  if (managedWay)
+                    managed.settingsSection()
+                  else if (managed == null || way != null)
+                    switch (connection) {
+                      AsyncData(:final value) => _ConnectionCard(value),
+                      AsyncError() => const _ConnectionCard(AiDisconnected()),
+                      _ => const Padding(
+                          padding: EdgeInsets.all(24),
+                          child: Center(child: CircularProgressIndicator()),
+                        ),
+                    },
                   const SizedBox(height: 16),
                   const _ConsentCard(),
                   const SizedBox(height: 16),
@@ -110,6 +120,69 @@ final _bigOutlined = OutlinedButton.styleFrom(
   minimumSize: const Size(240, 64),
   padding: const EdgeInsets.symmetric(horizontal: 24),
 );
+
+/// "How the app reaches the AI" (store builds with Kritzel AI, plan kritzel-ai-provider): Kritzel
+/// AI ("No account needed. Run by the Kritzel-Theater project with OpenRouter.") or the family's
+/// own OpenRouter account. Each way keeps its own key and consent.
+class _WayCard extends ConsumerWidget {
+  const _WayCard({required this.managed, required this.way});
+
+  final ManagedAiAccess managed;
+  final String? way;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final way = this.way;
+    return Card(
+      key: const ValueKey('aiWay'),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(children: [
+              const Icon(Icons.alt_route, size: 36),
+              const SizedBox(width: 12),
+              Expanded(
+                  child: Text(l10n.aiWayTitle, style: textTheme.headlineSmall)),
+            ]),
+            const SizedBox(height: 8),
+            if (way == null)
+              const LinearProgressIndicator()
+            else
+              RadioGroup<String>(
+                groupValue: way,
+                onChanged: (id) {
+                  if (id == null || id == way) return;
+                  ref.read(aiWayProvider.notifier).choose(id);
+                },
+                child: Column(children: [
+                  RadioListTile<String>(
+                    key: ValueKey('aiWay-${managed.providerId}'),
+                    contentPadding: EdgeInsets.zero,
+                    minTileHeight: 72,
+                    value: managed.providerId,
+                    title: Text(l10n.aiWayKritzel),
+                    subtitle: Text(l10n.aiWayKritzelHint),
+                  ),
+                  RadioListTile<String>(
+                    key: const ValueKey('aiWay-$openRouterOwnId'),
+                    contentPadding: EdgeInsets.zero,
+                    minTileHeight: 72,
+                    value: openRouterOwnId,
+                    title: Text(l10n.aiWayOwn),
+                    subtitle: Text(l10n.aiWayOwnHint),
+                  ),
+                ]),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 class _ConnectionCard extends ConsumerWidget {
   const _ConnectionCard(this.state);

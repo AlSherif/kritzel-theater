@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/// The version of the consent text. Raise it when the consent's content changes: every family
-/// is then asked again (FIRST_DRAFT Q7, ADR-0016 item 5).
+/// The version of the own account's consent text. Raise it when the consent's content changes:
+/// every family is then asked again (FIRST_DRAFT Q7, ADR-0016 item 5). A managed way (Kritzel AI)
+/// has its own text and version (`ManagedAiAccess.consentVersion`, plan kritzel-ai-provider).
 const consentVersion = 1;
 
 /// The base URLs consents were bound to before providers had ids (plan provider-port), with the
@@ -27,8 +28,10 @@ final class AiConsent {
   final DateTime givenAt;
   final String provider;
 
-  /// Whether this consent covers requests to [currentProvider] with today's consent text.
-  bool isCurrentFor(String currentProvider) =>
-      version == consentVersion &&
+  /// Whether this consent covers requests to [currentProvider] with today's consent text
+  /// ([currentVersion], the own account's [consentVersion] unless the provider has its own text).
+  bool isCurrentFor(String currentProvider,
+          {int currentVersion = consentVersion}) =>
+      version == currentVersion &&
       consentProviderId(provider) == currentProvider;
 }

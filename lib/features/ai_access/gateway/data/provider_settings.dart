@@ -13,15 +13,28 @@ import '../domain/ai_result.dart';
 /// chosen one (`shared_preferences`, `ai_access.provider`, absent = [openRouterOwnId]). A file
 /// that can't be read leaves the built-in [AiProviderDefinition.openRouterOwn]; a chosen id the
 /// file doesn't hold, or holds with a kind no adapter speaks, leaves the default.
+///
+/// A managed way (Kritzel AI, plan kritzel-ai-provider) counts only in a build that wires it
+/// ([managedId], the store builds); there it is the default as long as no own key is stored
+/// ([ownKeyStored]; decision 1), and a managed definition of another id is never used.
 final class ProviderSettings {
   ProviderSettings({
     Future<SharedPreferences> Function()? store,
     Future<String> Function()? source,
+    this.managedId,
+    Future<bool> Function()? ownKeyStored,
   })  : _store = store ?? SharedPreferences.getInstance,
-        _source = source ?? _bundled;
+        _source = source ?? _bundled,
+        _ownKeyStored = ownKeyStored ?? _noOwnKey;
 
   final Future<SharedPreferences> Function() _store;
   final Future<String> Function() _source;
+  final Future<bool> Function() _ownKeyStored;
+
+  /// The id of the managed way this build wires, or null (the F-Droid build, tests).
+  final String? managedId;
+
+  static Future<bool> _noOwnKey() async => false;
   Future<AiProviderCatalog>? _catalog;
 
   static const asset = 'assets/ai_access/providers.json';
@@ -39,19 +52,30 @@ final class ProviderSettings {
         }
       }();
 
-  /// The chosen provider's id.
+  /// The chosen provider's id: the stored choice, otherwise the default (the managed way when
+  /// this build wires one and no own key is stored, else the own account).
   Future<String> chosenId() async {
+    String? stored;
     try {
-      return (await _store()).getString(_key) ?? openRouterOwnId;
+      stored = (await _store()).getString(_key);
+    } on Object {
+      stored = null;
+    }
+    if (stored != null) return stored;
+    final managed = managedId;
+    if (managed == null) return openRouterOwnId;
+    try {
+      return await _ownKeyStored() ? openRouterOwnId : managed;
     } on Object {
       return openRouterOwnId;
     }
   }
 
-  /// Stores [id] as the chosen provider; null goes back to the default.
+  /// Stores [id] as the chosen provider; null goes back to the default. Choosing the own account
+  /// is stored too where a managed way exists (it would otherwise be the default again).
   Future<void> choose(String? id) async {
     final store = await _store();
-    if (id == null || id == openRouterOwnId) {
+    if (id == null || (id == openRouterOwnId && managedId == null)) {
       await store.remove(_key);
     } else {
       await store.setString(_key, id);
@@ -71,7 +95,11 @@ final class ProviderSettings {
   Future<AiProviderDefinition> current() async {
     final catalog = await this.catalog();
     final chosen = catalog.byId(await chosenId());
-    if (chosen != null && chosen.usable) return chosen;
+    if (chosen != null &&
+        chosen.usable &&
+        (!chosen.managed || chosen.id == managedId)) {
+      return chosen;
+    }
     final fallback = catalog.byId(openRouterOwnId);
     return fallback != null && fallback.usable
         ? fallback

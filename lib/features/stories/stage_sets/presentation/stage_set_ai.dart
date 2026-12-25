@@ -36,12 +36,14 @@ AiProblem? _aiProblemOf(StageSetAnalysisProblem problem) => switch (problem) {
 /// The friendly message for a failed stage set description: an AI problem's from
 /// [aiProblemMessage] (as the AI scan's; the free models' daily limit says when it resets), the
 /// stage set's own for a contact sheet it couldn't make or an answer it couldn't store.
-/// [language] is the app's locale tag.
-String stageSetFailureMessage(AppLocalizations l10n,
-        StageSetAnalysisFailure failure, String language) =>
+/// [language] is the app's locale tag; [allowance]: requests go through Kritzel AI's allowance
+/// ([aiUsesAllowance]).
+String stageSetFailureMessage(
+        AppLocalizations l10n, StageSetAnalysisFailure failure, String language,
+        {bool allowance = false}) =>
     switch (_aiProblemOf(failure.problem)) {
       final problem? => aiProblemMessage(l10n, problem, language,
-          dailyLimitResetsAt: failure.dailyLimitResetsAt),
+          dailyLimitResetsAt: failure.dailyLimitResetsAt, allowance: allowance),
       null => failure.problem == StageSetAnalysisProblem.notStored
           ? l10n.actionFailed
           : l10n.stageSetDescribeErrorImage,
@@ -324,7 +326,9 @@ class _DescribeProgressState extends State<_DescribeProgress> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(stageSetFailureMessage(l10n, failure, language),
+          Text(
+              stageSetFailureMessage(l10n, failure, language,
+                  allowance: aiUsesAllowance(context)),
               key: const ValueKey('stageSetDescribeError'),
               style: TextStyle(color: theme.colorScheme.error)),
           const SizedBox(height: 4),

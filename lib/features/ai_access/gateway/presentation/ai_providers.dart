@@ -15,13 +15,21 @@ import '../data/provider_settings.dart';
 import '../data/secure_key_store.dart';
 import '../domain/ai_connection.dart';
 import '../domain/ai_ports.dart';
+import '../domain/ai_provider_definition.dart' show openRouterOwnId;
 import '../domain/consent.dart';
 import '../domain/cost_gate.dart';
 import '../domain/policy_gateway.dart';
+import 'managed_ai_access.dart';
 
-/// The provider definitions and the chosen one (plan provider-port).
-final providerSettingsProvider =
-    Provider<ProviderSettings>((ref) => ProviderSettings());
+/// The provider definitions and the chosen one (plan provider-port); in a build that wires a
+/// managed way (Kritzel AI) it is the default while no own key is stored (plan kritzel-ai-provider).
+final providerSettingsProvider = Provider<ProviderSettings>((ref) {
+  final managed = ref.watch(managedAiAccessProvider);
+  return ProviderSettings(
+    managedId: managed?.providerId,
+    ownKeyStored: () async => await SecureKeyStore().read() != null,
+  );
+});
 
 /// The provider requests go to: the chosen definition's [OpenAiCompatibleProvider] (tests
 /// override it with one on a fake HTTP client), with the reasoning effort per model from the
@@ -51,10 +59,49 @@ final keyStoreProvider = Provider<KeyStore>((ref) {
 /// The model per slot (parent's choice over the bundled default).
 final modelSettingsProvider = Provider<ModelSettings>((ref) => ModelSettings());
 
-/// The parent's consent for the provider requests go to, by its id (tests override it).
+/// The parent's consent for the provider requests go to, by its id, with that provider's consent
+/// text version (a managed way has its own; tests override it).
 final consentStoreProvider = Provider<ConsentStore>((ref) {
   final settings = ref.watch(providerSettingsProvider);
-  return ConsentStore.of(settings.currentId);
+  final managed = ref.watch(managedAiAccessProvider);
+  return ConsentStore.of(settings.currentId,
+      versionOf: (provider) => managed != null && provider == managed.providerId
+          ? managed.consentVersion
+          : consentVersion);
+});
+
+/// The way requests go now (the chosen provider's id), with the action that changes it: the AI
+/// settings' "How the app reaches the AI" (plan kritzel-ai-provider).
+class AiWayNotifier extends AsyncNotifier<String> {
+  @override
+  Future<String> build() => ref.watch(providerSettingsProvider).currentId();
+
+  /// Chooses the way [providerId]; the connection, the consent and "AI available" are read
+  /// again for it.
+  Future<void> choose(String providerId) async {
+    await future.catchError((Object _) => openRouterOwnId);
+    await ref.read(providerSettingsProvider).choose(providerId);
+    state = AsyncData(await ref.read(providerSettingsProvider).currentId());
+    ref.invalidate(aiConnectionProvider);
+    ref.invalidate(aiConsentProvider);
+    ref.invalidate(aiAccountConnectedProvider);
+  }
+}
+
+/// The way requests go now.
+final aiWayProvider =
+    AsyncNotifierProvider<AiWayNotifier, String>(AiWayNotifier.new);
+
+/// Whether requests go through the managed way's allowance (Kritzel AI) rather than a key of the
+/// family's own: its "used up" reads as the allowance's (plan kritzel-ai-provider).
+final aiAllowanceInUseProvider = FutureProvider<bool>((ref) async {
+  final managed = ref.watch(managedAiAccessProvider);
+  if (managed == null) return false;
+  try {
+    return await ref.watch(aiWayProvider.future) == managed.providerId;
+  } on Object {
+    return false;
+  }
 });
 
 /// The in-app browser for the login (tests override it).
@@ -205,13 +252,19 @@ class AiConnectionNotifier extends AsyncNotifier<AiConnectionState> {
   }
 }
 
-/// Whether an AI account is connected on this device: a key is stored (read from the secure
-/// storage only, nothing is sent; plan one-tap-story). For screens that offer the AI only with
-/// an account ("Find figures" with the AI, the one-tap story); a rejected key still counts (the
-/// send then says so). Read again after the settings connect or disconnect.
+/// Whether the AI is available on this device: a key is stored for the way requests go (read
+/// from the secure storage only, nothing is sent; plan one-tap-story), or that way is the managed
+/// one (Kritzel AI), which sets itself up at the first use (plan kritzel-ai-provider). For
+/// screens that offer the AI only when it is available ("Find figures" with the AI, the one-tap
+/// story); a rejected key still counts (the send then says so). Read again after the settings
+/// connect, disconnect or change the way.
 final aiAccountConnectedProvider = FutureProvider<bool>((ref) async {
   try {
-    return await ref.watch(keyStoreProvider).read() != null;
+    if (await ref.watch(keyStoreProvider).read() != null) return true;
+    final managed = ref.watch(managedAiAccessProvider);
+    return managed != null &&
+        await ref.watch(providerSettingsProvider).currentId() ==
+            managed.providerId;
   } on Object {
     return false;
   }
