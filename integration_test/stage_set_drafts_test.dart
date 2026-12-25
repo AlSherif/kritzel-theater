@@ -115,6 +115,9 @@ void main() {
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
     // The parent's consent, as given before.
     SharedPreferences.setMockInitialValues({
+      // The family's own OpenRouter account is the chosen way (the store build's default
+      // would be Kritzel AI without an own key; plan kritzel-ai-provider).
+      'ai_access.provider': 'openrouter-own',
       'ai_access.consent.version': 1,
       'ai_access.consent.givenAt': '2026-12-15T09:00:00.000Z',
       'ai_access.consent.provider': 'https://openrouter.ai/api/v1',

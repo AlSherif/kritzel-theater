@@ -40,7 +40,8 @@ List<String> directivesOf(String source) {
 }
 
 /// The store-only code below `lib/` (paths relative to it): a module's store entry and the parts only it reaches.
-final storeOnly = RegExp(r'^features/([a-z_]+)/\1_store\.dart$|^features/ai_access/kritzel_ai/');
+final storeOnly = RegExp(
+    r'^features/([a-z_]+)/\1_store\.dart$|^features/ai_access/kritzel_ai/');
 
 /// `<file>: <uri>` for every directive in the closure of [entry] (a path below [root]'s `lib/`)
 /// that names one of [packages], `lib/app/store_wiring.dart` or [storeOnly] code; [ownPackage] is
