@@ -23,6 +23,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../test/fixtures/drawings/synthetic.dart';
+import 'own_ai_account.dart';
 import 'start_app.dart';
 
 /// A library for the story types that take from it (plan story-types-b-c) on a device: the
@@ -45,11 +46,7 @@ class LibraryStoryWorld {
   Future<void> seed(WidgetTester tester, {bool figures = true}) async {
     tester.platformDispatcher.localesTestValue = [const Locale('en')];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-    SharedPreferences.setMockInitialValues({
-      'ai_access.consent.version': 1,
-      'ai_access.consent.givenAt': '2026-12-15T09:00:00.000Z',
-      'ai_access.consent.provider': 'https://openrouter.ai/api/v1',
-    });
+    SharedPreferences.setMockInitialValues(ownAiAccountPrefs());
     root = await Directory.systemTemp.createTemp('library_story_test');
     addTearDown(() => root.delete(recursive: true));
     library = DriftDrawingLibrary(DrawingsDatabase(NativeDatabase.memory()),
