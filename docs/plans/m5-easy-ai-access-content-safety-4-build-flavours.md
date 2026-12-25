@@ -211,3 +211,4 @@ This revision: the F-Droid texts' plan is plan 8; the numbering. No change of sc
   question (plan audience-setting) sometimes needs 11 px of scrolling in German on a small phone in landscape; not
   touched by this plan (lib/core), reported for a follow-up. Intent: push `feat/build-flavours` and open the PR (not
   merged by this session).
+- Pushed `feat/build-flavours` at `6c77d76e`; PR #203 opened (https://github.com/AlSherif/kritzel-theater/pull/203), not merged by this session.
