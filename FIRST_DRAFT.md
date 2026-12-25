@@ -2049,6 +2049,23 @@ What follows from it:
   story asks for it (Q7).
 - **Figure balancing** (Q6): its own task, when a stage set is made and through a "Balance" button in the editor.
 
+### Lights & stage: the batch (planned 2026-12-25): **PLANNED, pending the owner's approval**
+The owner's feedback on the lights round is recorded under "Lights round (owner, 2026-12-25)" (written by the single
+plan lights-quick-wins); this batch builds its items 4 to 9 and the feedback's additions. What it settles as product
+behaviour, each from that feedback:
+- a change of time moves the light's direction and the shadows (the sun rises on the left, stands overhead at noon,
+  sets on the right); a drawn sun that is a figure travels with it (a question for the owner in plan 4);
+- weather, light and sparks are rendered, not crayon; the stage draws no clouds, suns, moons or stars of its own;
+  drawn clouds darken in a storm and drift; forked lightning for strong storms, never for young children;
+- stars: drawn ones are used; asked-for ones are tiny point lights;
+- "pitch black" exists as a time of day a story must name;
+- figures are balanced when a stage set is made and on a button, never during a show;
+- zoom for tall pictures is its own later task (`TASKS.md`).
+
+Plans: `docs/plans/m5-lights-stage-*` (8); decisions: ADR-0036 and ADR-0037 (proposed); the weather research and the
+mock-up: `docs/evaluations/weather-renderers.md`. Open for the owner: review finding G2 (how `theater/stage` is cut)
+and the live check's budget (up to 0.30 USD).
+
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:
 explore with Claude Design alongside M3/M4 (mood board, two or three directions, clickable prototypes of the key
