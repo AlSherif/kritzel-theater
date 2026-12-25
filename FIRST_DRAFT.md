@@ -2137,8 +2137,43 @@ drawings; the [design system](docs/design-system.md) is the committed specificat
   in the neon style or dark style somehown."
 - **Planning (2026-12-24):** "yes, start planning the design batch now". The batch "Themes & design" (11 plans) runs
   after "Easy AI access & content safety" and before plan B; it needs the owner's approval of ADR-0031.
+- **Approval (2026-12-25):** the owner approved the batch. Its questions: the module `themes` (ADR-0031): yes; the
+  look and the AI audience as two separate settings: yes; Hershey Sans with its credit line: allowed; generated
+  sounds: yes; the parents' area always in the grown-ups' look: yes; four forms for the tier 1 icons only: yes;
+  OFL-1.1 for fonts: yes. Usability round 5 is folded in before it is built (next section).
 - **The look check's result:** on an iPhone 12 Pro Max in a profile build every preset ran at a steady 60 frames
   a second, on the first and on later visits.
+
+### Usability round 5 (owner, 2026-12-25): **DECIDED, planned as plans 6 to 9 of the batch "Themes & design"**
+An evaluation of the app's flows before the design batch is built (private pages; made-up figures only). The
+owner's requirements of the day and the answers to the round's ten questions:
+- **Requirements:** filter and order on every tab by all relevant properties; an open, logical UI with screens
+  reused and related options linked; scanned images are artefacts that can enter one tap without scanning again;
+  a one-tap story from a stage set; a switch "use all figures or a subset"; "use other figures from the library"
+  off by default; a figure removable from a bad scan at any time, even after a stage set exists; every one-tap
+  step's output available separately.
+- **1. A picture's own page replaces the action sheet** on the Pictures tab, rarely used actions under "⋯": "ok".
+- **2. "Everyone plays":** on by default when starting from a picture or a stage set, off in the story builder;
+  "plays" means on stage at least once, not necessarily speaking; with more than six figures the app says so
+  before sending: "ok".
+- **3. "Not a figure"** may put any cut-out back into the picture without the parent gate, not only the ones the
+  AI found, after a question that says where the figure is used; deleting keeps the gate: "yes". This widens the
+  rule of 2026-12-18 (`CLAUDE.md`, "Targets").
+- **4. "Made together"** reads what is already stored; real session records: "records would be good i think,
+  maybe plan for later." (a `TASKS.md` line with an outline).
+- **5. Tabs:** Stories, Pictures, Figures, Stage sets, Sounds, opening on the tab used last: "okay".
+- **6. Search, filter and sort:** "there should be a single search field where you can just type stuff the
+  searches for multiple things, then maybe a tiny button for a dropdown to specify search targets if necessary.
+  sort can be a separate dialog/ui element". Filters by tag, type and so on stay, fitted to this.
+- **7. What is remembered:** "just keep everything in the same app run on restart it can be reset , tahts
+  sufficient for now." (tab, search, filters, sort and grouping).
+- **8. A single figure may be left out** by tapping it on the one-tap screen: "sure".
+- **9. Order:** the four functional plans run after design plans 1 to 5 and before the screen plans: "hm ok".
+- **10. Words:** "Zusammen entstanden" / "Made together", "Keine Figur" / "Not a figure", "Alle spielen mit" /
+  "Everyone plays", "Weitermachen" / "Carry on": "yes".
+- **Icons:** on the round's icon page: "it'S okay for now."
+- **Open:** whether the story format gets version 7 for the brief's "Everyone plays" and the figures left out
+  (ADR-0035; recommended).
 
 ### Website (requirement, 2026-12-09): **PLANNED, in two stages**
 A minimal website at the bought domain `kritzeltheater.app`, on free hosting, in the app's style.

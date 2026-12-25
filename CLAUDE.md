@@ -92,8 +92,17 @@ or a per-install Kritzel AI key.
   build-flavours → key-service → kritzel-ai-provider → subscription → privacy-and-store-texts (with the batch
   close-out); ADR-0027 accepted) is done, merged as PRs #199, #201, #202, #203, #205, #206, #208 and #211 (with its
   close-out PR; the owner's steps before the beta and device checks are open, listed in `TASKS.md`); its architecture
-  review follows; then the batch "Themes & design" (revision 2 awaiting the owner, PR #200), then the extensibility spike; the offline batch, `.story` export and import, the M5
-  audio spike and the basic figure animation, then the beta preparation (owner, 2026-12-21: beta in Germany; target
+  review merged as PR #214; then the batch "Lights & stage" (planned, PR #216), then the batch "Themes & design" (revision 1
+  approved by the owner 2026-12-25: its six questions and OFL-1.1 answered yes, ADR-0031 "The look lives in a module
+  `themes`" accepted; **revision 2 approved by the owner 2026-12-26** ("7. till 8. as recommended") with usability
+  round 5 folded in, ADR-0032 to ADR-0035 accepted, ADR-0035 with the story format v7 for `everyonePlays` and
+  `leftOut`; `docs/plans/m5-themes-design-*`, 15 plans: themes-module → media-painter → theme-components →
+  motion-and-sound → look-setting → library-filter-sort → item-pages-and-links → one-tap-from-anywhere →
+  made-together → design-home-library → design-scan → design-stories-editor → design-settings-theater →
+  audience-icons-logos → design-speed-check (with the batch close-out); the design system in
+  `docs/design-system.md`; 0 USD), then plan B "Effect pieces and props"; the basic figure animation and the
+  story-quality round come later, in an order still to be settled, as do the extensibility spike, the offline batch,
+  `.story` export and import and the M5 audio spike; then the beta preparation (owner, 2026-12-21: beta in Germany; target
   countries the UK, Germany, Austria, Switzerland and Ireland). The image check spike
   (`docs/plans/m5-single-image-check-spike.md`, 0 USD, its own worktree) runs alongside, off the batch's path; the image
   check itself runs only on export or upload and is planned after the spike, by the owner's decision. The UI design
@@ -211,7 +220,9 @@ or a per-install Kritzel AI key.
   packages (e.g. `drift`, `material_ui`) are left to the nightly run (owner, 2026-12-14). A change is done only when its pull request's checks pass in
   CI; a check that can't run is reported as pending, never as passed.
 - Big, playful touch targets (parent and kid use it together). Parent gate only on settings, OpenRouter, costs (opt-in daily limit), sharing, deleting
-  (putting an AI-found figure back into the background is a correction of the scan, not a delete: no gate; owner, 2026-12-18).
+  (putting a cut-out back into its picture, "Not a figure", is a correction of the scan, not a delete: no gate, for
+  every cut-out, after a question that names where the figure is used; owner, 2026-12-25, widening the rule of
+  2026-12-18 for AI-found figures; deleting keeps the gate).
 - UI in **German + English** from day one (i18n, no hard-coded user-facing strings). Code, comments and docs in English.
 
 ## Documentation
