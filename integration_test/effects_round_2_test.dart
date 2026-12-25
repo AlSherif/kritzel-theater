@@ -138,6 +138,13 @@ void main() {
           .widget<GameWidget<TheaterGame>>(find.byType(GameWidget<TheaterGame>))
           .game!;
 
+      // The show waits while the device turns: an iPad may keep its orientation, and the ten
+      // seconds the leg waits for it would otherwise let the first scene play past unchecked
+      // (nightly issue #68: the first check then timed out on the iPad simulator).
+      var frozen = false;
+      stage.pauseWhen((_) => true).then((_) => frozen = true);
+      await until('stage frozen', () => frozen);
+
       // The theater asks for landscape; the portrait leg turns the device upright over it.
       if (upright) {
         await SystemChrome.setPreferredOrientations(
@@ -157,6 +164,7 @@ void main() {
           '${turned ? '' : ' (the device kept it)'}');
       // Android turns on request; an iPad may keep its orientation (multitasking).
       if (Platform.isAndroid) expect(turned, isTrue, reason: '$leg view');
+      stage.resume();
 
       /// Freezes the stage once [moment] holds, runs [check] and lets the show go on.
       Future<void> at(String name, bool Function() moment,
