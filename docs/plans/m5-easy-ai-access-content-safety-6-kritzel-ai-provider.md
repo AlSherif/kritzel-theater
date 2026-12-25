@@ -289,3 +289,9 @@ This revision: decision 11 and the Play Integrity licence exception marked as de
   set up again: it starts over once as a new install with an attestation, like `install_secret_mismatch`; (3) a
   secure-storage or channel error escaped the set-up as an uncaught error: every non-service error is now
   `KritzelAiProblem.failed`. Tests added for each.
+- Local iOS runs (native change), suite binary built from this branch, a fresh install per file: iPhone 18 Pro (iOS
+  27.2) and iPad Pro 13-inch (M5) (iOS 27.2), `kritzel_ai_test`, `ai_settings_test`, `one_tap_story_test`: all six
+  passed. `flutter build ios --simulator --debug` built. Gates: format, analyze, full `flutter test` (4,519 passed, 28
+  skipped; the `ai_access` and architecture tests again after the review fixes), build_runner (no diff), generator
+  (no diff), boundaries and self-test, SPDX, licences, OKF validator. Intent: push `feat/kritzel-ai-provider` and open
+  the PR (not merged by this session).
