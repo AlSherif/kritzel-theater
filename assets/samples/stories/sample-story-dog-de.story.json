@@ -1,6 +1,6 @@
 {
  "format": "kritzel-theater.story",
- "version": 5,
+ "version": 6,
  "story": {
   "id": "sample-story-dog-de",
   "title": "Der kleine Hund schläft ein",
@@ -122,14 +122,16 @@
        },
        {
         "type": "stageEffect",
-        "kind": "clouds",
+        "effect": "weather:clouds",
         "target": null,
-        "intensity": 0.6,
+        "strength": 0.6,
         "colour": null,
         "at": null,
         "direction": null,
         "durationMs": null,
-        "variant": null
+        "variant": null,
+        "source": null,
+        "settings": {}
        },
        {
         "type": "say",
@@ -219,7 +221,9 @@
          "x": 0.7,
          "y": 0.8
         },
-        "durationMs": 4000
+        "durationMs": 4000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "say",
@@ -322,7 +326,9 @@
          "role": "hund"
         },
         "colour": "silver",
-        "strength": "soft"
+        "strength": "soft",
+        "flicker": null,
+        "edge": null
        },
        {
         "type": "focus",
@@ -404,7 +410,9 @@
          "x": 0.62,
          "y": 0.86
         },
-        "durationMs": 3000
+        "durationMs": 3000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "wiggle",
@@ -414,10 +422,11 @@
        {
         "type": "figureEffect",
         "role": "hund",
-        "kind": "rest",
+        "effect": "figure:rest",
         "strength": 0.6,
         "direction": null,
-        "durationMs": 400
+        "durationMs": 400,
+        "settings": {}
        },
        {
         "type": "say",

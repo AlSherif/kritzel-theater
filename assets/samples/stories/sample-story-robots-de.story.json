@@ -1,6 +1,6 @@
 {
  "format": "kritzel-theater.story",
- "version": 5,
+ "version": 6,
  "story": {
   "id": "sample-story-robots-de",
   "title": "Simsalabim, Zauber-Blitz!",
@@ -158,7 +158,8 @@
         },
         "from": "up",
         "scale": 0.6988058381247236,
-        "durationMs": 2000
+        "durationMs": 2000,
+        "peek": false
        },
        {
         "type": "say",
@@ -180,14 +181,16 @@
        },
        {
         "type": "stageEffect",
-        "kind": "sparkle",
+        "effect": "magic:sparkle",
         "target": "hund",
-        "intensity": 0.6,
+        "strength": 0.6,
         "colour": null,
         "at": null,
         "direction": null,
         "durationMs": null,
-        "variant": null
+        "variant": null,
+        "source": null,
+        "settings": {}
        },
        {
         "type": "scale",
@@ -230,14 +233,16 @@
        },
        {
         "type": "stageEffect",
-        "kind": "sparkle",
+        "effect": "magic:sparkle",
         "target": "hund",
-        "intensity": 0.6,
+        "strength": 0.6,
         "colour": null,
         "at": null,
         "direction": null,
         "durationMs": null,
-        "variant": null
+        "variant": null,
+        "source": null,
+        "settings": {}
        },
        {
         "type": "scale",
@@ -248,10 +253,11 @@
        {
         "type": "figureEffect",
         "role": "roboter",
-        "kind": "fallOver",
+        "effect": "figure:fall-over",
         "strength": 0.6,
         "direction": null,
-        "durationMs": 900
+        "durationMs": 900,
+        "settings": {}
        },
        {
         "type": "say",
@@ -265,10 +271,11 @@
        {
         "type": "figureEffect",
         "role": "roboter",
-        "kind": "rest",
+        "effect": "figure:rest",
         "strength": 0.6,
         "direction": null,
-        "durationMs": 400
+        "durationMs": 400,
+        "settings": {}
        },
        {
         "type": "say",
@@ -374,14 +381,16 @@
        },
        {
         "type": "stageEffect",
-        "kind": "sparkle",
+        "effect": "magic:sparkle",
         "target": "hund",
-        "intensity": 0.6,
+        "strength": 0.6,
         "colour": null,
         "at": null,
         "direction": null,
         "durationMs": null,
-        "variant": null
+        "variant": null,
+        "source": null,
+        "settings": {}
        },
        {
         "type": "enter",
@@ -392,7 +401,8 @@
         },
         "from": "down",
         "scale": 2.2186348223499923,
-        "durationMs": 2000
+        "durationMs": 2000,
+        "peek": false
        },
        {
         "type": "say",
@@ -458,14 +468,16 @@
        },
        {
         "type": "stageEffect",
-        "kind": "sparkle",
+        "effect": "magic:sparkle",
         "target": null,
-        "intensity": 0.6,
+        "strength": 0.6,
         "colour": null,
         "at": null,
         "direction": null,
         "durationMs": null,
-        "variant": null
+        "variant": null,
+        "source": null,
+        "settings": {}
        },
        {
         "type": "say",

@@ -1,6 +1,6 @@
 {
  "format": "kritzel-theater.story",
- "version": 5,
+ "version": 6,
  "story": {
   "id": "sample-story-robots-en",
   "title": "Zoopala-Bop! Doggy's Magic",
@@ -149,7 +149,8 @@
         },
         "from": "up",
         "scale": 0.4891640866873065,
-        "durationMs": 2000
+        "durationMs": 2000,
+        "peek": false
        },
        {
         "type": "say",
@@ -186,14 +187,16 @@
        },
        {
         "type": "stageEffect",
-        "kind": "sparkle",
+        "effect": "magic:sparkle",
         "target": "doggy",
-        "intensity": 0.6,
+        "strength": 0.6,
         "colour": null,
         "at": null,
         "direction": null,
         "durationMs": null,
-        "variant": null
+        "variant": null,
+        "source": null,
+        "settings": {}
        },
        {
         "type": "wait",
@@ -322,7 +325,8 @@
         },
         "from": "down",
         "scale": 1.489016659295297,
-        "durationMs": 2000
+        "durationMs": 2000,
+        "peek": false
        },
        {
         "type": "glow",
@@ -461,14 +465,16 @@
        },
        {
         "type": "stageEffect",
-        "kind": "sparkle",
+        "effect": "magic:sparkle",
         "target": "robot",
-        "intensity": 0.6,
+        "strength": 0.6,
         "colour": null,
         "at": null,
         "direction": null,
         "durationMs": null,
-        "variant": null
+        "variant": null,
+        "source": null,
+        "settings": {}
        },
        {
         "type": "say",

@@ -1,6 +1,6 @@
 {
  "format": "kritzel-theater.story",
- "version": 5,
+ "version": 6,
  "story": {
   "id": "sample-story-elephant-de",
   "title": "Wer fliegt mit den Ballons?",
@@ -135,14 +135,16 @@
       "timeline": [
        {
         "type": "stageEffect",
-        "kind": "wind",
+        "effect": "weather:wind",
         "target": null,
-        "intensity": 0.6,
+        "strength": 0.6,
         "colour": null,
         "at": null,
         "direction": null,
         "durationMs": null,
-        "variant": null
+        "variant": null,
+        "source": null,
+        "settings": {}
        },
        {
         "type": "say",
@@ -171,7 +173,9 @@
            "x": 0.18,
            "y": 0.12
           },
-          "durationMs": 3000
+          "durationMs": 3000,
+          "arc": 0.0,
+          "roll": false
          },
          {
           "type": "move",
@@ -180,7 +184,9 @@
            "x": 0.5,
            "y": 0.06
           },
-          "durationMs": 3000
+          "durationMs": 3000,
+          "arc": 0.0,
+          "roll": false
          },
          {
           "type": "move",
@@ -189,7 +195,9 @@
            "x": 0.82,
            "y": 0.14
           },
-          "durationMs": 3000
+          "durationMs": 3000,
+          "arc": 0.0,
+          "roll": false
          }
         ]
        },
@@ -204,7 +212,8 @@
        },
        {
         "type": "stageEffectEnd",
-        "kind": "wind"
+        "effect": "weather:wind",
+        "category": null
        }
       ],
       "stageWish": null,
@@ -270,7 +279,9 @@
          "x": 0.62,
          "y": 0.9
         },
-        "durationMs": 2000
+        "durationMs": 2000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "wiggle",
@@ -302,14 +313,16 @@
        },
        {
         "type": "stageEffect",
-        "kind": "wind",
+        "effect": "weather:wind",
         "target": null,
-        "intensity": 0.6,
+        "strength": 0.6,
         "colour": null,
         "at": null,
         "direction": null,
         "durationMs": null,
-        "variant": null
+        "variant": null,
+        "source": null,
+        "settings": {}
        },
        {
         "type": "say",
@@ -379,7 +392,8 @@
       "timeline": [
        {
         "type": "stageEffectEnd",
-        "kind": "wind"
+        "effect": "weather:wind",
+        "category": null
        },
        {
         "type": "enter",
@@ -390,7 +404,8 @@
         },
         "from": "up",
         "scale": 1.1896419881821345,
-        "durationMs": 2000
+        "durationMs": 2000,
+        "peek": false
        },
        {
         "type": "enter",
@@ -401,7 +416,8 @@
         },
         "from": "up",
         "scale": 0.5630865484880084,
-        "durationMs": 2000
+        "durationMs": 2000,
+        "peek": false
        },
        {
         "type": "enter",
@@ -412,7 +428,8 @@
         },
         "from": "up",
         "scale": 0.32756343413277716,
-        "durationMs": 2000
+        "durationMs": 2000,
+        "peek": false
        },
        {
         "type": "say",
@@ -439,14 +456,16 @@
        },
        {
         "type": "stageEffect",
-        "kind": "sparkle",
+        "effect": "magic:sparkle",
         "target": null,
-        "intensity": 0.6,
+        "strength": 0.6,
         "colour": null,
         "at": null,
         "direction": null,
         "durationMs": null,
-        "variant": null
+        "variant": null,
+        "source": null,
+        "settings": {}
        },
        {
         "type": "say",

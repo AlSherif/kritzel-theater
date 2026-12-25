@@ -1,6 +1,6 @@
 {
  "format": "kritzel-theater.story",
- "version": 5,
+ "version": 6,
  "story": {
   "id": "sample-story-kitchen-en",
   "title": "A Rainy Birthday Song",
@@ -158,7 +158,8 @@
         },
         "from": "left",
         "scale": 0.1680841499595433,
-        "durationMs": 2000
+        "durationMs": 2000,
+        "peek": false
        },
        {
         "type": "say",
@@ -309,7 +310,9 @@
          "role": "child"
         },
         "colour": "warm",
-        "strength": "normal"
+        "strength": "normal",
+        "flicker": null,
+        "edge": null
        },
        {
         "type": "glow",
@@ -424,7 +427,9 @@
          "role": "child"
         },
         "colour": "silver",
-        "strength": "soft"
+        "strength": "soft",
+        "flicker": null,
+        "edge": null
        },
        {
         "type": "focus",

@@ -67,7 +67,7 @@
       "kind": [
        "sun"
       ],
-      "light": [
+      "lightsource": [
        "sun"
       ],
       "mood": [
@@ -306,7 +306,7 @@
        "lamp",
        "street lamp"
       ],
-      "light": [
+      "lightsource": [
        "lamp"
       ],
       "mood": [
@@ -679,6 +679,22 @@
    "id": "sample-street-plate-7-8-9-10",
    "removed": [
     "sample-street-10",
+    "sample-street-7",
+    "sample-street-8",
+    "sample-street-9"
+   ]
+  },
+  {
+   "id": "sample-street-plate",
+   "removed": [
+    "sample-street-0",
+    "sample-street-1",
+    "sample-street-10",
+    "sample-street-2",
+    "sample-street-3",
+    "sample-street-4",
+    "sample-street-5",
+    "sample-street-6",
     "sample-street-7",
     "sample-street-8",
     "sample-street-9"

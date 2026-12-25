@@ -1,6 +1,6 @@
 {
  "format": "kritzel-theater.story",
- "version": 5,
+ "version": 6,
  "story": {
   "id": "sample-story-dog-en",
   "title": "The Sleepy Little Dog",
@@ -192,14 +192,16 @@
       "timeline": [
        {
         "type": "stageEffect",
-        "kind": "clouds",
+        "effect": "weather:clouds",
         "target": null,
-        "intensity": 0.6,
+        "strength": 0.6,
         "colour": null,
         "at": null,
         "direction": null,
         "durationMs": null,
-        "variant": null
+        "variant": null,
+        "source": null,
+        "settings": {}
        },
        {
         "type": "say",
@@ -211,14 +213,16 @@
        },
        {
         "type": "stageEffect",
-        "kind": "snow",
+        "effect": "weather:snow",
         "target": null,
-        "intensity": 0.6,
+        "strength": 0.6,
         "colour": null,
         "at": null,
         "direction": null,
         "durationMs": null,
-        "variant": "snow.light"
+        "variant": "snow.light",
+        "source": null,
+        "settings": {}
        },
        {
         "type": "say",
@@ -236,7 +240,9 @@
          "x": 0.62,
          "y": 0.78
         },
-        "durationMs": 3000
+        "durationMs": 3000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "spin",
@@ -273,7 +279,9 @@
          "role": "dog"
         },
         "colour": "silver",
-        "strength": "soft"
+        "strength": "soft",
+        "flicker": null,
+        "edge": null
        },
        {
         "type": "say",
@@ -350,14 +358,16 @@
       "timeline": [
        {
         "type": "stageEffect",
-        "kind": "snow",
+        "effect": "weather:snow",
         "target": null,
-        "intensity": 0.6,
+        "strength": 0.6,
         "colour": null,
         "at": null,
         "direction": null,
         "durationMs": null,
-        "variant": null
+        "variant": null,
+        "source": null,
+        "settings": {}
        },
        {
         "type": "say",
@@ -374,7 +384,9 @@
          "x": 0.46,
          "y": 0.9
         },
-        "durationMs": 2000
+        "durationMs": 2000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "say",
@@ -388,10 +400,11 @@
        {
         "type": "figureEffect",
         "role": "dog",
-        "kind": "fallOver",
+        "effect": "figure:fall-over",
         "strength": 0.6,
         "direction": null,
-        "durationMs": 900
+        "durationMs": 900,
+        "settings": {}
        },
        {
         "type": "wait",
@@ -417,10 +430,11 @@
        {
         "type": "figureEffect",
         "role": "dog",
-        "kind": "rest",
+        "effect": "figure:rest",
         "strength": 0.6,
         "direction": null,
-        "durationMs": 400
+        "durationMs": 400,
+        "settings": {}
        }
       ],
       "stageWish": "A soft rug appears under the dog for him to sleep on.",

@@ -1,6 +1,6 @@
 {
  "format": "kritzel-theater.story",
- "version": 5,
+ "version": 6,
  "story": {
   "id": "sample-story-voyage-de",
   "title": "Die Fahrt an den See",
@@ -197,7 +197,9 @@
          "x": 0.55,
          "y": 1.0
         },
-        "durationMs": 3000
+        "durationMs": 3000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "wait",
@@ -226,7 +228,9 @@
          "x": 0.95,
          "y": 1.0
         },
-        "durationMs": 3000
+        "durationMs": 3000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "exit",
@@ -319,7 +323,8 @@
         },
         "from": "left",
         "scale": 0.9029066171923316,
-        "durationMs": 2000
+        "durationMs": 2000,
+        "peek": false
        },
        {
         "type": "move",
@@ -328,7 +333,9 @@
          "x": 0.53,
          "y": 0.82
         },
-        "durationMs": 2000
+        "durationMs": 2000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "together",
@@ -340,7 +347,9 @@
            "x": 0.68,
            "y": 0.89
           },
-          "durationMs": 4000
+          "durationMs": 4000,
+          "arc": 0.0,
+          "roll": false
          },
          {
           "type": "move",
@@ -349,7 +358,9 @@
            "x": 0.67,
            "y": 0.76
           },
-          "durationMs": 4000
+          "durationMs": 4000,
+          "arc": 0.0,
+          "roll": false
          },
          {
           "type": "move",
@@ -358,7 +369,9 @@
            "x": 0.68,
            "y": 0.82
           },
-          "durationMs": 4000
+          "durationMs": 4000,
+          "arc": 0.0,
+          "roll": false
          }
         ]
        },

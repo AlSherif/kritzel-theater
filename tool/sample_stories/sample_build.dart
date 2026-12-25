@@ -45,7 +45,8 @@ import 'sample_recipe.dart';
 // The sample pack's build (plan sample-stories, Decision 1), with the app's own code:
 // 1. drawings: each made-up photo straightened as the scan does, its recorded AI scan answer of the
 //    default model, the cut assist with the cut-out model's recorded masks and the review's
-//    drafts (`draftOf`); the plates its stage sets stand on painted with the app's fill;
+//    drafts (`draftOf`); its automatic plate and the plates its stage sets stand on painted
+//    with the app's fill, so the device paints none at first start;
 // 2. the drawings installed through `drawings`' sample port into libraries in a temporary
 //    folder, the stage sets made as "make a stage set" makes them (the scan's draft hints);
 // 3. stories written by the app's writer from each recipe's brief (paid; the answers kept
@@ -166,6 +167,18 @@ Future<List<SampleDrawing>> buildSampleDrawings(
           removed: {for (final f in removed) FigureId(recipe.figure(f))},
         );
       }
+    }
+    // The automatic plate (every cut-out painted out), as a scan's save leaves it: shipped,
+    // so the first start paints no plate (TASKS.md, pack 2 follow-up; PR #195).
+    final automatic = plateId(recipe.id, cutFindings, cutFindings);
+    if (cutOuts.isNotEmpty && !plates.containsKey(automatic)) {
+      plates[automatic] = (
+        id: FigureId(automatic),
+        jpeg: removeActorsSync(run.drawing, [
+          for (final c in cutOuts) (box: c.draft.box, maskPng: c.draft.maskPng),
+        ]),
+        removed: {for (final c in cutOuts) c.id},
+      );
     }
     say?.call('${recipe.id}: ${cutOuts.length} cut-outs of '
         '${analysis.figures.length} findings, ${plates.length} plates');

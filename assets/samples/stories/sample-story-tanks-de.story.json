@@ -1,6 +1,6 @@
 {
  "format": "kritzel-theater.story",
- "version": 5,
+ "version": 6,
  "story": {
   "id": "sample-story-tanks-de",
   "title": "Der rote Krebs und das dunkle Aquarium",
@@ -161,14 +161,16 @@
        },
        {
         "type": "stageEffect",
-        "kind": "night",
+        "effect": "transition:day-to-night",
         "target": null,
-        "intensity": 0.6,
+        "strength": 0.6,
         "colour": null,
         "at": null,
         "direction": null,
         "durationMs": null,
-        "variant": null
+        "variant": null,
+        "source": null,
+        "settings": {}
        },
        {
         "type": "move",
@@ -177,7 +179,9 @@
          "x": 0.78,
          "y": 0.95
         },
-        "durationMs": 3000
+        "durationMs": 3000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "say",
@@ -299,7 +303,9 @@
          "x": 0.88,
          "y": 0.95
         },
-        "durationMs": 2000
+        "durationMs": 2000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "say",
@@ -313,10 +319,11 @@
        {
         "type": "figureEffect",
         "role": "krebs",
-        "kind": "shake",
+        "effect": "figure:shake",
         "strength": 0.6,
         "direction": null,
-        "durationMs": 800
+        "durationMs": 800,
+        "settings": {}
        },
        {
         "type": "say",
@@ -334,7 +341,9 @@
          "x": 0.68,
          "y": 0.92
         },
-        "durationMs": 2000
+        "durationMs": 2000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "wiggle",
@@ -452,7 +461,9 @@
          "x": 0.53,
          "y": 0.96
         },
-        "durationMs": 3000
+        "durationMs": 3000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "say",
@@ -465,14 +476,16 @@
        },
        {
         "type": "stageEffect",
-        "kind": "day",
+        "effect": "transition:night-to-day",
         "target": null,
-        "intensity": 0.6,
+        "strength": 0.6,
         "colour": null,
         "at": null,
         "direction": null,
         "durationMs": null,
-        "variant": null
+        "variant": null,
+        "source": null,
+        "settings": {}
        },
        {
         "type": "bounce",

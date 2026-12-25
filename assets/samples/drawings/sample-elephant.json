@@ -238,7 +238,7 @@
        "nature",
        "sun"
       ],
-      "light": [
+      "lightsource": [
        "sun"
       ],
       "mood": [
@@ -411,6 +411,17 @@
     "sample-elephant-1",
     "sample-elephant-2",
     "sample-elephant-3"
+   ]
+  },
+  {
+   "id": "sample-elephant-plate",
+   "removed": [
+    "sample-elephant-0",
+    "sample-elephant-1",
+    "sample-elephant-2",
+    "sample-elephant-3",
+    "sample-elephant-4",
+    "sample-elephant-5"
    ]
   }
  ]
