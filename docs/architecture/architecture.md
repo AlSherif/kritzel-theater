@@ -60,10 +60,21 @@ flowchart LR
 | Other families | Receive and import shared stories | `.story` file: zip with the story in the versioned storage format, figure PNGs and attachments (ADR-0003) |
 | Source repository | AGPL "Source code" link in About | browser link |
 
+The key service ([page](../services/key-service.md), [ADR-0027](adr/0027-kritzel-ai-per-install-keys.md); built,
+not yet deployed and not yet used by the app, so the context diagram above stays as it is until plan
+kritzel-ai-provider connects them) talks to these systems:
+
+| External system (key service) | Purpose | Protocol / format |
+|---|---|---|
+| Cloudflare (Workers, D1) | hosts the service and its database of hashes, days and counters | the Workers runtime; D1 (SQLite) through a binding |
+| OpenRouter's management API | creates one key per install with a limit, assigns the project's guardrail, reads what is left, changes and deletes keys; the management key can't call models | HTTPS JSON, `/api/v1/keys`, `/api/v1/guardrails/{id}/assignments/keys` |
+| Apple App Attest | the iOS app's attestation, verified in the service against Apple's App Attestation Root CA (no call to Apple) | CBOR attestation object with an X.509 chain |
+| Google Play Integrity | the Play build's integrity verdict, decoded through Google's API with a service account | HTTPS JSON, `decodeIntegrityToken`, OAuth JWT bearer |
+
 The app offers no API to other processes. Its only file format crossing devices is `.story`, whose contract is the versioned storage format owned by `stories` (documented by a JSON Schema per version).
 
 ## 4. Solution strategy
-- **One Flutter app, a modular monolith** (ADR-0001): no backend; the deployable is the app on Android and iOS.
+- **One Flutter app, a modular monolith** (ADR-0001): no backend for the app's data; the deployable is the app on Android and iOS. One exception (ADR-0027): the minimal key service for Kritzel AI (`services/key_service`, Cloudflare Workers with D1), which hands out per-install OpenRouter keys and never sees drawings, prompts or stories (§7).
 - **Feature modules by domain, Flutter's layers inside** (ADR-0002): `lib/features/<module>/` with `domain/` (pure Dart),
   `data/` (repositories, drift, plugins, HTTP; private) and `presentation/` (widgets, Riverpod providers). Processes run as **use cases** in the owning module's `domain/` (pure Dart, ports in, no
   `BuildContext`), called by thin controllers; no central application layer (ADR-0002, amendment 2026-12-20). The
@@ -247,6 +258,33 @@ sequenceDiagram
   A-->>M: the trip
   M->>M: re-read the library, pick what was added, mark what is new
 ```
+
+## 7. Deployment view
+Two deployables (ADR-0001 with ADR-0027's exception): the app on the family's devices and the key service on
+Cloudflare. Drawings, prompts and stories go from the app straight to OpenRouter; the key service only hands out and
+manages per-install keys and never sees them. The service is not deployed yet (the owner's step, runbook on its
+[page](../services/key-service.md)); the app uses it from plan kritzel-ai-provider on.
+
+```mermaid
+flowchart LR
+  subgraph device["Phone or tablet (Android, iOS)"]
+    app["Kritzel-Theater app (play or fdroid build; iOS one build)"]
+  end
+  subgraph cf["Cloudflare"]
+    ks["key service (Worker, services/key_service)"] --> d1[("D1: hashes, days, counters")]
+  end
+  app -- "AI requests with the family's or the install's key, data_collection deny" --> or[["OpenRouter"]]
+  app -- "register, invite (HTTPS, generated client; not the F-Droid build)" --> ks
+  ks -- "management API: create, limit, guardrail, delete" --> or
+  ks -- "decode integrity token" --> pi[["Google Play Integrity"]]
+  app -. "App Attest (Apple), Play Integrity (Google) on the device" .-> stores[["Apple, Google"]]
+```
+
+| Node | Runs | Built and shipped by |
+|---|---|---|
+| Device | the app (Flutter); Android flavours `play` (Kritzel AI) and `fdroid` (own key, own endpoint), one iOS build | the stores, F-Droid; CI builds debug builds only |
+| Cloudflare Workers + D1 | the key service, its secrets in Cloudflare's secret store | the owner with `wrangler deploy` (never CI); CI runs its tests, spec and licence checks |
+| OpenRouter | the models; the project's organisation account with a prepaid balance and a guardrail | a vendor |
 
 ## 8. Crosscutting concepts
 - **Privacy and logging:** no logging, crash reporting or analytics of images, prompts, names or story text in any module.
@@ -492,6 +530,13 @@ sequenceDiagram
   storage, so a new device, a reinstall or a cleared Keychain means connecting again (by design: no account, no cloud
   copy); a key the parent deletes on OpenRouter shows as "reconnect". The login depends on OpenRouter accepting
   `http://localhost` callbacks; if that changes, paste-a-key keeps working and the login is revisited.
+- **Kritzel AI's key service** ([ADR-0027](adr/0027-kritzel-ai-per-install-keys.md), [page](../services/key-service.md)):
+  the project depends on OpenRouter's terms and its management API (the provider port keeps a relay or another
+  provider an adapter away) and on Cloudflare as the host. Loss is capped by the prepaid OpenRouter balance (about
+  20 USD, no auto top-up), each key's own limit and guardrail, the daily cap on new keys, the monthly cap on rotations
+  and invite codes; a leaked management key spends at most that balance. A lost `INSTALL_PEPPER` orphans every
+  install (they register again). The real adapters have never called OpenRouter, Apple or Google: the owner's live
+  check after the deploy is the first time (debt until then).
 - **LLM output reliability** (invalid JSON, broken caps, unsafe text): schema-constrained output in the LLM format,
   validation in `stories/script`, one repair round-trip, then a clear error (ADR-0003, ADR-0005).
 - **The own voices** ([ADR-0021](adr/0021-spoken-lines-clips-voice-packs.md); owned by `audio`, ADR-0019): about 150 MB of voice models in every
