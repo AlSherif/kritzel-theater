@@ -143,7 +143,7 @@ def closure_offenders(tree, packages):
     return sorted(offenders), len(seen)
 
 
-def check(tree, quiet=False):
+def check(tree, quiet=False, lock_check=True):
     packages = set(listed_packages(tree))
     offenders, files = closure_offenders(tree, packages)
     problems = [f"{file.relative_to(tree.resolve())}: imports {uri}, which the F-Droid build must not reach"
@@ -151,7 +151,7 @@ def check(tree, quiet=False):
     pubspec = (tree / "pubspec.yaml").read_text(encoding="utf-8")
     prepared = not (direct_dependencies(pubspec) & packages)
     lock = tree / "pubspec.lock"
-    if prepared and lock.is_file():
+    if lock_check and prepared and lock.is_file():
         for name in sorted(locked_packages(lock.read_text(encoding="utf-8")) & packages):
             problems.append(f"pubspec.lock: still holds {name} (another package needs it); run `flutter pub get` "
                             "after preparing, or drop the package that pulls it in")
@@ -173,8 +173,10 @@ def prepare(tree, quiet=False):
         pubspec_path.write_text(without_packages(pubspec, packages), encoding="utf-8")
     if not quiet:
         print(f"Removed from {pubspec_path}: {', '.join(removed) if removed else 'nothing'}"
-              + ("; run `flutter pub get` next" if removed else ""))
-    return check(tree, quiet)
+              + ("; run `flutter pub get` next, then --check" if removed else ""))
+    # The closure only: pubspec.lock still names the removed packages until `flutter pub get` (plan subscription:
+    # the first listed packages showed it); `--check` after it covers the lock.
+    return check(tree, quiet, lock_check=False)
 
 
 def self_test():
@@ -210,7 +212,8 @@ def self_test():
         write("lib/app/store_wiring.dart", "import 'package:fake_billing/b.dart';\n")
 
         expect("clean closure, unprepared tree", check(tree, quiet=True), 0)
-        expect("prepare (the stale lock still holds the package)", prepare(tree, quiet=True), 1)
+        expect("prepare (the stale lock is left for --check after pub get)", prepare(tree, quiet=True), 0)
+        expect("the check before pub get (the stale lock still holds the package)", check(tree, quiet=True), 1)
         pubspec = (tree / "pubspec.yaml").read_text(encoding="utf-8")
         expect("prepared dependencies", sorted(direct_dependencies(pubspec)), ["fake_git", "flutter", "http", "test"])
         expect("other sections kept", "    - fake_billing/" in pubspec and "      url: x" in pubspec, True)
