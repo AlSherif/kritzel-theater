@@ -85,7 +85,7 @@ final class FakeAttestation implements InstallAttestation {
 }
 
 /// A vault in memory, recording the order of its writes.
-final class MemoryVault implements KritzelAiVault {
+base class MemoryVault implements KritzelAiVault {
   MemoryVault([this.credentials = const KritzelAiCredentials()]);
 
   KritzelAiCredentials credentials;

@@ -103,6 +103,53 @@ void main() {
       expect(service.registrations.last.installSecret, isNull);
       expect(vault.credentials.key, 'sk-or-v1-install');
     });
+
+    for (final (status, code) in [
+      (403, 'attestation_required'),
+      (401, 'install_unknown'),
+    ]) {
+      test(
+          'an install the service no longer knows ($status) starts over once '
+          'with an attestation', () async {
+        final id = InstallId.random(Random(3));
+        vault = MemoryVault(
+            KritzelAiCredentials(installId: id, installSecret: 'old'));
+        service.answers.add(KeyServiceFailure(status, code));
+        await registration().register();
+        expect(service.calls, ['register', 'challenge', 'register']);
+        expect(service.registrations.first.attestation, isA<NoAttestation>());
+        expect(service.registrations.last.installId, isNot(id));
+        expect(service.registrations.last.installSecret, isNull);
+        expect(vault.credentials.key, 'sk-or-v1-install');
+      });
+    }
+
+    test('a second refusal after starting over is the message', () async {
+      vault = MemoryVault(KritzelAiCredentials(
+          installId: InstallId.random(Random(3)), installSecret: 'old'));
+      service.answers
+        ..add(const KeyServiceFailure(403, 'attestation_required'))
+        ..add(const KeyServiceFailure(403, 'attestation_required'));
+      await expectLater(
+          registration().register(),
+          throwsA(isA<KritzelAiFailure>().having(
+              (f) => f.problem, 'problem', KritzelAiProblem.deviceNotChecked)));
+      expect(service.calls, ['register', 'challenge', 'register']);
+    });
+
+    test('a failing secure storage or channel reads as "failed"', () async {
+      vault = _BrokenVault();
+      await expectLater(
+          registration().register(),
+          throwsA(isA<KritzelAiFailure>()
+              .having((f) => f.problem, 'problem', KritzelAiProblem.failed)));
+      vault = _BrokenVault(KritzelAiCredentials(
+          installId: InstallId.random(Random(3)), installSecret: 's'));
+      await expectLater(
+          registration().redeemInvite('CODE'),
+          throwsA(isA<KritzelAiFailure>()
+              .having((f) => f.problem, 'problem', KritzelAiProblem.failed)));
+    });
   });
 
   group('the service says no', () {
@@ -254,4 +301,24 @@ void main() {
       expect(view(0.5, monthly: false)!.monthly, isFalse);
     });
   });
+}
+
+/// A vault whose writes fail like a locked keychain.
+final class _BrokenVault extends MemoryVault {
+  _BrokenVault([super.credentials]);
+
+  @override
+  Future<void> saveInstallId(InstallId id) async =>
+      throw StateError('keychain locked');
+
+  @override
+  Future<void> saveRegistration(
+          {required String key,
+          required String installSecret,
+          required bool monthly}) async =>
+      throw StateError('keychain locked');
+
+  @override
+  Future<void> saveMonthly(bool monthly) async =>
+      throw StateError('keychain locked');
 }

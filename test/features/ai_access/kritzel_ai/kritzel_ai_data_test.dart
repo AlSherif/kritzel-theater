@@ -335,6 +335,18 @@ void main() {
           openRouterOwnId);
     });
 
+    test('the own account found by its key stays the way when the key goes',
+        () async {
+      expect(await settings(managedId: 'kritzel-ai', ownKey: true).chosenId(),
+          openRouterOwnId);
+      expect(
+          (await SharedPreferences.getInstance())
+              .getString('ai_access.provider'),
+          openRouterOwnId);
+      expect(
+          await settings(managedId: 'kritzel-ai').chosenId(), openRouterOwnId);
+    });
+
     test('without a managed way (F-Droid) it is never used, even when chosen',
         () async {
       final fdroid = settings();

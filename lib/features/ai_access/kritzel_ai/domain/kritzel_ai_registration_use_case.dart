@@ -70,7 +70,10 @@ final class KritzelAiRegistration {
 
   /// Registers (or, with a kept install secret, rotates the key) and stores the result; redeems
   /// [inviteCode] after a rotation, where the service ignores a code. Returns the allowance.
-  Future<Allowance> register({String? inviteCode}) async {
+  Future<Allowance> register({String? inviteCode}) =>
+      _failingAsProblem(() => _register(inviteCode));
+
+  Future<Allowance> _register(String? inviteCode) async {
     final code = _clean(inviteCode);
     var credentials = await _read();
     var startedOver = false;
@@ -92,15 +95,18 @@ final class KritzelAiRegistration {
             installSecret: registration.installSecret,
             monthly: registration.allowance.monthly);
         if (secret != null && code != null) {
-          return await redeemInvite(code);
+          return await _redeemInvite(code);
         }
         return registration.allowance;
       } on KeyServiceFailure catch (failure) {
-        // The service knows this id but not with this secret (a lost answer, a reset store):
-        // start over once as a new install.
-        if (failure.status == 409 &&
-            failure.code == 'install_secret_mismatch' &&
-            !startedOver) {
+        // The service knows this id but not with this secret (a lost answer), or no longer knows
+        // the install a secret is stored for (a rotation answered as a new install without an
+        // attestation: 403, or 401): start over once as a new install.
+        final mismatch =
+            failure.status == 409 && failure.code == 'install_secret_mismatch';
+        final unknownInstall =
+            secret != null && (failure.status == 403 || failure.status == 401);
+        if ((mismatch || unknownInstall) && !startedOver) {
           startedOver = true;
           await _vault.clear();
           credentials = const KritzelAiCredentials();
@@ -112,7 +118,10 @@ final class KritzelAiRegistration {
   }
 
   /// Redeems [inviteCode] for this install; returns its allowance afterwards.
-  Future<Allowance> redeemInvite(String inviteCode) async {
+  Future<Allowance> redeemInvite(String inviteCode) =>
+      _failingAsProblem(() => _redeemInvite(inviteCode));
+
+  Future<Allowance> _redeemInvite(String inviteCode) async {
     final code = _clean(inviteCode);
     final credentials = await _read();
     final installId = credentials.installId;
@@ -130,6 +139,19 @@ final class KritzelAiRegistration {
       return allowance;
     } on KeyServiceFailure catch (failure) {
       throw KritzelAiFailure(problemOf(failure));
+    }
+  }
+
+  /// Runs [step]; anything else than a [KritzelAiFailure] (the secure storage, the attestation
+  /// channel, an unexpected answer) becomes [KritzelAiProblem.failed], so the screens always
+  /// have a message to show.
+  Future<T> _failingAsProblem<T>(Future<T> Function() step) async {
+    try {
+      return await step();
+    } on KritzelAiFailure {
+      rethrow;
+    } on Object {
+      throw const KritzelAiFailure(KritzelAiProblem.failed);
     }
   }
 

@@ -53,7 +53,9 @@ final class ProviderSettings {
       }();
 
   /// The chosen provider's id: the stored choice, otherwise the default (the managed way when
-  /// this build wires one and no own key is stored, else the own account).
+  /// this build wires one and no own key is stored, else the own account). A default of the own
+  /// account in a build with a managed way is stored at once, so the way stays when the key goes
+  /// (disconnecting must not switch the family to Kritzel AI behind the screen's back).
   Future<String> chosenId() async {
     String? stored;
     try {
@@ -65,10 +67,16 @@ final class ProviderSettings {
     final managed = managedId;
     if (managed == null) return openRouterOwnId;
     try {
-      return await _ownKeyStored() ? openRouterOwnId : managed;
+      if (!await _ownKeyStored()) return managed;
     } on Object {
       return openRouterOwnId;
     }
+    try {
+      await choose(openRouterOwnId);
+    } on Object {
+      // Not stored: read again next time, still the own account while its key is there.
+    }
+    return openRouterOwnId;
   }
 
   /// Stores [id] as the chosen provider; null goes back to the default. Choosing the own account
