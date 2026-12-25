@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'package:flutter/foundation.dart' show TargetPlatform;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Which store build the app was compiled as (plan build-flavours, ADR-0027 decision 6), chosen
 /// by its entry point: `lib/main.dart` is the Play build on Android and the App Store build on
@@ -25,3 +27,9 @@ enum StoreBuild {
   /// Whether this build carries the store-only adapters.
   bool get hasStoreServices => this != fdroid;
 }
+
+/// The build the app runs as, for screens that differ by build ("About and legal" shows the
+/// allowance terms only in a store build; plan privacy-and-store-texts). [appOverrides] wires the
+/// entry point's build; unwired, the store build of this platform.
+final storeBuildProvider = Provider<StoreBuild>(
+    (ref) => StoreBuild.ofStoreEntry(defaultTargetPlatform));

@@ -256,3 +256,15 @@ This revision: the target countries (UK, DE, AT, CH, IE; German for DE, AT, CH, 
   only once `ukRepresentative` is set (T0); `website/**` and `fastlane/**` count as "not the app" in
   `classify_changes.sh` (self-test cases added), so a text-only PR skips the device jobs. The policy states that
   OpenRouter's temporary output storage is off: an owner step before publishing (README, TASKS.md).
+- T2 done: `lib/app/about_screen.dart` ("About and legal": the Impressum, the privacy summary with the link to the
+  policy, the allowance terms in store builds, help and contact, the source code, the licences page moved here from the
+  hub), `lib/app/impressum.dart` (`Impressum`, `impressumProvider` from `assets/legal/impressum.json` with `<<…>>`
+  placeholders), the hub's entry `settingsAbout` (last, where the licences were), 28 strings in en and de (the licences'
+  now unused hint removed); tests `test/app/about_screen_test.dart` (phone and tablet, portrait and landscape, en and
+  de; every link's address; the F-Droid build without terms; the real asset; the asset's e-mail equals
+  `supportAddress`; every linked page exists in `website/`) and `settings_screen_test.dart`; new
+  `integration_test/about_test.dart` (hub → about → licences on a device). Decisions: `storeBuildProvider` in
+  `lib/app/store_build.dart`, wired by `appOverrides` (the about page needs to know the build, nothing else did); links
+  open outside the app through `url_launcher` (already a dependency; opening a page sends nothing) behind
+  `openExternalProvider` for tests; the app version is not shown (no package-info dependency). `flutter test test/app`
+  162 passed, analyze clean.

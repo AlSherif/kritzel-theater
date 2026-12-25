@@ -1,0 +1,16 @@
+{
+  "formatVersion": 1,
+  "_comment": "The Impressum (§ 5 DDG), the trader details (DSA; UK reg. 6 Electronic Commerce Regulations 2002; Swiss UWG Art. 3(1)(s)). The owner fills every <<…>> placeholder before a store release; scripts/check_release_texts.py fails a release while one is left. phone and vatId may be set to \"\" when there is none (then they aren't shown). supervisoryAuthority: the data protection authority of the German state (Bundesland) of the address, for the privacy policy. ukRepresentative: name and address of a UK representative (Art. 27 UK GDPR) once one is appointed; empty: the policy names none.",
+  "name": "<<OWNER_NAME>>",
+  "street": "<<STREET_AND_NUMBER>>",
+  "postalCode": "<<POSTAL_CODE>>",
+  "city": "<<CITY>>",
+  "country": "DE",
+  "email": "hello@kritzeltheater.app",
+  "phone": "<<PHONE_OR_EMPTY>>",
+  "vatId": "<<VAT_ID_OR_EMPTY>>",
+  "supervisoryAuthority": "<<DATA_PROTECTION_AUTHORITY_OF_THE_OWNERS_STATE>>",
+  "ukRepresentative": "",
+  "website": "https://kritzeltheater.app",
+  "source": "https://github.com/AlSherif/kritzel-theater"
+}

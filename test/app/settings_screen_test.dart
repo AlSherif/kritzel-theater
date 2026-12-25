@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/app/about_screen.dart';
 import 'package:kritzel_theater/app/app_language.dart';
 import 'package:kritzel_theater/app/settings_screen.dart';
 import 'package:kritzel_theater/app/sound_and_speech_screen.dart';
@@ -181,10 +182,19 @@ void main() {
       });
     }
 
-    testWidgets('the licences entry opens the licence page', (tester) async {
+    testWidgets(
+        'About and legal comes last and opens the about page with the licences',
+        (tester) async {
       SharedPreferences.setMockInitialValues({});
       await tester.pumpWidget(app(const []));
       await tester.pumpAndSettle();
+      double top(String key) => tester.getTopLeft(find.byKey(ValueKey(key))).dy;
+      await tester.ensureVisible(find.byKey(const ValueKey('settingsAbout')));
+      expect(top('settingsAiWishes'), lessThan(top('settingsAbout')));
+      expect(find.byKey(const ValueKey('settingsLicences')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('settingsAbout')));
+      await tester.pumpAndSettle();
+      expect(find.byType(AboutScreen), findsOneWidget);
       await tester
           .ensureVisible(find.byKey(const ValueKey('settingsLicences')));
       await tester.tap(find.byKey(const ValueKey('settingsLicences')));
