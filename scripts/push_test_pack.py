@@ -23,9 +23,10 @@ an older pack:
 - Android fallback, --run-as (debug and profile builds only): /data/local/tmp, then `run-as` into app_flutter/test_pack.
 - iOS simulator: the app's data container (`xcrun simctl get_app_container`), Documents/test_pack.
 - iOS device: `xcrun devicectl device copy to` into the app data container's Documents/test_pack; works for apps
-  installed with development signing (`flutter run` / `flutter install`, any mode). If a device refuses it for a
-  profile or release build: push once while a debug developer build is installed, then install the other build over
-  it (an update keeps the data container).
+  installed with development signing (`flutter run` / `scripts/dev_build.py ios`, any mode). If a device refuses it
+  for a profile or release build: push once while a debug developer build is installed, then install the other build
+  over it with `scripts/dev_build.py ios` (an update keeps the data container; never `flutter install`, which
+  uninstalls first).
 The app must be a developer build: python3 scripts/dev_build.py (it builds with --dart-define=KRITZEL_DEV=true).
 Then in the app: Settings → Developer → Load test stories. Python 3, standard library only.
 """
