@@ -197,14 +197,51 @@ export class D1Store implements Store {
     return result.meta.changes === 1;
   }
 
-  async saveKeyRestored(installHash: string, version: number, keyHash: string, day: string): Promise<boolean> {
+  async saveKeyRestored(
+    installHash: string,
+    version: number,
+    keyHash: string,
+    day: string,
+    rotation: { rotatedMonth: string; rotations: number } | null,
+    refillDay: string | null,
+  ): Promise<boolean> {
+    // held_usd NULL with a held_until_day on an install with a key is its refill day (refillDayOf).
     const result = await this.db
       .prepare(
-        `UPDATE installs SET openrouter_key_hash = ?, held_usd = NULL, held_until_day = NULL, usage_mark = 0,
-           usage_mark_day = ?, version = version + 1
-           WHERE install_hash = ? AND version = ?`,
+        `UPDATE installs SET openrouter_key_hash = ?1, held_usd = NULL, held_until_day = ?2, usage_mark = 0,
+           usage_mark_day = ?3, rotated_month = CASE WHEN ?4 = 1 THEN ?5 ELSE rotated_month END,
+           rotations = CASE WHEN ?4 = 1 THEN ?6 ELSE rotations END, version = version + 1
+           WHERE install_hash = ?7 AND version = ?8`,
       )
-      .bind(keyHash, day, installHash, version)
+      .bind(
+        keyHash,
+        refillDay,
+        day,
+        rotation === null ? 0 : 1,
+        rotation?.rotatedMonth ?? null,
+        rotation?.rotations ?? 0,
+        installHash,
+        version,
+      )
+      .run();
+    return result.meta.changes === 1;
+  }
+
+  async pendingRefills(today: string, limit: number): Promise<Install[]> {
+    const { results } = await this.db
+      .prepare(
+        `SELECT * FROM installs WHERE openrouter_key_hash IS NOT NULL AND held_usd IS NULL AND held_until_day < ?
+           ORDER BY held_until_day LIMIT ?`,
+      )
+      .bind(today, limit)
+      .all<InstallRow>();
+    return results.map(toInstall);
+  }
+
+  async saveRefilled(installHash: string, version: number): Promise<boolean> {
+    const result = await this.db
+      .prepare('UPDATE installs SET held_until_day = NULL, version = version + 1 WHERE install_hash = ? AND version = ?')
+      .bind(installHash, version)
       .run();
     return result.meta.changes === 1;
   }
@@ -265,7 +302,7 @@ export class D1Store implements Store {
     return (await this.db.prepare('SELECT 1 AS found FROM ledger WHERE transaction_id = ?').bind(idHash).first()) !== null;
   }
 
-  async savePeriod({ installHash, version, ledger, subscription, allowanceKind, held }: PeriodEntry): Promise<boolean> {
+  async savePeriod({ installHash, version, ledger, subscription, allowanceKind, held, releaseHeldOf }: PeriodEntry): Promise<boolean> {
     // One transaction. The ledger row is written only while the install is at `version`; the subscription and the
     // install change only if that row is the one just written (the install's version is still the old one).
     const fresh = 'EXISTS (SELECT 1 FROM installs WHERE install_hash = ?1 AND version = ?2)';
@@ -306,6 +343,15 @@ export class D1Store implements Store {
              WHERE install_hash = ?1 AND version = ?2 AND EXISTS (SELECT 1 FROM ledger WHERE transaction_id = ?7 AND install_hash = ?1)`,
         )
         .bind(installHash, version, allowanceKind, held === undefined ? 0 : 1, held?.heldUsd ?? null, held?.heldUntilDay ?? null, ledger.idHash),
+      // The install the period moved away from forgets what it held, in the same transaction (once the ledger row is
+      // this entry's: the statement before already bumped this install's version, so only the ledger is checked).
+      this.db
+        .prepare(
+          `UPDATE installs SET held_usd = NULL, held_until_day = NULL, version = version + 1
+             WHERE install_hash = ?1 AND held_usd IS NOT NULL
+               AND EXISTS (SELECT 1 FROM ledger WHERE transaction_id = ?2 AND install_hash = ?3)`,
+        )
+        .bind(releaseHeldOf ?? '', ledger.idHash, installHash),
     ]);
     return row!.meta.changes === 1;
   }

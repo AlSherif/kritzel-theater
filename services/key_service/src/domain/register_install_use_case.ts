@@ -8,12 +8,14 @@ import type { AppAttestVerifier, Clock, KeyProvisioner, PlayIntegrityVerifier, S
 import { currentAllowance } from './install_allowance.ts';
 import {
   afterRotation,
+  canReconnect,
   canRotate,
   dayOf,
   inviteAllowance,
   inviteState,
   keyName,
   monthOf,
+  refillDayOf,
   registrationPath,
   restoredLimitUsd,
   rotatedLimitUsd,
@@ -78,9 +80,10 @@ async function rotate(ports: RegisterPorts, install: Install, presentedSecret: s
   const month = monthOf(now);
   const day = dayOf(now);
   const oldKey = install.openRouterKeyHash;
-  // A key-less install (after a disconnect or the clean-up) gets a key again with what it held: no rotation, so the
-  // rotation cap doesn't apply, and nothing is refilled.
+  // A key-less install (after a disconnect or the clean-up) gets a key again with what it held: nothing is refilled,
+  // so it may do so a few times more a month than a rotation (canReconnect); each counts on the same counter.
   if (oldKey !== null && !canRotate(install, month, limits)) return { ok: false, error: 'rotation_cap' };
+  if (oldKey === null && !canReconnect(install, month, limits)) return { ok: false, error: 'rotation_cap' };
   const allowance = await currentAllowance(store, install, limits, day);
   let limitUsd = allowance.limitUsd;
   if (oldKey === null) {
@@ -110,7 +113,14 @@ async function rotate(ports: RegisterPorts, install: Install, presentedSecret: s
   try {
     saved =
       oldKey === null
-        ? await store.saveKeyRestored(install.installHash, install.version, created.hash, day)
+        ? await store.saveKeyRestored(
+            install.installHash,
+            install.version,
+            created.hash,
+            day,
+            afterRotation(install, month),
+            refillDayOf(allowance, install, day),
+          )
         : await store.saveRotation(install.installHash, install.version, created.hash, afterRotation(install, month), day);
   } catch (error) {
     await undo();

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // The real Worker (src/index.ts) as wrangler.toml configures it, without any secret: it answers health and fails
 // closed everywhere else.
-import { exports } from 'cloudflare:workers';
+import { env, exports } from 'cloudflare:workers';
+import { depsFromEnv } from '../src/index.ts';
 import { describe, expect, it } from 'vitest';
 
 describe('the Worker without secrets', () => {
@@ -30,5 +31,15 @@ describe('wrangler.toml for the beta', () => {
     expect(wrangler).toMatch(/^STARTER_ENABLED = "false"$/m);
     expect(wrangler).toMatch(/^PURCHASES_MODE = "off"$/m);
     expect(wrangler).toMatch(/^UNUSED_KEY_DAYS = "60"$/m);
+  });
+});
+
+describe('the starter switch in the configuration', () => {
+  it('keeps the starter\'s amount while new starters are off, so earlier starter installs keep their rest', () => {
+    const base = { ...(env as unknown as Record<string, unknown>), INSTALL_PEPPER: 'p'.repeat(40), OPENROUTER_MANAGEMENT_KEY: 'k', GUARDRAIL_ID: 'g' };
+    const off = depsFromEnv({ ...base, STARTER_ENABLED: 'false', STARTER_USD: '0.05' } as never);
+    expect(off.limits).toMatchObject({ starterEnabled: false, starterUsd: 0.05 });
+    const on = depsFromEnv({ ...base, STARTER_ENABLED: 'true', STARTER_USD: '0.05' } as never);
+    expect(on.limits).toMatchObject({ starterEnabled: true, starterUsd: 0.05 });
   });
 });

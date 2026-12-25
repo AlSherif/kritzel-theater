@@ -123,6 +123,8 @@ export interface PeriodEntry {
   allowanceKind: AllowanceKind;
   /** The held allowance of a key-less install; undefined keeps it as it is. */
   held?: { heldUsd: number | null; heldUntilDay: string | null };
+  /** Another install whose held allowance this entry moves away (a restore on a new device): forgotten there. */
+  releaseHeldOf?: string;
 }
 
 export interface NewInstall {
@@ -163,7 +165,18 @@ export interface Store {
    * Gives a key-less install a key again (a reconnect), clearing what was held and starting the usage mark on `day`,
    * only if the install is still at `version`.
    */
-  saveKeyRestored(installHash: string, version: number, keyHash: string, day: string): Promise<boolean>;
+  saveKeyRestored(
+    installHash: string,
+    version: number,
+    keyHash: string,
+    day: string,
+    rotation: { rotatedMonth: string; rotations: number } | null,
+    refillDay: string | null,
+  ): Promise<boolean>;
+  /** Installs with a key whose refill day (see `refillDayOf`) is before `today`, at most `limit`. */
+  pendingRefills(today: string, limit: number): Promise<Install[]>;
+  /** Forgets the install's refill day if it is still at `version`. */
+  saveRefilled(installHash: string, version: number): Promise<boolean>;
   /** Forgets the install's key and keeps what was left of the allowance, only if the install is still at `version`. */
   saveKeyDeleted(installHash: string, version: number, held: { heldUsd: number | null; heldUntilDay: string | null }): Promise<boolean>;
   /**

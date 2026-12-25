@@ -5,7 +5,7 @@
 // off for the invite-only beta.
 import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
-import { cleanUpUnusedKeys } from '../src/domain/release_key_use_case.ts';
+import { cleanUpUnusedKeys, refillHeldKeys } from '../src/domain/release_key_use_case.ts';
 import type { StoreTransaction } from '../src/ports.ts';
 import { addInvite, harness, post } from './support/fakes.ts';
 import type { Harness } from './support/fakes.ts';
@@ -51,17 +51,50 @@ describe('DELETE /v1/installs/{installId}/key', () => {
     expect(h.openRouter.keys.size).toBe(0);
     expect(await installRow()).toMatchObject({ openrouter_key_hash: null, held_usd: 0.6, held_until_day: '2027-01-31' });
 
-    // Reconnect in the same month: a key with what was held; no rotation counted.
+    // Reconnect in the same month: a key with what was held, refilled after the month (its refill day); the reconnect
+    // counts on the rotation counter.
     const again = await post(h.app, '/v1/installs', { installId: id, platform: 'android', attestation: { kind: 'none' } }, secret);
     expect(again.status).toBe(201);
     expect(h.openRouter.keys.get('hash2')).toMatchObject({ limit: 0.6, limit_reset: 'monthly' });
-    expect(await installRow()).toMatchObject({ openrouter_key_hash: 'hash2', held_usd: null, held_until_day: null, usage_mark: 0 });
-    expect(await env.DB.prepare('SELECT rotations FROM installs').first()).toEqual({ rotations: 0 });
+    expect(await installRow()).toMatchObject({ openrouter_key_hash: 'hash2', held_usd: null, held_until_day: '2027-01-31', usage_mark: 0 });
+    expect(await env.DB.prepare('SELECT rotations FROM installs').first()).toEqual({ rotations: 1 });
     // A second disconnect and reconnect in the same month: still only what is left, never refilled.
     h.openRouter.keys.get('hash2')!.usage = 0.1;
     await disconnect(h, id, secret);
     await post(h.app, '/v1/installs', { installId: id, platform: 'android', attestation: { kind: 'none' } }, secret);
     expect(h.openRouter.keys.get('hash3')).toMatchObject({ limit: 0.5 });
+  });
+
+  it('gives a reconnected monthly key its full limit back once the held month is over (the daily job)', async () => {
+    const h = harness();
+    await addInvite('DEL-0010', { allowanceUsd: 1 });
+    const id = '7b1b7c1e-8a4d-4f2b-9c6e-1d2a3b4c0010';
+    const secret = await register(h, id, 'DEL-0010');
+    h.openRouter.keys.get('hash1')!.usage = 0.9;
+    await disconnect(h, id, secret);
+    await post(h.app, '/v1/installs', { installId: id, platform: 'android', attestation: { kind: 'none' } }, secret);
+    expect(h.openRouter.keys.get('hash2')).toMatchObject({ limit: 0.1 });
+    // Still January: nothing to refill.
+    expect(await refillHeldKeys(h.deps, 20)).toEqual({ refilled: 0, failed: 0 });
+    h.clock.current = new Date('2027-02-01T03:17:00Z');
+    expect(await refillHeldKeys(h.deps, 20)).toEqual({ refilled: 1, failed: 0 });
+    expect(h.openRouter.keys.get('hash2')).toMatchObject({ limit: 1, limit_reset: 'monthly' });
+    expect(await installRow()).toMatchObject({ openrouter_key_hash: 'hash2', held_until_day: null });
+    expect(await refillHeldKeys(h.deps, 20)).toEqual({ refilled: 0, failed: 0 });
+  });
+
+  it('caps reconnects a month, so a Disconnect loop can\'t use up the daily cap of new keys', async () => {
+    const h = harness();
+    await addInvite('DEL-0011', { allowanceUsd: 1 });
+    const id = '7b1b7c1e-8a4d-4f2b-9c6e-1d2a3b4c0011';
+    const secret = await register(h, id, 'DEL-0011');
+    const statuses: number[] = [];
+    for (let i = 0; i < 6; i++) {
+      await disconnect(h, id, secret);
+      statuses.push((await post(h.app, '/v1/installs', { installId: id, platform: 'android', attestation: { kind: 'none' } }, secret)).status);
+    }
+    // One rotation a month plus three reconnects.
+    expect(statuses).toEqual([201, 201, 201, 201, 429, 429]);
   });
 
   it('gives a monthly invite its full allowance after the held month', async () => {

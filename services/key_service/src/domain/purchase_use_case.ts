@@ -27,7 +27,7 @@ import {
 } from './allowance.ts';
 import type { EndKind, PeriodKind, PurchaseConfig } from './allowance.ts';
 import { currentAllowance } from './install_allowance.ts';
-import { dayOf } from './rules.ts';
+import { bestInviteAllowance, dayOf } from './rules.ts';
 import type { Allowance, Install, Limits } from './rules.ts';
 
 export interface PurchasePorts {
@@ -159,7 +159,10 @@ async function startPeriod(
 
 /**
  * A restore on another install: the old install's key keeps only what it used, the new one gets what was left of the
- * period on top of its own usage. Recorded once per period and install.
+ * period on top of its own usage. Recorded once per period and install. The old key is read first and capped only
+ * after the move is saved, so a retry after a lost write reads the same rest again; the old install's held amount is
+ * forgotten in the same transaction. If capping the old key fails after the save, it keeps at most that one period's
+ * rest (no reset), the price of never losing the family's allowance.
  */
 async function movePeriod(
   ports: PurchasePorts,
@@ -172,11 +175,12 @@ async function movePeriod(
   const moveHash = await secrets.hash('store', `${existing.store}:transfer:${transaction.periodId}:${install.installHash}`);
   let remaining = existing.allowanceUsd;
   const old = await store.findInstall(existing.installHash);
+  let oldKey: { hash: string; usageUsd: number } | null = null;
   if (old !== null && old.openRouterKeyHash !== null) {
-    const oldKey = await provisioner.limitOf(old.openRouterKeyHash);
-    if (oldKey !== null) {
-      remaining = movedRemainingUsd(oldKey.limitUsd, oldKey.usageUsd);
-      await provisioner.setLimit(old.openRouterKeyHash, { limitUsd: endedLimitUsd(oldKey.usageUsd), reset: 'period' });
+    const limit = await provisioner.limitOf(old.openRouterKeyHash);
+    if (limit !== null) {
+      remaining = movedRemainingUsd(limit.limitUsd, limit.usageUsd);
+      oldKey = { hash: old.openRouterKeyHash, usageUsd: limit.usageUsd };
     }
   } else if (old !== null && old.heldUsd !== null) {
     remaining = old.heldUsd;
@@ -198,8 +202,13 @@ async function movePeriod(
     subscription: { ...existing, installHash: install.installHash, state: 'active', periodEndDay: transaction.periodEndDay },
     allowanceKind: 'subscription',
     ...(held === undefined ? {} : { held }),
+    releaseHeldOf: existing.installHash,
   });
   if (!saved && !(await store.hasLedger(moveHash))) return 'busy';
+  if (oldKey !== null) {
+    const capped = oldKey;
+    await bestEffort(() => provisioner.setLimit(capped.hash, { limitUsd: endedLimitUsd(capped.usageUsd), reset: 'period' }));
+  }
   return subscriptionAllowance(existing.allowanceUsd, transaction.periodEndDay);
 }
 
@@ -211,29 +220,68 @@ async function capKey(ports: PurchasePorts, installHash: string): Promise<void> 
   if (current !== null) await ports.provisioner.setLimit(install.openRouterKeyHash, { limitUsd: endedLimitUsd(current.usageUsd), reset: 'period' });
 }
 
-/** A refund, revoke or expiry: the key is limited to its usage; recorded once per event. */
-async function endPeriod(ports: PurchasePorts, subscription: Subscription, kind: EndKind, eventId: string): Promise<'ok' | 'busy'> {
+/**
+ * A refund, revoke or expiry: the key falls back to the install's monthly invite if it has one (its limit with the
+ * monthly reset), otherwise it is limited to its usage (a one-off or starter allowance was replaced by the
+ * subscription); recorded once per event. A refund or revoke of an earlier period than the running one
+ * (`eventPeriodEndDay` before the subscription's, or `earlier`) is only recorded: the period paid for now runs on.
+ */
+async function endPeriod(
+  ports: PurchasePorts,
+  subscription: Subscription,
+  kind: EndKind,
+  eventId: string,
+  eventPeriodEndDay: string | null,
+  earlier = false,
+): Promise<'ok' | 'busy'> {
   const { store, secrets, provisioner, clock } = ports;
   const idHash = await secrets.hash('store', `${subscription.store}:${kind}:${eventId}`);
   if (await store.hasLedger(idHash)) return 'ok';
   const install = await store.findInstall(subscription.installHash);
   if (install === null) return 'ok';
+  const ledger: LedgerEntry = {
+    idHash,
+    kind,
+    product: subscription.product,
+    periodEndDay: eventPeriodEndDay ?? subscription.periodEndDay,
+    amountUsd: 0,
+    day: dayOf(clock.now()),
+  };
+  const past =
+    earlier || (kind !== 'expire' && eventPeriodEndDay !== null && eventPeriodEndDay < subscription.periodEndDay);
+  if (past) {
+    const saved = await store.savePeriod({ installHash: install.installHash, version: install.version, ledger, subscription, allowanceKind: install.allowanceKind });
+    return saved || (await store.hasLedger(idHash)) ? 'ok' : 'busy';
+  }
+  const invite = bestInviteAllowance(await store.invitesOf(install.installHash));
+  const fallback = invite !== null && invite.resets === 'monthly' ? invite : null;
   let held: { heldUsd: number | null; heldUntilDay: string | null } | undefined;
   const current = install.openRouterKeyHash === null ? null : await provisioner.limitOf(install.openRouterKeyHash);
   if (current === null) {
+    // A key-less install gets the invite's full monthly limit on its reconnect (restoredLimitUsd), or nothing.
     held = { heldUsd: null, heldUntilDay: null };
+  } else if (fallback !== null) {
+    await provisioner.setLimit(install.openRouterKeyHash!, { limitUsd: fallback.limitUsd, reset: 'monthly' });
   } else {
     await provisioner.setLimit(install.openRouterKeyHash!, { limitUsd: endedLimitUsd(current.usageUsd), reset: 'period' });
   }
   const saved = await store.savePeriod({
     installHash: install.installHash,
     version: install.version,
-    ledger: { idHash, kind, product: subscription.product, periodEndDay: subscription.periodEndDay, amountUsd: 0, day: dayOf(clock.now()) },
+    ledger,
     subscription: { ...subscription, state: 'ended' },
-    allowanceKind: 'subscription',
+    allowanceKind: fallback !== null ? 'invite' : 'subscription',
     ...(held === undefined ? {} : { held }),
   });
   return saved || (await store.hasLedger(idHash)) ? 'ok' : 'busy';
+}
+
+async function bestEffort(work: () => Promise<unknown>): Promise<void> {
+  try {
+    await work();
+  } catch {
+    // Left as it is; see the caller.
+  }
 }
 
 export type NotificationResult = 'ok' | 'ignored' | 'invalid' | 'busy';
@@ -285,7 +333,7 @@ async function applyEvent(
   event: Event,
 ): Promise<NotificationResult> {
   if (event.kind === 'none') return 'ignored';
-  if (event.kind === 'end') return endPeriod(ports, subscription, event.as, transaction.periodId);
+  if (event.kind === 'end') return endPeriod(ports, subscription, event.as, transaction.periodId, transaction.periodEndDay);
   const install = await ports.store.findInstall(subscription.installHash);
   if (install === null) return 'ignored';
   return (await startPeriod(ports, install, storeName, transaction, event.as)) === 'busy' ? 'busy' : 'ok';
@@ -315,13 +363,17 @@ export async function applyGoogleNotification(
   if (token === undefined || token === '') return 'ignored';
   const subscription = await ports.store.findSubscription(await ports.secrets.hash('store', `googlePlay:${token}`));
   if (subscription === null) return 'ignored';
-  if (voided !== undefined) return endPeriod(ports, subscription, 'refund', voided.orderId ?? token);
   const verdict = await ports.googlePlay.subscription(token);
   if (!verdict.ok) {
     if (verdict.reason === 'unavailable') throw new Unavailable('googlePlay');
     return 'ignored';
   }
   const transaction = verdict.value;
+  if (voided !== undefined) {
+    // A refunded order of a subscription that still runs (an earlier renewal, refunded without a revoke) leaves the
+    // running period alone; one that ended it ends it here too.
+    return endPeriod(ports, subscription, 'refund', voided.orderId ?? token, null, transaction.active);
+  }
   if (!acceptsEnvironment(ports.purchases.mode, transaction.sandbox)) return 'ignored';
   const type = notification.subscriptionNotification?.notificationType;
   const event: Event =

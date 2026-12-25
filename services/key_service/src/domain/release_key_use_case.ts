@@ -63,7 +63,14 @@ export async function releaseKey(ports: ReleasePorts, install: Install): Promise
   } catch (error) {
     // The key still works: point the install at it again, so it is neither lost nor left without an owner.
     try {
-      await store.saveKeyRestored(install.installHash, install.version + 1, key, install.usageMarkDay);
+      await store.saveKeyRestored(
+        install.installHash,
+        install.version + 1,
+        key,
+        install.usageMarkDay,
+        null,
+        install.heldUsd === null ? install.heldUntilDay : null,
+      );
     } catch {
       // Best effort; the original error is what the caller sees.
     }
@@ -111,6 +118,31 @@ export async function cleanUpUnusedKeys(ports: ReleasePorts, config: CleanUpConf
       }
     } catch {
       // OpenRouter or D1 unreachable: the next run tries again.
+      report.failed++;
+    }
+  }
+  return report;
+}
+
+/**
+ * The daily job's first step: a key reconnected with a held, monthly allowance gets its full monthly limit back once
+ * the month it was held for is over (OpenRouter's monthly reset clears the usage but keeps the smaller limit). At most
+ * `batch` installs a run; a failure is left for the next run.
+ */
+export async function refillHeldKeys(ports: ReleasePorts, batch: number): Promise<{ refilled: number; failed: number }> {
+  const { store, provisioner, clock, limits } = ports;
+  const today = dayOf(clock.now());
+  const report = { refilled: 0, failed: 0 };
+  for (const install of await store.pendingRefills(today, batch)) {
+    try {
+      const allowance = await currentAllowance(store, install, limits, today);
+      // A subscription started meanwhile sets its own limit at each period start.
+      if (allowance.resets === 'monthly' && install.openRouterKeyHash !== null) {
+        await provisioner.setLimit(install.openRouterKeyHash, { limitUsd: allowance.limitUsd, reset: 'monthly' });
+      }
+      if (await store.saveRefilled(install.installHash, install.version)) report.refilled++;
+      else report.failed++;
+    } catch {
       report.failed++;
     }
   }

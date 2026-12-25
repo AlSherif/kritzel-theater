@@ -12,7 +12,7 @@ import { PepperedSecrets } from './adapters/secrets.ts';
 import { createApp } from './app.ts';
 import type { Deps } from './app.ts';
 import type { PurchasesMode } from './domain/allowance.ts';
-import { cleanUpUnusedKeys } from './domain/release_key_use_case.ts';
+import { cleanUpUnusedKeys, refillHeldKeys } from './domain/release_key_use_case.ts';
 import { Unavailable } from './ports.ts';
 
 export interface Env {
@@ -98,8 +98,9 @@ export function depsFromEnv(env: Env): Deps {
     clock,
     limits: {
       starterEnabled,
-      // A key with limit 0 is never made: the starter must be above 0 (read only while it is on).
-      starterUsd: starterEnabled ? number(env.STARTER_USD, 'STARTER_USD', 0.000001) : 0,
+      // A key with limit 0 is never made: the starter must be above 0. Read also while new starters are off, so an
+      // install that got the starter earlier keeps what is left of it on a rotation or a reconnect.
+      starterUsd: number(env.STARTER_USD, 'STARTER_USD', 0.000001),
       maxNewKeysPerDay: number(env.MAX_NEW_KEYS_PER_DAY, 'MAX_NEW_KEYS_PER_DAY'),
       maxRotationsPerMonth: number(env.MAX_ROTATIONS_PER_MONTH, 'MAX_ROTATIONS_PER_MONTH'),
     },
@@ -127,6 +128,11 @@ export default {
     } catch {
       return; // not configured: nothing to clean up
     }
-    ctx.waitUntil(cleanUpUnusedKeys(deps, config).then(() => undefined));
+    ctx.waitUntil(
+      refillHeldKeys(deps, config.batch)
+        .catch(() => undefined)
+        .then(() => cleanUpUnusedKeys(deps, config))
+        .then(() => undefined),
+    );
   },
 } satisfies ExportedHandler<Env>;

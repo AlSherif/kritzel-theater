@@ -186,6 +186,52 @@ describe('POST /v1/purchases', () => {
     expect(keyOf(h).limit).toBe(0.79);
   });
 
+  it('moves a disconnected install\'s held rest once: the old install forgets it', async () => {
+    const h = harness();
+    const first = '6a1b7c1e-8a4d-4f2b-9c6e-1d2a3b4c0012';
+    const second = '6a1b7c1e-8a4d-4f2b-9c6e-1d2a3b4c0013';
+    const firstSecret = await install(h, first, 0);
+    h.appStore.transactions.set('jws-first', transaction());
+    await buy(h, first, firstSecret);
+    keyOf(h).usage = 0.38; // 0.70 left
+    await h.app.request(`/v1/installs/${first}/key`, { method: 'DELETE', headers: { Authorization: `Bearer ${firstSecret}` } });
+    const firstHash = await h.secrets.hash('install', first);
+    expect(await env.DB.prepare('SELECT held_usd FROM installs WHERE install_hash = ?').bind(firstHash).first()).toEqual({ held_usd: 0.7 });
+    const secondSecret = await install(h, second, 0);
+    expect((await buy(h, second, secondSecret)).status).toBe(200);
+    expect(keyOf(h).limit).toBe(0.7);
+    expect(await env.DB.prepare('SELECT held_usd, held_until_day FROM installs WHERE install_hash = ?').bind(firstHash).first()).toEqual({
+      held_usd: null,
+      held_until_day: null,
+    });
+  });
+
+  it('moves the same rest again when the first move\'s write was lost (the old key is capped only after the save)', async () => {
+    const h = harness();
+    const first = '6a1b7c1e-8a4d-4f2b-9c6e-1d2a3b4c0014';
+    const second = '6a1b7c1e-8a4d-4f2b-9c6e-1d2a3b4c0015';
+    const firstSecret = await install(h, first, 0);
+    h.appStore.transactions.set('jws-first', transaction());
+    await buy(h, first, firstSecret);
+    const firstKey = keyOf(h);
+    firstKey.usage = 0.3; // 0.78 left
+    const secondSecret = await install(h, second, 0);
+    const savePeriod = h.deps.store.savePeriod.bind(h.deps.store);
+    let lose = true;
+    h.deps.store.savePeriod = async (entry) => {
+      if (lose) {
+        lose = false;
+        return false; // a concurrent change of the install won
+      }
+      return savePeriod(entry);
+    };
+    expect((await buy(h, second, secondSecret)).status).toBe(409);
+    expect(firstKey.limit).toBe(1.08);
+    expect((await buy(h, second, secondSecret)).status).toBe(200);
+    expect(keyOf(h).limit).toBe(0.78);
+    expect(firstKey.limit).toBe(0.3);
+  });
+
   it('answers 404 on every purchase route while purchases are off', async () => {
     const h = harness({}, { mode: 'off' });
     const id = '6a1b7c1e-8a4d-4f2b-9c6e-1d2a3b4c0011';
@@ -244,6 +290,37 @@ describe('POST /v1/notifications/apple', () => {
       expect(await env.DB.prepare('SELECT state FROM subscriptions').first()).toEqual({ state: 'ended' });
     });
   }
+
+  it('only records a refund of an earlier period; the running one stays', async () => {
+    const h = harness();
+    await subscribed(h, '6a1b7c1e-8a4d-4f2b-9c6e-1d2a3b4c0106');
+    keyOf(h).usage = 0.25;
+    h.appStore.notifications.set('old-refund', {
+      type: 'REFUND',
+      subtype: null,
+      sandbox: false,
+      transaction: transaction({ periodId: '2000000000000001', periodEndDay: '2027-01-15', active: false, revoked: true }),
+    });
+    expect((await appleNotice(h, 'old-refund')).status).toBe(200);
+    expect(keyOf(h).limit).toBe(1.08);
+    expect(await env.DB.prepare('SELECT state FROM subscriptions').first()).toEqual({ state: 'active' });
+    expect((await ledger()).map((r) => r.kind)).toEqual(['purchase', 'refund']);
+  });
+
+  it('falls back to the install\'s monthly invite when the subscription ends', async () => {
+    const h = harness();
+    const id = '6a1b7c1e-8a4d-4f2b-9c6e-1d2a3b4c0107';
+    await addInvite('SUB-MONTHLY', { allowanceUsd: 1 });
+    const response = await post(h.app, '/v1/installs', { installId: id, platform: 'ios', attestation: { kind: 'none' }, inviteCode: 'SUB-MONTHLY' });
+    const { installSecret } = (await response.json()) as { installSecret: string };
+    h.appStore.transactions.set('jws-first', transaction());
+    expect((await buy(h, id, installSecret)).status).toBe(200);
+    keyOf(h).usage = 0.3;
+    h.appStore.notifications.set('end', { type: 'EXPIRED', subtype: null, sandbox: false, transaction: transaction({ active: false }) });
+    expect((await appleNotice(h, 'end')).status).toBe(200);
+    expect(keyOf(h)).toMatchObject({ limit: 1, limit_reset: 'monthly' });
+    expect(await env.DB.prepare('SELECT allowance_kind FROM installs').first()).toEqual({ allowance_kind: 'invite' });
+  });
 
   it('answers 400 for a forged payload and changes nothing', async () => {
     const h = harness();
@@ -326,10 +403,22 @@ describe('POST /v1/notifications/google', () => {
       const h = harness();
       await subscribed(h, `6a1b7c1e-8a4d-4f2b-9c6e-1d2a3b4c030${index}`);
       keyOf(h).usage = 0.5;
+      h.googlePlay.subscriptions.set('tok', transaction({ storeRef: 'tok', periodId: 'GPA.1-0', active: false, revoked: kind !== 'expire' }));
       expect((await push(h, { packageName: ANDROID_PACKAGE, ...notification })).status).toBe(200);
       expect(keyOf(h).limit).toBe(0.5);
       expect((await ledger()).map((r) => r.kind)).toEqual(['purchase', kind]);
     }
+  });
+
+  it('leaves the running period alone when an earlier order is refunded and the subscription runs on', async () => {
+    const h = harness();
+    await subscribed(h, '6a1b7c1e-8a4d-4f2b-9c6e-1d2a3b4c0310');
+    keyOf(h).usage = 0.5;
+    const response = await push(h, { packageName: ANDROID_PACKAGE, voidedPurchaseNotification: { purchaseToken: 'tok', orderId: 'GPA.1-0..0', productType: 1 } });
+    expect(response.status).toBe(200);
+    expect(keyOf(h).limit).toBe(1.08);
+    expect((await ledger()).map((r) => r.kind)).toEqual(['purchase', 'refund']);
+    expect(await env.DB.prepare('SELECT state FROM subscriptions').first()).toEqual({ state: 'active' });
   });
 
   it('acknowledges a test notification and another package', async () => {

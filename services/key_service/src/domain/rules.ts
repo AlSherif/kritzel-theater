@@ -161,6 +161,29 @@ export function canRotate(install: Pick<Install, 'rotatedMonth' | 'rotations'>, 
   return used < limits.maxRotationsPerMonth;
 }
 
+/**
+ * How many reconnects (a key again after a Disconnect or the clean-up) an install may make in a month beyond its
+ * rotations: a reconnect refills nothing, but each one makes a key and takes a slot of the daily cap, so a loop of
+ * Disconnect and reconnect can't use up the cap for everyone.
+ */
+export const RECONNECTS_PER_MONTH = 3;
+
+/** Whether an install without a key may get one again in `month` (it shares the rotation counter). */
+export function canReconnect(install: Pick<Install, 'rotatedMonth' | 'rotations'>, month: string, limits: Limits): boolean {
+  const used = install.rotatedMonth === month ? install.rotations : 0;
+  return used < limits.maxRotationsPerMonth + RECONNECTS_PER_MONTH;
+}
+
+/**
+ * The day after which a reconnected key with a monthly allowance gets its full limit back: a reconnect hands out only
+ * what was held until the month's end, and OpenRouter's monthly reset clears the usage but keeps that smaller limit,
+ * so the daily job raises it then (`refillHeldKeys`). Null when nothing was held or the allowance doesn't reset monthly.
+ */
+export function refillDayOf(allowance: Allowance, held: Pick<Install, 'heldUsd' | 'heldUntilDay'>, today: string): string | null {
+  if (allowance.resets !== 'monthly' || held.heldUsd === null || held.heldUntilDay === null) return null;
+  return today <= held.heldUntilDay ? held.heldUntilDay : null;
+}
+
 /** The install's rotation counter after one more rotation in `month`. */
 export function afterRotation(install: Pick<Install, 'rotatedMonth' | 'rotations'>, month: string): {
   rotatedMonth: string;
