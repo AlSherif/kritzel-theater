@@ -166,3 +166,18 @@ This revision: the F-Droid texts' plan is plan 8; the numbering. No change of sc
   (store build of the platform plus `storeOverrides()`); `lib/main_fdroid.dart` joins `compositionRoots` in
   `architecture-rules.json`. `flutter build apk --debug --flavor play` built `app-play-debug.apk` locally;
   `flutter test test/app/` passed (148).
+- T2 done: `fdroid/play_only_packages.txt` (empty), `fdroid/README.md`, `scripts/fdroid_prepare.py` (prepare a tree,
+  `--check`, `--self-test`), `scripts/check_fdroid_apk.py` (the dex check, `--self-test`), the guard
+  `test/architecture/fdroid_closure_test.dart`, both self-tests in `ci.yml`'s `checks`. Decisions: the dex check is
+  a small standard-library Python reader of the APK's `classes*.dex` class definitions instead of `apkanalyzer` or
+  `dexdump` (runs and self-tests anywhere, no SDK path guessing; it agreed with `dexdump` on the Play APK: 14,877
+  classes) and counts only defined classes (Flutter's embedding refers to Play Core classes for deferred components
+  without carrying them); the prepare script refuses a git checkout (a tree with `.git`) without `--in-place`
+  rather than only "this checkout" (a copy carries the script too; CI and F-Droid's build server pass
+  `--in-place` in their disposable checkouts); after preparing, `--check` also fails when `pubspec.lock` still holds
+  a listed package (pulled in by another one); the channel home guard is unchanged: it checks only the Dart side,
+  which stays in a module's `data/` for flavour code too (the native side's home in `src/play/` is documented in
+  architecture §8). Local: `fdroid_prepare.py` on a copy of the worktree (nothing to remove, check ok, 555 files
+  reached), but building in that copy failed on the copied OpenCV CMake cache (absolute paths), so the F-Droid APK
+  was built in the worktree (`flutter build apk --debug --flavor fdroid -t lib/main_fdroid.dart`, identical tree
+  while the list is empty): 14,877 classes, none forbidden; CI's `android-build (fdroid)` covers the prepared tree.

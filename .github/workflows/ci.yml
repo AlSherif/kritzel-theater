@@ -80,6 +80,11 @@ jobs:
         run: bash .github/scripts/test_run_integration_tests.sh
       - name: Cache pruning self-test
         run: python3 .github/scripts/prune_caches.py --self-test
+      # The F-Droid build's tools (plan build-flavours, fdroid/README.md): preparing a tree, and the APK's class check.
+      - name: F-Droid tools self-test
+        run: |
+          python3 scripts/fdroid_prepare.py --self-test
+          python3 scripts/check_fdroid_apk.py --self-test
       - name: Architecture boundaries self-test
         run: python3 scripts/check_boundaries.py --self-test
       - name: Architecture boundaries
