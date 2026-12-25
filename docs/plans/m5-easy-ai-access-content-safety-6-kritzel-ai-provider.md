@@ -222,3 +222,45 @@ This revision: decision 11 and the Play Integrity licence exception marked as de
   generator merges the spec's `oneOf` attestation into one class with every field required, so the adapter (T2) sends
   each variant's own generated model through a thin subclass (the service's zod objects would strip extra keys
   anyway, but no empty fields are sent). Running the script twice gives no diff.
+- T2 done (`e68adbee`): the part `kritzel_ai` (→ `gateway`, `safety`) with `InstallId`, the ports, the use case
+  `KritzelAiRegistration`, `AllowanceView`, `GeneratedKeyService`, `SecureKritzelAiVault`, `KritzelAiConfig`,
+  `PlatformAttestation`, `KritzelAiAccess`, the invite dialog and the settings section; the definition `kritzel-ai`
+  and `assets/ai_access/kritzel_ai.json`; the way card, the managed consent, the allowance message. Decisions (one line
+  each):
+  - **Store entry:** the part is reached only through `lib/features/ai_access/ai_access_store.dart`, which only
+    `lib/app/store_wiring.dart` may import (new optional `storeEntry`/`storeWiring`/`storeParts` in the checker, with
+    self-tests; the F-Droid closure guard also fails on any `<module>_store.dart` or `ai_access/kritzel_ai/` file):
+    the plan's "wired only in store builds" needs a rule the checker can enforce, and no new module or module
+    dependency was added.
+  - **`ManagedAiAccess` port in `gateway`** (null in the F-Droid build): the gateway and the settings must start the
+    set-up and show its section without importing the store-only part.
+  - **Install id is a UUID v4** from `Random.secure` (the plan said 128 bits hex): the service's spec requires
+    `format: uuid`.
+  - **Consent per provider:** the own account keeps the legacy keys `ai_access.consent.*`, other providers get
+    `ai_access.consent.<id>.version|givenAt` with their own version (Kritzel AI 1): no migration of stored consents.
+  - **"AI available" (`aiAccountConnectedProvider`) is true while the way is Kritzel AI**, set up or not: screens that
+    offer the AI only with an account must reach the first-use flow.
+  - **Allowance rounding:** to tens for every count of 10 and more ("about 150"), "fewer than 10" below; the plan named
+    tens below 100 only, but "about 153 stories" reads falsely exact (decision 2's intent).
+  - **`monthly` stored in secure storage** with the key: the settings' text ("this month") needs it offline.
+  - **A rotation sends attestation `none`** (the service ignores it with the install secret), so no attestation is
+    asked twice.
+  - **Disconnect is local only:** the service has no delete route (`TASKS.md` follow-up).
+  - **`inviteCode` absent, not null:** the generated `RegisterRequest` writes `"inviteCode": null`, which zod's
+    `.optional()` rejects (400); the adapter drops null keys.
+  - **Lenient reading (ADR-0026):** an unknown allowance kind or error code is kept as a string; the generated closed
+    enums are read through a fallback.
+  - **Consumer call sites outside the plan's paths** (`drawings/ai_scan`, `figure_parts`, `figure_assessment`,
+    `stories/stage_sets`, `stories/maker` presentation) pass `allowance: aiUsesAllowance(context)` to their failure
+    message: the acceptance criterion "a used-up allowance says so" can't be met inside `ai_access` alone.
+  - Checks: `flutter test test/features/ai_access test/architecture` 461 passed; boundaries 0 violations, self-test
+    passed; analyze clean.
+- T3 done (`7b35215a`): `ios/Runner/AiAccessAppAttestChannel.swift` (isSupported, generateKey, attestKey,
+  generateAssertion), `Runner.entitlements` (`appattest-environment` development) in the three Runner configurations;
+  `android/app/src/play/…/AiAccessPlayIntegrityChannel.kt` and `FlavourChannels.kt` (an empty one in `src/fdroid/`),
+  `MainActivity` registers it; `playImplementation("com.google.android.play:integrity:1.7.0")` (the current release).
+  Decisions: a `FlavourChannels` object per flavour so `src/main` never names a Play class; the clientDataHash is the
+  SHA-256 of the challenge's UTF-8 bytes, computed in Dart (`crypto`). Checks: `flutter build apk --debug --flavor
+  play` and `--flavor fdroid -t lib/main_fdroid.dart` built; `check_fdroid_apk.py` on the fdroid APK: 14,878 classes,
+  no Google proprietary class (the play APK has them, as allowed); channel home guard passed;
+  `platform_attestation_test.dart` 4 passed. The iOS simulator build follows with T5's local runs.
