@@ -2003,6 +2003,52 @@ and, on stories that are not softened for grown-ups, "this must also apply for t
   no sexual content, no slurs, mild words only). The young children's preamble is unchanged. (Follows "Not every story
   is soft" in "Story modifiers" above.)
 
+### Lights round (owner, 2026-12-25): **DECIDED; quick wins planned, "Lights & stage" after M5**
+The lights round (2026-12-25, research and concept, no repository change, 0 USD) looked at the lights, the colours, the
+stage's frame and the figures' sizes on today's stage and proposed a lighting model: one rig per scene (a sky and a
+ground ambient colour, a key light with a side, an edge glow), ten times of day as palettes, weather as changes to the
+rig, light sources by colour temperature, no light-source figure added by the stage, a black frame with the picture as
+the stage opening, and a rule that balances figure sizes. Its seven questions and the owner's answers (verbatim):
+
+- **Overall:** "Overall very good, very impressive. all proposed visuals are great. Incase it's not planned: a
+  transition(day<->night) should not only cover colours but also the direction: sun moving from left side morning to
+  overhead center at noon to right side evening with moving shadows etc."
+- **Q1, remove the crayon hatching from light and darkness?** "absolutely. even for for other things: I am not sure if
+  we want that crayon look at all. some beatifully rendered glittering rain and snow might be nicer, spark definetely
+  no crayon. Clouds is the only thing where it may be okay, but they should definetyl look better too, or maybe we
+  don'T even need to show clouds if none were drawn. We use indirect effect as before and the sky are just darkens and
+  spawns the rain, etc. if clouds are drawn they should be found by the scan and be darkened during storm and moved
+  maybe. please look for nice effects for rain, snow, sparks. for lightning the flashing is goods, but for super
+  special effects or scary strong storms some forked lightning would be great, maybe you can reconstruct that effect
+  with the engine, again look at images and videos for inspiration."
+- **Q2, stars at night?** "if there are stars, they should be used, if not we can skip them. if stars were added as
+  figures they should be used. if stars were added as prop, they may be used during night. and if the story asks for it
+  we can always add stars but maybe we just go for tiny emanating point lights or whatever fits, without a sprite or
+  figure:"
+- **Q3, ten times of day in place of six?** "perfect"
+- **Q4, visible beams only on request?** "ok"
+- **Q5, tall pictures leave wide black bars: keep, or zoom?** "agreed, plan zoom for later"
+- **Q6, balancing when a stage set is made and through a "Balance" button, never during a show?** "yep"
+- **Q7, how dark may night get (about a quarter of full brightness, never black)?** "okay. but maybe add an extra
+  setting for "pitch black" where only the outlines are visible faintly? only if the story asks for something like
+  that"
+- **What happens when:** "Quick wins now -> ok"; ""Lights & stage" plan after M5 -> ok".
+
+What follows from it:
+- **Quick wins now** (plan [lights-quick-wins](docs/plans/m5-single-lights-quick-wins.md), the round's items 1 to 3):
+  the time's light cone and the crayon hatch of light and darkness go; the stage adds no sun, moon or stars; the area
+  outside the picture's rectangle is black and the stage is clipped to the picture, in the show, the editor and the
+  previews. The black bars beside a tall picture stay; the zoom is planned later (Q5).
+- **"Lights & stage", planned separately after M5:** the rig and the ten times (Q3); the day ↔ night path with the sun
+  moving from the left in the morning over the middle at noon to the right in the evening, with moving shadows; no
+  crayon look for rain, snow and sparks, with nicer, glittering ones looked up from pictures and videos (Q1); clouds
+  only when drawn: found by the scan, darkened and maybe moved in a storm, otherwise the sky just darkens and the rain
+  starts (Q1); forked lightning for strong or scary storms, the flash stays (Q1); drawn stars (figures, and props at
+  night) used, and stars a story asks for as tiny point lights without a sprite (Q2); beams hidden unless asked for
+  (Q4); the night at about a quarter of full brightness and a "pitch black" setting with faint outlines, only when a
+  story asks for it (Q7).
+- **Figure balancing** (Q6): its own task, when a stage set is made and through a "Balance" button in the editor.
+
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:
 explore with Claude Design alongside M3/M4 (mood board, two or three directions, clickable prototypes of the key
