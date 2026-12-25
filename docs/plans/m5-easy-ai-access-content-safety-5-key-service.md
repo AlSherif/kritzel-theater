@@ -298,3 +298,27 @@ This revision: decision 11 (no `:free` models on Kritzel AI keys) marked as deci
   itself (it never needs the owner's Cloudflare login); the rate limiter's key is an HMAC of the address with the
   pepper, never the address (ADR-0027 allows the address in the short-term in-memory limit; hashing costs nothing).
   `npm test` 77 passed, typecheck clean.
+- T5 done: `scripts/check_licenses.mjs` (shipped npm tree against the allowlist, SPDX expressions with OR/AND; the
+  development tools are listed for information) with `test/check_licenses.test.ts`; `ci.yml` job `key-service`
+  (setup-node v7.2.0 pinned by SHA, Node from `.nvmrc`, `npm ci`, typecheck, tests, spec diff, licences; its steps run
+  when a pull request touches `services/`, always on `main`), and `checks` now `needs: key-service` with
+  `if: !cancelled()` and a first step that fails unless key-service succeeded (a skipped required check would count
+  as passed); `classify_changes.sh` treats `services/**` like docs, with a new self-test
+  `.github/scripts/test_classify_changes.sh` (10 cases) run in `checks`. Docs: `docs/services/key-service.md` (new, with
+  the runbook and the invite script) and `docs/services/index.md`, linked from `docs/index.md`; architecture §3 (a
+  table of the service's external systems; the context diagram unchanged), §4 (ADR-0027's exception), §7 "Deployment
+  view" (new), §11; CLAUDE.md "Build & test", "Project specifics" (no longer "planned", API contracts, commit scope
+  `key_service`); `TASKS.md` (line ticked, follow-ups: App Attest assertions, the deploy items); `docs/log.md`.
+  Decisions: the licence check follows `scripts/check_licenses.sh`'s rule (shipped packages only): the development
+  tools carry sharp's LGPL `libvips` binaries (via wrangler and Miniflare), `tslib` (0BSD) and one CC0 package,
+  never shipped (a question for the owner in the hand-back, not a stop); the key-service job reports through
+  `checks` (no repository setting). OKF validator conformant (3 old warnings); boundary check 0.
+- Code review (`/code-review` medium on the branch, 5 findings, all confirmed and fixed): two rotations at once could
+  both win and leave a live key nothing points to; a redemption after a rotation refilled a one-off allowance; a failed
+  redemption write kept the raised limit; a redemption during a rotation raised the old key; a spent one-off allowance
+  made a key with limit 0. Fixes: a `version` column on `installs` that every rotation and redemption bumps and checks
+  (the loser undoes its work and answers 409 `install_busy`); a redemption uses a code only if it makes the allowance
+  better (monthly beats one-off, then the larger amount), sets a monthly limit or adds a one-off code's increase to
+  the key's limit, and is written after the PATCH conditionally on the version, putting the limit back otherwise; a
+  rotation with nothing left answers 410 `allowance_spent` without a key; `STARTER_USD` must be above 0; the port's
+  `remainingUsd` became `limitOf` (limit, remaining, reset). Tests for each (86 in all).
