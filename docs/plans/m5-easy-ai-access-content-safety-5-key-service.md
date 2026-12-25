@@ -237,3 +237,92 @@ setting; none on Kritzel AI keys); the parent gate as a maths question in words;
 stories a month"; Q1–Q8 as recommended (Q3 replaced by the image answer). The image check left the batch (it runs
 only on export or upload, planned after its spike), so the batch has 8 plans and the privacy plan is now plan 8.
 This revision: decision 11 (no `:free` models on Kritzel AI keys) marked as decided; the privacy plan is plan 8. No change of scope.
+
+## Execution notes (nonbinding)
+- Start 2026-12-25 on `feat/key-service` (from main `7ce5b434` with plan 4's three closing notes commits, kept); no
+  uncommitted changes before the first edit. Planning baseline `e2b967d` predates the history rewrite; plans 1–4 touched
+  no service code (plan 4 left `services/` alone), so nothing changes the design. Commit scope: `key_service` (the
+  folder's name, like the module scopes).
+- T1 done: `services/key_service/` (`package.json`, `package-lock.json`, `.nvmrc` 24, `tsconfig.json` strict,
+  `wrangler.toml`, `vitest.config.ts`), `src/domain/rules.ts` (allowances, invite states, daily cap, rotation) and the
+  use cases `register_install_use_case.ts` / `redeem_invite_use_case.ts` with `src/ports.ts`; `scripts/check_spdx.py`
+  covers `services/**/*.{ts,mjs,sql}` (a header-less `.ts` was caught). Decisions: `@cloudflare/vitest-plugin` instead
+  of `@cloudflare/vitest-pool-workers` (the plan's package is deprecated and renamed; same Miniflare pool, and its
+  pinned old wrangler/miniflare carried known vulnerabilities, the successor has none: `npm audit` 0); Vitest 5,
+  Hono 5, zod 4, TypeScript 7 (current majors that fit together); Node 24 LTS in `.nvmrc` (the machine's LTS; scripts
+  run as `.ts` with Node's type stripping, no extra runner); no X.509 library: `@peculiar/x509` pulls `tslib`
+  (0BSD, outside the allowlist), so a small DER reader in `src/adapters/x509.ts` does App Attest's chain check with Web
+  Crypto (the shipped tree is MIT/ISC only); hashes are HMAC-SHA-256 with the pepper, separated by purpose (the plan's
+  "SHA-256 with a pepper", done the keyed way); rotations are capped per install and month (`MAX_ROTATIONS_PER_MONTH`,
+  default 1, two columns `rotated_month`, `rotations`) and a one-off allowance carries only what is left (OpenRouter
+  counts usage per key, so an uncapped rotation would refill a monthly 1 USD each time up to the whole prepaid
+  balance); rotations count toward the daily cap. Checks: `npm run typecheck` clean, `npm test` (rules) passed.
+- T2 done: `src/adapters/` `openrouter.ts` (create with limit and `limit_reset`, guardrail assignment, a key without
+  its guardrail deleted again; GET for `limit_remaining`; PATCH; DELETE with 404 as deleted), `d1.ts` (atomic
+  reservations of the daily cap and invite uses, one-batch writes), `app_attest.ts` (Apple's steps against a root
+  from config), `play_integrity.ts` (service-account JWT, decode call, verdict checks), `cbor.ts`, `x509.ts`,
+  `secrets.ts`, `bytes.ts`; `migrations/0001_init.sql`; tests: adapter request shapes against a fake OpenRouter
+  (shapes read from OpenRouter's API reference pages on 2026-12-25, documentation only, no API call), App Attest test
+  vectors from a test CA made in the test (the valid case and each step broken once), Play Integrity with a fake fetch
+  and a test service account, the schema test (exactly the planned tables, no column named like an address, agent,
+  body, header, e-mail or name). Decisions: Apple's App Attestation Root CA is a `wrangler.toml` var
+  (`APP_ATTEST_ROOT_CA`, empty until the owner sets it at deploy) instead of an embedded file, since fetching it from
+  Apple was out of bounds; empty or broken it fails closed ("unavailable", no starter); the Play Integrity service
+  account is a fourth host secret (`GOOGLE_SERVICE_ACCOUNT_JSON`); its decode call checks package, `PLAY_RECOGNIZED`,
+  `MEETS_DEVICE_INTEGRITY`, a 10-minute freshness and takes the request's nonce, which must be one of the service's
+  challenges (the plan's API has no challenge field for Play Integrity); the App Attest assertion header for later
+  calls is not checked yet: it needs the attested public key and a counter, which the plan's data list doesn't hold,
+  and the install secret already authenticates (follow-up for plan 6/7). `npm test` 63 passed, typecheck clean.
+- T3 done: `src/app.ts` (the four routes with zod schemas and OpenAPI metadata, error bodies `{ error }`, 32 KB body
+  limit, `Cache-Control: no-store`, the per-connection limit before every route but health), `src/index.ts` (the
+  Worker: real adapters from env, missing secrets fail closed with 503), `scripts/spec.ts`, `openapi.json` (OpenAPI
+  3.0.3, generated); tests: every acceptance case through the routes (`test/routes.test.ts`), the committed spec equals
+  the generated one (`test/spec.test.ts`), the real Worker without secrets (`test/worker.test.ts`). Decisions: routes
+  in `src/app.ts` and the wiring in `src/index.ts` (the plan had both in `index.ts`) so the spec and the tests build
+  the routes without the Worker's env; OpenAPI 3.0.3 rather than 3.1 (wider Dart client generator support for plan 6);
+  an unknown invite code answers 410 `invite_unknown` like a used-up or expired one (the plan lists 410 for those two;
+  one status for "this code doesn't work" reveals nothing); the invite route answers 401 `unauthorized` for an unknown
+  install or a wrong secret (the plan named only 200 and 410); error codes are an open string in the spec (ADR-0026:
+  clients act on the status for codes they don't know); the rotated key keeps the install secret (the client sent it,
+  the service keeps only its hash; a lost response can't lock the app out); with an invite, an App Attest
+  attestation is optional and only its key id is kept when it verifies; Play Integrity or App Attest unreachable or not
+  configured answers 503 (nothing stored). `npm test` 67 passed, typecheck clean.
+- T4 done: `test/privacy.test.ts` (no `console` outside `src/log.ts`, the one log call passes only the route
+  template, status and duration, the connection address is read only in `src/index.ts` to be hashed for the rate
+  limiter, `[observability] enabled = false`, the `RATE_LIMITER` binding declared, no secret in `wrangler.toml`; a run
+  that records every console line of a registration and an invite finds no install id, code, key, secret, address or
+  user agent; a planted `console.log` in `d1.ts` made it fail), `scripts/make_invites.ts` with
+  `test/make_invites.test.ts` (codes on stderr once, SQL with hashes only on stdout; a made code registers through the
+  routes in any case, with or without dashes). Decisions: codes are 10 characters of Crockford base32 (50 random bits),
+  shown as `XXXX-XXXX-XX`; the script prints the SQL for `wrangler d1 execute --file` rather than calling wrangler
+  itself (it never needs the owner's Cloudflare login); the rate limiter's key is an HMAC of the address with the
+  pepper, never the address (ADR-0027 allows the address in the short-term in-memory limit; hashing costs nothing).
+  `npm test` 77 passed, typecheck clean.
+- T5 done: `scripts/check_licenses.mjs` (shipped npm tree against the allowlist, SPDX expressions with OR/AND; the
+  development tools are listed for information) with `test/check_licenses.test.ts`; `ci.yml` job `key-service`
+  (setup-node v7.2.0 pinned by SHA, Node from `.nvmrc`, `npm ci`, typecheck, tests, spec diff, licences; its steps run
+  when a pull request touches `services/`, always on `main`), and `checks` now `needs: key-service` with
+  `if: !cancelled()` and a first step that fails unless key-service succeeded (a skipped required check would count
+  as passed); `classify_changes.sh` treats `services/**` like docs, with a new self-test
+  `.github/scripts/test_classify_changes.sh` (10 cases) run in `checks`. Docs: `docs/services/key-service.md` (new, with
+  the runbook and the invite script) and `docs/services/index.md`, linked from `docs/index.md`; architecture §3 (a
+  table of the service's external systems; the context diagram unchanged), §4 (ADR-0027's exception), §7 "Deployment
+  view" (new), §11; CLAUDE.md "Build & test", "Project specifics" (no longer "planned", API contracts, commit scope
+  `key_service`); `TASKS.md` (line ticked, follow-ups: App Attest assertions, the deploy items); `docs/log.md`.
+  Decisions: the licence check follows `scripts/check_licenses.sh`'s rule (shipped packages only): the development
+  tools carry sharp's LGPL `libvips` binaries (via wrangler and Miniflare), `tslib` (0BSD) and one CC0 package,
+  never shipped (a question for the owner in the hand-back, not a stop); the key-service job reports through
+  `checks` (no repository setting). OKF validator conformant (3 old warnings); boundary check 0.
+- Code review (`/code-review` medium on the branch, 5 findings, all confirmed and fixed): two rotations at once could
+  both win and leave a live key nothing points to; a redemption after a rotation refilled a one-off allowance; a failed
+  redemption write kept the raised limit; a redemption during a rotation raised the old key; a spent one-off allowance
+  made a key with limit 0. Fixes: a `version` column on `installs` that every rotation and redemption bumps and checks
+  (the loser undoes its work and answers 409 `install_busy`); a redemption uses a code only if it makes the allowance
+  better (monthly beats one-off, then the larger amount), sets a monthly limit or adds a one-off code's increase to
+  the key's limit, and is written after the PATCH conditionally on the version, putting the limit back otherwise; a
+  rotation with nothing left answers 410 `allowance_spent` without a key; `STARTER_USD` must be above 0; the port's
+  `remainingUsd` became `limitOf` (limit, remaining, reset). Tests for each (86 in all).
+- Gates on the branch: `flutter analyze`, `dart format`, `flutter test` (4,437 passed, 28 skipped), boundary check and
+  its self-test, SPDX, `scripts/check_licenses.sh`, the runner self-test, the classifier self-test, OKF validator
+  (conformant, 3 old warnings); in `services/key_service`: typecheck, `npm test` (86 passed), spec diff none, licences
+  (7 shipped, 0 outside). Intent: push `feat/key-service` and open the PR (not merged by this session).

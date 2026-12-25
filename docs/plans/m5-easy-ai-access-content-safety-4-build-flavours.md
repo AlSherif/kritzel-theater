@@ -211,3 +211,6 @@ This revision: the F-Droid texts' plan is plan 8; the numbering. No change of sc
   question (plan audience-setting) sometimes needs 11 px of scrolling in German on a small phone in landscape; not
   touched by this plan (lib/core), reported for a follow-up. Intent: push `feat/build-flavours` and open the PR (not
   merged by this session).
+- Pushed `feat/build-flavours` at `6c77d76e`; PR #203 opened (https://github.com/AlSherif/kritzel-theater/pull/203), not merged by this session.
+- CI on `6c77d76e`: CI run 51694836707 (`checks` green, 27 min; the parent gate flake did not hit) and Platform run 51694836733 green: `android-build (play)` and `android-build (fdroid)` (prepared, built offline, 14,878 classes, none forbidden), all six Android device shards on `play`, `platform` passed. Not merged by this session; these notes stay local (no notes-only push on a green head).
+- Done: merged as PR #203 (merge commit 7ce5b434) on 2026-12-25 by the coordinator; CI and Platform green at 6c77d76e (both android-build legs, six Android device groups); 0 USD. Not to be resumed.
