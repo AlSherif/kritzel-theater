@@ -13,7 +13,7 @@ export class PepperedSecrets implements Secrets {
     ]);
   }
 
-  async hash(purpose: 'install' | 'secret' | 'invite' | 'rate', value: string): Promise<string> {
+  async hash(purpose: 'install' | 'secret' | 'invite' | 'store' | 'rate', value: string): Promise<string> {
     const mac = await crypto.subtle.sign('HMAC', await this.key, new TextEncoder().encode(`${purpose}:${value}`));
     return toHex(new Uint8Array(mac));
   }

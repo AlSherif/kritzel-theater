@@ -54,15 +54,19 @@ export class OpenRouterProvisioner implements KeyProvisioner {
     return created;
   }
 
-  async limitOf(hash: string): Promise<{ limitUsd: number; remainingUsd: number; reset: Reset } | null> {
+  async limitOf(hash: string): Promise<{ limitUsd: number; remainingUsd: number; usageUsd: number; reset: Reset } | null> {
     const response = await this.call('GET', `/keys/${encodeURIComponent(hash)}`);
     if (response.status === 404) return null;
     if (!response.ok) throw new Unavailable(`OpenRouter key (${response.status})`);
-    const body = (await response.json()) as { data?: { limit?: unknown; limit_remaining?: unknown; limit_reset?: unknown } };
-    const { limit, limit_remaining: remaining, limit_reset: reset } = body.data ?? {};
+    const body = (await response.json()) as {
+      data?: { limit?: unknown; limit_remaining?: unknown; limit_reset?: unknown; usage?: unknown };
+    };
+    const { limit, limit_remaining: remaining, limit_reset: reset, usage } = body.data ?? {};
     // Every key this service makes has a limit; a key without one is not ours to raise.
     if (typeof limit !== 'number' || typeof remaining !== 'number') throw new Unavailable('OpenRouter key (shape)');
-    return { limitUsd: limit, remainingUsd: remaining, reset: reset === 'monthly' ? 'monthly' : 'never' };
+    // `usage` is the key's total spend (USD, all time); the subscription's limit math and the clean-up read it.
+    if (typeof usage !== 'number') throw new Unavailable('OpenRouter key (shape)');
+    return { limitUsd: limit, remainingUsd: remaining, usageUsd: usage, reset: reset === 'monthly' ? 'monthly' : 'never' };
   }
 
   async setLimit(hash: string, limit: { limitUsd: number; reset: Reset }): Promise<void> {

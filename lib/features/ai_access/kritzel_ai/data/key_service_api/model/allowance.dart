@@ -17,15 +17,26 @@ class Allowance {
     required this.kind,
     required this.limitUsd,
     required this.resets,
+    this.periodEnd,
   });
 
+  /// Clients keep a kind they don't know.
   AllowanceKindEnum kind;
 
-  /// The key's limit in USD.
+  /// The allowance in USD (a subscription's: per period).
   num limitUsd;
 
-  /// monthly: on the 1st (UTC); never: a one-off amount.
+  /// monthly: on the 1st (UTC); never: a one-off amount; period: with each period of the store subscription.
   AllowanceResetsEnum resets;
+
+  /// The subscription period's last day, YYYY-MM-DD (UTC); only for `period`.
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  String? periodEnd;
 
   @override
   bool operator ==(Object other) =>
@@ -33,22 +44,31 @@ class Allowance {
       other is Allowance &&
           other.kind == kind &&
           other.limitUsd == limitUsd &&
-          other.resets == resets;
+          other.resets == resets &&
+          other.periodEnd == periodEnd;
 
   @override
   int get hashCode =>
       // ignore: unnecessary_parenthesis
-      (kind.hashCode) + (limitUsd.hashCode) + (resets.hashCode);
+      (kind.hashCode) +
+      (limitUsd.hashCode) +
+      (resets.hashCode) +
+      (periodEnd == null ? 0 : periodEnd!.hashCode);
 
   @override
   String toString() =>
-      'Allowance[kind=$kind, limitUsd=$limitUsd, resets=$resets]';
+      'Allowance[kind=$kind, limitUsd=$limitUsd, resets=$resets, periodEnd=$periodEnd]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     json[r'kind'] = this.kind;
     json[r'limitUsd'] = this.limitUsd;
     json[r'resets'] = this.resets;
+    if (this.periodEnd != null) {
+      json[r'periodEnd'] = this.periodEnd;
+    } else {
+      json[r'periodEnd'] = null;
+    }
     return json;
   }
 
@@ -82,6 +102,7 @@ class Allowance {
         kind: AllowanceKindEnum.fromJson(json[r'kind'])!,
         limitUsd: num.parse('${json[r'limitUsd']}'),
         resets: AllowanceResetsEnum.fromJson(json[r'resets'])!,
+        periodEnd: mapValueOfType<String>(json, r'periodEnd'),
       );
     }
     return null;
@@ -144,9 +165,11 @@ class Allowance {
   };
 }
 
+/// Clients keep a kind they don't know.
 enum AllowanceKindEnum {
   invite._(r'invite'),
   starter._(r'starter'),
+  subscription._(r'subscription'),
   ;
 
   /// Instantiate a new enum with the provided value.
@@ -214,6 +237,8 @@ class AllowanceKindEnumTypeTransformer {
           return AllowanceKindEnum.invite;
         case r'starter':
           return AllowanceKindEnum.starter;
+        case r'subscription':
+          return AllowanceKindEnum.subscription;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -227,10 +252,11 @@ class AllowanceKindEnumTypeTransformer {
   static AllowanceKindEnumTypeTransformer? _instance;
 }
 
-/// monthly: on the 1st (UTC); never: a one-off amount.
+/// monthly: on the 1st (UTC); never: a one-off amount; period: with each period of the store subscription.
 enum AllowanceResetsEnum {
   monthly._(r'monthly'),
   never._(r'never'),
+  period._(r'period'),
   ;
 
   /// Instantiate a new enum with the provided value.
@@ -298,6 +324,8 @@ class AllowanceResetsEnumTypeTransformer {
           return AllowanceResetsEnum.monthly;
         case r'never':
           return AllowanceResetsEnum.never;
+        case r'period':
+          return AllowanceResetsEnum.period;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');

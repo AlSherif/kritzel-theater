@@ -49,6 +49,7 @@ export 'gateway/presentation/ai_limit_message.dart'
     show dailyLimitMessage, rateLimitMessage;
 export 'gateway/presentation/ai_problem_message.dart'
     show
+        AiAllowanceUse,
         aiProblemMessage,
         aiProblemNeedsSettings,
         aiTextLanguageOf,
@@ -62,6 +63,7 @@ export 'gateway/presentation/ai_providers.dart'
         aiNeedsSetUpProvider,
         currentAudienceProvider;
 export 'gateway/presentation/ai_send_notice.dart' show AiSendNotice;
+export 'gateway/presentation/managed_ai_access.dart' show startAiAccess;
 export 'safety/domain/audience_rules.dart' show AiAudience, AudienceRules;
 export 'settings/presentation/ai_settings_screen.dart' show AiSettingsScreen;
 export 'settings/presentation/unsuitable_dialogs.dart'

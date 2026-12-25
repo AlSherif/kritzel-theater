@@ -26,7 +26,25 @@ abstract interface class ManagedAiAccess {
   /// Its part of the AI settings while it is the chosen way: whether it is set up, the allowance
   /// left, the invite code, setting it up again or disconnecting.
   Widget settingsSection();
+
+  /// Called once after the app's first frame: e.g. finishes store purchases the service hasn't
+  /// confirmed yet (plan subscription). Never throws.
+  Future<void> start();
+
+  /// Whether a subscription for more allowance can be bought in this build now (plan
+  /// subscription): the "allowance used up" message then names it.
+  Future<bool> offersSubscription();
 }
 
 /// The managed way this build wires (null: none, as in the F-Droid build and most tests).
 final managedAiAccessProvider = Provider<ManagedAiAccess?>((ref) => null);
+
+/// The managed way's start-up after the app's first frame ([ManagedAiAccess.start]); nothing
+/// without one. Never throws.
+Future<void> startAiAccess(ProviderContainer container) async {
+  try {
+    await container.read(managedAiAccessProvider)?.start();
+  } on Object {
+    // Never breaks the start.
+  }
+}

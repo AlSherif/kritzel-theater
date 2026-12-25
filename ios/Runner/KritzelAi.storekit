@@ -1,0 +1,62 @@
+{
+  "identifier" : "6F1C3B0A-5D2E-4B7A-9C41-2E8D7A0B5C13",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_locale" : "de",
+    "_storefront" : "DEU",
+    "_storeKitErrors" : [
+
+    ]
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "4C2A9E61",
+      "localizations" : [
+
+      ],
+      "name" : "Kritzel AI",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "1.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "6E0B7D52",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "About 150 stories a month with the AI",
+              "displayName" : "Kritzel AI",
+              "locale" : "en_US"
+            },
+            {
+              "description" : "Etwa 150 Geschichten im Monat mit der KI",
+              "displayName" : "Kritzel AI",
+              "locale" : "de"
+            }
+          ],
+          "productID" : "kritzel_ai_monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Kritzel AI monthly",
+          "subscriptionGroupID" : "4C2A9E61",
+          "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}

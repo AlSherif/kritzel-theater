@@ -471,7 +471,7 @@ describe('GET /v1/challenge and /v1/health', () => {
     const h = harness();
     const response = await h.app.request('/v1/health');
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ ok: true, version: '0.1.0' });
+    expect(await response.json()).toEqual({ ok: true, version: '0.2.0' });
     expect(response.headers.get('Cache-Control')).toBe('no-store');
     expect((await h.app.request('/nope')).status).toBe(404);
   });

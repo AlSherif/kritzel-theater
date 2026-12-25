@@ -26,7 +26,15 @@ name = "RATE_LIMITER"
 namespace_id = "1001"
 simple = { limit = 20, period = 60 }
 
+# The daily clean-up of keys unused for UNUSED_KEY_DAYS (src/index.ts `scheduled`; owner, 2026-12-25), 03:17 UTC.
+[triggers]
+crons = ["17 3 * * *"]
+
 [vars]
+# The starter for public installs without an invite code. "false" for the beta: invite codes only (owner,
+# 2026-12-25: "we should just make a fixed set of codes with a limited amount of keys and that should be it for the
+# beta"); with it off, neither App Attest nor Play Integrity has to be live. "true" for the public release.
+STARTER_ENABLED = "false"
 # The one-time allowance of a public install with a verified attestation (USD; decision 4: about 10 credits).
 STARTER_USD = "0.05"
 # New OpenRouter keys a day, rotations included (abuse cap).
@@ -43,3 +51,25 @@ APP_ATTEST_ROOT_CA = ""
 ANDROID_PACKAGE = "app.kritzeltheater.kritzel_theater"
 # OpenRouter's API base (the management API's key and guardrail routes).
 OPENROUTER_API = "https://openrouter.ai/api/v1"
+# The Kritzel AI subscription (plan subscription): "off" (the purchase and notification routes answer 404) until the
+# public release; "sandbox" (only TestFlight, Xcode and Play test purchases count); "production" (both; a sandbox
+# purchase still grants only SANDBOX_ALLOWANCE_USD, so App Review and testers can't spend the balance).
+PURCHASES_MODE = "off"
+# The store product id of the monthly subscription (App Store Connect and Play Console; the app's kritzel_ai.json).
+PRODUCT_ID = "kritzel_ai_monthly"
+# A paid period's allowance (USD; decision 5: 1 EUR ≈ 1.08 USD, shown as about 150 stories) and a sandbox period's.
+ALLOWANCE_USD = "1.08"
+SANDBOX_ALLOWANCE_USD = "0.01"
+# The iOS bundle id in Apple's signed transactions.
+APP_BUNDLE_ID = "app.kritzeltheater.kritzelTheater"
+# Apple Root CA - G3 (public, PEM), the root of StoreKit's signed transactions and notifications. Empty until the
+# owner sets it at owner step e (runbook); without it every Apple purchase answers 503.
+APPLE_ROOT_CA = ""
+# The audience of the Pub/Sub push subscription for Google Play's notifications, and its service account e-mail (both
+# set by the owner at owner step e; empty: the Google notification route answers 503).
+PUBSUB_AUDIENCE = ""
+PUBSUB_SERVICE_ACCOUNT = ""
+# The clean-up: a key whose OpenRouter usage stayed the same this many days is deleted (what was left is held), at most
+# CLEANUP_BATCH keys a run (each costs one or two OpenRouter calls; Workers limit subrequests per run).
+UNUSED_KEY_DAYS = "60"
+CLEANUP_BATCH = "20"

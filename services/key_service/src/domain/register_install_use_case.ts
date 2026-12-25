@@ -5,16 +5,19 @@
 // made deletes it again and releases the reservations, so nothing half-made stays.
 import { Unavailable } from '../ports.ts';
 import type { AppAttestVerifier, Clock, KeyProvisioner, PlayIntegrityVerifier, Secrets, Store } from '../ports.ts';
+import { currentAllowance } from './install_allowance.ts';
 import {
   afterRotation,
-  bestInviteAllowance,
+  canReconnect,
   canRotate,
   dayOf,
   inviteAllowance,
   inviteState,
   keyName,
   monthOf,
+  refillDayOf,
   registrationPath,
+  restoredLimitUsd,
   rotatedLimitUsd,
   starterAllowance,
 } from './rules.ts';
@@ -35,6 +38,7 @@ export interface RegisterRequest {
 }
 
 export type RegisterError =
+  | 'invite_required'
   | 'attestation_required'
   | 'attestation_invalid'
   | 'install_secret_mismatch'
@@ -74,16 +78,24 @@ async function rotate(ports: RegisterPorts, install: Install, presentedSecret: s
   }
   const now = clock.now();
   const month = monthOf(now);
-  if (!canRotate(install, month, limits)) return { ok: false, error: 'rotation_cap' };
-  const allowance = bestInviteAllowance(await store.invitesOf(install.installHash)) ?? starterAllowance(limits);
-  // A one-off allowance carries over only what is left; with nothing left there is no key to hand out.
+  const day = dayOf(now);
+  const oldKey = install.openRouterKeyHash;
+  // A key-less install (after a disconnect or the clean-up) gets a key again with what it held: nothing is refilled,
+  // so it may do so a few times more a month than a rotation (canReconnect); each counts on the same counter.
+  if (oldKey !== null && !canRotate(install, month, limits)) return { ok: false, error: 'rotation_cap' };
+  if (oldKey === null && !canReconnect(install, month, limits)) return { ok: false, error: 'rotation_cap' };
+  const allowance = await currentAllowance(store, install, limits, day);
   let limitUsd = allowance.limitUsd;
-  if (allowance.resets === 'never') {
-    const old = await provisioner.limitOf(install.openRouterKeyHash);
+  if (oldKey === null) {
+    limitUsd = restoredLimitUsd(allowance, install, day);
+    if (limitUsd <= 0) return { ok: false, error: 'allowance_spent' };
+  } else if (allowance.resets !== 'monthly') {
+    // A one-off allowance or a subscription's period carries over only what is left; with nothing left there is no
+    // key to hand out.
+    const old = await provisioner.limitOf(oldKey);
     limitUsd = rotatedLimitUsd(allowance, old?.remainingUsd ?? null);
     if (limitUsd <= 0) return { ok: false, error: 'allowance_spent' };
   }
-  const day = dayOf(now);
   if (!(await store.reserveNewKey(day, limits.maxNewKeysPerDay))) return { ok: false, error: 'daily_cap' };
 
   let created: { key: string; hash: string };
@@ -99,7 +111,17 @@ async function rotate(ports: RegisterPorts, install: Install, presentedSecret: s
   };
   let saved: boolean;
   try {
-    saved = await store.saveRotation(install.installHash, install.version, created.hash, afterRotation(install, month));
+    saved =
+      oldKey === null
+        ? await store.saveKeyRestored(
+            install.installHash,
+            install.version,
+            created.hash,
+            day,
+            afterRotation(install, month),
+            refillDayOf(allowance, install, day),
+          )
+        : await store.saveRotation(install.installHash, install.version, created.hash, afterRotation(install, month), day);
   } catch (error) {
     await undo();
     throw new Unavailable('store', { cause: error });
@@ -110,7 +132,7 @@ async function rotate(ports: RegisterPorts, install: Install, presentedSecret: s
     return { ok: false, error: 'install_busy' };
   }
   // The install now points at the new key. If deleting the old one fails, it keeps only its own limit.
-  await bestEffort(() => provisioner.delete(install.openRouterKeyHash));
+  if (oldKey !== null) await bestEffort(() => provisioner.delete(oldKey));
   return { ok: true, openRouterKey: created.key, installSecret: presentedSecret, allowance };
 }
 
@@ -118,7 +140,8 @@ async function registerNew(ports: RegisterPorts, installHash: string, request: R
   const { store, provisioner, secrets, clock, limits } = ports;
   const now = clock.now();
   const day = dayOf(now);
-  const path = registrationPath(request.inviteCode, request.attestation.kind);
+  const path = registrationPath(request.inviteCode, request.attestation.kind, limits.starterEnabled);
+  if (path.kind === 'invite_required') return { ok: false, error: 'invite_required' };
   if (path.kind === 'denied') return { ok: false, error: 'attestation_required' };
 
   let allowance: Allowance;
@@ -183,6 +206,10 @@ async function registerNew(ports: RegisterPorts, installHash: string, request: R
         rotatedMonth: null,
         rotations: 0,
         version: 0,
+        heldUsd: null,
+        heldUntilDay: null,
+        usageMark: 0,
+        usageMarkDay: day,
       },
       inviteCodeHash,
     });

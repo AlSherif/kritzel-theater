@@ -41,7 +41,7 @@ void main() {
       expect(sent.attestation, isA<AppAttestProof>());
       expect((sent.attestation as AppAttestProof).challenge, 'challenge-1');
       // The id is kept before the service is asked, the key and secret after.
-      expect(vault.writes, ['id', 'registration']);
+      expect(vault.writes, ['id', 'registration', 'periodEnd']);
       expect(vault.credentials.installId, sent.installId);
       expect(vault.credentials.key, 'sk-or-v1-install');
       expect(vault.credentials.installSecret, 'secret-1');
@@ -65,7 +65,7 @@ void main() {
       vault = MemoryVault(KritzelAiCredentials(installId: id));
       await registration().register();
       expect(service.registrations.single.installId, id);
-      expect(vault.writes, ['registration']);
+      expect(vault.writes, ['registration', 'periodEnd']);
     });
   });
 
@@ -237,12 +237,116 @@ void main() {
     });
   });
 
-  test('disconnect forgets everything', () async {
-    vault = MemoryVault(KritzelAiCredentials(
-        installId: InstallId.random(Random(3)), key: 'k', installSecret: 's'));
-    await registration().disconnect();
-    expect(vault.credentials.key, isNull);
-    expect(vault.credentials.installId, isNull);
+  group('disconnect (owner, 2026-12-25)', () {
+    test(
+        'deletes the key at the service and forgets it here, keeping the install id '
+        'and secret for the reconnect', () async {
+      final id = InstallId.random(Random(3));
+      vault = MemoryVault(KritzelAiCredentials(
+          installId: id,
+          key: 'k',
+          installSecret: 's',
+          periodEnd: '2027-02-14'));
+      expect(await registration().disconnect(), isTrue);
+      expect(service.calls, ['delete']);
+      expect(vault.credentials.key, isNull);
+      expect(vault.credentials.periodEnd, isNull);
+      expect(vault.credentials.installId, id);
+      expect(vault.credentials.installSecret, 's');
+
+      // Setting up again rotates with the kept secret: no attestation, no code.
+      await registration().register();
+      expect(service.registrations.last.installSecret, 's');
+      expect(service.registrations.last.attestation, isA<NoAttestation>());
+      expect(service.challenges, 0);
+    });
+
+    test('forgets the key here even when the service can\'t be reached',
+        () async {
+      vault = MemoryVault(KritzelAiCredentials(
+          installId: InstallId.random(Random(4)),
+          key: 'k',
+          installSecret: 's'));
+      service.answers.add(const KeyServiceFailure(0));
+      expect(await registration().disconnect(), isFalse);
+      expect(vault.credentials.key, isNull);
+      expect(vault.credentials.installSecret, 's');
+    });
+
+    test('asks nothing of the service without a key', () async {
+      vault = MemoryVault(KritzelAiCredentials(
+          installId: InstallId.random(Random(5)), installSecret: 's'));
+      expect(await registration().disconnect(), isFalse);
+      expect(service.calls, isEmpty);
+    });
+  });
+
+  group('confirmPurchase (plan subscription)', () {
+    test(
+        'sends the store\'s proof with the install secret and keeps the period',
+        () async {
+      vault = MemoryVault(KritzelAiCredentials(
+          installId: InstallId.random(Random(6)),
+          key: 'k',
+          installSecret: 's'));
+      final allowance =
+          await registration().confirmPurchase(PurchaseStore.appStore, 'jws');
+      expect(allowance.subscription, isTrue);
+      expect(service.purchases, [(PurchaseStore.appStore, 'jws')]);
+      expect(vault.credentials.periodEnd, '2027-02-14');
+      expect(vault.credentials.monthly, isTrue);
+    });
+
+    test('maps the service\'s purchase answers to problems', () async {
+      vault = MemoryVault(KritzelAiCredentials(
+          installId: InstallId.random(Random(7)),
+          key: 'k',
+          installSecret: 's'));
+      for (final (failure, problem) in [
+        (
+          const KeyServiceFailure(400, 'purchase_invalid'),
+          KritzelAiProblem.purchaseInvalid
+        ),
+        (
+          const KeyServiceFailure(403, 'purchase_not_accepted'),
+          KritzelAiProblem.purchaseNotAccepted
+        ),
+        (
+          const KeyServiceFailure(410, 'purchase_inactive'),
+          KritzelAiProblem.purchaseInactive
+        ),
+        (
+          const KeyServiceFailure(404, 'not_found'),
+          KritzelAiProblem.purchasesOff
+        ),
+        (
+          const KeyServiceFailure(503, 'unavailable'),
+          KritzelAiProblem.unavailable
+        ),
+      ]) {
+        service.answers.add(failure);
+        await expectLater(
+            registration().confirmPurchase(PurchaseStore.googlePlay, 'token'),
+            throwsA(isA<KritzelAiFailure>()
+                .having((f) => f.problem, 'problem', problem)));
+      }
+      expect(vault.credentials.periodEnd, isNull);
+    });
+
+    test('needs a set-up install', () async {
+      await expectLater(
+          registration().confirmPurchase(PurchaseStore.appStore, 'jws'),
+          throwsA(isA<KritzelAiFailure>().having(
+              (f) => f.problem, 'problem', KritzelAiProblem.notRegistered)));
+      expect(service.calls, isEmpty);
+    });
+  });
+
+  test('a beta service without the starter asks for an invite code', () {
+    expect(
+        KritzelAiRegistration.problemOf(
+            const KeyServiceFailure(403, 'invite_required')),
+        KritzelAiProblem.inviteRequired);
   });
 
   group('InstallId', () {

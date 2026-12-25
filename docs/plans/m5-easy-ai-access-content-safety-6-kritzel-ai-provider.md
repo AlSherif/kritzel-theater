@@ -312,3 +312,4 @@ This revision: decision 11 and the Play Integrity licence exception marked as de
   (play suite binary built as CI builds it, a fresh install per file): one_tap_idea, review, scan, stage_preview,
   plates, stage_sets_from_image, wide_stage_sets, story_versions, ai_wishes, story_trip, kritzel_ai: 11 of 11 passed.
   Intent: push the fix with the notes commit `5dcfb630`.
+- Done: merged as PR #206 (merge commit f7e0b01e) on 2026-12-25 by the coordinator; CI and Platform green at 4c89cc3e (tablet 3/3 rerun once after an asset download 503); 0 USD. Not to be resumed.

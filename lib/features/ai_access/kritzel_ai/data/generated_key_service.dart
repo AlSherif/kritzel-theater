@@ -98,6 +98,35 @@ final class GeneratedKeyService implements KeyService {
         : _allowance(_map(body)['allowance']);
   }
 
+  @override
+  Future<void> deleteKey(
+      {required InstallId installId, required String installSecret}) async {
+    await _send(() =>
+        _api(secret: installSecret).deleteKeyWithHttpInfo(installId.value));
+  }
+
+  @override
+  Future<Allowance> confirmPurchase(
+      {required InstallId installId,
+      required String installSecret,
+      required PurchaseStore store,
+      required String verification}) async {
+    final request = _WirePurchaseRequest(
+      installId: installId.value,
+      store: store == PurchaseStore.appStore
+          ? api.PurchaseRequestStoreEnum.appStore
+          : api.PurchaseRequestStoreEnum.googlePlay,
+      signedTransaction: store == PurchaseStore.appStore ? verification : null,
+      purchaseToken: store == PurchaseStore.googlePlay ? verification : null,
+    );
+    final body = await _send(
+        () => _api(secret: installSecret).confirmPurchaseWithHttpInfo(request));
+    final read = _tryRead(() => api.PurchaseResponse.fromJson(body));
+    return read != null
+        ? _fromModel(read.allowance)
+        : _allowance(_map(body)['allowance']);
+  }
+
   /// The answer's decoded JSON body, or a [KeyServiceFailure].
   Future<Object?> _send(Future<http.Response> Function() call) async {
     final http.Response response;
@@ -134,19 +163,26 @@ final class GeneratedKeyService implements KeyService {
   static Map<String, Object?> _map(Object? body) =>
       body is Map ? body.cast<String, Object?>() : const {};
 
+  // A subscription's allowance renews with each store period: shown as monthly.
   static Allowance _fromModel(api.Allowance model) => Allowance(
       kind: model.kind.toJson(),
       limitUsd: model.limitUsd.toDouble(),
-      monthly: model.resets == api.AllowanceResetsEnum.monthly);
+      monthly: model.resets == api.AllowanceResetsEnum.monthly ||
+          model.resets == api.AllowanceResetsEnum.period,
+      periodEnd: model.periodEnd);
 
   static Allowance _allowance(Object? json) {
     final map = _map(json);
     final kind = map['kind'], limit = map['limitUsd'], resets = map['resets'];
+    final periodEnd = map['periodEnd'];
     if (kind is! String || limit is! num) {
       throw const KeyServiceFailure(502, 'invalid_answer');
     }
     return Allowance(
-        kind: kind, limitUsd: limit.toDouble(), monthly: resets == 'monthly');
+        kind: kind,
+        limitUsd: limit.toDouble(),
+        monthly: resets == 'monthly' || resets == 'period',
+        periodEnd: periodEnd is String ? periodEnd : null);
   }
 
   static Map<String, Object?> _attestationJson(AttestationProof proof) =>
@@ -179,6 +215,21 @@ final class _WireRegisterRequest extends api.RegisterRequest {
     required super.platform,
     required super.attestation,
     super.inviteCode,
+  });
+
+  @override
+  Map<String, dynamic> toJson() =>
+      super.toJson()..removeWhere((_, value) => value == null);
+}
+
+/// Leaves out the store field that doesn't apply (the generator writes `null`, which the service's
+/// schema refuses for an optional field).
+final class _WirePurchaseRequest extends api.PurchaseRequest {
+  _WirePurchaseRequest({
+    required super.installId,
+    required super.store,
+    super.signedTransaction,
+    super.purchaseToken,
   });
 
   @override
@@ -240,4 +291,23 @@ final class LazyKeyService implements KeyService {
           installId: installId,
           installSecret: installSecret,
           inviteCode: inviteCode);
+
+  @override
+  Future<void> deleteKey(
+          {required InstallId installId,
+          required String installSecret}) async =>
+      (await _current)
+          .deleteKey(installId: installId, installSecret: installSecret);
+
+  @override
+  Future<Allowance> confirmPurchase(
+          {required InstallId installId,
+          required String installSecret,
+          required PurchaseStore store,
+          required String verification}) async =>
+      (await _current).confirmPurchase(
+          installId: installId,
+          installSecret: installSecret,
+          store: store,
+          verification: verification);
 }

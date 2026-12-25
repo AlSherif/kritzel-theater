@@ -12,9 +12,18 @@ describe('openapi.json', () => {
     expect(JSON.parse(JSON.stringify(openApiDocument()))).toEqual(committed);
   });
 
-  it('carries the package version, and lists the four routes', () => {
+  it('carries the package version, and lists the routes', () => {
     expect(VERSION).toBe(pkg.version);
     expect(committed.info.version).toBe(pkg.version);
-    expect(Object.keys(committed.paths).sort()).toEqual(['/v1/challenge', '/v1/health', '/v1/installs', '/v1/installs/{installId}/invite']);
+    expect(Object.keys(committed.paths).sort()).toEqual([
+      '/v1/challenge',
+      '/v1/health',
+      '/v1/installs',
+      '/v1/installs/{installId}/invite',
+      '/v1/installs/{installId}/key',
+      '/v1/notifications/apple',
+      '/v1/notifications/google',
+      '/v1/purchases',
+    ]);
   });
 });

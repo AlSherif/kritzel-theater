@@ -7,22 +7,41 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/ai_problem.dart';
 import 'ai_limit_message.dart';
-import 'ai_providers.dart' show aiAllowanceInUseProvider;
+import 'ai_providers.dart'
+    show aiAllowanceInUseProvider, aiSubscriptionOfferedProvider;
+
+/// Whether requests go through Kritzel AI's allowance ([allowance]) and whether more can be
+/// bought ([subscribable], plan subscription), for the "used up" message.
+enum AiAllowanceUse {
+  /// A key of the family's own: its credit is theirs.
+  none,
+
+  /// Kritzel AI's allowance; the way out is the own account.
+  allowance,
+
+  /// Kritzel AI's allowance, and the subscription can be bought.
+  subscribable,
+}
 
 /// The friendly message for [problem] (plan ai-scan, Decision 8), the same for every consumer
 /// (architecture review A5): the free models' daily limit ([dailyLimitResetsAt]) says when it
 /// resets and the way out ([dailyLimitMessage]). [language] is the app's locale tag. With
 /// [allowance] (requests go through Kritzel AI's allowance: `aiAllowanceInUseProvider`) a used-up
-/// credit reads as this month's allowance, with the ways out (plan kritzel-ai-provider).
+/// credit reads as this month's allowance, with the ways out (plan kritzel-ai-provider), the
+/// subscription among them when it can be bought (plan subscription).
 String aiProblemMessage(
         AppLocalizations l10n, AiProblem problem, String language,
-        {DateTime? dailyLimitResetsAt, bool allowance = false}) =>
+        {DateTime? dailyLimitResetsAt,
+        AiAllowanceUse allowance = AiAllowanceUse.none}) =>
     switch (problem) {
       AiProblem.notConnected => l10n.aiScanErrorNotConnected,
       AiProblem.noConsent => l10n.aiScanErrorNoConsent,
       AiProblem.invalidKey => l10n.aiErrorInvalidKey,
-      AiProblem.noCredit =>
-        allowance ? l10n.kritzelAiAllowanceUsedUp : l10n.aiErrorNoCredit,
+      AiProblem.noCredit => switch (allowance) {
+          AiAllowanceUse.none => l10n.aiErrorNoCredit,
+          AiAllowanceUse.allowance => l10n.kritzelAiAllowanceUsedUp,
+          AiAllowanceUse.subscribable => l10n.kritzelAiAllowanceUsedUpSubscribe,
+        },
       AiProblem.rateLimited => switch (dailyLimitResetsAt) {
           final resets? => dailyLimitMessage(l10n, resets, language),
           null => l10n.aiErrorRateLimited,
@@ -36,15 +55,19 @@ String aiProblemMessage(
     };
 
 /// Whether requests go through Kritzel AI's allowance now ([aiAllowanceInUseProvider], read when
-/// the send was prepared), for [aiProblemMessage]'s `allowance`; false while unknown.
-bool aiUsesAllowance(BuildContext context) {
+/// the send was prepared) and whether the subscription can be bought
+/// ([aiSubscriptionOfferedProvider]), for [aiProblemMessage]'s `allowance`; none while unknown.
+AiAllowanceUse aiUsesAllowance(BuildContext context) {
   try {
-    return ProviderScope.containerOf(context, listen: false)
-            .read(aiAllowanceInUseProvider)
-            .value ??
-        false;
+    final container = ProviderScope.containerOf(context, listen: false);
+    if (!(container.read(aiAllowanceInUseProvider).value ?? false)) {
+      return AiAllowanceUse.none;
+    }
+    return container.read(aiSubscriptionOfferedProvider).value ?? false
+        ? AiAllowanceUse.subscribable
+        : AiAllowanceUse.allowance;
   } on Object {
-    return false;
+    return AiAllowanceUse.none;
   }
 }
 

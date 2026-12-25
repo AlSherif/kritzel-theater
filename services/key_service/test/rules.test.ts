@@ -17,7 +17,7 @@ import {
 } from '../src/domain/rules.ts';
 import type { Invite, Limits } from '../src/domain/rules.ts';
 
-const limits: Limits = { starterUsd: 0.05, maxNewKeysPerDay: 200, maxRotationsPerMonth: 1 };
+const limits: Limits = { starterEnabled: true, starterUsd: 0.05, maxNewKeysPerDay: 200, maxRotationsPerMonth: 1 };
 const invite = (over: Partial<Invite> = {}): Invite => ({
   codeHash: 'c',
   allowanceUsd: 1,

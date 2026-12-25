@@ -186,7 +186,11 @@ void main() {
           .register(inviteCode: 'CODE');
       const storage = FlutterSecureStorage();
       final stored = await storage.readAll();
-      expect(stored.keys.toSet(), SecureKritzelAiVault.entries.toSet());
+      // Every entry but the subscription's period end (an invite's allowance has none).
+      expect(
+          stored.keys.toSet(),
+          SecureKritzelAiVault.entries.toSet()
+            ..remove(SecureKritzelAiVault.periodEndEntry));
       expect(stored[SecureKritzelAiVault.keyEntry], 'sk-or-v1-install');
       expect(stored[SecureKritzelAiVault.secretEntry], 'secret-1');
       expect(InstallId.tryParse(stored[SecureKritzelAiVault.installIdEntry]),

@@ -10,7 +10,18 @@ import { createApp } from '../../src/app.ts';
 import type { Deps } from '../../src/app.ts';
 import { normalizeInviteCode } from '../../src/domain/rules.ts';
 import type { Limits } from '../../src/domain/rules.ts';
-import type { AppAttestVerifier, PlayIntegrityVerifier, Verdict } from '../../src/ports.ts';
+import type { PurchaseConfig } from '../../src/domain/allowance.ts';
+import type {
+  AppAttestVerifier,
+  AppStoreVerifier,
+  AppleNotification,
+  GooglePlayVerifier,
+  PlayIntegrityVerifier,
+  PushAuthenticator,
+  StoreTransaction,
+  StoreVerdict,
+  Verdict,
+} from '../../src/ports.ts';
 
 export const GUARDRAIL = '6f1c2e9a-1b2c-4d5e-8f90-a1b2c3d4e5f6';
 export const PEPPER = 'test-pepper-test-pepper-test-pepper-0001';
@@ -112,6 +123,40 @@ export class FakePlayIntegrity implements PlayIntegrityVerifier {
   }
 }
 
+/** Signed transactions and notifications by their text; anything else is a forgery. */
+export class FakeAppStore implements AppStoreVerifier {
+  readonly transactions = new Map<string, StoreTransaction>();
+  readonly notifications = new Map<string, AppleNotification>();
+  unavailable = false;
+  async transaction(signed: string): Promise<StoreVerdict<StoreTransaction>> {
+    if (this.unavailable) return { ok: false, reason: 'unavailable' };
+    const value = this.transactions.get(signed);
+    return value === undefined ? { ok: false, reason: 'invalid' } : { ok: true, value };
+  }
+  async notification(signed: string): Promise<StoreVerdict<AppleNotification>> {
+    if (this.unavailable) return { ok: false, reason: 'unavailable' };
+    const value = this.notifications.get(signed);
+    return value === undefined ? { ok: false, reason: 'invalid' } : { ok: true, value };
+  }
+}
+
+/** Google's subscription state by purchase token; an unknown token is a forgery. */
+export class FakeGooglePlay implements GooglePlayVerifier {
+  readonly subscriptions = new Map<string, StoreTransaction>();
+  async subscription(token: string): Promise<StoreVerdict<StoreTransaction>> {
+    const value = this.subscriptions.get(token);
+    return value === undefined ? { ok: false, reason: 'invalid' } : { ok: true, value };
+  }
+}
+
+export class FakePush implements PushAuthenticator {
+  /** The only Authorization header accepted. */
+  accepted = 'Bearer good-oidc-token';
+  async verify(authorization: string | null): Promise<Verdict> {
+    return authorization === this.accepted ? { ok: true } : { ok: false, reason: 'invalid' };
+  }
+}
+
 export class TestClock {
   current = new Date('2027-01-15T10:00:00Z');
   now(): Date {
@@ -121,7 +166,12 @@ export class TestClock {
 
 export interface Harness {
   app: ReturnType<typeof createApp>;
+  deps: Deps;
   openRouter: FakeOpenRouter;
+  appStore: FakeAppStore;
+  googlePlay: FakeGooglePlay;
+  push: FakePush;
+  purchases: PurchaseConfig;
   appAttest: FakeAppAttest;
   playIntegrity: FakePlayIntegrity;
   clock: TestClock;
@@ -130,12 +180,24 @@ export interface Harness {
   allowed: { value: boolean };
 }
 
-export function harness(overrides: Partial<Limits> = {}): Harness {
+export const ANDROID_PACKAGE = 'app.kritzeltheater.kritzel_theater';
+
+export function harness(overrides: Partial<Limits> = {}, purchaseOverrides: Partial<PurchaseConfig> = {}): Harness {
   const openRouter = new FakeOpenRouter();
+  const appStore = new FakeAppStore();
+  const googlePlay = new FakeGooglePlay();
+  const push = new FakePush();
+  const purchases: PurchaseConfig = {
+    mode: 'production',
+    productId: 'kritzel_ai_monthly',
+    allowanceUsd: 1.08,
+    sandboxAllowanceUsd: 0.01,
+    ...purchaseOverrides,
+  };
   const appAttest = new FakeAppAttest();
   const playIntegrity = new FakePlayIntegrity();
   const clock = new TestClock();
-  const limits: Limits = { starterUsd: 0.05, maxNewKeysPerDay: 200, maxRotationsPerMonth: 1, ...overrides };
+  const limits: Limits = { starterEnabled: true, starterUsd: 0.05, maxNewKeysPerDay: 200, maxRotationsPerMonth: 1, ...overrides };
   const secrets = new PepperedSecrets(PEPPER);
   const allowed = { value: true };
   const deps: Deps = {
@@ -150,8 +212,27 @@ export function harness(overrides: Partial<Limits> = {}): Harness {
     clock,
     limits,
     allow: async () => allowed.value,
+    purchases,
+    appStore,
+    googlePlay,
+    push,
+    androidPackage: ANDROID_PACKAGE,
   };
-  return { app: createApp(() => deps), openRouter, appAttest, playIntegrity, clock, limits, secrets, allowed };
+  return {
+    app: createApp(() => deps),
+    deps,
+    openRouter,
+    appStore,
+    googlePlay,
+    push,
+    purchases,
+    appAttest,
+    playIntegrity,
+    clock,
+    limits,
+    secrets,
+    allowed,
+  };
 }
 
 /** Adds an invite code the way scripts/make_invites.ts's SQL does. */

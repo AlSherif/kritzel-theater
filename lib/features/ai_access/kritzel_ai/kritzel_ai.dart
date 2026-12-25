@@ -10,4 +10,15 @@
 /// docs/modules/ai_access.md, "Structure (level 2)".
 library;
 
-export 'presentation/kritzel_ai_access.dart' show KritzelAiAccess;
+export 'domain/kritzel_ai_ports.dart' show Allowance, PurchaseStore;
+export 'domain/kritzel_ai_registration_use_case.dart'
+    show KritzelAiFailure, KritzelAiProblem, KritzelAiRegistration;
+export 'presentation/kritzel_ai_access.dart'
+    show KritzelAiAccess, kritzelAiProblemMessage, refreshKritzelAi;
+export 'presentation/kritzel_ai_providers.dart'
+    show
+        kritzelAiConfigProvider,
+        kritzelAiPeriodEndProvider,
+        kritzelAiRegistrationProvider;
+export 'presentation/kritzel_ai_subscription_slot.dart'
+    show KritzelAiSubscriptionSlot, kritzelAiSubscriptionSlotProvider;

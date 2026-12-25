@@ -40,7 +40,7 @@ AiProblem? _aiProblemOf(StageSetAnalysisProblem problem) => switch (problem) {
 /// ([aiUsesAllowance]).
 String stageSetFailureMessage(
         AppLocalizations l10n, StageSetAnalysisFailure failure, String language,
-        {bool allowance = false}) =>
+        {AiAllowanceUse allowance = AiAllowanceUse.none}) =>
     switch (_aiProblemOf(failure.problem)) {
       final problem? => aiProblemMessage(l10n, problem, language,
           dailyLimitResetsAt: failure.dailyLimitResetsAt, allowance: allowance),

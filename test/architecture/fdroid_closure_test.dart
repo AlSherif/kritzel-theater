@@ -8,7 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// `lib/main_fdroid.dart` reaches through its imports, exports and parts imports a package listed
 /// in `fdroid/play_only_packages.txt` or `lib/app/store_wiring.dart` (the store builds' adapters),
 /// nor a store-only file of a module (its store entry `<module>_store.dart` and the parts behind it, e.g.
-/// `ai_access/kritzel_ai/`: plan kritzel-ai-provider, `storeEntry` in `architecture-rules.json`),
+/// `ai_access/kritzel_ai/` and `ai_access/purchases/`: plans kritzel-ai-provider and subscription,
+/// `storeEntry` in `architecture-rules.json`),
 /// so the F-Droid tree can drop those packages (`scripts/fdroid_prepare.py`, which checks the same
 /// in the build tree) and its APK carries no Google code (`scripts/check_fdroid_apk.py` in CI).
 
@@ -41,7 +42,7 @@ List<String> directivesOf(String source) {
 
 /// The store-only code below `lib/` (paths relative to it): a module's store entry and the parts only it reaches.
 final storeOnly = RegExp(
-    r'^features/([a-z_]+)/\1_store\.dart$|^features/ai_access/kritzel_ai/');
+    r'^features/([a-z_]+)/\1_store\.dart$|^features/ai_access/(kritzel_ai|purchases)/');
 
 /// `<file>: <uri>` for every directive in the closure of [entry] (a path below [root]'s `lib/`)
 /// that names one of [packages], `lib/app/store_wiring.dart` or [storeOnly] code; [ownPackage] is

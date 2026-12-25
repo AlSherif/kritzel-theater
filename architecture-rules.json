@@ -21,7 +21,8 @@
       "safety": [],
       "gateway": ["safety"],
       "settings": ["gateway", "safety"],
-      "kritzel_ai": ["gateway", "safety"]
+      "kritzel_ai": ["gateway", "safety"],
+      "purchases": ["kritzel_ai", "gateway"]
     },
     "drawings": {
       "library": [],
@@ -65,7 +66,7 @@
   "shared": [{ "path": "lib/core" }],
   "storeEntry": "{module}_store.dart",
   "storeWiring": "lib/app/store_wiring.dart",
-  "storeParts": { "ai_access": ["kritzel_ai"] },
+  "storeParts": { "ai_access": ["kritzel_ai", "purchases"] },
   "compositionRoots": ["lib/main.dart", "lib/main_fdroid.dart", "lib/app/app.dart"],
   "harness": ["tool"],
   "diagram": "docs/architecture/architecture.md"

@@ -52,3 +52,12 @@ final kritzelAiMonthlyProvider = FutureProvider<bool?>((ref) async {
     return null;
   }
 });
+
+/// The subscription period's last day as the service last said (null: no subscription).
+final kritzelAiPeriodEndProvider = FutureProvider<String?>((ref) async {
+  try {
+    return (await ref.watch(kritzelAiVaultProvider).read()).periodEnd;
+  } on Object {
+    return null;
+  }
+});

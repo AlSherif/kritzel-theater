@@ -209,6 +209,18 @@ final class _FakeKeyService implements KeyService {
           required String installSecret,
           required String inviteCode}) async =>
       const Allowance(kind: 'invite', limitUsd: 1.08, monthly: true);
+
+  @override
+  Future<void> deleteKey(
+      {required InstallId installId, required String installSecret}) async {}
+
+  @override
+  Future<Allowance> confirmPurchase(
+          {required InstallId installId,
+          required String installSecret,
+          required PurchaseStore store,
+          required String verification}) async =>
+      throw const KeyServiceFailure(404, 'not_found');
 }
 
 final class _NoAttestation implements InstallAttestation {

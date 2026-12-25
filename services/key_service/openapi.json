@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Kritzel AI key service",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "Per-install OpenRouter keys for Kritzel AI (ADR-0027). AGPL-3.0-or-later.",
     "license": {
       "name": "AGPL-3.0-or-later",
@@ -20,6 +20,12 @@
         "type": "http",
         "scheme": "bearer",
         "description": "The install secret from the registration."
+      },
+      "pubSubOidc": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Google's OIDC token of the Pub/Sub push subscription."
       }
     },
     "schemas": {
@@ -51,21 +57,29 @@
             "type": "string",
             "enum": [
               "invite",
-              "starter"
-            ]
+              "starter",
+              "subscription"
+            ],
+            "description": "Clients keep a kind they don't know."
           },
           "limitUsd": {
             "type": "number",
-            "description": "The key's limit in USD.",
+            "description": "The allowance in USD (a subscription's: per period).",
             "example": 1
           },
           "resets": {
             "type": "string",
             "enum": [
               "monthly",
-              "never"
+              "never",
+              "period"
             ],
-            "description": "monthly: on the 1st (UTC); never: a one-off amount."
+            "description": "monthly: on the 1st (UTC); never: a one-off amount; period: with each period of the store subscription."
+          },
+          "periodEnd": {
+            "type": "string",
+            "description": "The subscription period's last day, YYYY-MM-DD (UTC); only for `period`.",
+            "example": "2027-02-14"
           }
         },
         "required": [
@@ -79,7 +93,7 @@
         "properties": {
           "error": {
             "type": "string",
-            "description": "A stable error code. Known codes: invalid_request, too_large, unauthorized, attestation_required, attestation_invalid, install_secret_mismatch, install_busy, invite_unknown, invite_expired, invite_used_up, allowance_spent, daily_cap, rotation_cap, rate_limited, unavailable, not_found, internal. Clients treat unknown codes by status.",
+            "description": "A stable error code. Known codes: invalid_request, too_large, unauthorized, invite_required, attestation_required, attestation_invalid, install_secret_mismatch, install_busy, no_key, invite_unknown, invite_expired, invite_used_up, allowance_spent, daily_cap, rotation_cap, rate_limited, purchase_invalid, purchase_not_accepted, purchase_inactive, unavailable, not_found, internal. Clients treat unknown codes by status.",
             "example": "invite_used_up"
           }
         },
@@ -232,6 +246,120 @@
           "inviteCode"
         ]
       },
+      "DeleteKeyResponse": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "deleted"
+        ]
+      },
+      "PurchaseResponse": {
+        "type": "object",
+        "properties": {
+          "allowance": {
+            "$ref": "#/components/schemas/Allowance"
+          }
+        },
+        "required": [
+          "allowance"
+        ]
+      },
+      "PurchaseRequest": {
+        "type": "object",
+        "properties": {
+          "installId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "store": {
+            "type": "string",
+            "enum": [
+              "appStore",
+              "googlePlay"
+            ]
+          },
+          "signedTransaction": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16384,
+            "description": "appStore: StoreKit 2's signed transaction (JWS) of the subscription."
+          },
+          "purchaseToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "description": "googlePlay: the subscription's purchase token."
+          }
+        },
+        "required": [
+          "installId",
+          "store"
+        ]
+      },
+      "NotificationResponse": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
+      "AppleNotificationRequest": {
+        "type": "object",
+        "properties": {
+          "signedPayload": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32000
+          }
+        },
+        "required": [
+          "signedPayload"
+        ]
+      },
+      "PubSubPush": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "string",
+                "maxLength": 16384,
+                "description": "Base64 JSON of the DeveloperNotification."
+              },
+              "messageId": {
+                "type": "string"
+              },
+              "publishTime": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "data"
+            ]
+          },
+          "subscription": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
       "ChallengeResponse": {
         "type": "object",
         "properties": {
@@ -308,7 +436,7 @@
             }
           },
           "403": {
-            "description": "No invite code and no valid attestation (attestation_required, attestation_invalid).",
+            "description": "No invite code and no valid attestation (attestation_required, attestation_invalid), or no invite code while the starter is off (invite_required: the invite-only beta).",
             "content": {
               "application/json": {
                 "schema": {
@@ -433,7 +561,7 @@
             }
           },
           "409": {
-            "description": "A rotation or another redemption of the install came first (install_busy: ask again).",
+            "description": "A rotation or another redemption of the install came first (install_busy: ask again), or the install has no key (no_key: set it up again first).",
             "content": {
               "application/json": {
                 "schema": {
@@ -474,6 +602,358 @@
           },
           "503": {
             "description": "OpenRouter is unreachable; nothing changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/installs/{installId}/key": {
+      "delete": {
+        "operationId": "deleteKey",
+        "summary": "Delete an install's key, keeping what is left of its allowance",
+        "description": "The app's \"Disconnect Kritzel AI\". The key is deleted at OpenRouter; what was left of the allowance is kept for the current period (a subscription's period, the month of a monthly invite; a one-off amount until spent), so a later registration with the install secret gets a key limited to it. A key-less install answers 200 as well. It doesn't cancel a store subscription (only the store can).",
+        "security": [
+          {
+            "installSecret": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "installId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The key is deleted (or there was none).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteKeyResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unknown install or wrong install secret.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A rotation, redemption or purchase of the install came first (install_busy: ask again).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (rate_limited).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "OpenRouter is unreachable; the key stays.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/purchases": {
+      "post": {
+        "operationId": "confirmPurchase",
+        "summary": "Confirm a store subscription purchase or restore for an install",
+        "description": "The service verifies the purchase with the store (Apple's signed transaction, Google's subscription state) and raises the install's key to its usage plus the period's allowance, once per period (idempotent); a restore on another install moves what is left of the period there. The app finishes (iOS) or acknowledges (Google Play) the purchase only after a 200. Answers 404 while purchases are off.",
+        "security": [
+          {
+            "installSecret": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PurchaseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The install's allowance with the subscription.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request, or the purchase failed verification (purchase_invalid).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unknown install or wrong install secret.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Another product, or a real purchase while the service takes only sandbox ones (purchase_not_accepted).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Purchases are off (not_found).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another change of the install came first (install_busy: ask again).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "The subscription is expired, refunded or revoked (purchase_inactive).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request too large.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (rate_limited).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The store or OpenRouter is unreachable; nothing changed (ask again later).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/notifications/apple": {
+      "post": {
+        "operationId": "appleNotification",
+        "summary": "App Store Server Notifications V2",
+        "description": "Apple's renewal, refund, revoke and expiry notices; the signed payload is verified like a transaction.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppleNotificationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Handled, or acknowledged and ignored (a type or a subscription the service has nothing to do with).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request, or the payload failed verification (purchase_invalid).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Purchases are off (not_found).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request too large.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not handled now; Apple sends it again (unavailable, install_busy).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/notifications/google": {
+      "post": {
+        "operationId": "googleNotification",
+        "summary": "Google Play's real-time developer notifications (Pub/Sub push)",
+        "description": "Authenticated by the push's OIDC token (audience PUBSUB_AUDIENCE). The message names the purchase token; the subscription state is read from the Play Developer API.",
+        "security": [
+          {
+            "pubSubOidc": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PubSubPush"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Handled, or acknowledged and ignored (a type or a subscription the service has nothing to do with).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The push's OIDC token is missing or invalid (unauthorized).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Purchases are off (not_found).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request too large.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not handled now; Pub/Sub sends it again (unavailable, install_busy).",
             "content": {
               "application/json": {
                 "schema": {

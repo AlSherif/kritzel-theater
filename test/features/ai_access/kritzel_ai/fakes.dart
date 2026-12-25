@@ -64,6 +64,32 @@ final class FakeKeyService implements KeyService {
     calls.add('invite $inviteCode');
     return _next(allowance) as Allowance;
   }
+
+  @override
+  Future<void> deleteKey(
+      {required InstallId installId, required String installSecret}) async {
+    calls.add('delete');
+    _next(true);
+  }
+
+  static const subscription = Allowance(
+      kind: 'subscription',
+      limitUsd: 1.08,
+      monthly: true,
+      periodEnd: '2027-02-14');
+
+  final purchases = <(PurchaseStore, String)>[];
+
+  @override
+  Future<Allowance> confirmPurchase(
+      {required InstallId installId,
+      required String installSecret,
+      required PurchaseStore store,
+      required String verification}) async {
+    calls.add('purchase');
+    purchases.add((store, verification));
+    return _next(subscription) as Allowance;
+  }
 }
 
 /// An attestation that answers [proof] (or, by default, an App Attest proof for the challenge).
@@ -124,7 +150,27 @@ base class MemoryVault implements KritzelAiVault {
         installId: credentials.installId,
         key: credentials.key,
         installSecret: credentials.installSecret,
-        monthly: monthly);
+        monthly: monthly,
+        periodEnd: credentials.periodEnd);
+  }
+
+  @override
+  Future<void> savePeriodEnd(String? periodEnd) async {
+    writes.add('periodEnd');
+    credentials = KritzelAiCredentials(
+        installId: credentials.installId,
+        key: credentials.key,
+        installSecret: credentials.installSecret,
+        monthly: credentials.monthly,
+        periodEnd: periodEnd);
+  }
+
+  @override
+  Future<void> clearKey() async {
+    writes.add('clearKey');
+    credentials = KritzelAiCredentials(
+        installId: credentials.installId,
+        installSecret: credentials.installSecret);
   }
 
   @override
