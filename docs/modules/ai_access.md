@@ -192,7 +192,7 @@ kind (the own endpoint, Kritzel AI in plan 6) is a definition away.
   consent: the key check and the public model list, without kids' data.
 - The gateway's order for `complete`: the language check of the outgoing package (`AiUnsuitableInput`, nothing sent;
   below) → consent (`AiNoConsent`) → key (`AiNotConnected`) → limits (`ArgumentError`, a
-  consumer bug: at most 4 images of at most 2 MB each, at most 22,000 characters of instructions and text parts; 20,000 until plan effects-round-2) →
+  consumer bug: at most 4 images of at most 2 MB each, none carrying EXIF, XMP or IPTC metadata (`imageMetadataOf`, JPEG segments and PNG chunks; the app's encoders write none, pinned by `test/features/drawings/metadata_stripping_test.dart`, plan privacy-and-store-texts), at most 22,000 characters of instructions and text parts; 20,000 until plan effects-round-2) →
   the slot's model, which must be `SlotRequirements.sendable` (images where needed, a structured or JSON answer) and be no `:free` model where the definition allows none
   (`AiModelUnsupported`, nothing sent) → the output mode from the provider's model list (kept 30 minutes): a strict
   JSON Schema where the model reports structured outputs, otherwise JSON mode with the schema in the instructions; a

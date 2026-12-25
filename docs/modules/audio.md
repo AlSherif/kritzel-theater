@@ -186,7 +186,7 @@ compensated length scale (`pcm.dart`), a 16-bit WAV in the `ClipCache` (named by
 length scale and pitch). No word is ever dropped: a word the model reads as nothing is spelled letter by letter.
 `DevicePlayback` (part `playback`, over `AudioPlayerPlayback` and `audioplayers`) plays the clip and completes at its end (or at the latest 2 s after its length).
 Credits: each pack's `credits.txt` and licence texts go on Flutter's licence page (`registerVoiceLicences`, the
-settings hub's "Licences"), the voice list shows one credit line per app voice.
+settings hub's "About and legal" → "Licences"), the voice list shows one credit line per app voice.
 
 **System voices.** Per line `FlutterTtsVoice` sets the language, then the voice `chooseLineVoice` picks for that language from the device's
 voices (`VoiceCatalog`, read once per adapter, and once more when the family's choice isn't in that list, e.g. a

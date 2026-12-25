@@ -244,6 +244,9 @@ flutter test                                                 # includes the netw
 python3 scripts/check_boundaries.py
 python3 scripts/check_spdx.py
 scripts/check_licenses.sh                                    # needs very_good_cli (dart pub global activate)
+python3 scripts/check_website.py && python3 scripts/check_store_texts.py   # website/ and fastlane/metadata (each has --self-test)
+python3 scripts/check_release_texts.py [--strict]            # placeholders in the Impressum; --strict (release tags) fails on one
+python3 scripts/build_website.py                             # the website into build/website (python3 -m http.server -d build/website)
 flutter run --flavor play                                    # Android device or emulator: the Play flavour
 flutter run                                                  # iOS device or simulator: one build, no flavour
 python3 scripts/dev_build.py run|apk|ios [--mode release] [-d <device>]   # developer build (KRITZEL_DEV), never for store builds

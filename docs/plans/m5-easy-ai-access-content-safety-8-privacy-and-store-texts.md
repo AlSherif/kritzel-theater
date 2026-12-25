@@ -282,3 +282,14 @@ This revision: the target countries (UK, DE, AT, CH, IE; German for DE, AT, CH, 
   added (the beta's first build); the Play "Ephemeral" answer for pictures and text, Apple's "collected" answered yes
   (conservative, reasons on the page); a store phone number is required even if the Impressum omits it (owner step).
   `check_store_texts.py` 0 problems; OKF validator conformant.
+- T5 done: `scripts/check_release_texts.py` (the Impressum's and store texts' `<<…>>` placeholders: a warning, as a
+  GitHub annotation, by default; `--strict` fails; `--self-test`); `ci.yml` `checks` runs the website, store text and
+  release text checks with their self-tests, strict on a release tag (`push.tags: ['v*']` added, so a tag runs `CI`).
+  Docs: architecture §3 (the website as our published artifact, a context arrow and row), §5 (the shell's "About and
+  legal"; the hub's list), §8 (pictures carry no metadata; the legal texts follow the flows); `docs/modules/ai_access.md`
+  (the gateway's metadata refusal), `docs/modules/audio.md` (the licences' new place), `docs/index.md` (legal drafts),
+  `docs/log.md`, `CLAUDE.md` "Build & test" (the three scripts), `TASKS.md` (plan line, metadata line and website stage
+  1 ticked; the owner's reading, the key-less install retention and delete route as an owner question, a child-friendly
+  line and the store category as follow-ups; the Impressum's fields, `PAGES_ENABLED`, the stores' forms from the
+  drafts and the mailbox provider's DPA in the owner steps); the policy and record name Cloudflare Email Routing for
+  the support address (`TASKS.md` M0). No close-out branch (the coordinator's step).

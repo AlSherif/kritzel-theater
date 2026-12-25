@@ -57,7 +57,7 @@ the UK (Art. 27 UK GDPR) is an owner question before the UK store offers Kritzel
 | Purposes | Answer questions, fix problems, act on reported AI output |
 | Legal basis | Art. 6(1)(b) and (f) |
 | Data categories | The sender's e-mail address and message; a report's facts (slot, model, date, audience) and, only if the family includes it, the AI text; never a picture (`ai_report.dart`) |
-| Recipients | The owner's e-mail provider (processor; **owner to name it and sign its DPA**) |
+| Recipients | Cloudflare Email Routing (forwards mail for `kritzeltheater.app`, under Cloudflare's DPA, `TASKS.md` M0) and the owner's mailbox provider (processor; **owner to name it and accept its DPA**) |
 | Retention | Until settled, at most one year, unless the law requires longer |
 
 ## 5. The website (GitHub Pages)

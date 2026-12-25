@@ -82,7 +82,8 @@ current word.
 ## Settings and AI (`app`, `ai_access`)
 | English | German | Meaning | Code |
 |---|---|---|---|
-| Settings | Einstellungen | The grown-ups' settings hub behind the parent gate: Theater (stage and voices) and AI (OpenRouter). | `SettingsScreen` |
+| Settings | Einstellungen | The grown-ups' settings hub behind the parent gate: Language, Stage, Sound and speech, AI, What the AI asked for and About and legal. | `SettingsScreen` |
+| About and legal | Über die App und Rechtliches | The hub's last page: the Impressum, a privacy summary with the link to the policy, the allowance terms (store builds), help, the source code and the licences. | `AboutScreen`, `Impressum` |
 | AI (OpenRouter) | KI (OpenRouter) | The parent's own OpenRouter account the app uses for AI: connect by signing in or by pasting a key, see the key's limit and usage, choose the models, disconnect (ADR-0016). | `AiSettingsScreen`, `AiConnectionState` |
 | Key | Schlüssel | The OpenRouter key; kept only in the device's secure storage. | `KeyStore` |
 | Way to the AI | Wie die App die KI erreicht | The AI settings' choice "How the app reaches the AI" in a store build: "Kritzel AI" or "Your own OpenRouter account" / "Dein eigenes OpenRouter-Konto"; Kritzel AI is the default while no own key is stored. | `aiWayProvider`, `ProviderSettings` |
