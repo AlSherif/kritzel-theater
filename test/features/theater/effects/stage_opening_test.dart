@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -7,6 +8,7 @@ import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/effects/effects.dart';
+import 'package:kritzel_theater/features/theater/stage/presentation/figure_component.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
 
 import '../stage/theater_game_test.dart'
@@ -291,8 +293,44 @@ void main() {
           toward: StageDirection.left, duration: Duration(milliseconds: 500))));
       await advance(stage, const Duration(milliseconds: 600));
       expect(exit.done, isTrue);
-      expect(figure.position.x, lessThan(0), reason: 'off the stage');
+      expect(figure.position.x, lessThan(575 - figure.currentWidth / 2),
+          reason: 'wholly behind the black frame beside the picture');
       expect(stage.figures, isEmpty);
+    });
+
+    testWithGame<TheaterGame>(
+        'an entrance and a peek start just beyond the picture\'s edge, so a '
+        'peek is seen',
+        game, (stage) async {
+      await stage.beginScene(
+          0, _scene('a', backdrop: const ImageBackdrop(_tall)));
+      stage.update(0);
+      unawaited(stage.animate(const EnterStep(fox, StagePoint(0.5, 0.8),
+          from: StageDirection.left, duration: Duration(milliseconds: 900))));
+      final entering = stage.figures[fox]!;
+      expect(entering.position.x,
+          closeTo(575 - entering.currentWidth / 2 - 8, 1e-6),
+          reason: 'hidden just left of the picture, not left of the stage');
+      await advance(stage, const Duration(milliseconds: 1000));
+
+      final peek = Tracked(stage.animate(const EnterStep(
+          hedgehog, StagePoint(0.5, 0.8),
+          from: StageDirection.right,
+          duration: Duration(milliseconds: 900),
+          peek: true)));
+      stage.update(0);
+      final peeking = stage
+          .descendants()
+          .whereType<FigureComponent>()
+          .where((f) => !stage.figures.values.contains(f))
+          .single;
+      final outside = peeking.position.x;
+      expect(outside, closeTo(1025 + peeking.currentWidth / 2 + 8, 1e-6));
+      await advance(stage, const Duration(milliseconds: 300));
+      expect(peeking.position.x - peeking.currentWidth / 2, lessThan(1025),
+          reason: 'the peek reaches into the picture');
+      await advance(stage, const Duration(milliseconds: 700));
+      expect(peek.done, isTrue);
     });
   });
 }

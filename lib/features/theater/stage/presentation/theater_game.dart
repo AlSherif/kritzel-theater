@@ -1249,12 +1249,16 @@ class TheaterGame extends FlameGame implements StagePort {
   /// The id of the figure each figure component shows.
   final Expando<String> _shows = Expando('shows');
 
-  /// A foot point just outside the stage toward [direction] from [foot], so the whole figure is
-  /// hidden: beyond the left or right edge at the foot's height, or above the top or below the
-  /// bottom edge at the foot's x.
+  /// A foot point just outside the stage opening on screen toward [direction] from [foot], so
+  /// the whole figure is hidden (behind the black frame beside a picture, past the stage's edge
+  /// with the whole stage open): beyond the left or right edge at the foot's height, or above
+  /// the top or below the bottom edge at the foot's x. From the opening, not the stage, so an
+  /// entrance beside a narrow picture comes into sight at once and a peek is seen (plan
+  /// lights-quick-wins, code review).
   Vector2 _offstage(
       FigureComponent figure, Vector2 foot, StageDirection direction) {
     const margin = 8.0;
+    final opening = _openingOf(_shownBackdrop());
     final half = figure.currentWidth / 2 + margin;
     final height = figure.currentHeight;
     // Vertically: the art's centre sits half its height above the foot. A top view turns to
@@ -1266,11 +1270,12 @@ class TheaterGame extends FlameGame implements StagePort {
             2
         : height / 2;
     return switch (direction) {
-      StageDirection.left => Vector2(-half, foot.y),
-      StageDirection.right => Vector2(StageGeometry.width + half, foot.y),
-      StageDirection.up => Vector2(foot.x, -margin - vertical + height / 2),
+      StageDirection.left => Vector2(opening.left - half, foot.y),
+      StageDirection.right => Vector2(opening.right + half, foot.y),
+      StageDirection.up =>
+        Vector2(foot.x, opening.top - margin - vertical + height / 2),
       StageDirection.down =>
-        Vector2(foot.x, StageGeometry.height + margin + vertical + height / 2),
+        Vector2(foot.x, opening.bottom + margin + vertical + height / 2),
     };
   }
 }

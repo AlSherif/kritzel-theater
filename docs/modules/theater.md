@@ -612,7 +612,8 @@ the script part's documentation of `Backdrop`, `SceneTransition` and `Travel` (p
   picture (a placement, an entrance's or a move's target, the scene start view's drag) stands at its edge less 4 % of
   the picture's width (`restInOpening` in `effects/domain/stage_opening.dart`, the margin only on a side where the
   picture ends inside the stage); points off the stage (entrances from and exits to a side) and scenes without a
-  picture are unchanged. The figures cross the black band only while they come in or go out. `CanvasBackdrop`: the fill (solid, or a vertical gradient top →
+  picture are unchanged. Entrances, peeks and exits start or end just beyond the opening's edge, hidden behind the black
+  frame (past the stage's edge when the whole stage is open), so a figure comes into sight at once and a peek is seen. `CanvasBackdrop`: the fill (solid, or a vertical gradient top →
   bottom) plus its items as static figures (placeholder if the sprite is missing) on their foot point, `scale` × the
   base height, turned to their `facing` by the display rule (a sprite drawn from above rotates about its centre, which
   stays above the foot point), painted in list order back to front. Items never animate.
