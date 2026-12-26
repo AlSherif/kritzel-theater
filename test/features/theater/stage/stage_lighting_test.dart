@@ -39,6 +39,9 @@ class _Images implements TheaterImages {
     if (drawing == broken) throw StateError('unreadable');
     return sources[drawing] ?? const [];
   }
+
+  @override
+  Future<SpriteBox?> picture(DrawingRef drawing) async => null;
 }
 
 StageLighting _lighting({Map<RoleId, FigureRef> roles = const {}}) =>

@@ -54,6 +54,9 @@ class LightImages implements TheaterImages {
   @override
   Future<List<StageLightSource>> lights(DrawingRef drawing) async =>
       sources[drawing] ?? const [];
+
+  @override
+  Future<SpriteBox?> picture(DrawingRef drawing) async => null;
 }
 
 /// A stage set screen with a sun, a moon and a star cut as figures (layers), a lamp and an

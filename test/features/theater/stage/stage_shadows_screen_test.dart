@@ -41,6 +41,9 @@ class _NoImages implements TheaterImages {
 
   @override
   Future<List<StageLightSource>> lights(DrawingRef drawing) async => const [];
+
+  @override
+  Future<SpriteBox?> picture(DrawingRef drawing) async => null;
 }
 
 ValidScript _sunset() {

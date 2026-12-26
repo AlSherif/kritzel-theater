@@ -400,3 +400,14 @@ members with every implementer in the repository; `drawingRect` keeps its meanin
   five `FlatPainter` fakes gained the member (no `StageSetCatalog` fake needed it: they use `noSuchMethod`). New
   `test/features/stories/stage_sets/flat_pictures_test.dart`; `test/features/stories/{stage_sets,library,one_tap}`
   pass.
+- P3 and P4 done (one commit): `TheaterImages.picture`; `StageTheaterImages(pictures:)` (map, then a preview gives
+  null, then `flatPicture`; an unusable box gives null); `openShow`/`playStageSet` pass `images.pictures`; new
+  `stage/presentation/stage_openings.dart` (`StageOpenings`: the pictures read before the show beside the light
+  sources, `openingOf`, `openings`, `shownBackdrop`, `restAt` by the figure's size, `offstage`, all moved out of the
+  game); `BackdropComponent(picture:)`, `pictureRect`, `narrowed`; `restInOpening(halfWidth:, height:)`; the game
+  places first and rests then (switch, arrivals, pan, entrance), a carried role rests by its target size; the scene
+  start view's drag passes the figure. 14 `TheaterImages` implementers got `=> null`. `theater_game.dart` 1,280 →
+  1,216 lines. The three quick-wins tests of the foot-point rule now expect the size rule (an intended change of
+  P4, not of T1–T4). New cases in `stage_opening_test` (P4 rule, flat plate, pan, travel, unusable box),
+  `theater_screen_test` and `scene_start_view_test` (four sizes each), `stage_theater_images_test`.
+  `flutter test test/features/theater`: 686 passed; boundary check 0 violations.

@@ -183,4 +183,7 @@ final class _BundleImages implements TheaterImages {
                     bottom.toDouble()),
                 _words(l)!),
       ];
+
+  @override
+  Future<SpriteBox?> picture(DrawingRef drawing) async => null;
 }

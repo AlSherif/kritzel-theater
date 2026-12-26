@@ -160,4 +160,9 @@ abstract interface class TheaterImages {
   /// plate lights and light layers, or a whole drawing's lights the AI scan found on its plate;
   /// empty when it has none (or is unknown).
   Future<List<StageLightSource>> lights(DrawingRef drawing);
+
+  /// Where the picture lies in [drawing], as fractions of its width and height (plan
+  /// lighting-part, P3): a stage set screen's flat image shows its plate there, on paper, and
+  /// the stage opening ends at it; null: the whole image (a whole drawing, a paper screen).
+  Future<SpriteBox?> picture(DrawingRef drawing);
 }

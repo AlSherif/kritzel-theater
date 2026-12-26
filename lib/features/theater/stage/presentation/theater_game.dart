@@ -30,6 +30,7 @@ import 'script_twins.dart';
 import 'stage_effect_player.dart';
 import 'stage_lighting.dart';
 import 'stage_lights.dart';
+import 'stage_openings.dart';
 import 'stage_shadows.dart';
 import 'stage_tween.dart';
 import 'stage_vignette.dart';
@@ -229,6 +230,14 @@ class TheaterGame extends FlameGame implements StagePort {
   /// The black frame around the stage opening (plan lights-quick-wins): over everything, so a
   /// scene change plays inside the picture too.
   final StageOpeningMask _mask = StageOpeningMask(priority: 200);
+
+  /// The stage openings: the pictures' rectangles, where roles rest and hide (plan
+  /// lighting-part, P3).
+  late final StageOpenings _openings = StageOpenings(
+      drawingSprite: (drawing) => _drawings.sprite(drawingImage(drawing)),
+      views: () => _views,
+      scenery: () => _scenery.position,
+      sceneBackdrop: () => _scene?.backdrop);
   Scene? _scene;
   int? _sceneIndex;
   StageActivity _activity = StageActivity.idle;
@@ -365,6 +374,7 @@ class TheaterGame extends FlameGame implements StagePort {
             onError: (Object _) => _palettes[drawing] = null),
       _drawings.ready(first),
       _loadLights(),
+      _openings.load(_scenes, _images),
     ]);
     if (_scenes.isNotEmpty) _drawings.request(_sceneryOf(_sceneAfter(0)));
     _setViews([_view(Backdrop.paper)]);
@@ -445,24 +455,9 @@ class TheaterGame extends FlameGame implements StagePort {
     processLifecycleEvents();
     _drawings.flushReleased();
     super.updateTree(dt);
-    _mask.openings = _openings();
+    _mask.openings = _openings.openings();
     _updateSpeakerHead();
     _checkPause();
-  }
-
-  /// The stage openings now (stage units): each mounted view's picture, or the whole stage for
-  /// a view without one, where the view stands (a pan or a travel moves it).
-  List<ui.Rect> _openings() {
-    final scenery = _scenery.position;
-    return [
-      for (final view in _views)
-        if (view.parent != null)
-          (view.drawingRect ??
-                  const ui.Rect.fromLTWH(
-                      0, 0, StageGeometry.width, StageGeometry.height))
-              .shift(Offset(
-                  view.position.x + scenery.x, view.position.y + scenery.y)),
-    ];
   }
 
   /// The black frame around the stage opening (tests and the probe).
@@ -597,8 +592,9 @@ class TheaterGame extends FlameGame implements StagePort {
     _onStage.clear();
     _setViews([_view(_opening(scene))]);
     for (final placement in _startingOn(scene)) {
-      _place(placement.role, _restAt(placement.at, _opening(scene)),
-          placement.facing);
+      final figure = _place(placement.role, Vector2.zero(), placement.facing);
+      figure.position.setFrom(_openings.restAt(placement.at,
+          backdrop: _opening(scene), figure: figure));
     }
     _placeArrivals(scene);
   }
@@ -660,8 +656,11 @@ class TheaterGame extends FlameGame implements StagePort {
     for (final placement in scene.onStage) {
       if (travellers.contains(placement.role)) continue;
       // They ride in with the scene's own backdrop: its picture is their opening.
-      final foot = _restAt(placement.at, scene.backdrop) + end;
-      final figure = _figure(placement.role, foot, placement.facing);
+      final figure = _figure(placement.role, Vector2.zero(), placement.facing);
+      final foot = _openings.restAt(placement.at,
+              backdrop: scene.backdrop, figure: figure) +
+          end;
+      figure.position.setFrom(foot);
       _grade.add(figure);
       _arriving[placement.role] = (figure: figure, foot: foot);
     }
@@ -711,7 +710,8 @@ class TheaterGame extends FlameGame implements StagePort {
       }
       carried[figure] = (
         from: figure.position.clone(),
-        to: _restAt(placement.at, _opening(scene)),
+        to: _openings.restAt(placement.at,
+            backdrop: _opening(scene), figure: figure, size: placement.scale),
         size: figure.sizeFactor,
         toSize: placement.scale,
       );
@@ -729,8 +729,9 @@ class TheaterGame extends FlameGame implements StagePort {
     final arriving = <FigureComponent, Vector2>{};
     for (final placement in placements.values) {
       if (_onStage.containsKey(placement.role)) continue;
-      final foot = _restAt(placement.at, _opening(scene));
-      final figure = _place(placement.role, foot, placement.facing);
+      final figure = _place(placement.role, Vector2.zero(), placement.facing);
+      final foot = _openings.restAt(placement.at,
+          backdrop: _opening(scene), figure: figure);
       figure.position.setFrom(foot + offset);
       arriving[figure] = foot;
     }
@@ -923,6 +924,7 @@ class TheaterGame extends FlameGame implements StagePort {
             _orientations[figure] ?? SpriteOrientation.sideRight,
         drawingSprite: (drawing) => _drawings.sprite(drawingImage(drawing)),
         layers: _lighting.layerLights(backdrop),
+        picture: _openings.pictureOf(backdrop),
       );
 
   @override
@@ -936,13 +938,13 @@ class TheaterGame extends FlameGame implements StagePort {
           :final duration,
           :final peek
         ):
-        final target = _restAt(to);
         _onStage.remove(role)?.removeFromParent();
         // The role enters at its size and keeps it until a scale step (format v3).
         _sceneScale[role] = scale;
-        final figure =
-            _place(role, target, enterFacing(_orientationFor(role), from));
-        final outside = _offstage(figure, target, from);
+        final figure = _place(
+            role, Vector2.zero(), enterFacing(_orientationFor(role), from));
+        final target = _openings.restAt(to, figure: figure);
+        final outside = _openings.offstage(figure, target, from);
         figure.position.setFrom(outside);
         if (!peek) return figure.walkTo(target, duration);
         // A peek (format v6): a third of the way in, a look, and back; the role stays off stage.
@@ -956,7 +958,7 @@ class TheaterGame extends FlameGame implements StagePort {
       case ExitStep(:final role, :final toward, :final duration):
         final figure = _onStage[role];
         if (figure == null) return wait(duration);
-        final target = _offstage(figure, figure.position, toward);
+        final target = _openings.offstage(figure, figure.position, toward);
         return figure.walkTo(target, duration).then((_) {
           if (identical(_onStage[role], figure)) _onStage.remove(role);
           figure.removeFromParent();
@@ -965,7 +967,7 @@ class TheaterGame extends FlameGame implements StagePort {
       case MoveStep(:final role, :final to, :final duration):
         final figure = _onStage[role];
         if (figure == null) return wait(duration);
-        return figure.walkTo(_restAt(to), duration,
+        return figure.walkTo(_openings.restAt(to, figure: figure), duration,
             arc: step.arc, roll: step.roll);
       case GestureStep(:final role, :final duration):
         final figure = _onStage[role];
@@ -1147,46 +1149,10 @@ class TheaterGame extends FlameGame implements StagePort {
     if (role == speaker) _restartCue();
   }
 
-  /// The stage opening of [backdrop] (stage units): its picture's rectangle, or the whole stage
-  /// for a backdrop without a picture (or one whose picture isn't decoded).
-  OpeningRect _openingOf(Backdrop? backdrop) {
-    if (backdrop case ImageBackdrop(:final drawing)) {
-      final sprite = _drawings.sprite(drawingImage(drawing));
-      if (sprite != null && sprite.srcSize.x > 0 && sprite.srcSize.y > 0) {
-        final r = BackdropComponent.containRect(sprite.srcSize);
-        return (left: r.left, top: r.top, right: r.right, bottom: r.bottom);
-      }
-    }
-    return wholeStage;
-  }
-
-  /// Where a role told to rest at [at] stands (stage units): inside [backdrop]'s (default: the
-  /// one on screen now) stage opening, at the picture's edge when [at] lies beside it (plan
-  /// lights-quick-wins, Decision 4); off-stage points are kept.
-  Vector2 _restAt(StagePoint at, [Backdrop? backdrop]) =>
-      StageGeometry.position(
-          restInOpening(at, _openingOf(backdrop ?? _shownBackdrop())));
-
-  /// The backdrop on screen now: of the mounted views the one nearest the stage's place (a
-  /// travel's tile while it scrolls, a pan's new view once it is more than half in); before
-  /// any view, the scene's own.
-  Backdrop? _shownBackdrop() {
-    BackdropComponent? shown;
-    var best = double.infinity;
-    for (final view in _views) {
-      if (view.parent == null) continue;
-      final d = (view.position + _scenery.position).length;
-      if (d < best) {
-        best = d;
-        shown = view;
-      }
-    }
-    return shown?.backdrop ?? _scene?.backdrop;
-  }
-
   /// Where a role told to rest at [at] stands now (stage units): inside the stage opening on
-  /// screen (the scene start view's drag ends there too).
-  Vector2 restAt(StagePoint at) => _restAt(at);
+  /// screen, with [figure] by its size (the scene start view's drag ends there too).
+  Vector2 restAt(StagePoint at, {FigureComponent? figure}) =>
+      _openings.restAt(at, figure: figure);
 
   /// The figure [role] plays with in this scene.
   FigureRef _figureRefOf(RoleId role) =>
@@ -1247,34 +1213,4 @@ class TheaterGame extends FlameGame implements StagePort {
 
   /// The id of the figure each figure component shows.
   final Expando<String> _shows = Expando('shows');
-
-  /// A foot point just outside the stage opening on screen toward [direction] from [foot], so
-  /// the whole figure is hidden (behind the black frame beside a picture, past the stage's edge
-  /// with the whole stage open): beyond the left or right edge at the foot's height, or above
-  /// the top or below the bottom edge at the foot's x. From the opening, not the stage, so an
-  /// entrance beside a narrow picture comes into sight at once and a peek is seen (plan
-  /// lights-quick-wins, code review).
-  Vector2 _offstage(
-      FigureComponent figure, Vector2 foot, StageDirection direction) {
-    const margin = 8.0;
-    final opening = _openingOf(_shownBackdrop());
-    final half = figure.currentWidth / 2 + margin;
-    final height = figure.currentHeight;
-    // Vertically: the art's centre sits half its height above the foot. A top view turns to
-    // point along the move, so any of its extents may stand upright: its half-diagonal hides it
-    // at every angle; other views stand as drawn.
-    final vertical = figure.orientation.view == SpriteView.top
-        ? math.sqrt(
-                figure.currentWidth * figure.currentWidth + height * height) /
-            2
-        : height / 2;
-    return switch (direction) {
-      StageDirection.left => Vector2(opening.left - half, foot.y),
-      StageDirection.right => Vector2(opening.right + half, foot.y),
-      StageDirection.up =>
-        Vector2(foot.x, opening.top - margin - vertical + height / 2),
-      StageDirection.down =>
-        Vector2(foot.x, opening.bottom + margin + vertical + height / 2),
-    };
-  }
 }
