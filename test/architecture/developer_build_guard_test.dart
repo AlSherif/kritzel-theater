@@ -17,7 +17,7 @@ const _assets = [
   'assets/ai_access/providers.json',
   'assets/ai_access/kritzel_ai.json',
   'assets/ai_access/word_lists/',
-  'assets/legal/impressum.json',
+  'assets/legal/',
   'assets/voices/voices.lock.json',
   'assets/voices/de-thorsten-medium/',
   'assets/voices/en-hifi-tts-92-medium/',
