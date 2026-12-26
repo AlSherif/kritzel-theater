@@ -386,6 +386,35 @@ say nothing about speed. Raster p90 per lab (median, range, cases over 18.2 ms):
 - Compared with the iPad simulator (raster p90 at most 9.0 ms), the middle cases are about 2–4× slower and the heavy
   combinations 3–5×. The lights rework should keep its rig within these numbers (follow-ups in `TASKS.md`).
 
+### Lights quick wins (2026-12-26)
+Plan [lights-quick-wins](../plans/m5-single-lights-quick-wins.md), T1 and T7. "Measure all" on the iPad Pro 13-inch
+(M5) simulator (iOS 27.2, debug, reference only), all 85 cases, before the change (`origin/main` 1e7a2e2a) and after it
+(the branch with the black frame, no added sun, moon or stars, no time's beam and no crayon hatching). Each side ran twice. Five cases were
+renamed with the change and are compared by their old names: "glows day (drawn sun)", "night flat (curve 0) +
+glows", "night crayon (grade, glows)", "night strong (grade, glows)" and "sunset (sky grade, low sun)". The table shows the
+median raster p90 per lab in ms, as before 1 / before 2 → after 1 / after 2:
+
+| Lab | Cases | Before | After |
+| --- | --- | --- | --- |
+| effects | 20 | 1.4 / 1.3 | 1.4 / 1.4 |
+| lighting | 18 | 1.1 / 1.1 | 1.1 / 1.1 |
+| looks | 18 | 1.4 / 1.4 | 1.05 / 1.1 |
+| lights (built stage) | 6 | 3.2 / 4.0 | 3.0 / 3.7 |
+| effects round 2 | 6 | 2.6 / 3.4 | 3.1 / 3.2 |
+| shadows | 6 | 2.35 / 3.1 | 2.95 / 2.95 |
+
+- No build or raster p90 is over 16.7 ms on either side (the worst raster p90 is 7.3–7.8 ms, the looks' worst case).
+- The two runs of the same code differ by up to 0.8 ms per lab median (effects round 2: 2.6 and 3.4 ms). Every lab
+  stays within the plan's limit (the baseline + 0.5 ms) against the second baseline, and the "after" runs differ from
+  the first baseline by no more than that noise. The black frame costs nothing on these benches: their demo meadow fills the
+  stage, so the mask paints nothing. Dropping the hatching and the time's beam saves a little in the night cases
+  (looks 1.4 → 1.1 ms).
+- A single frame over 16.7 ms (counted in "Over") came up now and then on both sides (2 to 7 frames per lab in a run,
+  none on most). This is the simulator, not the change.
+- The physical tablet and iPad were not measured: the low-end tablet's numbers above remain the reference. The change
+  removes a blurred layer, a component and a shader branch, and adds one path (the black frame, only beside a picture
+  that leaves part of the stage free). A new run on the tablet is the owner's or the coordinator's.
+
 ## How to watch the effects
 The developer player (`tool/story_player_main.dart`, debug builds, since plan tablet-effects profile builds too; outside `lib/`) has two new parts.
 Since 2026-12-25 (owner: "can you give the effects lab its own id?") it is built as the developer lab, the flavour

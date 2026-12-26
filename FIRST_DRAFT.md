@@ -2003,7 +2003,7 @@ and, on stories that are not softened for grown-ups, "this must also apply for t
   no sexual content, no slurs, mild words only). The young children's preamble is unchanged. (Follows "Not every story
   is soft" in "Story modifiers" above.)
 
-### Lights round (owner, 2026-12-25): **DECIDED; quick wins planned, "Lights & stage" after M5**
+### Lights round (owner, 2026-12-25): **DECIDED; quick wins BUILT (2026-12-26), "Lights & stage" after M5**
 The lights round (2026-12-25, research and concept, no repository change, 0 USD) looked at the lights, the colours, the
 stage's frame and the figures' sizes on today's stage and proposed a lighting model: one rig per scene (a sky and a
 ground ambient colour, a key light with a side, an edge glow), ten times of day as palettes, weather as changes to the
@@ -2035,7 +2035,8 @@ the stage opening, and a rule that balances figure sizes. Its seven questions an
 - **What happens when:** "Quick wins now -> ok"; ""Lights & stage" plan after M5 -> ok".
 
 What follows from it:
-- **Quick wins now** (plan [lights-quick-wins](docs/plans/m5-single-lights-quick-wins.md), the round's items 1 to 3):
+- **Quick wins now, BUILT 2026-12-26** (plan [lights-quick-wins](docs/plans/m5-single-lights-quick-wins.md), the
+  round's items 1 to 3; its three notes for the owner built as their defaults, open for the device check):
   the time's light cone and the crayon hatch of light and darkness go; the stage adds no sun, moon or stars; the area
   outside the picture's rectangle is black and the stage is clipped to the picture, in the show, the editor and the
   previews. The black bars beside a tall picture stay; the zoom is planned later (Q5).

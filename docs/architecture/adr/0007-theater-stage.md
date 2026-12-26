@@ -48,3 +48,8 @@ figures, scenery and transitions).
   needs a format decision (version bump with a migration that maps old points), not just a code change.
 - The base figure height and the caption size are tunable constants in the theater; changing them changes the look
   of stored stories, not their data.
+- **Note (2026-12-26, plan [lights-quick-wins](../../plans/m5-single-lights-quick-wins.md)):** the letterbox is
+  black (`#000000`). In a scene whose backdrop is a picture, the picture's rectangle inside the stage is the stage
+  opening: the stage paints the same black beside it (`StageOpeningMask`), and a figure told to rest beside it stands
+  at its edge (`restInOpening`). The 16:9 stage, its units and the stored points are unchanged (no format change); a
+  zoom for tall pictures is planned later.

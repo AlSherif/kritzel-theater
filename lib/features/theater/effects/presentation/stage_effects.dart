@@ -11,18 +11,8 @@ import '../domain/effect_rules.dart';
 import 'paper_particles.dart';
 import 'stage_light.dart';
 
-/// Loads the light shader (`shaders/paper_light.frag`); null where it can't load (the lights
-/// then use their flat tint).
-Future<ui.FragmentProgram?> loadLightShader() async {
-  try {
-    return await ui.FragmentProgram.fromAsset('shaders/paper_light.frag');
-  } on Object {
-    return null;
-  }
-}
-
 /// Plays stage effects (plan effects-spike, Decisions 1, 5 and 6) on two layers its host mounts:
-/// [back] between the scenery and the figures (clouds, the moon, the sun, the stars), [front]
+/// [back] between the scenery and the figures (clouds, the rain and snow behind), [front]
 /// over the figures (light tints, rain, snow, wind, sparkles).
 ///
 /// How effects combine ([replacedBy], [ParticleBudget]):
@@ -32,15 +22,9 @@ Future<ui.FragmentProgram?> loadLightShader() async {
 /// - sparkles are bursts: they stack;
 /// - all particles share one [budget] (each effect is also capped by itself).
 class StageEffects {
-  StageEffects(
-      {ParticleBudget? budget, this.program, this.devicePixelRatio = 1})
-      : budget = budget ?? ParticleBudget();
+  StageEffects({ParticleBudget? budget}) : budget = budget ?? ParticleBudget();
 
   final ParticleBudget budget;
-
-  /// The light shader for [EffectStyle.crayon] lights; null = flat tint.
-  ui.FragmentProgram? program;
-  double devicePixelRatio;
 
   /// Whether falling and flying particles stand still (and lights don't move).
   bool reduceMotion = false;
@@ -66,7 +50,8 @@ class StageEffects {
   /// [recipe] instead of the kind's ([recipeFor]), the strength of the stage tint a cloud, rain
   /// or snow brings ([tint]; 0 for none) and the clouds' band ([cloudArea], stage units).
   ///
-  /// [light] false plays a night or day without its stage tint, only its sky cut-outs: the scene
+  /// [light] false plays a night or day without its stage tint (and, since plan lights-quick-wins,
+  /// without sky cut-outs: nothing is drawn, the effect only counts as playing): the scene
   /// look's grade darkens the stage instead (plan scene-looks).
   List<Component> play(EffectLook look,
       {ui.Rect? area,
@@ -90,16 +75,7 @@ class StageEffects {
     replacedBy(look.kind).forEach(stop);
     if (look.kind.isLight) {
       if (light || look.kind == EffectKind.light) {
-        add(
-            front,
-            StageLight(
-                look: look,
-                program: program,
-                devicePixelRatio: devicePixelRatio));
-      }
-      if (look.kind != EffectKind.light) {
-        add(back,
-            SkyCutouts(look: look, reduceMotion: reduceMotion, seed: seed));
+        add(front, StageLight(look: look));
       }
     } else if (look.kind == EffectKind.sparkle) {
       final around = area ?? stage.deflate(80);
@@ -191,7 +167,7 @@ class StageEffects {
   }
 
   /// Keeps a lasting effect until [stop], or until its [EffectLook.duration] has run (then it
-  /// stops as a whole: particles, tint, light and sky cut-outs).
+  /// stops as a whole: particles, tint and light).
   void _keep(EffectLook look, List<Component> added) {
     _lasting[look.kind] = added;
     final duration = look.duration;

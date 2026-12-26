@@ -38,13 +38,10 @@ abstract interface class TheaterProbe {
   }) get look;
 
   /// The lights playing now (plan lights-and-toolkit): the scene's light sources (their light
-  /// word, how much of a layer shows, whether it glows), the corner sky's sun and moon, whether
-  /// the time's light shines, the darkness of the speaker's or a focus's shade, the focus hint,
+  /// word, how much of a layer shows, whether it glows), whether the time's pool lights a role, the darkness of the speaker's or a focus's shade, the focus hint,
   /// whether a directed light and a colour wash play, and the particles alive.
   ({
     List<({String word, double shown, bool glows})> sources,
-    bool cornerSun,
-    bool cornerMoon,
     bool timeLight,
     double shade,
     String? focus,
@@ -117,8 +114,6 @@ class _GameProbe implements TheaterProbe {
   @override
   ({
     List<({String word, double shown, bool glows})> sources,
-    bool cornerSun,
-    bool cornerMoon,
     bool timeLight,
     double shade,
     String? focus,
@@ -127,15 +122,12 @@ class _GameProbe implements TheaterProbe {
     int particles,
   }) get lighting {
     final lights = _game.lights, steps = _game.lightingSteps;
-    final corner = lights.corner;
     return (
       sources: [
         for (final s in lights.sources)
           (word: s.light.kind, shown: s.shown, glows: s.glows),
       ],
-      cornerSun: corner?.sky.sun ?? false,
-      cornerMoon: corner?.sky.moon ?? false,
-      timeLight: lights.timeLight != null,
+      timeLight: lights.timeLightOn != null,
       shade: lights.grade.shadeDarkness,
       focus: steps.focus?.hint.name,
       light: steps.light != null,

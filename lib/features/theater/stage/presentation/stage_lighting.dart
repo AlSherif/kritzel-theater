@@ -30,7 +30,7 @@ import 'stage_shadows.dart';
 
 /// The stage's lighting wiring (review "Lighting & looks", F6): the drawn lights
 /// ([StageLights]: the scene drawings' light sources glow, sky bodies follow the time, the
-/// corner sky, the time's light and the speaker's light) and the lighting steps of format v5
+/// time's light and the speaker's light) and the lighting steps of format v5
 /// ([LightingSteps]), with what they read before the show: each scene drawing's light sources
 /// and each figure's light words. `TheaterGame` builds one, mounts its [lights] and [steps] and
 /// passes the look catalog, the style and reduced motion on through it. It also builds the
@@ -109,9 +109,9 @@ final class StageLighting {
     steps.catalog = catalog;
   }
 
-  /// The style the lights and the steps draw in.
+  /// The style the steps' particles and focus marker draw in (the lights look the same in every
+  /// style since plan lights-quick-wins).
   set style(EffectStyle style) {
-    lights.style = style;
     steps.style = style;
   }
 

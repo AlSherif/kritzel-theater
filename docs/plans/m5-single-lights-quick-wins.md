@@ -351,3 +351,91 @@ Revision 1 — self-review (2026-12-25) against the stranger test and `architect
 part, dependency or data owner, the public surface changes only in the test probe's lighting record, so an
 `isaqb-software-architect` run had nothing to decide. Approved by the owner 2026-12-25 ("Quick wins now -> ok"), scope
 = the lights round's items 1–3.
+
+## Execution notes (nonbinding)
+- Start (2026-12-26): worktree `../kritzel-theater-next`, branch `feat/lights-quick-wins` from `origin/main` `1e7a2e2a`
+  (baseline `3c1156a5` plus this plan's docs PR and the lab app id fix; nothing the plan relies on changed). Clean tree
+  before the first edit. The plan's three owner questions have no answer yet: each default is built (Decisions 1, 3
+  and 4: mild shadows on a clear day without a drawn sun, a figure beside the picture rests at its edge, lamp, window
+  and magic glows lose their crayon strokes too), "default built, owner question open". Extra from the coordinator: the
+  nightly iOS failure of issue #68 (iPad: `shadows_test`, `effects_round_2_test`).
+- T1 done: "Measure all" on `origin/main`'s state, iPad Pro 13-inch (M5) simulator (iOS 27.2, debug, the lab built
+  with `--flavor lab` and the bench defines, `simctl install` + `simctl launch`, the summary from `log stream`): all
+  six labs' 85 cases (effects 20, lighting 18, looks 18, lights 6, effects2 6, shadows 6), none over 16.7 ms; kept in
+  `build/eval/lights-quick-wins/before.md`.
+- Issue #68 cause (before T2): not a slow device and not a stage bug. The iPad simulator keeps portrait ("The current
+  windowing mode does not allow for programmatic changes to interface orientation", seen in the lab's log too), so the
+  landscape leg's 10-second wait for a turn ran out while the show played on; the first scene (`clear day`, `dark
+  room`) was over when the first `pauseWhen` was set, and its moment never came again: "not within 0:01:30". The
+  iPhone turns at once, Android too. Fix: both tests pause the stage through the probe until the orientation is
+  settled, then resume (`0f4af275`). The later files' "time budget" skips in the nightly shard were the two failures'
+  4 × ~110 s.
+- T2 + T3 done (one commit, `23b73267`): `stage_opening.dart` (`OpeningRect`, `wholeStage`, `restInOpening`: the margin
+  only on a side where the picture ends inside the stage, so `wholeStage` keeps every point), `StageOpeningMask` (even-odd
+  path, `Path.combine` only when openings overlap, cached until they change), mounted at priority 200 in `TheaterGame`
+  with the views' openings each frame; `_letterbox` and the labs black, the lighting lab (also the looks lab's game)
+  and the effects lab mask their picture. Every resting point (placements, travel arrivals, pan targets, enter and move
+  targets) goes through `_restAt` with the scene's own picture (from its decoded sprite, `containRect`); the scene start
+  view's drag ends there (`TheaterGame.restAt`). Tests in `test/features/theater/effects/stage_opening_test.dart`;
+  no existing test expected a figure beside a picture (none updated).
+- T4 done (`16977b3c`): corner sky, `SkyCutouts`, `TimeLook.cornerSun/cornerMoon`, the `corner` entries of
+  `times.json` and the probe's two fields gone; `SunSignals.clearSky`, `ShadowTuning.minClearSkyGlow`; the inventory's
+  signal renamed `clearSky` ("mild by a clear sky alone"), counts unchanged (its test passes with the same numbers).
+  The lighting and looks labs lose their corner cases: lighting "corner-day/night" tour shots and the switch, looks
+  "variant-…-corner" shots; two lighting bench cases renamed ("glows day (drawn sun)", "night flat (curve 0) + glows").
+- T5 done (`4f101450`): no time's `DirectedLight`; `StageLights.timeLightOn` (the `lightOn` role on stage while the
+  time shines) gets the grade pool, following it; `timeLight` (the component) and the farthest-figure target gone;
+  `castLights()` unchanged in effect (low sun; moon only drawn). `uHatch`/`uUnit` and the noise helpers left
+  `stage_grade.frag`; `StageGrade.writeUniforms` (testable) with `uniformFloats = 60`, checked against the parsed
+  shader. `paper_light.frag`, `loadLightShader`, `StageEffects.program/devicePixelRatio`, `StageLight`'s shader branch,
+  the crayon forms and `style` parameters of `DirectedLight`, `LightGlow`, `MagicGlow` and `StageLights.style` gone
+  (`StageLighting.style` reaches only the steps now); `TimeLight.spreadDeg` gone, `times.json` without it.
+  `TheaterGame.useStyle` keeps its `Future` signature (no caller change). Bench cases renamed: lighting "night crayon
+  (grade, glows)", looks "night strong (grade, glows)" and "sunset (sky grade, low sun)"; the looks lab's time light
+  is the pool on its `lightOn` figure too.
+- T6 (part): the plan's two `sample_show_test` expectations went into `shadows_test` (`85517166`): the sample show
+  has only 16:9 demo drawings. Full `flutter test`: 4615 passed, 29 skipped.
+- **Gap found on the iPad run (not fixed here, reported to the coordinator):** a stage set screen reaches the theater
+  as a 16:9 flat image (`drawings`' `FlatImages.render`: the plate contained and centred on paper `#FFF8E7`, through
+  `stories`' screen resolver), so for every stage-set story (all samples, all made stories) the opening is the whole
+  stage: the paper beside a tall plate stays and figures may still stand on it. The plan's count of 18 resting points
+  beside the picture assumed the theater sees the plate. The mask and the rest rule work for picture backdrops that
+  reach it unflattened. Options: (a) the resolved screen carries the plate's rectangle to the theater (an interface
+  change across `stories`/`drawings`/`theater`); (b) flats paint black beside the plate (a `drawings` change; stored
+  flats keep paper until re-stamped; figures beside it stay visible on black); (c) leave it with the zoom of Q5.
+  `shadows_test` therefore only reports the opening and checks the feet against it.
+- `/code-review` (medium) on the branch: one finding, confirmed and fixed (`0cf9603b`): a travel scene's travellers
+  rested against the scene's backdrop, not its tile; now the opening backdrop for travellers, the scene's backdrop for
+  arrivals, the picture on screen for entrances and moves (test added).
+- `sample_stories_test` on the iPad: the grade orientation check "could not measure" (it used the corner moon's pool);
+  glow steps now light the kitchen's drawn lights for it (`41c8ab06`).
+  That did not help: the kitchen's screen has no drawn lights on stage. Next try: the lit role was shrunk and lifted.
+  Then two shots that differ only in one pool the test places, high and then at its mirror image. Both failed, and the
+  screenshots showed why: each shot showed the frame before. The paused engine's stepped frame was not yet on screen.
+  The second shot does show the first shot's high pool at the top, so the grade is upright. Decision: the check is now
+  `expectGradeUprightBetween` (`support/stage_orientation.dart`). It holds the engine still, places a pool high and then
+  low through a `GradePoolsFixture`, waits about a second for each frame to show, and compares the same rings across
+  both shots, so the picture's content cancels out. It no longer depends on a pool the scene happens to have. An interim
+  commit (`5adf2383`) reported the case as pending; it has been replaced.
+- T6 (iOS, local, iOS 27.2 simulators iPad Pro 13-inch (M5) and iPhone 18 Pro, the suite built once): all seven files
+  pass on both: `shadows_test`, `effects_round_2_test`, `sample_show_test`, `sample_stories_test` (orientation
+  pending, see above), `stage_preview_test`, `wide_stage_sets_test`, `speaker_cues_test`. Screenshots: black
+  letterbox, no cone, no stripes, no added sky; the paper beside the plate is still visible (the flats gap above).
+  `sample_show_test`'s two planned expectations moved to `shadows_test` (opening reported, feet inside it), because
+  every sample scene is a 16:9 flat.
+- T7: "Measure all" after, twice, and `main` once more for the noise; every lab's raster p90 median stays within the
+  baseline + 0.5 ms against the second baseline, and no p90 is over 16.7 ms
+  (`build/eval/lights-quick-wins/after.md`, `after2.md`, `before2.md`). Section "Lights quick wins (2026-12-26)" added
+  to `docs/evaluations/effects.md`.
+- T6 (Android, local, own AVDs Pixel Tablet and Pixel 7, read-only cold boot, animations off, `--flavor play`, the
+  suite built once): all seven files pass on the tablet and on the phone; `sample_stories_test` measures upright on
+  the tablet (editor +56/+62, show +20/+56). iOS with the final binary: all seven pass on the iPad and the iPhone
+  (iPad editor +55/+62, show +38/+58).
+- Second `/code-review` (medium) on the branch: three findings. Fixed: entrances, peeks and exits beside a narrow
+  picture started at the stage's edge, so a peek stayed behind the black frame; they now start and end just beyond the
+  opening's edge (test added, and it fails without the fix). Not fixed, both follow the plan's own rules (Decision 4's
+  foot point with a 4 % margin; Decision 1's mild sun with no place): the rest rule ignores the figure's size, and
+  mild shadows without a drawn sun lie straight down while the low sun casts sideways at sunrise and sunset. Both are
+  in `TASKS.md` for "Lights & stage", and neither shows in today's stage-set stories (whole-stage openings).
+- Merged `origin/main` (c2c131cb) into the branch: conflicts only in `TASKS.md` and `docs/log.md`, both sides kept (b861d51b). Full `flutter test` before the merge: 4617 passed, 29 skipped; analyze, format, boundaries, SPDX, licences, OKF clean.
+- Intent: push `feat/lights-quick-wins` to `origin` and open the PR (not merged by this session).

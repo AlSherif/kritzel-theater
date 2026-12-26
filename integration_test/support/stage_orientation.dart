@@ -8,8 +8,9 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:flame/components.dart' show Component;
 import 'package:kritzel_theater/features/theater/effects/effects.dart'
-    show LightPool, StageGeometry;
+    show LightPool, StageGeometry, StageGrade;
 
 /// The channel of `integration_test`'s Android plugin (its image view's methods).
 const _integrationTest = MethodChannel('plugins.flutter.io/integration_test');
@@ -149,4 +150,82 @@ Future<({double pool, double mirrored})> expectGradeUpright(List<int> png,
           'the light pool at ${pool.at} is darker ($lit) than its mirror image '
           '($mirrored): the graded stage is drawn upside down ($about)');
   return (pool: lit, mirrored: mirrored);
+}
+
+/// Holds the grade's pools at [pools] while set (null: the stage's own): it updates after the
+/// stage's lights, which set the pools each frame, so [expectGradeUprightBetween] can place one
+/// pool where it likes (plan lights-quick-wins: the stage adds no corner moon any more, whose
+/// pool [expectGradeUpright] measured).
+class GradePoolsFixture extends Component {
+  GradePoolsFixture(this.grade) : super(priority: 1 << 30);
+
+  final StageGrade grade;
+  List<LightPool>? pools;
+
+  @override
+  void update(double dt) {
+    if (pools case final pools?) grade.pools = pools;
+  }
+}
+
+/// The mean brightness (0..255) of [png] on a ring at 0.55 × [radius] around [at] (stage
+/// units) inside [stage] (logical pixels on the screenshot).
+Future<double> _ringBrightness(List<int> png, ui.Rect stage,
+    double devicePixelRatio, ui.Offset at, double radius) async {
+  final codec = await ui.instantiateImageCodec(Uint8List.fromList(png));
+  final image = (await codec.getNextFrame()).image;
+  final data = (await image.toByteData())!;
+  var sum = 0.0;
+  var n = 0;
+  for (var k = 0; k < 12; k++) {
+    final d = ui.Offset(math.cos(k * math.pi / 6), math.sin(k * math.pi / 6)) *
+        (radius * 0.55);
+    final x = at.dx + d.dx, y = at.dy + d.dy;
+    if (x < 0 || y < 0 || x > StageGeometry.width || y > StageGeometry.height) {
+      continue;
+    }
+    final px = ((stage.left + x / StageGeometry.width * stage.width) *
+            devicePixelRatio)
+        .round();
+    final py = ((stage.top + y / StageGeometry.height * stage.height) *
+            devicePixelRatio)
+        .round();
+    if (px < 0 || py < 0 || px >= image.width || py >= image.height) continue;
+    final o = (py * image.width + px) * 4;
+    sum += 0.2126 * data.getUint8(o) +
+        0.7152 * data.getUint8(o + 1) +
+        0.0722 * data.getUint8(o + 2);
+    n++;
+  }
+  image.dispose();
+  expect(n, greaterThanOrEqualTo(3),
+      reason: 'could not measure: the ring at $at is off the screenshot');
+  return sum / n;
+}
+
+/// Checks that a graded stage is drawn the right way up from two screenshots of the same still
+/// frame that differ only in one grade pool, placed by a [GradePoolsFixture]: [top] lit at
+/// [pool] (upper half), [bottom] lit at its mirror image. What the picture shows cancels out:
+/// the upper ring must be brighter in [top] than in [bottom], the lower ring the other way
+/// round. A flipped grade lights the mirror instead and both differences turn negative.
+/// Returns them.
+Future<({double upper, double lower})> expectGradeUprightBetween(List<int> top,
+    List<int> bottom, ui.Rect stage, double devicePixelRatio, LightPool pool,
+    {String about = ''}) async {
+  final mirror = ui.Offset(pool.at.dx, StageGeometry.height - pool.at.dy);
+  final upper = await _ringBrightness(
+          top, stage, devicePixelRatio, pool.at, pool.radius) -
+      await _ringBrightness(
+          bottom, stage, devicePixelRatio, pool.at, pool.radius);
+  final lower = await _ringBrightness(
+          bottom, stage, devicePixelRatio, mirror, pool.radius) -
+      await _ringBrightness(top, stage, devicePixelRatio, mirror, pool.radius);
+  expect(upper.abs() > 8 || lower.abs() > 8, isTrue,
+      reason: 'could not measure: the pool changes nothing on the screenshots '
+          '(upper ${upper.round()}, lower ${lower.round()}; $about)');
+  expect(upper > 0 && lower > 0, isTrue,
+      reason: 'the pool lights its mirror image (upper ${upper.round()}, '
+          'lower ${lower.round()}): the graded stage is drawn upside down '
+          '($about)');
+  return (upper: upper, lower: lower);
 }

@@ -5,7 +5,6 @@ import 'dart:ui' as ui;
 
 import 'package:flame/components.dart';
 
-import '../domain/effect_look.dart';
 import '../domain/effect_variants.dart';
 import 'stage_geometry.dart';
 import 'stage_light.dart' show Fading;
@@ -15,13 +14,12 @@ import 'stage_light.dart' show Fading;
 /// or cycling through several by hue, breathing slowly, with a few twinkling motes circling it
 /// when [MagicGlowLook.sparkles] is above 0. The host mounts it behind a figure (so the halo
 /// doesn't wash out its colours, finding L4 of the lighting spike) or over a light source on
-/// the plate. Paper: a smooth halo; crayon: the halo with a ring of short crayon dashes. Under
-/// [reduceMotion] it neither cycles nor breathes.
+/// the plate. A smooth halo in every effect style (no ring of crayon dashes since plan
+/// lights-quick-wins). Under [reduceMotion] it neither cycles nor breathes.
 class MagicGlow extends PositionComponent with Fading {
   MagicGlow({
     required MagicGlowLook look,
     required this.box,
-    this.style = EffectStyle.paper,
     this.reduceMotion = false,
     this.fadeSeconds = 0.8,
     int seed = 0,
@@ -32,7 +30,6 @@ class MagicGlow extends PositionComponent with Fading {
 
   final MagicGlowLook look;
   final ui.Rect box;
-  final EffectStyle style;
   final bool reduceMotion;
   @override
   final double fadeSeconds;
@@ -124,18 +121,6 @@ class MagicGlow extends PositionComponent with Fading {
             colour.withValues(alpha: 0),
           ])
           ..blendMode = ui.BlendMode.plus);
-    if (style == EffectStyle.crayon) {
-      final dash = ui.Paint()
-        ..color = colour.withValues(alpha: 0.7 * s)
-        ..strokeWidth = 3.5
-        ..strokeCap = ui.StrokeCap.round;
-      for (var i = 0; i < 18; i++) {
-        final a = i * 2 * math.pi / 18 + t * 0.15;
-        final p = c + ui.Offset(math.cos(a), math.sin(a)) * (r0 * 0.95 + 10);
-        final q = c + ui.Offset(math.cos(a), math.sin(a)) * (r0 * 0.95 + 26);
-        canvas.drawLine(p, q, dash);
-      }
-    }
     if (look.sparkles > 0) {
       final n = (4 + 8 * look.sparkles).round();
       final glint = ui.Paint()..blendMode = ui.BlendMode.plus;

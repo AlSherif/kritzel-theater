@@ -20,9 +20,9 @@ import 'package:kritzel_theater/features/theater/effects/effects_model.dart'
 // How the default cast shadows would show on written stories (plan shadows, T6; 0 USD, no
 // request): per scene, which level the stage's default gives (real, mild, none) and by which
 // signal (the low sun, the moon, a beam, a light effect with a placed source; a sun light effect,
-// sunny weather, the corner sun alone), with T1's rule (`castShadowOf`) over the lights the
-// scene's look and steps give, for a figure in the middle of the stage. The drawings' own lights
-// are not in a script: a drawn lamp in a dark scene and a drawn sun in a day scene count apart,
+// sunny weather, a clear sky alone: plan lights-quick-wins, in place of the corner sun), with
+// T1's rule (`castShadowOf`) over the lights the scene's look and steps give, for a figure in
+// the middle of the stage. The drawings' own lights are not in a script: a drawn lamp in a dark scene and a drawn sun in a day scene count apart,
 // as "if the drawing has one". Also the shadow ids and the shadow stage wishes written.
 //
 // Three sets: the sample pack 2 stories, the test stories (both committed, made-up drawings) and
@@ -38,7 +38,7 @@ enum ShadowSignal {
   placedLight,
   sunEffect,
   sunnyWeather,
-  cornerSun,
+  clearSky,
 }
 
 /// The stories of the sample pack 2 (its manifest's list), read in the storage format.
@@ -110,7 +110,7 @@ String? _stateTime(EffectId id) => switch (id.id) {
     };
 
 /// The counts for [scripts]: `stories`, `scenes`, `level/<real|mild|none>`,
-/// `signal/<signal>`, `mild by the corner sun alone`, `dark scenes (a drawn lamp would cast)`,
+/// `signal/<signal>`, `mild by a clear sky alone`, `dark scenes (a drawn lamp would cast)`,
 /// `day scenes without a real shadow (a drawn sun would give mild ones)`, `shadow ids/<id>`,
 /// `shadow wishes`.
 Map<String, int> countShadows(Iterable<StoryScript> scripts,
@@ -161,8 +161,8 @@ Map<String, int> countShadows(Iterable<StoryScript> scripts,
       }
       if (day &&
           weathers
-              .any((w) => (sunGlow[w] ?? 1) >= ShadowTuning.minCornerSunGlow)) {
-        signals.add(ShadowSignal.cornerSun);
+              .any((w) => (sunGlow[w] ?? 1) >= ShadowTuning.minClearSkyGlow)) {
+        signals.add(ShadowSignal.clearSky);
       }
       for (final s in signals) {
         count('signal/${s.name}');
@@ -178,7 +178,7 @@ Map<String, int> countShadows(Iterable<StoryScript> scripts,
           castLight(CastLightKind.point, x: 700, y: 500, strength: 0.66),
         if (mildSunOf((
           drawnSun: false,
-          cornerSun: signals.contains(ShadowSignal.cornerSun),
+          clearSky: signals.contains(ShadowSignal.clearSky),
           sunEffect: signals.contains(ShadowSignal.sunEffect),
           sunnyWeather: signals.contains(ShadowSignal.sunnyWeather),
         ))
@@ -205,7 +205,7 @@ Map<String, int> countShadows(Iterable<StoryScript> scripts,
       if (level == 'mild' &&
           !signals.contains(ShadowSignal.sunEffect) &&
           !signals.contains(ShadowSignal.sunnyWeather)) {
-        count('mild by the corner sun alone');
+        count('mild by a clear sky alone');
       }
       final dark = times
           .any((t) => const {'night', 'moonlitNight', 'darkRoom'}.contains(t));

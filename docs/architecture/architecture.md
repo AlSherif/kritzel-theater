@@ -557,7 +557,7 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
   The definitions are the theater's versioned data files (`assets/theater/looks/`, a JSON Schema, read under ADR-0026:
   unknown keys kept, a newer file read as far as understood, a broken definition skipped), merged from `LookSource`s
   with the bundled one authoritative; a definition picks a renderer by name and gives its parameters, the renderers
-  (the grade shader, clouds, rain, snow, thunder, rainbow, fog, shimmer, corner bodies, transitions) stay code in
+  (the grade shader, clouds, rain, snow, thunder, rainbow, fog, shimmer, transitions) stay code in
   `theater/effects`. An unknown id plays its axis's neutral look; the family's "Weather looks: off" plays the tints
   neutral and keeps the rain, the thunder and the night ([theater, "Looks"](../modules/theater.md#looks)).
 

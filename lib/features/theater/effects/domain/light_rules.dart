@@ -6,8 +6,7 @@ import 'effect_look.dart';
 
 // The lighting spike's rules (plan lighting-spike, Decisions 4 and 5;
 // docs/evaluations/lighting.md): the glow of each light-source kind, the strength steps, day,
-// night and weather, the corner moon and sun, the night by brightness, the speaker's and the
-// focus's darkening and the transitions without curtains. Pure Dart like effect_look.dart:
+// night and weather, the night by brightness, the speaker's and the focus's darkening and the transitions without curtains. Pure Dart like effect_look.dart:
 // prototypes for the lab, not played by the runner; format v4 maps its steps onto them.
 
 /// What kind of light a light source gives (the scan marks it, Decision 2). [window] glows only
@@ -172,25 +171,6 @@ GlowLook shadedGlow(GlowLook look, double shadeDarkness) => GlowLook(
       rayCount: look.rayCount,
       droop: look.droop,
     );
-
-/// What the stage adds to the sky (Decision 5, the owner's rule of 2026-12-19): a small paper
-/// sun in a top corner by day and a small moon by night, each only when the drawing has none of
-/// its own marked; stars at night always (a few). By day the added sun stands in the top left
-/// corner, by night the moon in the top right, each in the other top corner when a drawn light
-/// source sits in its own ([busyLeft], [busyRight]).
-({bool sun, bool moon, int stars, bool right}) cornerSky({
-  required SkyTime time,
-  required Set<LightSourceKind> drawn,
-  LightStrength strength = LightStrength.normal,
-  bool busyLeft = false,
-  bool busyRight = false,
-}) {
-  final sun = time == SkyTime.day && !drawn.contains(LightSourceKind.sun);
-  final moon = time == SkyTime.night && !drawn.contains(LightSourceKind.moon);
-  final stars = time == SkyTime.night ? (3 + 4 * strength.value).round() : 0;
-  final right = sun ? busyLeft : !busyRight;
-  return (sun: sun, moon: moon, stars: stars, right: right);
-}
 
 /// The night by brightness (Decision 6, the owner: "lighter colors must darken stronger than
 /// darker"): the factor a colour of [luminance] (0..1) is multiplied by under a night of

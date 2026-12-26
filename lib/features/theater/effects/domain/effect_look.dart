@@ -72,8 +72,8 @@ enum EffectLayer { behindFigures, overEverything, onFigure }
 
 /// The two looks tried where the style question is open: paper cut-outs moving in steps like a
 /// stop-motion puppet show ([paper]), or crayon strokes moving smoothly with a wobble
-/// ([crayon]). For lights: a tint with paper cut-outs ([paper]) or a fragment shader with crayon
-/// hatching ([crayon], falling back to the tint where the shader can't load).
+/// ([crayon]). Lights, glows and the grade look the same in both (smooth, no crayon hatching:
+/// plan lights-quick-wins); the style shapes the particles, the weather and the focus marker.
 enum EffectStyle { paper, crayon }
 
 /// One effect as the stage plays it.

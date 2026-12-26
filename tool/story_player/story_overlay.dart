@@ -117,10 +117,6 @@ class StoryOverlayGame extends FlameGame {
   @override
   Future<void> onLoad() async {
     camera.viewfinder.anchor = Anchor.topLeft;
-    effects
-      ..program = await loadLightShader()
-      ..devicePixelRatio =
-          ui.PlatformDispatcher.instance.views.first.devicePixelRatio;
     // Both layers over the stage: the overlay can't reach between the scenery and the figures.
     world.addAll([effects.back, effects.front]);
   }

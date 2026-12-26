@@ -402,7 +402,6 @@ class SceneLookLayer {
       ..nightColour = f.nightColour
       ..darknessTarget = f.darkness
       ..curve = 0.7
-      ..hatch = style == EffectStyle.crayon ? 1 : 0
       ..stageLevelTarget = f.grade.level
       ..saturationTarget = f.grade.saturation
       ..contrastTarget = f.grade.contrast

@@ -80,12 +80,11 @@ typedef _StepGlow = ({bool off, LightStrength strength, String? colour});
 /// - Sky bodies follow the time of day ([skyBodyShown]): layers, canvas items and cast figures
 ///   of kind sun fade out at night, moons and stars by day, unless the scene keeps them as
 ///   drawn.
-/// - The corner sky adds a small sun by day and a moon by night only when the scene has none
-///   drawn (effects finding E1), in the other top corner when a drawn light sits in the first;
-///   no corner sun in snow, rain or storm and no corner moon where the weather hides the stars.
-/// - The time's directed light: the low sun of a sunrise or sunset across the stage (onto the
-///   scene's `lightOn` role or the figure farthest from the sun), the moonlight of a moonlit
-///   night onto its `lightOn` role.
+/// - The stage adds no sun, moon or stars of its own (plan lights-quick-wins); only drawn ones
+///   show.
+/// - The time's light (plan lights-quick-wins, Decision 2): a pool of light on the scene's
+///   `lightOn` role while it is on stage, following it; no beam, and no pool when the scene names
+///   no role. Its sun or moon only places the cast shadows ([castLights]).
 /// - The speaker's light (Decision 8): the grade darkens the stage outside the speaker's
 ///   ellipse (spotlight, glow) or evenly (the narrator); light sources outside it darken with
 ///   it ([shadedGlow]); a focus spotlight of a step wins over it.
@@ -125,7 +124,6 @@ class StageLights extends PositionComponent {
   final ({StageLook look, SceneLook scene}) Function() lookOf;
 
   LookCatalog _catalog = LookCatalog.empty();
-  EffectStyle style = EffectStyle.paper;
   bool _reduceMotion = false;
 
   bool get reduceMotion => _reduceMotion;
@@ -148,13 +146,9 @@ class StageLights extends PositionComponent {
   final List<_Source> _sources = [];
   final Map<String, _StepGlow> _steps = {};
   final Map<String, MagicGlow> _pointGlows = {};
-  CornerSky? _corner;
-  String? _cornerKey;
-  DirectedLight? _timeLight;
   ({RoleId? role, SpeakerCueStyle style})? _speaker;
   bool _dirty = false;
   bool _snap = true;
-  int _figureCount = 0;
 
   /// Plays the lights with [catalog]'s glow colours.
   void use(LookCatalog catalog) {
@@ -187,7 +181,7 @@ class StageLights extends PositionComponent {
   }
 
   /// The attached view came to rest (the end of a pan): what depends on where its drawn lights
-  /// stand on the stage (the time's light from a drawn sun or moon) is placed again.
+  /// stand on the stage (the cast shadows' light from a drawn sun or moon) is placed again.
   void settle() => _dirty = true;
 
   /// The line playing now: [role]'s (null: the narrator) with the cue [style]; null: none.
@@ -221,7 +215,6 @@ class StageLights extends PositionComponent {
           look: _magicOf(step.colour?.id, strength),
           box: ui.Rect.fromCenter(
               center: ui.Offset(c.x, c.y), width: 120, height: 120),
-          style: style,
           reduceMotion: _reduceMotion,
         );
         _pointGlows[key] = glow;
@@ -259,11 +252,7 @@ class StageLights extends PositionComponent {
         LightSourceTarget() || FigureTarget() => switch (
               _sourceOf(target) ?? _sceneryOf(target)) {
             final s? => s.box.shift(_offset),
-            null => target is LightSourceTarget && target.kind.id == 'moon'
-                ? _cornerBody(moon: true)
-                : target is LightSourceTarget && target.kind.id == 'sun'
-                    ? _cornerBody(moon: false)
-                    : null,
+            null => null,
           },
         // A virtual source has no box of its own (plan effects-round-2, T8 places it).
         AmbientSource() => null,
@@ -288,13 +277,6 @@ class StageLights extends PositionComponent {
       }
     }
     return null;
-  }
-
-  ui.Rect? _cornerBody({required bool moon}) {
-    final corner = _corner;
-    if (corner == null || corner.sky.moon != moon) return null;
-    return ui.Rect.fromCircle(
-        center: corner.bodyAt, radius: corner.bodyDrawn / 2);
   }
 
   /// The light words of the drawn light source or scenery figure [target] names; null when the
@@ -417,24 +399,16 @@ class StageLights extends PositionComponent {
       _scene = now.scene;
       _dirty = true;
     }
-    final count = figures().length;
     if (_dirty) {
       _dirty = false;
       _refresh();
-    } else if (count != _figureCount) {
-      // A role entered or left: the corner sky counts a cast sun or moon, and a time's light
-      // without a figure to land on finds one now.
-      _refreshCorner();
-      if (_timeLight == null) _refreshTimeLight();
     }
-    _figureCount = count;
     final offset = _offset;
     _set?.position.setValues(offset.dx, offset.dy);
     _hideSkyBodies(dt);
     _castGlows();
     final shade = _shade();
     _shadeGlows(shade, offset);
-    _followTimeLight();
     grade.pools = _pools(offset);
     _snap = false;
   }
@@ -446,8 +420,6 @@ class StageLights extends PositionComponent {
       final step = key == null ? null : _steps[key];
       _setGlow(s, _wanted(s, step, lightsOff: lightsOff));
     }
-    _refreshCorner();
-    _refreshTimeLight();
   }
 
   /// What [s] glows as now: a light glow ([GlowLook]), a magic glow, or nothing.
@@ -542,7 +514,6 @@ class StageLights extends PositionComponent {
             box: s.box,
             mask: image,
             mirrored: (s.item?.scale.x ?? 1) < 0,
-            style: style,
             reduceMotion: _reduceMotion,
             seed: _sources.indexOf(s),
           );
@@ -558,7 +529,6 @@ class StageLights extends PositionComponent {
         s.glow = MagicGlow(
             look: look,
             box: s.box,
-            style: style,
             reduceMotion: _reduceMotion,
             seed: _sources.indexOf(s));
         set.add(s.glow!);
@@ -568,164 +538,25 @@ class StageLights extends PositionComponent {
     }
   }
 
-  // --- The corner sky and the time's light --------------------------------------------------
+  // --- The time's light ----------------------------------------------------------------------
 
-  /// The drawn sky bodies' kinds (shown or hidden: a hidden drawn sun still keeps the corner
-  /// sun away).
-  Set<LightSourceKind> get _drawnKinds => {
-        for (final s in _sources)
-          if (!s.stepOnly) s.kind,
-        for (final role in figures().keys)
-          if (roleLight(role) case final words?) lightKindOf(words.kind),
-      };
-
-  void _refreshCorner() {
-    final look = _look;
-    final night = look.night;
-    final wants = (night
-            ? look.timeLook.cornerMoon
-            : look.timeLook.cornerSun) &&
-        // No sun added to snow, rain or storm, no moon where the weather hides the stars.
-        (night ? look.stars > 0 : look.weatherSunGlow >= 0.5);
-    final time = skyTimeOf(look);
-    final sky = cornerSky(
-      time: time,
-      drawn: _drawnKinds,
-      busyLeft: _sources.any((s) =>
-          !s.stepOnly &&
-          s.box.center.dx < 0.25 * size.x &&
-          s.box.center.dy < 0.3 * size.y),
-      busyRight: _sources.any((s) =>
-          !s.stepOnly &&
-          s.box.center.dx > 0.75 * size.x &&
-          s.box.center.dy < 0.3 * size.y),
-    );
-    final drawnSun = _sources
-        .where((s) =>
-            s.kind == LightSourceKind.sun && s.wordKind == LightWordKind.source)
-        .firstOrNull;
-    final low = lowSunAt(look.timeLook,
-        drawnSun: drawnSun == null
-            ? null
-            : (
-                x: drawnSun.box.center.dx / size.x,
-                y: drawnSun.box.center.dy / size.y
-              ));
-    final bodies = look.bodies.clamped();
-    final stars = (sky.stars * look.stars * bodies.starCount).round();
-    final key = wants && (sky.sun || sky.moon || stars > 0)
-        ? [
-            sky.sun,
-            sky.moon,
-            stars,
-            sky.right,
-            time,
-            style,
-            look.motion,
-            bodies.sunScale,
-            bodies.moonScale,
-            bodies.moonFull,
-            bodies.rays,
-            bodies.droop,
-            look.glow.strength,
-            look.glow.reach,
-            low?.x,
-            look.weatherGlow,
-            _reduceMotion,
-          ].join('/')
-        : null;
-    if (key == _cornerKey) return;
-    _cornerKey = key;
-    _corner?.stop();
-    _corner = null;
-    if (key == null) return;
-    final weatherGlow = math.min(1.0, look.weatherGlow);
-    _corner = CornerSky(
-      time: time,
-      sky: (sun: sky.sun, moon: sky.moon, stars: stars, right: sky.right),
-      style: style,
-      mood: look.motion,
-      reduceMotion: _reduceMotion,
-      bodies: look.bodies,
-      glowScale: look.glow,
-      glowFactor: (sky.sun
-              ? look.timeLook.sun * look.weatherSunGlow
-              : look.timeLook.moon) *
-          weatherGlow,
-      bodyPosition: sky.sun && low != null && drawnSun == null
-          ? ui.Offset(low.x * size.x, low.y * size.y)
-          : null,
-      priority: -1,
-    );
-    add(_corner!);
+  /// The role the time's light lights now: the scene's `lightOn` while it is on stage and the
+  /// time has a light (plan lights-quick-wins, Decision 2: a grade pool on it, no beam; no role
+  /// named, no pool). A moonlit night's pool needs no moon on stage.
+  RoleId? get timeLightOn {
+    final on = _scene.lightOn;
+    if (on == null || !_look.timeLook.light.shines) return null;
+    return figures().containsKey(on) ? on : null;
   }
 
-  RoleId? _timeLightOn;
-  String? _timeLightKey;
-
-  /// Shines the time's light, or keeps the one shining when nothing about it changed (a glow
-  /// step or a lighting end must not make it fade out and in again).
-  void _refreshTimeLight() {
-    final light = _look.timeLook.light;
-    final moon = light.side == TimeLightSide.moon;
-    final shines = light.shines &&
-        (!moon || _scene.lightOn != null) &&
-        figures().isNotEmpty;
-    final from = shines ? _timeLightFrom(moon: moon) : null;
-    final target = from == null
-        ? null
-        : _scene.lightOn != null && figures().containsKey(_scene.lightOn)
-            ? _scene.lightOn!
-            : moon
-                ? null
-                : _farthestFrom(from);
-    final strength = light.strength * math.min(1, _look.weatherGlow);
-    final level = strength > 0.6
-        ? LightStrength.strong
-        : strength > 0.35
-            ? LightStrength.normal
-            : LightStrength.soft;
-    final key = target == null
-        ? null
-        : [
-            from!.dx.round(),
-            from.dy.round(),
-            target.value,
-            light.colour,
-            light.spreadDeg,
-            level,
-            style,
-            _reduceMotion,
-          ].join('/');
-    if (key != null && key == _timeLightKey && _timeLight?.stopping == false) {
-      return;
-    }
-    _timeLightKey = key;
-    _timeLight?.stop();
-    _timeLight = null;
-    _timeLightOn = null;
-    if (target == null) return;
-    _timeLightOn = target;
-    _timeLight = DirectedLight(
-      origin: from!,
-      target: figures()[target]!.stageBounds,
-      colour: light.colour,
-      spreadDeg: light.spreadDeg,
-      strength: level,
-      style: style,
-      reduceMotion: _reduceMotion,
-      priority: -2,
-    );
-    add(_timeLight!);
-  }
-
+  /// Where the time's light comes from for the cast shadows: the low sun of a sunrise or sunset
+  /// (a drawn sun first, else the time's side and height), or a drawn moon; null for none.
   ui.Offset? _timeLightFrom({required bool moon}) {
     if (moon) {
       final drawn =
           _sources.where((s) => s.kind == LightSourceKind.moon).firstOrNull;
-      if (drawn != null) return drawn.box.center + _offset;
-      final corner = _corner;
-      return corner != null && corner.sky.moon ? corner.bodyAt : null;
+      // Only a drawn moon: the stage adds none (plan lights-quick-wins).
+      return drawn?.box.center.translate(_offset.dx, _offset.dy);
     }
     final drawn =
         _sources.where((s) => s.kind == LightSourceKind.sun).firstOrNull;
@@ -737,30 +568,6 @@ class StageLights extends PositionComponent {
                 y: (drawn.box.center.dy + _offset.dy) / size.y
               ));
     return low == null ? null : ui.Offset(low.x * size.x, low.y * size.y);
-  }
-
-  RoleId? _farthestFrom(ui.Offset from) {
-    RoleId? far;
-    var best = -1.0;
-    figures().forEach((role, figure) {
-      final d = (figure.stageBounds.center - from).distance;
-      if (d > best) {
-        best = d;
-        far = role;
-      }
-    });
-    return far;
-  }
-
-  void _followTimeLight() {
-    final light = _timeLight, role = _timeLightOn;
-    if (light == null || role == null) return;
-    final figure = figures()[role];
-    if (figure == null) {
-      _dirty = true;
-      return;
-    }
-    light.target = figure.stageBounds;
   }
 
   // --- Hiding, cast glows, the shade and the pools ------------------------------------------
@@ -916,19 +723,12 @@ class StageLights extends PositionComponent {
         pools.add(pool);
       }
     });
-    if (_timeLight case final light? when !light.stopping) {
-      final box = light.target;
+    if (timeLightOn case final role?) {
+      final box = figures()[role]!.stageBounds;
       pools.add((
         at: box.center,
         radius: box.height * 0.8,
         strength: _look.timeLook.light.pool * math.min(1, _look.weatherGlow),
-      ));
-    }
-    if (_corner case final corner? when corner.sky.moon && !corner.stopping) {
-      pools.add((
-        at: corner.bodyAt,
-        radius: 160 * _look.bodies.clamped().moonScale,
-        strength: math.min(0.9, 0.6 * _look.timeLook.moon * _look.weatherGlow),
       ));
     }
     final lit = <LightPool>[
@@ -958,7 +758,8 @@ class StageLights extends PositionComponent {
   /// The drawn lights that cast shadows now (plan shadows, Decision 1): the time's light (the
   /// low sun of a sunrise or sunset, the moonlight of a moonlit night where a moon shows), each
   /// drawn lamp, candle, fire or window and each glowing cast figure keeping a pool in the dark,
-  /// and the mild level's sun when a drawn or corner sun shows or the weather is sunny by day.
+  /// and the mild level's sun when a drawn sun shows, the sky is clear or the weather is sunny by
+  /// day.
   List<CastLight> castLights() {
     final lights = <CastLight>[];
     final time = _look.timeLook.light;
@@ -1004,8 +805,9 @@ class StageLights extends PositionComponent {
     return lights;
   }
 
-  /// The mild level's sun (plan shadows, Outcome 1): a drawn sun shown, the corner sun shown,
-  /// or the weather `sunny` by day; null for none.
+  /// The mild level's sun (plan shadows, Outcome 1): a drawn sun shown, a clear sky by day
+  /// (plan lights-quick-wins, Decision 1, in place of the corner sun), or the weather `sunny` by
+  /// day; null for none.
   CastLight? _mildSun(ui.Offset offset) {
     if (_look.night) return null;
     final time = _look.time;
@@ -1037,17 +839,13 @@ class StageLights extends PositionComponent {
         at = figure.stageBounds.center;
       });
     }
-    final corner = this.corner;
-    // The corner sun counts while the weather doesn't dim it (a cloudy or foggy day still shows
-    // it, dimmed: no shadows there).
-    final cornerSun = corner != null &&
-        corner.sky.sun &&
-        _look.weatherSunGlow >= ShadowTuning.minCornerSunGlow;
-    if (!drawn && cornerSun) at = corner.bodyAt;
+    // A clear sky by day: a weather that doesn't hide the sun (a cloudy or foggy day, sun glow
+    // 0.6, casts none). Without a drawn sun the shadow lies straight under the feet.
+    final clearSky = _look.weatherSunGlow >= ShadowTuning.minClearSkyGlow;
     final sunny = _scene.weather.id == 'sunny';
     return mildSunOf((
       drawnSun: drawn,
-      cornerSun: cornerSun,
+      clearSky: clearSky,
       sunEffect: false,
       sunnyWeather: sunny,
     ), x: at?.dx ?? double.nan, y: at?.dy ?? double.nan);
@@ -1060,13 +858,6 @@ class StageLights extends PositionComponent {
         for (final s in _sources)
           if (s.glow case final g? when g is! Fading || !g.stopping) g,
       ];
-
-  /// The corner sky shown now; null for none.
-  CornerSky? get corner => _corner?.stopping == false ? _corner : null;
-
-  /// The time's directed light now; null for none.
-  DirectedLight? get timeLight =>
-      _timeLight?.stopping == false ? _timeLight : null;
 
   /// The scene's light sources: their light words, and whether a layer or item shows them.
   List<({LightWords light, double shown, bool glows})> get sources => [

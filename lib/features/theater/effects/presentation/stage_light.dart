@@ -4,12 +4,10 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flame/components.dart';
-import 'package:kritzel_theater/core/crayon.dart';
 
 import 'stage_geometry.dart';
 import '../domain/effect_look.dart';
 import '../domain/effect_palette.dart';
-import 'paper_shapes.dart';
 
 /// Something on the stage that fades in when it starts and fades out when it is stopped, then
 /// removes itself.
@@ -79,22 +77,19 @@ class StageTint extends PositionComponent with Fading {
 }
 
 /// A light over the stage ([EffectKind.night], [EffectKind.day], [EffectKind.light]): the tint,
-/// drawn over everything. The sky cut-outs (moon, stars, sun) are a separate [SkyCutouts] the
-/// host puts behind the figures.
+/// drawn over everything. It adds no sun, moon or stars (plan lights-quick-wins: the stage adds
+/// no sky bodies).
 ///
 /// - night: the stage multiplied toward the night colour;
 /// - light (a lamp or a spot): the same darkness with a soft pool of warm light around
 ///   [EffectLook.at] (default: upper middle);
 /// - day: a soft warm wash (screen), which also lifts a night that fades out under it.
 ///
-/// [EffectStyle.paper]: a flat tint. [EffectStyle.crayon]: the darkness hatched by the
-/// `paper_light.frag` shader ([program]); without a program it falls back to the flat tint
-/// ([usesShader] false).
+/// A flat tint in every effect style (the crayon hatching of the darkness and its shader went
+/// with plan lights-quick-wins).
 class StageLight extends PositionComponent with Fading {
   StageLight({
     required this.look,
-    this.program,
-    this.devicePixelRatio = 1,
     super.priority,
   }) : super(size: Vector2(StageGeometry.width, StageGeometry.height)) {
     final palette = look.palette.isEmpty
@@ -102,24 +97,10 @@ class StageLight extends PositionComponent with Fading {
         : look.palette;
     _colour = palette.first;
     _second = palette.length > 1 ? palette[1] : FallbackColours.cream;
-    final shader =
-        look.style == EffectStyle.crayon && look.kind != EffectKind.day
-            ? program?.fragmentShader()
-            : null;
-    _shader = shader;
   }
 
   final EffectLook look;
-  final ui.FragmentProgram? program;
-
-  /// Device pixels per logical pixel (the shader keeps its strokes' size with it).
-  final double devicePixelRatio;
-
   late final int _colour, _second;
-  ui.FragmentShader? _shader;
-
-  /// Whether the darkness is drawn by the shader.
-  bool get usesShader => _shader != null;
 
   /// How dark the night or the lamp's surroundings get (0..1), from the intensity and the mood.
   double get darkness =>
@@ -140,13 +121,6 @@ class StageLight extends PositionComponent with Fading {
   void update(double dt) => fade(dt);
 
   @override
-  void onRemove() {
-    _shader?.dispose();
-    _shader = null;
-    super.onRemove();
-  }
-
-  @override
   void render(ui.Canvas canvas) {
     if (level <= 0) return;
     final rect = ui.Offset.zero & size.toSize();
@@ -161,22 +135,8 @@ class StageLight extends PositionComponent with Fading {
     }
     final lamp = look.kind == EffectKind.light;
     final darkness = math.min(0.9, this.darkness);
-    final ui.Paint fill;
-    if (_shader case final shader?) {
-      final unit = canvas.getTransform()[0].abs() * devicePixelRatio;
-      final c = ui.Color(_colour);
-      shader
-        ..setFloat(0, unit)
-        ..setFloat(1, c.r)
-        ..setFloat(2, c.g)
-        ..setFloat(3, c.b)
-        ..setFloat(4, darkness)
-        ..setFloat(5, level);
-      fill = ui.Paint()..shader = shader;
-    } else {
-      fill = ui.Paint()
-        ..color = ui.Color(mixArgb(0xFFFFFFFF, _colour, darkness * level));
-    }
+    final fill = ui.Paint()
+      ..color = ui.Color(mixArgb(0xFFFFFFFF, _colour, darkness * level));
     if (!lamp) {
       canvas.drawRect(rect, fill..blendMode = ui.BlendMode.multiply);
       return;
@@ -206,191 +166,5 @@ class StageLight extends PositionComponent with Fading {
             ui.Color(_second).withValues(alpha: 0),
           ])
           ..blendMode = ui.BlendMode.screen);
-  }
-}
-
-/// The sky cut-outs of a light, drawn behind the figures: a paper moon and a few stars for
-/// night, a paper sun with crayon rays for day; nothing for a lamp. They twinkle and turn slowly
-/// (in steps for the paper style), and stand still under [reduceMotion].
-class SkyCutouts extends PositionComponent with Fading {
-  SkyCutouts({
-    required this.look,
-    this.reduceMotion = false,
-    int seed = 0,
-    super.priority,
-  })  : _random = math.Random(seed),
-        super(size: Vector2(StageGeometry.width, StageGeometry.height));
-
-  final EffectLook look;
-  final bool reduceMotion;
-  final math.Random _random;
-
-  ui.Image? _body;
-  PaperAtlas? _stars;
-  final List<({ui.Offset at, double size, double phase})> _starSpots = [];
-  double _clock = 0;
-  double _shownClock = 0;
-
-  /// Number of stars at night (a few: they are not particles).
-  int get starCount => _starSpots.length;
-
-  @override
-  double get fadeSeconds => 1.6 / look.pace;
-
-  /// Where the moon or the sun stands (stage units).
-  ui.Offset get bodyAt => switch (look.kind) {
-        EffectKind.day => const ui.Offset(230, 170),
-        _ => const ui.Offset(1360, 160),
-      };
-
-  static const double bodySize = 190;
-
-  @override
-  Future<void> onLoad() async {
-    final palette = look.palette.isEmpty
-        ? effectPalette(look.kind, const [], mood: look.mood)
-        : look.palette;
-    switch (look.kind) {
-      case EffectKind.night:
-        final moon = palette.length > 1 ? palette[1] : FallbackColours.moon;
-        _body = _cutout(bodySize, (crayon, canvas, s) {
-          final round = ui.Path()
-            ..addOval(ui.Rect.fromCircle(
-                center: ui.Offset(s / 2, s / 2), radius: s * 0.4));
-          final bite = ui.Path()
-            ..addOval(ui.Rect.fromCircle(
-                center: ui.Offset(s * 0.68, s * 0.4), radius: s * 0.34));
-          final crescent =
-              ui.Path.combine(ui.PathOperation.difference, round, bite);
-          _shadow(canvas, crescent);
-          if (look.style == EffectStyle.paper) {
-            crayon.shape(crescent, ui.Color(moon), darker(ui.Color(moon), 0.45),
-                outlineWidth: 3);
-          } else {
-            crayon.stroke(crescent, ui.Color(moon), width: 6);
-            crayon.stroke(crescent, darker(ui.Color(moon), 0.4), width: 2);
-          }
-        });
-        _stars = PaperAtlas.build(
-            shapes: const [PaperShape.star],
-            palette: [moon],
-            style: look.style,
-            seed: _random.nextInt(1 << 20));
-        final count = (5 + 7 * look.intensity).round();
-        for (var i = 0; i < count; i++) {
-          _starSpots.add((
-            at: ui.Offset(80 + _random.nextDouble() * 1440,
-                40 + _random.nextDouble() * 300),
-            size: 18 + _random.nextDouble() * 18,
-            phase: _random.nextDouble() * math.pi * 2,
-          ));
-        }
-      case EffectKind.day:
-        final sun = palette.first;
-        _body = _cutout(bodySize * 1.5, (crayon, canvas, s) {
-          final c = ui.Offset(s / 2, s / 2);
-          final rays = ui.Path();
-          for (var i = 0; i < 11; i++) {
-            final a = i * 2 * math.pi / 11 + _random.nextDouble() * 0.15;
-            final inner = s * 0.29,
-                outer = s * (0.44 + _random.nextDouble() * 0.04);
-            rays.addPolygon([
-              c + ui.Offset(math.cos(a - 0.12), math.sin(a - 0.12)) * inner,
-              c + ui.Offset(math.cos(a), math.sin(a)) * outer,
-              c + ui.Offset(math.cos(a + 0.12), math.sin(a + 0.12)) * inner,
-            ], true);
-          }
-          final disc = ui.Path()
-            ..addOval(ui.Rect.fromCircle(center: c, radius: s * 0.27));
-          final edge = darker(ui.Color(sun), 0.35);
-          if (look.style == EffectStyle.paper) {
-            _shadow(canvas, rays);
-            crayon.shape(rays, ui.Color(sun), edge, outlineWidth: 2.5);
-            _shadow(canvas, disc);
-            crayon.shape(disc, ui.Color(sun), edge, outlineWidth: 3);
-          } else {
-            for (var i = 0; i < 11; i++) {
-              final a = i * 2 * math.pi / 11;
-              crayon.line([
-                c + ui.Offset(math.cos(a), math.sin(a)) * s * 0.31,
-                c + ui.Offset(math.cos(a), math.sin(a)) * s * 0.46,
-              ], ui.Color(sun), width: 6);
-            }
-            crayon.fill(disc, ui.Color(sun), spacing: 5);
-            crayon.stroke(disc, edge, width: 3);
-          }
-        });
-      default:
-        break;
-    }
-  }
-
-  static void _shadow(ui.Canvas canvas, ui.Path path) => canvas.drawPath(
-      path.shift(const ui.Offset(4, 6)),
-      ui.Paint()
-        ..color = const ui.Color(0x30000000)
-        ..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 3));
-
-  ui.Image _cutout(double size,
-      void Function(Crayon crayon, ui.Canvas canvas, double s) paint) {
-    final recorder = ui.PictureRecorder();
-    final canvas = ui.Canvas(recorder);
-    paint(Crayon(canvas, seed: _random.nextInt(1 << 20)), canvas, size);
-    final picture = recorder.endRecording();
-    try {
-      return picture.toImageSync(size.ceil(), size.ceil());
-    } finally {
-      picture.dispose();
-    }
-  }
-
-  @override
-  void onRemove() {
-    _body?.dispose();
-    _stars?.dispose();
-    super.onRemove();
-  }
-
-  @override
-  void update(double dt) {
-    if (!fade(dt)) return;
-    _clock += dt;
-    // The paper style moves in steps of 1/12 s, like the particles.
-    if (look.style == EffectStyle.crayon || _clock - _shownClock >= 1 / 12) {
-      _shownClock = _clock;
-    }
-  }
-
-  @override
-  void render(ui.Canvas canvas) {
-    if (level <= 0) return;
-    final t = reduceMotion ? 0.0 : _shownClock * look.pace;
-    // The body rises a little into place while it fades in.
-    if (_body case final body?) {
-      final rise = reduceMotion ? 0.0 : (1 - level) * 60;
-      final turn =
-          look.kind == EffectKind.day ? t * 0.15 : math.sin(t * 0.8) * 0.05;
-      canvas
-        ..save()
-        ..translate(bodyAt.dx, bodyAt.dy + rise)
-        ..rotate(turn)
-        ..translate(-body.width / 2, -body.height / 2)
-        ..drawImage(body, ui.Offset.zero,
-            ui.Paint()..color = ui.Color.fromRGBO(0, 0, 0, level))
-        ..restore();
-    }
-    if (_stars case final stars?) {
-      for (final (i, star) in _starSpots.indexed) {
-        // A slow twinkle (0.3 Hz), never a flicker.
-        final twinkle =
-            reduceMotion ? 1.0 : 0.75 + 0.25 * math.sin(star.phase + t * 1.9);
-        final s = star.size;
-        canvas.drawImageRect(
-            stars.image,
-            stars.cell(PaperShape.star, 0, i),
-            ui.Rect.fromCenter(center: star.at, width: s, height: s),
-            ui.Paint()..color = ui.Color.fromRGBO(0, 0, 0, level * twinkle));
-      }
-    }
   }
 }

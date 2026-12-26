@@ -63,8 +63,8 @@ accepted decision: how the theater keeps its definitions.
 - **Sources.** `LookSource.files()`; `LookCatalog.merge` reads the sources in order, the bundled one first and
   authoritative: a later source may add ids, never replace a built-in. Only `BundledLookSource` exists; uploaded
   definitions (and how they are checked) are the extensibility spike's question.
-- **What stays code.** The renderers (the grade shader, clouds, rain, snow, thunder, rainbow, fog, shimmer, corner
-  bodies, transitions); a definition picks one by name and gives its parameters.
+- **What stays code.** The renderers (the grade shader, clouds, rain, snow, thunder, rainbow, fog, shimmer,
+  transitions; the corner bodies until 2026-12-26); a definition picks one by name and gives its parameters.
 
 ## Consequences
 - A new look is a definition in the theater: no format bump, no migration; older apps keep and store it and play the
@@ -100,3 +100,8 @@ accepted decision: how the theater keeps its definitions.
   have one home. The new time `darkRoom` (dark without sky; drawn lamps, candles, fire and windows glow and pool) is a
   time definition. The writer's request carries the effect menu (LLM format 3); its look hints' cap went from 2,400 to
   2,600 characters.
+- **Note (2026-12-26, plan [lights-quick-wins](../../plans/m5-single-lights-quick-wins.md)):** the stage adds no sky
+  bodies: a time's `corner` and its light's `spreadDeg` are accepted and unused (ADR-0026; no format or schema change,
+  `times.json` no longer carries them), and the sky bodies' corner-only values (`starCount`, `starSize`, `twinkle`,
+  `moonScale`, `moonFull`) stay in the data, unused where a drawn moon doesn't read them. The time's light is a grade
+  pool on the scene's `lightOn` role, no beam.
