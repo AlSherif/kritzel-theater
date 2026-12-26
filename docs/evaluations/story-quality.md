@@ -300,7 +300,8 @@ test run). Nothing in the app changed: this is the baseline every later round is
 
 **What ran.** Today's writer is the app's default story model at its effort (`meta/muse-ember-1.1`, low), the single
 call, through the app's own request builder and author. It wrote the 60 cells on two drawings of set M each (120,
-cell c on drawings c and c + 1 of the four default drawings, so every cell is there in German and in English), five
+cell c on drawings c and c + 1 of the four default drawings, so every cell is there in German and in English;
+see the limit under "Code signals"), five
 cells a second time on the same drawing (how much one request varies) and 40 cells on one of set R's three pictures
 (round 1's 24 cells and every idea cell first; as text only, local): 165 stories. `sarcastic`, which the app does not
 offer yet, was asked for the way a family can today: no tone, and the prompt "A sarcastic story." Every valid story,
@@ -324,7 +325,7 @@ summaries were not judged: a summary is no story to compare.
   are a 3).
 - **One story in ten is lost.** 149 of 165 stories are valid (90.3 %, above the plan's stop at 85 %). All 16 losses
   are the same case: the first answer broke a rule (12 times it was too long) and no repair could be sent, because
-  the repair request would have passed the request limits. The aquarium loses most (5 of 31).
+  the repair request would have passed the request limits.
 
 ### Stories asked and valid
 
@@ -361,8 +362,12 @@ it entered or was in two parallel steps) and "the repair request would be beyond
 Plot echo (shared content-word pairs, 0 to 1): 0.01 between the stories of one cell on different drawings, 0.011 between different cells on one drawing, 0.05 between two answers to the same request (5 cells).
 
 - **The cheer ending is in 54 % of the stories** (65 % of the English ones), as in the committed stories (23 of 39).
-- **Announce lines** are an English habit here: 31 of 72 English stories have one ("Let's …", "I will …"), 8 of 77
-  German ones.
+- **Announce lines** are in 31 of 72 English stories ("Let's …", "I will …") and in 8 of 77 German ones.
+- **A limit of this round: on set M, language and drawing go together.** The drawing and the language of a story
+  both follow the same count, so the knights and the night camp were only written in German, the aquarium and the
+  birthday table only in English. A difference between the languages here (cheer endings, announce lines) or
+  between the drawings (the lost repairs) may be the other's.
+  Round 1 separates the two (found by the code review, after the paid run).
 - **The echo number is too coarse.** Shared word pairs find almost nothing, yet two answers to one request tell the
   same story with other words (the three pairs on the owner's page: twice a whisper at night that turns out to be
   the shy dragon planning a party; twice a starfish lifted by the octopus after two failed tries; and twice a word
