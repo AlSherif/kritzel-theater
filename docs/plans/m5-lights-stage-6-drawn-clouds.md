@@ -162,3 +162,5 @@ families, in that case it is used and emanates"): one sentence corrected. The dr
 light tags that exist, so it is not a later `SkyTags` kind; nothing else in this plan changes.
 
 Approved by the owner 2026-12-26 with the batch ("alright as recommended"); revision 2 stands.
+
+Note (2026-12-26, no revision): the owner chose option (a) for the flats gap of plan lights-quick-wins ("Should I add (a) to the start of 'Lights & stage'?": "yes"); plan 1 (revision 2) makes the picture's rectangle the plate's rectangle in stage-set screens. The drift's wrap at the picture's rectangle reads that rectangle. Nothing in this plan's tasks changes.
