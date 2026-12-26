@@ -8,8 +8,8 @@
   "country": "DE",
   "email": "hello@kritzeltheater.app",
   "phone": "<<PHONE_OR_EMPTY>>",
-  "vatId": "<<VAT_ID_OR_EMPTY>>",
-  "supervisoryAuthority": "<<DATA_PROTECTION_AUTHORITY_OF_THE_OWNERS_STATE>>",
+  "vatId": "",
+  "supervisoryAuthority": "Berliner Beauftragte für Datenschutz und Informationsfreiheit, Alt-Moabit 59–61, 10555 Berlin",
   "ukRepresentative": "",
   "website": "https://kritzeltheater.app",
   "source": "https://github.com/AlSherif/kritzel-theater"
