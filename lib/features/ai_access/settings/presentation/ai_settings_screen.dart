@@ -17,7 +17,7 @@ import 'free_models.dart';
 
 /// The OpenRouter models offered for any slot (tests override it).
 final aiModelsProvider = FutureProvider.autoDispose<List<AiModelInfo>>(
-    (ref) => ref.watch(aiProviderProvider).models());
+    (ref) => ref.watch(aiModelCatalogProvider).models());
 
 /// The model of a slot: the one in use, the default and the recommended ones (best first).
 typedef SlotModel = ({
@@ -29,7 +29,7 @@ typedef SlotModel = ({
 /// The model in use per slot (the parent's choice or the default).
 final aiSlotModelProvider = FutureProvider.autoDispose
     .family<SlotModel, AiModelSlot>((ref, slot) async {
-  final settings = ref.watch(modelSettingsProvider);
+  final settings = ref.watch(modelPreferencesProvider);
   final defaultModel = await settings.defaultFor(slot);
   return (
     model: await settings.chosenFor(slot) ?? defaultModel,
@@ -366,10 +366,6 @@ class _ConsentCard extends ConsumerWidget {
   }
 }
 
-/// What today's paid requests cost so far (for the cost gate's card).
-final aiSpentTodayProvider = FutureProvider.autoDispose<double>(
-    (ref) => ref.watch(costGateStoreProvider).spentToday());
-
 /// The cost gate (owner, 2026-12-17): "Ask a parent before paid requests", off by default; when
 /// on, the daily limit in USD and what today's paid requests cost so far.
 class _CostGateCard extends ConsumerStatefulWidget {
@@ -496,7 +492,7 @@ class _CostGateCardState extends ConsumerState<_CostGateCard> {
 Future<void> _askForConsentAfterConnecting(
     BuildContext context, WidgetRef ref) async {
   if (ref.read(aiConnectionProvider).value is! AiConnected) return;
-  if (await ref.read(consentStoreProvider).hasCurrentConsent()) return;
+  if (await ref.read(consentCheckProvider).hasCurrentConsent()) return;
   if (context.mounted) await askForAiConsent(context);
 }
 
@@ -804,7 +800,7 @@ class _ModelPickerState extends ConsumerState<_ModelPicker> {
   var _query = '';
 
   Future<void> _choose(String model) async {
-    await ref.read(modelSettingsProvider).choose(widget.slot, model);
+    await ref.read(modelPreferencesProvider).choose(widget.slot, model);
     // The parent may have gone back while the choice was saved.
     if (!mounted) return;
     ref.invalidate(aiSlotModelProvider(widget.slot));

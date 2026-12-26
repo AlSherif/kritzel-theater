@@ -14,7 +14,7 @@ import '../domain/ai_request.dart';
 /// and model (`"reasoning": {"vision": {"<model>": "low"}}`): only for the models named there,
 /// because a model without reasoning support has no endpoint for a request that carries it
 /// (`require_parameters`).
-final class ModelSettings implements ModelChoice {
+final class ModelSettings implements ModelPreferences {
   ModelSettings({
     Future<SharedPreferences> Function()? store,
     Future<String> Function()? defaults,
@@ -37,6 +37,7 @@ final class ModelSettings implements ModelChoice {
 
   /// The default model of [slot]. Throws [StateError] when the defaults file lacks it (a
   /// broken build, caught by a test).
+  @override
   Future<String> defaultFor(AiModelSlot slot) async {
     final defaults = await _parsed();
     final model = defaults[slot.name];
@@ -47,6 +48,7 @@ final class ModelSettings implements ModelChoice {
   }
 
   /// The parent's choice for [slot], or null.
+  @override
   Future<String?> chosenFor(AiModelSlot slot) async {
     try {
       return (await _store()).getString(_key(slot));
@@ -60,6 +62,7 @@ final class ModelSettings implements ModelChoice {
       await chosenFor(slot) ?? await defaultFor(slot);
 
   /// Stores [model] for [slot]; null or the default goes back to the default.
+  @override
   Future<void> choose(AiModelSlot slot, String? model) async {
     final store = await _store();
     if (model == null || model == await defaultFor(slot)) {
@@ -71,6 +74,7 @@ final class ModelSettings implements ModelChoice {
 
   /// The models recommended for [slot], best first (`"recommended": {"vision": [...]}`); the
   /// model picker lists them first, in this order.
+  @override
   Future<List<String>> recommendedFor(AiModelSlot slot) async {
     final recommended = (await _parsed())['recommended'];
     final list = recommended is Map ? recommended[slot.name] : null;
@@ -85,6 +89,7 @@ final class ModelSettings implements ModelChoice {
 
   /// Whether the model picker also lists the unmeasured free models (plan provider-port; the
   /// parent's switch, off by default).
+  @override
   Future<bool> showUnmeasuredFree() async {
     try {
       return (await _store()).getBool(_showUnmeasuredFreeKey) ?? false;
@@ -94,6 +99,7 @@ final class ModelSettings implements ModelChoice {
   }
 
   /// Stores the switch for the unmeasured free models.
+  @override
   Future<void> setShowUnmeasuredFree(bool show) async {
     final store = await _store();
     if (show) {

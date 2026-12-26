@@ -39,6 +39,36 @@ abstract interface class ModelChoice {
   Future<String> modelFor(AiModelSlot slot);
 }
 
+/// What the AI settings read and change of the model per slot (review G4); [ModelChoice] stays
+/// the gateway's narrow port, which the test and evaluation fakes implement.
+abstract interface class ModelPreferences implements ModelChoice {
+  /// The bundled default for [slot].
+  Future<String> defaultFor(AiModelSlot slot);
+
+  /// The parent's choice for [slot]; null: the default.
+  Future<String?> chosenFor(AiModelSlot slot);
+
+  /// The models the app recommends for [slot] (measured), best first.
+  Future<List<String>> recommendedFor(AiModelSlot slot);
+
+  /// Chooses [model] for [slot]; null goes back to the default.
+  Future<void> choose(AiModelSlot slot, String? model);
+
+  /// Whether the model picker also lists the free models nobody measured yet.
+  Future<bool> showUnmeasuredFree();
+  Future<void> setShowUnmeasuredFree(bool show);
+}
+
+/// The chosen provider's definition and models, read-only: no key, no send (review G4). What
+/// the AI settings read of the provider.
+abstract interface class AiModelCatalog {
+  /// The definition the provider was built from.
+  Future<AiProviderDefinition> definition();
+
+  /// The models the provider offers, with their capabilities and prices.
+  Future<List<AiModelInfo>> models();
+}
+
 /// What the provider's key check reports.
 final class KeyInfo {
   const KeyInfo(
@@ -62,8 +92,9 @@ enum AiOutputMode { strictSchema, jsonObject }
 
 /// One AI provider the gateway can send to (ADR-0027 decision 1): built from an
 /// [AiProviderDefinition]. One HTTP send per call, no retries. Throws an [AiFailure].
-abstract interface class AiProvider {
+abstract interface class AiProvider implements AiModelCatalog {
   /// The definition it was built from.
+  @override
   Future<AiProviderDefinition> definition();
 
   /// Sends [request] (as the gateway passes it on: the preamble already added) to [model] with
@@ -78,6 +109,7 @@ abstract interface class AiProvider {
   Future<KeyInfo> keyStatus(String apiKey);
 
   /// The models the provider offers, with their capabilities and prices.
+  @override
   Future<List<AiModelInfo>> models();
 
   /// Exchanges a login code with its PKCE verifier for a new key, for a definition whose

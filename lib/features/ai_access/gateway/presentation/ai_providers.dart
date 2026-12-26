@@ -59,6 +59,17 @@ final keyStoreProvider = Provider<KeyStore>((ref) {
 /// The model per slot (parent's choice over the bundled default).
 final modelSettingsProvider = Provider<ModelSettings>((ref) => ModelSettings());
 
+/// The model per slot as the AI settings read and change it (review G4: the port, not the
+/// `data/` class; tests override [modelSettingsProvider]).
+final modelPreferencesProvider =
+    Provider<ModelPreferences>((ref) => ref.watch(modelSettingsProvider));
+
+/// The chosen provider's definition and models, read-only (review G4: no way to the raw
+/// [AiProvider], whose `send` skips the consent, the language check, the limits and the cost
+/// gate; tests override [aiProviderProvider]).
+final aiModelCatalogProvider =
+    Provider<AiModelCatalog>((ref) => ref.watch(aiProviderProvider));
+
 /// The parent's consent for the provider requests go to, by its id, with that provider's consent
 /// text version (a managed way has its own; tests override it).
 final consentStoreProvider = Provider<ConsentStore>((ref) {
@@ -69,6 +80,11 @@ final consentStoreProvider = Provider<ConsentStore>((ref) {
           ? managed.consentVersion
           : consentVersion);
 });
+
+/// Whether the parent has given the current consent, for the other parts (review G4: the port,
+/// not the store; tests override [consentStoreProvider]).
+final consentCheckProvider =
+    Provider<ConsentCheck>((ref) => ref.watch(consentStoreProvider));
 
 /// The way requests go now (the chosen provider's id), with the action that changes it: the AI
 /// settings' "How the app reaches the AI" (plan kritzel-ai-provider).
@@ -127,6 +143,10 @@ final mailDraftsProvider = Provider<MailDrafts>((ref) => const MailDrafts());
 
 /// The cost gate's setting and today's spend (tests override it).
 final costGateStoreProvider = Provider<CostGateStore>((ref) => CostGatePrefs());
+
+/// What the AI cost today, as the cost gate counts it (the AI settings' cost card).
+final aiSpentTodayProvider = FutureProvider.autoDispose<double>(
+    (ref) => ref.watch(costGateStoreProvider).spentToday());
 
 /// The parent's audience setting (plan audience-setting; tests override it).
 final audiencePrefsProvider = Provider<AudiencePrefs>((ref) => AudiencePrefs());

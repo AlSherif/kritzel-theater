@@ -407,3 +407,12 @@ approval of its decisions.
   `stage_settings_screen_test.dart` (the `StagePreview` widget's tests live there, not in
   `performance/stage_preview_test.dart`, which tests the preview script), the editor at four sizes. `flutter test
   test/features/theater test/features/editor`: 706 passed; analyze clean.
+- T2 done: ports `ModelPreferences implements ModelChoice` and `AiModelCatalog` (`AiProvider implements` it) in
+  `ai_ports.dart`; `ModelSettings implements ModelPreferences` (signatures matched, `@override`s added);
+  `modelPreferencesProvider`, `aiModelCatalogProvider`, `consentCheckProvider` and `aiSpentTodayProvider` (moved
+  from the settings screen) in `ai_providers.dart`; `gateway.dart` shows lists on every presentation export (all
+  five small files' public names; `ai_providers.dart` the fourteen port-typed providers, none of the internal
+  ones); `settings` and `kritzel_ai` read the new providers. The compiler needed no other name. Guard
+  `test/architecture/gateway_entry_test.dart` (with self-tests; also forbids `aiConnectionServiceProvider`, which
+  reaches the raw provider), the port test in `model_settings_test.dart`. `flutter test test/features/ai_access
+  test/architecture`: 555 passed (1 skipped, as before); boundaries 0 violations; analyze clean.

@@ -9,18 +9,19 @@ import '../../gateway/gateway.dart';
 /// Whether the chosen provider allows `:free` models (plan provider-port: a definition with
 /// `allowsFreeModels: false` never lists them; tests override it).
 final aiAllowsFreeModelsProvider = FutureProvider.autoDispose<bool>(
-    (ref) async =>
-        (await ref.watch(aiProviderProvider).definition()).allowsFreeModels);
+    (ref) async => (await ref.watch(aiModelCatalogProvider).definition())
+        .allowsFreeModels);
 
 /// The parent's switch "Show unmeasured free models" (off by default), with its action.
 class AiShowUnmeasuredFreeNotifier extends AsyncNotifier<bool> {
   @override
-  Future<bool> build() => ref.watch(modelSettingsProvider).showUnmeasuredFree();
+  Future<bool> build() =>
+      ref.watch(modelPreferencesProvider).showUnmeasuredFree();
 
   /// Switches the unmeasured free models on or off.
   Future<void> set(bool show) async {
     state = AsyncData(show);
-    await ref.read(modelSettingsProvider).setShowUnmeasuredFree(show);
+    await ref.read(modelPreferencesProvider).setShowUnmeasuredFree(show);
   }
 }
 
