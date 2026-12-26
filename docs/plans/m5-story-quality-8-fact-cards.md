@@ -9,7 +9,7 @@ plan_id: fact-cards
 milestone: M5
 batch: "Story quality"
 revision: 1
-approval: "pending the owner's approval of the batch"
+approval: 'approved by the owner 2026-12-26 with the batch ("yes. with those changes i approve the batch as recommended")'
 mode: detailed
 baseline: b25b0636
 ---
@@ -32,6 +32,12 @@ Mode **detailed**: content told to children as true, shipped in a public reposit
 
 **When and where:** T1 and T2 (the list and its check) need nothing from the pipeline and can run early, alongside
 "Lights & stage"; T3 (the deal) needs plans 6 and 7. Branch `feat/fact-cards`.
+
+**Approval:** approved by the owner 2026-12-26 with the batch "Story quality": "yes. with those changes i approve the batch as recommended". The approval covers the 11
+plans, ADR-0038 (accepted), the new part `playwright`, the slot `AiModelSlot.writer`, storage format v8 in plan 10,
+the 20.00 USD cap (3.15 + 7.65 + 0.50 + 8.70) and the reserve (7 USD for a dearer final run only on the owner's word,
+3 USD for the other batches' checks), with one change: stage use is measured from round 0 on (plan 1's staging
+screen and one judge question per round).
 
 ## Outcome and scope
 - **Outcome:**
@@ -117,6 +123,6 @@ describes.
 
 ## Review
 Revision 1: self-review (2026-12-26): the bar for a fact, the record of its check and the match's edge cases are
-stated; the list's size is the owner's. Submitted for the owner's approval with the batch.
+stated; the list's size is the owner's. Approved by the owner 2026-12-26 with the batch.
 
 ## Execution notes (nonbinding)

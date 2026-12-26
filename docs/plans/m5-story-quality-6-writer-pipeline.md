@@ -9,7 +9,7 @@ plan_id: writer-pipeline
 milestone: M5
 batch: "Story quality"
 revision: 1
-approval: "pending the owner's approval of the batch"
+approval: 'approved by the owner 2026-12-26 with the batch ("yes. with those changes i approve the batch as recommended")'
 mode: detailed
 baseline: b25b0636
 ---
@@ -38,6 +38,12 @@ Mode **detailed**: the core write path, a new LLM format version, paid requests.
 edit `story_llm_instructions.dart`, the staging format and the mapper. Until then it waits; the coordinator
 settles the order in `TASKS.md`. Branch `feat/writer-pipeline`. If round 1 confirmed variant B, this plan shrinks
 to Decision 9; if none, it is withdrawn.
+
+**Approval:** approved by the owner 2026-12-26 with the batch "Story quality": "yes. with those changes i approve the batch as recommended". The approval covers the 11
+plans, ADR-0038 (accepted), the new part `playwright`, the slot `AiModelSlot.writer`, storage format v8 in plan 10,
+the 20.00 USD cap (3.15 + 7.65 + 0.50 + 8.70) and the reserve (7 USD for a dearer final run only on the owner's word,
+3 USD for the other batches' checks), with one change: stage use is measured from round 0 on (plan 1's staging
+screen and one judge question per round).
 
 ## Outcome and scope
 - **Outcome** (written for variant D; for C the edit step is off by configuration):
@@ -211,7 +217,7 @@ answered the length question (plan 4, Decision 6; without an answer T6 is left o
 
 ## Review
 Revision 1: self-review (2026-12-26): the port's shape, the format's change and the change round's two paths are
-settled; the conflict with "Lights & stage" plan 8 is an ordering rule; the storage format is untouched. Submitted
-for the owner's approval with the batch.
+settled; the conflict with "Lights & stage" plan 8 is an ordering rule; the storage format is untouched. Approved
+by the owner 2026-12-26 with the batch.
 
 ## Execution notes (nonbinding)

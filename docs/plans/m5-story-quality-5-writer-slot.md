@@ -9,7 +9,7 @@ plan_id: writer-slot
 milestone: M5
 batch: "Story quality"
 revision: 1
-approval: "pending the owner's approval of the batch"
+approval: 'approved by the owner 2026-12-26 with the batch ("yes. with those changes i approve the batch as recommended")'
 mode: detailed
 baseline: b25b0636
 ---
@@ -34,6 +34,12 @@ mechanics must hold for the new kind.
 pages: whichever merges second adapts its screen code). Skipped, with a note in `TASKS.md`, if round 1 confirmed
 variant A or B (no text step) and no dearer writer: then only T3's config remains and moves into plan 6.
 Branch `feat/writer-slot`.
+
+**Approval:** approved by the owner 2026-12-26 with the batch "Story quality": "yes. with those changes i approve the batch as recommended". The approval covers the 11
+plans, ADR-0038 (accepted), the new part `playwright`, the slot `AiModelSlot.writer`, storage format v8 in plan 10,
+the 20.00 USD cap (3.15 + 7.65 + 0.50 + 8.70) and the reserve (7 USD for a dearer final run only on the owner's word,
+3 USD for the other batches' checks), with one change: stage use is measured from round 0 on (plan 1's staging
+screen and one judge question per round).
 
 ## Outcome and scope
 - **Outcome:**
@@ -150,7 +156,7 @@ Without them the plan builds Decision 3 with the default model and Decision 4's 
 
 ## Review
 Revision 1: self-review (2026-12-26): the text kind goes through every existing check, the enum change is listed
-with how to find its uses, and nothing about the subscription is decided here. Submitted for the owner's approval
+with how to find its uses, and nothing about the subscription is decided here. Approved by the owner 2026-12-26
 with the batch.
 
 ## Execution notes (nonbinding)

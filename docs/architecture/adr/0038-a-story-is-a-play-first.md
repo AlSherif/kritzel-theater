@@ -1,13 +1,14 @@
 ---
 type: Decision
 title: "ADR-0038: A story is written as a play first, then staged"
-description: "Proposed - the writer becomes a pipeline: the app deals craft cards (definition files with open ids), a playwright plans the story and writes it as a play in plain text, an editor pass revises it, and only then the stager turns the finished play into the script format without changing a spoken word. A new part `stories/playwright` owns the cards, the plan and the play; `stories/writing` keeps the one write path and the staging; `ai_access` gets plain-text answers and a second story slot `writer`. Built only as far as round 1 of the story-quality evaluation confirms it."
-tags: [adr, stories, writing, playwright, ai_access, llm, format, definitions, proposed]
+description: "Accepted - the writer becomes a pipeline: the app deals craft cards (definition files with open ids), a playwright plans the story and writes it as a play in plain text, an editor pass revises it, and only then the stager turns the finished play into the script format without changing a spoken word. A new part `stories/playwright` owns the cards, the plan and the play; `stories/writing` keeps the one write path and the staging; `ai_access` gets plain-text answers and a second story slot `writer`. Built only as far as round 1 of the story-quality evaluation confirms it."
+tags: [adr, stories, writing, playwright, ai_access, llm, format, definitions, accepted]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-12-26T20:00:00Z }
 ---
 
 # ADR-0038: A story is written as a play first, then staged
-Status: **proposed** 2026-12-26, pending the owner's approval of the batch "Story quality" (plans
+Status: **accepted** 2026-12-26 with the owner's approval of the batch "Story quality" ("yes. with those changes i approve the batch as recommended";
+proposed the same day; not built yet; plans
 [craft-cards](../../plans/m5-story-quality-3-craft-cards.md),
 [writer-slot](../../plans/m5-story-quality-5-writer-slot.md),
 [writer-pipeline](../../plans/m5-story-quality-6-writer-pipeline.md),
@@ -123,6 +124,9 @@ flowchart LR
   (0.0072 USD); a dearer writer does not (the owner's question, with numbers, in plan writer-slot).
 - `ai_access` can serve plain text to other consumers later (the translator stays structured).
 - The single call stays in the code as the fallback until the final round confirms the pipeline; then it goes.
+- The pipeline may not stage worse than today's writer: the evaluation measures stage use from round 0 on, and a
+  variant whose staging signals drop by more than about 10 % is not kept without a note (plan round-1-variants,
+  Decision 2a; the owner's change of 2026-12-26).
 - If round 1 does not confirm a pipeline (the stop rule: the panel prefers it in at least 60 % of pairs, validity and
   safety no worse), decisions 1, 3 and 4 are withdrawn and this ADR keeps decisions 2 (the cards as data) and 5
   only as far as a text slot is still needed; the ADR is updated then.

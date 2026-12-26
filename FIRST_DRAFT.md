@@ -2274,7 +2274,7 @@ owner's requirements of the day and the answers to the round's ten questions:
 - **Order (2026-12-26):** the batch "Lights & stage" runs first, then "Themes & design", then plan B "Effect pieces
   and props"; the basic figure animation and the story-quality round come later, in an order still to be settled.
 
-### Story quality (owner, 2026-12-26): **PLANNED as the batch "Story quality", pending the owner's approval**
+### Story quality (owner, 2026-12-26): **PLANNED as the batch "Story quality", approved by the owner 2026-12-26**
 The owner's brief (2026-12-26, as recorded by the research session of that day): the test stories on Android were
 "very boring"; only ballad, rhyme and unbearably boring were "semi okay". "Good stories first, kids stories second."
 A new tone "sarcastic". Everything in the story creation structure may change. A large test run against known,
@@ -2329,13 +2329,29 @@ today's writer with a blind panel of models and the owner's own picks.
 9. "Sarcastic" ("Sarkastisch") for all three audiences: "sure".
 10. Reading 12 blind pairs per round: "alright".
 11. Budget, a cap of 20 USD for the rounds: "toped up to 30 already, so yes". The eval key holds about 30 USD; the
-    batch's cap is 20.00 (3.00 + 7.50 + 0.50 + 9.00); of the rest, 7 USD are held for a dearer final run and spent
-    only on the owner's word.
+    batch's cap is 20.00 (3.15 + 7.65 + 0.50 + 8.70); of the rest, 7 USD are held for a dearer final run and spent
+    only on the owner's word, and 3 USD are left for the other batches' checks.
 12. Three real sample pictures as text input, everything about them local, only numbers committed: "okay".
 
 **The owner's wider feedback (2026-12-26):** the big run must also screen how stories use lighting, weather,
 effects, time of day and props, so the final round runs after all relevant stage work: "Lights & stage", plan B
 "Effect pieces and props" and the basic figure animation.
+
+**Approval (owner, 2026-12-26):** asked whether the story rounds also evaluate the use of the stage ("okay, we are
+spending quite some money on stories here, are you evaluating their use of effects, weather, props, etc. too? or
+would you propose to do that separately?"), the owner approved the batch with the proposed change: "yes. with those
+changes i approve the batch as recommended". It covers the 11 plans, ADR-0038 (accepted), the new part `playwright`,
+the slot `AiModelSlot.writer`, storage format v8 in plan 10, the 20 USD cap and the reserve as recommended. **The
+change:** stage use is measured from round 0 on, not only in the final round:
+- a free, code-only staging screen in the harness (plan 1) reads every finished script: scenes with weather or a
+  time of day, light changes that follow the plot, the effects used and how often each repeats (one effect in every
+  scene is a smell), props and pieces where the vocabulary has them, the share of lines with a stage action near
+  them; it runs on today's writer in round 0 and on every variant in round 1;
+- a variant may not stage clearly worse than the baseline: no drop of more than about 10 % in the staging signals
+  without a note (plan round-1-variants);
+- one judge question per round: "Does the stage support the story, or is it decoration?" (1–5, with a one-line
+  reason), about 0.30 USD over rounds 0 and 1, inside the cap;
+- the final round extends the screen with plan B's props and the animation vocabulary.
 
 **The batch** (11 plans, `docs/plans/m5-story-quality-*`): the harness → round 0 → craft cards as data → round 1 →
 the writer's model slot → the pipeline → the new cards with "sarcastic" and the preamble → fact cards → the

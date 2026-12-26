@@ -9,7 +9,7 @@ plan_id: story-keeps-its-making
 milestone: M5
 batch: "Story quality"
 revision: 1
-approval: "pending the owner's approval of the batch"
+approval: 'approved by the owner 2026-12-26 with the batch ("yes. with those changes i approve the batch as recommended")'
 mode: detailed
 baseline: b25b0636
 ---
@@ -32,6 +32,12 @@ Mode **detailed**: a persisted format.
 
 **When and where:** after plans 6 to 8 **and after "Themes & design" plan 8 (v7) is merged**. If that batch is
 still running, this plan waits; the coordinator settles the order. Branch `feat/story-keeps-its-making`.
+
+**Approval:** approved by the owner 2026-12-26 with the batch "Story quality": "yes. with those changes i approve the batch as recommended". The approval covers the 11
+plans, ADR-0038 (accepted), the new part `playwright`, the slot `AiModelSlot.writer`, storage format v8 in plan 10,
+the 20.00 USD cap (3.15 + 7.65 + 0.50 + 8.70) and the reserve (7 USD for a dearer final run only on the owner's word,
+3 USD for the other batches' checks), with one change: stage use is measured from round 0 on (plan 1's staging
+screen and one judge question per round).
 
 ## Outcome and scope
 - **Outcome:**
@@ -113,6 +119,6 @@ dependency, no paid request. VCS writes as the batch pipeline describes.
 
 ## Review
 Revision 1: self-review (2026-12-26): the bump is additive, waits for v7, and `library` gains no dependency on
-`playwright`. Submitted for the owner's approval with the batch.
+`playwright`. Approved by the owner 2026-12-26 with the batch.
 
 ## Execution notes (nonbinding)

@@ -8,8 +8,8 @@ contract_version: 3
 plan_id: quality-harness
 milestone: M5
 batch: "Story quality"
-revision: 1
-approval: "pending the owner's approval of the batch"
+revision: 2
+approval: 'approved by the owner 2026-12-26 with the batch ("yes. with those changes i approve the batch as recommended")'
 mode: detailed
 baseline: b25b0636
 ---
@@ -41,6 +41,12 @@ private material of real drawings.
 own worktree, branch `feat/quality-harness` from `origin/main`. The coordinator settles where the batch's plans sit
 in `TASKS.md`'s order.
 
+**Approval:** approved by the owner 2026-12-26 with the batch "Story quality": "yes. with those changes i approve the batch as recommended". The approval covers the 11
+plans, ADR-0038 (accepted), the new part `playwright`, the slot `AiModelSlot.writer`, storage format v8 in plan 10,
+the 20.00 USD cap (3.15 + 7.65 + 0.50 + 8.70) and the reserve (7 USD for a dearer final run only on the owner's word,
+3 USD for the other batches' checks), with one change: stage use is measured from round 0 on (plan 1's staging
+screen and one judge question per round).
+
 ## Outcome and scope
 - **Outcome:**
   - `test/eval/story_quality/` measures any set of stories: the code signals for each, a screen score from two small
@@ -62,8 +68,8 @@ in `TASKS.md`'s order.
     harness writes real-set output only below `../kritzel-theater-evaldata/story-quality/`);
   - all gates of CLAUDE.md "Build & test".
 - **Non-goals:** any paid request (plans 2, 4, 6 and 11); any change to the writer or the app; the best/worst page
-  (plan 11); the staging screen's signals for light, weather, effects, props and animation (plan 11, which extends
-  this harness after the stage work).
+  (plan 11); the staging screen's counts for plan B's props and pieces and for the animation vocabulary (plan 11
+  extends `staging.dart` after that stage work).
 
 ## Repository and architecture
 Everything is test and tool code; no module changes, no dependency.
@@ -76,10 +82,26 @@ Everything is test and tool code; no module changes, no dependency.
   repeated-token ratio; English words in a German text (a list of about 40: happy, birthday, wow, okay, cool …,
   minus what the Duden has taken in); for verse a rough rhyme and beat check (line-end sounds, syllable counts
   within ±1). Across stories of one cell: word distance (Jaccard on content-word bigrams) as the plot echo.
+- **`staging.dart`** (pure, no AI; revision 2: moved here from plan 11, the owner's change): per finished script,
+  with the theater's vocabulary as it is on `main` when the round runs:
+  - scenes with a weather and scenes with a time of day other than the default, and how many different ones a story
+    uses;
+  - light changes that follow the plot: light, look and `transition:` steps inside a scene, counted apart from the
+    scene's own look;
+  - the effects used, by id and category, and how often each repeats: an effect in every scene of a story with
+    three or more scenes is flagged as a smell, as is one effect making up more than half of a story's effects;
+  - props and pieces where the vocabulary has them (none before plan B: the count is 0 and reported as "not yet");
+  - the share of spoken lines with a stage action within one step (shared with `signals.dart`);
+  - unknown effect ids and unread words (from the AI wishes).
+  The **staging signals** a round compares are six numbers per set of stories: the share of scenes with weather or
+  a time, plot-following light changes per story, distinct effects per story, the share of stories without a
+  repeat smell, the share of lines with a stage action, and the share of stories with no unknown id.
 - **`rubric.dart`**: the ten criteria with their weights (fun and humour 3; surprise, stakes, character and growth,
   voice and language 2 each; intriguing detail or fact, moral without preaching, fit to tone and genre, fit to the
   drawing's figures, playability 1 each; 1–5 each) and the two verdicts outside the score ("Would you want to hear
-  it again?" and safety). The judge prompts are files in `test/eval/story_quality/prompts/` (English).
+  it again?" and safety), and one staging question per round, asked of the panel with the story's text and its
+  stage business: "Does the stage support the story, or is it decoration?" (1–5, with a one-line reason; revision
+  2). The judge prompts are files in `test/eval/story_quality/prompts/` (English).
 - **`judges.dart`** with `judges.json`: the screen (two small models of different families, neither the writer's;
   default `openai/gpt-6-luna` and `anthropic/claude-haiku-5.5`, swapped when one is the writer's family), the panel
   (`anthropic/claude-sonnet-5.5`, `openai/gpt-6-sol`, `google/gemini-3.1-pro`; ids and prices checked against
@@ -120,7 +142,7 @@ flowchart LR
   inputs["set M (made-up) and set R (real, local, text only)"] --> writer["a writer under test (plans 2, 4, 11)"]
   writer --> stories["stories"]
   refs["references (new): public domain, beat summaries, controls"] --> judges
-  stories --> signals["signals (new): code, no AI"]
+  stories --> signals["signals and staging screen (new): code, no AI"]
   stories --> judges["judges (new): screen, panel pairwise, safety"]
   judges --> known["known-groups check (new)"]
   stories --> page["pairs page (new): the owner's 12 picks"]
@@ -133,8 +155,8 @@ flowchart LR
 ## Decisions
 | Decision | Choice | Why / alternative rejected | Source |
 | --- | --- | --- | --- |
-| 1. Budget of the batch | Cap **20.00 USD** for the whole batch: round 0 3.00 (plan 2), round 1 7.50 (plan 4), the pipeline's live check 0.50 (plan 6), the final round 9.00 (plan 11); this plan 0. Each run has its own cap and stops at it | The owner, Q11: "toped up to 30 already, so yes" | owner 2026-12-26 |
-| 2. The reserve | The eval key holds about 30 USD. The 10 USD beyond the cap are not this batch's: 7 are held for a dearer final run (if round 1 picks a mid-price writer, the final's stories cost about 8.6 instead of 1.8 USD) and are spent only on the owner's word after round 1; 3 are left for the other batches' approved checks ("Lights & stage" 0.30, the sample pack 0.05, plan B's round). The ledger shows the key's balance after every run; a run refuses to start if it would take the balance below the reserve still held | One key serves every batch; a ledger is cheaper than a second account. **Owner question** (not blocking): a separate key with a 20 USD limit for this batch would make the cap hard; recommended only if the owner wants it, it is the owner's step | owner Q11; proposal |
+| 1. Budget of the batch | Cap **20.00 USD** for the whole batch: round 0 3.15 (plan 2), round 1 7.65 (plan 4), the pipeline's live check 0.50 (plan 6), the final round 8.70 (plan 11); the staging question costs about 0.30 over rounds 0 and 1, taken from the final round's reruns; this plan 0. Each run has its own cap and stops at it | The owner, Q11: "toped up to 30 already, so yes" | owner 2026-12-26 |
+| 2. The reserve (approved by the owner 2026-12-26 as recommended) | The eval key holds about 30 USD. The 10 USD beyond the cap are not this batch's: 7 are held for a dearer final run (if round 1 picks a mid-price writer, the final's stories cost about 8.6 instead of 1.8 USD) and are spent only on the owner's word after round 1; 3 are left for the other batches' approved checks ("Lights & stage" 0.30, the sample pack 0.05, plan B's round). The ledger shows the key's balance after every run; a run refuses to start if it would take the balance below the reserve still held | One key serves every batch; a ledger is cheaper than a second account. **Owner question** (not blocking): a separate key with a 20 USD limit for this batch would make the cap hard; recommended only if the owner wants it, it is the owner's step | owner Q11; proposal |
 | 3. Pairwise and blind | The panel compares pairs; absolute scores only screen | Absolute model scores drift and favour long, safe stories; position, verbosity and self-preference are known biases (Wang et al. 2023; Zheng et al. 2023; Panickssery et al. 2024) | report §2.8 |
 | 4. The owner's taste is the target | 12 blind pairs per round; agreement with the panel is reported; under 70 % the owner's picks retune the weights before the next round | The owner, Q10: "alright" | owner 2026-12-26 |
 | 5. References | Public-domain texts verbatim, modern works only as our own beat summaries, never quoted. Among the public-domain pieces: two short Sherlock Holmes passages (Conan Doyle died 1930; every Holmes story was published before 1931: public domain in the EU, the UK and the US) for `detective`. Among the twelve beat summaries: one for Douglas Adams (died 2001) and one for Terry Pratchett (died 2015), both protected, as our own analysis of their devices (deadpan absurdity, the aside in the manner of a footnote, the narrator's ironic commentary, escalating logic) | The owner, Q7: "okay great, would love to have some douglas addams or terry pratchett examples but alright. Sherlock holmes can go well for detective stories". A book one owns is still protected: owning a copy gives no right to copy its text into a prompt or a public repository | owner 2026-12-26; report §3.1 |
@@ -144,8 +166,10 @@ flowchart LR
 
 ## Tasks
 ### T1 — Signals and the story text
-- `signals.dart`, `story_text.dart`, their tests; the numbers of the 39 committed stories as a fixture.
-- Check: `flutter test test/eval/story_quality/signals_test.dart`.
+- `signals.dart`, `staging.dart`, `story_text.dart`, their tests; the numbers of the 39 committed stories as a
+  fixture (their staging signals too: the first look at how today's stories use the stage, at no cost).
+- Check: `flutter test test/eval/story_quality/signals_test.dart test/eval/story_quality/staging_test.dart` (a
+  story with rain in every scene is flagged; a light step inside a scene counts, the scene's look doesn't).
 
 ### T2 — Rubric, judges, known groups
 - `rubric.dart`, `judges.dart`, `judges.json`, `known_groups.dart`, `prompts/`; dry runs on fake answers in
@@ -183,11 +207,13 @@ Local writes below `../kritzel-theater-evaldata/story-quality/`. Reads of the lo
 paid request, no network beyond fetching public-domain texts from Wikisource, Project Gutenberg and Zeno. VCS
 writes as the batch pipeline describes.
 
-**Blocking questions:** none. Open, not blocking: the separate key (Decision 2).
+**Blocking questions:** none. Open, not blocking: a separate key with its own limit (Decision 2).
 
 ## Review
+Revision 2 (2026-12-26, the owner's approval and its change): approved with the batch ("yes. with those changes i approve the batch as recommended"). The owner's change: stage use is measured from round 0 on, so the code-only staging screen (`staging.dart`) and the staging question for the panel are built here, not in plan 11; the budget split is 3.15 + 7.65 + 0.50 + 8.70.
+
 Revision 1: self-review (2026-12-26): the plan spends nothing, every later paid run has its cap here, the
-references' rule is the owner's decision, and the real pictures' material has one local home. Submitted for the
-owner's approval with the batch.
+references' rule is the owner's decision, and the real pictures' material has one local home. Approved by the
+owner 2026-12-26 with the batch.
 
 ## Execution notes (nonbinding)

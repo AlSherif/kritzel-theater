@@ -9,7 +9,7 @@ plan_id: craft-cards
 milestone: M5
 batch: "Story quality"
 revision: 1
-approval: "pending the owner's approval of the batch"
+approval: 'approved by the owner 2026-12-26 with the batch ("yes. with those changes i approve the batch as recommended")'
 mode: detailed
 baseline: b25b0636
 ---
@@ -29,6 +29,12 @@ Mode **detailed**: a new part of `stories` and a new definition format.
 "Lights & stage": its plan 8 (writer-lights) edits `look_choices_text.dart`, `effect_menu_text.dart` and the
 staging mapper, which this plan doesn't touch; both read `story_request.dart`, where this plan changes only the
 import of the modifiers. Branch `feat/craft-cards`.
+
+**Approval:** approved by the owner 2026-12-26 with the batch "Story quality": "yes. with those changes i approve the batch as recommended". The approval covers the 11
+plans, ADR-0038 (accepted), the new part `playwright`, the slot `AiModelSlot.writer`, storage format v8 in plan 10,
+the 20.00 USD cap (3.15 + 7.65 + 0.50 + 8.70) and the reserve (7 USD for a dearer final run only on the owner's word,
+3 USD for the other batches' checks), with one change: stage use is measured from round 0 on (plan 1's staging
+screen and one judge question per round).
 
 ## Outcome and scope
 - **Outcome:**
@@ -125,6 +131,6 @@ request. VCS writes as the batch pipeline describes.
 
 ## Review
 Revision 1: self-review (2026-12-26): the plan changes structure only; the proof of "no story changes" is a test,
-and the overlap with "Lights & stage" plan 8 is one import. Submitted for the owner's approval with the batch.
+and the overlap with "Lights & stage" plan 8 is one import. Approved by the owner 2026-12-26 with the batch.
 
 ## Execution notes (nonbinding)

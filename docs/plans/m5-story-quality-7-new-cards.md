@@ -9,7 +9,7 @@ plan_id: new-cards
 milestone: M5
 batch: "Story quality"
 revision: 1
-approval: "pending the owner's approval of the batch"
+approval: 'approved by the owner 2026-12-26 with the batch ("yes. with those changes i approve the batch as recommended")'
 mode: detailed
 baseline: b25b0636
 ---
@@ -39,6 +39,12 @@ texts ship in the app, and every story changes.
 touches `stories/playwright`, `stories/maker` (one more chip), `ai_access/safety` and assets, not `theater`: it can
 run alongside "Lights & stage" and "Themes & design" (whose plan 12 restyles "Make a story": the second to merge
 adapts).
+
+**Approval:** approved by the owner 2026-12-26 with the batch "Story quality": "yes. with those changes i approve the batch as recommended". The approval covers the 11
+plans, ADR-0038 (accepted), the new part `playwright`, the slot `AiModelSlot.writer`, storage format v8 in plan 10,
+the 20.00 USD cap (3.15 + 7.65 + 0.50 + 8.70) and the reserve (7 USD for a dearer final run only on the owner's word,
+3 USD for the other batches' checks), with one change: stage use is measured from round 0 on (plan 1's staging
+screen and one judge question per round).
 
 ## Outcome and scope
 - **Outcome:**
@@ -147,7 +153,7 @@ request. VCS writes as the batch pipeline describes.
 
 ## Review
 Revision 1: self-review (2026-12-26): the hard limits are pinned byte for byte by a test, the scan is checked
-against the shared preamble, and every shipped third-party text has a guard. Submitted for the owner's approval
+against the shared preamble, and every shipped third-party text has a guard. Approved by the owner 2026-12-26
 with the batch.
 
 ## Execution notes (nonbinding)

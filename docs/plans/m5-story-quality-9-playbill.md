@@ -9,7 +9,7 @@ plan_id: playbill
 milestone: M5
 batch: "Story quality"
 revision: 1
-approval: "pending the owner's approval of the batch"
+approval: 'approved by the owner 2026-12-26 with the batch ("yes. with those changes i approve the batch as recommended")'
 mode: detailed
 baseline: b25b0636
 ---
@@ -33,6 +33,12 @@ Mode **detailed**: a user-facing flow on four screens, and a seam to another bat
 
 **When and where:** after plan 6 (the progress events) and, for the fact line, plan 8. Branch `feat/playbill`.
 Order against "Themes & design" is the coordinator's: Decision 2 covers both orders.
+
+**Approval:** approved by the owner 2026-12-26 with the batch "Story quality": "yes. with those changes i approve the batch as recommended". The approval covers the 11
+plans, ADR-0038 (accepted), the new part `playwright`, the slot `AiModelSlot.writer`, storage format v8 in plan 10,
+the 20.00 USD cap (3.15 + 7.65 + 0.50 + 8.70) and the reserve (7 USD for a dearer final run only on the owner's word,
+3 USD for the other batches' checks), with one change: stage use is measured from round 0 on (plan 1's staging
+screen and one judge question per round).
 
 ## Outcome and scope
 - **Outcome:** the wait is a small playbill, in this order as the events arrive:
@@ -145,6 +151,6 @@ using merged components. No dependency, no paid request. VCS writes as the batch
 
 ## Review
 Revision 1: self-review (2026-12-26): the states, the timing and the seam are settled; the plan works in either
-order with "Themes & design" and builds none of its components. Submitted for the owner's approval with the batch.
+order with "Themes & design" and builds none of its components. Approved by the owner 2026-12-26 with the batch.
 
 ## Execution notes (nonbinding)

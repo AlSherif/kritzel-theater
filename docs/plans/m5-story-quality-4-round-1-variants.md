@@ -1,15 +1,15 @@
 ---
 type: Plan
 title: "M5 · Story quality · 4/11 · Round 1: pipelines, cards, models and length, measured"
-description: "Fourth plan of the batch: the pipeline variants (today's call, plan inside the call, plan and play then stage, plan → play → edit → stage) run in the harness on 24 cells, with the new craft cards as draft files, a writer-model comparison, ablations (exemplar or beat summary or none, spice, the reworded child preamble with the safety verdict side by side, short or full length, the edit step) and two or three passes on the weakest cards; the owner reads 12 blind pairs; the result is a decision record and the owner's questions with numbers; up to 7.50 USD."
+description: "Fourth plan of the batch: the pipeline variants (today's call, plan inside the call, plan and play then stage, plan → play → edit → stage) run in the harness on 24 cells, with the new craft cards as draft files, a writer-model comparison, ablations (exemplar or beat summary or none, spice, the reworded child preamble with the safety verdict side by side, short or full length, the edit step) and two or three passes on the weakest cards; the owner reads 12 blind pairs; the result is a decision record and the owner's questions with numbers; up to 7.65 USD."
 tags: [plan, stories, writing, playwright, eval, pipeline, models, preamble, budget, m5]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-12-26T20:00:00Z }
 contract_version: 3
 plan_id: round-1-variants
 milestone: M5
 batch: "Story quality"
-revision: 1
-approval: "pending the owner's approval of the batch"
+revision: 2
+approval: 'approved by the owner 2026-12-26 with the batch ("yes. with those changes i approve the batch as recommended")'
 mode: detailed
 baseline: b25b0636
 ---
@@ -41,9 +41,15 @@ Mode **detailed**: paid requests, and its numbers decide the pipeline, the defau
 **When and where:** after plans 1 to 3; can run alongside "Lights & stage" (test code, draft files and docs only).
 Branch `feat/round-1-variants`.
 
+**Approval:** approved by the owner 2026-12-26 with the batch "Story quality": "yes. with those changes i approve the batch as recommended". The approval covers the 11
+plans, ADR-0038 (accepted), the new part `playwright`, the slot `AiModelSlot.writer`, storage format v8 in plan 10,
+the 20.00 USD cap (3.15 + 7.65 + 0.50 + 8.70) and the reserve (7 USD for a dearer final run only on the owner's word,
+3 USD for the other batches' checks), with one change: stage use is measured from round 0 on (plan 1's staging
+screen and one judge question per round).
+
 ## Outcome and scope
 - **Outcome:** measured answers, each with the panel's win rate against today's writer (variant A) on the same cell
-  and drawing, validity, the safety verdict, cost and time per story:
+  and drawing, validity, the safety verdict, the staging signals and the staging question, cost and time per story:
   1. which pipeline: A today's one call · B a `plan` field first in the JSON · C plan and play as one text call,
      then stage · D plan → play → edit → stage;
   2. which writer model for the creative steps: the default (Muse Ember 1.1), Haiku 5.5, Gemini 3.8 Flash, Sonnet
@@ -59,7 +65,7 @@ Branch `feat/round-1-variants`.
     side by side on the same cells (breaches counted, each with its line, set M's quoted, set R's counted);
   - the owner's questions of Decisions 5 to 7 are written with their numbers and recommendations;
   - the draft cards and prompts that won are in `test/eval/story_quality/cards/` in the format of plan 3, ready for
-    plan 7 to move; the spend is at or below 7.50 USD.
+    plan 7 to move; the spend is at or below 7.65 USD.
 - **Non-goals:** any change to the app's writer, cards, preamble or model config (plans 5 to 7 build what this
   round keeps); the staging screen (plan 11).
 
@@ -107,8 +113,9 @@ Test and docs only.
 ## Decisions
 | Decision | Choice | Why / alternative rejected | Source |
 | --- | --- | --- | --- |
-| 1. Budget | Up to **7.50 USD**. Estimate 6.8: 192 variant stories 0.67, the model comparison on 24 cells × 3 models 2.0, three prompt passes × 60 stories 0.9, the screen 0.27, 100 panel pairs 3.0 | The owner, Q11 | owner 2026-12-26; plan 1, Decision 1 |
+| 1. Budget | Up to **7.65 USD**. Estimate 6.95: 192 variant stories 0.67, the model comparison on 24 cells × 3 models 2.0, three prompt passes × 60 stories 0.9, the screen 0.27, 100 panel pairs 3.0, the staging question on about 40 stories of the leading variants 0.15 | The owner, Q11 | owner 2026-12-26; plan 1, Decision 1 |
 | 2. The stop rule | A change is kept only if the panel prefers it in at least 60 % of its pairs and neither validity nor the safety verdict gets worse (validity: not more than one story of the set; safety: no new breach) | Fixed before the first send, so the result can't be argued afterwards | report §5.5 |
+| 2a. Staging may not get clearly worse | For every variant the staging screen's six signals are compared with round 0's baseline on the same cells. A variant whose signals drop by more than about 10 % (any one of the six by more than 10 % relative, or the staging question's mean by more than 0.4) is not kept without a note in the decision record that says which signal fell, why (for example: the stager drops the play's stage business), and what plan 6 does about it; a variant that wins on the story and loses on the stage goes to the owner as a question, not as a decision | The owner's change, 2026-12-26: stage use is measured from round 0 on. A play-first pipeline could write better lines and stage them worse | owner 2026-12-26 |
 | 3. Order of the tests | Pipelines first, on the default model with the draft cards; then the ablations on the winning pipeline; then the models on the winner; passes on the weakest cards last, with what is left of the cap | Each later test needs the earlier winner; the full cross is not affordable | proposal |
 | 4. Which pipeline is "confirmed" | D if it meets the stop rule against A and wins at least 55 % against C; otherwise C if C meets it; otherwise B; if none does, the plan stops and reports (the rebuild is then the owner's new question) | The owner, Q1: "ok", if round 1 confirms it. D costs 10 s more than C and must earn it | owner 2026-12-26 |
 | 5. The default model (**owner question, with numbers**) | "Clearly better" is measured as: the dearer writer wins at least 65 % of pairs against the default on the winning pipeline, and the owner prefers it in at least 4 of the 6 model pairs they read. Then it becomes the default of the slot `writer`, and the cheaper ones stay selectable (plan 5). What that means for Kritzel AI is put to the owner with the measured costs; the table below holds the estimates | The owner, Q5: "if the better model is obviously better then we will use that as default, but keep the previous ones as cheaper fallback option." Subscription terms are not decided here | owner 2026-12-26 |
@@ -146,10 +153,11 @@ step. (d) is the owner's alone.
 - Check: `flutter test test/eval/story_quality` (dry runs; the references guard covers the exemplars).
 
 ### T2 — Pipelines
-- A–D on 24 cells × 2 drawings on the default model; signals, screen, pairs against A.
+- A–D on 24 cells × 2 drawings on the default model; signals, the staging screen, screen, pairs against A, the
+  staging question on the two leading variants.
 - Stop if: Decision 4's last case; or validity of C or D is below 80 % (the staging of a finished play needs work
   first: report).
-- Check: the pipeline table; the ledger.
+- Check: the pipeline table with the staging signals beside round 0's (Decision 2a); the ledger.
 
 ### T3 — Ablations, models, length
 - On the winner: the five ablations; the three other models for the creative steps; "sarcastic" × 3 audiences.
@@ -172,14 +180,16 @@ All gates of CLAUDE.md "Build & test" (test code and docs). The live runs are lo
 ## Authority
 Repository edits in `test/eval/**`, `docs/**`, `TASKS.md`, `FIRST_DRAFT.md`. Local writes below
 `../kritzel-theater-evaldata/story-quality/`. Agreed extension, with the batch's approval: paid OpenRouter requests,
-text only, up to 7.50 USD on the owner's eval key, `provider.data_collection: "deny"`; the real pictures' stored
+text only, up to 7.65 USD on the owner's eval key, `provider.data_collection: "deny"`; the real pictures' stored
 scan descriptions as text. No dependency. VCS writes as the batch pipeline describes.
 
 **Blocking questions:** none to start. The plan **ends** with three questions for the owner (Decisions 5, 6, 7);
 plans 5 to 7 wait for those answers.
 
 ## Review
+Revision 2 (2026-12-26, the owner's approval and its change): approved with the batch ("yes. with those changes i approve the batch as recommended"). The owner's change: every variant runs through the staging screen and the two leading ones get the staging question; Decision 2a is the new stop rule (no drop of more than about 10 % in the staging signals without a note); the cap is 7.65 USD.
+
 Revision 1: self-review (2026-12-26): every threshold is fixed before the first send; the app is untouched; the
-owner's later answers to Q6 and Q7 are decisions here. Submitted for the owner's approval with the batch.
+owner's later answers to Q6 and Q7 are decisions here. Approved by the owner 2026-12-26 with the batch.
 
 ## Execution notes (nonbinding)
