@@ -6,7 +6,14 @@ images (plan [privacy-and-store-texts](../docs/plans/m5-easy-ai-access-content-s
 
 - **Build:** `python3 scripts/build_website.py` writes `build/website/`, filling the imprint's fields
   (`{{name}}`, `{{street}}`, …) from [`assets/legal/impressum.json`](../assets/legal/impressum.json), the file the
-  app's "About and legal" reads too. A block `<!--if:phone-->…<!--end:phone-->` stays only when the field is set.
+  app's "About and legal" reads too, with the git-ignored `assets/legal/impressum.local.json` merged over it when it
+  exists. A block `<!--if:phone-->…<!--end:phone-->` stays only when the field is set.
+- **The owner's private details are never committed** (the repository is public; owner, 2026-12-26). The committed
+  `impressum.json` keeps the `<<…>>` placeholders in `name`, `street`, `postalCode`, `city` and `phone`; the values come
+  from the repository secrets in GitHub Actions and from the git-ignored `impressum.local.json` locally, which
+  `python3 scripts/write_impressum_local.py` writes from the environment variables of the same names (or write it by
+  hand: a JSON object with only those fields). `python3 scripts/check_release_texts.py` fails on every change if a
+  real value lands in a private field of the committed file or the local file stops being git-ignored.
 - **Check:** `python3 scripts/check_website.py` (well-formed pages, both languages, links inside the site exist, no
   request to another server, outside links only to the allowlist in the script). CI runs it in `checks` and in
   `.github/workflows/pages.yml`.
@@ -19,9 +26,31 @@ images (plan [privacy-and-store-texts](../docs/plans/m5-easy-ai-access-content-s
   in [`docs/legal/`](../docs/legal/).
 
 ## Owner steps before publishing
-1. Fill every `<<…>>` in `assets/legal/impressum.json`: name, street, postal code, city, phone (or `""`), VAT ID
-   (or `""`), the data protection authority of your state (for the privacy policy), and `ukRepresentative` once one is
-   appointed. `python3 scripts/check_release_texts.py --strict` must pass; the deploy job runs it.
+1. The Impressum's private details go into **repository secrets**, never into a file in git: Settings → Secrets and
+   variables → Actions → **Secrets** (not Variables) → New repository secret, once per name:
+
+   | Secret | Value |
+   |---|---|
+   | `IMPRESSUM_NAME` | Your name as in the Gewerbe registration |
+   | `IMPRESSUM_STREET` | Street and number |
+   | `IMPRESSUM_POSTAL_CODE` | Postal code |
+   | `IMPRESSUM_CITY` | City |
+   | `IMPRESSUM_PHONE` | Phone as it should appear, e.g. `+49 30 1234567`; leave the secret out to show none |
+   | `IMPRESSUM_VAT_ID` | Optional: the VAT ID; set it here or commit it in `impressum.json` |
+   | `IMPRESSUM_SUPERVISORY_AUTHORITY` | Optional: the data protection authority of your state; set it here or commit it |
+
+   The public fields stay committed in `assets/legal/impressum.json`: `email`, `website`, `source`, `country`,
+   `ukRepresentative` (once one is appointed), and `vatId` and `supervisoryAuthority` unless their secrets are set.
+   Replace their `<<…>>` there (`vatId` as `""` while you have none). Then run the workflow "Pages" (Actions → Pages →
+   Run workflow, on `main`): on `main` it writes the secrets into `impressum.local.json` and runs
+   `python3 scripts/check_release_texts.py --strict` before it builds and deploys. A release tag's CI run does the
+   same.
+   **Store builds** are made on your machine: first write the local file, either with the variables
+   (`IMPRESSUM_NAME=… IMPRESSUM_STREET=… IMPRESSUM_POSTAL_CODE=… IMPRESSUM_CITY=… IMPRESSUM_PHONE=…
+   python3 scripts/write_impressum_local.py`) or by hand, then build; the app bundles the file when it exists
+   (`pubspec.yaml` names the folder `assets/legal/`) and shows the placeholders without it; `python3
+   scripts/check_release_bundle.py <apk|aab|ipa>` fails a store build that lacks it or still shows a placeholder. Never
+   `git add -f` it.
 2. Turn off "Temporary Output Storage" in the OpenRouter organisation account (the privacy policy says it is off) and
    make sure the e-mail address `hello@kritzeltheater.app` receives mail.
 3. Enable GitHub Pages for the repository with the source "GitHub Actions" (Settings → Pages), and set the repository

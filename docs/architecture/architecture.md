@@ -72,7 +72,7 @@ flowchart LR
 | App Store, Google Play (store builds) | The Kritzel AI subscription (plan subscription, off until the public release): the store sells and renews it, the app buys, restores and finishes it through `in_app_purchase` (Play Billing in the `play` flavour only) | StoreKit 2, Play Billing; the app sends the signed transaction or purchase token to the key service |
 | Other families | Receive and import shared stories | `.story` file: zip with the story in the versioned storage format, figure PNGs and attachments (ADR-0003) |
 | Source repository | AGPL "Source code" link in "About and legal" | browser link |
-| Website `kritzeltheater.app` (ours, published from `website/`) | The privacy policy, the allowance terms, help and the imprint in German and English, linked from "About and legal" and the store listings; plain HTML and CSS with no scripts, cookies or outside requests, built by `scripts/build_website.py` with the imprint from `assets/legal/impressum.json`, checked by `scripts/check_website.py` and deployed to GitHub Pages by `.github/workflows/pages.yml` once the owner enables it (plan [privacy-and-store-texts](../plans/m5-easy-ai-access-content-safety-8-privacy-and-store-texts.md)) | browser link (`url_launcher`); the app sends nothing to it |
+| Website `kritzeltheater.app` (ours, published from `website/`) | The privacy policy, the allowance terms, help and the imprint in German and English, linked from "About and legal" and the store listings; plain HTML and CSS with no scripts, cookies or outside requests, built by `scripts/build_website.py` with the imprint from `assets/legal/impressum.json` (the owner's private details from the repository secrets via the git-ignored `impressum.local.json`, never committed), checked by `scripts/check_website.py` and deployed to GitHub Pages by `.github/workflows/pages.yml` once the owner enables it (plan [privacy-and-store-texts](../plans/m5-easy-ai-access-content-safety-8-privacy-and-store-texts.md)) | browser link (`url_launcher`); the app sends nothing to it |
 
 The key service ([page](../services/key-service.md), [ADR-0027](adr/0027-kritzel-ai-per-install-keys.md); built,
 used by the app's store builds since plan kritzel-ai-provider, not yet deployed) talks to these systems:
@@ -415,7 +415,8 @@ flowchart LR
   sample pack's ids, written by `tool/test_pack/`, checked by a format test). Three guard layers keep it out of store
   builds: nothing ships (no test asset), nothing is reachable without the define (a compile-time constant), and no
   tracked file sets the define outside the developer scripts (`test/architecture/developer_build_guard_test.dart`);
-  `scripts/check_release_bundle.py <apk|aab|ipa|Runner.app>` proves it on a built app. Store builds come only from
+  `scripts/check_release_bundle.py <apk|aab|ipa|Runner.app>` proves it on a built app (and that a store build bundles
+  the owner's Impressum details from the git-ignored `assets/legal/impressum.local.json`; `--fdroid` skips that). Store builds come only from
   `flutter build appbundle --flavor play` (F-Droid: `fdroid/README.md`) / `flutter build ipa` without the define,
   each checked; never an Xcode archive after a developer run (`Generated.xcconfig` keeps the last `DART_DEFINES`). Its "Load demo pack" installs a sample pack kept
   outside the repository (the owner's pack 1 on the real drawings, `scripts/push_test_pack.py --demo`) through the same

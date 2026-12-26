@@ -33,3 +33,6 @@ CLAUDE.local.md
 # Python bytecode (the made-up drawings generator, the scripts)
 __pycache__/
 *.pyc
+# The owner's private Impressum details (name, address, phone): written by scripts/write_impressum_local.py from the
+# repository secrets or by hand, never committed (the repository is public; scripts/check_release_texts.py guards it)
+/assets/legal/impressum.local.json

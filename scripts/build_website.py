@@ -3,7 +3,8 @@
 """Build the static website (stage 1, plan privacy-and-store-texts) from website/ into a folder.
 
 The pages are plain HTML and CSS. The Impressum's fields come from assets/legal/impressum.json,
-the one source the app reads too: `{{name}}`, `{{street}}`, `{{postalCode}}`, `{{city}}`,
+the one source the app reads too, with the git-ignored assets/legal/impressum.local.json merged over
+it when it exists (the owner's private details, never committed; scripts/impressum.py): `{{name}}`, `{{street}}`, `{{postalCode}}`, `{{city}}`,
 `{{email}}`, `{{phone}}`, `{{vatId}}`, `{{supervisoryAuthority}}`, `{{ukRepresentative}}` are
 replaced, and a block `<!--if:FIELD-->…<!--end:FIELD-->` is kept only when FIELD is not empty.
 Every other file is copied as it is; README.md stays out.
@@ -20,9 +21,12 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import impressum as impressum_files  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "website"
-IMPRESSUM = ROOT / "assets" / "legal" / "impressum.json"
+IMPRESSUM = impressum_files.IMPRESSUM
 FIELDS = ["name", "street", "postalCode", "city", "email", "phone", "vatId",
           "supervisoryAuthority", "ukRepresentative"]
 SKIP = {"README.md"}
@@ -44,8 +48,8 @@ def fill(text: str, values: dict) -> str:
 
 
 def build(source: Path, impressum: Path, out: Path) -> list:
-    """Builds source into out; returns the pages written."""
-    data = json.loads(impressum.read_text(encoding="utf-8"))
+    """Builds source into out, the Impressum's local override merged over it; returns the pages written."""
+    data = impressum_files.load(impressum)
     values = {key: data.get(key, "") or "" for key in FIELDS}
     if out.exists():
         shutil.rmtree(out)
@@ -95,6 +99,12 @@ def self_test() -> int:
         expect("a page is filled", (tmp / "out" / "de" / "a.html").read_text(encoding="utf-8") == "<p>Köln</p>")
         expect("other files are copied", (tmp / "out" / "style.css").exists())
         expect("the README stays out", not (tmp / "out" / "README.md").exists())
+        (tmp / "i.json").write_text(json.dumps({"city": "<<CITY>>", "email": "a@b"}), encoding="utf-8")
+        (tmp / "impressum.local.json").write_text(json.dumps({"city": "Musterstadt"}), encoding="utf-8")
+        (tmp / "src" / "de" / "a.html").write_text("<p>{{city}} {{email}}</p>", encoding="utf-8")
+        build(tmp / "src", tmp / "i.json", tmp / "out")
+        expect("the local override fills the private fields over the committed file",
+               (tmp / "out" / "de" / "a.html").read_text(encoding="utf-8") == "<p>Musterstadt a@b</p>")
     print("self-test " + ("passed" if not failures else f"failed: {len(failures)}"))
     return 1 if failures else 0
 

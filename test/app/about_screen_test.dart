@@ -2,7 +2,10 @@
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:flutter/services.dart'
+    show AssetManifest, CachingAssetBundle, StandardMessageCodec, rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -50,12 +53,86 @@ void main() {
       expect(impressum.country, 'DE');
     });
 
+    test(
+        'keeps a placeholder in every private field (the repository is public)',
+        () {
+      // The guard beside scripts/check_release_texts.py: the owner's details go into the
+      // git-ignored impressum.local.json or the repository secrets, never into the committed file.
+      for (final key in ['name', 'street', 'postalCode', 'city', 'phone']) {
+        expect(json[key], isA<String>(), reason: key);
+        expect(RegExp(r'^<<[^>]*>>$').hasMatch((json[key]! as String).trim()),
+            isTrue,
+            reason: '$key must stay a <<…>> placeholder in $impressumAsset');
+      }
+    });
+
     test('empty optional fields read as absent; a missing one is an error', () {
       final impressum =
           Impressum.fromJson({...json, 'phone': '', 'vatId': '  '});
       expect(impressum.phone, isNull);
       expect(impressum.vatId, isNull);
       expect(() => Impressum.fromJson({...json}..remove('name')),
+          throwsFormatException);
+    });
+  });
+
+  group('the local override', () {
+    final committed = {
+      '_comment': 'fill every <<…>>',
+      'name': '<<OWNER_NAME>>',
+      'street': '<<STREET_AND_NUMBER>>',
+      'postalCode': '<<POSTAL_CODE>>',
+      'city': '<<CITY>>',
+      'country': 'DE',
+      'email': 'hello@kritzeltheater.app',
+      'phone': '<<PHONE_OR_EMPTY>>',
+      'vatId': '',
+      'website': 'https://kritzeltheater.app',
+      'source': 'https://github.com/AlSherif/kritzel-theater',
+    };
+    const local = {
+      '_comment': 'git-ignored',
+      'name': 'Erika Mustermann',
+      'street': 'Musterstraße 1',
+      'postalCode': '12345',
+      'city': 'Musterstadt',
+      'phone': '',
+    };
+
+    test('its fields win; comments and the rest stay the committed file\'s',
+        () {
+      final merged = mergeImpressum(committed, local);
+      expect(merged['name'], 'Erika Mustermann');
+      expect(merged['phone'], '');
+      expect(merged['email'], 'hello@kritzeltheater.app');
+      expect(merged['_comment'], 'fill every <<…>>');
+      expect(mergeImpressum(committed, null), committed);
+    });
+
+    test('a build that bundles it shows the owner\'s details', () async {
+      final impressum = await loadImpressum(_Bundle({
+        impressumAsset: jsonEncode(committed),
+        impressumLocalAsset: jsonEncode(local),
+      }));
+      expect(impressum.hasPlaceholders, isFalse);
+      expect(impressum.name, 'Erika Mustermann');
+      expect(impressum.postalCode, '12345');
+      expect(impressum.phone, isNull);
+    });
+
+    test('a build without it shows the placeholders', () async {
+      final impressum =
+          await loadImpressum(_Bundle({impressumAsset: jsonEncode(committed)}));
+      expect(impressum.hasPlaceholders, isTrue);
+      expect(impressum.name, '<<OWNER_NAME>>');
+    });
+
+    test('a broken one is an error, not skipped', () async {
+      await expectLater(
+          loadImpressum(_Bundle({
+            impressumAsset: jsonEncode(committed),
+            impressumLocalAsset: '["Erika"]',
+          })),
           throwsFormatException);
     });
   });
@@ -178,8 +255,13 @@ void main() {
         .widget<SelectableText>(
             find.byKey(const ValueKey('aboutImpressumText')))
         .data!;
-    expect(imprint, contains('<<OWNER_NAME>>'));
-    expect(imprint, contains('<<PHONE_OR_EMPTY>>'));
+    // The owner's machine may hold the git-ignored local file, which the test bundle then carries.
+    final manifest = await tester
+        .runAsync(() => AssetManifest.loadFromAssetBundle(rootBundle));
+    if (!manifest!.listAssets().contains(impressumLocalAsset)) {
+      expect(imprint, contains('<<OWNER_NAME>>'));
+      expect(imprint, contains('<<PHONE_OR_EMPTY>>'));
+    }
     await tester.ensureVisible(find.byKey(const ValueKey('aboutSupportWrite')));
     await tester.tap(find.byKey(const ValueKey('aboutSupportWrite')));
     await tester.pump();
@@ -197,3 +279,28 @@ Widget _app(Locale locale, List<Override> overrides) => ProviderScope(
         home: const AboutScreen(),
       ),
     );
+
+/// An asset bundle of [assets] with their asset manifest, as a build writes it; a missing key
+/// fails like the platform's bundle.
+class _Bundle extends CachingAssetBundle {
+  _Bundle(this.assets);
+
+  final Map<String, String> assets;
+
+  @override
+  Future<ByteData> load(String key) async {
+    if (key == 'AssetManifest.bin') {
+      return const StandardMessageCodec().encodeMessage({
+        for (final asset in assets.keys)
+          asset: [
+            {'asset': asset}
+          ],
+      })!;
+    }
+    return switch (assets[key]) {
+      final String text =>
+        ByteData.sublistView(Uint8List.fromList(utf8.encode(text))),
+      _ => throw FlutterError('Unable to load asset: "$key".'),
+    };
+  }
+}
