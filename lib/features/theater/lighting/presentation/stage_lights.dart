@@ -865,6 +865,59 @@ class StageLights extends PositionComponent {
 
   // --- For tests and the probe ----------------------------------------------------------------
 
+  /// The sun bodies shown now (plan light-rig, Decision 12: one sun), stage units: a sun the
+  /// plate shows (`plate`), a sun layer over a drawing (`layer`), a scenery or cast figure that
+  /// is a sun (`figure`); hidden ones (at night) left out. A sun over another by more than half
+  /// of the smaller one's area is the same sun drawn twice (a sun cut out but left on the
+  /// plate): it counts once, [repeated] set, and is a stage set to repair.
+  List<({String origin, ui.Rect box, bool repeated})> get suns {
+    final offset = _offset;
+    final canvas = _view?.backdrop is CanvasBackdrop;
+    final found = <({String origin, ui.Rect box})>[
+      for (final s in _sources)
+        if (!s.stepOnly &&
+            s.kind == LightSourceKind.sun &&
+            s.wordKind == LightWordKind.source &&
+            (s.item?.opacity ?? 1) >= 0.5)
+          (
+            origin: s.item == null
+                ? 'plate'
+                : canvas
+                    ? 'figure'
+                    : 'layer',
+            box: s.box.shift(offset),
+          ),
+    ];
+    figures().forEach((role, figure) {
+      final words = roleLight(role);
+      if (words == null ||
+          lightKindOf(words.kind) != LightSourceKind.sun ||
+          lightWordKind(words.kind) != LightWordKind.source ||
+          figure.visibility < 0.5) {
+        return;
+      }
+      found.add((origin: 'figure', box: figure.stageBounds));
+    });
+    final suns = <({String origin, ui.Rect box, bool repeated})>[];
+    for (final sun in found) {
+      final same = suns.indexWhere((o) => _sameSun(o.box, sun.box));
+      if (same < 0) {
+        suns.add((origin: sun.origin, box: sun.box, repeated: false));
+      } else {
+        final o = suns[same];
+        suns[same] = (origin: o.origin, box: o.box, repeated: true);
+      }
+    }
+    return suns;
+  }
+
+  static bool _sameSun(ui.Rect a, ui.Rect b) {
+    final overlap = a.intersect(b);
+    if (overlap.width <= 0 || overlap.height <= 0) return false;
+    final smaller = math.min(a.width * a.height, b.width * b.height);
+    return smaller > 0 && overlap.width * overlap.height > smaller / 2;
+  }
+
   /// The glows drawn for the scene's light sources now (not fading out).
   List<Component> get sourceGlows => [
         for (final s in _sources)

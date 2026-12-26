@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/looks/looks.dart'
-    show lookCatalogProvider;
+    show lookCatalogProvider, resolveSceneLook;
 import 'package:kritzel_theater/features/theater/stage/domain/stage_style.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,7 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../effects/stage_geometry_test.dart' show screens;
 import 'package:kritzel_theater/features/theater/effects/effects_model.dart'
-    show NightStrength;
+    show AudienceLimits, NightStrength;
 
 import 'scene_looks_test.dart' show catalog, rigDarkness;
 import 'theater_fakes.dart';
@@ -145,6 +145,64 @@ void main() {
       expect(keys, hasLength(_scenes.length));
     });
   }
+
+  // The probe's rig (plan light-rig, T6): the rig the scene's look resolves to, once the
+  // scene's light has settled.
+  testWidgets('the probe shows the rig the scene resolves to', (tester) async {
+    tester.view.physicalSize = screens['tablet landscape']!;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final look = SceneLook(time: const LookId('moonlitNight'));
+    final show = switch (validateScript(StoryScript(
+      cast: const [
+        CastMember(
+            id: RoleId('fox'), name: 'Fox', figure: FigureRef('fig-fox')),
+      ],
+      scenes: [
+        Scene(
+          id: 'moonlit',
+          look: look,
+          onStage: const [
+            Placement(role: RoleId('fox'), at: StagePoint(0.5, 0.85))
+          ],
+          timeline: const [WaitStep(Duration(seconds: 3))],
+        ),
+      ],
+    ))) {
+      ValidScript() && final valid => valid,
+      InvalidScript(:final issues) => throw StateError('$issues'),
+    };
+    TheaterProbe? probe;
+    await tester.pumpWidget(ProviderScope(
+      child: MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: TheaterScreen(
+          script: show,
+          language: 'en-US',
+          images: const NoImages(),
+          voice: FakeVoice(CallLog()),
+          looks: catalog,
+          onProbe: (p) => probe = p,
+        ),
+      ),
+    ));
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    final expected = resolveSceneLook(look,
+            catalog: catalog, limits: AudienceLimits.youngChildren)
+        .rig!;
+    expect(probe!.rig.sky, expected.sky);
+    expect(probe!.rig.ground, expected.ground);
+    expect(probe!.rig.key.arc, expected.key.arc);
+    expect(probe!.rig.key.strength, closeTo(expected.key.strength, 1e-9));
+    expect(probe!.rig.darkness, closeTo(expected.darkness, 1e-9));
+    expect(probe!.suns, isEmpty, reason: 'no sun drawn, none added');
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
 
   // The child audience's limits (plan audience-setting, T3): a scary variant the script asks
   // for plays its gentle one; grown-ups and teens see it as written.
