@@ -386,3 +386,71 @@ the flat images; `LibraryLightLookup`'s copy goes), the flat-to-screen mapping i
 theater asks its own port as it does for light sources; no module or part edge, nothing stored, additive interface
 members with every implementer in the repository; `drawingRect` keeps its meaning for the plate lights. Plan 2
 (revision 4) reads the opening for its picture rectangle.
+
+## Execution notes (nonbinding)
+- Start 2026-12-26 on `feat/lighting-part` from `origin/main` b03f45c2 (two local notes commits of the previous plan
+  carried); working tree clean before the first edit. `stage` measured 9,605 lines at the start (the plan's 9,767 was
+  the baseline's; the quick wins moved some out), `theater_game.dart` 1,280.
+- P1 done: `FlatArea`, `containedInFlat` (the renderer's exact pixel rounding, so it matches the painted edges to the
+  pixel), `FlatImages.plateArea`; `LibraryLightLookup` uses it (decision: integer rounding instead of the old
+  continuous aspect, a difference under one pixel; its test passes unchanged). `flat_images_test` 20 passed.
+- P2 done: `PictureArea`, `FlatPainter.pictureArea`, `StageSetFlats.pictureOf`/`tilePictureOf`,
+  `StageSetCatalog.flatPicture` (slot `screen` → the screen's plate, slot `tile-0` → the way's first tile, the only
+  one with a flat image; other slots null), `StageSetShowImages.pictures` for stored and preview flats and tiles;
+  five `FlatPainter` fakes gained the member (no `StageSetCatalog` fake needed it: they use `noSuchMethod`). New
+  `test/features/stories/stage_sets/flat_pictures_test.dart`; `test/features/stories/{stage_sets,library,one_tap}`
+  pass.
+- P3 and P4 done (one commit): `TheaterImages.picture`; `StageTheaterImages(pictures:)` (map, then a preview gives
+  null, then `flatPicture`; an unusable box gives null); `openShow`/`playStageSet` pass `images.pictures`; new
+  `stage/presentation/stage_openings.dart` (`StageOpenings`: the pictures read before the show beside the light
+  sources, `openingOf`, `openings`, `shownBackdrop`, `restAt` by the figure's size, `offstage`, all moved out of the
+  game); `BackdropComponent(picture:)`, `pictureRect`, `narrowed`; `restInOpening(halfWidth:, height:)`; the game
+  places first and rests then (switch, arrivals, pan, entrance), a carried role rests by its target size; the scene
+  start view's drag passes the figure. 14 `TheaterImages` implementers got `=> null`. `theater_game.dart` 1,280 →
+  1,216 lines. The three quick-wins tests of the foot-point rule now expect the size rule (an intended change of
+  P4, not of T1–T4). New cases in `stage_opening_test` (P4 rule, flat plate, pan, travel, unusable box),
+  `theater_screen_test` and `scene_start_view_test` (four sizes each), `stage_theater_images_test`.
+  `flutter test test/features/theater`: 686 passed; boundary check 0 violations.
+- P5 done: `shadows_test` expects the kitchen's tall plate as the opening (narrower than the stage, the mask on, every
+  foot inside); `wide_stage_sets_test` checks scene 1's opening against `containedInFlat` of the kitchen plate's box,
+  both plates' sizes mid-pan, the tile's plate in the travel and every traveller's feet in it (reported in the
+  summary); `sample_stories_test` reads the editor's opening narrower than the stage and checks the orientation
+  rings (x 560 ± 83) lie inside it (they do: the kitchen plate spans about x 458 to 1141, so the spots stay). Docs:
+  ADR-0015 amendment, `theater.md`, `stories.md`, `drawings.md`, `effects-catalog.md`, `TASKS.md` (the two lines
+  ticked), `docs/log.md`; OKF validator conformant. The owner's device check for plan 1 was already on the batch's
+  list. **P5 commit = the base of T1–T4's "import changes only": 1ee4840b.**
+- T1 done: `SpriteView` and `SpriteBox` in `effects/domain/sprite_geometry.dart` (exported by `effects.dart` and
+  `effects_model.dart`; `stage/domain/theater_images.dart` imports and re-exports them, so `stage.dart`,
+  `theater.dart` and every importer keep their names unchanged); `stage_tween.dart` moved (`git mv`) to
+  `effects/presentation/` and exported by `effects.dart`. Two now-unneeded imports dropped. Theater tests 686 passed.
+- T2 and T3 done (one commit; the move doesn't compile between them): `lighting/` with `domain/stage_light_source.dart`
+  (the light source values cut from `theater_images.dart`, which imports and re-exports them), `lighting_model.dart`,
+  `lighting.dart`, the ports `presentation/lit_sprite.dart` and `lit_backdrop.dart`; the six files moved with
+  `git mv`, their three tests to `test/features/theater/lighting/` (import changes only against 1ee4840b); new
+  `lit_sprite_port_test.dart` (lights and shadows against fake `LitSprite`s). `parts.theater`: `lighting: [effects,
+  looks]`, `stage` and `performance` gain it; no `lighting/` file imports `stage/`. Decisions: the ports keep the
+  components' member names (the plan's "used today" table; its sketch names `litId`, `isLit`, `lightLayers` dropped:
+  "members that exist keep their names"); one member past the table, `mirror` (a looming shadow follows the figure's
+  flip), and one adapter getter, `view` (`orientation.view`), within the stop rule's three; `StageLighting.load` reads
+  light sources through a one-method `StageLightReader` that `TheaterImages` implements (instead of the stage's port);
+  the speaker's light takes `({RoleId? role, ShadeCue? cue})`, the game mapping its style with the new
+  `SpeakerCueStyle.shadeCue` (the plan said "pass `EffectStyle` and `looksOn`", but the lights only used the cue
+  style, so its mapping moved, same behaviour); `script_twins.dart` split: the lighting enums' twins to
+  `lighting/presentation/light_twins.dart`, `twin_enums_test.dart` imports both. Analyze clean, boundary check 0
+  violations, format clean.
+- T4 docs done: `theater.md` (level-2 diagram, parts table, internal layout, Lights paths, sizes and new marks:
+  `stage` 6,829, `lighting` 3,011, `effects` 8,222, `looks` 1,567, `performance` 1,344, `theater` 21,017,
+  `theater_game.dart` 1,211; `stage` revisited at ~9,000 with its screens as the next candidate, `lighting` at
+  ~6,000), architecture §5 and §11, ADR-0023 amendment "the part `lighting`", effects catalog and ADR-0030 paths,
+  `CLAUDE.md` (the parts line), `TASKS.md` (the plan's line and the shadows follow-up ticked; the glossary names no
+  moved file), `docs/log.md`. Gates: full `flutter test` 4,673 passed (29 skipped), analyze clean, format clean,
+  boundary check 0 violations, SPDX 0 missing, licences, website and store texts clean, OKF validator conformant.
+- `/code-review` at medium effort on the branch: 2 findings. (1) confirmed and fixed: `FlatImages.plateArea` gave the
+  plate's rectangle when the plate figure exists but its image is gone, while `render` paints paper then (a black
+  frame around paper); it now returns null by `render`'s rule, with a test. (2) not fixed: "`flatPicture` uses the
+  screen's current base, not the stored flat's recipe": every way a flat id reaches the theater (`StageSetScreenResolver`
+  for a story's `ScreenBackdrop`, `stageSetShowImages` for a play-through) calls `flatOf` first, which repaints the
+  flat when its recipe changed (one flat per slot), and stories store screen refs, not flat ids; `flatLights` follows
+  the same rule since lights-and-toolkit. Checks after the fix: drawings rendering and stage sets tests 272 passed,
+  analyze and format clean.
+- Push intent: push `feat/lighting-part` (first push, with the two notes commits from the previous plan) and open the PR.

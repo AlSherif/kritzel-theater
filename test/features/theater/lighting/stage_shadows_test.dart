@@ -8,12 +8,12 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/effects/effects.dart'
     hide ParticleSource, ParticleSpec, WashBlend, WashMotion, WashRegion;
 import 'package:kritzel_theater/features/theater/stage/domain/theater_images.dart';
-import 'package:kritzel_theater/features/theater/stage/presentation/stage_shadows.dart';
+import 'package:kritzel_theater/features/theater/lighting/presentation/stage_shadows.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
 
-import 'scene_looks_test.dart' show catalog;
+import '../stage/scene_looks_test.dart' show catalog;
+import '../stage/theater_game_test.dart' show Tracked, advance, pngBytes;
 import 'stage_lights_test.dart' show LightImages;
-import 'theater_game_test.dart' show Tracked, advance, pngBytes;
 
 /// The figures' cast shadows on the stage (plan shadows, T4): real ones from the low sun, a
 /// light effect from a point and a drawn lamp in the dark; mild ones on a clear day (plan

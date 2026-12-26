@@ -43,6 +43,9 @@ class _LitImages implements TheaterImages {
         PlateLight(const SpriteBox(0.3, 0.4, 0.38, 0.5),
             LightWords('window', glow: const ['optional'])),
       ];
+
+  @override
+  Future<SpriteBox?> picture(DrawingRef drawing) async => null;
 }
 
 ValidScript _show() {

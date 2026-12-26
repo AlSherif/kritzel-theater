@@ -66,6 +66,14 @@ class _StageSets implements StageSetCatalog {
           : const [];
 
   @override
+  Future<PictureArea?> flatPicture(DrawingRef drawing) async =>
+      switch (drawing.id) {
+        'flat' => (left: 0.36, top: 0.0, right: 0.64, bottom: 1.0),
+        'broken' => (left: 0.5, top: 0.0, right: 1.5, bottom: 1.0),
+        _ => null,
+      };
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
@@ -114,5 +122,31 @@ void main() {
     // A preview without lights has none (it is no stored flat or drawing).
     expect(await images.lights(const DrawingRef('bare')), isEmpty);
     expect(await images.lights(const DrawingRef('unknown')), isEmpty);
+  });
+
+  test(
+      'a flat image\'s picture comes from the given pictures, else the stored '
+      'flat image; none for a whole drawing (plan lighting-part)', () async {
+    final images = StageTheaterImages(_Library(), _StageSets(), previews: {
+      'preview-1': Uint8List.fromList([1]),
+      'preview-2': Uint8List.fromList([2]),
+    }, pictures: {
+      const DrawingRef('preview-1'): (
+        left: 0.2,
+        top: 0.1,
+        right: 0.8,
+        bottom: 0.9
+      ),
+    });
+    expect(await images.picture(const DrawingRef('preview-1')),
+        const SpriteBox(0.2, 0.1, 0.8, 0.9));
+    expect(await images.picture(const DrawingRef('preview-2')), isNull,
+        reason: 'a preview without a picture is not looked up as stored');
+    expect(await images.picture(const DrawingRef('flat')),
+        const SpriteBox(0.36, 0, 0.64, 1));
+    expect(await images.picture(const DrawingRef('d')), isNull,
+        reason: 'a whole drawing is the whole image');
+    expect(await images.picture(const DrawingRef('broken')), isNull,
+        reason: 'an unusable box plays as the whole image');
   });
 }

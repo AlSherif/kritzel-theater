@@ -880,6 +880,14 @@ figure height (`StageFrame.figureHeightShare`), clamped to its role's range; wit
   `StageSetLibrary.flatOwner`) and, for Play through's unstored previews, from `StageSetShowImages.lights`. Deviation
   from the plan's Decision 2 (carried by `ResolvedScreen` and `PlayableStory`): one lookup by flat image serves Play,
   Play through, Try on stage and the editor's scene start view alike.
+- **A flat image's picture** (plan [lighting-part](../plans/m5-lights-stage-1-lighting-part.md), P2; ADR-0015,
+  note "a flat image's picture"): where the plate lies in a plate screen's flat image (`PictureArea`, fractions of
+  the image), the theater's stage opening. Computed, never stored: `FlatPainter.pictureArea(recipe)`
+  (`LibraryFlatPainter` on `drawings`' `FlatImages.plateArea`, from the plate figure's box and the one contain rule),
+  `StageSetFlats.pictureOf(screen)` and `tilePictureOf(screen)`; null for a paper base or a gone plate. The theater
+  reads it the same way as the lights: by flat image (`StageSetCatalog.flatPicture`: the owner screen's plate for
+  slot `screen`, its way's tile plate for slot `tile-0`) and, for a play-through's previews, from
+  `StageSetShowImages.pictures`.
 - **On stage** (`stage_set_show.dart`, plan [wide-stage-sets](../plans/m2.6-library-stage-sets-6-wide-stage-sets.md)):
   a stage set plays *through*, one scene per screen (see "Path of screens"). The cast (`stageSetCasting`) is the live
   figures over all screens as roles: the k-th live placement of a library figure on a screen plays that figure's k-th
@@ -1048,7 +1056,7 @@ screens open shows through ports that the theater implements and the app shell w
   instance. Unwired, every call throws `StateError('StoryStage not wired')` (`UnwiredStoryStage`, `UnwiredShowStage`).
 - What the theater reads, in `stories`' own terms: `PlayableStories` (the story, its play-time script, palettes and
   voice language), `StageSetCatalog` (the stage sets, a stored flat image's bytes and its light layers
-  (`flatLights`), a play-through's images and lights painted or looked up by `stageSetShowImages`) and `stageSetCasting` with `ShowFigure` (who plays: rules the stage set editor
+  (`flatLights`) and where its picture lies (`flatPicture`), a play-through's images, lights and pictures painted or looked up by `stageSetShowImages`) and `stageSetCasting` with `ShowFigure` (who plays: rules the stage set editor
   uses too). Try on stage, Play and Play through themselves are the theater's ([theater](theater.md#performance)).
 
 ## Editing through the editor

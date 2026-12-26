@@ -25,11 +25,10 @@ import 'package:kritzel_theater/features/stories/stories.dart'
 
 import '../../effects/effects.dart';
 import '../../looks/looks.dart' show LookCatalog;
-import '../domain/stage_style.dart';
-import '../domain/theater_images.dart';
-import 'backdrop_component.dart';
-import 'figure_component.dart';
+import '../domain/stage_light_source.dart';
 import 'figure_light_glow.dart';
+import 'lit_backdrop.dart';
+import 'lit_sprite.dart';
 
 /// A drawn light source of the scene: what it is, where it stands in its view (stage units,
 /// relative to the view), the layer or canvas item that shows it (null: painted on the drawing),
@@ -114,7 +113,7 @@ class StageLights extends PositionComponent {
   final LightWords? Function(FigureRef figure) figureLight;
 
   /// The roles on stage now.
-  final Map<RoleId, FigureComponent> Function() figures;
+  final Map<RoleId, LitSprite> Function() figures;
 
   /// The light words of the figure a role plays with now.
   final LightWords? Function(RoleId role) roleLight;
@@ -141,12 +140,12 @@ class StageLights extends PositionComponent {
 
   StageLook _look = StageLook.plain;
   SceneLook _scene = SceneLook.plain;
-  BackdropComponent? _view;
+  LitBackdrop? _view;
   PositionComponent? _set;
   final List<_Source> _sources = [];
   final Map<String, _StepGlow> _steps = {};
   final Map<String, MagicGlow> _pointGlows = {};
-  ({RoleId? role, SpeakerCueStyle style})? _speaker;
+  ({RoleId? role, ShadeCue? cue})? _speaker;
   bool _dirty = false;
   bool _snap = true;
 
@@ -169,7 +168,7 @@ class StageLights extends PositionComponent {
 
   /// [view] shows the scene's backdrop now (a cut, the end of a pan or a travel's last view):
   /// its light sources glow over it and follow it.
-  void attach(BackdropComponent view) {
+  void attach(LitBackdrop view) {
     if (identical(view, _view)) return;
     _view = view;
     _clearSources();
@@ -184,9 +183,9 @@ class StageLights extends PositionComponent {
   /// stand on the stage (the cast shadows' light from a drawn sun or moon) is placed again.
   void settle() => _dirty = true;
 
-  /// The line playing now: [role]'s (null: the narrator) with the cue [style]; null: none.
-  void speaker(({RoleId? role, SpeakerCueStyle style})? line) =>
-      _speaker = line;
+  /// The line playing now: [role]'s (null: the narrator) with how its cue darkens the stage
+  /// ([ShadeCue]; null: not at all); null: none.
+  void speaker(({RoleId? role, ShadeCue? cue})? line) => _speaker = line;
 
   // --- Glow steps ---------------------------------------------------------------------------
 
@@ -323,7 +322,7 @@ class StageLights extends PositionComponent {
 
   // --- Sources --------------------------------------------------------------------------------
 
-  List<_Source> _sourcesOf(BackdropComponent view) {
+  List<_Source> _sourcesOf(LitBackdrop view) {
     final found = <_Source>[];
     switch (view.backdrop) {
       case ImageBackdrop(:final drawing):
@@ -647,19 +646,13 @@ class StageLights extends PositionComponent {
     ({ui.Rect at, double darkness, double softness})? shade = focus;
     final line = _speaker;
     if (shade == null && line != null) {
-      final style = line.style;
-      if (line.role == null) {
-        if (style.narratorVignette) {
-          final s = speakerShade(ShadeCue.narrator, LightStrength.normal);
-          shade =
-              (at: ui.Rect.zero, darkness: s.darkness, softness: s.softness);
-        }
+      final cue = line.cue;
+      if (cue == null) {
+        // No darkening for this line.
+      } else if (line.role == null) {
+        final s = speakerShade(cue, LightStrength.normal);
+        shade = (at: ui.Rect.zero, darkness: s.darkness, softness: s.softness);
       } else if (figures()[line.role] case final figure?) {
-        final cue = switch (style) {
-          SpeakerCueStyle.spotlight => ShadeCue.spotlight,
-          SpeakerCueStyle.glow => ShadeCue.glow,
-          _ => ShadeCue.motion,
-        };
         final s = speakerShade(cue, LightStrength.normal);
         if (s.darkness > 0) {
           shade = (

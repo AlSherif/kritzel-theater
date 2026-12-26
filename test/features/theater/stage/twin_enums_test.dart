@@ -10,6 +10,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/stories/stories.dart' as script;
 import 'package:kritzel_theater/features/theater/effects/effects.dart';
+import 'package:kritzel_theater/features/theater/lighting/presentation/light_twins.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/script_twins.dart';
 
 void main() {

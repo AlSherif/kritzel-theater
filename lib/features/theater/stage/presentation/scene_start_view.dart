@@ -358,14 +358,17 @@ class _SceneStartViewState extends ConsumerState<SceneStartView> {
         ..scale.setValues(scale, scale);
     } else {
       final moved = (details.localFocalPoint - gesture.focal) * _units(width);
-      // On the stage, and inside the picture: a figure can't be dropped beside it, where the
-      // black frame would hide it (plan lights-quick-wins).
-      figure.position.setFrom(_game.restAt(StagePoint(
-        (gesture.x + moved.dx).clamp(0, StageGeometry.width) /
-            StageGeometry.width,
-        (gesture.y + moved.dy).clamp(0, StageGeometry.height) /
-            StageGeometry.height,
-      )));
+      // On the stage, and inside the picture with its whole size: a figure can't be dropped
+      // beside it, where the black frame would hide it (plan lights-quick-wins; plan
+      // lighting-part, P4).
+      figure.position.setFrom(_game.restAt(
+          StagePoint(
+            (gesture.x + moved.dx).clamp(0, StageGeometry.width) /
+                StageGeometry.width,
+            (gesture.y + moved.dy).clamp(0, StageGeometry.height) /
+                StageGeometry.height,
+          ),
+          figure: figure));
     }
     _step();
   }

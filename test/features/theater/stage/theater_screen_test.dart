@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:flame/game.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +16,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../effects/stage_geometry_test.dart' show screens;
 import 'theater_fakes.dart';
+import 'theater_game_test.dart' show pngBytes;
 
 class NoImages implements TheaterImages {
   const NoImages();
@@ -30,7 +32,29 @@ class NoImages implements TheaterImages {
 
   @override
   Future<List<StageLightSource>> lights(DrawingRef drawing) async => const [];
+
+  @override
+  Future<SpriteBox?> picture(DrawingRef drawing) async => null;
 }
+
+/// Images of a stage set screen's 16:9 flat image [flat] whose plate (its [picture]) is tall
+/// (plan lighting-part).
+class _FlatImages extends NoImages {
+  const _FlatImages(this.bytes, this.box);
+
+  final Uint8List bytes;
+  final SpriteBox? box;
+
+  @override
+  Future<Uint8List?> drawing(DrawingRef drawing) async =>
+      drawing == flat ? bytes : null;
+
+  @override
+  Future<SpriteBox?> picture(DrawingRef drawing) async =>
+      drawing == flat ? box : null;
+}
+
+const flat = DrawingRef('flat');
 
 const fox = RoleId('fox');
 const hedgehog = RoleId('hedgehog');
@@ -489,6 +513,100 @@ void main() {
         expect(screen.script.script.style, story);
       });
     }
+  });
+
+  group('a stage set screen\'s plate is the stage opening (plan lighting-part)',
+      () {
+    // The plate lies from x 0.36 to 0.64 of the flat image, which fills the stage.
+    const plate = SpriteBox(0.36, 0, 0.64, 1);
+    const plateRect = Rect.fromLTRB(576, 0, 1024, 900);
+    const stage = Rect.fromLTWH(0, 0, 1600, 900);
+
+    ValidScript plateShow() {
+      final script = StoryScript(
+        cast: const [
+          CastMember(id: fox, name: 'Fox', figure: FigureRef('fig-fox')),
+        ],
+        scenes: [
+          Scene(
+            id: 'kitchen',
+            backdrop: const ImageBackdrop(flat),
+            onStage: const [Placement(role: fox, at: StagePoint(0.05, 0.8))],
+            timeline: const [
+              WaitStep(Duration(seconds: 10)),
+              WaitStep(Duration(seconds: 10)),
+            ],
+          ),
+        ],
+      );
+      return switch (validateScript(script)) {
+        ValidScript() && final valid => valid,
+        InvalidScript(:final issues) => throw StateError('$issues'),
+      };
+    }
+
+    /// Opens the theater on [images] and returns its stage once the fox stands on the decoded
+    /// flat image.
+    Future<TheaterGame> open(
+        WidgetTester tester, Size size, TheaterImages images) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      tester.binding.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, (_) async => null);
+      addTearDown(() => tester.binding.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, null));
+      await tester.pumpWidget(ProviderScope(
+          child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: TheaterScreen(
+            script: plateShow(),
+            language: 'en-US',
+            images: images,
+            voice: voice),
+      )));
+      await tester.pump();
+      final game = tester
+          .widget<GameWidget<TheaterGame>>(find.byType(GameWidget<TheaterGame>))
+          .game!;
+      // Real images decode outside the fake clock.
+      for (var i = 0;
+          i < 200 &&
+              (game.figures[fox] == null ||
+                  game.views.isEmpty ||
+                  game.views.single.drawingRect == null);
+          i++) {
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 10)));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await tester.pump(const Duration(milliseconds: 16));
+      return game;
+    }
+
+    for (final MapEntry(key: name, value: size) in screens.entries) {
+      testWidgets(
+          'on a $name it is black beside the plate and the fox stands inside '
+          'it with its whole width', (tester) async {
+        final bytes = (await tester.runAsync(() => pngBytes(1600, 900)))!;
+        final game = await open(tester, size, _FlatImages(bytes, plate));
+        expect(game.openingMask.openings, const [plateRect]);
+        expect(game.openingMask.masks, isTrue);
+        final figure = game.figures[fox]!;
+        expect(figure.stageBounds.left, greaterThanOrEqualTo(576 - 1e-6));
+        expect(figure.stageBounds.right, lessThanOrEqualTo(1024 + 1e-6));
+      });
+    }
+
+    testWidgets('the same flat image without a picture opens the whole stage',
+        (tester) async {
+      final bytes = (await tester.runAsync(() => pngBytes(1600, 900)))!;
+      final game =
+          await open(tester, const Size(844, 390), _FlatImages(bytes, null));
+      expect(game.openingMask.openings, const [stage]);
+      expect(game.openingMask.masks, isFalse);
+    });
   });
 }
 
