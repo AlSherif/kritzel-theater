@@ -13,12 +13,19 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T06:00:00Z }
 **Public interface:** `lib/features/stories/stories.dart`: the script model whole ([Script (part)](#script-part)); the Story model `Story`, `StoryId`, `StoryContent`, `ScriptedStory`; the stage set model the theater plays (`StageSet`, `StageSetId`, `StageScreen`, `ScreenId`, `PlacedFigure`, `StageRole`, `ScreenWay`, `ScreenDirection`, the screen bases, `StageSetLimits`); the library's tab bodies `StageSetsTab` (with `TryStageSet` and `MakeStoryOnStageSet` callbacks) and `StoriesTab` (the stored stories: make, filter, list, play, open a draft, make a new story from one, delete; `OpenStory` callbacks), hosted by the shell's `LibraryHomeScreen`; the writer's doors `openStoryMaker`, `openStoryDraft`, `makeNewStoryFrom` with `StoryMakerScreen` and `scriptAuthorProvider` ([Make a story](#make-a-story-and-the-review)), which the shell passes to the tabs; `StageSetFromImageScreen`, `makeStageSetFromImages`, `makeStageSetDrafts`; the port its screens open shows on (`StoryStage` with `ShowStage`, `UnwiredStoryStage`, `storyStageProvider`, `storyStageOverrides`; [Playing through the theater](#playing-through-the-theater)); what the theater reads (`playableStoriesProvider` with `PlayableStories` and `PlayableStory`, `stageSetCatalogProvider` with `StageSetCatalog` and `StageSetShowImages`, `stageSetCasting` with `StageSetCasting` and `ShowFigure`, `StageSetCanvas` and `ScreenCountBadge` for the Try on stage chooser); the editor's background chooser `showScreenChooser`; "where is this used" for the composition root (`storiesResourceUsageProvider`, `storiesUsageOverrides`; [Story store](#story-store)); the story store (`StoryLibrary`, `storyLibraryProvider`, `StoryNotSaved`, `StoryUnreadable`) and the port that opens the story editor (`StoryEditing`, `UnwiredStoryEditing`, `storyEditingProvider`, `storyEditingOverrides`; [Editing](#editing-through-the-editor)); the sample install's ports (`SampleStories`, `sampleStoriesProvider`, `SampleStageSets`, `sampleStageSetsProvider`; [Samples](#story-store)), with the developer entry's two narrow operations on `SampleStories` (`removeMarked`, `castOnDevice`; ADR-0029; the stage set write port `StageSetLibrary` stays inside the module since review "Lighting & looks" F4); "What the AI asked for" for the settings hub (`AiWishesScreen`, [AI wishes](#ai-wishes-part)); the looks the writer may name (`LookVocabulary` with `lookVocabularyProvider`, `UnwiredLookVocabulary` and `lookVocabularyOverrides` with `lookVocabularyOverridesFrom` in `writing/presentation/look_vocabulary_provider.dart`; the theater's `TheaterLookVocabulary.of` behind it, on the theater's look catalog provider, wired by the shell in `appOverrides()`; plan scene-looks, review "Lighting & looks" F5). The storage codecs and the database in the parts' `data/` are private.
 **Depends on:** `resources` (the family's tag rules, `TagSet` and `TagCategory`, "where used"), `drawings` (figures through the narrow `FigureCatalog` port (`figureCatalogProvider`; ADR-0018), sprites, background plates and the chosen plate's delete (`BackgroundPlates`), `FlatImages`, `ContactSheets`, the `BackdropHandover`, the shared library widgets, `AiTagChips`; `.story` import/export later), `audio` (the dictation button for the story wish, `DictationButton`; the screens' spoken hints, `ScreenHint`), `ai_access` (only from the adapters of its AI ports: `StageSetAnalyzer` and `ScriptAuthor`); on-device speech-to-text and the share sheet later. Not `theater` and not `editor` (ADR-0023): it reaches them only through the `StoryStage` and `StoryEditing` ports the app shell wires.
 **Invariants:** loading checks the format only; script rules are checked at save (the store validates before it writes) and at play (`ValidScript`), so a story saved under older limits still loads and can be repaired; a story a newer app version wrote is listed, read as far as understood and never overwritten (an edit becomes a new story based on it, ADR-0026); a stored story plays with the voices of its own language ([ADR-0006](../architecture/adr/0006-story-storage-format.md)); the storage format is versioned and every older version has a migration; the family's own lines are kept word for word and the LLM only adds staging (Q10); a failed generation gets one repair round-trip, then a clear error. Stage sets: the parts' `domain/` use only the script's and `resources`' types (`FigureRef`, `Fill`, the tag rules, `TagSet`), never `drawings` types (checked over the whole import closure, ADR-0023); a placed figure starts with its figure's default role, read in `presentation/`, and placed from the chooser at its start size; the stage set analysis never overwrites a value the family set; a stored description a newer app version wrote is never replaced (analysis, edit and undo throw a `StateError` and write nothing; the describe dialog asks `canStoreDescription` before it sends, so nothing is paid for, and shows "That didn't work" without "try again", `StageSetAnalysisProblem.notStored`; architecture review A8), while a broken one may be; a stored flat image is used only while its recipe is unchanged; a fixed figure never moves on stage.
-**Internal layout:** seven parts so far, each a folder `lib/features/stories/<part>/` with `domain/`, `data/` and `presentation/` as it needs and an entry `<part>/<part>.dart` ([Structure (level 2)](#structure-level-2) has the allowed dependencies and the table owners).
+**Internal layout:** eight parts so far, each a folder `lib/features/stories/<part>/` with `domain/`, `data/` and `presentation/` as it needs and an entry `<part>/<part>.dart` ([Structure (level 2)](#structure-level-2) has the allowed dependencies and the table owners).
 - `script/`: `domain/` only, the script model and its validation ([Script (part)](#script-part)).
 - `stage_sets/`: `domain/` the stage set model (`stage_set.dart`), the `StageSetLibrary` port with `FlatId` and `FlatSlot` (`stage_set_library.dart`), flat recipes and `StageSetFlats` with the `FlatPainter` port (`stage_set_flats.dart`), `PlateTidier` with the `PlateStore` port (`stage_set_plates.dart`), who plays in a stage set's show (`stage_set_show.dart`: `stageSetCasting`, `StageSetCasting`, `ShowFigure`), what the theater reads (`stage_set_catalog.dart`: the `StageSetCatalog` port with `LibraryStageSetCatalog`, `stageSetShowImages`), start sizes (`start_size.dart`: `StartSize`, `startSizeOf`, `startScale`, `placedStartScale`), the draft rules (`stage_set_drafts.dart`: `DraftHint`, `draftHintOf`, `draftRun`, `draftTitleAndSetting`), the use case `StageSetFromPictures` (`stage_set_from_pictures_use_case.dart`: `choose` a plate per picture with `PlateChoice`, `takenOutFigures` and `startingRole`, `draft`, `save` with the flat images; ADR-0015 note of 2026-12-20), which stage sets show a picture (`picture_stage_sets.dart`: `stageSetsShowing`), the stage set analysis (`stage_set_analysis.dart`: `StageSetAnalyzer` port, `StageSetAnalysis`, `StageSetDescription`, `applyStageSetAnalysis`, `undoStageSetField`, `redoStageSetField`); `data/` `StoriesDatabase` (drift, generated `stories_database.g.dart` and `stories_database.steps.dart`, schema dump in `drift_schemas/stories/`; exported to other parts' `data/` only by `stage_sets_data.dart`), `stage_set_codec.dart` (screens JSON, version 1), `DriftStageSetLibrary`, `LibraryFlatPainter` (on `FlatImages`), `LibraryPlateStore` (on `FigureCatalog` and `BackgroundPlates`), `BackdropImport` (the handover), `stage_set_description_codec.dart`, `ai/` (`OpenRouterStageSetAnalyzer`, which lays the scenes out with `drawings`' `ContactSheets`, `stage_set_request.dart` with its schema from `ai_access`' `PortableSchema`, its stored field limits and its parser on `AnswerReader` and `TagSet.fromAnswer`, `stage_set_input.dart`); `presentation/` the providers (`stage_sets_providers.dart`: `storiesDatabaseProvider` (the one shared database), `stageSetLibraryProvider`, `stageSetUsageProvider` (unwired: fails, so a delete doesn't go ahead), `stageSetFlatsProvider`, `stageSetFromPicturesProvider`, `stageSetCatalogProvider`, `plateTidierProvider`, `stageSetAnalyzerProvider`, `stageSetAnalysisInputProvider`), `StageSetsTab`, `StageSetEditorScreen` (the screen state; its panels in `editor/`: the layout, the toolbar, the figure tools and panel, the figure and base pickers, the stage set fields, the dialogs, `PaperPreset`) with `StageSetCanvas` and the path strip and way sheet (`stage_set_path.dart`), the `ShowStage` port (`show_stage.dart`: `ShowStage`, `UnwiredShowStage`, `showStageProvider`), `StageSetFromImageScreen`, `makeStageSetFromImages`, `makeStageSetDrafts` and `draftHints` (`stage_set_from_images.dart`; the screens call `StageSetFromPictures`), `describeStageSetWithAi` (`stage_set_ai.dart`).
 - `library/`: `domain/` `Story`, `StoryContent`, `ScriptedStory`, `StoryId` (`story.dart`), screen resolution (`screen_resolution.dart`: `ScreenResolver`, `ResolvedScreen`, `resolveScreens`, `PlayableScript`), the `StoryLibrary` port with `StorySummary`, `StoryNotSaved`, `StoryUnreadable` (`story_library.dart`), `storyUses` (`story_uses.dart`), `storyVoiceLanguage` (`story_language.dart`), `PlayableStories` with `PlayableStory` (`playable_story.dart`); `data/` the story storage codec (`story_storage_codec.dart`, the entry, with `story_format_json.dart`, `story_format_reader.dart`, `story_format_writer.dart`, `story_format_lighting_reader.dart`, `story_format_lighting_writer.dart` and `story_format_migrations.dart`) with its JSON Schemas (`schema/story.v1.schema.json` to `story.v6.schema.json`), the story's audience (`domain/story_audience.dart`), the `StageSetScreenResolver` (`stage_set_screen_resolver.dart`), `DriftStoryLibrary` on the part's drift accessor `StoryStoreAccess`, `StoriesResourceUsage`; `presentation/` `StoriesTab`, the `StoryStage` port (`story_stage.dart`: `StoryStage`, `UnwiredStoryStage`, `storyStageProvider`, `storyStageOverrides`), the `StoryEditing` port (`story_editing.dart`), the providers (`story_providers.dart`: `storyLibraryProvider`, `playableStoriesProvider`, `storiesResourceUsageProvider`, `storiesUsageOverrides`).
 - `writing/` ([Writing (part)](#writing-part)): the writer and the translator, no screens. `domain/` the `ScriptAuthor` port with `AuthoredStory`, `ChangeRequest`, `OutlineEntry`, `AuthorProblem` and the change round's `mergeChangedScenes` (`script_author.dart`), `StoryRequest` and `buildStoryRequest` with `FigureFacts`, `StoryPlace`, `StoryFigure` (optional ones from the library), `suggestedLook`, `figuresTakenFromBackground`, `usedOptional`, `scriptUses` (`story_request.dart`; the input
-text's rendering in its `part` file `story_request_text.dart`, review "Easy AI access & content safety" G3), the library's candidates (`library_candidates.dart`: `libraryCandidates`, `FigureCandidate`, `StageSetCandidate`, `LibraryChoice`), the modifier list (`story_modifiers.dart`), own lines (`own_lines.dart`), `StoryMaking` (`story_making.dart`), the maker session's pure rules (`story_session.dart`: `MakerInputs`, `briefOf`, `draftOf`, `finishedOf`, `storyWith`, `newVersionOf`, `changeRequestsOf`, `takenOutOfBackground`, `surpriseSeed`, the maker's limits; `newStoryId` moved to `library/domain/story.dart`, which the store uses for the copy of a newer story), the one write path `WriteStory` (`write_story_use_case.dart`, review E2: the request, the writer, the story's drawings, the draft and its store, the change round, a new version), the `StoryTranslator` port and `TranslateStory` (`story_translator.dart`, `translate_story_use_case.dart`); `data/` `OpenRouterScriptAuthor`, `OpenRouterStoryTranslator`, `StoryMaterial` (a brief → its request, from `FigureCatalog` and the `StageSetLibrary`), `llm/` (the writer's format: schema, instructions, reader, mapping to the script and back; the translation format); `presentation/` the providers only (`writing_providers.dart`: `scriptAuthorProvider`, `storyMaterialProvider`, `writeStoryProvider`, `storyTranslatorProvider`, `translateStoryProvider`; `look_vocabulary_provider.dart`).
+text's rendering in its `part` file `story_request_text.dart`, review "Easy AI access & content safety" G3), the library's candidates (`library_candidates.dart`: `libraryCandidates`, `FigureCandidate`, `StageSetCandidate`, `LibraryChoice`), the tone, genre and story idea dealt from `playwright`'s craft cards, own lines (`own_lines.dart`), `StoryMaking` (`story_making.dart`), the maker session's pure rules (`story_session.dart`: `MakerInputs`, `briefOf`, `draftOf`, `finishedOf`, `storyWith`, `newVersionOf`, `changeRequestsOf`, `takenOutOfBackground`, the maker's limits; `newStoryId` moved to `library/domain/story.dart`, which the store uses for the copy of a newer story), the one write path `WriteStory` (`write_story_use_case.dart`, review E2: the request, the writer, the story's drawings, the draft and its store, the change round, a new version), the `StoryTranslator` port and `TranslateStory` (`story_translator.dart`, `translate_story_use_case.dart`); `data/` `OpenRouterScriptAuthor`, `OpenRouterStoryTranslator`, `StoryMaterial` (a brief → its request, from `FigureCatalog` and the `StageSetLibrary`), `llm/` (the writer's format: schema, instructions, reader, mapping to the script and back; the translation format); `presentation/` the providers only (`writing_providers.dart`: `scriptAuthorProvider`, `storyMaterialProvider`, `writeStoryProvider`, `storyTranslatorProvider`, `translateStoryProvider`; `look_vocabulary_provider.dart`).
+- `playwright/` ([Playwright (part)](#playwright-part), [ADR-0038](../architecture/adr/0038-a-story-is-a-play-first.md),
+  plan [craft-cards](../plans/m5-story-quality-3-craft-cards.md)): `domain/` `CraftCard` with `CardKinds`
+  (`craft_card.dart`), `CraftDeck` (`craft_deck.dart`), the deal (`deal.dart`: `CardPicks`, `DealtCards`, `dealCards`,
+  `surpriseIdea`), `ToneLooks` and `moodLooks` (`tone_looks.dart`); `data/` the card file's codec
+  (`craft_deck_codec.dart`, schema `schema/story-craft.v1.schema.json`) and its loader (`bundled_craft_deck.dart`);
+  `presentation/` `craftDeckProvider`. The model entry `playwright_model.dart` exports the domain to the other parts'
+  `domain/`.
 - `maker/` ([Maker (part)](#maker-part), review "Lighting & looks" F1): `data/` the remembered choices
   (`create_story_choices.dart`: the last way and each way's library switch, the maker's included; key and format
   unchanged); `presentation/` `StoryMakerController` with the `MakerProblem`s and `makerProblemOf`
@@ -62,7 +69,8 @@ flowchart LR
     stage_sets["stage_sets<br/>StageSet model, StageSetLibrary: drift_stage_set_library, stories_database<br/>flats, plates, casting, drafts, start size, analysis + ai/<br/>StageSetFromPictures (use case), stageSetsShowing<br/>editor (panels in editor/), tab, from an image, StageSetCatalog, ShowStage port"]
     script["script<br/>script model, validateScript, limits<br/>(pure, domain only)"]
     ai_wishes["ai_wishes<br/>AiWish, wishOf (privacy filter), AiWishLog port<br/>PreferencesAiWishLog (stories.aiWishes), AiWishesScreen"]
-    writing["writing<br/>ScriptAuthor port, StoryRequest builder, modifiers, own lines, change merge<br/>WriteStory (use case), maker session rules, TranslateStory, StoryTranslator port<br/>data/: OpenRouterScriptAuthor, OpenRouterStoryTranslator, LLM formats (schema, instructions, parser, mapping)<br/>no screens"]
+    playwright["playwright<br/>CraftCard, CraftDeck, dealCards (pure), ToneLooks<br/>data/: the card file's codec and loader (assets/stories/playwright/cards.json)<br/>craftDeckProvider"]
+    writing["writing<br/>ScriptAuthor port, StoryRequest builder, own lines, change merge<br/>WriteStory (use case), maker session rules, TranslateStory, StoryTranslator port<br/>data/: OpenRouterScriptAuthor, OpenRouterStoryTranslator, LLM formats (schema, instructions, parser, mapping)<br/>no screens"]
     maker["maker<br/>StoryMakerScreen, StoryReviewScreen, StoryMakerController, Maker problems<br/>writing widgets, doors, the library trip<br/>TranslateStoryScreen, CreateStoryChoices"]
     one_tap["one_tap<br/>Create a story chooser, OneTapStory (use case), OneTapSession<br/>OneTapController, OneTapScreen, LibraryStoryDoors"]
     sharing["sharing (later)<br/>.story export and import"]
@@ -72,6 +80,7 @@ flowchart LR
   one_tap -- "StoryBrief, Story" --> library
   one_tap -- "StageSetFromPictures, limits" --> stage_sets
   one_tap -- "DrawingRef" --> script
+  one_tap -- "CraftDeck, surpriseIdea" --> playwright
   one_tap -- "FindFigures, FigureCatalog" --> drawings
   library -- "screens to resolve, stage sets' uses, shared database, ShowStage" --> stage_sets
   library -- "script model, validate" --> script
@@ -80,12 +89,15 @@ flowchart LR
   maker -- "StoryBrief, StoryLibrary, StoryStage" --> library
   maker -- "StageSet, StageSetLibrary, limits" --> stage_sets
   maker -- "script model" --> script
+  maker -- "the cards for the chips, surpriseIdea" --> playwright
   maker -- "FigureCatalog, pictures, choosers" --> drawings
   writing -- "StoryBrief, StoryLibrary" --> library
   writing -- "StageSet, screen refs, library" --> stage_sets
   writing -- "script model, validate" --> script
   writing -- "FigureCatalog (facts, from data/)" --> drawings
   writing -- "AiWish, AiWishLog" --> ai_wishes
+  writing -- "CraftDeck, dealCards, ToneLooks, moodLooks" --> playwright
+  playwright -- "StoryMood, LookId" --> script
   sharing -.-> library
   sharing -.-> stage_sets
   sharing -.-> script
@@ -232,6 +244,62 @@ classDiagram
   SayStep --> ClipRef : recording
 ```
 
+## Playwright (part)
+Plan [craft-cards](../plans/m5-story-quality-3-craft-cards.md) (2026-12-26),
+[ADR-0038](../architecture/adr/0038-a-story-is-a-play-first.md), decision 2. `playwright` is the role that plans,
+writes and edits the play. Today it owns the **craft cards**; the plan, the lines and the edit steps of the writer's
+pipeline join it with the batch's later plans (writer-pipeline, new-cards), while `writing` stays the write path and
+the staging. It uses the part `script` only (`StoryMood`, `LookId`), so the deal takes its own `CardPicks`, not a
+`StoryBrief` (the brief is `library`'s).
+
+**Entry:** `lib/features/stories/playwright/playwright.dart` (`CraftCard`, `CardKinds`, `CraftDeck`, `CardPicks`,
+`DealtCards`, `dealCards`, `surpriseIdea`, `ToneLooks`, `moodLooks`, `craftDeckProvider`); the model entry
+`playwright_model.dart` exports the same without the provider, for the other parts' `domain/`. Used by `writing` (the
+request), `maker` (the chips, "Surprise me") and `one_tap` (an idea without a prompt).
+
+**The card file:** `assets/stories/playwright/cards.json`, format `kritzel-theater.story-craft`, version 1, described
+by `playwright/data/schema/story-craft.v1.schema.json` (draft 2020-12). One file with cards of open kinds
+([ADR-0026](../architecture/adr/0026-robustness-and-extensibility.md),
+[ADR-0028](../architecture/adr/0028-looks-are-data.md)): a new tone is one file change. A card has its `kind`, its
+`id` (stable: a story's brief stores it as a plain string; unique within its kind), `labels` by language (`en`, `de`;
+in the file, not in the `.arb` files, as the looks' are), the `text` the writer is sent (English) and, for a tone, the
+story `mood` it sets (funny → cheerful, exciting → exciting, spooky → spookyButKind, the rest → calm) and the `looks`
+it starts from (mood look, weather, time, a note, the effect variants: ids of the theater's look definitions).
+Version 1 holds 8 tones, 7 genres and 25 story ideas (kind `idea`; the brief's field is still `seed`), every text
+word for word what the Dart constants held (round 2's texts and four new ideas, plan modifiers-round-2,
+[evaluation](../evaluations/story-modifiers.md#round-2)). **The order of the cards is the order of the chips.**
+
+**Reading** (`decodeCraftDeck`, ADR-0026): an unknown key is kept (the file's in `CraftDeck.extras`, a card's in
+`CraftCard.extras`) and reported in `CraftDeck.notes`; a card of a kind this version doesn't know needs only its kind
+and id, is kept with all it carries and is dealt to nobody; a mood word this version doesn't know is kept and the
+writer picks the mood; a file of a newer version is read as far as it is understood. `encodeCraftDeck` writes
+everything back. A **broken file is refused whole** (`CraftDeckFormatException`: not JSON, another format, no version,
+no card list, a card without a kind or id, a tone, genre or idea without both labels or its text, a wrong type, a
+card defined twice), unlike the looks, where a broken definition is skipped: the cards are the writer's instructions,
+and a story written from half of them would be another story. Later kinds (`spice`, `language`, `core`, `exemplar`)
+and per-audience texts come with plan new-cards as a newer version; fact cards get their own file (plan fact-cards).
+
+**The deck and the deal** (pure): `CraftDeck` holds the cards in the file's order, unmodifiable (`tones`, `genres`,
+`ideas`, `ofKind`, `card(kind, id)`). `dealCards(picks, deck, [pick])` gives a story's `DealtCards`: today exactly
+what it asked for, its tone, genre and idea; an id the deck doesn't hold is listed in `DealtCards.unknown`, stays in
+the brief and is left out of the request. With `CardPicks.surprise` the idea is another one than the picked, chosen by
+`pick` (an index below the count: a random one in the app, a fixed one in tests); `surpriseIdea(deck, current, pick)`
+is that for "Surprise me" and for "One idea, one tap" without a prompt.
+
+**Loading:** `craftDeckProvider` (a `FutureProvider`) reads the shipped file from the asset bundle once per app run
+(`loadBundledCraftDeck`) and is the one way to the cards. "Make a story" shows a progress wheel in place of the chips
+until the deck is there; the writer's request (`StoryMaterial`) and `OneTapStory` take the deck as a function and
+read it per request. A file that can't be read is the provider's error: no chips, and a write fails as it does
+without the theater's looks. Widget tests override the provider with the deck read from the file
+(`test/features/stories/playwright/craft_deck_fixture.dart`: `craftDeckOverrides()`), since a widget test's fake
+clock doesn't wait for the asset bundle.
+
+**The proof that the move changed no story** (`test/features/stories/playwright/request_golden_test.dart`): the old
+constants, kept as the test's expected values (`old_story_modifiers.dart`), equal the cards field by field and in
+order, and the SHA-256 of the whole request text for each of the 40 cards, eight combinations, a request without a
+card and one with unknown ids, in both languages, equals the one the old code produced
+(`test/fixtures/stories/playwright/request_goldens.json`). Both go when plan new-cards changes the texts.
+
 ## Writing (part)
 Plan [script-author](../plans/m4-story-writing-5-script-author.md) (2026-12-19). The writer turns a story's brief
 (`StoryBrief`: the family's prompt, own lines, tone, genre, story idea, chosen stage sets and figures) into a valid
@@ -245,8 +313,8 @@ summary, size class, tags, how it is drawn, start size and its drawing's title, 
 figure gone from the library is left out) and `buildStoryRequest` builds the `StoryRequest`: places `p1`, `p2` … (the
 screens in path order, with the way in, what stands on them and what is painted into them) and figures `f1`, `f2` …
 (chosen first, then placed), opaque ids the answer echoes; no library id, no image, no system mark leaves the device.
-The wish names the prompt (or asks the writer to make one up), the own lines, the modifiers as label plus instruction
-(`Tone (how the story feels): <label>. <instruction>` …), the tone's mood and the story's language (`de` or `en`,
+The wish names the prompt (or asks the writer to make one up), the own lines, the dealt craft cards as label plus text
+(`Tone (how the story feels): <English label>. <text>` …; [Playwright (part)](#playwright-part)), the tone's mood and the story's language (`de` or `en`,
 whatever the inputs' language). An input over `maxStoryInputCharacters` (12,000 since plan effects-round-2, 11,000
 before; the instructions grew to about 9,500 characters with the effect rules of LLM format 3, and both share the
 gateway's 22,000, 20,000 before) is `StoryRequestTooMuch`: the family picks fewer. `suggestedLook` hints crayon when most chosen drawings are drawn with crayons, pencils or felt pens.
@@ -261,8 +329,8 @@ hints while the text stays within `lookChoicesCap` (2,600 since plan effects-rou
 Each place lists its screen's lights (`screenLights` of `stage_sets` through `lightLookupProvider`: "lamp; window 1
 (optional: glows only with a glow step); window 2"; a word outside the theater's kinds as `otherLight`, numbered as the
 stage numbers it), each figure its light and glow words (`FigureFacts.light`,
-`glow`, out of its tag list). The tone's start looks (`ToneLooks` beside each tone in `story_modifiers.dart`: weather,
-time, mood look, variants; `moodLooks` for a mood without a tone) go into the wish; for one own place and no prompt
+`glow`, out of its tag list). The tone's start looks (`ToneLooks` on each tone card, `looks` in the card file: weather,
+time, mood look, variants; `moodLooks` for a mood without a tone; both the part `playwright`'s) go into the wish; for one own place and no prompt
 the wish asks for two or three scenes there (Decision 9, the owner 2026-12-22).
 
 **Effects in the request and the answer (LLM format 3, plan [effects-round-2](../plans/m4-single-effects-round-2.md),
@@ -285,11 +353,11 @@ the AI wish kind `effect`, an unread word kept in `settings.more` and reported a
 written back with ids, strength words, `lightsource:` and `name:value` settings (round trip tested); the format 2 words
 stay aliases in the definitions.
 
-**Modifiers (Decision 16):** 8 tones, 7 genres and 25 story ideas (round 2's texts and four new ideas, plan
-modifiers-round-2, [evaluation](../evaluations/story-modifiers.md#round-2)), each with English and German labels and its own
-English instruction (`storyTones`, `storyGenres`, `storySeeds`; ids stored in the brief, unknown ids left out of the
-request); a tone sets the story mood (`toneMoods`: funny → cheerful, exciting → exciting, spooky → spookyButKind, the
-rest → calm). The list stays open.
+**Modifiers (Decision 16):** the tones, genres and story ideas are craft cards since plan
+[craft-cards](../plans/m5-story-quality-3-craft-cards.md): data of the part `playwright`
+([Playwright (part)](#playwright-part)). `StoryMaterial` reads the deck once per request (`craftDeckProvider`, passed
+in as a function) and `buildStoryRequest` takes it (`deck:`, required) and deals the brief's tone, genre and idea from
+it.
 
 **Own lines (Decision 4):** `parseOwnLines` reads `Name: text` (`Erzähler:` / `Narrator:` or no name = the narrator);
 the instructions ask for them word for word, and `lostOwnLines` checks each appears verbatim and in order.
@@ -371,7 +439,9 @@ the next mark at **about 9,000 lines** (2026-12-26, plan
 cut is a part `translation` (→ `script`, `library`; the `StoryTranslator` port, `TranslateStory`, the translator's
 adapter and its LLM format, about 590 lines), taken when `writing` reaches the mark or when the part `sharing` starts.
 `story_request.dart` (859 lines) went under writer-looks' cap of 750 by moving its input text's rendering into the
-`part` file `story_request_text.dart` (566 and 300 lines).
+`part` file `story_request_text.dart` (566 and 300 lines). Plan
+[craft-cards](../plans/m5-story-quality-3-craft-cards.md) (2026-12-26) moved the modifier list (554 lines) out, into
+the card file of the part [`playwright`](#playwright-part): `writing` has 7,560 lines, `playwright` 517.
 
 **One write path (`WriteStory`, review E2, plan
 [write-story-one-tap-part](../plans/m4-single-write-story-one-tap-part.md)):** the use case
@@ -615,7 +685,7 @@ items of its backdrop and of its travel tile, each figure once.
 
 - **Brief** (`StoryBrief`, format v3): what the family asked the writer for, kept so a later change round or a new
   version works from it: `prompt`, `ownLines` (word for word, in order), `tone`, `genre` and `seed` (ids of the
-  writer's modifier list as plain strings: an unknown id is kept and shown as it is), the chosen `stageSets` and
+  writer's craft cards as plain strings: an unknown id is kept and shown as it is), the chosen `stageSets` and
   `figures`. Null for imported, sample and older stories; kept on the device (whether a `.story` export carries it is
   the sharing plan's decision). Stored text limits `StoryBriefLimits` (prompt and each line 2,000 code points, at most
   100 lines), checked by `withinLimits` when it is saved.

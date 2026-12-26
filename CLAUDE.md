@@ -363,10 +363,11 @@ integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/R
 - **Allowed module dependencies:** `drawings → ai_access, audio, resources` (`audio` only for the spoken screen hints and later a figure's sounds; ADR-0002 amendment, plan screen-hints); `stories → drawings, audio, ai_access, resources`; `theater → stories, drawings, audio, resources`; `editor → theater, stories, drawings, audio, resources` (ADR-0023; `stories` reaches the theater and the editor only through the `StoryStage` and `StoryEditing` ports the app shell wires); `audio → resources` (ADR-0019; it knows no stories, scripts, theater or AI); `resources` uses none (pure Dart, only what is identical for two kinds of resources, ADR-0020); nothing else, no cycles.
 - **Parts inside a module:** `drawings` has enforced parts (`library`, `rendering`, `ai_scan`, `review`, `scanning`, `library_tabs`): folders `lib/features/drawings/<part>/` with their own layers, used by the other parts only through `<part>/<part>.dart` (and, from `data/`, `library/library_data.dart`) along `parts.drawings` in `architecture-rules.json`; see `docs/modules/drawings.md`, "Structure (level 2)". `stories` has enforced parts
   too (`script`, the bottom part: the script model and its validation, domain only; `ai_wishes`, a bottom part beside it:
-  what the writer's AI asked for, ADR-0029; `stage_sets` → `script`, with the one database and its data entry `stage_sets/stage_sets_data.dart`; `library` → `script`, `stage_sets`;
-  `writing` → `script`, `library`, `stage_sets`, `ai_wishes`: the writer and the translator, no screens; `maker` →
-  `writing`, `library`, `stage_sets`, `script`: "Make a story" and the review, the doors, the library trip, "Translate
-  this story"'s screen, review "Lighting & looks" F1; `one_tap` → `maker`, `writing`, `library`, `stage_sets`, `script`: the "Create a
+  what the writer's AI asked for, ADR-0029; `playwright` → `script`: the craft cards (tones, genres, story ideas) as
+  data in `assets/stories/playwright/cards.json` and the pure deal, ADR-0038; `stage_sets` → `script`, with the one database and its data entry `stage_sets/stage_sets_data.dart`; `library` → `script`, `stage_sets`;
+  `writing` → `script`, `library`, `stage_sets`, `ai_wishes`, `playwright`: the writer and the translator, no screens; `maker` →
+  `writing`, `library`, `stage_sets`, `script`, `playwright`: "Make a story" and the review, the doors, the library trip, "Translate
+  this story"'s screen, review "Lighting & looks" F1; `one_tap` → `maker`, `writing`, `library`, `stage_sets`, `script`, `playwright`: the "Create a
   story" chooser, the one-tap ways and the library tabs' story doors, review E1; later `sharing` → `script`, `library`,
   `stage_sets`, created by its first file) along `parts.stories`; see `docs/modules/stories.md`, "Structure (level 2)" (ADR-0018, ADR-0023).
   `theater` has enforced parts too (`effects`; `looks` → `effects`; `lighting` → `effects`, `looks`: the lights, the

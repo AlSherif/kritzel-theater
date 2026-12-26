@@ -8,7 +8,8 @@ generated: { by: claude-code/claude-fable-5-2, at: 2026-12-26T20:00:00Z }
 
 # ADR-0038: A story is written as a play first, then staged
 Status: **accepted** 2026-12-26 with the owner's approval of the batch "Story quality" ("yes. with those changes i approve the batch as recommended";
-proposed the same day; not built yet; plans
+proposed the same day; decision 2's part `stories/playwright` with the craft cards as data built 2026-12-26 by plan
+craft-cards (the tones, genres and ideas, word for word), the rest not built yet; plans
 [craft-cards](../../plans/m5-story-quality-3-craft-cards.md),
 [writer-slot](../../plans/m5-story-quality-5-writer-slot.md),
 [writer-pipeline](../../plans/m5-story-quality-6-writer-pipeline.md),
