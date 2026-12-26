@@ -458,7 +458,9 @@ AiRequest stagingRequest(JudgedText text) {
         'reason': {'type': 'string'},
       },
     },
-    maxOutputTokens: 400,
+    // Room for a reasoning model's thinking: with 400, Gemini 3.1 Pro's answer was cut off in
+    // four of round 0's first six stories.
+    maxOutputTokens: 1500,
     fieldLimits: _judgeFieldLimits,
     check: (answer) => AnswerVerdict(problems: [
       if (_scoreOf(answer['staging']) == null)

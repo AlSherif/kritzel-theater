@@ -241,9 +241,9 @@ void main() {
     expect(byFamily['google']!.controlShare, 0.5);
     final replaced = replaceUntrusted(judges, trust, Seat.panel);
     expect(replaced.judges.panel.map((j) => j.id),
-        isNot(contains('google/gemini-3.1-pro')));
+        isNot(contains('google/gemini-3.1-pro-preview')));
     expect(replaced.judges.panel, hasLength(3));
-    expect(replaced.notes.single, contains('google/gemini-3.1-pro'));
+    expect(replaced.notes.single, contains('google/gemini-3.1-pro-preview'));
     expect(replaced.notes.single, contains('not trusted'));
     expect(replaced.notes.single,
         contains('replaced by ${judges.panelSubstitutes.first.id}'));

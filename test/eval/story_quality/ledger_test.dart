@@ -227,14 +227,19 @@ void main() {
         balanceOf(const KeyInfo(usageUsd: 9.00, remainingUsd: 12.00),
             keyCreditUsd: 30, keyUsageAtCreditUsd: 4.00),
         12.00);
-    // Not recorded yet (this plan reads no key): round 0 does, before its first send. Until
-    // then a key without a remaining limit starts no run.
-    expect(budget.keyUsageAtApprovalUsd, isNull);
+    // Round 0 recorded it before its first send (2026-12-26: the key had used nothing).
+    expect(budget.keyUsageAtApprovalUsd, 0);
+    // Without it, a key without a remaining limit starts no run.
     await expectLater(
         startPlanRun(
             plan: 'round-0-baseline',
             round: 'r0',
             keyStatus: key([0]),
+            budget: BatchBudget(
+                batchCapUsd: budget.batchCapUsd,
+                keyCreditUsd: budget.keyCreditUsd,
+                rounds: budget.rounds,
+                reserves: budget.reserves),
             file: ledger),
         throwsA(isA<RunRefused>()
             .having((e) => e.reason, 'reason', contains('balance'))));
