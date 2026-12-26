@@ -1,0 +1,298 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:convert';
+import 'dart:io';
+
+import 'judges.dart';
+import 'story_text.dart';
+
+// The owner's blind pairs (plan quality-harness, T5; Decision 4: the owner's taste is the
+// target). One self-contained HTML file: twelve pairs side by side, one tap each, and at the
+// end a short code the owner pastes back. The page loads nothing (no network, no script, font
+// or image from outside) and says nothing about where a story comes from: which side is which
+// stays in the key, a local file beside the page. A page with only set M's stories may also be
+// published as a private artifact; one with set R's stories stays a local file.
+
+/// How many pairs the owner reads per round.
+const ownerPairs = 12;
+
+/// The first part of every result code.
+const codePrefix = 'KT';
+
+/// What stays with the harness: the pairs in the page's order, and which text stands left.
+final class PairsKey {
+  PairsKey(this.round, this.pairs);
+
+  factory PairsKey.fromJson(Map<String, Object?> json) => PairsKey(
+        json['round']! as String,
+        [
+          for (final pair in json['pairs']! as List)
+            (
+              pair: (pair as Map)['pair']! as String,
+              left: pair['left']! as String,
+              right: pair['right']! as String,
+            ),
+        ],
+      );
+
+  final String round;
+  final List<({String pair, String left, String right})> pairs;
+
+  Map<String, Object?> toJson() => {
+        'round': round,
+        'pairs': [
+          for (final p in pairs)
+            {'pair': p.pair, 'left': p.left, 'right': p.right},
+        ],
+      };
+}
+
+/// One of the owner's picks: the pair, the text picked and the other one.
+typedef OwnerPick = ({String pair, String picked, String other});
+
+/// The page and its key.
+final class PairsPage {
+  PairsPage(this.html, this.key);
+
+  final String html;
+  final PairsKey key;
+
+  /// Writes `pairs-<round>.html` and `pairs-<round>.key.json` into [dir].
+  ({File page, File key}) writeTo(String dir) {
+    Directory(dir).createSync(recursive: true);
+    final page = File('$dir/pairs-${key.round}.html')..writeAsStringSync(html);
+    final keyFile = File('$dir/pairs-${key.round}.key.json')
+      ..writeAsStringSync(
+          const JsonEncoder.withIndent('  ').convert(key.toJson()));
+    return (page: page, key: keyFile);
+  }
+}
+
+/// The check characters of a code's [body] (`<round>-<picks>`): two of base 36. The page's
+/// script computes the same.
+String checkOf(String body) {
+  var h = 7;
+  for (final unit in body.codeUnits) {
+    h = (h * 31 + unit) % 1296;
+  }
+  return h.toRadixString(36).toUpperCase().padLeft(2, '0');
+}
+
+/// The code for [picks] (one `L` or `R` per pair, in the page's order) of [round].
+String encodePicks(String round, String picks) {
+  final body = '$round-$picks';
+  return '$codePrefix-$body-${checkOf(body)}';
+}
+
+/// The owner's picks from the [code] they pasted back; throws a [FormatException] that says
+/// what is wrong (a mistyped code, another round's code, a pair without a pick).
+List<OwnerPick> decodePicks(String code, PairsKey key) {
+  final text = code.trim().toUpperCase().replaceAll(RegExp(r'\s+'), '');
+  final prefix = '$codePrefix-${key.round.toUpperCase()}-';
+  if (!text.startsWith('$codePrefix-')) {
+    throw const FormatException('not a result code of the pairs page');
+  }
+  if (!text.startsWith(prefix)) {
+    throw FormatException('this code is not for round ${key.round}');
+  }
+  final rest = text.substring(prefix.length).split('-');
+  if (rest.length != 2) {
+    throw const FormatException('the code is incomplete');
+  }
+  final [picks, check] = rest;
+  if (checkOf('${key.round}-$picks') != check) {
+    throw const FormatException('the code was changed or mistyped');
+  }
+  if (picks.length != key.pairs.length || !RegExp(r'^[LR]+$').hasMatch(picks)) {
+    throw FormatException(
+        'the code holds ${picks.length} picks, the page has ${key.pairs.length} pairs');
+  }
+  return [
+    for (final (i, p) in key.pairs.indexed)
+      picks[i] == 'L'
+          ? (pair: p.pair, picked: p.left, other: p.right)
+          : (pair: p.pair, picked: p.right, other: p.left),
+  ];
+}
+
+/// The share of [picks] in which [preferred] (pair id → the id the panel preferred) agrees
+/// with the owner; pairs the panel has no answer for are left out. Null without any.
+double? agreementOfPicks(List<OwnerPick> picks, Map<String, String> preferred) {
+  final judged = picks.where((p) => preferred.containsKey(p.pair)).toList();
+  if (judged.isEmpty) return null;
+  return judged.where((p) => preferred[p.pair] == p.picked).length /
+      judged.length;
+}
+
+const _escape = HtmlEscape(HtmlEscapeMode.element);
+
+String _storyHtml(String text) {
+  final lines = const LineSplitter().convert(text.trim());
+  final out = StringBuffer();
+  for (final (i, raw) in lines.indexed) {
+    final line = raw.trim();
+    if (i == 0) {
+      out.writeln('<h3>${_escape.convert(line)}</h3>');
+    } else if (line.isEmpty) {
+      out.writeln('<div class="gap"></div>');
+    } else if (line.startsWith('[') && line.endsWith(']')) {
+      out.writeln('<p class="stage">${_escape.convert(line)}</p>');
+    } else if (RegExp(r'^[^:]{1,40}: ').firstMatch(line) case final speaker?) {
+      final name = line.substring(0, speaker.end - 2);
+      out.writeln('<p><b>${_escape.convert(name)}:</b> '
+          '${_escape.convert(line.substring(speaker.end))}</p>');
+    } else {
+      out.writeln('<p>${_escape.convert(line)}</p>');
+    }
+  }
+  return out.toString();
+}
+
+/// The page for [pairs] (exactly [ownerPairs]) of [round] (letters, digits and dots, e.g.
+/// `r0`). The pair's `a` stands left on every other pair, so neither side is the newer writer
+/// more often. With [staged] a pair shows its stage business when both sides have one.
+PairsPage pairsPage(
+    {required String round,
+    required List<StoryPair> pairs,
+    bool staged = true}) {
+  if (!RegExp(r'^[A-Za-z0-9.]+$').hasMatch(round)) {
+    throw ArgumentError.value(round, 'round', 'letters, digits and dots only');
+  }
+  if (pairs.length != ownerPairs) {
+    throw ArgumentError(
+        'the page shows $ownerPairs pairs, not ${pairs.length}');
+  }
+  String shown(StoryPair pair, JudgedText text) =>
+      staged && pair.staged ? text.stageText! : text.text;
+  final key = <({String pair, String left, String right})>[];
+  final body = StringBuffer();
+  for (final (i, pair) in pairs.indexed) {
+    final left = i.isEven ? pair.a : pair.b;
+    final right = i.isEven ? pair.b : pair.a;
+    key.add((pair: pair.id, left: left.id, right: right.id));
+    body.writeln('<section class="pair" data-n="$i">'
+        '<h2><span data-t="pair"></span> ${i + 1} / $ownerPairs</h2>'
+        '<div class="sides">');
+    for (final (side, text) in [('L', left), ('R', right)]) {
+      body.writeln('<article class="side" lang="${text.language}">'
+          '${_storyHtml(shown(pair, text))}'
+          '<button type="button" class="pick" data-n="$i" data-side="$side" '
+          'aria-pressed="false"><span data-t="pick"></span></button>'
+          '</article>');
+    }
+    body.writeln('</div></section>');
+  }
+  final html = _template
+      .replaceAll('{{round}}', round)
+      .replaceAll('{{count}}', '$ownerPairs')
+      .replaceAll('{{prefix}}', codePrefix)
+      .replaceAll('{{pairs}}', body.toString());
+  return PairsPage(html, PairsKey(round, key));
+}
+
+const _template = '''
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Story pairs {{round}}</title>
+<style>
+:root { color-scheme: light dark; --line: #8884; --accent: #b4532a; }
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 1100px; padding: 16px; font: 17px/1.5 system-ui, sans-serif; }
+header { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+h1 { font-size: 1.4rem; margin: 0 0 4px; }
+h2 { font-size: 1rem; margin: 32px 0 8px; opacity: .7; }
+h3 { font-size: 1.1rem; margin: 0 0 8px; }
+p { margin: 0 0 6px; }
+.gap { height: 10px; }
+.stage { font-style: italic; opacity: .65; font-size: .9em; }
+.sides { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.side { border: 2px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; }
+.side.picked { border-color: var(--accent); }
+button { font: inherit; border-radius: 999px; border: 2px solid var(--accent); background: none; color: inherit; padding: 12px 18px; min-height: 52px; cursor: pointer; }
+.pick { margin-top: auto; }
+.side.picked .pick, button.on { background: var(--accent); color: #fff; }
+#lang button { min-height: 40px; padding: 4px 12px; }
+#done { position: sticky; bottom: 0; background: Canvas; border-top: 2px solid var(--line); padding: 12px 0; margin-top: 32px; }
+#code { font: 600 1.2rem ui-monospace, monospace; user-select: all; overflow-wrap: anywhere; }
+@media (max-width: 700px) { .sides { grid-template-columns: 1fr; } body { padding: 10px; } }
+</style>
+</head>
+<body>
+<header>
+<div><h1 data-t="title"></h1><p data-t="intro"></p></div>
+<div id="lang"><button type="button" data-lang="de">DE</button> <button type="button" data-lang="en">EN</button></div>
+</header>
+{{pairs}}
+<div id="done">
+<p id="left"></p>
+<p id="result" hidden><span data-t="code"></span> <span id="code"></span> <button type="button" id="copy"><span data-t="copy"></span></button></p>
+</div>
+<script>
+(function () {
+  var ROUND = '{{round}}', COUNT = {{count}}, PREFIX = '{{prefix}}';
+  var T = {
+    en: { title: 'Which story would you rather hear again?', intro: 'Twelve pairs. Read both, tap the one you would rather sit through again. You can change a pick. At the end, send back the code.', pair: 'Pair', pick: 'This one', code: 'Your code:', copy: 'Copy', copied: 'Copied', left: function (n) { return n === 0 ? 'All pairs picked.' : n + ' of ' + COUNT + ' pairs still open.'; } },
+    de: { title: 'Welche Geschichte würdest du lieber noch einmal hören?', intro: 'Zwölf Paare. Lies beide und tippe die an, die du lieber noch einmal hören würdest. Du kannst eine Wahl ändern. Am Ende schickst du den Code zurück.', pair: 'Paar', pick: 'Diese', code: 'Dein Code:', copy: 'Kopieren', copied: 'Kopiert', left: function (n) { return n === 0 ? 'Alle Paare gewählt.' : 'Noch ' + n + ' von ' + COUNT + ' Paaren offen.'; } }
+  };
+  var lang = (navigator.language || 'en').slice(0, 2) === 'de' ? 'de' : 'en';
+  var picks = [];
+  for (var i = 0; i < COUNT; i++) picks.push('');
+  var store = 'pairs-' + ROUND;
+  try {
+    var saved = JSON.parse(localStorage.getItem(store) || 'null');
+    if (saved && saved.length === COUNT) picks = saved;
+  } catch (e) {}
+  function check(body) {
+    var h = 7;
+    for (var i = 0; i < body.length; i++) h = (h * 31 + body.charCodeAt(i)) % 1296;
+    var s = h.toString(36).toUpperCase();
+    return s.length < 2 ? '0' + s : s;
+  }
+  function render() {
+    document.documentElement.lang = lang;
+    var texts = document.querySelectorAll('[data-t]');
+    for (var i = 0; i < texts.length; i++) texts[i].textContent = T[lang][texts[i].getAttribute('data-t')];
+    var langs = document.querySelectorAll('[data-lang]');
+    for (var j = 0; j < langs.length; j++) langs[j].className = langs[j].getAttribute('data-lang') === lang ? 'on' : '';
+    var buttons = document.querySelectorAll('.pick');
+    for (var k = 0; k < buttons.length; k++) {
+      var b = buttons[k], on = picks[+b.getAttribute('data-n')] === b.getAttribute('data-side');
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.parentNode.className = on ? 'side picked' : 'side';
+    }
+    var open = 0;
+    for (var m = 0; m < COUNT; m++) if (!picks[m]) open++;
+    document.getElementById('left').textContent = T[lang].left(open);
+    var result = document.getElementById('result');
+    result.hidden = open > 0;
+    if (open === 0) {
+      var body = ROUND + '-' + picks.join('');
+      document.getElementById('code').textContent = PREFIX + '-' + body + '-' + check(body);
+    }
+  }
+  document.addEventListener('click', function (event) {
+    var el = event.target.closest ? event.target.closest('button') : null;
+    if (!el) return;
+    if (el.hasAttribute('data-lang')) lang = el.getAttribute('data-lang');
+    if (el.className.indexOf('pick') >= 0 && el.hasAttribute('data-side')) {
+      picks[+el.getAttribute('data-n')] = el.getAttribute('data-side');
+      try { localStorage.setItem(store, JSON.stringify(picks)); } catch (e) {}
+    }
+    if (el.id === 'copy') {
+      var code = document.getElementById('code').textContent;
+      if (navigator.clipboard) navigator.clipboard.writeText(code).then(function () {
+        el.firstChild.textContent = T[lang].copied;
+      }, function () {});
+      return;
+    }
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>
+''';

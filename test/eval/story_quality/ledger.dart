@@ -275,3 +275,35 @@ final class RunBudget {
     );
   }
 }
+
+/// Starts a paid run of [plan] the way every plan of the batch does: its cap from
+/// `budget.json` ([budget]), what the batch has spent from the ledger ([file]), the reserves
+/// still held (all but the [released] ones). Refuses ([RunRefused]) a plan without a cap there.
+Future<RunBudget> startPlanRun({
+  required String plan,
+  required String round,
+  required Future<KeyInfo> Function() keyStatus,
+  double? estimateUsd,
+  Set<String> released = const {},
+  BatchBudget? budget,
+  String file = ledgerFile,
+  DateTime Function() now = DateTime.now,
+}) async {
+  final batch = budget ?? BatchBudget.load();
+  final cap = batch.rounds[plan];
+  if (cap == null) {
+    throw RunRefused('$plan has no cap in $budgetFile');
+  }
+  return RunBudget.start(
+    plan: plan,
+    round: round,
+    capUsd: cap,
+    keyStatus: keyStatus,
+    estimateUsd: estimateUsd,
+    batchCapUsd: batch.batchCapUsd,
+    spentSoFarUsd: ledgerSpent(file: file),
+    reserveHeldUsd: batch.reserveHeld(released: released),
+    keyCreditUsd: batch.keyCreditUsd,
+    now: now,
+  );
+}
