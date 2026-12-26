@@ -454,3 +454,14 @@ approval of its decisions.
   F-Droid guard descriptions. The worktree has no `.venv` and no validator copy: the validator ran from the main
   checkout's skill and `.venv` on this worktree's `docs`: conformant, 5 warnings (all pre-existing cross-links to
   root files). Boundaries 0 violations.
+- T7 gates (2026-12-26): `flutter pub get`, `dart format --set-exit-if-changed` (1,097 files, 0 changed), `flutter
+  analyze` (clean), `check_boundaries.py` (0 violations), `check_spdx.py` (0 missing), `check_licenses.sh` (allowlist
+  only), `check_website.py` and `check_store_texts.py` (0 problems), OKF validator (conformant, 5 pre-existing
+  warnings). Full `flutter test`: 4,635 passed, 29 skipped, 1 failed: the new view test below, which I added while the
+  run was going and which compiled against the library before its change; rerun after the change: `flutter test
+  test/features/ai_access test/architecture` 558 passed. No emulator or simulator run (no device was to be touched;
+  CI's `platform` runs `ai_settings_test`, `kritzel_ai_test`, `manual_adjustment_test` and the stage settings on
+  Android phone and tablet).
+- `/code-review` at medium effort on the branch: one finding (nit, security): `aiModelCatalogProvider` handed out the
+  raw `AiProvider` typed as the catalog, so a cast led back to `send`. Fixed: the catalog and `consentCheckProvider`
+  are forwarding views (`_ModelCatalogView`, `_ConsentCheckView`), with a test; noted on the module page.

@@ -15,7 +15,9 @@ import '../data/provider_settings.dart';
 import '../data/secure_key_store.dart';
 import '../domain/ai_connection.dart';
 import '../domain/ai_ports.dart';
-import '../domain/ai_provider_definition.dart' show openRouterOwnId;
+import '../domain/ai_model.dart';
+import '../domain/ai_provider_definition.dart'
+    show AiProviderDefinition, openRouterOwnId;
 import '../domain/consent.dart';
 import '../domain/cost_gate.dart';
 import '../domain/policy_gateway.dart';
@@ -66,9 +68,22 @@ final modelPreferencesProvider =
 
 /// The chosen provider's definition and models, read-only (review G4: no way to the raw
 /// [AiProvider], whose `send` skips the consent, the language check, the limits and the cost
-/// gate; tests override [aiProviderProvider]).
-final aiModelCatalogProvider =
-    Provider<AiModelCatalog>((ref) => ref.watch(aiProviderProvider));
+/// gate; tests override [aiProviderProvider]). A view that forwards only the catalog, so no cast
+/// leads back to `send`.
+final aiModelCatalogProvider = Provider<AiModelCatalog>(
+    (ref) => _ModelCatalogView(ref.watch(aiProviderProvider)));
+
+final class _ModelCatalogView implements AiModelCatalog {
+  const _ModelCatalogView(this._provider);
+
+  final AiProvider _provider;
+
+  @override
+  Future<AiProviderDefinition> definition() => _provider.definition();
+
+  @override
+  Future<List<AiModelInfo>> models() => _provider.models();
+}
 
 /// The parent's consent for the provider requests go to, by its id, with that provider's consent
 /// text version (a managed way has its own; tests override it).
@@ -82,9 +97,19 @@ final consentStoreProvider = Provider<ConsentStore>((ref) {
 });
 
 /// Whether the parent has given the current consent, for the other parts (review G4: the port,
-/// not the store; tests override [consentStoreProvider]).
-final consentCheckProvider =
-    Provider<ConsentCheck>((ref) => ref.watch(consentStoreProvider));
+/// not the store; tests override [consentStoreProvider]). A view that forwards only the check, so
+/// no cast leads back to giving or withdrawing the consent.
+final consentCheckProvider = Provider<ConsentCheck>(
+    (ref) => _ConsentCheckView(ref.watch(consentStoreProvider)));
+
+final class _ConsentCheckView implements ConsentCheck {
+  const _ConsentCheckView(this._store);
+
+  final ConsentCheck _store;
+
+  @override
+  Future<bool> hasCurrentConsent() => _store.hasCurrentConsent();
+}
 
 /// The way requests go now (the chosen provider's id), with the action that changes it: the AI
 /// settings' "How the app reaches the AI" (plan kritzel-ai-provider).

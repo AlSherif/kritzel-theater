@@ -354,7 +354,8 @@ completions, `GET /key`, `GET /models`, `POST /auth/keys`), `ProviderSettings` a
 (`currentAudienceProvider` among them), `reportAiOutput`, and `MailDrafts` in `gateway/data/`. The part's entry
 `gateway.dart` exports its presentation files with `show` lists and gives the other parts port-typed providers only
 (`modelPreferencesProvider`, `aiModelCatalogProvider`, `consentCheckProvider`, `aiSpentTodayProvider`, the notifiers'
-providers); the providers typed by a `data/` class (`modelSettingsProvider`, `consentStoreProvider`,
+providers; the catalog and the consent check are views that forward only their port's methods, so no cast leads
+back to `send` or to giving the consent); the providers typed by a `data/` class (`modelSettingsProvider`, `consentStoreProvider`,
 `costGateStoreProvider`, `audiencePrefsProvider`, `providerSettingsProvider`, …), the key store and the raw
 `aiProviderProvider` (whose `send` skips the consent, the language check, the limits and the cost gate) stay inside
 the part; the gateway's wiring and the tests reach them through `ai_providers.dart` itself (review G4; guard

@@ -31,6 +31,16 @@ void main() {
     expect(await settings.chosenFor(AiModelSlot.story), 'some/model');
   });
 
+  test(
+      'the model catalog and the consent check are views: no cast leads back '
+      'to the raw provider or the consent store (review G4)', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    expect(container.read(aiModelCatalogProvider), isNot(isA<AiProvider>()));
+    expect(container.read(consentCheckProvider),
+        isNot(same(container.read(consentStoreProvider))));
+  });
+
   test('the bundled defaults name a model for every slot', () async {
     final defaults =
         jsonDecode(File('assets/ai_access/models.json').readAsStringSync())
