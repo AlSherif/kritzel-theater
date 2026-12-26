@@ -386,3 +386,11 @@ the flat images; `LibraryLightLookup`'s copy goes), the flat-to-screen mapping i
 theater asks its own port as it does for light sources; no module or part edge, nothing stored, additive interface
 members with every implementer in the repository; `drawingRect` keeps its meaning for the plate lights. Plan 2
 (revision 4) reads the opening for its picture rectangle.
+
+## Execution notes (nonbinding)
+- Start 2026-12-26 on `feat/lighting-part` from `origin/main` b03f45c2 (two local notes commits of the previous plan
+  carried); working tree clean before the first edit. `stage` measured 9,605 lines at the start (the plan's 9,767 was
+  the baseline's; the quick wins moved some out), `theater_game.dart` 1,280.
+- P1 done: `FlatArea`, `containedInFlat` (the renderer's exact pixel rounding, so it matches the painted edges to the
+  pixel), `FlatImages.plateArea`; `LibraryLightLookup` uses it (decision: integer rounding instead of the old
+  continuous aspect, a difference under one pixel; its test passes unchanged). `flat_images_test` 20 passed.

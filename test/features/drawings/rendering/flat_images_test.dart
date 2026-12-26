@@ -169,6 +169,53 @@ void main() {
     });
   });
 
+  group('containedInFlat', () {
+    // The flat image's pixels of an area.
+    (double, double, double, double) px(FlatArea a) => (
+          a.left * flatWidthPx,
+          a.top * flatHeightPx,
+          a.right * flatWidthPx,
+          a.bottom * flatHeightPx,
+        );
+
+    test('a tall image is centred with paper left and right', () {
+      // 300 × 600 fits at 1.92: 576 × 1152, from x 736.
+      expect(px(containedInFlat(300, 600)), (736.0, 0.0, 1312.0, 1152.0));
+    });
+
+    test('a square image fills the height', () {
+      expect(px(containedInFlat(500, 500)), (448.0, 0.0, 1600.0, 1152.0));
+    });
+
+    test('a 16:9 image fills the flat', () {
+      expect(containedInFlat(1600, 900),
+          (left: 0.0, top: 0.0, right: 1.0, bottom: 1.0));
+    });
+
+    test('a very wide image is centred with paper above and below', () {
+      // 4000 × 500 fits at 0.512: 2048 × 256, from y 448.
+      expect(px(containedInFlat(4000, 500)), (0.0, 448.0, 2048.0, 704.0));
+    });
+
+    test('an image without a size fills the flat', () {
+      expect(containedInFlat(0, 10),
+          (left: 0.0, top: 0.0, right: 1.0, bottom: 1.0));
+    });
+
+    test('the renderer paints a tall plate where containedInFlat says', () {
+      final mat = cv.Mat.zeros(700, 250, cv.MatType.CV_8UC3);
+      mat.setTo(cv.Scalar(200, 30, 30, 0));
+      final image =
+          render(ImageFlatBase(cv.imencode('.png', mat).$2), const []);
+      bool blue(int x) => near(pixel(image, x, 576), (b: 200, g: 30, r: 30));
+      final first = List.generate(flatWidthPx, (x) => x).firstWhere(blue);
+      final last = List.generate(flatWidthPx, (x) => x).lastWhere(blue);
+      final (left, _, right, _) = px(containedInFlat(250, 700));
+      expect((first - left).abs(), lessThanOrEqualTo(1));
+      expect((last + 1 - right).abs(), lessThanOrEqualTo(1));
+    });
+  });
+
   group('FlatImages', () {
     late Directory temp;
     late DriftDrawingLibrary library;
@@ -272,6 +319,17 @@ void main() {
       await images.render(items: const []);
       expect((renderer.base! as FillFlatBase).fill,
           const SolidLayoutFill(paperArgbColour));
+    });
+
+    test('a plate\'s area is its box contained in the flat; none when gone',
+        () async {
+      final (drawing, _) = await drawingWithFigure();
+      final plate = await library.storePlate(drawing.id,
+          Uint8List.fromList([0xFF, 0xD8, 0xFF, 1]), const AllCutOutsRemoved());
+      final images = FlatImages(library, FakeRenderer());
+      // The plate's box is the whole 400 × 300 drawing.
+      expect(await images.plateArea(plate.id), containedInFlat(400, 300));
+      expect(await images.plateArea(const FigureId('gone')), isNull);
     });
 
     test('with OpenCV: a plate is contained and centred on paper', () async {
