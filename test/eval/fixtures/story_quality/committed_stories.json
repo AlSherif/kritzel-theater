@@ -1,0 +1,1765 @@
+{
+  "description": "The free signals and the staging screen on the committed stories (test/eval/story_quality/signals_test.dart). Numbers and ids only.",
+  "testStories": {
+    "signals": {
+      "stories": 17,
+      "valid": 17,
+      "medianSpokenWords": 116.0,
+      "minSpokenWords": 85,
+      "maxSpokenWords": 175,
+      "medianLines": 13.0,
+      "medianSpeakingRoles": 3.0,
+      "medianPlaySeconds": 61.9,
+      "narratorShare": 0.299,
+      "actionShare": 0.614,
+      "cheerEndings": 11,
+      "storiesWithAnnounceLines": 1,
+      "announceLines": 2,
+      "repeatedTokenRatio": 0.252,
+      "germanStoriesWithEnglish": 3
+    },
+    "staging": {
+      "stories": 17,
+      "scenes": 49,
+      "scenesWithWeatherOrTime": 1.0,
+      "lightChangesPerStory": 0.882,
+      "distinctEffectsPerStory": 1.176,
+      "withoutRepeatSmell": 0.941,
+      "linesWithAction": 0.614,
+      "withoutUnknownId": 1.0,
+      "propsAndPieces": "not yet",
+      "storiesWithWeather": 17,
+      "storiesWithTime": 9,
+      "storiesWithEffects": 13,
+      "storiesWithLightChanges": 11,
+      "medianEffectUses": 1.0,
+      "weathersPerStory": 1.471,
+      "timesPerStory": 0.824,
+      "weathers": {
+        "clear": 10,
+        "cloudy": 5,
+        "foggy": 1,
+        "stormy": 1,
+        "sunny": 8
+      },
+      "times": {
+        "moonlitNight": 4,
+        "night": 4,
+        "sunset": 6
+      },
+      "effects": {
+        "figure:rest": {
+          "stories": 3,
+          "uses": 5
+        },
+        "figure:shake": {
+          "stories": 1,
+          "uses": 1
+        },
+        "figure:tilt": {
+          "stories": 1,
+          "uses": 1
+        },
+        "magic:sparkle": {
+          "stories": 8,
+          "uses": 8
+        },
+        "transition:night-to-day": {
+          "stories": 1,
+          "uses": 1
+        },
+        "weather:clouds": {
+          "stories": 1,
+          "uses": 1
+        },
+        "weather:rain": {
+          "stories": 1,
+          "uses": 1
+        },
+        "weather:rainbow": {
+          "stories": 1,
+          "uses": 1
+        },
+        "weather:thunder": {
+          "stories": 2,
+          "uses": 2
+        },
+        "weather:wind": {
+          "stories": 1,
+          "uses": 1
+        }
+      }
+    },
+    "stories": [
+      {
+        "id": "test-muse-boats-race",
+        "language": "de",
+        "valid": true,
+        "playSeconds": 61.4,
+        "scenes": 2,
+        "lines": 9,
+        "spokenWords": 95,
+        "narratorLines": 3,
+        "speakingRoles": 2,
+        "linesWithAction": 6,
+        "cheerEnding": true,
+        "announceLines": 0,
+        "repeatedTokenRatio": 0.222,
+        "englishWords": [],
+        "rhymeShare": 0.0,
+        "beatShare": 0.125,
+        "staging": {
+          "id": "test-muse-boats-race",
+          "scenes": 2,
+          "scenesWithWeather": 2,
+          "scenesWithTime": 0,
+          "weathers": [
+            "sunny"
+          ],
+          "times": [],
+          "lookSteps": 0,
+          "lightSteps": 0,
+          "lightEffects": 0,
+          "effects": {
+            "magic:sparkle": 1
+          },
+          "inEveryScene": [],
+          "overHalf": null,
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      },
+      {
+        "id": "test-muse-dog-ball",
+        "language": "de",
+        "valid": true,
+        "playSeconds": 60.0,
+        "scenes": 3,
+        "lines": 10,
+        "spokenWords": 95,
+        "narratorLines": 5,
+        "speakingRoles": 1,
+        "linesWithAction": 8,
+        "cheerEnding": true,
+        "announceLines": 0,
+        "repeatedTokenRatio": 0.286,
+        "englishWords": [],
+        "rhymeShare": 0.0,
+        "beatShare": 0.444,
+        "staging": {
+          "id": "test-muse-dog-ball",
+          "scenes": 3,
+          "scenesWithWeather": 3,
+          "scenesWithTime": 0,
+          "weathers": [
+            "sunny"
+          ],
+          "times": [],
+          "lookSteps": 0,
+          "lightSteps": 0,
+          "lightEffects": 0,
+          "effects": {
+            "magic:sparkle": 1
+          },
+          "inEveryScene": [],
+          "overHalf": null,
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      },
+      {
+        "id": "test-muse-elephant-night",
+        "language": "de",
+        "valid": true,
+        "playSeconds": 50.7,
+        "scenes": 3,
+        "lines": 9,
+        "spokenWords": 86,
+        "narratorLines": 5,
+        "speakingRoles": 1,
+        "linesWithAction": 6,
+        "cheerEnding": false,
+        "announceLines": 0,
+        "repeatedTokenRatio": 0.286,
+        "englishWords": [],
+        "rhymeShare": 0.0,
+        "beatShare": 0.125,
+        "staging": {
+          "id": "test-muse-elephant-night",
+          "scenes": 3,
+          "scenesWithWeather": 3,
+          "scenesWithTime": 1,
+          "weathers": [
+            "clear",
+            "cloudy",
+            "sunny"
+          ],
+          "times": [
+            "moonlitNight"
+          ],
+          "lookSteps": 0,
+          "lightSteps": 0,
+          "lightEffects": 0,
+          "effects": {
+            "figure:rest": 2,
+            "weather:wind": 1
+          },
+          "inEveryScene": [],
+          "overHalf": "figure:rest",
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      },
+      {
+        "id": "test-muse-kitchen-blank-calm",
+        "language": "de",
+        "valid": true,
+        "playSeconds": 67.8,
+        "scenes": 3,
+        "lines": 12,
+        "spokenWords": 137,
+        "narratorLines": 3,
+        "speakingRoles": 3,
+        "linesWithAction": 2,
+        "cheerEnding": false,
+        "announceLines": 0,
+        "repeatedTokenRatio": 0.278,
+        "englishWords": [],
+        "rhymeShare": 0.0,
+        "beatShare": 0.273,
+        "staging": {
+          "id": "test-muse-kitchen-blank-calm",
+          "scenes": 3,
+          "scenesWithWeather": 3,
+          "scenesWithTime": 2,
+          "weathers": [
+            "clear"
+          ],
+          "times": [
+            "night",
+            "sunset"
+          ],
+          "lookSteps": 0,
+          "lightSteps": 1,
+          "lightEffects": 0,
+          "effects": {
+            "figure:rest": 2
+          },
+          "inEveryScene": [],
+          "overHalf": null,
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      },
+      {
+        "id": "test-muse-kitchen-blank-dreamy",
+        "language": "de",
+        "valid": true,
+        "playSeconds": 65.2,
+        "scenes": 3,
+        "lines": 13,
+        "spokenWords": 119,
+        "narratorLines": 4,
+        "speakingRoles": 3,
+        "linesWithAction": 10,
+        "cheerEnding": false,
+        "announceLines": 0,
+        "repeatedTokenRatio": 0.179,
+        "englishWords": [],
+        "rhymeShare": 0.0,
+        "beatShare": 0.167,
+        "staging": {
+          "id": "test-muse-kitchen-blank-dreamy",
+          "scenes": 3,
+          "scenesWithWeather": 3,
+          "scenesWithTime": 2,
+          "weathers": [
+            "clear"
+          ],
+          "times": [
+            "moonlitNight",
+            "sunset"
+          ],
+          "lookSteps": 0,
+          "lightSteps": 2,
+          "lightEffects": 0,
+          "effects": {
+            "magic:sparkle": 1
+          },
+          "inEveryScene": [],
+          "overHalf": null,
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      },
+      {
+        "id": "test-muse-kitchen-blank-exciting",
+        "language": "de",
+        "valid": true,
+        "playSeconds": 76.0,
+        "scenes": 3,
+        "lines": 15,
+        "spokenWords": 143,
+        "narratorLines": 4,
+        "speakingRoles": 3,
+        "linesWithAction": 13,
+        "cheerEnding": true,
+        "announceLines": 0,
+        "repeatedTokenRatio": 0.305,
+        "englishWords": [
+          "birthday"
+        ],
+        "rhymeShare": 0.0,
+        "beatShare": 0.357,
+        "staging": {
+          "id": "test-muse-kitchen-blank-exciting",
+          "scenes": 3,
+          "scenesWithWeather": 3,
+          "scenesWithTime": 0,
+          "weathers": [
+            "clear",
+            "stormy",
+            "sunny"
+          ],
+          "times": [],
+          "lookSteps": 0,
+          "lightSteps": 1,
+          "lightEffects": 0,
+          "effects": {
+            "figure:rest": 1,
+            "figure:tilt": 1,
+            "weather:thunder": 1
+          },
+          "inEveryScene": [],
+          "overHalf": null,
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      },
+      {
+        "id": "test-muse-kitchen-blank-funny",
+        "language": "de",
+        "valid": true,
+        "playSeconds": 57.6,
+        "scenes": 3,
+        "lines": 13,
+        "spokenWords": 106,
+        "narratorLines": 2,
+        "speakingRoles": 3,
+        "linesWithAction": 10,
+        "cheerEnding": true,
+        "announceLines": 0,
+        "repeatedTokenRatio": 0.323,
+        "englishWords": [],
+        "rhymeShare": 0.0,
+        "beatShare": 0.417,
+        "staging": {
+          "id": "test-muse-kitchen-blank-funny",
+          "scenes": 3,
+          "scenesWithWeather": 3,
+          "scenesWithTime": 2,
+          "weathers": [
+            "clear",
+            "sunny"
+          ],
+          "times": [
+            "night",
+            "sunset"
+          ],
+          "lookSteps": 0,
+          "lightSteps": 2,
+          "lightEffects": 0,
+          "effects": {
+            "magic:sparkle": 1
+          },
+          "inEveryScene": [],
+          "overHalf": null,
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      },
+      {
+        "id": "test-muse-kitchen-blank-sadHopeful",
+        "language": "de",
+        "valid": true,
+        "playSeconds": 90.5,
+        "scenes": 3,
+        "lines": 16,
+        "spokenWords": 175,
+        "narratorLines": 4,
+        "speakingRoles": 3,
+        "linesWithAction": 10,
+        "cheerEnding": false,
+        "announceLines": 0,
+        "repeatedTokenRatio": 0.25,
+        "englishWords": [],
+        "rhymeShare": 0.0,
+        "beatShare": 0.2,
+        "staging": {
+          "id": "test-muse-kitchen-blank-sadHopeful",
+          "scenes": 3,
+          "scenesWithWeather": 3,
+          "scenesWithTime": 2,
+          "weathers": [
+            "cloudy"
+          ],
+          "times": [
+            "sunset"
+          ],
+          "lookSteps": 0,
+          "lightSteps": 1,
+          "lightEffects": 0,
+          "effects": {
+            "magic:sparkle": 1
+          },
+          "inEveryScene": [],
+          "overHalf": null,
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      },
+      {
+        "id": "test-muse-kitchen-blank-serious",
+        "language": "de",
+        "valid": true,
+        "playSeconds": 64.8,
+        "scenes": 3,
+        "lines": 12,
+        "spokenWords": 135,
+        "narratorLines": 3,
+        "speakingRoles": 3,
+        "linesWithAction": 6,
+        "cheerEnding": true,
+        "announceLines": 0,
+        "repeatedTokenRatio": 0.194,
+        "englishWords": [],
+        "rhymeShare": 0.0,
+        "beatShare": 0.364,
+        "staging": {
+          "id": "test-muse-kitchen-blank-serious",
+          "scenes": 3,
+          "scenesWithWeather": 3,
+          "scenesWithTime": 1,
+          "weathers": [
+            "clear",
+            "cloudy"
+          ],
+          "times": [
+            "sunset"
+          ],
+          "lookSteps": 0,
+          "lightSteps": 1,
+          "lightEffects": 0,
+          "effects": {},
+          "inEveryScene": [],
+          "overHalf": null,
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      },
+      {
+        "id": "test-muse-kitchen-blank-spooky",
+        "language": "de",
+        "valid": true,
+        "playSeconds": 74.6,
+        "scenes": 3,
+        "lines": 14,
+        "spokenWords": 146,
+        "narratorLines": 3,
+        "speakingRoles": 3,
+        "linesWithAction": 10,
+        "cheerEnding": true,
+        "announceLines": 0,
+        "repeatedTokenRatio": 0.278,
+        "englishWords": [
+          "birthday"
+        ],
+        "rhymeShare": 0.143,
+        "beatShare": 0.0,
+        "staging": {
+          "id": "test-muse-kitchen-blank-spooky",
+          "scenes": 3,
+          "scenesWithWeather": 3,
+          "scenesWithTime": 2,
+          "weathers": [
+            "clear",
+            "foggy"
+          ],
+          "times": [
+            "moonlitNight",
+            "night"
+          ],
+          "lookSteps": 1,
+          "lightSteps": 2,
+          "lightEffects": 0,
+          "effects": {
+            "figure:shake": 1
+          },
+          "inEveryScene": [],
+          "overHalf": null,
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      },
+      {
+        "id": "test-muse-kitchen-blank-unbearablyBoring",
+        "language": "de",
+        "valid": true,
+        "playSeconds": 83.4,
+        "scenes": 3,
+        "lines": 16,
+        "spokenWords": 167,
+        "narratorLines": 7,
+        "speakingRoles": 3,
+        "linesWithAction": 6,
+        "cheerEnding": false,
+        "announceLines": 0,
+        "repeatedTokenRatio": 0.358,
+        "englishWords": [],
+        "rhymeShare": 0.125,
+        "beatShare": 0.067,
+        "staging": {
+          "id": "test-muse-kitchen-blank-unbearablyBoring",
+          "scenes": 3,
+          "scenesWithWeather": 3,
+          "scenesWithTime": 2,
+          "weathers": [
+            "cloudy"
+          ],
+          "times": [
+            "night",
+            "sunset"
+          ],
+          "lookSteps": 0,
+          "lightSteps": 1,
+          "lightEffects": 0,
+          "effects": {
+            "magic:sparkle": 1
+          },
+          "inEveryScene": [],
+          "overHalf": null,
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      },
+      {
+        "id": "test-muse-kitchen-cake",
+        "language": "de",
+        "valid": true,
+        "playSeconds": 59.2,
+        "scenes": 3,
+        "lines": 13,
+        "spokenWords": 116,
+        "narratorLines": 3,
+        "speakingRoles": 3,
+        "linesWithAction": 9,
+        "cheerEnding": true,
+        "announceLines": 0,
+        "repeatedTokenRatio": 0.258,
+        "englishWords": [
+          "birthday"
+        ],
+        "rhymeShare": 0.0,
+        "beatShare": 0.333,
+        "staging": {
+          "id": "test-muse-kitchen-cake",
+          "scenes": 3,
+          "scenesWithWeather": 3,
+          "scenesWithTime": 0,
+          "weathers": [
+            "clear"
+          ],
+          "times": [],
+          "lookSteps": 0,
+          "lightSteps": 1,
+          "lightEffects": 0,
+          "effects": {},
+          "inEveryScene": [],
+          "overHalf": null,
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      },
+      {
+        "id": "test-muse-knights-storm",
+        "language": "de",
+        "valid": true,
+        "playSeconds": 61.9,
+        "scenes": 3,
+        "lines": 13,
+        "spokenWords": 121,
+        "narratorLines": 3,
+        "speakingRoles": 4,
+        "linesWithAction": 7,
+        "cheerEnding": false,
+        "announceLines": 0,
+        "repeatedTokenRatio": 0.161,
+        "englishWords": [],
+        "rhymeShare": 0.0,
+        "beatShare": 0.5,
+        "staging": {
+          "id": "test-muse-knights-storm",
+          "scenes": 3,
+          "scenesWithWeather": 3,
+          "scenesWithTime": 0,
+          "weathers": [
+            "cloudy",
+            "sunny"
+          ],
+          "times": [],
+          "lookSteps": 0,
+          "lightSteps": 0,
+          "lightEffects": 1,
+          "effects": {
+            "transition:night-to-day": 1,
+            "weather:clouds": 1,
+            "weather:rain": 1,
+            "weather:rainbow": 1,
+            "weather:thunder": 1
+          },
+          "inEveryScene": [],
+          "overHalf": null,
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      },
+      {
+        "id": "test-muse-robots-star",
+        "language": "de",
+        "valid": true,
+        "playSeconds": 56.2,
+        "scenes": 3,
+        "lines": 8,
+        "spokenWords": 85,
+        "narratorLines": 3,
+        "speakingRoles": 2,
+        "linesWithAction": 5,
+        "cheerEnding": true,
+        "announceLines": 0,
+        "repeatedTokenRatio": 0.2,
+        "englishWords": [],
+        "rhymeShare": 0.0,
+        "beatShare": 0.286,
+        "staging": {
+          "id": "test-muse-robots-star",
+          "scenes": 3,
+          "scenesWithWeather": 3,
+          "scenesWithTime": 3,
+          "weathers": [
+            "clear"
+          ],
+          "times": [
+            "moonlitNight"
+          ],
+          "lookSteps": 0,
+          "lightSteps": 0,
+          "lightEffects": 0,
+          "effects": {
+            "magic:sparkle": 1
+          },
+          "inEveryScene": [],
+          "overHalf": null,
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      },
+      {
+        "id": "test-muse-street-ride",
+        "language": "de",
+        "valid": true,
+        "playSeconds": 63.1,
+        "scenes": 2,
+        "lines": 9,
+        "spokenWords": 100,
+        "narratorLines": 3,
+        "speakingRoles": 3,
+        "linesWithAction": 7,
+        "cheerEnding": true,
+        "announceLines": 0,
+        "repeatedTokenRatio": 0.231,
+        "englishWords": [],
+        "rhymeShare": 0.0,
+        "beatShare": 0.125,
+        "staging": {
+          "id": "test-muse-street-ride",
+          "scenes": 2,
+          "scenesWithWeather": 2,
+          "scenesWithTime": 0,
+          "weathers": [
+            "sunny"
+          ],
+          "times": [],
+          "lookSteps": 0,
+          "lightSteps": 0,
+          "lightEffects": 0,
+          "effects": {
+            "magic:sparkle": 1
+          },
+          "inEveryScene": [],
+          "overHalf": null,
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      },
+      {
+        "id": "test-muse-tanks-party",
+        "language": "de",
+        "valid": true,
+        "playSeconds": 43.4,
+        "scenes": 3,
+        "lines": 13,
+        "spokenWords": 86,
+        "narratorLines": 3,
+        "speakingRoles": 6,
+        "linesWithAction": 6,
+        "cheerEnding": true,
+        "announceLines": 0,
+        "repeatedTokenRatio": 0.111,
+        "englishWords": [],
+        "rhymeShare": 0.0,
+        "beatShare": 0.5,
+        "staging": {
+          "id": "test-muse-tanks-party",
+          "scenes": 3,
+          "scenesWithWeather": 3,
+          "scenesWithTime": 0,
+          "weathers": [
+            "clear"
+          ],
+          "times": [],
+          "lookSteps": 0,
+          "lightSteps": 1,
+          "lightEffects": 0,
+          "effects": {},
+          "inEveryScene": [],
+          "overHalf": null,
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      },
+      {
+        "id": "test-muse-way-invite",
+        "language": "de",
+        "valid": true,
+        "playSeconds": 61.9,
+        "scenes": 3,
+        "lines": 12,
+        "spokenWords": 90,
+        "narratorLines": 2,
+        "speakingRoles": 5,
+        "linesWithAction": 5,
+        "cheerEnding": true,
+        "announceLines": 2,
+        "repeatedTokenRatio": 0.357,
+        "englishWords": [],
+        "rhymeShare": 0.0,
+        "beatShare": 0.364,
+        "staging": {
+          "id": "test-muse-way-invite",
+          "scenes": 3,
+          "scenesWithWeather": 3,
+          "scenesWithTime": 0,
+          "weathers": [
+            "sunny"
+          ],
+          "times": [],
+          "lookSteps": 0,
+          "lightSteps": 0,
+          "lightEffects": 0,
+          "effects": {},
+          "inEveryScene": [],
+          "overHalf": null,
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      }
+    ]
+  },
+  "sampleStories": {
+    "signals": {
+      "stories": 22,
+      "valid": 22,
+      "medianSpokenWords": 105.5,
+      "minSpokenWords": 74,
+      "maxSpokenWords": 179,
+      "medianLines": 11.5,
+      "medianSpeakingRoles": 2.0,
+      "medianPlaySeconds": 65.3,
+      "narratorShare": 0.412,
+      "actionShare": 0.698,
+      "cheerEndings": 12,
+      "storiesWithAnnounceLines": 4,
+      "announceLines": 4,
+      "repeatedTokenRatio": 0.254,
+      "germanStoriesWithEnglish": 0
+    },
+    "staging": {
+      "stories": 22,
+      "scenes": 68,
+      "scenesWithWeatherOrTime": 1.0,
+      "lightChangesPerStory": 1.0,
+      "distinctEffectsPerStory": 1.545,
+      "withoutRepeatSmell": 0.773,
+      "linesWithAction": 0.698,
+      "withoutUnknownId": 1.0,
+      "propsAndPieces": "not yet",
+      "storiesWithWeather": 22,
+      "storiesWithTime": 14,
+      "storiesWithEffects": 18,
+      "storiesWithLightChanges": 9,
+      "medianEffectUses": 2.0,
+      "weathersPerStory": 1.273,
+      "timesPerStory": 0.909,
+      "weathers": {
+        "clear": 10,
+        "cloudy": 6,
+        "foggy": 2,
+        "rainy": 2,
+        "snowy": 1,
+        "sunny": 7
+      },
+      "times": {
+        "moonlitNight": 7,
+        "night": 3,
+        "sunrise": 2,
+        "sunset": 8
+      },
+      "effects": {
+        "figure:fall-over": {
+          "stories": 2,
+          "uses": 2
+        },
+        "figure:rest": {
+          "stories": 5,
+          "uses": 5
+        },
+        "figure:shake": {
+          "stories": 3,
+          "uses": 3
+        },
+        "figure:wobble": {
+          "stories": 1,
+          "uses": 1
+        },
+        "magic:sparkle": {
+          "stories": 8,
+          "uses": 16
+        },
+        "transition:day-to-night": {
+          "stories": 2,
+          "uses": 2
+        },
+        "transition:night-to-day": {
+          "stories": 2,
+          "uses": 2
+        },
+        "weather:clouds": {
+          "stories": 3,
+          "uses": 3
+        },
+        "weather:rainbow": {
+          "stories": 3,
+          "uses": 3
+        },
+        "weather:snow": {
+          "stories": 1,
+          "uses": 2
+        },
+        "weather:wind": {
+          "stories": 4,
+          "uses": 7
+        }
+      }
+    },
+    "stories": [
+      {
+        "id": "sample-story-boats-de",
+        "language": "de",
+        "valid": true,
+        "playSeconds": 56.6,
+        "scenes": 3,
+        "lines": 9,
+        "spokenWords": 74,
+        "narratorLines": 3,
+        "speakingRoles": 3,
+        "linesWithAction": 8,
+        "cheerEnding": false,
+        "announceLines": 0,
+        "repeatedTokenRatio": 0.159,
+        "englishWords": [],
+        "rhymeShare": 0.0,
+        "beatShare": 0.0,
+        "staging": {
+          "id": "sample-story-boats-de",
+          "scenes": 3,
+          "scenesWithWeather": 3,
+          "scenesWithTime": 1,
+          "weathers": [
+            "sunny"
+          ],
+          "times": [
+            "sunset"
+          ],
+          "lookSteps": 0,
+          "lightSteps": 0,
+          "lightEffects": 0,
+          "effects": {
+            "weather:rainbow": 1,
+            "weather:wind": 1
+          },
+          "inEveryScene": [],
+          "overHalf": null,
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      },
+      {
+        "id": "sample-story-boats-en",
+        "language": "en",
+        "valid": true,
+        "playSeconds": 79.3,
+        "scenes": 4,
+        "lines": 11,
+        "spokenWords": 106,
+        "narratorLines": 3,
+        "speakingRoles": 2,
+        "linesWithAction": 8,
+        "cheerEnding": false,
+        "announceLines": 0,
+        "repeatedTokenRatio": 0.429,
+        "englishWords": [],
+        "rhymeShare": 0.182,
+        "beatShare": 0.4,
+        "staging": {
+          "id": "sample-story-boats-en",
+          "scenes": 4,
+          "scenesWithWeather": 4,
+          "scenesWithTime": 0,
+          "weathers": [
+            "sunny"
+          ],
+          "times": [],
+          "lookSteps": 0,
+          "lightSteps": 0,
+          "lightEffects": 0,
+          "effects": {
+            "weather:wind": 1
+          },
+          "inEveryScene": [],
+          "overHalf": null,
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      },
+      {
+        "id": "sample-story-dog-de",
+        "language": "de",
+        "valid": true,
+        "playSeconds": 55.8,
+        "scenes": 4,
+        "lines": 13,
+        "spokenWords": 91,
+        "narratorLines": 9,
+        "speakingRoles": 1,
+        "linesWithAction": 7,
+        "cheerEnding": false,
+        "announceLines": 0,
+        "repeatedTokenRatio": 0.333,
+        "englishWords": [],
+        "rhymeShare": 0.692,
+        "beatShare": 0.833,
+        "staging": {
+          "id": "sample-story-dog-de",
+          "scenes": 4,
+          "scenesWithWeather": 4,
+          "scenesWithTime": 2,
+          "weathers": [
+            "clear",
+            "snowy"
+          ],
+          "times": [
+            "moonlitNight",
+            "sunset"
+          ],
+          "lookSteps": 0,
+          "lightSteps": 2,
+          "lightEffects": 0,
+          "effects": {
+            "figure:rest": 1,
+            "weather:clouds": 1
+          },
+          "inEveryScene": [],
+          "overHalf": null,
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      },
+      {
+        "id": "sample-story-dog-en",
+        "language": "en",
+        "valid": true,
+        "playSeconds": 58.5,
+        "scenes": 3,
+        "lines": 14,
+        "spokenWords": 101,
+        "narratorLines": 7,
+        "speakingRoles": 1,
+        "linesWithAction": 10,
+        "cheerEnding": false,
+        "announceLines": 1,
+        "repeatedTokenRatio": 0.188,
+        "englishWords": [],
+        "rhymeShare": 0.857,
+        "beatShare": 1.0,
+        "staging": {
+          "id": "sample-story-dog-en",
+          "scenes": 3,
+          "scenesWithWeather": 3,
+          "scenesWithTime": 1,
+          "weathers": [
+            "clear",
+            "cloudy"
+          ],
+          "times": [
+            "night"
+          ],
+          "lookSteps": 0,
+          "lightSteps": 1,
+          "lightEffects": 0,
+          "effects": {
+            "figure:fall-over": 1,
+            "figure:rest": 1,
+            "weather:clouds": 1,
+            "weather:snow": 2
+          },
+          "inEveryScene": [],
+          "overHalf": null,
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      },
+      {
+        "id": "sample-story-elephant-de",
+        "language": "de",
+        "valid": true,
+        "playSeconds": 73.1,
+        "scenes": 3,
+        "lines": 11,
+        "spokenWords": 124,
+        "narratorLines": 4,
+        "speakingRoles": 1,
+        "linesWithAction": 10,
+        "cheerEnding": true,
+        "announceLines": 0,
+        "repeatedTokenRatio": 0.194,
+        "englishWords": [],
+        "rhymeShare": 0.0,
+        "beatShare": 0.5,
+        "staging": {
+          "id": "sample-story-elephant-de",
+          "scenes": 3,
+          "scenesWithWeather": 3,
+          "scenesWithTime": 3,
+          "weathers": [
+            "foggy"
+          ],
+          "times": [
+            "moonlitNight"
+          ],
+          "lookSteps": 0,
+          "lightSteps": 0,
+          "lightEffects": 0,
+          "effects": {
+            "magic:sparkle": 1,
+            "weather:wind": 2
+          },
+          "inEveryScene": [],
+          "overHalf": "weather:wind",
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      },
+      {
+        "id": "sample-story-elephant-en",
+        "language": "en",
+        "valid": true,
+        "playSeconds": 64.0,
+        "scenes": 3,
+        "lines": 9,
+        "spokenWords": 93,
+        "narratorLines": 4,
+        "speakingRoles": 1,
+        "linesWithAction": 8,
+        "cheerEnding": true,
+        "announceLines": 1,
+        "repeatedTokenRatio": 0.123,
+        "englishWords": [],
+        "rhymeShare": 0.0,
+        "beatShare": 0.5,
+        "staging": {
+          "id": "sample-story-elephant-en",
+          "scenes": 3,
+          "scenesWithWeather": 3,
+          "scenesWithTime": 3,
+          "weathers": [
+            "foggy"
+          ],
+          "times": [
+            "moonlitNight"
+          ],
+          "lookSteps": 0,
+          "lightSteps": 0,
+          "lightEffects": 0,
+          "effects": {
+            "weather:wind": 3
+          },
+          "inEveryScene": [
+            "weather:wind"
+          ],
+          "overHalf": "weather:wind",
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      },
+      {
+        "id": "sample-story-kitchen-de",
+        "language": "de",
+        "valid": true,
+        "playSeconds": 65.7,
+        "scenes": 3,
+        "lines": 15,
+        "spokenWords": 143,
+        "narratorLines": 3,
+        "speakingRoles": 2,
+        "linesWithAction": 5,
+        "cheerEnding": false,
+        "announceLines": 0,
+        "repeatedTokenRatio": 0.179,
+        "englishWords": [],
+        "rhymeShare": 0.267,
+        "beatShare": 0.429,
+        "staging": {
+          "id": "sample-story-kitchen-de",
+          "scenes": 3,
+          "scenesWithWeather": 3,
+          "scenesWithTime": 1,
+          "weathers": [
+            "cloudy",
+            "rainy"
+          ],
+          "times": [
+            "moonlitNight"
+          ],
+          "lookSteps": 0,
+          "lightSteps": 1,
+          "lightEffects": 0,
+          "effects": {},
+          "inEveryScene": [],
+          "overHalf": null,
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      },
+      {
+        "id": "sample-story-kitchen-en",
+        "language": "en",
+        "valid": true,
+        "playSeconds": 64.8,
+        "scenes": 3,
+        "lines": 14,
+        "spokenWords": 140,
+        "narratorLines": 3,
+        "speakingRoles": 3,
+        "linesWithAction": 6,
+        "cheerEnding": true,
+        "announceLines": 0,
+        "repeatedTokenRatio": 0.224,
+        "englishWords": [],
+        "rhymeShare": 0.0,
+        "beatShare": 0.538,
+        "staging": {
+          "id": "sample-story-kitchen-en",
+          "scenes": 3,
+          "scenesWithWeather": 3,
+          "scenesWithTime": 2,
+          "weathers": [
+            "cloudy",
+            "rainy"
+          ],
+          "times": [
+            "moonlitNight",
+            "sunset"
+          ],
+          "lookSteps": 0,
+          "lightSteps": 4,
+          "lightEffects": 0,
+          "effects": {},
+          "inEveryScene": [],
+          "overHalf": null,
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      },
+      {
+        "id": "sample-story-knights-de",
+        "language": "de",
+        "valid": true,
+        "playSeconds": 87.3,
+        "scenes": 4,
+        "lines": 16,
+        "spokenWords": 156,
+        "narratorLines": 6,
+        "speakingRoles": 4,
+        "linesWithAction": 10,
+        "cheerEnding": true,
+        "announceLines": 0,
+        "repeatedTokenRatio": 0.301,
+        "englishWords": [],
+        "rhymeShare": 0.0,
+        "beatShare": 0.067,
+        "staging": {
+          "id": "sample-story-knights-de",
+          "scenes": 4,
+          "scenesWithWeather": 4,
+          "scenesWithTime": 3,
+          "weathers": [
+            "clear"
+          ],
+          "times": [
+            "moonlitNight",
+            "sunrise",
+            "sunset"
+          ],
+          "lookSteps": 1,
+          "lightSteps": 4,
+          "lightEffects": 0,
+          "effects": {
+            "magic:sparkle": 2
+          },
+          "inEveryScene": [],
+          "overHalf": null,
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      },
+      {
+        "id": "sample-story-knights-en",
+        "language": "en",
+        "valid": true,
+        "playSeconds": 90.4,
+        "scenes": 4,
+        "lines": 18,
+        "spokenWords": 179,
+        "narratorLines": 6,
+        "speakingRoles": 4,
+        "linesWithAction": 12,
+        "cheerEnding": true,
+        "announceLines": 1,
+        "repeatedTokenRatio": 0.291,
+        "englishWords": [],
+        "rhymeShare": 0.0,
+        "beatShare": 0.412,
+        "staging": {
+          "id": "sample-story-knights-en",
+          "scenes": 4,
+          "scenesWithWeather": 4,
+          "scenesWithTime": 3,
+          "weathers": [
+            "clear"
+          ],
+          "times": [
+            "moonlitNight",
+            "sunrise",
+            "sunset"
+          ],
+          "lookSteps": 1,
+          "lightSteps": 2,
+          "lightEffects": 0,
+          "effects": {
+            "magic:sparkle": 1
+          },
+          "inEveryScene": [],
+          "overHalf": null,
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      },
+      {
+        "id": "sample-story-our-lines-de",
+        "language": "de",
+        "valid": true,
+        "playSeconds": 75.7,
+        "scenes": 3,
+        "lines": 11,
+        "spokenWords": 129,
+        "narratorLines": 5,
+        "speakingRoles": 2,
+        "linesWithAction": 6,
+        "cheerEnding": false,
+        "announceLines": 0,
+        "repeatedTokenRatio": 0.319,
+        "englishWords": [],
+        "rhymeShare": 0.0,
+        "beatShare": 0.0,
+        "staging": {
+          "id": "sample-story-our-lines-de",
+          "scenes": 3,
+          "scenesWithWeather": 3,
+          "scenesWithTime": 1,
+          "weathers": [
+            "cloudy"
+          ],
+          "times": [
+            "sunset"
+          ],
+          "lookSteps": 0,
+          "lightSteps": 0,
+          "lightEffects": 0,
+          "effects": {
+            "figure:rest": 1,
+            "figure:shake": 1,
+            "magic:sparkle": 1
+          },
+          "inEveryScene": [],
+          "overHalf": null,
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      },
+      {
+        "id": "sample-story-our-lines-en",
+        "language": "en",
+        "valid": true,
+        "playSeconds": 54.8,
+        "scenes": 3,
+        "lines": 11,
+        "spokenWords": 105,
+        "narratorLines": 8,
+        "speakingRoles": 2,
+        "linesWithAction": 7,
+        "cheerEnding": false,
+        "announceLines": 1,
+        "repeatedTokenRatio": 0.364,
+        "englishWords": [],
+        "rhymeShare": 0.0,
+        "beatShare": 0.2,
+        "staging": {
+          "id": "sample-story-our-lines-en",
+          "scenes": 3,
+          "scenesWithWeather": 3,
+          "scenesWithTime": 1,
+          "weathers": [
+            "cloudy"
+          ],
+          "times": [
+            "sunset"
+          ],
+          "lookSteps": 0,
+          "lightSteps": 0,
+          "lightEffects": 0,
+          "effects": {
+            "weather:rainbow": 1
+          },
+          "inEveryScene": [],
+          "overHalf": null,
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      },
+      {
+        "id": "sample-story-robots-de",
+        "language": "de",
+        "valid": true,
+        "playSeconds": 74.6,
+        "scenes": 2,
+        "lines": 15,
+        "spokenWords": 130,
+        "narratorLines": 6,
+        "speakingRoles": 2,
+        "linesWithAction": 12,
+        "cheerEnding": false,
+        "announceLines": 0,
+        "repeatedTokenRatio": 0.4,
+        "englishWords": [],
+        "rhymeShare": 0.0,
+        "beatShare": 0.0,
+        "staging": {
+          "id": "sample-story-robots-de",
+          "scenes": 2,
+          "scenesWithWeather": 2,
+          "scenesWithTime": 0,
+          "weathers": [
+            "sunny"
+          ],
+          "times": [],
+          "lookSteps": 0,
+          "lightSteps": 0,
+          "lightEffects": 0,
+          "effects": {
+            "figure:fall-over": 1,
+            "figure:rest": 1,
+            "magic:sparkle": 4
+          },
+          "inEveryScene": [],
+          "overHalf": "magic:sparkle",
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      },
+      {
+        "id": "sample-story-robots-en",
+        "language": "en",
+        "valid": true,
+        "playSeconds": 53.3,
+        "scenes": 3,
+        "lines": 11,
+        "spokenWords": 81,
+        "narratorLines": 2,
+        "speakingRoles": 2,
+        "linesWithAction": 10,
+        "cheerEnding": true,
+        "announceLines": 0,
+        "repeatedTokenRatio": 0.208,
+        "englishWords": [],
+        "rhymeShare": 0.0,
+        "beatShare": 0.5,
+        "staging": {
+          "id": "sample-story-robots-en",
+          "scenes": 3,
+          "scenesWithWeather": 3,
+          "scenesWithTime": 0,
+          "weathers": [
+            "sunny"
+          ],
+          "times": [],
+          "lookSteps": 0,
+          "lightSteps": 1,
+          "lightEffects": 0,
+          "effects": {
+            "magic:sparkle": 2
+          },
+          "inEveryScene": [],
+          "overHalf": null,
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      },
+      {
+        "id": "sample-story-spell-de",
+        "language": "de",
+        "valid": true,
+        "playSeconds": 54.4,
+        "scenes": 3,
+        "lines": 9,
+        "spokenWords": 76,
+        "narratorLines": 2,
+        "speakingRoles": 2,
+        "linesWithAction": 8,
+        "cheerEnding": true,
+        "announceLines": 0,
+        "repeatedTokenRatio": 0.277,
+        "englishWords": [],
+        "rhymeShare": 0.0,
+        "beatShare": 0.125,
+        "staging": {
+          "id": "sample-story-spell-de",
+          "scenes": 3,
+          "scenesWithWeather": 3,
+          "scenesWithTime": 0,
+          "weathers": [
+            "sunny"
+          ],
+          "times": [],
+          "lookSteps": 0,
+          "lightSteps": 0,
+          "lightEffects": 0,
+          "effects": {
+            "magic:sparkle": 2,
+            "weather:rainbow": 1
+          },
+          "inEveryScene": [],
+          "overHalf": "magic:sparkle",
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      },
+      {
+        "id": "sample-story-spell-en",
+        "language": "en",
+        "valid": true,
+        "playSeconds": 68.1,
+        "scenes": 3,
+        "lines": 14,
+        "spokenWords": 116,
+        "narratorLines": 2,
+        "speakingRoles": 3,
+        "linesWithAction": 10,
+        "cheerEnding": true,
+        "announceLines": 0,
+        "repeatedTokenRatio": 0.18,
+        "englishWords": [],
+        "rhymeShare": 0.0,
+        "beatShare": 0.308,
+        "staging": {
+          "id": "sample-story-spell-en",
+          "scenes": 3,
+          "scenesWithWeather": 3,
+          "scenesWithTime": 0,
+          "weathers": [
+            "sunny"
+          ],
+          "times": [],
+          "lookSteps": 0,
+          "lightSteps": 0,
+          "lightEffects": 0,
+          "effects": {
+            "magic:sparkle": 3
+          },
+          "inEveryScene": [
+            "magic:sparkle"
+          ],
+          "overHalf": "magic:sparkle",
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      },
+      {
+        "id": "sample-story-street-de",
+        "language": "de",
+        "valid": true,
+        "playSeconds": 63.1,
+        "scenes": 3,
+        "lines": 12,
+        "spokenWords": 80,
+        "narratorLines": 5,
+        "speakingRoles": 3,
+        "linesWithAction": 10,
+        "cheerEnding": true,
+        "announceLines": 0,
+        "repeatedTokenRatio": 0.25,
+        "englishWords": [],
+        "rhymeShare": 0.167,
+        "beatShare": 0.727,
+        "staging": {
+          "id": "sample-story-street-de",
+          "scenes": 3,
+          "scenesWithWeather": 3,
+          "scenesWithTime": 0,
+          "weathers": [
+            "clear"
+          ],
+          "times": [],
+          "lookSteps": 0,
+          "lightSteps": 0,
+          "lightEffects": 0,
+          "effects": {
+            "figure:shake": 1,
+            "figure:wobble": 1
+          },
+          "inEveryScene": [],
+          "overHalf": null,
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      },
+      {
+        "id": "sample-story-street-en",
+        "language": "en",
+        "valid": true,
+        "playSeconds": 68.7,
+        "scenes": 3,
+        "lines": 13,
+        "spokenWords": 104,
+        "narratorLines": 5,
+        "speakingRoles": 3,
+        "linesWithAction": 9,
+        "cheerEnding": true,
+        "announceLines": 0,
+        "repeatedTokenRatio": 0.352,
+        "englishWords": [],
+        "rhymeShare": 0.0,
+        "beatShare": 0.333,
+        "staging": {
+          "id": "sample-story-street-en",
+          "scenes": 3,
+          "scenesWithWeather": 3,
+          "scenesWithTime": 0,
+          "weathers": [
+            "clear",
+            "sunny"
+          ],
+          "times": [],
+          "lookSteps": 0,
+          "lightSteps": 0,
+          "lightEffects": 0,
+          "effects": {},
+          "inEveryScene": [],
+          "overHalf": null,
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      },
+      {
+        "id": "sample-story-tanks-de",
+        "language": "de",
+        "valid": true,
+        "playSeconds": 53.8,
+        "scenes": 3,
+        "lines": 10,
+        "spokenWords": 83,
+        "narratorLines": 2,
+        "speakingRoles": 4,
+        "linesWithAction": 8,
+        "cheerEnding": true,
+        "announceLines": 0,
+        "repeatedTokenRatio": 0.152,
+        "englishWords": [],
+        "rhymeShare": 0.0,
+        "beatShare": 0.556,
+        "staging": {
+          "id": "sample-story-tanks-de",
+          "scenes": 3,
+          "scenesWithWeather": 3,
+          "scenesWithTime": 2,
+          "weathers": [
+            "clear"
+          ],
+          "times": [
+            "night"
+          ],
+          "lookSteps": 0,
+          "lightSteps": 1,
+          "lightEffects": 2,
+          "effects": {
+            "figure:shake": 1,
+            "transition:day-to-night": 1,
+            "transition:night-to-day": 1
+          },
+          "inEveryScene": [],
+          "overHalf": null,
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      },
+      {
+        "id": "sample-story-tanks-en",
+        "language": "en",
+        "valid": true,
+        "playSeconds": 76.4,
+        "scenes": 3,
+        "lines": 11,
+        "spokenWords": 129,
+        "narratorLines": 11,
+        "speakingRoles": 0,
+        "linesWithAction": 10,
+        "cheerEnding": true,
+        "announceLines": 0,
+        "repeatedTokenRatio": 0.289,
+        "englishWords": [],
+        "rhymeShare": 0.0,
+        "beatShare": 0.2,
+        "staging": {
+          "id": "sample-story-tanks-en",
+          "scenes": 3,
+          "scenesWithWeather": 3,
+          "scenesWithTime": 2,
+          "weathers": [
+            "clear"
+          ],
+          "times": [
+            "night"
+          ],
+          "lookSteps": 0,
+          "lightSteps": 0,
+          "lightEffects": 2,
+          "effects": {
+            "transition:day-to-night": 1,
+            "transition:night-to-day": 1
+          },
+          "inEveryScene": [],
+          "overHalf": null,
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      },
+      {
+        "id": "sample-story-voyage-de",
+        "language": "de",
+        "valid": true,
+        "playSeconds": 60.8,
+        "scenes": 2,
+        "lines": 10,
+        "spokenWords": 83,
+        "narratorLines": 7,
+        "speakingRoles": 3,
+        "linesWithAction": 4,
+        "cheerEnding": false,
+        "announceLines": 0,
+        "repeatedTokenRatio": 0.114,
+        "englishWords": [],
+        "rhymeShare": 0.4,
+        "beatShare": 0.667,
+        "staging": {
+          "id": "sample-story-voyage-de",
+          "scenes": 2,
+          "scenesWithWeather": 2,
+          "scenesWithTime": 0,
+          "weathers": [
+            "clear"
+          ],
+          "times": [],
+          "lookSteps": 0,
+          "lightSteps": 0,
+          "lightEffects": 0,
+          "effects": {},
+          "inEveryScene": [],
+          "overHalf": null,
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      },
+      {
+        "id": "sample-story-voyage-en",
+        "language": "en",
+        "valid": true,
+        "playSeconds": 87.4,
+        "scenes": 3,
+        "lines": 16,
+        "spokenWords": 151,
+        "narratorLines": 8,
+        "speakingRoles": 3,
+        "linesWithAction": 8,
+        "cheerEnding": false,
+        "announceLines": 0,
+        "repeatedTokenRatio": 0.272,
+        "englishWords": [],
+        "rhymeShare": 0.625,
+        "beatShare": 0.467,
+        "staging": {
+          "id": "sample-story-voyage-en",
+          "scenes": 3,
+          "scenesWithWeather": 3,
+          "scenesWithTime": 1,
+          "weathers": [
+            "clear",
+            "cloudy"
+          ],
+          "times": [
+            "sunset"
+          ],
+          "lookSteps": 0,
+          "lightSteps": 0,
+          "lightEffects": 0,
+          "effects": {
+            "figure:rest": 1,
+            "weather:clouds": 1
+          },
+          "inEveryScene": [],
+          "overHalf": null,
+          "unknownIds": [],
+          "unreadWords": []
+        }
+      }
+    ]
+  }
+}

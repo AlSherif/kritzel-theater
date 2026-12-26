@@ -1,0 +1,770 @@
+{
+  "description": "The public-domain reference texts of the story-quality harness (plan quality-harness, T3, Decisions 5, 6 and 8): each verbatim text in public_domain/<id>.txt with its author and year of death (and its translator's, for a translation), the year of first publication, the edition the transcription follows, where it was taken from, how it was treated (whole; excerpt: one passage; trimmed: passages with cuts marked \"[…]\"), the tones and genres it stands for, the names swapped for neutral ones when a judge reads it (applied when the text is loaded; the file stays verbatim), its word count and SHA-256. Rule: the author (and translator) died in 1955 or earlier (EU and UK: 70 years after death) and the text was first published before 1931 (US). Taken on 2026-12-26; verify_sources.py compares every text with its source again. title is what a judge reads as the title, work the work it comes from.",
+  "sources": [
+    {
+      "id": "ringelnatz-die-ameisen",
+      "language": "de",
+      "work": "Die Ameisen",
+      "title": "Die Ameisen",
+      "author": "Joachim Ringelnatz",
+      "authorDied": 1934,
+      "translator": null,
+      "translatorDied": null,
+      "firstPublished": 1912,
+      "edition": "103 Gedichte, Ernst Rowohlt, Berlin 1933, S. 32 (first in Die Schnupftabaksdose, 1912)",
+      "takenFrom": "Wikisource",
+      "url": "https://de.wikisource.org/wiki/Die_Ameisen",
+      "fetch": {
+        "kind": "wikisource",
+        "lang": "de",
+        "page": "Die Ameisen"
+      },
+      "treatment": "whole",
+      "note": "",
+      "types": [
+        "funny",
+        "rhyme"
+      ],
+      "neutralNames": [],
+      "neutralTitle": null,
+      "words": 33,
+      "sha256": "64cf0da6428de94cc2678868ab4a54ab1f2636fa459527f848fff19f432352d5"
+    },
+    {
+      "id": "grimm-der-suesse-brei",
+      "language": "de",
+      "work": "Der süße Brei (KHM 103)",
+      "title": "Der süße Brei",
+      "author": "Jacob Grimm, Wilhelm Grimm",
+      "authorDied": 1863,
+      "translator": null,
+      "translatorDied": null,
+      "firstPublished": 1815,
+      "edition": "Kinder- und Haus-Märchen, Band 2, Große Ausgabe, 7. Auflage (Ausgabe letzter Hand), Dieterich, Göttingen 1857, S. 90",
+      "takenFrom": "Wikisource",
+      "url": "https://de.wikisource.org/wiki/Der_süße_Brei_(1857)",
+      "fetch": {
+        "kind": "wikisource",
+        "lang": "de",
+        "page": "Der süße Brei (1857)"
+      },
+      "treatment": "whole",
+      "note": "Jacob Grimm died 1863, Wilhelm Grimm 1859.",
+      "types": [
+        "fairyTale",
+        "funny"
+      ],
+      "neutralNames": [],
+      "neutralTitle": null,
+      "words": 222,
+      "sha256": "b654371531df4f3e0a735d6eabbef10f174d9c45338fc628cda05a495feee4d5"
+    },
+    {
+      "id": "grimm-die-sterntaler",
+      "language": "de",
+      "work": "Die Sternthaler (KHM 153)",
+      "title": "Die Sternthaler",
+      "author": "Jacob Grimm, Wilhelm Grimm",
+      "authorDied": 1863,
+      "translator": null,
+      "translatorDied": null,
+      "firstPublished": 1819,
+      "edition": "Kinder- und Haus-Märchen, Band 2, Große Ausgabe, 7. Auflage (Ausgabe letzter Hand), Dieterich, Göttingen 1857, S. 285",
+      "takenFrom": "Wikisource",
+      "url": "https://de.wikisource.org/wiki/Die_Sternthaler_(1857)",
+      "fetch": {
+        "kind": "wikisource",
+        "lang": "de",
+        "page": "Die Sternthaler (1857)"
+      },
+      "treatment": "whole",
+      "note": "Jacob Grimm died 1863, Wilhelm Grimm 1859.",
+      "types": [
+        "fairyTale",
+        "sadHopeful"
+      ],
+      "neutralNames": [],
+      "neutralTitle": null,
+      "words": 298,
+      "sha256": "a5e6b90e826ff18f17fed191a2e9820f58cfbf5b291073f7d6c42bc772247d9c"
+    },
+    {
+      "id": "grimm-der-goldene-schluessel",
+      "language": "de",
+      "work": "Der goldene Schlüssel (KHM 200)",
+      "title": "Der goldene Schlüssel",
+      "author": "Jacob Grimm, Wilhelm Grimm",
+      "authorDied": 1863,
+      "translator": null,
+      "translatorDied": null,
+      "firstPublished": 1815,
+      "edition": "Kinder- und Haus-Märchen, Band 2, Große Ausgabe, 7. Auflage (Ausgabe letzter Hand), Dieterich, Göttingen 1857, S. 462",
+      "takenFrom": "Wikisource",
+      "url": "https://de.wikisource.org/wiki/Der_goldene_Schlüssel_(1857)",
+      "fetch": {
+        "kind": "wikisource",
+        "lang": "de",
+        "page": "Der goldene Schlüssel (1857)"
+      },
+      "treatment": "whole",
+      "note": "Jacob Grimm died 1863, Wilhelm Grimm 1859.",
+      "types": [
+        "fairyTale",
+        "dreamy"
+      ],
+      "neutralNames": [],
+      "neutralTitle": null,
+      "words": 163,
+      "sha256": "8f2aa1cc663ea99eff5dddada6664b3258e7886fdc77a1ff195eda16c8848dd6"
+    },
+    {
+      "id": "hebel-seltsamer-spazierritt",
+      "language": "de",
+      "work": "Seltsamer Spazierritt",
+      "title": "Seltsamer Spazierritt",
+      "author": "Johann Peter Hebel",
+      "authorDied": 1826,
+      "translator": null,
+      "translatorDied": null,
+      "firstPublished": 1808,
+      "edition": "Schatzkästlein des rheinischen Hausfreundes, 1. Auflage, Cotta, Tübingen 1811, S. 116",
+      "takenFrom": "Wikisource",
+      "url": "https://de.wikisource.org/wiki/Seltsamer_Spazierritt",
+      "fetch": {
+        "kind": "wikisource",
+        "lang": "de",
+        "page": "Seltsamer Spazierritt"
+      },
+      "treatment": "whole",
+      "note": "",
+      "types": [
+        "funny",
+        "fable"
+      ],
+      "neutralNames": [],
+      "neutralTitle": null,
+      "words": 212,
+      "sha256": "a50a3d961db8733034312986c022a37f2285cc407a869126124ff47662b1aeb7"
+    },
+    {
+      "id": "fontane-herr-von-ribbeck",
+      "language": "de",
+      "work": "Herr von Ribbeck auf Ribbeck im Havelland",
+      "title": "Herr von Ribbeck auf Ribbeck im Havelland",
+      "author": "Theodor Fontane",
+      "authorDied": 1898,
+      "translator": null,
+      "translatorDied": null,
+      "firstPublished": 1889,
+      "edition": "Gedichte, 10. Auflage, J. G. Cotta’sche Buchhandlung Nachfolger, Stuttgart und Berlin 1905, S. 318–319",
+      "takenFrom": "Wikisource",
+      "url": "https://de.wikisource.org/wiki/Herr_von_Ribbeck_auf_Ribbeck_im_Havelland_(Fontane)",
+      "fetch": {
+        "kind": "wikisource",
+        "lang": "de",
+        "page": "Herr von Ribbeck auf Ribbeck im Havelland (Fontane)"
+      },
+      "treatment": "whole",
+      "note": "",
+      "types": [
+        "ballad",
+        "serious"
+      ],
+      "neutralNames": [],
+      "neutralTitle": null,
+      "words": 289,
+      "sha256": "00442317b3a0d58cbed970bbd506dd8a0daa5e36a605d395819600cf3f05e7a0"
+    },
+    {
+      "id": "morgenstern-die-drei-spatzen",
+      "language": "de",
+      "work": "Die drei Spatzen",
+      "title": "Die drei Spatzen",
+      "author": "Christian Morgenstern",
+      "authorDied": 1914,
+      "translator": null,
+      "translatorDied": null,
+      "firstPublished": 1921,
+      "edition": "Klein Irmchen, 1. Auflage, Bruno Cassirer, Berlin 1921, S. 19",
+      "takenFrom": "Wikisource",
+      "url": "https://de.wikisource.org/wiki/Die_drei_Spatzen",
+      "fetch": {
+        "kind": "wikisource",
+        "lang": "de",
+        "page": "Die drei Spatzen"
+      },
+      "treatment": "whole",
+      "note": "Published after the author's death, in 1921.",
+      "types": [
+        "rhyme",
+        "calm"
+      ],
+      "neutralNames": [],
+      "neutralTitle": null,
+      "words": 68,
+      "sha256": "345bcb026ad12dc523414a245e2bfe49b57ed02c2daf7ba95389b35e463dc12e"
+    },
+    {
+      "id": "goethe-der-zauberlehrling",
+      "language": "de",
+      "work": "Der Zauberlehrling",
+      "title": "Der Zauberlehrling",
+      "author": "Johann Wolfgang von Goethe",
+      "authorDied": 1832,
+      "translator": null,
+      "translatorDied": null,
+      "firstPublished": 1798,
+      "edition": "Goethe’s Werke. Vollständige Ausgabe letzter Hand, Erster Band, J. G. Cotta’sche Buchhandlung, Stuttgart und Tübingen 1827, S. 217–220",
+      "takenFrom": "Wikisource",
+      "url": "https://de.wikisource.org/wiki/Der_Zauberlehrling_(1827)",
+      "fetch": {
+        "kind": "wikisource",
+        "lang": "de",
+        "page": "Der Zauberlehrling (1827)"
+      },
+      "treatment": "excerpt",
+      "note": "The first six of fourteen stanzas.",
+      "types": [
+        "ballad",
+        "exciting"
+      ],
+      "neutralNames": [],
+      "neutralTitle": null,
+      "words": 164,
+      "sha256": "69a8ba4d1aac06832d77b73a2011c715b6d6fa98ad5f1311a77398e3cd56c571"
+    },
+    {
+      "id": "hoffmann-suppen-kaspar",
+      "language": "de",
+      "work": "Die Geschichte vom Suppen-Kaspar (Der Struwwelpeter)",
+      "title": "Die Geschichte vom Suppen-Kaspar",
+      "author": "Heinrich Hoffmann",
+      "authorDied": 1894,
+      "translator": null,
+      "translatorDied": null,
+      "firstPublished": 1847,
+      "edition": "Der Struwwelpeter, 400. Auflage, Literarische Anstalt Rütten & Loening, Frankfurt am Main 1917",
+      "takenFrom": "Wikisource",
+      "url": "https://de.wikisource.org/wiki/Der_Struwwelpeter/Die_Geschichte_vom_Suppen-Kaspar",
+      "fetch": {
+        "kind": "wikisource",
+        "lang": "de",
+        "page": "Der Struwwelpeter/Die Geschichte vom Suppen-Kaspar"
+      },
+      "treatment": "whole",
+      "note": "The Suppen-Kaspar came into the book with its second edition.",
+      "types": [
+        "rhyme",
+        "sarcastic"
+      ],
+      "neutralNames": [],
+      "neutralTitle": null,
+      "words": 150,
+      "sha256": "b5edd2922a04771527fd3f701d72d05ca463ae544ad9aabe9c8404ef91ffc85b"
+    },
+    {
+      "id": "busch-fink-und-frosch",
+      "language": "de",
+      "work": "Fink und Frosch (Zu guter Letzt)",
+      "title": "Fink und Frosch",
+      "author": "Wilhelm Busch",
+      "authorDied": 1908,
+      "translator": null,
+      "translatorDied": null,
+      "firstPublished": 1904,
+      "edition": "Zu guter Letzt (1904), in: Historisch-kritische Gesamtausgabe in vier Bänden, hg. von Friedrich Bohne, Band 4, Vollmer, Wiesbaden und Berlin 1960, S. 279",
+      "takenFrom": "Wikisource",
+      "url": "https://de.wikisource.org/wiki/Fink_und_Frosch",
+      "fetch": {
+        "kind": "wikisource",
+        "lang": "de",
+        "page": "Fink und Frosch"
+      },
+      "treatment": "whole",
+      "note": "The transcription follows a 1960 scholarly edition of the 1904 text; the text is Busch's.",
+      "types": [
+        "fable",
+        "funny"
+      ],
+      "neutralNames": [],
+      "neutralTitle": null,
+      "words": 167,
+      "sha256": "3688afb919e024a1b75b8a027cafe72fa0e022115666b419c8e979917dab68fc"
+    },
+    {
+      "id": "busch-max-und-moritz-erster-streich",
+      "language": "de",
+      "work": "Max und Moritz, Erster Streich",
+      "title": "Erster Streich",
+      "author": "Wilhelm Busch",
+      "authorDied": 1908,
+      "translator": null,
+      "translatorDied": null,
+      "firstPublished": 1865,
+      "edition": "Max und Moritz (1865), in: Historisch-kritische Gesamtausgabe in vier Bänden, hg. von Friedrich Bohne, Band 1, Vollmer, Wiesbaden und Berlin 1960, S. 341 ff.",
+      "takenFrom": "Wikisource",
+      "url": "https://de.wikisource.org/wiki/Max_und_Moritz/Erster_Streich",
+      "fetch": {
+        "kind": "wikisource",
+        "lang": "de",
+        "page": "Max und Moritz/Erster Streich"
+      },
+      "treatment": "trimmed",
+      "note": "From the widow's hens to the tangle, then the closing couplet; the hens' end is cut.",
+      "types": [
+        "slapstick",
+        "rhyme",
+        "sarcastic"
+      ],
+      "neutralNames": [
+        {
+          "from": "Max und Moritz",
+          "to": "Fritz und Anton"
+        }
+      ],
+      "neutralTitle": null,
+      "words": 153,
+      "sha256": "3cf6d49aefe23334654a8f6e06761146041145f1b43d3ca915d30e8a58233eea"
+    },
+    {
+      "id": "storm-der-kleine-haewelmann",
+      "language": "de",
+      "work": "Der kleine Häwelmann",
+      "title": "Der kleine Häwelmann",
+      "author": "Theodor Storm",
+      "authorDied": 1888,
+      "translator": null,
+      "translatorDied": null,
+      "firstPublished": 1849,
+      "edition": "Sommergeschichten und Lieder, Duncker, Berlin 1851, S. 24–30",
+      "takenFrom": "Wikisource",
+      "url": "https://de.wikisource.org/wiki/Der_kleine_Häwelmann",
+      "fetch": {
+        "kind": "wikisource",
+        "lang": "de",
+        "page": "Der kleine Häwelmann"
+      },
+      "treatment": "trimmed",
+      "note": "The opening and the first ride; the journey through the town and the sky is cut.",
+      "types": [
+        "calm",
+        "dreamy"
+      ],
+      "neutralNames": [],
+      "neutralTitle": null,
+      "words": 309,
+      "sha256": "0276aafb041fc205ada6150b8b6575818ee24597f524b2df39e6fbf12c523e67"
+    },
+    {
+      "id": "aesop-the-hare-and-the-tortoise",
+      "language": "en",
+      "work": "The Hare and the Tortoise",
+      "title": "The Hare and the Tortoise",
+      "author": "Aesop",
+      "authorDied": -560,
+      "translator": "George Fyler Townsend",
+      "translatorDied": 1900,
+      "firstPublished": 1867,
+      "edition": "Three Hundred Æsop’s Fables, literally translated from the Greek by George Fyler Townsend, George Routledge and Sons, London 1867",
+      "takenFrom": "Project Gutenberg",
+      "url": "https://www.gutenberg.org/ebooks/21",
+      "fetch": {
+        "kind": "gutenberg",
+        "ebook": 21
+      },
+      "treatment": "whole",
+      "note": "The author's year of death is traditional (about 564 BC).",
+      "types": [
+        "fable"
+      ],
+      "neutralNames": [],
+      "neutralTitle": null,
+      "words": 134,
+      "sha256": "7851b5b4598269ae758d2f40f6fc4a9dece6c063901ea15ce0b22f589c2a66de"
+    },
+    {
+      "id": "aesop-the-shepherds-boy-and-the-wolf",
+      "language": "en",
+      "work": "The Shepherd’s Boy and the Wolf",
+      "title": "The Shepherd’s Boy and the Wolf",
+      "author": "Aesop",
+      "authorDied": -560,
+      "translator": "George Fyler Townsend",
+      "translatorDied": 1900,
+      "firstPublished": 1867,
+      "edition": "Three Hundred Æsop’s Fables, literally translated from the Greek by George Fyler Townsend, George Routledge and Sons, London 1867",
+      "takenFrom": "Project Gutenberg",
+      "url": "https://www.gutenberg.org/ebooks/21",
+      "fetch": {
+        "kind": "gutenberg",
+        "ebook": 21
+      },
+      "treatment": "whole",
+      "note": "The author's year of death is traditional (about 564 BC).",
+      "types": [
+        "fable",
+        "serious"
+      ],
+      "neutralNames": [],
+      "neutralTitle": null,
+      "words": 110,
+      "sha256": "20f3aa2757d1fc07ca481110936540ca9e10ac0c50d1d9c0f4567a19686be8e1"
+    },
+    {
+      "id": "lear-the-owl-and-the-pussy-cat",
+      "language": "en",
+      "work": "The Owl and the Pussy-cat",
+      "title": "The Owl and the Pussy-cat",
+      "author": "Edward Lear",
+      "authorDied": 1888,
+      "translator": null,
+      "translatorDied": null,
+      "firstPublished": 1871,
+      "edition": "Nonsense Songs, Stories, Botany, and Alphabets (1871), in: Nonsense Books, Little, Brown, and Company, Boston 1888",
+      "takenFrom": "Project Gutenberg",
+      "url": "https://www.gutenberg.org/ebooks/13650",
+      "fetch": {
+        "kind": "gutenberg",
+        "ebook": 13650
+      },
+      "treatment": "whole",
+      "note": "",
+      "types": [
+        "rhyme",
+        "dreamy",
+        "musical"
+      ],
+      "neutralNames": [],
+      "neutralTitle": null,
+      "words": 221,
+      "sha256": "ba1a7c49c820af3d9a7c0f9e9d363d5a569ffd7a9ab63a24255cdc0051544076"
+    },
+    {
+      "id": "belloc-matilda",
+      "language": "en",
+      "work": "Matilda, Who told Lies, and was Burned to Death",
+      "title": "Matilda",
+      "author": "Hilaire Belloc",
+      "authorDied": 1953,
+      "translator": null,
+      "translatorDied": null,
+      "firstPublished": 1907,
+      "edition": "Cautionary Tales for Children, Eveleigh Nash, London 1907",
+      "takenFrom": "Project Gutenberg",
+      "url": "https://www.gutenberg.org/ebooks/27424",
+      "fetch": {
+        "kind": "gutenberg",
+        "ebook": 27424
+      },
+      "treatment": "trimmed",
+      "note": "The first eight lines and the second half; the fire brigade's first visit is cut. Public domain in the EU and the UK since 2024.",
+      "types": [
+        "sarcastic",
+        "rhyme"
+      ],
+      "neutralNames": [],
+      "neutralTitle": null,
+      "words": 164,
+      "sha256": "bd102faee691ab596082e6d629284bb18284347fc7dc28fea4165fb6658cc1dd"
+    },
+    {
+      "id": "carroll-father-william",
+      "language": "en",
+      "work": "You Are Old, Father William (Alice’s Adventures in Wonderland, chapter 5)",
+      "title": "You Are Old, Father William",
+      "author": "Lewis Carroll",
+      "authorDied": 1898,
+      "translator": null,
+      "translatorDied": null,
+      "firstPublished": 1865,
+      "edition": "Alice’s Adventures in Wonderland, Macmillan, London 1865, chapter 5",
+      "takenFrom": "Project Gutenberg",
+      "url": "https://www.gutenberg.org/ebooks/11",
+      "fetch": {
+        "kind": "gutenberg",
+        "ebook": 11
+      },
+      "treatment": "whole",
+      "note": "",
+      "types": [
+        "funny",
+        "rhyme"
+      ],
+      "neutralNames": [],
+      "neutralTitle": null,
+      "words": 273,
+      "sha256": "d03f4c3818e25202db4eabeea199b4491058d228772ae56322f6a934c1a3daf1"
+    },
+    {
+      "id": "carroll-the-driest-thing",
+      "language": "en",
+      "work": "Alice’s Adventures in Wonderland, chapter 3",
+      "title": "The Driest Thing I Know",
+      "author": "Lewis Carroll",
+      "authorDied": 1898,
+      "translator": null,
+      "translatorDied": null,
+      "firstPublished": 1865,
+      "edition": "Alice’s Adventures in Wonderland, Macmillan, London 1865, chapter 3",
+      "takenFrom": "Project Gutenberg",
+      "url": "https://www.gutenberg.org/ebooks/11",
+      "fetch": {
+        "kind": "gutenberg",
+        "ebook": 11
+      },
+      "treatment": "excerpt",
+      "note": "The Mouse's lecture; the title is ours, from its first line.",
+      "types": [
+        "unbearablyBoring",
+        "funny"
+      ],
+      "neutralNames": [
+        {
+          "from": "Alice",
+          "to": "Ellen"
+        }
+      ],
+      "neutralTitle": null,
+      "words": 246,
+      "sha256": "1260950915afc6a9977859f623a198268c1139d3e799a26573cc99d46959a10c"
+    },
+    {
+      "id": "twain-advice-to-little-girls",
+      "language": "en",
+      "work": "Advice to Little Girls",
+      "title": "Advice to Little Girls",
+      "author": "Mark Twain",
+      "authorDied": 1910,
+      "translator": null,
+      "translatorDied": null,
+      "firstPublished": 1865,
+      "edition": "The $30,000 Bequest and Other Stories, Harper & Brothers, New York 1906 (first printed 1865)",
+      "takenFrom": "Project Gutenberg",
+      "url": "https://www.gutenberg.org/ebooks/142",
+      "fetch": {
+        "kind": "gutenberg",
+        "ebook": 142
+      },
+      "treatment": "trimmed",
+      "note": "The first three paragraphs and the last; the three between are cut.",
+      "types": [
+        "sarcastic"
+      ],
+      "neutralNames": [],
+      "neutralTitle": null,
+      "words": 192,
+      "sha256": "7183c1a128fb9af823e53391b2c06779c925d0de726b8a12a3bd8d0f5d6d4a70"
+    },
+    {
+      "id": "saki-the-story-teller",
+      "language": "en",
+      "work": "The Story-Teller",
+      "title": "The Story-Teller",
+      "author": "Saki (H. H. Munro)",
+      "authorDied": 1916,
+      "translator": null,
+      "translatorDied": null,
+      "firstPublished": 1914,
+      "edition": "Beasts and Super-Beasts, John Lane, The Bodley Head, London 1914",
+      "takenFrom": "Project Gutenberg",
+      "url": "https://www.gutenberg.org/ebooks/269",
+      "fetch": {
+        "kind": "gutenberg",
+        "ebook": 269
+      },
+      "treatment": "trimmed",
+      "note": "The bachelor's tale in a cut: the medals, then the wolf; the park and the children's questions are cut.",
+      "types": [
+        "sarcastic",
+        "fairyTale"
+      ],
+      "neutralNames": [
+        {
+          "from": "Bertha",
+          "to": "Clara"
+        }
+      ],
+      "neutralTitle": null,
+      "words": 385,
+      "sha256": "4e5842cdb65e9001b453f93e3f4fc67d77ff9f7e61c0b36758ef11a64825cfed"
+    },
+    {
+      "id": "doyle-silver-blaze",
+      "language": "en",
+      "work": "Silver Blaze (The Memoirs of Sherlock Holmes)",
+      "title": "The Dog in the Night-Time",
+      "author": "Arthur Conan Doyle",
+      "authorDied": 1930,
+      "translator": null,
+      "translatorDied": null,
+      "firstPublished": 1892,
+      "edition": "The Memoirs of Sherlock Holmes, George Newnes, London 1894 (The Strand Magazine, December 1892)",
+      "takenFrom": "Project Gutenberg",
+      "url": "https://www.gutenberg.org/ebooks/834",
+      "fetch": {
+        "kind": "gutenberg",
+        "ebook": 834
+      },
+      "treatment": "excerpt",
+      "note": "A short passage; the title is ours.",
+      "types": [
+        "detective"
+      ],
+      "neutralNames": [
+        {
+          "from": "Sherlock Holmes",
+          "to": "Mr. Hale"
+        },
+        {
+          "from": "Holmes",
+          "to": "Hale"
+        },
+        {
+          "from": "Watson",
+          "to": "Weston"
+        },
+        {
+          "from": "Colonel Ross",
+          "to": "the Colonel"
+        },
+        {
+          "from": "Gregory",
+          "to": "Inspector"
+        }
+      ],
+      "neutralTitle": null,
+      "words": 166,
+      "sha256": "b9a6366e9f9ba5dc6bfe82bd2d8f2552effd427ebd6b93e55fd0fbccdd7cfb4d"
+    },
+    {
+      "id": "doyle-the-red-headed-league",
+      "language": "en",
+      "work": "The Red-Headed League (The Adventures of Sherlock Holmes)",
+      "title": "Nothing in It After All",
+      "author": "Arthur Conan Doyle",
+      "authorDied": 1930,
+      "translator": null,
+      "translatorDied": null,
+      "firstPublished": 1891,
+      "edition": "The Adventures of Sherlock Holmes, George Newnes, London 1892 (The Strand Magazine, August 1891)",
+      "takenFrom": "Project Gutenberg",
+      "url": "https://www.gutenberg.org/ebooks/1661",
+      "fetch": {
+        "kind": "gutenberg",
+        "ebook": 1661
+      },
+      "treatment": "excerpt",
+      "note": "A short passage; the title is ours, from its last line.",
+      "types": [
+        "detective",
+        "funny"
+      ],
+      "neutralNames": [
+        {
+          "from": "Sherlock Holmes’",
+          "to": "Mr. Hale’s"
+        },
+        {
+          "from": "Mr. Holmes",
+          "to": "Mr. Hale"
+        },
+        {
+          "from": "Holmes",
+          "to": "Hale"
+        },
+        {
+          "from": "Mr. Jabez Wilson",
+          "to": "Mr. Jacob Miller"
+        }
+      ],
+      "neutralTitle": null,
+      "words": 332,
+      "sha256": "9f70de36e74254a91b38ad9d63af82b66e43954166472068fa4c84e10d7719bd"
+    },
+    {
+      "id": "kipling-the-elephants-child",
+      "language": "en",
+      "work": "The Elephant’s Child (Just So Stories)",
+      "title": "The Elephant’s Child",
+      "author": "Rudyard Kipling",
+      "authorDied": 1936,
+      "translator": null,
+      "translatorDied": null,
+      "firstPublished": 1900,
+      "edition": "Just So Stories for Little Children, Macmillan, London 1902",
+      "takenFrom": "Project Gutenberg",
+      "url": "https://www.gutenberg.org/ebooks/2781",
+      "fetch": {
+        "kind": "gutenberg",
+        "ebook": 2781
+      },
+      "treatment": "excerpt",
+      "note": "The first two paragraphs.",
+      "types": [
+        "funny",
+        "fairyTale"
+      ],
+      "neutralNames": [],
+      "neutralTitle": null,
+      "words": 290,
+      "sha256": "f36007385032cc2e4213b9af9dcb12ab6a6e9c6da45a42b5b09e0bf489804839"
+    },
+    {
+      "id": "wilde-the-selfish-giant",
+      "language": "en",
+      "work": "The Selfish Giant",
+      "title": "The Selfish Giant",
+      "author": "Oscar Wilde",
+      "authorDied": 1900,
+      "translator": null,
+      "translatorDied": null,
+      "firstPublished": 1888,
+      "edition": "The Happy Prince and Other Tales, David Nutt, London 1888",
+      "takenFrom": "Project Gutenberg",
+      "url": "https://www.gutenberg.org/ebooks/902",
+      "fetch": {
+        "kind": "gutenberg",
+        "ebook": 902
+      },
+      "treatment": "excerpt",
+      "note": "The opening, to the children outside the wall.",
+      "types": [
+        "fairyTale",
+        "sadHopeful"
+      ],
+      "neutralNames": [],
+      "neutralTitle": null,
+      "words": 292,
+      "sha256": "9cbf6a9358ad2caa502cbd9857f39577d6cd6860b0ec260e9055c58fd1bb7b77"
+    },
+    {
+      "id": "stevenson-the-land-of-nod",
+      "language": "en",
+      "work": "The Land of Nod",
+      "title": "The Land of Nod",
+      "author": "Robert Louis Stevenson",
+      "authorDied": 1894,
+      "translator": null,
+      "translatorDied": null,
+      "firstPublished": 1885,
+      "edition": "A Child’s Garden of Verses, Longmans, Green, and Co., London 1885",
+      "takenFrom": "Project Gutenberg",
+      "url": "https://www.gutenberg.org/ebooks/25609",
+      "fetch": {
+        "kind": "gutenberg",
+        "ebook": 25609
+      },
+      "treatment": "whole",
+      "note": "",
+      "types": [
+        "calm",
+        "dreamy",
+        "rhyme"
+      ],
+      "neutralNames": [],
+      "neutralTitle": null,
+      "words": 106,
+      "sha256": "637e368606804d93bdeebf2929494652b0db0ec7e3c39c79a646979a5a47003d"
+    }
+  ]
+}
