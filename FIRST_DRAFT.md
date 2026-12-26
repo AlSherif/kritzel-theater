@@ -2049,6 +2049,97 @@ What follows from it:
   story asks for it (Q7).
 - **Figure balancing** (Q6): its own task, when a stage set is made and through a "Balance" button in the editor.
 
+### Lights & stage: the batch (planned 2026-12-25): **PLANNED, approved by the owner 2026-12-26**
+The owner's feedback on the lights round is recorded under "Lights round (owner, 2026-12-25)" (written by the single
+plan lights-quick-wins); this batch builds its items 4 to 9 and the feedback's additions. What it settles as product
+behaviour, each from that feedback:
+- a change of time moves the light's direction and the shadows (the sun rises on the left, stands overhead at noon,
+  sets on the right); a drawn sun that is a figure travels with it (decided 2026-12-26: yes);
+- weather, light and sparks are rendered, not crayon; the stage draws no clouds, suns, moons or stars of its own;
+  drawn clouds darken in a storm and drift; forked lightning for strong storms, never for young children;
+- stars: drawn ones are used; asked-for ones are tiny point lights;
+- "pitch black" exists as a time of day a story must name (its look changed on 2026-12-26, see "Lights & stage:
+  pitch black and the approval");
+- figures are balanced when a stage set is made and on a button, never during a show;
+- zoom for tall pictures is its own later task (`TASKS.md`).
+
+Plans: `docs/plans/m5-lights-stage-*` (8); decisions: ADR-0036 and ADR-0037 (proposed); the weather research and the
+mock-up: `docs/evaluations/weather-renderers.md`. Decided 2026-12-26: review finding G2 (how `theater/stage` is
+cut) is option (a), the part `lighting`; the live check's budget is up to 0.30 USD.
+
+### Lights & stage: the owner's follow-up (2026-12-26): **PLANNED, in the batch's revision 2**
+The owner, on the batch "Lights & stage" (verbatim):
+- On the sun: "'Your rule stays: mild shadows when a sun is visible or the weather is sunny, real shadows from real and directed light' -> this only makes sense if we replace the previous sun with a directed light or similar which casts shadows, as in 'the Lights, colours, frame and figure scale proposals' according to Times of day and also 'clear' 'moonlit light' etc. default should probably be a clear day (noon). Just trying to make sure we are on the same page and going with the proposals and not regressing our nice sun effects."
+- On a rainbow: "Also: if possible add a rainbow effect based on lighting, multicolored shimmering arcs like a real rainbow? no figures/sprites unless prop or figure by the families, in that case it is used and emanates."
+- From the manual review on the tablet: "the performance was fine for most things. in some cases there were two suns added for some scenes - but i hope we have none now."
+
+What follows from it (plans 2, 4, 5, 6 and 8 of the batch at revision 2):
+- **The key light is the sun.** The rig's key replaces the corner sun the stage used to add: its warm edge glow
+  comes from the sun's side and it casts the shadows, mild (short, under the feet) under a clear sky at noon, real
+  for a low or strong key. The weathers and times shape it.
+- **The default is a clear day at noon.** A scene that names no time and no weather plays `noon` × `clear`; a story
+  that names a time or a weather keeps it. (The first plan had made `day` an afternoon lit from the right.)
+- **One sun.** The stage never adds a sun; a sunlight effect turns the key and draws none; a test walks the sample
+  and test packs so that no scene shows two. Between the quick wins and the rig the stage has no visible sun glow
+  unless a sun is drawn, and keeps its shadows.
+- **A rainbow made of light.** A bow opposite the key light, red outside, with a fainter reversed second bow, the
+  darker band between them and a slow shimmer, drawn without a sprite and without the crayon look; it plays when a
+  story asks and by itself when rain ends under a low sun; a rainbow the family drew is used in its place and glows.
+  No story, scan or stage set format change.
+
+Open for the owner (neither blocks): whether the rainbow may appear by itself after rain (plan 5, Decision 11), and
+whether stories that stored the weather `neutral` by default should be migrated to `clear` (plan 2, Decision 13).
+Both were answered on 2026-12-26, see "Lights & stage: the owner's answers on the mock-up (2026-12-26)".
+
+### Lights & stage: pitch black and the approval (2026-12-26): **PLANNED, approved; plans 4 and 8 at revision 3** (plan 4 since at revision 4)
+The owner, answering the open decisions (verbatim):
+- On pitch black: "The outlines for pitch black dont look good. what we want is a very dark scene with the figures having a light faint glow or emanation around the contours, but light should still work, if there is a light source it will still light the area, it will just struggle vs the missing ambient light and maybe not reach as far. this should be similar to dark room. feel free to research some examples from images and videos."
+- On the batch (the question: approve "Lights & stage" with option (a) for G2 and the 0.30 USD live check, plus the recommendations that don't block): "3. alright as recommended"
+
+What follows from it:
+- **The batch "Lights & stage" is approved** (2026-12-26). It runs after the single plans lights-quick-wins and
+  review-fixes-easy-ai-access and before "Themes & design".
+- **Decided with it:** review finding G2 is option (a), a part `lighting` in `theater` with the `LitSprite` port; the
+  writer's live check may spend up to 0.30 USD; a drawn sun that is a figure travels with the time of day; whether
+  the remaining crayon looks are retired is decided after the weather plan's result; "torch" means a hand torch
+  (`light:torch`) unless the live check shows the story models mean a burning one.
+- **Pitch black is a darker dark room.** Almost no light is left (about 3 % of full brightness, cool). Every figure
+  keeps a faint, soft glow along its contour (a silvery blue, strongest at the edge, fading over about 3 % of the
+  stage height), not a drawn outline. Lights still work: a lamp, a fire or a torch lights what is near it with a
+  small bright core and a fast fade and reaches about 0.7 times as far as in a dark room; a figure inside that reach
+  is lit like the picture around it and loses its glow; the figure that speaks glows a little more. Drawn lamps are
+  lit. It still plays only when a story asks for it, and young children get a strong night in its place.
+- **Built as recommended, the owner's question still open** (no explicit answer; neither blocks): the rainbow
+  appears by itself after rain under a low sun; stories from a family's own lines keep the stored weather `neutral`
+  ("as drawn"); and new with this change: a drawn lamp is lit in pitch black (say so if it should stay dark until the
+  story lights it). All three were answered the same day, see the next section.
+
+### Lights & stage: the owner's answers on the mock-up (2026-12-26): **PLANNED; plans 4 and 5 at revision 4, plan 2 at revision 3**
+The owner, after looking at the mock-up, on the four questions that were still open (verbatim):
+- P1, whether drawn lamps light up by themselves in pitch black: "yes"
+- P2, the pitch black look and its numbers: "looks okay the figures are maybe glowing a tiny bit too much, thats ok for now."
+- R1, whether the rainbow appears by itself after rain under a low sun: "yes but maybe a bit fainter"
+- On the rainbow's look (written under "R2"): "can your inprove more? Lines look almost like drawn. Should be more like a shimmer maybe eve with some sparkle or glow when appearing. Idea: if we want two rainbows shown maybe the first looks like the second now, the scond becomes even more faint and diffuse."
+- R2, whether stories from a family's own lines, which stored the weather `neutral`, should be migrated to `clear`: "Dont bother for old stories."
+
+What follows from it:
+- **Drawn lamps are lit in pitch black** (plan 4, Decision 13: decided).
+- **Pitch black keeps its numbers; the contour glow is a touch lower:** 0.2 at the contour (before 0.25) and 0.32
+  for the figure that speaks (before 0.4). Both are definition values, and the owner judges them on the tablet in
+  the device check.
+- **The rainbow comes by itself after rain, fainter:** at 0.6 of the strength of a rainbow a story asks for, and
+  with one bow (plan 5, Decision 11: decided).
+- **The rainbow is a shimmer, not stripes** (plan 5, Decision 14). Its colours run into each other without bands,
+  its edges fade into the sky, its brightness wanders along and across the arc. The main bow is as faint as the
+  second bow was; the second is fainter and more diffuse still. When it appears, its colours swell for a moment and
+  settle and a few glints travel along the arc. It keeps its place opposite the key light, the 42° and 51° geometry
+  and the reversed colours of the second bow, and costs no blur per frame on the low-end tablet. The owner has not
+  seen the new look yet: it is in the mock-up and in the device check.
+- **Old stories are left alone** (plan 2, Decision 13: decided). A stored `neutral` weather keeps meaning "as
+  drawn"; no migration, no story format bump; only new scenes built without a look get `clear`.
+- With these answers the batch has no open owner question left; what remains for the owner are the device checks
+  (`TASKS.md`).
+
 ### UI design (requirement, 2026-12-09): **PLANNED, after the core features**
 The app must look polished, cuddly and child-friendly, ideally built on the theme of the hand-made drawings. Plan:
 explore with Claude Design alongside M3/M4 (mood board, two or three directions, clickable prototypes of the key

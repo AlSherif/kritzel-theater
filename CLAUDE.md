@@ -92,7 +92,18 @@ or a per-install Kritzel AI key.
   build-flavours → key-service → kritzel-ai-provider → subscription → privacy-and-store-texts (with the batch
   close-out); ADR-0027 accepted) is done, merged as PRs #199, #201, #202, #203, #205, #206, #208 and #211 (with its
   close-out PR; the owner's steps before the beta and device checks are open, listed in `TASKS.md`); its architecture
-  review merged as PR #214; then the batch "Lights & stage" (planned, PR #216), then the batch "Themes & design" (revision 1
+  review merged as PR #214; then the single plans lights-quick-wins (`docs/plans/m5-single-lights-quick-wins.md`,
+  being built) and review-fixes-easy-ai-access (`docs/plans/m5-single-review-fixes-easy-ai-access.md`, PR #217),
+  then the M5 batch "Lights & stage" (**approved by the owner 2026-12-26**: "alright as recommended", with G2 = the
+  part `lighting` with the `LitSprite` port and the live check's budget of up to 0.30 USD;
+  `docs/plans/m5-lights-stage-*`, 8 plans: lighting-part → light-rig → lit-figures-and-shadows →
+  light-sources-and-shapes → weather-renderers → drawn-clouds → figure-balancing → writer-lights (with the batch
+  close-out); plans 4 and 5 at revision 4 (pitch black as a darker dark room, the soft rainbow), plans 2 and 8 at
+  revision 3, plan 6 at revision 2, plans 1, 3 and 7 at revision 1; ADR-0036 "The stage's light is one rig" and
+  ADR-0037 "The stage adapts its detail to the measured device speed" accepted; no story, stage set or scan format
+  change, looks definitions version 2; the owner's answers on the mock-up of 2026-12-26 recorded: the rainbow also by
+  itself after rain, fainter; `neutral` kept for stories from a family's own lines, no migration), which is **next**
+  after those two single plans; then the batch "Themes & design" (revision 1
   approved by the owner 2026-12-25: its six questions and OFL-1.1 answered yes, ADR-0031 "The look lives in a module
   `themes`" accepted; **revision 2 approved by the owner 2026-12-26** ("7. till 8. as recommended") with usability
   round 5 folded in, ADR-0032 to ADR-0035 accepted, ADR-0035 with the story format v7 for `everyonePlays` and
