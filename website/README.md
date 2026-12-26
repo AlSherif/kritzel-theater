@@ -48,7 +48,9 @@ images (plan [privacy-and-store-texts](../docs/plans/m5-easy-ai-access-content-s
    **Store builds** are made on your machine: first write the local file, either with the variables
    (`IMPRESSUM_NAME=… IMPRESSUM_STREET=… IMPRESSUM_POSTAL_CODE=… IMPRESSUM_CITY=… IMPRESSUM_PHONE=…
    python3 scripts/write_impressum_local.py`) or by hand, then build; the app bundles the file when it exists
-   (`pubspec.yaml` names the folder `assets/legal/`) and shows the placeholders without it. Never `git add -f` it.
+   (`pubspec.yaml` names the folder `assets/legal/`) and shows the placeholders without it; `python3
+   scripts/check_release_bundle.py <apk|aab|ipa>` fails a store build that lacks it or still shows a placeholder. Never
+   `git add -f` it.
 2. Turn off "Temporary Output Storage" in the OpenRouter organisation account (the privacy policy says it is off) and
    make sure the e-mail address `hello@kritzeltheater.app` receives mail.
 3. Enable GitHub Pages for the repository with the source "GitHub Actions" (Settings → Pages), and set the repository

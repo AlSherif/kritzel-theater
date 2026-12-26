@@ -413,7 +413,8 @@ flowchart LR
   sample pack's ids, written by `tool/test_pack/`, checked by a format test). Three guard layers keep it out of store
   builds: nothing ships (no test asset), nothing is reachable without the define (a compile-time constant), and no
   tracked file sets the define outside the developer scripts (`test/architecture/developer_build_guard_test.dart`);
-  `scripts/check_release_bundle.py <apk|aab|ipa|Runner.app>` proves it on a built app. Store builds come only from
+  `scripts/check_release_bundle.py <apk|aab|ipa|Runner.app>` proves it on a built app (and that a store build bundles
+  the owner's Impressum details from the git-ignored `assets/legal/impressum.local.json`; `--fdroid` skips that). Store builds come only from
   `flutter build appbundle --flavor play` (F-Droid: `fdroid/README.md`) / `flutter build ipa` without the define,
   each checked; never an Xcode archive after a developer run (`Generated.xcconfig` keeps the last `DART_DEFINES`). Its "Load demo pack" installs a sample pack kept
   outside the repository (the owner's pack 1 on the real drawings, `scripts/push_test_pack.py --demo`) through the same
