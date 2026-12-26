@@ -51,9 +51,11 @@ enum SkyBodies { auto, asDrawn }
 /// moon light falls, whether the drawing's light sources glow and sky bodies follow the time,
 /// the variants it asks for, and overrides of the story's mood look and season. Every id refers
 /// to the theater's definitions; an unknown well-formed one plays as its axis's neutral look.
+/// A scene built without a weather plays a clear sky (plan light-rig, Decision 11: the default
+/// is a clear day at noon); a stored `neutral` keeps meaning "as drawn" (Decision 13).
 class SceneLook {
   SceneLook({
-    this.weather = LookIds.neutralWeather,
+    this.weather = LookIds.clear,
     this.time = LookIds.day,
     this.nightStrength = TimeStrength.normal,
     this.lightOn,
@@ -65,7 +67,8 @@ class SceneLook {
     this.extras = JsonExtras.empty,
   }) : variants = Map.unmodifiable(variants);
 
-  /// The look a code-built scene plays (Decision 4): neutral weather, day, no overrides.
+  /// The look a code-built scene plays (Decision 4; plan light-rig, Decision 11): a clear sky,
+  /// day (the theater plays it as noon), no overrides.
   static final plain = SceneLook();
 
   /// The weather (`neutral`, `sunny`, `clear`, `cloudy`, `foggy`, `rainy`, `snowy`, `stormy`).
