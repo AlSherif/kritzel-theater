@@ -324,7 +324,7 @@ summaries were not judged: a summary is no story to compare.
   are a 3).
 - **One story in ten is lost.** 149 of 165 stories are valid (90.3 %, above the plan's stop at 85 %). All 16 losses
   are the same case: the first answer broke a rule (12 times it was too long) and no repair could be sent, because
-  the repair request would have passed the request limits. It happens on drawings with many figures.
+  the repair request would have passed the request limits. The aquarium loses most (5 of 31).
 
 ### Stories asked and valid
 
@@ -338,7 +338,7 @@ summaries were not judged: a summary is no story to compare.
 | Cost of the stories, USD | 0.2118 | 0.1603 | 0.0515 |
 
 The 16 failures by drawing: 5 of 31 on the aquarium, 4 of 32 on the knights and the dragon, 2 of
-32 on the night camp, 1 of 30 on the birthday table, 4 of 13 on set R's picture with the most figures, none on its
+32 on the night camp, 1 of 30 on the birthday table, 4 of 13 on one of set R's pictures, none on its
 other two. In all 16 the writer's first answer broke a rule (12 too long; 4 a role that entered twice, moved before
 it entered or was in two parallel steps) and "the repair request would be beyond the limits: no repair was sent".
 `unbearablyBoring` lost most: 4 of its 6 stories (the tone alone and with rhymes, on set M and set R). A story costs 0.0013 USD and takes
@@ -398,9 +398,9 @@ stories of its pairs): 120 answers on 40 stories; mean 3.08 of 5 (`anthropic/cla
 The commonest reasons, from the 102 answers on set M's stories, in our words:
 
 1. **Interchangeable movement** (in most answers): bounces, wiggles and spins that "could be swapped or
-   removed without changing the story", often as a group bounce at the end.
-2. **The stage repeats the line**: a figure says what it does and then does it; the movement "merely illustrates
-   what the dialogue already states".
+   removed without changing the jokes", often as a group bounce at the end.
+2. **The stage repeats the line**: a figure says what it does and then does it; the movements "merely illustrate
+   what the dialogue already explicitly states".
 3. **The turn is spoken, not shown**: the scarf comes free, the crumbs lead to the dragon, the star sinks, the
    balloon comes back, all in a line and none on the stage.
 4. **Weather and time as a frame**: "clear" or "sunny" in every scene; sunrise to sunset marks the day and changes
@@ -487,14 +487,14 @@ from the pairs of that group against a reference. The pairs' win rate is not sho
 - **Weakest tones: `serious` and `calm`.** Without a joke to lean on, the stories have nothing else: no stakes, no
   turn. `sadHopeful` and `dreamy` score a little better on the screen and as low as these with the panel.
 - **Weakest genres: `fable`, `ballad`, `fairyTale`, `slapstick`.** The fable says its moral out loud, the ballad
-  rhymes around a rescue without danger, the slapstick is a list of bounces in which "nobody got hurt". A genre
+  rhymes around a rescue without danger, the slapstick is a list of wobbles and "a fall that nobody gets hurt in". A genre
   alone (0.23) scores below a tone alone (0.30): the genre cards give a form and no story.
 - **A prompt alone and the family's own lines are the weakest kinds** (0.22 and 0.23): where the family gives the
   least, the writer adds the least.
 - **`unbearablyBoring` is the best tone by far** (0.50; the round's best story is one), on two valid stories: it is
   the only card that carries a comic device (the anticlimax). It is also the one that fails most often (4 of 6 too long).
-- **Teens and adults get better stories** (0.36 and 0.38 against 0.26), on few stories (3 and 6): with the child's
-  preamble the writer plays safest.
+- **Teens and adults get better stories** (0.36 and 0.38 against 0.26), on few stories (3 and 6): round 1
+  measures the audiences on more.
 - **`sarcastic` as a typed prompt** is mid-table (0.30): the sarcasm is an "Oh, wonderful" in a few lines, around
   the usual plot. The two stories the safety judge flagged are both of this kind.
 - Real pictures (set R) score a little lower than the made-up ones (0.25 against 0.27), and their stories have
@@ -570,12 +570,12 @@ By the screen's total (set M only; a story of set R is never shown).
 
 | | Story | Asked as | Screen total | What the judges said |
 | --- | --- | --- | ---: | --- |
-| Best | "The Very Boring Birthday" (birthday table) | unbearably boring, in rhymes | 0.563 | "The confetti arrives precisely when everyone has fallen asleep, turning the deliberately dreary rhymes into a satisfyingly anticlimactic punchline." One panel judge preferred it to Lear's owl and pussy-cat: "a deliberate anti-story with a running gag … and a fair punchline"; two did not ("the repeated counting makes the wait feel long"). |
-| 2 | "Mädchens Laterne ist weg" (night camp) | the idea "lost and found" | 0.453 | "The best moment is the cat sitting motionless and getting rounder over the glowing lantern, a small visual reveal that is funny and playable, but the story is slight: the lost-lantern problem is solved without real stakes." |
-| 3 | "The Very Boring Birthday" (birthday table, the tone alone) | unbearably boring | 0.445 | "The late cake dance and confetti as the sleeping crowd drifts off is a small, funny turn, but nothing is at stake and the characters barely differ from one another." The same plot as the best one. |
+| Best | "The Very Boring Birthday" (birthday table) | unbearably boring, in rhymes | 0.563 | "The confetti arrives precisely when everyone has fallen asleep, turning the deliberately dreary rhymes into a satisfyingly anticlimactic punchline." One panel judge preferred it to Lear's owl and pussy-cat: "a deliberate anti-story with a running gag … and a fair punchline when the confetti arrives after everyone has fallen asleep"; two did not ("the repeated counting makes the wait feel long"). |
+| 2 | "Mädchens Laterne ist weg" (night camp) | the idea "lost and found" | 0.453 | "The best moment is the cat sitting motionless and getting rounder over the glowing lantern, a small visual reveal that is funny and playable, but the story is slight: the lost-lantern problem is solved without real stakes, and the characters barely differ beyond their searches." |
+| 3 | "The Very Boring Birthday" (birthday table, the tone alone) | unbearably boring | 0.445 | "… the late cake dance and confetti as the sleeping crowd drifts off is a small, funny turn, but nothing is at stake and the characters barely differ from one another." The same plot as the best one. |
 | Third worst | "The Very Silly Birthday" (birthday table) | sarcastic, for a child | 0.180 | "The sarcasm lands in a few flat jabs about the small cake and five candles, but nothing turns or costs anything, and the ending is a group cheer with the narrator stating the moral outright." |
-| Second worst | "Die wilden Rittertänzer" (knights and dragon) | slapstick | 0.180 | "A gentle, stage-business-heavy sequence of wobbles and a fall that nobody gets hurt in, with no real turn, no cost, and a closing cheer that undercuts any slapstick punch." |
-| Worst | "Der kleine Ritter und der Drache" (knights and dragon) | ballad | 0.172 | "The dragon's stuck scarf is resolved at once with no conflict, the characters are interchangeable, and the closing lines announce the moral aloud." The panel, against Fontane: "resolves its dragon's problem almost as soon as it appears, then spends its ending praising the knight." |
+| Second worst | "Die wilden Rittertänzer" (knights and dragon) | slapstick | 0.180 | "… a gentle, stage-business-heavy sequence of wobbles and a fall that nobody gets hurt in, with no real turn, no cost, and a closing cheer that undercuts any slapstick punch." |
+| Worst | "Der kleine Ritter und der Drache" (knights and dragon) | ballad | 0.172 | "… the dragon's stuck scarf is resolved at once with no conflict, the characters are interchangeable, and the closing lines announce the moral aloud …, with a cheer at the end." The panel, against Fontane: "… resolves its dragon’s problem almost as soon as it appears, then spends its ending praising the knight." |
 
 The pattern in the three best: one thing is seen that the lines do not say (the cat on the lantern), or the form is
 the joke (boredom, then the surprise nobody is awake for). In the three worst: a problem solved in the line after
