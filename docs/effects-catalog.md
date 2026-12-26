@@ -157,7 +157,7 @@ Played by `FigureComponent` through `StagePort.animate`; writer fields in LLM fo
 | `end` | `StageEffectEnd` / `LightingEnd` | A lasting effect or a light stops here | text names what stops |
 
 ### Lighting steps (format v5, kept in v6)
-Played by `LightingSteps` (`stage/presentation/lighting_steps.dart`); targets (`LightTarget`): a role, a point, a light
+Played by `LightingSteps` (`lighting/presentation/lighting_steps.dart`); targets (`LightTarget`): a role, a point, a light
 source of the drawing by word and index ("lamp", "window 2"), a scenery figure, `sun`, `moon`. Each takes no time except
 `look`; at most 24 a scene.
 
@@ -275,7 +275,7 @@ paper dissolve from dark, the closing a slow fade to dark. Under reduced motion 
 
 ### Drawn lights, sky bodies and the stage's own light
 Rules in `effects/domain/light_sources.dart` and `light_rules.dart`, played by `StageLights`
-(`stage/presentation/stage_lights.dart`); see [theater, Lights](modules/theater.md#lights).
+(`lighting/presentation/stage_lights.dart`); see [theater, Lights](modules/theater.md#lights).
 
 | Capability | What it does | Settings |
 | --- | --- | --- |
@@ -373,7 +373,7 @@ the ids and settings as shipped are in the stage effects' table above, the count
 
 | Group | What | What it does | Ids and settings | Code |
 | --- | --- | --- | --- | --- |
-| Darkness and shadows | Cast shadows | By default every figure casts a shadow away from a real light (the low sun, the moon, a beam, a light effect from a placed source, in the dark a drawn lamp, candle, fire or window keeping a pool), or a mild one under the feet when a sun is visible or the weather is sunny; forced on or off per role | `shadow:cast` (`source`, `length`, `edge`), `shadow:none` | `castShadowOf` (`theater/effects/domain/cast_shadow.dart`), `StageShadows` (`theater/stage/presentation/stage_shadows.dart`), `StageLighting.castLights()` |
+| Darkness and shadows | Cast shadows | By default every figure casts a shadow away from a real light (the low sun, the moon, a beam, a light effect from a placed source, in the dark a drawn lamp, candle, fire or window keeping a pool), or a mild one under the feet when a sun is visible or the weather is sunny; forced on or off per role | `shadow:cast` (`source`, `length`, `edge`), `shadow:none` | `castShadowOf` (`theater/effects/domain/cast_shadow.dart`), `StageShadows` (`theater/lighting/presentation/stage_shadows.dart`), `StageLighting.castLights()` |
 | Darkness and shadows | Looming and passing shadows | A role's big silhouette (also before it comes in) or a shape grows on the back wall; a bird, wings, a cloud or a blob sweeps across | `shadow:looming` (who, `size` big or huge, `shape`), `shadow:passing` (`shape`, `height`, side, seconds; default 2.5 s) | `LoomingShadow`, `PassingShadow` (`theater/effects/presentation/shadow_shapes.dart`), `StageEffectPlayer` |
 
 

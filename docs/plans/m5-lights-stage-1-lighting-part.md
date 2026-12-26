@@ -438,3 +438,10 @@ members with every implementer in the repository; `drawingRect` keeps its meanin
   style, so its mapping moved, same behaviour); `script_twins.dart` split: the lighting enums' twins to
   `lighting/presentation/light_twins.dart`, `twin_enums_test.dart` imports both. Analyze clean, boundary check 0
   violations, format clean.
+- T4 docs done: `theater.md` (level-2 diagram, parts table, internal layout, Lights paths, sizes and new marks:
+  `stage` 6,829, `lighting` 3,011, `effects` 8,222, `looks` 1,567, `performance` 1,344, `theater` 21,017,
+  `theater_game.dart` 1,211; `stage` revisited at ~9,000 with its screens as the next candidate, `lighting` at
+  ~6,000), architecture §5 and §11, ADR-0023 amendment "the part `lighting`", effects catalog and ADR-0030 paths,
+  `CLAUDE.md` (the parts line), `TASKS.md` (the plan's line and the shadows follow-up ticked; the glossary names no
+  moved file), `docs/log.md`. Gates: full `flutter test` 4,673 passed (29 skipped), analyze clean, format clean,
+  boundary check 0 violations, SPDX 0 missing, licences, website and store texts clean, OKF validator conformant.
