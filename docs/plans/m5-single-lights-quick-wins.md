@@ -437,3 +437,5 @@ part, dependency or data owner, the public surface changes only in the test prob
   foot point with a 4 % margin; Decision 1's mild sun with no place): the rest rule ignores the figure's size, and
   mild shadows without a drawn sun lie straight down while the low sun casts sideways at sunrise and sunset. Both are
   in `TASKS.md` for "Lights & stage", and neither shows in today's stage-set stories (whole-stage openings).
+- Merged `origin/main` (c2c131cb) into the branch: conflicts only in `TASKS.md` and `docs/log.md`, both sides kept (b861d51b). Full `flutter test` before the merge: 4617 passed, 29 skipped; analyze, format, boundaries, SPDX, licences, OKF clean.
+- Intent: push `feat/lights-quick-wins` to `origin` and open the PR (not merged by this session).
