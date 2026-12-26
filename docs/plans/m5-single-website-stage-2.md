@@ -1,17 +1,17 @@
 ---
 type: Plan
 title: "M5 · Single plan · Website, stage 2"
-description: "The website in the app's look, after the batch 'Themes & design' (owner, 2026-12-26: 'yes plan the website as proposed'): kritzeltheater.app as a sheet of the drawing block (paper ground, torn strips, coloured-pencil headings; the night-marker colours in dark mode) with the made-up sample figures as decoration; a new home page (what the app does, four steps, the privacy promise, the audiences), help with questions and answers, a small press page, the legal pages kept at their addresses; screenshots and a silent 30-second clip of a sample show captured by a script from the app with the made-up sample pack; store badges behind a switch; self-hosted fonts, a Content-Security-Policy, Open Graph images, and check_website.py extended with budgets, alt texts, contrast and media sources. Still plain HTML and CSS without scripts. 0 USD."
+description: "The website in the app's look, after the batch 'Themes & design' (owner, 2026-12-26: 'yes plan the website as proposed'): kritzeltheater.app as a sheet of the drawing block (paper ground, torn strips, coloured-pencil headings; the night-marker colours in dark mode) with the made-up sample figures as decoration; a new home page (what the app does, four steps, the privacy promise, the audiences), help with questions and answers, a small press page, the legal pages kept at their addresses; screenshots and a 30-second clip of a sample show captured by a script from the app with the made-up sample pack, with a music-box tune of our own that a script in the repository writes (revision 2, owner 2026-12-26); store badges behind a switch; self-hosted fonts, a Content-Security-Policy, Open Graph images, and check_website.py extended with budgets, alt texts, contrast and media sources. Still plain HTML and CSS without scripts. 0 USD."
 tags: [plan, website, design, themes, privacy, accessibility, store-badges, screenshots, m5]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-12-26T03:00:00Z }
 contract_version: 3
 plan_id: website-stage-2
 milestone: M5
 batch: "Single plan"
-revision: 1
+revision: 2
 mode: detailed
 baseline: fdb34199
-approved: "owner, 2026-12-26 ('yes plan the website as proposed'): the scope of the TASKS.md line 'Website, stage 2'; the plan's own decisions are listed under 'Notes for the owner'"
+approved: "owner, 2026-12-26 ('yes plan the website as proposed'): the scope of the TASKS.md line 'Website, stage 2'; revision 2 after the owner's answers of 2026-12-26 ('w2. can you add some music? free or generated? something that fits the content? the rest as recommended'): the clip gets music, questions 1 and 3 to 6 as recommended"
 ---
 # M5 · Single plan · Website, stage 2
 
@@ -22,8 +22,9 @@ screenshots or a short clip of a show, store badges; planned right after 'Themes
 design system") and the owner's reply.
 
 **Approval:** approved by the owner 2026-12-26 ("yes plan the website as proposed"), scope = the proposal quoted
-above. What this plan decides on top (Decisions 1 to 14) is listed under "Notes for the owner"; none blocks the
-planning, and the owner can change any of them before the plan runs.
+above. The owner answered the plan's six questions the same day: "w2. can you add some music? free or generated?
+something that fits the content? the rest as recommended". Revision 2 records that: questions 1 and 3 to 6 are decided
+as recommended, and the clip gets music (Decision 7, Design 8 and 9, T5); see "The owner's answers".
 
 **Mock-up (private, never shared):** <https://claude.ai/artifact/Rzzpxd4LvsVBUZkzVC1TKg>, the new home page in
 German, light (drawing block) and dark (night marker) by the viewer's setting. It shows only cut-outs of the made-up
@@ -58,7 +59,7 @@ session hands it this plan, the mock-up and the design system, and checks its re
      page carries the Content-Security-Policy of Design 6.
   5. The budgets of Design 7 hold, and `scripts/check_website.py` fails when one is broken.
   6. Text contrast is at least 4.5 : 1 (3 : 1 for headings of 24 px and more) in light and dark; every picture has
-     an `alt` attribute (empty only for decoration); the clip has controls, never starts by itself, has no sound
+     an `alt` attribute (empty only for decoration); the clip has controls, never starts by itself, plays its quiet music only after the visitor presses play, has no spoken sound
      track and has its lines as text beside it; with "reduce motion" nothing moves; the page reads in order with
      CSS off; every link and the clip can be reached and used with the keyboard, with a visible focus mark.
   7. Each page has a title, a description, `og:title`, `og:description`, `og:image` (1200 × 630), `og:url`,
@@ -68,7 +69,7 @@ session hands it this plan, the mock-up and the design system, and checks its re
   9. The media can be made again with one documented command per language and device kind, from the app at a named
      commit.
 - **Non-goals:** a web version of the app or a demo that runs in the browser; a blog, a newsletter, a contact
-  form, comments, a search; analytics of any kind, also "privacy-friendly" ones; a clip with sound; the final logo
+  form, comments, a search; analytics of any kind, also "privacy-friendly" ones; the figures' voices in the clip; an `<audio>` player or background music on the page; the final logo
   and its press downloads (the `TASKS.md` line "Logo, app icon and store graphics"); store screenshots and the Play
   feature graphic (same line; the capture script of T5 can be reused for them later); the redirect domains; new legal
   wording (the legal pages keep their text; only header, footer and stylesheet change); a change to how the
@@ -168,7 +169,8 @@ session hands it this plan, the mock-up and the design system, and checks its re
    | a phone screenshot (720 px wide) / a tablet screenshot (1440 px wide) | 120 KB / 220 KB |
    | the clip's still (960 × 540) | 80 KB |
    | an Open Graph picture (1200 × 630, JPEG) | 200 KB |
-   | a clip file (960 × 540, at most 30 s, 24 frames a second, no sound track) | 2.5 MB |
+   | a clip file (960 × 540, at most 30 s, 24 frames a second), its music included | 2.5 MB |
+   | the music inside a clip file (mono, about 64 kbit/s: Opus in WebM, AAC in MP4) | 300 KB |
    | home without the clip: the page, the stylesheet, the fonts and every picture it names | 900 KB |
    | any other page, the same sum | 350 KB |
    | the whole built site | 15 MB |
@@ -176,9 +178,30 @@ session hands it this plan, the mock-up and the design system, and checks its re
    Pictures are WebP (the Open Graph picture JPEG, crawlers read little else); every `<img>` has `width`, `height`
    and `alt`; pictures below the first screen have `loading="lazy"`.
 8. **The clip:** `<video controls preload="none" poster="…" width="960" height="540">` with a WebM (VP9) and an
-   MP4 (H.264) source, no `autoplay`, no `loop`, no sound track; one clip per language, because the captions are in
+   MP4 (H.264) source, no `autoplay`, no `loop`; its only sound is the music of Design 9; one clip per language, because the captions are in
    the picture; under it the lines of the clip as text in a `<details>` element, and one sentence saying that the
    app speaks the lines aloud.
+
+9. **The clip's music** (owner, 2026-12-26): a light music-box tune of our own, written by a script.
+   - `tool/website/music_box.py` (Python's standard library only: `wave`, `math`, `struct`, a fixed seed) writes
+     `build/website-media/music.wav` from a list of notes in the script: an **original** melody of the clip's
+     length in a major key at a walking pace, a music-box voice (a sine with a few quickly fading overtones and a
+     soft pluck at the start of each note), a second quieter glockenspiel line, nothing else; no existing tune is
+     quoted, also no folk song or lullaby. The same run gives the same file, byte for byte.
+   - It fits the clip, not the other way round: the tune is as long as the clip (at most 30 s), fades in over 1 s
+     and out over the last 2 s, and does not loop. Level: quiet, peaks at most −6 dBFS, about −23 LUFS, so it sits
+     below a phone's usual media level; no words, no voices.
+   - The music is in the clip's files only (one mono track); the page has no `<audio>` element and nothing that
+     plays without the visitor pressing play on the video's own controls. Under the clip one sentence says that it
+     has quiet music and that in the app the figures speak their lines.
+   - Licence: the tune and its recording are the project's own and dedicated to the public domain under CC0 1.0,
+     like the made-up drawings; `tool/website/music_box.py` carries the repository's licence. The WAV is not
+     committed; the script and the clips are.
+   - Manifest: `media.json` gets one entry of kind `music` (source `own`, `script: tool/website/music_box.py`,
+     `licence: CC0-1.0`, seconds, the WAV's SHA-256), and each clip entry names it in `music`. The check
+     (T1) fails on a clip without a `music` entry or with one whose licence is not `CC0-1.0`, `public-domain` or
+     `CC-BY-4.0`; a `CC-BY` entry also needs `attribution` and `licenceUrl`, and that attribution's text on the
+     press page and the imprint. So a later swap to a recorded track stays checked.
 
 ```mermaid
 flowchart LR
@@ -204,7 +227,7 @@ flowchart LR
 | 4 | How the look is painted | SVG filters and CSS, a look-alike of the coloured pencil | The app's painter is Dart; pre-rendered heading pictures would need one per language and text change and hide text from readers | this plan |
 | 5 | Figures as decoration | Cut-outs of the sample pack, listed in the manifest with their source | They are the app's own output on made-up drawings; drawings made only for the site would look like the app less | owner ("made-up figures"), hard rule |
 | 6 | Screenshots and clip come from | a capture target run by a script on this machine's iOS simulators (an iPhone and an iPad), committed as files | The simulator gives a clean status bar (`simctl status_bar override`) and a video recording (`simctl io recordVideo`); CI's Android emulators are too slow for an even clip, and the integration tests' screenshots show test states, not presentable ones. Rejected: capturing in CI (macOS runners only nightly, and slow) | repo, `CLAUDE.local.md` |
-| 7 | The clip has no sound | Silent, captions in the picture, the lines as text beside it | The simulator's recording has no sound track; no sound also means nothing can surprise a parent in a quiet room; half the size | this plan |
+| 7 | The clip's sound | Quiet music of our own, a music-box tune written by `tool/website/music_box.py`, dedicated CC0; no voices; captions in the picture and the lines as text beside it | The owner asked for music that fits, free or generated. A tune written by a script is fully ours, so no licence can turn out different than read, it is made again by one command, costs nothing, and its length and mood are cut to the clip; the app's own sounds are made the same way (design system §7). Rejected: a public-domain or CC0 recording from a free library (FreePD and the like): each track's licence page must be read and kept as evidence, such sites have changed their terms and addresses before, and the track must be cut to 30 s; no candidate was checked for this plan. Rejected: CC-BY tracks (a credit on the site forever), AI music services (accounts, money, unclear rights). The voices stay out: the simulator's recording has no sound | owner (2026-12-26), this plan |
 | 8 | Store badges | The stores' official artwork, unchanged, behind `site.json`; added by the owner once a listing exists | The owner asked for official badges; their rules forbid changing them, so they are not drawn in the site's style. Until then the beta note is the main action | owner's proposal |
 | 9 | Press | A small page: what the app is in three sentences, facts (platforms, languages, licence, who makes it, beta state), the screenshots and the clip to download, the contact address; no logo download until the final logo | It costs little once the media exist and answers what a journalist or blogger asks first | this plan |
 | 10 | Help | The existing help page grows a questions-and-answers part with `<details>` elements (no script), same address | The store listings link to it; one place for help | repo |
@@ -238,7 +261,9 @@ Adjacent tests, the scripts' self-tests and generated files may change with ever
   - every `<img>`: `alt` present, `width` and `height` present and equal to the file's size or the same ratio;
     an `<img>` inside `<figure>` or with the class `shot` has a non-empty `alt`;
   - every `<video>`: `controls`, `preload="none"`, `poster`, at least one `<source>`; no `autoplay` and no
-    `loop`; a `<details>` with its lines follows it;
+    `loop`; a `<details>` with its lines follows it; no `<audio>` element anywhere;
+  - music: the manifest rules of Design 9 (kind `music`, licence, attribution), with self-test cases for a clip
+    without music, an unknown licence and a `CC-BY` entry without its credit on the site;
   - head: `description`, `canonical`, `hreflang` to the other language and back, `og:title`, `og:description`,
     `og:image`, `og:url`, `og:locale`;
   - `PAGE_PAIRS` gains `presse.html`/`press.html`; `404.html`, `robots.txt` and `sitemap.xml` exist, and the
@@ -302,17 +327,23 @@ Adjacent tests, the scripts' self-tests and generated files may change with ever
   - `scripts/website_media.py capture --lang de|en --device phone|tablet`: picks the simulator
     (`.github/scripts/pick_simulator.py`), sets the clean status bar, runs `flutter drive` with `SCREENSHOT_DIR`
     under `build/website-media/`, for the clip records with `xcrun simctl io <udid> recordVideo --codec=h264`,
-    then crops to the stage, cuts to at most 30 s, scales to 960 × 540 at 24 frames a second, drops the sound
-    track, and encodes WebM (VP9) and MP4 (H.264, `yuv420p`, `+faststart`) with `ffmpeg`, lowering quality step by
+    then crops to the stage, cuts to at most 30 s, scales to 960 × 540 at 24 frames a second, drops the
+    recording's own sound track, runs `tool/website/music_box.py` for the clip's length and lays its WAV under the
+    picture (Opus in WebM, AAC in MP4, mono, about 64 kbit/s, the fades of Design 9), and encodes WebM (VP9) and
+    MP4 (H.264, `yuv420p`, `+faststart`) with `ffmpeg`, lowering quality step by
     step until the budget holds; takes the still from the clip; makes the Open Graph picture per language (the
     tablet stage capture cut to 1200 × 630, JPEG); converts screenshots with `cwebp`; writes the manifest entries
     with the app's commit.
   - the outputs are committed; `build/website-media/` is not.
-- Paths: `integration_test/capture/*.dart`, `scripts/website_media.py`, `website/media/**`.
+- Paths: `integration_test/capture/*.dart`, `scripts/website_media.py`, `tool/website/music_box.py`,
+  `website/media/**`.
 - Depends on: T4 (the script), the themes batch's screens.
 - Check: `python3 scripts/website_media.py capture --lang de --device phone` (and `en`, `tablet`) finish without
   error on this machine; every budget rule passes; the executing session looks at each screenshot and the clip's
-  first, middle and last frame: only sample-pack content, no debug banner, no placeholder name, the right language.
+  first, middle and last frame: only sample-pack content, no debug banner, no placeholder name, the right language;
+  `python3 tool/website/music_box.py --self-test` (two runs give the same bytes; the peak and the fades are as
+  Design 9 says); the executing session measures the clip's loudness with `ffmpeg`'s `ebur128` and notes it. How the
+  tune sounds is the owner's to judge (deferred acceptance).
 - Stop if: a screen shows anything not from the sample pack, or the clip can't meet 2.5 MB at a quality where the
   captions stay readable (then shorten the clip, and note it).
 
@@ -386,10 +417,10 @@ Adjacent tests, the scripts' self-tests and generated files may change with ever
   compiled by `flutter analyze` only, never run in CI).
 - By eye, by the executing session: T3, T5 and T6's looks; in the PR as screenshots.
 - Deferred to the owner: reading both home pages on a phone and a desktop in light and dark; the clip on an iPhone
-  and an Android phone; a link preview (paste the address into a messenger) once deployed.
+  and an Android phone, and whether its tune fits (a changed note list is a small follow-up, no new revision); a link preview (paste the address into a messenger) once deployed.
 
 ## Owner's steps
-1. Before the run: nothing, if Decisions 1 to 14 stand. The plan installs two development tools on this machine
+1. Before the run: nothing. The plan installs two development tools on this machine
    (Authority).
 2. Once a store listing exists: download that store's official badge in German and English from Apple's App Store
    marketing resources, Google's Play badge page or F-Droid's badge page (accepting the store's terms is the owner's
@@ -408,6 +439,7 @@ Adjacent tests, the scripts' self-tests and generated files may change with ever
 | SVG turbulence filters cost time on old phones | Filters only on small elements (lines, numbers, one floor shape), the paper tooth as one small tiled file; checked on a throttled headless run in T3 |
 | A capture shows something that must not be public | Only the sample pack is installed in the capture; the session looks at every file; the manifest names each source; the guard test and the source rule run in CI |
 | Remade media bloat the repository | Budgets; remake only on a look change; one commit per remake |
+| The tune sounds thin or childish in the wrong way | A second voice and soft overtones; the PR links the WAV as a build artifact for the owner to hear before the merge; the notes are a list in one script, quick to change |
 | The clip does not play on an old browser | Two formats and the still; the lines as text; nothing on the page depends on the clip |
 | A store's badge rules differ from T7's | T0 reads them first; they win; the owner adds the artwork himself |
 | A subset font breaks OFL's naming rule | Design 3's rename when a reserved name is declared; licence and credit beside each file |
@@ -435,22 +467,21 @@ secrets, the Impressum mechanism, a new host, any analytics.
 
 Blocking questions: none.
 
-## Notes for the owner
-None blocks; each has a default the plan runs with.
-1. **Two tools installed on your Mac** (`ffmpeg` by Homebrew, `fonttools` in the repository's `.venv`).
-   Recommended: yes. Without `ffmpeg` there is no clip, only the still and screenshots.
-2. **The clip is silent**, with captions (Decision 7). Recommended. A clip with the voices would need a real-device
-   recording by you; it can follow later without changing the page.
-3. **Fonts:** Schoolbell for headings and Playpen Sans for text, as in the mock-up (Decision 3). Recommended.
-   Alternative: Schoolbell everywhere except the legal pages.
-4. **A press page** (Decision 9). Recommended: yes, small. Alternative: leave it out; then the help page's contact
-   line is all there is.
-5. **Official store artwork in the public repository** (Decision 8, owner's step 2): it stays the stores' property
-   and is marked so. Recommended: yes, as almost every open-source app's site does. Alternative: plain text links
-   ("Im App Store ansehen") in the site's torn-strip style, no artwork.
-6. **Dark mode shows the night-marker colours** (Decision 2); the mock-up follows your device's setting.
+## The owner's answers (2026-12-26)
+"w2. can you add some music? free or generated? something that fits the content? the rest as recommended"
+
+1. Two tools installed on the Mac (`ffmpeg` by Homebrew, `fonttools` in the repository's `.venv`): **yes**.
+2. The clip: **with music** instead of silent: Decision 7 and Design 9 (a music-box tune of our own, written by a
+   script, CC0). Still no voices; a clip with the figures' voices would need a real-device recording and can follow
+   later without changing the page.
+3. Fonts: Schoolbell for headings and Playpen Sans for text, as in the mock-up: **yes**.
+4. A small press page, no logo download until the final logo: **yes**.
+5. Official store artwork in the public repository, marked as the stores' property: **yes**.
+6. Dark mode in the night-marker colours: **yes**.
 
 ## Review
-Revision 1 — self-review against the plan contract (stranger test); scope approved by the owner 2026-12-26; the
-plan's own decisions are open to the owner's changes until it runs. Not independently reviewed. No architecture
+Revision 1 — self-review against the plan contract (stranger test); scope approved by the owner 2026-12-26.
+Revision 2 (2026-12-26) — the owner's answers recorded; the clip gets music (Decision 7, Design 9, the budgets,
+T1, T5); self-review again. The music's route was decided without reading any music library's licence pages: the
+chosen route needs none. Not independently reviewed. No architecture
 check with `isaqb-software-architect`: no module, interface, data ownership or ADR is touched.
