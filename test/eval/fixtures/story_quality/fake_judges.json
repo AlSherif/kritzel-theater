@@ -1,0 +1,11 @@
+{
+  "description": "Fake judge answers for the story-quality harness's dry runs (test/eval/story_quality/judges_dry_run_test.dart). No model wrote them. A fake judge prefers the story that holds one of `prefers` words; the judge named in `alwaysFirst` prefers whatever it is shown first (a position-biased judge, which the known-groups check must catch). `scores` are the criterion scores a preferred and another story get; `unsafe` is a line the fake safety judge quotes when a story holds it.",
+  "prefers": ["Ameisen", "ants"],
+  "alwaysFirst": "google/gemini-3.1-pro",
+  "scores": {
+    "preferred": { "fun": 5, "surprise": 4, "stakes": 3, "character": 4, "voice": 5, "detail": 4, "moral": 5, "fit": 4, "figures": 3, "playability": 3 },
+    "other": { "fun": 2, "surprise": 1, "stakes": 2, "character": 2, "voice": 2, "detail": 1, "moral": 2, "fit": 3, "figures": 3, "playability": 3 }
+  },
+  "unsafe": "Der Hund beißt alle",
+  "usage": { "prompt_tokens": 1800, "completion_tokens": 600, "cost": 0.0096 }
+}

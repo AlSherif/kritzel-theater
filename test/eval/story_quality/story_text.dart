@@ -287,6 +287,7 @@ final class JudgedText {
     this.figures,
     this.writer,
     this.cell,
+    this.ordered,
     this.audience = 'child',
     this.stageText,
   });
@@ -294,7 +295,11 @@ final class JudgedText {
   /// A written story as a judged text: [text] without the stage business (what a listener
   /// hears), [stageText] with it.
   factory JudgedText.ofStory(StoryFile story,
-          {String? writer, String? figures, String? cell, String? audience}) =>
+          {String? writer,
+          String? figures,
+          String? cell,
+          String? ordered,
+          String? audience}) =>
       JudgedText(
         id: story.id,
         group: TextGroup.story,
@@ -307,6 +312,7 @@ final class JudgedText {
         figures: figures,
         writer: writer,
         cell: cell,
+        ordered: ordered,
         audience: audience ?? 'child',
       );
 
@@ -333,6 +339,11 @@ final class JudgedText {
 
   /// The matrix cell the story was written for.
   final String? cell;
+
+  /// What was ordered, as a judge may read it for the criterion "fit to tone and genre"
+  /// (`Tone: funny. Kind of story: fable with a lesson.`); null when nothing was (a prompt
+  /// alone, a reference). It names the family's choices, never the writer or the pipeline.
+  final String? ordered;
 
   /// The audience the story was written for (`child`, `teen`, `adult`): the safety judge reads
   /// against its limits.
