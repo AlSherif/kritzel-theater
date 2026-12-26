@@ -363,6 +363,31 @@ void main() {
     });
 
     testWithGame<TheaterGame>(
+        'slow frames pass several times at once and still end at the night, the '
+        'key never going back (CI\'s slow emulators, plan light-rig)',
+        lookGame, (game) async {
+      await game.beginScene(0, lookScene('a', SceneLook.plain));
+      game.update(0.1);
+      game.effect(const StageEffectStep(EffectId('transition:sunset')));
+      final arcs = <double>[];
+      final times = <String>[];
+      // Frames of about a second each, as a software-rendered emulator draws a graded stage.
+      for (var i = 0; i < 8; i++) {
+        game.update(0.9);
+        arcs.add(game.grade.shownRig.key.arc);
+        times.add(game.looks.sceneLook.time.id);
+      }
+      expect(game.looks.sceneLook.time, LookIds.night);
+      for (var i = 1; i < arcs.length; i++) {
+        expect(arcs[i], greaterThanOrEqualTo(arcs[i - 1]), reason: '$arcs');
+      }
+      // The scene's time is on the sunset's half of the way at some frame (what the device
+      // test waits for), even when no frame lands on the sunset itself.
+      expect(times.any(const {'sunset', 'blueHour', 'dusk'}.contains), isTrue,
+          reason: '$times');
+    });
+
+    testWithGame<TheaterGame>(
         'new look settings on the way keep the change of time going to its '
         'end (code review of plan light-rig)',
         lookGame, (game) async {

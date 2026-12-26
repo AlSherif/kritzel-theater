@@ -155,18 +155,34 @@ void main() {
     }
     expect(arcs.first, lessThan(90));
     expect(arcs.last, greaterThan(180));
-    expect(arcs.length, greaterThan(10), reason: 'it travelled');
+    expect(arcs.length, greaterThanOrEqualTo(5), reason: 'it travelled');
     expect(sides, [1, -1], reason: 'the shadow changes its side once');
 
-    // The night's rig: its ambient pair, no key above the horizon.
+    // The night's rig once the change has arrived: the same rig the second scene, a night,
+    // starts with (both resolved by the theater from the definitions), no key above the
+    // horizon. Colours within a step of rounding.
+    bool near(int a, int b) => [16, 8, 0]
+        .every((s) => (((a >> s) & 0xFF) - ((b >> s) & 0xFF)).abs() <= 2);
+    // The key passed 199.5° in the travel's last moments; the scene waits nine seconds more.
+    final settle = Stopwatch()..start();
+    while (settle.elapsed < const Duration(milliseconds: 1500)) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(stage.sceneIndex, 0);
     final night = stage.rig;
     report('night: $night');
-    expect(night.sky, 0xFF2B3870);
-    expect(night.ground, 0xFF3A4A84);
     expect(night.key.shining, 0);
+    expect(night.darkness, greaterThan(0.3));
     expect(stage.suns.length, lessThanOrEqualTo(1));
 
     await until('the second scene', () => stage.sceneIndex == 1);
+    await tester.pump(const Duration(milliseconds: 500));
+    final second = stage.rig;
+    report('second scene: $second');
+    expect(near(night.sky, second.sky), isTrue,
+        reason: '${night.sky} / ${second.sky}');
+    expect(near(night.ground, second.ground), isTrue,
+        reason: '${night.ground} / ${second.ground}');
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 300));
   });
@@ -191,8 +207,11 @@ StoryScript _lightsShow(StoryScript kitchen) {
       scene('morning-to-night',
           SceneLook(time: const LookId('morning'), weather: LookIds.clear), [
         const WaitStep(Duration(seconds: 2)),
-        const StageEffectStep(EffectId('transition:day-to-night')),
-        const WaitStep(Duration(seconds: 3)),
+        // Eight seconds: CI's software-rendered emulators draw the graded stage at a few
+        // frames a second, and the key's travel should still be seen in several frames.
+        const StageEffectStep(EffectId('transition:day-to-night'),
+            duration: Duration(seconds: 8)),
+        const WaitStep(Duration(seconds: 9)),
       ]),
       scene('night', SceneLook(time: LookIds.night, weather: LookIds.clear), [
         const WaitStep(Duration(seconds: 1)),
