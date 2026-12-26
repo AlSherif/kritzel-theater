@@ -453,3 +453,4 @@ members with every implementer in the repository; `drawingRect` keeps its meanin
   flat when its recipe changed (one flat per slot), and stories store screen refs, not flat ids; `flatLights` follows
   the same rule since lights-and-toolkit. Checks after the fix: drawings rendering and stage sets tests 272 passed,
   analyze and format clean.
+- Push intent: push `feat/lighting-part` (first push, with the two notes commits from the previous plan) and open the PR.
