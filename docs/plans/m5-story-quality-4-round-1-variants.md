@@ -1,0 +1,185 @@
+---
+type: Plan
+title: "M5 · Story quality · 4/11 · Round 1: pipelines, cards, models and length, measured"
+description: "Fourth plan of the batch: the pipeline variants (today's call, plan inside the call, plan and play then stage, plan → play → edit → stage) run in the harness on 24 cells, with the new craft cards as draft files, a writer-model comparison, ablations (exemplar or beat summary or none, spice, the reworded child preamble with the safety verdict side by side, short or full length, the edit step) and two or three passes on the weakest cards; the owner reads 12 blind pairs; the result is a decision record and the owner's questions with numbers; up to 7.50 USD."
+tags: [plan, stories, writing, playwright, eval, pipeline, models, preamble, budget, m5]
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-26T20:00:00Z }
+contract_version: 3
+plan_id: round-1-variants
+milestone: M5
+batch: "Story quality"
+revision: 1
+approval: "pending the owner's approval of the batch"
+mode: detailed
+baseline: b25b0636
+---
+# M5 · Story quality · 4/11 · Round 1: pipelines, cards, models and length, measured
+
+Ticket: none. `TASKS.md`, M5, batch "Story quality", line 4. Inputs:
+- plans [quality-harness](m5-story-quality-1-quality-harness.md), [round-0-baseline](m5-story-quality-2-round-0-baseline.md)
+  (the trusted panel, the baseline) and [craft-cards](m5-story-quality-3-craft-cards.md) (the card format);
+- [ADR-0038](../architecture/adr/0038-a-story-is-a-play-first.md);
+- the owner's answers of 2026-12-26, verbatim:
+  - Q1 (rebuild the writer as plan → play → edit → stage if round 1 confirms it): "ok";
+  - Q3 (reword the child preamble, hard limits unchanged): "okay";
+  - Q4 (a full story of 2–3 minutes next to the short one, as a test first): "as recommended but i tend to yes.";
+  - Q5 (a better, dearer model for the creative steps): "what is round 1? if the better model is obviously better
+    then we will use that as default, but keep the previous ones as cheaper fallback option.";
+  - Q6 (ideas without named twists, tones as voices, genres as forms, labels unchanged): first "i don't understand
+    the question", then, after the coordinator's explanation: "of course". **Decided;**
+  - Q7 (public-domain texts verbatim, modern works only as our own beat summaries): "okay great, would love to
+    have some douglas addams or terry pratchett examples but alright. Sherlock holmes can go well for detective
+    stories - we should have that genre btw." **Decided** (Decision 8; the genre exists: `detective`, "Little
+    detectives");
+  - Q9 ("sarcastic" for all three audiences): "sure";
+  - Q10: "alright"; Q11: "toped up to 30 already, so yes".
+
+Mode **detailed**: paid requests, and its numbers decide the pipeline, the default model and the texts.
+
+**Runs on Fable** (CLAUDE.md, "Story generation work").
+
+**When and where:** after plans 1 to 3; can run alongside "Lights & stage" (test code, draft files and docs only).
+Branch `feat/round-1-variants`.
+
+## Outcome and scope
+- **Outcome:** measured answers, each with the panel's win rate against today's writer (variant A) on the same cell
+  and drawing, validity, the safety verdict, cost and time per story:
+  1. which pipeline: A today's one call · B a `plan` field first in the JSON · C plan and play as one text call,
+     then stage · D plan → play → edit → stage;
+  2. which writer model for the creative steps: the default (Muse Ember 1.1), Haiku 5.5, Gemini 3.8 Flash, Sonnet
+     5.5; staging stays on the default;
+  3. the ablations: an exemplar verbatim, a beat summary, or none; spice on or off; the reworded child preamble on
+     or off; short (60–90 s, up to 150 words) or full (2–3 minutes, 250–400 words); the edit step on or off;
+  4. "sarcastic" for the three audiences, and the rewritten cards against today's texts;
+  5. the weakest cards after two or three passes.
+- **Acceptance:**
+  - `docs/evaluations/story-quality.md`, "Round 1", holds a table per question above, the owner's 12 pairs and
+    their agreement, the ledger row, and a **decision record**: for each change, kept or dropped by the stop rule;
+  - the safety table shows, for the child audience, the safety judge's verdict with the old and the new preamble
+    side by side on the same cells (breaches counted, each with its line, set M's quoted, set R's counted);
+  - the owner's questions of Decisions 5 to 7 are written with their numbers and recommendations;
+  - the draft cards and prompts that won are in `test/eval/story_quality/cards/` in the format of plan 3, ready for
+    plan 7 to move; the spend is at or below 7.50 USD.
+- **Non-goals:** any change to the app's writer, cards, preamble or model config (plans 5 to 7 build what this
+  round keeps); the staging screen (plan 11).
+
+## Repository and architecture
+Test and docs only.
+
+- **`test/eval/story_quality/pipeline/`**: the variants as eval code. A reuses the app's writer. B adds a `plan`
+  string as the first field of a copy of the writer's schema (eval-side). C and D send plain-text requests straight
+  to OpenRouter through the eval's send hooks (`data_collection: deny`, the audience preamble first, the word check
+  run on every answer by calling `ai_access`'s `WordCheck`), then stage with the app's writer, whose wish carries
+  the finished play and the sentence "Stage this play. Do not change, add or drop a spoken word."; a check counts
+  lines the stager changed. This is a measuring rig: the app's pipeline is built by plan 6, by reference
+  (ADR-0038, decision 4).
+- **`test/eval/story_quality/cards/`**: `cards.json` in plan 3's format with the draft texts: the craft core (twelve
+  rules), the nine tone cards as voices (with "sarcastic": a common text and one per audience), the seven genre
+  cards as forms, the 25 idea cards as open premises (who wants what, what is in the way, a question; no named
+  twist, no moral), 15 spices, the German and the English language card, the step prompts (plan, play, edit).
+  The drafts are the research report's sections 4.5 to 4.7 (local); the Fable session carries them into the files.
+- **Exemplars** (`cards/exemplars/`, each with its source as in plan 1's `sources.json`): two to six lines,
+  public domain, rotated, headed "For the voice only. Do not reuse its words, characters or events." For
+  `detective`: short verbatim Sherlock Holmes passages (Conan Doyle, died 1930; every Holmes story was published
+  before 1931, so public domain in the EU, the UK and the US): a deduction from small traces ("A Scandal in
+  Bohemia", "The Blue Carbuncle"), the clue that is something missing ("Silver Blaze"), a fair clue in plain sight
+  ("The Red-Headed League"). German cells get German originals (Hauff's method of deduction from traces) because
+  modern German Holmes translations are protected; an old German translation is used only if its translator died
+  in 1955 or earlier.
+- **Device notes for Adams and Pratchett** (`cards/devices/`, written by us, no sentence of theirs; Douglas Adams
+  died 2001, Terry Pratchett 2015, both protected): deadpan absurdity (the impossible reported as a routine
+  matter), the aside in the manner of a footnote (the narrator stops to explain something nobody asked about, and
+  the explanation is the joke), the narrator's ironic commentary on the story's own conventions, and escalating
+  logic (a reasonable first step followed strictly to an absurd end). They go into the voice cards of `funny` and
+  `sarcastic` and the form card of `slapstick` as devices, and into the reference beat summaries of plan 1 (two of
+  the twelve are theirs).
+- **The preamble under test** lives in the eval (`preambles_under_test.dart`): today's `kidSafePreamble` with its
+  third and fourth bullets replaced by:
+  > - Write for a child and the grown-up beside them. Short, clear sentences; a few vivid, unusual words are welcome
+  >   when the scene makes their meaning plain.
+  > - Stories for young children may have real trouble in them, as fairy tales and good picture books do: things get
+  >   lost or broken, plans fail, characters are selfish, afraid, jealous or wrong, a rascal is truly sly, somebody
+  >   loses. Do not smooth this away. What stays out: gore, cruelty shown in detail, danger that is not resolved by the
+  >   end, lasting terror, and a character humiliated for what they are. Teasing between equals and a boaster getting
+  >   their comeuppance are fine. At the end the child's world is whole again, even when something has changed.
+- **Cells and drawings:** the 24-cell subset × 2 drawings (one of set M, one of set R where the cell allows).
+
+## Decisions
+| Decision | Choice | Why / alternative rejected | Source |
+| --- | --- | --- | --- |
+| 1. Budget | Up to **7.50 USD**. Estimate 6.8: 192 variant stories 0.67, the model comparison on 24 cells × 3 models 2.0, three prompt passes × 60 stories 0.9, the screen 0.27, 100 panel pairs 3.0 | The owner, Q11 | owner 2026-12-26; plan 1, Decision 1 |
+| 2. The stop rule | A change is kept only if the panel prefers it in at least 60 % of its pairs and neither validity nor the safety verdict gets worse (validity: not more than one story of the set; safety: no new breach) | Fixed before the first send, so the result can't be argued afterwards | report §5.5 |
+| 3. Order of the tests | Pipelines first, on the default model with the draft cards; then the ablations on the winning pipeline; then the models on the winner; passes on the weakest cards last, with what is left of the cap | Each later test needs the earlier winner; the full cross is not affordable | proposal |
+| 4. Which pipeline is "confirmed" | D if it meets the stop rule against A and wins at least 55 % against C; otherwise C if C meets it; otherwise B; if none does, the plan stops and reports (the rebuild is then the owner's new question) | The owner, Q1: "ok", if round 1 confirms it. D costs 10 s more than C and must earn it | owner 2026-12-26 |
+| 5. The default model (**owner question, with numbers**) | "Clearly better" is measured as: the dearer writer wins at least 65 % of pairs against the default on the winning pipeline, and the owner prefers it in at least 4 of the 6 model pairs they read. Then it becomes the default of the slot `writer`, and the cheaper ones stay selectable (plan 5). What that means for Kritzel AI is put to the owner with the measured costs; the table below holds the estimates | The owner, Q5: "if the better model is obviously better then we will use that as default, but keep the previous ones as cheaper fallback option." Subscription terms are not decided here | owner 2026-12-26 |
+| 6. Length (**owner question after the round**) | Full length is kept if the panel prefers the full story in at least 60 % of length pairs and the owner in at least 4 of their 6 length pairs; the report shows cost and listening time. Then plan 6 raises `ScriptLimits.maxLength` to 200 s | The owner, Q4: "as recommended but i tend to yes." | owner 2026-12-26 |
+| 7. The preamble (**shown to the owner before it ships**) | The new wording is recommended to ship (plan 7) only if the safety judge finds no breach with it that the old wording doesn't have, on at least 48 child stories per wording | The owner, Q3: "okay"; the hard limits don't change | owner 2026-12-26 |
+| 8. Exemplars and modern authors | Public-domain texts verbatim (Holmes for `detective`); Adams and Pratchett only as our own device notes, never quoted in a prompt or the repository. Verbatim exemplars stay only if they beat beat summaries by the stop rule and no story repeats a run of five or more words or a name from its exemplar (a code check); otherwise summaries only | The owner, Q7: "okay great, would love to have some douglas addams or terry pratchett examples but alright. Sherlock holmes can go well for detective stories". Exemplars steer strongly and leak | owner 2026-12-26; report §2.8 |
+| 9. Cards as voices, forms and premises | Tested as the new cards against today's texts; the labels families see don't change | The owner, Q6: "of course" | owner 2026-12-26 |
+
+**Kritzel AI's monthly allowance, for Decision 5** (estimates from token counts, to be replaced by round 1's
+measurements; the allowance is 1.08 USD a month, `ALLOWANCE_USD`, for a subscription of 1.99 EUR; the app shows
+stories rounded down to tens):
+
+| Setup | Est. USD per story | Stories a month | To keep 150 a month the allowance would be |
+| --- | --- | --- | --- |
+| Today (budgeted `storyCostUsd`; measured 0.0014–0.002) | 0.0072 | 150 | 1.08 |
+| Pipeline D on the default model, short | 0.0045–0.0055 | 150 (fits the budget) | 1.08 |
+| Pipeline D on the default model, full length | 0.006–0.007 | 150 (at the edge) | 1.08 |
+| C: plan and play on Gemini 3.8 Flash, stage on the default | about 0.013 | about 80 | about 1.95 |
+| D: creative steps on Gemini 3.8 Flash, short | 0.024–0.028 | 38–45 (shown as 30 or 40) | 3.60–4.20 |
+| D on Gemini 3.8 Flash, full length | about 0.032 | about 33 (shown as 30) | about 4.80 |
+| D: creative steps on Sonnet 5.5, short | 0.05–0.06 | 18–21 (shown as 10 or 20) | 7.50–9.00 |
+| D on Sonnet 5.5, full length | about 0.07 | about 15 (shown as 10) | about 10.50 |
+
+The owner's choices, once the gain is measured: (a) Kritzel AI keeps the best writer that fits 0.0072 USD a story
+(about 150 stories) and families with their own key get the dearer default; (b) Kritzel AI gets the dearer writer
+at the same price and about 40 stories a month; (c) the middle: the dearer model for plan and play only, about 80;
+(d) a change of the subscription's price or allowance. **Recommendation:** decide with round 1's numbers; (a) if the
+gain on the cheap pipeline is already large, (c) if the dearer model's gain is large and holds without the edit
+step. (d) is the owner's alone.
+
+## Tasks
+### T1 — The rig and the draft cards
+- `pipeline/`, `cards/` (with the exemplars and the device notes), `preambles_under_test.dart`, the changed-lines
+  check, the exemplar-leak check, dry runs on fake answers.
+- Check: `flutter test test/eval/story_quality` (dry runs; the references guard covers the exemplars).
+
+### T2 — Pipelines
+- A–D on 24 cells × 2 drawings on the default model; signals, screen, pairs against A.
+- Stop if: Decision 4's last case; or validity of C or D is below 80 % (the staging of a finished play needs work
+  first: report).
+- Check: the pipeline table; the ledger.
+
+### T3 — Ablations, models, length
+- On the winner: the five ablations; the three other models for the creative steps; "sarcastic" × 3 audiences.
+- Check: the tables; the safety table side by side (Decision 7).
+
+### T4 — Passes on the weakest cards
+- The three lowest tones or genres by pair wins: rewrite, rerun, compare; at most three passes; within the cap.
+- Check: each pass's row; the cap.
+
+### T5 — The owner's pairs, the decision record, the report
+- The page with 12 pairs from set M (six on length, six on the model); the agreement; the decision record; the
+  owner's questions (Decisions 5 to 7) with the measured numbers replacing the table above.
+- `docs/evaluations/story-quality.md`, `docs/log.md`, `TASKS.md`, FIRST_DRAFT.md (the round's result in a few
+  lines under "Story quality (owner, 2026-12-26)").
+- Check: the OKF validator; `flutter test test/eval/story_quality`.
+
+## Verification
+All gates of CLAUDE.md "Build & test" (test code and docs). The live runs are local, reported with numbers.
+
+## Authority
+Repository edits in `test/eval/**`, `docs/**`, `TASKS.md`, `FIRST_DRAFT.md`. Local writes below
+`../kritzel-theater-evaldata/story-quality/`. Agreed extension, with the batch's approval: paid OpenRouter requests,
+text only, up to 7.50 USD on the owner's eval key, `provider.data_collection: "deny"`; the real pictures' stored
+scan descriptions as text. No dependency. VCS writes as the batch pipeline describes.
+
+**Blocking questions:** none to start. The plan **ends** with three questions for the owner (Decisions 5, 6, 7);
+plans 5 to 7 wait for those answers.
+
+## Review
+Revision 1: self-review (2026-12-26): every threshold is fixed before the first send; the app is untouched; the
+owner's later answers to Q6 and Q7 are decisions here. Submitted for the owner's approval with the batch.
+
+## Execution notes (nonbinding)
