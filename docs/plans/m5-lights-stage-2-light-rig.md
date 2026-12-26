@@ -425,3 +425,8 @@ where"). Nothing else changes.
   `docs/modules/theater.md`, `docs/modules/stories.md`, `docs/effects-catalog.md`, the glossary, ADR-0036 (a note on
   what this plan built and where it differs for now), ADR-0028 amendment "the rig", `TASKS.md` (the plan's line and
   the mild-shadows line ticked), `docs/log.md`, FIRST_DRAFT.md (items 1 to 3 built). ADR-0036 was already accepted.
+- Merged `origin/main` (b1431690, PR #228 quality-harness) into the branch: one conflict in `docs/log.md` (both
+  lines kept); the harness's `staging_test` and `signals_test` built scenes with `SceneLook()` and expected the old
+  `neutral` default: their helpers now name `neutral` (the question whether the harness should count the default
+  `clear` as a chosen weather goes to the story-quality batch, Fable's).
+- Push intent: push `feat/light-rig` and open the PR (no merge; the coordinator watches CI).
