@@ -352,6 +352,13 @@ through `test/eval/story_spike_records.dart`. Since plan writer-looks the reques
 photos' lights, and each job records its staging counts (`stagingCounts`, the unknown ids before and after the repair;
 [evaluation](../evaluations/looks.md#written-plan-writer-looks-2026-12-22)).
 
+**Story quality:** whether a story is good, not only valid, is measured by the harness in
+`test/eval/story_quality/` (plan [quality-harness](../plans/m5-story-quality-1-quality-harness.md); test code only,
+nothing in the app): code signals and a staging screen over any set of stories, a blind pairwise panel of judges
+through the `ai_access` gateway, references and dull controls, a matrix of 60 cells, the owner's blind pairs and the
+batch's budget ledger. Its dry runs on fake answers are part of every `flutter test`; the paid rounds are the batch's
+later plans. Method and results: [Story quality](../evaluations/story-quality.md).
+
 **Size (D9):** settled on 2026-12-23 by plan [story-maker-part](../plans/m4-single-story-maker-part.md) (review
 "Lighting & looks" F1, the owner's decision of 2026-12-23): `writing` had 10,048 hand-written lines, past D9's mark of
 about 8,000; the maker's screens and screen state (2,742 lines) moved to the part [`maker`](#maker-part), and `writing`
