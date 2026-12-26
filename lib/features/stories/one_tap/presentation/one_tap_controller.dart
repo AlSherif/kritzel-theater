@@ -69,10 +69,12 @@ class OneTapController extends ChangeNotifier {
   }
 
   // The idea's brief, made once per prompt and language (an empty idea picks a story idea, the
-  // same for the estimate and the run).
-  ({String prompt, String language, StoryBrief brief})? _idea;
+  // same for the estimate and the run). The pending brief is kept, not the finished one: the
+  // craft cards are read first, and two callers at once (the notice's estimate and the gate's)
+  // must share one drawn idea.
+  ({String prompt, String language, Future<StoryBrief> brief})? _idea;
 
-  Future<StoryBrief> _ideaBrief() async {
+  Future<StoryBrief> _ideaBrief() {
     final cached = _idea;
     if (cached != null &&
         cached.prompt == _prompt &&
@@ -81,7 +83,7 @@ class OneTapController extends ChangeNotifier {
     }
     final prompt = _prompt;
     final language = _language;
-    final brief = await _story.briefOfIdea(prompt, language: language);
+    final brief = _story.briefOfIdea(prompt, language: language);
     _idea = (prompt: prompt, language: language, brief: brief);
     return brief;
   }
@@ -164,9 +166,10 @@ class OneTapController extends ChangeNotifier {
   /// request as the library offers it now).
   Future<double?> estimate() async {
     if (fromIdea) {
+      final language = _language;
       try {
         return (await _story.ideaRequest(await _ideaBrief(),
-                language: _language))
+                language: language))
             .costUsd;
       } on Object {
         return null;
@@ -179,13 +182,27 @@ class OneTapController extends ChangeNotifier {
 
   /// Runs the one-tap story on the pictures (or the idea); completes with its end.
   Future<OneTapEnd> start({bool analyze = true}) async {
-    final run = _run = fromIdea
-        ? _story.runIdea(await _ideaBrief(), language: _language)
-        : _story.run(List.of(_pictures),
-            prompt: _prompt,
-            language: _language,
-            analyze: analyze,
-            withLibrary: withLibrary);
+    final OneTapRun run;
+    if (fromIdea) {
+      // The idea's brief may wait for the craft cards: the run counts as running from here
+      // on, so a second tap or a way back can't slip in before it starts.
+      final language = _language;
+      final brief = _ideaBrief();
+      _run = null;
+      _end = null;
+      _again = null;
+      _phase = OneTapPhase.running;
+      _notify();
+      final idea = await brief;
+      if (_disposed) return const OneTapStopped();
+      run = _run = _story.runIdea(idea, language: language);
+    } else {
+      run = _run = _story.run(List.of(_pictures),
+          prompt: _prompt,
+          language: _language,
+          analyze: analyze,
+          withLibrary: withLibrary);
+    }
     _end = null;
     _again = null;
     _phase = OneTapPhase.running;
@@ -230,10 +247,11 @@ class OneTapController extends ChangeNotifier {
         run?.session.withRow(OneTapStep.writing, null, OneTapState.running);
     _notify();
     final stageSet = end.stageSet;
+    final language = _language;
     final next = !againNeedsWriterFor(end)
         ? await _story.keep(end)
         : stageSet == null
-            ? await _story.writeIdea(await _ideaBrief(), language: _language)
+            ? await _story.writeIdea(await _ideaBrief(), language: language)
             : await _story.write(stageSet, List.of(_pictures),
                 prompt: _prompt, language: _language, withLibrary: withLibrary);
     _again = _again?.withRow(OneTapStep.writing, null,

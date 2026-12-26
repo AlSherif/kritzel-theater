@@ -13,6 +13,7 @@ import 'package:kritzel_theater/features/stories/library/library.dart'
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_flats.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_from_pictures_use_case.dart';
 import 'package:kritzel_theater/features/stories/one_tap/one_tap.dart';
+import 'package:kritzel_theater/features/stories/one_tap/presentation/one_tap_controller.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/writing/data/story_material.dart';
 import 'package:kritzel_theater/features/stories/maker/presentation/story_maker_controller.dart';
@@ -96,7 +97,11 @@ void main() {
     ];
   });
 
-  OneTapStory useCase({StoryLibrary? library, StoryRequestSource? material}) =>
+  OneTapStory useCase(
+          {StoryLibrary? library,
+          StoryRequestSource? material,
+          Future<CraftDeck> Function()? deck,
+          int Function(int count)? pick}) =>
       OneTapStory(
         findFigures: chain,
         figures: h.library,
@@ -114,9 +119,9 @@ void main() {
           clock: () => DateTime.utc(2026, 12, 20, 9),
           newId: () => 's-one-tap',
         ),
-        deck: shippedDeck,
+        deck: deck ?? shippedDeck,
         clock: () => DateTime.utc(2026, 12, 20, 9),
-        pick: (count) => 0,
+        pick: pick ?? (count) => 0,
       );
 
   Future<Story> stored(StoryId id) async => (await h.stories.story(id))!;
@@ -461,6 +466,59 @@ void main() {
               language: 'de')
           .done as OneTapDone;
       expect((await stored(end.story.id)).audience, StoryAudience.adult);
+    });
+
+    test(
+        'an empty idea while the cards are read: the estimates and the run '
+        'share one drawn idea, and the run counts as running at once',
+        () async {
+      await libraryWithFigures();
+      final cards = Completer<CraftDeck>();
+      var picks = 0;
+      final c = OneTapController(
+          story: useCase(deck: () => cards.future, pick: (count) => picks++),
+          findFigures: chain,
+          language: 'en',
+          making: StoryMaking.idea);
+      addTearDown(c.dispose);
+      // The notice's estimate and the gate's, both before the cards are there, then "Go".
+      final notice = c.estimate();
+      final gate = c.estimate();
+      final end = c.start();
+      expect(c.phase, OneTapPhase.running);
+      expect(c.session, isNull);
+      cards.complete(shippedCraftDeck);
+      expect(await notice, await gate);
+      expect(await end, isA<OneTapDone>());
+      expect(picks, 1, reason: 'one idea drawn for the estimates and the run');
+      expect(
+          author.requests.single.brief.seed, shippedCraftDeck.ideas.first.id);
+      expect(c.phase, OneTapPhase.ended);
+    });
+
+    test('the screen is left while the cards are read: no run starts',
+        () async {
+      await libraryWithFigures();
+      final cards = Completer<CraftDeck>();
+      final c = OneTapController(
+          story: useCase(deck: () => cards.future),
+          findFigures: chain,
+          language: 'en',
+          making: StoryMaking.idea);
+      final end = c.start();
+      c.dispose();
+      cards.complete(shippedCraftDeck);
+      expect(await end, isA<OneTapStopped>());
+      expect(c.run, isNull);
+      expect(author.requests, isEmpty);
+    });
+
+    test('cards that can\'t be read: the idea\'s brief has no story idea',
+        () async {
+      final u = useCase(deck: () async => throw StateError('no cards'));
+      final brief = await u.briefOfIdea('', language: 'en');
+      expect(brief.prompt, isNull);
+      expect(brief.seed, isNull);
     });
 
     test('an empty idea takes a story idea from the writer\'s list', () async {
