@@ -408,3 +408,13 @@ where"). Nothing else changes.
   `one_sun_test.dart` (both packs, 117 scenes, 35 with a sun, none with two: the knights' sun is a movable screen
   figure, not painted into the flat, and the cast role stands in for it); `sample_stories_test` reads the probe's suns
   at the first two scene starts; a widget test of the probe's rig. Stop rule: not triggered.
+- Gates (2026-12-26, at ebc1df69 + docs): `dart format` clean, `flutter analyze` no issues, `flutter test` 4695
+  passed (29 skipped), `check_boundaries.py` 0 violations, `check_spdx.py`, `check_licenses.sh`, `check_website.py`,
+  `check_store_texts.py`, the OKF validator conformant (7 warnings, none from this plan).
+- `/code-review` medium on the branch: five findings, all confirmed and fixed (246b36be, with tests): a `via` behind
+  the scene's time (a sunrise in a day scene) ran round the clock through the night, now a fade; from below the
+  horizon the sun came back over the right for a noon (arc 90), now forward for every time with the sun up; the
+  version 1 mapping was chosen by the keys a definition had, now by the file's `version` (`LookDefinition.version`);
+  `use()` during a change of time stopped it on its way, now the journey goes on; looming shadows no longer stood
+  away from a drawn sun or moon (the key at a drawn body counts again, not the mild sun). After the fixes: theater,
+  stories and eval tests 2215 passed.
