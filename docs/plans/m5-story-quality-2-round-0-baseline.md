@@ -113,3 +113,5 @@ Revision 1: self-review (2026-12-26): the cap, the stop rules and the place of e
 owner's pairs can't block the merge. Approved by the owner 2026-12-26 with the batch.
 
 ## Execution notes (nonbinding)
+- 2026-12-26: started on `feat/round-0-baseline` in the worktree `../kritzel-theater-story`, from `origin/main` b1431690 (PR #228, the harness; the plan's baseline b25b0636 plus the harness and docs merges: nothing the plan relies on changed otherwise). The working tree was clean; the branch held one local commit, plan 1's `Done` line.
+- Before the first paid send (2026-12-26), as plan 1's notes require: (1) the judges' ids and prices against OpenRouter's live list (491 models): `google/gemini-3.1-pro` is not listed, its live id is `google/gemini-3.1-pro-preview` (2 / 12 USD per million tokens), swapped in `judges.json` and the dry runs; every other judge, substitute and the writer (`meta/muse-ember-1.1`, 0.07 / 0.35) is listed at the planned price; (2) `keyUsageAtApprovalUsd` recorded as 0.00 in `budget.json` (the key reported a usage of 0 of its limit of 30 USD; `ledger_test.dart` follows).
