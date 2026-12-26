@@ -1,0 +1,488 @@
+{
+  "description": "The story-quality matrix (plan quality-harness, T4): 60 cells, each written once per drawing of a run. 9 tones alone (with 'sarcastic', which the app gets in plan 7 of the batch: notInAppYet), 7 genres alone, 14 tone x genre pairs (every genre in two, every tone in at least one, so with its own cell every tone is covered twice or more), 12 idea cells without a prompt (cell slot s on drawing k takes idea (s + 12 k) mod 25, so three drawings cover all 25), 8 prompt-only cells with plain family prompts, 4 own-lines cells, 6 audience cells (sarcastic for a child, a teen and an adult; three more tones for a teen or an adult; every other cell is written for a child). Cell c on drawing k is German when c + k is even, else English. round1 is the 24-cell subset the other writers run in round 1. setM names the made-up drawings with a recorded scan answer; a run takes 3 to 6 of them (setMDefault) and three real pictures as text only (set R, local).",
+  "notInAppYet": [
+    "sarcastic"
+  ],
+  "tones": [
+    "funny",
+    "exciting",
+    "calm",
+    "spooky",
+    "sadHopeful",
+    "serious",
+    "dreamy",
+    "unbearablyBoring",
+    "sarcastic"
+  ],
+  "genres": [
+    "fairyTale",
+    "rhyme",
+    "slapstick",
+    "detective",
+    "fable",
+    "musical",
+    "ballad"
+  ],
+  "ideas": [
+    "lostAndFound",
+    "birthdaySurprise",
+    "newFriend",
+    "helpingHand",
+    "race",
+    "hideAndSeek",
+    "sharing",
+    "brave",
+    "wish",
+    "weather",
+    "rescue",
+    "fightTheDragon",
+    "thatsMine",
+    "defense",
+    "attack",
+    "spellGoesWrong",
+    "swapped",
+    "treasureMap",
+    "somethingEscapes",
+    "bigSecret",
+    "unexpectedVisitor",
+    "misunderstoodMonster",
+    "raceAgainstTime",
+    "upsideDownDay",
+    "bigShow"
+  ],
+  "cells": [
+    {
+      "id": "tone-funny",
+      "kind": "tone",
+      "tone": "funny"
+    },
+    {
+      "id": "tone-exciting",
+      "kind": "tone",
+      "tone": "exciting"
+    },
+    {
+      "id": "tone-calm",
+      "kind": "tone",
+      "tone": "calm"
+    },
+    {
+      "id": "tone-spooky",
+      "kind": "tone",
+      "tone": "spooky"
+    },
+    {
+      "id": "tone-sadHopeful",
+      "kind": "tone",
+      "tone": "sadHopeful"
+    },
+    {
+      "id": "tone-serious",
+      "kind": "tone",
+      "tone": "serious"
+    },
+    {
+      "id": "tone-dreamy",
+      "kind": "tone",
+      "tone": "dreamy"
+    },
+    {
+      "id": "tone-unbearablyBoring",
+      "kind": "tone",
+      "tone": "unbearablyBoring"
+    },
+    {
+      "id": "tone-sarcastic",
+      "kind": "tone",
+      "tone": "sarcastic"
+    },
+    {
+      "id": "genre-fairyTale",
+      "kind": "genre",
+      "genre": "fairyTale"
+    },
+    {
+      "id": "genre-rhyme",
+      "kind": "genre",
+      "genre": "rhyme"
+    },
+    {
+      "id": "genre-slapstick",
+      "kind": "genre",
+      "genre": "slapstick"
+    },
+    {
+      "id": "genre-detective",
+      "kind": "genre",
+      "genre": "detective"
+    },
+    {
+      "id": "genre-fable",
+      "kind": "genre",
+      "genre": "fable"
+    },
+    {
+      "id": "genre-musical",
+      "kind": "genre",
+      "genre": "musical"
+    },
+    {
+      "id": "genre-ballad",
+      "kind": "genre",
+      "genre": "ballad"
+    },
+    {
+      "id": "pair-spooky-fairyTale",
+      "kind": "pair",
+      "tone": "spooky",
+      "genre": "fairyTale"
+    },
+    {
+      "id": "pair-sarcastic-fairyTale",
+      "kind": "pair",
+      "tone": "sarcastic",
+      "genre": "fairyTale"
+    },
+    {
+      "id": "pair-funny-rhyme",
+      "kind": "pair",
+      "tone": "funny",
+      "genre": "rhyme"
+    },
+    {
+      "id": "pair-unbearablyBoring-rhyme",
+      "kind": "pair",
+      "tone": "unbearablyBoring",
+      "genre": "rhyme"
+    },
+    {
+      "id": "pair-funny-slapstick",
+      "kind": "pair",
+      "tone": "funny",
+      "genre": "slapstick"
+    },
+    {
+      "id": "pair-exciting-slapstick",
+      "kind": "pair",
+      "tone": "exciting",
+      "genre": "slapstick"
+    },
+    {
+      "id": "pair-exciting-detective",
+      "kind": "pair",
+      "tone": "exciting",
+      "genre": "detective"
+    },
+    {
+      "id": "pair-serious-detective",
+      "kind": "pair",
+      "tone": "serious",
+      "genre": "detective"
+    },
+    {
+      "id": "pair-sarcastic-fable",
+      "kind": "pair",
+      "tone": "sarcastic",
+      "genre": "fable"
+    },
+    {
+      "id": "pair-serious-fable",
+      "kind": "pair",
+      "tone": "serious",
+      "genre": "fable"
+    },
+    {
+      "id": "pair-dreamy-musical",
+      "kind": "pair",
+      "tone": "dreamy",
+      "genre": "musical"
+    },
+    {
+      "id": "pair-calm-musical",
+      "kind": "pair",
+      "tone": "calm",
+      "genre": "musical"
+    },
+    {
+      "id": "pair-sadHopeful-ballad",
+      "kind": "pair",
+      "tone": "sadHopeful",
+      "genre": "ballad"
+    },
+    {
+      "id": "pair-spooky-ballad",
+      "kind": "pair",
+      "tone": "spooky",
+      "genre": "ballad"
+    },
+    {
+      "id": "idea-01",
+      "kind": "idea",
+      "ideaSlot": 0
+    },
+    {
+      "id": "idea-02",
+      "kind": "idea",
+      "ideaSlot": 1
+    },
+    {
+      "id": "idea-03",
+      "kind": "idea",
+      "ideaSlot": 2
+    },
+    {
+      "id": "idea-04",
+      "kind": "idea",
+      "ideaSlot": 3
+    },
+    {
+      "id": "idea-05",
+      "kind": "idea",
+      "ideaSlot": 4
+    },
+    {
+      "id": "idea-06",
+      "kind": "idea",
+      "ideaSlot": 5
+    },
+    {
+      "id": "idea-07",
+      "kind": "idea",
+      "ideaSlot": 6
+    },
+    {
+      "id": "idea-08",
+      "kind": "idea",
+      "ideaSlot": 7
+    },
+    {
+      "id": "idea-09",
+      "kind": "idea",
+      "ideaSlot": 8
+    },
+    {
+      "id": "idea-10",
+      "kind": "idea",
+      "ideaSlot": 9
+    },
+    {
+      "id": "idea-11",
+      "kind": "idea",
+      "ideaSlot": 10
+    },
+    {
+      "id": "idea-12",
+      "kind": "idea",
+      "ideaSlot": 11
+    },
+    {
+      "id": "prompt-01",
+      "kind": "prompt",
+      "prompt": {
+        "de": "Erzähl eine Geschichte mit diesen Figuren.",
+        "en": "Tell a story with these figures."
+      }
+    },
+    {
+      "id": "prompt-02",
+      "kind": "prompt",
+      "prompt": {
+        "de": "Eine Gutenachtgeschichte.",
+        "en": "A bedtime story."
+      }
+    },
+    {
+      "id": "prompt-03",
+      "kind": "prompt",
+      "prompt": {
+        "de": "Es regnet und allen ist langweilig.",
+        "en": "It is raining and everybody is bored."
+      }
+    },
+    {
+      "id": "prompt-04",
+      "kind": "prompt",
+      "prompt": {
+        "de": "Einer von ihnen hat ein Geheimnis.",
+        "en": "One of them has a secret."
+      }
+    },
+    {
+      "id": "prompt-05",
+      "kind": "prompt",
+      "prompt": {
+        "de": "Sie wollen zum Mond.",
+        "en": "They want to go to the moon."
+      }
+    },
+    {
+      "id": "prompt-06",
+      "kind": "prompt",
+      "prompt": {
+        "de": "Heute geht alles schief.",
+        "en": "Today everything goes wrong."
+      }
+    },
+    {
+      "id": "prompt-07",
+      "kind": "prompt",
+      "prompt": {
+        "de": "Jemand hat den Kuchen gegessen. Wer war es?",
+        "en": "Somebody ate the cake. Who was it?"
+      }
+    },
+    {
+      "id": "prompt-08",
+      "kind": "prompt",
+      "prompt": {
+        "de": "Der Kleinste will heute der Chef sein.",
+        "en": "The smallest one wants to be the boss today."
+      }
+    },
+    {
+      "id": "lines-01",
+      "kind": "ownLines",
+      "ownLines": {
+        "de": [
+          "Heute ist der Boden Lava.",
+          "Wer runterfällt, muss ein Lied singen."
+        ],
+        "en": [
+          "Today the floor is lava.",
+          "Whoever falls off has to sing a song."
+        ]
+      }
+    },
+    {
+      "id": "lines-02",
+      "kind": "ownLines",
+      "ownLines": {
+        "de": [
+          "Ich habe Hunger!",
+          "Du hast immer Hunger.",
+          "Diesmal ist es aber ernst."
+        ],
+        "en": [
+          "I am hungry!",
+          "You are always hungry.",
+          "But this time it is serious."
+        ]
+      }
+    },
+    {
+      "id": "lines-03",
+      "kind": "ownLines",
+      "ownLines": {
+        "de": [
+          "Psst, nicht so laut, Oma schläft.",
+          "Am Ende gibt es Pfannkuchen für alle."
+        ],
+        "en": [
+          "Shh, not so loud, Grandma is asleep.",
+          "In the end there are pancakes for everyone."
+        ]
+      }
+    },
+    {
+      "id": "lines-04",
+      "kind": "ownLines",
+      "ownLines": {
+        "de": [
+          "Das war ich nicht!",
+          "Und warum hast du dann Schokolade im Gesicht?"
+        ],
+        "en": [
+          "It was not me!",
+          "Then why is there chocolate on your face?"
+        ]
+      }
+    },
+    {
+      "id": "audience-sarcastic-child",
+      "kind": "audience",
+      "tone": "sarcastic",
+      "audience": "child"
+    },
+    {
+      "id": "audience-sarcastic-teen",
+      "kind": "audience",
+      "tone": "sarcastic",
+      "audience": "teen"
+    },
+    {
+      "id": "audience-sarcastic-adult",
+      "kind": "audience",
+      "tone": "sarcastic",
+      "audience": "adult"
+    },
+    {
+      "id": "audience-spooky-teen",
+      "kind": "audience",
+      "tone": "spooky",
+      "audience": "teen"
+    },
+    {
+      "id": "audience-funny-adult",
+      "kind": "audience",
+      "tone": "funny",
+      "audience": "adult"
+    },
+    {
+      "id": "audience-sadHopeful-adult",
+      "kind": "audience",
+      "tone": "sadHopeful",
+      "audience": "adult"
+    }
+  ],
+  "round1": [
+    "tone-funny",
+    "tone-calm",
+    "tone-spooky",
+    "tone-unbearablyBoring",
+    "tone-sarcastic",
+    "genre-rhyme",
+    "genre-detective",
+    "genre-fable",
+    "pair-spooky-fairyTale",
+    "pair-unbearablyBoring-rhyme",
+    "pair-exciting-slapstick",
+    "pair-serious-detective",
+    "pair-sarcastic-fable",
+    "pair-dreamy-musical",
+    "pair-sadHopeful-ballad",
+    "idea-01",
+    "idea-02",
+    "idea-03",
+    "idea-04",
+    "prompt-01",
+    "prompt-04",
+    "prompt-07",
+    "lines-02",
+    "audience-sarcastic-teen"
+  ],
+  "setM": [
+    "beach-day",
+    "birthday-table",
+    "boats-on-the-lake",
+    "boy-in-the-kitchen",
+    "dog-on-a-rug-sideways",
+    "finger-paint-caterpillar-sideways",
+    "kite-over-the-meadow",
+    "knights-and-dragon-sideways",
+    "night-camp-with-moon",
+    "painted-elephant-with-balloons",
+    "pencil-robots-sideways",
+    "pony-under-a-rainbow",
+    "road-by-the-river-sideways",
+    "sea-animals-in-tanks",
+    "snail-garden-watercolour",
+    "street-with-cars-sideways",
+    "tadpole-family"
+  ],
+  "setMDefault": [
+    "knights-and-dragon-sideways",
+    "sea-animals-in-tanks",
+    "night-camp-with-moon",
+    "birthday-table"
+  ]
+}
