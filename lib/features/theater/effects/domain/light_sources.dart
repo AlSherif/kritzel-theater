@@ -5,8 +5,8 @@ import 'dart:math' as math;
 import 'effect_variants.dart';
 import 'light_rules.dart';
 import 'look_grade.dart';
+import 'light_rig.dart';
 import 'look_style.dart';
-import 'scene_time.dart';
 import 'stage_look.dart';
 
 // The rules of the drawn light sources on the stage (plan lights-and-toolkit, Decisions 4–6):
@@ -46,18 +46,29 @@ String lightWordOf(LightSourceKind kind) => switch (kind) {
 
 /// Whether a sky body of the light word [word] shows at [time] (Decision 5, the owner: "if a
 /// moon and stars are found and tagged they should be removed during daytime, the same for a
-/// tagged sun during nighttime"): a sun hides at a night and a moonlit night, a moon and stars
-/// by day; at sunrise and sunset both show; a dark room shows none; [asDrawn] (the scene keeps them as drawn) and a time
-/// without rules ([time] null) show everything; other lights always show.
-bool skyBodyShown(String word, SceneTime? time, {bool asDrawn = false}) {
+/// tagged sun during nighttime"; plan light-rig: by the time's sun): a sun shows while the
+/// time's sun is up ([TimeLook.sunUp]), a moon and stars except in full day
+/// ([TimeLook.fullDay]): at dawn, sunrise, golden hour and sunset both show; a dark room shows
+/// none; [asDrawn] (the scene keeps them as drawn) and no time ([time] null) show everything;
+/// other lights always show.
+bool skyBodyShown(String word, TimeLook? time, {bool asDrawn = false}) {
   if (asDrawn || time == null) return true;
   if (!time.hasSky) return !const {'sun', 'moon', 'star'}.contains(word);
   return switch (word) {
-    'sun' => time != SceneTime.night && time != SceneTime.moonlitNight,
-    'moon' || 'star' => time != SceneTime.day,
+    'sun' => time.sunUp,
+    'moon' || 'star' => !time.fullDay,
     _ => true,
   };
 }
+
+/// The glow factor of a light source of [kind] at [time] (on top of [glowFor]'s day and night
+/// rule).
+double timeGlow(TimeLook time, LightSourceKind kind) => switch (kind) {
+      LightSourceKind.sun => time.sun,
+      LightSourceKind.moon => time.moon,
+      LightSourceKind.star => time.stars,
+      _ => time.lamps,
+    };
 
 /// The day or the night of [look] for the glow rules ([glowFor]).
 SkyTime skyTimeOf(StageLook look) => look.night ? SkyTime.night : SkyTime.day;

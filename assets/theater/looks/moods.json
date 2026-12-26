@@ -1,6 +1,6 @@
 {
   "format": "kritzel-theater.looks",
-  "version": 1,
+  "version": 2,
   "description": "The mood looks (plan looks-spike, items 4 and 5; shipped since plan scene-looks): whole-scene colour schemes per mood (the owner: 'moods deserve stronger shaders that can color a whole scene'), applied last so they colour everything, plus their tweaks to the effects: the glows' scale, a factor on every particle effect, the transitions' pace and the effect variants they pick. 'motion' is the effects' speed and easing (the lighting spike's EffectMood). 'tones' names the story tones (stories/writing/domain/story_modifiers.dart) this look is the default of.",
   "definitions": [
     {

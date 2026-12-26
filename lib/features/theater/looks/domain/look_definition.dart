@@ -13,9 +13,10 @@ enum DefinitionAxis { time, season, weather, mood, variant, toolkit, effect }
 
 /// The neutral entry of each axis: what an unknown id of that axis plays (ADR-0028). Variants
 /// fall back to their renderer's default instead; the toolkit has none (an unknown preset plays
-/// nothing).
+/// nothing). A missing or unknown time plays `noon`, a clear day (plan light-rig, Decision 11;
+/// the script's `day` is an alias of it).
 const Map<DefinitionAxis, String> neutralIds = {
-  DefinitionAxis.time: 'day',
+  DefinitionAxis.time: 'noon',
   DefinitionAxis.season: 'none',
   DefinitionAxis.weather: 'neutral',
   DefinitionAxis.mood: 'none',
@@ -40,15 +41,24 @@ const Set<String> commonKeys = {'id', 'axis', 'labels', 'writerHint'};
 /// The keys each axis knows; any other key is kept with its definition and ignored (ADR-0026).
 const Map<DefinitionAxis, Set<String>> axisKeys = {
   DefinitionAxis.time: {
+    // Looks version 2 (plan light-rig): the rig definition, its place in the day, whether the
+    // writer is offered it, and an alias's time.
+    'ambient',
+    'key',
+    'glow',
+    'order',
+    'offered',
+    'aliasOf',
     'night',
-    'nightColour',
-    'grade',
     'sky',
     'glows',
     'bodies',
+    // Version 1, read through `rigFromVersion1`.
+    'nightColour',
+    'grade',
+    'light',
     // Accepted and unused since plan lights-quick-wins (the stage adds no sky bodies).
     'corner',
-    'light',
     // The time's steady-state ids and words (plan effects-round-2, T7; isaqb H1).
     'tags',
     'aliases',
@@ -56,10 +66,20 @@ const Map<DefinitionAxis, Set<String>> axisKeys = {
   DefinitionAxis.season: _styleKeys,
   DefinitionAxis.mood: _styleKeys,
   DefinitionAxis.weather: {
+    // Looks version 2 (plan light-rig): what the weather does to the rig.
+    'ambientMul',
+    'groundMul',
+    'keyMul',
+    'saturation',
+    'contrast',
+    'shadows',
+    'fog',
+    'skyBand',
+    'edgeGlow',
+    'neutral',
+    // Version 1, read through `weatherFromVersion1`.
     'grade',
     'nightGrade',
-    'neutral',
-    'fog',
     'nightFog',
     'shimmer',
     'nightShimmer',
@@ -145,6 +165,11 @@ final class LookDefinition {
 
   /// A scary variant's gentle counterpart.
   String? get gentle => json['gentle'] as String?;
+
+  /// Whether the writer and the editor are offered it (`offered`, default true; plan light-rig,
+  /// Decision 9: the seven new times stay unoffered until plan writer-lights). An unoffered
+  /// definition still plays where a story names it.
+  bool get offered => json['offered'] != false;
 
   /// The label in [language] (`de`, `en`), else the English one.
   String label(String language) => labels[language] ?? labels['en'] ?? id;

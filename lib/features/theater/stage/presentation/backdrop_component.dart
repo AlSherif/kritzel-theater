@@ -111,6 +111,7 @@ class BackdropComponent extends PositionComponent implements LitBackdrop {
 
   /// The stage opening of this view (stage units): [drawingRect] narrowed to [picture], equal to
   /// it without one; null without a drawing.
+  @override
   Rect? get pictureRect => switch (drawingRect) {
         final rect? => narrowed(rect, picture),
         null => null,

@@ -10,8 +10,10 @@ import '../domain/look_source.dart';
 import '../domain/look_values.dart';
 
 // The look definition files' codec (plan scene-looks, Decision 2; ADR-0026, ADR-0028): the
-// envelope `{"format": "kritzel-theater.looks", "version": 1, "definitions": [...]}`, described
-// by `schema/looks.v1.schema.json`. Reading follows ADR-0026: an unknown key is kept with its
+// envelope `{"format": "kritzel-theater.looks", "version": 2, "definitions": [...]}`, described
+// by `schema/looks.v2.schema.json` (version 2, plan light-rig: times and weathers are light-rig
+// definitions). A version 1 file still loads: its times and weathers are read through the
+// version 1 mapping (`rigFromVersion1`, `weatherFromVersion1`; a note says so). Reading follows ADR-0026: an unknown key is kept with its
 // definition and ignored (a note); a file of a newer version is read as far as it is
 // understood (a note); a broken definition (a missing id, axis, label or hint, a wrong type, a
 // value out of range, an unknown renderer) is skipped and the rest load (a note). An effects
@@ -21,8 +23,8 @@ import '../domain/look_values.dart';
 /// The envelope's format name.
 const lookFormat = 'kritzel-theater.looks';
 
-/// The version this reader understands and the bundled files declare.
-const lookVersion = 1;
+/// The version this reader understands and the bundled files declare (2 since plan light-rig).
+const lookVersion = 2;
 
 /// The bundled files, one per axis (`assets/theater/looks/`).
 const lookFileNames = [
@@ -77,6 +79,11 @@ LookFile? decodeLookFile(String name, String text, {List<String>? notes}) {
     if (!ids.add((d.axis, d.id))) {
       fileNotes.add('$name: ${d.id} defined twice, the first one kept');
       continue;
+    }
+    if (version < 2 &&
+        (d.axis == DefinitionAxis.time || d.axis == DefinitionAxis.weather)) {
+      fileNotes.add(
+          '$name: ${d.id} is looks version $version, read through the version 1 mapping');
     }
     if (d.unknownKeys.isNotEmpty) {
       fileNotes.add('$name: ${d.id} keeps unknown keys ${d.unknownKeys}');

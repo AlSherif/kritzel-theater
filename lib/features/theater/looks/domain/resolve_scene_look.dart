@@ -22,19 +22,23 @@ const _renderers = [
   'rainbow',
 ];
 
-/// The stage look of a scene (plan scene-looks, Decision 5; the looks spike's rules): [scene]'s
-/// weather, time of day with its strength and variants, its mood look and season (or the
-/// [story]'s), from [catalog]'s definitions; an unknown or missing id plays its axis's neutral
-/// look. [storyMood] moves the effects when no mood look is chosen. [weatherLooks] false (the
-/// family's stage setting "Weather looks: off", Decision 6) plays the weather, the season and
-/// the mood look neutral (no grades, fog, shimmer, glow scaling or cloud tint) and keeps the
-/// rain, the snow, the clouds, the thunder and the time of day with its strength. A `neutral`
-/// weather leaves the stage as drawn the same way (the definition's rule). [limits] are the
+/// The stage look of a scene (plan scene-looks, Decision 5; the looks spike's rules; plan
+/// light-rig): [scene]'s weather, time of day with its strength and variants, its mood look and
+/// season (or the [story]'s), from [catalog]'s definitions; an unknown or missing id plays its
+/// axis's neutral look (a missing or unknown time: `noon`, a clear day). [storyMood] moves the
+/// effects when no mood look is chosen. [weatherLooks] false (the family's stage setting
+/// "Weather looks: off", Decision 6) plays the weather, the season and the mood look neutral (no
+/// grades, glow scaling or cloud tint; the time's light under fair weather) and keeps the rain,
+/// the snow, the clouds, the thunder and the time of day with its strength. A `neutral` weather
+/// leaves the stage as drawn the same way, and by day at the neutral time without any light of
+/// the stage's (the definition's rule, Decision 13: as before this plan). [limits] are the
 /// story's audience's (plan audience-setting): for young children a scary variant plays its
 /// gentle one and the lightning flashes softer.
 ///
-/// The grades combine in the spike's order: time, season, weather, mood look (the mood colours
-/// the whole scene), eased for the night ([LookGrade.atNight]).
+/// The light is one rig ([rigOf], ADR-0036): the time of day under the weather, a night's
+/// ambient by its strength and the mood's extra darkness (spooky-but-kind a little darker). The
+/// season's and the mood look's grades combine after it (Decision 8), eased for the night
+/// ([LookGrade.atNight]).
 StageLook resolveSceneLook(
   SceneLook scene, {
   StoryLook story = StoryLook.plain,
@@ -44,7 +48,7 @@ StageLook resolveSceneLook(
   required AudienceLimits limits,
 }) {
   final timeDef = catalog.time(scene.time.id);
-  final isNight = timeDef.time?.isNight ?? timeDef.look.night >= 0.5;
+  final isNight = timeDef.look.isNight;
   final weather = catalog.weather(scene.weather.id, night: isNight);
   final moodId = (scene.mood ?? story.mood).id;
   final seasonId = (scene.season ?? story.season).id;
@@ -57,16 +61,18 @@ StageLook resolveSceneLook(
   final motion = graded && hasMood
       ? mood.motion
       : EffectMood.values.byName(storyMood.name);
-  final darkness = (sceneDarkness(timeDef.look, strength,
-              moodDarken: graded ? motion.darken : 0) *
-          (1 + (graded ? mood.style.nightDarken : 0)))
-      .clamp(0.0, maxNightDarkness);
+  final asDrawn =
+      weather.neutral && timeDef.id == neutralIds[DefinitionAxis.time];
+  final rig = asDrawn
+      ? null
+      : rigOf(timeDef.look, graded ? weather.rig : WeatherLook.clear,
+          strength: strength,
+          moodDarken: graded ? motion.darken * 0.25 + mood.style.nightDarken : 0);
+  final lit = rig == null || rig.isAsDrawn ? null : rig;
   final grade = LookGrade.combine([
-    timeDef.look.grade,
     if (graded) season.style.grade,
-    if (graded) weather.grade,
     if (graded) mood.style.grade,
-  ]).atNight(darkness);
+  ]).atNight(lit?.darkness ?? 0);
   final variants = {
     for (final renderer in _renderers)
       renderer: catalog.forAudience(
@@ -110,15 +116,12 @@ StageLook resolveSceneLook(
   }
 
   return StageLook(
-    time: timeDef.time,
+    timeId: timeDef.id,
     timeLook: timeDef.look,
     night: isNight,
     nightStrength: strength,
-    darkness: darkness,
-    nightColour: timeDef.look.nightColour,
+    rig: lit,
     grade: grade,
-    sky: timeDef.look.sky,
-    lowSun: lowSunAt(timeDef.look),
     graded: graded,
     glow: graded ? season.style.glow.then(mood.style.glow) : GlowScale.none,
     weatherGlow: graded ? weather.glow : 1,
@@ -126,9 +129,6 @@ StageLook resolveSceneLook(
     particles: particles,
     motion: motion,
     pace: graded ? mood.style.pace ?? season.style.pace : null,
-    fog: graded ? weather.fog : 0,
-    // The lighting spike's shimmer at the normal strength, thinned with the particles.
-    shimmer: graded ? weather.shimmer * 0.9 * math.min(1, particles) : 0,
     clouds: clouds,
     cloudTint: graded ? clouds?.shade ?? 0 : 0,
     rain: stream('rain'),

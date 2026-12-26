@@ -4,9 +4,10 @@ import 'dart:math' as math;
 
 // The cast shadows of the figures (plan shadows, Decision 3; ADR-0030 amendment "Shadows"): which
 // light casts a figure's shadow and how it lies, on two levels (the owner, 2026-12-24): a real
-// shadow from a real light that lights the scene (the low sun of a sunrise or sunset, the
-// moonlight, a beam, a light with a placed source, a drawn lamp keeping a pool in the dark), a
-// mild soft one under the feet when a sun is visible or the weather is sunny, none otherwise.
+// shadow from a real light that lights the scene (the rig's key: the sun or the moon on its arc,
+// plan light-rig; a beam, a light with a placed source, a drawn lamp keeping a pool in the
+// dark), a mild soft one under the feet from a key too faint to cast (or a visible sun on a stage
+// without a rig), none otherwise.
 // Pure Dart in stage units (1600 × 900, y down); the stage gathers the inputs and draws.
 
 /// What kind of light a [CastLight] is.
@@ -15,24 +16,21 @@ enum CastLightKind {
   /// window keeping a pool in the dark): its falloff counts.
   point,
 
-  /// The low sun of a sunrise or sunset (the whole stage).
-  lowSun,
-
-  /// The moonlight of a moonlit night (the whole stage).
-  moon,
-
   /// A beam from its origin onto what it aims at (a light step, a light effect `shape:beam`).
   beam,
 
-  /// A visible sun or sunny weather: the mild level, a soft shadow under the feet.
-  sun,
+  /// The rig's key (plan light-rig, T5; in place of the low sun, the moonlight and the mild
+  /// level's sun): the sun or the moon on its [CastLight.arc], the whole stage. At or above
+  /// [ShadowTuning.minEffective] a real shadow by the arc, below it the mild one under the feet.
+  key,
 }
 
-/// A light that may cast shadows: its [kind], where it shines from ([x], [y]; NaN for a `sun`
-/// without a known place), its [strength] (0..1), how far it lights ([reach], point and beam;
-/// null: the whole stage), whose light it is ([owner]: the role carrying it, a source key; that
-/// role casts no shadow from it), and for a beam the ellipse it lights ([lit]: the figures inside
-/// it cast).
+/// A light that may cast shadows: its [kind], where it shines from ([x], [y]; NaN for a key
+/// without a known place), its [strength] (0..1; a key's: what it shines with, times the
+/// weather's factor), how far it lights ([reach], point and beam; null: the whole stage), whose
+/// light it is ([owner]: the role carrying it, a source key; that role casts no shadow from it),
+/// for a beam the ellipse it lights ([lit]: the figures inside it cast), and for a key its
+/// [arc] (degrees: 0 the left horizon, 90 overhead, 180 the right horizon; NaN for the others).
 typedef CastLight = ({
   CastLightKind kind,
   double x,
@@ -41,6 +39,7 @@ typedef CastLight = ({
   double? reach,
   String? owner,
   ({double x, double y, double rx, double ry})? lit,
+  double arc,
 });
 
 /// A [CastLight] with the optional parts left out.
@@ -50,7 +49,8 @@ CastLight castLight(CastLightKind kind,
         double strength = 1,
         double? reach,
         String? owner,
-        ({double x, double y, double rx, double ry})? lit}) =>
+        ({double x, double y, double rx, double ry})? lit,
+        double arc = double.nan}) =>
     (
       kind: kind,
       x: x,
@@ -59,6 +59,7 @@ CastLight castLight(CastLightKind kind,
       reach: reach,
       owner: owner,
       lit: lit,
+      arc: arc,
     );
 
 /// How a figure is drawn, for its shadow: from the [side], from the [front], or from above
@@ -114,12 +115,22 @@ abstract final class ShadowTuning {
   /// The least height difference the shear divides by (stage units).
   static const double minDrop = 60;
 
-  /// The squash by length, and the low sun's factor on it (clamped to [maxSquash]).
+  /// The squash by length (clamped to [maxSquash]; a key's goes by its arc, from
+  /// [contactSquash] overhead to [maxSquash] at the horizon).
   static const double squashShort = 0.2;
   static const double squashNormal = 0.35;
   static const double squashLong = 0.55;
-  static const double lowSunSquash = 1.4;
   static const double maxSquash = 0.6;
+
+  /// The least sine of a key's arc the shear divides by (plan light-rig: `cos(arc) ÷
+  /// max(sin(arc), 0.16)`, a sun at the horizon still leaves a finite shadow).
+  static const double minKeySine = 0.16;
+
+  /// A key's real shadow's alpha: a base and a share per effective strength (capped at
+  /// [maxAlpha]); a whole-stage light is fainter than a lamp's, so the noon sun's short shadow
+  /// reads as today's mild one.
+  static const double keyAlphaBase = 0.15;
+  static const double keyAlphaPerStrength = 0.3;
 
   /// A real shadow's alpha per effective strength, and its cap.
   static const double alphaPerStrength = 0.45;
@@ -147,12 +158,12 @@ abstract final class ShadowTuning {
   static const double mildNudge = 0.1;
 
   /// The least weather sun glow at which a day counts as a clear sky (plan lights-quick-wins,
-  /// Decision 1: a cloudy or foggy day, sun glow 0.6, casts no mild shadows).
+  /// Decision 1: a cloudy or foggy day, sun glow 0.6, casts no mild shadows; a stage without a
+  /// rig only since plan light-rig).
   static const double minClearSkyGlow = 0.75;
 
-  /// The sun light's strength for a visible sun and for sunny weather.
+  /// The mild level's strength (its alpha's factor): a visible sun, a key too faint to cast.
   static const double visibleSunStrength = 0.6;
-  static const double sunnyWeatherStrength = 0.8;
 
   /// A contact shadow (`shadow:cast` without a placed light): squash and alpha.
   static const double contactSquash = 0.12;
@@ -164,7 +175,7 @@ abstract final class ShadowTuning {
 }
 
 /// The effective strength of [light] at [caster]'s feet: its strength × its falloff (point and
-/// beam: 1 − distance / reach, 0 outside a beam's lit ellipse; the time's lights: 1).
+/// beam: 1 − distance / reach, 0 outside a beam's lit ellipse; the key: 1).
 double effectiveAt(CastLight light, ShadowCaster caster) {
   var falloff = 1.0;
   if (light.kind == CastLightKind.point || light.kind == CastLightKind.beam) {
@@ -188,9 +199,9 @@ double effectiveAt(CastLight light, ShadowCaster caster) {
 /// The one rule (Decision 3): which light casts [caster]'s shadow and how it lies; null: none.
 ///
 /// - [ShadowMode.none] and a figure that [ShadowCaster.castsNone] cast none.
-/// - Otherwise the real light with the highest effective strength at the feet ([effectiveAt];
-///   not the caster's own light) casts it when that is at least [ShadowTuning.minEffective];
-///   else a `sun` light gives the mild one, else none ([ShadowMode.auto]).
+/// - Otherwise the light with the highest effective strength at the feet ([effectiveAt]; not the
+///   caster's own light) casts it when that is at least [ShadowTuning.minEffective]; else a key
+///   gives the mild one, else none ([ShadowMode.auto]).
 /// - [ShadowMode.forced]: from [forcedFrom] when given (a placed light, whatever the time; not
 ///   for the role carrying it), else from the real light the auto rule picks, else a contact
 ///   shadow under the feet.
@@ -215,9 +226,9 @@ CastShadow? castShadowOf(ShadowCaster caster, List<CastLight> lights,
   var bestEffective = 0.0;
   var sun = -1;
   for (final (i, light) in lights.indexed) {
-    if (light.kind == CastLightKind.sun) {
-      if (sun < 0 || light.strength > lights[sun].strength) sun = i;
-      continue;
+    if (light.kind == CastLightKind.key &&
+        (sun < 0 || light.strength > lights[sun].strength)) {
+      sun = i;
     }
     if (light.owner != null && light.owner == caster.role) continue;
     final e = effectiveAt(light, caster);
@@ -256,7 +267,7 @@ CastShadow? castShadowOf(ShadowCaster caster, List<CastLight> lights,
       light: sun,
       shear: 0,
       squash: ShadowTuning.mildSquash,
-      alpha: ShadowTuning.mildAlpha * s.strength.clamp(0.0, 1.0) * fade,
+      alpha: ShadowTuning.mildAlpha * ShadowTuning.visibleSunStrength * fade,
       blur: caster.height * ShadowTuning.mildBlur,
       dx: caster.view == CasterView.top ? nudge * 0.5 : nudge,
       dy: caster.view == CasterView.top
@@ -278,11 +289,14 @@ CastShadow _real(
     bool hardEdge,
     double fade,
     double widen) {
+  final blur = caster.height *
+      (hardEdge ? ShadowTuning.blurHard : ShadowTuning.blurSoft);
+  if (light.kind == CastLightKind.key) {
+    return _byKey(caster, light, index, effective, blur, fade, widen);
+  }
   final alpha = math.min(ShadowTuning.maxAlpha,
           ShadowTuning.alphaPerStrength * effective.clamp(0.0, 1.0)) *
       fade;
-  final blur = caster.height *
-      (hardEdge ? ShadowTuning.blurHard : ShadowTuning.blurSoft);
   final lx = light.x.isNaN ? caster.footX : light.x;
   final ly = light.y.isNaN ? 0.0 : light.y;
   if (caster.view == CasterView.top) {
@@ -310,19 +324,71 @@ CastShadow _real(
             math.max(ShadowTuning.minDrop, caster.footY - ly))
         .clamp(-ShadowTuning.maxShear, ShadowTuning.maxShear);
   }
-  var squash = switch (length) {
+  final squash = switch (length) {
     ShadowLength.short => ShadowTuning.squashShort,
     ShadowLength.normal => ShadowTuning.squashNormal,
     ShadowLength.long => ShadowTuning.squashLong,
   };
-  if (light.kind == CastLightKind.lowSun) {
-    squash =
-        math.min(ShadowTuning.maxSquash, squash * ShadowTuning.lowSunSquash);
-  }
   return (
     light: index,
     shear: shear,
     squash: squash,
+    alpha: alpha,
+    blur: blur,
+    dx: 0,
+    dy: 0,
+    widen: widen,
+    mild: false,
+  );
+}
+
+/// The shear and squash of a key at [arc] degrees (plan light-rig, "The shadows follow"): the
+/// shear `cos(arc) ÷ max(sin(arc), 0.16)` (x per y, away from the key: positive from a key at
+/// the left), clamped to [ShadowTuning.maxShear]; the squash from
+/// [ShadowTuning.contactSquash] overhead (a short shadow under the feet at noon) to
+/// [ShadowTuning.maxSquash] at the horizon.
+({double shear, double squash}) keyShadowShape(double arc) {
+  final a = arc * math.pi / 180;
+  final sine = math.sin(a);
+  return (
+    shear: (math.cos(a) / math.max(sine, ShadowTuning.minKeySine))
+        .clamp(-ShadowTuning.maxShear, ShadowTuning.maxShear),
+    squash: (ShadowTuning.contactSquash +
+            (ShadowTuning.maxSquash - ShadowTuning.contactSquash) *
+                (1 - sine.clamp(0.0, 1.0)))
+        .clamp(ShadowTuning.contactSquash, ShadowTuning.maxSquash),
+  );
+}
+
+CastShadow _byKey(ShadowCaster caster, CastLight light, int index,
+    double effective, double blur, double fade, double widen) {
+  final alpha = math.min(
+          ShadowTuning.maxAlpha,
+          ShadowTuning.keyAlphaBase +
+              ShadowTuning.keyAlphaPerStrength * effective.clamp(0.0, 1.0)) *
+      fade;
+  final arc = light.arc.isNaN ? 90.0 : light.arc;
+  if (caster.view == CasterView.top) {
+    // An offset drop shadow away from the key, no shear or squash.
+    final a = arc * math.pi / 180;
+    final off = ShadowTuning.topOffset * math.max(caster.width, caster.height);
+    return (
+      light: index,
+      shear: 0,
+      squash: 1,
+      alpha: alpha,
+      blur: blur,
+      dx: math.cos(a) * off,
+      dy: math.max(0.3, math.sin(a)) * off,
+      widen: widen,
+      mild: false,
+    );
+  }
+  final shape = keyShadowShape(arc);
+  return (
+    light: index,
+    shear: shape.shear,
+    squash: shape.squash,
     alpha: alpha,
     blur: blur,
     dx: 0,
@@ -343,16 +409,13 @@ typedef SunSignals = ({
   bool sunnyWeather,
 });
 
-/// The mild level's `sun` light for [signals] (null: none of them), at the sun's place ([x],
-/// [y]) when known.
+/// The mild level's light for [signals] on a stage without a rig (null: none of them): a key
+/// overhead too faint to cast (strength 0), at the sun's place ([x], [y]) when known.
 CastLight? mildSunOf(SunSignals signals,
     {double x = double.nan, double y = double.nan}) {
   final visible = signals.drawnSun || signals.clearSky || signals.sunEffect;
   if (!visible && !signals.sunnyWeather) return null;
-  final strength = signals.sunnyWeather
-      ? ShadowTuning.sunnyWeatherStrength
-      : ShadowTuning.visibleSunStrength;
-  return castLight(CastLightKind.sun, x: x, y: y, strength: strength);
+  return castLight(CastLightKind.key, x: x, y: y, strength: 0, arc: 90);
 }
 
 /// Where a looming shadow stands: its feet on the backdrop ([x], [y]), its [scale] (of the
@@ -368,7 +431,7 @@ LoomingPlace loomingOf(ShadowCaster? caster, CastLight? light,
   final y = atY ?? caster?.footY ?? stageH * 0.8;
   final width = caster?.width ?? stageH * 0.35 * 0.6;
   var dx = 0.0;
-  if (light != null && !light.x.isNaN && light.kind != CastLightKind.sun) {
+  if (light != null && !light.x.isNaN && light.kind != CastLightKind.key) {
     dx = (x >= light.x ? 1 : -1) * 0.25 * width * size;
   }
   return (x: x, y: y, scale: size, dx: dx);

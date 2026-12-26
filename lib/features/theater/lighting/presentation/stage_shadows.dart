@@ -186,7 +186,7 @@ class StageShadows extends PositionComponent {
   CastLight? get _placedLight {
     CastLight? best;
     for (final light in _lights) {
-      if (light.kind == CastLightKind.sun || light.x.isNaN) continue;
+      if (light.kind == CastLightKind.key || light.x.isNaN) continue;
       if (best == null || light.strength > best.strength) best = light;
     }
     return best;
