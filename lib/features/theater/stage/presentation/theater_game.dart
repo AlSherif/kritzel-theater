@@ -598,7 +598,8 @@ class TheaterGame extends FlameGame implements StagePort {
     _onStage.clear();
     _setViews([_view(_opening(scene))]);
     for (final placement in _startingOn(scene)) {
-      _place(placement.role, _restAt(placement.at, scene), placement.facing);
+      _place(placement.role, _restAt(placement.at, _opening(scene)),
+          placement.facing);
     }
     _placeArrivals(scene);
   }
@@ -659,7 +660,8 @@ class TheaterGame extends FlameGame implements StagePort {
       ..scale(math.max(0, travel.screens).toDouble());
     for (final placement in scene.onStage) {
       if (travellers.contains(placement.role)) continue;
-      final foot = _restAt(placement.at, scene) + end;
+      // They ride in with the scene's own backdrop: its picture is their opening.
+      final foot = _restAt(placement.at, scene.backdrop) + end;
       final figure = _figure(placement.role, foot, placement.facing);
       _grade.add(figure);
       _arriving[placement.role] = (figure: figure, foot: foot);
@@ -710,7 +712,7 @@ class TheaterGame extends FlameGame implements StagePort {
       }
       carried[figure] = (
         from: figure.position.clone(),
-        to: _restAt(placement.at, scene),
+        to: _restAt(placement.at, _opening(scene)),
         size: figure.sizeFactor,
         toSize: placement.scale,
       );
@@ -728,7 +730,7 @@ class TheaterGame extends FlameGame implements StagePort {
     final arriving = <FigureComponent, Vector2>{};
     for (final placement in placements.values) {
       if (_onStage.containsKey(placement.role)) continue;
-      final foot = _restAt(placement.at, scene);
+      final foot = _restAt(placement.at, _opening(scene));
       final figure = _place(placement.role, foot, placement.facing);
       figure.position.setFrom(foot + offset);
       arriving[figure] = foot;
@@ -1146,10 +1148,10 @@ class TheaterGame extends FlameGame implements StagePort {
     if (role == speaker) _restartCue();
   }
 
-  /// The stage opening of [scene] (stage units): its picture's rectangle, or the whole stage
-  /// for a scene without a picture (or one whose picture isn't decoded).
-  OpeningRect _openingOf(Scene? scene) {
-    if (scene?.backdrop case ImageBackdrop(:final drawing)) {
+  /// The stage opening of [backdrop] (stage units): its picture's rectangle, or the whole stage
+  /// for a backdrop without a picture (or one whose picture isn't decoded).
+  OpeningRect _openingOf(Backdrop? backdrop) {
+    if (backdrop case ImageBackdrop(:final drawing)) {
       final sprite = _drawings.sprite(drawingImage(drawing));
       if (sprite != null && sprite.srcSize.x > 0 && sprite.srcSize.y > 0) {
         final r = BackdropComponent.containRect(sprite.srcSize);
@@ -1159,14 +1161,32 @@ class TheaterGame extends FlameGame implements StagePort {
     return wholeStage;
   }
 
-  /// Where a role told to rest at [at] stands (stage units): inside [scene]'s (default: the
-  /// scene playing now) stage opening, at the picture's edge when [at] lies beside it (plan
+  /// Where a role told to rest at [at] stands (stage units): inside [backdrop]'s (default: the
+  /// one on screen now) stage opening, at the picture's edge when [at] lies beside it (plan
   /// lights-quick-wins, Decision 4); off-stage points are kept.
-  Vector2 _restAt(StagePoint at, [Scene? scene]) =>
-      StageGeometry.position(restInOpening(at, _openingOf(scene ?? _scene)));
+  Vector2 _restAt(StagePoint at, [Backdrop? backdrop]) =>
+      StageGeometry.position(
+          restInOpening(at, _openingOf(backdrop ?? _shownBackdrop())));
 
-  /// Where a role told to rest at [at] stands in the scene playing now (stage units): inside
-  /// its stage opening (the scene start view's drag ends there too).
+  /// The backdrop on screen now: of the mounted views the one nearest the stage's place (a
+  /// travel's tile while it scrolls, a pan's new view once it is more than half in); before
+  /// any view, the scene's own.
+  Backdrop? _shownBackdrop() {
+    BackdropComponent? shown;
+    var best = double.infinity;
+    for (final view in _views) {
+      if (view.parent == null) continue;
+      final d = (view.position + _scenery.position).length;
+      if (d < best) {
+        best = d;
+        shown = view;
+      }
+    }
+    return shown?.backdrop ?? _scene?.backdrop;
+  }
+
+  /// Where a role told to rest at [at] stands now (stage units): inside the stage opening on
+  /// screen (the scene start view's drag ends there too).
   Vector2 restAt(StagePoint at) => _restAt(at);
 
   /// The figure [role] plays with in this scene.

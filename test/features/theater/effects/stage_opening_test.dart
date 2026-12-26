@@ -10,7 +10,7 @@ import 'package:kritzel_theater/features/theater/effects/effects.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
 
 import '../stage/theater_game_test.dart'
-    show MapImages, Tracked, advance, cast, fox, pngBytes;
+    show MapImages, Tracked, advance, cast, fox, hedgehog, pngBytes;
 
 const _tall = DrawingRef('tall');
 const _wide = DrawingRef('wide');
@@ -216,6 +216,40 @@ void main() {
       stage.update(0);
       expect(stage.figures[fox]!.position.x, closeTo(leftEdge, 1e-6));
       expect(stage.figures[fox]!.position.y, closeTo(0.8 * 900, 1e-6));
+    });
+
+    testWithGame<TheaterGame>(
+        'in a travel the travellers rest in the tile\'s picture, the arrivals in '
+        'the scene\'s (review)',
+        game, (stage) async {
+      final scene = _scene('t',
+          backdrop: _woods,
+          travel: Travel(
+              tile: const ImageBackdrop(_tall),
+              screens: 1,
+              travellers: const [fox],
+              duration: const Duration(seconds: 1)),
+          onStage: const [
+            Placement(role: fox, at: StagePoint(0.1, 0.8)),
+            Placement(role: hedgehog, at: StagePoint(0.1, 0.8)),
+          ]);
+      await stage.beginScene(0, scene);
+      stage.update(0);
+      expect(stage.figures[fox]!.position.x, closeTo(leftEdge, 1e-6),
+          reason: 'the traveller stands in the tall tile');
+      final scroll = Tracked(stage.scroll(scene.travel!));
+      await advance(stage, const Duration(milliseconds: 1100));
+      expect(scroll.done, isTrue);
+      expect(stage.figures[hedgehog]!.position.x, closeTo(160, 1e-6),
+          reason:
+              'the arrival rides in with the canvas, which opens the stage');
+      // After the travel a move rests against the scene's own backdrop.
+      final move = Tracked(stage.animate(const MoveStep(
+          fox, StagePoint(0.05, 0.7),
+          duration: Duration(milliseconds: 300))));
+      await advance(stage, const Duration(milliseconds: 400));
+      expect(move.done, isTrue);
+      expect(stage.figures[fox]!.position.x, closeTo(80, 1e-6));
     });
 
     testWithGame<TheaterGame>(
