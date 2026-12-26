@@ -432,3 +432,9 @@ approval of its decisions.
   that no file of `kritzel_ai` or `purchases` imports `safety` and `purchases` imports nothing of `gateway`; then
   `parts.ai_access`: `kritzel_ai: [gateway]`, `purchases: [kritzel_ai]`. fdroid test 9 passed; boundaries 0
   violations; self-test passed.
+- T5 done: `story_request.dart` 859 → 566 lines, `story_request_text.dart` (new, `part of`) 300 lines: everything
+  from `_drawnTechniques` to the end moved (the helpers, `_describe`, `describeWish`, `figuresTakenFromBackground`,
+  `describeLights`, `_lightText`, `lightKindWord`); `suggestedLook` stays beside `usedOptional`. The removed and the
+  added lines compare identical (blank lines aside); no text, import or barrel name changed. `flutter test
+  test/features/stories tool/test_pack tool/sample_stories`: 1,412 passed (2 skipped); boundaries 0 violations; SPDX
+  0 missing; analyze clean.
