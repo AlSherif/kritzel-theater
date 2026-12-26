@@ -1,17 +1,17 @@
 ---
 type: Plan
 title: "M5 · Themes & design · 3/15 · The theme components"
-description: "Third plan of the batch: the part themes/components. The scope that carries the chosen preset and a Material ThemeData built from it (applied to MaterialApp: colours, reading font, fields, sheets and dialogs change everywhere at once), the three themes' shape languages (paper strips, book pages and tabs, neon marks) and the components screens are built from: ground, written heading and text, drawn icon with an open icon vocabulary and fallbacks, logo, button, tile, tabs, sheet, dialog, the cut-out frame with the sticker edge, and (revision 2, usability round 5) the finding components (filter bar with the search field and its targets button, filter sheet, filter mark, sort button, count badge, pick bar) and the page components (item page, relation row, step row). Goldens of every component in every preset at phone and tablet sizes."
+description: "Third plan of the batch: the part themes/components. The scope that carries the chosen preset and a Material ThemeData built from it (applied to MaterialApp: colours, reading font, fields, sheets and dialogs change everywhere at once), the three themes' shape languages (paper strips, book pages and tabs, neon marks) and the components screens are built from: ground, written heading and text, drawn icon with an open icon vocabulary and fallbacks, logo, button, tile, tabs, sheet, dialog, the cut-out frame with the sticker edge, and (revision 2, usability round 5) the finding components (filter bar with the search field and its targets button, filter sheet, filter mark, sort button, count badge, pick bar) and the page components (item page, relation row, step row). Revision 3: the caption components the theater draws with (the subtitle plate, the speech bubble frame, the caption text style). Goldens of every component in every preset at phone and tablet sizes."
 tags: [plan, themes, design, components, material, icons, accessibility, golden-tests, m5]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-12-24T20:00:00Z }
 contract_version: 3
 plan_id: theme-components
 milestone: M5
 batch: "Themes & design"
-revision: 2
+revision: 3
 mode: detailed
 baseline: 06016929
-approved: "owner, 2026-12-25 (batch questions 1 to 6 and OFL-1.1: yes); revision 2 of the batch approved by the owner 2026-12-26 ('7. till 8. as recommended'; ADR-0032 to ADR-0035 accepted, story format v7)"
+approved: "owner, 2026-12-25 (batch questions 1 to 6 and OFL-1.1: yes); revision 2 of the batch approved by the owner 2026-12-26 ('7. till 8. as recommended'; ADR-0032 to ADR-0035 accepted, story format v7); revision 3 (the caption components, 2026-12-26) awaits the owner with plan 13's revision 3"
 ---
 # M5 · Themes & design · 3/15 · The theme components
 
@@ -46,6 +46,12 @@ Fable (`CLAUDE.md`, "UX and design work"); the executing session checks its resu
     `FilterMark` has its three shapes (a scrap of tape with a drawn ×, a bookmark ribbon, an underlined neon
     word) and is announced as "Remove filter …"; `ItemPage` puts its three zones under the picture when narrow
     and beside it when wide; `StepRow` shows waiting, running, done, already there, partly, failed and open;
+  - the caption components (revision 3, for plan 13): `CaptionPlate` and `SpeechBubbleFrame` have the four
+    presets' shapes (a rounded tab, a torn paper strip, a dark panel with a neon line, a plain slip; a paint
+    blob, a pencil bubble, a neon panel, a graphite bubble), each in the day and the night tone, with a fill of
+    any opacity under an opaque outline; `captionTextStyleOf` gives the preset's reading font, the tone's text
+    colour, the halo and the font's size factor; the same seed gives the same outline; a bubble's outline is
+    painted once per size and seed and kept while only its tail tip moves;
   - an unknown icon id shows the common form, and an id without any drawing shows a plain Material glyph in the
     preset's ink; the gallery lists such ids;
   - every existing widget and integration test passes with the scope in place.
@@ -131,6 +137,7 @@ StepRow({required String label, required StepState state, String? detail, VoidCa
 | 8. Tests find widgets by key | Every component passes its `key` to the tappable widget and keeps tooltips as semantics labels; tests that find a Material icon move to keys in the screen plans | 7 test files find by icon today | repo |
 | 10. Finding and page components | Built here, before the functional plans 6 to 9 that use them; they take plain values (ids, labels, counts, callbacks) and know no module and no `ResourceQuery` | ADR-0032: the query's shape is `resources`', `themes` uses no module; each screen is then built once, on components | usability round 5, ADR-0032 |
 | 11. The bar and the side rail | In phone landscape `DrawnTabs`' side rail leaves the top row to the `FilterBar`; the filter sheet is a side panel there | Round 5, section 5; U13 stays solved | usability round 5 |
+| 12. Caption components (revision 3) | `CaptionPlate(tone, fill, child)`, `SpeechBubbleFrame(tone, fill, tailTip, seed, child)` and `captionTextStyleOf(context, tone, fontFamily?)` with `CaptionTone` (`day`, `night`); plain values only: no stage, no figure, no story type. `theater` decides size, place, pages and tone (plan 13, Decisions 5 to 12). The font's size factor (equal height of the small letters across the four reading fonts) is measured from the font files and stored with the preset's font | The media painters are `themes`'; the owner asked for subtitles and bubbles "in the style of the ui theme" (2026-12-26). Rejected: the painters in `theater` (a second copy of the media) | owner, ADR-0031, plan 13 |
 | 9. Tablet | Components scale with the available width up to 1.7 times, then the ground shows; no component assumes a phone | Look check | look check |
 
 ## Tasks
@@ -166,6 +173,14 @@ StepRow({required String label, required StepState state, String? detail, VoidCa
 - Check: the widget and semantics tests of the acceptance; goldens per preset at phone and tablet size (the
   sheet as bottom sheet and as side panel; the item page narrow and wide).
 
+### T4c — Caption components (revision 3)
+- `CaptionPlate`, `SpeechBubbleFrame`, `captionTextStyleOf`, `CaptionTone` (Decision 12), exported from
+  `themes.dart`; the size factors in the presets' font definitions; a gallery page with the tone, the fill and a
+  made-up picture behind.
+- Check: goldens per preset in both tones at 60 %, 70 % and 94 % over a bright and a dark made-up picture, at
+  phone and tablet size; a test that the outline is painted once while the tail tip moves; the acceptance's
+  seed test.
+
 ### T5 — Cut-out frame
 - `CutOutFrame` (Decision 7) with made-up cut-outs in tests and the gallery.
 - Check: goldens on the three themes; a test that the source image's bytes are unchanged and the rim is made once.
@@ -197,3 +212,5 @@ owner's approval.
 Revision 2 (2026-12-25). Revision 1 was **approved by the owner on 2026-12-25** with the batch (PR #200); the answers as the coordinator recorded them: question 1 (ADR-0031, the module `themes`): yes; question 2 (the look and the AI audience as two settings): yes; question 3 (Hershey Sans with its credit line): yes; question 4 (generated sounds): yes; question 5 (the parents' area always in the grown-ups' look): yes; question 6 (four forms for tier 1 icons only): yes; OFL-1.1 for fonts: yes; on the icon page of usability round 5: "it'S okay for now". Usability round 5 (2026-12-25) is folded in with the owner's answers of the same day (FIRST_DRAFT.md, "Usability round 5"); the batch has 15 plans, the four functional plans 6 to 9 run before the screen plans ("hm ok"). Changes in this plan: the finding components (`FilterBar` with the search field and its targets button, `FilterSheet`, `FilterMark`, `SortButton`, `CountBadge`, `PickBar`) and the page components (`ItemPage`, `RelationRow`, `StepRow`) with their acceptance, Decisions 10 and 11 and task T4b; the icon id list follows round 5's icon page (138 ids, nine new, plus `search.targets`); the side rail leaves room for the bar. The search field and the separate sort control follow the owner's answer 6, not round 5's single "Filter" button.
 
 Revision 2 of the batch **approved by the owner on 2026-12-26** ("7. till 8. as recommended" to the coordinator's question "Approve 'Themes & design' revision 2 (PR #200) … format: (a) story format v7, recommended; (b) no bump; (c) don't save"): the 15 plans as written, ADR-0032 to ADR-0035 accepted, ADR-0035 with option (a), the story storage format v7 for `everyonePlays` and `leftOut`. Order: the batch runs after the batch "Lights & stage" and before plan B "Effect pieces and props"; the basic figure animation and the story-quality round come later, in an order still to be settled.
+
+Revision 3 (2026-12-26, with plan 13's revision 3, after the owner's feedback on captions: "the subtitles in the theater should not hide too much of the scene and also ideally be in the style of the ui theme. the speech bubble style and font should fit the theme and bottom subtitles too. Both should probably also have a transparent background so as not to hide too much of the scene."). Added: the caption components (one acceptance line, Decision 12, task T4c). Nothing else changed. Awaits the owner with plan 13's revision 3.
