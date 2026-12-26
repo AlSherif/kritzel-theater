@@ -416,3 +416,13 @@ approval of its decisions.
   `test/architecture/gateway_entry_test.dart` (with self-tests; also forbids `aiConnectionServiceProvider`, which
   reaches the raw provider), the port test in `model_settings_test.dart`. `flutter test test/features/ai_access
   test/architecture`: 555 passed (1 skipped, as before); boundaries 0 violations; analyze clean.
+- T3 done: `ai_settings_screen.dart` 923 → 87 lines (the column only); new `way_card.dart` (70),
+  `connection_card.dart` (271, with the paste-key dialog, the login callback page, connect/paste/disconnect),
+  `consent_card.dart` (68), `cost_gate_card.dart` (129), `model_slot_tile.dart` (124: `aiModelsProvider`,
+  `SlotModel`, `aiSlotModelProvider`, the slot texts, `typicalPrice`, `SlotTile`), `model_picker.dart` (169: the
+  picker, split from the slot tile to keep both well under 300) and `settings_common.dart` (65). Pure move: the
+  cards became public inside the part (with `{super.key}`, the lint's rule), the part entry and the barrel unchanged;
+  the three stacked doc lines of the price helper merged into one. Tests: imports of `aiModelsProvider` and
+  `formatUsd` moved; `search_field_guard_test.dart` now looks for the picker's `SearchField(` in `model_picker.dart`.
+  The screen test already loops over four sizes. `flutter test test/features/ai_access test/architecture`: 555
+  passed; analyze clean.

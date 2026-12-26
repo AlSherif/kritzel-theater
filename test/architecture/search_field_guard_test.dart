@@ -63,7 +63,7 @@ void main() {
 
   test("the model picker's search is the shared field", () {
     final picker = sources[
-        'lib/features/ai_access/settings/presentation/ai_settings_screen.dart']!;
+        'lib/features/ai_access/settings/presentation/model_picker.dart']!;
     expect(picker, contains('SearchField('));
   });
 }
