@@ -31,6 +31,21 @@ def local_path(committed: Path) -> Path:
     return committed.with_name(LOCAL_NAME)
 
 
+def merge(committed: dict, override: dict, name: str = LOCAL_NAME) -> dict:
+    """[committed] with [override]'s fields over it; comments (keys starting with "_") stay the committed file's.
+
+    Every field of the override must be a string (a hand-written `"postalCode": 12345` would pass the checks here but
+    break the app's reader); the error names the field, never its value.
+    """
+    if not isinstance(override, dict):
+        raise ValueError(f"{name}: not an object")
+    fields = {key: value for key, value in override.items() if not key.startswith("_")}
+    wrong = sorted(key for key, value in fields.items() if not isinstance(value, str))
+    if wrong:
+        raise ValueError(f"{name}: {', '.join(wrong)} must be text (a JSON string, \"\" for none)")
+    return {**committed, **fields}
+
+
 def load(committed: Path) -> dict:
     """The committed Impressum with the local override's fields over it (when the override exists)."""
     data = json.loads(committed.read_text(encoding="utf-8"))
@@ -38,11 +53,14 @@ def load(committed: Path) -> dict:
         raise ValueError(f"{committed.name}: not an object")
     local = local_path(committed)
     if local.exists():
-        override = json.loads(local.read_text(encoding="utf-8"))
-        if not isinstance(override, dict):
-            raise ValueError(f"{local.name}: not an object")
-        data.update({key: value for key, value in override.items() if not key.startswith("_")})
+        data = merge(data, json.loads(local.read_text(encoding="utf-8")))
     return data
+
+
+def placeholder_fields(data: dict) -> list:
+    """The fields of [data] (comments aside) that still hold a placeholder."""
+    return [key for key, value in data.items()
+            if not key.startswith("_") and isinstance(value, str) and PLACEHOLDER.search(value)]
 
 
 def tracked_problems(root: Path) -> list:

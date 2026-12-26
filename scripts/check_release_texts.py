@@ -90,6 +90,13 @@ def self_test() -> int:
         found = placeholders(root)
         expect("the local override fills the private fields; the rest is still checked",
                [f[1] for f in found] == ["vatId"])
+        local.write_text(json.dumps({"name": "Erika Mustermann", "postalCode": 12345}), encoding="utf-8")
+        try:
+            placeholders(root)
+            expect("a field of the override that is not text fails", False)
+        except ValueError as error:
+            expect("a field of the override that is not text fails",
+                   "postalCode" in str(error) and "12345" not in str(error))
         local.write_text(json.dumps({"name": "Erika Mustermann"}), encoding="utf-8")
         expect("a field the override leaves out keeps its placeholder",
                sorted(f[1] for f in placeholders(root)) == ["city", "phone", "postalCode", "street", "vatId"])
@@ -134,7 +141,11 @@ def main() -> int:
     leaks = impressum_files.tracked_problems(ROOT)
     for problem in leaks:
         print(f"::error file=assets/legal/impressum.json::{problem}" if annotate else f"release texts: {problem}")
-    found = placeholders(ROOT)
+    try:
+        found = placeholders(ROOT)
+    except ValueError as error:  # a broken local file: named, never its values
+        print(f"::error file=assets/legal/impressum.json::{error}" if annotate else f"release texts: {error}")
+        return 1
     level = "error" if args.strict else "warning"
     for file, where, placeholder in found:
         how = ("in assets/legal/impressum.local.json or its repository secret (never in the committed file)"
