@@ -445,3 +445,11 @@ members with every implementer in the repository; `drawingRect` keeps its meanin
   `CLAUDE.md` (the parts line), `TASKS.md` (the plan's line and the shadows follow-up ticked; the glossary names no
   moved file), `docs/log.md`. Gates: full `flutter test` 4,673 passed (29 skipped), analyze clean, format clean,
   boundary check 0 violations, SPDX 0 missing, licences, website and store texts clean, OKF validator conformant.
+- `/code-review` at medium effort on the branch: 2 findings. (1) confirmed and fixed: `FlatImages.plateArea` gave the
+  plate's rectangle when the plate figure exists but its image is gone, while `render` paints paper then (a black
+  frame around paper); it now returns null by `render`'s rule, with a test. (2) not fixed: "`flatPicture` uses the
+  screen's current base, not the stored flat's recipe": every way a flat id reaches the theater (`StageSetScreenResolver`
+  for a story's `ScreenBackdrop`, `stageSetShowImages` for a play-through) calls `flatOf` first, which repaints the
+  flat when its recipe changed (one flat per slot), and stories store screen refs, not flat ids; `flatLights` follows
+  the same rule since lights-and-toolkit. Checks after the fix: drawings rendering and stage sets tests 272 passed,
+  analyze and format clean.

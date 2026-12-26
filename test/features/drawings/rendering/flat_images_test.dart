@@ -330,6 +330,10 @@ void main() {
       // The plate's box is the whole 400 × 300 drawing.
       expect(await images.plateArea(plate.id), containedInFlat(400, 300));
       expect(await images.plateArea(const FigureId('gone')), isNull);
+      // A plate whose image is gone paints paper, so it has no area either.
+      await File('${temp.path}/drawings/sprites/${plate.id.value}.jpg')
+          .delete();
+      expect(await images.plateArea(plate.id), isNull);
     });
 
     test('with OpenCV: a plate is contained and centred on paper', () async {

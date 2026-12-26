@@ -117,11 +117,13 @@ final class FlatImages {
 
   /// Where the background plate [plate] lies in a flat image [render] paints on it (plan
   /// lighting-part, P1): its box (the size of its sprite, [Figure.box]) contained and centred by
-  /// [containedInFlat]; null if the plate figure is gone (the flat image is paper then). No
-  /// image is read.
+  /// [containedInFlat]; null if the plate figure or its image is gone ([render] paints paper
+  /// then, the same rule). Nothing is decoded.
   Future<FlatArea?> plateArea(FigureId plate) async {
     final figure = await _library.figure(plate);
-    if (figure == null) return null;
+    if (figure == null || await _library.spriteBytes(plate) == null) {
+      return null;
+    }
     return containedInFlat(figure.box.width, figure.box.height);
   }
 
