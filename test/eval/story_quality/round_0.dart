@@ -963,12 +963,39 @@ final class Round0 {
         final failure = '${r['failure'] ?? 'invalid'}';
         failed[failure] = (failed[failure] ?? 0) + 1;
       }
+      // Why a story failed, each kind once per story ("tooLong (scene null)" → "tooLong").
+      final problems = <String, int>{};
+      for (final r in entries) {
+        if (r['valid'] == true) continue;
+        final kinds = {
+          for (final p in r['problems'] as List? ?? const [])
+            '$p'.replaceFirst(RegExp(r' \(scene [^)]*\)$'), ''),
+        };
+        for (final kind in kinds) {
+          problems[kind] = (problems[kind] ?? 0) + 1;
+        }
+      }
+      final byDrawing = <String, ({int asked, int valid})>{};
+      for (final job in mine) {
+        final r = results[job.id];
+        if (r == null) continue;
+        final had = byDrawing[job.input] ?? (asked: 0, valid: 0);
+        byDrawing[job.input] = (
+          asked: had.asked + 1,
+          valid: had.valid + (r['valid'] == true ? 1 : 0)
+        );
+      }
       num n(Map<String, Object?> r, String key) => r[key] as num? ?? 0;
       return {
         'planned': mine.length,
         'asked': entries.length,
         'valid': entries.where((r) => r['valid'] == true).length,
         'failed': failed,
+        'problems': problems,
+        'byDrawing': {
+          for (final e in byDrawing.entries)
+            e.key: {'asked': e.value.asked, 'valid': e.value.valid},
+        },
         'repaired': entries.where((r) => r['repaired'] == true).length,
         'costUsd':
             _r(entries.fold<double>(0, (s, r) => s + n(r, 'costUsd')), 4),
@@ -1283,6 +1310,22 @@ final class Round0 {
                             .length),
                 'votes':
                     groups[key]!.fold<int>(0, (n, o) => n + o.votes.length),
+                // The panel's own score of this group's stories and of the references
+                // they met, 0 to 1.
+                'storyTotal': _r(_mean([
+                  for (final o in groups[key]!)
+                    for (final v in o.votes)
+                      if (v.scores[o.pair.b.id] case final scores?
+                          when scores.isNotEmpty)
+                        weightedScore(scores),
+                ])),
+                'referenceTotal': _r(_mean([
+                  for (final o in groups[key]!)
+                    for (final v in o.votes)
+                      if (v.scores[o.pair.a.id] case final scores?
+                          when scores.isNotEmpty)
+                        weightedScore(scores),
+                ])),
               },
           },
       },

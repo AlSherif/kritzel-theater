@@ -239,6 +239,13 @@ Every paid run of the batch, appended by the harness.
 
 | Date | Plan | Round | Cap USD | Spent USD | Key balance left USD | Note |
 | --- | --- | --- | ---: | ---: | ---: | --- |
+| 2026-12-26 | round-0-baseline | r0 | 3.1500 | 0.2087 | 29.7913 | phases baseline |
+| 2026-12-26 | round-0-baseline | r0 | 2.9413 | 0.0897 | 29.6985 | phases screen |
+| 2026-12-26 | round-0-baseline | r0 | 2.8516 | 0.5580 | 29.1436 | phases known; the sends' own sum: 0.5540; corrected by hand: the row was read 8 s after the last send as 0.4312, before the key's count had settled (0.5580 is the key's usage after the round less the other rows) |
+| 2026-12-26 | round-0-baseline | r0 | 2.3309 | 0.7293 | 28.4143 | phases pairs |
+| 2026-12-26 | round-0-baseline | r0 | 1.6016 | 0.1041 | 28.3102 | phases staging |
+| 2026-12-26 | round-0-baseline | r0 | 1.4975 | 0.4839 | 27.8263 | phases safety |
+| 2026-12-26 | round-0-baseline | r0 | 1.0136 | 0.4881 | 27.3382 | phases staging |
 
 ## A first free look: the 39 committed stories
 

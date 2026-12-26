@@ -101,8 +101,15 @@ void main() {
         ..writeln('Notes: ${report['notes']}')
         ..writeln('Failures: ${report['failures']}');
     } finally {
-      // The key's own count lags a few seconds behind the last send.
-      await Future<void>.delayed(const Duration(seconds: 8));
+      // The key's own count lags behind the last sends (the first run's row was read after
+      // eight seconds and came out 0.09 USD short): wait until two reads agree.
+      var last = -1.0;
+      for (var i = 0; i < 18 && budget.spentUsd > 0; i++) {
+        await Future<void>.delayed(const Duration(seconds: 10));
+        final now = (await provider.keyStatus(key)).usageUsd;
+        if (now == last) break;
+        last = now;
+      }
       final row = await budget.finish(
           note: 'phases ${phases.where((p) => p != 'report').join(', ')}'
               '${round.capReached ? '; stopped at the cap' : ''}');
