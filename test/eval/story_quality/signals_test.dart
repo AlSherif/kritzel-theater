@@ -25,7 +25,13 @@ StoryFile _story(List<TimelineStep> timeline,
         'Built',
         language,
         StoryScript(cast: cast ?? _cast, scenes: [
-          Scene(id: 's1', onStage: _onStage, timeline: timeline),
+          // `neutral` as these tests were written (`SceneLook()`'s weather is `clear` since plan
+          // light-rig).
+          Scene(
+              id: 's1',
+              onStage: _onStage,
+              look: SceneLook(weather: LookIds.neutralWeather),
+              timeline: timeline),
         ]));
 
 const _cast = [
