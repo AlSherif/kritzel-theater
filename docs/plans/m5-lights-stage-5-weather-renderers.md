@@ -376,3 +376,5 @@ bow). All numbers come from the browser mock-up; none is measured in the app or 
 yet seen the new mock-up. Self-review: everything stays in the bottom part `effects`; one new pure function
 (`bowAppear`), no new port, no format change; the cost per frame is the same one or two `drawVertices` calls, plus
 one or two atlas draws of at most 20 sprites during the first 2.3 s.
+
+Note (2026-12-26, no revision): the owner chose option (a) for the flats gap of plan lights-quick-wins ("Should I add (a) to the start of 'Lights & stage'?": "yes"); plan 1 (revision 2) makes the picture's rectangle the plate's rectangle in stage-set screens. The rainbow's place (`bowOf(arc, picture)`) reads that rectangle. Nothing in this plan's tasks changes.

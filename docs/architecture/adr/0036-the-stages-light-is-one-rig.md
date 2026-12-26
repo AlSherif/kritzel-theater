@@ -124,3 +124,13 @@ combinations at 28–40 ms raster p90 ([effects](../../evaluations/effects.md#a-
 - The looks lab, the lighting lab and the stage's tests change their expected values; the labs get the rig's
   inspector (the rig's numbers beside the stage).
 - The stage sets, the story format and the scan record are untouched.
+
+## Note (2026-12-26): the picture in stage-set screens
+"The picture" this decision lights (the rig's `uRect`, the edge glow's reach, the side falloff's x, a source's place)
+is the stage opening of plan lights-quick-wins. A stage set screen reaches the theater as a 16:9 flat image with its
+plate contained and centred on paper, so the opening was the whole stage in every stage-set story. The owner chose to
+carry the plate's rectangle to the theater first (2026-12-26, "Should I add (a) to the start of 'Lights & stage'?":
+"yes"): plan [lighting-part](../../plans/m5-lights-stage-1-lighting-part.md), revision 2, P1 to P5. The rectangle is
+computed from the plate's size by the flat images' one contain rule and never stored, so the consequence above holds:
+the stage sets, the story format and the scan record are untouched. Plate lights and light layers keep their places in
+the whole flat image.

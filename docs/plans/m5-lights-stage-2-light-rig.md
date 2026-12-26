@@ -8,7 +8,7 @@ contract_version: 3
 plan_id: light-rig
 milestone: M5
 batch: "Lights & stage"
-revision: 3
+revision: 4
 approval: "approved by the owner 2026-12-26 with the batch ('alright as recommended')"
 mode: detailed
 baseline: 3c1156a5
@@ -40,7 +40,12 @@ no story format bump; only new scenes built without a look get `clear` (revision
 **When and where:** after plan 1 is merged; worktree `../kritzel-theater-next`, branch `feat/light-rig` from
 `origin/main`. Paths assume plan 1's part `lighting`; if the owner chose otherwise for G2, the same files are in
 `stage/presentation/`. Assumes the quick wins are merged (no cone, hatch, `CornerSky`; the picture's rectangle in
-`StageGeometry` and the clip to it).
+`StageGeometry` and the clip to it). **The picture's rectangle is the stage opening** (revision 4): since plan 1
+(revision 2, P1 to P5) it is the plate's rectangle in a stage set screen's flat image (`BackdropComponent.pictureRect`,
+`StageOpenings`), not the flat's `drawingRect`. `uRect`, the edge glow's reach and every "0..1 of the picture" here
+(`sideFalloff`'s x, a practical's place from a drawn source) read the opening; plate lights' boxes and light layers stay
+in the flat's fractions (`drawingRect`). If the lights read it through the part `lighting`, `LitBackdrop` gains
+`pictureRect` (plan 1 lets a plan add a member the code needs).
 
 ## Revision 2 (owner, 2026-12-26)
 The owner, on the batch: "'Your rule stays: mild shadows when a sun is visible or the weather is sunny, real shadows from real and directed light' -> this only makes sense if we replace the previous sun with a directed light or similar which casts shadows, as in 'the Lights, colours, frame and figure scale proposals' according to Times of day and also 'clear' 'moonlit light' etc. default should probably be a clear day (noon). Just trying to make sure we are on the same page and going with the proposals and not regressing our nice sun effects."
@@ -361,3 +366,8 @@ a default and is decided since revision 3. Plan 4 (revision 3) adds the `dark` b
 Revision 3 (2026-12-26, the owner's answer): Decision 13 is decided, "Dont bother for old stories.": a stored
 `neutral` weather keeps meaning "as drawn", old stories are not migrated, the story format is not bumped, and only
 new scenes built without a look get `clear`. This is what revision 2 built as its default; nothing else changes.
+
+Revision 4 (2026-12-26, the owner's answer on the flats gap of plan lights-quick-wins): asked "Should I add (a) to
+the start of 'Lights & stage'?" (the resolved screen carries the plate's rectangle to the theater), the owner
+answered **"yes"**. Plan 1 (revision 2) builds it first; this plan's picture rectangle is that opening ("When and
+where"). Nothing else changes.

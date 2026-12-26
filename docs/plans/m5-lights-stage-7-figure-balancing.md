@@ -174,3 +174,5 @@ sets' domain rule; `drawings` keeps the drawn place; no new dependency). Submitt
 batch.
 
 Approved by the owner 2026-12-26 with the batch ("alright as recommended"); revision 1 stands.
+
+Note (2026-12-26, no revision): the owner chose option (a) for the flats gap of plan lights-quick-wins ("Should I add (a) to the start of 'Lights & stage'?": "yes"); plan 1 (revision 2) makes the picture's rectangle the plate's rectangle in stage-set screens. T2's picture rectangle ("from the drawing's size, as `originalPlace` computes its fit") may use `drawings`' `containedInFlat` from plan 1's P1, the flat images' one contain rule. Nothing in this plan's tasks changes.
