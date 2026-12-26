@@ -371,3 +371,40 @@ Revision 4 (2026-12-26, the owner's answer on the flats gap of plan lights-quick
 the start of 'Lights & stage'?" (the resolved screen carries the plate's rectangle to the theater), the owner
 answered **"yes"**. Plan 1 (revision 2) builds it first; this plan's picture rectangle is that opening ("When and
 where"). Nothing else changes.
+
+## Execution notes (nonbinding)
+- Start 2026-12-26 on `feat/light-rig` from `origin/main` fe180c59 (PR #227 merged; baseline 3c1156a5, the newer
+  commits are plan 1's, which this plan builds on), with plan 1's two notes commits (cea7fec5, 330b9f90). No files
+  had local changes before the first edit.
+- T1 done: `effects/domain/light_rig.dart` (`LightRig`, `KeyLight`, `Practical`, `RigShadows`, `TimeLook`,
+  `WeatherLook`, `NightStrength`, `rigOf`, `mixRigs`, `sideFalloff`, `glowFrom`, `lumaOf`) and `kelvin.dart`;
+  `light_rig_test.dart`, `kelvin_test.dart`. Decision: `LightRig.darkness = clamp((0.9 − luminance) ÷ 0.75)`, so the
+  night strengths stay apart (0.85 ÷ 0.6 saturated them at 1). `mixRigs` eases colours in linear light, fades sun to
+  moon one after the other, and travels the arc forward under the stage from night (arc ≥ 180) to morning.
+- T2 done: looks version 2 (`times.json`, `weathers.json` per the tables, the other files' `version`),
+  `looks.v2.schema.json`, `rigFromVersion1` (mixing in sRGB, `lerpArgb`, so the mapped rigs stay within 0.05 of the
+  tables) and `weatherFromVersion1`, `times.v1.json` and `weathers.v1.json` fixtures; `neutralIds` time `noon`;
+  `offered` read by the catalog's vocabulary and `TheaterLookVocabulary`; `SceneTime` and `SkyGrade` removed.
+  Deviation (the stop rule's spirit, Decision 9): the `tags` and `aliases` stay on the six offered times and `day`,
+  `sunrise` keep theirs; moving "dusk", "dawn" … to the new, unoffered times would route writer words to times the
+  writer isn't offered and turn them into `unknownLookIds` repairs. They move with plan 8. `sunrise` is dawn's ambient
+  with its own key (`aliasOf` overrides the key only, as the plan's table says).
+- T3 done: `shaders/stage_grade.frag` and `StageGrade` rewritten (114 uniform floats, the test reads the shader's
+  declarations); the three pools are white practicals by darkness; the fallback multiplies by the ambient's mean,
+  then fog and glow. Decision 8 kept the mood's `uTint` and `level` (moods and seasons still use them). The weathers'
+  `PaperFog` and `GoldenShimmer` are no longer mounted (the rig's fog veil and edge glow); the effect `weather:fog`
+  keeps `PaperFog` until plan 5; the lighting lab still shows `GoldenShimmer`.
+- T4 done: `SceneLookLayer` writes the rig (`rigOf`; `StageLook.rig`, `darkness` from it); a change of time travels
+  `timePath` by `order`, leg by leg with easeInOut and weights by order distance; the scene's time follows each leg;
+  a look step during a journey keeps it; reduced motion goes straight to the last time. Neutral weather plays as
+  drawn only at the neutral time (Decision 13). The labs show the rig's numbers (looks lab: rigOf per case; lighting
+  lab: the night colour's share as its "Night colour" slider).
+- T5 done: `CastLightKind.key` with its `arc`; `keyShadowShape` (shear from the arc, a contact shadow at noon);
+  `StageLights.castLights` adds the key (from a drawn sun or moon's place when one shows, else x NaN), none in dull
+  weather, soft (capped) in snow; the moon's key casts without a drawn moon (replaces the old "only a drawn moon"
+  rule, per the key rule); `light:sun` turns the key; the mild sun only without a rig. Tests and
+  `integration_test/shadows_test.dart` adjusted (a clear day: the key's straight shadow), `lights_stage_test.dart` new.
+- T6 done: `SceneLook()`'s weather `clear` (commit 7e72319f); `StageLights.suns` and `TheaterProbe.rig`/`suns`;
+  `one_sun_test.dart` (both packs, 117 scenes, 35 with a sun, none with two: the knights' sun is a movable screen
+  figure, not painted into the flat, and the cast role stands in for it); `sample_stories_test` reads the probe's suns
+  at the first two scene starts; a widget test of the probe's rig. Stop rule: not triggered.
