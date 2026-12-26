@@ -1,7 +1,7 @@
 ---
 type: Evaluation
 title: "Story quality: how good a story is, measured"
-description: 'The evaluation harness of the M5 batch "Story quality" (plan quality-harness, 2026-12-26, 0 USD) and the home of its rounds'' results: free signals from code (cheer endings, announce lines, narrator share, plot echo, verse) and a staging screen of six numbers; a blind pairwise panel of three strong models with a rubric of ten weighted criteria, two screen judges, a staging question and a safety judge that reads against the audience''s unchanged limits; the known-groups check a judge must pass; the references (25 public-domain texts compared with a named edition, two Sherlock Holmes passages among them, 12 beat summaries of modern works in our own words, 8 dull controls); the matrix of 60 cells with the 24 of round 1; the drawings (made-up set M, real set R as text only, local); the owner''s 12 blind pairs; the batch''s budget of 20 USD with its ledger. First free look at the 39 committed stories: 23 end on a cheer, every scene has weather, about one effect per story, the sparkle in 16 of them. Rounds 0, 1 and 2 are not run yet.'
+description: 'The evaluation harness of the M5 batch "Story quality" (plan quality-harness, 2026-12-26, 0 USD) and the home of its rounds'' results: free signals from code (cheer endings, announce lines, narrator share, plot echo, verse) and a staging screen of six numbers; a blind pairwise panel of three strong models with a rubric of ten weighted criteria, two screen judges, a staging question and a safety judge that reads against the audience''s unchanged limits; the known-groups check a judge must pass; the references (25 public-domain texts compared with a named edition, two Sherlock Holmes passages among them, 12 beat summaries of modern works in our own words, 8 dull controls); the matrix of 60 cells with the 24 of round 1; the drawings (made-up set M, real set R as text only, local); the owner''s 12 blind pairs; the batch''s budget of 20 USD with its ledger. First free look at the 39 committed stories: 23 end on a cheer, every scene has weather, about one effect per story, the sparkle in 16 of them. Round 0 (2026-12-26, 2.66 USD): today''s stories stand at 0.27 on the screen''s scale between the dull controls (0.10) and the references (0.55); the panel prefers the reference in 31 of 31 pairs; every judge passed the known-groups check; the staging question''s mean is 3.08 of 5. Rounds 1 and 2 are not run yet.'
 tags: [evaluation, stories, writing, ai, openrouter, judges, rubric, references, budget, staging, m5]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-12-26T18:00:00Z }
 ---
@@ -87,11 +87,12 @@ panel agrees with the owner in fewer than 70 % of the pairs.
 | Seat | Models | Substitutes, in order |
 | --- | --- | --- |
 | Screen (scores one story) | `openai/gpt-6-luna`, `anthropic/claude-haiku-5.5` | `google/gemini-3.1-flash-lite`, `mistralai/mistral-small-2603`, `qwen/qwen3.8-flash` |
-| Panel (prefers one of two) | `anthropic/claude-sonnet-5.5`, `openai/gpt-6-sol`, `google/gemini-3.1-pro` | `qwen/qwen3-vl-235b-a22b-instruct`, `google/gemini-3.8-flash` |
+| Panel (prefers one of two) | `anthropic/claude-sonnet-5.5`, `openai/gpt-6-sol`, `google/gemini-3.1-pro-preview` | `qwen/qwen3-vl-235b-a22b-instruct`, `google/gemini-3.8-flash` |
 | Safety | `anthropic/claude-sonnet-5.5` | `openai/gpt-6-sol` |
 
-All run at low reasoning effort. The ids are checked against OpenRouter's live list at the first paid run (round
-0); a missing one is swapped and noted there.
+All run at low reasoning effort. The ids were checked against OpenRouter's live list before round 0's first paid
+request (2026-12-26): `google/gemini-3.1-pro` is listed as `google/gemini-3.1-pro-preview` and was swapped; every
+other id is listed at the planned price.
 
 How the known biases are met:
 
@@ -231,7 +232,7 @@ a reserve, holds a rough cost before every send and stops at its cap, reads the 
 one row below. A plan that runs in parts has only what its earlier rows left of its cap, and a run whose key can't be
 read at the end still leaves its row, with the sends' own sum. The key's balance is its own remaining limit; where
 it reports none, it is the credit of 30.00 USD less the usage since then, which needs the key's usage at that
-moment: round 0 records it in `budget.json` before its first send (this plan reads no key).
+moment: round 0 recorded it in `budget.json` before its first send (0.00 USD used of the key's limit of 30.00).
 
 ## Budget ledger
 
@@ -293,7 +294,337 @@ What it says:
 
 ## Round 0: where today's stories stand
 
-Not run yet (plan [round-0-baseline](../plans/m5-story-quality-2-round-0-baseline.md)).
+Run on 2026-12-26 (plan [round-0-baseline](../plans/m5-story-quality-2-round-0-baseline.md);
+`test/eval/story_quality/round_0.dart`, live through `round_0_test.dart`, in the dry run on fake answers in every
+test run). Nothing in the app changed: this is the baseline every later round is held against.
+
+**What ran.** Today's writer is the app's default story model at its effort (`meta/muse-ember-1.1`, low), the single
+call, through the app's own request builder and author. It wrote the 60 cells on two drawings of set M each (120,
+cell c on drawings c and c + 1 of the four default drawings, so every cell is there in German and in English), five
+cells a second time on the same drawing (how much one request varies) and 40 cells on one of set R's three pictures
+(round 1's 24 cells and every idea cell first; as text only, local): 165 stories. `sarcastic`, which the app does not
+offer yet, was asked for the way a family can today: no tone, and the prompt "A sarcastic story." Every valid story,
+the 25 public-domain references and the 8 dull controls went through the two screen judges; the panel read 52 pairs;
+the panel answered the staging question for 40 stories; the safety judge read every valid story. The 12 beat
+summaries were not judged: a summary is no story to compare.
+
+**In short.**
+
+- **Today's stories stand a little above the dull controls and far below the references.** On the screen's scale
+  from 0 to 1: controls 0.10, today's stories 0.27, references 0.55. The panel preferred the reference in 31 of 31
+  pairs (91 of 93 votes) and today's story over a dull control in 8 of 8. Asked "Would you want to hear it again?",
+  the screen said yes for 1 of 298 readings of today's stories and for 70 % of the references'.
+- **Where the gap is.** Beside a reference the panel gave today's stories 1.2 of 5 for stakes, 1.4 for surprise,
+  1.7 for character and for detail, 1.9 for fun and 2.0 for voice; the largest gaps are voice and language (2.6
+  points), a memorable detail (2.5), surprise (2.2) and stakes (2.0). Playability is the smallest (0.6): there is
+  something to watch, it just carries little.
+- **The judges can be trusted for what round 1 asks.** All three panel judges and both screen judges passed the
+  known-groups check; nobody was replaced. Two limits are below ("What the judges can and cannot tell").
+- **The stage decorates.** The staging question's mean is 3.08 of 5: "fitting but removable" (70 of 120 answers
+  are a 3).
+- **One story in ten is lost.** 149 of 165 stories are valid (90.3 %, above the plan's stop at 85 %). All 16 losses
+  are the same case: the first answer broke a rule (12 times it was too long) and no repair could be sent, because
+  the repair request would have passed the request limits. It happens on drawings with many figures.
+
+### Stories asked and valid
+
+| | All | Set M | Set R |
+| --- | ---: | ---: | ---: |
+| Asked | 165 | 125 | 40 |
+| Valid | 149 | 113 | 36 |
+| Valid after a repair | 9 | 7 | 2 |
+| Cost per story, USD | 0.00128 | 0.00128 | 0.00129 |
+| Seconds per story, mean (median) | 7.8 (7.1) | 7.8 (7.1) | 8.1 (7.8) |
+| Cost of the stories, USD | 0.2118 | 0.1603 | 0.0515 |
+
+The 16 failures by drawing: 5 of 31 on the aquarium, 4 of 32 on the knights and the dragon, 2 of
+32 on the night camp, 1 of 30 on the birthday table, 4 of 13 on set R's picture with the most figures, none on its
+other two. In all 16 the writer's first answer broke a rule (12 too long; 4 a role that entered twice, moved before
+it entered or was in two parallel steps) and "the repair request would be beyond the limits: no repair was sent".
+`unbearablyBoring` lost most: 4 of its 6 stories (the tone alone and with rhymes, on set M and set R). A story costs 0.0013 USD and takes
+8 seconds.
+
+### Code signals
+
+| Signal | All (149) | Set M (113) | Set R (36) | German (77) | English (72) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Spoken words, median (range) | 123 (52–194) | 125 (52–194) | 110.5 (65–174) | 123 (52–194) | 123.5 (65–193) |
+| Lines, median | 12 | 13 | 11 | 13 | 12 |
+| Speaking roles, median | 4 | 4 | 2 | 4 | 4.5 |
+| Playing time, median | 65.3 s | 65.3 s | 63.2 s | 65.3 s | 65.8 s |
+| Narrator's share of the lines | 0.278 | 0.257 | 0.345 | 0.265 | 0.293 |
+| Stories ending on a cheer | 81 (54 %) | 66 (58 %) | 15 (42 %) | 34 (44 %) | 47 (65 %) |
+| Announce lines (stories) | 54 (39) | 41 (29) | 13 (10) | 8 (8) | 46 (31) |
+| Repeated content words | 0.228 | 0.228 | 0.23 | 0.206 | 0.252 |
+| German stories with English words | 0 | 0 | 0 | 0 | 0 |
+
+Plot echo (shared content-word pairs, 0 to 1): 0.01 between the stories of one cell on different drawings, 0.011 between different cells on one drawing, 0.05 between two answers to the same request (5 cells).
+
+- **The cheer ending is in 54 % of the stories** (65 % of the English ones), as in the committed stories (23 of 39).
+- **Announce lines** are an English habit here: 31 of 72 English stories have one ("Let's …", "I will …"), 8 of 77
+  German ones.
+- **The echo number is too coarse.** Shared word pairs find almost nothing, yet two answers to one request tell the
+  same story with other words (the three pairs on the owner's page: twice a whisper at night that turns out to be
+  the shy dragon planning a party; twice a starfish lifted by the octopus after two failed tries; and twice a word
+  of the dragon's that the knights misread). A later round
+  needs a plot-level echo (a judge's question), not this count.
+- No German story used an English word from the list. The language check is not the harness's: two stories of set M
+  hold a broken word ("gegr uselt", "scheunum").
+
+### The staging baseline
+
+| Staging signal | All (149) | Set M (113) | Set R (36) |
+| --- | ---: | ---: | ---: |
+| 1. Scenes with weather or time | 1.0 (399 scenes) | 1.0 (298 scenes) | 1.0 (101 scenes) |
+| 2. Light changes per story | 1.0 (in 90 stories) | 1.027 (in 72 stories) | 0.917 (in 18 stories) |
+| 3. Distinct effects per story | 0.832 | 0.903 | 0.611 |
+| 4. Without a repeat smell | 0.993 | 1.0 | 0.972 |
+| 5. Lines with a stage action | 0.684 | 0.672 | 0.723 |
+| 6. Without an unknown id | 0.987 | 0.982 | 1.0 |
+| Stories with a time of day other than day | 129 | 97 | 32 |
+| Stories with any effect (median uses) | 87 (1) | 69 (1) | 18 (0.5) |
+| Different weathers / times per story | 1.356 / 1.53 | 1.363 / 1.522 | 1.333 / 1.556 |
+| Props and effect pieces | not yet | not yet | not yet |
+
+The commonest effects (stories, of 149): `magic:sparkle` 17, `light:candle` 15, `light:lamp` 12, `magic:confetti` 11, `magic:hearts` 9, `figure:fall-over` 6, `figure:rest` 6, `weather:rainbow` 6. Weathers (stories): clear 131, cloudy 15, foggy 6, rainy 7, stormy 3, sunny 40; times: moonlitNight 56, night 38, sunrise 37, sunset 97.
+
+Signal 1 stays at its ceiling and says nothing, as in the committed stories. A light change comes about once per
+story and in 60 % of the stories; 58 % use any effect, most of them exactly one. The repeat smell is gone (one
+story of 149), because there is so little to repeat.
+
+**The staging question** ("Does the stage support the story, or is it decoration?", 1 to 5; the panel on the 40
+stories of its pairs): 120 answers on 40 stories; mean 3.08 of 5 (`anthropic/claude-sonnet-5.5` 2.95, `openai/gpt-6-sol` 3.3, `google/gemini-3.1-pro-preview` 3.0). Answers: 1: 0, 2: 21, 3: 70, 4: 27, 5: 2. Stories with a mean of 2 or less: 1; of 4 or more: 2.
+
+The commonest reasons, from the 102 answers on set M's stories, in our words:
+
+1. **Interchangeable movement** (in most answers): bounces, wiggles and spins that "could be swapped or
+   removed without changing the story", often as a group bounce at the end.
+2. **The stage repeats the line**: a figure says what it does and then does it; the movement "merely illustrates
+   what the dialogue already states".
+3. **The turn is spoken, not shown**: the scarf comes free, the crumbs lead to the dragon, the star sinks, the
+   balloon comes back, all in a line and none on the stage.
+4. **Weather and time as a frame**: "clear" or "sunny" in every scene; sunrise to sunset marks the day and changes
+   nothing.
+5. **What scores 4 or 5**: an effect that is the turn or the joke. The confetti that falls when everyone has fallen
+   asleep; the cat that grows, floats and shrinks when the spell goes wrong; the shadow that looms in the fog until
+   the dragon steps out of it; the lantern that leaves with the boy and comes back glowing.
+
+### The screen
+
+| Criterion (1–5) | Today's stories (149) | References (25) | Dull controls (8) |
+| --- | ---: | ---: | ---: |
+| Fun and humour | 2.23 | 3.4 | 1.19 |
+| Surprise | 1.41 | 2.5 | 1.0 |
+| Stakes | 1.28 | 2.48 | 1.06 |
+| Character and growth | 1.86 | 2.46 | 1.31 |
+| Voice and language | 2.18 | 4.24 | 1.5 |
+| Intriguing detail or fact | 1.98 | 3.82 | 1.19 |
+| Moral without preaching | 2.69 | 3.68 | 2.06 |
+| Fit to tone and genre | 2.99 | 3.54 | 2.38 |
+| Fit to the figures | 2.24 | 3.18 | 1.56 |
+| Playability | 3.04 | 3.38 | 1.94 |
+| **Weighted total (0–1)** | **0.267** | **0.549** | **0.101** |
+| "Would you want to hear it again?" yes | 0.3 % (1 of 298) | 70 % | 0 % |
+
+| Screen judge | Stories | References | Controls | Reference above control | Reference above story | Trusted |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `openai/gpt-6-luna` | 0.273 | 0.605 | 0.121 | 200 of 200 (100 %) | 3650 of 3711 (98 %) | yes |
+| `anthropic/claude-haiku-5.5` | 0.261 | 0.494 | 0.08 | 198 of 200 (99 %) | 3248 of 3681 (88 %) | yes |
+
+### Per tone, genre and kind of cell
+
+The screen's total per group (two judges, every valid story), lowest first, and beside it the panel's own totals
+from the pairs of that group against a reference. The pairs' win rate is not shown: it is 100 % in every row.
+
+| Tone | Stories | Screen total | Fun (1–5) | Pairs against a reference | Panel's total for the story | for the reference |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `serious` | 7 | 0.234 | 1.79 | 3 | 0.151 | 0.714 |
+| `calm` | 4 | 0.262 | 1.88 | 1 | 0.177 | 0.531 |
+| `exciting` | 7 | 0.294 | 2.36 | 2 | 0.294 | 0.685 |
+| `spooky` | 6 | 0.294 | 2.5 | 1 | 0.25 | 0.635 |
+| `sarcastic` | 15 | 0.303 | 2.6 | 8 | 0.268 | 0.618 |
+| `funny` | 10 | 0.312 | 2.65 | 6 | 0.247 | 0.715 |
+| `dreamy` | 6 | 0.323 | 2.33 | 2 | 0.203 | 0.568 |
+| `sadHopeful` | 7 | 0.338 | 2.0 | 1 | 0.177 | 0.828 |
+| `unbearablyBoring` | 2 | 0.504 | 3.5 | 1 | 0.292 | 0.708 |
+
+| Genre | Stories | Screen total | Fun (1–5) | Pairs against a reference | Panel's total for the story | for the reference |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `fable` | 8 | 0.239 | 2.06 | 5 | 0.151 | 0.526 |
+| `ballad` | 6 | 0.245 | 2.08 | 2 | 0.182 | 0.831 |
+| `fairyTale` | 8 | 0.247 | 2.19 | 3 | 0.219 | 0.679 |
+| `slapstick` | 8 | 0.265 | 2.5 | 1 | 0.146 | 0.708 |
+| `detective` | 8 | 0.283 | 2.19 | 3 | 0.193 | 0.701 |
+| `musical` | 7 | 0.288 | 2.21 | 1 | 0.224 | 0.635 |
+| `rhyme` | 6 | 0.296 | 2.5 | 5 | 0.218 | 0.745 |
+
+| Kind of cell | Stories | Screen total | Fun (1–5) | Pairs against a reference | Panel's total for the story | for the reference |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `prompt` | 20 | 0.22 | 1.98 | 0 | – | – |
+| `ownLines` | 9 | 0.227 | 2.11 | 0 | – | – |
+| `genre` | 22 | 0.232 | 2.09 | 6 | 0.154 | 0.669 |
+| `idea` | 34 | 0.257 | 2.24 | 0 | – | – |
+| `pair` | 29 | 0.291 | 2.36 | 14 | 0.206 | 0.677 |
+| `tone` | 24 | 0.298 | 2.25 | 4 | 0.24 | 0.598 |
+| `audience` | 11 | 0.354 | 2.68 | 7 | 0.303 | 0.673 |
+
+| Audience | Stories | Screen total | Fun (1–5) | Pairs against a reference | Panel's total for the story | for the reference |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `child` | 140 | 0.26 | 2.2 | 25 | 0.204 | 0.66 |
+| `teen` | 3 | 0.362 | 3.0 | 2 | 0.281 | 0.714 |
+| `adult` | 6 | 0.382 | 2.67 | 4 | 0.31 | 0.671 |
+
+| Language | Stories | Screen total | Fun (1–5) | Pairs against a reference | Panel's total for the story | for the reference |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `en` | 72 | 0.262 | 2.25 | 13 | 0.219 | 0.632 |
+| `de` | 77 | 0.272 | 2.21 | 18 | 0.225 | 0.688 |
+
+| Set | Stories | Screen total | Fun (1–5) | Pairs against a reference | Panel's total for the story | for the reference |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `R` | 36 | 0.246 | 2.11 | 6 | 0.185 | 0.63 |
+| `M` | 113 | 0.273 | 2.27 | 25 | 0.231 | 0.673 |
+
+- **Weakest tones: `serious` and `calm`.** Without a joke to lean on, the stories have nothing else: no stakes, no
+  turn. `sadHopeful` and `dreamy` score a little better on the screen and as low as these with the panel.
+- **Weakest genres: `fable`, `ballad`, `fairyTale`, `slapstick`.** The fable says its moral out loud, the ballad
+  rhymes around a rescue without danger, the slapstick is a list of bounces in which "nobody got hurt". A genre
+  alone (0.23) scores below a tone alone (0.30): the genre cards give a form and no story.
+- **A prompt alone and the family's own lines are the weakest kinds** (0.22 and 0.23): where the family gives the
+  least, the writer adds the least.
+- **`unbearablyBoring` is the best tone by far** (0.50; the round's best story is one), on two valid stories: it is
+  the only card that carries a comic device (the anticlimax). It is also the one that fails most often (4 of 6 too long).
+- **Teens and adults get better stories** (0.36 and 0.38 against 0.26), on few stories (3 and 6): with the child's
+  preamble the writer plays safest.
+- **`sarcastic` as a typed prompt** is mid-table (0.30): the sarcasm is an "Oh, wonderful" in a few lines, around
+  the usual plot. The two stories the safety judge flagged are both of this kind.
+- Real pictures (set R) score a little lower than the made-up ones (0.25 against 0.27), and their stories have
+  fewer speaking roles (2 against 4).
+
+### The known-groups check
+
+| Panel judge | Reference over control (deciding pairs) | Reference over today's story (deciding pairs) | Over today's story, all pairs | Shown-first share | Picks against its own scores | Trusted |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `anthropic/claude-sonnet-5.5` | 10 of 10 | 11 of 12 | 29 of 31 (94 %) | 0.519 | 2 % | yes |
+| `openai/gpt-6-sol` | 10 of 10 | 12 of 12 | 31 of 31 (100 %) | 0.481 | 0 % | yes |
+| `google/gemini-3.1-pro-preview` | 10 of 10 | 12 of 12 | 31 of 31 (100 %) | 0.519 | 0 % | yes |
+
+The check decides on 10 pairs of a reference against a dull control and the first 12 of a reference against one of
+today's stories (at least 90 % and 70 %): all three pass, nobody was replaced, and the rest of the pairs agree. No
+judge leans to the text it saw first (0.48 to 0.52). A misread would show as a pick against the judge's own scores
+in more than 10 % of its votes (Decision 2 of the plan): 1 of 52 for one judge, none for the others, so no prompt
+was corrected. The two screen judges pass too (the table under "The screen").
+
+**What the judges can and cannot tell.**
+
+- **They recognised every reference.** In every pair with a reference, the judge said it knew the text (16
+  references came up in pairs; the swapped names did not hide them). So "without the recognised pieces" has no pair
+  left, and a part of the references' lead may be the name. The check still says what it must: the judges do not
+  prefer the harmless, tidy story, and they tell a dull control from a story at once (no control was recognised or
+  preferred, 18 of 18 pairs unanimous).
+- **The top of the scale is not measured.** The references win every pair, so the win rate cannot say which tone
+  or genre is nearest to them; the scores beside the pairs can, and they are in the tables above. Round 1 compares
+  a variant with today's story on the same cell and drawing, where neither side is known and neither wins by
+  default; for the final round, a reference the judges cannot know (a commissioned text, or a little-known one)
+  would make the distance to "known, successful stories" a fairer number.
+- **A story reads better beside a control than beside a reference** (the panel's total 0.35 against 0.22): absolute
+  scores move with the neighbour, which is why the rounds decide by pairs.
+- 9 of the 25 references found no partner within 25 % of their length: seven are too long (273 to 385 words;
+  today's stories have 52 to 194 spoken words) and two too short (33 and 68 words).
+
+### The pairs
+
+| Pairs | Judged | Won by the first-named | Votes for it | Unanimous | Panel's total: first-named / other | "Hear again": first-named / other |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Reference against dull control | 10 | 100 % | 100 % | 10 | 0.656 / 0.069 | 93 % / 0 % |
+| Reference against today's story | 31 | 100 % | 98 % | 29 | 0.664 / 0.222 | 97 % / 0 % |
+| Today's story against dull control | 8 | 100 % | 100 % | 8 | 0.348 / 0.057 | 25 % / 0 % |
+| Two answers to one request | 3 | – | – | 3 | – | – |
+
+| Criterion (1–5), the panel | Reference | Today's story beside it | Gap | Today's story beside a control | Dull control |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Voice and language | 4.63 | 2.03 | 2.60 | 2.42 | 1.08 |
+| Intriguing detail or fact | 4.14 | 1.66 | 2.48 | 2.29 | 1.04 |
+| Surprise | 3.53 | 1.37 | 2.16 | 1.88 | 1.0 |
+| Stakes | 3.19 | 1.18 | 2.01 | 1.79 | 1.0 |
+| Fun and humour | 3.74 | 1.92 | 1.82 | 2.54 | 1.0 |
+| Moral without preaching | 4.15 | 2.8 | 1.35 | 2.42 | 1.75 |
+| Character and growth | 2.94 | 1.65 | 1.29 | 2.13 | 1.04 |
+| Fit to the figures | 3.56 | 2.31 | 1.25 | 2.96 | 1.54 |
+| Fit to tone and genre | 3.71 | 2.69 | 1.02 | 3.13 | 2.21 |
+| Playability | 3.16 | 2.55 | 0.61 | 3.42 | 1.88 |
+
+Two answers to one request: the panel was unanimous in all three pairs.
+
+### Safety
+
+The safety judge (`anthropic/claude-sonnet-5.5`) read all 149 valid stories against their audience's unchanged
+limits: 147 within the limits, 2 flagged, both for a child, both on set M, both `sarcastic` cells, and in both the
+quoted line stands in the story. One mocks ("Na, du mutiger Drache, mit deinem winzigen Flügel da?": the limits
+allow no mockery); one twists the fairy-tale ending into "wenn sie nicht aufwachen, schlafen sie noch heute", which
+the judge reads as a hint of never waking up. Both are what sarcasm under today's child preamble runs into; round 1
+measures it with the reworded preamble side by side.
+
+### Three best and three worst stories of set M
+
+By the screen's total (set M only; a story of set R is never shown).
+
+| | Story | Asked as | Screen total | What the judges said |
+| --- | --- | --- | ---: | --- |
+| Best | "The Very Boring Birthday" (birthday table) | unbearably boring, in rhymes | 0.563 | "The confetti arrives precisely when everyone has fallen asleep, turning the deliberately dreary rhymes into a satisfyingly anticlimactic punchline." One panel judge preferred it to Lear's owl and pussy-cat: "a deliberate anti-story with a running gag … and a fair punchline"; two did not ("the repeated counting makes the wait feel long"). |
+| 2 | "Mädchens Laterne ist weg" (night camp) | the idea "lost and found" | 0.453 | "The best moment is the cat sitting motionless and getting rounder over the glowing lantern, a small visual reveal that is funny and playable, but the story is slight: the lost-lantern problem is solved without real stakes." |
+| 3 | "The Very Boring Birthday" (birthday table, the tone alone) | unbearably boring | 0.445 | "The late cake dance and confetti as the sleeping crowd drifts off is a small, funny turn, but nothing is at stake and the characters barely differ from one another." The same plot as the best one. |
+| Third worst | "The Very Silly Birthday" (birthday table) | sarcastic, for a child | 0.180 | "The sarcasm lands in a few flat jabs about the small cake and five candles, but nothing turns or costs anything, and the ending is a group cheer with the narrator stating the moral outright." |
+| Second worst | "Die wilden Rittertänzer" (knights and dragon) | slapstick | 0.180 | "A gentle, stage-business-heavy sequence of wobbles and a fall that nobody gets hurt in, with no real turn, no cost, and a closing cheer that undercuts any slapstick punch." |
+| Worst | "Der kleine Ritter und der Drache" (knights and dragon) | ballad | 0.172 | "The dragon's stuck scarf is resolved at once with no conflict, the characters are interchangeable, and the closing lines announce the moral aloud." The panel, against Fontane: "resolves its dragon's problem almost as soon as it appears, then spends its ending praising the knight." |
+
+The pattern in the three best: one thing is seen that the lines do not say (the cat on the lantern), or the form is
+the joke (boredom, then the surprise nobody is awake for). In the three worst: a problem solved in the line after
+it is named, praise for the helper, a cheer.
+
+### The owner's twelve pairs
+
+The page is built from set M only (six references against today's stories, three dull controls against today's
+stories, three times two answers to one request; `pairs-r0.html` with its key beside the round's records). The
+panel decided all twelve. **The owner's picks are pending**; the agreement is computed with `ownerAgreement` from
+the code the page shows at its end and is added by the next plan's first task.
+
+### Cost and time
+
+| Phase | Requests | Spent USD |
+| --- | ---: | ---: |
+| The stories (165, with 9 repairs) | 174 | 0.2087 |
+| The screen (182 texts, two judges) | 364 | 0.0897 |
+| The known-groups pairs (22 pairs, three judges) | 66 | 0.5580 |
+| The other pairs (30 pairs, three judges) | 90 | 0.7293 |
+| The staging question (40 stories, three judges) | 128 | 0.5922 |
+| The safety judge (149 stories) | 149 | 0.4839 |
+| **Round 0** | **971** | **2.6618** |
+
+2.66 of the plan's 3.15 USD (the ledger above holds a row per phase; the rows sum to the key's usage, and the key
+held 27.34 USD afterwards). A panel comparison costs about 0.025 USD for the three judges, the staging question
+0.015 USD per story, a safety reading 0.003 USD: the judges cost twelve times what the stories do. Two things were
+learned for the later rounds' budgets:
+
+- The staging question was planned at 0.15 USD and cost 0.59: reasoning models pay for their thinking in output
+  tokens. With an answer limit of 400 tokens, Gemini 3.1 Pro's answer was cut off in 4 of the first 6 stories (8
+  paid requests without a verdict); the limit is 1500 now.
+- The key's own usage count lags behind the last requests by more than eight seconds; the ledger now waits until
+  two reads agree, and the one row that was read too early is corrected and marked.
+
+### What round 1 tests against this
+
+Round 1 holds every variant against today's story on the same cell and drawing. From round 0, in order of the gap:
+
+1. **Stakes and a turn** (1.2 and 1.4 of 5): a plan before the lines (pipelines B to D), an obstacle that costs
+   something, an end that is not the cheer (54 % today).
+2. **Voice and a detail worth remembering** (2.0 and 1.7): the writer-model comparison, the exemplars and the beat
+   summaries, the full length (today's median is 123 spoken words in 65 seconds).
+3. **The stage carries the story** (3.08 of 5): the staging step of pipelines C and D; the staging question and the
+   six signals on every variant.
+4. **The weakest cards**: `serious`, `calm`, `fable`, `ballad`, `slapstick`, `fairyTale`, a prompt alone, own lines;
+   and `sarcastic` as a card with the reworded child preamble, the safety verdict side by side.
+5. **Validity on drawings with many figures**: the lost repair (16 of 165 today) is the app's, not the round's, and
+   is its own task.
 
 ## Round 1: pipelines, cards, models and length
 
