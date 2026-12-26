@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:json_schema/json_schema.dart';
 import 'package:kritzel_theater/features/stories/stories.dart' show LookIds;
 import 'package:kritzel_theater/features/theater/effects/domain/effect_variants.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/kelvin.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/light_rig.dart';
 import 'package:kritzel_theater/features/theater/looks/data/look_codec.dart';
 import 'package:kritzel_theater/features/theater/looks/domain/look_definition.dart';
@@ -299,8 +300,7 @@ void main() {
       expect(catalog.time('day').look.key, catalog.time('noon').look.key);
       expect(catalog.time('sunrise').id, 'dawn');
       expect(catalog.time('sunrise').look.key.arc, 6);
-      expect(catalog.time('sunrise').look.sky, 0xFF9EABD9,
-          reason: 'its own, lighter sky over dawn\'s');
+      expect(catalog.time('sunrise').look.sky, catalog.time('dawn').look.sky);
       expect(catalog.time('darkRoom').look.hasSky, isFalse);
       expect(catalog.mood('boring').style.glow.core, 1);
       expect(catalog.weather('stormy', night: false).thunder, isTrue);
@@ -347,6 +347,112 @@ void main() {
       expect(
           catalog.variant('clouds', 'lightning.forked')!.id, 'clouds.fluffy');
       expect(catalog.wash('wash.unknown'), isNull);
+    });
+  });
+
+  group('the tables of plan light-rig', () {
+    final catalog = lookCatalogOf(_files());
+
+    test('the eleven times', () {
+      int? k(int? kelvin) => kelvin == null ? null : kelvinColour(kelvin * 1.0);
+      final table = <String, (int, int, int?, double, double, int?, double?)>{
+        'dawn': (0xFF8B9AD2, 0xFFF0C4BC, k(2400), 0.16, 3, 0xFFFFB59A, 0),
+        'morning': (
+          0xFFBFD3F2,
+          0xFFF6EAD6,
+          k(4000),
+          0.30,
+          28,
+          0xFFFFE2B8,
+          0.12
+        ),
+        'noon': (0xFFDDE6F5, 0xFFF0EEE6, k(5600), 0.16, 90, null, 0.25),
+        'afternoon': (
+          0xFFC9D8F0,
+          0xFFF4E9D4,
+          k(4800),
+          0.30,
+          142,
+          0xFFFFE6C2,
+          0.38
+        ),
+        'goldenHour': (
+          0xFFA9B4E0,
+          0xFFF2D6AE,
+          k(3400),
+          0.50,
+          168,
+          0xFFFFC98A,
+          0.5
+        ),
+        'sunset': (
+          0xFF7C78C2,
+          0xFFEBA98A,
+          k(2300),
+          0.50,
+          175,
+          0xFFFFA15C,
+          0.58
+        ),
+        'blueHour': (0xFF566FC0, 0xFF8B93D2, null, 0, 184, 0xFFF08C8C, 0.66),
+        'dusk': (0xFF3D4C8C, 0xFF6C649E, null, 0, 190, null, 0.74),
+        'night': (0xFF2B3870, 0xFF3A4A84, null, 0, 200, null, 0.86),
+        'moonlitNight': (
+          0xFF2F3F7A,
+          0xFF40548F,
+          0xFFC9D9FF,
+          0.34,
+          40,
+          0xFFB9CCFF,
+          0.86
+        ),
+        'darkRoom': (0xFF2A2733, 0xFF34303C, null, 0, 90, null, null),
+      };
+      for (final MapEntry(key: id, value: row) in table.entries) {
+        final (sky, ground, colour, strength, arc, glow, order) = row;
+        final t = catalog.time(id);
+        expect(t.id, id);
+        expect(t.look.sky, sky, reason: id);
+        expect(t.look.ground, ground, reason: id);
+        if (colour != null) expect(t.look.key.colour, colour, reason: id);
+        expect(t.look.key.strength, strength, reason: id);
+        expect(t.look.key.arc, arc, reason: id);
+        expect(t.look.glow, glow, reason: id);
+        expect(t.look.order, order, reason: id);
+      }
+      expect(catalog.time('moonlitNight').look.key.moon, isTrue);
+      expect(catalog.time('darkRoom').look.hasSky, isFalse);
+      for (final id in ['night', 'moonlitNight', 'darkRoom']) {
+        expect(catalog.time(id).look.isNight, isTrue, reason: id);
+      }
+    });
+
+    test('the eight weathers', () {
+      final table =
+          <String, (int, double, double, double, RigShadows, double, double)>{
+        'clear': (0xFFFFFFFF, 1, 1, 1, RigShadows.real, 0, 0),
+        'sunny': (0xFFFFFFFF, 1.15, 1.1, 1.04, RigShadows.real, 0, 0),
+        'cloudy': (0xFFD3D9E1, 0.15, 0.78, 0.92, RigShadows.none, 0, 0.15),
+        'foggy': (0xFFE3E6EA, 0.3, 0.62, 0.8, RigShadows.none, 0.42, 0),
+        'rainy': (0xFFB2BCCB, 0, 0.7, 0.95, RigShadows.none, 0, 0.25),
+        'stormy': (0xFF7C879C, 0, 0.6, 1.05, RigShadows.none, 0, 0.5),
+        'snowy': (0xFFEAF0F8, 0.6, 0.85, 0.95, RigShadows.soft, 0, 0.08),
+      };
+      for (final MapEntry(key: id, value: row) in table.entries) {
+        final (ambient, key, saturation, contrast, shadows, fog, band) = row;
+        final w = catalog.weather(id, night: false);
+        expect(w.neutral, isFalse, reason: id);
+        expect(w.rig.ambientMul, ambient, reason: id);
+        expect(w.rig.keyMul, key, reason: id);
+        expect(w.rig.saturation, saturation, reason: id);
+        expect(w.rig.contrast, contrast, reason: id);
+        expect(w.rig.shadows, shadows, reason: id);
+        expect(w.rig.fogTop, fog, reason: id);
+        expect(w.rig.skyBand, band, reason: id);
+      }
+      expect(catalog.weather('snowy', night: false).rig.groundMul, 1.06);
+      expect(catalog.weather('foggy', night: false).rig.fog, 0xFFDADFE4);
+      expect(catalog.weather('neutral', night: false).neutral, isTrue);
     });
   });
 

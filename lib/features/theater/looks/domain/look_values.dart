@@ -74,9 +74,9 @@ void checkDefinition(LookDefinition d) {
 }
 
 /// The time of day [d] (null: the axis's built-in neutral time, the picture as drawn). A time
-/// with `aliasOf` plays the time [find] gives for that id with its own `key` values and its own
-/// `ambient` over the other's (`sunrise` plays `dawn` with a stronger, higher key and a lighter
-/// sky); without [find] (the codec's check) only its own values are read. A definition without `ambient` is of looks version 1
+/// with `aliasOf` plays the time [find] gives for that id with its own `key` values over the
+/// other's (`sunrise` plays `dawn` with a stronger, higher key); without [find] (the codec's
+/// check) only its own values are read. A definition without `ambient` is of looks version 1
 /// ([rigFromVersion1]).
 TimeValues timeValues(LookDefinition? d,
     {LookDefinition? Function(String id)? find}) {
@@ -86,27 +86,18 @@ TimeValues timeValues(LookDefinition? d,
     if (aliasOf is! String) throw FormatException('not an id: $aliasOf');
     final target = find?.call(aliasOf);
     final own = _map(j['key']);
-    final ambient = _map(j['ambient']);
-    int? sky(TimeLook base) =>
-        ambient['sky'] == null ? null : _colour(ambient['sky'], base.sky);
-    int? ground(TimeLook base) => ambient['ground'] == null
-        ? null
-        : _colour(ambient['ground'], base.ground);
     if (target == null || target.json['aliasOf'] != null) {
-      // Checked alone, or an alias of an alias or of nothing: its own values over the neutral.
-      const base = TimeLook.neutral;
+      // Checked alone, or an alias of an alias or of nothing: its own key over the neutral.
       return (
         id: d!.id,
-        look: base.withKey(_key(own, KeyLight.none),
-            sky: sky(base), ground: ground(base)),
+        look: TimeLook.neutral.withKey(_key(own, KeyLight.none)),
         bodies: _bodies(j['bodies']),
       );
     }
     final base = timeValues(target);
     return (
       id: base.id,
-      look: base.look.withKey(_key(own, base.look.key),
-          sky: sky(base.look), ground: ground(base.look)),
+      look: base.look.withKey(_key(own, base.look.key)),
       bodies: {...base.bodies, ..._bodies(j['bodies'])},
     );
   }

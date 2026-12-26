@@ -1,7 +1,7 @@
 {
   "format": "kritzel-theater.looks",
   "version": 2,
-  "description": "The times of day as light-rig definitions (looks version 2, plan light-rig; ADR-0036): 'ambient' is the sky colour at the top of the picture and the ground colour at its bottom; 'key' is the sun (or, with 'moon', the moon) by its colour temperature ('kelvin', mixed 25 % toward white) or 'colour', its 'strength' and its 'arc' on the sun's path (0 the left horizon, 90 overhead, 180 the right horizon); 'glow' the edge glow from the key's side; 'night' whether the night strengths scale its ambient (soft 1.25, normal 1, strong 0.8); 'sky' whether it has one (sun, moon, stars); 'order' its place in the day, which a change of time travels through; 'offered' false keeps it from the writer and the editor (the seven new times until plan writer-lights). 'aliasOf' plays another time ('day' is a clear day at noon, the default; 'sunrise' is dawn with a stronger, higher sun), with its own 'key' values and 'ambient' over the other's. 'tags' and 'aliases' are a time's steady-state ids and words (plan effects-round-2), 'glows' the factors on drawn suns, moons, stars and lamps.",
+  "description": "The times of day as light-rig definitions (looks version 2, plan light-rig; ADR-0036): 'ambient' is the sky colour at the top of the picture and the ground colour at its bottom; 'key' is the sun (or, with 'moon', the moon) by its colour temperature ('kelvin', mixed 25 % toward white) or 'colour', its 'strength' and its 'arc' on the sun's path (0 the left horizon, 90 overhead, 180 the right horizon); 'glow' the edge glow from the key's side; 'night' whether the night strengths scale its ambient (soft 1.25, normal 1, strong 0.8); 'sky' whether it has one (sun, moon, stars); 'order' its place in the day, which a change of time travels through; 'offered' false keeps it from the writer and the editor (the seven new times until plan writer-lights). 'aliasOf' plays another time ('day' is a clear day at noon, the default; 'sunrise' is dawn with a stronger, higher sun), with its own 'key' values over the other's. 'tags' and 'aliases' are a time's steady-state ids and words (plan effects-round-2), 'glows' the factors on drawn suns, moons, stars and lamps.",
   "definitions": [
     {
       "id": "day",
@@ -96,10 +96,6 @@
       "key": {
         "strength": 0.35,
         "arc": 6
-      },
-      "ambient": {
-        "sky": "#9EABD9",
-        "ground": "#F2CDBD"
       }
     },
     {
