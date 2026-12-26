@@ -523,12 +523,16 @@ class StageGrade extends PositionComponent {
               green: ch(sky.g, ground.g, key.g),
               blue: ch(sky.b, ground.b, key.b)));
     for (final p in practicals) {
-      final at = ui.Offset(p.x * StageGeometry.width, p.y * StageGeometry.height);
+      final at =
+          ui.Offset(p.x * StageGeometry.width, p.y * StageGeometry.height);
       final radius = math.max(p.rx, p.ry) * StageGeometry.height;
       final c = ui.Color(p.colour);
       final strength = p.strength.clamp(0.0, 1.0);
       final lit = ui.Color.from(
-          alpha: 1, red: c.r * strength, green: c.g * strength, blue: c.b * strength);
+          alpha: 1,
+          red: c.r * strength,
+          green: c.g * strength,
+          blue: c.b * strength);
       canvas.drawCircle(
           at,
           radius,
@@ -573,8 +577,8 @@ class StageGrade extends PositionComponent {
       canvas.drawRect(
           picture,
           ui.Paint()
-            ..shader = ui.Gradient.linear(
-                picture.topCenter, picture.bottomCenter, [
+            ..shader =
+                ui.Gradient.linear(picture.topCenter, picture.bottomCenter, [
               fog.withValues(alpha: rig.fogTop.clamp(0.0, 1.0)),
               fog.withValues(alpha: rig.fogBottom.clamp(0.0, 1.0)),
             ]));

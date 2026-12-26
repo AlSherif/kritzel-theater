@@ -20,6 +20,8 @@ import 'package:kritzel_theater/features/theater/effects/domain/effect_look.dart
 import 'package:kritzel_theater/features/theater/effects/domain/effect_palette.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_rules.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/light_rules.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/light_rig.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/look_grade.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/scene_weather.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/directed_light.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/directed_particles.dart';
@@ -449,16 +451,25 @@ class _LightingLabState extends State<LightingLab> {
       }
     }
     _lights.clear();
+    // The spike's night and weather as a light rig (plan light-rig): an even ambient from
+    // white toward the night colour by the night's darkness ([_curve]: how much of the
+    // drawing's night colour, against a grey), the weather's saturation and contrast in the
+    // rig, its level and tint as the look.
     final night = _time == SkyTime.night;
+    final ambient = night
+        ? mixArgb(0xFFFFFFFF, mixArgb(0xFF808080, _nightColour, _curve),
+            _nightDarkness)
+        : 0xFFFFFFFF;
     grade
-      ..nightColour = _nightColour
-      ..darknessTarget = night ? _nightDarkness : 0
-      ..curve = _curve
-      ..stageLevelTarget = _airLook.level
-      ..saturationTarget = _airLook.saturation
-      ..contrastTarget = _airLook.contrast
-      ..tint = _airLook.tint
-      ..tintTarget = _airLook.tintAmount;
+      ..rig = LightRig(
+          sky: ambient,
+          ground: ambient,
+          saturation: _airLook.saturation,
+          contrast: _airLook.contrast)
+      ..look = LookGrade(
+          level: _airLook.level,
+          tint: _airLook.tint,
+          tintAmount: _airLook.tintAmount);
     // The speaker's light, or the focus's spotlight.
     ui.Rect? shade;
     var shadeDark = 0.0;
@@ -1398,8 +1409,7 @@ class _LightingLabState extends State<LightingLab> {
           Row(children: [
             const SizedBox(
                 width: 72,
-                child: Text('Night by brightness',
-                    style: TextStyle(fontSize: 12))),
+                child: Text('Night colour', style: TextStyle(fontSize: 12))),
             Expanded(
               child: Slider(
                 value: _curve,
@@ -1409,6 +1419,8 @@ class _LightingLabState extends State<LightingLab> {
               ),
             ),
           ]),
+          // The rig's numbers (plan light-rig, T4).
+          Text('${_game.grade.rig}', style: const TextStyle(fontSize: 11)),
           _segments('Weather', SceneWeather.values, _air, (v) {
             setState(() => _air = v);
             _applyWeather();

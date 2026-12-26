@@ -81,7 +81,7 @@ export 'domain/light_sources.dart'
         timeGlow;
 export 'domain/light_tint.dart'
     show LightFlicker, TintContext, glowWordOfTint, tintOf;
-export 'domain/look_grade.dart' show GlowScale, LookGrade, SkyGrade, lerpArgb;
+export 'domain/look_grade.dart' show GlowScale, LookGrade, lerpArgb;
 export 'domain/look_style.dart' show scaledGlow;
 export 'domain/sprite_geometry.dart' show SpriteBox, SpriteView;
 export 'domain/stage_look.dart' show StageLook;

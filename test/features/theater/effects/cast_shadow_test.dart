@@ -58,8 +58,8 @@ void main() {
       expect(castShadowOf(_caster(role: 'cat'), [candle]), isNotNull);
     });
 
-    test('a low sun gives a longer shadow than a point light above', () {
-      final sun = castLight(CastLightKind.lowSun, x: 1488, y: 315);
+    test('a low key gives a longer shadow than a point light above', () {
+      final sun = castLight(CastLightKind.key, strength: 0.5, arc: 172);
       final lamp = _lamp(800, y: 200);
       final low = castShadowOf(_caster(), [sun])!;
       final above = castShadowOf(_caster(), [lamp])!;
@@ -130,7 +130,7 @@ void main() {
       final shadow = castShadowOf(_caster(), [sun])!;
       expect(shadow.mild, isTrue);
       expect(shadow.dx, 0);
-      expect(shadow.alpha, closeTo(0.25 * 0.8, 1e-9));
+      expect(shadow.alpha, closeTo(0.25 * 0.6, 1e-9));
     });
 
     test('a cloudy day without a sun gives none', () {

@@ -258,7 +258,7 @@ void main() {
           () =>
               stage.sceneIndex == 2 &&
               game.shadows.passing.isNotEmpty &&
-              shadowOf(_child)?.light?.kind == CastLightKind.lowSun, () async {
+              shadowOf(_child)?.light?.kind == CastLightKind.key, () async {
         report('$leg: ${cast()}');
         final shadow = shadowOf(_child)!;
         final child = game.figures[_child]!;

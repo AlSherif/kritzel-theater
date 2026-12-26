@@ -8,20 +8,33 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:json_schema/json_schema.dart';
 import 'package:kritzel_theater/features/stories/stories.dart' show LookIds;
 import 'package:kritzel_theater/features/theater/effects/domain/effect_variants.dart';
-import 'package:kritzel_theater/features/theater/effects/domain/scene_time.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/light_rig.dart';
 import 'package:kritzel_theater/features/theater/looks/data/look_codec.dart';
 import 'package:kritzel_theater/features/theater/looks/domain/look_definition.dart';
 import 'package:kritzel_theater/features/theater/looks/domain/look_values.dart';
 import 'package:kritzel_theater/features/theater/looks/data/bundled_look_source.dart';
 import 'package:kritzel_theater/features/theater/looks/looks.dart';
 
-/// The theater's look definitions (plan scene-looks, T1; plan looks-spike's draft before):
-/// every bundled file validates against `looks.v1.schema.json` and loads whole, every pick names
-/// a known variant, every id the script's built-in fallbacks name exists, and the codec follows
-/// ADR-0026 (unknown keys kept, newer files read, broken definitions skipped, unknown ids fall
-/// back); sources merge with the bundled one authoritative.
+/// The theater's look definitions (plan scene-looks, T1; plan looks-spike's draft before; plan
+/// light-rig: version 2, times and weathers as rig definitions): every bundled file validates
+/// against `looks.v2.schema.json` and loads whole, every pick names a known variant, every id the
+/// script's built-in fallbacks name exists, a version 1 file loads through the mapping, and the
+/// codec follows ADR-0026 (unknown keys kept, newer files read, broken definitions skipped,
+/// unknown ids fall back); sources merge with the bundled one authoritative.
 
-const _schema = 'lib/features/theater/looks/data/schema/looks.v1.schema.json';
+const _schema = 'lib/features/theater/looks/data/schema/looks.v2.schema.json';
+const _schemaV1 = 'lib/features/theater/looks/data/schema/looks.v1.schema.json';
+
+/// The bundled times and weathers as they were at version 1 (before plan light-rig).
+Map<String, String> _v1Files() => {
+      for (final f in ['times.json', 'weathers.json'])
+        f: File('test/fixtures/looks/${f.replaceAll('.json', '.v1.json')}')
+            .readAsStringSync(),
+    };
+
+double _ambient(LookCatalog c, String time) =>
+    rigOf(c.time(time).look, WeatherLook.clear, strength: NightStrength.normal)
+        .ambientLuminance;
 
 Map<String, String> _files() => {
       for (final f in lookFileNames)
@@ -75,6 +88,51 @@ void main() {
       _mood('z', {'sparkleOfTheFuture': 3})
     ]));
     expect(schema.validate(extra).isValid, isTrue);
+    // A time needs its ambient (or an alias, or a version 1 night); a key's arc stays in range.
+    final badTime = jsonDecode(_file(2, [
+      {
+        'id': 't',
+        'axis': 'time',
+        'labels': {'de': 't', 'en': 't'},
+        'writerHint': 't',
+        'key': {'kelvin': 5600, 'strength': 0.2, 'arc': 400},
+      }
+    ]));
+    expect(schema.validate(badTime).errors, isNotEmpty);
+  });
+
+  test('the version 1 fixtures validate against the version 1 schema', () {
+    final schema =
+        JsonSchema.create(jsonDecode(File(_schemaV1).readAsStringSync()));
+    for (final MapEntry(:key, :value) in _v1Files().entries) {
+      final result = schema.validate(jsonDecode(value));
+      expect(result.isValid, isTrue, reason: '$key: ${result.errors}');
+    }
+  });
+
+  group('version 1 (plan light-rig, T2)', () {
+    final v1 = lookCatalogOf(_v1Files());
+    final v2 = lookCatalogOf(_files());
+
+    test('a version 1 file loads through the mapping, with a note', () {
+      expect(v1.ids(DefinitionAxis.time),
+          ['day', 'sunrise', 'sunset', 'night', 'moonlitNight', 'darkRoom']);
+      expect(v1.ids(DefinitionAxis.weather), hasLength(8));
+      expect(v1.notes, isNotEmpty);
+      expect(v1.notes.every((n) => n.contains('version 1 mapping')), isTrue);
+      expect(v1.time('sunset').look.key.arc, greaterThan(150));
+      expect(v1.time('sunrise').look.key.arc, lessThan(30));
+      expect(v1.time('moonlitNight').look.key.moon, isTrue);
+      expect(v1.time('night').look.isNight, isTrue);
+      expect(v1.weather('foggy', night: false).rig.fogTop, greaterThan(0));
+      expect(v1.weather('stormy', night: false).rig.keyMul, lessThan(0.5));
+    });
+
+    test('each version 1 time\'s ambient is within 0.05 of version 2\'s', () {
+      for (final id in v1.ids(DefinitionAxis.time)) {
+        expect(_ambient(v1, id), closeTo(_ambient(v2, id), 0.05), reason: id);
+      }
+    });
   });
 
   test('the asset bundle serves the files (pubspec assets)', () async {
@@ -90,9 +148,48 @@ void main() {
     test('load whole, without unknown keys or notes', () {
       expect(catalog.notes, isEmpty);
       expect(catalog.all.where((d) => d.unknownKeys.isNotEmpty), isEmpty);
-      // Every time is a SceneTime (`darkRoom` since plan effects-round-2, T9).
-      expect(catalog.ids(DefinitionAxis.time),
-          [for (final t in SceneTime.values) t.name]);
+      // The times of the rig (plan light-rig): the day's eleven, the dark room, the aliases.
+      expect(catalog.ids(DefinitionAxis.time), [
+        'day',
+        'dawn',
+        'sunrise',
+        'morning',
+        'noon',
+        'afternoon',
+        'goldenHour',
+        'sunset',
+        'blueHour',
+        'dusk',
+        'night',
+        'moonlitNight',
+        'darkRoom',
+      ]);
+      // The seven new times wait for plan 8's live check (Decision 9).
+      expect([
+        for (final d in catalog.definitions(DefinitionAxis.time))
+          if (!d.offered) d.id
+      ], [
+        'dawn',
+        'morning',
+        'noon',
+        'afternoon',
+        'goldenHour',
+        'blueHour',
+        'dusk'
+      ]);
+      expect([
+        for (final t in catalog.timesOfDay) t.id
+      ], [
+        'dawn',
+        'morning',
+        'noon',
+        'afternoon',
+        'goldenHour',
+        'sunset',
+        'blueHour',
+        'dusk',
+        'night',
+      ]);
       expect(catalog.ids(DefinitionAxis.season),
           ['none', 'winter', 'spring', 'summer', 'autumn']);
       expect(catalog.ids(DefinitionAxis.weather), hasLength(8));
@@ -196,11 +293,24 @@ void main() {
     });
 
     test('the looks read as their types', () {
-      expect(catalog.time('night').look.night, 1);
-      expect(catalog.time('sunset').look.light.side, TimeLightSide.right);
+      expect(catalog.time('night').look.isNight, isTrue);
+      expect(catalog.time('sunset').look.key.arc, 175);
+      expect(catalog.time('day').id, 'noon');
+      expect(catalog.time('day').look.key, catalog.time('noon').look.key);
+      expect(catalog.time('sunrise').id, 'dawn');
+      expect(catalog.time('sunrise').look.key.arc, 6);
+      expect(catalog.time('sunrise').look.sky, 0xFF9EABD9,
+          reason: 'its own, lighter sky over dawn\'s');
+      expect(catalog.time('darkRoom').look.hasSky, isFalse);
       expect(catalog.mood('boring').style.glow.core, 1);
       expect(catalog.weather('stormy', night: false).thunder, isTrue);
-      expect(catalog.weather('foggy', night: true).fog, 0.45);
+      final foggy = catalog.weather('foggy', night: true).rig;
+      expect(foggy.fogTop, 0.42);
+      expect(foggy.fogBottom, 0.16);
+      expect(foggy.shadows, RigShadows.none);
+      expect(
+          catalog.weather('snowy', night: false).rig.shadows, RigShadows.soft);
+      expect(catalog.weather('sunny', night: false).rig.glow, 0xFFFFEFD0);
       expect(
           catalog
               .lightningOf(
@@ -230,7 +340,8 @@ void main() {
       expect(
           catalog.resolve(DefinitionAxis.weather, 'volcanic')!.id, 'neutral');
       expect(catalog.resolve(DefinitionAxis.mood, 'grumpy')!.id, 'none');
-      expect(catalog.time('midnightSun').look.night, 0);
+      expect(catalog.time('midnightSun').id, 'noon');
+      expect(catalog.time('midnightSun').look.isNight, isFalse);
       expect(
           catalog.variant('clouds', 'clouds.candyfloss')!.id, 'clouds.fluffy');
       expect(
@@ -272,11 +383,12 @@ void main() {
       });
       final d = catalog.find(DefinitionAxis.time, 'sunset')!;
       expect(d.unknownKeys, isEmpty);
-      expect(catalog.notes, isEmpty);
+      // Only the note that version 1 is read through the mapping (plan light-rig).
+      expect(catalog.notes.single, contains('version 1 mapping'));
       expect(d.json['corner'], {'sun': true, 'moon': false});
       final values = timeValues(d);
-      expect(values.look.light.side, TimeLightSide.right);
-      expect(values.look.light.strength, 0.5);
+      expect(values.look.key.arc, greaterThan(150), reason: 'from the right');
+      expect(values.look.key.strength, greaterThan(0));
     });
 
     test('a newer file is read as far as understood', () {
@@ -345,7 +457,8 @@ void main() {
       final catalog = await loadLookCatalog([_Failing()]);
       expect(catalog.all, isEmpty);
       expect(catalog.notes.single, contains('the source failed'));
-      expect(catalog.time('night').look.night, 0); // the built-in neutral day
+      expect(catalog.time('night').look.isNight,
+          isFalse); // the built-in neutral day
     });
   });
 }

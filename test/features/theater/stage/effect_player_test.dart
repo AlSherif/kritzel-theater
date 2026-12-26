@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:math' as math;
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/stories/stories.dart'
@@ -327,9 +328,17 @@ void main() {
       await game.beginScene(0, lookScene('a', SceneLook.plain));
       game.update(0.1);
       game.effect(const StageEffectStep(EffectId('transition:sunset')));
-      await advance(game, const Duration(seconds: 2));
-      expect(game.looks.sceneLook.time, const LookId('sunset'));
-      await advance(game, const Duration(seconds: 5));
+      // The key travels through the times between (plan light-rig): the scene's time follows.
+      final times = <String>[];
+      var arc = 0.0;
+      for (var i = 0; i < 28; i++) {
+        await advance(game, const Duration(milliseconds: 250));
+        final id = game.looks.sceneLook.time.id;
+        if (times.isEmpty || times.last != id) times.add(id);
+        arc = math.max(arc, game.grade.shownRig.key.arc);
+      }
+      expect(times, containsAllInOrder(['goldenHour', 'sunset', 'night']));
+      expect(arc, greaterThan(180), reason: 'the sun went down on the right');
       expect(game.looks.sceneLook.time, LookIds.night);
       await game.effect(const StageEffectEnd(category: 'transition'));
       await advance(game, const Duration(seconds: 2));

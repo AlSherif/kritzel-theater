@@ -74,9 +74,9 @@ void checkDefinition(LookDefinition d) {
 }
 
 /// The time of day [d] (null: the axis's built-in neutral time, the picture as drawn). A time
-/// with `aliasOf` plays the time [find] gives for that id with its own `key` values over the
-/// other's (`sunrise` plays `dawn` with a stronger, higher key); without [find] (the codec's
-/// check) only its own values are read. A definition without `ambient` is of looks version 1
+/// with `aliasOf` plays the time [find] gives for that id with its own `key` values and its own
+/// `ambient` over the other's (`sunrise` plays `dawn` with a stronger, higher key and a lighter
+/// sky); without [find] (the codec's check) only its own values are read. A definition without `ambient` is of looks version 1
 /// ([rigFromVersion1]).
 TimeValues timeValues(LookDefinition? d,
     {LookDefinition? Function(String id)? find}) {
@@ -86,18 +86,27 @@ TimeValues timeValues(LookDefinition? d,
     if (aliasOf is! String) throw FormatException('not an id: $aliasOf');
     final target = find?.call(aliasOf);
     final own = _map(j['key']);
+    final ambient = _map(j['ambient']);
+    int? sky(TimeLook base) =>
+        ambient['sky'] == null ? null : _colour(ambient['sky'], base.sky);
+    int? ground(TimeLook base) => ambient['ground'] == null
+        ? null
+        : _colour(ambient['ground'], base.ground);
     if (target == null || target.json['aliasOf'] != null) {
-      // Checked alone, or an alias of an alias or of nothing: its own key over the neutral.
+      // Checked alone, or an alias of an alias or of nothing: its own values over the neutral.
+      const base = TimeLook.neutral;
       return (
         id: d!.id,
-        look: TimeLook.neutral.withKey(_key(own, KeyLight.none)),
+        look: base.withKey(_key(own, KeyLight.none),
+            sky: sky(base), ground: ground(base)),
         bodies: _bodies(j['bodies']),
       );
     }
     final base = timeValues(target);
     return (
       id: base.id,
-      look: base.look.withKey(_key(own, base.look.key)),
+      look: base.look.withKey(_key(own, base.look.key),
+          sky: sky(base.look), ground: ground(base.look)),
       bodies: {...base.bodies, ..._bodies(j['bodies'])},
     );
   }
@@ -155,8 +164,7 @@ KeyLight _key(Map<String, Object?> j, KeyLight base) {
     throw FormatException('out of range 1000..40000: $kelvin');
   }
   return KeyLight(
-    colour: colour ??
-        (kelvin != null ? kelvinColour(kelvin) : base.colour),
+    colour: colour ?? (kelvin != null ? kelvinColour(kelvin) : base.colour),
     strength: _num(j['strength'], base.strength, 0, 1),
     arc: _num(j['arc'], base.arc, -30, 210),
     moon: _bool(j['moon'], base.moon),
@@ -174,12 +182,12 @@ KeyLight _key(Map<String, Object?> j, KeyLight base) {
 /// entries (`look_definitions_test.dart`).
 TimeLook rigFromVersion1(Map<String, Object?> j,
     {required String id,
-    ({double sun, double moon, double stars, double lamps}) glows = (
-      sun: 1,
-      moon: 1,
-      stars: 1,
-      lamps: 1
-    )}) {
+    ({
+      double sun,
+      double moon,
+      double stars,
+      double lamps
+    }) glows = (sun: 1, moon: 1, stars: 1, lamps: 1)}) {
   final night = _num(j['night'], 0, 0, 1);
   final nightColour = _colourOrNull(j['nightColour']);
   final grade = gradeFrom(j['grade']);
@@ -202,8 +210,8 @@ TimeLook rigFromVersion1(Map<String, Object?> j,
   if (nightColour == null) {
     nightPair = (_v1NightSky, _v1NightGround);
   } else {
-    final c = _keepLuma(nightColour,
-        math.max(minAmbientLuminance, 1.35 * lumaOf(nightColour)));
+    final c = _keepLuma(
+        nightColour, math.max(minAmbientLuminance, 1.35 * lumaOf(nightColour)));
     nightPair = (c, c);
   }
   final n = (night * 1.6).clamp(0.0, 1.0);
@@ -222,8 +230,10 @@ TimeLook rigFromVersion1(Map<String, Object?> j,
   };
   final hasSky = !(isNight && glows.sun == 0 && glows.moon == 0);
   return TimeLook(
-    sky: mixLinear(day(_v1DaySky), nightPair.$1, n),
-    ground: mixLinear(day(_v1DayGround), nightPair.$2, n),
+    // Mixed in the stored (sRGB) values, as version 1's night grade darkened: in linear light a
+    // dusk would keep nearly all of the day's brightness.
+    sky: lerpArgb(day(_v1DaySky), nightPair.$1, n),
+    ground: lerpArgb(day(_v1DayGround), nightPair.$2, n),
     key: key,
     isNight: isNight,
     hasSky: hasSky,
@@ -360,8 +370,8 @@ WeatherLook weatherFromVersion1(Map<String, Object?> j, {required bool night}) {
   final white = _scaled(0xFFFFFFFF, grade.level.clamp(0.0, 1.0));
   final mul = grade.tintAmount <= 0
       ? white
-      : _keepLuma(mixLinear(white, grade.tint, grade.tintAmount * 2),
-          lumaOf(white));
+      : _keepLuma(
+          mixLinear(white, grade.tint, grade.tintAmount * 2), lumaOf(white));
   return WeatherLook(
     ambientMul: mul,
     keyMul: sunGlow >= 0.75 ? 1 : (sunGlow - 0.3).clamp(0.0, 1.0),
@@ -370,7 +380,8 @@ WeatherLook weatherFromVersion1(Map<String, Object?> j, {required bool night}) {
     shadows: sunGlow >= 0.75 ? RigShadows.real : RigShadows.none,
     fogTop: (fog * 0.7).clamp(0.0, 1.0),
     fogBottom: (fog * 0.27).clamp(0.0, 1.0),
-    skyBand: _bool(j['clouds'], false) ? (1 - grade.level).clamp(0.0, 0.5) * 2 : 0,
+    skyBand:
+        _bool(j['clouds'], false) ? (1 - grade.level).clamp(0.0, 0.5) * 2 : 0,
   );
 }
 

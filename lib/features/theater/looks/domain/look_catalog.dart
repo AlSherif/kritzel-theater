@@ -79,12 +79,10 @@ final class LookCatalog {
   /// The effects as the script's vocabulary: the categories, the effect definitions and the
   /// steady states the times' tags name (ADR-0030; isaqb H1).
   late final EffectVocabulary effects = effectVocabularyFrom(
-      effectCategories,
-      definitions(DefinitionAxis.effect),
-      [
-        for (final t in definitions(DefinitionAxis.time))
-          if (t.offered) t
-      ]);
+      effectCategories, definitions(DefinitionAxis.effect), [
+    for (final t in definitions(DefinitionAxis.time))
+      if (t.offered) t
+  ]);
 
   /// The renderer parts the effect [id] plays (its own or its nearest ancestor's).
   List<Map<String, Object?>> effectPartsOf(EffectId id) =>

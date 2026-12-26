@@ -12,6 +12,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_look.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_rules.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/light_rules.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/light_rig.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/look_grade.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/scene_weather.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/directed_light.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/directed_particles.dart';
@@ -362,31 +364,41 @@ void main() {
     });
 
     testWithGame<FlameGame>(
-        'the grade eases toward its night and shade, flat without shaders',
+        'the grade eases toward its rig and shade, flat without shaders',
         newGame, (game) async {
       final grade = StageGrade(children: [
         RectangleComponent(size: Vector2(100, 100)),
       ]);
       await game.ensureAdd(grade);
       expect(grade.active, isFalse);
+      final night = rigOf(
+          const TimeLook(
+              sky: 0xFF2B3870,
+              ground: 0xFF3A4A84,
+              key: KeyLight(
+                  colour: 0xFFC9D9FF, strength: 0.3, arc: 40, moon: true),
+              isNight: true),
+          const WeatherLook(saturation: 0.7, contrast: 1.1),
+          strength: NightStrength.normal);
       grade
-        ..darknessTarget = 0.6
+        ..rig = night
         ..shadeTarget = const ui.Rect.fromLTWH(600, 300, 200, 400)
         ..shadeDarknessTarget = 0.5
         ..pools = const [(at: ui.Offset(100, 100), radius: 120, strength: 0.8)]
-        ..stageLevelTarget = 0.85
-        ..saturationTarget = 0.7
-        ..contrastTarget = 1.1
-        ..tint = 0xFFB7BFCB
-        ..tintTarget = 0.1;
+        ..look =
+            const LookGrade(level: 0.85, tint: 0xFFB7BFCB, tintAmount: 0.1);
+      expect(grade.darknessTarget, night.darkness);
       await run(game, 0.6);
-      expect(grade.darkness, inExclusiveRange(0, 0.6));
+      expect(grade.darkness, inExclusiveRange(0, night.darkness));
       await run(game, 1);
-      expect(grade.darkness, closeTo(0.6, 1e-9));
+      expect(grade.darkness, closeTo(night.darkness, 1e-9));
       expect(grade.shadeDarkness, closeTo(0.5, 1e-9));
-      expect(grade.stageLevel, closeTo(0.85, 1e-9));
+      expect(grade.air.level, closeTo(0.85, 1e-9));
       expect(grade.air.saturation, closeTo(0.7, 1e-9));
       expect(grade.air.tint, closeTo(0.1, 1e-9));
+      // The pool lights the dark as a white practical.
+      expect(grade.practicals, hasLength(1));
+      expect(grade.practicals.single.strength, closeTo(0.8, 1e-9));
       expect(grade.usesShader, isFalse);
       renderOnce(game);
       // With the pools set too, the grade writes as many floats as the shader declares.

@@ -54,7 +54,7 @@ export 'domain/effect_variants.dart'
         SkyBodiesLook,
         StreamLook;
 export 'domain/light_rules.dart' show ShadeCue, TransitionPace;
-export 'domain/look_grade.dart' show GlowScale, LookGrade, SkyGrade;
+export 'domain/look_grade.dart' show GlowScale, LookGrade, lerpArgb;
 export 'domain/look_style.dart' show LookStyle, variantFor;
 export 'domain/sprite_geometry.dart' show SpriteBox, SpriteView;
 export 'domain/stage_look.dart' show StageLook;

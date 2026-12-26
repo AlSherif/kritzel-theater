@@ -152,8 +152,6 @@ class SceneLookLayer {
     _colours = colours;
     _current = scene.look;
     _timeBeforeEffect = null;
-    _timeStep?.removeFromParent();
-    _timeStep = null;
     endFog();
     _stepStreams.clear();
     _began = true;
@@ -202,12 +200,17 @@ class SceneLookLayer {
   void change(LookStep step, {double? seconds}) {
     // A look step that sets the time keeps it past a change of light's end, and a change of
     // light still on its way (a sunset towards the night) doesn't overwrite it later.
-    if (step.time != null) {
-      _timeBeforeEffect = null;
-      _timeStep?.removeFromParent();
-      _timeStep = null;
-    }
+    if (step.time != null) _timeBeforeEffect = null;
+    final journey = step.time == null ? _journey : null;
     _current = lookAfter(_current, step);
+    if (journey != null) {
+      // A change of time on its way travels on, in the step's mood, season or weather.
+      if (step.weather != null || step.mood != null || step.season != null) {
+        _startStreams(_resolve());
+      }
+      _journeyAlong(journey.path.sublist(journey.leg), journey.left);
+      return;
+    }
     _apply(
         fadeSeconds: seconds ?? step.pace.duration.inMicroseconds / 1e6,
         streams:
@@ -222,30 +225,44 @@ class SceneLookLayer {
   /// motion a cross-fade to [to] over the same time, without travelling.
   void changeTime(LookId to, {LookId? via, double seconds = 2}) {
     final before = _timeBeforeEffect ?? _current.time;
-    _timeStep?.removeFromParent();
-    _timeStep = null;
     final from = _current.time;
-    final path = reduceMotion
-        ? [to]
-        : [
-            if (via != null) ...timePath(from, via),
-            ...timePath(via ?? from, to),
-          ];
-    _current = lookAfter(_current, LookStep(time: to));
-    final next = _resolve();
-    final previous = _look;
-    _look = next;
-    _startExtras(previous, next, restart: false);
-    _travel([
-      for (final id in path)
-        _frameOf(id == to ? next : _resolve(lookAfter(_current, LookStep(time: id))))
-    ], [
-      for (final id in path) catalogOrder(id)
-    ], seconds);
+    _journeyAlong(
+        reduceMotion
+            ? [to]
+            : [
+                if (via != null) ...timePath(from, via),
+                ...timePath(via ?? from, to),
+              ],
+        seconds);
     _timeBeforeEffect = before;
   }
 
-  TimerComponent? _timeStep;
+  /// A change of time on its way: the times still ahead ([path], from [leg]) and the stage
+  /// seconds [left]; null when none travels.
+  ({List<LookId> path, int leg, double left})? _journey;
+
+  /// Travels through [path] over [seconds] from the rig shown now. Each leg's time is the
+  /// scene's time while the key travels toward it: the sky bodies, the probe and a later look
+  /// step see the time on the way.
+  void _journeyAlong(List<LookId> path, double seconds) {
+    final base = _current;
+    final looks = [
+      for (final id in path) _resolve(lookAfter(base, LookStep(time: id)))
+    ];
+    void enter(int leg) {
+      _current = lookAfter(_current, LookStep(time: path[leg]));
+      final previous = _look;
+      _look = looks[leg];
+      _startExtras(previous, _look, restart: false);
+    }
+
+    enter(0);
+    _travel([for (final l in looks) _frameOf(l)],
+        [for (final id in path) catalogOrder(id)], seconds,
+        onLeg: enter,
+        onProgress: (leg, left) =>
+            _journey = left <= 0 ? null : (path: path, leg: leg, left: left));
+  }
 
   /// The times a change of time from [from] to [to] passes, [to] last (plan light-rig, Decision
   /// 3): every time of the day ([LookCatalog.timesOfDay]) whose order lies after [from]'s and
@@ -270,11 +287,18 @@ class SceneLookLayer {
   /// Plays [frames] one after another over [seconds] (the first from the rig shown now), each
   /// leg's share by how far it goes in the day ([orders]; equal shares without them), eased at
   /// the ends only, so the sun travels without stopping at each time.
-  void _travel(List<_GradeFrame> frames, List<double?> orders, double seconds) {
+  void _travel(List<_GradeFrame> frames, List<double?> orders, double seconds,
+      {void Function(int leg)? onLeg,
+      void Function(int leg, double left)? onProgress}) {
     _fade?.removeFromParent();
     _fade = null;
+    _journey = null;
     final start = _shown;
-    if (start == null || seconds <= 0 || frames.isEmpty) {
+    if (start == null || seconds <= 0) {
+      for (var leg = 1; leg < frames.length; leg++) {
+        onLeg?.call(leg);
+      }
+      _shownOrder = orders.last ?? _shownOrder;
       _setGrade(frames.last);
       return;
     }
@@ -282,10 +306,12 @@ class SceneLookLayer {
     final weights = <double>[];
     double? last = _shownOrder;
     for (final o in orders) {
-      weights.add(last == null || o == null ? 1 : math.max(0.02, (o - last) % 1));
+      weights
+          .add(last == null || o == null ? 1 : math.max(0.02, (o - last) % 1));
       last = o ?? last;
     }
     final total = weights.fold<double>(0, (a, b) => a + b);
+    var entered = 0;
     final tween = StageTween(
       seconds: seconds,
       onProgress: (t) {
@@ -296,7 +322,15 @@ class SceneLookLayer {
           acc += weights[leg];
           leg++;
         }
-        final u = weights[leg] <= 0 ? 1.0 : ((e - acc) / weights[leg]).clamp(0.0, 1.0);
+        final u = weights[leg] <= 0
+            ? 1.0
+            : ((e - acc) / weights[leg]).clamp(0.0, 1.0);
+        while (entered < leg) {
+          _shownOrder = orders[entered] ?? _shownOrder;
+          onLeg?.call(++entered);
+        }
+        if (t >= 1) _shownOrder = orders.last ?? _shownOrder;
+        onProgress?.call(entered, seconds * (1 - t));
         final a = stops[leg], b = stops[leg + 1];
         _setGrade((
           rig: mixRigs(a.rig, b.rig, u),
@@ -306,15 +340,12 @@ class SceneLookLayer {
     );
     _fade = tween;
     front.add(tween);
-    _shownOrder = orders.lastOrNull;
   }
 
   double? _shownOrder;
 
   /// A change of light ended (or `lights-on`): the time it changed goes back over [seconds].
   void endTime({double? seconds}) {
-    _timeStep?.removeFromParent();
-    _timeStep = null;
     final before = _timeBeforeEffect;
     if (before == null) return;
     _timeBeforeEffect = null;
@@ -443,6 +474,7 @@ class SceneLookLayer {
   void _fadeGrade(_GradeFrame to, double seconds) {
     _fade?.removeFromParent();
     _fade = null;
+    _journey = null;
     final from = _shown;
     if (from == null || seconds <= 0) {
       _setGrade(to);

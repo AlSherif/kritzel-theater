@@ -116,7 +116,7 @@ void main() {
       expect({for (final s in shadows) s.role}, {_fox, _owl, _hedgehog});
       for (final s in shadows) {
         expect(s.shadow.mild, isFalse, reason: '${s.role}: a real shadow');
-        expect(s.light?.kind, CastLightKind.lowSun, reason: '${s.role}');
+        expect(s.light?.kind, CastLightKind.key, reason: '${s.role}');
         final foot = game.figures[s.role]!.stageBounds.bottomCenter;
         expect(foot.dx, inInclusiveRange(0, game.size.x), reason: '${s.role}');
         expect(foot.dy, inInclusiveRange(0, game.size.y), reason: '${s.role}');

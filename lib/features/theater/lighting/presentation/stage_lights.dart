@@ -773,8 +773,8 @@ class StageLights extends PositionComponent {
     if (rig != null &&
         rig.shadows != RigShadows.none &&
         rig.key.shining > 0.01) {
-      final from = _drawnBody(
-          rig.key.moon ? LightSourceKind.moon : LightSourceKind.sun);
+      final from =
+          _drawnBody(rig.key.moon ? LightSourceKind.moon : LightSourceKind.sun);
       final strength = rig.shadows == RigShadows.soft
           ? math.min(rig.key.shining, ShadowTuning.minEffective * 0.9)
           : rig.key.shining;

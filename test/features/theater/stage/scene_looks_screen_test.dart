@@ -12,7 +12,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../effects/stage_geometry_test.dart' show screens;
-import 'scene_looks_test.dart' show catalog;
+import 'package:kritzel_theater/features/theater/effects/effects_model.dart'
+    show NightStrength;
+
+import 'scene_looks_test.dart' show catalog, rigDarkness;
 import 'theater_fakes.dart';
 import 'theater_screen_test.dart' show NoImages;
 
@@ -127,9 +130,10 @@ void main() {
       expect(sunny.graded, isTrue);
       expect(storm.thunder, isTrue);
       expect(storm.variants['lightning'], 'lightning.diagonal');
-      expect(sunset.darkness, closeTo(0.78 * 0.24, 1e-6));
-      expect(moonlit.darkness, closeTo(0.702, 1e-6));
-      expect(strong.darkness, closeTo(0.88, 1e-6));
+      expect(sunset.darkness, inExclusiveRange(0.1, 0.6));
+      expect(moonlit.darkness, closeTo(rigDarkness('moonlitNight'), 1e-6));
+      expect(strong.darkness,
+          closeTo(rigDarkness('night', NightStrength.strong), 1e-6));
       expect(boring.variants['lightning'], 'lightning.lame');
       expect(boring.variants['clouds'], 'clouds.plainGrey');
       // No two scenes alike.
@@ -232,7 +236,8 @@ void main() {
         weatherLooks: WeatherLooks.off);
     expect(looks.values.every((l) => !l.graded), isTrue);
     expect(looks[1]!.thunder, isTrue);
-    expect(looks[4]!.darkness, closeTo(0.88, 1e-6));
+    expect(looks[4]!.darkness,
+        closeTo(rigDarkness('night', NightStrength.strong), 1e-6));
   });
 
   testWidgets(

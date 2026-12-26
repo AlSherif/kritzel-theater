@@ -163,8 +163,9 @@ final class LightRig {
 
   /// How dark the scene is (0 a bright day … 1 a deep night), from the ambient's luminance: what
   /// the pools of light, the mood's night easing and the probe read in place of the old night
-  /// grade's darkness.
-  double get darkness => ((0.85 - ambientLuminance) / 0.6).clamp(0.0, 1.0);
+  /// grade's darkness. A noon (luminance about 0.9) is 0, a normal night (about 0.26) about
+  /// 0.85, the floor (0.20) about 0.93: the night strengths stay apart.
+  double get darkness => ((0.9 - ambientLuminance) / 0.75).clamp(0.0, 1.0);
 
   @override
   bool operator ==(Object other) =>
@@ -280,14 +281,17 @@ final class TimeLook {
   bool get sunUp =>
       hasSky && !isNight && !key.moon && key.arc > 0 && key.arc < 180;
 
-  /// Whether it is full day (a drawn moon and stars hide): the sun well up (20 to 160 degrees);
-  /// at dawn, sunrise, golden hour, sunset and after them both show.
-  bool get fullDay => sunUp && key.arc >= 20 && key.arc <= 160;
+  /// Whether it is full day (a drawn moon and stars hide): the sun well up (20 to 160 degrees)
+  /// and shining; at dawn, sunrise, golden hour, sunset and after them both show, and at the
+  /// neutral time without a key (the empty catalog: every sky body as drawn).
+  bool get fullDay =>
+      sunUp && key.strength > 0 && key.arc >= 20 && key.arc <= 160;
 
-  /// This time with its key replaced (an alias's own key, `sunrise` of `dawn`).
-  TimeLook withKey(KeyLight key) => TimeLook(
-        sky: sky,
-        ground: ground,
+  /// This time with its key (and its ambient pair) replaced: an alias's own values, `sunrise`
+  /// of `dawn`.
+  TimeLook withKey(KeyLight key, {int? sky, int? ground}) => TimeLook(
+        sky: sky ?? this.sky,
+        ground: ground ?? this.ground,
         key: key,
         glow: glow,
         glowStrength: glowStrength,
@@ -358,12 +362,11 @@ double lumaOf(int argb) =>
 /// sky band and shadows.
 LightRig rigOf(TimeLook time, WeatherLook weather,
     {required NightStrength strength, double moodDarken = 0}) {
-  final night = time.isNight
-      ? strength.factor * (1 - moodDarken.clamp(0.0, 0.4))
-      : 1.0;
+  final night =
+      time.isNight ? strength.factor * (1 - moodDarken.clamp(0.0, 0.4)) : 1.0;
   final sky = _floor(_scale(_multiply(time.sky, weather.ambientMul), night));
-  final ground = _floor(_scale(_multiply(time.ground, weather.ambientMul),
-      night * weather.groundMul));
+  final ground = _floor(_scale(
+      _multiply(time.ground, weather.ambientMul), night * weather.groundMul));
   final key = time.key.copyWith(strength: time.key.strength * weather.keyMul);
   final glowFactor = weather.glowMul ?? math.min(1.0, weather.keyMul);
   int? glow = time.glow;
@@ -479,7 +482,8 @@ LightRig mixRigs(LightRig a, LightRig b, double t) {
     ground: mixLinear(a.ground, b.ground, u),
     key: key,
     glow: glowColour != null && glowStrength > 0.0005 ? glowColour : null,
-    glowStrength: glowColour != null && glowStrength > 0.0005 ? glowStrength : 0,
+    glowStrength:
+        glowColour != null && glowStrength > 0.0005 ? glowStrength : 0,
     glowReach: l(a.glowReach, b.glowReach),
     practicals: practicals,
     saturation: l(a.saturation, b.saturation),
@@ -524,9 +528,8 @@ int mixLinear(int a, int b, double t) {
   return 0xFF000000 | ch(16) << 16 | ch(8) << 8 | ch(0);
 }
 
-double _toLinear(double c) => c <= 0.04045
-    ? c / 12.92
-    : math.pow((c + 0.055) / 1.055, 2.4).toDouble();
+double _toLinear(double c) =>
+    c <= 0.04045 ? c / 12.92 : math.pow((c + 0.055) / 1.055, 2.4).toDouble();
 
 double _toEncoded(double c) => c <= 0.0031308
     ? c * 12.92

@@ -28,27 +28,49 @@ StageLook _resolve(SceneLook look,
         weatherLooks: weatherLooks,
         limits: AudienceLimits.asWritten);
 
+double _rigDarkness(String time, [NightStrength s = NightStrength.normal]) =>
+    rigOf(_catalog.time(time).look, WeatherLook.clear, strength: s).darkness;
+
 void main() {
-  test('a plain scene plays exactly as drawn', () {
-    final look = _resolve(SceneLook.plain);
+  test('a neutral scene at the default time plays exactly as drawn', () {
+    final look = _resolve(SceneLook(weather: LookIds.neutralWeather));
     expect(look.graded, isFalse);
     expect(look.darkness, 0);
+    expect(look.rig, isNull);
     expect(look.grade.grades, isFalse);
-    expect(look.sky.grades, isFalse);
     expect(look.clouds, isNull);
     expect(look.rain, isNull);
     expect(look.thunder, isFalse);
-    expect(look.fog, 0);
   });
 
-  test('a sunny summer day: brighter, warmer, a golden shimmer', () {
+  test('the default scene is a clear day at noon (plan light-rig, T6)', () {
+    final look = _resolve(SceneLook());
+    expect(SceneLook().weather, LookIds.clear);
+    expect(look.timeId, 'noon');
+    final rig = look.rig!;
+    expect(rig.key.colour, kelvinColour(5600));
+    expect(rig.key.strength, closeTo(0.16, 1e-9));
+    expect(rig.key.arc, 90);
+    expect(rig.shadows, RigShadows.real);
+    expect(rig.glow, isNull, reason: 'the sun is above the picture');
+    expect(look.darkness, 0);
+    // `day`, a missing and an unknown time all play noon's rig.
+    for (final time in [LookIds.day, const LookId('midnightSun')]) {
+      final other = _resolve(SceneLook(weather: LookIds.clear, time: time));
+      expect(other.timeId, 'noon', reason: time.id);
+      expect(other.rig, rig, reason: time.id);
+    }
+  });
+
+  test('a sunny summer day: brighter, warmer, the key\'s warm glow', () {
     final look = _resolve(SceneLook(weather: const LookId('sunny')),
         story:
             const StoryLook(mood: LookIds.cheerful, season: LookId('summer')));
     expect(look.graded, isTrue);
-    expect(look.grade.saturation, greaterThan(1.3));
+    expect(look.grade.saturation * look.rig!.saturation, greaterThan(1.3));
     expect(look.grade.warm, greaterThan(1.3));
-    expect(look.shimmer, greaterThan(0.8));
+    expect(look.rig!.glow, 0xFFFFEFD0);
+    expect(look.rig!.key.strength, greaterThan(0.16));
     expect(look.variants['sun'], 'sun.bright');
     expect(look.darkness, 0);
   });
@@ -69,31 +91,38 @@ void main() {
     expect(look.rain!.count, 150);
     expect(look.rain!.slantDeg, 18);
     expect(look.snow, isNull);
-    expect(look.grade.level, lessThan(0.8));
+    expect(look.darkness, greaterThan(0.3));
+    expect(look.rig!.shadows, RigShadows.none);
+    expect(look.rig!.skyBand, greaterThan(0.3));
     expect(look.grade.warm, greaterThan(1.3)); // autumn's yellows and reds
   });
 
-  test('a sunset: a warm sky region and a low sun on the right', () {
+  test('a sunset: a warm key low on the right', () {
     final look = _resolve(SceneLook(time: const LookId('sunset')));
-    expect(look.time, SceneTime.sunset);
+    expect(look.timeId, 'sunset');
     expect(look.night, isFalse);
-    expect(look.sky.amount, 0.5);
-    expect(look.lowSun!.x, greaterThan(0.9));
-    expect(look.darkness, closeTo(0.78 * 0.24, 1e-9));
-    expect(look.grade.tintAmount, greaterThan(0.1));
+    final key = look.rig!.key;
+    expect(key.arc, 175);
+    expect(key.colour, kelvinColour(2300));
+    expect((key.colour >> 16) & 0xFF, greaterThan(key.colour & 0xFF));
+    expect(look.darkness, inExclusiveRange(0.1, 0.6));
   });
 
   test('nights: the strength sets the darkness; the moonlit night is cool blue',
       () {
     double dark(TimeStrength s) =>
         _resolve(SceneLook(time: LookIds.night, nightStrength: s)).darkness;
-    expect(dark(TimeStrength.soft), closeTo(0.66, 1e-9));
-    expect(dark(TimeStrength.normal), closeTo(0.78, 1e-9));
-    expect(dark(TimeStrength.strong), closeTo(0.88, 1e-9));
+    expect(dark(TimeStrength.soft),
+        closeTo(_rigDarkness('night', NightStrength.soft), 1e-9));
+    expect(dark(TimeStrength.normal), closeTo(_rigDarkness('night'), 1e-9));
+    expect(dark(TimeStrength.strong),
+        closeTo(_rigDarkness('night', NightStrength.strong), 1e-9));
+    expect(dark(TimeStrength.soft), lessThan(dark(TimeStrength.normal)));
+    expect(dark(TimeStrength.normal), lessThan(dark(TimeStrength.strong)));
     final moonlit = _resolve(SceneLook(time: const LookId('moonlitNight')));
     expect(moonlit.night, isTrue);
-    expect(moonlit.nightColour, 0xFF22335F);
-    expect(moonlit.darkness, closeTo(0.78 * 0.9, 1e-9));
+    expect(moonlit.rig!.key.moon, isTrue);
+    expect(moonlit.darkness, lessThan(dark(TimeStrength.normal)));
     expect(moonlit.bodies.moonFull, isTrue);
     // A spooky night is a little darker, held under the cap.
     final spooky = _resolve(
@@ -102,8 +131,9 @@ void main() {
             time: LookIds.night,
             nightStrength: TimeStrength.strong),
         story: const StoryLook(mood: LookIds.spooky));
-    expect(spooky.darkness, greaterThan(0.88));
-    expect(spooky.darkness, lessThanOrEqualTo(maxNightDarkness));
+    expect(spooky.darkness, greaterThan(dark(TimeStrength.strong)));
+    expect(spooky.rig!.ambientLuminance,
+        greaterThanOrEqualTo(minAmbientLuminance - 0.005));
   });
 
   test(
@@ -170,7 +200,7 @@ void main() {
         mood: StoryMood.spookyButKind);
     expect(look.graded, isFalse); // the neutral weather
     expect(look.darkness, 0);
-    expect(look.time, SceneTime.day);
+    expect(look.timeId, 'noon');
     expect(look.motion,
         EffectMood.spookyButKind); // the story's mood moves the effects
     final mood = _resolve(SceneLook(weather: LookIds.clear),
@@ -195,14 +225,15 @@ void main() {
     expect(off.clouds, isNotNull);
     expect(off.cloudTint, 0);
     expect(off.thunder, isTrue);
-    expect(off.darkness, closeTo(0.78, 1e-9)); // no spooky darkening
+    expect(off.darkness,
+        closeTo(_rigDarkness('night'), 1e-9)); // no spooky darkening
     expect(off.grade.tintAmount, 0);
     expect(off.grade.vignette, 0);
     expect(off.glow.strength, 1);
     expect(on.grade.tintAmount, greaterThan(0.2));
     final foggy =
         _resolve(SceneLook(weather: LookIds.foggy), weatherLooks: false);
-    expect(foggy.fog, 0);
+    expect(foggy.rig?.fogTop ?? 0, 0);
   });
 
   test('a look step changes only the axes it names', () {

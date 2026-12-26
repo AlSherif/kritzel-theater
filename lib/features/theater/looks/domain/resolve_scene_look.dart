@@ -67,7 +67,8 @@ StageLook resolveSceneLook(
       ? null
       : rigOf(timeDef.look, graded ? weather.rig : WeatherLook.clear,
           strength: strength,
-          moodDarken: graded ? motion.darken * 0.25 + mood.style.nightDarken : 0);
+          moodDarken:
+              graded ? motion.darken * 0.25 + mood.style.nightDarken : 0);
   final lit = rig == null || rig.isAsDrawn ? null : rig;
   final grade = LookGrade.combine([
     if (graded) season.style.grade,
