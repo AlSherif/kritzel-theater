@@ -418,3 +418,10 @@ where"). Nothing else changes.
   `use()` during a change of time stopped it on its way, now the journey goes on; looming shadows no longer stood
   away from a drawn sun or moon (the key at a drawn body counts again, not the mild sun). After the fixes: theater,
   stories and eval tests 2215 passed.
+- T7 done: "Measure all" on the iPad Pro 13-inch (M5) simulator, before (fe180c59) and after, alternating twice
+  (74 cases each): no lab slower beyond the runs' own noise, per case at most +0.3 ms raster p90; the stop rule (1 ms)
+  not hit; numbers in [effects](../evaluations/effects.md), "The rig" (raw summaries local in
+  `build/eval/light-rig/`). The low-end tablet's run is pending (the coordinator with the owner's device). Docs:
+  `docs/modules/theater.md`, `docs/modules/stories.md`, `docs/effects-catalog.md`, the glossary, ADR-0036 (a note on
+  what this plan built and where it differs for now), ADR-0028 amendment "the rig", `TASKS.md` (the plan's line and
+  the mild-shadows line ticked), `docs/log.md`, FIRST_DRAFT.md (items 1 to 3 built). ADR-0036 was already accepted.
