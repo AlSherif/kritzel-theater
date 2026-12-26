@@ -111,7 +111,7 @@ void main() {
           screen: sources ?? screenLights
         }),
       );
-      if (looks) game.useLooks(catalog);
+      if (looks) game.useLooks(catalog, limits: AudienceLimits.asWritten);
       return game;
     });
     return game;
@@ -417,7 +417,7 @@ void main() {
           ],
         });
         return TheaterGame(cast: castWithWand, scenes: scenes, images: images)
-          ..useLooks(catalog);
+          ..useLooks(catalog, limits: AudienceLimits.asWritten);
       });
       await play(game, 0, scenes[0]);
       expect(images.asked['fig-fox'], 1);

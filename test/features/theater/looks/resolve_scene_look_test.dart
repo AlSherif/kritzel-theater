@@ -25,7 +25,8 @@ StageLook _resolve(SceneLook look,
         story: story,
         storyMood: mood,
         catalog: _catalog,
-        weatherLooks: weatherLooks);
+        weatherLooks: weatherLooks,
+        limits: AudienceLimits.asWritten);
 
 void main() {
   test('a plain scene plays exactly as drawn', () {
@@ -225,13 +226,18 @@ void main() {
     final look = _resolve(SceneLook(weather: const LookId('stormy')));
     expect(
         stepVariant(
-                _catalog, look, 'lightning', const LookId('lightning.forked'))!
+                _catalog, look, 'lightning', const LookId('lightning.forked'),
+                limits: AudienceLimits.asWritten)!
             .id,
         'lightning.forked');
-    expect(stepVariant(_catalog, look, 'lightning', null)!.id,
+    expect(
+        stepVariant(_catalog, look, 'lightning', null,
+                limits: AudienceLimits.asWritten)!
+            .id,
         'lightning.diagonal');
     expect(
-        stepVariant(_catalog, look, 'rainbow', const LookId('clouds.storm'))!
+        stepVariant(_catalog, look, 'rainbow', const LookId('clouds.storm'),
+                limits: AudienceLimits.asWritten)!
             .id,
         'rainbow.bright');
   });

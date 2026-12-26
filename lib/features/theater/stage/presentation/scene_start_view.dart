@@ -28,7 +28,9 @@ import 'theater_game.dart';
 /// the stage opening (plan lights-quick-wins: black beside the picture; a dragged role stays in
 /// the picture). It reads the theater's look definitions (`lookCatalogProvider`; unreadable: the
 /// neutral looks, reported) and the family's stage settings "Weather looks" and "Effects look"
-/// before its first frame, so it never shows the scene without its look first. Not shown: the
+/// before its first frame, so it never shows the scene without its look first. It plays within
+/// the limits of the story's [audience] ([limitsFor], as the show: a `child` story's scary
+/// variants and an unknown audience's play gentle; review G1). Not shown: the
 /// scene's look steps, the speaker's light, thunder flashes and the opening's cover.
 ///
 /// It never edits the script: a tap reports the role under the finger ([onTap], null for none);
@@ -45,6 +47,7 @@ class SceneStartView extends ConsumerStatefulWidget {
     required this.cast,
     required this.scene,
     required this.images,
+    required this.audience,
     this.look = StoryLook.plain,
     this.mood = StoryMood.cheerful,
     this.style = StoryStyle.paper,
@@ -60,6 +63,10 @@ class SceneStartView extends ConsumerStatefulWidget {
   final List<CastMember> cast;
   final Scene scene;
   final TheaterImages images;
+
+  /// Who the story was written for (plan audience-setting); no default, so a caller can't play
+  /// a young children's story as written by leaving it out (review G1).
+  final StoryAudience audience;
 
   /// The story's look, mood and effects style (the scene's own look is [scene]'s).
   final StoryLook look;
@@ -200,7 +207,9 @@ class _SceneStartViewState extends ConsumerState<SceneStartView> {
       final settings = await _settings;
       await game.useStyle(settings.effectsLook.styleFor(widget.style));
       if (_disposed || !identical(game, _game)) return;
-      game.useLooks(settings.catalog, weatherLooks: settings.weatherLooks.on);
+      game.useLooks(settings.catalog,
+          weatherLooks: settings.weatherLooks.on,
+          limits: limitsFor(widget.audience));
       // The scene may have changed while the stage loaded.
       await _begin(_Start.of(widget.scene));
       if (_disposed || !identical(game, _game)) return;
@@ -248,7 +257,8 @@ class _SceneStartViewState extends ConsumerState<SceneStartView> {
         !identical(old.images, widget.images) ||
         old.look != widget.look ||
         old.mood != widget.mood ||
-        old.style != widget.style) {
+        old.style != widget.style ||
+        old.audience != widget.audience) {
       _dispose(_game);
       _gesture = null;
       _build();

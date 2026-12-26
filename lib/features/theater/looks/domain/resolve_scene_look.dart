@@ -41,7 +41,7 @@ StageLook resolveSceneLook(
   StoryMood storyMood = StoryMood.cheerful,
   required LookCatalog catalog,
   bool weatherLooks = true,
-  AudienceLimits limits = AudienceLimits.asWritten,
+  required AudienceLimits limits,
 }) {
   final timeDef = catalog.time(scene.time.id);
   final isNight = timeDef.time?.isNight ?? timeDef.look.night >= 0.5;
@@ -173,7 +173,7 @@ SceneLook lookAfter(SceneLook look, LookStep step) => SceneLook(
 /// a scary one plays its gentle counterpart.
 LookDefinition? stepVariant(
     LookCatalog catalog, StageLook look, String renderer, LookId? chosen,
-    {AudienceLimits limits = AudienceLimits.asWritten}) {
+    {required AudienceLimits limits}) {
   final id = chosen != null && chosen.id.startsWith('$renderer.')
       ? chosen.id
       : look.variants[renderer];

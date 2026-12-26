@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -8,8 +9,9 @@ import 'package:flutter_test/flutter_test.dart';
 /// `lib/main_fdroid.dart` reaches through its imports, exports and parts imports a package listed
 /// in `fdroid/play_only_packages.txt` or `lib/app/store_wiring.dart` (the store builds' adapters),
 /// nor a store-only file of a module (its store entry `<module>_store.dart` and the parts behind it, e.g.
-/// `ai_access/kritzel_ai/` and `ai_access/purchases/`: plans kritzel-ai-provider and subscription,
-/// `storeEntry` in `architecture-rules.json`),
+/// `ai_access/kritzel_ai/` and `ai_access/purchases/`: plans kritzel-ai-provider and subscription;
+/// read from `storeEntry` and `storeParts` in `architecture-rules.json`, the boundary checker's one
+/// list, review "Easy AI access & content safety" G6),
 /// so the F-Droid tree can drop those packages (`scripts/fdroid_prepare.py`, which checks the same
 /// in the build tree) and its APK carries no Google code (`scripts/check_fdroid_apk.py` in CI).
 
@@ -40,9 +42,27 @@ List<String> directivesOf(String source) {
   ];
 }
 
-/// The store-only code below `lib/` (paths relative to it): a module's store entry and the parts only it reaches.
-final storeOnly = RegExp(
-    r'^features/([a-z_]+)/\1_store\.dart$|^features/ai_access/(kritzel_ai|purchases)/');
+/// The store-only code below `lib/` (paths relative to it) as [rules] (the decoded
+/// `architecture-rules.json`) name it: a module's store entry (`storeEntry`, `{module}` standing for
+/// the module's folder) and the parts only it reaches (`storeParts`, module → parts).
+RegExp storeOnlyPattern(Map<String, Object?> rules) {
+  // `\1` is the module folder the first group matched: the entry lies in its own module.
+  final entry = RegExp.escape(rules['storeEntry']! as String)
+      .replaceAll(RegExp.escape('{module}'), r'\1');
+  final storeParts = rules['storeParts'] as Map<String, Object?>? ?? const {};
+  return RegExp([
+    '^features/([a-z_]+)/$entry\$',
+    for (final MapEntry(key: module, value: parts) in storeParts.entries)
+      if ([for (final part in parts! as List) RegExp.escape(part as String)]
+          case final names when names.isNotEmpty)
+        '^features/${RegExp.escape(module)}/(${names.join('|')})/',
+  ].join('|'));
+}
+
+/// The store-only code of this repository (`architecture-rules.json` at its root).
+final storeOnly = storeOnlyPattern(
+    jsonDecode(File('architecture-rules.json').readAsStringSync())
+        as Map<String, Object?>);
 
 /// `<file>: <uri>` for every directive in the closure of [entry] (a path below [root]'s `lib/`)
 /// that names one of [packages], `lib/app/store_wiring.dart` or [storeOnly] code; [ownPackage] is
@@ -51,7 +71,9 @@ final storeOnly = RegExp(
 ({List<String> offenders, int files}) fdroidOffenders(Directory root,
     {required String entry,
     required String ownPackage,
-    required Set<String> packages}) {
+    required Set<String> packages,
+    RegExp? storeOnlyCode}) {
+  final pattern = storeOnlyCode ?? storeOnly;
   final lib = Directory('${root.path}/lib').absolute.uri;
   final storeWiring = lib.resolve('app/store_wiring.dart');
   final seen = <Uri>{};
@@ -80,7 +102,7 @@ final storeOnly = RegExp(
           ? target.path.substring(lib.path.length)
           : null;
       if (target == storeWiring ||
-          (relative != null && storeOnly.hasMatch(relative))) {
+          (relative != null && pattern.hasMatch(relative))) {
         offenders.add('lib/$name: $uri');
       } else if (target.path.endsWith('.dart') &&
           File.fromUri(target).existsSync()) {
@@ -127,10 +149,12 @@ void main() {
       ..createSync(recursive: true)
       ..writeAsStringSync(code);
 
-    List<String> offenders() => fdroidOffenders(root,
-        entry: 'main_fdroid.dart',
-        ownPackage: 'demo',
-        packages: {'fake_billing'}).offenders;
+    List<String> offenders({RegExp? storeOnlyCode}) => fdroidOffenders(root,
+            entry: 'main_fdroid.dart',
+            ownPackage: 'demo',
+            packages: {'fake_billing'},
+            storeOnlyCode: storeOnlyCode)
+        .offenders;
 
     setUp(() {
       plant('main.dart', "import 'app/store_wiring.dart';\n");
@@ -168,6 +192,37 @@ void main() {
         'lib/app/io.dart: package:demo/features/ai_access/kritzel_ai/kritzel_ai.dart',
         'lib/app/other.dart: ../features/m/m_store.dart',
       ]);
+    });
+
+    test('a store-only part named only in made-up rules', () {
+      plant('app/other.dart', "import '../features/shop/till/till.dart';\n");
+      plant('features/shop/till/till.dart', '');
+      // Not store-only in this repository's rules.
+      expect(offenders(), isEmpty);
+      final rules = storeOnlyPattern({
+        'storeEntry': '{module}_store.dart',
+        'storeParts': {
+          'shop': ['till'],
+        },
+      });
+      expect(offenders(storeOnlyCode: rules),
+          ['lib/app/other.dart: ../features/shop/till/till.dart']);
+      expect(rules.hasMatch('features/shop/shop_store.dart'), isTrue);
+      expect(rules.hasMatch('features/shop/shop_store.dart.bak'), isFalse);
+      expect(rules.hasMatch('features/shop/tills/x.dart'), isFalse);
+    });
+
+    test('this repository\'s rules: the store entries and the two parts', () {
+      expect(storeOnly.hasMatch('features/ai_access/ai_access_store.dart'),
+          isTrue);
+      expect(
+          storeOnly.hasMatch('features/ai_access/kritzel_ai/kritzel_ai.dart'),
+          isTrue);
+      expect(storeOnly.hasMatch('features/ai_access/purchases/purchases.dart'),
+          isTrue);
+      expect(storeOnly.hasMatch('features/ai_access/gateway/gateway.dart'),
+          isFalse);
+      expect(storeOnly.hasMatch('features/ai_access/ai_access.dart'), isFalse);
     });
 
     test('the list without comments', () {

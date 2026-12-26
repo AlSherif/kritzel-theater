@@ -73,7 +73,7 @@ Future<bool> setUpKritzelAi(BuildContext context,
     return false;
   }
   if (!context.mounted) return false;
-  if (!await container.read(consentStoreProvider).hasCurrentConsent()) {
+  if (!await container.read(consentCheckProvider).hasCurrentConsent()) {
     if (!context.mounted || !await askForAiConsent(context)) return false;
   }
   String? code;

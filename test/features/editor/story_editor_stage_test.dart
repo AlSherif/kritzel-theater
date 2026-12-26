@@ -27,6 +27,8 @@ import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_s
     show stageSetLibraryProvider;
 import 'package:kritzel_theater/features/theater/stage/presentation/placeholder_sprite.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
+import 'package:kritzel_theater/features/theater/effects/effects.dart'
+    show AudienceLimits;
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -337,6 +339,31 @@ void main() {
       expect(view.style, StoryStyle.crayon);
       // The stage plays it (the bundled definitions).
       expect(game(tester).stageLook.night, isTrue);
+    });
+  }
+
+  for (final (size, label) in sizes) {
+    testWidgets(
+        'on a $label: the stage view plays within the story\'s audience '
+        '(review G1)', (tester) async {
+      // A young children's story (the default): gentle, as in the show.
+      await pump(tester, size);
+      await tap(tester, 'editorScene-1');
+      await tap(tester, 'editorShowStage');
+      expect(tester.widget<SceneStartView>(key('editorStage')).audience,
+          StoryAudience.child);
+      expect(game(tester).looks.limits, same(AudienceLimits.youngChildren));
+
+      // A teen story: as written.
+      stories.storiesById[const StoryId('s1')] =
+          editableStory().copyWith(audience: StoryAudience.teen);
+      await tester.pumpWidget(const SizedBox());
+      await pump(tester, size);
+      await tap(tester, 'editorScene-1');
+      await tap(tester, 'editorShowStage');
+      expect(tester.widget<SceneStartView>(key('editorStage')).audience,
+          StoryAudience.teen);
+      expect(game(tester).looks.limits, same(AudienceLimits.asWritten));
     });
   }
 

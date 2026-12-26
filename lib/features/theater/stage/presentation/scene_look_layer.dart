@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:flame/components.dart';
 import 'package:flutter/animation.dart' show Curves;
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:kritzel_theater/features/stories/stories.dart'
     show LookId, LookStep, Scene, SceneLook, StoryLook, StoryMood;
 
@@ -72,9 +73,15 @@ class SceneLookLayer {
 
   LookCatalog _catalog = LookCatalog.empty();
   bool _weatherLooks = true;
-  AudienceLimits _limits = AudienceLimits.asWritten;
+
+  /// Until [use] gives the story's: the young children's, the safe side (review G1).
+  AudienceLimits _limits = AudienceLimits.youngChildren;
   EffectStyle style = EffectStyle.paper;
   bool reduceMotion = false;
+
+  /// The audience limits in use (tests).
+  @visibleForTesting
+  AudienceLimits get limits => _limits;
 
   SceneLook _current = SceneLook.plain;
   LookId? _timeBeforeEffect;
@@ -122,7 +129,7 @@ class SceneLookLayer {
   /// scene.
   void use(LookCatalog catalog,
       {bool weatherLooks = true,
-      AudienceLimits limits = AudienceLimits.asWritten,
+      required AudienceLimits limits,
       double fadeSeconds = 0.6}) {
     _catalog = catalog;
     _weatherLooks = weatherLooks;

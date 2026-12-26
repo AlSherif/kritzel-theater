@@ -10,7 +10,10 @@ import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_connection.
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_model.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_ports.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/presentation/ai_providers.dart';
-import 'package:kritzel_theater/features/ai_access/settings/presentation/ai_settings_screen.dart';
+import 'package:kritzel_theater/features/ai_access/settings/presentation/model_slot_tile.dart'
+    show aiModelsProvider;
+import 'package:kritzel_theater/features/ai_access/settings/presentation/settings_common.dart'
+    show formatUsd;
 import 'package:kritzel_theater/features/ai_access/settings/presentation/free_models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';

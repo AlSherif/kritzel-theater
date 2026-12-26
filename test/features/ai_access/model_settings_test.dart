@@ -3,9 +3,12 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/data/model_settings.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_ports.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_request.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/presentation/ai_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The model per slot: the parent's choice over the bundled default (ADR-0016 item 6).
@@ -13,6 +16,30 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  test(
+      'the settings read the model choice through the port, which is the '
+      'stored settings (review G4)', () async {
+    final settings = ModelSettings();
+    final container = ProviderContainer(
+        overrides: [modelSettingsProvider.overrideWithValue(settings)]);
+    addTearDown(container.dispose);
+    final preferences = container.read(modelPreferencesProvider);
+    expect(preferences, isA<ModelPreferences>());
+    expect(preferences, same(settings));
+    await preferences.choose(AiModelSlot.story, 'some/model');
+    expect(await settings.chosenFor(AiModelSlot.story), 'some/model');
+  });
+
+  test(
+      'the model catalog and the consent check are views: no cast leads back '
+      'to the raw provider or the consent store (review G4)', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    expect(container.read(aiModelCatalogProvider), isNot(isA<AiProvider>()));
+    expect(container.read(consentCheckProvider),
+        isNot(same(container.read(consentStoreProvider))));
+  });
 
   test('the bundled defaults name a model for every slot', () async {
     final defaults =

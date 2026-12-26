@@ -40,11 +40,21 @@ TheaterGame lookGame(
 
 extension on TheaterGame {
   void onLoaded(bool use, bool weatherLooks) {
-    if (use) useLooks(catalog, weatherLooks: weatherLooks);
+    if (use) {
+      useLooks(catalog,
+          weatherLooks: weatherLooks, limits: AudienceLimits.asWritten);
+    }
   }
 }
 
 void main() {
+  testWithGame<TheaterGame>(
+      'a stage whose looks were never set up holds the young children\'s '
+      'limits (review G1)',
+      () => lookGame(useLooks: false), (game) async {
+    expect(game.looks.limits, same(AudienceLimits.youngChildren));
+  });
+
   testWithGame<TheaterGame>(
       'without definitions the empty catalog plays the neutral looks',
       () => lookGame(useLooks: false), (game) async {

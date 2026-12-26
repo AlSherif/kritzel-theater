@@ -19,7 +19,8 @@ import 'package:kritzel_theater/features/ai_access/gateway/domain/cost_gate.dart
 import 'package:kritzel_theater/features/ai_access/gateway/domain/output_check.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/policy_gateway.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/presentation/ai_providers.dart';
-import 'package:kritzel_theater/features/ai_access/settings/presentation/ai_settings_screen.dart';
+import 'package:kritzel_theater/features/ai_access/settings/presentation/model_slot_tile.dart'
+    show aiModelsProvider;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

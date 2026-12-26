@@ -6,6 +6,8 @@ import 'package:flame/game.dart';
 import 'package:flutter/services.dart';
 import 'package:kritzel_theater/app/demo/demo_images.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/theater/effects/effects.dart'
+    show AudienceLimits;
 import 'package:kritzel_theater/features/theater/looks/data/bundled_look_source.dart';
 import 'package:kritzel_theater/features/theater/looks/data/look_codec.dart';
 import 'package:kritzel_theater/features/theater/looks/looks.dart';
@@ -81,7 +83,8 @@ class _EffectIdsLabState extends State<EffectIdsLab> {
       ],
       scenes: [_scene(LookIds.day)],
       images: const DemoImages(),
-    )..useLooks(catalog);
+      // The lab shows every variant as written, the scary ones too (a harness, no audience).
+    )..useLooks(catalog, limits: AudienceLimits.asWritten);
     setState(() {
       _catalog = catalog;
       _game = game;
