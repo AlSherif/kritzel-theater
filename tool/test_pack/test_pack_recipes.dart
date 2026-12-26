@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:kritzel_theater/features/stories/stories.dart';
-import 'package:kritzel_theater/features/stories/writing/writing.dart'
-    show storyTones;
 
 import '../../test/eval/story_inputs.dart' show storyPrompts;
+import '../../test/features/stories/playwright/craft_deck_fixture.dart'
+    show shippedCraftDeck;
 import '../sample_stories/sample_recipe.dart';
 
 // The test stories' recipes (plan ai-wishes-and-test-stories, Design 7; rewritten on sample
@@ -72,7 +72,7 @@ final List<TestStoryRecipe> testStoryRecipes = [
     ('way-invite', 'test-set-way'),
   ])
     TestStoryRecipe(job, set, prompt: _prompt(job)),
-  for (final tone in storyTones)
+  for (final tone in shippedCraftDeck.tones)
     TestStoryRecipe('kitchen-blank-${tone.id}', 'sample-set-kitchen',
         tone: tone.id),
 ];

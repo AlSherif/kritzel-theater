@@ -29,6 +29,7 @@ import 'package:kritzel_theater/features/stories/writing/writing.dart';
 import '../writing/fake_script_author.dart';
 import '../writing/writing_fixtures.dart';
 import '../writing/look_vocabulary_fixture.dart';
+import '../playwright/craft_deck_fixture.dart';
 
 final class _Catalog implements FigureCatalog {
   @override
@@ -110,7 +111,8 @@ void main() {
           bool withLibrary = false}) =>
       StoryMakerController(
         writer: WriteStory(
-          material: StoryMaterial(_Catalog(), sets, looks: shippedVocabulary),
+          material: StoryMaterial(_Catalog(), sets,
+              looks: shippedVocabulary, deck: shippedDeck),
           author: author,
           library: library,
           clock: () => DateTime.utc(2026, 12, 20),
@@ -389,9 +391,10 @@ void main() {
     });
 
     test('surprise picks another seed', () {
-      expect(surpriseSeed('lostAndFound', (_) => 0), isNot('lostAndFound'));
-      expect(storySeeds.map((s) => s.id),
-          contains(surpriseSeed(null, (n) => n - 1)));
+      expect(surpriseIdea(shippedCraftDeck, 'lostAndFound', (_) => 0),
+          isNot('lostAndFound'));
+      expect(shippedCraftDeck.ideas.map((s) => s.id),
+          contains(surpriseIdea(shippedCraftDeck, null, (n) => n - 1)));
     });
 
     test('a new story id is 32 hex digits', () {

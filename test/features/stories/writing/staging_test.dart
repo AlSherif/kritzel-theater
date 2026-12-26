@@ -28,6 +28,7 @@ import 'package:kritzel_theater/features/stories/writing/writing.dart';
 import 'look_vocabulary_fixture.dart';
 import 'writing_fixtures.dart';
 import '../../ai_access/support.dart' show ScriptedGateway;
+import '../playwright/craft_deck_fixture.dart';
 
 Map<String, Object?> answerOf(String name) =>
     jsonDecode(File('test/fixtures/stories/llm/$name.json').readAsStringSync())
@@ -37,6 +38,7 @@ Map<String, Object?> answerOf(String name) =>
 /// and a second window.
 StoryRequest stagedRequest({StoryBrief? brief}) =>
     switch (buildStoryRequest(brief ?? meadowBrief(),
+        deck: shippedCraftDeck,
         language: 'de',
         stageSets: [meadowSet()],
         facts: meadowFacts,

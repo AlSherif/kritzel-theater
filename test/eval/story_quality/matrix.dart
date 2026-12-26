@@ -4,9 +4,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:kritzel_theater/features/drawings/ai_scan/data/ai/scan_response.dart';
-import 'package:kritzel_theater/features/stories/writing/writing.dart'
-    show storyGenres, storySeeds, storyTones;
 
+import '../../features/stories/playwright/craft_deck_fixture.dart';
 import '../story_inputs.dart';
 
 // The story-quality harness (plan quality-harness, T4): what is written, and from which
@@ -158,8 +157,8 @@ final class Matrix {
 }
 
 String _label(String id) {
-  for (final modifier in [...storyTones, ...storyGenres]) {
-    if (modifier.id == id) return modifier.en;
+  for (final card in [...shippedCraftDeck.tones, ...shippedCraftDeck.genres]) {
+    if (card.id == id) return card.label('en');
   }
   // An id the app doesn't have yet: its own word, capitalised.
   return '${id[0].toUpperCase()}${id.substring(1)}';
@@ -175,9 +174,9 @@ String? orderedOf({String? tone, String? genre}) {
 }
 
 /// The app's ids, for the matrix's test.
-Set<String> appToneIds() => {for (final t in storyTones) t.id};
-Set<String> appGenreIds() => {for (final g in storyGenres) g.id};
-Set<String> appIdeaIds() => {for (final s in storySeeds) s.id};
+Set<String> appToneIds() => {for (final t in shippedCraftDeck.tones) t.id};
+Set<String> appGenreIds() => {for (final g in shippedCraftDeck.genres) g.id};
+Set<String> appIdeaIds() => {for (final s in shippedCraftDeck.ideas) s.id};
 
 /// Set M: one input per made-up drawing of [names] (a stage set of one screen from the
 /// photo's recorded scan answer), in [names]' order.

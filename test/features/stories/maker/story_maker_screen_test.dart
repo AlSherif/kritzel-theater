@@ -6,6 +6,7 @@
 // scene, play, done, throw away, "Write again" and a new story from this. A fake writer and a
 // fake dictation: nothing leaves the device. Synthetic figures only.
 
+import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/stories/library/library.dart'
@@ -24,6 +25,7 @@ import '../../drawings/library_tabs/library_tab_harness.dart';
 import '../../../support/real_io.dart';
 import '../writing/fake_script_author.dart';
 import '../writing/look_vocabulary_fixture.dart';
+import '../playwright/craft_deck_fixture.dart';
 
 /// Records what it was asked to play.
 final class _Stage implements StoryStage {
@@ -92,16 +94,17 @@ void main() {
             updatedAt: DateTime.utc(2026),
           )));
 
-  List<Object> extra() => [
+  List<Object> extra({Object? cards}) => [
         scriptAuthorProvider.overrideWithValue(author),
         ...lookVocabularyOverrides(shippedVocabulary),
+        if (cards != null) cards else ...craftDeckOverrides(),
         dictationProvider.overrideWithValue(dictation),
         storyStageProvider.overrideWithValue(stage),
         ...storyEditingOverrides(editing),
       ];
 
   Future<void> pumpMaker(WidgetTester tester, Size size,
-      {String locale = 'en', MakerInputs? inputs}) async {
+      {String locale = 'en', MakerInputs? inputs, Object? cards}) async {
     await h.fill(tester);
     await saveSet(tester);
     final maker = StoryMakerScreen(
@@ -121,9 +124,17 @@ void main() {
                     .push(MaterialPageRoute<void>(builder: (_) => maker)),
                 child: const Text('open'))),
         locale: locale,
-        extra: extra().cast());
+        extra: extra(cards: cards).cast());
     await h.tapKey(tester, 'openMaker');
   }
+
+  /// The labels of the chips of [kind], in the order they stand on the screen.
+  List<String> chipLabels(WidgetTester tester, String kind) => [
+        for (final chip in tester.widgetList<ChoiceChip>(find.descendant(
+            of: find.byKey(ValueKey('makerChips-$kind')),
+            matching: find.byType(ChoiceChip))))
+          (chip.label as Text).data!,
+      ];
 
   Future<void> write(WidgetTester tester) async {
     await h.tapKey(tester, 'makerWrite');
@@ -337,10 +348,106 @@ void main() {
   for (final (size, label) in librarySizes) {
     for (final locale in ['en', 'de']) {
       testWidgets(
+          'the chips are the card file\'s tones, genres and ideas, with its '
+          'labels and in its order ($label, $locale)', (tester) async {
+        await pumpMaker(tester, size, locale: locale);
+        final deck = shippedCraftDeck;
+        expect(find.byKey(const ValueKey('makerCardsLoading')), findsNothing);
+        expect(chipLabels(tester, 'tone'),
+            [for (final card in deck.tones) card.label(locale)]);
+        expect(chipLabels(tester, 'genre'),
+            [for (final card in deck.genres) card.label(locale)]);
+        expect(chipLabels(tester, 'seed'),
+            [for (final card in deck.ideas) card.label(locale)]);
+        expect(chipLabels(tester, 'tone').first,
+            locale == 'de' ? 'Lustig' : 'Funny');
+        expect(chipLabels(tester, 'genre').last,
+            locale == 'de' ? 'Ballade' : 'Ballad');
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+
+  testWidgets('a new tone is one card: its chip shows and its id is sent',
+      (tester) async {
+    final deck = CraftDeck([
+      ...shippedCraftDeck.cards,
+      CraftCard(
+          kind: CardKinds.tone,
+          id: 'sarcastic',
+          labels: const {'en': 'Sarcastic', 'de': 'Sarkastisch'},
+          text: 'Tell it dryly.'),
+    ]);
+    await pumpMaker(tester, librarySizes.first.$1,
+        cards: craftDeckOverrides(deck).single);
+    expect(chipLabels(tester, 'tone').last, 'Sarcastic');
+    await h.tapKey(tester, 'maker-tone-sarcastic');
+    await write(tester);
+    expect(author.requests.single.brief.tone, 'sarcastic');
+    expect(author.requests.single.tone!.text, 'Tell it dryly.');
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final (size, label) in [librarySizes.first, librarySizes.last]) {
+    testWidgets(
+        'while the cards are read a wheel stands in for the chips ($label)',
+        (tester) async {
+      final cards = Completer<CraftDeck>();
+      await h.fill(tester);
+      await saveSet(tester);
+      final maker = StoryMakerScreen(
+          inputs: MakerInputs(
+              stageSets: const [StageSetId('garden')], language: 'en'));
+      await h.pump(
+          tester,
+          size,
+          Builder(
+              builder: (context) => TextButton(
+                  key: const ValueKey('openMaker'),
+                  onPressed: () => Navigator.of(context)
+                      .push(MaterialPageRoute<void>(builder: (_) => maker)),
+                  child: const Text('open'))),
+          extra: extra(
+                  cards: craftDeckProvider.overrideWith((ref) => cards.future))
+              .cast());
+      // Not settled: the wheel turns until the cards are there.
+      await tester.tap(find.byKey(const ValueKey('openMaker')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pump();
+      expect(find.byKey(const ValueKey('makerCardsLoading')), findsOneWidget);
+      expect(find.byType(ChoiceChip), findsNothing);
+      expect(find.byKey(const ValueKey('makerWrite')), findsOneWidget);
+      cards.complete(shippedCraftDeck);
+      await h.settle(tester);
+      expect(find.byKey(const ValueKey('makerCardsLoading')), findsNothing);
+      expect(chipLabels(tester, 'tone'), hasLength(8));
+      expect(chipLabels(tester, 'genre'), hasLength(7));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('cards that can\'t be read: no chips, and the write fails',
+      (tester) async {
+    await pumpMaker(tester, librarySizes.first.$1,
+        cards: craftDeckProvider.overrideWith(
+            (ref) => throw const FormatException('broken cards')));
+    expect(find.byKey(const ValueKey('makerCardsLoading')), findsNothing);
+    expect(find.byType(ChoiceChip), findsNothing);
+    await h.tapKey(tester, 'makerWrite');
+    await h.settle(tester);
+    expect(find.byKey(const ValueKey('storyReview')), findsNothing);
+    expect(author.requests, isEmpty);
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final (size, label) in librarySizes) {
+    for (final locale in ['en', 'de']) {
+      testWidgets(
           'every story idea is a chip with its label; the last one is sent '
           '($label, $locale)', (tester) async {
         await pumpMaker(tester, size, locale: locale);
-        for (final idea in storySeeds) {
+        for (final idea in shippedCraftDeck.ideas) {
           final chip = find.byKey(ValueKey('maker-seed-${idea.id}'));
           expect(chip, findsOneWidget, reason: idea.id);
           expect(
@@ -349,9 +456,10 @@ void main() {
               findsOneWidget,
               reason: idea.id);
         }
-        await h.tapKey(tester, 'maker-seed-${storySeeds.last.id}');
+        await h.tapKey(tester, 'maker-seed-${shippedCraftDeck.ideas.last.id}');
         await write(tester);
-        expect(author.requests.single.brief.seed, storySeeds.last.id);
+        expect(
+            author.requests.single.brief.seed, shippedCraftDeck.ideas.last.id);
         expect(tester.takeException(), isNull);
       });
     }

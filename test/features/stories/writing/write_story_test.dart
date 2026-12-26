@@ -30,6 +30,7 @@ import 'fake_script_author.dart';
 import 'writing_fixtures.dart';
 import 'look_vocabulary_fixture.dart';
 import '../../ai_access/support.dart' show ScriptedGateway;
+import '../playwright/craft_deck_fixture.dart';
 
 Figure _figure(String id, String drawing, DefaultRole role, String? name) =>
     Figure(
@@ -145,8 +146,8 @@ void main() {
     stories = DriftStoryLibrary(StoriesDatabase(NativeDatabase.memory()));
     library = _Library(stories);
     author = FakeScriptAuthor();
-    material =
-        _Material(StoryMaterial(_Catalog(), _Sets(), looks: shippedVocabulary));
+    material = _Material(StoryMaterial(_Catalog(), _Sets(),
+        looks: shippedVocabulary, deck: shippedDeck));
     ids = 0;
   });
   tearDown(() => stories.close());
@@ -230,7 +231,7 @@ void main() {
       'an unwired look vocabulary fails the write visibly, nothing is sent '
       '(review G5)', () async {
     material = _Material(StoryMaterial(_Catalog(), _Sets(),
-        looks: const UnwiredLookVocabulary()));
+        looks: const UnwiredLookVocabulary(), deck: shippedDeck));
     final end = await writer().write(onMeadow());
     expect(end, isA<WriteFailed>());
     expect((end as WriteFailed).failure, WriteFailure.failed);

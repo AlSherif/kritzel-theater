@@ -20,8 +20,7 @@ import 'package:kritzel_theater/features/stories/writing/presentation/writing_pr
 import 'story_eval.dart';
 import 'story_inputs.dart' hide ModifierKind, StoryModifier;
 import 'story_modifiers.dart';
-import 'package:kritzel_theater/features/stories/writing/writing.dart' as app
-    show storySeeds, storyTones;
+import '../features/stories/playwright/craft_deck_fixture.dart';
 import 'story_modifiers_signals.dart';
 import 'story_spike_records.dart' show DraftStory, readStory;
 
@@ -250,9 +249,9 @@ void main() {
       for (final p in modifierPrompts(ModifierRun.values.toSet()))
         WriterPrompt.of(p),
       ...modifierCheckPrompts(WriterPrompt.of(storyPrompts.first), [
-        for (final m in storyTones) 'tone:${m.id}',
-        for (final m in storyGenres) 'genre:${m.id}',
-        for (final m in storySeeds) 'seed:${m.id}',
+        for (final m in shippedCraftDeck.tones) 'tone:${m.id}',
+        for (final m in shippedCraftDeck.genres) 'genre:${m.id}',
+        for (final m in shippedCraftDeck.ideas) 'seed:${m.id}',
       ]),
     ];
     var longest = 0;
@@ -278,13 +277,14 @@ void main() {
       }
       // The app's list (Decision 16) is sent; a spike candidate it dropped is left out.
       for (final (kind, id, got) in [
-        (ModifierKind.tone, prompt.tone, request.tone),
-        (ModifierKind.genre, prompt.genre, request.genre),
-        (ModifierKind.seed, prompt.seed, request.seed),
+        (CardKinds.tone, prompt.tone, request.tone),
+        (CardKinds.genre, prompt.genre, request.genre),
+        (CardKinds.idea, prompt.seed, request.seed),
       ]) {
-        expect(got, modifierOf(kind, id), reason: '${prompt.id}: $id');
+        expect(got, shippedCraftDeck.card(kind, id),
+            reason: '${prompt.id}: $id');
         if (got != null) {
-          expect(text, contains(got.instruction), reason: prompt.id);
+          expect(text, contains(got.text), reason: prompt.id);
         }
       }
       final write = writeRequestOf(request);
@@ -504,8 +504,8 @@ void main() {
       'round 2 (plan modifiers-round-2): the candidates match the app\'s '
       'list, every swap finds its line, the runner sends the candidate',
       () async {
-    final appTones = {for (final m in app.storyTones) m.id};
-    final appSeeds = {for (final m in app.storySeeds) m.id};
+    final appTones = {for (final m in shippedCraftDeck.tones) m.id};
+    final appSeeds = {for (final m in shippedCraftDeck.ideas) m.id};
     expect({for (final m in round2Tones) m.id}, appTones);
     expect(appSeeds, containsAll({for (final m in round2Seeds) m.id}));
     expect(newSeeds.length, inInclusiveRange(1, 6));
@@ -515,17 +515,17 @@ void main() {
     }
     // The app's list holds the chosen texts (T3): round 2's tones (`serious` and `dreamy`
     // tightened), round 2's ideas but four, and four of the new ideas.
-    final appTone = {for (final m in app.storyTones) m.id: m};
-    final appSeed = {for (final m in app.storySeeds) m.id: m};
+    final appTone = {for (final m in shippedCraftDeck.tones) m.id: m};
+    final appSeed = {for (final m in shippedCraftDeck.ideas) m.id: m};
     final tightened = {for (final t in round2Tightened) t.id: t};
     for (final t in round2Tones) {
-      expect(appTone[t.id]!.instruction, (tightened[t.id] ?? t).instruction,
+      expect(appTone[t.id]!.text, (tightened[t.id] ?? t).instruction,
           reason: t.id);
     }
     const kept = {'race', 'rescue', 'somethingEscapes', 'unexpectedVisitor'};
     final round1 = {for (final s in round1Seeds) s.id: s};
     for (final s in round2Seeds) {
-      expect(appSeed[s.id]!.instruction,
+      expect(appSeed[s.id]!.text,
           (kept.contains(s.id) ? round1[s.id]! : s).instruction,
           reason: s.id);
     }
@@ -541,11 +541,17 @@ void main() {
         expect(inApp, isNull, reason: s.id);
         continue;
       }
-      expect(
-          [inApp!.en, inApp.de, inApp.instruction], [s.en, s.de, s.instruction],
-          reason: s.id);
+      expect([
+        inApp!.label('en'),
+        inApp.label('de'),
+        inApp.text
+      ], [
+        s.en,
+        s.de,
+        s.instruction
+      ], reason: s.id);
     }
-    expect(app.storySeeds, hasLength(21 + joined.length));
+    expect(shippedCraftDeck.ideas, hasLength(21 + joined.length));
     expect({for (final m in round1Tones) m.id}, appTones);
     expect({for (final m in round1Seeds) m.id},
         {for (final s in round2Seeds) s.id});

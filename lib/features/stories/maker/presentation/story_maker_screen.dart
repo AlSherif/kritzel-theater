@@ -13,6 +13,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/full_sheet.dart';
 import '../../library/library.dart';
+import '../../playwright/playwright.dart'
+    show CraftCard, craftDeckProvider, surpriseIdea;
 import '../../script/script.dart';
 import '../../stage_sets/stage_sets.dart';
 import '../../writing/writing.dart';
@@ -581,7 +583,24 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
     final l10n = AppLocalizations.of(context);
     final inputs = _c.inputs;
     final appLanguage = Localizations.localeOf(context).languageCode;
-    Widget chips(String kind, List<StoryModifier> list, String? picked,
+    // The craft cards (the part `playwright`'s): the chips in the card file's order. While
+    // the file is read a wheel stands in their place; a file that can't be read leaves the
+    // chips away (and a write fails, as the writer has no cards either).
+    final cards = ref.watch(craftDeckProvider);
+    final deck = cards.value;
+    if (deck == null) {
+      return [
+        if (cards.isLoading)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 16),
+            child: Center(
+              child:
+                  CircularProgressIndicator(key: ValueKey('makerCardsLoading')),
+            ),
+          ),
+      ];
+    }
+    Widget chips(String kind, List<CraftCard> list, String? picked,
             void Function(String? id) pick) =>
         Wrap(
           key: ValueKey('makerChips-$kind'),
@@ -600,10 +619,10 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
         );
     return [
       writingHeading(context, l10n.makerTone),
-      chips('tone', storyTones, inputs.tone,
+      chips('tone', deck.tones, inputs.tone,
           (id) => _update(inputs.copyWith(tone: () => id))),
       writingHeading(context, l10n.makerGenre),
-      chips('genre', storyGenres, inputs.genre,
+      chips('genre', deck.genres, inputs.genre,
           (id) => _update(inputs.copyWith(genre: () => id))),
       if (inputs.seedAllowed) ...[
         writingHeading(context, l10n.makerSeed),
@@ -614,13 +633,13 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
             style: OutlinedButton.styleFrom(
                 minimumSize: const Size(0, writingButtonHeight)),
             onPressed: () => _update(inputs.copyWith(
-                seed: () => surpriseSeed(inputs.seed, _random.nextInt))),
+                seed: () => surpriseIdea(deck, inputs.seed, _random.nextInt))),
             icon: const Icon(Icons.casino),
             label: Text(l10n.makerSurprise),
           ),
         ),
         const SizedBox(height: 8),
-        chips('seed', storySeeds, inputs.seed,
+        chips('seed', deck.ideas, inputs.seed,
             (id) => _update(inputs.copyWith(seed: () => id))),
       ],
     ];

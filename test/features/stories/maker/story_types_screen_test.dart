@@ -29,6 +29,7 @@ import '../../drawings/library_tabs/library_tab_harness.dart';
 import '../writing/fake_find_figures.dart';
 import '../writing/fake_script_author.dart';
 import '../writing/look_vocabulary_fixture.dart';
+import '../playwright/craft_deck_fixture.dart';
 
 void main() {
   final h = LibraryTabHarness.install();
@@ -60,6 +61,7 @@ void main() {
           findFiguresProvider.overrideWithValue(FakeFindFigures(h)),
           scriptAuthorProvider.overrideWithValue(author),
           ...lookVocabularyOverrides(shippedVocabulary),
+          ...craftDeckOverrides(),
           aiAccountConnectedProvider.overrideWith((ref) async => true),
           if (visit != null) ...visitLibraryOverrides(visit),
         ]);
@@ -222,7 +224,7 @@ void main() {
     expect(find.byKey(const ValueKey('storyReview')), findsOneWidget);
     final brief = author.requests.single.brief;
     expect(brief.prompt, isNull);
-    expect(storySeeds.map((s) => s.id), contains(brief.seed));
+    expect(shippedCraftDeck.ideas.map((s) => s.id), contains(brief.seed));
   });
 
   testWidgets('without the door the maker offers no trip', (tester) async {

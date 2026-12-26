@@ -23,6 +23,7 @@ import 'package:kritzel_theater/features/drawings/drawings.dart'
         PartsFound;
 
 import '../../library/library.dart' show Story, StoryBrief;
+import '../../playwright/playwright_model.dart' show CraftDeck, surpriseIdea;
 import '../../script/script.dart' show DrawingRef;
 import '../../stage_sets/stage_sets.dart'
     show
@@ -49,8 +50,7 @@ import '../../writing/writing.dart'
         WriteStory,
         Written,
         WrittenLate,
-        briefOf,
-        surpriseSeed;
+        briefOf;
 import 'one_tap_session.dart';
 
 /// How a one-tap run ended.
@@ -187,9 +187,11 @@ final class OneTapStory {
     required FigureCatalog figures,
     required StageSetFromPictures stageSets,
     required WriteStory writer,
+    required Future<CraftDeck> Function() deck,
     DateTime Function() clock = DateTime.now,
     int Function(int count)? pick,
   })  : _pick = pick ?? Random().nextInt,
+        _deck = deck,
         _find = findFigures,
         _figures = figures,
         _stageSets = stageSets,
@@ -202,6 +204,9 @@ final class OneTapStory {
   final WriteStory _writer;
   final DateTime Function() _clock;
   final int Function(int count) _pick;
+
+  /// The craft cards (the part `playwright`'s), read when an idea is drawn.
+  final Future<CraftDeck> Function() _deck;
 
   /// What one tap may cost at most in USD: every picture's scan with [prompt] as its hint, its
   /// actors' parts and mouths (a bound per picture, plan mouths) and the writer's largest
@@ -250,11 +255,21 @@ final class OneTapStory {
     return (build: build, costUsd: cost);
   }
 
-  /// The brief of an idea: [prompt] (may be empty: a story idea from the writer's list is
-  /// picked then, as "Surprise me" does) in [language].
-  StoryBrief briefOfIdea(String prompt, {required String language}) =>
-      briefOf(_ideaInputs(prompt, language,
-          seed: prompt.trim().isEmpty ? surpriseSeed(null, _pick) : null));
+  /// The brief of an idea: [prompt] (may be empty: a story idea from the craft cards is
+  /// picked then, as "Surprise me" does) in [language]. With cards that can't be read the
+  /// brief has no idea; the request, which reads the same cards, then fails the run.
+  Future<StoryBrief> briefOfIdea(String prompt,
+      {required String language}) async {
+    String? idea;
+    if (prompt.trim().isEmpty) {
+      try {
+        idea = surpriseIdea(await _deck(), null, _pick);
+      } on Object {
+        idea = null;
+      }
+    }
+    return briefOf(_ideaInputs(prompt, language, seed: idea));
+  }
 
   MakerInputs _ideaInputs(String prompt, String language, {String? seed}) =>
       MakerInputs(

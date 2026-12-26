@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart'
     show figureCatalogProvider, findFiguresProvider;
 
+import '../../playwright/playwright.dart' show craftDeckProvider;
 import '../../stage_sets/stage_sets.dart' show stageSetFromPicturesProvider;
 import '../../writing/writing.dart' show writeStoryProvider;
 import '../domain/one_tap_story_use_case.dart';
@@ -15,4 +16,5 @@ final oneTapStoryProvider = Provider<OneTapStory>((ref) => OneTapStory(
       figures: ref.watch(figureCatalogProvider),
       stageSets: ref.watch(stageSetFromPicturesProvider),
       writer: ref.watch(writeStoryProvider),
+      deck: () => ref.read(craftDeckProvider.future),
     ));

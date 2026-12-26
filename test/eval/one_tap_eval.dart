@@ -24,6 +24,7 @@ import 'ai_scan_eval.dart' show PreparedPhoto, RecordingClient;
 import 'ai_wishes_report.dart' show askedJson, wishesTable;
 import 'cut_out/cut_out_paths.dart';
 import 'send_hooks.dart';
+import '../features/stories/playwright/craft_deck_fixture.dart';
 
 // The one-tap chain's live check (plan one-tap-story, T6): per test photo the scan with a
 // prompt that names one figure as its hint, the cut assist with the AI's boxes (the fallback
@@ -232,6 +233,7 @@ StoryRequestBuild oneTapRequestOf(
   );
   return buildStoryRequest(
     StoryBrief(prompt: prompt.isEmpty ? null : prompt, stageSets: [set.id]),
+    deck: shippedCraftDeck,
     language: language,
     stageSets: [set],
     facts: {

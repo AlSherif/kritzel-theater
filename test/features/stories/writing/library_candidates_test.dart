@@ -17,6 +17,7 @@ import 'package:kritzel_theater/features/stories/writing/domain/look_choices_tex
 
 import 'look_vocabulary_fixture.dart';
 import 'writing_fixtures.dart';
+import '../playwright/craft_deck_fixture.dart';
 
 FigureCandidate _figure(String id,
         {String drawing = 'd',
@@ -213,19 +214,24 @@ void main() {
               ]),
         ],
       );
-      final build =
-          buildStoryRequest(meadowBrief(), language: 'de', stageSets: [
-        meadowSet()
-      ], facts: {
-        ...meadowFacts,
-        const FigureRef('knight'): extra,
-        const FigureRef('dragon'): FigureFacts(what: 'Drache'),
-      }, optionalStageSets: [
-        forest
-      ], optionalFigures: const [
-        FigureRef('knight'),
-        FigureRef('gone')
-      ]);
+      final build = buildStoryRequest(meadowBrief(),
+          deck: shippedCraftDeck,
+          language: 'de',
+          stageSets: [
+            meadowSet()
+          ],
+          facts: {
+            ...meadowFacts,
+            const FigureRef('knight'): extra,
+            const FigureRef('dragon'): FigureFacts(what: 'Drache'),
+          },
+          optionalStageSets: [
+            forest
+          ],
+          optionalFigures: const [
+            FigureRef('knight'),
+            FigureRef('gone')
+          ]);
       final request = (build as StoryRequestReady).request;
       expect([for (final p in request.places) (p.alias, p.optional)],
           [('p1', false), ('p2', false), ('p3', true)]);
@@ -265,6 +271,7 @@ void main() {
             tags: const ['kind:creature', 'mood:cheerful', 'pose:standing']);
       }
       final build = buildStoryRequest(meadowBrief(),
+          deck: shippedCraftDeck,
           language: 'de',
           stageSets: [meadowSet()],
           facts: facts,
@@ -276,6 +283,7 @@ void main() {
       // The looks are whole; the candidates got the room that is left.
       expect(request.inputText, contains(describeLookChoices(looks)));
       final without = (buildStoryRequest(meadowBrief(),
+              deck: shippedCraftDeck,
               language: 'de',
               stageSets: [meadowSet()],
               facts: facts,
@@ -297,6 +305,7 @@ void main() {
 
     test('the family\'s own material over the limit is still too much', () {
       final build = buildStoryRequest(meadowBrief(prompt: 'x' * 15000),
+          deck: shippedCraftDeck,
           language: 'de',
           stageSets: [meadowSet()],
           facts: meadowFacts,
@@ -306,6 +315,7 @@ void main() {
 
     test('a recorded answer casting a candidate maps to a valid script', () {
       final request = (buildStoryRequest(StoryBrief(prompt: 'Ritter'),
+                  deck: shippedCraftDeck,
                   language: 'de',
                   stageSets: const [],
                   facts: {const FigureRef('knight'): extra},
@@ -341,6 +351,7 @@ void main() {
 
     test('an answer that ignores every candidate is valid too', () {
       final request = (buildStoryRequest(StoryBrief(prompt: 'Ritter'),
+                  deck: shippedCraftDeck,
                   language: 'de',
                   stageSets: const [],
                   facts: {const FigureRef('knight'): extra},
