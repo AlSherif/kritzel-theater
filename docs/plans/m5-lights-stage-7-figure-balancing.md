@@ -9,6 +9,7 @@ plan_id: figure-balancing
 milestone: M5
 batch: "Lights & stage"
 revision: 1
+approval: "approved by the owner 2026-12-26 with the batch ('alright as recommended')"
 mode: detailed
 baseline: 3c1156a5
 ---
@@ -23,6 +24,8 @@ Ticket: none. `TASKS.md`, M5, batch "Lights & stage", line 7. Inputs:
   made, plus a "Balance" button in the editor, never during a show; rebalance the sample pack once: "yep".
 
 Mode **detailed**: a rule that changes every new stage set's placements and the shipped sample pack.
+
+**Approval:** approved by the owner 2026-12-26 with the batch "Lights & stage" ("alright as recommended").
 
 **When and where:** after plan 6 is merged; worktree `../kritzel-theater-next`, branch `feat/figure-balancing`
 from `origin/main`. It doesn't depend on plans 1 to 6 in code (the picture's rectangle comes from the quick wins);
@@ -169,3 +172,5 @@ change, no dependency, no paid request. VCS writes as the batch pipeline describ
 Revision 1: self-review and an `isaqb-software-architect` check in planning mode (2026-12-25: the rule is the stage
 sets' domain rule; `drawings` keeps the drawn place; no new dependency). Submitted for the owner's approval with the
 batch.
+
+Approved by the owner 2026-12-26 with the batch ("alright as recommended"); revision 1 stands.

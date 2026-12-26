@@ -9,6 +9,7 @@ plan_id: lit-figures-and-shadows
 milestone: M5
 batch: "Lights & stage"
 revision: 1
+approval: "approved by the owner 2026-12-26 with the batch ('alright as recommended')"
 mode: detailed
 baseline: 3c1156a5
 ---
@@ -28,6 +29,8 @@ Ticket: none. `TASKS.md`, M5, batch "Lights & stage", line 3. Inputs:
   [ADR-0037](../architecture/adr/0037-stage-detail-by-measured-speed.md) (proposed with this batch).
 
 Mode **detailed**: how every figure is drawn, and a device preference that changes rendering.
+
+**Approval:** approved by the owner 2026-12-26 with the batch "Lights & stage" ("alright as recommended").
 
 **When and where:** after plan 2 is merged; worktree `../kritzel-theater-next`, branch
 `feat/lit-figures-and-shadows` from `origin/main`.
@@ -175,3 +178,6 @@ none.
 Revision 1: self-review and an `isaqb-software-architect` check in planning mode (2026-12-25; ADR-0037: the rule pure
 in the bottom part, the meter in `stage`, the level a device preference and never story data). Submitted for the
 owner's approval with the batch.
+
+Approved by the owner 2026-12-26 with the batch ("alright as recommended"); revision 1 stands. Pitch black no
+longer uses this plan's light map (plan 4, revision 3: a contour glow of its own).

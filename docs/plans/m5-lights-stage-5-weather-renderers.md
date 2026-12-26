@@ -9,6 +9,7 @@ plan_id: weather-renderers
 milestone: M5
 batch: "Lights & stage"
 revision: 2
+approval: "approved by the owner 2026-12-26 with the batch ('alright as recommended')"
 mode: detailed
 baseline: 3c1156a5
 ---
@@ -33,6 +34,11 @@ Ticket: none. `TASKS.md`, M5, batch "Lights & stage", line 5. Inputs:
   level), ADR-0022 (the caps 300 and 150).
 
 Mode **detailed**: every weather effect's look, flashing and the cost on slow devices.
+
+**Approval:** approved by the owner 2026-12-26 with the batch "Lights & stage" ("alright as recommended").
+Decided with it: whether the remaining crayon looks are retired is decided after this plan's result (Decision 6).
+Decision 11 (the rainbow appears by itself after rain under a low sun) got no explicit answer: it is built as
+recommended and stays a default with the owner's question open.
 
 **When and where:** after plan 4 is merged; worktree `../kritzel-theater-next`, branch `feat/weather-renderers`
 from `origin/main`.
@@ -198,12 +204,12 @@ flowchart LR
 | 3. The forked bolt | Built once per flash, baked into two images, drawn with plus | A blurred path per frame is a layer per frame; the bake is two image draws | the tablet's numbers |
 | 4. Re-strikes and flashing | At most three strokes, later ones dimmer; never more than three flashes in a second; bolts at least 2.5 s apart; reduced motion: one soft flash | Real lightning flickers (dart leaders); today's rule and WCAG 2.3.1 set the limit | research; `ThunderRules` |
 | 5. Scary variants | `lightning.forked` stays `scary` with `lightning.sheet` as its gentle counterpart; a `child` story never gets the forked bolt | The audience limits | plan audience-setting |
-| 6. The crayon style | It no longer changes light, darkness, rain, snow, hail, fog, sparks, sparkles, lightning or the rainbow (revision 2). The other kinds (hearts, confetti, leaves, fireflies, rising stars, wind's leaves) keep their paper and crayon looks for now. **Owner question (not blocking):** retire the crayon style for those too (they would play their paper look, the setting "Effects look" would go, the story's `style` field would stay and be ignored)? Recommended: yes, after the owner has seen this plan's result | The owner: "not sure if we want that crayon look at all"; the story's `style` is a format field, so it stays either way | owner 2026-12-25 |
+| 6. The crayon style | It no longer changes light, darkness, rain, snow, hail, fog, sparks, sparkles, lightning or the rainbow (revision 2). The other kinds (hearts, confetti, leaves, fireflies, rising stars, wind's leaves) keep their paper and crayon looks for now. Whether the crayon style is retired for those too (they would play their paper look, the setting "Effects look" would go, the story's `style` field would stay and be ignored) is **decided after the owner has seen this plan's result** (the owner, 2026-12-26: "alright as recommended"); the plan's delivery asks for that look | The owner: "not sure if we want that crayon look at all"; the story's `style` is a format field, so it stays either way | owner 2026-12-25 |
 | 7. Counts | By `DetailBudget`, within ADR-0022's caps; glints and splashes only at `full` | ADR-0037 | ADR-0037 |
 | 8. The writer's hints | The cloud variants' and the rain's writer hints are reworded to what plays ("the sky darkens") in this plan; the menu's structure is untouched | A hint must not promise clouds the stage doesn't draw; plan 8's live check reads the result | ADR-0030 |
 | 9. Plan B's pieces | Each renderer keeps one sprite slot a family piece can fill later | The owner's direction of 2026-12-23 ("all effects that use images or sprites should be modifiable") | FIRST_DRAFT.md, "Effects round 2 …" |
 | 10. What the rainbow is made of (revision 2) | A small colour ramp drawn along the arc as one or two triangle strips: multiply to tint the light, screen for the glow | The owner: "based on lighting, multicolored shimmering arcs like a real rainbow". Games read a rainbow's colours from a lookup texture by the angle to the sun (NVIDIA's "Rainbows and fogbows"); on a flat stage the arc is known, so the lookup is a strip. Rejected: a fragment shader over the bow's box (a second large pass on the tablet, and a shader built at first use is the kind of stall measured today); blurred paths (today's `PaperRainbow`: the stall); terms in `stage_grade.frag` (the bow would lie over the figures) | [weather-renderers](../evaluations/weather-renderers.md), "The rainbow" |
-| 11. When it shows by itself (revision 2) | Once per scene, when rain ends into fair weather under a key lower than 42°; a story's `weather:rainbow` always plays | Real bows need the sun behind the viewer, rain in front and a sun lower than 42°; a Skyrim weather mod and Cinema 4D's sky use the same gate (rain to clear, a low sun). **Owner question (not blocking):** say so if the bow should appear only when a story asks; then `afterRain` is left out of the two weathers and nothing else changes | owner 2026-12-26; research |
+| 11. When it shows by itself (revision 2) | Once per scene, when rain ends into fair weather under a key lower than 42°; a story's `weather:rainbow` always plays | Real bows need the sun behind the viewer, rain in front and a sun lower than 42°; a Skyrim weather mod and Cinema 4D's sky use the same gate (rain to clear, a low sun). **Default, owner question open (not blocking; no explicit answer with the approval of 2026-12-26):** say so if the bow should appear only when a story asks; then `afterRain` is left out of the two weathers and nothing else changes | owner 2026-12-26; research |
 | 12. A family's rainbow (revision 2) | A drawn rainbow in the scene is used and glows; the stage's bow is not drawn beside it | The owner: "no figures/sprites unless prop or figure by the families, in that case it is used and emanates". It is found through the light tags that exist; the `SkyTags` of plan 6 are not needed for it. A library piece that is not in the scene is plan B's `effect:rainbow` | owner 2026-12-26; plan glow-tags |
 | 13. Formats (revision 2) | None changes: `weather:rainbow` and the three variant ids exist in story format v6; the new keys are look definitions at version 2 (plan 2) | Hard rule (formats); ADR-0028 | repo |
 
@@ -283,3 +289,7 @@ added (screen) bow is invisible on white paper, so the bow tints the light and o
 rainbow is used through the light tags that exist; no format changes. Self-review: `LightBow` and its rules stay in
 the bottom part `effects` like the other renderers, the look layer stays the one place that mounts it, and it reads
 the rig's key through the same small value as the particles.
+
+Approved by the owner 2026-12-26 with the batch ("alright as recommended"); revision 2 stands. Decision 6's
+question is settled as recommended (decided after this plan's result); Decision 11 is the default with the owner's
+question open.

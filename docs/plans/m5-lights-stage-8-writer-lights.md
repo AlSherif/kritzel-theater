@@ -8,7 +8,8 @@ contract_version: 3
 plan_id: writer-lights
 milestone: M5
 batch: "Lights & stage"
-revision: 2
+revision: 3
+approval: "approved by the owner 2026-12-26 with the batch ('alright as recommended')"
 mode: detailed
 baseline: 3c1156a5
 ---
@@ -29,6 +30,10 @@ Ticket: none. `TASKS.md`, M5, batch "Lights & stage", line 8. Inputs:
 
 Mode **detailed**: the writer's request (a measured prompt), paid requests and the batch's close-out.
 
+**Approval:** approved by the owner 2026-12-26 with the batch "Lights & stage" ("alright as recommended"), and with
+it the live check's budget: up to 0.30 USD on the eval key (Decision 1). "torch" means `light:torch`, with
+Decision 6's rule.
+
 **When and where:** after plan 7 is merged; worktree `../kritzel-theater-next`, branch `feat/writer-lights` from
 `origin/main`. The last plan of the batch: it ends with the close-out on `docs/close-lights-stage`.
 
@@ -45,7 +50,7 @@ Mode **detailed**: the writer's request (a measured prompt), paid requests and t
   - the request stays within `maxStoryInputCharacters` (12,000) and the caps `lookChoicesCap` and `effectMenuCap`
     (the menu was 1,215 of 1,250 characters after plan shadows; the caps may rise only as Decision 3 says);
   - a measured answer to: which times the models choose, whether they name a light's source and side, how often
-    `lightOn`, `side` and `patch` appear, when `pitchBlack` appears, how often a rainbow is asked for and whether
+    `lightOn`, `side` and `patch` appear, when `pitchBlack` appears and whether a light is named with it, how often a rainbow is asked for and whether
     rain or sun goes with it, which words they invent, and whether size steps
     still push figures past the stage after balancing;
   - aliases, hints and defaults adjusted from the first round and measured again;
@@ -73,7 +78,8 @@ Mode **detailed**: the writer's request (a measured prompt), paid requests and t
 - **Definitions** (`assets/theater/looks/times.json`, `effects.json`): `offered: true` for the new entries; writer
   hints of one line each, for example `goldenHour`: "Late afternoon: long warm light from the right, long shadows;
   for a happy ending or a walk home", `blueHour`: "Just after sunset: everything blue and quiet, the first lamps",
-  `pitchBlack`: "Total darkness: only outlines; only when the story needs it (a power cut, a cave without a lamp)";
+  `pitchBlack`: "Total darkness: faint glowing shapes, a lamp lights only what is near; only when the story needs
+  it (a power cut, a deep cave)" (revision 3: plan 4's new look, where lights work);
   aliases from the lights round and from round 1's invented words.
 - **The request** (`stories/writing/domain/look_choices_text.dart`, `effect_menu_text.dart`, `story_request.dart`,
   `stories/writing/data/llm/story_llm_instructions.dart`): the two sentences above join the effect rules; the look
@@ -108,12 +114,12 @@ flowchart LR
 ## Decisions
 | Decision | Choice | Why / alternative rejected | Source |
 | --- | --- | --- | --- |
-| 1. Budget | Up to **0.30 USD** on the owner's eval key (`KRITZEL_EVAL_OPENROUTER_KEY="$(cat ~/.config/kritzel-eval/openrouter.key)"`, never printed), usage noted before and after; two rounds of 16 stories on up to three models (free models cost nothing). The audiences' check took 0.15 USD for 9 stories on one model; effects round 2 stayed under its budget with rounds of 16 | The owner: live check "essential, may use more credits if sensible". **Owner question (blocking for T3 only):** agree to 0.30 USD, or name another sum | owner 2026-12-23 |
+| 1. Budget | Up to **0.30 USD** on the owner's eval key (`KRITZEL_EVAL_OPENROUTER_KEY="$(cat ~/.config/kritzel-eval/openrouter.key)"`, never printed), usage noted before and after; two rounds of 16 stories on up to three models (free models cost nothing). The audiences' check took 0.15 USD for 9 stories on one model; effects round 2 stayed under its budget with rounds of 16 | The owner: live check "essential, may use more credits if sensible". **Approved by the owner 2026-12-26: up to 0.30 USD** ("alright as recommended") | owner 2026-12-23 and 2026-12-26 |
 | 2. Two rounds, then report | Assess, adjust aliases, hints and defaults, assess again; no third paid round | Effects round 2's pattern; a missed threshold is a finding for the owner | plan effects-round-2 |
 | 3. The request's size | Stay within the caps by shortening hints; `effectMenuCap` and `lookChoicesCap` may each rise by at most 150 characters if the input stays under 12,000; the gateway's 22,000 doesn't change | A longer request costs every story; the caps exist for the candidates' room | plan shadows, ADR-0030 |
-| 4. `pitchBlack` in the menu | Offered with the "only when" hint; removed from the menu again (still resolvable by alias) if round 2 still shows it unasked | The owner: "only if the story asks for something like that" | owner 2026-12-25 |
+| 4. `pitchBlack` in the menu | Offered with the "only when" hint, which says that lamps still light what is near (plan 4, revision 3); removed from the menu again (still resolvable by alias) if round 2 still shows it unasked | The owner: "only if the story asks for something like that" | owner 2026-12-25 |
 | 5. A scene field for the key's side | Counted, not built: how often a model states a side for a whole scene that the stage can't take (in its wishes or as an unread word). At three or more of 16 stories on the default model: a proposal for format v7 (an additive `lightFrom` on the scene's look, schema, fixtures, a v6 → v7 migration that only raises the version) goes to the owner; nothing is bumped in this plan | A format bump is the owner's decision in this batch (plan 2, Decision 6); "orient the format … on what the story generators put out" | owner 2026-12-23, hard rule |
-| 6. The word "torch" | Kept as plan 4 set it (a hand torch) unless round 1 shows the models mean a burning torch in more than a third of its uses; then `light:fire` gets it back and the hand torch keeps "flashlight", "Taschenlampe" | Measured, not assumed | plan 4, Decision 2 |
+| 6. The word "torch" | Kept as plan 4 set it (a hand torch) unless round 1 shows the models mean a burning torch in more than a third of its uses; then `light:fire` gets it back and the hand torch keeps "flashlight", "Taschenlampe" | Measured, not assumed | plan 4, Decision 2; the owner 2026-12-26: "torch" means `light:torch`, with this rule |
 | 7. The sample stories | Two recipes changed in `tool/sample_stories`, the pack's number raised (or plan 7's pack 3 reused if nothing was released between) | Families see the new light without writing a story | owner (the sample pack shows what the app can do) |
 
 ## Tasks
@@ -156,15 +162,19 @@ tablet (the developer player's bundle, `KRITZEL_STORY_BUNDLE=1`), and the open d
 ## Authority
 Repository edits in `lib/features/stories/writing/**`, `lib/features/theater/looks/**`, `assets/theater/looks/**`,
 `assets/samples/**`, `tool/sample_stories/**`, `test/**`, `integration_test/**`, `docs/**`, `TASKS.md`,
-`FIRST_DRAFT.md`, `CLAUDE.md`. Agreed extension, once the owner has answered Decision 1: paid OpenRouter requests,
+`FIRST_DRAFT.md`, `CLAUDE.md`. Agreed extension (the owner approved Decision 1's budget on 2026-12-26): paid OpenRouter requests,
 text only (the made-up drawings' descriptions, never an image, never a real drawing's material), within 0.30 USD on
 the owner's eval key, `provider.data_collection: "deny"` as every request. No dependency. VCS writes as the batch
 pipeline describes.
 
-**Blocking questions:** one, for T3 only: the budget (Decision 1; recommended 0.30 USD). T1, T2, T4 and T5's docs
-don't wait for it.
+**Blocking questions:** none (the budget is approved: up to 0.30 USD, Decision 1).
 
 ## Review
+Revision 3 (2026-12-26, the batch's approval and the owner on pitch black): approved by the owner with the batch
+("alright as recommended"), the live check's budget of up to 0.30 USD with it; `pitchBlack`'s writer hint follows
+plan 4's new look (glowing shapes, lamps that light what is near); the live check also reads whether a story with
+`pitchBlack` names a light. No new paid step.
+
 Revision 2 (2026-12-26, the owner's follow-up): the default is `day` = a clear day at noon (plan 2), so the
 threshold counts `noon`/`day`; the rainbow's writer hint, its count in the live check and the boats sample's shower
 with a rainbow. No new paid step.

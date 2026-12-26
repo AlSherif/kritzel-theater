@@ -9,6 +9,7 @@ plan_id: light-rig
 milestone: M5
 batch: "Lights & stage"
 revision: 2
+approval: "approved by the owner 2026-12-26 with the batch ('alright as recommended')"
 mode: detailed
 baseline: 3c1156a5
 ---
@@ -30,6 +31,10 @@ Ticket: none. `TASKS.md`, M5, batch "Lights & stage", line 2. Inputs:
 - [ADR-0036](../architecture/adr/0036-the-stages-light-is-one-rig.md) (proposed with this batch).
 
 Mode **detailed**: a definition format version, the stage's shader and every scene's look.
+
+**Approval:** approved by the owner 2026-12-26 with the batch "Lights & stage" ("alright as recommended").
+Decision 13 (stories from a family's own lines keep the stored weather `neutral`) got no explicit answer: it is
+built as recommended and stays a default with the owner's question open.
 
 **When and where:** after plan 1 is merged; worktree `../kritzel-theater-next`, branch `feat/light-rig` from
 `origin/main`. Paths assume plan 1's part `lighting`; if the owner chose otherwise for G2, the same files are in
@@ -262,7 +267,7 @@ flowchart LR
 | 10. Existing glows and pools in this plan | The grade's three pools become practicals (same places, colours as today); `LightGlow` and `ColourWash` stay until plan 4 | Keeps this plan to the rig; plan 4 converts the sources | scope |
 | 11. The default scene (revision 2) | A clear day at noon: `day` and an unknown time play `noon`; a scene built without a look is `clear` | The owner: "default should probably be a clear day (noon)". Rejected: `day` as `afternoon` (revision 1: most scenes lit from the right with long shadows, the opposite of "no special time"); a new stored default (format v7 for nothing) | owner 2026-12-26 |
 | 12. One sun (revision 2) | The key is the only sun; the stage adds none; a `light:sun` effect turns the key; the probe counts sun bodies and a test walks the packs | The owner saw two suns on the tablet; a rule that is not tested comes back | owner 2026-12-26 |
-| 13. A stored `neutral` weather (revision 2) | Keeps meaning "as drawn": no rig, mild shadows by day. No migration to `clear` | The writer's hint for `neutral` says exactly that, and the file can't tell a chosen `neutral` from a defaulted one. **Owner question (not blocking):** stories made from a family's own lines before this plan stored `neutral` by default and stay unlit until their look is changed in the editor; say so if they should be migrated to `clear` instead (a v6 → v7 migration, your decision) | repo; ADR-0028 |
+| 13. A stored `neutral` weather (revision 2) | Keeps meaning "as drawn": no rig, mild shadows by day. No migration to `clear` | The writer's hint for `neutral` says exactly that, and the file can't tell a chosen `neutral` from a defaulted one. **Default, owner question open (not blocking; no explicit answer with the approval of 2026-12-26):** stories made from a family's own lines before this plan stored `neutral` by default and stay unlit until their look is changed in the editor; say so if they should be migrated to `clear` instead (a v6 → v7 migration, your decision) | repo; ADR-0028 |
 
 ## Tasks
 ### T1 — The rig and the Kelvin table
@@ -347,3 +352,7 @@ look, piece by piece"; the default changed from `day` = `afternoon` to a clear d
 after the quick wins stated. Self-review: the default touches one line of `stories/script`'s domain (a constructor
 default, no interface, format or dependency change), the rig, its one writer and the looks version are as the
 architecture check of revision 1 found them.
+
+Approved by the owner 2026-12-26 with the batch ("alright as recommended"); revision 2 stands. Decision 13 is the
+default with the owner's question open. Plan 4 (revision 3) adds the `dark` block to `darkRoom` and `pitchBlack`,
+`LightRig.practicalFalloff` and the uniform `uDark`; this plan's rig and `darkRoom`'s numbers stay as they are.

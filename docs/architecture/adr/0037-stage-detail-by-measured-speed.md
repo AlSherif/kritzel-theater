@@ -1,15 +1,16 @@
 ---
 type: Decision
 title: "ADR-0037: The stage adapts its detail to the measured device speed"
-description: "Proposed - the stage measures its own raster times against the display's frame length and plays at one of three detail levels (full, lean, minimal): shadow bakes and ovals, the figures' lit edge, particle counts, glints, splashes and blurred glows follow the level. The level is a device preference, never part of a story, and the story's meaning (what is lit, what the weather is) is the same at every level."
-tags: [adr, theater, performance, shadows, effects, devices, proposed]
+description: "Accepted - the stage measures its own raster times against the display's frame length and plays at one of three detail levels (full, lean, minimal): shadow bakes and ovals, the figures' lit edge, particle counts, glints, splashes and blurred glows follow the level. The level is a device preference, never part of a story, and the story's meaning (what is lit, what the weather is) is the same at every level."
+tags: [adr, theater, performance, shadows, effects, devices, accepted]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-12-25T23:30:00Z }
 ---
 
 # ADR-0037: The stage adapts its detail to the measured device speed
-Status: **proposed** 2026-12-25 with the batch "Lights & stage" (plan
+Status: **accepted** 2026-12-26 with the owner's approval of the batch "Lights & stage" ("alright as recommended";
+proposed 2026-12-25; plan
 [lit-figures-and-shadows](../../plans/m5-lights-stage-3-lit-figures-and-shadows.md), used by
-[weather-renderers](../../plans/m5-lights-stage-5-weather-renderers.md)); accepted when the owner approves the batch.
+[weather-renderers](../../plans/m5-lights-stage-5-weather-renderers.md)).
 Checked with `isaqb-software-architect` in planning mode. Beside [ADR-0022](0022-story-script-format-v2.md) (the
 particle caps 300 and 150) and [ADR-0036](0036-the-stages-light-is-one-rig.md).
 

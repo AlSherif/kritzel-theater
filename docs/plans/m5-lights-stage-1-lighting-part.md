@@ -9,6 +9,7 @@ plan_id: lighting-part
 milestone: M5
 batch: "Lights & stage"
 revision: 1
+approval: "approved by the owner 2026-12-26 with the batch ('alright as recommended')"
 mode: detailed
 baseline: 3c1156a5
 ---
@@ -23,6 +24,9 @@ Ticket: none. `TASKS.md`, M5, batch "Lights & stage", line 1. Inputs:
 - the batch: plans 2 to 4 rewrite exactly this code (the rig, the figures' light, the shadows, the sources).
 
 Mode **detailed**: a new enforced part and two ports inside a module.
+
+**Approval:** approved by the owner 2026-12-26 with the batch "Lights & stage" ("alright as recommended"), and with it the decision on review finding G2: option (a), the part `lighting` with the ports `LitSprite` and
+`LitBackdrop` (Decision 1).
 
 **When and where:** after the single plan lights-quick-wins is merged; worktree `../kritzel-theater-next`, branch
 `feat/lighting-part` from `origin/main`. The quick wins removed the time's cone, `CornerSky` and the hatch; line
@@ -107,7 +111,7 @@ flowchart LR
 ## Decisions
 | Decision | Choice | Why / alternative rejected | Source |
 | --- | --- | --- | --- |
-| 1. How `stage` is cut (G2) | **(a)** a part `lighting` with the ports | The lights are where `stage` grows (plans 2 to 5 here, plan B later); the port stops the lights from knowing the components' insides. (b) a part for the stage's screens (`theater_screen.dart`, `scene_start_view.dart`, `stage_preview.dart`, the two settings files, about 1,440 lines; size S, no port): the growth stays in `stage`, which passes the mark again in this batch. (c) a new mark of about 11,000 lines: no work, and plans 2 to 5 add to a part already past its mark | **owner decision, open**; the review and this plan recommend (a) |
+| 1. How `stage` is cut (G2) | **(a)** a part `lighting` with the ports | The lights are where `stage` grows (plans 2 to 5 here, plan B later); the port stops the lights from knowing the components' insides. (b) a part for the stage's screens (`theater_screen.dart`, `scene_start_view.dart`, `stage_preview.dart`, the two settings files, about 1,440 lines; size S, no port): the growth stays in `stage`, which passes the mark again in this batch. (c) a new mark of about 11,000 lines: no work, and plans 2 to 5 add to a part already past its mark | **decided by the owner 2026-12-26: (a)** ("alright as recommended"); the review and this plan recommended it |
 | 2. Where the light source values live | `lighting/domain` | They describe lights; `TheaterImages` only delivers them. `performance` gains the edge to `lighting` (it builds them from the stage sets) | isaqb |
 | 3. The look layer moves too | yes | It composes the scene's look into the grade and the lights; plan 2 turns it into the rig's one writer | review G2 names it as the wider cut |
 | 4. Before the rig, not after | first plan of the batch | Plans 2 to 4 rewrite these files; moving them afterwards would move them twice in review. The review placed the split after "Themes & design"; the owner moved the lights batch before it | owner (lights first) |
@@ -153,11 +157,12 @@ Repository edits in `lib/features/theater/**`, `lib/app/demo/demo_images.dart` (
 (imports), `test/features/theater/**`, `integration_test/**` (imports), `architecture-rules.json`, `docs/**`,
 `TASKS.md`, `CLAUDE.md`. No dependency, no format, no remote service. VCS writes as the batch pipeline describes.
 
-**Blocking questions:** one, for the owner before the batch starts: **G2, option (a), (b) or (c)** (Decision 1;
-recommended (a)). With (b) this plan is rewritten as the smaller screens part (revision 2) and plans 2 to 5 keep the
-paths `stage/presentation/…`; with (c) this plan shrinks to the docs change of the new mark.
+**Blocking questions:** none. G2 is decided: option (a) (the owner, 2026-12-26; Decision 1).
 
 ## Review
 Revision 1: self-review and an `isaqb-software-architect` check in planning mode (2026-12-25: the parts stay a chain
 without a cycle; the light source values belong to `lighting`, the sprite geometry to the bottom part; the ports list
 only what is read today). Submitted for the owner's approval with the batch.
+
+Approved by the owner 2026-12-26 with the batch ("alright as recommended"): G2 is option (a), the part `lighting`
+with the `LitSprite` port. Revision 1 stands; plan 4 (revision 3) adds one field to the port, `contourGlow`.

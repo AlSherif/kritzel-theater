@@ -1,8 +1,8 @@
 ---
 type: Evaluation
 title: "Weather without crayon: rain, snow, sparks, clouds, forked lightning and a rainbow of light"
-description: "Research for the batch 'Lights & stage' (2026-12-25, 0 USD): how rain, snow, sparks and lightning look in nature and how games and film draw them, what the stage takes from that, a renderer recipe per effect with its particle counts at three detail levels, and a live mock-up on a private artefact page. The owner asked for rendered, glittering rain and snow, sparks without crayon, no clouds unless drawn, and forked lightning for strong storms. Added 2026-12-26: a rainbow made of light (how real bows look, how games draw them, the stage's recipe)."
-tags: [evaluation, theater, effects, weather, rain, snow, sparks, lightning, rainbow, clouds, research, m5]
+description: "Research for the batch 'Lights & stage' (2026-12-25, 0 USD): how rain, snow, sparks and lightning look in nature and how games and film draw them, what the stage takes from that, a renderer recipe per effect with its particle counts at three detail levels, and a live mock-up on a private artefact page. The owner asked for rendered, glittering rain and snow, sparks without crayon, no clouds unless drawn, and forked lightning for strong storms. Added 2026-12-26: a rainbow made of light (how real bows look, how games draw them, the stage's recipe), and pitch black (how film, theatre and games show darkness with readable figures; the contour glow and the lamp's short reach with their numbers)."
+tags: [evaluation, theater, effects, weather, rain, snow, sparks, lightning, rainbow, clouds, darkness, research, m5]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-12-26T12:00:00Z }
 ---
 
@@ -22,7 +22,8 @@ in that case it is used and emanates": the section "The rainbow" below, its reci
   sample drawing (the sample pack's boats): the time slider moves the sun and the shadows; rain, downpour, snow and
   a thunderstorm; sparks on click; forked lightning; a drawn cloud that darkens and drifts; stars as point lights;
   pitch black; the three detail levels; since 2026-12-26 a rainbow (a button, and by itself when rain turns to clear
-  in the morning or from the afternoon on). Its source is kept locally in `../kritzel-theater-work/lights-stage/page/`.
+  in the morning or from the afternoon on) and the new pitch black ("Pitch black" with the lighthouse lamp lit: the
+  figures' soft contour glow and a lamp with a short reach; see "Pitch black" below). Its source is kept locally in `../kritzel-theater-work/lights-stage/page/`.
 - **What it is not:** the app's pixels. The canvas shows the model, the motion and the look to aim for; the app's
   renderers are Flame components drawing sprites from an atlas.
 
@@ -99,6 +100,54 @@ WCAG 2.3.1's threshold of three flashes in any one second: a bolt has at most th
 and bolts are at least 2.5 s apart; with reduced motion one soft flash without a bolt's flicker; young children get
 sheet lightning (the gentle variant) as today. The epilepsy setting (`TASKS.md`) will cap this further.
 
+## Pitch black: darkness with readable figures (2026-12-26)
+The owner (FIRST_DRAFT.md, "Lights & stage: pitch black and the approval (2026-12-26)"): "The outlines for pitch
+black dont look good. what we want is a very dark scene with the figures having a light faint glow or emanation
+around the contours, but light should still work, if there is a light source it will still light the area, it will
+just struggle vs the missing ambient light and maybe not reach as far. this should be similar to dark room." Web
+sources, 0 USD; the look is built by plan [light-sources-and-shapes](../plans/m5-lights-stage-4-light-sources-and-shapes.md),
+"Darkness with a source".
+
+**How films, theatre and games show darkness:**
+- **Never black.** A night scene lit with no light is a black screen; the craft is to keep it reading as night while
+  the audience sees what the story needs. Night light is hard, has a source, and falls off with distance: what is
+  near the lamp is bright, the rest is dark (Videomaker).
+- **A light on the edge.** A rim light stands behind the subject and "exposes the outline or rim of the subject with
+  light"; against a dark background it is what separates a figure from it (StudioBinder, with *The Hateful Eight*'s
+  dark cabin; rim lights are "a favorite for lighters of the night", Videomaker). In day for night the sun itself is
+  used as the rim light, the picture is underexposed and tinted blue (Wikipedia, "Day for night").
+- **Theatre.** A stage rarely goes fully dark with actors on it: a "blue-out" is "a fade to blue backlight only",
+  called "better than a full blackout", and a back light is there "to sculpt and separate" actors from the background
+  (Theatrecrafts glossary).
+- **Why the leftover light is cool.** In dim light the eye's rods take over; they are most sensitive to blue-green
+  and see almost no colour (the Purkinje effect, Wikipedia). Film made blue its sign for night; newer films grade
+  moonlight to a silvery grey or grey-green (Neil Oseman, "The colour of moonlight").
+- **Silhouette games.** Limbo and its relatives show black figures that stay readable only by their shape, against a
+  ground that is a little lighter (Giant Bomb, "Silhouetted 2D"). INSIDE builds its dark scenes from hand-placed
+  decals for rim light, bounce and shadows, and uses no real point-light shadows because they "would have been much
+  too expensive" (Playdead, "The lighting of INSIDE"): the look is placed, cheap light, not simulation.
+- **Lights that fight the dark.** A point light's brightness falls with the square of the distance; real-time
+  renderers bound it with a radius so that it is exactly zero there. One such function, with s the distance over
+  the radius and F the steepness, is A × (1 − s²)² ÷ (1 + F × s²): bright at the lamp, steep, zero at the radius
+  (lisyarus; Yuksel's nonsingular point light for the same problem near the lamp).
+
+**What the stage takes from it:**
+
+| From the references | On the stage | Number |
+| --- | --- | --- |
+| Never black; the leftover light is cool | the ambient pair of `pitchBlack` | `#06070B` (sky), `#0A0B11` (ground): luminance about 0.03, a fifth of the dark room's |
+| A rim light separates the figure from the dark | a soft glow along each figure's contour: its mask blurred and baked once, thinned inside the figure, drawn with a plus blend above the grade | colour `#AFC0E6`; 0.25 at the contour, 0.4 for the speaker; sigma 1.2 % of the stage height, visible about 3 % |
+| Silhouettes read by their shape | the figure itself stays dark inside the glow | the glow inside the figure at a fifth |
+| Light has a source and falls off | point practicals keep working with a shorter reach and a steeper fade | reach × 0.7; (1 − s²)² ÷ (1 + 4 s²): 0.70 at a quarter of the reach, 0.28 at half, 0.06 at three quarters, 0 at the reach |
+| What is near the lamp is bright | a figure inside the reach is lit by the pass like the picture; its glow fades | the glow is gone from a light level of 0.4 on |
+| A beam is not a bulb | a torch's ellipse and a spot keep their size and hard edge | unchanged |
+| Placed, cheap light | no blur, layer or shader per frame: one small baked image per figure | one image draw per figure; one division per practical in the pass |
+
+`darkRoom` uses the same mechanism with its neutral values (reach 1, falloff 0, no contour glow), so its look does
+not change. In the mock-up: "Pitch black" with "Lighthouse lamp" on shows the lamp's core and short reach and the
+other figures' glows; with the lamp off only the glows are left; lightning and sparks light the stage for their
+moment.
+
 ## Recipes
 
 | Effect | Sprites (one weather atlas, built once) | Blend | Layers | Count at full, lean, minimal |
@@ -119,9 +168,10 @@ and no shader of its own, and its ramp exists before the show, so its first use 
 
 ## Recommendation
 Build the recipes as plan weather-renderers describes, measure them on the low-end tablet at each detail level, and
-let the owner compare the app with the mock-up on a phone and a tablet. Open for the owner: whether the remaining
-paper and crayon kinds (hearts, confetti, leaves, fireflies) keep their crayon variant, and whether the rainbow may
-appear by itself after rain or only when a story asks (the plan's questions).
+let the owner compare the app with the mock-up on a phone and a tablet. Decided by the owner on 2026-12-26: whether the
+remaining paper and crayon kinds (hearts, confetti, leaves, fireflies) keep their crayon variant is decided after
+that look. Still open as a default: the rainbow appears by itself after rain unless the owner wants it only when a
+story asks.
 
 ## Sources
 - Natalya Tatarchuk, "Artist-directable real-time rain rendering in city environments", SIGGRAPH 2006:
@@ -158,4 +208,19 @@ appear by itself after rain or only when a story asks (the plan's questions).
   https://graphics.unizar.es/papers/sadeghi11physically.pdf
 - Nexus Mods, a Skyrim rainbow mod (bows after rain turns to clear under a low sun): https://www.nexusmods.com/skyrim/mods/64941
 - Maxon, Cinema 4D physical sky, "Rainbow": https://help.maxon.net/c4d/r21/us/html/OSKYSHADER-ID_SKY_GROUP_RAINBOW.html
+- StudioBinder, "What is a rim light" (the light behind a subject that shows its edge; *The Hateful Eight*):
+  https://www.studiobinder.com/blog/what-is-a-rim-light-photography-definition/
+- Videomaker, "Light the night: how to light a realistic night scene" (never all black, hard light with a source,
+  falloff, rim lights, blue as the convention): https://www.videomaker.com/light-the-night-how-to-light-a-realistic-night-scene
+- Wikipedia, "Day for night" (underexposure, the blue tint, the sun as a rim light): https://en.wikipedia.org/wiki/Day_for_night
+- Neil Oseman, "The colour of moonlight" (blue as film's convention, silvery grey and grey-green in newer films):
+  https://neiloseman.com/?p=11788
+- Wikipedia, "Purkinje effect" (the eye's shift toward blue-green in dim light): https://en.wikipedia.org/wiki/Purkinje_effect
+- Giant Bomb, "Silhouetted 2D" (Limbo and its relatives): https://www.giantbomb.com/silhouetted-2d/3015-5569/
+- Playdead, "The lighting of INSIDE" (hand-placed rim, bounce and shadow decals; no point-light shadows):
+  https://blog.playdead.com/articles/the_lighting_of_inside/lighting_of_inside.html
+- Theatrecrafts, glossary of technical theatre terms ("blackout", "blue-out", "backlight"):
+  https://www.theatrecrafts.com/pages/home/topics/lighting/glossary-beginners/
+- lisyarus, "A better point light attenuation function": https://lisyarus.github.io/blog/posts/point-light-attenuation.html
+- Cem Yuksel, "Point light attenuation without singularity" (SIGGRAPH 2020 talk): https://cemyuksel.com/research/pointlightattenuation/
 - W3C, WCAG 2.2, success criterion 2.3.1 "Three flashes or below threshold": https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html

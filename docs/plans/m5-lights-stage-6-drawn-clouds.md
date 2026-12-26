@@ -9,6 +9,7 @@ plan_id: drawn-clouds
 milestone: M5
 batch: "Lights & stage"
 revision: 2
+approval: "approved by the owner 2026-12-26 with the batch ('alright as recommended')"
 mode: detailed
 baseline: 3c1156a5
 ---
@@ -27,6 +28,8 @@ Ticket: none. `TASKS.md`, M5, batch "Lights & stage", line 6. Inputs:
   glow-tags and lights-and-toolkit).
 
 Mode **detailed**: additions to three modules' public interfaces (compatible) and a possible paid measurement.
+
+**Approval:** approved by the owner 2026-12-26 with the batch "Lights & stage" ("alright as recommended").
 
 **When and where:** after plan 5 is merged; worktree `../kritzel-theater-next`, branch `feat/drawn-clouds` from
 `origin/main`.
@@ -157,3 +160,5 @@ Submitted for the owner's approval with the batch.
 Revision 2 (2026-12-26, the owner's follow-up on a rainbow: "no figures/sprites unless prop or figure by the
 families, in that case it is used and emanates"): one sentence corrected. The drawn rainbow is found through the
 light tags that exist, so it is not a later `SkyTags` kind; nothing else in this plan changes.
+
+Approved by the owner 2026-12-26 with the batch ("alright as recommended"); revision 2 stands.
