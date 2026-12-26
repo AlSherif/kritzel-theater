@@ -111,9 +111,16 @@ or a per-install Kritzel AI key.
   motion-and-sound → look-setting → library-filter-sort → item-pages-and-links → one-tap-from-anywhere →
   made-together → design-home-library → design-scan → design-stories-editor → design-settings-theater →
   audience-icons-logos → design-speed-check (with the batch close-out); the design system in
-  `docs/design-system.md`; 0 USD), then plan B "Effect pieces and props"; the basic figure animation and the
-  story-quality round come later, in an order still to be settled, as do the extensibility spike, the offline batch,
-  `.story` export and import and the M5 audio spike; then the beta preparation (owner, 2026-12-21: beta in Germany; target
+  `docs/design-system.md`; 0 USD), then plan B "Effect pieces and props"; the basic figure animation comes later, in an order still to be settled, as
+  do the extensibility spike, the offline batch,
+  `.story` export and import and the M5 audio spike. The M5 batch "Story quality" (**approved by the owner
+  2026-12-26**: "yes. with those changes i approve the batch as recommended", with stage use measured from round 0;
+  `docs/plans/m5-story-quality-*`, 11 plans: quality-harness → round-0-baseline → craft-cards → round-1-variants →
+  writer-slot → writer-pipeline → new-cards → fact-cards → playbill → story-keeps-its-making → final-round; ADR-0038
+  "A story is written as a play first, then staged" accepted; budget 20 USD; story format v8 in plan 10, after v7)
+  runs on Fable, in its own worktree: plans 1–4 and plan 8's fact list alongside "Lights & stage", plan 6 after
+  "Lights & stage" plan 8, plan 10 after v7 of "Themes & design", plan 11 last before the beta (after plan B and
+  the basic figure animation). Then the beta preparation (owner, 2026-12-21: beta in Germany; target
   countries the UK, Germany, Austria, Switzerland and Ireland). The image check spike
   (`docs/plans/m5-single-image-check-spike.md`, 0 USD, its own worktree) runs alongside, off the batch's path; the image
   check itself runs only on export or upload and is planned after the spike, by the owner's decision. The UI design

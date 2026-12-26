@@ -2274,6 +2274,96 @@ owner's requirements of the day and the answers to the round's ten questions:
 - **Order (2026-12-26):** the batch "Lights & stage" runs first, then "Themes & design", then plan B "Effect pieces
   and props"; the basic figure animation and the story-quality round come later, in an order still to be settled.
 
+### Story quality (owner, 2026-12-26): **PLANNED as the batch "Story quality", approved by the owner 2026-12-26**
+The owner's brief (2026-12-26, as recorded by the research session of that day): the test stories on Android were
+"very boring"; only ballad, rhyme and unbearably boring were "semi okay". "Good stories first, kids stories second."
+A new tone "sarcastic". Everything in the story creation structure may change. A large test run against known,
+successful stories, with the best and the worst shown at the end. And: "fable to be used for all story generation
+work, as this is the core of our app" (CLAUDE.md, "Story generation work").
+
+**The diagnosis in short** (the research report is local; its numbers are from the 39 committed stories): one
+request writes plot, dialogue and stage directions at once, and one sentence of its 9,800 characters is about
+writing; without a tone the writer re-enacts the prompt; softeners are stacked three deep ("gentle", "nobody is
+mocked or hurt", "never frightening"); the narrator tells and the characters announce; about 110 words spread over
+up to six speakers; tones and ideas are plot templates with their twist written in; the cheapest model at low effort;
+and our evaluations measured validity, not fun, and graded themselves. 23 of 39 stories end on a cheer.
+
+**The proposal:** a story is designed before it is staged: the app deals craft cards (a craft core, the tone as a
+voice, the genre as a form, the idea as an open premise, one random "spice", an exemplar, up to two fact cards, a
+language card), a playwright plans the story and writes it as a play in plain text, an editor pass revises it, and a
+stager turns the finished play into the script without changing a spoken word (ADR-0038, proposed). Safety limits
+what is shown, never what is at stake. An evaluation in three rounds measures it against public-domain classics and
+today's writer with a blind panel of models and the owner's own picks.
+
+**The owner's answers to the proposal's questions (2026-12-26), verbatim:**
+1. Rebuild the writer as a pipeline (plan → play → edit → stage) if round 1 confirms it: "ok".
+2. May a story take 20–30 s to write, with the title and first line shown meanwhile: "sure maybe write it slowy in
+   the theme heading style, add some more text, like input or something else that fits, if it takes longer."
+3. Reword the child preamble (limits on what is shown, not on what is at stake; the hard limits stay), with the
+   safety verdict of the old and new wording side by side before it ships: "okay".
+4. A "full" story of 2–3 minutes next to the short one, as a test first: "as recommended but i tend to yes."
+5. A better, dearer model for the creative steps: "what is round 1? if the better model is obviously better then we
+   will use that as default, but keep the previous ones as cheaper fallback option." (Round 1 is the second of the
+   three test rounds: the variants and models compared on 24 cells.) What this means for Kritzel AI's monthly
+   allowance is the owner's question after round 1, with numbers (plan round-1-variants); subscription terms are
+   not decided by the batch.
+6. Ideas no longer name their twist or moral, tones become voices, genres forms, labels unchanged: first "i don't
+   understand the question", then, after the explanation: "of course". **Decided.**
+7. Public-domain texts verbatim in prompts and the repository, modern works only as our own beat summaries: first
+   "What are the summaries used for? is it legal to use snippet of copyrighted material, they are just used as
+   examples. can i use lines from books i own?", then, after the explanation: "okay great, would love to have some
+   douglas addams or terry pratchett examples but alright. Sherlock holmes can go well for detective stories - we
+   should have that genre btw." **Decided:**
+   - owning a book gives no right to copy its text into a prompt or a public repository, so protected works are
+     never quoted;
+   - Douglas Adams (died 2001) and Terry Pratchett (died 2015) are protected: they enter as our own short analyses
+     of their humour devices (deadpan absurdity, asides in the manner of a footnote, the narrator's ironic
+     commentary, escalating logic) on the "funny" and "sarcastic" voice cards and the "slapstick" form card, and in
+     the reference summaries;
+   - Conan Doyle died in 1930 and every Holmes story was published before 1931: Sherlock Holmes is public domain in
+     the EU, the UK and the US; short verbatim passages are exemplars for the genre `detective` ("Little
+     detectives"), which the app already has.
+8. Fact cards, a curated list of checked facts instead of facts from the model: first "What are those facts and
+   what are they for?", then, after the explanation: "okay - make it 180 though." **Decided: 180 facts**, German and
+   English, each with two sources.
+9. "Sarcastic" ("Sarkastisch") for all three audiences: "sure".
+10. Reading 12 blind pairs per round: "alright".
+11. Budget, a cap of 20 USD for the rounds: "toped up to 30 already, so yes". The eval key holds about 30 USD; the
+    batch's cap is 20.00 (3.15 + 7.65 + 0.50 + 8.70); of the rest, 7 USD are held for a dearer final run and spent
+    only on the owner's word, and 3 USD are left for the other batches' checks.
+12. Three real sample pictures as text input, everything about them local, only numbers committed: "okay".
+
+**The owner's wider feedback (2026-12-26):** the big run must also screen how stories use lighting, weather,
+effects, time of day and props, so the final round runs after all relevant stage work: "Lights & stage", plan B
+"Effect pieces and props" and the basic figure animation.
+
+**Approval (owner, 2026-12-26):** asked whether the story rounds also evaluate the use of the stage ("okay, we are
+spending quite some money on stories here, are you evaluating their use of effects, weather, props, etc. too? or
+would you propose to do that separately?"), the owner approved the batch with the proposed change: "yes. with those
+changes i approve the batch as recommended". It covers the 11 plans, ADR-0038 (accepted), the new part `playwright`,
+the slot `AiModelSlot.writer`, storage format v8 in plan 10, the 20 USD cap and the reserve as recommended. **The
+change:** stage use is measured from round 0 on, not only in the final round:
+- a free, code-only staging screen in the harness (plan 1) reads every finished script: scenes with weather or a
+  time of day, light changes that follow the plot, the effects used and how often each repeats (one effect in every
+  scene is a smell), props and pieces where the vocabulary has them, the share of lines with a stage action near
+  them; it runs on today's writer in round 0 and on every variant in round 1;
+- a variant may not stage clearly worse than the baseline: no drop of more than about 10 % in the staging signals
+  without a note (plan round-1-variants);
+- one judge question per round: "Does the stage support the story, or is it decoration?" (1–5, with a one-line
+  reason), about 0.30 USD over rounds 0 and 1, inside the cap;
+- the final round extends the screen with plan B's props and the animation vocabulary.
+
+**The batch** (11 plans, `docs/plans/m5-story-quality-*`): the harness → round 0 → craft cards as data → round 1 →
+the writer's model slot → the pipeline → the new cards with "sarcastic" and the preamble → fact cards → the
+playbill → storage format v8 → the final round with the staging screen, the owner's visual check and the best/worst
+page. Plans 1 to 4 can run alongside "Lights & stage"; the final round runs last, before the beta. The coordinator
+settles where the plans sit in the order.
+
+**Open for the owner:** after round 1, the default writer model and what Kritzel AI uses (about 150 stories a month
+at today's budget per story; about 80 with a mid-price model for plan and play only; about 40 with it for every
+creative step; about 20 with a strong model; estimates), whether full length is kept, and the preamble's safety
+table; a separate key with a 20 USD limit for the batch (optional).
+
 ### Website (requirement, 2026-12-09): **PLANNED, in two stages**
 A minimal website at the bought domain `kritzeltheater.app`, on free hosting, in the app's style.
 - **Hosting (recommendation):** GitHub Pages, built from this repository with GitHub Actions: free for public
