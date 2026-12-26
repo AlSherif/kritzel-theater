@@ -1,0 +1,213 @@
+---
+type: Plan
+title: "M5 · Themes & design · 7/15 · A page for every thing, links both ways, and 'Not a figure' everywhere"
+description: "Seventh plan of the batch, the second functional plan from usability round 5: one page per kind of thing with the same three zones (what it is, what it belongs to, what you can do); the Picture page replaces the 11-action sheet; 'Made from' and 'Made into' as rows that open the other thing's page, across modules through two doors the shell fills (ADR-0033); flows end on the page of what they made, with 'What next'; 'Not a figure' wherever a cut-out shows, for every cut-out, with a question that names its users and without the parent gate, and the plates that hid the figure are painted again (ADR-0034); the AI scan's language-check fix 'Rename the figure' through the same door (review finding G9). No new dependency, no format change, 0 USD."
+tags: [plan, themes, design, library, navigation, drawings, stories, audio, plates, parent-gate, usability, m5]
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-25T18:00:00Z }
+contract_version: 3
+plan_id: item-pages-and-links
+milestone: M5
+batch: "Themes & design"
+revision: 2
+mode: detailed
+baseline: 06016929
+approved: "owner, 2026-12-25 (batch questions 1 to 6 and OFL-1.1: yes); revision 2 of the batch approved by the owner 2026-12-26 ('7. till 8. as recommended'; ADR-0032 to ADR-0035 accepted, story format v7)"
+---
+# M5 · Themes & design · 7/15 · A page for every thing, links both ways, and "Not a figure" everywhere
+
+Ticket: none. `TASKS.md`, M5, batch "Themes & design", line 7. Inputs: usability round 5 (findings R5-04, R5-05,
+R5-08, R5-09, R5-13; proposals P2, P6, P8; FIRST_DRAFT.md, "Usability round 5"), the owner's answers 1 and 3 of
+2026-12-25, [ADR-0033](../architecture/adr/0033-item-pages-link-through-the-shell.md),
+[ADR-0034](../architecture/adr/0034-a-figure-put-back-plates-follow.md), the
+[UI/UX exploration](../evaluations/ui-exploration-story-spike.md) (U24, U28), the [design system](../design-system.md)
+(section 9: `ItemPage`, `RelationRow`), plans 1 to 6 as delivered, and finding G9 of the
+[architecture review of "Easy AI access & content safety"](../evaluations/architecture-review-easy-ai-access-content-safety.md)
+(`TASKS.md`, the language-check follow-up).
+
+Mode **detailed**: a new interface between the modules and the shell, a changed rule for plates and a changed
+parent gate rule.
+
+**When and where:** after plan 6 is merged; worktree `../kritzel-theater-next`, branch
+`feat/item-pages-and-links`. Layout questions go to a session running on Fable, as in plan 6.
+
+## The owner's answers this plan builds (2026-12-25)
+- The Picture page replaces the action sheet; rarely used actions go under "⋯": "ok".
+- "Not a figure" may put any cut-out back without the parent gate, after a question that says where the figure is
+  used; deleting keeps the gate: "yes". `CLAUDE.md` "Targets" records the rule.
+- The words "Keine Figur" / "Not a figure": "yes".
+- Earlier the same day: an open, logical UI with screens reused and related options linked; a figure removable from
+  a bad scan at any time, even after a stage set exists; every step's output available separately.
+
+## Outcome and scope
+- **Outcome:** from any thing the family reaches what it was made from and what was made from it in one tap, a
+  flow ends on what it made, and a wrong cut-out can be put back from wherever it shows.
+- **Acceptance:**
+  - **every kind has one page** built on `ItemPage`, with three zones in the same order: what it is (picture,
+    name, the facts), what it belongs to ("Made from", "Made into" as `RelationRow`s of the real things with a
+    small picture and the title), what you can do (one primary action, the others in a fixed order, "Delete"
+    last); on a phone in landscape and on tablets the picture is left and the zones are right;
+  - **Picture:** the sheet with its cut-outs outlined, its figures as a row, its stage sets and stories as rows;
+    primary "Make a stage set" (plan 8 puts "Story in one tap" first), then "Cut more"; under "⋯": the AI look,
+    rename, tags, "Try on stage", delete. The 11-action sheet is gone (U24);
+  - **Figure:** today's sheet as a page: "From this picture" opens the picture; each "Used in" entry opens that
+    stage set or story; "Not a figure" above "Delete";
+  - **Stage set:** "Made from" its pictures; its stories; one play button with "Try with other figures" beside it
+    (R5-13); the tag field moved below the links; "Make a story" stays the primary action;
+  - **Story** (the card's page and the story review): "Made from" its stage sets, figures and pictures;
+  - **Sound:** each "Used in" entry opens that story's page;
+  - **a link** opens the other thing's page and back returns; a thing already open below is returned to, never
+    opened twice; the library trip shows the same pages without the doors it hides today;
+  - **flows end on what they made:** the scan ends on "What next" (see the figures, make a stage set, scan more;
+    plan 8 adds "Story in one tap"), "stage set from an image" ends on the stage set's page (U28), a flow started
+    from a page returns to that page, a cancelled flow to where it began; things made in this app run carry a
+    "New" mark in their tab until opened;
+  - **"Not a figure"** on every cut-out's page, on the Picture page (tap a cut-out), in the stage set editor's
+    figure panel and in the story review's cast, with the same words everywhere; it asks once, naming the stage
+    sets and stories that use the figure; no parent gate; it is not offered for a background plate. "Delete" keeps
+    the parent gate. A cut-out not found by the AI is put back as well;
+  - **"Rename the figure" from the AI scan (G9):** when the language check blocks a figure's name in the AI scan's
+    own screens (the scan card, "Find parts", "Ask the AI again"), its dialog offers "Rename the figure", which
+    opens that figure's page in `library_tabs` through `drawings`' own `ItemLinks` door (`openFigure`); the figure
+    sheet stays where it is, no second rename dialog, and the blocked step can be tried again after the rename;
+  - **after it,** the picture shows the figure's area again on its automatic plate and on every plate a stage set
+    of that picture uses; those stage sets' pictures are painted again;
+  - widget tests at phone and tablet sizes, portrait and landscape, German and English, text scale 1.0 and 2.0 for
+    each page; the integration tests below on the Android phone and tablet in CI.
+- **Non-goals:** one tap from a picture or a stage set (plan 8); the page "Made together" and its links (plan 9);
+  a sound's "Used in" opening the editor at the line (needs a place in `ResourceUse`: a `TASKS.md` line); a
+  router or deep links; any change to what the scan or the cut does.
+
+## Repository and architecture
+```mermaid
+flowchart LR
+  subgraph shell["lib/app"]
+    links["item_links.dart (new): open and preview by ResourceRef"]
+  end
+  subgraph drawings
+    pp["library_tabs: picture page (new), figure page (changed)"]
+    fd["library: FigureDeleter (changed): repaints chosen plates"]
+    pb["putFigureBack (new, exported): question + put back"]
+  end
+  subgraph stories
+    sp["stage_sets: stage set page (changed)"]
+    st["library: story page, maker: review's Made from (changed)"]
+  end
+  audio["audio/recordings: sound row links (changed)"]
+  usage["resources: ResourceUsage (unchanged)"]
+  pp -->|"Made into"| usage
+  audio -->|"Used in"| usage
+  pp -->|"open, preview"| links
+  audio -->|"open, preview"| links
+  sp -->|"open, preview"| links
+  links -->|"openPicture, openFigure"| pp
+  links -->|"openStageSet, openStory"| sp
+  sp -->|"Not a figure"| pb
+  st -->|"Not a figure"| pb
+  pb --> fd
+```
+```dart
+// declared in each module with pages (same shape), default: titles without pictures, nothing opens
+typedef OpenItem = Future<void> Function(BuildContext context, ResourceRef item);
+typedef ItemPreview = Widget Function(ResourceRef item, {double size});
+final class ItemLinks { const ItemLinks({required this.open, required this.preview}); … }
+final itemLinksProvider = Provider<ItemLinks>((ref) => const ItemLinks.unwired());
+
+// drawings.dart (new exports)
+Future<void> openPicture(BuildContext context, DrawingId picture);
+/// Asks once, naming the figure's users; true when it was put back.
+Future<bool> putFigureBack(BuildContext context, WidgetRef ref, FigureId figure);
+```
+
+## Decisions
+| Decision | Choice | Why / alternative rejected | Source |
+| --- | --- | --- | --- |
+| 1. Links across modules | `ItemLinks` filled by `lib/app/item_links.dart`; "Made into" from `ResourceUsage` | ADR-0033; no `drawings → stories` | ADR-0033 |
+| 2. One opener per kind | `openPicture`, `openFigure`, `openStageSet`, `openStory`, `openSound`, exported by the owners; the two that exist (plan language-check) are reused | Reuse rule | repo |
+| 3. A thing opened twice | The shell's `open` pops back to it when its page is on the stack | Round 5, 4.1; no loops through links | round 5 |
+| 4. The Picture page replaces the sheet | Yes | Owner, answer 1 | owner |
+| 5. "Not a figure" for every cut-out | One function in `drawings` (`putFigureBack`) used by `drawings`' and `stories`' screens; the three old wordings (`aiResultsToBackground`, `reviewDelete`, `deleteFigureQuestion`'s put-back half) become one | Owner, answer 3; R5-05 | owner |
+| 6. The gate | Put back: a question, no gate. Delete: the gate, as today | Owner, answer 3; `CLAUDE.md` "Targets" | owner |
+| 7. Plates | `FigureDeleter` repaints every plate of the drawing that had painted the figure out, in place | ADR-0034 | ADR-0034 |
+| 8. "New" marks | A set of refs per owner kept for the app run, cleared per item when it is opened | Nothing stored; the owner's answer 7 on plan 6 holds here | round 5 |
+| 10. The AI scan's rename (G9) | `drawings`' `ItemLinks` type and provider live in the `library` part (which `ai_scan` may import), so the door also serves the lower part `ai_scan`: its language-check dialog calls `open(context, figureRef)`, the shell routes it to `openFigure` in `library_tabs` | Review G9; the reuse rule; no new part edge (`parts.drawings` unchanged), no moved sheet | review G9 |
+| 9. The story review's cast | "Not a figure" there puts the figure back and leaves the draft as it is; the review says the role has no picture and offers "Write again" | The draft is the writer's answer and is kept | owner's rule: never drop AI output |
+
+## Tasks
+### T1 — Record today, then the doors
+- Write into the execution notes what a story shows today when a cast figure is gone (theater and review), and
+  where each flow ends today (scan, stage set from an image, find parts, the maker); these are the before states.
+- `ItemLinks` and its provider in `drawings` (in the `library` part, so `ai_scan` reaches it; Decision 10),
+  `stories` and `audio`; `lib/app/item_links.dart`;
+  `lib/app/app_overrides.dart`; a guard in `test/architecture/` that `item_links.dart` imports only module entries.
+- "Rename the figure" in the AI scan's language-check dialog (G9): `drawings/ai_scan/presentation/` (the scan
+  card, "Find parts", "Ask the AI again" where they name a blocked figure) opens the figure through the door; the
+  ARB strings reuse the language check's "Rename the figure"; `TASKS.md`: tick the language-check follow-up.
+- Check: unit tests of the shell's `open` (each kind, a page already on the stack); the guard test; a widget test
+  that a blocked figure name in the AI scan's dialog offers "Rename the figure" and calls the door with that
+  figure's ref; `python3 scripts/check_boundaries.py` with `parts.drawings` unchanged.
+
+### T2 — The Picture and Figure pages
+- `drawings/library_tabs/presentation/picture_page.dart` (new), `images_tab.dart` (opens the page),
+  `figure_sheet.dart` (a page on `ItemPage`), `lib/core/widgets/used_in.dart` (rows that open);
+  `lib/app/library_home_screen.dart` (the tab switches `_showFigures` and `_showStageSets` go; the page links).
+- Check: widget tests of both pages (zones, rows, "⋯", narrow and wide); `figure_parts_test.dart`,
+  `plates_test.dart`.
+
+### T3 — The Stage set, Story and Sound pages
+- `stories/stage_sets/presentation/stage_sets_tab.dart`, `stage_set_users.dart`; `stories/library/presentation/
+  stories_tab.dart`; `stories/maker/presentation/story_review_screen.dart` ("Made from"); `audio/recordings/
+  presentation/sounds_tab.dart`.
+- Check: widget tests per page; `stories_test.dart`, `stage_preview_test.dart`, `voice_test.dart`.
+
+### T4 — "Not a figure" and the plates
+- `drawings/library/domain/figure_deleter.dart`, `background_plates.dart` (a refresh of a chosen plate with a
+  smaller `removed` set), the plate backfill; `putFigureBack` and its question; its callers: the figure page, the
+  Picture page, `drawings/ai_scan/presentation/ai_results_pager.dart`, `drawings/review/presentation/`,
+  `stories/stage_sets/presentation/editor/figure_panel.dart`, `story_review_screen.dart`; the ARB strings (one
+  wording); `CLAUDE.md` "Targets" already states the rule.
+- Check: unit tests of `FigureDeleter` (a chosen plate that named the figure is painted again under its id and its
+  recipe no longer names it; one that did not is untouched; a failed refresh is marked and redone); a test with
+  made-up drawings that the stage set's flat image changes; widget tests that no gate is asked for a put-back and
+  that the gate is asked for a delete; the question names users and does not go ahead when usage is unknown.
+- Stop if: painting a chosen plate again needs a change of the stored plate's schema. Report it instead.
+
+### T5 — Flows end on what they made
+- "What next" at the end of the scan (`drawings/scanning/presentation/`), the returns of "stage set from an
+  image", find parts and the maker; the "New" marks in the five tabs.
+- Check: widget tests of "What next"; `scan_test.dart`, `stage_sets_from_image_test.dart`,
+  `stage_set_drafts_test.dart`.
+
+### T6 — Integration tests, docs, delivery
+- New `integration_test/item_pages_test.dart`: Pictures → a picture's page → a figure → "From this picture" back
+  → a stage set made from it → its story → back down the stack; "Not a figure" from the stage set editor with the
+  question naming the stage set, then the figure is gone from the Figures tab and the picture shows it again;
+  phone and tablet. `library_views_test.dart` adapted.
+- `docs/modules/drawings.md`, `stories.md`, `audio.md` (the pages, the doors, the plates rule),
+  `docs/architecture/architecture.md` §8 (navigation: tab, item page, flow), ADR-0033 and ADR-0034 status, the
+  amendments in ADR-0013 and ADR-0015, the glossary ("Item page", "Not a figure"), the design system (section 12),
+  `TASKS.md` (U24, U28; the line "a sound's Used in opens the line"), `docs/log.md`.
+- Batch pipeline; next branch `feat/one-tap-from-anywhere`.
+
+## Verification
+All gates of `CLAUDE.md` "Build & test"; CI `checks` and `platform` green. No native change. Deferred to the owner:
+the Picture page and one "Not a figure" after a stage set exists, on the iPhone and the iPad.
+
+## Authority
+Repository edits in `lib/features/{drawings,stories,audio}/**` (the pages, the doors, `FigureDeleter` and the plates
+it paints), `lib/features/themes/**` (small component fixes, icon ids), `lib/app/**`, `lib/core/widgets/**`,
+`lib/core/l10n/*.arb`, `test/**`, `integration_test/**`, `docs/**`, `TASKS.md`. No schema or format change, no new
+dependency, no new module dependency (`architecture-rules.json` unchanged), no AI spend (0 USD; tests use the fake
+AI and made-up drawings). VCS writes as the batch pipeline describes. Blocking questions: none.
+
+## Execution notes (nonbinding)
+
+## Review
+Revision 2 (2026-12-26): finding G9 of the architecture review of "Easy AI access & content safety" (merged as
+PR #214) folded in, as the review proposed: "Rename the figure" from the AI scan's language-check dialog through
+`drawings`' own door (acceptance item, Decision 10, T1). Nothing else changed.
+
+Revision 1 (2026-12-25): written from usability round 5 and the owner's answers of the same day; self-review and
+the `isaqb-software-architect` check in planning mode (questions A3, A6, A7: doors filled by the shell, the plates
+stay `drawings`' rule, the gate rule is the owner's). The plan itself has not been read by the owner yet.
+
+Revision 2 of the batch **approved by the owner on 2026-12-26** ("7. till 8. as recommended" to the coordinator's question "Approve 'Themes & design' revision 2 (PR #200) … format: (a) story format v7, recommended; (b) no bump; (c) don't save"): the 15 plans as written, ADR-0032 to ADR-0035 accepted, ADR-0035 with option (a), the story storage format v7 for `everyonePlays` and `leftOut`. Order: the batch runs after the batch "Lights & stage" and before plan B "Effect pieces and props"; the basic figure animation and the story-quality round come later, in an order still to be settled.

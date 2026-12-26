@@ -14,6 +14,7 @@ Architecture and code documentation of Kritzel-Theater. Start with the architect
 * [Legal drafts](legal/) - drafts behind the published privacy policy, terms and store forms (store privacy answers, record of processing, the ICO Children's Code, DSA trader details); drafted without legal review.
 * [Glossary](glossary.md) - the app's terms in English and German, what they mean and which code type holds them.
 * [Effects catalog](effects-catalog.md) - every effect, look, light, scene change and prop capability the stage has, with ids, settings and code, beside every wanted one with evidence and status.
+* [Design system](design-system.md) - the app's look: three themes, four drawing media, four audience presets, type, motion, sound, components and the screens that use them; specified, built by the batch "Themes & design".
 
 ## Sources
 

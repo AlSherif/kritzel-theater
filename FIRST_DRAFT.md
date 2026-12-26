@@ -2103,6 +2103,85 @@ chosen; drawing our own lettering is the alternative).
     - the fonts Gaegu (SIL OFL, so the allowlist decision is still open) and Chewy (Apache-2.0).
   - The curtain and footlight ideas above were already dropped (no curtains, owner, 2026-12-19).
 
+### UI design, rounds 3 and 4 and the look check (owner, 2026-12-22 to 2026-12-24): **DECIDED, planned as the batch "Themes & design"**
+The owner's notes on the private design canvases (rounds 3 and 4), the answers to the Flutter look check and the
+answers after its run on an iPhone. The canvases and the look check stay private, because they show cut-outs of real
+drawings; the [design system](docs/design-system.md) is the committed specification.
+- **Direction (2026-12-22):** "Themes / design directions: very good, very nice all of them, we can go with that."
+  Three themes: Zeichenblock, Bilderbuch, Nachtmarker. "The logos and icons: Very Good now, we can go this way."
+  "Fonts per audience looks good." No theme change per screen ("I would not offer theme change per screen yet, maybe
+  never. medium change per screen could be good").
+- **Presets (2026-12-22):** "I want all 4 audience presets"; one medium each at launch ("We could also just go with
+  4 presets and one medium for each"): little ones = Bilderbuch + finger paint, kids = Zeichenblock + coloured
+  pencil filled, teens = Nachtmarker + neon ("neon should be early together with the teen preset"), grown-ups =
+  Zeichenblock + graphite as line only and shaded. Parents can pick any preset for anyone.
+- **Answers of round 3:** OFL-1.1 fonts: "yes" (the licence allowlist gains OFL-1.1 for fonts); a first-start
+  question "Who is the app for?": "sure"; the page turn only from a tab or the page corner: "as proposed"; icon with
+  a word: "whatever is more efficient"; a module for media, themes and presets: "yes. maybe a new themes module";
+  the logo from the child's owl: "yes"; the name on two lines: "yes"; grown-ups' font: "Playpen Sans / Coming Soon";
+  the theater's text: "follow the theme /preset as proposed - it would be nice if you can still override it and set
+  it in the story possibly"; sounds: "on - find good quality sounds that are not obnoxious and play them not to
+  loudly".
+- **Notes of round 4 (2026-12-23):** figures on Nachtmarker get a sticker edge ("Accepted", "yes"); finger paint
+  "All very good"; coloured pencil outlines "Agreed" (icons outlined in the fill's own colour, nothing large
+  outlined); graphite: "do both variants per settings: alternating randomly or usage by screen content type";
+  writing speed: "maybe a tny bit faster but not much" (220 px/s); icons: "they should be drawn always but maybe
+  slow the first time and later a bit faster. It's a great effect let's not waste it"; "we should have a different
+  font per audience preset"; the module: "themes is fine"; "We need no round 5 now".
+- **Answers to the look check (2026-12-23):** strip labels on two lines ("as recommended"); coming back to a
+  screen: "yes icons drawn in at faster pace and headings too"; "slow once per app start, faster after that" (per
+  screen: "per screen is ok for now"); the grown-ups' alternating pencil: "I prefer random"; a new logo for the
+  grown-ups ("Please create a new Logo, and don't use this one in either medium"): "I was thinking more of a
+  drawing block of an artist or architect. so let's go with B for now" (the easel with a drawing block).
+- **For later, low priority (2026-12-23):** "if possible it would be great to have a setting to render the stories
+  in the neon style or dark style somehown."
+- **Planning (2026-12-24):** "yes, start planning the design batch now". The batch "Themes & design" (11 plans) runs
+  after "Easy AI access & content safety" and before plan B; it needs the owner's approval of ADR-0031.
+- **Approval (2026-12-25):** the owner approved the batch. Its questions: the module `themes` (ADR-0031): yes; the
+  look and the AI audience as two separate settings: yes; Hershey Sans with its credit line: allowed; generated
+  sounds: yes; the parents' area always in the grown-ups' look: yes; four forms for the tier 1 icons only: yes;
+  OFL-1.1 for fonts: yes. Usability round 5 is folded in before it is built (next section).
+- **The look check's result:** on an iPhone 12 Pro Max in a profile build every preset ran at a steady 60 frames
+  a second, on the first and on later visits.
+
+### Usability round 5 (owner, 2026-12-25): **DECIDED, planned as plans 6 to 9 of the batch "Themes & design"**
+An evaluation of the app's flows before the design batch is built (private pages; made-up figures only). The
+owner's requirements of the day and the answers to the round's ten questions:
+- **Requirements:** filter and order on every tab by all relevant properties; an open, logical UI with screens
+  reused and related options linked; scanned images are artefacts that can enter one tap without scanning again;
+  a one-tap story from a stage set; a switch "use all figures or a subset"; "use other figures from the library"
+  off by default; a figure removable from a bad scan at any time, even after a stage set exists; every one-tap
+  step's output available separately.
+- **1. A picture's own page replaces the action sheet** on the Pictures tab, rarely used actions under "⋯": "ok".
+- **2. "Everyone plays":** on by default when starting from a picture or a stage set, off in the story builder;
+  "plays" means on stage at least once, not necessarily speaking; with more than six figures the app says so
+  before sending: "ok".
+- **3. "Not a figure"** may put any cut-out back into the picture without the parent gate, not only the ones the
+  AI found, after a question that says where the figure is used; deleting keeps the gate: "yes". This widens the
+  rule of 2026-12-18 (`CLAUDE.md`, "Targets").
+- **4. "Made together"** reads what is already stored; real session records: "records would be good i think,
+  maybe plan for later." (a `TASKS.md` line with an outline).
+- **5. Tabs:** Stories, Pictures, Figures, Stage sets, Sounds, opening on the tab used last: "okay".
+- **6. Search, filter and sort:** "there should be a single search field where you can just type stuff the
+  searches for multiple things, then maybe a tiny button for a dropdown to specify search targets if necessary.
+  sort can be a separate dialog/ui element". Filters by tag, type and so on stay, fitted to this.
+- **7. What is remembered:** "just keep everything in the same app run on restart it can be reset , tahts
+  sufficient for now." (tab, search, filters, sort and grouping).
+- **8. A single figure may be left out** by tapping it on the one-tap screen: "sure".
+- **9. Order:** the four functional plans run after design plans 1 to 5 and before the screen plans: "hm ok".
+- **10. Words:** "Zusammen entstanden" / "Made together", "Keine Figur" / "Not a figure", "Alle spielen mit" /
+  "Everyone plays", "Weitermachen" / "Carry on": "yes".
+- **Icons:** on the round's icon page: "it'S okay for now."
+- **Format (owner, 2026-12-26):** asked "format: (a) story format v7, recommended; (b) no bump; (c) don't save",
+  the owner answered "7. till 8. as recommended": the story storage format goes to **v7** for the brief's
+  `everyonePlays` and `leftOut` (ADR-0035 accepted, plan one-tap-from-anywhere). v7 is this batch's; any later bump
+  of the story format is v8.
+- **Approval of revision 2 (owner, 2026-12-26):** "7. till 8. as recommended": the batch "Themes & design" at
+  revision 2 (15 plans) is approved, ADR-0032 to ADR-0035 accepted. Plan 7 also takes finding G9 of the
+  architecture review of "Easy AI access & content safety" ("Rename the figure" from the AI scan through the door).
+- **Order (2026-12-26):** the batch "Lights & stage" runs first, then "Themes & design", then plan B "Effect pieces
+  and props"; the basic figure animation and the story-quality round come later, in an order still to be settled.
+
 ### Website (requirement, 2026-12-09): **PLANNED, in two stages**
 A minimal website at the bought domain `kritzeltheater.app`, on free hosting, in the app's style.
 - **Hosting (recommendation):** GitHub Pages, built from this repository with GitHub Actions: free for public
