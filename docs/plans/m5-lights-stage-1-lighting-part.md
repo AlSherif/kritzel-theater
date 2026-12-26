@@ -455,3 +455,5 @@ members with every implementer in the repository; `drawingRect` keeps its meanin
   analyze and format clean.
 - Push intent: push `feat/lighting-part` (first push, with the two notes commits from the previous plan) and open the PR.
 - Pushed: head c510d6b1, PR https://github.com/AlSherif/kritzel-theater/pull/227; CI run 51902244423, Platform run 51902244416, CLA 51902244654 (completed). Waiting for CI (the orchestrator watches it).
+- Coordinator: the first platform run failed once in `cut_out_model_test` on the Android phone (the cut assist's 30 s limit on a slow emulator, code this plan doesn't touch); rerun of the failed jobs green.
+- Done: merged as PR #227 (fe180c59) on 2026-12-26; the owner's device check (a sample story on a tall plate, a wide stage set's pan and travel, phone and tablet) is on the batch's list in `TASKS.md`. Not to be resumed.
