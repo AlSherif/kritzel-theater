@@ -426,3 +426,9 @@ approval of its decisions.
   `formatUsd` moved; `search_field_guard_test.dart` now looks for the picker's `SearchField(` in `model_picker.dart`.
   The screen test already loops over four sizes. `flutter test test/features/ai_access test/architecture`: 555
   passed; analyze clean.
+- T4 done: `fdroid_closure_test.dart` builds `storeOnly` from `storeEntry` and `storeParts` of
+  `architecture-rules.json` (`storeOnlyPattern`; `fdroidOffenders` takes an optional pattern for the self-tests);
+  two new self-tests (a made-up `storeParts` entry is matched; this repository's entries and parts). Verified first
+  that no file of `kritzel_ai` or `purchases` imports `safety` and `purchases` imports nothing of `gateway`; then
+  `parts.ai_access`: `kritzel_ai: [gateway]`, `purchases: [kritzel_ai]`. fdroid test 9 passed; boundaries 0
+  violations; self-test passed.

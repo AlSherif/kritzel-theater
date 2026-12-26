@@ -21,8 +21,8 @@
       "safety": [],
       "gateway": ["safety"],
       "settings": ["gateway", "safety"],
-      "kritzel_ai": ["gateway", "safety"],
-      "purchases": ["kritzel_ai", "gateway"]
+      "kritzel_ai": ["gateway"],
+      "purchases": ["kritzel_ai"]
     },
     "drawings": {
       "library": [],
