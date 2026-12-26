@@ -3,7 +3,11 @@
 # assets/legal/impressum.json by scripts/build_website.py, checked by scripts/check_website.py (no outside requests,
 # well-formed pages). Every change builds and checks it; only main deploys it to GitHub Pages, and only once the owner
 # has enabled Pages (source: GitHub Actions) and set the repository variable PAGES_ENABLED to "true"
-# (website/README.md). Publishing needs the Impressum filled: no placeholder may be left.
+# (website/README.md). Publishing needs the Impressum filled: no placeholder may be left. The repository is public, so the
+# owner's private details (name, street, postal code, city, phone) are never committed: on main they come from the
+# repository secrets IMPRESSUM_* into the git-ignored assets/legal/impressum.local.json, which the build and the strict
+# check merge over the committed file (scripts/write_impressum_local.py, scripts/impressum.py). Pull requests run without
+# them and build with the placeholders.
 name: Pages
 
 on:
@@ -15,6 +19,8 @@ on:
       - scripts/build_website.py
       - scripts/check_website.py
       - scripts/check_release_texts.py
+      - scripts/impressum.py
+      - scripts/write_impressum_local.py
       - .github/workflows/pages.yml
   pull_request:
     paths:
@@ -23,6 +29,8 @@ on:
       - scripts/build_website.py
       - scripts/check_website.py
       - scripts/check_release_texts.py
+      - scripts/impressum.py
+      - scripts/write_impressum_local.py
       - .github/workflows/pages.yml
   workflow_dispatch:
 
@@ -39,6 +47,18 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The owner's private Impressum details from the repository secrets (never echoed; Actions masks secret values).
+      - name: The Impressum's private details (from the secrets)
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.PAGES_ENABLED == 'true'
+        env:
+          IMPRESSUM_NAME: ${{ secrets.IMPRESSUM_NAME }}
+          IMPRESSUM_STREET: ${{ secrets.IMPRESSUM_STREET }}
+          IMPRESSUM_POSTAL_CODE: ${{ secrets.IMPRESSUM_POSTAL_CODE }}
+          IMPRESSUM_CITY: ${{ secrets.IMPRESSUM_CITY }}
+          IMPRESSUM_PHONE: ${{ secrets.IMPRESSUM_PHONE }}
+          IMPRESSUM_VAT_ID: ${{ secrets.IMPRESSUM_VAT_ID }}
+          IMPRESSUM_SUPERVISORY_AUTHORITY: ${{ secrets.IMPRESSUM_SUPERVISORY_AUTHORITY }}
+        run: python3 scripts/write_impressum_local.py
       - name: Check the website
         run: |
           python3 scripts/check_website.py --self-test

@@ -2,13 +2,17 @@
 
 import 'dart:convert';
 
-import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter/services.dart'
+    show AssetBundle, AssetManifest, rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The Impressum (§ 5 DDG) and the trader details the app shows on "About and legal" (plan
 /// privacy-and-store-texts): read from `assets/legal/impressum.json`, the one source the website
-/// is built from too (`scripts/build_website.py`). Until the owner fills them, its fields hold
-/// `<<…>>` placeholders, which `scripts/check_release_texts.py` refuses for a store release.
+/// is built from too (`scripts/build_website.py`). The repository is public (owner, 2026-12-26:
+/// option B), so the owner's private details (name, street, postal code, city, phone) stay `<<…>>`
+/// placeholders there and come from the git-ignored `assets/legal/impressum.local.json`, merged
+/// over it when a build bundles it ([loadImpressum]). `scripts/check_release_texts.py` refuses a
+/// store release while a placeholder is left.
 final class Impressum {
   const Impressum({
     required this.name,
@@ -84,14 +88,44 @@ final class Impressum {
       RegExp(r'<<[^>]*>>').hasMatch(value);
 }
 
-/// The asset the Impressum is read from.
+/// The committed asset the Impressum is read from (placeholders in the private fields).
 const impressumAsset = 'assets/legal/impressum.json';
 
-/// The app's Impressum, read once from [impressumAsset].
-final impressumProvider = FutureProvider<Impressum>((ref) async {
-  final json = jsonDecode(await rootBundle.loadString(impressumAsset));
-  if (json is! Map<String, Object?>) {
-    throw const FormatException('impressum.json: not an object');
-  }
-  return Impressum.fromJson(json);
-});
+/// The owner's private details, git-ignored and bundled only when the file exists at build time
+/// (the pubspec names the folder `assets/legal/`; `scripts/write_impressum_local.py` writes it).
+const impressumLocalAsset = 'assets/legal/impressum.local.json';
+
+/// [committed] with [local]'s fields over it; keys starting with `_` (comments) stay the committed
+/// file's.
+Map<String, Object?> mergeImpressum(
+        Map<String, Object?> committed, Map<String, Object?>? local) =>
+    {
+      ...committed,
+      if (local != null)
+        for (final MapEntry(:key, :value) in local.entries)
+          if (!key.startsWith('_')) key: value,
+    };
+
+/// The Impressum from [bundle]: [impressumAsset] with [impressumLocalAsset] merged over it when
+/// the build bundled one (its asset manifest lists it: the build's own record, unlike a file a
+/// stale build folder may still hold). A build without it (development, CI) shows the
+/// placeholders; a bundled local file that is broken is an error, never silently skipped.
+Future<Impressum> loadImpressum(AssetBundle bundle) async {
+  Map<String, Object?> read(String text, String name) =>
+      switch (jsonDecode(text)) {
+        final Map<String, Object?> json => json,
+        _ => throw FormatException('$name: not an object'),
+      };
+  final committed =
+      read(await bundle.loadString(impressumAsset), 'impressum.json');
+  final manifest = await AssetManifest.loadFromAssetBundle(bundle);
+  final local = manifest.listAssets().contains(impressumLocalAsset)
+      ? read(
+          await bundle.loadString(impressumLocalAsset), 'impressum.local.json')
+      : null;
+  return Impressum.fromJson(mergeImpressum(committed, local));
+}
+
+/// The app's Impressum, read once from the bundle ([loadImpressum]).
+final impressumProvider =
+    FutureProvider<Impressum>((ref) => loadImpressum(rootBundle));

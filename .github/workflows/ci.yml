@@ -170,12 +170,29 @@ jobs:
         run: |
           python3 scripts/check_store_texts.py --self-test
           python3 scripts/check_store_texts.py
+      # On a release tag the strict check needs the owner's private Impressum details, which are never committed: the
+      # repository secrets IMPRESSUM_* write them into the git-ignored assets/legal/impressum.local.json (never echoed).
+      - name: The Impressum's private details (release tag, from the secrets)
+        if: github.ref_type == 'tag'
+        env:
+          IMPRESSUM_NAME: ${{ secrets.IMPRESSUM_NAME }}
+          IMPRESSUM_STREET: ${{ secrets.IMPRESSUM_STREET }}
+          IMPRESSUM_POSTAL_CODE: ${{ secrets.IMPRESSUM_POSTAL_CODE }}
+          IMPRESSUM_CITY: ${{ secrets.IMPRESSUM_CITY }}
+          IMPRESSUM_PHONE: ${{ secrets.IMPRESSUM_PHONE }}
+          IMPRESSUM_VAT_ID: ${{ secrets.IMPRESSUM_VAT_ID }}
+          IMPRESSUM_SUPERVISORY_AUTHORITY: ${{ secrets.IMPRESSUM_SUPERVISORY_AUTHORITY }}
+        run: python3 scripts/write_impressum_local.py
+      # Also the guard: the committed Impressum keeps its placeholders in the private fields and impressum.local.json
+      # stays git-ignored, or this step fails on every change.
       - name: Release texts
         env:
           REF_TYPE: ${{ github.ref_type }}
         run: |
           python3 scripts/check_release_texts.py --self-test
+          python3 scripts/write_impressum_local.py --self-test
           if [ "$REF_TYPE" = tag ]; then python3 scripts/check_release_texts.py --strict; else python3 scripts/check_release_texts.py; fi
+          rm -f assets/legal/impressum.local.json
       - name: Architecture boundaries self-test
         run: python3 scripts/check_boundaries.py --self-test
       - name: Architecture boundaries

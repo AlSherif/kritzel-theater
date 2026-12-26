@@ -11,8 +11,8 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-25T18:00:00Z }
 **Drafted without legal review** (owner, decision 7). Art. 30(5)'s exemption for fewer than 250 employees doesn't apply
 to processing that is not occasional, so the record is kept (rules research, "Duties towards the public").
 
-**Controller:** the owner, as in [`assets/legal/impressum.json`](../../assets/legal/impressum.json) (placeholders until
-filled). **Data protection officer:** none (Art. 37 GDPR and § 38 BDSG don't require one: no core activity of
+**Controller:** the owner, as in [`assets/legal/impressum.json`](../../assets/legal/impressum.json) (the private fields
+are placeholders there; their values come from the repository secrets or a git-ignored local file, never git). **Data protection officer:** none (Art. 37 GDPR and § 38 BDSG don't require one: no core activity of
 large-scale monitoring or special categories, fewer than 20 people processing). **Representatives:** none appointed;
 the UK (Art. 27 UK GDPR) is an owner question before the UK store offers Kritzel AI
 ([rules](../evaluations/easy-ai-access-rules.md), "The target countries UK and Switzerland").

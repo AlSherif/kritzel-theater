@@ -25,14 +25,17 @@ and Switzerland".
 ## What the project uses for them
 | Field | Value | Source |
 |---|---|---|
-| Name | The owner's name as in the Gewerbe registration | `assets/legal/impressum.json` → `name` (placeholder) |
-| Address | A postal address the owner is willing to publish: the own address or a business-address service (decision 4) | `street`, `postalCode`, `city` (placeholders) |
-| Phone | **Required by both stores** even if the Impressum leaves it out (§ 5 DDG asks only for a fast electronic contact; an e-mail suffices there) | `phone` (placeholder `<<PHONE_OR_EMPTY>>`): the owner decides whether the Impressum shows the same number |
+| Name | The owner's name as in the Gewerbe registration | `name`: the secret `IMPRESSUM_NAME` (placeholder in `assets/legal/impressum.json`) |
+| Address | A postal address the owner is willing to publish: the own address or a business-address service (decision 4) | `street`, `postalCode`, `city`: the secrets `IMPRESSUM_STREET`, `IMPRESSUM_POSTAL_CODE`, `IMPRESSUM_CITY` |
+| Phone | **Required by both stores** even if the Impressum leaves it out (§ 5 DDG asks only for a fast electronic contact; an e-mail suffices there) | `phone`: the secret `IMPRESSUM_PHONE` (left out: none shown): the owner decides whether the Impressum shows the same number |
 | E-mail | `hello@kritzeltheater.app` (the support address in the app) | `email` |
-| VAT ID | Once the owner has one (decision 5) | `vatId` (placeholder) |
+| VAT ID | Once the owner has one (decision 5) | `vatId`: committed in `impressum.json` or the secret `IMPRESSUM_VAT_ID` |
 
 `scripts/check_release_texts.py --strict` fails while any of these is still a placeholder (CI runs it as an error on a
-release tag); the website's imprint and the app's "About and legal" read the same file.
+release tag); the website's imprint and the app's "About and legal" read the same file. The repository is public, so
+the private fields (name, street, postal code, city, phone) stay placeholders in the committed file, always; their values
+come from the repository secrets in CI and from the git-ignored `assets/legal/impressum.local.json` locally, which every
+reader merges over it (owner, 2026-12-26: option B; steps in `website/README.md`).
 
 ## The UK and Switzerland
 - **UK:** no DSA, but the Electronic Commerce Regulations 2002, reg. 6(1): name, geographic address, e-mail, and a VAT
@@ -43,6 +46,8 @@ release tag); the website's imprint and the app's "About and legal" read the sam
 
 ## Owner steps
 1. Choose the publishable address (own or a business-address service) and a phone number for the stores.
-2. Fill `assets/legal/impressum.json` and decide whether the Impressum shows the phone.
+2. Set the repository secrets `IMPRESSUM_NAME`, `IMPRESSUM_STREET`, `IMPRESSUM_POSTAL_CODE`, `IMPRESSUM_CITY` and
+   `IMPRESSUM_PHONE` (left out: no phone in the Impressum), fill the public fields of `assets/legal/impressum.json`, and
+   for a store build write the git-ignored local file first (`scripts/write_impressum_local.py`; `website/README.md`).
 3. Declare trader status and enter the details in App Store Connect and the Play Console before the first EU release
    (the beta's TestFlight and closed testing included, if the consoles ask).
