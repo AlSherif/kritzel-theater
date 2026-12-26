@@ -21,6 +21,7 @@ import '../../drawings/library_tabs/library_tab_harness.dart';
 import '../writing/fake_script_author.dart';
 import '../writing/look_vocabulary_fixture.dart';
 import '../writing/writing_fixtures.dart';
+import '../playwright/craft_deck_fixture.dart';
 
 final class _Stage implements StoryStage {
   @override
@@ -82,6 +83,7 @@ void main() {
         extra: [
           scriptAuthorProvider.overrideWithValue(author),
           ...lookVocabularyOverrides(shippedVocabulary),
+          ...craftDeckOverrides(),
           dictationProvider
               .overrideWithValue(FakeDictation(DictationAvailability.onDevice)),
           storyStageProvider.overrideWithValue(_Stage()),

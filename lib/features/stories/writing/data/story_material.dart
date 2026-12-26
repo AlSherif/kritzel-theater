@@ -4,11 +4,11 @@ import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
 
 import '../../library/library.dart' show StoryBrief;
+import '../../playwright/playwright_model.dart' show CardKinds, CraftDeck;
 import '../../script/script.dart';
 import '../../stage_sets/stage_sets.dart';
 import '../domain/library_candidates.dart';
 import '../domain/story_request.dart';
-import '../domain/story_modifiers.dart' show ModifierKind, modifierOf;
 import '../domain/story_request_source.dart';
 
 /// Reads what a [StoryBrief] names from the libraries and builds its [StoryRequest] (plan
@@ -27,16 +27,20 @@ import '../domain/story_request_source.dart';
 ///
 /// The looks the writer may name come from [looks] (the theater's definitions behind the
 /// `LookVocabulary` port, plan writer-looks, Decision 1), read once per request; an unwired
-/// vocabulary throws, so the write fails visibly (review G5). With [lights], each place lists
+/// vocabulary throws, so the write fails visibly (review G5). The tone, genre and story idea
+/// are dealt from the craft cards [deck] reads (the part `playwright`'s, ADR-0038), once per
+/// request. With [lights], each place lists
 /// its screen's light sources and a figure its light and glow words, so the maker and both
 /// one-tap ways stage looks through the one request (review G1).
 final class StoryMaterial implements StoryRequestSource {
   StoryMaterial(this._catalog, this._stageSets,
       {required LookVocabulary looks,
+      required Future<CraftDeck> Function() deck,
       LightLookup? lights,
       ResourceUsage usage = const NoResourceUsage(),
       Map<String, String> Function(String language)? tagLabels})
       : _looks = looks,
+        _deck = deck,
         _lights = lights,
         _usage = usage,
         _tagLabels = tagLabels ?? _noLabels;
@@ -44,6 +48,7 @@ final class StoryMaterial implements StoryRequestSource {
   final FigureCatalog _catalog;
   final StageSetLibrary _stageSets;
   final LookVocabulary _looks;
+  final Future<CraftDeck> Function() _deck;
   final LightLookup? _lights;
   final ResourceUsage _usage;
   final Map<String, String> Function(String language) _tagLabels;
@@ -63,6 +68,9 @@ final class StoryMaterial implements StoryRequestSource {
       for (final axis in LookAxis.values) axis: await _looks.entries(axis),
     });
     final effects = await _looks.effects();
+    // The craft cards the story is dealt from; a card file that can't be read fails the
+    // request too.
+    final deck = await _deck();
     final setIds = <StageSetId>[...brief.stageSets];
     final figureRefs = <FigureRef>[...brief.figures];
     if (script != null) {
@@ -84,7 +92,7 @@ final class StoryMaterial implements StoryRequestSource {
     final drawings = <DrawingId, DrawingDescriptionText?>{};
     // Without a prompt, a story idea's words choose (an idea from the writer's list).
     final wish = brief.prompt ??
-        modifierOf(ModifierKind.seed, brief.seed)?.label(language) ??
+        deck.card(CardKinds.idea, brief.seed)?.label(language) ??
         '';
     final choice = withLibrary
         ? await _candidates(wish, language,
@@ -122,6 +130,7 @@ final class StoryMaterial implements StoryRequestSource {
         language: language,
         stageSets: sets,
         facts: facts,
+        deck: deck,
         looks: looks,
         effects: effects,
         lights: lights,

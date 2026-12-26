@@ -39,6 +39,7 @@ import 'ai_wishes_report.dart' show askedJson, askedOf, wishesTable;
 import '../support/test_photos.dart' show photosDir;
 import 'send_hooks.dart';
 import 'story_inputs.dart';
+import '../features/stories/playwright/craft_deck_fixture.dart';
 
 // The writer's evaluation runner (plan script-author, review B8; grown from the story spike's
 // runner): the app's own request builder (`buildStoryRequest`) over the spike's inputs turned
@@ -399,6 +400,7 @@ StoryRequestBuild requestOf(StoryInput input, WriterPrompt prompt,
       stageSets: [for (final s in material.stageSets) s.id],
       figures: material.chosen,
     ),
+    deck: shippedCraftDeck,
     language: prompt.language,
     stageSets: material.stageSets,
     facts: facts,
@@ -510,6 +512,7 @@ StoryRequestBuild libraryRequestOf(
       prompt: prompt.text.isEmpty ? null : prompt.text,
       stageSets: [for (final s in own) s.id],
     ),
+    deck: shippedCraftDeck,
     language: prompt.language,
     stageSets: own,
     facts: facts,

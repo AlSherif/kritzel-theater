@@ -20,6 +20,7 @@ import 'package:kritzel_theater/features/stories/writing/writing.dart';
 import 'send_hooks.dart';
 
 import 'ai_scan_eval.dart' show RecordingClient;
+import '../features/stories/playwright/craft_deck_fixture.dart';
 
 // "Translate this story"'s live check (plan versions-and-translation, T6, Decision 9): six of
 // the sample stories (three German, three English) translated into the other language on the
@@ -222,6 +223,7 @@ StoryRequestBuild roleNameRequestOf(String id, List<String> names) {
     StoryBrief(
         prompt: 'A short story about these two friends playing.',
         stageSets: [set.id]),
+    deck: shippedCraftDeck,
     language: 'en',
     stageSets: [set],
     facts: {

@@ -21,7 +21,8 @@ import 'effect_menu_text.dart';
 import 'look_choices_text.dart';
 import 'own_lines.dart';
 import 'sent_texts.dart';
-import 'story_modifiers.dart';
+import '../../playwright/playwright_model.dart'
+    show CardPicks, CraftCard, CraftDeck, ToneLooks, dealCards;
 
 part 'story_request_text.dart';
 
@@ -205,9 +206,9 @@ final class StoryRequest {
   /// The story's language (`de` or `en`, Decision 12): every text is written in it.
   final String language;
   final List<OwnLine> ownLines;
-  final StoryModifier? tone;
-  final StoryModifier? genre;
-  final StoryModifier? seed;
+  final CraftCard? tone;
+  final CraftCard? genre;
+  final CraftCard? seed;
   final List<StoryPlace> places;
   final List<StoryFigure> figures;
 
@@ -224,13 +225,10 @@ final class StoryRequest {
   final EffectVocabulary effects;
 
   /// The looks the [tone] starts from; null without a tone (or one this version doesn't know).
-  ToneLooks? get startLooks => switch (tone?.id) {
-        final id? => toneLooks[id],
-        null => null,
-      };
+  ToneLooks? get startLooks => tone?.looks;
 
   /// The mood the tone sets (the spike's table); null = the writer picks it.
-  StoryMood? get mood => moodOfTone(tone?.id);
+  StoryMood? get mood => tone?.mood;
 
   /// The place with [alias]; null for an unknown one (and for [paperPlace]).
   StoryPlace? place(String alias) =>
@@ -411,11 +409,16 @@ StoryRequestBuild buildStoryRequest(
   List<FigureRef> storyFigures = const [],
   List<StageSet> optionalStageSets = const [],
   List<FigureRef> optionalFigures = const [],
+  required CraftDeck deck,
   LookChoices? looks,
   EffectVocabulary? effects,
   Map<ScreenRef, List<LightTags>> lights = const {},
   int limit = maxStoryInputCharacters,
 }) {
+  // What the story is dealt (ADR-0038): an id the deck doesn't hold stays in the brief and
+  // is left out of the request.
+  final dealt = dealCards(
+      CardPicks(tone: brief.tone, genre: brief.genre, idea: brief.seed), deck);
   final refs = <FigureRef>{
     // A chosen figure the library no longer has is left out; a placed one stays (its
     // placement names it and the flat image shows it).
@@ -449,9 +452,9 @@ StoryRequestBuild buildStoryRequest(
       brief: brief,
       language: language,
       ownLines: ownLinesOf(brief.ownLines),
-      tone: modifierOf(ModifierKind.tone, brief.tone),
-      genre: modifierOf(ModifierKind.genre, brief.genre),
-      seed: modifierOf(ModifierKind.seed, brief.seed),
+      tone: dealt.tone,
+      genre: dealt.genre,
+      seed: dealt.idea,
       places: numbered,
       figures: figures,
       plates: {

@@ -9,6 +9,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../ai_wishes/ai_wishes.dart' show aiWishLogProvider;
 import '../../stage_sets/stage_sets.dart';
 import '../../library/library.dart';
+import '../../playwright/playwright.dart' show craftDeckProvider;
 import '../data/openrouter_script_author.dart';
 import '../data/openrouter_story_translator.dart';
 import '../data/story_material.dart';
@@ -28,6 +29,7 @@ final storyMaterialProvider = Provider<StoryMaterial>((ref) => StoryMaterial(
       ref.watch(figureCatalogProvider),
       ref.watch(stageSetLibraryProvider),
       looks: ref.watch(lookVocabularyProvider),
+      deck: () => ref.read(craftDeckProvider.future),
       lights: ref.watch(lightLookupProvider),
       usage: ref.watch(storiesResourceUsageProvider),
       tagLabels: fixedTagLabelsIn,

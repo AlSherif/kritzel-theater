@@ -21,7 +21,8 @@ import 'package:kritzel_theater/features/drawings/ai_scan/data/ai/scan_request.d
 import 'package:kritzel_theater/features/stories/stage_sets/data/ai/stage_set_request.dart';
 import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_instructions.dart';
 import 'package:kritzel_theater/features/stories/writing/data/llm/translation_format.dart';
-import 'package:kritzel_theater/features/stories/writing/domain/story_modifiers.dart';
+
+import '../features/stories/playwright/craft_deck_fixture.dart';
 
 WordLists _bundled() {
   String read(String name) =>
@@ -59,11 +60,11 @@ void main() {
     }
   });
 
-  test('every story modifier\'s labels and instruction pass', () {
-    for (final kind in ModifierKind.values) {
-      for (final m in modifiersOf(kind)) {
-        passes('modifier ${m.id}', '${m.en}\n${m.de}\n${m.instruction}');
-      }
+  test('every craft card\'s labels and text pass', () {
+    expect(shippedCraftDeck.cards, hasLength(40));
+    for (final card in shippedCraftDeck.cards) {
+      passes('${card.kind} ${card.id}',
+          '${card.label('en')}\n${card.label('de')}\n${card.text}');
     }
   });
 

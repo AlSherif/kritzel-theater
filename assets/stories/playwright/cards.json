@@ -1,0 +1,475 @@
+{
+  "format": "kritzel-theater.story-craft",
+  "version": 1,
+  "description": "The craft cards the writer is dealt (ADR-0038, decision 2): the tones, genres and story ideas a family can pick, with their labels, the instruction the writer is sent and, per tone, the story mood and the looks it starts from. The order is the order of the chips.",
+  "cards": [
+    {
+      "kind": "tone",
+      "id": "funny",
+      "labels": {
+        "en": "Funny",
+        "de": "Lustig"
+      },
+      "text": "Make it funny: one character wants something and a silly misunderstanding keeps getting in the way, each try sillier than the last; a funny word or sound comes back three times, so children can shout it along; at the end a surprise turns the whole mix-up around. The characters may tease each other kindly; nobody is mocked or hurt.",
+      "mood": "cheerful",
+      "looks": {
+        "mood": "cheerful",
+        "weather": "sunny",
+        "time": "day",
+        "variants": [
+          "lightning.sheet",
+          "clouds.fluffy",
+          "sun.bright",
+          "stars.twinkling",
+          "rainbow.bright"
+        ]
+      }
+    },
+    {
+      "kind": "tone",
+      "id": "exciting",
+      "labels": {
+        "en": "Exciting",
+        "de": "Spannend"
+      },
+      "text": "Make it exciting: right at the start something goes wrong (a thing is lost, stuck, about to fall or to run away) and must be put right soon, for a reason the listener understands; the first try fails, the second makes it worse, and just when it seems too late a turn nobody saw coming saves the day (the smallest one helps, or the problem itself becomes the answer). Short, quick lines and one urgent call the characters repeat; thrilling, never frightening.",
+      "mood": "exciting",
+      "looks": {
+        "mood": "exciting",
+        "weather": "clear",
+        "time": "day",
+        "note": "a storm (stormy) for the climax, sunny after it",
+        "variants": [
+          "lightning.diagonal",
+          "clouds.storm",
+          "rain.downpour",
+          "snow.flurry"
+        ]
+      }
+    },
+    {
+      "kind": "tone",
+      "id": "calm",
+      "labels": {
+        "en": "Calm, for bedtime",
+        "de": "Ruhig, zum Einschlafen"
+      },
+      "text": "Make it calm, like a bedtime story: slow and gentle, soft words, few big movements. Give it one small wish before sleep (a last thing to find, see or say) and one soft surprise on the way (the moon answers, a strange sound is a friend snoring); a quiet phrase comes back like a lullaby, and it ends with the wish fulfilled and everyone resting or falling asleep.",
+      "mood": "calm",
+      "looks": {
+        "mood": "calm",
+        "weather": "clear",
+        "time": "day",
+        "note": "the last scene at sunset or a soft night",
+        "variants": [
+          "lightning.sheet",
+          "stars.soft",
+          "moon.full",
+          "rain.drizzle",
+          "snow.light"
+        ]
+      }
+    },
+    {
+      "kind": "tone",
+      "id": "spooky",
+      "labels": {
+        "en": "A little spooky",
+        "de": "Ein bisschen gruselig"
+      },
+      "text": "Make it a little spooky but kind: in the dark, a strange noise, a shadow or a missing thing makes the characters wonder who is there; they go and find out together, each clue a little stranger (a creak, a shape, a whisper), with a shivery line the listener can whisper along; the answer is a surprise that turns the fright into a laugh or a new friend (the \"ghost\" is shy, lost or preparing a party). Nobody is hurt; the ending is cosy.",
+      "mood": "spookyButKind",
+      "looks": {
+        "mood": "spooky",
+        "weather": "foggy",
+        "time": "night",
+        "note": "a normal night or a moonlit night",
+        "variants": [
+          "lightning.forked",
+          "clouds.storm",
+          "moon.full",
+          "stars.soft"
+        ]
+      }
+    },
+    {
+      "kind": "tone",
+      "id": "sadHopeful",
+      "labels": {
+        "en": "A little sad, but hopeful",
+        "de": "Ein bisschen traurig, aber hoffnungsvoll"
+      },
+      "text": "Let it be a little sad but hopeful: someone misses something or someone, or feels left out, and says so honestly; the others first try to cheer them up the wrong way, then really listen; something small from earlier in the story becomes the key to the comfort (a song, a keepsake, a new way to stay close), and it ends warmly. Keep the sadness gentle and real.",
+      "mood": "calm",
+      "looks": {
+        "mood": "sadHopeful",
+        "weather": "cloudy",
+        "time": "day",
+        "note": "rainy where it is sad, sunny with a rainbow at the end, sunset for the comfort",
+        "variants": [
+          "lightning.sheet",
+          "rain.drizzle",
+          "clouds.rain",
+          "rainbow.glowing"
+        ]
+      }
+    },
+    {
+      "kind": "tone",
+      "id": "serious",
+      "labels": {
+        "en": "Serious",
+        "de": "Ernst"
+      },
+      "text": "Tell it seriously and thoughtfully: no jokes. A real small problem matters to the characters (a promise that is hard to keep, something unfair, a choice that costs something); show what is at stake, let one character make a mistake or a hard choice, let them talk honestly, and let the way out ask for courage, so the ending feels earned. Keep it short: a few lines per scene.",
+      "mood": "calm",
+      "looks": {
+        "mood": "serious",
+        "weather": "clear",
+        "time": "day",
+        "note": "cloudy where it is heavy",
+        "variants": [
+          "lightning.diagonal",
+          "clouds.rain",
+          "rain.rain"
+        ]
+      }
+    },
+    {
+      "kind": "tone",
+      "id": "dreamy",
+      "labels": {
+        "en": "Dreamy and magical",
+        "de": "Verträumt und zauberhaft"
+      },
+      "text": "Make it dreamy and magical: something ordinary begins to float, glow or sparkle and invites the characters into a little wonder; the magic keeps one simple rule (it only works while they hold hands, it fades at the first yawn), the rule matters at the turning point, and a gentle surprise at the end leaves a little magic behind. Keep it short: a few lines per scene.",
+      "mood": "calm",
+      "looks": {
+        "mood": "dreamy",
+        "weather": "clear",
+        "time": "day",
+        "note": "foggy for a misty dream, a moonlit night for the magic",
+        "variants": [
+          "lightning.sheet",
+          "stars.twinkling",
+          "rainbow.glowing",
+          "moon.full",
+          "snow.light"
+        ]
+      }
+    },
+    {
+      "kind": "tone",
+      "id": "unbearablyBoring",
+      "labels": {
+        "en": "Unbearably boring",
+        "de": "Unerträglich langweilig"
+      },
+      "text": "Make it so boring that it hurts, and funny again because of it: the narrator explains tiny, ordinary things at great length and with deep seriousness; for long stretches nothing happens at all; the characters notice how little happens, sigh and politely complain about it; every exciting setup (a strange noise, a closed door, a map) fizzles into nothing at once, and even what the family asks for happens in the dullest way possible; one tedious thing (a counted step, a remark said again) comes back again and again as a running gag. Grey clouds hang over every scene. The ending pays it off: the one truly exciting thing finally happens, and everyone misses it (they are busy counting, or have dozed off). Keep it kind and child-friendly, and still a whole story with a beginning and an end.",
+      "mood": "calm",
+      "looks": {
+        "mood": "boring",
+        "weather": "cloudy",
+        "time": "day",
+        "note": "cloudy all through",
+        "variants": [
+          "lightning.lame",
+          "clouds.plainGrey",
+          "sun.lame",
+          "moon.lame",
+          "stars.dull",
+          "rainbow.pale",
+          "rain.drizzle"
+        ]
+      }
+    },
+    {
+      "kind": "genre",
+      "id": "fairyTale",
+      "labels": {
+        "en": "Fairy tale",
+        "de": "Märchen"
+      },
+      "text": "Tell it as a fairy tale: it begins \"Once upon a time\" (in the story's language), has a wish, a magic helper or a task tried three times, and ends happily ever after."
+    },
+    {
+      "kind": "genre",
+      "id": "rhyme",
+      "labels": {
+        "en": "In rhymes",
+        "de": "In Reimen"
+      },
+      "text": "Write the spoken lines in simple rhymes in the story's language: lines rhyme in pairs, with a steady, sing-song rhythm."
+    },
+    {
+      "kind": "genre",
+      "id": "slapstick",
+      "labels": {
+        "en": "Slapstick",
+        "de": "Klamauk"
+      },
+      "text": "Make it slapstick: tumbles, bumps, mix-ups and chases shown through movement (falls, spins, hops, wobbles), with a big funny finale. Nobody really gets hurt."
+    },
+    {
+      "kind": "genre",
+      "id": "detective",
+      "labels": {
+        "en": "Little detectives",
+        "de": "Kleine Detektive"
+      },
+      "text": "Make it a little detective story: something is missing or strange, the characters look for clues, ask questions and solve the riddle at the end."
+    },
+    {
+      "kind": "genre",
+      "id": "fable",
+      "labels": {
+        "en": "Fable with a lesson",
+        "de": "Fabel mit Lehre"
+      },
+      "text": "Tell it as a fable: one character makes a small mistake and learns from it; at the end the narrator says the lesson in one short sentence."
+    },
+    {
+      "kind": "genre",
+      "id": "musical",
+      "labels": {
+        "en": "With songs",
+        "de": "Mit Liedern"
+      },
+      "text": "Make it a little musical: at the important moments the characters sing a short song, two to four short rhyming lines, one line per step; the narrator says who starts to sing."
+    },
+    {
+      "kind": "genre",
+      "id": "ballad",
+      "labels": {
+        "en": "Ballad",
+        "de": "Ballade"
+      },
+      "text": "Tell it as a ballad, a rhyming heroic tale: the narrator and the characters speak in rhyming pairs with a steady, marching rhythm; a hero faces a challenge, does one brave deed, and the last lines praise the hero. Courage, never violence."
+    },
+    {
+      "kind": "idea",
+      "id": "lostAndFound",
+      "labels": {
+        "en": "Something lost is found",
+        "de": "Etwas Verlorenes wird gefunden"
+      },
+      "text": "One character loses something dear and needs it back before something important (a party, bedtime, a goodbye); the others help to search, each sure of a different place, and each wrong place brings a funny find; it was somewhere nobody expected (someone was using it, sitting on it, or it was looking for its owner too), and finding it makes the important moment even better."
+    },
+    {
+      "kind": "idea",
+      "id": "birthdaySurprise",
+      "labels": {
+        "en": "A birthday surprise",
+        "de": "Eine Geburtstagsüberraschung"
+      },
+      "text": "It is one character's birthday; the others secretly prepare a surprise and must keep the birthday child away, with excuses that get sillier each time and near-misses that almost give it away; the turn: the birthday child was secretly preparing something for them too, or the surprise goes wrong and turns out even better."
+    },
+    {
+      "kind": "idea",
+      "id": "newFriend",
+      "labels": {
+        "en": "A new friend",
+        "de": "Ein neuer Freund"
+      },
+      "text": "Someone new arrives who seems strange at first (too loud, too quiet, too big, or does things differently), and the others keep their distance; then the newcomer's odd habit turns out to be exactly what saves or delights everyone, and they become friends; at the end they all do the odd thing together."
+    },
+    {
+      "kind": "idea",
+      "id": "helpingHand",
+      "labels": {
+        "en": "Someone needs help",
+        "de": "Jemand braucht Hilfe"
+      },
+      "text": "One character is stuck or cannot do something alone, and it matters now; the others try one way after another, each in their own style, and each try fails in its own funny way; the help that works comes from the one nobody expected (the smallest, the shyest, or the one who was stuck), and they cheer together."
+    },
+    {
+      "kind": "idea",
+      "id": "race",
+      "labels": {
+        "en": "A race",
+        "de": "Ein Wettrennen"
+      },
+      "text": "The characters hold a race or a contest; something unexpected happens on the way, and in the end it matters more to be together than to win."
+    },
+    {
+      "kind": "idea",
+      "id": "hideAndSeek",
+      "labels": {
+        "en": "Hide and seek",
+        "de": "Verstecken spielen"
+      },
+      "text": "The characters play hide and seek; one hides so well that the others start to worry and search everywhere, calling the same call again and again; the turn: the hidden one was right in front of them all along, or fell asleep in the hiding place, or found something amazing there, and the finding is a happy surprise."
+    },
+    {
+      "kind": "idea",
+      "id": "sharing",
+      "labels": {
+        "en": "Sharing is hard",
+        "de": "Teilen ist schwer"
+      },
+      "text": "Two characters both want the same thing and neither gives in; they argue, pull and plot, and the quarrel grows sillier until the thing is nearly lost; then they find out it is much more fun with two (a game for two, a seesaw, a song with two voices) and end up using it together."
+    },
+    {
+      "kind": "idea",
+      "id": "brave",
+      "labels": {
+        "en": "Brave for the first time",
+        "de": "Zum ersten Mal mutig"
+      },
+      "text": "One character is afraid to do something for the first time and has a good reason to want it; they try and back out once, the others encourage them, each in their own way; at the turning point someone else needs them, so they do it without thinking. It goes well, and they say one proud line children will want to say themselves."
+    },
+    {
+      "kind": "idea",
+      "id": "wish",
+      "labels": {
+        "en": "A wish comes true",
+        "de": "Ein Wunsch geht in Erfüllung"
+      },
+      "text": "One character makes a wish; it comes true, but word for word and with a catch (a wish for more friends brings a noisy crowd, a wish to fly means no landing); the fun grows until the catch becomes a problem, a clever second idea fixes it, and they end up with what they really wanted."
+    },
+    {
+      "kind": "idea",
+      "id": "weather",
+      "labels": {
+        "en": "The weather changes everything",
+        "de": "Das Wetter ändert alles"
+      },
+      "text": "The characters have a plan they look forward to, then the weather changes (rain, wind, snow or night falls) and spoils it; they try to carry on anyway and it goes wrong in a funny way; then someone finds what the new weather is good for (jumping in puddles, a kite, a snow friend, stars), and it ends better than the plan."
+    },
+    {
+      "kind": "idea",
+      "id": "rescue",
+      "labels": {
+        "en": "Rescue",
+        "de": "Die Rettung"
+      },
+      "text": "Someone is trapped or in trouble (up high, in a hole, on the far side of water); the others hurry to the rescue, the first try fails, and a brave, clever idea brings everyone back safe."
+    },
+    {
+      "kind": "idea",
+      "id": "fightTheDragon",
+      "labels": {
+        "en": "Fight the dragon",
+        "de": "Kampf gegen den Drachen"
+      },
+      "text": "A dragon (or the biggest, wildest figure) blocks the way or guards something the heroes need; they face it with courage, but the first plan (sneak past, shout, a trick) fails in a funny way; then they find out why the dragon guards it (it is lonely, scared, or protecting something small), and in the end the dragon is outwitted, tamed or becomes a friend. Nobody is hurt."
+    },
+    {
+      "kind": "idea",
+      "id": "thatsMine",
+      "labels": {
+        "en": "That's mine!",
+        "de": "Das gehört mir!"
+      },
+      "text": "Two or more characters claim the same thing at the same moment, each sure it is theirs and with a reason; the quarrel grows bigger and funnier as everyone takes sides, with \"That's mine!\" said again and again; a surprise shows whose it really is (the smallest, quietest one's, or nobody's at all) or that it belongs to everyone, and they laugh at the whole quarrel."
+    },
+    {
+      "kind": "idea",
+      "id": "defense",
+      "labels": {
+        "en": "Defense!",
+        "de": "Verteidigung!"
+      },
+      "text": "The characters must defend their place or a treasure against a playful invader (a gust of wind, a hungry animal, a rival team); the first defense falls apart, they rebuild with a plan where everyone has a part, the invader comes back stronger, and they win by a trick only teamwork makes possible, or by turning the invader into a friend. A playful contest; nobody gets hurt."
+    },
+    {
+      "kind": "idea",
+      "id": "attack",
+      "labels": {
+        "en": "Attack!",
+        "de": "Angriff!"
+      },
+      "text": "The characters plan a cheeky, playful attack (a tickle raid, a pillow fight, a surprise splash, storming a sandcastle) with a secret plan and a battle cry; the plan goes wrong in a funny way (the target saw it coming, or the attackers get each other), the target strikes back, and everyone ends up laughing together. Never mean; nobody gets hurt."
+    },
+    {
+      "kind": "idea",
+      "id": "spellGoesWrong",
+      "labels": {
+        "en": "A spell goes wrong",
+        "de": "Ein Zauber geht schief"
+      },
+      "text": "Someone tries a magic spell or a wish to make things better, but it goes wrong in a funny way (something shrinks, grows, swaps or floats away) and keeps getting worse, the magic word said wrong in a funnier way each time; they must undo it before it is too late, and it works only when they say it together, leaving one small, funny change behind."
+    },
+    {
+      "kind": "idea",
+      "id": "swapped",
+      "labels": {
+        "en": "Swapped!",
+        "de": "Vertauscht!"
+      },
+      "text": "Two characters swap places, jobs or voices (by magic or a dare), each sure the other one's life is easier; they find out in funny trouble how hard the other one's day is; at the turning point each saves the other's day with what they know from their own, and at the end they swap back, a little wiser."
+    },
+    {
+      "kind": "idea",
+      "id": "treasureMap",
+      "labels": {
+        "en": "The treasure map",
+        "de": "Die Schatzkarte"
+      },
+      "text": "The characters find a treasure map; they follow its clues from place to place and solve a small riddle at each stop, while a mishap or a rival makes them hurry; the treasure is a surprise worth more than gold (something that belonged to one of them, a friend, a memory), and the map was made by someone they know."
+    },
+    {
+      "kind": "idea",
+      "id": "somethingEscapes",
+      "labels": {
+        "en": "Something escapes",
+        "de": "Etwas büxt aus"
+      },
+      "text": "Something gets away and runs off (a pet, a balloon, a hat in the wind, a toy); the characters chase it, it keeps slipping away, and they catch it in an unexpected way."
+    },
+    {
+      "kind": "idea",
+      "id": "bigSecret",
+      "labels": {
+        "en": "The big secret",
+        "de": "Das große Geheimnis"
+      },
+      "text": "One character has a big secret and tries hard to keep it, with clumsy excuses; the others notice something strange, get curious and make wilder and wilder guesses; when the secret comes out it is a happy surprise, and it was for them all along."
+    },
+    {
+      "kind": "idea",
+      "id": "unexpectedVisitor",
+      "labels": {
+        "en": "An unexpected visitor",
+        "de": "Unerwarteter Besuch"
+      },
+      "text": "Someone nobody expected suddenly arrives (from far away, from the sky or out of a dream); at first it causes confusion, then the visitor brings something wonderful, or needs help to get home."
+    },
+    {
+      "kind": "idea",
+      "id": "misunderstoodMonster",
+      "labels": {
+        "en": "The misunderstood monster",
+        "de": "Das missverstandene Monster"
+      },
+      "text": "Everyone is afraid of one character, the \"monster\" (it is big, loud, odd-looking or growls), and they hide from it or chase it away; one brave character comes close and finds out what it really wants (help, a friend, its lost little one); the others see their mistake, and the monster becomes the hero of the ending. Nobody is hurt."
+    },
+    {
+      "kind": "idea",
+      "id": "raceAgainstTime",
+      "labels": {
+        "en": "Race against time",
+        "de": "Wettlauf gegen die Zeit"
+      },
+      "text": "Something must be done before a clear moment (before the sun sets, before the guests arrive, before the ice cream melts); the characters count down out loud, each step takes longer than planned, something goes wrong at the worst moment, and they make it just in time, or a little late in a way that is even better."
+    },
+    {
+      "kind": "idea",
+      "id": "upsideDownDay",
+      "labels": {
+        "en": "Upside-down day",
+        "de": "Der verkehrte Tag"
+      },
+      "text": "One morning everything is the wrong way round (night instead of day, the cat barks, things fall upwards); the characters try to find out why and to put it right, each fix making it stranger; the cause is small and surprising (a wish for one wrong day, a clock turned backwards), and after putting it right they keep one wrong-way thing because it was fun."
+    },
+    {
+      "kind": "idea",
+      "id": "bigShow",
+      "labels": {
+        "en": "The big show",
+        "de": "Die große Vorstellung"
+      },
+      "text": "The characters put on a show; each wants their own part to be the best and practises; at the show everything goes wrong (forgotten lines, a falling prop, the star gets stage fright), and they save it by making the mistakes part of the show, which the audience loves most."
+    }
+  ]
+}

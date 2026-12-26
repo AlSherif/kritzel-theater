@@ -32,6 +32,7 @@ import '../../drawings/library_tabs/library_tab_harness.dart';
 import '../writing/fake_find_figures.dart';
 import '../writing/fake_script_author.dart';
 import '../writing/look_vocabulary_fixture.dart';
+import '../playwright/craft_deck_fixture.dart';
 
 class _Painter implements FlatPainter {
   @override
@@ -128,6 +129,7 @@ void main() {
           findFiguresProvider.overrideWithValue(chain),
           scriptAuthorProvider.overrideWithValue(author),
           ...lookVocabularyOverrides(shippedVocabulary),
+          ...craftDeckOverrides(),
           photoSourceProvider.overrideWithValue(source),
           storyStageProvider.overrideWithValue(stage),
           stageSetFlatsProvider
