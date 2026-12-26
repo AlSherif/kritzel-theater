@@ -193,7 +193,7 @@ belongs to, a **flow** makes something and ends on the page of what it made.
 
 The stage itself (figures, sets, effects) is not themed: a story looks the same in every preset.
 
-**Captions and speech bubbles** (specified 2026-12-26, awaiting the owner; the rules, numbers and sources are in
+**Captions and speech bubbles** (specified 2026-12-26, the owner's answers of the same day folded in; the rules, numbers and sources are in
 [plan 13](plans/m5-themes-design-13-design-settings-theater.md), "Captions and speech bubbles"):
 
 | | Little ones | Kids | Teens and up | Grown-ups |
@@ -202,7 +202,9 @@ The stage itself (figures, sets, effects) is not themed: a story looks the same 
 | Speech bubble | a round blob with a finger-paint rim | a paper bubble with a wobbly blue pencil outline and a bent tail | the dark panel with a neon outline | a paper bubble with a fine graphite line |
 
 - Fill: 60 % for paper-coloured plates, 70 % for dark ones ("Soft", the default), 94 % ("Solid"); the text is opaque
-  with a halo in the plate's colour; the text on its plate keeps at least 4.5 : 1 over any picture.
+  with a halo in the plate's colour; the text on its plate keeps at least 4.5 : 1 over any picture. "Text only" (an
+  option, not the default) has no plate and no bubble fill: the letters carry an opaque outline of 0.10 of the font
+  size; it hides the least and is harder to read.
 - In a night or pitch-black scene the light looks show the dark plate with light text.
 - A subtitle has at most two lines of about 42 characters and a bubble three; a longer line is shown in pages.
 - The subtitle hangs under the picture, in the black frame where there is room; a bubble takes the place that covers

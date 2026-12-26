@@ -11,7 +11,7 @@ batch: "Themes & design"
 revision: 3
 mode: detailed
 baseline: 06016929
-approved: "owner, 2026-12-25 (batch questions 1 to 6 and OFL-1.1: yes); revision 2 of the batch approved by the owner 2026-12-26 ('7. till 8. as recommended'; ADR-0032 to ADR-0035 accepted, story format v7); revision 3 (the caption components, 2026-12-26) awaits the owner with plan 13's revision 3"
+approved: "owner, 2026-12-25 (batch questions 1 to 6 and OFL-1.1: yes); revision 2 of the batch approved by the owner 2026-12-26 ('7. till 8. as recommended'; ADR-0032 to ADR-0035 accepted, story format v7); revision 3 (the caption components, 2026-12-26) follows plan 13's revision 3, whose questions the owner answered 2026-12-26"
 ---
 # M5 · Themes & design · 3/15 · The theme components
 
@@ -49,8 +49,9 @@ Fable (`CLAUDE.md`, "UX and design work"); the executing session checks its resu
   - the caption components (revision 3, for plan 13): `CaptionPlate` and `SpeechBubbleFrame` have the four
     presets' shapes (a rounded tab, a torn paper strip, a dark panel with a neon line, a plain slip; a paint
     blob, a pencil bubble, a neon panel, a graphite bubble), each in the day and the night tone, with a fill of
-    any opacity under an opaque outline; `captionTextStyleOf` gives the preset's reading font, the tone's text
-    colour, the halo and the font's size factor; the same seed gives the same outline; a bubble's outline is
+    any opacity, none included, under an opaque outline; `captionTextStyleOf` gives the preset's reading font, the tone's text
+    colour, the halo, or for "Text only" the outline of 0.10 of the font size with its soft shadow, and the
+    font's size factor; the same seed gives the same outline; a bubble's outline is
     painted once per size and seed and kept while only its tail tip moves;
   - an unknown icon id shows the common form, and an id without any drawing shows a plain Material glyph in the
     preset's ink; the gallery lists such ids;
@@ -137,7 +138,7 @@ StepRow({required String label, required StepState state, String? detail, VoidCa
 | 8. Tests find widgets by key | Every component passes its `key` to the tappable widget and keeps tooltips as semantics labels; tests that find a Material icon move to keys in the screen plans | 7 test files find by icon today | repo |
 | 10. Finding and page components | Built here, before the functional plans 6 to 9 that use them; they take plain values (ids, labels, counts, callbacks) and know no module and no `ResourceQuery` | ADR-0032: the query's shape is `resources`', `themes` uses no module; each screen is then built once, on components | usability round 5, ADR-0032 |
 | 11. The bar and the side rail | In phone landscape `DrawnTabs`' side rail leaves the top row to the `FilterBar`; the filter sheet is a side panel there | Round 5, section 5; U13 stays solved | usability round 5 |
-| 12. Caption components (revision 3) | `CaptionPlate(tone, fill, child)`, `SpeechBubbleFrame(tone, fill, tailTip, seed, child)` and `captionTextStyleOf(context, tone, fontFamily?)` with `CaptionTone` (`day`, `night`); plain values only: no stage, no figure, no story type. `theater` decides size, place, pages and tone (plan 13, Decisions 5 to 12). The font's size factor (equal height of the small letters across the four reading fonts) is measured from the font files and stored with the preset's font | The media painters are `themes`'; the owner asked for subtitles and bubbles "in the style of the ui theme" (2026-12-26). Rejected: the painters in `theater` (a second copy of the media) | owner, ADR-0031, plan 13 |
+| 12. Caption components (revision 3) | `CaptionPlate(tone, fill, child)`, `SpeechBubbleFrame(tone, fill, tailTip, seed, child)` and `captionTextStyleOf(context, tone, fontFamily?, outlined)` with `CaptionTone` (`day`, `night`); `outlined` is plan 13's "Text only" (the owner, 2026-12-26: "its not terrible, add it as an option"); plain values only: no stage, no figure, no story type. `theater` decides size, place, pages and tone (plan 13, Decisions 5 to 12). The font's size factor (equal height of the small letters across the four reading fonts) is measured from the font files and stored with the preset's font | The media painters are `themes`'; the owner asked for subtitles and bubbles "in the style of the ui theme" (2026-12-26). Rejected: the painters in `theater` (a second copy of the media) | owner, ADR-0031, plan 13 |
 | 9. Tablet | Components scale with the available width up to 1.7 times, then the ground shows; no component assumes a phone | Look check | look check |
 
 ## Tasks
@@ -177,7 +178,7 @@ StepRow({required String label, required StepState state, String? detail, VoidCa
 - `CaptionPlate`, `SpeechBubbleFrame`, `captionTextStyleOf`, `CaptionTone` (Decision 12), exported from
   `themes.dart`; the size factors in the presets' font definitions; a gallery page with the tone, the fill and a
   made-up picture behind.
-- Check: goldens per preset in both tones at 60 %, 70 % and 94 % over a bright and a dark made-up picture, at
+- Check: goldens per preset in both tones at 0 % with the outlined text, 60 %, 70 % and 94 % over a bright and a dark made-up picture, at
   phone and tablet size; a test that the outline is painted once while the tail tip moves; the acceptance's
   seed test.
 
@@ -213,4 +214,4 @@ Revision 2 (2026-12-25). Revision 1 was **approved by the owner on 2026-12-25** 
 
 Revision 2 of the batch **approved by the owner on 2026-12-26** ("7. till 8. as recommended" to the coordinator's question "Approve 'Themes & design' revision 2 (PR #200) … format: (a) story format v7, recommended; (b) no bump; (c) don't save"): the 15 plans as written, ADR-0032 to ADR-0035 accepted, ADR-0035 with option (a), the story storage format v7 for `everyonePlays` and `leftOut`. Order: the batch runs after the batch "Lights & stage" and before plan B "Effect pieces and props"; the basic figure animation and the story-quality round come later, in an order still to be settled.
 
-Revision 3 (2026-12-26, with plan 13's revision 3, after the owner's feedback on captions: "the subtitles in the theater should not hide too much of the scene and also ideally be in the style of the ui theme. the speech bubble style and font should fit the theme and bottom subtitles too. Both should probably also have a transparent background so as not to hide too much of the scene."). Added: the caption components (one acceptance line, Decision 12, task T4c). Nothing else changed. Awaits the owner with plan 13's revision 3.
+Revision 3 (2026-12-26, with plan 13's revision 3, after the owner's feedback on captions: "the subtitles in the theater should not hide too much of the scene and also ideally be in the style of the ui theme. the speech bubble style and font should fit the theme and bottom subtitles too. Both should probably also have a transparent background so as not to hide too much of the scene."). Added: the caption components (one acceptance line, Decision 12, task T4c). Nothing else changed. The owner answered plan 13's four questions on 2026-12-26; from C1 ("its not terrible, add it as an option") the components also draw "Text only": a fill of none and the outlined text style.

@@ -1,7 +1,7 @@
 ---
 type: Plan
 title: "M5 · Themes & design · 13/15 · The look on settings and around the stage"
-description: "Ninth plan of the batch: the last screens. The settings hub and its pages (sound and speech, AI settings with the model picker, stage settings, licences, the developer page), the parent gate, and the theater: the frame around the stage, its controls, the show choice, 'Try on stage', and captions in the preset's reading font with a stage setting to override it. Revision 3: bottom subtitles and speech bubbles in the look, see-through, at most two lines (bubbles three) with longer lines in pages, the subtitle hanging under the picture in the black frame where there is one, bubbles placed off figures and faces, a caption background setting. The stage itself stays unthemed. Looks at U35 again."
+description: "Ninth plan of the batch: the last screens. The settings hub and its pages (sound and speech, AI settings with the model picker, stage settings, licences, the developer page), the parent gate, and the theater: the frame around the stage, its controls, the show choice, 'Try on stage', and captions in the preset's reading font with a stage setting to override it. Revision 3: bottom subtitles and speech bubbles in the look, see-through (soft, solid or text only), at most two lines (bubbles three) with longer lines in pages, the subtitle hanging under the picture in the black frame where there is one, bubbles placed off figures and faces, a caption background setting. The stage itself stays unthemed. Looks at U35 again."
 tags: [plan, themes, design, settings, theater, ai_access, audio, captions, speech-bubbles, accessibility, usability, m5]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-12-24T20:00:00Z }
 contract_version: 3
@@ -11,7 +11,7 @@ batch: "Themes & design"
 revision: 3
 mode: detailed
 baseline: 06016929
-approved: "owner, 2026-12-25 (batch questions 1 to 6 and OFL-1.1: yes); revision 2 of the batch approved by the owner 2026-12-26 ('7. till 8. as recommended'; ADR-0032 to ADR-0035 accepted, story format v7); revision 3 (captions and bubbles in the look, 2026-12-26) awaits the owner"
+approved: "owner, 2026-12-25 (batch questions 1 to 6 and OFL-1.1: yes); revision 2 of the batch approved by the owner 2026-12-26 ('7. till 8. as recommended'; ADR-0032 to ADR-0035 accepted, story format v7); revision 3 (captions and bubbles in the look, 2026-12-26): its four questions answered by the owner 2026-12-26 (C1 'its not terrible, add it as an option', C2 'yup', C3 'yes', C4 'okay')"
 ---
 # M5 · Themes & design · 13/15 · The look on settings and around the stage
 
@@ -45,7 +45,8 @@ made-up drawings of `test/fixtures/drawings/photos/`).
     Licences, Developer in developer builds) use `ScreenHeading`, drawn icons and themed lists inside
     `ParentAreaScope` (Decision 3); long explanations in the reading font;
   - the parent gate's maths question sits on a `PaperDialog`, usable in phone landscape with the number pad open;
-  - the theater: the stage's letterbox bars carry the theme's ground (paper edge, page edge, dark wall), the
+  - the theater: the frame around the stage stays black (`#000000`, plan lights-quick-wins; the owner on question
+    C2, 2026-12-26: "yup"; revision 1's line that the letterbox bars carry the theme's ground is dropped), the
     controls (play, pause, skip, close, captions) are drawn icons that fade after three seconds, the "turn the
     device" hint on an iPad in portrait is a drawn note; nothing of the frame overlaps the 1600 × 900 stage;
   - revision 2: the end of a show offers "Play again", "Edit" and "Made together" (plan 9) as drawn actions on
@@ -61,10 +62,14 @@ made-up drawings of `test/fixtures/drawings/photos/`).
       of the stage, about 42 characters) and two lines high; a bubble at most 14 units wide and three lines high; no text is ever cut:
       a longer line is shown in pages;
     - with the default background a paper-coloured plate or bubble is 60 % opaque and a dark one 70 %; the text
-      is fully opaque and has a halo in the plate's colour; "Solid" is 94 %; the device's high-contrast setting
-      gives "Solid";
+      is fully opaque and has a halo in the plate's colour; "Solid" is 94 %; "Text only" has no plate and no bubble fill: the letters carry an
+      opaque outline in the plate's colour, 0.10 of the font size on each side, and a soft shadow of the same
+      colour behind it, and a bubble keeps its outline and tail; the device's high-contrast setting gives
+      "Solid" whatever is chosen;
     - contrast, tested by computing it for each bundled preset in both tones: the text against its plate laid
-      over pure black and over pure white is at least 4.5 : 1 (expected worst case 4.62 : 1);
+      over pure black and over pure white is at least 4.5 : 1 (expected worst case 4.62 : 1); with "Text only" the text against its own outline is at
+      least 13 : 1 in each preset and tone, and the outline is at least 0.10 of the font size wide (no promise
+      about the picture beyond the outline: "Text only" trades readability for cover);
     - a light look shows the dark plate with light text in a scene whose time is night or pitch black; the
       Nachtmarker look always shows the dark plate;
     - the subtitle's top edge is 0.4 units below the picture's bottom edge when the black frame below is high
@@ -78,7 +83,7 @@ made-up drawings of `test/fixtures/drawings/photos/`).
       times; its tail points at the speaker's mouth when the figure has one, else at the head, and ends 0.25
       units outside the figure's box; it stays inside the stage box and may lie on the black beside a picture;
     - each preset's plate and bubble have the shapes of the table below, drawn by `themes` (plan 3, revision 3);
-    - Stage settings → "Caption background" offers "Soft" (default) and "Solid" with the live preview, which
+    - Stage settings → "Caption background" offers "Soft" (default), "Solid" and "Text only" with the live preview, which
       shows the family's look, not the parents' area's;
   - the figures, sets, effects and looks on the stage are pixel-identical before and after the plan (the theater's
     existing stage tests pass unchanged);
@@ -97,10 +102,11 @@ made-up drawings of `test/fixtures/drawings/photos/`).
 | 1. Caption font | A stage setting `theater.captionFont` (`look` by default, or a bundled font's family name; an unknown value reads as `look`), owned by `theater` with its other stage settings; `theater`'s caption overlay asks `themes` for the preset's reading font | Owner, Q13: follows the preset, can be overridden; the stage settings own the caption style already | owner, theater module |
 | 2. The stage is not themed | Only the frame outside the 16:9 stage and the overlay controls change | A story must look the same for everyone it is shared with | design system §10 |
 | 3. The parents' area | Everything behind the parent gate (the settings hub and its pages) always shows the grown-ups' look with graphite as line only, whatever look the family chose, through plan 3's `ParentAreaScope`; the Look page's preview tile shows the chosen look | The round-4 settings sketch says "this area always looks the same" and the owner left that board without a note; FIRST_DRAFT's "two zones". It is not a theme per screen: it is the one fixed area behind the gate. Asked as batch question 5 | round-4 settings board, batch question 5 |
-| 5. See-through by default | A new stage setting `theater.captionBackground`: `soft` (default: 60 % for a paper-coloured plate, 70 % for a dark one) or `solid` (94 %); an unknown value reads as `soft`; the device's high-contrast setting gives `solid` whatever is stored. One value for subtitles and bubbles | Owner: "a transparent background so as not to hide too much of the scene". 60 % and 70 % are the lowest steps of five at which the plate alone still gives 4.5 : 1 over any pixel (computed for the four presets: 4.62 to 5.00 for the light looks' paper plates at 60 %, 6.56 for Nachtmarker's panel and 5.06 to 5.26 for the light looks' night tone at 70 %; 50 % gives 3.3 to 3.6, a dark plate at 60 % 3.7 to 4.6). Xbox guideline 104 asks for an adjustable background, the Captioning Key prefers a translucent box. Rejected: a slider from 0 to 100 % (a setting nobody needs twice; two named values can be tested); text with an outline only as the default (thin handwriting over a busy picture: owner question 1) | owner, research |
+| 5. See-through by default | A new stage setting `theater.captionBackground`: `soft` (default: 60 % for a paper-coloured plate, 70 % for a dark one), `solid` (94 %) or `textOnly` (no plate, no bubble fill; the owner on question C1, 2026-12-26: "its not terrible, add it as an option"); an unknown value reads as `soft`; the device's high-contrast setting gives `solid` whatever is stored. One value for subtitles and bubbles | Owner: "a transparent background so as not to hide too much of the scene". 60 % and 70 % are the lowest steps of five at which the plate alone still gives 4.5 : 1 over any pixel (computed for the four presets: 4.62 to 5.00 for the light looks' paper plates at 60 %, 6.56 for Nachtmarker's panel and 5.06 to 5.26 for the light looks' night tone at 70 %; 50 % gives 3.3 to 3.6, a dark plate at 60 % 3.7 to 4.6). Xbox guideline 104 asks for an adjustable background, the Captioning Key prefers a translucent box. Rejected: a slider from 0 to 100 % (a setting nobody needs twice; two named values can be tested); text with an outline only as the default (thin handwriting over a busy picture; it is an option, not the default) | owner, research |
+| 13. "Text only" | The letters are opaque and carry an opaque outline in the plate's colour of 0.10 of the font size on each side (painted behind the letters, so they are not thinned), then a soft shadow of the same colour (0.14 of the font size, 90 %); the tone follows the scene as in Decision 7; the subtitle keeps its width, lines, pages and place; a bubble keeps its opaque outline and tail with no fill; the name keeps its underline. In the black frame it is drawn the same. It trades readability for cover: the contrast holds between a letter and its outline (13 : 1 and more), not against the picture beyond it, and the thin handwriting fonts are the hardest to read this way over a busy picture; the setting's row says so in one line ("Hides the least, harder to read") | Owner, C1. The outline is as wide as the Captioning Key's rim shadow and the game guidelines' outline suggest and wide enough to count as the letters' background under WCAG. Rejected: a shadow alone (vanishes on a mid-grey picture); a wider outline (closes the counters of Chewy and Permanent Marker) | owner, research |
 | 6. Text stays opaque, with a halo | The text is never see-through. It carries a halo in the plate's colour (0.07 of the font size, four passes, no blur filter) | The plate guarantees the contrast; the halo keeps letter edges clean where the picture shows through. WCAG counts a wide halo as the letters' background | WCAG 1.4.3 |
 | 7. The tone follows the scene's light | A light look (little ones, kids, grown-ups) shows its paper plate with ink text by day and the dark plate (the look's ink colour) with paper-coloured text when the scene's time is night or pitch black; Nachtmarker always shows its dark panel. Decided from the scene's look data (`SceneTime`, `NightStrength`), never from pixels; it changes only at a scene change | A paper slab at 60 % in a pitch-black scene is the brightest thing on the stage and ruins the dark (batch "Lights & stage", plan 4). Data, not pixels: the same on every device, testable. Rejected: always dark plates (ignores the look by day); sampling the picture behind the plate (flickers, costs a read-back) | "Lights & stage", owner |
-| 8. Two lines, then pages | A subtitle shows at most two lines of at most 20 units, a bubble three of at most 14. A longer line is split into pages at sentence ends, else at clause marks, else between words, lines balanced; each page is shown for its share of the line's characters of the line's expected length (a recording's length, else `lineLength`), the last page until the line ends. Nothing is cut and no line falls back from the bubble to the band for its length | Netflix: 42 characters, two lines; game guidelines and Xbox 104: 40 characters, two lines, three in exceptional cases; today three lines of about 66 characters are cut with "…". The sample stories' lines: median 47 characters, nine in ten at most 69, the longest 129; the format allows 2000. Rejected: a third line (covers 22 % again); a smaller font (unreadable on a phone) | research, repo |
+| 8. Two lines, then pages | A subtitle shows at most two lines of at most 20 units, a bubble three of at most 14. A longer line is split into pages at sentence ends, else at clause marks, else between words, lines balanced; each page is shown for its share of the line's characters of the line's expected length (a recording's length, else `lineLength`), the last page until the line ends. Nothing is cut and no line falls back from the bubble to the band for its length. The owner on question C4, 2026-12-26: "okay" | Netflix: 42 characters, two lines; game guidelines and Xbox 104: 40 characters, two lines, three in exceptional cases; today three lines of about 66 characters are cut with "…". The sample stories' lines: median 47 characters, nine in ten at most 69, the longest 129; the format allows 2000. Rejected: a third line (covers 22 % again); a smaller font (unreadable on a phone) | research, repo |
 | 9. Under the picture, in the black frame | The subtitle hangs under the picture: top edge 0.4 units below the bottom of the stage opening (the picture's rectangle, else the stage box) when the black below is high enough, else bottom edge 0.4 units above the screen's safe bottom. A part of the plate that lies on black is drawn `solid` (it hides nothing). The overlay moves from the stage box to the screen's stack for this; the stage's own pixels are unchanged | Owner (task): "position within the black frame where possible". Phones in landscape have black only at the sides (844 × 390: two bars of 75 points), so the plate lies on the picture there; a 4:3 tablet has 78 points below (one line fits), a portrait tablet 359. Rejected: subtitles in the side bars (a column of four words); always on the stage (wastes the frame on tablets) | owner, plan lights-quick-wins |
 | 10. Bubbles avoid figures | Five places (above; above, shifted left; above, shifted right; left of the head; right of the head), each clamped into the stage box; the score is the covered area of every figure's box on stage plus three times the covered area of each box's top 40 % (the head), plus the clamp's shift; the lowest wins, earlier places win ties. Chosen when a line or a page starts; kept while the speaker moves less than one bubble width, then chosen again. The tail aims at the mouth (`FigureImage`'s mouth box) or the head and ends 0.25 units outside the speaker's box | Captioning Key: captions cover no faces or mouths; comic lettering: the tail points at the mouth and ends short of the head. Today the bubble is always centred above the head, whatever stands there. Rejected: free placement by search (jumps); a tail that touches the face | research |
 | 11. Who draws what | `themes` draws the plate and the bubble in the preset's medium and gives the caption text style (plan 3, revision 3: `CaptionPlate`, `SpeechBubbleFrame`, `captionTextStyleOf`); `theater` decides size, pages, tone, place and tail tip and passes plain values. The bubble's outline is painted once per size and kept; only its place and tail change per frame | ADR-0031: `theater` may use `themes`, `themes` knows no module; the media painters are `themes`' | ADR-0031, plan 3 |
@@ -147,7 +153,7 @@ A 4:3 picture leaves 12.5 % of the stage black on each side (`StageOpeningMask`)
   104: the bottom, clear of important elements at the largest size.
 - **Contrast.** WCAG 2.2, 1.4.3: 4.5 : 1 for text (3 : 1 from 24 px, or 18.5 px bold), measured from the colours as
   specified; a wide halo counts as the letters' background.
-- **Case.** Game guidelines and Xbox 104: mixed case reads better than capitals (owner question 3: Permanent Marker).
+- **Case.** Game guidelines and Xbox 104: mixed case reads better than capitals (the owner's answer C3: Permanent Marker stays).
 - **Bubbles.** Comic lettering (Blambot, "Comic Book Grammar & Tradition"): the tail points at the mouth and ends at
   50 to 60 % of the way to the head; a bubble touches no other line.
 
@@ -183,18 +189,16 @@ read from the planning session; its 68 % comes from
 - Expected cover on a phone in landscape, from the mock-up: the typical line 5.9 to 7.8 % of the stage as a subtitle
   (today 10.0 %) and 4.5 to 6.5 % as a bubble (today 7.2 %), at 60 or 70 % instead of 94 or 96 %.
 
-### Questions for the owner (each with the recommendation the plan follows)
-1. **"Text only" as a third background?** Letters with an outline and no plate hide the least. Recommended: **no**.
-   The handwriting fonts are thin, an outline thickens them, and over a busy picture they are the hardest to read;
-   the mock-up shows it ("Text only").
-2. **The frame's colour.** This plan's revision 1 gave the letterbox bars the look's ground; plan lights-quick-wins
-   (2026-12-26) made the frame black, the same black as beside the picture. Recommended: **black stays**; the look
-   shows in the controls, the captions and the notes on the frame. The acceptance line "the stage's letterbox bars
-   carry the theme's ground" is then dropped by the executing session.
-3. **Capitals in the teens' look.** Permanent Marker has capitals only, and guidelines say mixed case reads better.
-   Recommended: **keep it** as the look's default (owner, round 4: one font per look); "Caption font" lets a family
+### The owner's answers (2026-12-26, verbatim)
+"The subtitle and bubble design: c1. its not terrible, add it as an option c2. yup c3. yes c4. okay"
+
+1. **C1, "Text only" as a third background** (the plan recommended no): "its not terrible, add it as an option".
+   It is the third value of the setting, not the default; "Soft" stays the default (Decisions 5 and 13).
+2. **C2, the frame stays black** (plan lights-quick-wins; revision 1 gave the letterbox bars the look's ground):
+   "yup". The look shows in the controls, the captions and the notes on the frame; the old acceptance line is dropped.
+3. **C3, Permanent Marker, capitals only, stays the teens' look's caption font:** "yes". "Caption font" lets a family
    choose another.
-4. **Long lines in pages** (Decision 8) instead of a third line or a cut. Recommended: **pages**.
+4. **C4, long lines in pages** instead of a third line or a cut: "okay" (Decision 8).
 
 ### Follow-ups for `TASKS.md`
 - Later: page changes timed by the voice's own word marks where the device's voice reports them (today a share of the
@@ -224,7 +228,7 @@ read from the planning session; its 68 % comes from
 
 ### T4 — Captions and speech bubbles (extended in revision 3)
 - **T4a, settings.** `theater.captionFont` (Decision 1) and `theater.captionBackground` (Decision 5) in
-  `stage/data/stage_preferences.dart` and `stage/domain/stage_style.dart` (`CaptionBackground`), their rows in
+  `stage/data/stage_preferences.dart` and `stage/domain/stage_style.dart` (`CaptionBackground`: `soft`, `solid`, `textOnly`), their rows in
   the stage settings with the live preview in the family's look; ARB strings (German and English).
   Check: unit tests of both fallbacks (missing, unknown, store unavailable); widget test of the two rows.
 - **T4b, rules in the domain.** `stage/domain/caption_rules.dart`, pure Dart: `captionToneFor(look)` (Decision 7),
@@ -241,14 +245,15 @@ read from the planning session; its 68 % comes from
   `SpeechBubbleFrame` and `captionTextStyleOf`: width from the text, pages (measured with `TextPainter`), tone,
   the place under the picture, the bubble's place and tail; `theater_screen.dart` puts the overlay on the
   screen's stack and the "turn the device" note below the subtitle's slot.
-  Check: widget tests in each preset, both backgrounds and both tones at 844 × 390, 390 × 844, 1180 × 820 and
+  Check: widget tests in each preset, the three backgrounds and both tones at 844 × 390, 390 × 844, 1180 × 820 and
   820 × 1180, text scale 1.0 and 2.0, German and English: the acceptance's coverage numbers, nothing cut, the
   pages of a 129-character and a 2000-character line, the name's underline, the narrator without a name, high
   contrast gives `solid`, reduced motion changes nothing; the contrast test (each preset, each tone, plate over
-  `#000000` and `#FFFFFF`, at least 4.5 : 1); goldens of a subtitle and a bubble per preset over a bright, a busy,
-  a night and a pitch-black made-up scene at phone and tablet size; `speaker_cues_test.dart` adapted.
+  `#000000` and `#FFFFFF`, at least 4.5 : 1; "Text only": letter against outline at least 13 : 1, the outline's
+  width, no plate and no bubble fill painted); goldens of a subtitle and a bubble per preset over a bright, a busy,
+  a night and a pitch-black made-up scene at phone and tablet size, "Soft" and "Text only"; `speaker_cues_test.dart` adapted.
 - **T4e, on devices.** `integration_test/`: the sample show with subtitles and with bubbles on the Android phone
-  and tablet, screenshots of a day line, a night line and a paged line as artifacts, the probe's `captionLayout`
+  and tablet, screenshots of a day line, a night line, a paged line and a "Text only" line as artifacts, the probe's `captionLayout`
   checked against the rules; the bench with captions on is not slower than before the plan.
 
 ### T5 — Docs and delivery
@@ -261,7 +266,7 @@ read from the planning session; its 68 % comes from
 All gates of `CLAUDE.md` "Build & test"; CI `checks` and `platform` green. Deferred to the owner: a show on the
 iPhone (landscape) and the iPad (landscape and portrait with the hint) in the kids' and the teens' look; captions
 with "As the look" and one override; subtitles and bubbles in a day, a night and a pitch-black scene on the iPhone
-(on the picture) and the iPad (in the black frame), "Soft" and "Solid"; the parent gate on the iPhone in landscape.
+(on the picture) and the iPad (in the black frame), "Soft", "Solid" and "Text only"; the parent gate on the iPhone in landscape.
 
 ## Authority
 Repository edits in `lib/app/**`, `lib/core/widgets/parent_gate.dart`,
@@ -269,9 +274,8 @@ Repository edits in `lib/app/**`, `lib/core/widgets/parent_gate.dart`,
 (the two new keys and the caption rules in `stage/domain`), `lib/features/themes/**` (icon ids, small component fixes), `assets/themes/icons/**`,
 `lib/core/l10n/*.arb`, `tool/themes_gallery/**`, `test/**`, `integration_test/**`, `docs/**`, `TASKS.md`. No story
 format change, no new dependency, no AI spend. VCS writes as the batch pipeline describes. Blocking questions: none
-(batch question 5, the parents' area: answered yes by the owner on 2026-12-25). Revision 3 asks the owner four questions
-(below); each has a recommendation the plan is written to, so an executing session follows the recommendation unless
-the owner answered otherwise.
+(batch question 5, the parents' area: answered yes by the owner on 2026-12-25). Revision 3's four questions were answered by the owner on
+2026-12-26 (below).
 
 ## Execution notes (nonbinding)
 
@@ -282,4 +286,4 @@ Revision 2 (2026-12-25). Revision 1 was **approved by the owner on 2026-12-25** 
 
 Revision 2 of the batch **approved by the owner on 2026-12-26** ("7. till 8. as recommended" to the coordinator's question "Approve 'Themes & design' revision 2 (PR #200) … format: (a) story format v7, recommended; (b) no bump; (c) don't save"): the 15 plans as written, ADR-0032 to ADR-0035 accepted, ADR-0035 with option (a), the story storage format v7 for `everyonePlays` and `leftOut`. Order: the batch runs after the batch "Lights & stage" and before plan B "Effect pieces and props"; the basic figure animation and the story-quality round come later, in an order still to be settled.
 
-Revision 3 (2026-12-26, a session running on Fable, after the owner's feedback quoted at the top). Added: the section "Captions and speech bubbles" (today's numbers from the code, the research with its sources, the design per look, four questions), Decisions 5 to 12, the acceptance lines for captions and bubbles, T4 extended into T4a to T4e, the second stage setting `theater.captionBackground` (a preference with a safe default; no story format, no migration). Corrected: the acceptance line that named "size, background" as existing caption options. Plan 3 gets revision 3 for the components this plan draws with. Checked against the module rules by the planning session itself (`theater` uses `themes` through its entry, ADR-0031; the rules are pure Dart in `stage/domain`; `themes` takes plain values and knows no module); the `isaqb-software-architect` check was not run for this revision. Not yet approved: the owner's answers to the four questions are open.
+Revision 3 (2026-12-26, a session running on Fable, after the owner's feedback quoted at the top). Added: the section "Captions and speech bubbles" (today's numbers from the code, the research with its sources, the design per look, four questions), Decisions 5 to 12, the acceptance lines for captions and bubbles, T4 extended into T4a to T4e, the second stage setting `theater.captionBackground` (a preference with a safe default; no story format, no migration). Corrected: the acceptance line that named "size, background" as existing caption options. Plan 3 gets revision 3 for the components this plan draws with. Checked against the module rules by the planning session itself (`theater` uses `themes` through its entry, ADR-0031; the rules are pure Dart in `stage/domain`; `themes` takes plain values and knows no module); the `isaqb-software-architect` check was not run for this revision. The owner answered the four questions on 2026-12-26 (verbatim in "The owner's answers"); folded in the same day: "Text only" as the setting's third value with Decision 13, its acceptance lines and tests (the plan had recommended against it), the frame stays black and revision 1's acceptance line about the letterbox bars is dropped, Permanent Marker stays, pages stay.
