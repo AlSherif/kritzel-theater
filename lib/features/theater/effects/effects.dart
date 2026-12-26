@@ -66,6 +66,7 @@ export 'domain/light_tint.dart'
 export 'domain/look_grade.dart' show GlowScale, LookGrade, SkyGrade, lerpArgb;
 export 'domain/look_style.dart' show scaledGlow;
 export 'domain/scene_time.dart' show TimeLightSide, lowSunAt, nightTone;
+export 'domain/sprite_geometry.dart' show SpriteBox, SpriteView;
 export 'domain/stage_look.dart' show StageLook;
 export 'domain/stage_opening.dart' show OpeningRect, restInOpening, wholeStage;
 export 'domain/effect_rules.dart' show ParticleBudget;
@@ -98,6 +99,7 @@ export 'presentation/shadow_shapes.dart'
 export 'presentation/shadow_silhouette.dart' show ShadowSilhouette;
 export 'presentation/stage_transition.dart'
     show StageTransition, TransitionPhase, loadTransitionShader;
+export 'presentation/stage_tween.dart' show StageTween;
 export 'presentation/variant_recipes.dart'
     show cloudArea, cloudRecipe, customParticles, hailRecipe, streamRecipe;
 export 'presentation/weather_extras.dart'

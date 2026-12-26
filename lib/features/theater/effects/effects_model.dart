@@ -49,6 +49,7 @@ export 'domain/scene_time.dart'
         lowSunAt,
         maxNightDarkness,
         sceneDarkness;
+export 'domain/sprite_geometry.dart' show SpriteBox, SpriteView;
 export 'domain/stage_look.dart' show StageLook;
 export 'domain/toolkit.dart'
     show

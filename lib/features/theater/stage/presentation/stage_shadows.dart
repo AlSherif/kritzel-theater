@@ -15,7 +15,6 @@ import 'package:kritzel_theater/features/stories/stories.dart'
         TogetherStep;
 
 import '../../effects/effects.dart';
-import '../domain/theater_images.dart' show SpriteView;
 import 'figure_component.dart';
 
 /// What a `shadow:cast` or `shadow:none` asks for one role or every figure: the [mode], the

@@ -10,7 +10,6 @@ import 'package:kritzel_theater/features/stories/stories.dart'
 
 import '../../effects/effects.dart';
 import '../../looks/looks.dart';
-import 'stage_tween.dart';
 
 /// One state of the grade: the night's darkness and colour, the combined grade and the sky's.
 typedef _GradeFrame = ({

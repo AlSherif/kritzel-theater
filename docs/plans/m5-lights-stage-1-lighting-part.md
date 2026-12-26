@@ -418,4 +418,8 @@ members with every implementer in the repository; `drawingRect` keeps its meanin
   rings (x 560 ± 83) lie inside it (they do: the kitchen plate spans about x 458 to 1141, so the spots stay). Docs:
   ADR-0015 amendment, `theater.md`, `stories.md`, `drawings.md`, `effects-catalog.md`, `TASKS.md` (the two lines
   ticked), `docs/log.md`; OKF validator conformant. The owner's device check for plan 1 was already on the batch's
-  list. **P5 commit = the base of T1–T4's "import changes only"** (SHA in the next line).
+  list. **P5 commit = the base of T1–T4's "import changes only": 1ee4840b.**
+- T1 done: `SpriteView` and `SpriteBox` in `effects/domain/sprite_geometry.dart` (exported by `effects.dart` and
+  `effects_model.dart`; `stage/domain/theater_images.dart` imports and re-exports them, so `stage.dart`,
+  `theater.dart` and every importer keep their names unchanged); `stage_tween.dart` moved (`git mv`) to
+  `effects/presentation/` and exported by `effects.dart`. Two now-unneeded imports dropped. Theater tests 686 passed.
