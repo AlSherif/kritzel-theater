@@ -445,3 +445,4 @@ where"). Nothing else changes.
   animations off) the three files pass; the local emulator draws at about 27 ms, so CI's slowness is only covered
   by the unit test and the looser holds. On GPUs the graded stage costs about 1 ms (the iPad simulator); slow
   devices get plan 3's detail levels.
+- Pushed the fix: head 5f16ac31. CI 51928192982, Platform 51928192985 (running at hand-back).
