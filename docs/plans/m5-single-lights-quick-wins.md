@@ -409,3 +409,21 @@ part, dependency or data owner, the public surface changes only in the test prob
   arrivals, the picture on screen for entrances and moves (test added).
 - `sample_stories_test` on the iPad: the grade orientation check "could not measure" (it used the corner moon's pool);
   glow steps now light the kitchen's drawn lights for it (`41c8ab06`).
+  That did not help: the kitchen's screen has no drawn lights on stage. Next try: the lit role was shrunk and lifted.
+  Then two shots that differ only in one pool the test places, high and then at its mirror image. Both failed, and the
+  screenshots showed why: each shot showed the frame before. The paused engine's stepped frame was not yet on screen.
+  The second shot does show the first shot's high pool at the top, so the grade is upright. Decision: the check is now
+  `expectGradeUprightBetween` (`support/stage_orientation.dart`). It holds the engine still, places a pool high and then
+  low through a `GradePoolsFixture`, waits about a second for each frame to show, and compares the same rings across
+  both shots, so the picture's content cancels out. It no longer depends on a pool the scene happens to have. An interim
+  commit (`5adf2383`) reported the case as pending; it has been replaced.
+- T6 (iOS, local, iOS 27.2 simulators iPad Pro 13-inch (M5) and iPhone 18 Pro, the suite built once): all seven files
+  pass on both: `shadows_test`, `effects_round_2_test`, `sample_show_test`, `sample_stories_test` (orientation
+  pending, see above), `stage_preview_test`, `wide_stage_sets_test`, `speaker_cues_test`. Screenshots: black
+  letterbox, no cone, no stripes, no added sky; the paper beside the plate is still visible (the flats gap above).
+  `sample_show_test`'s two planned expectations moved to `shadows_test` (opening reported, feet inside it), because
+  every sample scene is a 16:9 flat.
+- T7: "Measure all" after, twice, and `main` once more for the noise; every lab's raster p90 median stays within the
+  baseline + 0.5 ms against the second baseline, and no p90 is over 16.7 ms
+  (`build/eval/lights-quick-wins/after.md`, `after2.md`, `before2.md`). Section "Lights quick wins (2026-12-26)" added
+  to `docs/evaluations/effects.md`.
