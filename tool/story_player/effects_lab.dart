@@ -19,6 +19,7 @@ import 'package:kritzel_theater/features/theater/effects/domain/effect_palette.d
 import 'package:kritzel_theater/features/theater/effects/presentation/figure_effects.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_effects.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_geometry.dart';
+import 'package:kritzel_theater/features/theater/effects/presentation/stage_opening_mask.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'bench_summary.dart';
@@ -48,6 +49,9 @@ class EffectsLabGame extends FlameGame {
   final PositionComponent _figureHolder = PositionComponent(priority: 2);
   FigureEffectLayer? figure;
 
+  /// The black frame around the picture (plan lights-quick-wins), as on the stage.
+  final StageOpeningMask _opening = StageOpeningMask(priority: 10);
+
   @override
   ui.Color backgroundColor() => const ui.Color(0xFFFBF6EA);
 
@@ -56,12 +60,14 @@ class EffectsLabGame extends FlameGame {
     camera.viewfinder.anchor = Anchor.topLeft;
     effects.back.priority = 1;
     effects.front.priority = 3;
-    world.addAll([_backdrop, effects.back, _figureHolder, effects.front]);
+    world.addAll(
+        [_backdrop, effects.back, _figureHolder, effects.front, _opening]);
   }
 
   /// Shows the drawing [bytes] (contained, on paper), or paper with grain for null.
   Future<void> setBackdrop(Uint8List? bytes) async {
     _backdrop.removeAll(_backdrop.children);
+    _opening.openings = const [];
     if (bytes == null) {
       final recorder = ui.PictureRecorder();
       paintPaper(ui.Canvas(recorder),
@@ -78,11 +84,13 @@ class EffectsLabGame extends FlameGame {
     final fit = math.min(
         StageGeometry.width / image.width, StageGeometry.height / image.height);
     final size = Vector2(image.width * fit, image.height * fit);
+    final at = Vector2((StageGeometry.width - size.x) / 2,
+        (StageGeometry.height - size.y) / 2);
+    _opening.openings = [ui.Rect.fromLTWH(at.x, at.y, size.x, size.y)];
     _backdrop.add(SpriteComponent(
       sprite: Sprite(image),
       size: size,
-      position: Vector2((StageGeometry.width - size.x) / 2,
-          (StageGeometry.height - size.y) / 2),
+      position: at,
     ));
   }
 
@@ -196,10 +204,6 @@ class _EffectsLabState extends State<EffectsLab> {
 
   Future<void> _setUp() async {
     await _game.loaded;
-    _effects
-      ..program = await loadLightShader()
-      ..devicePixelRatio =
-          ui.PlatformDispatcher.instance.views.first.devicePixelRatio;
     await _applyBackdrop();
     await _applyFigure();
     if (widget.measured case final measured?) {
@@ -413,7 +417,6 @@ class _EffectsLabState extends State<EffectsLab> {
             'case': name,
             'frames': _timings.length,
             'peakParticles': peak,
-            'shader': _effects.program != null,
             'build': [build.p50, build.p90, build.max],
             'raster': [raster.p50, raster.p90, raster.max],
             'total': [total.p50, total.p90, total.max],
@@ -506,10 +509,10 @@ class _EffectsLabState extends State<EffectsLab> {
       ]);
     });
     if (_auto) {
-      return Scaffold(backgroundColor: const Color(0xFF2A0E14), body: stage);
+      return Scaffold(backgroundColor: const Color(0xFF000000), body: stage);
     }
     return Scaffold(
-      backgroundColor: const Color(0xFF2A0E14),
+      backgroundColor: const Color(0xFF000000),
       body: SafeArea(
         child: Row(children: [
           Expanded(

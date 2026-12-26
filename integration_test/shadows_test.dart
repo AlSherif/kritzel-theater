@@ -37,9 +37,9 @@ import 'support/start_app.dart';
 /// The cast shadows of plan shadows on a real device: a code-built format v6 story on the
 /// sample pack's kitchen (installed from the app's assets, offline) plays to its end, once in the
 /// theater's landscape and once turned upright (portrait, the stage letterboxed), on a phone and
-/// a tablet. Four scenes: a clear day (mild shadows under every figure, by the corner sun); the
-/// kitchen as an unlit room (`darkRoom`) with a lamp's light from a point (real shadows away from
-/// it), then `shadow:none` on the cake; a sunset walk (long shadows away from the low sun) while
+/// a tablet. Four scenes: a clear day (mild shadows under every figure, by the clear sky: plan
+/// lights-quick-wins); the kitchen as an unlit room (`darkRoom`) with a lamp's light from a
+/// point (real shadows away from it), then `shadow:none` on the cake; a sunset walk (long shadows away from the low sun) while
 /// a bird's shadow passes; a moonlit night where the cat's shadow looms before it comes in. The
 /// stage's shadows (`TheaterGame.shadows`) are checked at moments frozen with
 /// `TheaterProbe.pauseWhen`. Screenshots `shadows-clear-day`, `shadows-dark-room` and
@@ -139,6 +139,13 @@ void main() {
           .widget<GameWidget<TheaterGame>>(find.byType(GameWidget<TheaterGame>))
           .game!;
 
+      // The show waits while the device turns: an iPad may keep its orientation, and the ten
+      // seconds the leg waits for it would otherwise let the first scene play past unchecked
+      // (nightly issue #68: the first check then timed out on the iPad simulator).
+      var frozen = false;
+      stage.pauseWhen((_) => true).then((_) => frozen = true);
+      await until('stage frozen', () => frozen);
+
       // The theater asks for landscape; the portrait leg turns the device upright over it.
       if (upright) {
         await SystemChrome.setPreferredOrientations(
@@ -158,6 +165,7 @@ void main() {
           '${turned ? '' : ' (the device kept it)'}');
       // Android turns on request; an iPad may keep its orientation (multitasking).
       if (Platform.isAndroid) expect(turned, isTrue, reason: '$leg view');
+      stage.resume();
 
       /// Freezes the stage once [moment] holds, runs [check] and lets the show go on.
       Future<void> at(String name, bool Function() moment,
@@ -180,7 +188,8 @@ void main() {
               if (s.role == role) s
           ].firstOrNull;
 
-      // 1. A clear day: mild contact shadows under every figure on stage, by the corner sun.
+      // 1. A clear day: mild contact shadows under every figure on stage, by the clear sky (no
+      // sun drawn, none added: plan lights-quick-wins).
       await at(
           'clear day',
           () =>
@@ -188,13 +197,24 @@ void main() {
               stage.activity == StageActivity.idle &&
               game.figures.isNotEmpty &&
               game.shadows.shadows.length >= game.figures.length, () async {
-        report('$leg: corner sun ${stage.lighting.cornerSun}; ${cast()}');
+        report('$leg: ${cast()}');
         if (!upright) {
           await takeFreshScreenshot(binding, tester, 'shadows-clear-day');
         }
         for (final role in game.figures.keys) {
           expect(shadowOf(role)?.shadow.mild, isTrue,
               reason: '$role: a mild shadow');
+        }
+        // The stage opening (plan lights-quick-wins): every figure's foot inside it. The
+        // kitchen's stage set screen reaches the theater as a 16:9 flat (the tall plate on
+        // paper, painted by `drawings`), so its opening is the whole stage (a known gap, see the
+        // plan's execution notes).
+        final opening = game.openingMask.openings.single;
+        report('$leg: opening $opening');
+        for (final MapEntry(key: role, value: figure) in game.figures.entries) {
+          expect(
+              figure.position.x, inInclusiveRange(opening.left, opening.right),
+              reason: '$role stands in the picture');
         }
       });
 

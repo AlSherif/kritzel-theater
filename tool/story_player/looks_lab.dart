@@ -198,9 +198,6 @@ class _LooksLabState extends State<LooksLab> {
     }
     await _game.loaded;
     final dpr = ui.PlatformDispatcher.instance.views.first.devicePixelRatio;
-    _effects
-      ..program = await loadLightShader()
-      ..devicePixelRatio = dpr;
     _game.grade
       ..program = await loadGradeShader()
       ..devicePixelRatio = dpr;
@@ -383,15 +380,13 @@ class _LooksLabState extends State<LooksLab> {
         if (_graded) _moodDef.bodies,
       ]);
 
-  /// Rebuilds every look: the grade, the glows, the corner sky, the time's light, the fog and
+  /// Rebuilds every look: the grade, the glows, the time's light, the fog and
   /// shimmer, the falling weather, the rainbow, the magic glow, the optional lights and the
   /// toolkit.
   void _apply() {
     for (final c in _lights) {
       switch (c) {
         case LightGlow():
-          c.stop();
-        case CornerSky():
           c.stop();
         case PaperFog():
           c.stop();
@@ -427,7 +422,6 @@ class _LooksLabState extends State<LooksLab> {
       ..nightColour = nightTone(_nightColour, _night)
       ..darknessTarget = darkness
       ..curve = 0.7
-      ..hatch = _style == EffectStyle.crayon ? 1 : 0
       ..stageLevelTarget = grade.level
       ..saturationTarget = grade.saturation
       ..contrastTarget = grade.contrast
@@ -441,12 +435,9 @@ class _LooksLabState extends State<LooksLab> {
     final weatherGlow = _graded ? weather.glow : 1.0;
     final sources = _sources;
     final bodiesNow = _bodies;
-    ui.Offset? drawnSun, drawnMoon;
     if (_glowsOn) {
       for (final (i, s) in sources.indexed) {
         final box = _game.onStage(s.box);
-        if (s.kind == LightSourceKind.sun) drawnSun = box.center;
-        if (s.kind == LightSourceKind.moon) drawnMoon = box.center;
         final base = glowFor(s.kind!,
             strength: _strength, mood: mood.motion, time: _sky);
         var look = scaledGlow(
@@ -454,14 +445,10 @@ class _LooksLabState extends State<LooksLab> {
             glowScale.then(GlowScale(
                 strength: timeGlow(time, s.kind!) * math.min(1, weatherGlow))));
         // A drawn sun takes the sun variant's rays, droop and glow too (the lame sun's five
-        // drooping rays are the joke on a drawn sun as much as on the corner one).
+        // drooping rays are the joke on a drawn sun).
         if (s.kind == LightSourceKind.sun) look = _sunGlow(look, bodiesNow);
         final glow = LightGlow(
-            look: look,
-            box: box,
-            style: _style,
-            reduceMotion: _reduceMotion,
-            seed: i);
+            look: look, box: box, reduceMotion: _reduceMotion, seed: i);
         _add(_game.glows, glow);
         // A drawn sun at night glows a little but lights no pool (it would keep the night's
         // brightest corner lit).
@@ -477,100 +464,17 @@ class _LooksLabState extends State<LooksLab> {
         }
       }
     }
-    // The low sun of a dusk and the corner sky.
-    final low = lowSunAt(time,
-        drawnSun: drawnSun == null
-            ? null
-            : (
-                x: drawnSun.dx / StageGeometry.width,
-                y: drawnSun.dy / StageGeometry.height
-              ));
-    final bodies = bodiesNow;
-    final wantsCorner = _isNight ? time.cornerMoon : time.cornerSun;
-    CornerSky? corner;
-    if (wantsCorner) {
-      final sky = cornerSky(
-        time: _sky,
-        drawn: {for (final s in sources) s.kind!},
-        strength: _strength,
-        busyLeft:
-            sources.any((s) => s.box.center.dx < 0.25 && s.box.center.dy < 0.3),
-        busyRight:
-            sources.any((s) => s.box.center.dx > 0.75 && s.box.center.dy < 0.3),
-      );
-      corner = CornerSky(
-        time: _sky,
-        sky: (
-          sun: sky.sun,
-          moon: sky.moon,
-          stars: (sky.stars * weather.stars * bodies.starCount).round(),
-          right: sky.right,
-        ),
-        strength: _strength,
-        style: _style,
-        mood: mood.motion,
-        reduceMotion: _reduceMotion,
-        bodies: bodies,
-        glowScale: glowScale,
-        glowFactor: (sky.sun ? time.sun : time.moon) * math.min(1, weatherGlow),
-        bodyPosition: sky.sun && low != null && drawnSun == null
-            ? ui.Offset(
-                low.x * StageGeometry.width, low.y * StageGeometry.height)
-            : null,
-      );
-      _add(_game.glows, corner);
-      if (sky.moon) {
-        pools.add((
-          at: corner.bodyAt,
-          radius: 160 * bodies.moonScale,
-          strength: math.min(0.9, 0.6 * time.moon * weatherGlow),
-        ));
-      }
-    }
-    // The time's directed light: the low sun across the stage, or the moonlight on a target.
+    // The time's light as on the stage (plan lights-quick-wins, Decision 2): a pool on the
+    // figure the writer named (`lightOn`), no beam; none named, no pool.
     final light = time.light;
-    if (light.shines && _game.figureBoxes.length == 3) {
-      final ui.Offset? from;
-      final ui.Rect target;
-      if (light.side == TimeLightSide.moon) {
-        from = drawnMoon ?? corner?.bodyAt;
-        target = _game.figureBoxes[_moonOn ?? 1];
-      } else {
-        from = low == null
-            ? null
-            : ui.Offset(
-                low.x * StageGeometry.width, low.y * StageGeometry.height);
-        // Onto the figure the writer named, else across the stage onto the one farthest
-        // from the sun.
-        final boxes = _game.figureBoxes;
-        final far = from == null || from.dx < StageGeometry.width / 2
-            ? boxes.length - 1
-            : 0;
-        target = boxes[_sunOn ?? far];
-      }
-      if (from != null &&
-          (light.side != TimeLightSide.moon || _moonOn != null)) {
-        final strength = light.strength * math.min(1, weatherGlow);
-        _add(
-            _game.glows,
-            DirectedLight(
-                origin: from,
-                target: target,
-                colour: light.colour,
-                spreadDeg: light.spreadDeg,
-                strength: strength > 0.6
-                    ? LightStrength.strong
-                    : strength > 0.35
-                        ? LightStrength.normal
-                        : LightStrength.soft,
-                style: _style,
-                reduceMotion: _reduceMotion));
-        pools.add((
-          at: target.center,
-          radius: target.height * 0.8,
-          strength: light.pool * math.min(1, weatherGlow),
-        ));
-      }
+    final lit = light.side == TimeLightSide.moon ? _moonOn : _sunOn;
+    if (light.shines && lit != null && _game.figureBoxes.length == 3) {
+      final target = _game.figureBoxes[lit];
+      pools.add((
+        at: target.center,
+        radius: target.height * 0.8,
+        strength: light.pool * math.min(1, weatherGlow),
+      ));
     }
     // Optional lights (the kitchen's window) only when the writer says so.
     if (_optionalLights) {
@@ -585,7 +489,6 @@ class _LooksLabState extends State<LooksLab> {
             LightGlow(
                 look: look,
                 box: box,
-                style: _style,
                 reduceMotion: _reduceMotion,
                 seed: 20 + i));
         if (_isNight) {
@@ -646,7 +549,6 @@ class _LooksLabState extends State<LooksLab> {
           MagicGlow(
               look: _lib.glowOf(_lib.variant('glow', _magicHint)),
               box: _game.figureBoxes[i],
-              style: _style,
               reduceMotion: _reduceMotion));
     }
     // The toolkit's washes: the preset chosen in the controls and the AI's own.
@@ -921,12 +823,12 @@ class _LooksLabState extends State<LooksLab> {
     await _wait(2);
     final cases = <String, Future<void> Function()>{
       'idle': () async {},
-      'night strong (grade, corner moon, glows)': () async {
+      'night strong (grade, glows)': () async {
         _time = 'night';
         _night = NightStrength.strong;
         _applyWeather();
       },
-      'sunset (sky grade, low sun, directed light)': () async {
+      'sunset (sky grade, low sun)': () async {
         _time = 'sunset';
         _applyWeather();
       },
@@ -1248,8 +1150,6 @@ class _LooksLabState extends State<LooksLab> {
     }
     for (final id in _lib.variantIds('sun')) {
       await show('variant-$id', () => _variants['sun'] = id);
-      await show('variant-$id-corner', () => _variants['sun'] = id,
-          backdrop: 'Paper');
     }
     for (final id in _lib.variantIds('rainbow')) {
       await show('variant-$id', () {
@@ -1462,10 +1362,10 @@ class _LooksLabState extends State<LooksLab> {
       ]);
     });
     if (_auto) {
-      return Scaffold(backgroundColor: const Color(0xFF2A0E14), body: stage);
+      return Scaffold(backgroundColor: const Color(0xFF000000), body: stage);
     }
     return Scaffold(
-      backgroundColor: const Color(0xFF2A0E14),
+      backgroundColor: const Color(0xFF000000),
       body: SafeArea(
         child: Row(children: [
           Expanded(

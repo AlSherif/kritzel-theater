@@ -254,6 +254,31 @@ void main() {
           containsPair('definitions', [d.json]));
     });
 
+    test(
+        'a time that still carries the corner sky and the light\'s spread loads '
+        'without a report (plan lights-quick-wins, Decision 5)', () {
+      final catalog = lookCatalogOf({
+        'times.json': _file(1, [
+          {
+            'id': 'sunset',
+            'axis': 'time',
+            'labels': {'de': 'Abend', 'en': 'Sunset'},
+            'writerHint': 'sunset',
+            'night': 0.2,
+            'corner': {'sun': true, 'moon': false},
+            'light': {'side': 'right', 'strength': 0.5, 'spreadDeg': 30},
+          }
+        ])
+      });
+      final d = catalog.find(DefinitionAxis.time, 'sunset')!;
+      expect(d.unknownKeys, isEmpty);
+      expect(catalog.notes, isEmpty);
+      expect(d.json['corner'], {'sun': true, 'moon': false});
+      final values = timeValues(d);
+      expect(values.look.light.side, TimeLightSide.right);
+      expect(values.look.light.strength, 0.5);
+    });
+
     test('a newer file is read as far as understood', () {
       final catalog = lookCatalogOf({
         'moods.json': _file(3, [

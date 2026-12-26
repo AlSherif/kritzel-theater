@@ -4,9 +4,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flame/components.dart';
-import 'package:kritzel_theater/core/crayon.dart';
 
-import '../domain/effect_look.dart';
 import '../domain/light_rules.dart';
 import '../domain/light_tint.dart';
 import 'stage_geometry.dart';
@@ -16,8 +14,8 @@ import 'stage_light.dart' show Fading;
 /// a cone of [colour] from [origin] (stage units; a point, or a light-source figure's centre)
 /// toward [target] (a figure's box or a point), [spreadDeg] wide, with a soft pool where it
 /// lands. Drawn over the graded stage; the grade keeps the pool lit when the host adds it as a
-/// [LightPool]. [EffectStyle.paper]: a smooth beam with soft edges; [EffectStyle.crayon]: the
-/// beam hatched with crayon strokes along it. It sways a little unless [reduceMotion].
+/// [LightPool]. A smooth beam with soft edges in every effect style (no crayon strokes since plan
+/// lights-quick-wins). It sways a little unless [reduceMotion].
 class DirectedLight extends PositionComponent with Fading {
   DirectedLight({
     required this.origin,
@@ -25,7 +23,6 @@ class DirectedLight extends PositionComponent with Fading {
     required this.colour,
     this.spreadDeg = 24,
     this.strength = LightStrength.normal,
-    this.style = EffectStyle.paper,
     this.reduceMotion = false,
     this.fadeSeconds = 0.8,
     this.flicker = LightFlicker.none,
@@ -43,7 +40,6 @@ class DirectedLight extends PositionComponent with Fading {
   final int colour;
   final double spreadDeg;
   final LightStrength strength;
-  final EffectStyle style;
   final bool reduceMotion;
   @override
   final double fadeSeconds;
@@ -59,7 +55,6 @@ class DirectedLight extends PositionComponent with Fading {
   /// The flicker's brightness factor now (1 when steady).
   double get flickerLevel => reduceMotion ? 1 : flicker.at(_clock, seed: _seed);
 
-  ui.Image? _hatch;
   double _clock = 0;
 
   /// The beam's direction (radians, clockwise from "to the right").
@@ -73,12 +68,6 @@ class DirectedLight extends PositionComponent with Fading {
   @override
   void update(double dt) {
     if (fade(dt)) _clock += dt;
-  }
-
-  @override
-  void onRemove() {
-    _hatch?.dispose();
-    super.onRemove();
   }
 
   @override
@@ -105,31 +94,18 @@ class DirectedLight extends PositionComponent with Fading {
         cone.getBounds().inflate(40),
         ui.Paint()
           ..imageFilter = ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur));
-    if (style == EffectStyle.crayon) {
-      canvas.clipPath(cone);
-      final hatch = _hatch ??= _paintHatch(c);
-      canvas.translate(origin.dx, origin.dy);
-      canvas.rotate(a);
-      canvas.drawImageRect(
-          hatch,
-          ui.Offset.zero &
-              ui.Size(hatch.width.toDouble(), hatch.height.toDouble()),
-          ui.Rect.fromLTWH(0, -l * math.tan(half), l, 2 * l * math.tan(half)),
-          ui.Paint()..color = ui.Color.fromRGBO(0, 0, 0, s));
-    } else {
-      canvas.drawPath(
-          cone,
-          ui.Paint()
-            ..shader = ui.Gradient.linear(origin, end, [
-              c.withValues(alpha: 0.75 * s),
-              c.withValues(alpha: 0.35 * s),
-              c.withValues(alpha: 0.12 * s),
-            ], const [
-              0,
-              0.6,
-              1
-            ]));
-    }
+    canvas.drawPath(
+        cone,
+        ui.Paint()
+          ..shader = ui.Gradient.linear(origin, end, [
+            c.withValues(alpha: 0.75 * s),
+            c.withValues(alpha: 0.35 * s),
+            c.withValues(alpha: 0.12 * s),
+          ], const [
+            0,
+            0.6,
+            1
+          ]));
     canvas.restore();
     // The pool where it lands, and a bright spot at the source.
     final pool = ui.Rect.fromCenter(
@@ -155,28 +131,5 @@ class DirectedLight extends PositionComponent with Fading {
           ])
           ..blendMode = ui.BlendMode.plus);
     canvas.restore();
-  }
-
-  /// Crayon strokes along the beam (a unit beam pointing right, 512 × 256).
-  ui.Image _paintHatch(ui.Color c) {
-    const w = 512.0, h = 256.0;
-    final recorder = ui.PictureRecorder();
-    final canvas = ui.Canvas(recorder);
-    final crayon = Crayon(canvas, seed: _seed);
-    final random = math.Random(_seed);
-    for (var i = 0; i < 70; i++) {
-      final y = random.nextDouble() * h;
-      final x0 = random.nextDouble() * w * 0.3;
-      final x1 = x0 + w * (0.4 + random.nextDouble() * 0.6);
-      crayon.line([ui.Offset(x0, y), ui.Offset(math.min(w, x1), y)],
-          c.withValues(alpha: 0.5 + random.nextDouble() * 0.4),
-          width: 3 + random.nextDouble() * 3);
-    }
-    final picture = recorder.endRecording();
-    try {
-      return picture.toImageSync(w.toInt(), h.toInt());
-    } finally {
-      picture.dispose();
-    }
   }
 }

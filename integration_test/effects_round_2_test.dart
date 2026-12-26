@@ -22,7 +22,7 @@ import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_s
     show stageSetLibraryProvider;
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/effects/effects.dart'
-    show EffectKind;
+    show EffectKind, LightGlow, LightSourceKind;
 import 'package:kritzel_theater/features/theater/performance/presentation/stage_theater_images.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
@@ -138,6 +138,13 @@ void main() {
           .widget<GameWidget<TheaterGame>>(find.byType(GameWidget<TheaterGame>))
           .game!;
 
+      // The show waits while the device turns: an iPad may keep its orientation, and the ten
+      // seconds the leg waits for it would otherwise let the first scene play past unchecked
+      // (nightly issue #68: the first check then timed out on the iPad simulator).
+      var frozen = false;
+      stage.pauseWhen((_) => true).then((_) => frozen = true);
+      await until('stage frozen', () => frozen);
+
       // The theater asks for landscape; the portrait leg turns the device upright over it.
       if (upright) {
         await SystemChrome.setPreferredOrientations(
@@ -157,6 +164,7 @@ void main() {
           '${turned ? '' : ' (the device kept it)'}');
       // Android turns on request; an iPad may keep its orientation (multitasking).
       if (Platform.isAndroid) expect(turned, isTrue, reason: '$leg view');
+      stage.resume();
 
       /// Freezes the stage once [moment] holds, runs [check] and lets the show go on.
       Future<void> at(String name, bool Function() moment,
@@ -183,7 +191,14 @@ void main() {
         expect(game.grade.darkness, greaterThan(0.3));
         expect(game.lightingSteps.pools, isNotEmpty,
             reason: 'the lamp lights a pool in the dark');
-        expect(stage.lighting.cornerSun || stage.lighting.cornerMoon, isFalse,
+        expect(
+            game.lights.descendants().whereType<LightGlow>().where((g) {
+              final kind = g.look.kind;
+              return kind == LightSourceKind.sun ||
+                  kind == LightSourceKind.moon ||
+                  kind == LightSourceKind.star;
+            }),
+            isEmpty,
             reason: 'a room has no sky');
         expect(game.figures[_cat], isNull, reason: 'the cat only peeked in');
         report('$leg: light sources '

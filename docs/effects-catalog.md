@@ -193,7 +193,7 @@ axis plays its neutral look.
 | | `sunset` | Orange and pink sky, warm low light from the right, the first lamps |
 | | `night` | Dark; lamps, candles, fire, windows and the moon glow; strength soft 0.66 / normal 0.78 / strong 0.88 darkness |
 | | `moonlitNight` | A big bright moon, soft stars, cool blue light; `lightOn:<role>` lets the moonlight fall on it |
-| | `darkRoom` | An unlit room (plan effects-round-2): dark without sky (no sun, moon, stars or corner sky); drawn lamps, candles, fire and windows glow and light a pool; strength as the night's |
+| | `darkRoom` | An unlit room (plan effects-round-2): dark without sky (no sun, moon or stars); drawn lamps, candles, fire and windows glow and light a pool; strength as the night's |
 | States (`tags`, `aliases` on each time) | `time:day`, `time:morning`, `time:evening`, `time:night`, `time:moonlit-night`, `dark:night`, `dark:room` | The steady states the writer writes as effects (and their words: evening, Abend, dark cellar, Keller …); before a scene's first line they set its look time, later a look step |
 | Other words | `soft` / `strong` | The night's darkness |
 | | `lightOn:<role>` | Where the moonlight or the low sun falls |
@@ -281,9 +281,10 @@ Rules in `effects/domain/light_sources.dart` and `light_rules.dart`, played by `
 | --- | --- | --- |
 | Default glows | Every light source of a drawing glows by its kind (sun, moon, star, lamp, candle, fire, window, rainbow, magic, other light), the time, the weather and the mood look; `optional` ones only after a glow step | the scene look's `lightsOff`; glow steps |
 | Sky bodies by time | Drawn suns fade at night, moons and stars by day; sunrise and sunset show both | `asDrawn` |
-| Corner sky | A small sun by day, a moon and a few stars by night when the scene has no drawn ones; none in snow, rain or storm | – (built-in sun, moon, stars) |
-| The time's light | Sunrise and sunset shine a low sun onto `lightOn` (or the farthest figure); a moonlit night shines from the moon onto `lightOn` | `lightOn:<role>` |
-| Pools | Up to three lit pools keep the night readable (focus, directed light, glow on a role, the time's light, the corner moon, the strongest sources) | – |
+| ~~Corner sky~~ | Removed 2026-12-26 (plan lights-quick-wins): the stage adds no sun, moon or stars; only drawn ones show | – |
+| The time's light | Sunrise, sunset and a moonlit night keep a pool on `lightOn` while it is on stage, following it; no beam, and no pool without `lightOn`; the low sun (and a drawn moon) only place the cast shadows | `lightOn:<role>` |
+| Pools | Up to three lit pools keep the night readable (focus, directed light, glow on a role, the time's pool on `lightOn`, the strongest sources) | – |
+| The stage opening | In a scene with a picture the picture is the stage opening: black beside it (as the letterbox), every light, weather, shadow and figure ends at its edge; a role told to rest beside it stands at its edge less 4 % | – (plan lights-quick-wins) |
 | The speaker's light | The stage darkens a little outside a soft ellipse around the speaker, evenly for the narrator | the speaker cue setting |
 
 ### Tags that matter for staging (`resources/domain/tag_set.dart`)

@@ -146,9 +146,9 @@ abstract final class ShadowTuning {
   static const double mildBlur = 0.04;
   static const double mildNudge = 0.1;
 
-  /// The least weather sun glow at which the corner sun counts as a visible sun (the corner
-  /// sun still shows, dimmed, on a cloudy or foggy day: sun glow 0.6).
-  static const double minCornerSunGlow = 0.75;
+  /// The least weather sun glow at which a day counts as a clear sky (plan lights-quick-wins,
+  /// Decision 1: a cloudy or foggy day, sun glow 0.6, casts no mild shadows).
+  static const double minClearSkyGlow = 0.75;
 
   /// The sun light's strength for a visible sun and for sunny weather.
   static const double visibleSunStrength = 0.6;
@@ -333,11 +333,12 @@ CastShadow _real(
 }
 
 /// What signals a visible sun or sunny weather (Outcome 1): a drawn sun shown on stage
-/// ([drawnSun]), the corner sun shown ([cornerSun]), a `light:sun` effect from `scene` or `sky`
-/// ([sunEffect]), the weather `sunny` by day ([sunnyWeather]).
+/// ([drawnSun]), a clear sky by day ([clearSky]: not night, a weather that doesn't hide the sun;
+/// plan lights-quick-wins, Decision 1, in place of the corner sun), a `light:sun` effect from
+/// `scene` or `sky` ([sunEffect]), the weather `sunny` by day ([sunnyWeather]).
 typedef SunSignals = ({
   bool drawnSun,
-  bool cornerSun,
+  bool clearSky,
   bool sunEffect,
   bool sunnyWeather,
 });
@@ -346,7 +347,7 @@ typedef SunSignals = ({
 /// [y]) when known.
 CastLight? mildSunOf(SunSignals signals,
     {double x = double.nan, double y = double.nan}) {
-  final visible = signals.drawnSun || signals.cornerSun || signals.sunEffect;
+  final visible = signals.drawnSun || signals.clearSky || signals.sunEffect;
   if (!visible && !signals.sunnyWeather) return null;
   final strength = signals.sunnyWeather
       ? ShadowTuning.sunnyWeatherStrength

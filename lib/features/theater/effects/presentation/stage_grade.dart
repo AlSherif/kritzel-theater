@@ -27,8 +27,8 @@ typedef LightPool = ({ui.Offset at, double radius, double strength});
 
 /// The stage's light grade (plan lighting-spike, Decisions 5–7; a prototype, not mounted by the
 /// stage): its children (the scenery, the effects' back layer and the figures) are drawn through
-/// one image filter (`stage_grade.frag`) that darkens the night by brightness, hatches it for the
-/// crayon look, keeps up to three [pools] lit, darkens the stage around a speaker or a focus
+/// one image filter (`stage_grade.frag`) that darkens the night by brightness (smooth in every
+/// effect style: no crayon hatching since plan lights-quick-wins), keeps up to three [pools] lit, darkens the stage around a speaker or a focus
 /// ([shade]) and dims it for bad weather ([stageLevel]). The glows go over it, outside it.
 ///
 /// Every value eases toward its target ([fadeSeconds]), so a night falls and a speaker's light
@@ -49,9 +49,6 @@ class StageGrade extends PositionComponent {
 
   /// 0 = flat multiply (the effects spike), 1 = fully by brightness (Decision 6).
   double curve = 0.7;
-
-  /// 0..1: the crayon hatching of the darkness.
-  double hatch = 0;
 
   /// The weather's brightness factor (1 = clear, [StageWeather.stage]).
   double stageLevelTarget = 1;
@@ -230,11 +227,21 @@ class StageGrade extends PositionComponent {
   }
 
   void _setUniforms(ui.FragmentShader shader, double scale) {
+    final count = writeUniforms(shader.setFloat, scale);
+    assert(count == uniformFloats,
+        'stage_grade.frag declares $uniformFloats floats, set $count');
+  }
+
+  /// Writes the shader's floats through [setFloat] in the order `stage_grade.frag` declares
+  /// them, for [scale] device pixels per stage unit; returns how many it wrote.
+  @visibleForTesting
+  int writeUniforms(
+      void Function(int index, double value) setFloat, double scale) {
     final night = ui.Color(nightColour);
     final shade = _shadeRect;
     final whole = shade.width <= 0 || shade.height <= 0;
     var i = 0;
-    void set(double v) => shader.setFloat(i++, v);
+    void set(double v) => setFloat(i++, v);
     set(StageGeometry.width * scale);
     set(StageGeometry.height * scale);
     set(night.r);
@@ -242,8 +249,6 @@ class StageGrade extends PositionComponent {
     set(night.b);
     set(_darkness);
     set(curve);
-    set(hatch);
-    set(scale);
     set(_stageLevel);
     set(whole ? 0 : shade.center.dx / StageGeometry.width);
     set(whole ? 0 : shade.center.dy / StageGeometry.height);
@@ -304,7 +309,13 @@ class StageGrade extends PositionComponent {
     set(vc.b);
     set(filterFlip.coordinates);
     set(filterFlip.input);
+    return i;
   }
+
+  /// How many floats `stage_grade.frag` declares before its sampler, in the order
+  /// [_setUniforms] sets them (a test reads the shader's source and checks the count).
+  @visibleForTesting
+  static const int uniformFloats = 60;
 
   /// The scene's air as a colour matrix (saturation, contrast, tint), for the fallback.
   List<double> _airMatrix() {

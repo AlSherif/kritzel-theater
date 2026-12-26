@@ -28,6 +28,7 @@ import 'package:kritzel_theater/features/theater/effects/presentation/light_glow
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_effects.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_geometry.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_grade.dart';
+import 'package:kritzel_theater/features/theater/effects/presentation/stage_opening_mask.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_transition.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/weather_extras.dart';
 import 'package:material_ui/material_ui.dart';
@@ -84,6 +85,9 @@ class LightingLabGame extends FlameGame {
   final PositionComponent particles = PositionComponent(priority: 3);
   final PositionComponent cover = PositionComponent(priority: 10);
 
+  /// The black frame around the picture (plan lights-quick-wins), as on the stage.
+  final StageOpeningMask opening = StageOpeningMask(priority: 20);
+
   /// The backdrop image and where it stands (stage units).
   ui.Image? backdropImage;
   ui.Rect backdropRect = ui.Rect.zero;
@@ -106,7 +110,7 @@ class LightingLabGame extends FlameGame {
     grade.addAll([paper, backdrop, oldBackdrop, extras, effects.back, figures]);
     effects.front.priority = 2;
     root.addAll([grade..priority = 0, glows, effects.front, particles]);
-    world.addAll([root, cover]);
+    world.addAll([root, cover, opening]);
     for (final (i, id) in _figureIds.indexed) {
       final data = await const DemoImages().figure(FigureRef(id));
       if (data == null) continue;
@@ -145,6 +149,7 @@ class LightingLabGame extends FlameGame {
         (StageGeometry.height - size.y) / 2);
     backdropImage = image;
     backdropRect = ui.Rect.fromLTWH(at.x, at.y, size.x, size.y);
+    opening.openings = [backdropRect];
     backdrop
         .add(SpriteComponent(sprite: Sprite(image), size: size, position: at));
   }
@@ -228,7 +233,6 @@ class _LightingLabState extends State<LightingLab> {
       };
   bool _glowsOn = true;
   bool _maskGlow = false;
-  bool _cornerOn = true;
   bool _reduceMotion = false;
   bool _rainbow = false;
   int? _speaker; // a figure index, or -1 for the narrator
@@ -271,9 +275,6 @@ class _LightingLabState extends State<LightingLab> {
   Future<void> _setUp() async {
     await _game.loaded;
     final dpr = ui.PlatformDispatcher.instance.views.first.devicePixelRatio;
-    _effects
-      ..program = await loadLightShader()
-      ..devicePixelRatio = dpr;
     _game.grade
       ..program = await loadGradeShader()
       ..devicePixelRatio = dpr;
@@ -419,7 +420,7 @@ class _LightingLabState extends State<LightingLab> {
       math.min(0.85, (0.35 + 0.4 * _strength.value) * (1 + _mood.darken * 0.6));
 
   /// Rebuilds every light: the grade (night, weather, pools, speaker, focus), the glows, the
-  /// corner sky, the focus marker, the directed light and the rainbow.
+  /// focus marker, the directed light and the rainbow.
   Future<void> _applyLights() async {
     // The masks first (the only wait): a newer call that started meanwhile wins, and this one
     // changes nothing.
@@ -439,8 +440,6 @@ class _LightingLabState extends State<LightingLab> {
     for (final c in _lights) {
       if (c is LightGlow) {
         c.stop();
-      } else if (c is CornerSky) {
-        c.stop();
       } else if (c is PaperFog) {
         c.stop();
       } else if (c is GoldenShimmer) {
@@ -455,7 +454,6 @@ class _LightingLabState extends State<LightingLab> {
       ..nightColour = _nightColour
       ..darknessTarget = night ? _nightDarkness : 0
       ..curve = _curve
-      ..hatch = _style == EffectStyle.crayon ? 1 : 0
       ..stageLevelTarget = _airLook.level
       ..saturationTarget = _airLook.saturation
       ..contrastTarget = _airLook.contrast
@@ -532,7 +530,6 @@ class _LightingLabState extends State<LightingLab> {
           look: look,
           box: box,
           mask: masks[i],
-          style: _style,
           reduceMotion: _reduceMotion,
           seed: i,
         );
@@ -548,40 +545,6 @@ class _LightingLabState extends State<LightingLab> {
         }
       }
     }
-    if (_cornerOn && _time != SkyTime.neutral) {
-      final sky = cornerSky(
-        time: _time,
-        drawn: {for (final s in sources) s.kind},
-        strength: _strength,
-        busyLeft:
-            sources.any((s) => s.box.center.dx < 0.25 && s.box.center.dy < 0.3),
-        busyRight:
-            sources.any((s) => s.box.center.dx > 0.75 && s.box.center.dy < 0.3),
-      );
-      final corner = CornerSky(
-          time: _time,
-          // Clouds, fog and rain hide stars (revision 3).
-          sky: (
-            sun: sky.sun,
-            moon: sky.moon,
-            stars: (sky.stars * _airLook.stars).round(),
-            right: sky.right
-          ),
-          strength: _strength,
-          style: _style,
-          mood: _mood,
-          weather: _weather,
-          reduceMotion: _reduceMotion);
-      _game.glows.add(corner);
-      _lights.add(corner);
-      if (sky.moon) {
-        pools.add((
-          at: corner.bodyAt,
-          radius: 160,
-          strength: 0.6 * _weather.glow,
-        ));
-      }
-    }
     grade
       ..shadeTarget = shade
       ..shadeDarknessTarget = shadeDark
@@ -595,7 +558,6 @@ class _LightingLabState extends State<LightingLab> {
           target: _game.figureBoxes[i],
           colour: _lightColour,
           strength: _strength,
-          style: _style,
           reduceMotion: _reduceMotion);
       _game.glows.add(light);
       _lights.add(light);
@@ -856,11 +818,11 @@ class _LightingLabState extends State<LightingLab> {
     await _wait(2);
     final cases = <String, Future<void> Function()>{
       'idle': () async {},
-      'glows day (sun, corner sky)': () async {
+      'glows day (drawn sun)': () async {
         _time = SkyTime.day;
         await _applyLights();
       },
-      'night flat (curve 0) + glows + corner moon and stars': () async {
+      'night flat (curve 0) + glows': () async {
         _time = SkyTime.night;
         _curve = 0;
         await _applyLights();
@@ -870,7 +832,7 @@ class _LightingLabState extends State<LightingLab> {
         _curve = 0.7;
         await _applyLights();
       },
-      'night crayon (hatched grade, crayon glows)': () async {
+      'night crayon (grade, glows)': () async {
         _time = SkyTime.night;
         _style = EffectStyle.crayon;
         await _applyLights();
@@ -1063,14 +1025,7 @@ class _LightingLabState extends State<LightingLab> {
       }
       _strength = LightStrength.normal;
     }
-    // 2 The corner moon and sun on paper.
-    await _setBackdrop('Paper');
-    for (final time in [SkyTime.day, SkyTime.night]) {
-      await show('corner-${time.name}', () async {
-        _time = time;
-        await _applyLights();
-      });
-    }
+    // 2 The corner moon and sun on paper: gone (plan lights-quick-wins, no added sky bodies).
     // 3 Night by brightness: flat multiply vs. by brightness, paper and crayon.
     for (final backdrop in [
       'Demo meadow',
@@ -1084,7 +1039,6 @@ class _LightingLabState extends State<LightingLab> {
           _time = SkyTime.night;
           _curve = curve;
           _glowsOn = false;
-          _cornerOn = false;
           await _applyLights();
         });
       }
@@ -1093,11 +1047,9 @@ class _LightingLabState extends State<LightingLab> {
         _curve = 0.7;
         _style = EffectStyle.crayon;
         _glowsOn = false;
-        _cornerOn = false;
         await _applyLights();
       });
       _glowsOn = true;
-      _cornerOn = true;
       _style = EffectStyle.paper;
     }
     // 4 The scene weather (revision 3): every kind by day on the demo meadow, the gentle ones
@@ -1350,10 +1302,10 @@ class _LightingLabState extends State<LightingLab> {
       ]);
     });
     if (_auto) {
-      return Scaffold(backgroundColor: const Color(0xFF2A0E14), body: stage);
+      return Scaffold(backgroundColor: const Color(0xFF000000), body: stage);
     }
     return Scaffold(
-      backgroundColor: const Color(0xFF2A0E14),
+      backgroundColor: const Color(0xFF000000),
       body: SafeArea(
         child: Row(children: [
           Expanded(
@@ -1488,11 +1440,6 @@ class _LightingLabState extends State<LightingLab> {
               title: const Text('Glow follows the drawn shape (mask)'),
               value: _maskGlow,
               onChanged: (v) => _set(() => _maskGlow = v)),
-          SwitchListTile(
-              dense: true,
-              title: const Text('Corner moon, sun and stars'),
-              value: _cornerOn,
-              onChanged: (v) => _set(() => _cornerOn = v)),
           SwitchListTile(
               dense: true,
               title: const Text('Rainbow'),

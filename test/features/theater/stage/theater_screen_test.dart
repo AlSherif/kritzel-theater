@@ -178,6 +178,13 @@ void main() {
             (stage.height - size.height).abs() < 0.5,
         isTrue,
       );
+      // The letterbox is black, like the frame around the stage opening (lights-quick-wins).
+      final scaffold = tester.widget<Scaffold>(find
+          .ancestor(
+              of: find.byKey(const ValueKey('stage')),
+              matching: find.byType(Scaffold))
+          .first);
+      expect(scaffold.backgroundColor, const Color(0xFF000000));
       final close = tester.getRect(find.byKey(const ValueKey('close')));
       expect(close.width, greaterThanOrEqualTo(48));
       expect(close.height, greaterThanOrEqualTo(48));

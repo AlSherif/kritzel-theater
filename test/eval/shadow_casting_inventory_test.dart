@@ -45,11 +45,11 @@ void main() {
     expect(counts['level/mild'], 2);
     expect(counts['level/real'], 2);
     expect(counts['level/none'], 2);
-    expect(counts['signal/cornerSun'], 2);
+    expect(counts['signal/clearSky'], 2);
     expect(counts['signal/sunnyWeather'], 1);
     expect(counts['signal/lowSun'], 1);
     expect(counts['signal/placedLight'], 1);
-    expect(counts['mild by the corner sun alone'], 1);
+    expect(counts['mild by a clear sky alone'], 1);
     expect(counts['dark scenes (a drawn lamp would cast)'], 2);
     expect(counts['shadow ids/shadow:looming'], 1);
   });

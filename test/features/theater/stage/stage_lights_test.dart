@@ -21,8 +21,8 @@ import 'scene_looks_test.dart' show catalog;
 import 'theater_game_test.dart' show advance, pngBytes;
 
 /// The drawn lights on the stage (plan lights-and-toolkit, T3 and T4): light layers of a
-/// stage set screen, their glows, the sky bodies by the time of day, the corner sky, the
-/// speaker's light and the lighting steps of format v5.
+/// stage set screen, their glows, the sky bodies by the time of day (the stage adds none of its
+/// own since plan lights-quick-wins), the speaker's light and the lighting steps of format v5.
 
 const fox = RoleId('fox');
 const wizard = RoleId('wizard');
@@ -144,15 +144,11 @@ void main() {
       expect(source(game, 'sun'), (shown: 1.0, glows: true));
       expect(source(game, 'moon'), (shown: 0.0, glows: false));
       expect(source(game, 'star'), (shown: 0.0, glows: false));
-      // A drawn sun: no corner sun.
-      expect(game.lights.corner, isNull);
 
       await play(game, 1, scenes[1]);
       expect(source(game, 'sun'), (shown: 0.0, glows: false));
       expect(source(game, 'moon'), (shown: 1.0, glows: true));
       expect(source(game, 'star'), (shown: 1.0, glows: true));
-      // A drawn moon: no corner moon (stars only, a few).
-      expect(game.lights.corner?.sky.moon ?? false, isFalse);
 
       await play(game, 2, scenes[2]);
       expect(source(game, 'sun').shown, 1);
@@ -251,24 +247,27 @@ void main() {
     });
 
     test(
-        'the corner sky: a bigger sun when none is drawn (K9), none in a storm '
-        'or snow (K15), the moon at night', () async {
+        'the stage adds no sun, moon or stars when none is drawn, by day or night '
+        '(plan lights-quick-wins)', () async {
       final scenes = [
         lightScene('day', SceneLook()),
-        lightScene('snow', SceneLook(weather: LookIds.snowy)),
+        lightScene('sunset', SceneLook(time: const LookId('sunset'))),
         lightScene('night', SceneLook(time: LookIds.night)),
+        lightScene('moonlit', SceneLook(time: const LookId('moonlitNight'))),
       ];
       final game = await stage(scenes, sources: const []);
-      await play(game, 0, scenes[0]);
-      final sun = game.lights.corner!;
-      expect(sun.sky.sun, isTrue);
-      expect(sun.bodyDrawn,
-          CornerSky.sunSize * game.stageLook.bodies.clamped().sunScale);
-      expect(sun.bodyDrawn, greaterThan(CornerSky.bodySize));
-      await play(game, 1, scenes[1]);
-      expect(game.lights.corner, isNull);
-      await play(game, 2, scenes[2]);
-      expect(game.lights.corner!.sky.moon, isTrue);
+      for (final (i, scene) in scenes.indexed) {
+        await play(game, i, scene);
+        expect(game.lights.descendants().whereType<LightGlow>(), isEmpty,
+            reason: scene.id);
+        expect(game.lights.descendants().whereType<MagicGlow>(), isEmpty,
+            reason: scene.id);
+        expect(game.lights.sourceGlows, isEmpty, reason: scene.id);
+      }
+      // No moon's pool either: only the glowing wand (a cast figure with a light word) keeps
+      // its light at night.
+      final wand = game.figures[wizard]!.stageBounds.center;
+      expect(game.grade.pools.every((p) => (p.at - wand).distance < 1), isTrue);
     });
 
     test('a drawn sun glows less in snow (K15)', () async {
@@ -302,7 +301,6 @@ void main() {
       }
       // An optional light still glows only when the story says so.
       expect(source(game, 'window').glows, isFalse);
-      expect(game.lights.corner, isNull);
     });
 
     test('the speaker\'s light darkens light sources outside it (Decision 8)',
@@ -327,20 +325,81 @@ void main() {
       expect(lamp(), closeTo(before, 1e-9));
     });
 
-    test('a moonlit night lights its lightOn role from the moon', () async {
+    bool poolOn(TheaterGame game, RoleId role) => game.grade.pools.any(
+        (p) => (p.at - game.figures[role]!.stageBounds.center).distance < 1);
+
+    test(
+        'the time\'s light is a pool on its lightOn role, following it, and no beam '
+        '(plan lights-quick-wins, Decision 2)', () async {
+      final scenes = [
+        lightScene(
+            'sunrise', SceneLook(time: const LookId('sunrise'), lightOn: fox)),
+        lightScene('sunset', SceneLook(time: const LookId('sunset'))),
+        lightScene('moonlit',
+            SceneLook(time: const LookId('moonlitNight'), lightOn: fox)),
+      ];
+      final game = await stage(scenes);
+      await play(game, 0, scenes[0]);
+      expect(game.descendants().whereType<DirectedLight>(), isEmpty);
+      expect(game.lights.timeLightOn, fox);
+      expect(poolOn(game, fox), isTrue);
+      // The pool follows the role.
+      game.figures[fox]!.position.x += 200;
+      game.update(0.016);
+      expect(poolOn(game, fox), isTrue);
+
+      // A sunset that names no role: no pool from the time, no beam.
+      await play(game, 1, scenes[1]);
+      expect(game.descendants().whereType<DirectedLight>(), isEmpty);
+      expect(game.lights.timeLightOn, isNull);
+      expect(poolOn(game, fox), isFalse);
+
+      await play(game, 2, scenes[2]);
+      expect(game.descendants().whereType<DirectedLight>(), isEmpty);
+      expect(game.lights.timeLightOn, fox);
+      expect(poolOn(game, fox), isTrue);
+    });
+
+    test('a moonlit night\'s pool needs no moon on stage', () async {
       final scenes = [
         lightScene('moonlit',
-            SceneLook(time: const LookId('moonlitNight'), lightOn: wizard)),
+            SceneLook(time: const LookId('moonlitNight'), lightOn: fox)),
       ];
       final game = await stage(scenes, sources: const []);
       await play(game, 0, scenes[0]);
-      final light = game.lights.timeLight!;
-      expect(light.target, game.figures[wizard]!.stageBounds);
-      expect(light.origin, game.lights.corner!.bodyAt);
+      expect(game.lights.timeLightOn, fox);
+      expect(poolOn(game, fox), isTrue);
+      // But the moonlight casts only from a drawn moon.
       expect(
-          game.grade.pools.any((p) =>
-              (p.at - game.figures[wizard]!.stageBounds.center).distance < 1),
-          isTrue);
+          game.lights.castLights().where((l) => l.kind == CastLightKind.moon),
+          isEmpty);
+    });
+
+    test(
+        'the low sun of a sunrise and a sunset still casts, a moon only when drawn',
+        () async {
+      final scenes = [
+        lightScene('sunrise', SceneLook(time: const LookId('sunrise'))),
+        lightScene('sunset', SceneLook(time: const LookId('sunset'))),
+        lightScene('moonlit', SceneLook(time: const LookId('moonlitNight'))),
+      ];
+      for (final drawn in [true, false]) {
+        final game = await stage(scenes, sources: drawn ? null : const []);
+        for (final (i, scene) in scenes.take(2).indexed) {
+          await play(game, i, scene);
+          expect(
+              game.lights
+                  .castLights()
+                  .where((l) => l.kind == CastLightKind.lowSun),
+              hasLength(1),
+              reason: '${scene.id}, drawn $drawn');
+        }
+        await play(game, 2, scenes[2]);
+        expect(
+            game.lights.castLights().where((l) => l.kind == CastLightKind.moon),
+            hasLength(drawn ? 1 : 0),
+            reason: 'moonlit, drawn $drawn');
+      }
     });
   });
 
@@ -381,7 +440,7 @@ void main() {
       expect(glow.ownsMask, isTrue);
     });
 
-    test('the time\'s light starts from the drawn moon after a pan', () async {
+    test('the moonlight casts from the drawn moon after a pan', () async {
       final scenes = [
         lightScene('day', SceneLook()),
         Scene(
@@ -400,10 +459,12 @@ void main() {
       final panned = game.beginScene(1, scenes[1]);
       await advance(game, const Duration(seconds: 3));
       await panned;
-      final light = game.lights.timeLight!;
+      final moon = game.lights
+          .castLights()
+          .singleWhere((l) => l.kind == CastLightKind.moon);
       // The moon layer stands at 0.15 × the stage's width, 0.3 × its height.
-      expect(light.origin.dx, inInclusiveRange(0, 0.4 * 1600));
-      expect(light.origin.dy, inInclusiveRange(0, 0.6 * 900));
+      expect(moon.x, inInclusiveRange(0, 0.4 * 1600));
+      expect(moon.y, inInclusiveRange(0, 0.6 * 900));
     });
 
     test('steps aim at a scenery figure without a light word', () async {
@@ -436,16 +497,19 @@ void main() {
         'a glow step or a lighting end keeps the time\'s light shining (review)',
         () async {
       final scenes = [
-        lightScene('sunset', SceneLook(time: const LookId('sunset'))),
+        lightScene(
+            'sunset', SceneLook(time: const LookId('sunset'), lightOn: fox)),
       ];
       final game = await stage(scenes);
       await play(game, 0, scenes[0]);
-      final light = game.lights.timeLight!;
+      bool lit() => game.grade.pools.any(
+          (p) => (p.at - game.figures[fox]!.stageBounds.center).distance < 1);
+      expect(lit(), isTrue);
       await game.effect(GlowStep(const LightSourceTarget(LookId('lamp'))));
       await game.effect(const LightingEnd(kind: LightingKind.glow));
       await advance(game, const Duration(milliseconds: 300));
-      expect(game.lights.timeLight, same(light));
-      expect(light.stopping, isFalse);
+      expect(game.lights.timeLightOn, fox);
+      expect(lit(), isTrue);
     });
 
     test(
@@ -530,6 +594,21 @@ void main() {
           closeTo(game.figures[fox]!.stageBounds.center.dx, 1));
       await game.effect(const LightingEnd(kind: LightingKind.light));
       expect(game.lightingSteps.light, isNull);
+    });
+
+    test(
+        'a writer\'s beam still mounts a directed light in the crayon style '
+        '(plan lights-quick-wins: only the time\'s beam went)', () async {
+      final scenes = [lightScene('night', SceneLook(time: LookIds.night))];
+      final game = await stage(scenes);
+      await game.useStyle(StoryStyle.crayon);
+      await play(game, 0, scenes[0]);
+      await game.effect(LightStep(
+          const LightSourceTarget(LookId('lamp')), const RoleTarget(fox),
+          colour: const LookId('silver')));
+      await advance(game, const Duration(milliseconds: 300));
+      expect(game.descendants().whereType<DirectedLight>(), hasLength(1));
+      game.render(ui.Canvas(ui.PictureRecorder()));
     });
 
     test(
@@ -629,7 +708,6 @@ void main() {
       expect(source(game, 'sun').shown, 0);
       expect(source(game, 'moon').shown, 0);
       expect(source(game, 'star').shown, 0);
-      expect(game.lights.corner, isNull);
       expect(source(game, 'lamp').glows, isTrue);
       expect(game.grade.pools, isNotEmpty);
     });
