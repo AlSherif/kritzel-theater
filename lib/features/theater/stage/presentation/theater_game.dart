@@ -279,8 +279,7 @@ class TheaterGame extends FlameGame implements StagePort {
   /// [limits] are the story's audience's (plan audience-setting). Until then the stage plays the
   /// empty catalog's neutral looks (review F6: one mode).
   void useLooks(LookCatalog catalog,
-      {bool weatherLooks = true,
-      AudienceLimits limits = AudienceLimits.asWritten}) {
+      {bool weatherLooks = true, required AudienceLimits limits}) {
     _looks.use(catalog, weatherLooks: weatherLooks, limits: limits);
     _effectPlayer.catalog = catalog;
     _lighting.use(catalog);

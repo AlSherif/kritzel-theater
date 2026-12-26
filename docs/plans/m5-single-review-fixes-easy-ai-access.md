@@ -393,3 +393,17 @@ twenty fakes). Scope approved by the owner 2026-12-26 ("4. till 6. as recommende
 approval of its decisions.
 
 ## Execution notes (nonbinding)
+- Start (2026-12-26): launched by the coordinator with the owner's approval ("4. till 6. as recommended", no open
+  questions); worktree `../kritzel-theater-next`, branch `feat/review-fixes-easy-ai-access` from `origin/main`
+  b25b0636 (the quick wins merged) plus the quick wins' two notes commits; clean tree before the first edit. Per the
+  coordinator: no merge in this session (push, PR, run IDs, hand back).
+- T1 done: the limits are required in `resolveSceneLook`, `stepVariant`, `SceneLookLayer.use` and
+  `TheaterGame.useLooks`; the layer starts with `youngChildren` and has a `@visibleForTesting` getter `limits`
+  (on the layer, not on `TheaterGame`, so `theater_game.dart` doesn't grow); `SceneStartView.audience` required and
+  rebuilt when it changes; `StagePreview` passes `youngChildren`, the lab `asWritten`; the editor passes the story's
+  audience. `theater_game.dart` is 1,281 lines after the quick wins (1,280 now), over rule (1)'s 1,250: left to
+  "Lights & stage" plan 1 as planned. Tests: storm per audience in `scene_start_view_test.dart` (child at four sizes,
+  adult, unknown), the never-set-up layer in `scene_looks_test.dart`, the preview's limits in
+  `stage_settings_screen_test.dart` (the `StagePreview` widget's tests live there, not in
+  `performance/stage_preview_test.dart`, which tests the preview script), the editor at four sizes. `flutter test
+  test/features/theater test/features/editor`: 706 passed; analyze clean.

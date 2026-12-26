@@ -62,7 +62,7 @@ void main() {
             cast: shadowCast,
             scenes: scenes,
             images: LightImages(png, sources: {room: sources}),
-          )..useLooks(catalog));
+          )..useLooks(catalog, limits: AudienceLimits.asWritten));
 
   Future<StageShadows> play(TheaterGame game, Scene scene) async {
     await game.beginScene(0, scene);

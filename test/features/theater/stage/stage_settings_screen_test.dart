@@ -8,7 +8,7 @@ import 'package:kritzel_theater/features/theater/stage/data/stage_preferences.da
 import 'package:kritzel_theater/features/theater/stage/domain/stage_style.dart';
 import 'package:flame/game.dart';
 import 'package:kritzel_theater/features/theater/effects/effects.dart'
-    show EffectKind;
+    show AudienceLimits, EffectKind;
 import 'package:kritzel_theater/features/theater/looks/looks.dart'
     show lookCatalogProvider;
 import 'package:kritzel_theater/features/theater/stage/presentation/stage_preview.dart';
@@ -195,6 +195,8 @@ void main() {
     expect(game().stageLook.graded, isTrue);
     expect(game().stageLook.rain, isNotNull);
     expect(game().effects.playing, contains(EffectKind.rain));
+    // No story: the young children's limits (review G1).
+    expect(game().looks.limits, same(AudienceLimits.youngChildren));
     await tester.pumpWidget(preview(WeatherLooks.off));
     for (var i = 0; i < 20; i++) {
       await tester.pump(const Duration(milliseconds: 50));
@@ -202,6 +204,7 @@ void main() {
     expect(game().stageLook.graded, isFalse);
     expect(game().grade.air.tint, 0);
     expect(game().effects.playing, contains(EffectKind.rain));
+    expect(game().looks.limits, same(AudienceLimits.youngChildren));
     await tester.pumpWidget(const SizedBox());
   });
 

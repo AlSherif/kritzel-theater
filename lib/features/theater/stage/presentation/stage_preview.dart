@@ -8,6 +8,7 @@ import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../effects/effects.dart' show AudienceLimits;
 import '../../looks/looks.dart' show LookCatalog;
 import '../domain/stage_port.dart';
 import '../domain/stage_style.dart';
@@ -104,7 +105,11 @@ class _StagePreviewState extends State<StagePreview> {
       final looks = await widget.looks();
       if (_disposed) return;
       _looks = looks;
-      game.useLooks(looks, weatherLooks: widget.weatherLooks.on);
+      // No story here, and the AI audience setting is not the theater's: the young children's
+      // limits, the safe side (review G1, plan review-fixes-easy-ai-access Decision 2).
+      game.useLooks(looks,
+          weatherLooks: widget.weatherLooks.on,
+          limits: AudienceLimits.youngChildren);
     } on Object catch (error, stack) {
       FlutterError.reportError(FlutterErrorDetails(
         exception: error,
@@ -146,7 +151,9 @@ class _StagePreviewState extends State<StagePreview> {
     _game?.cueStyle = widget.cueStyle;
     final looks = _looks;
     if (looks != null && widget.weatherLooks != oldWidget.weatherLooks) {
-      _game?.useLooks(looks, weatherLooks: widget.weatherLooks.on);
+      _game?.useLooks(looks,
+          weatherLooks: widget.weatherLooks.on,
+          limits: AudienceLimits.youngChildren);
     }
   }
 

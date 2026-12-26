@@ -70,12 +70,14 @@ class _Harness extends StatefulWidget {
     required this.log,
     this.images = const NoImages(),
     this.weatherLooks,
+    this.audience = StoryAudience.child,
   });
 
   final StoryScript initial;
   final List<String> log;
   final TheaterImages images;
   final WeatherLooks? weatherLooks;
+  final StoryAudience audience;
 
   @override
   State<_Harness> createState() => _HarnessState();
@@ -125,6 +127,7 @@ class _HarnessState extends State<_Harness> {
           cast: script.cast,
           scene: script.scenes.single,
           images: widget.images,
+          audience: widget.audience,
           look: script.look,
           mood: script.mood,
           weatherLooks: widget.weatherLooks,
@@ -155,6 +158,7 @@ void main() {
       {StoryScript? initial,
       TheaterImages images = const NoImages(),
       WeatherLooks? weatherLooks,
+      StoryAudience audience = StoryAudience.child,
       Future<LookCatalog> Function()? looks}) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -171,7 +175,8 @@ void main() {
                   initial: initial ?? script(),
                   log: log,
                   images: images,
-                  weatherLooks: weatherLooks))),
+                  weatherLooks: weatherLooks,
+                  audience: audience))),
     ));
     await tester.pumpAndSettle();
     // Real images decode outside the fake clock: wait until the view shows its first frame.
@@ -538,6 +543,42 @@ void main() {
       expect(game(tester), same(before));
       expect(game(tester).stageLook.night, isTrue);
       expect(game(tester).figures.keys, unorderedEquals([fox, owl]));
+    });
+
+    group('the story\'s audience (review G1: as in the show)', () {
+      // A storm asks for the scary storm clouds and the diagonal lightning.
+      final storm = SceneLook(weather: const LookId('stormy'));
+      for (final (size, label) in sizes) {
+        testWidgets(
+            'on a $label a child story\'s storm plays its gentle variants',
+            (tester) async {
+          await pump(tester, size, initial: lookScript(storm));
+          final g = game(tester);
+          expect(g.looks.limits, same(AudienceLimits.youngChildren));
+          expect(g.stageLook.variants['clouds'], 'clouds.rain');
+          expect(g.stageLook.variants['lightning'], 'lightning.sheet');
+          expect(g.stageLook.lightning.flash, lessThanOrEqualTo(0.6));
+        });
+      }
+
+      testWidgets('a grown-up story\'s storm plays as written', (tester) async {
+        await pump(tester, const Size(1366, 1024),
+            initial: lookScript(storm), audience: StoryAudience.adult);
+        final g = game(tester);
+        expect(g.looks.limits, same(AudienceLimits.asWritten));
+        expect(g.stageLook.variants['clouds'], 'clouds.storm');
+        expect(g.stageLook.variants['lightning'], 'lightning.diagonal');
+      });
+
+      testWidgets('an audience this version doesn\'t know plays gentle',
+          (tester) async {
+        await pump(tester, const Size(390, 844),
+            initial: lookScript(storm),
+            audience: const StoryAudience('someone-new'));
+        final g = game(tester);
+        expect(g.looks.limits, same(AudienceLimits.youngChildren));
+        expect(g.stageLook.variants['clouds'], 'clouds.rain');
+      });
     });
   });
 }
