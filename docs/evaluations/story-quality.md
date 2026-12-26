@@ -114,8 +114,9 @@ counted.
 
 A judge is trusted only if it ranks what is known to be better above what is known to be worse: the references
 above the dull controls in at least 90 % of pairs, and above today's stories in at least 70 % (five pairs or more
-each, also without the pieces it recognised). A judge that fails is replaced by the next substitute; the round's
-report says so.
+each, also without the pieces it recognised; on the screen a tie counts for neither side). A judge that fails, or
+that gave no verdict at all, is replaced by the next substitute of a family not yet seated; the round's report says
+so.
 
 ## References
 
@@ -227,7 +228,10 @@ Held back on the key: 7.00 USD for a dearer final run (released by the owner's w
 the other batches' approved checks. `ledger.dart` enforces it: a paid run reads the key's usage before it starts,
 does not start when its estimate is above its cap, when the batch's cap would be passed or when it would reach into
 a reserve, holds a rough cost before every send and stops at its cap, reads the usage again at the end and appends
-one row below.
+one row below. A plan that runs in parts has only what its earlier rows left of its cap, and a run whose key can't be
+read at the end still leaves its row, with the sends' own sum. The key's balance is its own remaining limit; where
+it reports none, it is the credit of 30.00 USD less the usage since then, which needs the key's usage at that
+moment: round 0 records it in `budget.json` before its first send (this plan reads no key).
 
 ## Budget ledger
 

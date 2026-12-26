@@ -21,6 +21,14 @@ void main() {
         remainingUsd: remaining);
   }
 
+  /// The committed budget with the key's usage at approval recorded, as round 0 leaves it.
+  BatchBudget marked([double usageAtApproval = 0]) => BatchBudget(
+      batchCapUsd: budget.batchCapUsd,
+      keyCreditUsd: budget.keyCreditUsd,
+      keyUsageAtApprovalUsd: usageAtApproval,
+      rounds: budget.rounds,
+      reserves: budget.reserves);
+
   late Directory dir;
   late String ledger;
   setUp(() {
@@ -63,6 +71,7 @@ void main() {
             plan: 'quality-harness',
             round: 'dry',
             keyStatus: key([0]),
+            budget: marked(),
             file: ledger),
         throwsA(isA<RunRefused>()));
     await expectLater(
@@ -70,6 +79,7 @@ void main() {
             plan: 'no-such-plan',
             round: 'x',
             keyStatus: key([0]),
+            budget: marked(),
             file: ledger),
         throwsA(isA<RunRefused>()));
   });
@@ -86,6 +96,7 @@ void main() {
               asked++;
               return const KeyInfo(usageUsd: 0);
             },
+            budget: marked(),
             file: ledger),
         throwsA(isA<RunRefused>()
             .having((e) => e.reason, 'reason', contains('above its cap'))));
@@ -108,6 +119,7 @@ void main() {
             plan: 'round-0-baseline',
             round: 'r0',
             keyStatus: key([17.00]),
+            budget: marked(),
             file: ledger),
         throwsA(isA<RunRefused>()
             .having((e) => e.reason, 'reason', contains('batch\'s cap'))));
@@ -120,6 +132,7 @@ void main() {
             plan: 'round-0-baseline',
             round: 'r0',
             keyStatus: key([18.00]),
+            budget: marked(),
             file: ledger),
         throwsA(isA<RunRefused>()
             .having((e) => e.reason, 'reason', contains('reserve'))));
@@ -129,6 +142,7 @@ void main() {
         round: 'r0',
         keyStatus: key([18.00]),
         released: {'dearer-final-run'},
+        budget: marked(),
         file: ledger);
     expect(run.capUsd, 3.15);
     // The key's own remaining limit counts before the credit on file.
@@ -137,8 +151,93 @@ void main() {
             plan: 'round-0-baseline',
             round: 'r0',
             keyStatus: key([0], remaining: 5.00),
+            budget: marked(),
             file: ledger),
         throwsA(isA<RunRefused>()));
+  });
+
+  test('a plan that runs in parts has only what it has left', () async {
+    appendLedgerRow(
+        const LedgerRow(
+            date: '2026-12-27',
+            plan: 'round-1-variants',
+            round: 'r1 part 1',
+            capUsd: 7.65,
+            spentUsd: 7.00,
+            balanceLeftUsd: 23.00),
+        file: ledger);
+    expect(ledgerSpent(file: ledger, plan: 'round-1-variants'), 7.00);
+    expect(ledgerSpent(file: ledger, plan: 'final-round'), 0);
+    // The key's usage counts its earlier batches (4 USD before the credit): 11 used, 7 of it
+    // since.
+    final run = await startPlanRun(
+        plan: 'round-1-variants',
+        round: 'r1 part 2',
+        keyStatus: key([11.00]),
+        budget: marked(4.00),
+        file: ledger);
+    expect(run.capUsd, closeTo(0.65, 1e-9));
+    expect(() => run.hold(0.70), throwsA(isA<CapReached>()));
+    appendLedgerRow(
+        const LedgerRow(
+            date: '2026-12-27',
+            plan: 'round-1-variants',
+            round: 'r1 part 2',
+            capUsd: 0.65,
+            spentUsd: 0.65,
+            balanceLeftUsd: 22.35),
+        file: ledger);
+    await expectLater(
+        startPlanRun(
+            plan: 'round-1-variants',
+            round: 'r1 part 3',
+            keyStatus: key([11.65]),
+            budget: marked(4.00),
+            file: ledger),
+        throwsA(isA<RunRefused>()
+            .having((e) => e.reason, 'reason', contains('nothing is left'))));
+  });
+
+  test('a run whose key can\'t be read at the end still leaves its row',
+      () async {
+    var calls = 0;
+    final run = await RunBudget.start(
+        plan: 'round-0-baseline',
+        round: 'r0',
+        capUsd: 3.15,
+        keyStatus: () async {
+          if (calls++ > 0) throw const SocketException('offline');
+          return const KeyInfo(usageUsd: 1.00, remainingUsd: 29.00);
+        },
+        now: () => DateTime.utc(2026, 12, 27));
+    run.hold(2.00);
+    run.settle(2.00, 1.75);
+    final row = await run.finish();
+    expect(row.spentUsd, 1.75);
+    expect(row.balanceLeftUsd, isNull);
+    expect(row.note, contains('could not be read'));
+  });
+
+  test('the credit on file is a balance only from the usage recorded with it',
+      () async {
+    const info = KeyInfo(usageUsd: 9.00);
+    expect(balanceOf(info, keyCreditUsd: 30), isNull);
+    expect(balanceOf(info, keyCreditUsd: 30, keyUsageAtCreditUsd: 4.00), 25.00);
+    expect(
+        balanceOf(const KeyInfo(usageUsd: 9.00, remainingUsd: 12.00),
+            keyCreditUsd: 30, keyUsageAtCreditUsd: 4.00),
+        12.00);
+    // Not recorded yet (this plan reads no key): round 0 does, before its first send. Until
+    // then a key without a remaining limit starts no run.
+    expect(budget.keyUsageAtApprovalUsd, isNull);
+    await expectLater(
+        startPlanRun(
+            plan: 'round-0-baseline',
+            round: 'r0',
+            keyStatus: key([0]),
+            file: ledger),
+        throwsA(isA<RunRefused>()
+            .having((e) => e.reason, 'reason', contains('balance'))));
   });
 
   test('a key that can\'t say its balance starts no run', () async {
@@ -154,6 +253,7 @@ void main() {
         round: 'r0',
         keyStatus: key([1.00, 3.10]),
         now: () => DateTime.utc(2026, 12, 27, 9),
+        budget: marked(),
         file: ledger);
     run.hold(1.50);
     run.settle(1.50, 1.20);

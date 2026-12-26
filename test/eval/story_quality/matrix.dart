@@ -222,10 +222,13 @@ final class RealPicture {
 
 /// What the reader found in the records folder.
 final class RealSet {
-  RealSet(this.records, this.pictures);
+  RealSet(this.records, this.pictures, {this.withoutPlayers = 0});
 
   /// The records with a scan answer in the folder.
   final int records;
+
+  /// Of those, the records left out of the choice: no figure that can play (nobody to cast).
+  final int withoutPlayers;
 
   /// The three chosen (fewer if the folder has fewer records).
   final List<RealPicture> pictures;
@@ -238,7 +241,7 @@ final class RealSet {
 /// is given. Three pictures are chosen by rule, not by name, for variety: the one with the
 /// fewest figures, of the rest the one with the most figures that can play (taken out of the
 /// picture), and of the rest the one with the most things painted into the place. Ties go to
-/// the first in file-name order.
+/// the first in file-name order. A record without a figure that can play is never chosen.
 RealSet? loadRealSet({String? folder}) {
   final path = folder ?? Platform.environment[realScanRecordsVar];
   if (path == null || path.isEmpty) return null;
@@ -263,7 +266,12 @@ RealSet? loadRealSet({String? folder}) {
     photos.add(InputPhoto('record-${photos.length}', analysis,
         _assumedSheet.width, _assumedSheet.height));
   }
-  final rest = [...photos];
+  int live(InputPhoto p) => p.figures.where((f) => f.takenOut).length;
+  final rest = [
+    for (final photo in photos)
+      if (live(photo) > 0) photo,
+  ];
+  final withoutPlayers = photos.length - rest.length;
   InputPhoto? take(int Function(InputPhoto) score) {
     if (rest.isEmpty) return null;
     var best = rest.first;
@@ -274,7 +282,6 @@ RealSet? loadRealSet({String? folder}) {
     return best;
   }
 
-  int live(InputPhoto p) => p.figures.where((f) => f.takenOut).length;
   final chosen = [
     (rule: 'few figures', photo: take((p) => -p.figures.length)),
     (rule: 'many figures', photo: take(live)),
@@ -283,13 +290,16 @@ RealSet? loadRealSet({String? folder}) {
       photo: take((p) => p.figures.length - live(p))
     ),
   ];
-  return RealSet(photos.length, [
-    for (final (i, pick) in chosen.indexed)
-      if (pick.photo case final photo?)
-        RealPicture(
-            'real-${i + 1}',
-            pick.rule,
-            InputPhoto(
-                'real-${i + 1}', photo.analysis, photo.width, photo.height)),
-  ]);
+  return RealSet(
+      photos.length,
+      [
+        for (final (i, pick) in chosen.indexed)
+          if (pick.photo case final photo?)
+            RealPicture(
+                'real-${i + 1}',
+                pick.rule,
+                InputPhoto('real-${i + 1}', photo.analysis, photo.width,
+                    photo.height)),
+      ],
+      withoutPlayers: withoutPlayers);
 }

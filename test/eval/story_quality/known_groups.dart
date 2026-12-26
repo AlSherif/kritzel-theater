@@ -107,14 +107,18 @@ List<JudgeTrust> knownGroupsOfScreen(Iterable<ScreenScore> scores,
                 if (s.text.group == group) s.total(weights: weights),
             ];
         final references = totals(TextGroup.reference);
-        (int, int) over(List<double> others) => (
-              [
-                for (final r in references)
-                  for (final o in others)
-                    if (r > o) 1,
-              ].length,
-              references.length * others.length,
-            );
+        (int, int) over(List<double> others) {
+          var higher = 0, decided = 0;
+          for (final r in references) {
+            for (final o in others) {
+              if (r == o) continue;
+              decided++;
+              if (r > o) higher++;
+            }
+          }
+          return (higher, decided);
+        }
+
         final controls = over(totals(TextGroup.control));
         final stories = over(totals(TextGroup.story));
         return JudgeTrust(judge,
@@ -126,8 +130,8 @@ List<JudgeTrust> knownGroupsOfScreen(Iterable<ScreenScore> scores,
   ];
 }
 
-/// [judges] with every judge on [seat] that [trust] doesn't trust replaced by the seat's next
-/// substitute, and a note for the report per such judge: replaced by whom, or that no
+/// [judges] with every judge on [seat] that [trust] doesn't trust (a judge without an entry
+/// gave no verdict at all and is not trusted either) replaced by the seat's next substitute, and a note for the report per such judge: replaced by whom, or that no
 /// substitute was left (the judge then stays, and its verdicts are reported apart). A
 /// substitute must pass the check itself before it is trusted: the caller runs the known groups
 /// again for it.
@@ -135,15 +139,23 @@ List<JudgeTrust> knownGroupsOfScreen(Iterable<ScreenScore> scores,
     JudgeSet judges, List<JudgeTrust> trust, Seat seat) {
   var next = judges;
   final notes = <String>[];
-  for (final t in trust) {
-    if (t.trusted) continue;
-    final swapped = next.replacing(t.judge, seat);
+  final byJudge = {for (final t in trust) t.judge: t};
+  final seated = switch (seat) {
+    Seat.screen => judges.screen,
+    Seat.panel => judges.panel,
+    Seat.safety => [judges.safety],
+  };
+  for (final judge in seated) {
+    final t = byJudge[judge];
+    if (t != null && t.trusted) continue;
+    final line =
+        t?.line ?? '${judge.id}: no verdict on the known groups: not trusted';
+    final swapped = next.replacing(judge, seat);
     if (swapped == null) {
-      notes.add(
-          '${t.line}; no substitute left, its verdicts are reported apart');
+      notes.add('$line; no substitute left, its verdicts are reported apart');
       continue;
     }
-    notes.add('${t.line}; replaced by ${swapped.by.id}');
+    notes.add('$line; replaced by ${swapped.by.id}');
     next = swapped.judges;
   }
   return (judges: next, notes: notes);

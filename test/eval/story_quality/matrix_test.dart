@@ -227,9 +227,13 @@ void main() {
           record(['actor', 'fixed', 'fixed', 'fixed', 'fixed', 'fixed']));
       write('d-secret-name', record(['actor', 'actor', 'fixed']));
       write('e-no-answer', {'model': 'm', 'photo': 'x', 'actors': 3});
+      // Nobody to cast: never chosen, though it has the fewest figures.
+      write('f-empty', record([]));
+      write('g-only-things', record(['fixed']));
 
       final set = loadRealSet(folder: dir.path)!;
-      expect(set.records, 4);
+      expect(set.records, 6);
+      expect(set.withoutPlayers, 2);
       expect([
         for (final p in set.pictures) (p.name, p.rule, p.figures, p.live)
       ], [

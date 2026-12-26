@@ -40,6 +40,8 @@ void main() {
     return [for (var i = 0; i < ownerPairs; i++) StoryPair(ours[i], theirs[i])];
   }
 
+  String heard0() => pairsPage(round: 'r0', pairs: pairs(), staged: false).html;
+
   test('the page shows twelve pairs side by side, one tap each', () {
     final page = pairsPage(round: 'r0', pairs: pairs());
     expect('<section class="pair"'.allMatches(page.html), hasLength(12));
@@ -114,9 +116,11 @@ void main() {
     expect(
         html, contains('<p class="stage">[Katze comes in from the left]</p>'));
     expect(html, contains('<p><b>Katze:</b> Miau!</p>'));
+    // A sentence with a colon in it is not a speaker's line.
+    expect(heard0(), contains('<p><b>Erzähler:</b> Die Katze sagt: Miau.</p>'));
     expect(html, contains('<article class="side" lang="en">'));
     // Without the stage: the story as a listener hears it.
-    final heard = pairsPage(round: 'r0', pairs: pairs(), staged: false).html;
+    final heard = heard0();
     expect(heard, isNot(contains('class="stage">')));
     expect(heard, contains('<p><b>Erzähler:</b> Die Katze sagt: Miau.</p>'));
   });

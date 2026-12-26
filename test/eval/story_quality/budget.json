@@ -1,7 +1,8 @@
 {
-  "description": "The budget of the batch \"Story quality\" on the eval key (plan quality-harness, Decisions 1 and 2; approved by the owner 2026-12-26). Every paid run of the batch starts and ends through test/eval/story_quality/ledger.dart with its round's cap from here, and appends its row to docs/evaluations/story-quality.md, \"Budget ledger\". keyCreditUsd is what the key held when the batch was approved (the owner, 2026-12-26: \"toped up to 30 already\"), used for the balance only when the key reports no limit of its own.",
+  "description": "The budget of the batch \"Story quality\" on the eval key (plan quality-harness, Decisions 1 and 2; approved by the owner 2026-12-26). Every paid run of the batch starts and ends through test/eval/story_quality/ledger.dart with its round's cap from here, and appends its row to docs/evaluations/story-quality.md, \"Budget ledger\". keyCreditUsd is what the key held when the batch was approved (the owner, 2026-12-26: \"toped up to 30 already\"), used for the balance only when the key reports no remaining limit of its own, and then only together with keyUsageAtApprovalUsd: what the key had used in all its time at that moment (a key's usage counts earlier batches too). It is not recorded yet (this plan reads no key): round 0 records it before its first send, from the key's usage then, since the batch has spent nothing before; until then a key without a remaining limit starts no run.",
   "batchCapUsd": 20.00,
   "keyCreditUsd": 30.00,
+  "keyUsageAtApprovalUsd": null,
   "rounds": {
     "quality-harness": 0.00,
     "round-0-baseline": 3.15,

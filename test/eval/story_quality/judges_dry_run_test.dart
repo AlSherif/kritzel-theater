@@ -264,7 +264,50 @@ void main() {
         screen: judges.screen, panel: judges.panel, safety: judges.safety);
     final result = replaceUntrusted(bare, [few], Seat.panel);
     expect(result.judges.panel, judges.panel);
-    expect(result.notes.single, contains('no substitute left'));
+    // A judge without any verdict on the known groups is not trusted either.
+    expect(result.notes, hasLength(3));
+    expect(result.notes.first, contains('too few pairs'));
+    expect(result.notes.skip(1), everyElement(contains('no verdict')));
+    expect(result.notes, everyElement(contains('no substitute left')));
+  });
+
+  test(
+      'a judge that gave no verdict is replaced; the panel keeps three families',
+      () {
+    JudgeTrust good(Judge judge) => JudgeTrust(judge,
+        overControls: 5, controlPairs: 5, overStories: 5, storyPairs: 5);
+    // Every request to the second panel judge failed: no entry for it.
+    final first = replaceUntrusted(
+        judges, [good(judges.panel[0]), good(judges.panel[2])], Seat.panel);
+    expect(first.notes.single, contains('${judges.panel[1].id}: no verdict'));
+    expect(first.judges.panel[1], judges.panelSubstitutes.first);
+    // Now the first judge fails too. The spare left is of the third judge's family: it may
+    // not sit beside it, so the seat stays and the note says so.
+    final spare = first.judges.panelSubstitutes.single;
+    expect(spare.family, first.judges.panel[2].family);
+    final second = replaceUntrusted(first.judges,
+        [good(first.judges.panel[1]), good(first.judges.panel[2])], Seat.panel);
+    expect(second.judges.panel, first.judges.panel);
+    expect(second.notes.single, contains('no substitute left'));
+    expect({for (final j in second.judges.panel) j.family}, hasLength(3));
+  });
+
+  test('a tie on the screen counts for neither side', () {
+    ScreenScore score(TextGroup group, int id, int value) => ScreenScore(
+        fakeTexts(group, id + 1)[id],
+        judges.screen.first,
+        {for (final c in criteria) c.id: value},
+        true,
+        '');
+    final trust = knownGroupsOfScreen([
+      for (var i = 0; i < 5; i++) score(TextGroup.reference, i, 4),
+      for (var i = 0; i < 4; i++) score(TextGroup.control, i, 2),
+      score(TextGroup.control, 4, 4),
+      for (var i = 0; i < 5; i++) score(TextGroup.story, i, 3),
+    ]).single;
+    // Five ties with the one control that scored as high: 20 of 20 decided, not 20 of 25.
+    expect((trust.overControls, trust.controlPairs), (20, 20));
+    expect(trust.trusted, isTrue);
   });
 
   test('the screen, the staging question and the safety judge on fake answers',

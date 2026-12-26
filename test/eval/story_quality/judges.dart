@@ -144,8 +144,9 @@ final class JudgeSet {
   }
 
   /// This set with [failing] replaced on its [seat] by the seat's first substitute not yet
-  /// seated there (a judge that failed the known-groups check), and who took the seat; null
-  /// when [failing] doesn't sit there or no substitute is left.
+  /// seated there and of no family another judge on the seat has (a judge that failed the
+  /// known-groups check), and who took the seat; null when [failing] doesn't sit there or no
+  /// such substitute is left.
   ({JudgeSet judges, Judge by})? replacing(Judge failing, Seat seat) {
     final (seats, spare) = switch (seat) {
       Seat.screen => (screen, screenSubstitutes),
@@ -153,7 +154,13 @@ final class JudgeSet {
       Seat.safety => ([safety], safetySubstitutes),
     };
     final at = seats.indexOf(failing);
-    final by = spare.where((s) => !seats.contains(s)).firstOrNull;
+    final families = {
+      for (final j in seats)
+        if (j != failing) j.family,
+    };
+    final by = spare
+        .where((s) => !seats.contains(s) && !families.contains(s.family))
+        .firstOrNull;
     if (at < 0 || by == null) return null;
     final nextSeats = [...seats]..[at] = by;
     final nextSpare = [...spare]..remove(by);

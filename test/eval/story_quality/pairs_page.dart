@@ -126,6 +126,11 @@ double? agreementOfPicks(List<OwnerPick> picks, Map<String, String> preferred) {
 
 const _escape = HtmlEscape(HtmlEscapeMode.element);
 
+/// A line's speaker: up to three words of letters before the first colon (a role's name or the
+/// narrator's label), so a sentence with a colon in it is not taken for a spoken line.
+final _speaker =
+    RegExp(r"^[\p{L}\p{N}.'’-]+( [\p{L}\p{N}.'’-]+){0,2}: ", unicode: true);
+
 String _storyHtml(String text) {
   final lines = const LineSplitter().convert(text.trim());
   final out = StringBuffer();
@@ -137,7 +142,7 @@ String _storyHtml(String text) {
       out.writeln('<div class="gap"></div>');
     } else if (line.startsWith('[') && line.endsWith(']')) {
       out.writeln('<p class="stage">${_escape.convert(line)}</p>');
-    } else if (RegExp(r'^[^:]{1,40}: ').firstMatch(line) case final speaker?) {
+    } else if (_speaker.firstMatch(line) case final speaker?) {
       final name = line.substring(0, speaker.end - 2);
       out.writeln('<p><b>${_escape.convert(name)}:</b> '
           '${_escape.convert(line.substring(speaker.end))}</p>');

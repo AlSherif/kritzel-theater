@@ -27,6 +27,7 @@ final class BatchBudget {
   BatchBudget(
       {required this.batchCapUsd,
       required this.keyCreditUsd,
+      this.keyUsageAtApprovalUsd,
       required Map<String, double> rounds,
       required Map<String, double> reserves})
       : rounds = Map.unmodifiable(rounds),
@@ -38,6 +39,8 @@ final class BatchBudget {
     return BatchBudget(
       batchCapUsd: (json['batchCapUsd']! as num).toDouble(),
       keyCreditUsd: (json['keyCreditUsd']! as num).toDouble(),
+      keyUsageAtApprovalUsd:
+          (json['keyUsageAtApprovalUsd'] as num?)?.toDouble(),
       rounds: {
         for (final MapEntry(:key, :value)
             in (json['rounds']! as Map<String, Object?>).entries)
@@ -56,6 +59,11 @@ final class BatchBudget {
 
   /// What the key held when the batch was approved.
   final double keyCreditUsd;
+
+  /// What the key had used in all its time when it held [keyCreditUsd]; null until it is
+  /// recorded (round 0, before its first send). A key's usage counts every earlier batch, so
+  /// the credit less the usage is only a balance from this mark on.
+  final double? keyUsageAtApprovalUsd;
 
   /// Plan id → that plan's cap.
   final Map<String, double> rounds;
@@ -152,30 +160,46 @@ List<String> ledgerRows({String file = ledgerFile}) {
   return table.length <= 2 ? const [] : table.sublist(2);
 }
 
-/// What the batch has spent so far by the ledger: the sum of its rows' "Spent USD".
-double ledgerSpent({String file = ledgerFile}) =>
+/// What the batch has spent so far by the ledger: the sum of its rows' "Spent USD"; with
+/// [plan], of that plan's rows only.
+double ledgerSpent({String file = ledgerFile, String? plan}) =>
     ledgerRows(file: file).fold(0, (sum, row) {
       final cells = row.split('|');
+      if (plan != null && (cells.length < 3 || cells[2].trim() != plan)) {
+        return sum;
+      }
       return sum +
           (cells.length > 5 ? double.tryParse(cells[5].trim()) ?? 0 : 0);
     });
 
-/// The key's balance by [info]: its own remaining limit, or else [keyCreditUsd] less its usage;
-/// null when neither is known.
-double? balanceOf(KeyInfo info, {double? keyCreditUsd}) =>
+/// The key's balance by [info]: its own remaining limit, or else [keyCreditUsd] less what it
+/// has used since it held that credit ([keyUsageAtCreditUsd]: the key's usage counts all its
+/// time, earlier batches included); null when neither is known.
+double? balanceOf(KeyInfo info,
+        {double? keyCreditUsd, double? keyUsageAtCreditUsd}) =>
     info.remainingUsd ??
-    (keyCreditUsd == null ? null : keyCreditUsd - info.usageUsd);
+    (keyCreditUsd == null || keyUsageAtCreditUsd == null
+        ? null
+        : keyCreditUsd - (info.usageUsd - keyUsageAtCreditUsd));
 
 /// One paid run's budget: [start] it, [hold] before every send, [settle] after it, [finish] it.
 final class RunBudget {
-  RunBudget._(this.plan, this.round, this.capUsd, this._keyStatus,
-      this._keyCreditUsd, this._usageBefore, this._now);
+  RunBudget._(
+      this.plan,
+      this.round,
+      this.capUsd,
+      this._keyStatus,
+      this._keyCreditUsd,
+      this._keyUsageAtCreditUsd,
+      this._usageBefore,
+      this._now);
 
   /// A budget that asks no key and writes no row: for dry runs on fake answers.
   RunBudget.dryRun(
       {this.plan = 'dry-run', this.round = 'dry-run', this.capUsd = 1})
       : _keyStatus = null,
         _keyCreditUsd = null,
+        _keyUsageAtCreditUsd = null,
         _usageBefore = 0,
         _now = DateTime.now;
 
@@ -195,6 +219,7 @@ final class RunBudget {
     double spentSoFarUsd = 0,
     double reserveHeldUsd = 0,
     double? keyCreditUsd,
+    double? keyUsageAtCreditUsd,
     DateTime Function() now = DateTime.now,
   }) async {
     if (capUsd <= 0) throw RunRefused('the cap of $plan is ${_usd(capUsd)}');
@@ -209,23 +234,25 @@ final class RunBudget {
           'of ${_usd(capUsd)} is above the batch\'s cap of ${_usd(batchCapUsd)}');
     }
     final info = await keyStatus();
-    final balance = balanceOf(info, keyCreditUsd: keyCreditUsd);
+    final balance = balanceOf(info,
+        keyCreditUsd: keyCreditUsd, keyUsageAtCreditUsd: keyUsageAtCreditUsd);
     if (balance == null) {
-      throw const RunRefused('the key\'s balance can\'t be read');
+      throw const RunRefused('the key\'s balance can\'t be read: it reports no '
+          'remaining limit, and no usage at the time of its credit is recorded');
     }
     if (balance - capUsd < reserveHeldUsd - 1e-9) {
       throw RunRefused('the key holds ${_usd(balance)}; this run\'s cap of '
           '${_usd(capUsd)} would take it below the reserve of '
           '${_usd(reserveHeldUsd)} still held');
     }
-    return RunBudget._(
-        plan, round, capUsd, keyStatus, keyCreditUsd, info.usageUsd, now);
+    return RunBudget._(plan, round, capUsd, keyStatus, keyCreditUsd,
+        keyUsageAtCreditUsd, info.usageUsd, now);
   }
 
   final String plan, round;
   final double capUsd;
   final Future<KeyInfo> Function()? _keyStatus;
-  final double? _keyCreditUsd;
+  final double? _keyCreditUsd, _keyUsageAtCreditUsd;
   final double _usageBefore;
   final DateTime Function() _now;
   double _spent = 0, _held = 0;
@@ -254,7 +281,17 @@ final class RunBudget {
   /// the sends' own sum in the note when the two differ by more than a cent.
   Future<LedgerRow> finish({String note = ''}) async {
     final status = _keyStatus;
-    final info = status == null ? null : await status();
+    KeyInfo? info;
+    var unread = false;
+    if (status != null) {
+      // A run that spent must leave its row, also when the key can't be read at the end: the
+      // sends' own sum is then the row's number.
+      try {
+        info = await status();
+      } on Object {
+        unread = true;
+      }
+    }
     final byKey = info == null ? _spent : info.usageUsd - _usageBefore;
     final differs = (byKey - _spent).abs() > 0.01;
     final now = _now().toUtc();
@@ -266,10 +303,15 @@ final class RunBudget {
       round: round,
       capUsd: capUsd,
       spentUsd: byKey,
-      balanceLeftUsd:
-          info == null ? null : balanceOf(info, keyCreditUsd: _keyCreditUsd),
+      balanceLeftUsd: info == null
+          ? null
+          : balanceOf(info,
+              keyCreditUsd: _keyCreditUsd,
+              keyUsageAtCreditUsd: _keyUsageAtCreditUsd),
       note: [
         if (note.isNotEmpty) note,
+        if (unread)
+          'the key could not be read at the end: spent is the sends\' own sum',
         if (differs) 'the sends\' own sum: ${_usd(_spent)}',
       ].join('; '),
     );
@@ -278,7 +320,9 @@ final class RunBudget {
 
 /// Starts a paid run of [plan] the way every plan of the batch does: its cap from
 /// `budget.json` ([budget]), what the batch has spent from the ledger ([file]), the reserves
-/// still held (all but the [released] ones). Refuses ([RunRefused]) a plan without a cap there.
+/// still held (all but the [released] ones). The run's cap is what the plan has left: its cap
+/// less its own earlier rows, so a plan that runs in parts or is resumed can't spend its cap
+/// twice. Refuses ([RunRefused]) a plan without a cap there, or with nothing left.
 Future<RunBudget> startPlanRun({
   required String plan,
   required String round,
@@ -294,16 +338,25 @@ Future<RunBudget> startPlanRun({
   if (cap == null) {
     throw RunRefused('$plan has no cap in $budgetFile');
   }
+  final spentByPlan = ledgerSpent(file: file, plan: plan);
+  final left = cap - spentByPlan;
+  if (cap > 0 && left <= 1e-9) {
+    throw RunRefused('$plan has spent ${_usd(spentByPlan)} of its cap of '
+        '${_usd(cap)}: nothing is left');
+  }
+  // Every other plan's unspent cap stays out of reach: what counts against the batch's cap
+  // is what the batch spent and this run's own share.
   return RunBudget.start(
     plan: plan,
     round: round,
-    capUsd: cap,
+    capUsd: left,
     keyStatus: keyStatus,
     estimateUsd: estimateUsd,
     batchCapUsd: batch.batchCapUsd,
     spentSoFarUsd: ledgerSpent(file: file),
     reserveHeldUsd: batch.reserveHeld(released: released),
     keyCreditUsd: batch.keyCreditUsd,
+    keyUsageAtCreditUsd: batch.keyUsageAtApprovalUsd,
     now: now,
   );
 }
