@@ -465,3 +465,4 @@ approval of its decisions.
 - `/code-review` at medium effort on the branch: one finding (nit, security): `aiModelCatalogProvider` handed out the
   raw `AiProvider` typed as the catalog, so a cast led back to `send`. Fixed: the catalog and `consentCheckProvider`
   are forwarding views (`_ModelCatalogView`, `_ConsentCheckView`), with a test; noted on the module page.
+- Push intent: `git push -u origin feat/review-fixes-easy-ai-access`, then a PR to `main` (no merge in this session).
