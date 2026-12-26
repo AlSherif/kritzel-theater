@@ -1,13 +1,14 @@
 ---
 type: Decision
 title: "ADR-0032: One query shape for finding things, fields per owner"
-description: "Proposed - what a family typed and chose to find things in a library tab (search text, the search targets, filter choices per group, sort and grouping) is one value type in resources, ResourceQuery, with the one text match every tab uses; each owning module describes its own fields (targets, filter groups, sort keys, groupings) and applies the query to its own items; the components in themes take plain values and know neither. Kept for the app run only: no new persisted data, no new module dependency."
-tags: [adr, resources, library, search, filter, sort, themes, proposed]
+description: "Accepted - what a family typed and chose to find things in a library tab (search text, the search targets, filter choices per group, sort and grouping) is one value type in resources, ResourceQuery, with the one text match every tab uses; each owning module describes its own fields (targets, filter groups, sort keys, groupings) and applies the query to its own items; the components in themes take plain values and know neither. Kept for the app run only: no new persisted data, no new module dependency."
+tags: [adr, resources, library, search, filter, sort, themes, accepted]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-12-25T18:00:00Z }
 ---
 
 # ADR-0032: One query shape for finding things, fields per owner
-Status: **proposed** 2026-12-25 with revision 2 of the batch "Themes & design" (usability round 5, question A1; the
+Status: **accepted** 2026-12-26 by the owner with revision 2 of the batch "Themes & design" ("7. till 8. as
+recommended"); proposed 2026-12-25 (usability round 5, question A1; the
 owner's answers 6 and 7 of the same day). Checked with `isaqb-software-architect` in planning mode. Built by plan
 [library-filter-sort](../../plans/m5-themes-design-6-library-filter-sort.md). Under
 [ADR-0020](0020-resources-share-a-vocabulary.md) (its admission rule: only what is identical for two kinds of

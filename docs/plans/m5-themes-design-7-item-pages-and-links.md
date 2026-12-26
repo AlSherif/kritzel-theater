@@ -1,16 +1,17 @@
 ---
 type: Plan
 title: "M5 · Themes & design · 7/15 · A page for every thing, links both ways, and 'Not a figure' everywhere"
-description: "Seventh plan of the batch, the second functional plan from usability round 5: one page per kind of thing with the same three zones (what it is, what it belongs to, what you can do); the Picture page replaces the 11-action sheet; 'Made from' and 'Made into' as rows that open the other thing's page, across modules through two doors the shell fills (ADR-0033); flows end on the page of what they made, with 'What next'; 'Not a figure' wherever a cut-out shows, for every cut-out, with a question that names its users and without the parent gate, and the plates that hid the figure are painted again (ADR-0034). No new dependency, no format change, 0 USD."
+description: "Seventh plan of the batch, the second functional plan from usability round 5: one page per kind of thing with the same three zones (what it is, what it belongs to, what you can do); the Picture page replaces the 11-action sheet; 'Made from' and 'Made into' as rows that open the other thing's page, across modules through two doors the shell fills (ADR-0033); flows end on the page of what they made, with 'What next'; 'Not a figure' wherever a cut-out shows, for every cut-out, with a question that names its users and without the parent gate, and the plates that hid the figure are painted again (ADR-0034); the AI scan's language-check fix 'Rename the figure' through the same door (review finding G9). No new dependency, no format change, 0 USD."
 tags: [plan, themes, design, library, navigation, drawings, stories, audio, plates, parent-gate, usability, m5]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-12-25T18:00:00Z }
 contract_version: 3
 plan_id: item-pages-and-links
 milestone: M5
 batch: "Themes & design"
-revision: 1
+revision: 2
 mode: detailed
 baseline: 06016929
+approved: "owner, 2026-12-25 (batch questions 1 to 6 and OFL-1.1: yes); revision 2 of the batch approved by the owner 2026-12-26 ('7. till 8. as recommended'; ADR-0032 to ADR-0035 accepted, story format v7)"
 ---
 # M5 · Themes & design · 7/15 · A page for every thing, links both ways, and "Not a figure" everywhere
 
@@ -19,7 +20,9 @@ R5-08, R5-09, R5-13; proposals P2, P6, P8; FIRST_DRAFT.md, "Usability round 5"),
 2026-12-25, [ADR-0033](../architecture/adr/0033-item-pages-link-through-the-shell.md),
 [ADR-0034](../architecture/adr/0034-a-figure-put-back-plates-follow.md), the
 [UI/UX exploration](../evaluations/ui-exploration-story-spike.md) (U24, U28), the [design system](../design-system.md)
-(section 9: `ItemPage`, `RelationRow`), plans 1 to 6 as delivered.
+(section 9: `ItemPage`, `RelationRow`), plans 1 to 6 as delivered, and finding G9 of the
+[architecture review of "Easy AI access & content safety"](../evaluations/architecture-review-easy-ai-access-content-safety.md)
+(`TASKS.md`, the language-check follow-up).
 
 Mode **detailed**: a new interface between the modules and the shell, a changed rule for plates and a changed
 parent gate rule.
@@ -62,6 +65,10 @@ parent gate rule.
     figure panel and in the story review's cast, with the same words everywhere; it asks once, naming the stage
     sets and stories that use the figure; no parent gate; it is not offered for a background plate. "Delete" keeps
     the parent gate. A cut-out not found by the AI is put back as well;
+  - **"Rename the figure" from the AI scan (G9):** when the language check blocks a figure's name in the AI scan's
+    own screens (the scan card, "Find parts", "Ask the AI again"), its dialog offers "Rename the figure", which
+    opens that figure's page in `library_tabs` through `drawings`' own `ItemLinks` door (`openFigure`); the figure
+    sheet stays where it is, no second rename dialog, and the blocked step can be tried again after the rename;
   - **after it,** the picture shows the figure's area again on its automatic plate and on every plate a stage set
     of that picture uses; those stage sets' pictures are painted again;
   - widget tests at phone and tablet sizes, portrait and landscape, German and English, text scale 1.0 and 2.0 for
@@ -122,15 +129,22 @@ Future<bool> putFigureBack(BuildContext context, WidgetRef ref, FigureId figure)
 | 6. The gate | Put back: a question, no gate. Delete: the gate, as today | Owner, answer 3; `CLAUDE.md` "Targets" | owner |
 | 7. Plates | `FigureDeleter` repaints every plate of the drawing that had painted the figure out, in place | ADR-0034 | ADR-0034 |
 | 8. "New" marks | A set of refs per owner kept for the app run, cleared per item when it is opened | Nothing stored; the owner's answer 7 on plan 6 holds here | round 5 |
+| 10. The AI scan's rename (G9) | `drawings`' `ItemLinks` type and provider live in the `library` part (which `ai_scan` may import), so the door also serves the lower part `ai_scan`: its language-check dialog calls `open(context, figureRef)`, the shell routes it to `openFigure` in `library_tabs` | Review G9; the reuse rule; no new part edge (`parts.drawings` unchanged), no moved sheet | review G9 |
 | 9. The story review's cast | "Not a figure" there puts the figure back and leaves the draft as it is; the review says the role has no picture and offers "Write again" | The draft is the writer's answer and is kept | owner's rule: never drop AI output |
 
 ## Tasks
 ### T1 — Record today, then the doors
 - Write into the execution notes what a story shows today when a cast figure is gone (theater and review), and
   where each flow ends today (scan, stage set from an image, find parts, the maker); these are the before states.
-- `ItemLinks` and its provider in `drawings`, `stories` and `audio`; `lib/app/item_links.dart`;
+- `ItemLinks` and its provider in `drawings` (in the `library` part, so `ai_scan` reaches it; Decision 10),
+  `stories` and `audio`; `lib/app/item_links.dart`;
   `lib/app/app_overrides.dart`; a guard in `test/architecture/` that `item_links.dart` imports only module entries.
-- Check: unit tests of the shell's `open` (each kind, a page already on the stack); the guard test.
+- "Rename the figure" in the AI scan's language-check dialog (G9): `drawings/ai_scan/presentation/` (the scan
+  card, "Find parts", "Ask the AI again" where they name a blocked figure) opens the figure through the door; the
+  ARB strings reuse the language check's "Rename the figure"; `TASKS.md`: tick the language-check follow-up.
+- Check: unit tests of the shell's `open` (each kind, a page already on the stack); the guard test; a widget test
+  that a blocked figure name in the AI scan's dialog offers "Rename the figure" and calls the door with that
+  figure's ref; `python3 scripts/check_boundaries.py` with `parts.drawings` unchanged.
 
 ### T2 — The Picture and Figure pages
 - `drawings/library_tabs/presentation/picture_page.dart` (new), `images_tab.dart` (opens the page),
@@ -188,6 +202,12 @@ AI and made-up drawings). VCS writes as the batch pipeline describes. Blocking q
 ## Execution notes (nonbinding)
 
 ## Review
+Revision 2 (2026-12-26): finding G9 of the architecture review of "Easy AI access & content safety" (merged as
+PR #214) folded in, as the review proposed: "Rename the figure" from the AI scan's language-check dialog through
+`drawings`' own door (acceptance item, Decision 10, T1). Nothing else changed.
+
 Revision 1 (2026-12-25): written from usability round 5 and the owner's answers of the same day; self-review and
 the `isaqb-software-architect` check in planning mode (questions A3, A6, A7: doors filled by the shell, the plates
 stay `drawings`' rule, the gate rule is the owner's). The plan itself has not been read by the owner yet.
+
+Revision 2 of the batch **approved by the owner on 2026-12-26** ("7. till 8. as recommended" to the coordinator's question "Approve 'Themes & design' revision 2 (PR #200) … format: (a) story format v7, recommended; (b) no bump; (c) don't save"): the 15 plans as written, ADR-0032 to ADR-0035 accepted, ADR-0035 with option (a), the story storage format v7 for `everyonePlays` and `leftOut`. Order: the batch runs after the batch "Lights & stage" and before plan B "Effect pieces and props"; the basic figure animation and the story-quality round come later, in an order still to be settled.

@@ -11,18 +11,19 @@ batch: "Themes & design"
 revision: 2
 mode: detailed
 baseline: 06016929
-approved: "owner, 2026-12-25 (batch questions 1 to 6 and OFL-1.1: yes); revision 2 folds in usability round 5"
+approved: "owner, 2026-12-25 (batch questions 1 to 6 and OFL-1.1: yes); revision 2 of the batch approved by the owner 2026-12-26 ('7. till 8. as recommended'; ADR-0032 to ADR-0035 accepted, story format v7)"
 ---
 # M5 · Themes & design · 1/15 · The module themes, its definitions and fonts
 
 Ticket: none. `TASKS.md`, M5, batch "Themes & design", line 1; with plans 2 to 4 it replaces the M5 line "UI design
 system from the chosen direction". Inputs: the [design system](../design-system.md),
-[ADR-0031](../architecture/adr/0031-themes-module.md) (proposed; **this plan runs only once the owner accepted
-it**), FIRST_DRAFT.md "UI design, rounds 3 and 4".
+[ADR-0031](../architecture/adr/0031-themes-module.md) (accepted by the owner 2026-12-25), FIRST_DRAFT.md "UI
+design, rounds 3 and 4".
 
 Mode **detailed**: a new top-level module, new boundary rules, a new persisted setting, third-party fonts.
 
-**When and where:** after the batch "Easy AI access & content safety" is closed; worktree `../kritzel-theater-next`,
+**When and where:** after the batch "Lights & stage" is closed (owner, 2026-12-26: "Lights & stage" first, then this
+batch, then plan B); worktree `../kritzel-theater-next`,
 branch `feat/themes-module` from `origin/main`. The baseline is the planning commit; rebase the facts below on what
 `main` holds then (the part list of `ai_access`, the checker).
 
@@ -180,3 +181,5 @@ Revision 1: self-review and the `isaqb-software-architect` check in planning mod
 ADR-0031). Submitted with the batch for the owner's approval.
 
 Revision 2 (2026-12-25). Revision 1 was **approved by the owner on 2026-12-25** with the batch (PR #200); the answers as the coordinator recorded them: question 1 (ADR-0031, the module `themes`): yes; question 2 (the look and the AI audience as two settings): yes; question 3 (Hershey Sans with its credit line): yes; question 4 (generated sounds): yes; question 5 (the parents' area always in the grown-ups' look): yes; question 6 (four forms for tier 1 icons only): yes; OFL-1.1 for fonts: yes; on the icon page of usability round 5: "it'S okay for now". Usability round 5 (2026-12-25) is folded in with the owner's answers of the same day (FIRST_DRAFT.md, "Usability round 5"); the batch has 15 plans, the four functional plans 6 to 9 run before the screen plans ("hm ok"). Changes in this plan: none in scope; Decision 8 and the blocking line carry the owner's answers (ADR-0031 accepted, Hershey Sans allowed with its credit line).
+
+Revision 2 of the batch **approved by the owner on 2026-12-26** ("7. till 8. as recommended" to the coordinator's question "Approve 'Themes & design' revision 2 (PR #200) … format: (a) story format v7, recommended; (b) no bump; (c) don't save"): the 15 plans as written, ADR-0032 to ADR-0035 accepted, ADR-0035 with option (a), the story storage format v7 for `everyonePlays` and `leftOut`. Order: the batch runs after the batch "Lights & stage" and before plan B "Effect pieces and props"; the basic figure animation and the story-quality round come later, in an order still to be settled.

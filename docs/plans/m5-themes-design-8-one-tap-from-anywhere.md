@@ -1,16 +1,17 @@
 ---
 type: Plan
 title: "M5 · Themes & design · 8/15 · One tap from a saved picture or a stage set, and 'Everyone plays'"
-description: "Eighth plan of the batch, the third functional plan from usability round 5: 'Story in one tap' starts from new photos, from one to six saved pictures or from one stage set, and skips the steps a picture already has (drawings says what it has, ADR-0033); its doors on the Picture page, the Pictures tab's pick bar, the Stage set page, the end of the scan and the chooser; done steps are rows that open what they made; the switch 'Everyone plays' (on from a picture or a stage set, off in the builder: every chosen figure on stage at least once), single figures left out by a tap, a note above six figures; both kept in the story's brief (ADR-0035: story format v7, the owner's decision). 0 USD: fake AI only."
+description: "Eighth plan of the batch, the third functional plan from usability round 5: 'Story in one tap' starts from new photos, from one to six saved pictures or from one stage set, and skips the steps a picture already has (drawings says what it has, ADR-0033); its doors on the Picture page, the Pictures tab's pick bar, the Stage set page, the end of the scan and the chooser; done steps are rows that open what they made; the switch 'Everyone plays' (on from a picture or a stage set, off in the builder: every chosen figure on stage at least once), single figures left out by a tap, a note above six figures; both kept in the story's brief (ADR-0035: story format v7, decided by the owner 2026-12-26). 0 USD: fake AI only."
 tags: [plan, themes, design, one-tap, stories, writing, drawings, brief, format, usability, m5]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-12-25T18:00:00Z }
 contract_version: 3
 plan_id: one-tap-from-anywhere
 milestone: M5
 batch: "Themes & design"
-revision: 1
+revision: 2
 mode: detailed
 baseline: 06016929
+approved: "owner, 2026-12-25 (batch questions 1 to 6 and OFL-1.1: yes); revision 2 of the batch approved by the owner 2026-12-26 ('7. till 8. as recommended'; ADR-0032 to ADR-0035 accepted, story format v7)"
 ---
 # M5 · Themes & design · 8/15 · One tap from a saved picture or a stage set, and "Everyone plays"
 
@@ -66,8 +67,9 @@ Mode **detailed**: a changed use case, a rule in the writer's request and its ch
     still missing, the story is kept and the review says which figure is not in it and offers "Write again";
   - **the brief** of the saved story holds whether everyone had to play and who was left out, so "Write again" and
     a change round ask for the same; a story saved before reads as "not asked";
-  - **format v7** (if the owner agrees, see "Owner decision"): schema, fixtures with made-up content, the v6 → v7
-    migration; every v1 to v6 fixture still loads;
+  - **format v7** (owner, 2026-12-26, see "Owner decision"): schema `story.v7.schema.json`, fixtures with made-up
+    content, the v6 → v7 migration (an old story reads as "not asked", nothing left out); every v1 to v6 fixture
+    still loads; the fixture for a newer, unknown version becomes v8;
   - widget tests of the one-tap screen and the builder's switch at phone and tablet sizes, portrait and landscape,
     German and English, text scale 1.0 and 2.0; the integration tests below on the Android phone and tablet in CI.
 - **Non-goals:** a stored record of a run (a later `TASKS.md` line, ADR-0033 decision 6); the page "Made together"
@@ -76,17 +78,19 @@ Mode **detailed**: a changed use case, a rule in the writer's request and its ch
   models obey "everyone plays" at the first try is measured later, a `TASKS.md` line with its own budget);
   "One idea, one tap" (unchanged).
 
-## Owner decision (blocks T4 only)
+## Owner decision (decided 2026-12-26: v7)
 **Story storage format v7 for two optional keys in the brief.** `CLAUDE.md` asks to stop before a change to a
-persisted schema.
+persisted schema. **The owner chose the recommended option on 2026-12-26** ("7. till 8. as recommended"): v7, as
+below. Alternatives A and B are not built. v7 belongs to this plan: the batch "Lights & stage" keeps the format at v6,
+so any later bump (its possible scene-level key side among them) is v8.
 - **Recommended:** v7 with `brief.everyonePlays` (boolean) and `brief.leftOut` (figure ids), a migration that adds
   nothing to an old story. Cost: one schema file, fixtures, a migration test. Gain: the format names what it holds,
   as the hard rule asks.
 - **Alternative A:** the two keys without a bump (v6 readers keep unknown brief keys). Cheaper; bends the rule.
 - **Alternative B:** not stored. "Write again" then uses the switch as it stands on the screen, and a story cannot
   say what was asked.
-If the owner has not answered when T4 starts, the executing session builds T1 to T3 and T5 with alternative B and
-stops before T4; the plan is finished when T4 is decided.
+Before T4 the executing session checks that `storyFormatVersion` on `main` is still 6; if another plan took v7
+meanwhile, this plan's bump becomes the next free number, recorded in the execution notes and ADR-0035.
 
 ## Repository and architecture
 ```mermaid
@@ -161,7 +165,7 @@ List<FigureRef> castMissing(StoryScript script, Iterable<FigureRef> required);  
 - Check: the widget tests of the acceptance; a test that a done row opens its item through `ItemLinks` and the run
   goes on.
 
-### T4 — The wish in the brief and the writer (after the owner's decision)
+### T4 — The wish in the brief and the writer (format v7, decided 2026-12-26)
 - `stories/library/domain/story.dart` (`StoryBrief`), `stories/library/data/` (`story_format_reader.dart`,
   `story_format_writer.dart`, `story_format_migrations.dart`, `schema/story.v7.schema.json`), the fixtures;
   `stories/writing/domain/` (`story_request.dart`, `story_making.dart`, `write_story_use_case.dart`: the required
@@ -170,7 +174,7 @@ List<FigureRef> castMissing(StoryScript script, Iterable<FigureRef> required);  
 - Check: unit tests of `requiredCast` (who can act, left out, above six) and `castMissing` (a role on stage in no
   scene, a role that never speaks but is placed counts as cast); the writer with a fake author: a miss, the repair,
   a second miss kept; format tests: v7 round trip, v6 → v7, every older fixture, the schema test, a v7 file with
-  an unknown brief key keeps it (ADR-0026).
+  an unknown brief key keeps it (ADR-0026), the "newer version" fixture now at v8.
 - Stop if: the request with the required list passes the writer's size limits for six pictures. Report the sizes.
 
 ### T5 — Integration tests, docs, delivery
@@ -191,14 +195,20 @@ from a saved picture and from a stage set with a key, on the iPhone and the iPad
 ## Authority
 Repository edits in `lib/features/stories/**`, `lib/features/drawings/{library,library_tabs,scanning}/**` (the
 progress query, the doors), `lib/features/themes/**` (small component fixes, icon ids), `lib/app/**`,
-`lib/core/l10n/*.arb`, `test/**`, `integration_test/**`, `docs/**`, `TASKS.md`. The story format bump only after
-the owner's decision above. No new dependency, no new module dependency (`architecture-rules.json` unchanged), no
-AI spend (0 USD). VCS writes as the batch pipeline describes. Blocking questions: the owner decision above.
+`lib/core/l10n/*.arb`, `test/**`, `integration_test/**`, `docs/**`, `TASKS.md`. The story format bump to v7 with
+schema, fixtures and the v6 → v7 migration (the owner's decision of 2026-12-26). No new dependency, no new module dependency (`architecture-rules.json` unchanged), no
+AI spend (0 USD). VCS writes as the batch pipeline describes. Blocking questions: none (the format is decided).
 
 ## Execution notes (nonbinding)
 
 ## Review
+Revision 2 (2026-12-26): the owner chose story format v7 (ADR-0035 accepted with option (a)); the "Owner
+decision" section, the acceptance, T4 and the authority say v7 with schema, fixtures and the v6 → v7 migration, the
+fallback to alternative B is gone, and v7 is noted as this plan's (later bumps are v8).
+
 Revision 1 (2026-12-25): written from usability round 5 and the owner's answers of the same day; self-review and
 the `isaqb-software-architect` check in planning mode (questions A4 and A5: `drawings` answers what a picture has,
 the wish is the brief's, the check is `writing`'s; the format bump is the owner's decision). The plan itself has
 not been read by the owner yet.
+
+Revision 2 of the batch **approved by the owner on 2026-12-26** ("7. till 8. as recommended" to the coordinator's question "Approve 'Themes & design' revision 2 (PR #200) … format: (a) story format v7, recommended; (b) no bump; (c) don't save"): the 15 plans as written, ADR-0032 to ADR-0035 accepted, ADR-0035 with option (a), the story storage format v7 for `everyonePlays` and `leftOut`. Order: the batch runs after the batch "Lights & stage" and before plan B "Effect pieces and props"; the basic figure animation and the story-quality round come later, in an order still to be settled.

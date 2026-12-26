@@ -1,13 +1,14 @@
 ---
 type: Decision
 title: "ADR-0034: A figure put back into its picture: the plates that hid it are painted again"
-description: "Proposed - when a cut-out is put back into its picture ('Not a figure') or deleted, drawings paints again not only the picture's automatic plate but every plate made on request that had painted that figure out, in place and under the same id, so a stage set made from the picture shows the figure in its background again instead of a patch; stage sets and stories that used the figure are named before, through ResourceUsage, and keep playing without it as today. Amends ADR-0013 and ADR-0015 (a plate made on request is a snapshot, except for a figure that no longer exists). Data ownership unchanged."
-tags: [adr, drawings, plates, figures, stage-sets, stories, parent-gate, proposed]
+description: "Accepted - when a cut-out is put back into its picture ('Not a figure') or deleted, drawings paints again not only the picture's automatic plate but every plate made on request that had painted that figure out, in place and under the same id, so a stage set made from the picture shows the figure in its background again instead of a patch; stage sets and stories that used the figure are named before, through ResourceUsage, and keep playing without it as today. Amends ADR-0013 and ADR-0015 (a plate made on request is a snapshot, except for a figure that no longer exists). Data ownership unchanged."
+tags: [adr, drawings, plates, figures, stage-sets, stories, parent-gate, accepted]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-12-25T18:00:00Z }
 ---
 
 # ADR-0034: A figure put back into its picture: the plates that hid it are painted again
-Status: **proposed** 2026-12-25 with revision 2 of the batch "Themes & design" (usability round 5, questions A6 and
+Status: **accepted** 2026-12-26 by the owner with revision 2 of the batch "Themes & design" ("7. till 8. as
+recommended"); proposed 2026-12-25 (usability round 5, questions A6 and
 A7; the owner's answer 3 of the same day: any cut-out may be put back without the parent gate, after a question that
 names where it is used; deleting keeps the gate). Checked with `isaqb-software-architect` in planning mode. Built by
 plan [item-pages-and-links](../../plans/m5-themes-design-7-item-pages-and-links.md). Amends

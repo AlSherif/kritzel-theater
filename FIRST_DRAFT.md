@@ -2172,8 +2172,15 @@ owner's requirements of the day and the answers to the round's ten questions:
 - **10. Words:** "Zusammen entstanden" / "Made together", "Keine Figur" / "Not a figure", "Alle spielen mit" /
   "Everyone plays", "Weitermachen" / "Carry on": "yes".
 - **Icons:** on the round's icon page: "it'S okay for now."
-- **Open:** whether the story format gets version 7 for the brief's "Everyone plays" and the figures left out
-  (ADR-0035; recommended).
+- **Format (owner, 2026-12-26):** asked "format: (a) story format v7, recommended; (b) no bump; (c) don't save",
+  the owner answered "7. till 8. as recommended": the story storage format goes to **v7** for the brief's
+  `everyonePlays` and `leftOut` (ADR-0035 accepted, plan one-tap-from-anywhere). v7 is this batch's; any later bump
+  of the story format is v8.
+- **Approval of revision 2 (owner, 2026-12-26):** "7. till 8. as recommended": the batch "Themes & design" at
+  revision 2 (15 plans) is approved, ADR-0032 to ADR-0035 accepted. Plan 7 also takes finding G9 of the
+  architecture review of "Easy AI access & content safety" ("Rename the figure" from the AI scan through the door).
+- **Order (2026-12-26):** the batch "Lights & stage" runs first, then "Themes & design", then plan B "Effect pieces
+  and props"; the basic figure animation and the story-quality round come later, in an order still to be settled.
 
 ### Website (requirement, 2026-12-09): **PLANNED, in two stages**
 A minimal website at the bought domain `kritzeltheater.app`, on free hosting, in the app's style.

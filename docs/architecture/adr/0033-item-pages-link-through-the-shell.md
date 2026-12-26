@@ -1,13 +1,14 @@
 ---
 type: Decision
 title: "ADR-0033: Item pages link across modules through doors the shell fills; the chain is read, not stored"
-description: "Proposed - every kind of thing gets one page in its owning module; a link to another module's thing is a ResourceRef opened and previewed through one pair of doors (ItemLinks) the app shell implements, as the library tabs' doors are today; what was made from a thing comes from ResourceUsage, what it was made from from the owner's own data; what a picture already has is drawings' answer (PictureProgress); the page 'Made together' is a use case in stories/one_tap that reads these and stores nothing. No new module dependency, no new persisted data; stored session records are a later decision."
-tags: [adr, navigation, library, drawings, stories, audio, resources, app-shell, proposed]
+description: "Accepted - every kind of thing gets one page in its owning module; a link to another module's thing is a ResourceRef opened and previewed through one pair of doors (ItemLinks) the app shell implements, as the library tabs' doors are today; what was made from a thing comes from ResourceUsage, what it was made from from the owner's own data; what a picture already has is drawings' answer (PictureProgress); the page 'Made together' is a use case in stories/one_tap that reads these and stores nothing. No new module dependency, no new persisted data; stored session records are a later decision."
+tags: [adr, navigation, library, drawings, stories, audio, resources, app-shell, accepted]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-12-25T18:00:00Z }
 ---
 
 # ADR-0033: Item pages link across modules through doors the shell fills; the chain is read, not stored
-Status: **proposed** 2026-12-25 with revision 2 of the batch "Themes & design" (usability round 5, questions A2, A3
+Status: **accepted** 2026-12-26 by the owner with revision 2 of the batch "Themes & design" ("7. till 8. as
+recommended"); proposed 2026-12-25 (usability round 5, questions A2, A3
 and A4; the owner's answers 1 and 4 of the same day). Checked with `isaqb-software-architect` in planning mode.
 Built by the plans [item-pages-and-links](../../plans/m5-themes-design-7-item-pages-and-links.md),
 [one-tap-from-anywhere](../../plans/m5-themes-design-8-one-tap-from-anywhere.md) and
@@ -65,6 +66,9 @@ used" (`ResourceUsage`).
 ## Consequences
 - No new module dependency, no cycle, no new persisted data, no format change.
 - `lib/app` gains `item_links.dart`; `appOverrides()` wires it with the usage ports.
+- A door also serves a lower part of the same module (architecture review "Easy AI access & content safety", G9):
+  `drawings`' `ItemLinks` sits in its `library` part, so `ai_scan` opens a figure's page ("Rename the figure" after
+  the language check) without reaching `library_tabs`; plan item-pages-and-links builds it.
 - `FigureCatalog` gains one read method; `drawings`' module page lists `PictureProgress`.
 - A `ResourceUse` names a story, not a line in it: a sound's "Used in" opens the story's page, not the editor at
   that line. Opening at the line needs a place in `ResourceUse` (an interface change of `resources`), left for later.

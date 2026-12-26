@@ -11,6 +11,7 @@ batch: "Themes & design"
 revision: 1
 mode: detailed
 baseline: 06016929
+approved: "owner, 2026-12-25 (batch questions 1 to 6 and OFL-1.1: yes); revision 2 of the batch approved by the owner 2026-12-26 ('7. till 8. as recommended'; ADR-0032 to ADR-0035 accepted, story format v7)"
 ---
 # M5 · Themes & design · 6/15 · Finding things: search, filters, sorting and one pick mode on every library tab
 
@@ -203,3 +204,5 @@ Revision 1 (2026-12-25): written from usability round 5 and the owner's answers 
 the `isaqb-software-architect` check in planning mode (question A1: the shape in `resources`, no `themes →
 resources`). The owner agreed to run the functional plans before the screen plans ("hm ok"); the plan itself has
 not been read by the owner yet.
+
+Revision 2 of the batch **approved by the owner on 2026-12-26** ("7. till 8. as recommended" to the coordinator's question "Approve 'Themes & design' revision 2 (PR #200) … format: (a) story format v7, recommended; (b) no bump; (c) don't save"): the 15 plans as written, ADR-0032 to ADR-0035 accepted, ADR-0035 with option (a), the story storage format v7 for `everyonePlays` and `leftOut`. Order: the batch runs after the batch "Lights & stage" and before plan B "Effect pieces and props"; the basic figure animation and the story-quality round come later, in an order still to be settled.
