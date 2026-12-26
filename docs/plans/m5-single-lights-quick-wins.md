@@ -427,3 +427,13 @@ part, dependency or data owner, the public surface changes only in the test prob
   baseline + 0.5 ms against the second baseline, and no p90 is over 16.7 ms
   (`build/eval/lights-quick-wins/after.md`, `after2.md`, `before2.md`). Section "Lights quick wins (2026-12-26)" added
   to `docs/evaluations/effects.md`.
+- T6 (Android, local, own AVDs Pixel Tablet and Pixel 7, read-only cold boot, animations off, `--flavor play`, the
+  suite built once): all seven files pass on the tablet and on the phone; `sample_stories_test` measures upright on
+  the tablet (editor +56/+62, show +20/+56). iOS with the final binary: all seven pass on the iPad and the iPhone
+  (iPad editor +55/+62, show +38/+58).
+- Second `/code-review` (medium) on the branch: three findings. Fixed: entrances, peeks and exits beside a narrow
+  picture started at the stage's edge, so a peek stayed behind the black frame; they now start and end just beyond the
+  opening's edge (test added, and it fails without the fix). Not fixed, both follow the plan's own rules (Decision 4's
+  foot point with a 4 % margin; Decision 1's mild sun with no place): the rest rule ignores the figure's size, and
+  mild shadows without a drawn sun lie straight down while the low sun casts sideways at sunrise and sunset. Both are
+  in `TASKS.md` for "Lights & stage", and neither shows in today's stage-set stories (whole-stage openings).
