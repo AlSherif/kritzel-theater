@@ -43,7 +43,7 @@ flowchart LR
 
 | Part | Holds | Uses |
 | --- | --- | --- |
-| `effects` | `domain/`: `effect_look.dart` (`EffectKind`, `EffectLook`, `EffectMood`, `EffectStyle`), `effect_palette.dart` (`effectPalette`, `FallbackColours`), `effect_rules.dart` (`replacedBy`: one light at a time, one stream per weather kind, sparkles stack; `ParticleBudget` with the caps 300 and 150, ADR-0022), the looks' parameter types (`stage_look.dart` `StageLook`, `look_grade.dart`, `scene_time.dart`, `look_style.dart`, `effect_variants.dart`, `toolkit.dart`, `light_rules.dart`, `light_sources.dart`, `cast_shadow.dart` (`castShadowOf`, `mildSunOf`, `loomingOf`, `ShadowTuning`); the model entry `effects_model.dart` for `looks`' domain); `presentation/`: `StageEffects`, `StageLight`, `StageGrade`, `LightGlow`, `CornerSky`, `MagicGlow`, `DirectedLight`, `DirectedParticles`, `FocusMarker`, `ColourWash`, `PaperParticles` with the variants' recipes, `PaperShapes`, `ThunderFlash`, `PaperRainbow`, `PaperFog`, `GoldenShimmer`, `FigureEffectLayer`, `ShadowSilhouette`, `LoomingShadow` and `PassingShadow` (`shadow_shapes.dart`), `StageGeometry` (the 16:9 stage of 1600 × 900 units, ADR-0007) | none |
+| `effects` | `domain/`: `effect_look.dart` (`EffectKind`, `EffectLook`, `EffectMood`, `EffectStyle`), `effect_palette.dart` (`effectPalette`, `FallbackColours`), `effect_rules.dart` (`replacedBy`: one light at a time, one stream per weather kind, sparkles stack; `ParticleBudget` with the caps 300 and 150, ADR-0022), the looks' parameter types (`stage_look.dart` `StageLook`, `look_grade.dart`, `scene_time.dart`, `look_style.dart`, `effect_variants.dart`, `toolkit.dart`, `light_rules.dart`, `light_sources.dart`, `cast_shadow.dart` (`castShadowOf`, `mildSunOf`, `loomingOf`, `ShadowTuning`), `stage_opening.dart` (`OpeningRect`, `restInOpening`); the model entry `effects_model.dart` for `looks`' domain); `presentation/`: `StageEffects`, `StageLight`, `StageGrade`, `StageOpeningMask`, `LightGlow`, `MagicGlow`, `DirectedLight`, `DirectedParticles`, `FocusMarker`, `ColourWash`, `PaperParticles` with the variants' recipes, `PaperShapes`, `ThunderFlash`, `PaperRainbow`, `PaperFog`, `GoldenShimmer`, `FigureEffectLayer`, `ShadowSilhouette`, `LoomingShadow` and `PassingShadow` (`shadow_shapes.dart`), `StageGeometry` (the 16:9 stage of 1600 × 900 units, ADR-0007) | none |
 | `looks` | `domain/`: `look_definition.dart` (`DefinitionAxis`, `LookDefinition` with its whole JSON object, `neutralIds`), `look_values.dart` (a definition's typed values, read from its object), `look_source.dart` (`LookFile`, the `LookSource` port), `look_catalog.dart` (`LookCatalog`: the sources merged, the fallbacks), `resolve_scene_look.dart` (`resolveSceneLook`, `lookAfter`, `stepVariant`); `data/`: `look_codec.dart` (the file envelope, ADR-0026 reading), `bundled_look_source.dart` (`BundledLookSource`, `loadLookCatalog`), `schema/looks.v1.schema.json`; `presentation/`: `lookCatalogProvider` (the one way to the catalog), `TheaterLookVocabulary` | `effects` (through `effects_model.dart`) |
 | `stage` | `domain/`: `TimelineRunner`, `StagePort`, `TheaterImages` (with `StageLightSource`, `LightWords`), `TheaterClips`, sprite turn, stage style (`WeatherLooks` among them), role voices; `data/`: `StagePreferences`; `presentation/`: `TheaterScreen` (with `TheaterProbe`), `TheaterGame`, `SceneLookLayer`, `StageLighting` (the lighting wiring: `StageLights`, `LightingSteps`, `StageShadows`), `stage_image_loading.dart` (which images a scene and the roles need, the decoder), `script_twins.dart`, the components (`FigureLightGlow` among them), `CaptionOverlay`, `StageSettingsScreen`, `StagePreview`, `SceneStartView` | `effects`, `looks` |
 | `performance` | `domain/`: `buildPreviewScript` with `ShowTexts` (`stage_preview.dart`), `buildStageSetShow` (`stage_set_show.dart`), `RecordedClips` (`recorded_clips.dart`); `presentation/`: `TryOnStageScreen`, `ShowChoice` (`PaperShow`, `ImageShow`, `StageSetShow`) with `resolveBackdrop`, `playStageSet` and `openShow`, `playStoredStory`, `StageTheaterImages`, `TheaterStoryStage` (implements `stories`' `StoryStage`) | `stage`, `effects`, `looks` |
@@ -170,7 +170,8 @@ narrator stays standard. `audio`'s `VoiceLimits` agree with `ScriptLimits.minVoi
 (`test/features/theater/audio_mapping_test.dart`).
 
 ## The stage
-`TheaterScreen` lays out the largest 16:9 box that fits the screen, centered on a dark letterbox, with the
+`TheaterScreen` lays out the largest 16:9 box that fits the screen, centered on a black letterbox (`#000000` since
+plan [lights-quick-wins](../plans/m5-single-lights-quick-wins.md)), with the
 `GameWidget` and the caption overlay inside and a close button (top-left, at least 48 dp) on top. While it is open the
 app is landscape-only and immersive; on close both return to the app defaults (Flutter can't read the previous
 preference). An iPad with multitasking ignores the landscape lock, so in portrait the band below the stage says "Turn
@@ -232,7 +233,8 @@ stage) is a `TheaterGame` cut into a copy of a scene without travel and steps: i
 show's first frame after a cut (a travel scene shows the stage after its travel). Since plan
 [editor-scene-looks](../plans/m4-single-editor-scene-looks.md) it shows the look as the show does: the colours of the
 scene's time, season and weather and the story's `look` and `mood`, the drawn lights' glows, the sky bodies by time,
-the corner sky, the time's light and the weather's streams as their first (pre-filled) frame; not the look steps, the
+the time's light and the weather's streams as their first (pre-filled) frame, inside the stage opening (a dragged
+role ends inside the picture, plan [lights-quick-wins](../plans/m5-single-lights-quick-wins.md)); not the look steps, the
 speaker's light, thunder flashes or the opening's cover. Before its first frame it reads `lookCatalogProvider` (an
 error: the empty catalog, reported) and the stage settings "Weather looks" and "Effects look" (with the story's
 `style`), so it never shows the scene without its look first. The game stays paused and draws one frame per change
@@ -304,8 +306,8 @@ wires them in: `TheaterGame` holds `StageEffects.back` (behind the figures) and 
 - `paper_shapes.dart` (`PaperAtlas`: cut-out shapes drawn once into one atlas image, paper with a crayon edge and a
   shadow, or crayon strokes), `paper_particles.dart` (`PaperParticles`: one `drawRawAtlas` per field, stop-motion
   steps of 1/12 s for paper, bursts and streams, drawing from the shared `ParticleBudget`), `stage_light.dart`
-  (`StageLight`: multiply and screen tints, a lamp's light pool, the crayon hatching of `shaders/paper_light.frag`;
-  `SkyCutouts`: moon, stars, sun), `stage_effects.dart` (`StageEffects`: plays a look on its layers and ends what
+  (`StageLight`: multiply and screen tints and a lamp's light pool, flat in both styles since plan
+  lights-quick-wins, which removed `shaders/paper_light.frag` and the sky cut-outs), `stage_effects.dart` (`StageEffects`: plays a look on its layers and ends what
   `replacedBy` names) and `figure_effects.dart` (`FigureEffectLayer`: a layer between the foot point and the art
   that turns and scales about the feet; lasting poses until a new effect or `reset`).
 - Reduced motion: particle fields become a few still cut-outs that fade; figure one-shots don't move; lasting poses are
@@ -319,15 +321,15 @@ wires them in: `TheaterGame` holds `StageEffects.back` (behind the figures) and 
   [lights-and-toolkit](../plans/m4-lighting-looks-5-lights-and-toolkit.md); see "Lights" below) ([evaluation](../evaluations/lighting.md), plan
   [lighting-spike](../plans/m4-single-lighting-spike.md), 2026-12-19), for format v4: `effects/domain/light_rules.dart`
   (pure: `LightSourceKind`, `LightStrength`, `SkyTime`, `StageWeather`, `glowFor` per kind, strength, mood, time and
-  weather, `cornerSky` (no corner sun or moon when the drawing has its own), `nightFactor` (lighter colours darken
+  weather, `nightFactor` (lighter colours darken
   more), `speakerShade` per `ShadeCue`, `FocusHint`, the transitions (`TransitionKind`, `TransitionPace`,
   `TransitionColour`, `TransitionSoftness`, `coverAt`, the defaults) and `ThunderRules`), `effects/domain/scene_weather.dart` (pure: `SceneWeather` with `neutral`, `airFor` per weather, time of day and mood, the setting "Weather looks", `moodLook` per story mood) and, in
   `effects/presentation/` (`StageGrade`, `ThunderFlash`, `PaperRainbow`, `PaperFog` and `GoldenShimmer` on the stage
-  and exported by `effects.dart` since plan scene-looks, `LightGlow`, `CornerSky`, `DirectedLight`, `DirectedParticles`,
+  and exported by `effects.dart` since plan scene-looks, `LightGlow`, `DirectedLight`, `DirectedParticles`,
   `FocusMarker`, `MagicGlow` and `ColourWash` since plan lights-and-toolkit): `StageGrade` (the image-filter shader
-  `shaders/stage_grade.frag` over the scenery and the figures: night by brightness, light pools, crayon hatching, the
-  stage darkened around the speaker or a focus, the scene weather's saturation, contrast and tint; a multiply and colour-matrix fallback without Impeller), `LightGlow` and
-  `CornerSky`, `DirectedLight`, `DirectedParticles` (magic, impact, smoke, from the shared `ParticleBudget`),
+  `shaders/stage_grade.frag` over the scenery and the figures: night by brightness, light pools (no crayon hatching
+  since plan lights-quick-wins), the
+  stage darkened around the speaker or a focus, the scene weather's saturation, contrast and tint; a multiply and colour-matrix fallback without Impeller), `LightGlow`, `DirectedLight`, `DirectedParticles` (magic, impact, smoke, from the shared `ParticleBudget`),
   `ThunderFlash`, `PaperRainbow`, `PaperFog` and `GoldenShimmer`, `FocusMarker`, and `StageTransition` (`shaders/stage_transition.frag`: fade,
   cross-fade, paper dissolve, iris, paper wipe). Both filters turn their coordinates and their input only where `filter_orientation.dart`
   measured them upside down (`shaders/filter_probe.frag`, once, before either shader loads; a failed measurement is
@@ -338,7 +340,8 @@ wires them in: `TheaterGame` holds `StageEffects.back` (behind the figures) and 
   shows them on the demo meadow, paper or the test photos' sheets with light sources (the made-up set since plan replace-real-drawings).
 - **Looks** from the looks spike, on the stage since plan [scene-looks](../plans/m4-lighting-looks-4-scene-looks.md)
   (the grade, the weather streams with their variants, fog, shimmer, thunder and the rainbow; see "Looks" below; the
-  magic glows, the toolkit and the corner sky bodies since plan lights-and-toolkit, see "Lights"). The prototypes ([evaluation](../evaluations/looks.md), plan
+  magic glows and the toolkit since plan lights-and-toolkit, see "Lights"; its corner sky bodies went with plan
+  lights-quick-wins). The prototypes ([evaluation](../evaluations/looks.md), plan
   [looks-spike](../plans/m4-lighting-looks-1-looks-spike.md), 2026-12-21), for format v5: in `effects/domain/` (pure)
   `look_grade.dart` (`LookGrade` with hue bands, split tone and vignette, `LookGrade.combine` in the order time →
   season → weather → mood, `SkyGrade`, `GlowScale`), `scene_time.dart` (`SceneTime`, `NightStrength` with `nightTone`,
@@ -347,7 +350,7 @@ wires them in: `TheaterGame` holds `StageEffects.back` (behind the figures) and 
   `MagicGlowLook`) and `toolkit.dart` (`ColourWashSpec`, `ParticleSpec` with their ranges); in `effects/presentation/`
   `ColourWash`, `MagicGlow` and `variant_recipes.dart` (clouds, rain, snow and the toolkit's particles as
   `PaperParticles` recipes, a figure or a backdrop box as sprite), and variant parameters on `StageGrade` (the shader's
-  new uniforms), `ThunderFlash` (bolt shapes), `PaperRainbow` (its glow), `CornerSky` (sky bodies) and `LightGlow`
+  new uniforms), `ThunderFlash` (bolt shapes), `PaperRainbow` (its glow) and `LightGlow`
   (ray count and droop). The developer player's looks lab (`tool/story_player/looks_lab.dart`) reads the shipped
   definitions (`assets/theater/looks/`) through the part `looks`.
 
@@ -456,16 +459,20 @@ The drawn lights and the lighting steps of format v5 (plan
 - **Sky bodies by time** (`skyBodies: auto`): layers, canvas items and cast figures of kind `sun` fade out at night and
   a moonlit night, `moon` and `star` by day (1.2 s, at once under reduced motion); sunrise and sunset show both;
   `asDrawn` keeps all. A sky body painted into a whole drawing stays as scanned and only its glow follows the rule.
-- **Corner sky.** A small sun by day and a moon by night only when the scene has no drawn sun or moon (layer, plate
-  light, canvas item or cast figure), in the other top corner when a drawn light sits in the first, a few stars at
-  night; the corner sun is drawn at 96 units (looks spike K9; the moon at 64), none in snow, rain or storm (weather
-  `sunGlow` below 0.5), no moon where the weather hides the stars. Sunrise and sunset stand it low on their side.
-- **The time's light.** A sunrise or sunset shines its low sun across the stage onto the scene's `lightOn` role, else
-  the figure farthest from the sun; a moonlit night shines from the drawn or corner moon onto its `lightOn` role only.
-  It follows the role.
+- **No added sky** (plan [lights-quick-wins](../plans/m5-single-lights-quick-wins.md), 2026-12-26). The stage adds no
+  sun, moon or stars of its own (the corner sky went): only drawn ones show, hide and glow by the time. A `corner`
+  entry in a time's definition is accepted and unused (ADR-0026).
+- **The time's light.** No beam: while the scene's `lightOn` role is on stage and the time has a light (sunrise,
+  sunset, moonlit night), the grade keeps a pool on it (0.8 × its height, strength `light.pool` × the weather's glow),
+  following it; without a `lightOn` role the time adds no pool. A moonlit night's pool needs no moon on stage. The
+  time's sun or moon only places the cast shadows: the low sun of a sunrise or sunset (a drawn sun first, else the
+  time's side and height), the moonlight only from a drawn moon.
 - **Pools.** Up to three pools keep the night lit (looks spike K12): a focus target and a directed light's landing
-  first, a role a glow step lights, the time's light, the corner moon, then the strongest glowing sources (a drawn sun
-  at night and stars none).
+  first, a role a glow step lights, the time's pool on its `lightOn` role, then the strongest glowing sources (a drawn
+  sun at night and stars none).
+- **One look in both styles.** Since plan lights-quick-wins the grade has no crayon hatching and `DirectedLight`,
+  `LightGlow`, `MagicGlow` and `StageLight` draw their smooth form in the `crayon` style too; the style shapes the
+  particles, the weather and the focus marker.
 - **The speaker's light** (Decision 8; always, looks or not): the grade's shade darkens the stage outside a soft
   ellipse around the speaker (spotlight 0.25 + 0.4 · 0.6, glow 0.1 + 0.25 · 0.6, the motion cues none) or evenly for
   the narrator (0.1 + 0.15 · 0.6, with the vignette); the other figures darken with the stage and light sources
@@ -494,8 +501,10 @@ The drawn lights and the lighting steps of format v5 (plan
   stage its shadow by the pure rule `castShadowOf` (`effects/domain/cast_shadow.dart`, all numbers in `ShadowTuning`):
   the strongest light that reaches the foot casts a real shadow (mirrored below the foot line, squashed, sheared away
   from the light, longer the lower the light; a beam only inside its lit ellipse; alpha and blur by the light's
-  strength there); without one, a visible sun (a drawn sun, the corner sun whose weather keeps at least 0.75 of the
-  sun, a `light:sun` from `scene`/`sky`) or sunny weather gives a mild contact shadow; else none. A sky body or a
+  strength there); without one, a visible sun (a drawn sun, a clear sky by day whose weather keeps at least 0.75 of
+  the sun (`SunSignals.clearSky`, `ShadowTuning.minClearSkyGlow`; the corner sun until plan lights-quick-wins), a
+  `light:sun` from `scene`/`sky`) or sunny weather gives a mild contact shadow (without a drawn sun straight under the
+  feet); else none. A sky body or a
   light figure that isn't optional casts none; a figure in the air fades its shadow; a figure seen from above gets an
   offset drop shadow. `shadow:cast` and `shadow:none` force or suppress it per role or for all. Looming shadows
   (`LoomingShadow` in `effects/presentation/shadow_shapes.dart`: grows in 1.2 s, sways, fades in 0.8 s) stand off
@@ -506,8 +515,8 @@ The drawn lights and the lighting steps of format v5 (plan
   flap; a passing shadow fades in and out in the middle. A new scene clears them (`StageShadows.endScene`).
   Silhouettes are baked once (see "Image lifecycle"). For tests: `TheaterGame.shadows` (`shadows`, `looming`,
   `passing`, `silhouettes`).
-- **For tests.** `TheaterGame.lights` and `lightingSteps`; `TheaterProbe.lighting` (sources, corner sky, time's light,
-  shade, focus, light, wash, particles). The developer player plays v5 stories with their steps and runs the lights'
+- **For tests.** `TheaterGame.lights` and `lightingSteps`, `TheaterGame.openingMask`; `TheaterProbe.lighting`
+  (sources, whether the time's pool lights a role, shade, focus, light, wash, particles). The developer player plays v5 stories with their steps and runs the lights'
   benchmark on the built stage (`--dart-define=STORY_PLAYER_LIGHTS_BENCH=1`, `tool/story_player/lights_bench.dart`).
 
 ## Speaker cues
@@ -593,7 +602,17 @@ the script part's documentation of `Backdrop`, `SceneTransition` and `Travel` (p
 [player-scenery](../plans/m1-script-player-4-player-scenery.md)):
 - **Backdrops.** A `ScreenBackdrop` that reaches the theater unresolved plays paper (`stories` resolves screens
   first). `ImageBackdrop`: the drawing scaled to fit inside the stage (contain), centered on paper color; a
-  missing or undecodable drawing shows plain paper. `CanvasBackdrop`: the fill (solid, or a vertical gradient top →
+  missing or undecodable drawing shows plain paper.
+- **The stage opening** (plan [lights-quick-wins](../plans/m5-single-lights-quick-wins.md), 2026-12-26). In a scene
+  whose backdrop is a picture, the picture's rectangle is the stage opening: `StageOpeningMask`
+  (`effects/presentation/stage_opening_mask.dart`, priority 200 over the whole world) paints black outside the
+  mounted views' pictures every frame (moved with a pan or a travel; two openings mid-scroll), so the grade, the
+  lights, the weather, the shadows, a scene change and the figures end at the picture's edge, the same black as the
+  letterbox. A canvas backdrop, paper or a picture that fills the stage paints nothing. A role told to rest beside the
+  picture (a placement, an entrance's or a move's target, the scene start view's drag) stands at its edge less 4 % of
+  the picture's width (`restInOpening` in `effects/domain/stage_opening.dart`, the margin only on a side where the
+  picture ends inside the stage); points off the stage (entrances from and exits to a side) and scenes without a
+  picture are unchanged. The figures cross the black band only while they come in or go out. `CanvasBackdrop`: the fill (solid, or a vertical gradient top →
   bottom) plus its items as static figures (placeholder if the sprite is missing) on their foot point, `scale` × the
   base height, turned to their `facing` by the display rule (a sprite drawn from above rotates about its centre, which
   stays above the foot point), painted in list order back to front. Items never animate.
