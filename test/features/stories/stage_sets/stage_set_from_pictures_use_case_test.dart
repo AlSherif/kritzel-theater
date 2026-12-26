@@ -24,6 +24,9 @@ class _Painter implements FlatPainter {
   Future<String> stamp(FlatRecipe recipe) async => 'v1';
 
   @override
+  Future<PictureArea?> pictureArea(FlatRecipe recipe) async => null;
+
+  @override
   Future<Uint8List> paint(FlatRecipe recipe) async {
     if (fail) throw StateError('paint failed');
     painted++;

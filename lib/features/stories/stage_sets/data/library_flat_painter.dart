@@ -25,6 +25,14 @@ final class LibraryFlatPainter implements FlatPainter {
       );
 
   @override
+  Future<PictureArea?> pictureArea(FlatRecipe recipe) async =>
+      switch (recipe.base) {
+        PlateScreenBase(:final plate) =>
+          await _images.plateArea(FigureId(plate.id)),
+        PaperScreenBase() => null,
+      };
+
+  @override
   Future<Uint8List> paint(FlatRecipe recipe) => _images.render(
         fill: switch (recipe.base) {
           PaperScreenBase(:final fill) => layoutFill(fill),

@@ -94,6 +94,7 @@ export 'stage_sets/domain/screen_lights.dart'
     show PlacedScreenLight, PlateScreenLight, ScreenLight;
 export 'stage_sets/domain/stage_set_catalog.dart'
     show StageSetCatalog, StageSetShowImages;
+export 'stage_sets/domain/stage_set_flats.dart' show PictureArea;
 export 'stage_sets/domain/stage_set_show.dart'
     show ShowFigure, StageSetCasting, stageSetCasting;
 export 'stage_sets/presentation/show_stage.dart' show ShowStage;

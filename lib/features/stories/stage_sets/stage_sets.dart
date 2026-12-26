@@ -36,7 +36,7 @@ export 'domain/screen_lights.dart'
         ScreenLight,
         screenLights;
 export 'domain/screen_refs.dart' show screenOfRef, screenRefOf;
-export 'domain/stage_set_flats.dart' show StageSetFlats;
+export 'domain/stage_set_flats.dart' show PictureArea, StageSetFlats;
 export 'domain/stage_set_from_pictures_use_case.dart'
     show PlateChoice, PlateNotMade, SavedStageSet, StageSetFromPictures;
 export 'domain/stage_set_library.dart' show FlatId, StageSetLibrary;

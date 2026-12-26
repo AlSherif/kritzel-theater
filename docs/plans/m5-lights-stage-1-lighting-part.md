@@ -394,3 +394,9 @@ members with every implementer in the repository; `drawingRect` keeps its meanin
 - P1 done: `FlatArea`, `containedInFlat` (the renderer's exact pixel rounding, so it matches the painted edges to the
   pixel), `FlatImages.plateArea`; `LibraryLightLookup` uses it (decision: integer rounding instead of the old
   continuous aspect, a difference under one pixel; its test passes unchanged). `flat_images_test` 20 passed.
+- P2 done: `PictureArea`, `FlatPainter.pictureArea`, `StageSetFlats.pictureOf`/`tilePictureOf`,
+  `StageSetCatalog.flatPicture` (slot `screen` → the screen's plate, slot `tile-0` → the way's first tile, the only
+  one with a flat image; other slots null), `StageSetShowImages.pictures` for stored and preview flats and tiles;
+  five `FlatPainter` fakes gained the member (no `StageSetCatalog` fake needed it: they use `noSuchMethod`). New
+  `test/features/stories/stage_sets/flat_pictures_test.dart`; `test/features/stories/{stage_sets,library,one_tap}`
+  pass.
