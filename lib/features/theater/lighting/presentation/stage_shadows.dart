@@ -15,7 +15,7 @@ import 'package:kritzel_theater/features/stories/stories.dart'
         TogetherStep;
 
 import '../../effects/effects.dart';
-import 'figure_component.dart';
+import 'lit_sprite.dart';
 
 /// What a `shadow:cast` or `shadow:none` asks for one role or every figure: the [mode], the
 /// placed light it casts from ([source]: null, `scene` or `sky` give a contact shadow), how
@@ -57,7 +57,7 @@ class StageShadows extends PositionComponent {
   }
 
   /// The roles on stage now.
-  final Map<RoleId, FigureComponent> Function() figures;
+  final Map<RoleId, LitSprite> Function() figures;
 
   /// The lights that may cast shadows now.
   final List<CastLight> Function() lights;
@@ -81,8 +81,8 @@ class StageShadows extends PositionComponent {
   bool reduceMotion = false;
 
   final Map<String, _ShadowAsk> _asks = {};
-  final Map<FigureComponent, ShadowSilhouette> _soft = {};
-  final Map<FigureComponent, ShadowSilhouette> _hardOnes = {};
+  final Map<LitSprite, ShadowSilhouette> _soft = {};
+  final Map<LitSprite, ShadowSilhouette> _hardOnes = {};
   List<FigureShadow> _now = const [];
   List<CastLight> _lights = const [];
 
@@ -355,7 +355,7 @@ class StageShadows extends PositionComponent {
     _now = now;
   }
 
-  ShadowCaster _casterOf(RoleId role, FigureComponent figure) {
+  ShadowCaster _casterOf(RoleId role, LitSprite figure) {
     final foot = figure.absolutePosition;
     return (
       role: role.value,
@@ -364,7 +364,7 @@ class StageShadows extends PositionComponent {
       width: figure.currentWidth,
       height: figure.currentHeight,
       lift: figure.lift,
-      view: switch (figure.orientation.view) {
+      view: switch (figure.view) {
         SpriteView.side => CasterView.side,
         SpriteView.top => CasterView.top,
         _ => CasterView.front,
@@ -373,10 +373,10 @@ class StageShadows extends PositionComponent {
     );
   }
 
-  static bool _hard(CastShadow shadow, FigureComponent figure) =>
+  static bool _hard(CastShadow shadow, LitSprite figure) =>
       shadow.blur < figure.currentHeight * 0.02;
 
-  ShadowSilhouette _silhouetteOf(FigureComponent figure, {required bool hard}) {
+  ShadowSilhouette _silhouetteOf(LitSprite figure, {required bool hard}) {
     final held = hard ? _hardOnes : _soft;
     return held[figure] ??= ShadowSilhouette.ofArt(
         figure.artComponent, figure.artSize,

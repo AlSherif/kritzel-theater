@@ -8,6 +8,7 @@ import 'package:flutter/painting.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 
 import '../../effects/effects.dart';
+import '../../lighting/lighting.dart' show LayerLight, LitBackdrop;
 import '../domain/sprite_turn.dart';
 import '../domain/theater_images.dart';
 import 'placeholder_sprite.dart';
@@ -32,7 +33,7 @@ import 'placeholder_sprite.dart';
 /// [picture] (fractions of the image), on paper; [pictureRect] is that part of [drawingRect],
 /// the stage opening. [drawingRect] stays where the whole image is drawn: plate lights' boxes and
 /// light layers' places are fractions of it.
-class BackdropComponent extends PositionComponent {
+class BackdropComponent extends PositionComponent implements LitBackdrop {
   BackdropComponent({
     required this.backdrop,
     required Sprite? Function(FigureRef figure) figureSprite,
@@ -94,6 +95,7 @@ class BackdropComponent extends PositionComponent {
           ));
   }
 
+  @override
   final Backdrop backdrop;
 
   /// Fill color at the top and at the bottom edge (equal for a solid fill and for paper).
@@ -101,6 +103,7 @@ class BackdropComponent extends PositionComponent {
   final Color bottomColor;
 
   /// Where the drawing of an [ImageBackdrop] is drawn (stage units); null = plain paper.
+  @override
   Rect? drawingRect;
 
   /// Where the picture lies in the drawing (fractions of it); null: the whole drawing.
@@ -114,9 +117,11 @@ class BackdropComponent extends PositionComponent {
       };
 
   /// The items of a [CanvasBackdrop], in list order (back to front).
+  @override
   final List<PositionComponent> items = [];
 
   /// The light layers drawn over an [ImageBackdrop], back to front, with what they show.
+  @override
   final List<({LayerLight light, SpriteComponent item})> lightItems = [];
 
   late final Paint _fill;

@@ -14,11 +14,11 @@ import 'package:kritzel_theater/features/theater/stage/domain/stage_port.dart';
 import 'package:kritzel_theater/features/theater/stage/domain/stage_style.dart';
 import 'package:kritzel_theater/features/theater/stage/domain/theater_images.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/backdrop_component.dart';
-import 'package:kritzel_theater/features/theater/stage/presentation/figure_light_glow.dart';
+import 'package:kritzel_theater/features/theater/lighting/presentation/figure_light_glow.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
 
-import 'scene_looks_test.dart' show catalog;
-import 'theater_game_test.dart' show advance, pngBytes;
+import '../stage/scene_looks_test.dart' show catalog;
+import '../stage/theater_game_test.dart' show advance, pngBytes;
 
 /// The drawn lights on the stage (plan lights-and-toolkit, T3 and T4): light layers of a
 /// stage set screen, their glows, the sky bodies by the time of day (the stage adds none of its

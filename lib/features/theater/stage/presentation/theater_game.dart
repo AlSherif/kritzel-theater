@@ -13,6 +13,7 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 
 import '../../effects/effects.dart'
     hide ParticleSource, ParticleSpec, WashBlend, WashMotion, WashRegion;
+import '../../lighting/lighting.dart';
 import '../../looks/looks.dart' show LookCatalog;
 import '../domain/sprite_turn.dart';
 import '../domain/stage_port.dart';
@@ -24,14 +25,9 @@ import 'placeholder_sprite.dart';
 import 'scene_change.dart';
 import 'scene_drawings.dart';
 import 'stage_image_loading.dart';
-import 'lighting_steps.dart';
-import 'scene_look_layer.dart';
 import 'script_twins.dart';
 import 'stage_effect_player.dart';
-import 'stage_lighting.dart';
-import 'stage_lights.dart';
 import 'stage_openings.dart';
-import 'stage_shadows.dart';
 import 'stage_vignette.dart';
 
 /// What the stage is busy with besides the roles: the show's opening, a scene change, its
@@ -1106,7 +1102,7 @@ class TheaterGame extends FlameGame implements StagePort {
     final role = current.role;
     if (role == null) {
       vignette.show(style.narratorVignette);
-      _lights.speaker((role: null, style: style));
+      _lights.speaker((role: null, cue: style.shadeCue(narrator: true)));
       return;
     }
     // A role that is not on stage gets no figure cue (and no spotlight).
@@ -1116,7 +1112,7 @@ class TheaterGame extends FlameGame implements StagePort {
       ..startCue(style)
       ..startTalking(cueMoves: style.moves);
     // The speaker's light (Decision 8): the stage darkens outside it, the others with it.
-    _lights.speaker((role: role, style: style));
+    _lights.speaker((role: role, cue: style.shadeCue(narrator: false)));
   }
 
   void _endCue() {

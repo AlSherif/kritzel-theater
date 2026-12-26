@@ -24,7 +24,7 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/performance/presentation/stage_theater_images.dart';
 import 'package:kritzel_theater/features/theater/effects/effects.dart'
     show CastLightKind, StageGeometry;
-import 'package:kritzel_theater/features/theater/stage/presentation/stage_shadows.dart'
+import 'package:kritzel_theater/features/theater/lighting/presentation/stage_shadows.dart'
     show FigureShadow;
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';

@@ -17,7 +17,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'scene_looks_test.dart' show catalog;
-import 'stage_lights_test.dart' show LightImages, screen, screenLights;
+import '../lighting/stage_lights_test.dart'
+    show LightImages, screen, screenLights;
 import 'theater_game_test.dart' show pngBytes;
 import 'theater_screen_test.dart' show NoImages;
 

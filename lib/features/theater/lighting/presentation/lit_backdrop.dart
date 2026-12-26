@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:ui' as ui;
+
+import 'package:flame/components.dart';
+import 'package:kritzel_theater/features/stories/stories.dart' show Backdrop;
+
+import '../domain/stage_light_source.dart';
+
+/// The picture the stage stands on, as the lights read it (plan lighting-part, port
+/// `LitBackdrop`): the members the drawn lights read today. The stage's `BackdropComponent`
+/// implements it. Flame-facing (its items are components), so it lives in `presentation/`.
+abstract interface class LitBackdrop {
+  /// The backdrop it shows.
+  Backdrop get backdrop;
+
+  /// Where the whole drawing is drawn on it (stage units, relative to it); null: no drawing.
+  /// Plate lights' boxes are fractions of it.
+  ui.Rect? get drawingRect;
+
+  /// A canvas backdrop's items, back to front.
+  List<PositionComponent> get items;
+
+  /// The light layers drawn over a drawing, back to front, with what they show.
+  List<({LayerLight light, SpriteComponent item})> get lightItems;
+
+  /// Whether it stands in the stage's tree now.
+  bool get isMounted;
+
+  /// Where it stands on the stage now (a pan or a travel moves it).
+  Vector2 get absolutePosition;
+}

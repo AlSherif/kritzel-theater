@@ -36,7 +36,7 @@ export 'domain/effect_variants.dart'
         RainbowLook,
         SkyBodiesLook,
         StreamLook;
-export 'domain/light_rules.dart' show TransitionPace;
+export 'domain/light_rules.dart' show ShadeCue, TransitionPace;
 export 'domain/look_grade.dart' show GlowScale, LookGrade, SkyGrade;
 export 'domain/look_style.dart' show LookStyle, variantFor;
 export 'domain/scene_time.dart'

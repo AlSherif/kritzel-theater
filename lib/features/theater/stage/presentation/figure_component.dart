@@ -10,10 +10,10 @@ import 'package:flutter/animation.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 
 import '../../effects/effects.dart';
+import '../../lighting/lighting.dart' show FigureLightGlow, LitSprite;
 import '../domain/sprite_turn.dart';
 import '../domain/stage_style.dart';
 import '../domain/theater_images.dart';
-import 'figure_light_glow.dart';
 
 /// A role on stage: a paper puppet standing on its foot line.
 ///
@@ -41,7 +41,7 @@ import 'figure_light_glow.dart';
 /// Every motion runs on the game clock and its Future completes when the motion has ended; the end
 /// state is set exactly. The speaker cue runs on the game clock too, independent of the motions,
 /// and always returns the cue layer to rest when it ends.
-class FigureComponent extends PositionComponent {
+class FigureComponent extends PositionComponent implements LitSprite {
   FigureComponent({
     required this.role,
     required Facing facing,
@@ -79,12 +79,18 @@ class FigureComponent extends PositionComponent {
     add(_effect);
   }
 
+  @override
   final RoleId role;
 
   /// How the sprite is drawn (a placeholder: a side view looking right).
   final SpriteOrientation orientation;
 
+  /// How the sprite is drawn (the lights' port: for its shadow).
+  @override
+  SpriteView get view => orientation.view;
+
   /// Size of the figure at scale 1.0 (stage units).
+  @override
   final Vector2 artSize;
 
   late final FigureEffectLayer _effect;
@@ -99,15 +105,19 @@ class FigureComponent extends PositionComponent {
 
   /// The art drawn (a sprite or the placeholder): its silhouette is the figure's cast shadow
   /// (plan shadows).
+  @override
   PositionComponent get artComponent => _art;
 
   /// The figure's light glow behind its art (plan lights-and-toolkit): driven by the stage's
   /// light layer.
+  @override
   late final FigureLightGlow lightGlow;
 
   /// How much of the figure shows (1 = all; a sky body the time of day hides fades to 0; plan
   /// lights-and-toolkit, Decision 5).
+  @override
   double get visibility => _turn.visibility;
+  @override
   set visibility(double value) => _turn.visibility = value.clamp(0.0, 1.0);
 
   Facing _facing;
@@ -138,6 +148,7 @@ class FigureComponent extends PositionComponent {
   bool _reduceMotion = false;
 
   /// The figure's current bounds in stage units (a sparkle around it).
+  @override
   Rect get stageBounds {
     final corners = [
       for (final corner in [
@@ -157,6 +168,7 @@ class FigureComponent extends PositionComponent {
   double get sizeFactor => scale.y;
 
   /// The figure's lift above its foot line (stage units, ≥ 0 while in the air).
+  @override
   double get lift => -_hop.position.y * sizeFactor;
 
   /// The figure's rotation about its center (radians).
@@ -164,6 +176,7 @@ class FigureComponent extends PositionComponent {
 
   /// Horizontal mirror factor of the turn layer: 1 as drawn, -1 mirrored, between while
   /// flipping.
+  @override
   double get mirror => _turn.scale.x;
 
   /// The heading layer's rotation, counter-clockwise in degrees (a sprite drawn from above
@@ -171,9 +184,11 @@ class FigureComponent extends PositionComponent {
   double get headingRotationDeg => -_heading.angle * 180 / math.pi;
 
   /// Width of the figure at its current size (stage units).
+  @override
   double get currentWidth => artSize.x * sizeFactor;
 
   /// Height of the figure at its current size (stage units).
+  @override
   double get currentHeight => artSize.y * sizeFactor;
 
   /// The speaker cue running on this figure (also while it fades out); null = none.

@@ -423,3 +423,18 @@ members with every implementer in the repository; `drawingRect` keeps its meanin
   `effects_model.dart`; `stage/domain/theater_images.dart` imports and re-exports them, so `stage.dart`,
   `theater.dart` and every importer keep their names unchanged); `stage_tween.dart` moved (`git mv`) to
   `effects/presentation/` and exported by `effects.dart`. Two now-unneeded imports dropped. Theater tests 686 passed.
+- T2 and T3 done (one commit; the move doesn't compile between them): `lighting/` with `domain/stage_light_source.dart`
+  (the light source values cut from `theater_images.dart`, which imports and re-exports them), `lighting_model.dart`,
+  `lighting.dart`, the ports `presentation/lit_sprite.dart` and `lit_backdrop.dart`; the six files moved with
+  `git mv`, their three tests to `test/features/theater/lighting/` (import changes only against 1ee4840b); new
+  `lit_sprite_port_test.dart` (lights and shadows against fake `LitSprite`s). `parts.theater`: `lighting: [effects,
+  looks]`, `stage` and `performance` gain it; no `lighting/` file imports `stage/`. Decisions: the ports keep the
+  components' member names (the plan's "used today" table; its sketch names `litId`, `isLit`, `lightLayers` dropped:
+  "members that exist keep their names"); one member past the table, `mirror` (a looming shadow follows the figure's
+  flip), and one adapter getter, `view` (`orientation.view`), within the stop rule's three; `StageLighting.load` reads
+  light sources through a one-method `StageLightReader` that `TheaterImages` implements (instead of the stage's port);
+  the speaker's light takes `({RoleId? role, ShadeCue? cue})`, the game mapping its style with the new
+  `SpeakerCueStyle.shadeCue` (the plan said "pass `EffectStyle` and `looksOn`", but the lights only used the cue
+  style, so its mapping moved, same behaviour); `script_twins.dart` split: the lighting enums' twins to
+  `lighting/presentation/light_twins.dart`, `twin_enums_test.dart` imports both. Analyze clean, boundary check 0
+  violations, format clean.

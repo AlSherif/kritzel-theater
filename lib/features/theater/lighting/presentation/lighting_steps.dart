@@ -22,7 +22,7 @@ import 'package:kritzel_theater/features/stories/stories.dart'
 
 import '../../effects/effects.dart';
 import '../../looks/looks.dart' show LookCatalog;
-import 'script_twins.dart';
+import 'light_twins.dart';
 import 'stage_lights.dart';
 
 /// The lighting steps of format v5 on the stage (plan lights-and-toolkit, Decision 7);
