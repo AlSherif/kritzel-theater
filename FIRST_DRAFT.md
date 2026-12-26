@@ -2344,6 +2344,19 @@ Notes for the spike:
 - It would be a guided way next to the three ways in "Create a story" (batch "One-tap story").
 - It steps through the scan chain's use cases one question at a time.
 - It turns the answers into the story prompt.
+### Captions in the look: the owner's feedback (2026-12-26): **PLANNED, questions answered**
+- The owner, verbatim: "the subtitles in the theater should not hide too much of the scene and also ideally be in the
+  style of the ui theme. the speech bubble style and font should fit the theme and bottom subtitles too. Both should
+  probably also have a transparent background so as not to hide too much of the scene. put fable on it"
+- Planned as revision 3 of the plans design-settings-theater and theme-components (batch "Themes & design"):
+  see-through plates and bubbles in each look's style and reading font, two lines and pages, the subtitle under the
+  picture in the black frame, bubbles placed off figures and faces. A private mock-up shows it over the made-up
+  drawings.
+- The four questions and the owner's answers (2026-12-26, verbatim: "The subtitle and bubble design: c1. its not
+  terrible, add it as an option c2. yup c3. yes c4. okay"): C1, a "Text only" background (recommended no): added as an
+  option, "Soft" stays the default; C2, the frame around the stage stays black: yes; C3, the teens' look keeps its
+  capitals-only font for captions: yes; C4, long lines in pages: yes.
+
 ### Domains (registry check via WHOIS/RDAP, 2026-12-04)
 Free at check time (not reserved; a registry lookup can't see reserved or premium domains, so the registrar's search decides):
 - **Kritzel-Theater:** `kritzeltheater.app` (**main pick**), `kritzeltheater.de` (redirect), `kritzeltheater.com` (redirect),

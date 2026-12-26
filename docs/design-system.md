@@ -161,6 +161,7 @@ All live in `themes`; a screen takes them from the module's entry and passes its
 | `ItemPage` | one thing's page in three zones (what it is, what it belongs to, what you can do); zones under the picture when narrow, beside it when wide | the pages of a picture, figure, stage set, story and sound |
 | `RelationRow` | "Made from" or "Made into" as a row of the real things | item pages, the story review |
 | `StepRow` | one step of a chain: waiting, running, done, already there, partly, failed or open with its action | one tap, "Made together" |
+| `CaptionPlate`, `SpeechBubbleFrame` | the theater's subtitle plate and speech bubble in the preset's medium, in a day and a night tone, with a see-through fill under an opaque outline; `captionTextStyleOf` gives the caption text style | the theater's captions (plan 13, revision 3) |
 
 The finding and page components take plain values (ids, labels, counts, callbacks). What a tab can be searched,
 filtered and sorted by is its owner's; the query's shape is `resources`'
@@ -191,6 +192,23 @@ Three kinds of screen (usability round 5): a **tab** is for finding, an **item p
 belongs to, a **flow** makes something and ends on the page of what it made.
 
 The stage itself (figures, sets, effects) is not themed: a story looks the same in every preset.
+
+**Captions and speech bubbles** (specified 2026-12-26, the owner's answers of the same day folded in; the rules, numbers and sources are in
+[plan 13](plans/m5-themes-design-13-design-settings-theater.md), "Captions and speech bubbles"):
+
+| | Little ones | Kids | Teens and up | Grown-ups |
+|---|---|---|---|---|
+| Subtitle plate | a rounded tab | a torn paper strip | a dark panel with a neon line along its top | a plain slip with a fine graphite line |
+| Speech bubble | a round blob with a finger-paint rim | a paper bubble with a wobbly blue pencil outline and a bent tail | the dark panel with a neon outline | a paper bubble with a fine graphite line |
+
+- Fill: 60 % for paper-coloured plates, 70 % for dark ones ("Soft", the default), 94 % ("Solid"); the text is opaque
+  with a halo in the plate's colour; the text on its plate keeps at least 4.5 : 1 over any picture. "Text only" (an
+  option, not the default) has no plate and no bubble fill: the letters carry an opaque outline of 0.10 of the font
+  size; it hides the least and is harder to read.
+- In a night or pitch-black scene the light looks show the dark plate with light text.
+- A subtitle has at most two lines of about 42 characters and a bubble three; a longer line is shown in pages.
+- The subtitle hangs under the picture, in the black frame where there is room; a bubble takes the place that covers
+  the fewest figures and faces, its tail toward the speaker's mouth.
 
 ## 11. From the look check
 The look check (`tool/look_check_main.dart` on the local branch `spike/look-check`, about 6,200 lines) proved the
