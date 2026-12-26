@@ -159,6 +159,14 @@ or a per-install Kritzel AI key.
 - **UX and design work (owner, 2026-12-22):** UI/UX design work (design rounds, canvases, mood boards, prototypes, logo
   and icon work, the look of screens) is delegated to a session running on Fable (a subagent started with `model: fable`).
   The session that delegates hands it the owner's feedback and decisions and checks its result before it goes to the owner.
+- **Story generation work (owner, 2026-12-26: "fable to be used for all story generation work, as this is the core of
+  our app"):** everything that shapes the stories the app writes goes to a session running on Fable, the same way:
+  - the writer's prompts, pipeline and craft rules, and the tones, genres and ideas;
+  - story evaluations and judging, and reading or assessing generated stories;
+  - planning and executing story-quality work;
+  - the writer's part of other plans (e.g. a batch's writer vocabulary and its live check).
+  
+  An executing session whose plan contains such a task runs it on Fable or hands it to a Fable subagent.
 - **Documentation:** after an increment is implemented, run `document-with-okf` as an impact check on the change and apply the targeted updates it finds.
 - **Reviews:** `architecture-review` for an in-depth architecture review; Claude Code's `/code-review` for the code.
   No GitHub Copilot review (owner, 2026-12-11: free tier only).
