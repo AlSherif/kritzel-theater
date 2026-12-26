@@ -58,8 +58,8 @@ void main() {
       expect(castShadowOf(_caster(role: 'cat'), [candle]), isNotNull);
     });
 
-    test('a low sun gives a longer shadow than a point light above', () {
-      final sun = castLight(CastLightKind.lowSun, x: 1488, y: 315);
+    test('a low key gives a longer shadow than a point light above', () {
+      final sun = castLight(CastLightKind.key, strength: 0.5, arc: 172);
       final lamp = _lamp(800, y: 200);
       final low = castShadowOf(_caster(), [sun])!;
       final above = castShadowOf(_caster(), [lamp])!;
@@ -130,7 +130,7 @@ void main() {
       final shadow = castShadowOf(_caster(), [sun])!;
       expect(shadow.mild, isTrue);
       expect(shadow.dx, 0);
-      expect(shadow.alpha, closeTo(0.25 * 0.8, 1e-9));
+      expect(shadow.alpha, closeTo(0.25 * 0.6, 1e-9));
     });
 
     test('a cloudy day without a sun gives none', () {
@@ -240,6 +240,18 @@ void main() {
       expect(place.x, 800);
       expect(place.scale, ShadowTuning.loomBig);
       expect(place.dx, greaterThan(0));
+    });
+
+    test(
+        'it stands away from the key at a drawn moon, not from the mild sun '
+        '(code review of plan light-rig)', () {
+      final moon =
+          castLight(CastLightKind.key, x: 300, y: 200, strength: 0.34, arc: 40);
+      expect(loomingOf(_caster(), moon, size: ShadowTuning.loomBig).dx,
+          greaterThan(0));
+      final mild =
+          castLight(CastLightKind.key, x: 300, y: 200, strength: 0, arc: 90);
+      expect(loomingOf(_caster(), mild, size: ShadowTuning.loomBig).dx, 0);
     });
 
     test('a role off stage stands where asked, else in the middle', () {

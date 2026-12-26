@@ -5,7 +5,7 @@
 /// ([LookDefinition]), the [LookCatalog] with its fallbacks, the [LookSource] port and
 /// [resolveSceneLook] (a scene's look, the story's mood and the family's setting → the effects'
 /// `StageLook`); `data/` the bundled files' source ([BundledLookSource]) and their codec with
-/// `schema/looks.v1.schema.json`; `presentation/` [lookCatalogProvider] (the one way to the
+/// `schema/looks.v2.schema.json` (version 1: `looks.v1.schema.json`); `presentation/` [lookCatalogProvider] (the one way to the
 /// definitions) and [TheaterLookVocabulary] (the writer's `LookVocabulary`). Uses the part `effects` (the
 /// renderers' parameter types stay there).
 ///

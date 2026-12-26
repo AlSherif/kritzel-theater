@@ -1,19 +1,24 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:math' as math;
+
 import '../../effects/effects_model.dart';
 import 'effect_definitions.dart' show checkEffectDefinition;
 import 'look_definition.dart';
 
 // The typed values of a definition (plan scene-looks, Decision 2), read from its JSON object
-// into the effects' parameter types. A value of the wrong type, or a grade, sky, time, weather
-// or style value outside the range of `looks.v1.schema.json`, throws a [FormatException]: the
-// codec then skips the definition (the rest load). The variants' and the toolkit's own types
+// into the effects' parameter types. A value of the wrong type, or a grade, time, weather or
+// style value outside the range of `looks.v2.schema.json`, throws a [FormatException]: the
+// codec then skips the definition (the rest load). A time or weather of a looks version 1 file
+// (`LookDefinition.version`) is read through [rigFromVersion1] and [weatherFromVersion1]
+// (plan light-rig, Decision 4). The variants' and the toolkit's own types
 // hold their ranges themselves (`clamped()`, the looks spike's rule). Pure Dart.
 
-/// What a time of day does ([TimeLook]) and the sky bodies it asks for (keys of
-/// [SkyBodiesLook]; merged with the variants' by [skyBodiesOf]).
+/// What a time of day does: its definition's id ([id]: the one whose values play, an alias
+/// resolved), its light ([TimeLook]) and the sky bodies it asks for (keys of [SkyBodiesLook];
+/// merged with the variants' by [skyBodiesOf]).
 typedef TimeValues = ({
-  SceneTime? time,
+  String id,
   TimeLook look,
   Map<String, Object?> bodies,
 });
@@ -27,12 +32,13 @@ typedef StyleValues = ({
   List<String> tones,
 });
 
-/// A scene weather at day or night.
+/// A scene weather at day or night: whether it leaves the stage as drawn ([neutral]), what it
+/// does to the light rig ([rig]), its factors on the drawn lights' glows ([glow], [sunGlow]) and
+/// the night's stars ([stars]), its falling weather ([streams], [clouds], [thunder]) and its
+/// default effect variants.
 typedef WeatherValues = ({
   bool neutral,
-  LookGrade grade,
-  double fog,
-  double shimmer,
+  WeatherLook rig,
   double glow,
   double sunGlow,
   double stars,
@@ -67,35 +73,190 @@ void checkDefinition(LookDefinition d) {
   }
 }
 
-/// The time of day [d] (null: the axis's built-in neutral day).
-TimeValues timeValues(LookDefinition? d) {
+/// The time of day [d] (null: the axis's built-in neutral time, the picture as drawn). A time
+/// with `aliasOf` plays the time [find] gives for that id with its own `key` values over the
+/// other's (`sunrise` plays `dawn` with a stronger, higher key); without [find] (the codec's
+/// check) only its own values are read. A definition from a looks version 1 file is read through
+/// [rigFromVersion1].
+TimeValues timeValues(LookDefinition? d,
+    {LookDefinition? Function(String id)? find}) {
   final j = d?.json ?? const <String, Object?>{};
-  final light = _map(j['light']);
+  final aliasOf = j['aliasOf'];
+  if (aliasOf != null) {
+    if (aliasOf is! String) throw FormatException('not an id: $aliasOf');
+    final target = find?.call(aliasOf);
+    final own = _map(j['key']);
+    if (target == null || target.json['aliasOf'] != null) {
+      // Checked alone, or an alias of an alias or of nothing: its own key over the neutral.
+      return (
+        id: d!.id,
+        look: TimeLook.neutral.withKey(_key(own, KeyLight.none)),
+        bodies: _bodies(j['bodies']),
+      );
+    }
+    final base = timeValues(target);
+    return (
+      id: base.id,
+      look: base.look.withKey(_key(own, base.look.key)),
+      bodies: {...base.bodies, ..._bodies(j['bodies'])},
+    );
+  }
+  if (d == null) {
+    return (
+      id: neutralIds[DefinitionAxis.time]!,
+      look: TimeLook.neutral,
+      bodies: const {}
+    );
+  }
   final glows = _map(j['glows']);
-  // `corner` (the corner sky's sun and moon, gone since plan lights-quick-wins) is accepted and
-  // unused (ADR-0026): the stage adds no sky bodies. So is `light.spreadDeg` (the time's beam,
-  // gone with the same plan: the time's light is a pool on the scene's `lightOn` role).
+  final factors = (
+    sun: _num(glows['sun'], 1, 0, 4),
+    moon: _num(glows['moon'], 1, 0, 4),
+    stars: _num(glows['stars'], 1, 0, 4),
+    lamps: _num(glows['lamps'], 1, 0, 4),
+  );
+  if (d.version < 2) {
+    return (
+      id: d.id,
+      look: rigFromVersion1(j, id: d.id, glows: factors),
+      bodies: _bodies(j['bodies']),
+    );
+  }
+  final ambient = _map(j['ambient']);
+  final glow = _map(j['glow']);
+  _bool(j['offered'], true);
   return (
-    time: SceneTime.values.where((t) => t.name == d?.id).firstOrNull,
+    id: d.id,
     look: TimeLook(
-      grade: gradeFrom(j['grade']),
-      sky: _sky(j['sky']),
-      night: _num(j['night'], 0, 0, 1),
-      nightColour: _colourOrNull(j['nightColour']),
-      sun: _num(glows['sun'], 1, 0, 4),
-      moon: _num(glows['moon'], 1, 0, 4),
-      stars: _num(glows['stars'], 1, 0, 4),
-      lamps: _num(glows['lamps'], 1, 0, 4),
-      light: TimeLight(
-        colour: _colour(light['colour'], 0xFFFFC46B),
-        strength: _num(light['strength'], 0, 0, 1),
-        side: _enum(TimeLightSide.values, light['side'], TimeLightSide.none),
-        height: _num(light['height'], 0.35, 0, 1),
-        pool: _num(light['pool'], 0.6, 0, 1),
-      ),
+      sky: _colour(ambient['sky'], 0xFFFFFFFF),
+      ground: _colour(ambient['ground'], 0xFFFFFFFF),
+      key: _key(_map(j['key']), KeyLight.none),
+      glow: glow.isEmpty ? null : _colour(glow['colour'], 0xFFFFFFFF),
+      glowStrength: _num(glow['strength'], 0.2, 0, 1),
+      glowReach: _num(glow['reach'], 0.5, 0.1, 1),
+      isNight: _bool(j['night'], false),
+      hasSky: _bool(j['sky'], true),
+      order: _numOrNull(j['order']) == null ? null : _num(j['order'], 0, 0, 1),
+      sun: factors.sun,
+      moon: factors.moon,
+      stars: factors.stars,
+      lamps: factors.lamps,
     ),
     bodies: _bodies(j['bodies']),
   );
+}
+
+/// A key light from its parameters over [base] (a missing value keeps [base]'s): `kelvin` or
+/// `colour` (the colour wins), `strength` (0..1), `arc` (degrees, −30..210) and `moon`.
+KeyLight _key(Map<String, Object?> j, KeyLight base) {
+  final colour = _colourOrNull(j['colour']);
+  final kelvin = _numOrNull(j['kelvin']);
+  if (kelvin != null && (kelvin < 1000 || kelvin > 40000)) {
+    throw FormatException('out of range 1000..40000: $kelvin');
+  }
+  return KeyLight(
+    colour: colour ?? (kelvin != null ? kelvinColour(kelvin) : base.colour),
+    strength: _num(j['strength'], base.strength, 0, 1),
+    arc: _num(j['arc'], base.arc, -30, 210),
+    moon: _bool(j['moon'], base.moon),
+  );
+}
+
+/// A time of day of looks version 1 read as a rig definition (plan light-rig, Decision 4): its
+/// `night` share, `nightColour` and `grade` give the ambient pair, `light.side` and
+/// `light.height` the key's arc. The pair goes from `noon`'s (times the grade's level, tinted by
+/// its tint) toward the night's by 1.6 × the night share (the night's pair, or the night colour
+/// at 1.35 × its luminance, at least [minAmbientLuminance]); a low sun's key is its light at its
+/// side, the moon's at 40°; a day without a light gets noon's sun, a night none. Its order in the
+/// day comes from its id (`day`, `sunrise`, `sunset`, `night`, `moonlitNight`), else from its
+/// light's side. The six version 1 times land within 0.05 ambient luminance of their version 2
+/// entries (`look_definitions_test.dart`).
+TimeLook rigFromVersion1(Map<String, Object?> j,
+    {required String id,
+    ({
+      double sun,
+      double moon,
+      double stars,
+      double lamps
+    }) glows = (sun: 1, moon: 1, stars: 1, lamps: 1)}) {
+  final night = _num(j['night'], 0, 0, 1);
+  final nightColour = _colourOrNull(j['nightColour']);
+  final grade = gradeFrom(j['grade']);
+  final light = _map(j['light']);
+  final side = light['side'] ?? 'none';
+  if (side is! String) throw FormatException('not a name: $side');
+  final strength = _num(light['strength'], 0, 0, 1);
+  final height = _num(light['height'], 0.35, 0, 1);
+  final lightColour = _colour(light['colour'], 0xFFFFC46B);
+  _num(light['pool'], 0.6, 0, 1);
+  int day(int argb) {
+    final levelled = _scaled(argb, grade.level);
+    return grade.tintAmount <= 0
+        ? levelled
+        : _keepLuma(mixLinear(levelled, grade.tint, grade.tintAmount),
+            lumaOf(levelled));
+  }
+
+  final (int, int) nightPair;
+  if (nightColour == null) {
+    nightPair = (_v1NightSky, _v1NightGround);
+  } else {
+    final c = _keepLuma(
+        nightColour, math.max(minAmbientLuminance, 1.35 * lumaOf(nightColour)));
+    nightPair = (c, c);
+  }
+  final n = (night * 1.6).clamp(0.0, 1.0);
+  final isNight = night >= 0.5;
+  final elevation = ((0.5 - height) * 100).clamp(2.0, 85.0);
+  final key = switch (side) {
+    'left' when strength > 0 =>
+      KeyLight(colour: lightColour, strength: strength, arc: elevation),
+    'right' when strength > 0 =>
+      KeyLight(colour: lightColour, strength: strength, arc: 180 - elevation),
+    'moon' when strength > 0 =>
+      KeyLight(colour: lightColour, strength: strength, arc: 40, moon: true),
+    _ when !isNight =>
+      KeyLight(colour: kelvinColour(5600), strength: 0.16, arc: 90),
+    _ => const KeyLight(arc: 200),
+  };
+  final hasSky = !(isNight && glows.sun == 0 && glows.moon == 0);
+  return TimeLook(
+    // Mixed in the stored (sRGB) values, as version 1's night grade darkened: in linear light a
+    // dusk would keep nearly all of the day's brightness.
+    sky: lerpArgb(day(_v1DaySky), nightPair.$1, n),
+    ground: lerpArgb(day(_v1DayGround), nightPair.$2, n),
+    key: key,
+    isNight: isNight,
+    hasSky: hasSky,
+    order: switch (id) {
+      'day' || 'noon' => 0.25,
+      'sunrise' || 'dawn' => 0.0,
+      'sunset' => 0.58,
+      'night' || 'moonlitNight' => 0.86,
+      _ when !hasSky => null,
+      _ when isNight => 0.86,
+      _ => switch (side) { 'left' => 0.05, 'right' => 0.58, _ => 0.25 },
+    },
+    sun: glows.sun,
+    moon: glows.moon,
+    stars: glows.stars,
+    lamps: glows.lamps,
+  );
+}
+
+// The version 2 pairs the version 1 mapping goes between (noon's and the night's).
+const _v1DaySky = 0xFFDDE6F5, _v1DayGround = 0xFFF0EEE6;
+const _v1NightSky = 0xFF2B3870, _v1NightGround = 0xFF3A4A84;
+
+int _scaled(int argb, double f) {
+  int ch(int shift) => (((argb >> shift) & 0xFF) * f).round().clamp(0, 255);
+  return 0xFF000000 | ch(16) << 16 | ch(8) << 8 | ch(0);
+}
+
+/// [argb] scaled to the luminance [luma] (its hue kept).
+int _keepLuma(int argb, double luma) {
+  final l = lumaOf(argb);
+  return l < 0.001 ? argb : _scaled(argb, luma / l);
 }
 
 /// The season or mood look [d] (null: no look).
@@ -129,7 +290,8 @@ StyleValues styleValues(LookDefinition? d) {
   );
 }
 
-/// The weather [d] at day or [night] (a `night…` key wins at night; null: no weather).
+/// The weather [d] at day or [night] (a `night…` key wins at night; null: no weather). A
+/// definition from a looks version 1 file is read through [weatherFromVersion1].
 WeatherValues weatherValues(LookDefinition? d, {required bool night}) {
   final j = d?.json ?? const <String, Object?>{};
   Object? at(String key) {
@@ -141,11 +303,36 @@ WeatherValues weatherValues(LookDefinition? d, {required bool night}) {
   if (raw is! String) throw FormatException('not a stream: $raw');
   // A stream this version doesn't draw plays none (ADR-0026 rule 5).
   final streams = const {'rain', 'snow'}.contains(raw) ? raw : 'none';
+  final WeatherLook rig;
+  if (d == null) {
+    rig = WeatherLook.clear;
+  } else if (d.version < 2) {
+    rig = weatherFromVersion1(j, night: night);
+  } else {
+    final fog = _map(j['fog']);
+    final edge = _map(j['edgeGlow']);
+    rig = WeatherLook(
+      ambientMul: _colour(j['ambientMul'], 0xFFFFFFFF),
+      groundMul: _num(j['groundMul'], 1, 0.5, 1.5),
+      keyMul: _num(j['keyMul'], 1, 0, 2),
+      saturation: _num(j['saturation'], 1, 0.3, 1.8),
+      contrast: _num(j['contrast'], 1, 0.6, 1.5),
+      shadows: _shadows(j['shadows']),
+      fog: _colour(fog['colour'], 0xFFDADFE4),
+      fogTop: _num(fog['top'], 0, 0, 1),
+      fogBottom: _num(fog['bottom'], 0, 0, 1),
+      skyBand: _num(j['skyBand'], 0, 0, 1),
+      glowMul: _numOrNull(edge['factor']) == null
+          ? null
+          : _num(edge['factor'], 1, 0, 3),
+      glow: _colourOrNull(edge['colour']),
+      glowStrength: _num(edge['strength'], 0.16, 0, 1),
+      glowReach: _num(edge['reach'], 0.4, 0.1, 1),
+    );
+  }
   return (
     neutral: _bool(j['neutral'], false),
-    grade: gradeFrom(at('grade')),
-    fog: _num(at('fog'), 0, 0, 1),
-    shimmer: _num(at('shimmer'), 0, 0, 1),
+    rig: rig,
     glow: _num(at('glow'), 1, 0, 4),
     sunGlow: _num(j['sunGlow'], 1, 0, 4),
     stars: _num(j['stars'], 1, 0, 4),
@@ -155,6 +342,48 @@ WeatherValues weatherValues(LookDefinition? d, {required bool night}) {
     variants: _picks(j['variants']),
   );
 }
+
+/// A weather of looks version 1 read as what it does to the rig (plan light-rig, Decision 4):
+/// its grade's saturation and contrast; its level and tint as the ambient's factor; its sun
+/// glow as the key's factor (below 0.75 the key casts no shadows: the quick wins' clear sky);
+/// its fog amount as the veil (0.6 → 0.42 at the top to 0.16 at the bottom); a cloudy one's
+/// darker level as the sky band.
+WeatherLook weatherFromVersion1(Map<String, Object?> j, {required bool night}) {
+  Object? at(String key) {
+    final nightKey = 'night${key[0].toUpperCase()}${key.substring(1)}';
+    return night && j.containsKey(nightKey) ? j[nightKey] : j[key];
+  }
+
+  final grade = gradeFrom(at('grade'));
+  final fog = _num(at('fog'), 0, 0, 1);
+  _num(at('shimmer'), 0, 0, 1);
+  final sunGlow = _num(j['sunGlow'], 1, 0, 4);
+  final white = _scaled(0xFFFFFFFF, grade.level.clamp(0.0, 1.0));
+  final mul = grade.tintAmount <= 0
+      ? white
+      : _keepLuma(
+          mixLinear(white, grade.tint, grade.tintAmount * 2), lumaOf(white));
+  return WeatherLook(
+    ambientMul: mul,
+    keyMul: sunGlow >= 0.75 ? 1 : (sunGlow - 0.3).clamp(0.0, 1.0),
+    saturation: grade.saturation,
+    contrast: grade.contrast,
+    shadows: sunGlow >= 0.75 ? RigShadows.real : RigShadows.none,
+    fogTop: (fog * 0.7).clamp(0.0, 1.0),
+    fogBottom: (fog * 0.27).clamp(0.0, 1.0),
+    skyBand:
+        _bool(j['clouds'], false) ? (1 - grade.level).clamp(0.0, 0.5) * 2 : 0,
+  );
+}
+
+RigShadows _shadows(Object? raw) => switch (raw) {
+      null || true || 'real' => RigShadows.real,
+      false || 'none' => RigShadows.none,
+      'soft' => RigShadows.soft,
+      // An unknown word (a newer file's) casts none (ADR-0026 rule 5).
+      final String _ => RigShadows.none,
+      _ => throw FormatException('not a shadows value: $raw'),
+    };
 
 /// The typed value of the variant [d] (throws for an unknown renderer).
 Object variantValue(LookDefinition d) => switch (d.renderer) {
@@ -312,18 +541,6 @@ LookGrade gradeFrom(Object? raw) {
     split: _num(j['split'], 0, 0, 0.4),
     vignette: _num(j['vignette'], 0, 0, 0.65),
     vignetteColour: _colour(j['vignetteColour'], 0xFF000000),
-  );
-}
-
-SkyGrade _sky(Object? raw) {
-  final j = _map(raw);
-  if (j.isEmpty) return SkyGrade.none;
-  return SkyGrade(
-    colour: _colour(j['colour'], 0xFFFFFFFF),
-    amount: _num(j['amount'], 0, 0, 0.7),
-    height: _num(j['height'], 0.45, 0, 1),
-    softness: _num(j['softness'], 0.6, 0, 1),
-    keep: _num(j['keep'], 0.6, 0, 1),
   );
 }
 

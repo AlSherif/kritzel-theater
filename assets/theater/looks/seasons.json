@@ -1,6 +1,6 @@
 {
   "format": "kritzel-theater.looks",
-  "version": 1,
+  "version": 2,
   "description": "The seasons (plan looks-spike, item 3; shipped since plan scene-looks): a second axis next to the weather, each a colour grade that combines with any weather and time of day (order: time, season, weather, mood). 'warm', 'green' and 'cool' scale the saturation of the reds to yellows, the greens and the blues to purples.",
   "definitions": [
     {

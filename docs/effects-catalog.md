@@ -180,23 +180,25 @@ axis plays its neutral look.
 
 | Axis | Ids (writer words) | What each does |
 | --- | --- | --- |
-| Weather (`weathers.json`) | `neutral` | No look at all, not even the mood's colours |
-| | `sunny` | Bright, warm, colourful, a golden shimmer; at night many stars |
-| | `clear` | Fair weather: only the mood's colours |
+| Weather (`weathers.json`) | `neutral` | As drawn: no light rig at the default time, not even the mood's colours (a scene built without a look is `clear` since plan [light-rig](plans/m5-lights-stage-2-light-rig.md)) |
+| | `sunny` | Bright, warm, colourful, a strong key and a warm edge glow from the sun's side; at night many stars |
+| | `clear` | Fair weather: the time's light rig as defined, the mood's colours (the default with `noon`) |
 | | `cloudy` | A bit grey, drifting clouds; most stars hidden at night |
-| | `foggy` | Pale and soft with drifting fog; lamps and moon glow through it |
+| | `foggy` | Pale and soft under the rig's fog veil (thicker low down); lamps and moon glow through it |
 | | `rainy` | Rain for the whole scene under dark grey clouds |
 | | `snowy` | Snow for the whole scene, cool and bright |
-| | `stormy` | The darkest sky, heavy rain, fast dark clouds, lightning after 2 s and then every 11 s |
-| Time of day (`times.json`) | `day` | Ordinary daylight (the default) |
-| | `sunrise` | Peach and pink sky, low golden light from the left |
-| | `sunset` | Orange and pink sky, warm low light from the right, the first lamps |
-| | `night` | Dark; lamps, candles, fire, windows and the moon glow; strength soft 0.66 / normal 0.78 / strong 0.88 darkness |
+| | `stormy` | The darkest sky (the rig's sky band), heavy rain, fast dark clouds, no shadows, lightning after 2 s and then every 11 s |
+| Time of day (`times.json`, light rigs since plan [light-rig](plans/m5-lights-stage-2-light-rig.md)) | `noon` | A clear day at noon: the key overhead, short shadows straight under the feet (the default; an unknown time plays it) |
+| | `day` | Ordinary daylight: an alias of `noon` |
+| | `sunrise` | Dawn's light with a stronger, higher sun from the left (an alias of `dawn`) |
+| | `sunset` | Orange and pink, the key low on the right (arc 175), long shadows, the first lamps |
+| | `night` | Dark blue ambient, the moon's key; lamps, candles, fire, windows and the moon glow; strength soft / normal / strong scales the ambient by 1.25 / 1 / 0.8 |
+| | `dawn`, `morning`, `afternoon`, `goldenHour`, `blueHour`, `dusk` | New times between (not offered to the writer or the editor until plan writer-lights): a change of time passes through them in the day's `order` |
 | | `moonlitNight` | A big bright moon, soft stars, cool blue light; `lightOn:<role>` lets the moonlight fall on it |
 | | `darkRoom` | An unlit room (plan effects-round-2): dark without sky (no sun, moon or stars); drawn lamps, candles, fire and windows glow and light a pool; strength as the night's |
 | States (`tags`, `aliases` on each time) | `time:day`, `time:morning`, `time:evening`, `time:night`, `time:moonlit-night`, `dark:night`, `dark:room` | The steady states the writer writes as effects (and their words: evening, Abend, dark cellar, Keller …); before a scene's first line they set its look time, later a look step |
 | Other words | `soft` / `strong` | The night's darkness |
-| | `lightOn:<role>` | Where the moonlight or the low sun falls |
+| | `lightOn:<role>` | Where the key's pool falls (the moonlight, the sun) |
 | | `lightsOff` / `lightSources: off` | Nothing glows without a glow step |
 | | `asDrawn` / `skyBodies: asDrawn` | A drawn sun stays at night (default `auto`: sky bodies follow the time) |
 | | `mood:<id>`, `season:<id>` | Override the story's mood look or season for this scene |
@@ -337,7 +339,7 @@ in [effect words](evaluations/effect-words.md).
 | Lights | Cold, red, harsh and failing light | Not only cuddly stories: a cold blue-white light, a red warning light, a harsh hard-edged light, a lamp that stutters | `tint:cold`, `tint:red`, `edge:hard`, `flicker:stutter` (also as tail words: `light:lamp:red`) | `StageEffectPlayer._light`, `effects/domain/light_tint.dart`, `ColourWash`, `DirectedLight` (`LightFlicker`, hard edge) |
 | Lights | Light source tags | The figure tag category `light:` becomes `lightsource:` so the writer and light effects can name a source | `lightsource:<sun, moon, star, lamp, candle, fire, window, rainbow, magic, other_light>`; written after a light id to pick its source | `StageEffectPlayer._light`, `effects/domain/light_tint.dart`, `ColourWash`, `DirectedLight` (`LightFlicker`, hard edge) |
 | Lights | Virtual light sources | `scene`: indirect light on everything (the default); `sky`: light from above | `source:scene` (or `lightsource:scene`), `source:sky`; no `background` | `StageEffectPlayer._light`, `effects/domain/light_tint.dart`, `ColourWash`, `DirectedLight` (`LightFlicker`, hard edge) |
-| Changes of light within a scene | Night falls | Day to night: the stage darkens over a few seconds | `transition:day-to-night`; seconds (2), strength = darkness | `SceneLookLayer.changeTime` (`timeChange` parts), `StageTransition` (cover colours) |
+| Changes of light within a scene | Night falls | Day to night: the stage darkens over a few seconds, through the times between (the key travels along its arc and sets on the right, the shadows turn; plan light-rig) | `transition:day-to-night`; seconds (2), strength = darkness | `SceneLookLayer.changeTime` (`timeChange` parts), `StageTransition` (cover colours) |
 | Changes of light within a scene | Day comes | Night to day: the stage brightens | `transition:night-to-day`; seconds (2) | `SceneLookLayer.changeTime` (`timeChange` parts), `StageTransition` (cover colours) |
 | Changes of light within a scene | Sunset | Day → red-orange sunset colours → night ("the sun sets"; a steady evening is the state `time:evening`) | `transition:sunset`; seconds (6); `transition:sunset:evening` stops at the sunset colours | `SceneLookLayer.changeTime` (`timeChange` parts), `StageTransition` (cover colours) |
 | Changes of light within a scene | Sunrise | Night → peach and gold sunrise colours → day | `transition:sunrise`; seconds (6), `ends:morning` | `SceneLookLayer.changeTime` (`timeChange` parts), `StageTransition` (cover colours) |
@@ -357,7 +359,7 @@ in [effect words](evaluations/effect-words.md).
 | Magic and particles | Fireflies | Tiny glowing dots floating | `magic:fireflies` (a new toolkit preset) | `toolkit.json` particles, `LightingSteps.presetParticles` |
 | Magic and particles | Confetti | Paper scraps and stars as a burst | `magic:confetti` (a new toolkit preset) | `toolkit.json` particles, `LightingSteps.presetParticles` |
 | Magic and particles | Rising stars | Stars rising out of a thing | `magic:rising-stars` (a new toolkit preset) | `toolkit.json` particles, `LightingSteps.presetParticles` |
-| Darkness and shadows | Darkness with a source | Darkness comes from the night or from an unlit room: inside without lamps it is dark (no sun, moon or stars), and a lamp lights a pool in it | the time `darkRoom` (`dark:room`; aliases dark room, cellar, cave, dunkles Zimmer, Keller, Höhle), `dark:night` (= `night`); strength soft/normal/strong | `times.json` (`darkRoom`), `SceneTime.darkRoom`, `StageEffectPlayer._shade` |
+| Darkness and shadows | Darkness with a source | Darkness comes from the night or from an unlit room: inside without lamps it is dark (no sun, moon or stars), and a lamp lights a pool in it | the time `darkRoom` (`dark:room`; aliases dark room, cellar, cave, dunkles Zimmer, Keller, Höhle), `dark:night` (= `night`); strength soft/normal/strong | `times.json` (`darkRoom`, a time without `sky`), `StageEffectPlayer._shade` |
 | Figures | Float / hover | A slow bob in place until rest; with a side it drifts away and leaves | `figure:float`, `figure:float:away`; strength = height, seconds, side | `FigureEffectLayer` (`EffectKind.float`), `TheaterGame.animate` (peek), `FigureComponent.walkTo` (arc, roll) |
 | Figures | Peek | A role leans in partly from a side and goes back (stays off stage) | `enter` with `peek` | `FigureEffectLayer` (`EffectKind.float`), `TheaterGame.animate` (peek), `FigureComponent.walkTo` (arc, roll) |
 | Figures | Move along an arc | Flies or jumps along a curve and lands | `move` with `arc` (soft/strong) | `FigureEffectLayer` (`EffectKind.float`), `TheaterGame.animate` (peek), `FigureComponent.walkTo` (arc, roll) |

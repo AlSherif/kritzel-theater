@@ -1,6 +1,6 @@
 {
  "format": "kritzel-theater.looks",
- "version": 1,
+ "version": 2,
  "description": "The effects (plan effects-round-2, ADR-0030): open hierarchical ids 'category[:word…]' (general to specific) with labels, a writer hint, German and English aliases, named settings, details (a tail word's setting values or variant), where it plays ('on'), whether it lasts, its step time ('seconds'), what a new one replaces ('replaces', default its renderer) and 'plays', the renderer parts it plays (a child inherits settings, details and plays unless it gives its own). The categories list their aliases and default id; 'time' and 'dark' are state categories whose entries come from times.json ('tags'). The light category's 'tints' are the tint rules, first match wins. Adjusted by the structure rounds 1 and 2 (docs/evaluations/effect-words.md).",
  "categories": [
   {

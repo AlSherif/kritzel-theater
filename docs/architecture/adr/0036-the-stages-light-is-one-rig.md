@@ -134,3 +134,19 @@ carry the plate's rectangle to the theater first (2026-12-26, "Should I add (a) 
 computed from the plate's size by the flat images' one contain rule and never stored, so the consequence above holds:
 the stage sets, the story format and the scan record are untouched. Plate lights and light layers keep their places in
 the whole flat image.
+
+## Note (2026-12-26): built in plan light-rig
+Plan [light-rig](../../plans/m5-lights-stage-2-light-rig.md) built the rig, the looks format v2, the grade's one pass,
+the travelling key and the key's shadows. Where it differs from the decision above, for now:
+- **The shadows' colour** stays the shadow tuning's dark ellipse; the key decides their side and length (the shear
+  from the arc, a contact shadow at noon). The colour ambient ÷ (ambient + key) comes with plan
+  [lit-figures-and-shadows](../../plans/m5-lights-stage-3-lit-figures-and-shadows.md).
+- **The practicals** are the grade's three pools (Decision 10 of the plan); `LightGlow` and `ColourWash` stay until
+  plan [light-sources-and-shapes](../../plans/m5-lights-stage-4-light-sources-and-shapes.md), as do the effect `fog`'s
+  paper fog and the drawn sun's place deciding the arc. A weather's fog and sunny edge glow are the rig's now.
+- **The mood's tint and level** stay in the pass after the rig (L4): moods and seasons still use them.
+- **Darkness** (what a night's pools, stars and lamps read) comes from the rig's ambient luminance:
+  `clamp((0.9 − luminance) ÷ 0.75, 0, 1)`, so the night strengths stay apart.
+- **The words of the times** (`tags`, `aliases`) stay on the six offered times; the seven new ones are `offered: false`
+  until plan [writer-lights](../../plans/m5-lights-stage-8-writer-lights.md), so no writer word points at a time the
+  writer is not offered.

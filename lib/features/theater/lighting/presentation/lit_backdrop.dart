@@ -18,6 +18,11 @@ abstract interface class LitBackdrop {
   /// Plate lights' boxes are fractions of it.
   ui.Rect? get drawingRect;
 
+  /// The stage opening (stage units, relative to it): [drawingRect] narrowed to the picture's
+  /// part of the drawing; null without a drawing (plan light-rig: where the rig's "0..1 of the
+  /// picture" is measured).
+  ui.Rect? get pictureRect;
+
   /// A canvas backdrop's items, back to front.
   List<PositionComponent> get items;
 

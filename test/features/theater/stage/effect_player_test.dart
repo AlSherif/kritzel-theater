@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:math' as math;
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/stories/stories.dart'
@@ -327,13 +328,99 @@ void main() {
       await game.beginScene(0, lookScene('a', SceneLook.plain));
       game.update(0.1);
       game.effect(const StageEffectStep(EffectId('transition:sunset')));
-      await advance(game, const Duration(seconds: 2));
-      expect(game.looks.sceneLook.time, const LookId('sunset'));
-      await advance(game, const Duration(seconds: 5));
+      // The key travels through the times between (plan light-rig): the scene's time follows.
+      final times = <String>[];
+      var arc = 0.0;
+      for (var i = 0; i < 28; i++) {
+        await advance(game, const Duration(milliseconds: 250));
+        final id = game.looks.sceneLook.time.id;
+        if (times.isEmpty || times.last != id) times.add(id);
+        arc = math.max(arc, game.grade.shownRig.key.arc);
+      }
+      expect(times, containsAllInOrder(['goldenHour', 'sunset', 'night']));
+      expect(arc, greaterThan(180), reason: 'the sun went down on the right');
       expect(game.looks.sceneLook.time, LookIds.night);
       await game.effect(const StageEffectEnd(category: 'transition'));
       await advance(game, const Duration(seconds: 2));
       expect(game.looks.sceneLook.time, LookIds.day);
+    });
+
+    testWithGame<TheaterGame>(
+        'a sunrise in a day scene fades through the sunrise, never round the '
+        'night (code review of plan light-rig)',
+        lookGame, (game) async {
+      await game.beginScene(0, lookScene('a', SceneLook.plain));
+      game.update(0.1);
+      game.effect(const StageEffectStep(EffectId('transition:sunrise')));
+      final times = <String>{};
+      for (var i = 0; i < 28; i++) {
+        await advance(game, const Duration(milliseconds: 250));
+        times.add(game.looks.sceneLook.time.id);
+      }
+      expect(times, isNot(contains('night')));
+      expect(times, isNot(contains('dusk')));
+      expect(times, contains('sunrise'));
+    });
+
+    testWithGame<TheaterGame>(
+        'slow frames pass several times at once and still end at the night, the '
+        'key never going back (CI\'s slow emulators, plan light-rig)',
+        lookGame, (game) async {
+      await game.beginScene(0, lookScene('a', SceneLook.plain));
+      game.update(0.1);
+      game.effect(const StageEffectStep(EffectId('transition:sunset')));
+      final arcs = <double>[];
+      final times = <String>[];
+      // Frames of about a second each, as a software-rendered emulator draws a graded stage.
+      for (var i = 0; i < 8; i++) {
+        game.update(0.9);
+        arcs.add(game.grade.shownRig.key.arc);
+        times.add(game.looks.sceneLook.time.id);
+      }
+      expect(game.looks.sceneLook.time, LookIds.night);
+      for (var i = 1; i < arcs.length; i++) {
+        expect(arcs[i], greaterThanOrEqualTo(arcs[i - 1]), reason: '$arcs');
+      }
+      // The scene's time is on the sunset's half of the way at some frame (what the device
+      // test waits for), even when no frame lands on the sunset itself.
+      expect(times.any(const {'sunset', 'blueHour', 'dusk'}.contains), isTrue,
+          reason: '$times');
+    });
+
+    testWithGame<TheaterGame>(
+        'new look settings on the way keep the change of time going to its '
+        'end (code review of plan light-rig)',
+        lookGame, (game) async {
+      await game.beginScene(0, lookScene('a', SceneLook.plain));
+      game.update(0.1);
+      game.effect(const StageEffectStep(EffectId('transition:sunset')));
+      await advance(game, const Duration(seconds: 2));
+      game.useLooks(catalog,
+          weatherLooks: false, limits: AudienceLimits.asWritten);
+      await advance(game, const Duration(seconds: 6));
+      expect(game.looks.sceneLook.time, LookIds.night);
+    });
+
+    testWithGame<TheaterGame>(
+        'the sun comes back from the night forward, rising on the left (code '
+        'review of plan light-rig)',
+        lookGame, (game) async {
+      await game.beginScene(0, lookScene('a', SceneLook.plain));
+      game.update(0.1);
+      game.effect(const StageEffectStep(EffectId('transition:sunset')));
+      await advance(game, const Duration(seconds: 7));
+      expect(game.looks.sceneLook.time, LookIds.night);
+      await game.effect(const StageEffectEnd(category: 'transition'));
+      // While the key shines on the way back to the day, it stands on the left (rising).
+      for (var i = 0; i < 20; i++) {
+        await advance(game, const Duration(milliseconds: 100));
+        final key = game.grade.shownRig.key;
+        if (key.shining > 0.01 && key.arc < 89) {
+          expect(key.arc, lessThan(90), reason: 'rising on the left');
+        } else if (key.shining > 0.01) {
+          expect(key.arc, closeTo(90, 1), reason: 'never up on the right');
+        }
+      }
     });
 
     testWithGame<TheaterGame>(

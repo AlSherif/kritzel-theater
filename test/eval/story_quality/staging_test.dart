@@ -16,8 +16,14 @@ const _cast = [
 const _onStage = [Placement(role: RoleId('hund'), at: StagePoint(0.3, 0.8))];
 SayStep _say(String text) => SayStep(const RoleSpeaker(RoleId('hund')), text);
 
-Scene _scene(int i, List<TimelineStep> timeline, {SceneLook? look}) =>
-    Scene(id: 's$i', onStage: _onStage, look: look, timeline: timeline);
+// A scene without a look stays `neutral` here, as these tests were written: since plan light-rig
+// `SceneLook()`'s weather is `clear`, which the signals count as a weather (for the story-quality
+// batch to decide whether the default `clear` should count).
+Scene _scene(int i, List<TimelineStep> timeline, {SceneLook? look}) => Scene(
+    id: 's$i',
+    onStage: _onStage,
+    look: look ?? SceneLook(weather: LookIds.neutralWeather),
+    timeline: timeline);
 
 StoryFile _story(List<Scene> scenes) =>
     StoryFile('built', 'Built', 'de', StoryScript(cast: _cast, scenes: scenes));

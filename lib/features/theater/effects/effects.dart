@@ -33,6 +33,23 @@ export 'domain/effect_look.dart'
 export 'domain/effect_palette.dart' show DrawingColour, effectPalette, mixArgb;
 export 'domain/effect_variants.dart'
     show LightningLook, MagicGlowLook, RainbowLook, SkyBodiesLook;
+export 'domain/kelvin.dart' show kelvinColour;
+export 'domain/light_rig.dart'
+    show
+        KeyLight,
+        LightRig,
+        NightStrength,
+        Practical,
+        RigShadows,
+        TimeLook,
+        WeatherLook,
+        glowFrom,
+        lumaOf,
+        minAmbientLuminance,
+        mixLinear,
+        mixRigs,
+        rigOf,
+        sideFalloff;
 export 'domain/light_rules.dart'
     show
         GlowLook,
@@ -60,12 +77,12 @@ export 'domain/light_sources.dart'
         rainbowGlow,
         skyBodyShown,
         skyTimeOf,
-        stageGlow;
+        stageGlow,
+        timeGlow;
 export 'domain/light_tint.dart'
     show LightFlicker, TintContext, glowWordOfTint, tintOf;
-export 'domain/look_grade.dart' show GlowScale, LookGrade, SkyGrade, lerpArgb;
+export 'domain/look_grade.dart' show GlowScale, LookGrade, lerpArgb;
 export 'domain/look_style.dart' show scaledGlow;
-export 'domain/scene_time.dart' show TimeLightSide, lowSunAt, nightTone;
 export 'domain/sprite_geometry.dart' show SpriteBox, SpriteView;
 export 'domain/stage_look.dart' show StageLook;
 export 'domain/stage_opening.dart' show OpeningRect, restInOpening, wholeStage;

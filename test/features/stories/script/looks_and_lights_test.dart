@@ -88,8 +88,9 @@ void main() {
   });
 
   group('looks', () {
-    test('a plain scene look: neutral weather by day, nothing else', () {
-      expect(SceneLook.plain.weather, LookIds.neutralWeather);
+    test('a plain scene look: a clear sky by day, nothing else', () {
+      // The default is a clear day at noon (plan light-rig, Decision 11).
+      expect(SceneLook.plain.weather, LookIds.clear);
       expect(SceneLook.plain.time, LookIds.day);
       expect(SceneLook.plain.nightStrength, TimeStrength.normal);
       expect(SceneLook.plain.lightSources, LightSources.auto);

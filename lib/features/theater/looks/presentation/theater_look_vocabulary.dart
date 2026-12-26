@@ -45,8 +45,10 @@ List<LookEntry> lookEntries(LookCatalog catalog, LookAxis axis) {
     LookAxis.season => [
         for (final d in catalog.definitions(DefinitionAxis.season)) entry(d)
       ],
+    // An unoffered time (plan light-rig, Decision 9) plays but isn't offered.
     LookAxis.time => [
-        for (final d in catalog.definitions(DefinitionAxis.time)) entry(d)
+        for (final d in catalog.definitions(DefinitionAxis.time))
+          if (d.offered) entry(d)
       ],
     LookAxis.mood => [
         for (final d in catalog.definitions(DefinitionAxis.mood)) entry(d)

@@ -1,6 +1,6 @@
 {
   "format": "kritzel-theater.looks",
-  "version": 1,
+  "version": 2,
   "description": "The effect variants (plan looks-spike, items 5–7, Decision 4; shipped since plan scene-looks): each a parameter set of one renderer ('renderer'); the id starts with the renderer's name. Picked by a mood look, a season or a weather, or named by the writer. 'scary' marks the variants that read as scary for young children, 'gentle' names the gentle counterpart (input for the audience limits of the batch 'Easy AI access & content safety'; no limit is built here).",
   "definitions": [
     { "id": "lightning.diagonal", "axis": "variant", "renderer": "lightning", "labels": { "de": "Blitz, schräg", "en": "Diagonal lightning" }, "writerHint": "The default storm lightning: a long jagged bolt across the sky, a sharp double flash and a dark sky.", "default": true, "scary": true, "gentle": "lightning.sheet",

@@ -37,8 +37,8 @@ import 'support/start_app.dart';
 /// The cast shadows of plan shadows on a real device: a code-built format v6 story on the
 /// sample pack's kitchen (installed from the app's assets, offline) plays to its end, once in the
 /// theater's landscape and once turned upright (portrait, the stage letterboxed), on a phone and
-/// a tablet. Four scenes: a clear day (mild shadows under every figure, by the clear sky: plan
-/// lights-quick-wins); the kitchen as an unlit room (`darkRoom`) with a lamp's light from a
+/// a tablet. Four scenes: a clear day (the noon key's short shadow under every figure: plan
+/// light-rig); the kitchen as an unlit room (`darkRoom`) with a lamp's light from a
 /// point (real shadows away from it), then `shadow:none` on the cake; a sunset walk (long shadows away from the low sun) while
 /// a bird's shadow passes; a moonlit night where the cat's shadow looms before it comes in. The
 /// stage's shadows (`TheaterGame.shadows`) are checked at moments frozen with
@@ -188,8 +188,8 @@ void main() {
               if (s.role == role) s
           ].firstOrNull;
 
-      // 1. A clear day: mild contact shadows under every figure on stage, by the clear sky (no
-      // sun drawn, none added: plan lights-quick-wins).
+      // 1. A clear day: the noon key's short shadow straight under every figure on stage (no
+      // sun drawn, none added: plan lights-quick-wins; the key overhead: plan light-rig).
       await at(
           'clear day',
           () =>
@@ -202,8 +202,10 @@ void main() {
           await takeFreshScreenshot(binding, tester, 'shadows-clear-day');
         }
         for (final role in game.figures.keys) {
-          expect(shadowOf(role)?.shadow.mild, isTrue,
-              reason: '$role: a mild shadow');
+          final shadow = shadowOf(role);
+          expect(shadow?.light?.kind, CastLightKind.key, reason: '$role');
+          expect(shadow!.shadow.shear.abs(), lessThan(0.01),
+              reason: '$role: straight under the feet');
         }
         // The stage opening (plan lights-quick-wins): every figure's foot inside it. The
         // kitchen's stage set screen reaches the theater as a 16:9 flat with its tall plate on
@@ -258,12 +260,16 @@ void main() {
           () =>
               stage.sceneIndex == 2 &&
               game.shadows.passing.isNotEmpty &&
-              shadowOf(_child)?.light?.kind == CastLightKind.lowSun, () async {
+              shadowOf(_child)?.light?.kind == CastLightKind.key, () async {
         report('$leg: ${cast()}');
         final shadow = shadowOf(_child)!;
         final child = game.figures[_child]!;
-        // The shadow leans away from the sun: to the left when the sun stands right of the child.
-        final sunRight = shadow.light!.x > child.stageBounds.center.dx;
+        // The shadow leans away from the sun: to the left when the key stands right (its arc
+        // past overhead, plan light-rig) or a drawn sun right of the child.
+        final light = shadow.light!;
+        final sunRight = light.x.isNaN
+            ? light.arc > 90
+            : light.x > child.stageBounds.center.dx;
         expect(shadow.shadow.shear < 0, sunRight, reason: 'away from the sun');
         expect(game.shadows.passing.single.flap, isTrue, reason: 'a bird');
         if (!upright) await binding.takeScreenshot('shadows-sunset');

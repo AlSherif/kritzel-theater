@@ -415,6 +415,33 @@ median raster p90 per lab in ms, as before 1 / before 2 → after 1 / after 2:
   removes a blurred layer, a component and a shader branch, and adds one path (the black frame, only beside a picture
   that leaves part of the stage free). A new run on the tablet is the owner's or the coordinator's.
 
+### The rig (2026-12-26)
+Plan [light-rig](../plans/m5-lights-stage-2-light-rig.md), T7. "Measure all" on the iPad Pro 13-inch (M5) simulator
+(iOS 27.2, debug, reference only), all 74 cases, before the change (`origin/main` fe180c59) and after it (the branch:
+the grade's one pass with the rig's 114 uniforms, the ambient pair, the key, the edge glow, up to six practicals and
+the fog veil; the weathers' paper fog and golden shimmer no longer mounted). The runs alternated before, after,
+before, after on one simulator (the lab built with `--flavor lab`, `KRITZEL_LAB=bench-all`, `simctl install` and
+`launch`, the summary from `log stream`). Median raster p90 per lab in ms:
+
+| Lab | Cases | Before 1 / 2 | After 1 / 2 |
+| --- | --- | --- | --- |
+| effects | 20 | 1.4 / 1.45 | 1.4 / 1.5 |
+| lighting | 18 | 1.1 / 1.05 | 1.05 / 1.1 |
+| looks | 18 | 1.1 / 1.1 | 1.15 / 1.1 |
+| lights (built stage) | 6 | 3.65 / 3.7 | 3.6 / 3.65 |
+| effects round 2 | 6 | 3.3 / 3.25 | 3.05 / 3.3 |
+| shadows | 6 | 3.05 / 3.0 | 2.55 / 3.1 |
+
+- **Not slower.** No lab's median moves by more than the two runs of the same code differ (up to 0.55 ms in the
+  shadows' bench). Per case, the mean of the two after runs is at most 0.3 ms over the mean of the two before runs
+  (the glowing rainbow, 0.8 → 1.1 ms; a storm with hail and leaves, 2.8 → 3.1 ms) and up to 0.5 ms under it (the
+  looks' and effects round 2's worst cases): far inside the plan's stop rule of 1 ms. The worst raster p90 is
+  7.0–7.5 ms after, 7.7 ms before (the looks' worst case and the forked lightning).
+- A few single frames over 16.7 ms on both sides (2 to 6 per run, the forked lightning's first bolt mostly): the
+  simulator, not the change.
+- The physical tablet and iPad were not measured; the low-end tablet's run of "Measure all" on this build is the
+  coordinator's step with the owner's device and stays pending until then (ADR-0036, L6).
+
 ## How to watch the effects
 The developer player (`tool/story_player_main.dart`, debug builds, since plan tablet-effects profile builds too; outside `lib/`) has two new parts.
 Since 2026-12-25 (owner: "can you give the effects lab its own id?") it is built as the developer lab, the flavour

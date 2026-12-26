@@ -10,8 +10,10 @@ import '../domain/look_source.dart';
 import '../domain/look_values.dart';
 
 // The look definition files' codec (plan scene-looks, Decision 2; ADR-0026, ADR-0028): the
-// envelope `{"format": "kritzel-theater.looks", "version": 1, "definitions": [...]}`, described
-// by `schema/looks.v1.schema.json`. Reading follows ADR-0026: an unknown key is kept with its
+// envelope `{"format": "kritzel-theater.looks", "version": 2, "definitions": [...]}`, described
+// by `schema/looks.v2.schema.json` (version 2, plan light-rig: times and weathers are light-rig
+// definitions). A version 1 file still loads: its times and weathers are read through the
+// version 1 mapping (`rigFromVersion1`, `weatherFromVersion1`; a note says so). Reading follows ADR-0026: an unknown key is kept with its
 // definition and ignored (a note); a file of a newer version is read as far as it is
 // understood (a note); a broken definition (a missing id, axis, label or hint, a wrong type, a
 // value out of range, an unknown renderer) is skipped and the rest load (a note). An effects
@@ -21,8 +23,8 @@ import '../domain/look_values.dart';
 /// The envelope's format name.
 const lookFormat = 'kritzel-theater.looks';
 
-/// The version this reader understands and the bundled files declare.
-const lookVersion = 1;
+/// The version this reader understands and the bundled files declare (2 since plan light-rig).
+const lookVersion = 2;
 
 /// The bundled files, one per axis (`assets/theater/looks/`).
 const lookFileNames = [
@@ -63,7 +65,7 @@ LookFile? decodeLookFile(String name, String text, {List<String>? notes}) {
   final ids = <(DefinitionAxis, String)>{};
   final raw = decoded['definitions'];
   for (final (i, entry) in (raw is List ? raw : const []).indexed) {
-    final d = _definition(entry);
+    final d = _definition(entry, version);
     if (d == null) {
       fileNotes.add('$name: definition $i is broken, skipped');
       continue;
@@ -77,6 +79,11 @@ LookFile? decodeLookFile(String name, String text, {List<String>? notes}) {
     if (!ids.add((d.axis, d.id))) {
       fileNotes.add('$name: ${d.id} defined twice, the first one kept');
       continue;
+    }
+    if (version < 2 &&
+        (d.axis == DefinitionAxis.time || d.axis == DefinitionAxis.weather)) {
+      fileNotes.add(
+          '$name: ${d.id} is looks version $version, read through the version 1 mapping');
     }
     if (d.unknownKeys.isNotEmpty) {
       fileNotes.add('$name: ${d.id} keeps unknown keys ${d.unknownKeys}');
@@ -115,7 +122,7 @@ String encodeLookFile(List<LookDefinition> definitions) =>
 
 final _idPattern = RegExp(r'^[a-z][A-Za-z0-9]*(\.[a-z][A-Za-z0-9]*)?$');
 
-LookDefinition? _definition(Object? raw) {
+LookDefinition? _definition(Object? raw, int version) {
   if (raw is! Map<String, Object?>) return null;
   final id = raw['id'], axisName = raw['axis'], labels = raw['labels'];
   final hint = raw['writerHint'];
@@ -147,5 +154,6 @@ LookDefinition? _definition(Object? raw) {
       for (final k in raw.keys)
         if (!known.contains(k)) k
     ],
+    version: version,
   );
 }

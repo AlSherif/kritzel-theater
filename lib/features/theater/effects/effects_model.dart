@@ -26,6 +26,23 @@ export 'domain/cast_shadow.dart'
         loomingOf,
         mildSunOf;
 export 'domain/effect_look.dart' show EffectMood, EffectStyle;
+export 'domain/kelvin.dart' show kelvinColour;
+export 'domain/light_rig.dart'
+    show
+        KeyLight,
+        LightRig,
+        NightStrength,
+        Practical,
+        RigShadows,
+        TimeLook,
+        WeatherLook,
+        glowFrom,
+        lumaOf,
+        minAmbientLuminance,
+        mixLinear,
+        mixRigs,
+        rigOf,
+        sideFalloff;
 export 'domain/effect_variants.dart'
     show
         BoltShape,
@@ -37,18 +54,8 @@ export 'domain/effect_variants.dart'
         SkyBodiesLook,
         StreamLook;
 export 'domain/light_rules.dart' show ShadeCue, TransitionPace;
-export 'domain/look_grade.dart' show GlowScale, LookGrade, SkyGrade;
+export 'domain/look_grade.dart' show GlowScale, LookGrade, lerpArgb;
 export 'domain/look_style.dart' show LookStyle, variantFor;
-export 'domain/scene_time.dart'
-    show
-        NightStrength,
-        SceneTime,
-        TimeLight,
-        TimeLightSide,
-        TimeLook,
-        lowSunAt,
-        maxNightDarkness,
-        sceneDarkness;
 export 'domain/sprite_geometry.dart' show SpriteBox, SpriteView;
 export 'domain/stage_look.dart' show StageLook;
 export 'domain/toolkit.dart'

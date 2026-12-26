@@ -105,3 +105,15 @@ accepted decision: how the theater keeps its definitions.
   `times.json` no longer carries them), and the sky bodies' corner-only values (`starCount`, `starSize`, `twinkle`,
   `moonScale`, `moonFull`) stay in the data, unused where a drawn moon doesn't read them. The time's light is a grade
   pool on the scene's `lightOn` role, no beam.
+- **Amendment "the rig" (2026-12-26, plan [light-rig](../../plans/m5-lights-stage-2-light-rig.md),
+  [ADR-0036](0036-the-stages-light-is-one-rig.md))**: the looks files go to **version 2**
+  (`lib/features/theater/looks/data/schema/looks.v2.schema.json`). A time of day is a light-rig definition (`ambient` sky and
+  ground, `key` with `kelvin` or `colour`, `strength` and `arc`, `glow`, `night`, `sky`, `order`, `moon`, `offered`,
+  `aliasOf` with its own `key` over the other time's); a weather carries the rig's multipliers (`ambientMul`,
+  `groundMul`, `keyMul`, `saturation`, `contrast`, `shadows`, `fog`, `skyBand`, its edge glow). The closed `SceneTime`
+  goes; `isNight` and `hasSky` are data. A version 1 time or weather is read through a mapping (`rigFromVersion1`,
+  `weatherFromVersion1`: the night colour and grade give the ambient pair, `light.side` and `height` the arc) and the
+  catalog notes that it was. The axis' neutral time is `noon`; `day` is its alias and `sunrise` dawn's. Seven new
+  times (`dawn`, `morning`, `noon`, `afternoon`, `goldenHour`, `blueHour`, `dusk`) are defined; a definition with
+  `offered: false` resolves by id but is left out of the writer's and the editor's vocabulary. The story format is
+  unchanged: times stay open look ids.
