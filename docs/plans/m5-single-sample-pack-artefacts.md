@@ -1,16 +1,17 @@
 ---
 type: Plan
 title: "M5 · Single plan · Sample pack artefacts"
-description: "Sample pack 2 ships every artefact that a real scan and the one-tap flow leave behind for a picture, so a sample picture has the same structure as a scanned one and the first start installs the pack in seconds. The changes: the automatic plate of every drawing (builder only; this removes the 6–19 s exemplar fill per drawing at first start), the measured looks of the drawings, cut-outs and plates (sample drawing format 2), the parts and mouths of the actors (one paid parts run on the made-up drawings, up to 0.05 USD, recorded and kept), the stage sets' flat images painted right after the install as a real save paints them, and the mark of the way that made each sample story. Only the made-up drawings are used."
+description: "Sample pack 2 ships every artefact that a real scan and the one-tap flow leave behind for a picture, so a sample picture has the same structure as a scanned one and the first start installs the pack in seconds. The changes: the automatic plate of every drawing (builder only; this removes the 6–19 s exemplar fill per drawing at first start), the measured looks of the drawings, cut-outs and plates (sample drawing format 2), the parts and mouths of the actors (one paid parts run on the made-up drawings, up to 0.05 USD, recorded and kept), the stage sets' flat images painted right after the install as a real save paints them, the mark of the way that made each sample story, and English names for the sample figures. Only the made-up drawings are used. Approved by the owner 2026-12-26; the automatic plates (T1) already shipped with PR #210."
 tags: [plan, samples, drawings, stories, first-start, m5]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-25T12:00:00Z }
 contract_version: 3
 plan_id: sample-pack-artefacts
 milestone: M5
 batch: "Single plan"
-revision: 1
+revision: 2
 mode: detailed
 baseline: f395c9c6
+approved: "owner, 2026-12-26 ('7. till 8. as recommended'): Q1 yes with a budget of 0.05 USD, Q2 flats painted on the device, Q4 English names for the sample figures; T1 done in PR #210"
 ---
 # M5 · Single plan · Sample pack artefacts
 
@@ -20,12 +21,19 @@ the 8 drawings ship no plate with every cut-out removed …". The owner widened 
 **The owner, 2026-12-25 (binding):** "The made up stories should be using the same structures as real stories and
 require all the artefacts etc. so you have to copy everything that is needed."
 
+**Approval:** approved by the owner 2026-12-26. The orchestrating session asked: "The sample pack plan (PR #209): (a) a
+paid run of about 0.05 USD for figure parts and mouths; (b) paint the flat images on the device; (c) English names for
+the sample figures. Recommended: yes to all three". The owner answered "7. till 8. as recommended". So: Q1 yes, up to
+**0.05 USD** (T3 runs); Q2 the flats are painted on the device right after the install (T4); Q4 the sample figures get
+English names (new Decision 8, T5b). Q3 (T1 first, on its own) was settled before the approval: T1 shipped as PR #210
+(`fix/sample-pack-plates`, merged 2026-12-25). Budget of this plan: **0.05 USD** on the eval key.
+
 Mode **detailed**. Closing the gaps changes the sample drawing JSON (format 1 → 2), the installers in `drawings` and
 `stories`, and the app's sample install in `lib/app`. It also needs one paid AI run. So it is not a builder-only fix.
 
 **When and where:** in a worktree of its own, branch `feat/sample-pack-artefacts` from `origin/main`, and not alongside
 another PR that touches `assets/samples/` or `TASKS.md`. Baseline `f395c9c6`. If `main` has moved, adapt the paths and
-record each adjustment in the execution notes.
+record each adjustment in the execution notes. T1 is done (PR #210, merged into `main` at `5d567db4`): start at T2.
 
 ## Outcome and scope
 **After this plan:**
@@ -42,7 +50,8 @@ record each adjustment in the execution notes.
 
 **Non-goals:** the stories' texts, the stage set recipes and the ids stay as they are. No new pack version (Decision 4).
 The test pack (`tool/test_pack/`) and the local demo pack are not touched. The final sample check before the beta stays
-open. The sample figures' AI texts stay in German, as recorded (a separate question; see "Not a gap").
+open. The sample figures get English names (Decision 8, owner 2026-12-26); their other AI texts (descriptions, the
+drawing's summary) stay in German, as recorded.
 
 ### Inventory (2026-12-25, against `f395c9c6`)
 What a real scan, followed by the one-tap flow, stores for one picture (`FindFiguresChain`, `StageSetFromPictures.save`,
@@ -55,7 +64,7 @@ and what its installers create (`PackSampleDrawings` → `DriftDrawingLibrary.in
 | Straightened crop `drawings/<id>.jpg`, thumbnail, row `drawings` (origin scanned) | yes. The photo is discarded and the paper corners are not stored | crop shipped, thumbnail made at install | none |
 | Scan record `drawing_analyses`, drawing description (`drawing_metadata.description_json`) | yes | shipped, applied through the scan's own `apply` | none |
 | Cut-outs: rows `figures`, sprite PNG, mask PNG, box, role, view, family names, `found_by_ai`, AI names and descriptions (`applyTo`), AI tags in the description | yes | shipped | none |
-| **Automatic plate** (`plate = all`) | painted at every save | shipped only for `sample-dog`. The other 7 are painted at install (`BackgroundPlates.refresh`, 6–19 s each), and the stage sets and stories wait for them | **G1** |
+| **Automatic plate** (`plate = all`) | painted at every save | shipped only for `sample-dog`. The other 7 are painted at install (`BackgroundPlates.refresh`, 6–19 s each), and the stage sets and stories wait for them | **G1** (closed by T1, PR #210) |
 | Plates made on request (`plate = chosen`) for the stage sets | yes | shipped | none |
 | **Measured look of the drawing** (`drawing_metadata.measured_json`) | measured in `addDrawing` | not shipped. `MetadataBackfill` measures it later | **G2** |
 | **Measured looks of the cut-outs** (`figure_metadata.measured_json`) | measured with the cut (`draftOf` → `FigureDraft.measured`) | the builder has the values, but the sample codec drops them. `MetadataBackfill` measures them later | **G2** |
@@ -75,8 +84,8 @@ and what its installers create (`PackSampleDrawings` → `DriftDrawingLibrary.in
 - The light findings of pack 2's scan records are present: the kitchen's lamp, window, moon and candle carry their
   light words. The `TASKS.md` follow-up of effects-round-2 about the pack's lights dates from pack 1.
 - Language: the recorded scan answers are German, as if a German family had scanned the pictures. So the English sample
-  stories show German figure names in the library. This is a product question for the final sample check, not a
-  structural gap.
+  stories show German figure names in the library. Not a structural gap, but the owner decided on 2026-12-26 that the
+  sample figures get English names (Decision 8, T5b).
 
 ## Repository and architecture
 - **Builder** (developer tool, `flutter test`, never shipped): `tool/sample_stories/sample_build.dart`,
@@ -132,14 +141,15 @@ sequenceDiagram
 | --- | --- | --- | --- | --- |
 | 1 | Automatic plates (G1) | The builder adds one plate per drawing with every cut-out removed, id `<drawing>-plate`, painted with `removeActorsSync`, the function behind `OpenCvActorRemover`. The installer already maps it to `AllCutOutsRemoved`. | Byte-for-byte what the device would paint, without the device's time. The alternative "install stories before painting" keeps the structural gap. | repo, PR #195 |
 | 2 | Measured looks (G2) | Ship them in the sample drawing JSON (format 2): `measured` per cut-out (from `FigureDraft.measured`), per plate and for the drawing (from the app's measurers in the builder), each with its `measuredVersion`. `installSample` writes them in its transaction. A value of another `measuredVersion` is left for `MetadataBackfill`, as for any stored drawing. | No measuring at install keeps the first start fast. Measuring at install is the alternative: no format change, but several decodes per drawing on a slow tablet. | repo |
-| 3 | Parts and mouths (G3) | **Pending Q1.** Recommended: one paid run of `FindParts.forActors` (per drawing, the app's default `vision` model, `data_collection: deny`) on the 8 made-up drawings' actors in the builder, up to **0.05 USD** on the eval key (about 15 actors, 8 requests). Each parsed answer is recorded in `test/fixtures/drawings/photos/parts-answers/<photo>.json` (made-up pictures only), and the raw responses in `../kritzel-theater-evaldata/samples-2/parts-raw/`. Later rebuilds read the recorded answers (0 USD). The pack carries each figure's parts record (`parts_record_codec`), and `installSample` stores it as `applyParts` would, in its transaction. | A scanned actor has parts and a mouth, so the samples should too. Without them the samples show the wobble instead of a talking mouth. | owner's rule, repo |
+| 3 | Parts and mouths (G3) | **Q1 answered yes (owner, 2026-12-26).** One paid run of `FindParts.forActors` (per drawing, the app's default `vision` model, `data_collection: deny`) on the 8 made-up drawings' actors in the builder, up to **0.05 USD** on the eval key (about 15 actors, 8 requests). Each parsed answer is recorded in `test/fixtures/drawings/photos/parts-answers/<photo>.json` (made-up pictures only), and the raw responses in `../kritzel-theater-evaldata/samples-2/parts-raw/`. Later rebuilds read the recorded answers (0 USD). The pack carries each figure's parts record (`parts_record_codec`), and `installSample` stores it as `applyParts` would, in its transaction. | A scanned actor has parts and a mouth, so the samples should too. Without them the samples show the wobble instead of a talking mouth. | owner's rule, repo |
 | 4 | Pack version and ids | `samplePackVersion` stays 2, and every id stays. A device that already installed pack 2 keeps what it has: installs never overwrite, and its backfills have finished it. | A new pack with new ids would duplicate every sample. Only beta and developer devices have pack 2 so far. | repo |
-| 5 | Flat images (G4) | **Pending Q2.** Recommended: no flats in the pack. A new `SampleStories.paintFlats(Iterable<String> stageSets)` calls `StageSetFlats.flatOf` and `tileFlatOf` for every screen of the newly installed sample stage sets, as `StageSetFromPictures.save` does. `installSamples` calls it after `memory.remember`, without awaiting it from the start, and swallows failures. | Same rows and files as a real save at 0 MB. Shipping 10 flats plus 1 tile at 2048 × 1152 would add about 3–5 MB and break the 3 MB limit. | repo |
+| 5 | Flat images (G4) | **Q2 answered: paint on the device (owner, 2026-12-26).** No flats in the pack. A new `SampleStories.paintFlats(Iterable<String> stageSets)` calls `StageSetFlats.flatOf` and `tileFlatOf` for every screen of the newly installed sample stage sets, as `StageSetFromPictures.save` does. `installSamples` calls it after `memory.remember`, without awaiting it from the start, and swallows failures. | Same rows and files as a real save at 0 MB. Shipping 10 flats plus 1 tile at 2048 × 1152 would add about 3–5 MB and break the 3 MB limit. | repo |
 | 6 | Making mark (G5) | Each sample story gets `StoryMaking.picks.mark` (`made-from-picks`) besides `sample`. The recipes are the maker's picks: chosen stage sets and a brief. | Real stories carry the mark of their way, and the library reads it (`StoryMaking.of`). | repo |
-| 7 | T1 first, on its own | T1 (G1, builder only) is delivered first in its own PR, which may merge before Q1 is answered. The remaining tasks follow in a second PR. | It removes the long first start right away (about 8 min on a low-end tablet in debug), and the paid run does not hold it up. | Q3 |
+| 7 | T1 first, on its own | T1 (G1, builder only) is delivered first in its own PR, which may merge before Q1 is answered. The remaining tasks follow in a second PR. **Done: PR #210, merged 2026-12-25.** | It removes the long first start right away (about 8 min on a low-end tablet in debug), and the paid run does not hold it up. | Q3 |
+| 8 | English names (owner, 2026-12-26) | The sample figures carry English names: the builder replaces each cut-out's recorded German name with its English name from a committed map in `tool/sample_stories/` (one entry per sample figure id, made-up drawings only), in the figure rows (the AI name that `applyTo` writes) and in the stage sets' screens. The recorded scan answers stay as recorded; no paid run. The stories' texts stay (the English stories already name the figures in English; the German stories keep their own words). Whether the stage sets' titles and settings follow is the executing session's call, recorded in the execution notes. | The English stories then show the same names in the library as on stage. Re-recording the scan in English would change the boxes and every cut-out. | owner (Q4) |
 
 ## Tasks
-### T1: automatic plates in the pack (G1, builder only; its own PR)
+### T1: automatic plates in the pack (G1, builder only; its own PR) — done, PR #210 (2026-12-25)
 - Behavior: `buildSampleDrawings` adds, for every drawing with cut-outs, the plate `plateId(recipe.id, cutFindings, cutFindings)`
   with every cut-out removed, unless a screen already made it. Rebuild the pack offline (command above). Only the 7 new
   plate JPEGs and the manifest change; every other file keeps its SHA-256 (check with `git diff --stat assets/samples`).
@@ -164,7 +174,7 @@ sequenceDiagram
   `pendingMeasuring()` is empty right after the install.
 - Depends on: T1.
 
-### T3: parts and mouths (G3; only after Q1 is answered yes)
+### T3: parts and mouths (G3; Q1 answered yes on 2026-12-26, up to 0.05 USD)
 - Behavior: a builder step `findSampleParts`. With `KRITZEL_EVAL_OPENROUTER_KEY` set and no recorded answer, it runs
   `FindParts.forActors` on the build library's actors (`actorsOf`), within `KRITZEL_SAMPLES_PARTS_BUDGET_USD`
   (default 0.05). It writes the parsed answers to `test/fixtures/drawings/photos/parts-answers/<photo>.json` and the raw
@@ -180,7 +190,7 @@ sequenceDiagram
 - Stop if: the estimate passes 0.05 USD, or an answer is refused by the language check (record it, never drop it, ask).
 - Depends on: T2.
 
-### T4: flats right after the install (G4, per Q2)
+### T4: flats right after the install (G4; Q2 answered: paint on the device)
 - Behavior: `SampleStories.paintFlats(Iterable<String> stageSets)` (port in `library/domain/sample_stories.dart`) is
   implemented in `PackSampleStories` through the `stage_sets` part (`SampleStageSets.paintFlats`, which calls
   `StageSetFlats.flatOf` and `tileFlatOf` per screen). `installSamples` calls it for the stage sets installed by this run,
@@ -198,6 +208,18 @@ sequenceDiagram
   the pack offline.
 - Paths: `tool/sample_stories/sample_build.dart`, `assets/samples/stories/**`, `test/features/stories/library/sample_stories_test.dart`.
 - Check: the sample stories test reads `made-from-picks` on every sample story.
+
+### T5b: English names for the sample figures (Decision 8)
+- Behavior: a committed map `tool/sample_stories/sample_names_en.dart` (or `.json`) gives every sample cut-out id its
+  English name (for example `der Delfin` → `the dolphin`). The builder applies it to the figure rows' names and to the
+  names on the stage sets' screens before it writes the pack; a sample figure without an entry fails the build. Rebuild
+  the pack offline. Only the names and the manifest's hashes of the changed JSON files change; the sprites, masks and
+  plates keep their SHA-256.
+- Paths: `tool/sample_stories/{sample_build.dart,sample_names_en.*}`, `assets/samples/**` (JSON only),
+  `test/tool/sample_pack_build_test.dart`.
+- Check: a build test that every sample figure in the pack carries its English name. `git diff --stat assets/samples`
+  shows no image changes.
+- Depends on: T2 (one rebuild for both).
 
 ### T6: rebuild, documentation and delivery
 - Rebuild the whole pack offline (plus the paid parts step once, if Q1 says yes). Run the privacy check: read the
@@ -224,22 +246,28 @@ sequenceDiagram
 - Repository edits to the paths in the tasks, local builds and tests, own simulators and emulators.
 - Branch, commits, pushes and the two PRs (Conventional Commits; no `Co-Authored-By`, no `Claude-Session`, no
   "Generated with" line; head-commit links in the PR body). Merge only as the batch pipeline of `CLAUDE.md` allows.
-- **Extension (only with Q1 = yes):** OpenRouter parts requests on the eval key for the made-up drawings, up to
+- **Extension (Q1 = yes, approved 2026-12-26):** OpenRouter parts requests on the eval key for the made-up drawings, up to
   **0.05 USD**, raw responses outside the repository.
 - No new dependencies, no repository settings, no physical devices, no real drawings.
-- Blocking questions: none for T1, T2, T5. T3 waits for Q1; T4 follows Q2's default.
+- Blocking questions: none. Q1–Q4 are answered (owner, 2026-12-26); T1 is done.
 
-## Open questions for the owner (defaults apply unless answered)
+## Open questions for the owner (answered 2026-12-26: "7. till 8. as recommended")
 1. **Parts and mouths for the sample actors (costs money).** About 15 actors in 8 drawings, one request per drawing,
    up to 0.05 USD on the eval key, recorded once and kept. The alternative is no parts: the sample actors wobble when
    they speak and differ from scanned ones. **Recommended: yes, 0.05 USD.** Without an answer, T3 is left out and
-   recorded in `TASKS.md`.
+   recorded in `TASKS.md`. **Answer: yes, up to 0.05 USD.**
 2. **Flat images.** Recommended: paint them on the device right after the install (0 MB; the same files as a real
    save, ready before the first play). Alternative: ship them (about +3–5 MB, past the 3 MB limit). **Default: paint
-   after install.**
+   after install.** **Answer: paint on the device.**
 3. **T1 ahead of the rest.** Ship the automatic plates alone first as a small PR, which removes the long first start
-   now, and the rest after approval of Q1. **Default: yes.**
+   now, and the rest after approval of Q1. **Default: yes.** **Settled: T1 shipped as PR #210 (2026-12-25).**
+4. **English names for the sample figures** (asked with the approval on 2026-12-26). **Answer: yes** (Decision 8, T5b).
 
 ## Review
 Revision 1. Self-reviewed (stranger test): the inventory was checked against the code at `f395c9c6`, every path exists
 or is marked new, and the diagram matches T1–T5. Submitted for the owner's approval.
+
+Revision 2 (2026-12-26): approved by the owner ("7. till 8. as recommended" to the orchestrating session's question
+"(a) a paid run of about 0.05 USD for figure parts and mouths; (b) paint the flat images on the device; (c) English names
+for the sample figures. Recommended: yes to all three"). Q1 yes (budget 0.05 USD), Q2 paint on the device, Q3 settled by
+PR #210 (T1 done), Q4 English names (Decision 8, T5b new). Rebased onto `main` at `1e7a2e2a`.
