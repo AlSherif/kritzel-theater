@@ -433,3 +433,15 @@ where"). Nothing else changes.
 - Pushed `feat/light-rig` and opened PR #230 (https://github.com/AlSherif/kritzel-theater/pull/230); main had moved
   again (PR #229), merged in (`docs/log.md` conflict, both lines kept), pushed: head c1f311bf. CI 51922618190,
   Platform 51922618116 (running at hand-back).
+- Platform 51922618116 failed on Android phone and tablet in `lights_stage_test` (10 arcs, "it travelled" wanted
+  more), `speaker_cues_test` (the narrator's line never held 20 frames) and `effects_round_2_test` ("sunset" never
+  seen). Cause: since a scene without a look is a clear day at noon, every stage is graded through the full-stage
+  shader, which CI's swiftshader emulators draw at about 3 frames a second (app_time_stats 200–350 ms, against
+  about 25 ms for the ungraded sample show on `main`); on such frames the travel passes several times at once and a
+  20-frame hold takes seconds. Not a hang: the change of time ends at the night. Fix in the tests (not the stage):
+  the day-to-night change takes 8 s with at least 5 arcs seen and the night compared with the night scene's rig;
+  the sunset check accepts the times on the sunset's half of the way; the cue hold is 20 frames or 0.6 s over three;
+  a unit test plays a change of time in 0.9 s frames. On a local Pixel 7 emulator (swiftshader, cold boot,
+  animations off) the three files pass; the local emulator draws at about 27 ms, so CI's slowness is only covered
+  by the unit test and the looser holds. On GPUs the graded stage costs about 1 ms (the iPad simulator); slow
+  devices get plan 3's detail levels.
