@@ -27,20 +27,28 @@ import '../../stage/stage.dart';
 /// preview's), else a stored stage set screen image's ([StageSetCatalog.flatLights]: its plate
 /// lights and light layers), else the light sources the AI scan found on a whole drawing's plate
 /// ([FigureCatalog.lights]).
+///
+/// Where the picture lies in a drawing (plan lighting-part, P3: the stage opening): as given in
+/// [pictures] (an in-memory preview's), else a stored stage set flat image's plate
+/// ([StageSetCatalog.flatPicture]); null for another preview, a paper screen and a whole
+/// drawing (the whole image), and for a box that isn't usable.
 final class StageTheaterImages implements TheaterImages {
   const StageTheaterImages(this._library, this._stageSets,
       {Map<String, Uint8List> previews = const {},
       Map<DrawingRef, List<int>> palettes = const {},
-      Map<DrawingRef, List<ScreenLight>> lights = const {}})
+      Map<DrawingRef, List<ScreenLight>> lights = const {},
+      Map<DrawingRef, PictureArea> pictures = const {}})
       : _previews = previews,
         _palettes = palettes,
-        _lights = lights;
+        _lights = lights,
+        _pictures = pictures;
 
   final FigureCatalog _library;
   final StageSetCatalog _stageSets;
   final Map<String, Uint8List> _previews;
   final Map<DrawingRef, List<int>> _palettes;
   final Map<DrawingRef, List<ScreenLight>> _lights;
+  final Map<DrawingRef, PictureArea> _pictures;
 
   @override
   Future<FigureImage?> figure(FigureRef figure) async {
@@ -86,6 +94,17 @@ final class StageTheaterImages implements TheaterImages {
             SpriteBox(light.box.x0, light.box.y0, light.box.x1, light.box.y1),
             light.light),
     ];
+  }
+
+  @override
+  Future<SpriteBox?> picture(DrawingRef drawing) async {
+    final area = _pictures[drawing] ??
+        (_previews.containsKey(drawing.id)
+            ? null
+            : await _stageSets.flatPicture(drawing));
+    if (area == null) return null;
+    final box = SpriteBox(area.left, area.top, area.right, area.bottom);
+    return box.usable ? box : null;
   }
 }
 

@@ -467,3 +467,5 @@ approval of its decisions.
   are forwarding views (`_ModelCatalogView`, `_ConsentCheckView`), with a test; noted on the module page.
 - Push intent: `git push -u origin feat/review-fixes-easy-ai-access`, then a PR to `main` (no merge in this session).
 - Pushed `feat/review-fixes-easy-ai-access` at 5ea03c10; PR #223 (https://github.com/AlSherif/kritzel-theater/pull/223); CI runs: CI 51889825779, Platform 51889825787, CLA 51889825780 (completed). Not merged (the coordinator watches CI and merges). This note is committed locally only, so the push doesn't restart the platform run.
+- Coordinator: PR #223 conflicted in `docs/log.md` after #221 and #222 merged; merged `origin/main` into the branch (both log entries kept), pushed 5bf8bde1, CI green.
+- Done: merged as PR #223 (b03f45c2) on 2026-12-26; the owner's device check (a `child` story with a storm in the editor's scene view on a phone and a tablet: gentle lightning and clouds) is open in `TASKS.md`. Not to be resumed.

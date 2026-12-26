@@ -77,6 +77,9 @@ class DemoImages implements TheaterImages {
             ]
           : const [];
 
+  @override
+  Future<SpriteBox?> picture(DrawingRef drawing) async => null;
+
   static Future<Uint8List> _cached(
       String key, Future<Uint8List> Function() render) async {
     final cached = _cache[key];

@@ -7,9 +7,9 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/effects/effects.dart'
     show EffectMood, EffectStyle, ParticleBudget, StageGrade, StageLook;
 import 'package:kritzel_theater/features/theater/stage/domain/theater_images.dart';
-import 'package:kritzel_theater/features/theater/stage/presentation/stage_lighting.dart';
+import 'package:kritzel_theater/features/theater/lighting/presentation/stage_lighting.dart';
 
-import 'scene_looks_test.dart' show catalog;
+import '../stage/scene_looks_test.dart' show catalog;
 
 /// The stage's lighting wiring (review "Lighting & looks", F6): what `StageLighting` reads
 /// before the show and what it passes on to the drawn lights and the lighting steps.
@@ -39,6 +39,9 @@ class _Images implements TheaterImages {
     if (drawing == broken) throw StateError('unreadable');
     return sources[drawing] ?? const [];
   }
+
+  @override
+  Future<SpriteBox?> picture(DrawingRef drawing) async => null;
 }
 
 StageLighting _lighting({Map<RoleId, FigureRef> roles = const {}}) =>

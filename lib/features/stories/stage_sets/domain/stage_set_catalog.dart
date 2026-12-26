@@ -13,13 +13,15 @@ import 'stage_set_show.dart';
 /// The images a play-through of a stage set stands on: [flats] by screen id, the ways'
 /// [tiles] by the id of the screen they lead into, the in-memory [previews] among them, the
 /// light sources of each flat image ([lights], by its `DrawingRef`; plan lights-and-toolkit:
-/// the light figures play as layers), and whether painting one [failed] (it plays on paper
-/// then).
+/// the light figures play as layers), where the picture lies in each flat image with a plate
+/// ([pictures], by its `DrawingRef`; plan lighting-part, P2: the stage opening), and whether
+/// painting one [failed] (it plays on paper then).
 typedef StageSetShowImages = ({
   Map<ScreenId, DrawingRef> flats,
   Map<ScreenId, DrawingRef> tiles,
   Map<String, Uint8List> previews,
   Map<DrawingRef, List<ScreenLight>> lights,
+  Map<DrawingRef, PictureArea> pictures,
   bool failed,
 });
 
@@ -44,6 +46,11 @@ abstract interface class StageSetCatalog {
   /// Decision 2): its screen's plate lights and light layers as the screen is now; none when it
   /// names no stored screen image.
   Future<List<ScreenLight>> flatLights(DrawingRef drawing);
+
+  /// Where the picture lies in the stored flat image [drawing] names (plan lighting-part, P2):
+  /// its screen's plate, or its way's tile plate, as the screen is now; null when it names no
+  /// stored flat image or the base is paper.
+  Future<PictureArea?> flatPicture(DrawingRef drawing);
 }
 
 /// [StageSetCatalog] on the stage set store and its flat images.
@@ -76,6 +83,19 @@ final class LibraryStageSetCatalog implements StageSetCatalog {
     final screen = set?.screens.where((s) => s.id == owner.screen).firstOrNull;
     return screen == null ? const [] : _flats.lightsOf(screen);
   }
+
+  @override
+  Future<PictureArea?> flatPicture(DrawingRef drawing) async {
+    final owner = await _library.flatOwner(FlatId(drawing.id));
+    if (owner == null) return null;
+    final set = await _library.stageSet(owner.set);
+    final screen = set?.screens.where((s) => s.id == owner.screen).firstOrNull;
+    if (screen == null) return null;
+    if (owner.slot == FlatSlot.screen) return _flats.pictureOf(screen);
+    // A way's tile: only the first loop tile has a flat image (`tileRecipe`).
+    if (owner.slot == FlatSlot.tile(0)) return _flats.tilePictureOf(screen);
+    return null;
+  }
 }
 
 /// Paints or looks up the images of a play-through of [set] with [casting]. A [stored] stage
@@ -89,6 +109,7 @@ Future<StageSetShowImages> stageSetShowImages(
   final tiles = <ScreenId, DrawingRef>{};
   final previews = <String, Uint8List>{};
   final lights = <DrawingRef, List<ScreenLight>>{};
+  final pictures = <DrawingRef, PictureArea>{};
   var failed = false;
   DrawingRef preview(Uint8List bytes) {
     final key = 'preview-${newStageSetId()}';
@@ -110,6 +131,9 @@ Future<StageSetShowImages> stageSetShowImages(
       if (screenFlats[screen.id] case final flat?) {
         final shown = await flats.lightsOf(screen);
         if (shown.isNotEmpty) lights[flat] = shown;
+        if (await flats.pictureOf(screen) case final picture?) {
+          pictures[flat] = picture;
+        }
       }
     } catch (_) {
       // An unreadable file: this screen plays on paper.
@@ -124,6 +148,11 @@ Future<StageSetShowImages> stageSetShowImages(
       } else if (await flats.previewTile(screen) case final bytes?) {
         tiles[screen.id] = preview(bytes);
       }
+      if (tiles[screen.id] case final tile?) {
+        if (await flats.tilePictureOf(screen) case final picture?) {
+          pictures[tile] = picture;
+        }
+      }
     } catch (_) {
       failed = true;
     }
@@ -133,6 +162,7 @@ Future<StageSetShowImages> stageSetShowImages(
     tiles: tiles,
     previews: previews,
     lights: lights,
+    pictures: pictures,
     failed: failed,
   );
 }

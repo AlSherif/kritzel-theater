@@ -17,9 +17,28 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'scene_looks_test.dart' show catalog;
-import 'stage_lights_test.dart' show LightImages, screen, screenLights;
+import '../lighting/stage_lights_test.dart'
+    show LightImages, screen, screenLights;
 import 'theater_game_test.dart' show pngBytes;
 import 'theater_screen_test.dart' show NoImages;
+
+/// A stage set screen's 16:9 flat image whose plate lies from x 0.36 to 0.64 (plan
+/// lighting-part).
+const _flat = DrawingRef('flat');
+
+class _FlatImages extends NoImages {
+  const _FlatImages(this.bytes);
+
+  final Uint8List bytes;
+
+  @override
+  Future<Uint8List?> drawing(DrawingRef drawing) async =>
+      drawing == _flat ? bytes : null;
+
+  @override
+  Future<SpriteBox?> picture(DrawingRef drawing) async =>
+      drawing == _flat ? const SpriteBox(0.36, 0, 0.64, 1) : null;
+}
 
 const fox = RoleId('fox');
 const owl = RoleId('owl');
@@ -433,6 +452,48 @@ void main() {
     await tester.pumpAndSettle();
     expect(game(tester).figures[fox]!.position.x,
         closeTo(0.1 * StageGeometry.width, 1e-6));
+  });
+
+  group('a stage set screen\'s plate (plan lighting-part)', () {
+    late Uint8List flatPng;
+    setUpAll(() async => flatPng = await pngBytes(1600, 900));
+
+    /// [script]'s scene on the flat image: the owl at x 0.8 stands beside the plate.
+    StoryScript plateScript() {
+      final scene = script().scenes.single;
+      return StoryScript(cast: script().cast, scenes: [
+        Scene(
+            id: 's',
+            backdrop: const ImageBackdrop(_flat),
+            onStage: scene.onStage,
+            timeline: scene.timeline),
+      ]);
+    }
+
+    for (final (size, label) in sizes) {
+      testWidgets(
+          'on a $label the opening is the plate; a role beside it and one '
+          'dragged beside it rest inside it with their whole width',
+          (tester) async {
+        await pump(tester, size,
+            initial: plateScript(), images: _FlatImages(flatPng));
+        final g = game(tester);
+        expect(
+            g.openingMask.openings, const [Rect.fromLTRB(576, 0, 1024, 900)]);
+        final standing = g.figures[owl]!;
+        expect(standing.stageBounds.right, lessThanOrEqualTo(1024 + 1e-6));
+        // Drag the owl far to the left, beside the plate: it rests inside its left edge.
+        final rect = view(tester);
+        await tester.dragFrom(
+            roleCenter(tester, owl), Offset(-rect.width * 0.6, 0));
+        await tester.pumpAndSettle();
+        expect(log.last, startsWith('move owl'), reason: '$log');
+        final dragged = g.figures[owl]!;
+        expect(dragged.stageBounds.left, greaterThanOrEqualTo(576 - 1e-6));
+        expect(placed(owl).at.x * StageGeometry.width,
+            closeTo(dragged.position.x, 2));
+      });
+    }
   });
 
   group('the scene\'s look (plan editor-scene-looks)', () {

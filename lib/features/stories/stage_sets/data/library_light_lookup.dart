@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'dart:math' as math;
-
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/script/script.dart';
@@ -12,15 +10,12 @@ import '../domain/screen_lights.dart';
 /// glow words come from its description's tags (plan glow-tags; the family's words as they
 /// stand), a plate's light sources from its drawing's plate lights ([FigureCatalog.lights]),
 /// mapped from the drawing into a screen the way the flat image lays the plate: its box contained
-/// and centred in the 16:9 screen. A `FigureRef` names the drawings `FigureId` with the same
-/// string.
+/// and centred in the 16:9 screen by `drawings`' one layout rule ([containedInFlat]; plan
+/// lighting-part, P1). A `FigureRef` names the drawings `FigureId` with the same string.
 final class LibraryLightLookup implements LightLookup {
   const LibraryLightLookup(this._library);
 
   final FigureCatalog _library;
-
-  /// The screen's aspect (the flat image's 2048 × 1152).
-  static const double screenAspect = 16 / 9;
 
   @override
   Future<LightTags?> figureLight(FigureRef figure) async => LightTags.of(
@@ -38,10 +33,9 @@ final class LibraryLightLookup implements LightLookup {
     if (lights.isEmpty) return const [];
     final box = figure.box;
     // The plate's box in the screen (0..1): contained and centred.
-    final aspect = box.width / box.height;
-    final w = math.min(1.0, aspect / screenAspect);
-    final h = math.min(1.0, screenAspect / aspect);
-    final left = (1 - w) / 2, top = (1 - h) / 2;
+    final area = containedInFlat(box.width, box.height);
+    final left = area.left, top = area.top;
+    final w = area.right - area.left, h = area.bottom - area.top;
     double sx(double nx) =>
         left + (nx * drawing.widthPx - box.x) / box.width * w;
     double sy(double ny) =>

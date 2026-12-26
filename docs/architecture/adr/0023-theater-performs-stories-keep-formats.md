@@ -1,7 +1,7 @@
 ---
 type: Decision
 title: "ADR-0023: Module structure: the theater performs, stories keep the formats, an editor composes"
-description: Accepted - seven top-level modules; story_script becomes the part stories/script; the theater has the parts stage, effects and performance, depends on stories, drawings and audio and owns the Play, Try on stage and Play through screens, which stories reaches through the StoryStage port wired in lib/app; stories exposes a narrow StageSetCatalog and the playable story; a new editor module (created by plan record-in-place) composes one story editor and owns no stories; interfaces stay with their owners; domain purity is checked over the import closure.
+description: Accepted - seven top-level modules; story_script becomes the part stories/script; the theater has the parts stage, effects and performance, depends on stories, drawings and audio and owns the Play, Try on stage and Play through screens, which stories reaches through the StoryStage port wired in lib/app; stories exposes a narrow StageSetCatalog and the playable story; a new editor module (created by plan record-in-place) composes one story editor and owns no stories; interfaces stay with their owners; domain purity is checked over the import closure. Amended 2026-12-26 with a part lighting between looks and stage, behind the ports LitSprite and LitBackdrop.
 tags: [adr, structure, modules, theater, stories, editor, boundaries, accepted]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T23:30:00Z }
 ---
@@ -130,3 +130,20 @@ a writer, a review that plays a draft, and a story editor that edits lines and r
   included), so the rule "is this a change?" lives with the contract, not in an editor (review D5). The editor applies
   results only: no undo step and nothing unsaved on `Unchanged`.
 - `withTexts` (the translation's way back into a script) follows the same rule.
+
+## Amendment: the part `lighting` (2026-12-26, plan [lighting-part](../../plans/m5-lights-stage-1-lighting-part.md))
+- **Why:** the stage passed its revisit mark (9,634 lines; review "Easy AI access & content safety" G2). The owner
+  chose a part for the lights (2026-12-26, "alright as recommended") over a part for the stage's screens or a new mark.
+- **The part:** `theater` has five enforced parts: `effects`; `looks → effects`; `lighting → effects, looks`;
+  `stage → lighting, effects, looks`; `performance → stage, lighting, effects, looks` (`parts.theater`). `lighting`
+  holds `StageLighting`, `StageLights`, `LightingSteps` (with the lighting enums' twins), `StageShadows`,
+  `SceneLookLayer` and `FigureLightGlow` in `presentation/`, and the light source values (`StageLightSource`,
+  `PlateLight`, `LayerLight`, `LightWords`) in `domain/` with the model entry `lighting_model.dart`.
+- **Ports, not components:** the part never imports `stage`. It reads a figure through `LitSprite` and the picture
+  through `LitBackdrop` (`presentation/`, they name Flame types), which `FigureComponent` and `BackdropComponent`
+  implement with the members they already had (one adapter getter, `view`); it reads a drawing's light sources
+  through `StageLightReader`, which `TheaterImages` implements; the speaker's light takes the lights' `ShadeCue`, the
+  game mapping its `SpeakerCueStyle` (`SpeakerCueStyle.shadeCue`).
+- **Unchanged outside:** `theater.dart`, `stage.dart` and `TheaterImages` export the same names (`theater_images.dart`
+  re-exports the light source values and `effects`' `SpriteBox` and `SpriteView`, which moved to
+  `effects/domain/sprite_geometry.dart`; `StageTween` moved to `effects/presentation/`). No behaviour changed.

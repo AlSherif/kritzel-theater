@@ -85,6 +85,9 @@ class _LitDemoImages implements TheaterImages {
         LayerLight(const FigureRef('demo-oak'), LightWords('moon'),
             x: 0.2, y: 0.32, scale: 0.4),
       ];
+
+  @override
+  Future<SpriteBox?> picture(DrawingRef drawing) async => null;
 }
 
 /// The cases: a name and the scene's look and steps (at most six scenes and two toolkit uses a

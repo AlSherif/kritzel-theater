@@ -8,6 +8,7 @@ import 'package:flutter/painting.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 
 import '../../effects/effects.dart';
+import '../../lighting/lighting.dart' show LayerLight, LitBackdrop;
 import '../domain/sprite_turn.dart';
 import '../domain/theater_images.dart';
 import 'placeholder_sprite.dart';
@@ -27,13 +28,19 @@ import 'placeholder_sprite.dart';
 /// drawing as canvas items stand, placed in the drawing's rectangle; one whose sprite is missing
 /// is left out, as the flat image would leave it. The stage's light layer hides and shows them
 /// ([lightItems]) by the time of day.
-class BackdropComponent extends PositionComponent {
+///
+/// The picture (plan lighting-part, P3): a stage set screen's flat image shows its plate at
+/// [picture] (fractions of the image), on paper; [pictureRect] is that part of [drawingRect],
+/// the stage opening. [drawingRect] stays where the whole image is drawn: plate lights' boxes and
+/// light layers' places are fractions of it.
+class BackdropComponent extends PositionComponent implements LitBackdrop {
   BackdropComponent({
     required this.backdrop,
     required Sprite? Function(FigureRef figure) figureSprite,
     SpriteOrientation Function(FigureRef figure)? figureOrientation,
     required Sprite? Function(DrawingRef drawing) drawingSprite,
     List<LayerLight> layers = const [],
+    this.picture,
     super.position,
   })  : topColor = _fillColors(backdrop).$1,
         bottomColor = _fillColors(backdrop).$2,
@@ -88,6 +95,7 @@ class BackdropComponent extends PositionComponent {
           ));
   }
 
+  @override
   final Backdrop backdrop;
 
   /// Fill color at the top and at the bottom edge (equal for a solid fill and for paper).
@@ -95,12 +103,25 @@ class BackdropComponent extends PositionComponent {
   final Color bottomColor;
 
   /// Where the drawing of an [ImageBackdrop] is drawn (stage units); null = plain paper.
+  @override
   Rect? drawingRect;
 
+  /// Where the picture lies in the drawing (fractions of it); null: the whole drawing.
+  final SpriteBox? picture;
+
+  /// The stage opening of this view (stage units): [drawingRect] narrowed to [picture], equal to
+  /// it without one; null without a drawing.
+  Rect? get pictureRect => switch (drawingRect) {
+        final rect? => narrowed(rect, picture),
+        null => null,
+      };
+
   /// The items of a [CanvasBackdrop], in list order (back to front).
+  @override
   final List<PositionComponent> items = [];
 
   /// The light layers drawn over an [ImageBackdrop], back to front, with what they show.
+  @override
   final List<({LayerLight light, SpriteComponent item})> lightItems = [];
 
   late final Paint _fill;
@@ -132,6 +153,16 @@ class BackdropComponent extends PositionComponent {
     return Rect.fromLTWH((StageGeometry.width - width) / 2,
         (StageGeometry.height - height) / 2, width, height);
   }
+
+  /// The part [picture] (fractions; null: all, or one that isn't usable) of [rect].
+  static Rect narrowed(Rect rect, SpriteBox? picture) =>
+      picture == null || !picture.usable
+          ? rect
+          : Rect.fromLTRB(
+              rect.left + picture.left * rect.width,
+              rect.top + picture.top * rect.height,
+              rect.left + picture.right * rect.width,
+              rect.top + picture.bottom * rect.height);
 
   /// A light layer standing in [area] (the drawing's rectangle): its centre at x, its feet at y
   /// of the drawing, its height × the drawing's share of the stage height.

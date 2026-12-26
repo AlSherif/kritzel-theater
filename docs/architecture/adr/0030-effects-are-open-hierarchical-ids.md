@@ -106,7 +106,7 @@ amendment, not a new ADR.
 - **Off stage by category.** `StageEffectStep.mayTargetOffStage` (`stories/script`): an effect of the category
   `shadow` may name a cast role that is not on stage (the monster's shadow before the monster); unknown roles stay an
   error. Validation and the theater's player ask the same predicate; no definition flag can drift from it.
-- **Where it lives.** `StageShadows` (`theater/stage/presentation/stage_shadows.dart`) gathers the casters and lights
+- **Where it lives.** `StageShadows` (`theater/lighting/presentation/stage_shadows.dart` since plan lighting-part) gathers the casters and lights
   (`StageLighting.castLights()`: `StageLights` and `LightingSteps` through read-only getters) and draws; held by
   `StageLighting` and mounted in the grade under the figures. Shadows read lights; lights never read shadows. Each
   silhouette is baked once (at most 256 px, blurred, black) and drawn per frame with one matrix and an alpha; it is

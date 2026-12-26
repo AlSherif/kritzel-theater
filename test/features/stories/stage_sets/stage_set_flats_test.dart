@@ -49,6 +49,12 @@ class FakePainter implements FlatPainter {
   Future<String> stamp(FlatRecipe recipe) async => library;
 
   @override
+  Future<PictureArea?> pictureArea(FlatRecipe recipe) async =>
+      recipe.base is PlateScreenBase
+          ? (left: 0.25, top: 0.0, right: 0.75, bottom: 1.0)
+          : null;
+
+  @override
   Future<Uint8List> paint(FlatRecipe recipe) async {
     recipes.add(recipe);
     await Future<void>.delayed(const Duration(milliseconds: 5));

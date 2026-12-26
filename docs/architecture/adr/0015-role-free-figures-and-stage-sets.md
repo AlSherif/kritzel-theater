@@ -113,6 +113,17 @@ its flat images (`save`). `makeStageSetFromImages`, the from-image screen and th
 keep the per-picture chooser, the editor, the plate tidying and the notes. The pure query "which stage sets show this
 picture" is `stageSetsShowing` (`domain/picture_stage_sets.dart`). The decisions above are unchanged.
 
+## Amendment: a flat image's picture (plan lighting-part, 2026-12-26)
+A plate screen's flat image is 16:9 (2048 × 1152) with the plate contained and centred on paper, so the theater
+needs to know where the plate lies to make it the stage opening (the owner's option (a) of 2026-12-26). That
+rectangle is **computed, never stored**: `drawings` owns the flat images' one layout rule (`containedInFlat`, with
+the renderer's pixel rounding) and gives a plate's rectangle from its figure's `box`, the size of its sprite
+(`FlatImages.plateArea`); `stories/stage_sets` maps a flat image to its screen or way tile (`flatOwner`) and serves
+it (`FlatPainter.pictureArea`, `StageSetFlats.pictureOf` and `tilePictureOf`, `StageSetCatalog.flatPicture`, and
+`StageSetShowImages.pictures` for unstored previews); the theater asks its own port (`TheaterImages.picture`) as it
+does for light sources. No stage set, story or scan format changes; a re-cut or refreshed plate gives a new rectangle
+at the next show, as it paints a new flat image. `LibraryLightLookup`'s own copy of the contain rule went.
+
 ## Consequences
 - `stories` grows: stage sets next to stories. §11 of the architecture document names the seam: a `stage_sets` module
   if it outgrows `stories`.

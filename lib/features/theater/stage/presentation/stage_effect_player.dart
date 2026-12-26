@@ -23,13 +23,10 @@ import 'package:kritzel_theater/features/stories/stories.dart'
         TimelineStep;
 
 import '../../effects/effects.dart';
+import '../../lighting/lighting.dart';
 import '../../looks/looks.dart' show LookCatalog;
-import '../domain/theater_images.dart' show LightWords;
 import 'effect_plays.dart';
 import 'figure_component.dart';
-import 'scene_look_layer.dart';
-import 'stage_lighting.dart';
-import 'stage_shadows.dart';
 
 /// One lasting part playing: the effect that started it (as resolved and as written) and how
 /// it stops.

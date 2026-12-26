@@ -12,6 +12,11 @@ import 'stage_set_library.dart';
 /// What a flat image shows: a [base] and the [figures] painted on it, back to front.
 typedef FlatRecipe = ({ScreenBase base, List<PlacedFigure> figures});
 
+/// Where the picture lies in a flat image, as fractions of its width and height (0..1, from
+/// the top-left corner): a plate screen's plate, contained and centred on paper (plan
+/// lighting-part, P2). The theater makes it the stage opening.
+typedef PictureArea = ({double left, double top, double right, double bottom});
+
 /// Paints a flat image (2048 × 1152 JPEG) from a recipe; implemented in `data/` with the
 /// drawings module's flat images (ADR-0015). Figures whose library figure or sprite is gone are
 /// skipped; a missing plate paints as paper.
@@ -22,6 +27,11 @@ abstract interface class FlatPainter {
   /// plate exist, their orientation, a hash of their images): part of a stored flat image's
   /// key, so a deleted or re-cut figure or a refreshed plate paints a new one.
   Future<String> stamp(FlatRecipe recipe);
+
+  /// Where the picture lies in the flat image painted from [recipe]: its plate's rectangle
+  /// (computed from the plate's size, nothing decoded); null for a paper base or a gone plate
+  /// (the image is filled to its edges).
+  Future<PictureArea?> pictureArea(FlatRecipe recipe);
 }
 
 /// The flat recipe of [screen]: its base and its fixed silent figures in list order (the live
@@ -135,6 +145,18 @@ final class StageSetFlats {
     final recipe = tileRecipe(screen);
     if (recipe == null) return null;
     return _flat(set, screen.id, FlatSlot.tile(0), recipe);
+  }
+
+  /// Where the picture lies in [screen]'s flat image (its plate's rectangle); null for a paper
+  /// screen or a gone plate. Figures don't move it, so it holds for a preview too.
+  Future<PictureArea?> pictureOf(StageScreen screen) =>
+      _painter.pictureArea((base: screen.base, figures: const []));
+
+  /// Where the picture lies in the flat image of the repeating tile of the way into [screen];
+  /// null without a plate tile or for a gone plate.
+  Future<PictureArea?> tilePictureOf(StageScreen screen) async {
+    final recipe = tileRecipe(screen);
+    return recipe == null ? null : _painter.pictureArea(recipe);
   }
 
   Future<FlatId?> _flat(

@@ -22,8 +22,8 @@ import '../../effects/effects.dart'
         StageLook,
         lightKindOf;
 import '../../looks/looks.dart' show LookCatalog;
-import '../domain/theater_images.dart';
-import 'figure_component.dart';
+import '../domain/stage_light_source.dart';
+import 'lit_sprite.dart';
 import 'lighting_steps.dart';
 import 'stage_lights.dart';
 import 'stage_shadows.dart';
@@ -43,7 +43,7 @@ final class StageLighting {
     required ui.Image? Function(FigureRef figure) sprite,
     required List<int> Function() palette,
     required EffectMood mood,
-    required Map<RoleId, FigureComponent> Function() figures,
+    required Map<RoleId, LitSprite> Function() figures,
     required FigureRef Function(RoleId role) figureOf,
     required ({StageLook look, SceneLook scene}) Function() lookOf,
   }) {
@@ -126,7 +126,7 @@ final class StageLighting {
   /// from [images], each once; a failing read gives none. Returns the figures their light
   /// layers show, whose sprites the stage loads.
   Future<Set<FigureRef>> load(
-      Iterable<Scene> scenes, TheaterImages images) async {
+      Iterable<Scene> scenes, StageLightReader images) async {
     final drawings = {
       for (final scene in scenes)
         for (final backdrop in [

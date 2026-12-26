@@ -2,6 +2,8 @@
 
 import 'package:kritzel_theater/features/stories/stories.dart' show StoryStyle;
 
+import '../../effects/effects_model.dart' show ShadeCue;
+
 /// How the stage shows who is speaking while a line plays (an app setting, "Theater settings").
 enum SpeakerCueStyle {
   /// No cue.
@@ -32,6 +34,17 @@ enum SpeakerCueStyle {
   /// Whether the narrator gets the stage vignette with this style (glow and spotlight); the moving
   /// styles and [none] show nothing for the narrator (a moving backdrop looks wrong).
   bool get narratorVignette => this == glow || this == spotlight;
+
+  /// How the line's cue darkens the stage (the lights' `ShadeCue`; plan lighting-part: the
+  /// part `lighting` doesn't know the stage's cue styles): a role's spotlight or glow, any other
+  /// role's cue as motion, the narrator's only with its vignette (null: no darkening).
+  ShadeCue? shadeCue({required bool narrator}) => narrator
+      ? (narratorVignette ? ShadeCue.narrator : null)
+      : switch (this) {
+          spotlight => ShadeCue.spotlight,
+          glow => ShadeCue.glow,
+          _ => ShadeCue.motion,
+        };
 }
 
 /// Where the caption of a line is shown.
