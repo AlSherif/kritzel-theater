@@ -100,8 +100,8 @@ or a per-install Kritzel AI key.
   writer-lights (with the batch close-out); plans 4 and 8 at revision 3 (pitch black as a darker dark room), plans 2,
   5 and 6 at revision 2, plans 1, 3 and 7 at revision 1; ADR-0036 "The stage's light is one rig" and ADR-0037 "The
   stage adapts its detail to the measured device speed" accepted; no story, stage set or scan format change, looks
-  definitions version 2; two defaults with the owner's question open: the rainbow by itself after rain, `neutral`
-  kept for stories from a family's own lines), which is **next** after those two single plans; then the batch
+  definitions version 2; the owner's answers on the mock-up of 2026-12-26 recorded: the rainbow also by itself after
+  rain, fainter; `neutral` kept for stories from a family's own lines, no migration), which is **next** after those two single plans; then the batch
   "Themes & design" (revision 2 awaiting the owner, PR #200), then the extensibility spike; the offline batch, `.story` export and import, the M5
   audio spike and the basic figure animation, then the beta preparation (owner, 2026-12-21: beta in Germany; target
   countries the UK, Germany, Austria, Switzerland and Ireland). The image check spike
