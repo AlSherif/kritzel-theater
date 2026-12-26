@@ -72,9 +72,13 @@ combinations at 28–40 ms raster p90 ([effects](../../evaluations/effects.md#a-
   nothing; the test probe counts the sun bodies shown and a test walks the sample and test packs.
 - **The default is a clear day at noon** (owner, 2026-12-26). A scene that names no time and no weather is lit by
   `noon` × `clear`: `day` and an unknown time id play `noon`, a scene built without a look is `clear`. A stored
-  `neutral` weather keeps meaning "as drawn" (no rig).
+  `neutral` weather keeps meaning "as drawn" (no rig); old stories are not migrated (owner, 2026-12-26: "Dont bother
+  for old stories.").
 - **A rainbow is light** (owner, 2026-12-26): a colour ramp drawn along an arc opposite the key that tints the light
-  on the picture and glows on a dark one; no sprite. A rainbow the family drew is used in its place and glows.
+  on the picture and glows on a dark one; no sprite. It is a soft shimmer without bands or edges (the softness is
+  baked into the ramp, never a blur per frame), with a brief bloom and a few glints from the weather atlas while it
+  appears; the bow that comes by itself after rain plays at 0.6 of a requested one's strength. A rainbow the family
+  drew is used in its place and glows.
 - **Nothing is added to the picture.** No sun, moon, stars or clouds of the stage's own. Stars a story asks for are
   point lights in the picture's sky. Bad weather darkens the top of the sky (`skyBand`) and lets rain or snow fall.
 - **Floors.** The ambient's luminance stays at or above 0.20 (0.25 for a night, 0.20 for a strong one), except the
@@ -82,7 +86,8 @@ combinations at 28–40 ms raster p90 ([effects](../../evaluations/effects.md#a-
 - **Darkness keeps its lights** (owner, 2026-12-26: "light should still work … it will just struggle vs the missing
   ambient light and maybe not reach as far. this should be similar to dark room"). The two dark times, `darkRoom`
   and `pitchBlack`, share one mechanism: a `dark` block on the time's definition with the practicals' `reach` and
-  `falloff` and the figures' `contourGlow` (the dark room: 1, 0 and none; pitch black: 0.7, 4 and 0.25). In pitch
+  `falloff` and the figures' `contourGlow` (the dark room: 1, 0 and none; pitch black: 0.7, 4 and 0.2, lowered from
+  0.25 after the owner's look at the mock-up). Drawn lamps are lit in both (owner, 2026-12-26: "yes"). In pitch
   black a point practical fades by `(1 − s²)² ÷ (1 + falloff × s²)` over its shortened radius, a bright core with a
   fast fade that is 0 at the radius; spots keep their size; what stands inside a light's reach is lit by the pass
   like the rest of the picture. Every figure keeps a faint soft glow along its contour: its mask blurred once and

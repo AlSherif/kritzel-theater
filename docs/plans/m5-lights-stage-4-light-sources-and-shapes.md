@@ -3,12 +3,12 @@ type: Plan
 title: "M5 · Lights & stage · 4/8 · Light sources by colour temperature, spot, side and patch, stars and pitch black"
 description: "Fourth plan of the batch: every light source has a colour temperature (candle, fire, lamp, cool lamp, torch, moon, lightning, magic) and becomes a practical light of the rig with a radius and an edge; the light effects gain the settings kelvin, from, radius and beam and the shapes side (a second key) and patch (a window's light on the floor); scene.lightOn is a spot without a beam; a drawn sun or moon decides the key's side and travels in a change of time; drawn lights keep their brightness in the dark; stars are used when drawn and are tiny point lights when a story asks; the time pitchBlack is a darker relative of the dark room: almost no ambient light, a faint soft glow along every figure's contour, and lights that still light their surroundings with a shorter reach and a faster fade (revision 3); rooms get no sun. No story format change."
 tags: [plan, theater, lighting, looks, effects, lights, stars, darkness, writer, m5]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-26T12:00:00Z }
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-26T18:00:00Z }
 contract_version: 3
 plan_id: light-sources-and-shapes
 milestone: M5
 batch: "Lights & stage"
-revision: 3
+revision: 4
 approval: "approved by the owner 2026-12-26 with the batch ('alright as recommended')"
 mode: detailed
 baseline: 3c1156a5
@@ -37,6 +37,9 @@ Ticket: none. `TASKS.md`, M5, batch "Lights & stage", line 4. Inputs:
   it will still light the area, it will just struggle vs the missing ambient light and maybe not reach as far. this
   should be similar to dark room." (revision 3: "Darkness with a source" below, Decisions 12 to 14, T4; the research
   with its sources: [weather-renderers](../evaluations/weather-renderers.md), "Pitch black");
+- the owner on the mock-up's pitch black, 2026-12-26 (FIRST_DRAFT.md, "Lights & stage: the owner's answers on the
+  mock-up (2026-12-26)"): drawn lamps that are lit in pitch black: "yes"; the look: "looks okay the figures are maybe
+  glowing a tiny bit too much, thats ok for now." (revision 4: Decision 13 decided; the contour glow 0.2 and 0.32);
 - [ADR-0036](../architecture/adr/0036-the-stages-light-is-one-rig.md),
   [ADR-0030](../architecture/adr/0030-effects-are-open-hierarchical-ids.md) (ids, settings, tints).
 
@@ -46,7 +49,9 @@ children.
 **Approval:** approved by the owner 2026-12-26 with the batch "Lights & stage" ("alright as recommended"), in the
 message that also asked for pitch black's new look; revision 3 builds that look. Decided with it: a drawn sun that is
 a figure travels with the time of day (Decision 7: yes), and "torch" means `light:torch` with plan 8's rule
-(Decision 2).
+(Decision 2). Decided by the owner on the mock-up, 2026-12-26 (revision 4): a drawn lamp is lit in pitch black
+(Decision 13: "yes"), and the look is accepted with the glow a touch lower ("looks okay the figures are maybe
+glowing a tiny bit too much, thats ok for now").
 
 **When and where:** after plan 3 is merged; worktree `../kritzel-theater-next`, branch
 `feat/light-sources-and-shapes` from `origin/main`.
@@ -180,7 +185,7 @@ when it composes the rig:
 | the time's `ambient` | the light that is left | `#2A2733` and `#34303C` (plan 2) | `#06070B` and `#0A0B11`: luminance about 0.03, a fifth of the dark room's, cool |
 | `dark.reach` | multiplies the radius of every point practical (a glow, a pool, a patch) | 1.0 | 0.7 |
 | `dark.falloff` | how fast a point practical fades (below) | 0: the rig's edge as it is | 4 |
-| `dark.contourGlow` | the most a figure's contour glow adds | 0: none | 0.25; 0.4 for the figure that speaks |
+| `dark.contourGlow` | the most a figure's contour glow adds | 0: none | 0.2; 0.32 for the figure that speaks (revision 4; before 0.25 and 0.4) |
 | `dark.glowColour` | its colour | | `#AFC0E6`, a silvery blue |
 | `dark.glowWidth` | the blur's sigma as a share of the stage height | | 0.012: the glow is visible about 0.03 of the stage height around the contour (about 9 and 22 pixels on the low-end tablet) |
 
@@ -189,6 +194,14 @@ when it composes the rig:
 "utter darkness", "blackout"; "stockfinster", "zappenduster", "pechschwarz", "völlige dunkelheit". `darkRoom` keeps
 "pitch dark" and "stockdunkel" (a dark room is the common meaning; plan 8's live check may move them). The dark
 room's look does not change: its `dark` block holds the neutral values.
+
+**The glow's strength (revision 4).** The owner on the mock-up: "looks okay the figures are maybe glowing a tiny bit
+too much, thats ok for now." The numbers stand except the glow: 0.25 becomes 0.2 and the speaker's 0.4 becomes 0.32,
+a fifth less for both, so the speaker keeps the same lead over the others (1.6 times). It is a small step on
+purpose: the owner called the look okay, and a faint glow is all that separates a figure from the dark. Both values
+are `dark.contourGlow` and `dark.speakerGlow` in `times.json`, read at start, so they can be tuned without a code
+change, and the owner judges them on the tablet in the device check (the mock-up runs in a browser on a bright
+screen; a tablet in a dim room shows a glow stronger).
 
 - **Lights still work, and struggle.** `LightRig` gains `practicalFalloff` (0 by default; `mixRigs` interpolates it,
   so a change into pitch black tightens the lights over its seconds) and the grade one uniform, `uDark`. A point
@@ -224,8 +237,8 @@ room's look does not change: its `dark` block holds the neutral values.
   summed level at the middle of the figure's box plus a flash's level (`effects/domain/contour_glow_rule.dart`, pure;
   at most six practicals per figure and frame, in Dart). A figure lit by the lamp has no ghostly halo; a figure half
   in the light keeps a little of it.
-- **Who speaks.** The speaker's shade can't show in the dark, so the speaking figure's glow rises to 0.4 (through
-  the speaker cue that exists; the other cue styles play as they do at night).
+- **Who speaks.** The speaker's shade can't show in the dark, so the speaking figure's glow rises to 0.32
+  (`dark.speakerGlow`; through the speaker cue that exists; the other cue styles play as they do at night).
 - **Cost.** Pitch black draws less than a moonlit night: no key, so no cast shadows and no light-map draws; one small
   image draw per figure and one division more per practical in the pass. All three detail levels draw the glow (it
   is cheaper than the lit edge it stands in for). Without shader filters (`StageGrade`'s fallback) the practicals
@@ -266,8 +279,8 @@ flowchart LR
 | 10. One sun (revision 2) | `light:sun` and `light:moon` are the key, never a second body; the larger of two drawn suns decides the arc | The owner saw two suns; plan 2 tests the rule and this plan is where the light effects change | owner 2026-12-26 |
 | 11. A drawn rainbow (revision 2) | An emissive glow, not a practical; reported for plan 5 | It gives no light to the ground; the owner: "it is used and emanates" | owner 2026-12-26 |
 | 12. Pitch black's look (revision 3) | Near-zero cool ambient and a soft glow along each figure's contour, a baked blur of the figure's mask; no outline | The owner: "The outlines for pitch black dont look good … a light faint glow or emanation around the contours". Film and theatre separate a figure from a dark background with a back light on its edge and never go fully black; the eye sees dim light as blue-grey. Rejected: the stroked outline of revisions 1 and 2; a signed distance field per figure (a second bake format for the same picture as a blur); a blur per frame (a layer per figure, the cost the tablet shows) | owner 2026-12-26; research |
-| 13. Lights in pitch black (revision 3) | They work as in the dark room, with 0.7 of the reach and a steeper fade (falloff 4) through one `dark` block both times share; spots keep their size; drawn lights are lit | The owner: "light should still work … it will just struggle vs the missing ambient light and maybe not reach as far. this should be similar to dark room". A real lamp's light falls with the square of the distance; a bright scene hides that, a dark one shows it. Rejected: revision 2's rule that drawn lights are off until a step lights them (a lamp in the picture would be dark for no reason the family can see). **Default, owner question open (not blocking):** say so if a drawn lamp should stay dark in pitch black until the story lights it | owner 2026-12-26; research |
-| 14. The glow where light falls (revision 3) | It fades out from a light level of 0.4 on; the speaker's glow is stronger | A lit figure with a halo looks like a ghost; in the dark the speaker's shade can't show who speaks | this plan |
+| 13. Lights in pitch black (revision 3) | They work as in the dark room, with 0.7 of the reach and a steeper fade (falloff 4) through one `dark` block both times share; spots keep their size; drawn lights are lit | The owner: "light should still work … it will just struggle vs the missing ambient light and maybe not reach as far. this should be similar to dark room". A real lamp's light falls with the square of the distance; a bright scene hides that, a dark one shows it. Rejected: revision 2's rule that drawn lights are off until a step lights them (a lamp in the picture would be dark for no reason the family can see). **Decided by the owner 2026-12-26 on the mock-up: "yes"**, a drawn lamp lights up by itself in pitch black | owner 2026-12-26; research |
+| 14. The glow where light falls (revision 3) | It fades out from a light level of 0.4 on; the speaker's glow is stronger (0.32 against 0.2, revision 4) | A lit figure with a halo looks like a ghost; in the dark the speaker's shade can't show who speaks | this plan |
 
 ## Tasks
 ### T1 — Sources, settings and tints as data
@@ -297,7 +310,8 @@ flowchart LR
 - Pitch black: `times.json` (`pitchBlack`, the `dark` block on it and on `darkRoom`), `looks.v2.schema.json` and
   `look_values.dart` (`TimeLook.dark`); `LightRig.practicalFalloff`, `darkFade` and `uDark` in the grade and its
   fallback; `reach` in the scene look layer; `contour_glow.dart` (the bake), `contour_glow_rule.dart`,
-  `contour_glows.dart` and `LitSprite.contourGlow`; the speaker's stronger glow; the audience limit;
+  `contour_glows.dart` and `LitSprite.contourGlow`; the glow's two strengths as definition values
+  (`dark.contourGlow` 0.2, `dark.speakerGlow` 0.32); the speaker's stronger glow; the audience limit;
   `TheaterProbe.contourGlows`.
 - Check: the unit and widget tests of Acceptance; `stage_preview_test` and `scene_start_view_test` (the editor shows
   `pitchBlack` with its glows and a lit lamp); `speaker_cue_test` (the speaker in pitch black).
@@ -316,16 +330,15 @@ flowchart LR
 ## Verification
 All gates of CLAUDE.md "Build & test"; `lights_stage_test`, `effects_round_2_test`, `sample_stories_test`,
 `stage_preview_test` on Android phone and tablet in CI. Deferred: the owner's look at the sources by night, the
-a lamp and a torch in pitch black (the contour glows, the lamp's short reach) and a travelling sun, on a phone
-and a tablet.
+a lamp and a torch in pitch black (the contour glows and whether they are still too strong at 0.2 and 0.32, on the
+tablet; the lamp's short reach) and a travelling sun, on a phone and a tablet.
 
 ## Authority
 Repository edits in `lib/features/theater/**`, `lib/app/demo/**`, `assets/theater/looks/**`, `tool/story_player/**`,
 `test/**`, `integration_test/**`, `docs/**`, `TASKS.md`. An additive method on `theater`'s `TheaterImages` port
 (implemented inside `theater/performance` and the demo; no other module changes) and an additive field on the
 `LitSprite` port of plan 1 (`contourGlow`). No story or scan format change, no dependency, no paid request. VCS
-writes as the batch pipeline describes. Blocking questions: none (Decisions 2 and 7 are decided; Decision 13's
-default runs unless the owner says otherwise).
+writes as the batch pipeline describes. Blocking questions: none (Decisions 2, 7 and 13 are decided).
 
 ## Review
 Revision 1: self-review and an `isaqb-software-architect` check in planning mode (2026-12-25; ADR-0036: sources are
@@ -341,3 +354,8 @@ soft contour glow baked from the figure's mask; pitch black shares the dark room
 (reach 0.7, falloff 4, near-zero ambient); drawn lights are lit; the glow fades where light falls and marks the
 speaker. One additive port field (`LitSprite.contourGlow`), one rig field and one uniform; no format change. Approved
 by the owner 2026-12-26 with the batch ("alright as recommended"); Decisions 2 and 7 decided with it.
+
+Revision 4 (2026-12-26, the owner's answers on the mock-up): Decision 13 is decided ("yes": a drawn lamp lights up
+by itself in pitch black); the look is accepted ("looks okay the figures are maybe glowing a tiny bit too much,
+thats ok for now"), with the contour glow lowered a fifth (0.25 to 0.2, the speaker's 0.4 to 0.32), both definition
+values in `times.json` and both in the owner's device check. The mock-up shows the new value. Nothing else changes.

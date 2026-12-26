@@ -1,9 +1,9 @@
 ---
 type: Evaluation
 title: "Weather without crayon: rain, snow, sparks, clouds, forked lightning and a rainbow of light"
-description: "Research for the batch 'Lights & stage' (2026-12-25, 0 USD): how rain, snow, sparks and lightning look in nature and how games and film draw them, what the stage takes from that, a renderer recipe per effect with its particle counts at three detail levels, and a live mock-up on a private artefact page. The owner asked for rendered, glittering rain and snow, sparks without crayon, no clouds unless drawn, and forked lightning for strong storms. Added 2026-12-26: a rainbow made of light (how real bows look, how games draw them, the stage's recipe), and pitch black (how film, theatre and games show darkness with readable figures; the contour glow and the lamp's short reach with their numbers)."
+description: "Research for the batch 'Lights & stage' (2026-12-25, 0 USD): how rain, snow, sparks and lightning look in nature and how games and film draw them, what the stage takes from that, a renderer recipe per effect with its particle counts at three detail levels, and a live mock-up on a private artefact page. The owner asked for rendered, glittering rain and snow, sparks without crayon, no clouds unless drawn, and forked lightning for strong storms. Added 2026-12-26: a rainbow made of light (how real bows look, how games draw them, the stage's recipe), and pitch black (how film, theatre and games show darkness with readable figures; the contour glow and the lamp's short reach with their numbers). Revised 2026-12-26 after the owner saw the mock-up: the rainbow as a soft shimmer with a bloom and glints when it appears (how soft real bows are, with sources), the bow by itself at 0.6, the contour glow at 0.2."
 tags: [evaluation, theater, effects, weather, rain, snow, sparks, lightning, rainbow, clouds, darkness, research, m5]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-26T12:00:00Z }
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-26T18:00:00Z }
 ---
 
 # Weather without crayon: rain, snow, sparks, clouds, forked lightning and a rainbow of light
@@ -16,14 +16,20 @@ or maybe we don't even need to show clouds if none were drawn"; "for super speci
 some forked lightning would be great". Added on 2026-12-26 after the owner's follow-up
 (FIRST_DRAFT.md, "Lights & stage: the owner's follow-up (2026-12-26)"): "if possible add a rainbow effect based on
 lighting, multicolored shimmering arcs like a real rainbow? no figures/sprites unless prop or figure by the families,
-in that case it is used and emanates": the section "The rainbow" below, its recipe row and its sources.
+in that case it is used and emanates": the section "The rainbow" below, its recipe row and its sources. Revised
+the same day after the owner saw the mock-up (FIRST_DRAFT.md, "Lights & stage: the owner's answers on the mock-up
+(2026-12-26)"): "Lines look almost like drawn. Should be more like a shimmer maybe eve with some sparkle or glow
+when appearing": "How soft a real bow is" and "The bow's look, revised" below.
 
 - **Mock-up** (private to the owner): https://claude.ai/artifact/Df8DQVZhY5hwB4D6WKuPdo. One stage with a made-up
   sample drawing (the sample pack's boats): the time slider moves the sun and the shadows; rain, downpour, snow and
   a thunderstorm; sparks on click; forked lightning; a drawn cloud that darkens and drifts; stars as point lights;
   pitch black; the three detail levels; since 2026-12-26 a rainbow (a button, and by itself when rain turns to clear
   in the morning or from the afternoon on) and the new pitch black ("Pitch black" with the lighthouse lamp lit: the
-  figures' soft contour glow and a lamp with a short reach; see "Pitch black" below). Its source is kept locally in `../kritzel-theater-work/lights-stage/page/`.
+  figures' soft contour glow and a lamp with a short reach; see "Pitch black" below); since the revision of
+  2026-12-26 the soft rainbow (switch "Rainbow" off and on to see it appear with its bloom and glints; the bow
+  that comes by itself is fainter) and the contour glow at 0.2. Its source is kept locally in
+  `../kritzel-theater-work/lights-stage/page/`.
 - **What it is not:** the app's pixels. The canvas shows the model, the motion and the look to aim for; the app's
   renderers are Flame components drawing sprites from an atlas.
 
@@ -85,15 +91,69 @@ and a second, weaker pass **glows** (screen) for dark pictures and the night.
 | From nature | On the stage |
 | --- | --- |
 | Opposite the sun | Opposite the key light: the bow's centre is mirrored from the key's side; a low key gives a high bow, a high key a low one |
-| 42°, about 2° wide | The main bow's radius is 0.56 of the picture's height; its width 10 % of the radius (twice nature's share, to read on a phone) |
-| Red outside, violet inside | The ramp's order; soft edges, no hard stripes |
-| A second bow at 51°, reversed, fainter | At 51 ÷ 42 = 1.21 times the radius, reversed, at about a third of the strength; on a fast device, and always in the variant "glowing" |
-| Alexander's band, the brighter inside | A blue grey at 0.09 between the bows (multiply); the glow pass lifts the inside a little |
-| Supernumerary fringes | Four pale fringes inside the violet edge, in "glowing" on a fast device |
-| Needs sun and rain, a sun under 42° | By itself only when rain ends into fair weather under a key lower than 42° (morning, afternoon, golden hour, sunset); never at noon. A story may ask for one at any time |
-| Comes and goes, uneven | Fades in over 1.5 s and out over 2.5 s; its brightness wanders along the arc (0.1 to 0.2 Hz) |
-| A moonbow is nearly white | Under a moon key the colours are mixed 0.6 toward white |
+| 42°, about 2° wide | The main bow's radius is 0.56 of the picture's height; its colours span 13 % of the radius and its soft skirts 19 % (nature: 5 %), to read on a phone |
+| Red outside, violet inside; no lines | The ramp's order; one continuous hue under a bell of alpha, no band and no edge (revised, below) |
+| A second bow at 51°, reversed, fainter, wider | At 51 ÷ 42 = 1.21 times the radius, reversed, at 0.4 of the main bow's strength and a third wider; on a fast device, and in the variant "glowing" also on the low-end tablet |
+| Alexander's band, the brighter inside | A blue grey at 0.05 between the bows; white rising to 0.04 inside the main bow; both on a fast device |
+| Supernumerary fringes | Left out since the revision: they were thin lines, and nature shows them only when the drops are alike |
+| Needs sun and rain, a sun under 42° | By itself only when rain ends into fair weather under a key lower than 42° (dawn, morning, afternoon, golden hour, sunset); never at noon; at 0.6 of the strength (the owner: "yes but maybe a bit fainter"). A story may ask for one at any time |
+| Comes and goes, uneven | Fades in over 1.8 s with a bloom and a few glints, out over 2.5 s; its brightness wanders along the arc and leans across it (0.07 to 0.23 Hz) |
+| A moonbow is nearly white | Under a moon key the colours are mixed 0.35 toward white (0.6 hid the fainter bow in the mock-up) |
 | | A rainbow the family drew is used in its place and glows (the scan's light word `rainbow` exists since plan glow-tags) |
+
+### How soft a real bow is (2026-12-26, after the owner's look at the mock-up)
+The owner: "can your inprove more? Lines look almost like drawn. Should be more like a shimmer maybe eve with some
+sparkle or glow when appearing. Idea: if we want two rainbows shown maybe the first looks like the second now, the
+scond becomes even more faint and diffuse." What photographs, observers and renderers say about that:
+- **No bands.** The spectrum is "a continuous range of wavelengths" with "a continuous range of corresponding
+  colours"; that people see about six bands is attributed to human colour vision, and "there is no property" of the
+  light that makes bands (Light Colour Vision, "Bands of colour").
+- **Blurred by the sun.** The sun is a disc of 0.5°, not a point, so the bow is a blurred version of a point
+  source's bow; 0.5° is not small against a bow 2° wide (Wikipedia, "Rainbow").
+- **Pastel from mixed drops.** Narrow bows with intense colours need large drops, "during very heavy showers";
+  smaller drops make "broader rainbows with less saturated colors", down to "nearly colorless" cloudbows and
+  fogbows; a sprinkler's bow went "from bright and saturated colours to pastel hues" (Atmospheric Optics, "Effect of
+  drop size on primary rainbow").
+- **Faint when the rain is thin.** "A thick 'screen' of raindrops will produce more vivid colours than a thin
+  curtain of fewer drops", and "it is unusual to distinguish all of the so-called 'colours of the rainbow'" (WMO
+  International Cloud Atlas, "Primary rainbow").
+- **Dim, and best against dark cloud.** Photographers' guides treat a bow as a dim subject that stands out against
+  the dark cloud behind it (Photography Life, "How to photograph a rainbow"). On a white sheet of paper there is no
+  dark cloud, which is one more reason the stage's bow is a tint.
+- **Uneven.** A bow is rarely complete or even; parts of the arc show and fade as the rain moves (NVIDIA's
+  "Rainbows and fogbows" notes it for games).
+- **In games.** Renderers that take the bow seriously look its colours up from a precomputed table, which is smooth
+  by construction (NVIDIA; Sadeghi and others), and Cinema 4D's sky recommends "unobtrusive, transparent rainbows".
+  Red Dead Redemption 2 shows a rainbow after rainfall (EarlyGame's list of its details). No source with numbers
+  for a game's bow (its opacity or width) was found in this search; the stage's numbers below are a design from the
+  sources above and the mock-up, not copied from a game.
+
+### The bow's look, revised (2026-12-26)
+Revision 2 drew a ramp with flat colours and edges 0.017 R wide at an alpha of 0.6 to 0.76: stripes. The revised
+bow is built so that softness costs nothing per frame (R is the radius of the main bow's old red edge, 0.56 of the
+picture's height):
+
+| | Number |
+| --- | --- |
+| The ramp | 256 × 2 texels over 0.60 to 1.42 R, premultiplied, blurred once when built (a Gaussian of 0.014 R, 4.4 texels) |
+| The main bow | one continuous hue, violet at 0.885 R to red at 1.015 R; alpha a cos² bell, peak 0.30 at 0.95 R, half-width 0.095 R (0 at 0.855 and 1.045 R). Revision 2's second bow had 0.2 to 0.3 |
+| The second bow | reversed, red at 1.20 R to violet at 1.35 R, mixed 0.25 toward white; peak 0.12 at 1.275 R, half-width 0.13 R |
+| Between and inside | the darker sky: `#46506E` at 0.05 around 1.095 R; the brighter inside: white rising to 0.04 at 0.88 R |
+| The mesh | four rings of vertices (0.60, 0.90, 1.00, 1.42 R) and 48 segments on a fast device; two rings and 24 or 16 segments below |
+| The strips | multiply (the tint); on a fast device a second with screen at 0.8 (the glow on dark parts of a picture) |
+| The shimmer along the arc | brightness 0.82 + 0.10 sin 2π(1.5 s − 0.10 t) + 0.06 sin 2π(2.5 s + 0.17 t) + 0.04 sin 2π(7 s − 0.23 t): 0.62 to 1, waves of 0.10, 0.17 and 0.23 Hz |
+| The shimmer across the arc | the rings at 0.90 and 1.00 R lean against each other by ± 12 % at 0.07 Hz |
+| Appearing | fade in 1.8 s; the strength swells to 1.5 times at 1.2 s and is back at 1 by 2.6 s |
+| The glints | 14, 8, 0 by detail level; born from 0.2 s to 1.8 s along the arc from the key's side; each 0.45 s long, 1.2 to 2.5 % of the stage height, in the bow's colour; multiply at 0.85 and, on a fast device, plus at 0.55; the last is gone after 2.25 s |
+| By itself after rain | 0.6 of the strength (a main bow of at most 0.18), the main bow only |
+| At night, under the moon | strength 1.5 under the night's light (a faint tint); mixed 0.35 toward `#EBF0FF` under a moon key |
+| Reduced motion | no shimmer, no swell, no glints: a plain fade |
+
+The mock-up was rendered headlessly for a morning, the appearing at four moments, the bow by itself, a night, a
+moonlit night and the lean level. What the renders showed: the bow reads as a pastel wash without a line in it; the
+second bow is only just there; glints of added light do not show on white paper, so they multiply, like the bow; a
+bow at night was invisible until its strength was raised to 1.5. All of it is a browser canvas: the app's numbers
+are checked by the plan's tests and by the owner on a phone and the tablet.
 
 **Flashing.** The stage keeps today's rule (`ThunderRules`: "no strobe: well under three flashes a second") and
 WCAG 2.3.1's threshold of three flashes in any one second: a bolt has at most three strokes, the later ones dimmer,
@@ -136,7 +196,7 @@ sources, 0 USD; the look is built by plan [light-sources-and-shapes](../plans/m5
 | From the references | On the stage | Number |
 | --- | --- | --- |
 | Never black; the leftover light is cool | the ambient pair of `pitchBlack` | `#06070B` (sky), `#0A0B11` (ground): luminance about 0.03, a fifth of the dark room's |
-| A rim light separates the figure from the dark | a soft glow along each figure's contour: its mask blurred and baked once, thinned inside the figure, drawn with a plus blend above the grade | colour `#AFC0E6`; 0.25 at the contour, 0.4 for the speaker; sigma 1.2 % of the stage height, visible about 3 % |
+| A rim light separates the figure from the dark | a soft glow along each figure's contour: its mask blurred and baked once, thinned inside the figure, drawn with a plus blend above the grade | colour `#AFC0E6`; 0.2 at the contour, 0.32 for the speaker (0.25 and 0.4 until the owner saw the mock-up: "maybe glowing a tiny bit too much"); sigma 1.2 % of the stage height, visible about 3 % |
 | Silhouettes read by their shape | the figure itself stays dark inside the glow | the glow inside the figure at a fifth |
 | Light has a source and falls off | point practicals keep working with a shorter reach and a steeper fade | reach × 0.7; (1 − s²)² ÷ (1 + 4 s²): 0.70 at a quarter of the reach, 0.28 at half, 0.06 at three quarters, 0 at the reach |
 | What is near the lamp is bright | a figure inside the reach is lit by the pass like the picture; its glow fades | the glow is gone from a light level of 0.4 on |
@@ -160,18 +220,20 @@ moment.
 | Sparkle | the glint; a point | plus | one | 70, 45, 25 per burst |
 | Lightning | no sprite: a path baked once per flash into two half-size images (channel, forks) | plus | above the grade | up to 6, 4, 2 forks; no glow blur at minimal |
 | Fog | three very large soft discs drifting over the rig's veil | screen | one | 3, 3, 0 |
-| Rainbow | no sprite: one colour ramp (256 × 2 pixels, built with the atlas) drawn along the arc as a triangle strip | multiply (tints the light); a second strip with screen at 0.4 (the glow) | behind the figures, inside the grade | no particles; 2, 1, 1 strips of 48, 24, 16 segments; the second bow and the dark band only at full (in "glowing" also at lean) |
+| Rainbow | no sprite for the bow: one soft colour ramp (256 × 2 pixels, blurred once, built with the atlas) drawn along the arc as a triangle mesh; while it appears, the atlas's glint and soft disc | multiply (tints the light); a second strip with screen at 0.8 (the glow); glints with multiply and, at full, plus | behind the figures, inside the grade | 2, 1, 1 strips of 48, 24, 16 segments; 14, 8, 0 glints during the first 2.3 s; the second bow and the darker sky between only at full (in "glowing" also at lean) |
 
 Every layer is one `drawRawAtlas` call (as `PaperParticles` does today), so rain costs three draw calls. Glints and
 splashes are off below `full` (ADR-0037). The rainbow costs one or two `drawVertices` calls with no blur, no layer
-and no shader of its own, and its ramp exists before the show, so its first use has nothing to build.
+and no shader of its own, plus one or two atlas draws of at most 20 glints during its first 2.3 s, and its ramp
+exists before the show, so its first use has nothing to build.
 
 ## Recommendation
 Build the recipes as plan weather-renderers describes, measure them on the low-end tablet at each detail level, and
 let the owner compare the app with the mock-up on a phone and a tablet. Decided by the owner on 2026-12-26: whether the
 remaining paper and crayon kinds (hearts, confetti, leaves, fireflies) keep their crayon variant is decided after
-that look. Still open as a default: the rainbow appears by itself after rain unless the owner wants it only when a
-story asks.
+that look. Decided by the owner on the mock-up the same day: the rainbow appears by itself after rain, "yes but
+maybe a bit fainter" (0.6); drawn lamps are lit in pitch black ("yes"); the pitch black look is "okay", its glow a
+touch lower (0.2). The new rainbow has not been seen by the owner yet.
 
 ## Sources
 - Natalya Tatarchuk, "Artist-directable real-time rain rendering in city environments", SIGGRAPH 2006:
@@ -202,6 +264,16 @@ story asks.
   https://physicstoday.aip.org/letters/somewhere-under-the-rainbow
 - Atmospheric Optics, supernumerary bows and drop sizes:
   https://www.atoptics.co.uk/blog/primary-secondary-rainbow-supernumeraries-opod/ and https://atoptics.co.uk/fz785.htm
+- Light Colour Vision, "Bands of colour" (a continuous spectrum; the bands come from colour vision):
+  https://lightcolourvision.org/rainbows/bands-of-colour
+- Atmospheric Optics, "Effect of drop size on primary rainbow" (large drops: narrow and intense; smaller drops:
+  broader and pastel; cloudbows): https://atoptics.co.uk/blog/effect-of-drop-size-on-primary-rainbow/
+- WMO International Cloud Atlas, "Primary rainbow" (a thin curtain of drops gives less vivid colours; all colours
+  are rarely told apart): https://cloudatlas.wmo.int/en/primary-rainbow.html
+- Photography Life, "How to photograph a rainbow" (a dim subject, best against dark cloud):
+  https://photographylife.com/how-to-photograph-a-rainbow
+- EarlyGame, "15 insane details in Red Dead Redemption 2" (a rainbow after rainfall):
+  https://earlygame.com/guides/gaming/15-insane-details-in-red-dead-redemption-2
 - NVIDIA, "Rainbows and fogbows: adding natural phenomena" (a lookup texture from a Lee diagram):
   https://developer.download.nvidia.com/SDK/9.5/Samples/DEMOS/Direct3D9/src/HLSL_RainbowFogbow/docs/RainbowFogbow.pdf
 - Iman Sadeghi and others, "Physically-based simulation of rainbows" (ACM Transactions on Graphics, 2011):
