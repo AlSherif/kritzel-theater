@@ -195,6 +195,41 @@ void main() {
     final glowing = editor().lights.sources.where((s) => s.glows).length;
     debugPrint('editor stage: ${editor().lights.sources.length} drawn lights, '
         '$glowing glowing, opening ${editor().openingMask.openings}');
+    // Up or down is told from two shots of the same still frame that differ only in one grade
+    // pool the test places, high up and at its mirror image (`expectGradeUprightBetween`): the
+    // stage adds no corner moon any more (plan lights-quick-wins), whose pool the single-shot
+    // check measured, and this screen's only pool, the moonlit night's on the child, lies in
+    // the middle. The engine is held still and stepped a frame for each pool; the screenshot
+    // waits for that frame to be on screen (it showed the frame before otherwise).
+    const highPool = (at: Offset(560, 220), radius: 150.0, strength: 0.9);
+    const lowPool = (at: Offset(560, 680), radius: 150.0, strength: 0.9);
+    Future<(List<int>, List<int>)> twoShots(
+        TheaterGame game, String name) async {
+      final wasPaused = game.paused;
+      game.pauseEngine();
+      final fixture = GradePoolsFixture(game.grade);
+      game.world.add(fixture);
+      game.stepEngine();
+      final shots = <List<int>>[];
+      for (final (pool, suffix) in [(highPool, ''), (lowPool, '-mirror')]) {
+        fixture.pools = [pool];
+        for (var i = 0; i < 3; i++) {
+          game.stepEngine();
+          await tester.pump();
+        }
+        for (var i = 0; i < 20; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+          await tester.pump();
+        }
+        shots.add(await takeFreshScreenshot(binding, tester, '$name$suffix'));
+      }
+      fixture.removeFromParent();
+      game.stepEngine();
+      // The editor's still stage holds its engine itself; a running one never settles.
+      if (!wasPaused) game.resumeEngine();
+      return (shots[0], shots[1]);
+    }
+
     // The still stage's night has reached its darkness and its pools.
     final graded = Stopwatch()..start();
     while ((editor().grade.darkness - editor().grade.darknessTarget).abs() >
@@ -208,43 +243,29 @@ void main() {
     final filters = 'filter flip: ${await measureFilterFlip()}, grade by '
         'shader: ${editor().grade.usesShader}';
     debugPrint('editor stage: $filters');
-    // Both stages are measured before either failure stops the test. Since plan
-    // lights-quick-wins the stage adds no corner moon, whose pool off the middle line this
-    // check measured; where no pool lies far enough from it (this scene: only the time's pool
-    // on the child in the middle) the check can't run and is reported as pending in the job
-    // summary, never as passed. Every other failure (upside down, a blank stage) still fails.
+    // Both stages are measured before either failure stops the test.
     final unmeasured = <String>[];
-    final pending = <String>[];
     Future<void> guard(String stage, Future<Object> Function() check) async {
       try {
         debugPrint('$stage upright: ${await check()}');
       } on TestFailure catch (failure) {
         debugPrint('$stage: $failure');
-        if ('$failure'.contains('too close to the middle line to tell')) {
-          pending
-              .add('$stage: grade orientation PENDING, no pool off the middle '
-                  'line to measure');
-          binding.reportData = {
-            ...?binding.reportData,
-            'summary': pending,
-          };
-        } else {
-          unmeasured.add('$stage: $failure');
-        }
+        unmeasured.add('$stage: $failure');
       }
     }
 
-    final editorShot =
-        await takeFreshScreenshot(binding, tester, 'editor-stage-night');
+    final (editorHigh, editorLow) =
+        await twoShots(editor(), 'editor-stage-night');
     await guard(
         'editor stage',
-        () => expectGradeUpright(
-            editorShot,
+        () => expectGradeUprightBetween(
+            editorHigh,
+            editorLow,
             tester.getRect(find.descendant(
                 of: editorStage,
                 matching: find.byType(GameWidget<TheaterGame>))),
             tester.view.devicePixelRatio,
-            editor().grade.pools,
+            highPool,
             about: filters));
 
     // The show from this scene: the same night, graded the right way up.
@@ -285,15 +306,15 @@ void main() {
       await tester.pump();
     }
     await tester.pump();
-    final showShot =
-        await takeFreshScreenshot(binding, tester, 'show-stage-night');
+    final (showHigh, showLow) = await twoShots(show, 'show-stage-night');
     await guard(
         'show stage',
-        () => expectGradeUpright(
-            showShot,
+        () => expectGradeUprightBetween(
+            showHigh,
+            showLow,
             tester.getRect(find.byKey(const ValueKey('stage'))),
             tester.view.devicePixelRatio,
-            show.grade.pools,
+            highPool,
             about: 'grade by shader: ${show.grade.usesShader}'));
     expect(unmeasured, isEmpty);
     show.resumeEngine();
