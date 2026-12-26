@@ -438,3 +438,19 @@ approval of its decisions.
   added lines compare identical (blank lines aside); no text, import or barrel name changed. `flutter test
   test/features/stories tool/test_pack tool/sample_stories`: 1,412 passed (2 skipped); boundaries 0 violations; SPDX
   0 missing; analyze clean.
+- T6 done: `architecture.md` (§5's `ai_access` row with its five parts, the data it owns and its interface; the note
+  under the level-1 diagram on the key service as the second deployable, diagram unchanged; §8's F-Droid guard
+  sentence; §11 re-measured on the branch with the review's method: `stories` 32,376 with `writing` 8,123 and the
+  mark of about 9,000 with `translation` (589 lines) next, `theater` 20,681 with `stage` 9,634 and
+  `theater_game.dart` 1,280, both left to "Lights & stage" plan 1, a new `ai_access` line (9,677 plus the generated
+  client's 4,540) with G5's rule, a new `services/key_service` line); `docs/modules/ai_access.md` (description,
+  "Depends on", the internal layout with the ports, the port-typed entry, the card files and the guard, the G5 rule,
+  the F-Droid guard reading the rules), `theater.md`, `editor.md`, `stories.md` (mark, next cut, the part file);
+  `CLAUDE.md` (stack with `in_app_purchase` and the key service's, the two composition roots, the part edges);
+  `TASKS.md` (this plan's line ticked with the pending owner look, the audience-setting follow-up done, the
+  script-format-v5 follow-up closed as superseded; G7 and G8 already had their line under the key service, no
+  duplicate), `docs/log.md`, `docs/plans/index.md`. Impact check (`document-with-okf`'s question, done by hand with a
+  grep over `docs/` for the changed names, paths and rules; the skill not run as a subagent): found and fixed the two
+  F-Droid guard descriptions. The worktree has no `.venv` and no validator copy: the validator ran from the main
+  checkout's skill and `.venv` on this worktree's `docs`: conformant, 5 warnings (all pre-existing cross-links to
+  root files). Boundaries 0 violations.

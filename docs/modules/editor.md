@@ -15,7 +15,9 @@ chosen scene's lines as big cards; a tapped line opens large to change its text 
 record sheet; the recording plays instead of the voice); the scene's **Stage** shows its start as the show draws it,
 with its look (the theater's `SceneStartView`; plan [editor-scene-looks](../plans/m4-single-editor-scene-looks.md):
 the colours of its time, season, weather and the story's mood, the drawn lights' glows, the sky bodies by time and the
-weather's first frame, still; the look is not edited here): dragging a role moves its start place, pinching sizes it (0.1–3), "Swap figure" lets
+weather's first frame, still; the look is not edited here; it plays within the story's audience, so a young children's
+story shows its gentle variants as in the show, plan
+[review-fixes-easy-ai-access](../plans/m5-single-review-fixes-easy-ai-access.md)): dragging a role moves its start place, pinching sizes it (0.1–3), "Swap figure" lets
 another figure play the chosen role in the whole story or in this scene only (a prop is a role too), "Swap background"
 puts the scene on another stage set screen or paper; "Play from this scene" plays the story as edited from there;
 "Save" stores it; undo and redo; leaving with unsaved changes asks. It composes `stories`, `audio`, the theater's stage

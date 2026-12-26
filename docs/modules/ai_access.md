@@ -1,7 +1,7 @@
 ---
 type: Module
 title: ai_access
-description: The access and privacy gate for AI providers - owns the provider definitions (today OpenRouter with the family's own key, by OAuth PKCE or a pasted key kept in secure storage), the versioned parent consent and the model per slot, and applies the privacy policy (consent, limits, the preamble of the audience a parent chose, output check, the consumer's answer check with one repair, data_collection deny) to every request that leaves the device through one AiGateway.
+description: The access and privacy gate for AI providers - owns the provider definitions and both ways to the AI (the family's own OpenRouter key, by OAuth PKCE or a pasted key, and in store builds Kritzel AI's per-install key from the key service with its subscription; each key kept in secure storage), the versioned parent consent, the audience setting and the model per slot, and applies the privacy policy (consent, limits, the preamble of the audience a parent chose, output check, the consumer's answer check with one repair, data_collection deny) to every request that leaves the device through one AiGateway.
 tags: [module, generic, privacy, ai, openrouter, consent]
 status: draft
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T12:00:00Z }
@@ -171,8 +171,11 @@ evaluation, owner 2026-12-16). Nothing about requests (prompts, images, results)
   - `aiTextLanguageOf(context)`: the language a model writes in, the app's (`de` or `en`, else `en`).
 - Providers `aiGatewayProvider`, `aiConnectionProvider` (tests override them) and `aiAccountConnectedProvider` (whether a key is stored, without the network, or Kritzel AI is the way: its first use sets it up; screens that offer the AI only with an account, plan one-tap-story), `aiNeedsSetUpProvider` (Kritzel AI is the way and has no key yet: a screen that would send by default, "Find figures", starts with the AI off).
 
-**Depends on:** no module; OpenRouter over HTTPS (`https://openrouter.ai/api/v1`), as the definition
-`openrouter-own`.
+**Depends on:** no module. Outside systems: OpenRouter over HTTPS (`https://openrouter.ai/api/v1`), as the
+definitions `openrouter-own` and, in store builds, `kritzel-ai`; the Kritzel key service (store builds, part
+`kritzel_ai`: register, invite code, rotate, purchases, disconnect; [page](../services/key-service.md)); the App Store
+and Google Play billing through `in_app_purchase` (part `purchases`, off until the public release); App Attest (iOS)
+and Play Integrity (the Play build) for the install's attestation.
 
 **Provider port and definitions (plan provider-port, ADR-0027 decision 1, ADR-0016 amendment of 2026-12-24):** the
 gateway talks to an `AiProvider` port (`definition()`, `send(apiKey:, model:, request:, mode:)`, `keyStatus(apiKey)`,
@@ -312,7 +315,8 @@ its word check, with `data/` (the lists' and fine words' stores) and `presentati
 **Store-only parts:** `kritzel_ai` and `purchases` are reached only through the module's **store entry**
 `lib/features/ai_access/ai_access_store.dart` (`aiAccessStoreOverrides()`), which only `lib/app/store_wiring.dart`
 imports (the checker's `storeEntry`, `storeWiring` and `storeParts`; the F-Droid closure guard,
-`test/architecture/fdroid_closure_test.dart`, fails when `lib/main_fdroid.dart` reaches it). The gateway knows Kritzel
+`test/architecture/fdroid_closure_test.dart`, reads the same `storeEntry` and `storeParts` and fails when
+`lib/main_fdroid.dart` reaches them; review G6). The gateway knows Kritzel
 AI only as the `ManagedAiAccess` port (`gateway/presentation/managed_ai_access.dart`: its provider id and consent
 version, whether it is set up, its set-up flow and its settings section), unset (null) in the F-Droid build, where the
 `kritzel-ai` definition is never chosen. `purchases` may use `kritzel_ai` (both store-only; the checker allows a
@@ -341,15 +345,27 @@ flowchart LR
 **Internal layout:** `gateway/domain/` request, result, failure, problem and estimate types, the provider
 definitions and their reader, `SlotRequirements`, the consent, the request limits, the portable
 schema, the answer reader, the output check, the gateway policy (`PolicyGateway`) and the ports for key store,
-consent, model settings and provider; `gateway/data/` the hand-written `OpenAiCompatibleProvider` (`http`; chat
+consent (`ConsentCheck`), model choice (`ModelChoice`, the gateway's `modelFor`; `ModelPreferences`, what the
+settings read and change), provider (`AiProvider`) and its read-only side `AiModelCatalog` (definition and models, no
+key, no send); `gateway/data/` the hand-written `OpenAiCompatibleProvider` (`http`; chat
 completions, `GET /key`, `GET /models`, `POST /auth/keys`), `ProviderSettings` and `ChosenProvider`, `PkceLogin`,
 `SecureKeyStore`, `ModelSettings`, `ConsentStore`, `AudiencePrefs` (the audience setting's store);
 `gateway/presentation/` the consent dialog, `ensureAiConsent`, `AiSendNotice`, the problem messages and the providers
-(`currentAudienceProvider` among them), `reportAiOutput`, and `MailDrafts` in `gateway/data/`; `safety/domain/`
+(`currentAudienceProvider` among them), `reportAiOutput`, and `MailDrafts` in `gateway/data/`. The part's entry
+`gateway.dart` exports its presentation files with `show` lists and gives the other parts port-typed providers only
+(`modelPreferencesProvider`, `aiModelCatalogProvider`, `consentCheckProvider`, `aiSpentTodayProvider`, the notifiers'
+providers); the providers typed by a `data/` class (`modelSettingsProvider`, `consentStoreProvider`,
+`costGateStoreProvider`, `audiencePrefsProvider`, `providerSettingsProvider`, …), the key store and the raw
+`aiProviderProvider` (whose `send` skips the consent, the language check, the limits and the cost gate) stay inside
+the part; the gateway's wiring and the tests reach them through `ai_providers.dart` itself (review G4; guard
+`test/architecture/gateway_entry_test.dart`); `safety/domain/`
 `AiAudience`, `AudienceRules`, `AudienceSetting`, the preambles, `WordCheck` and its ports (`WordListSource`,
 `FineWords`); `safety/data/` `AssetWordLists` and `FineWordsPrefs`; `safety/presentation/` their providers;
-`settings/presentation/` the settings screen, the model picker, the free models' switch, the audience card, the fine
-words' card and the language check's dialogs, the way card; `kritzel_ai/domain/` `InstallId`, the ports
+`settings/presentation/` the settings screen (`ai_settings_screen.dart`, only the column that places the cards) and
+one file per card (review G5: `way_card.dart`, `connection_card.dart` with the paste-key dialog and the login's
+callback page, `consent_card.dart`, `cost_gate_card.dart`, `model_slot_tile.dart`, `model_picker.dart`,
+`audience_card.dart`, `fine_words_card.dart`, `free_models.dart`), their shared helpers (`settings_common.dart`) and
+the language check's dialogs; `kritzel_ai/domain/` `InstallId`, the ports
 (`KeyService`, `InstallAttestation` with the sealed `AttestationProof`, `KritzelAiVault`), `KritzelAiRegistration`
 (the use case: challenge, attestation, registration, a rotation with the stored install secret, an invite code,
 `install_busy` asked again up to three times, an `install_secret_mismatch` starting over once with a new install id)
@@ -367,5 +383,10 @@ unfinished, so the store hands it back at the next start, Play within its three 
 purchases through `queryPastPurchases`) and `ManageSubscriptionLink` (the stores' subscription pages);
 `purchases/presentation/` the providers, the subscribe, restore and manage row and the Disconnect note. Contract tests run the adapter against recorded responses in
 `test/fixtures/openrouter/` (written from OpenRouter's API reference, no keys or prompts).
+
+**The gateway's next policy (review G5, the owner's decision of 2026-12-26):** `PolicyGateway` (539 lines: consent,
+limits, output mode, preamble, the language check's walks, cost accounting, the repair loop in `_Run`) grows no
+further rules. The gateway's next policy (for example the image answer of B12) comes as its own class beside `_Run`,
+starting with the language check's walks (moved to their own `language_check_run.dart`).
 
 Level 1 and the dependency rules: [architecture §5](../architecture/architecture.md#5-building-block-view).
