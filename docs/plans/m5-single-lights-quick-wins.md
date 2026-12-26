@@ -383,3 +383,29 @@ part, dependency or data owner, the public surface changes only in the test prob
   signal renamed `clearSky` ("mild by a clear sky alone"), counts unchanged (its test passes with the same numbers).
   The lighting and looks labs lose their corner cases: lighting "corner-day/night" tour shots and the switch, looks
   "variant-…-corner" shots; two lighting bench cases renamed ("glows day (drawn sun)", "night flat (curve 0) + glows").
+- T5 done (`4f101450`): no time's `DirectedLight`; `StageLights.timeLightOn` (the `lightOn` role on stage while the
+  time shines) gets the grade pool, following it; `timeLight` (the component) and the farthest-figure target gone;
+  `castLights()` unchanged in effect (low sun; moon only drawn). `uHatch`/`uUnit` and the noise helpers left
+  `stage_grade.frag`; `StageGrade.writeUniforms` (testable) with `uniformFloats = 60`, checked against the parsed
+  shader. `paper_light.frag`, `loadLightShader`, `StageEffects.program/devicePixelRatio`, `StageLight`'s shader branch,
+  the crayon forms and `style` parameters of `DirectedLight`, `LightGlow`, `MagicGlow` and `StageLights.style` gone
+  (`StageLighting.style` reaches only the steps now); `TimeLight.spreadDeg` gone, `times.json` without it.
+  `TheaterGame.useStyle` keeps its `Future` signature (no caller change). Bench cases renamed: lighting "night crayon
+  (grade, glows)", looks "night strong (grade, glows)" and "sunset (sky grade, low sun)"; the looks lab's time light
+  is the pool on its `lightOn` figure too.
+- T6 (part): the plan's two `sample_show_test` expectations went into `shadows_test` (`85517166`): the sample show
+  has only 16:9 demo drawings. Full `flutter test`: 4615 passed, 29 skipped.
+- **Gap found on the iPad run (not fixed here, reported to the coordinator):** a stage set screen reaches the theater
+  as a 16:9 flat image (`drawings`' `FlatImages.render`: the plate contained and centred on paper `#FFF8E7`, through
+  `stories`' screen resolver), so for every stage-set story (all samples, all made stories) the opening is the whole
+  stage: the paper beside a tall plate stays and figures may still stand on it. The plan's count of 18 resting points
+  beside the picture assumed the theater sees the plate. The mask and the rest rule work for picture backdrops that
+  reach it unflattened. Options: (a) the resolved screen carries the plate's rectangle to the theater (an interface
+  change across `stories`/`drawings`/`theater`); (b) flats paint black beside the plate (a `drawings` change; stored
+  flats keep paper until re-stamped; figures beside it stay visible on black); (c) leave it with the zoom of Q5.
+  `shadows_test` therefore only reports the opening and checks the feet against it.
+- `/code-review` (medium) on the branch: one finding, confirmed and fixed (`0cf9603b`): a travel scene's travellers
+  rested against the scene's backdrop, not its tile; now the opening backdrop for travellers, the scene's backdrop for
+  arrivals, the picture on screen for entrances and moves (test added).
+- `sample_stories_test` on the iPad: the grade orientation check "could not measure" (it used the corner moon's pool);
+  glow steps now light the kitchen's drawn lights for it (`41c8ab06`).
