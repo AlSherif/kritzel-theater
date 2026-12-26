@@ -9,8 +9,8 @@ import 'look_definition.dart';
 // The typed values of a definition (plan scene-looks, Decision 2), read from its JSON object
 // into the effects' parameter types. A value of the wrong type, or a grade, time, weather or
 // style value outside the range of `looks.v2.schema.json`, throws a [FormatException]: the
-// codec then skips the definition (the rest load). A time or weather of looks version 1 (no
-// `ambient`, no `ambientMul`) is read through [rigFromVersion1] and [weatherFromVersion1]
+// codec then skips the definition (the rest load). A time or weather of a looks version 1 file
+// (`LookDefinition.version`) is read through [rigFromVersion1] and [weatherFromVersion1]
 // (plan light-rig, Decision 4). The variants' and the toolkit's own types
 // hold their ranges themselves (`clamped()`, the looks spike's rule). Pure Dart.
 
@@ -76,8 +76,8 @@ void checkDefinition(LookDefinition d) {
 /// The time of day [d] (null: the axis's built-in neutral time, the picture as drawn). A time
 /// with `aliasOf` plays the time [find] gives for that id with its own `key` values over the
 /// other's (`sunrise` plays `dawn` with a stronger, higher key); without [find] (the codec's
-/// check) only its own values are read. A definition without `ambient` is of looks version 1
-/// ([rigFromVersion1]).
+/// check) only its own values are read. A definition from a looks version 1 file is read through
+/// [rigFromVersion1].
 TimeValues timeValues(LookDefinition? d,
     {LookDefinition? Function(String id)? find}) {
   final j = d?.json ?? const <String, Object?>{};
@@ -115,7 +115,7 @@ TimeValues timeValues(LookDefinition? d,
     stars: _num(glows['stars'], 1, 0, 4),
     lamps: _num(glows['lamps'], 1, 0, 4),
   );
-  if (!j.containsKey('ambient')) {
+  if (d.version < 2) {
     return (
       id: d.id,
       look: rigFromVersion1(j, id: d.id, glows: factors),
@@ -291,7 +291,7 @@ StyleValues styleValues(LookDefinition? d) {
 }
 
 /// The weather [d] at day or [night] (a `night…` key wins at night; null: no weather). A
-/// definition without `ambientMul` is of looks version 1 ([weatherFromVersion1]).
+/// definition from a looks version 1 file is read through [weatherFromVersion1].
 WeatherValues weatherValues(LookDefinition? d, {required bool night}) {
   final j = d?.json ?? const <String, Object?>{};
   Object? at(String key) {
@@ -306,7 +306,7 @@ WeatherValues weatherValues(LookDefinition? d, {required bool night}) {
   final WeatherLook rig;
   if (d == null) {
     rig = WeatherLook.clear;
-  } else if (!j.containsKey('ambientMul') && !j.containsKey('keyMul')) {
+  } else if (d.version < 2) {
     rig = weatherFromVersion1(j, night: night);
   } else {
     final fog = _map(j['fog']);

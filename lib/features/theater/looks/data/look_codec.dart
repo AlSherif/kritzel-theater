@@ -65,7 +65,7 @@ LookFile? decodeLookFile(String name, String text, {List<String>? notes}) {
   final ids = <(DefinitionAxis, String)>{};
   final raw = decoded['definitions'];
   for (final (i, entry) in (raw is List ? raw : const []).indexed) {
-    final d = _definition(entry);
+    final d = _definition(entry, version);
     if (d == null) {
       fileNotes.add('$name: definition $i is broken, skipped');
       continue;
@@ -122,7 +122,7 @@ String encodeLookFile(List<LookDefinition> definitions) =>
 
 final _idPattern = RegExp(r'^[a-z][A-Za-z0-9]*(\.[a-z][A-Za-z0-9]*)?$');
 
-LookDefinition? _definition(Object? raw) {
+LookDefinition? _definition(Object? raw, int version) {
   if (raw is! Map<String, Object?>) return null;
   final id = raw['id'], axisName = raw['axis'], labels = raw['labels'];
   final hint = raw['writerHint'];
@@ -154,5 +154,6 @@ LookDefinition? _definition(Object? raw) {
       for (final k in raw.keys)
         if (!known.contains(k)) k
     ],
+    version: version,
   );
 }

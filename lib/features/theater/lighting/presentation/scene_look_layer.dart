@@ -132,10 +132,18 @@ class SceneLookLayer {
       {bool weatherLooks = true,
       required AudienceLimits limits,
       double fadeSeconds = 0.6}) {
+    final journey = _journey;
     _catalog = catalog;
     _weatherLooks = weatherLooks;
     _limits = limits;
-    if (_began) _apply(fadeSeconds: fadeSeconds, streams: true);
+    if (!_began) return;
+    if (journey != null) {
+      // A change of time on its way travels on to its last time under the new settings.
+      _startStreams(_resolve());
+      _journeyAlong(journey.path.sublist(journey.leg), journey.left);
+      return;
+    }
+    _apply(fadeSeconds: fadeSeconds, streams: true);
   }
 
   /// Whether a scene has begun.
@@ -230,11 +238,23 @@ class SceneLookLayer {
         reduceMotion
             ? [to]
             : [
-                if (via != null) ...timePath(from, via),
+                if (via != null)
+                  // A [via] behind the scene's time (a sunrise in a day scene, a sunset at
+                  // night) is reached by a fade, never by a run round the clock.
+                  ...(_ahead(from, via, to) ? timePath(from, via) : [via]),
                 ...timePath(via ?? from, to),
               ],
         seconds);
     _timeBeforeEffect = before;
+  }
+
+  /// Whether [via] lies after [from] and before [to] in the day's order (a time without an
+  /// order never does, nor any when [to] is [from]'s time again).
+  bool _ahead(LookId from, LookId via, LookId to) {
+    final a = catalogOrder(from), v = catalogOrder(via), b = catalogOrder(to);
+    if (a == null || v == null || b == null || v == a) return false;
+    double ahead(double o) => (o - a) % 1;
+    return b != a && ahead(v) < ahead(b);
   }
 
   /// A change of time on its way: the times still ahead ([path], from [leg]) and the stage

@@ -142,6 +142,7 @@ final class LookDefinition {
     required this.writerHint,
     required Map<String, Object?> json,
     List<String> unknownKeys = const [],
+    this.version = 2,
   })  : labels = Map.unmodifiable(labels),
         json = Map.unmodifiable(json),
         unknownKeys = List.unmodifiable(unknownKeys);
@@ -152,6 +153,10 @@ final class LookDefinition {
   final String writerHint;
   final Map<String, Object?> json;
   final List<String> unknownKeys;
+
+  /// The looks version of the file it came from: a time or weather below 2 is read through
+  /// the version 1 mapping (plan light-rig, Decision 4), whatever keys it has.
+  final int version;
 
   /// The renderer of a variant (`lightning`, `clouds` …); null on the other axes.
   String? get renderer => json['renderer'] as String?;

@@ -346,6 +346,59 @@ void main() {
     });
 
     testWithGame<TheaterGame>(
+        'a sunrise in a day scene fades through the sunrise, never round the '
+        'night (code review of plan light-rig)',
+        lookGame, (game) async {
+      await game.beginScene(0, lookScene('a', SceneLook.plain));
+      game.update(0.1);
+      game.effect(const StageEffectStep(EffectId('transition:sunrise')));
+      final times = <String>{};
+      for (var i = 0; i < 28; i++) {
+        await advance(game, const Duration(milliseconds: 250));
+        times.add(game.looks.sceneLook.time.id);
+      }
+      expect(times, isNot(contains('night')));
+      expect(times, isNot(contains('dusk')));
+      expect(times, contains('sunrise'));
+    });
+
+    testWithGame<TheaterGame>(
+        'new look settings on the way keep the change of time going to its '
+        'end (code review of plan light-rig)',
+        lookGame, (game) async {
+      await game.beginScene(0, lookScene('a', SceneLook.plain));
+      game.update(0.1);
+      game.effect(const StageEffectStep(EffectId('transition:sunset')));
+      await advance(game, const Duration(seconds: 2));
+      game.useLooks(catalog,
+          weatherLooks: false, limits: AudienceLimits.asWritten);
+      await advance(game, const Duration(seconds: 6));
+      expect(game.looks.sceneLook.time, LookIds.night);
+    });
+
+    testWithGame<TheaterGame>(
+        'the sun comes back from the night forward, rising on the left (code '
+        'review of plan light-rig)',
+        lookGame, (game) async {
+      await game.beginScene(0, lookScene('a', SceneLook.plain));
+      game.update(0.1);
+      game.effect(const StageEffectStep(EffectId('transition:sunset')));
+      await advance(game, const Duration(seconds: 7));
+      expect(game.looks.sceneLook.time, LookIds.night);
+      await game.effect(const StageEffectEnd(category: 'transition'));
+      // While the key shines on the way back to the day, it stands on the left (rising).
+      for (var i = 0; i < 20; i++) {
+        await advance(game, const Duration(milliseconds: 100));
+        final key = game.grade.shownRig.key;
+        if (key.shining > 0.01 && key.arc < 89) {
+          expect(key.arc, lessThan(90), reason: 'rising on the left');
+        } else if (key.shining > 0.01) {
+          expect(key.arc, closeTo(90, 1), reason: 'never up on the right');
+        }
+      }
+    });
+
+    testWithGame<TheaterGame>(
         'a light effect adds a wash in its tint; an explicit red wins',
         lookGame, (game) async {
       await game.beginScene(0, lookScene('a', SceneLook.plain));

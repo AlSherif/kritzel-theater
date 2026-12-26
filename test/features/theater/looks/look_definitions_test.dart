@@ -129,6 +129,40 @@ void main() {
       expect(v1.weather('stormy', night: false).rig.keyMul, lessThan(0.5));
     });
 
+    test(
+        'the file\'s version decides the reading, not the keys: a version 2 '
+        'weather with only fog and a time with only a key load as version 2',
+        () {
+      final catalog = lookCatalogOf({
+        'weathers.json': _file(2, [
+          {
+            'id': 'misty',
+            'axis': 'weather',
+            'labels': {'de': 'Dunstig', 'en': 'Misty'},
+            'writerHint': 'misty',
+            'fog': {'top': 0.3, 'bottom': 0.1},
+            'saturation': 0.8,
+          }
+        ]),
+        'times.json': _file(2, [
+          {
+            'id': 'lateMorning',
+            'axis': 'time',
+            'labels': {'de': 'Später Morgen', 'en': 'Late morning'},
+            'writerHint': 'late morning',
+            'key': {'strength': 0.4, 'arc': 60},
+          }
+        ]),
+      });
+      expect(catalog.notes, isEmpty);
+      final misty = catalog.weather('misty', night: false).rig;
+      expect(misty.fogTop, 0.3);
+      expect(misty.saturation, 0.8);
+      final late = catalog.time('lateMorning').look;
+      expect(late.key.arc, 60);
+      expect(late.key.strength, 0.4);
+    });
+
     test('each version 1 time\'s ambient is within 0.05 of version 2\'s', () {
       for (final id in v1.ids(DefinitionAxis.time)) {
         expect(_ambient(v1, id), closeTo(_ambient(v2, id), 0.05), reason: id);

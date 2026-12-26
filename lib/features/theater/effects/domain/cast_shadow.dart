@@ -423,7 +423,8 @@ CastLight? mildSunOf(SunSignals signals,
 typedef LoomingPlace = ({double x, double y, double scale, double dx});
 
 /// Where a looming shadow of [caster] stands (null: a role not on stage, at [atX]/[atY], else
-/// the middle of the stage), [size] times as big, shifted away from a placed [light].
+/// the middle of the stage), [size] times as big, shifted away from a placed [light] (the key
+/// at a drawn sun or moon's place too; not the mild sun, strength 0).
 LoomingPlace loomingOf(ShadowCaster? caster, CastLight? light,
     {required double size, double? atX, double? atY}) {
   const stageW = 1600.0, stageH = 900.0;
@@ -431,7 +432,9 @@ LoomingPlace loomingOf(ShadowCaster? caster, CastLight? light,
   final y = atY ?? caster?.footY ?? stageH * 0.8;
   final width = caster?.width ?? stageH * 0.35 * 0.6;
   var dx = 0.0;
-  if (light != null && !light.x.isNaN && light.kind != CastLightKind.key) {
+  if (light != null &&
+      !light.x.isNaN &&
+      (light.kind != CastLightKind.key || light.strength > 0)) {
     dx = (x >= light.x ? 1 : -1) * 0.25 * width * size;
   }
   return (x: x, y: y, scale: size, dx: dx);

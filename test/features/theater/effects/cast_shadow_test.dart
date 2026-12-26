@@ -242,6 +242,18 @@ void main() {
       expect(place.dx, greaterThan(0));
     });
 
+    test(
+        'it stands away from the key at a drawn moon, not from the mild sun '
+        '(code review of plan light-rig)', () {
+      final moon =
+          castLight(CastLightKind.key, x: 300, y: 200, strength: 0.34, arc: 40);
+      expect(loomingOf(_caster(), moon, size: ShadowTuning.loomBig).dx,
+          greaterThan(0));
+      final mild =
+          castLight(CastLightKind.key, x: 300, y: 200, strength: 0, arc: 90);
+      expect(loomingOf(_caster(), mild, size: ShadowTuning.loomBig).dx, 0);
+    });
+
     test('a role off stage stands where asked, else in the middle', () {
       final at = loomingOf(null, null, size: 2.6, atX: 1400);
       expect(at.x, 1400);

@@ -441,7 +441,7 @@ double sideFalloff(double arc, double x) {
 
 /// The rig [t] (0..1) of the way from [a] to [b] (a change of time, a fade): every field; the
 /// colours mixed in linear light; the key's arc travels (so the sun moves over the top; from a
-/// night to a morning forward under the stage), and
+/// night to a time with the sun up forward under the stage), and
 /// between the sun and the moon the one fades out before the other fades in from its own arc;
 /// practicals by their index (a missing one fades from or to nothing at the same place).
 LightRig mixRigs(LightRig a, LightRig b, double t) {
@@ -455,9 +455,10 @@ LightRig mixRigs(LightRig a, LightRig b, double t) {
         ? a.key.copyWith(strength: a.key.strength * (1 - 2 * u))
         : b.key.copyWith(strength: b.key.strength * (2 * u - 1));
   } else {
-    // From below the horizon on the right (a night) to a morning the sun comes round under
-    // the stage, forward, and rises on the left: never back over the top.
-    final to = a.key.arc >= 180 && b.key.arc < 90 ? b.key.arc + 360 : b.key.arc;
+    // From below the horizon on the right (a night) to a time with the sun up the sun comes
+    // round under the stage, forward, and rises on the left: never back up on the right.
+    final to =
+        a.key.arc >= 180 && b.key.arc < 180 ? b.key.arc + 360 : b.key.arc;
     final arc = l(a.key.arc, to);
     key = KeyLight(
       colour: mixLinear(a.key.colour, b.key.colour, u),
