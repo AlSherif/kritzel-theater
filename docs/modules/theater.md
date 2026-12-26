@@ -613,11 +613,24 @@ the script part's documentation of `Backdrop`, `SceneTransition` and `Travel` (p
   (`effects/presentation/stage_opening_mask.dart`, priority 200 over the whole world) paints black outside the
   mounted views' pictures every frame (moved with a pan or a travel; two openings mid-scroll), so the grade, the
   lights, the weather, the shadows, a scene change and the figures end at the picture's edge, the same black as the
-  letterbox. A canvas backdrop, paper or a picture that fills the stage paints nothing. A role told to rest beside the
-  picture (a placement, an entrance's or a move's target, the scene start view's drag) stands at its edge less 4 % of
-  the picture's width (`restInOpening` in `effects/domain/stage_opening.dart`, the margin only on a side where the
-  picture ends inside the stage); points off the stage (entrances from and exits to a side) and scenes without a
-  picture are unchanged. Entrances, peeks and exits start or end just beyond the opening's edge, hidden behind the black
+  letterbox. A canvas backdrop, paper or a picture that fills the stage paints nothing. **In stage-set screens**
+  (plan [lighting-part](../plans/m5-lights-stage-1-lighting-part.md), P1 to P4) the picture is the screen's plate,
+  not the whole 16:9 flat image: `TheaterImages.picture(drawing)` tells where it lies (fractions of the image;
+  `performance`'s `StageTheaterImages` asks `StageSetCatalog.flatPicture` for a stored flat image and takes
+  `StageSetShowImages.pictures` for a play-through's previews; null for a whole drawing, a paper screen or an
+  unusable box: the whole image). `StageOpenings` (`stage/presentation/stage_openings.dart`) reads every scene
+  drawing's picture once before the show, beside the light sources, and holds the opening's rules the game asks for
+  (the opening of a backdrop, the mounted views' openings for the mask, the backdrop on screen, the rest point, the
+  hiding point beside the opening). `BackdropComponent` keeps `drawingRect` where the whole image is drawn (the frame
+  of plate lights' boxes and light layers' places, which are fractions of the whole flat) and adds `pictureRect`, the
+  opening: `drawingRect` narrowed to the picture. A role told to rest beside the picture (a placement, an entrance's
+  or a move's target, a pan's carried or arriving role, a travel's travellers and arrivals, the scene start view's
+  drag) stands inside it with its whole size: at least half its width (or 4 % of the picture's width, whichever is
+  more) from a side edge the picture ends at, its whole height below a top edge the picture ends at, the middle or
+  the bottom of an opening smaller than the figure (`restInOpening(…, halfWidth:, height:)` in
+  `effects/domain/stage_opening.dart`, the insets only on a side where the picture ends inside the stage; a figure
+  made by the step is placed first and rested then); points off the stage (entrances from and exits to a side) and
+  scenes without a picture are unchanged. Entrances, peeks and exits start or end just beyond the opening's edge, hidden behind the black
   frame (past the stage's edge when the whole stage is open), so a figure comes into sight at once and a peek is seen. `CanvasBackdrop`: the fill (solid, or a vertical gradient top →
   bottom) plus its items as static figures (placeholder if the sprite is missing) on their foot point, `scale` × the
   base height, turned to their `facing` by the display rule (a sprite drawn from above rotates about its centre, which

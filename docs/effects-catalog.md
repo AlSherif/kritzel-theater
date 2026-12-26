@@ -284,7 +284,7 @@ Rules in `effects/domain/light_sources.dart` and `light_rules.dart`, played by `
 | ~~Corner sky~~ | Removed 2026-12-26 (plan lights-quick-wins): the stage adds no sun, moon or stars; only drawn ones show | – |
 | The time's light | Sunrise, sunset and a moonlit night keep a pool on `lightOn` while it is on stage, following it; no beam, and no pool without `lightOn`; the low sun (and a drawn moon) only place the cast shadows | `lightOn:<role>` |
 | Pools | Up to three lit pools keep the night readable (focus, directed light, glow on a role, the time's pool on `lightOn`, the strongest sources) | – |
-| The stage opening | In a scene with a picture the picture is the stage opening: black beside it (as the letterbox), every light, weather, shadow and figure ends at its edge; a role told to rest beside it stands at its edge less 4 % | – (plan lights-quick-wins) |
+| The stage opening | In a scene with a picture the picture is the stage opening: black beside it (as the letterbox), every light, weather, shadow and figure ends at its edge; in a stage set screen the picture is its plate inside the flat image; a role told to rest beside it stands inside it with its whole size (half its width or 4 % from a side, its height below a top) | – (plans lights-quick-wins, lighting-part) |
 | The speaker's light | The stage darkens a little outside a soft ellipse around the speaker, evenly for the narrator | the speaker cue setting |
 
 ### Tags that matter for staging (`resources/domain/tag_set.dart`)

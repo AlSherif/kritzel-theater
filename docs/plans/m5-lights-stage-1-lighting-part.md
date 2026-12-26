@@ -411,3 +411,11 @@ members with every implementer in the repository; `drawingRect` keeps its meanin
   P4, not of T1–T4). New cases in `stage_opening_test` (P4 rule, flat plate, pan, travel, unusable box),
   `theater_screen_test` and `scene_start_view_test` (four sizes each), `stage_theater_images_test`.
   `flutter test test/features/theater`: 686 passed; boundary check 0 violations.
+- P5 done: `shadows_test` expects the kitchen's tall plate as the opening (narrower than the stage, the mask on, every
+  foot inside); `wide_stage_sets_test` checks scene 1's opening against `containedInFlat` of the kitchen plate's box,
+  both plates' sizes mid-pan, the tile's plate in the travel and every traveller's feet in it (reported in the
+  summary); `sample_stories_test` reads the editor's opening narrower than the stage and checks the orientation
+  rings (x 560 ± 83) lie inside it (they do: the kitchen plate spans about x 458 to 1141, so the spots stay). Docs:
+  ADR-0015 amendment, `theater.md`, `stories.md`, `drawings.md`, `effects-catalog.md`, `TASKS.md` (the two lines
+  ticked), `docs/log.md`; OKF validator conformant. The owner's device check for plan 1 was already on the batch's
+  list. **P5 commit = the base of T1–T4's "import changes only"** (SHA in the next line).

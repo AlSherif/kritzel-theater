@@ -23,7 +23,7 @@ import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_s
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/performance/presentation/stage_theater_images.dart';
 import 'package:kritzel_theater/features/theater/effects/effects.dart'
-    show CastLightKind;
+    show CastLightKind, StageGeometry;
 import 'package:kritzel_theater/features/theater/stage/presentation/stage_shadows.dart'
     show FigureShadow;
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
@@ -206,11 +206,13 @@ void main() {
               reason: '$role: a mild shadow');
         }
         // The stage opening (plan lights-quick-wins): every figure's foot inside it. The
-        // kitchen's stage set screen reaches the theater as a 16:9 flat (the tall plate on
-        // paper, painted by `drawings`), so its opening is the whole stage (a known gap, see the
-        // plan's execution notes).
+        // kitchen's stage set screen reaches the theater as a 16:9 flat with its tall plate on
+        // paper; the opening is the plate (plan lighting-part), narrower than the stage.
         final opening = game.openingMask.openings.single;
         report('$leg: opening $opening');
+        expect(opening.width, lessThan(StageGeometry.width - 1),
+            reason: 'the opening is the kitchen\'s tall plate');
+        expect(game.openingMask.masks, isTrue);
         for (final MapEntry(key: role, value: figure) in game.figures.entries) {
           expect(
               figure.position.x, inInclusiveRange(opening.left, opening.right),

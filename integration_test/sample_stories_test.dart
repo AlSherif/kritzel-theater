@@ -195,6 +195,14 @@ void main() {
     final glowing = editor().lights.sources.where((s) => s.glows).length;
     debugPrint('editor stage: ${editor().lights.sources.length} drawn lights, '
         '$glowing glowing, opening ${editor().openingMask.openings}');
+    // The kitchen's stage set screen is a tall plate on a 16:9 flat image: the editor's stage
+    // opens only the plate (plan lighting-part). The orientation check's rings below (around
+    // x 560, ± 83) lie inside it (the plate spans about x 458 to 1141).
+    final editorOpening = editor().openingMask.openings.single;
+    expect(editorOpening.width, lessThan(1599),
+        reason: 'the opening is the kitchen\'s tall plate: $editorOpening');
+    expect(editorOpening.left, lessThan(560 - 83),
+        reason: 'the rings lie inside the opening: $editorOpening');
     // Up or down is told from two shots of the same still frame that differ only in one grade
     // pool the test places, high up and at its mirror image (`expectGradeUprightBetween`): the
     // stage adds no corner moon any more (plan lights-quick-wins), whose pool the single-shot

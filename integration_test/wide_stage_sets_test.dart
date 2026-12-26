@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
+import 'package:flame/game.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
@@ -21,6 +22,9 @@ import 'package:kritzel_theater/features/stories/stage_sets/data/stories_databas
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_sets_providers.dart'
     show stageSetLibraryProvider;
+import 'package:kritzel_theater/features/theater/effects/effects.dart'
+    show StageGeometry;
+import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -275,8 +279,55 @@ void main() {
         probe =
             TheaterScreen.probeOf(tester.element(find.byType(TheaterScreen)));
       }
-      // Halfway through the first pan: the screenshot.
+      final game = tester
+          .widget<GameWidget<TheaterGame>>(find.byType(GameWidget<TheaterGame>))
+          .game!;
+      // The stage opening of each scene is its plate's rectangle in the flat image (plan
+      // lighting-part): computed from the plate's size by `drawings`' layout rule.
+      Rect plateRect(Figure plate) {
+        final a = containedInFlat(plate.box.width, plate.box.height);
+        return Rect.fromLTRB(
+            a.left * StageGeometry.width,
+            a.top * StageGeometry.height,
+            a.right * StageGeometry.width,
+            a.bottom * StageGeometry.height);
+      }
+
+      void expectSize(Rect actual, Rect expected, String what) {
+        expect(actual.width, closeTo(expected.width, 1), reason: what);
+        expect(actual.height, closeTo(expected.height, 1), reason: what);
+      }
+
+      final secondPlate = (await library.figure(
+          FigureId((set.screens[1].base as PlateScreenBase).plate.id)))!;
+      final openings = <String>[];
+
+      // The first scene: the kitchen's plate, Ben inside it.
       var paused = false;
+      probe
+          .pauseWhen((p) =>
+              p.sceneIndex == 0 &&
+              p.activity == StageActivity.idle &&
+              game.figures.containsKey(ben))
+          .then((_) => paused = true);
+      while (!paused) {
+        if (clock.elapsed > const Duration(minutes: 3)) fail('no scene 1');
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      final first = game.openingMask.openings.single;
+      openings.add('scene 1 $first');
+      final kitchen = plateRect(roomPlate);
+      expect(first.left, closeTo(kitchen.left, 1));
+      expect(first.right, closeTo(kitchen.right, 1));
+      expect(first.top, closeTo(kitchen.top, 1));
+      expect(first.bottom, closeTo(kitchen.bottom, 1));
+      expect(game.figures[ben]!.position.x,
+          inInclusiveRange(first.left, first.right),
+          reason: 'Ben stands in the kitchen\'s plate');
+      probe.resume();
+
+      // Halfway through the first pan: the screenshot.
+      paused = false;
       probe
           .pauseWhen((p) =>
               p.activity == StageActivity.pan && p.activityProgress >= 0.5)
@@ -287,6 +338,12 @@ void main() {
       }
       expect(probe.sceneIndex, 1);
       await tester.pump();
+      // Both views' plates are open while the pan moves them.
+      final [fromView, toView] = game.openingMask.openings;
+      openings.add('pan $fromView $toView');
+      expectSize(fromView, kitchen, 'the kitchen\'s plate in the pan');
+      expectSize(
+          toView, plateRect(secondPlate), 'the sheet\'s plate in the pan');
       await binding.takeScreenshot('wide-stage-set-pan-$lang');
       // Then the travel into the third screen.
       paused = false;
@@ -299,6 +356,21 @@ void main() {
         await tester.pump(const Duration(milliseconds: 20));
       }
       expect(probe.sceneIndex, 2);
+      // The travel opens on its tile: the sheet's plate; the travellers stand in it.
+      await tester.pump();
+      final tile = plateRect(sheetPlate);
+      final tileView = game.openingMask.openings.first;
+      openings.add('travel $tileView');
+      expectSize(tileView, tile, 'the tile\'s plate');
+      // On stage while it scrolls: the travellers only (the others ride in with the scene).
+      for (final MapEntry(key: role, value: figure) in game.figures.entries) {
+        final foot = figure.position;
+        expect(foot.x, inInclusiveRange(tileView.left, tileView.right),
+            reason: '$role\'s feet in the tile\'s plate');
+        expect(foot.y, inInclusiveRange(tileView.top, tileView.bottom),
+            reason: '$role\'s feet in the tile\'s plate');
+      }
+      openings.add('${game.figures.length} traveller(s)');
       probe.resume();
       while (!shows(find.byKey(const ValueKey('replay')))) {
         if (clock.elapsed > const Duration(minutes: 5)) fail('show not ended');
@@ -310,6 +382,7 @@ void main() {
         ...?binding.reportData,
         'summary': [
           'wide stage set ($lang): 3 screens, a pan and a travel played',
+          'wide stage set ($lang) openings: ${openings.join('; ')}',
         ],
       };
       expect(tester.takeException(), isNull);
