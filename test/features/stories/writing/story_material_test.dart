@@ -16,6 +16,7 @@ import 'package:kritzel_theater/features/stories/writing/writing.dart';
 
 import 'writing_fixtures.dart';
 import 'look_vocabulary_fixture.dart';
+import '../playwright/craft_deck_fixture.dart';
 
 Figure _figure(String id, String drawing,
         {DefaultRole role = DefaultRole.actor,
@@ -115,8 +116,9 @@ final class _Sets implements StageSetLibrary {
 void main() {
   test('the brief\'s stage sets and figures, read into facts', () async {
     final catalog = _Catalog();
-    final build =
-        await StoryMaterial(catalog, _Sets(), looks: shippedVocabulary).build(
+    final build = await StoryMaterial(catalog, _Sets(),
+            looks: shippedVocabulary, deck: shippedDeck)
+        .build(
             StoryBrief(
               prompt: 'Hoppel sucht seinen Ball.',
               stageSets: const [StageSetId('set1'), StageSetId('gone')],
@@ -151,12 +153,10 @@ void main() {
 
   test('with the library: candidates scored by the prompt, marked optional',
       () async {
-    final build =
-        await StoryMaterial(_Catalog(), _Sets(), looks: shippedVocabulary)
-            .build(
-                StoryBrief(prompt: 'Eine Rittergeschichte', figures: const []),
-                language: 'de',
-                withLibrary: true);
+    final build = await StoryMaterial(_Catalog(), _Sets(),
+            looks: shippedVocabulary, deck: shippedDeck)
+        .build(StoryBrief(prompt: 'Eine Rittergeschichte', figures: const []),
+            language: 'de', withLibrary: true);
     final request = (build as StoryRequestReady).request;
     // The meadow's figures come with its stage set; of the others the knight first (the
     // prompt names it), then the rest; plates never.
@@ -172,9 +172,9 @@ void main() {
   });
 
   test('without the library: no candidates', () async {
-    final build =
-        await StoryMaterial(_Catalog(), _Sets(), looks: shippedVocabulary)
-            .build(StoryBrief(prompt: 'Eine Rittergeschichte'), language: 'de');
+    final build = await StoryMaterial(_Catalog(), _Sets(),
+            looks: shippedVocabulary, deck: shippedDeck)
+        .build(StoryBrief(prompt: 'Eine Rittergeschichte'), language: 'de');
     final request = (build as StoryRequestReady).request;
     expect(request.figures, isEmpty);
     expect(request.places, isEmpty);
@@ -200,7 +200,7 @@ void main() {
       ],
     );
     final build = await StoryMaterial(_Catalog(), _Sets(),
-            looks: shippedVocabulary)
+            looks: shippedVocabulary, deck: shippedDeck)
         .build(StoryBrief(prompt: 'Ritter'), language: 'de', script: script);
     final request = (build as StoryRequestReady).request;
     expect(request.figures.first.ref, const FigureRef('knight'));
@@ -210,10 +210,10 @@ void main() {
 
   test('drawingsOf: the stage sets\' plates, then the figures\' drawings',
       () async {
-    final drawings =
-        await StoryMaterial(_Catalog(), _Sets(), looks: shippedVocabulary)
-            .drawingsOf(const [StageSetId('set1')],
-                figures: const [FigureRef('owl'), FigureRef('gone')]);
+    final drawings = await StoryMaterial(_Catalog(), _Sets(),
+            looks: shippedVocabulary, deck: shippedDeck)
+        .drawingsOf(const [StageSetId('set1')],
+            figures: const [FigureRef('owl'), FigureRef('gone')]);
     expect(drawings, const [DrawingRef('meadow'), DrawingRef('owl')]);
   });
 }

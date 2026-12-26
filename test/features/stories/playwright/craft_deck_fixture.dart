@@ -1,0 +1,34 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:io';
+
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:kritzel_theater/features/stories/playwright/data/bundled_craft_deck.dart';
+import 'package:kritzel_theater/features/stories/playwright/data/craft_deck_codec.dart';
+import 'package:kritzel_theater/features/stories/playwright/playwright.dart';
+
+export 'package:kritzel_theater/features/stories/playwright/playwright.dart'
+    show
+        CardKinds,
+        CardPicks,
+        CraftCard,
+        CraftDeck,
+        DealtCards,
+        ToneLooks,
+        craftDeckProvider,
+        dealCards,
+        moodLooks,
+        surpriseIdea;
+
+/// The shipped craft cards, read from the asset file (no asset bundle needed).
+final shippedCraftDeck =
+    decodeCraftDeck(File(craftDeckAsset).readAsStringSync());
+
+/// The shipped craft cards as the writer's request source and the one-tap use case read them.
+Future<CraftDeck> shippedDeck() async => shippedCraftDeck;
+
+/// The overrides that give a widget test the shipped craft cards at once (the app reads them
+/// from its asset bundle, which a widget test's fake clock doesn't wait for).
+List<Override> craftDeckOverrides([CraftDeck? deck]) => [
+      craftDeckProvider.overrideWith((ref) => deck ?? shippedCraftDeck),
+    ];

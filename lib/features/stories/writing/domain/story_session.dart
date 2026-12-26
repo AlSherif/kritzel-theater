@@ -16,7 +16,6 @@ import '../../stage_sets/stage_sets.dart'
     show PlacedFigureId, ScreenId, StageRole, StageSet, StageSetId;
 import 'script_author.dart';
 import 'story_making.dart';
-import 'story_modifiers.dart';
 import 'story_request.dart';
 
 /// The longest prompt the maker lets a family enter, in characters (the stored limit,
@@ -332,16 +331,6 @@ String? backgroundFigureName(BackgroundFigure figure, StoryRequest request) {
       place?.screen.figures.where((f) => f.id == figure.placed).firstOrNull;
   return placed?.name ??
       request.figure(request.aliasOf(figure.figure) ?? '')?.facts?.name;
-}
-
-/// The seed "Surprise me" picks: one of [storySeeds] other than [current], by [pick] (an index
-/// below the count; tests pass a fixed one).
-String surpriseSeed(String? current, int Function(int count) pick) {
-  final choices = [
-    for (final s in storySeeds)
-      if (s.id != current) s.id
-  ];
-  return choices[pick(choices.length)];
 }
 
 /// The speaker of [step]'s line as the review shows it: the role's name, or null for the

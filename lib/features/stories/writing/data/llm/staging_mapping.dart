@@ -6,7 +6,7 @@ import 'package:kritzel_theater/features/resources/resources.dart'
 
 import '../../../ai_wishes/ai_wishes_model.dart' show AiWishKind;
 import '../../../script/script.dart';
-import '../../domain/story_modifiers.dart' show moodLooks;
+import '../../../playwright/playwright_model.dart' show moodLooks;
 import '../../domain/story_request.dart';
 import 'staging_format.dart';
 import 'effect_mapping.dart' show stateOf;

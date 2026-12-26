@@ -30,6 +30,7 @@ import '../features/stories/script/sample_script.dart';
 import '../features/stories/writing/look_vocabulary_fixture.dart'
     show shippedLookCatalog;
 import '../features/stories/writing/writing_fixtures.dart';
+import '../features/stories/playwright/craft_deck_fixture.dart';
 
 final _check =
     WordCheck(WordLists(lists: [parseWordList('en', 'zonk\tstrong\n')]));
@@ -47,6 +48,7 @@ StoryRequest _request(
         Map<FigureRef, FigureFacts>? facts,
         StageSet? stageSet}) =>
     switch (buildStoryRequest(brief ?? meadowBrief(),
+        deck: shippedCraftDeck,
         language: 'de',
         stageSets: [stageSet ?? meadowSet()],
         facts: facts ?? meadowFacts,

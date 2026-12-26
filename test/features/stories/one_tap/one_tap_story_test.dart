@@ -22,6 +22,7 @@ import '../../drawings/library_tabs/library_tab_harness.dart';
 import '../writing/fake_find_figures.dart';
 import '../writing/fake_script_author.dart';
 import '../writing/look_vocabulary_fixture.dart';
+import '../playwright/craft_deck_fixture.dart';
 
 // The one-tap story's orchestration (plan one-tap-story, T3): a fake chain that "cuts" two
 // figures per picture into the harness's real drawing library, the real stage set core and
@@ -106,12 +107,14 @@ void main() {
             flats: StageSetFlats(h.stageSets, _Painter())),
         writer: WriteStory(
           material: material ??
-              StoryMaterial(h.library, h.stageSets, looks: shippedVocabulary),
+              StoryMaterial(h.library, h.stageSets,
+                  looks: shippedVocabulary, deck: shippedDeck),
           author: author,
           library: library ?? h.stories,
           clock: () => DateTime.utc(2026, 12, 20, 9),
           newId: () => 's-one-tap',
         ),
+        deck: shippedDeck,
         clock: () => DateTime.utc(2026, 12, 20, 9),
         pick: (count) => 0,
       );
@@ -421,7 +424,8 @@ void main() {
         'them, stored as made from an idea with library things', () async {
       await libraryWithFigures();
       final u = useCase();
-      final brief = u.briefOfIdea('eine Rittergeschichte', language: 'de');
+      final brief =
+          await u.briefOfIdea('eine Rittergeschichte', language: 'de');
       final run = u.runIdea(brief, language: 'de');
       expect([for (final r in run.session.rows) r.step],
           [OneTapStep.choosing, OneTapStep.writing]);
@@ -453,7 +457,7 @@ void main() {
       author.audience = StoryAudience.adult;
       final u = useCase();
       final end = await u
-          .runIdea(u.briefOfIdea('eine Rittergeschichte', language: 'de'),
+          .runIdea(await u.briefOfIdea('eine Rittergeschichte', language: 'de'),
               language: 'de')
           .done as OneTapDone;
       expect((await stored(end.story.id)).audience, StoryAudience.adult);
@@ -462,19 +466,21 @@ void main() {
     test('an empty idea takes a story idea from the writer\'s list', () async {
       await libraryWithFigures();
       final u = useCase();
-      final brief = u.briefOfIdea('  ', language: 'en');
+      final brief = await u.briefOfIdea('  ', language: 'en');
       expect(brief.prompt, isNull);
-      expect(brief.seed, storySeeds.first.id);
+      expect(brief.seed, shippedCraftDeck.ideas.first.id);
       expect(await u.runIdea(brief, language: 'en').done, isA<OneTapDone>());
-      expect(author.requests.single.brief.seed, storySeeds.first.id);
+      expect(
+          author.requests.single.brief.seed, shippedCraftDeck.ideas.first.id);
     });
 
     test('the estimate is the writer\'s request as the library offers it',
         () async {
       await libraryWithFigures();
       final u = useCase();
-      final (:build, :costUsd) = await u
-          .ideaRequest(u.briefOfIdea('x', language: 'de'), language: 'de');
+      final (:build, :costUsd) = await u.ideaRequest(
+          await u.briefOfIdea('x', language: 'de'),
+          language: 'de');
       expect(build, isA<StoryRequestReady>());
       expect(costUsd, 0.004);
     });
@@ -483,14 +489,15 @@ void main() {
         () async {
       await libraryWithFigures();
       final u = useCase();
-      final run = u.runIdea(u.briefOfIdea('x', language: 'de'), language: 'de');
+      final run =
+          u.runIdea(await u.briefOfIdea('x', language: 'de'), language: 'de');
       run.stop();
       expect(await run.done, isA<OneTapStopped>());
       expect(author.requests, isEmpty);
       expect(run.session.rowOf(OneTapStep.writing)!.state, OneTapState.stopped);
 
       author.failNext = const AuthorAiFailed(AuthorAiProblem.offline);
-      final brief = u.briefOfIdea('x', language: 'de');
+      final brief = await u.briefOfIdea('x', language: 'de');
       final failed = await u.runIdea(brief, language: 'de').done;
       expect(failed, isA<OneTapWriteFailed>());
       expect((failed as OneTapWriteFailed).stageSet, isNull);
@@ -499,7 +506,8 @@ void main() {
 
     test('the libraries can\'t be read: the run fails at choosing', () async {
       final u = useCase(material: _FailingMaterial());
-      final run = u.runIdea(u.briefOfIdea('x', language: 'de'), language: 'de');
+      final run =
+          u.runIdea(await u.briefOfIdea('x', language: 'de'), language: 'de');
       final end = await run.done;
       expect(end, isA<OneTapWriteFailed>());
       expect((end as OneTapWriteFailed).failure, OneTapWriteFailure.failed);
@@ -520,8 +528,8 @@ void main() {
 
     StoryMakerController maker(MakerInputs inputs) => StoryMakerController(
           writer: WriteStory(
-            material:
-                StoryMaterial(h.library, h.stageSets, looks: shippedVocabulary),
+            material: StoryMaterial(h.library, h.stageSets,
+                looks: shippedVocabulary, deck: shippedDeck),
             author: author,
             library: h.stories,
             newId: () => 's-maker-${made++}',
@@ -574,7 +582,8 @@ void main() {
     test('an idea: the one-tap way and the maker store the same sources',
         () async {
       final u = useCase();
-      final brief = u.briefOfIdea('eine Rittergeschichte', language: 'de');
+      final brief =
+          await u.briefOfIdea('eine Rittergeschichte', language: 'de');
       final done = await u.writeIdea(brief, language: 'de') as OneTapDone;
       expect(done.story.sources, [DrawingRef(pictures.first.id.value)]);
       final m = maker(MakerInputs.ofBrief(brief,

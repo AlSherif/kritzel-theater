@@ -72,15 +72,17 @@ class OneTapController extends ChangeNotifier {
   // same for the estimate and the run).
   ({String prompt, String language, StoryBrief brief})? _idea;
 
-  StoryBrief _ideaBrief() {
+  Future<StoryBrief> _ideaBrief() async {
     final cached = _idea;
     if (cached != null &&
         cached.prompt == _prompt &&
         cached.language == _language) {
       return cached.brief;
     }
-    final brief = _story.briefOfIdea(_prompt, language: _language);
-    _idea = (prompt: _prompt, language: _language, brief: brief);
+    final prompt = _prompt;
+    final language = _language;
+    final brief = await _story.briefOfIdea(prompt, language: language);
+    _idea = (prompt: prompt, language: language, brief: brief);
     return brief;
   }
 
@@ -163,7 +165,8 @@ class OneTapController extends ChangeNotifier {
   Future<double?> estimate() async {
     if (fromIdea) {
       try {
-        return (await _story.ideaRequest(_ideaBrief(), language: _language))
+        return (await _story.ideaRequest(await _ideaBrief(),
+                language: _language))
             .costUsd;
       } on Object {
         return null;
@@ -177,7 +180,7 @@ class OneTapController extends ChangeNotifier {
   /// Runs the one-tap story on the pictures (or the idea); completes with its end.
   Future<OneTapEnd> start({bool analyze = true}) async {
     final run = _run = fromIdea
-        ? _story.runIdea(_ideaBrief(), language: _language)
+        ? _story.runIdea(await _ideaBrief(), language: _language)
         : _story.run(List.of(_pictures),
             prompt: _prompt,
             language: _language,
@@ -230,7 +233,7 @@ class OneTapController extends ChangeNotifier {
     final next = !againNeedsWriterFor(end)
         ? await _story.keep(end)
         : stageSet == null
-            ? await _story.writeIdea(_ideaBrief(), language: _language)
+            ? await _story.writeIdea(await _ideaBrief(), language: _language)
             : await _story.write(stageSet, List.of(_pictures),
                 prompt: _prompt, language: _language, withLibrary: withLibrary);
     _again = _again?.withRow(OneTapStep.writing, null,

@@ -1,6 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import '../../script/script.dart' show LookId, StoryMood;
+import 'package:kritzel_theater/features/stories/stories.dart'
+    show LookId, StoryMood;
+
+// The tones, genres and story ideas as the Dart constants held them before plan craft-cards
+// moved them into `assets/stories/playwright/cards.json`: `story_modifiers.dart` at 7f9c6d31,
+// word for word, kept as the expected values of `request_golden_test.dart` (the plan's proof
+// that no story changes). Not a second source: nothing but that test reads it, and it is
+// frozen; the texts change in the card file from plan new-cards on, and this file and its
+// test go then.
 
 /// What a writer input the family can pick is (story modifiers spike; owner, 2026-12-19).
 enum ModifierKind {

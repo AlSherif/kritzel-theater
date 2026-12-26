@@ -201,7 +201,7 @@ String describeWish(StoryRequest request) {
     ('Genre (what kind of story)', request.genre),
   ]) {
     if (modifier == null) continue;
-    out.writeln('$label: ${modifier.en}. ${modifier.instruction}');
+    out.writeln('$label: ${modifier.label('en')}. ${modifier.text}');
   }
   if (request.mood case final mood?) out.writeln('Mood: ${mood.name}.');
   if (request.startLooks case final looks?) {

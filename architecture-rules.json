@@ -42,11 +42,12 @@
     "stories": {
       "script": [],
       "ai_wishes": [],
+      "playwright": ["script"],
       "stage_sets": ["script"],
       "library": ["script", "stage_sets"],
-      "writing": ["script", "library", "stage_sets", "ai_wishes"],
-      "maker": ["script", "library", "stage_sets", "writing"],
-      "one_tap": ["script", "library", "stage_sets", "writing", "maker"],
+      "writing": ["script", "library", "stage_sets", "ai_wishes", "playwright"],
+      "maker": ["script", "library", "stage_sets", "writing", "playwright"],
+      "one_tap": ["script", "library", "stage_sets", "writing", "maker", "playwright"],
       "sharing": ["script", "library", "stage_sets"]
     },
     "theater": {

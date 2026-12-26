@@ -41,6 +41,7 @@ import '../../test/features/stories/writing/look_vocabulary_fixture.dart'
 import '../../test/support/test_photos.dart';
 import 'sample_polish.dart';
 import 'sample_recipe.dart';
+import '../../test/features/stories/playwright/craft_deck_fixture.dart';
 
 // The sample pack's build (plan sample-stories, Decision 1), with the app's own code:
 // 1. drawings: each made-up photo straightened as the scan does, its recorded AI scan answer of the
@@ -81,8 +82,8 @@ final class SampleLibraries {
   final DriftStageSetLibrary stageSets;
   final DriftStoryLibrary stories;
 
-  late final material =
-      StoryMaterial(drawings, stageSets, looks: shippedVocabulary);
+  late final material = StoryMaterial(drawings, stageSets,
+      looks: shippedVocabulary, deck: shippedDeck);
 
   Future<void> close() async {
     await drawings.close();

@@ -4,6 +4,7 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
 
 import 'look_vocabulary_fixture.dart' show shippedLookCatalog;
+import '../playwright/craft_deck_fixture.dart';
 
 // A small stage set of two screens and the library facts of its figures, for the writer's
 // tests. Synthetic: no child drew or named them.
@@ -138,6 +139,7 @@ StoryBrief meadowBrief({
 /// The request of [brief] over the meadow set.
 StoryRequest meadowRequest({StoryBrief? brief, String language = 'de'}) =>
     switch (buildStoryRequest(brief ?? meadowBrief(),
+        deck: shippedCraftDeck,
         language: language,
         stageSets: [meadowSet()],
         facts: meadowFacts,

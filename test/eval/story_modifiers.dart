@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'package:kritzel_theater/features/stories/writing/writing.dart' as app
-    show ModifierKind, modifierOf;
+import '../features/stories/playwright/craft_deck_fixture.dart';
 
 import 'story_eval.dart' show WriterPrompt;
 import 'story_inputs.dart';
@@ -911,15 +910,20 @@ String wishLine(ModifierKind kind, String en, String instruction) {
   return '$label: $en. $instruction';
 }
 
-app.ModifierKind _appKind(ModifierKind kind) =>
-    app.ModifierKind.values.byName(kind.name);
+/// The kind of the app's craft card for the spike's [kind].
+String _cardKind(ModifierKind kind) => switch (kind) {
+      ModifierKind.tone => CardKinds.tone,
+      ModifierKind.genre => CardKinds.genre,
+      ModifierKind.seed => CardKinds.idea,
+    };
 
 /// The swap that sends [candidate] in place of the app's text of [id] (for a new idea, [id] is
 /// the app's idea whose line the candidate replaces).
 ({String from, String to}) rewriteFor(StoryModifier candidate, {String? id}) {
-  final own = app.modifierOf(_appKind(candidate.kind), id ?? candidate.id)!;
+  final own =
+      shippedCraftDeck.card(_cardKind(candidate.kind), id ?? candidate.id)!;
   return (
-    from: wishLine(candidate.kind, own.en, own.instruction),
+    from: wishLine(candidate.kind, own.label('en'), own.text),
     to: wishLine(candidate.kind, candidate.en, candidate.instruction),
   );
 }

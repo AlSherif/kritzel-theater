@@ -11,6 +11,7 @@ import 'package:kritzel_theater/features/stories/writing/domain/story_request.da
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
 
 import 'writing_fixtures.dart';
+import '../playwright/craft_deck_fixture.dart';
 
 void main() {
   _looksTests();
@@ -51,7 +52,10 @@ void main() {
       ...set.screens.skip(1),
     ]);
     final request = switch (buildStoryRequest(meadowBrief(prompt: 'Ein Fest.'),
-        language: 'de', stageSets: [renamed], facts: meadowFacts)) {
+        deck: shippedCraftDeck,
+        language: 'de',
+        stageSets: [renamed],
+        facts: meadowFacts)) {
       StoryRequestReady(:final request) => request,
       StoryRequestTooMuch() => throw StateError('too much'),
     };
@@ -130,7 +134,10 @@ void main() {
               FigureFacts(drawingTitle: 'd$i', drawingTechnique: [t]),
       };
       final built = buildStoryRequest(StoryBrief(figures: [...facts.keys]),
-          language: 'en', stageSets: const [], facts: facts);
+          deck: shippedCraftDeck,
+          language: 'en',
+          stageSets: const [],
+          facts: facts);
       return suggestedLook((built as StoryRequestReady).request);
     }
 
@@ -153,6 +160,7 @@ void main() {
 
   test('too much material is reported, not sent', () {
     final built = buildStoryRequest(meadowBrief(),
+        deck: shippedCraftDeck,
         language: 'de',
         stageSets: [meadowSet()],
         facts: meadowFacts,
@@ -216,6 +224,7 @@ void _looksTests() {
           name: 'Mimi', what: 'Laterne', light: 'lamp', glow: const ['golden']),
     };
     final request = (buildStoryRequest(meadowBrief(),
+            deck: shippedCraftDeck,
             language: 'de',
             stageSets: [meadowSet()],
             facts: facts,
@@ -259,6 +268,7 @@ void _looksTests() {
         updatedAt: meadow.updatedAt);
     StoryRequest onOne(String? prompt) => (buildStoryRequest(
             StoryBrief(prompt: prompt, stageSets: const [StageSetId('one')]),
+            deck: shippedCraftDeck,
             language: 'en',
             stageSets: [one],
             facts: meadowFacts) as StoryRequestReady)

@@ -4,11 +4,11 @@
 /// [ScriptAuthor] port (write a story, change it in a round) with its adapter on `ai_access`'s
 /// gateway (`data/`: the LLM format, its schema, instructions, parser and mapping to the script);
 /// the [StoryRequest] the writer is asked, built from a story's brief over the chosen stage sets
-/// and the library's figure facts (text only); the modifier list (tones, genres, story seeds);
+/// and the library's figure facts (text only); the craft cards it is dealt (tones, genres, story ideas: the part `playwright`'s);
 /// the family's own lines; the change round's merge that keeps untouched scenes; the one write
 /// path [WriteStory] with the maker session's pure rules ([MakerInputs], [briefOf], ...); the
 /// [StoryTranslator] port and [TranslateStory] (plan versions-and-translation); the writer's
-/// providers. Uses the parts `script`, `stage_sets`, `library` and `ai_wishes`. Its screens
+/// providers. Uses the parts `script`, `stage_sets`, `library`, `ai_wishes` and `playwright`. Its screens
 /// ("Make a story", the review, "Translate this story", the doors, the library trip) are the
 /// part `maker`'s (review "Lighting & looks" F1).
 ///
@@ -44,17 +44,6 @@ export 'domain/library_candidates.dart'
         maxCandidateStageSets,
         maxCandidatesPerDrawing;
 export 'domain/story_making.dart' show StoryMaking;
-export 'domain/story_modifiers.dart'
-    show
-        ModifierKind,
-        StoryModifier,
-        modifierOf,
-        modifiersOf,
-        moodOfTone,
-        storyGenres,
-        storySeeds,
-        storyTones,
-        toneMoods;
 export 'domain/story_request.dart'
     show
         BackgroundFigure,
@@ -88,7 +77,6 @@ export 'domain/story_session.dart'
         newVersionOf,
         speakerName,
         storyWith,
-        surpriseSeed,
         takenOutOfBackground,
         withinMakerLimits;
 export 'domain/story_request_source.dart' show StoryRequestSource;
