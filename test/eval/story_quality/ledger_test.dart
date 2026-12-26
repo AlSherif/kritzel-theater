@@ -43,6 +43,20 @@ void main() {
     expect(budget.batchCapUsd + budget.reserveHeld(), budget.keyCreditUsd);
   });
 
+  test(
+      'the committed page has the ledger\'s table, and its rows fit the budget',
+      () {
+    final page = File(ledgerFile).readAsStringSync();
+    expect(page, contains('$ledgerHeading\n'));
+    expect(page, contains(ledgerTableHeader));
+    // Every row is a plan of the batch, and the sum stays under the batch's cap.
+    for (final row in ledgerRows()) {
+      expect(budget.rounds.keys, contains(row.split('|')[2].trim()),
+          reason: row);
+    }
+    expect(ledgerSpent(), lessThanOrEqualTo(budget.batchCapUsd));
+  });
+
   test('this plan may not start a paid run: its cap is zero', () async {
     await expectLater(
         startPlanRun(
