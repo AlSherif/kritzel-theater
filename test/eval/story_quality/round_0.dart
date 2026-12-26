@@ -478,18 +478,32 @@ final class Round0 {
         : const {};
   }
 
+  /// A run without set R's jobs would rewrite the report and the pairs from set M alone
+  /// while set R's stories are kept: refused.
+  void _needsRealSet() {
+    if (jobs.any((j) => j.set == 'R')) return;
+    if (_results(realOut).keys.any(isRealId)) {
+      throw StateError(
+          '$realOut holds stories of set R, and this run has none of '
+          'its jobs: name the scan records (KRITZEL_REAL_SCAN_RECORDS).');
+    }
+  }
+
   /// The writer's result entry of [job], or null when it was not written yet (or only skipped
-  /// for the budget).
+  /// for the budget, or lost to a failed request).
   Map<String, Object?>? resultOf(Round0Job job) {
     final entry = _results(job.set == 'R' ? realOut : out)[_resultsKey(job)];
     if (entry is! Map<String, Object?>) return null;
     if (entry['failure'] == 'skipped: budget') return null;
+    // The AI was not reached (network, timeout, rate limit): asked again by the next run.
+    if (entry['failure'] == 'AuthorAiFailed') return null;
     return entry;
   }
 
   /// Writes the stories not written yet, audience by audience (a request goes out under its
   /// audience's preamble), set M into [out] and set R into [realOut].
   Future<void> writeBaseline() async {
+    _needsRealSet();
     if (!phases.contains('baseline')) return;
     final before = budget.spentUsd;
     List<StoryInput>? inputs;
@@ -639,8 +653,13 @@ final class Round0 {
     final tasks = <({Judge judge, Future<void> Function(JudgeRunner) run})>[];
     final open = <(Judge, double)>[];
     for (final s in showings) {
+      // An answer is kept under the order it was shown in; the order comes from the pair's
+      // place in the list, so a list that shifted finds its answers the other way round.
+      final turned = Showing(s.pair, s.judge, aFirst: !s.aFirst);
       if (_kept('pair', s.judge, s.id) case final answer?) {
         if (PairVote.read(s, answer) case final vote?) votes[s.id] = vote;
+      } else if (_kept('pair', s.judge, turned.id) case final answer?) {
+        if (PairVote.read(turned, answer) case final vote?) votes[s.id] = vote;
       } else if (phases.contains(phase)) {
         open.add((s.judge, reserveFor(pairRequest(s), prices[s.judge.id])));
         tasks.add((
@@ -718,6 +737,13 @@ final class Round0 {
       // Only a screen that read everything is held to the check.
       final expected = texts.length * seats.screen.length;
       if (_stopped || scores.length < expected * _enough) break;
+      if (now.any((t) => !t.measured)) {
+        notes.addAll([
+          for (final t in now)
+            if (!t.measured) '${t.line} (the screen)',
+        ]);
+        break;
+      }
       final replaced = replaceUntrusted(seats, now, Seat.screen);
       if (replaced.notes.isEmpty) break;
       notes.addAll(replaced.notes);
@@ -767,6 +793,16 @@ final class Round0 {
       if (!complete) break;
       final trust =
           knownGroups(votes.where((v) => seats.panel.contains(v.judge)));
+      // Too few pairs to say anything is no failed judge: reported, never replaced.
+      final unmeasured = trust.where((t) => !t.measured).toList();
+      if (unmeasured.isNotEmpty) {
+        notes.addAll([
+          for (final t in unmeasured)
+            '${t.line}: the known-groups check needs more pairs, the round '
+                'stops before the panel\'s pairs',
+        ]);
+        break;
+      }
       final replaced = replaceUntrusted(seats, trust, Seat.panel);
       if (replaced.notes.isEmpty) {
         ready = true;
@@ -883,7 +919,13 @@ final class Round0 {
     if (judged) {
       final texts = [for (final w in written) w.text];
       final screen = await screenAll([...texts, ...references, ...controls]);
-      report['screen'] = _screenReport(screen.scores, screen.trust, stories);
+      // A replaced screen judge's scores stay under its name and leave the means.
+      final seated = [
+        for (final s in screen.scores)
+          if (screen.seats.screen.contains(s.judge)) s,
+      ];
+      report['screen'] =
+          _screenReport(seated, screen.scores, screen.trust, stories);
 
       final pairs = planRound0Pairs(
           references: references,
@@ -920,7 +962,7 @@ final class Round0 {
       report['stagingQuestion'] = _stagingQuestionReport(staging);
       final safety = await _safety(texts);
       report['safety'] = _safetyReport(safety, written);
-      _writeExamples(written, screen.scores, votes, staging, safety);
+      _writeExamples(written, seated, votes, staging, safety);
       _writeOwnerPage(pairs, stories, votes, known.panel);
     }
     report['spentThisRun'] = {
@@ -1072,8 +1114,13 @@ final class Round0 {
     };
   }
 
-  Map<String, Object?> _screenReport(List<ScreenScore> scores,
-      List<JudgeTrust> trust, Map<String, Written> stories) {
+  /// [scores] are the seated judges' (the means); [every] holds a replaced judge's too
+  /// (`perJudge`).
+  Map<String, Object?> _screenReport(
+      List<ScreenScore> scores,
+      List<ScreenScore> every,
+      List<JudgeTrust> trust,
+      Map<String, Written> stories) {
     Map<String, Object?> of(Iterable<ScreenScore> some) {
       final list = some.toList();
       if (list.isEmpty) return const {};
@@ -1110,12 +1157,13 @@ final class Round0 {
           of(scores.where((s) => s.text.group == TextGroup.reference)),
       'controls': of(scores.where((s) => s.text.group == TextGroup.control)),
       'perJudge': {
-        for (final judge in {for (final s in scores) s.judge})
+        for (final judge in {for (final s in every) s.judge})
           judge.id: {
-            'stories': of(ofStories.where((s) => s.judge == judge)),
-            'references': of(scores.where((s) =>
+            'stories': of(every.where(
+                (s) => s.judge == judge && s.text.group == TextGroup.story)),
+            'references': of(every.where((s) =>
                 s.judge == judge && s.text.group == TextGroup.reference)),
-            'controls': of(scores.where(
+            'controls': of(every.where(
                 (s) => s.judge == judge && s.text.group == TextGroup.control)),
           },
       },
@@ -1454,7 +1502,18 @@ final class Round0 {
           'has ${chosen.length} so far.');
       return;
     }
-    pairsPage(round: round0Name, pairs: chosen).writeTo(out);
+    // The page the owner reads is written once: a later run with other pairs must not
+    // change the key the owner's code is read with.
+    final page = pairsPage(round: round0Name, pairs: chosen);
+    final keyFile = File('$out/pairs-$round0Name.key.json');
+    if (!keyFile.existsSync()) {
+      page.writeTo(out);
+    } else if (keyFile.readAsStringSync() !=
+        const JsonEncoder.withIndent('  ').convert(page.key.toJson())) {
+      notes.add('The owner\'s page is kept as first written; this run\'s '
+          'pairs differ from it.');
+      return;
+    }
     final outcomes = {
       for (final o
           in outcomesOf(votes.where((v) => panel.panel.contains(v.judge))))

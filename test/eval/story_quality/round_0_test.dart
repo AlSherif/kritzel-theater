@@ -106,7 +106,13 @@ void main() {
       var last = -1.0;
       for (var i = 0; i < 18 && budget.spentUsd > 0; i++) {
         await Future<void>.delayed(const Duration(seconds: 10));
-        final now = (await provider.keyStatus(key)).usageUsd;
+        // A read that fails must not cost the run its ledger row: `finish` copes without.
+        final double now;
+        try {
+          now = (await provider.keyStatus(key)).usageUsd;
+        } on Object {
+          break;
+        }
         if (now == last) break;
         last = now;
       }
