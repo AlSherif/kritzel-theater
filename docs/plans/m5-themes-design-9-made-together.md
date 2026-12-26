@@ -1,0 +1,164 @@
+---
+type: Plan
+title: "M5 · Themes & design · 9/15 · 'Made together': the chain from picture to story, and 'Carry on'"
+description: "Ninth plan of the batch, the last functional plan from usability round 5: the page 'Made together' shows for one picture or one story the chain picture, figures, mouths and parts, stage set, story, own voices as rows; done steps open what was made, open steps offer the flow that does them; read from what is stored, nothing new is saved (ADR-0033); reached from every item page, from the end of a one-tap run and from the end of a show; home gains 'Carry on'. Stored session records are a later task. No new dependency, no format change, 0 USD."
+tags: [plan, themes, design, one-tap, stories, drawings, audio, home, navigation, usability, m5]
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-25T18:00:00Z }
+contract_version: 3
+plan_id: made-together
+milestone: M5
+batch: "Themes & design"
+revision: 1
+mode: detailed
+baseline: 06016929
+approved: "owner, 2026-12-25 (batch questions 1 to 6 and OFL-1.1: yes); revision 2 of the batch approved by the owner 2026-12-26 ('7. till 8. as recommended'; ADR-0032 to ADR-0035 accepted, story format v7)"
+---
+# M5 · Themes & design · 9/15 · "Made together": the chain from picture to story, and "Carry on"
+
+Ticket: none. `TASKS.md`, M5, batch "Themes & design", line 9. Inputs: usability round 5 (findings R5-02, R5-16;
+proposals P7 and the "Carry on" half of P10; FIRST_DRAFT.md, "Usability round 5"), the owner's answers 4 and 10 of
+2026-12-25, [ADR-0033](../architecture/adr/0033-item-pages-link-through-the-shell.md) (decisions 5 and 6), the
+[design system](../design-system.md) (section 9: `StepRow`, `RelationRow`), plans 1 to 8 as delivered.
+
+Mode **detailed**: a use case that reads three modules' data and doors into it from all of them.
+
+**When and where:** after plan 8 is merged; worktree `../kritzel-theater-next`, branch `feat/made-together`.
+Layout questions go to a session running on Fable, as in plan 6.
+
+## The owner's answers this plan builds (2026-12-25)
+- Should the page read what is stored, or should the app store real session records: "records would be good i
+  think, maybe plan for later." So this plan reads; records are a `TASKS.md` line with the outline below.
+- The words "Zusammen entstanden" / "Made together" and "Weitermachen" / "Carry on": "yes".
+- Earlier the same day: every one-tap step's output available separately.
+
+## Outcome and scope
+- **Outcome:** for any picture or story the family sees in one place what was made with it and what is still
+  open, and home leads back into unfinished work.
+- **Acceptance:**
+  - **the page** "Made together" for a picture shows rows in this order: the picture; its figures (how many, the
+    first ones as small pictures); mouths and parts (done for all, for some, or open); its stage sets; its
+    stories; own voices (how many of a story's lines are recorded). For a story it shows the same chain upwards
+    from the story: its pictures, figures, stage sets, the story, its voices;
+  - **a done row** opens what was made (one thing: its page; several: the tab with the filter "from picture" set);
+    **an open row** has one action that starts the flow that does it and returns to this page: "Cut figures" (the
+    review), "Find mouths and parts" (find parts, behind the AI consent as today), "Make a stage set" (stage set
+    from an image), "Story in one tap" (plan 8, from this picture or stage set), "Record voices" (the story
+    editor through `StoryEditing`);
+  - the page never runs anything by itself and shows no cost or failure of an earlier run (not stored);
+  - **doors:** a row "Made together" in the "what it belongs to" zone of the Picture, Figure, Stage set and Story
+    pages; the end state of a one-tap run (after done, "Stop" and a failure) is this page for the run's first
+    picture or its stage set's story, with the review still one tap away; the end of a show offers "Play again",
+    "Edit" and "Made together";
+  - **home, "Carry on":** shown when there is something to carry on with: the newest draft story (opens its
+    review), else the newest of the last 20 pictures whose chain has an open step (opens its "Made together"
+    page); not shown otherwise; it sits with home's small actions and never moves the three main actions;
+  - the page works for the sample pack's things and on the library trip (without the doors the trip hides);
+  - widget tests of the page and of home at phone and tablet sizes, portrait and landscape, German and English,
+    text scale 1.0 and 2.0; the integration test below on the Android phone and tablet in CI.
+- **Non-goals:** stored session or run records, a "scanned in one go" view, cost per run, failed steps (later; the
+  outline below); any new persisted field; a chain for a sound or a stage set built on paper alone beyond what its
+  story shows.
+
+## Later: session records (outline for `TASKS.md`, not built here)
+- **A scan round:** one id per "Scan a drawing" visit, stored on each picture it saved (new data of `drawings`, a
+  schema change with a migration). Gives "scanned in one go" as a grouping and a filter.
+- **A run record:** per one-tap run its start (photos, pictures or a stage set), each step's end (done, already
+  there, failed, stopped), what each step made (refs), the cost and the time; new data of `stories/one_tap` in the
+  stories database. Gives a resumable run, "what failed" and cost per run on this page.
+- Both are persisted schema changes (an ADR each, the owner's decision), kept on the device, never sent, deleted
+  with their picture or story; costs are numbers only (no prompt or story text, as the hard rules say).
+
+## Repository and architecture
+```mermaid
+flowchart LR
+  uc["one_tap/domain: MadeTogether (new): chainOf(picture or story), carryOn()"]
+  page["one_tap/presentation: made_together_screen (new)"]
+  cat["drawings: FigureCatalog.progress, figures (plan 8)"]
+  libs["stories: story and stage set libraries"]
+  rec["audio: recordings of a story's lines"]
+  doorsD["drawings pages: door openMadeTogether (new, filled by the shell)"]
+  theater["theater: end of show (changed): three doors"]
+  home["lib/app/app.dart (changed): Carry on"]
+  page --> uc
+  uc --> cat
+  uc --> libs
+  uc --> rec
+  doorsD -->|"through lib/app"| page
+  theater -->|"through lib/app"| page
+  home --> uc
+```
+```dart
+// stories/one_tap/domain/made_together_use_case.dart
+enum ChainStep { picture, figures, parts, stageSet, story, voices }
+sealed class ChainRow { ChainStep get step; }
+final class ChainDone extends ChainRow { final List<ResourceRef> made; final bool partly; }
+final class ChainOpen extends ChainRow { final ChainAction action; }   // cut, findParts, makeStageSet, oneTap, record
+final class MadeTogether {
+  Future<List<ChainRow>> chainOf(ResourceRef pictureOrStory);
+  Future<ResourceRef?> carryOn();        // a draft story, a picture with an open step, or null
+  Stream<void> get changes;              // the owners' change streams, merged
+}
+```
+
+## Decisions
+| Decision | Choice | Why / alternative rejected | Source |
+| --- | --- | --- | --- |
+| 1. Owner | A use case and a screen in `stories/one_tap` | ADR-0033, decision 5: the chain is one tap's, and the part may reach every flow that closes a step; rejected: the shell (rules), a new module (owns nothing) | ADR-0033 |
+| 2. Read, not stored | From `PictureProgress`, the figures of a picture, stage sets by their pictures, a story's `sources` and brief, recorded lines | Owner, answer 4 | owner |
+| 3. Doors from `drawings` and `theater` | A door `openMadeTogether(context, ResourceRef)` the shell fills, like `ItemLinks` | `drawings` may not know `stories`; `theater` may not know `editor` ("Edit"), so the end of a show takes all three links as doors and has one way | ADR-0023, ADR-0033 |
+| 4. Open rows offer, never run | One action per open row; costs are asked by the flow itself | A page that spends by itself would break the consent and cost rules | hard rules |
+| 5. "Carry on" | Decided by `MadeTogether.carryOn()`; home only shows it | The rule is the chain's; home stays composition | architecture |
+| 6. "Carry on" moves here from plan 6 | Round 5 put it with the library's memory; it needs the chain | Dependency order | this plan |
+| 7. Several things in a done row | The row opens the tab with the filter set, not a list of its own | Reuse rule; plan 6's filter "from picture" | CLAUDE.md |
+
+## Tasks
+### T1 — The chain
+- `stories/one_tap/domain/made_together_use_case.dart`, its provider; what it needs from `audio` (the count of a
+  story's recorded lines) through `audio`'s existing entry.
+- Check: unit tests with fakes and made-up items: a fresh picture, a cut picture without parts, one with a stage
+  set, one with two stories, a story from an idea (no picture), a story whose figure was put back; `carryOn` (a
+  draft wins, then the newest open picture, none).
+
+### T2 — The page and its doors
+- `stories/one_tap/presentation/made_together_screen.dart`, the open rows' actions (the flows' existing openers),
+  the end state of `one_tap_screen.dart`; the door provider in `drawings` and `theater`, `lib/app/item_links.dart`;
+  the row on the four item pages; `theater/stage/presentation/theater_screen.dart` (the end of a show); ARB strings.
+- Check: the widget tests of the acceptance; each open row starts its flow and returns to the page with the row
+  done; the page updates when a figure is put back elsewhere.
+
+### T3 — "Carry on" on home
+- `lib/app/app.dart`.
+- Check: widget tests of home with a draft, with an open picture, with neither, at the four sizes;
+  `integration_test/app_test.dart`.
+
+### T4 — Integration test, docs, delivery
+- New `integration_test/made_together_test.dart` with the fake AI and made-up drawings: scan a picture, open its
+  page → "Made together" (stage set and story open), "Make a stage set" → back on the page (done), "Story in one
+  tap" → the run's end is the page, the story row opens the review; home shows "Carry on" for the draft; phone and
+  tablet.
+- `docs/modules/stories.md` (`one_tap`: the chain), `theater.md` (the end of a show), `drawings.md` (the door),
+  `docs/architecture/architecture.md` §6 if a runtime view of the chain helps (one small diagram), ADR-0033's
+  status, the glossary ("Made together", "Carry on"), the design system (section 12), `TASKS.md` (the session
+  records line with the outline above), `docs/log.md`.
+- Batch pipeline; next branch `feat/design-home-library`.
+
+## Verification
+All gates of `CLAUDE.md` "Build & test"; CI `checks` and `platform` green. No native change. Deferred to the owner:
+the page for a picture made by one tap and for an older picture, and "Carry on", on the iPhone and the iPad.
+
+## Authority
+Repository edits in `lib/features/stories/one_tap/**`, the item pages of `drawings` and `stories` (one row and a
+door), `lib/features/theater/stage/presentation/**` (the end of a show), `lib/features/audio/**` (a count, if its
+entry lacks one), `lib/features/themes/**` (small component fixes, icon ids), `lib/app/**`, `lib/core/l10n/*.arb`,
+`test/**`, `integration_test/**`, `docs/**`, `TASKS.md`. No data, schema or format change, no new dependency, no
+new module dependency (`architecture-rules.json` unchanged), no AI spend (0 USD). VCS writes as the batch pipeline
+describes. Blocking questions: none.
+
+## Execution notes (nonbinding)
+
+## Review
+Revision 1 (2026-12-25): written from usability round 5 and the owner's answers of the same day; self-review and
+the `isaqb-software-architect` check in planning mode (question A2: read-only in `stories/one_tap`, doors through
+the shell, records later as their own decision). The plan itself has not been read by the owner yet.
+
+Revision 2 of the batch **approved by the owner on 2026-12-26** ("7. till 8. as recommended" to the coordinator's question "Approve 'Themes & design' revision 2 (PR #200) … format: (a) story format v7, recommended; (b) no bump; (c) don't save"): the 15 plans as written, ADR-0032 to ADR-0035 accepted, ADR-0035 with option (a), the story storage format v7 for `everyonePlays` and `leftOut`. Order: the batch runs after the batch "Lights & stage" and before plan B "Effect pieces and props"; the basic figure animation and the story-quality round come later, in an order still to be settled.
