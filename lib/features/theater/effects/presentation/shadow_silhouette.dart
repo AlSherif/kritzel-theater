@@ -93,20 +93,45 @@ final class ShadowSilhouette {
         canvas.drawPath(path, ui.Paint()..color = const ui.Color(0xFF000000));
       }, blurShare: blurShare, side: side);
 
-  /// The colour matrix that turns the silhouette's alpha `m` into an opaque factor
-  /// `1 − alpha·m·(1 − tint)` per channel, white where the silhouette is empty. Drawn with
-  /// [ui.BlendMode.modulate] it multiplies what lies under it as a multiply blend of [tint] at
-  /// [alpha] would, but with the fixed-function blend: a multiply blend reads the destination
-  /// back, which costs a copy per draw where the GPU can't fetch the framebuffer.
-  static List<double> tintMatrix(int tint, double alpha) {
+  /// The silhouette turned around for a tinted draw, baked on the first one: white where the
+  /// shape is empty, its alpha falling to `1 − m` where the silhouette's alpha is `m`.
+  ui.Image? _light;
+
+  ui.Image get _lightImage {
+    final held = _light;
+    if (held != null) return held;
+    final bounds =
+        ui.Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble());
+    final recorder = ui.PictureRecorder();
+    ui.Canvas(recorder)
+      ..drawRect(bounds, ui.Paint()..color = const ui.Color(0xFFFFFFFF))
+      ..drawImage(
+          image, ui.Offset.zero, ui.Paint()..blendMode = ui.BlendMode.dstOut);
+    final picture = recorder.endRecording();
+    try {
+      return _light = picture.toImageSync(image.width, image.height);
+    } finally {
+      picture.dispose();
+    }
+  }
+
+  /// The opaque colour `u = 1 − alpha·(1 − tint)` per channel a tinted draw multiplies the
+  /// ground by where the silhouette is full; with the turned-around silhouette `1 − m` and a
+  /// `dstOver` filter of this colour the factor is `(1 − m) + m·u = 1 − alpha·m·(1 − tint)`,
+  /// white where the silhouette is empty. Drawn with [ui.BlendMode.modulate] it multiplies what
+  /// lies under it as a multiply blend of [tint] at [alpha] would, but with the fixed-function
+  /// blend: a multiply blend reads the destination back, which costs a copy per draw where the
+  /// GPU can't fetch the framebuffer.
+  ///
+  /// A blend filter, not a colour matrix (fix lit-figure-blends): Impeller draws an image with
+  /// a matrix colour filter on a fast path that ignores the paint's blend mode, so the
+  /// modulate became source-over and the white showed as a rectangle; a Porter-Duff blend
+  /// filter (up to `modulate`) keeps the paint's blend mode.
+  static ui.Color tintColour(int tint, double alpha) {
     final k = alpha.clamp(0.0, 1.0);
-    double fall(int shift) => -k * (1 - ((tint >> shift) & 0xFF) / 255);
-    return <double>[
-      0, 0, 0, fall(16), 255, //
-      0, 0, 0, fall(8), 255, //
-      0, 0, 0, fall(0), 255, //
-      0, 0, 0, 0, 255, //
-    ];
+    double keep(int shift) => 1 - k * (1 - ((tint >> shift) & 0xFF) / 255);
+    return ui.Color.from(
+        alpha: 1, red: keep(16), green: keep(8), blue: keep(0));
   }
 
   /// Draws the silhouette with the affine map of the shape's normalised box (s, t in 0..1, t
@@ -140,18 +165,22 @@ final class ShadowSilhouette {
       ..[13] = ty
       ..[15] = 1;
     final p = (paint ?? ui.Paint())..filterQuality = ui.FilterQuality.low;
+    final ui.Image drawn;
     if (tint == null) {
       p.color = ui.Color.fromRGBO(0, 0, 0, alpha.clamp(0.0, 1.0));
+      drawn = image;
     } else {
       p
         ..color = const ui.Color(0xFF000000)
-        ..colorFilter = ui.ColorFilter.matrix(tintMatrix(tint, alpha))
+        ..colorFilter =
+            ui.ColorFilter.mode(tintColour(tint, alpha), ui.BlendMode.dstOver)
         ..blendMode = ui.BlendMode.modulate;
+      drawn = _lightImage;
     }
     canvas
       ..save()
       ..transform(matrix)
-      ..drawImage(image, ui.Offset.zero, p)
+      ..drawImage(drawn, ui.Offset.zero, p)
       ..restore();
   }
 
@@ -160,5 +189,7 @@ final class ShadowSilhouette {
     if (_disposed) return;
     _disposed = true;
     image.dispose();
+    _light?.dispose();
+    _light = null;
   }
 }
