@@ -409,7 +409,7 @@ StoryRequestBuild requestOf(StoryInput input, WriterPrompt prompt,
     stageSets: material.stageSets,
     facts: facts,
     looks: shippedLookChoices,
-    effects: shippedLookCatalog.effects,
+    effects: shippedLookCatalog.writerEffects,
     lights: withLights ? lightsOf(material.stageSets, input.places) : const {},
   );
 }
@@ -523,7 +523,7 @@ StoryRequestBuild libraryRequestOf(
     optionalStageSets: [for (final c in choice.stageSets) c.stageSet],
     optionalFigures: [for (final c in choice.figures) c.ref],
     looks: shippedLookChoices,
-    effects: shippedLookCatalog.effects,
+    effects: shippedLookCatalog.writerEffects,
     lights: lights,
   );
 }
@@ -558,7 +558,8 @@ List<int> endsMissing(StoryScript script) {
           playing.removeWhere(s.ends);
         case SayStep(:final text):
           for (final end
-              in stageEffectEndsOf(text, shippedLookCatalog.effects).ends) {
+              in stageEffectEndsOf(text, shippedLookCatalog.writerEffects)
+                  .ends) {
             final ended = playing.where(end.ends).toList();
             if (ended.isEmpty) continue;
             // An end step for it must follow before the scene ends.

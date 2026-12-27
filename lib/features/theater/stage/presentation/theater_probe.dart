@@ -59,6 +59,17 @@ abstract interface class TheaterProbe {
   /// copy of it stands over it (a sun cut out but left on the plate: a stage set to repair).
   List<({String origin, Rect box, bool repeated})> get suns;
 
+  /// The practical lights the grade draws now (plan light-sources-and-shapes; the stage's
+  /// fractions, the darkness's reach applied): the chosen ones by name (`drawn:<word>#n`,
+  /// `lightOn`, an effect's key, `pool:n`), and the ones left with only their halo
+  /// (Decision 3).
+  ({List<Practical> lit, List<String> names, List<String> haloOnly})
+      get practicals;
+
+  /// The contour glow on each figure that has one now (plan light-sources-and-shapes, pitch
+  /// black): its strength (0..1); a figure without one is left out.
+  Map<RoleId, double> get contourGlows;
+
   /// The lights playing now (plan lights-and-toolkit): the scene's light sources (their light
   /// word, how much of a layer shows, whether it glows), whether the time's pool lights a role, the darkness of the speaker's or a focus's shade, the focus hint,
   /// whether a directed light and a colour wash play, and the particles alive.
@@ -163,6 +174,20 @@ class _GameProbe implements TheaterProbe {
   @override
   List<({String origin, Rect box, bool repeated})> get suns =>
       _game.lights.suns;
+
+  @override
+  ({List<Practical> lit, List<String> names, List<String> haloOnly})
+      get practicals => (
+            lit: _game.lights.grade.practicals,
+            names: _game.lights.litNames,
+            haloOnly: _game.lights.haloOnly,
+          );
+
+  @override
+  Map<RoleId, double> get contourGlows => {
+        for (final MapEntry(:key, :value) in _game.figures.entries)
+          if (value.contourGlow case final glow?) key: glow,
+      };
 
   @override
   ({

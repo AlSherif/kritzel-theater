@@ -62,6 +62,12 @@ const Map<DefinitionAxis, Set<String>> axisKeys = {
     // The time's steady-state ids and words (plan effects-round-2, T7; isaqb H1).
     'tags',
     'aliases',
+    // Darkness with a source and the young children's counterpart (plan
+    // light-sources-and-shapes: the dark room and pitch black).
+    'dark',
+    'scary',
+    'gentle',
+    'gentleStrength',
   },
   DefinitionAxis.season: _styleKeys,
   DefinitionAxis.mood: _styleKeys,
@@ -104,6 +110,8 @@ const Map<DefinitionAxis, Set<String>> axisKeys = {
     'bodies',
     'rainbow',
     'glow',
+    // A sky body's variant that only scales a drawn body (plan light-sources-and-shapes).
+    'drawnOnly',
   },
   DefinitionAxis.toolkit: {'wash', 'particles'},
   DefinitionAxis.effect: {
@@ -115,6 +123,8 @@ const Map<DefinitionAxis, Set<String>> axisKeys = {
     'details',
     'replaces',
     'plays',
+    // Whether the writer is offered it (plan light-sources-and-shapes).
+    'offered',
   },
 };
 

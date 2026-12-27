@@ -88,7 +88,8 @@ const _looksDefine = String.fromEnvironment('STORY_PLAYER_LOOKS');
 const _looksAutoDefine = String.fromEnvironment('LOOKS_LAB_AUTO');
 
 /// Runs the lights' benchmark on the built stage at once (`1`; plan lights-and-toolkit), or the
-/// effects of plan effects-round-2 there (`round2`), or the shadows of plan shadows (`shadows`).
+/// effects of plan effects-round-2 there (`round2`), the shadows of plan shadows (`shadows`), or the
+/// light sources of plan light-sources-and-shapes (`sources`: practicals, pitch black, stars).
 const _lightsBenchDefine = String.fromEnvironment('STORY_PLAYER_LIGHTS_BENCH');
 
 /// `bench-all` runs "Measure all" at once (plan tablet-effects).
@@ -183,7 +184,8 @@ class _StoryListState extends State<_StoryList> {
           Navigator.of(context).push(MaterialPageRoute<void>(
               builder: (_) => LightsBench(
                   round2: _lightsBenchDefine == 'round2',
-                  shadows: _lightsBenchDefine == 'shadows')))));
+                  shadows: _lightsBenchDefine == 'shadows',
+                  sources: _lightsBenchDefine == 'sources')))));
     } else if (_labDefine.isNotEmpty || _autoDefine.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _openLab());
     } else if (_lightingDefine.isNotEmpty || _lightingAutoDefine.isNotEmpty) {
@@ -226,6 +228,9 @@ class _StoryListState extends State<_StoryList> {
 
   void _openLooks() => unawaited(Navigator.of(context)
       .push(MaterialPageRoute<void>(builder: (_) => const LooksLab())));
+
+  void _openSources() => unawaited(Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => SourcesTour(detail: _detail))));
 
   void _openMeasureAll() => unawaited(Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => MeasureAll(bundle: _bundle))));
@@ -298,6 +303,12 @@ class _StoryListState extends State<_StoryList> {
             tooltip: 'Lighting lab',
             onPressed: _openLighting,
             icon: const Icon(Icons.lightbulb_outline),
+          ),
+          IconButton(
+            key: const ValueKey('openSources'),
+            tooltip: 'Light sources',
+            onPressed: _openSources,
+            icon: const Icon(Icons.wb_incandescent_outlined),
           ),
           IconButton(
             key: const ValueKey('openLooks'),

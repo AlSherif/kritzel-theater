@@ -52,7 +52,7 @@ StoryRequest _request(
         language: 'de',
         stageSets: [stageSet ?? meadowSet()],
         facts: facts ?? meadowFacts,
-        effects: shippedLookCatalog.effects)) {
+        effects: shippedLookCatalog.writerEffects)) {
       StoryRequestReady(:final request) => request,
       StoryRequestTooMuch() => throw StateError('too much'),
     };

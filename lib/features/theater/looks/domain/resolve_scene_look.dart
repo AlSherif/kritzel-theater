@@ -47,7 +47,10 @@ StageLook resolveSceneLook(
   bool weatherLooks = true,
   required AudienceLimits limits,
 }) {
-  final timeDef = catalog.time(scene.time.id);
+  // For young children a scary time plays its gentle counterpart (plan
+  // light-sources-and-shapes, Decision 6: pitch black is a strong night, without contour glows).
+  final forAudience = catalog.timeForAudience(scene.time.id, limits);
+  final timeDef = catalog.time(forAudience.id);
   final isNight = timeDef.look.isNight;
   final weather = catalog.weather(scene.weather.id, night: isNight);
   final moodId = (scene.mood ?? story.mood).id;
@@ -55,7 +58,10 @@ StageLook resolveSceneLook(
   final mood = catalog.mood(moodId);
   final season = catalog.season(seasonId);
   final graded = weatherLooks && !weather.neutral;
-  final strength = NightStrength.values.byName(scene.nightStrength.name);
+  final strength = NightStrength.values
+          .where((n) => n.name == forAudience.strength)
+          .firstOrNull ??
+      NightStrength.values.byName(scene.nightStrength.name);
   final hasMood = moodId != neutralIds[DefinitionAxis.mood] &&
       catalog.find(DefinitionAxis.mood, moodId) != null;
   final motion = graded && hasMood
