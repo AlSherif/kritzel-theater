@@ -218,3 +218,18 @@ longer uses this plan's light map (plan 4, revision 3: a contour glow of its own
   `figure_lighting_test`, `lit_figures_screen_test` (12 sizes × levels), the new cases in `stage_shadows_test`,
   `light_rig_test`, `speaker_cue_test`, `stage_preferences_test`; theater and tool tests 785 passed, analyze clean,
   boundary check 0 violations.
+- T4 docs: `docs/modules/theater.md` (Lights: the figure's light, "Detail levels", the shadows in the ambient's
+  colour; "Image lifecycle": half-size bakes, the shared oval, light maps; "For tests"), `docs/effects-catalog.md`
+  (three rows under the stage's own light, a "Detail levels" table with a column per level), the glossary (Figure's
+  light, Detail level), ADR-0037 (already accepted; a note on what was built), ADR-0030's amendment "Shadows" (a note:
+  the key replaces the low sun, the moon and the corner sun), `TASKS.md` (the plan's line and the tablet's shadow
+  follow-up ticked; the family setting stays the "Later" line that exists), `docs/log.md`. Gates: format, analyze,
+  full `flutter test` (4876 passed, 31 skipped), boundaries, SPDX, licences, website and store texts, OKF validator
+  (conformant, 5 known warnings).
+- `/code-review` medium: six findings; fixed with tests: at `lean` a figure keeps its silhouette until another stands
+  8 % of the stage width nearer the light (no swapping while two walk past each other); a faint key's shadow fades
+  (alpha ÷ max(removed, 0.02)) instead of being cut at 0.02; the night lift drops its filter on reaching 1; the
+  meter follows a new refresh rate; the lab's "measured" menu item works (a null value counted as a cancel).
+  Not taken: "multiply over a transparent destination outside the picture": the shadows draw inside the grade over
+  the opaque scenery, and the opening mask covers everything beside the picture.
+- Android emulator (Pixel 7, API 36, cold boot, animations off, `--flavor play`): `shadows_test` passed (2 tests).
