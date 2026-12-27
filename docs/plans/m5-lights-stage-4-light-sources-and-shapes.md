@@ -375,3 +375,17 @@ values in `times.json` and both in the owner's device check. The mock-up shows t
   every time's tags); the stories' writer tests use `writerEffects`. Deviation: fire's writer hint keeps "a torch"
   (the menu stays identical; plan 8 adjusts hints), and until plan 8 offers `light:torch` the writer's mapper doesn't
   know the four moved words. `times.json`: `pitchBlack` and the `dark` blocks (T4's data, added here with the schema).
+- T2 done (32bf76f9): `_light()` plays the shapes table: `wash` lifts the ambient pair (`StageGrade.skyLift`/
+  `groundLift`), `glow`/`pool`/`patch`/`beam` are practicals (`LightingSteps.effectLight`, a halo `LightGlow` on a
+  placed glow), `beam` draws its `DirectedLight` only with `beam: visible`, `side`/`light:sun`/`light:moon` replace the
+  key (`StageGrade.keyEffect`), `light:lightning` flashes the ambient twice (`StageGrade.flash`, played to its end);
+  `StageLights` chooses six (the detail level's `practicals`) out of the steps' pools, the effects', `lightOn`'s spot
+  and the drawn lights (`grade.lights`; `litNames`, `haloOnly`; probe `practicals`); the grade's fallback and shader
+  take `uDark` (118 floats). Decisions: an effect practical casts shadows over 2× its radius (`practicalCastReach`;
+  the shadows' 4× counted a pool's core, with the sources' larger radii it reached across the stage); a drawn light
+  practical's strength is 1 − the ambient's luminance (none by day), its inner edge its box (up to 0.9).
+- T3 done (same commit): the larger drawn sun (by day) or moon (at night) sets `StageGrade.drawnArc` via
+  `arcOfPlace` in the picture; on a change of time's way (`SceneLookLayer.journeying`) the key follows the time and a
+  sun or moon layer travels `placeOfArc` (back home at the next scene); `StageLights.drawnRainbow`; `drawnOnly` on
+  the sun, moon and `stars.dull` variants. `figure_lighting_test` places its drawn sun where its expected side lies
+  (the drawn sun now decides).
