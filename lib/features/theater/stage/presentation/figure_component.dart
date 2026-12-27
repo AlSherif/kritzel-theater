@@ -61,11 +61,18 @@ class FigureComponent extends PositionComponent implements LitSprite {
     _glow = _Glow(artComponent, artSize);
     lightGlow = FigureLightGlow(artComponent, artSize);
     _mouth = _MouthLayer.of(artComponent, artSize, mouth);
+    _lit = _LitLayer(this);
     final pose = spritePose(orientation, facing);
     _mirrored = pose.mirrored;
     _turn = _TurnLayer(
       scale: Vector2(pose.mirrored ? -1 : 1, 1),
-      children: [lightGlow, _glow, artComponent, if (_mouth case final m?) m],
+      children: [
+        lightGlow,
+        _glow,
+        artComponent,
+        if (_mouth case final m?) m,
+        _lit,
+      ],
     );
     _heading = PositionComponent(
       position: Vector2(0, -artSize.y / 2),
@@ -101,6 +108,7 @@ class FigureComponent extends PositionComponent implements LitSprite {
   late final PositionComponent _heading;
   late final _TurnLayer _turn;
   late final _Glow _glow;
+  late final _LitLayer _lit;
   late final PositionComponent _art;
 
   /// The art drawn (a sprite or the placeholder): its silhouette is the figure's cast shadow
@@ -112,6 +120,48 @@ class FigureComponent extends PositionComponent implements LitSprite {
   /// light layer.
   @override
   late final FigureLightGlow lightGlow;
+
+  /// The rig's key on the figure (plan lit-figures-and-shadows): drawn as its light map over
+  /// the art, a lit edge on the key's side and, at full detail, a brighter and a darker half.
+  @override
+  FigureLight? light;
+
+  FigureLightDetail _lightDetail = FigureLightDetail.edgeAndHalves;
+
+  /// How much of [light] the figure draws (the stage's detail level); a change bakes the map
+  /// again at its next draw, none releases it.
+  FigureLightDetail get lightDetail => _lightDetail;
+  @override
+  set lightDetail(FigureLightDetail detail) {
+    if (detail == _lightDetail) return;
+    _lightDetail = detail;
+    _lit.release();
+  }
+
+  /// Whether the figure holds a baked light map now (tests and the probe).
+  bool get lightMapped => _lit.map != null;
+
+  double _nightLift = 1;
+
+  /// How much brighter than the backdrop the figure is drawn (1 by day, up to 1.08 from blue
+  /// hour on): a colour scale on the art's and the mouth's paint.
+  double get nightLift => _nightLift;
+  @override
+  set nightLift(double lift) {
+    if ((lift - _nightLift).abs() < 0.001) return;
+    _nightLift = lift;
+    final filter = lift == 1
+        ? null
+        : ColorFilter.matrix(<double>[
+            lift, 0, 0, 0, 0, //
+            0, lift, 0, 0, 0, //
+            0, 0, lift, 0, 0, //
+            0, 0, 0, 1, 0, //
+          ]);
+    for (final art in [_art, _mouth]) {
+      if (art is HasPaint) (art as HasPaint).paint.colorFilter = filter;
+    }
+  }
 
   /// How much of the figure shows (1 = all; a sky body the time of day hides fades to 0; plan
   /// lights-and-toolkit, Decision 5).
@@ -695,6 +745,8 @@ class FigureComponent extends PositionComponent implements LitSprite {
     _restTalk();
     _brightnessTarget = 1;
     _turn.brightness = 1;
+    // The light map goes with it (baked again if it comes back).
+    _lit.release();
     super.onRemove();
   }
 
@@ -774,6 +826,39 @@ class _MouthLayer extends SpriteComponent {
             sprite.srcPosition + Vector2(box.left * src.x, box.top * src.y),
         srcSize: Vector2(box.width * src.x, box.height * src.y));
     return _MouthLayer._(slice, artSize, box);
+  }
+}
+
+/// The figure's light map over its art (plan lit-figures-and-shadows): baked once per detail
+/// level when the figure is first drawn with a light, drawn with the key's colour matrices,
+/// mirrored with the turn layer (the map's left and right swap).
+class _LitLayer extends Component {
+  _LitLayer(this._figure);
+
+  final FigureComponent _figure;
+
+  /// The baked map; null before the first lit draw and at no detail.
+  SpriteLightMap? map;
+
+  void release() {
+    map?.dispose();
+    map = null;
+  }
+
+  @override
+  void render(Canvas canvas) {
+    final light = _figure.light;
+    final detail = _figure._lightDetail;
+    if (light == null || detail == FigureLightDetail.none) return;
+    final size = _figure.artSize;
+    final halves = detail == FigureLightDetail.edgeAndHalves;
+    final map = this.map ??= SpriteLightMap.bake(_figure._art, size,
+        scale: halves ? 0.5 : 0.25, halves: halves);
+    map.draw(
+        canvas,
+        Rect.fromCenter(center: Offset.zero, width: size.x, height: size.y),
+        light,
+        mirrored: _figure._turn.scale.x < 0);
   }
 }
 

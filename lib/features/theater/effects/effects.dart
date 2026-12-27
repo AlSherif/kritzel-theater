@@ -33,6 +33,14 @@ export 'domain/effect_look.dart'
 export 'domain/effect_palette.dart' show DrawingColour, effectPalette, mixArgb;
 export 'domain/effect_variants.dart'
     show LightningLook, MagicGlowLook, RainbowLook, SkyBodiesLook;
+export 'domain/figure_light.dart'
+    show
+        FigureLight,
+        FigureLightTuning,
+        figureLightOf,
+        figureLightSide,
+        lightMapWeights,
+        nightLiftOf;
 export 'domain/kelvin.dart' show kelvinColour;
 export 'domain/light_rig.dart'
     show
@@ -49,6 +57,7 @@ export 'domain/light_rig.dart'
         mixLinear,
         mixRigs,
         rigOf,
+        shadowTintAt,
         sideFalloff;
 export 'domain/light_rules.dart'
     show
@@ -84,6 +93,19 @@ export 'domain/light_tint.dart'
 export 'domain/look_grade.dart' show GlowScale, LookGrade, lerpArgb;
 export 'domain/look_style.dart' show scaledGlow;
 export 'domain/sprite_geometry.dart' show SpriteBox, SpriteView;
+export 'domain/stage_detail.dart'
+    show
+        DetailBudget,
+        FigureLightDetail,
+        StageDetail,
+        detailGoodShare,
+        detailStepDownShare,
+        detailWindowFrames,
+        goodShow,
+        goodShowsAfter,
+        nextDetail,
+        p90,
+        startDetail;
 export 'domain/stage_look.dart' show StageLook;
 export 'domain/stage_opening.dart' show OpeningRect, restInOpening, wholeStage;
 export 'domain/effect_rules.dart' show ParticleBudget;
@@ -105,6 +127,7 @@ export 'presentation/directed_light.dart' show DirectedLight;
 export 'presentation/figure_effects.dart' show FigureEffectLayer;
 export 'presentation/light_glow.dart' show LightGlow;
 export 'presentation/magic_glow.dart' show MagicGlow;
+export 'presentation/sprite_light_map.dart' show SpriteLightMap;
 export 'presentation/stage_effects.dart' show StageEffects;
 export 'presentation/stage_geometry.dart' show StageGeometry;
 export 'presentation/stage_grade.dart'

@@ -6,6 +6,7 @@ import 'package:flame/components.dart';
 
 import 'stage_geometry.dart';
 import '../domain/effect_look.dart';
+import '../domain/stage_detail.dart';
 import '../domain/effect_palette.dart';
 import '../domain/effect_rules.dart';
 import 'paper_particles.dart';
@@ -39,6 +40,17 @@ class StageEffects {
 
   /// The particles alive now, over all effects.
   int get particles => budget.used;
+
+  /// The stage's detail level's budget (plan lit-figures-and-shadows, ADR-0037): the particle
+  /// factor, glints and blurred glows the weather renderers read (plan weather-renderers).
+  DetailBudget detail = DetailBudget.full;
+
+  /// Whether a burst (sparkles) plays now: a one-shot the detail meter waits for.
+  bool get bursting {
+    final lasting = {for (final parts in _lasting.values) ...parts};
+    return front.children.any(
+        (c) => c is PaperParticles && !lasting.contains(c) && !c.isRemoving);
+  }
 
   /// The lasting kinds playing (lights and weather; not fading out).
   Set<EffectKind> get playing => _lasting.keys.toSet();

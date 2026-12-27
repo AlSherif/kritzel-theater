@@ -19,6 +19,7 @@ import '../domain/theater_images.dart';
 import '../domain/timeline_runner.dart';
 import 'caption_overlay.dart';
 import 'figure_component.dart' show TalkMotion;
+import 'stage_pace.dart';
 import 'theater_game.dart';
 
 part 'theater_probe.dart';
@@ -45,6 +46,7 @@ class TheaterScreen extends ConsumerStatefulWidget {
     this.weatherLooks,
     this.looks,
     this.audience = StoryAudience.child,
+    this.detail,
     this.onProbe,
   });
 
@@ -85,6 +87,11 @@ class TheaterScreen extends ConsumerStatefulWidget {
   /// Who the story was written for (plan audience-setting): young children (the default, also
   /// for a show without a story) play the scary effect variants gentle ([limitsFor]).
   final StoryAudience audience;
+
+  /// The detail level the stage plays at, pinned (tests and the developer labs; plan
+  /// lit-figures-and-shadows, ADR-0037); null: the stage measures its own speed and keeps the
+  /// level per device ([StagePace]). No family-facing setting.
+  final StageDetail? detail;
 
   /// Gets a [TheaterProbe] of the stage once it has loaded (tests only).
   @visibleForTesting
@@ -136,6 +143,12 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
   var _finished = false;
   var _closed = false;
 
+  /// The detail meter (null while the level is pinned or not read yet), the good shows in a
+  /// row it started with, and how long a frame lasts on this display.
+  StagePace? _pace;
+  int _goodShows = 0;
+  double _frameMs = 1000 / 60;
+
   @override
   void initState() {
     super.initState();
@@ -165,9 +178,29 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
     final look = widget.effectsLook ?? await preferences.effectsLook();
     final weatherLooks =
         widget.weatherLooks ?? await preferences.weatherLooks();
+    final kept = widget.detail == null ? await preferences.detail() : null;
     final looks = widget.looks ?? await definitions!;
     await _game.loaded;
     if (!mounted) return;
+    if (widget.detail case final pinned?) {
+      _game.detail = pinned;
+    } else if (kept != null) {
+      final start = startDetail(
+          kept: kept.level,
+          keptVersion: kept.version,
+          version: stageAppVersion,
+          goodShows: kept.goodShows);
+      // A step up starts the count again.
+      _goodShows = start == kept.level ? kept.goodShows : 0;
+      _game.detail = start;
+      _pace = StagePace(
+        level: start,
+        frameMs: _frameMs,
+        sceneIndex: () => _game.sceneIndex,
+        calm: () => _game.calmForDetail,
+        onLevel: (level) => _game.detail = level,
+      );
+    }
     await _game.useStyle(look.styleFor(widget.script.script.style));
     if (!mounted) return;
     _game.useLooks(looks,
@@ -197,6 +230,8 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _game.reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final rate = View.maybeOf(context)?.display.refreshRate ?? 0;
+    _frameMs = rate > 1 ? 1000 / rate : 1000 / 60;
   }
 
   void _play() {
@@ -209,6 +244,7 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
       playback: _playback,
     );
     _runner = runner;
+    _pace?.begin();
     setState(() => _finished = false);
     runner.play(widget.script).then(
       (_) => _showEnd(runner),
@@ -226,8 +262,24 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
 
   void _showEnd(TimelineRunner runner) {
     if (!mounted || _closed || !identical(runner, _runner)) return;
+    _endPace(finished: true);
     _game.clearCaption();
     setState(() => _finished = true);
+  }
+
+  /// A show ended ([finished]) or the stage closed: the meter stops and, when it measured
+  /// anything, keeps the level and the good shows in a row for the next show (ADR-0037).
+  void _endPace({required bool finished}) {
+    final pace = _pace;
+    if (pace == null || !pace.listening) return;
+    pace.end();
+    if (pace.windowP90s.isEmpty && !pace.stepped) return;
+    _goodShows = goodShowsAfter(_goodShows,
+        stepped: pace.stepped, finished: finished, good: pace.good);
+    final level = pace.level, goodShows = _goodShows;
+    unawaited(Future(() => StagePreferences().setDetail(level,
+        version: stageAppVersion,
+        goodShows: goodShows)).catchError((Object _) {}));
   }
 
   /// Leaves the theater; the pop handler stops the show (nothing happens if there is no route to
@@ -236,6 +288,7 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
 
   @override
   void dispose() {
+    _endPace(finished: false);
     _closed = true;
     _claim?.release();
     _runner?.cancel();

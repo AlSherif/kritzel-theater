@@ -36,12 +36,13 @@ final class ShadowSilhouette {
   static int baked = 0;
 
   /// Bakes what [paint] draws into a box of [size] (its own units, from 0,0), blurred by
-  /// [blurShare] of its height.
+  /// [blurShare] of its height, at most [side] pixels on its longer side (a lean stage bakes
+  /// at half of [maxSide], plan lit-figures-and-shadows).
   static ShadowSilhouette bake(
       ui.Size size, void Function(ui.Canvas canvas) paint,
-      {double blurShare = 0.03}) {
+      {double blurShare = 0.03, int side = maxSide}) {
     final longest = math.max(1.0, math.max(size.width, size.height));
-    final k = maxSide / longest;
+    final k = math.max(8, side) / longest;
     final w = math.max(1.0, size.width * k), h = math.max(1.0, size.height * k);
     final sigma = math.max(0.5, blurShare * h);
     final pad = (sigma * 2.5).ceilToDouble() + 1;
@@ -72,11 +73,11 @@ final class ShadowSilhouette {
 
   /// Bakes [art] (a figure's art component, anchored at its centre at 0,0, of [artSize]).
   static ShadowSilhouette ofArt(PositionComponent art, Vector2 artSize,
-          {double blurShare = 0.03}) =>
+          {double blurShare = 0.03, int side = maxSide}) =>
       bake(ui.Size(artSize.x, artSize.y), (canvas) {
         canvas.translate(artSize.x / 2, artSize.y / 2);
         art.renderTree(canvas);
-      }, blurShare: blurShare);
+      }, blurShare: blurShare, side: side);
 
   /// Bakes the sprite [image] (its source rect [src], drawn into [size]).
   static ShadowSilhouette ofImage(ui.Image image, ui.Rect src, ui.Size size,
@@ -87,13 +88,15 @@ final class ShadowSilhouette {
 
   /// Bakes the path [path] (in a box of [size]).
   static ShadowSilhouette ofPath(ui.Path path, ui.Size size,
-          {double blurShare = 0.03}) =>
+          {double blurShare = 0.03, int side = maxSide}) =>
       bake(size, (canvas) {
         canvas.drawPath(path, ui.Paint()..color = const ui.Color(0xFF000000));
-      }, blurShare: blurShare);
+      }, blurShare: blurShare, side: side);
 
   /// Draws the silhouette with the affine map of the shape's normalised box (s, t in 0..1, t
-  /// down) onto the canvas: X = a·s + b·t + c, Y = d·s + e·t + f; at [alpha].
+  /// down) onto the canvas: X = a·s + b·t + c, Y = d·s + e·t + f; at [alpha]. Black, or with a
+  /// [tint] (opaque ARGB) multiplied into what lies under it (plan lit-figures-and-shadows: a
+  /// key's shadow in the ambient's colour).
   void draw(ui.Canvas canvas,
       {required double a,
       required double b,
@@ -102,6 +105,7 @@ final class ShadowSilhouette {
       required double e,
       required double f,
       required double alpha,
+      int? tint,
       ui.Paint? paint}) {
     if (_disposed || alpha <= 0) return;
     // Pixels → the normalised box → the canvas.
@@ -122,6 +126,12 @@ final class ShadowSilhouette {
     final p = (paint ?? ui.Paint())
       ..filterQuality = ui.FilterQuality.low
       ..color = ui.Color.fromRGBO(0, 0, 0, alpha.clamp(0.0, 1.0));
+    if (tint != null) {
+      p
+        ..colorFilter =
+            ui.ColorFilter.mode(ui.Color(tint | 0xFF000000), ui.BlendMode.srcIn)
+        ..blendMode = ui.BlendMode.multiply;
+    }
     canvas
       ..save()
       ..transform(matrix)

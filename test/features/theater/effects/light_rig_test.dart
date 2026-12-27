@@ -235,4 +235,46 @@ void main() {
       expect(three.strength, closeTo(0.17, 1e-9));
     });
   });
+
+  group("a key's shadow colour (plan lit-figures-and-shadows, Decision 2)", () {
+    int ch(int argb, int shift) => (argb >> shift) & 0xFF;
+
+    test('removes the key: under the grade it leaves the ambient', () {
+      final rig =
+          rigOf(_sunset, WeatherLook.clear, strength: NightStrength.normal);
+      for (final (x, y) in [(0.2, 0.9), (0.5, 0.85), (0.9, 0.95)]) {
+        final tint = shadowTintAt(rig, x, y);
+        final t = y * y * (3 - 2 * y);
+        final f = rig.key.shining * sideFalloff(rig.key.arc, x);
+        for (final shift in [16, 8, 0]) {
+          final sky = ch(rig.sky, shift) / 255,
+              ground = ch(rig.ground, shift) / 255;
+          final ambient = sky + (ground - sky) * t;
+          final light = ambient + ch(rig.key.colour, shift) / 255 * f;
+          // drawing × light × tint = drawing × ambient (within a rounding step).
+          expect(light * ch(tint, shift) / 255, closeTo(ambient, 0.01),
+              reason: 'x $x, channel $shift');
+        }
+      }
+    });
+
+    test('at sunset a shadow is blue, never grey or black', () {
+      final rig =
+          rigOf(_sunset, WeatherLook.clear, strength: NightStrength.normal);
+      final tint = shadowTintAt(rig, 0.3, 0.9);
+      // The warm key removed: blue keeps more than red.
+      expect(ch(tint, 0), greaterThan(ch(tint, 16)));
+      expect(lumaOf(tint), greaterThan(0.4), reason: 'not black');
+    });
+
+    test('white when the key adds nothing (a night, as drawn)', () {
+      expect(
+          shadowTintAt(
+              rigOf(_night, WeatherLook.clear, strength: NightStrength.normal),
+              0.5,
+              0.9),
+          0xFFFFFFFF);
+      expect(shadowTintAt(LightRig.asDrawn, 0.5, 0.9), 0xFFFFFFFF);
+    });
+  });
 }

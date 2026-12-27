@@ -26,6 +26,14 @@ export 'domain/cast_shadow.dart'
         loomingOf,
         mildSunOf;
 export 'domain/effect_look.dart' show EffectMood, EffectStyle;
+export 'domain/figure_light.dart'
+    show
+        FigureLight,
+        FigureLightTuning,
+        figureLightOf,
+        figureLightSide,
+        lightMapWeights,
+        nightLiftOf;
 export 'domain/kelvin.dart' show kelvinColour;
 export 'domain/light_rig.dart'
     show
@@ -42,6 +50,7 @@ export 'domain/light_rig.dart'
         mixLinear,
         mixRigs,
         rigOf,
+        shadowTintAt,
         sideFalloff;
 export 'domain/effect_variants.dart'
     show
@@ -57,6 +66,19 @@ export 'domain/light_rules.dart' show ShadeCue, TransitionPace;
 export 'domain/look_grade.dart' show GlowScale, LookGrade, lerpArgb;
 export 'domain/look_style.dart' show LookStyle, variantFor;
 export 'domain/sprite_geometry.dart' show SpriteBox, SpriteView;
+export 'domain/stage_detail.dart'
+    show
+        DetailBudget,
+        FigureLightDetail,
+        StageDetail,
+        detailGoodShare,
+        detailStepDownShare,
+        detailWindowFrames,
+        goodShow,
+        goodShowsAfter,
+        nextDetail,
+        p90,
+        startDetail;
 export 'domain/stage_look.dart' show StageLook;
 export 'domain/toolkit.dart'
     show

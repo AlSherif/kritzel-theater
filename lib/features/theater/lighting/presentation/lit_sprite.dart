@@ -5,7 +5,8 @@ import 'dart:ui' as ui;
 import 'package:flame/components.dart';
 import 'package:kritzel_theater/features/stories/stories.dart' show RoleId;
 
-import '../../effects/effects.dart' show SpriteView;
+import '../../effects/effects.dart'
+    show FigureLight, FigureLightDetail, SpriteView;
 import 'figure_light_glow.dart';
 
 /// What a light needs to know about a figure standing on the stage (plan lighting-part, port
@@ -49,4 +50,17 @@ abstract interface class LitSprite {
 
   /// The glow drawn behind its art (a figure with a light word).
   FigureLightGlow get lightGlow;
+
+  /// The rig's key on it (plan lit-figures-and-shadows): a lit edge on the key's side, a
+  /// brighter and a darker half; null: none (no key, dull weather, a sky body).
+  FigureLight? get light;
+  set light(FigureLight? light);
+
+  /// How much of [light] it draws at the stage's detail level (the light map's size and
+  /// passes; none: no map).
+  set lightDetail(FigureLightDetail detail);
+
+  /// How much brighter than the backdrop it is drawn (1 by day, up to 1.08 from blue hour
+  /// on): a scale on its art's paint, no extra draw.
+  set nightLift(double lift);
 }

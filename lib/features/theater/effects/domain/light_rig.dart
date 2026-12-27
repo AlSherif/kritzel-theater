@@ -431,6 +431,31 @@ double sideFalloff(double arc, double x) {
   return 1 - c.abs() * (1 - 0.45) * (u * u * (3 - 2 * u));
 }
 
+/// The colour a key's cast shadow multiplies into the picture at [x], [y] (0..1 of the picture)
+/// under [rig] (plan lit-figures-and-shadows, Decision 2; ADR-0036): per channel the ambient
+/// there divided by the ambient plus the key's share there ([sideFalloff]), as the grade adds
+/// them (`stage_grade.frag`: the encoded channels, the ambient mixed by a smoothstep of [y]).
+/// Under the grade a shadow of this colour at full strength leaves the drawing times the
+/// ambient: it removes the key, not the ambient, so it takes the ambient's colour (blue at
+/// sunset), never grey or black. White (opaque) when the key adds nothing.
+int shadowTintAt(LightRig rig, double x, double y) {
+  final key = rig.key.shining;
+  if (key <= 0) return 0xFFFFFFFF;
+  final v = y.clamp(0.0, 1.0);
+  final t = v * v * (3 - 2 * v);
+  final f = key * sideFalloff(rig.key.arc, x.clamp(0.0, 1.0));
+  int ch(int shift) {
+    final sky = ((rig.sky >> shift) & 0xFF) / 255;
+    final ground = ((rig.ground >> shift) & 0xFF) / 255;
+    final ambient = sky + (ground - sky) * t;
+    final k = ((rig.key.colour >> shift) & 0xFF) / 255 * f;
+    final sum = ambient + k;
+    return sum <= 0 ? 255 : (ambient / sum * 255).round().clamp(0, 255);
+  }
+
+  return 0xFF000000 | ch(16) << 16 | ch(8) << 8 | ch(0);
+}
+
 /// Where the edge glow of a key at [arc] comes from (0..1 of the picture; outside it at the
 /// edges): low at the left at dawn, high at the left in the morning, above the picture at noon,
 /// low at the right at sunset, so the glow travels with the sun.

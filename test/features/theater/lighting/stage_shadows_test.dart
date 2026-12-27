@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flame_test/flame_test.dart';
@@ -310,5 +311,111 @@ void main() {
       // The unknown shape stays in the step.
       expect(step.settings.word('shape'), 'dragon');
     });
+  });
+
+  group('detail levels (plan lit-figures-and-shadows, T2)', () {
+    const hare = RoleId('hare'), mole = RoleId('mole'), frog = RoleId('frog');
+    final five = [
+      ...shadowCast,
+      const CastMember(id: hare, name: 'Hare', figure: FigureRef('fig-hare')),
+      const CastMember(id: mole, name: 'Mole', figure: FigureRef('fig-mole')),
+    ];
+    // The sunset's key stands right (arc 175): the leftmost figure is furthest from it.
+    final sunset = Scene(
+      id: 'five',
+      transition: const Cut(),
+      backdrop: const ImageBackdrop(room),
+      look: SceneLook(
+          time: const LookId('sunset'), weather: const LookId('clear')),
+      onStage: const [
+        Placement(role: mole, at: StagePoint(0.1, 0.85)),
+        Placement(role: fox, at: StagePoint(0.3, 0.85)),
+        Placement(role: owl, at: StagePoint(0.5, 0.85)),
+        Placement(role: frog, at: StagePoint(0.7, 0.85)),
+        Placement(role: hare, at: StagePoint(0.9, 0.85)),
+      ],
+    );
+
+    Future<TheaterGame> fiveOnStage(StageDetail level) async {
+      final game = await initializeGame(() => TheaterGame(
+            cast: five,
+            scenes: [sunset],
+            images: LightImages(png),
+          )
+            ..useLooks(catalog, limits: AudienceLimits.asWritten)
+            ..detail = level);
+      await game.beginScene(0, sunset);
+      await advance(game, const Duration(milliseconds: 1500));
+      return game;
+    }
+
+    test('full: five silhouettes, no oval', () async {
+      final game = await fiveOnStage(StageDetail.full);
+      expect(game.shadows.shadows, hasLength(5));
+      expect(game.shadows.ovals, isEmpty);
+      expect(game.shadows.silhouettes, hasLength(5));
+      for (final s in game.shadows.silhouettes) {
+        expect(math.max(s.image.width, s.image.height),
+            greaterThan(ShadowSilhouette.maxSide));
+      }
+    });
+
+    test(
+        'lean: the four nearest the key keep half-size silhouettes, '
+        'the furthest an oval', () async {
+      final game = await fiveOnStage(StageDetail.lean);
+      expect(game.shadows.shadows, hasLength(5));
+      expect(game.shadows.ovals, {mole});
+      expect(game.shadows.silhouettes, hasLength(4));
+      for (final s in game.shadows.silhouettes) {
+        // Half of the full bake's longest side, plus the blur's margin.
+        expect(s.image.height, lessThan(ShadowSilhouette.maxSide ~/ 2 + 30));
+      }
+    });
+
+    test('minimal: every shadow an oval, no silhouette baked', () async {
+      final before = ShadowSilhouette.baked;
+      final game = await fiveOnStage(StageDetail.minimal);
+      expect(game.shadows.shadows, hasLength(5));
+      expect(game.shadows.ovals, {mole, fox, owl, frog, hare});
+      expect(game.shadows.silhouettes, isEmpty);
+      // Only the one shared oval was baked.
+      expect(ShadowSilhouette.baked - before, lessThanOrEqualTo(1));
+    });
+
+    test('a new bake size releases the silhouettes; the same level keeps them',
+        () async {
+      final game = await fiveOnStage(StageDetail.full);
+      final held = [...game.shadows.silhouettes];
+      game.detail = StageDetail.full;
+      expect(held.any((s) => s.disposed), isFalse);
+      game.detail = StageDetail.lean;
+      expect(held.every((s) => s.disposed), isTrue);
+      await advance(game, const Duration(milliseconds: 100));
+      expect(game.shadows.silhouettes, hasLength(4));
+    });
+  });
+
+  test(
+      "a key's shadow is drawn in the ambient's colour, a lamp's dark "
+      '(plan lit-figures-and-shadows, T2)', () async {
+    final sunset = shadowScene(
+        'a',
+        SceneLook(
+            time: const LookId('sunset'), weather: const LookId('clear')));
+    final game = await stage([sunset]);
+    final s = await play(game, sunset);
+    final paint = s.paintOf(fox)!;
+    final tint = paint.tint!;
+    // Blue keeps more than red at sunset; at least as dark as the black shadow was.
+    expect(tint & 0xFF, greaterThan((tint >> 16) & 0xFF));
+    expect(paint.alpha, greaterThanOrEqualTo(of(s, fox)!.shadow.alpha));
+    expect(paint.alpha, lessThanOrEqualTo(1));
+
+    final dark = shadowScene('b', SceneLook(time: const LookId('darkRoom')));
+    final lit = await stage([dark], sources: lamp);
+    final d = await play(lit, dark);
+    expect(of(d, fox)?.light?.kind, CastLightKind.point);
+    expect(d.paintOf(fox)!.tint, isNull);
   });
 }
