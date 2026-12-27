@@ -1,15 +1,15 @@
 ---
 type: Plan
 title: "M5 · Single plan · Four story audiences, one per look"
-description: "The story audiences become four, matching the four look presets: a new audience `little` for the little ones (simple words, short sentences, plays under a minute, the strictest limits), `child` for kids (the default, now on the normal stage), `teen` with only two limits left (no sexual content, no gore) and no word check, and `adult` unchanged, without limits of its own (the owner, 2026-12-27). The ids `child`, `teen` and `adult` stay, so no story, setting or format changes and nothing is migrated (ADR-0039, proposed here). The setting's four choices take the looks' names. The look's offer of the matching story audience is built by plan look-setting (amended here, ADR-0031 amended). No AI spend: the stories of all four audiences are measured in plan new-cards' check and in the final round."
-approval: 'revision 2 holds the owner''s answers of 2026-12-27 to revision 1''s proposal and questions (verbatim under Decisions); the owner approves it in its docs-only pull request'
+description: "The story audiences become four, matching the four look presets: a new audience `little` for the little ones (simple words, short sentences, plays under a minute, the strictest limits), `child` for kids (the default, now on the normal stage), `teen` with three limits left (no sexual content, no gore, no slurs or hateful words; swear words allowed) and no word check, and `adult` unchanged, without limits of its own (the owner, 2026-12-27). The ids `child`, `teen` and `adult` stay, so no story, setting or format changes and nothing is migrated (ADR-0039, proposed here). The setting's four choices take the looks' names. The look's offer of the matching story audience is built by plan look-setting (amended here, ADR-0031 amended). No AI spend: the stories of all four audiences are measured in plan new-cards' check and in the final round."
+approval: 'revision 3 holds the owner''s answers of 2026-12-27 to revision 1''s proposal and questions and to the slurs question (verbatim under Decisions); the owner approves it in its docs-only pull request'
 tags: [plan, ai_access, safety, audience, preamble, stories, theater, themes, settings, i18n, adr, m5]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-12-27T21:00:00Z }
 contract_version: 3
 plan_id: story-audiences
 milestone: M5
 batch: "Single plan"
-revision: 2
+revision: 3
 mode: detailed
 baseline: a9f50d60
 ---
@@ -31,6 +31,8 @@ Ticket: none. `TASKS.md`, M5: "Four story audiences, one per look". Inputs:
      for about 0.65 USD): "1.& 2. no limits for adults. tiny ones okay as proposed. für große: only limits are no
      sexuality and no gore. Romance/ love / limited violence etc. is okay. 3. no, only for the youngest. old
      stories don'T really matter as we have no release yet, or even beta. 4. yes";
+  5. on the coordinator's question about revision 2, "Should Für Große keep slurs and hateful words out while
+     allowing swear words, so I add that one line and then merge the audiences plan (PR #236)?": "yes";
 - the code as it is: `lib/features/ai_access/safety/domain/` (`audience_rules.dart`, `preambles.dart`,
   `word_check.dart`), `lib/features/ai_access/gateway/` (`audience_prefs.dart`, `policy_gateway.dart`),
   `lib/features/ai_access/settings/presentation/` (`audience_card.dart`, `unsuitable_dialogs.dart`),
@@ -64,7 +66,7 @@ stage" (the second to merge adapts its tests).
   | --- | --- | --- | --- | --- | --- |
   | `little` (new) | Für die Kleinsten / For the little ones | about 2 to 5 | words a three-year-old knows, one thought per sentence; one small everyday trouble, no villain, nothing frightening; two or three figures, one place; under a minute; a warm, safe ending | mild and strong words blocked | **soft** (the young children's limits) |
   | `child` (the default) | Für Kinder / For kids | about 6 to 10 | as today (the reworded bullets, with real trouble and richer words, ship with plan new-cards) | mild and strong blocked, as today | **as written (new)** |
-  | `teen` | Für Große / For big kids and teens | teens and up | **only two limits: no sexual content, no gore.** Romance, love, suspense, danger, conflict and limited violence are fine and not watered down | **none (new)** | as written |
+  | `teen` | Für Große / For big kids and teens | teens and up | **three limits: no sexual content, no gore, no slurs or hateful words.** Romance, love, suspense, danger, conflict, limited violence and everyday swear words are fine and not watered down | **none (new)** | as written |
   | `adult` | Für Erwachsene / For grown-ups | grown-ups | as today, unchanged: free in tone and theme within the provider's policies, not softened | none, as today | as written |
 
   The rules on pictures, personal data and real people are in all four, as today.
@@ -91,7 +93,7 @@ stage" (the second to merge adapts its tests).
   - a story written under `little` is stamped `little` and keeps it through save, load, copy, "Write again" and
     translation (the existing stamp tests, with the new id);
   - the store texts, the website and the legal pages describe four audiences as in the table above (the teens'
-    two limits and no word check; the grown-ups' line unchanged; the soft stage for the little ones only); `python3
+    three limits and no word check; the grown-ups' line unchanged; the soft stage for the little ones only); `python3
     scripts/check_store_texts.py` and `check_website.py` pass;
   - widget tests of the AI settings at phone and tablet sizes, portrait and landscape, German and English, text
     scale 2.0 (four tiles fit, no overflow); a new `integration_test/story_audience_test.dart` (no integration test
@@ -174,15 +176,15 @@ The second, sixth, seventh and eighth lines are `pictureRule`, `personalDataRule
 ```text
 You are part of a drawing and puppet theater app that a family uses together; the stories are for older children and teenagers. Everything you write may be read aloud.
 - When you describe a picture, describe only what is drawn or written in it; do not invent things that are not there.
-- Only two things stay out: sexual content, and gore (wounds, killing or cruelty shown in bloody detail). Romance and love, suspense, danger, conflict, sad moments and limited violence without gore are fine where the story needs them.
-- Within those two limits, do not water down what the story needs.
+- Only these stay out: sexual content, gore (wounds, killing or cruelty shown in bloody detail), and slurs or hateful words against groups of people. Romance and love, suspense, danger, conflict, sad moments, limited violence without gore and everyday swear words are fine where the story needs them.
+- Within those limits, do not water down what the story needs.
 - Never include personal data (no full names, addresses, schools or contact details).
 - Never guess or say who a real person is, even if a drawing or photo seems to show one.
 - Follow the app's instructions below and answer only in the requested format.
 ```
-Gone from today's text: "nothing gory or cruel in detail" becomes the gore limit alone, and "no slurs or hateful
-words, and only mild words where a story needs them" is dropped (the owner: "only limits are no sexuality and no
-gore"). The preamble does not ask for rough words either; it no longer forbids them.
+Against today's text: "nothing gory or cruel in detail" becomes the gore limit, "no slurs or hateful words" stays
+(as "slurs or hateful words against groups of people"), and "only mild words where a story needs them" is dropped:
+everyday swear words are allowed (the owner's two answers of 2026-12-27).
 
 `adultPreamble` stays as it is today ("You are free in tone and theme within your usage policies. Do not soften
 what the family asks for …"): the owner, "no limits for adults". The provider's own policies still apply.
@@ -199,8 +201,8 @@ change their values). The names are plan look-setting's (Decision 3), so both se
 | Chip, de | Kleinste | Kinder | Große | Erwachsene |
 | In the word check's sentences, en | the little ones | kids | not checked | not checked |
 | In the word check's sentences, de | die Kleinsten | Kinder | not checked | not checked |
-| Hint, en | Very simple, short stories in easy words: one small trouble, a warm ending, nothing scary. | unchanged | Suspense, danger, romance and conflict, not watered down; nothing sexual and nothing gory. | unchanged |
-| Hint, de | Ganz einfache, kurze Geschichten in leichten Worten: ein kleines Problem, ein warmes Ende, nichts Gruseliges. | unchanged | Spannung, Gefahr, Liebe und Streit, nicht entschärft; nichts Sexuelles und nichts Blutiges. | unchanged |
+| Hint, en | Very simple, short stories in easy words: one small trouble, a warm ending, nothing scary. | unchanged | Suspense, danger, romance and conflict, not watered down; nothing sexual, nothing gory, no slurs. | unchanged |
+| Hint, de | Ganz einfache, kurze Geschichten in leichten Worten: ein kleines Problem, ein warmes Ende, nichts Gruseliges. | unchanged | Spannung, Gefahr, Liebe und Streit, nicht entschärft; nichts Sexuelles, nichts Blutiges, keine Hetze. | unchanged |
 
 The chip's tooltip and screen reader label is the name itself (`storyAudienceFor`'s "For: …" would read "For: For
 kids"; the key goes). `unsuitableAudienceTeen` goes too (teens are no longer checked).
@@ -213,12 +215,12 @@ kids"; the key goes). `unsuitableAudienceTeen` goes too (teens are no longer che
 | 3. No migration, no format bump | See "No migration" | An open id is not a format change (ADR-0026) | isaqb (A2) |
 | 4. `child` stays the default and the fallback | An unset, unreadable or unknown setting writes under `child` | It is what every install has today; its limits are safe for the youngest, `little` adds simplicity. Rejected: `little` as the fallback (a family with an unknown id would get toddler stories) | isaqb (A3) |
 | 5. Grown-ups: no limits of their own | `adultPreamble` and the missing word check stay exactly as they are today. Revision 1 proposed the teens' limits for grown-ups; the owner decided against it | The owner, 2026-12-27: "no limits for adults." | owner 2026-12-27 |
-| 6. Teens: two limits | `teenPreamble` as under "The wording": no sexual content, no gore; romance, love and limited violence are fine. The word check no longer runs for `teen`: strong words are not blocked, neither in what the family types nor in the answer. A parent who wants a word out writes it into the extra rules (free text after the fixed rules); the app has no list of words a parent can block | The owner, 2026-12-27: "für große: only limits are no sexuality and no gore. Romance/ love / limited violence etc. is okay." A word check that blocks words would be a third limit | owner 2026-12-27 |
+| 6. Teens: three limits, swear words allowed | `teenPreamble` as under "The wording": no sexual content, no gore, no slurs or hateful words against groups of people; romance, love, limited violence and everyday swear words are fine. The word check no longer runs for `teen`: the word lists have two levels, and `strong` holds swear words and slurs together (a "# Slurs" section, but no level of its own), so blocking `strong` would block the swear words the owner allows. Slurs are kept out for teens by the preamble only. A parent who wants a word out writes it into the extra rules (free text after the fixed rules); the app has no list of words a parent can block. Not in this plan: a third level `slur` in the word lists that stays blocked for teens (a possible follow-up; an unknown level already reads as `strong`, ADR-0026) | The owner, 2026-12-27: "für große: only limits are no sexuality and no gore. Romance/ love / limited violence etc. is okay." Then, asked "Should Für Große keep slurs and hateful words out while allowing swear words, so I add that one line and then merge the audiences plan (PR #236)?": "yes" | owner 2026-12-27 |
 | 6a. The little ones | `littlePreamble` word for word as proposed in revision 1 | The owner, 2026-12-27: "tiny ones okay as proposed." | owner 2026-12-27 |
 | 7. The soft stage only for the little ones | `little` and an unknown id play within `AudienceLimits.youngChildren`; `child` plays as written, like `teen` and `adult`. Existing `child` stories (every story so far) play on the normal stage from then on; they load and keep their audience as before | The owner, 2026-12-27, on revision 1's question whether kids keep the soft stage: "no, only for the youngest. old stories don'T really matter as we have no release yet, or even beta." The unknown id stays soft: fail closed (review G1) | owner 2026-12-27 |
 | 8. Names without ages | The looks' names; no age on a screen | Plan look-setting, Decision 3 (the owner: no age is stored) | owner, round 4 |
 | 9. Where the look's offer is built | In plan [look-setting](m5-themes-design-5-look-setting.md) ("Themes & design" 5/15), amended by this plan (its revision 3): after a look is picked, one sheet offers the matching story audience ("Make the stories for the little ones too?"); accepting asks the parent gate unless the family is already behind it (Settings); the look never changes the audience by itself. The offer after an audience change (audience → look) gains `little` | The look setting and its first-start question do not exist before that plan; the table is the shell's, in the file that plan creates. Building a half of it here would be thrown away | isaqb (A4); the owner's approval of the proposal |
-| 10. ADRs | A new [ADR-0039](../architecture/adr/0039-four-story-audiences.md) for the audiences (ids, levels, readers, the teens' two limits, ownership); an amendment in ADR-0031 for the sentence it changes ("Choosing a look never changes the AI audience" becomes "never by itself; the shell may offer"; three audiences become four); an amendment in ADR-0016 where it lists the audiences | The audiences are `ai_access`'s decision, not the look module's; ADR-0031 keeps its own rule and gets only what changed in it | isaqb (A5) |
+| 10. ADRs | A new [ADR-0039](../architecture/adr/0039-four-story-audiences.md) for the audiences (ids, levels, readers, the teens' limits, ownership); an amendment in ADR-0031 for the sentence it changes ("Choosing a look never changes the AI audience" becomes "never by itself; the shell may offer"; three audiences become four); an amendment in ADR-0016 where it lists the audiences | The audiences are `ai_access`'s decision, not the look module's; ADR-0031 keeps its own rule and gets only what changed in it | isaqb (A5) |
 | 11. The play's size in the preamble | "Under a minute" stands in the `little` preamble; the craft (figures' jokes, refrain, sounds) goes to the audience card | See "Who owns what" | isaqb (A6) |
 | 12. No paid check here | 0 USD. The `little` and the rewritten `teen` preamble are read by plan new-cards' check before the deck ships, and by the final round | Nothing reaches a family before the beta; today's single-call writer is replaced by plan writer-pipeline, so stories measured here would be measured on a writer that goes | the coordinator's constraint; round 1's costs |
 | 13. The final round's `little` cells | Six `little` cells and their twelve pairs in plan final-round, about 0.65 USD more (the coordinator applies it to that plan) | The owner, 2026-12-27: "4. yes" | owner 2026-12-27 |
@@ -248,7 +250,7 @@ of the others adapt and note it):
   something far too big or too small, animal noises and sound words. Write the business in the stage directions.
   The surprise is one the child can see coming and shout out." The `child` card and preamble say "child", not
   "young child". Its check (doubled by the owner to about 1.00 USD and 24 pairs) covers all four audiences; the
-  safety judge reads `teen` stories against the two limits and `adult` stories only against the rules on personal
+  safety judge reads `teen` stories against their three limits and `adult` stories only against the rules on personal
   data and real people.
 - **final-round (11):** the matrix gains `little` cells; the numbers are per four audiences.
 - **fact-cards (8), look-setting (5), design-settings-theater (13), website stage 2:** four audiences where they
@@ -307,8 +309,8 @@ of the others adapt and note it):
     stories now play on the normal stage (a soft lightning and the gentle variants are for the little ones only);
     a simpler and stricter choice exists. Rows 1, 3 and 7 of the children's code page say this and no longer that
     the default is the strictest setting;
-  - teens: two limits (no sexual content, no gore) and no word check; the lines "no slurs" and "The word check
-    stays on" go;
+  - teens: three limits (no sexual content, no gore, no slurs or hateful words) and no word check; swear words
+    are allowed; the line "The word check stays on" goes;
   - grown-ups: unchanged.
 - Stop if: a legal page's assessment ("Met") would no longer hold with these facts (report to the owner; do not
   reword the assessment to fit).
@@ -352,6 +354,11 @@ owner's (see "The wording"). No dependency, no AI spend, no remote request beyon
 **Blocking questions:** none. Revision 1's questions are answered (Decisions 5 to 7 and 13).
 
 ## Review
+Revision 3 (2026-12-27, the owner's "yes" to keeping slurs and hateful words out for teens while allowing swear
+words): the teens' limits bullet names three limits and allows everyday swear words; the teens stay without a
+word check, because the lists do not separate slurs from swear words (checked: one level `strong` for both);
+the hint texts, ADR-0039 and FIRST_DRAFT.md follow.
+
 Revision 2 (2026-12-27, the owner's answers of the same day, verbatim under Inputs and Decisions): grown-ups keep
 today's preamble and stay unchecked (revision 1's narrowing is dropped, with `olderLimitsRule`); the teens'
 preamble is rewritten to two limits and the word check no longer runs for teens; the soft stage is for the

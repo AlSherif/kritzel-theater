@@ -2392,6 +2392,8 @@ On the plan's first revision and its questions, the same day, verbatim: "1.& 2. 
 as proposed. für große: only limits are no sexuality and no gore. Romance/ love / limited violence etc. is okay.
 3. no, only for the youngest. old stories don'T really matter as we have no release yet, or even beta. 4. yes"
 (3: whether kids' stories keep the soft stage; 4: the final round's cells for the little ones, about 0.65 USD).
+And asked the same day, "Should Für Große keep slurs and hateful words out while allowing swear words, so I add
+that one line and then merge the audiences plan (PR #236)?": "yes".
 
 - **Four story audiences, one per look**, with the looks' names:
   - **For the little ones** / Für die Kleinsten (new, about 2 to 5): simple words and short sentences, shorter
@@ -2400,8 +2402,9 @@ as proposed. für große: only limits are no sexuality and no gore. Romance/ lov
     word check; the soft stage (gentle variants, a soft lightning), which only this audience has;
   - **For kids** / Für Kinder (about 6 to 10): today's `child` audience, the default; a little richer with the
     reworded preamble of the batch "Story quality"; the word check as today; the normal stage;
-  - **For big kids and teens** / Für Große: only two limits, no sexual content and no gore. Romance, love and
-    limited violence are fine. No word check any more (it would be a third limit);
+  - **For big kids and teens** / Für Große: no sexual content, no gore, and no slurs or hateful words. Romance,
+    love, limited violence and everyday swear words are fine. No word check any more (the word lists do not
+    separate slurs from swear words; the preamble keeps slurs out);
   - **For grown-ups** / Für Erwachsene: no limits of their own, as decided on 2026-12-25 ("Library switch off by
     default, stories not softened"): free in tone and theme within the provider's rules, no word check.
   - The rules on pictures, personal data and real people stay in every audience.
@@ -2414,7 +2417,7 @@ as proposed. für große: only limits are no sexuality and no gore. Romance/ lov
 - **Existing stories and settings:** nothing is migrated; `child`, `teen` and `adult` keep their ids and every
   story loads. How old stories play is not kept (no release yet): a `child` story now plays on the normal stage.
 
-Plan: `docs/plans/m5-single-story-audiences.md` (revision 2); ADR-0039.
+Plan: `docs/plans/m5-single-story-audiences.md` (revision 3); ADR-0039.
 
 ### Website (requirement, 2026-12-09): **PLANNED, in two stages**
 A minimal website at the bought domain `kritzeltheater.app`, on free hosting, in the app's style.
