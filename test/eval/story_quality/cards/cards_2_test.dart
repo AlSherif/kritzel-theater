@@ -20,12 +20,16 @@ void main() {
   test('every tone, genre and idea of round 1 is still there, by id and label',
       () {
     for (final kind in [CardKinds.tone, CardKinds.genre, CardKinds.idea]) {
+      // Every id of round 1 is still there, in its order; the one new card is the genre
+      // `narrated` (the owner, 2026-12-27; plan new-cards, Decision 15).
       expect([
-        for (final c in study.deck.ofKind(kind)) c.id
+        for (final c in study.deck.ofKind(kind))
+          if (c.id != 'narrated') c.id
       ], [
         for (final c in round1.deck.ofKind(kind)) c.id
       ], reason: kind);
       for (final card in study.deck.ofKind(kind)) {
+        if (card.id == 'narrated') continue;
         final before = round1.deck.card(kind, card.id)!;
         expect(card.labels, before.labels, reason: card.id);
         expect(card.mood, before.mood, reason: card.id);
@@ -41,8 +45,27 @@ void main() {
       }
     }
     expect(study.deck.tones, hasLength(9));
-    expect(study.deck.genres, hasLength(7));
+    expect(study.deck.genres, hasLength(8));
     expect(study.deck.ideas, hasLength(25));
+  });
+
+  test('the narrated play: the narrator tells, the figures act without words',
+      () {
+    final narrated = study.deck.card(CardKinds.genre, 'narrated')!;
+    expect(narrated.labels, {'en': 'Narrated play', 'de': 'Erzähltheater'});
+    expect(narrated.text, contains('the figures act without words'));
+    // The craft core still holds: a want, a trouble and a planted turn, shown.
+    expect(narrated.text, contains('its planted turn'));
+    expect(narrated.text, contains('one step behind the stage'));
+    expect(study.deckFor('little').card(CardKinds.genre, 'narrated')!.text,
+        contains('For the very young'));
+    // The core's rule against a narrator who tells it alone excepts this form, and only it.
+    expect(
+        study.core,
+        contains(
+            'the narrator never tells it alone, except in a narrated play'));
+    expect(round1.deck.card(CardKinds.genre, 'narrated'), isNull);
+    expect(study.core.length - round1.core.length, lessThanOrEqualTo(500));
   });
 
   test('no spice, no exemplar, no edit step', () {

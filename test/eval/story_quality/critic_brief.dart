@@ -42,7 +42,13 @@ final class CriticStory {
     required this.language,
     required this.text,
     this.arm,
+    this.narrated = false,
   });
+
+  /// The play is a narrated play by its form (the owner, 2026-12-27): the narrator tells and
+  /// the figures act without words. The critic is told so, as it is told the audience: a
+  /// narrator who tells alone is a weakness only where figures who could speak stand silent.
+  final bool narrated;
 
   final String id;
   final String audience;
@@ -71,6 +77,7 @@ final class CriticBrief {
               if (e.value.arm != null) 'arm': e.value.arm,
               'audience': e.value.audience,
               'language': e.value.language,
+              if (e.value.narrated) 'narrated': true,
             },
         },
         'pairs': [
@@ -119,7 +126,8 @@ CriticBrief buildCriticBrief(
     reading
       ..writeln('## Story ${e.key}')
       ..writeln('Audience: ${_audienceWords[s.audience] ?? s.audience}. '
-          'Language: ${s.language == 'de' ? 'German' : 'English'}.')
+          'Language: ${s.language == 'de' ? 'German' : 'English'}.'
+          '${s.narrated ? ' Form: a narrated play.' : ''}')
       ..writeln()
       ..writeln(s.text.trim())
       ..writeln();
@@ -147,6 +155,15 @@ CriticBrief buildCriticBrief(
         'audience and language. Judge each as a piece for that audience, the '
         'German ones as German writing. Be a demanding reader: say plainly '
         'what works and what is weak, and why.')
+    ..writeln()
+    ..writeln('A narrator who explains while figures who could speak stand '
+        'silent is a weakness. A play marked "Form: a narrated play" is '
+        'different by design: there the narrator tells and the figures act '
+        'without words, through movement, sounds and the stage. Do not count '
+        'the narrator\'s share against such a play; judge whether the stage '
+        'shows the story, whether the trouble, the stakes and the turn can '
+        'be seen, and whether the narrator stays a step behind what the '
+        'audience sees.')
     ..writeln()
     ..writeln('Write two files.')
     ..writeln()
@@ -320,6 +337,7 @@ final class Critique {
           audience: s['audience']! as String,
           language: s['language']! as String,
           arm: s['arm'] as String?,
+          narrated: s['narrated'] as bool? ?? false,
           text: File(s['file']! as String).readAsStringSync(),
         ),
     ],

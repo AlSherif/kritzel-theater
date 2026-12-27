@@ -25,6 +25,8 @@ List<CriticStory> _stories() => [
           arm: id.split('~').first,
           audience: ['child', 'teen', 'teen', 'adult', 'little', 'little'][i],
           language: i.isEven ? 'de' : 'en',
+          // One play is a narrated play by its form (plan new-cards, Decision 15).
+          narrated: i == 3,
           text: 'Title $i\n\nScene 1\nNarrator: Line $i.\n[the cat hides]\n',
         ),
     ];
@@ -89,6 +91,15 @@ void main() {
         hasLength(2));
     expect(brief.brief, contains('could a three-year-old follow it'));
     expect(brief.brief, contains('nothing else'));
+    // A narrated play is marked as one, and the brief says how to read it: the narrator's
+    // share is a weakness only where figures who could speak stand silent.
+    expect('Form: a narrated play.'.allMatches(brief.reading), hasLength(1));
+    expect(brief.brief, contains('figures who could speak stand silent'));
+    expect(brief.brief, contains('Do not count the narrator\'s share'));
+    final marked = (brief.keyJson()['stories']! as Map)
+        .values
+        .where((s) => (s as Map)['narrated'] == true);
+    expect(marked, hasLength(1));
   });
 
   test('the order is seeded, and the key maps every number to its story', () {
