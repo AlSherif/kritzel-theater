@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://kritzel-theater.example/story-facts.v1.schema.json",
   "title": "Kritzel-Theater fact cards, version 1",
-  "description": "The format of the checked facts the playwright may be given (ADR-0038; plan fact-cards): one file, assets/stories/playwright/facts.json. 'subjects' is the synonym table: what a subject is called in each language and, where they exist, the tag ids that mean it; the deal matches a figure's name, what it is and its tags against it. A fact names the subjects it fits, carries its text in German and English (at most 140 characters each), exactly two sources on different hosts and the date both were read, and says which audiences it suits. ADR-0026: no additionalProperties false anywhere (an unknown key is kept and reported), audiences and groups are open ids (an audience a reader does not know reads as 'child'), a file of a newer version is read as far as understood. A broken file is refused whole. The app never asks a model for a fact.",
+  "description": "The format of the checked facts the playwright may be given (ADR-0038; plan fact-cards): one file, assets/stories/playwright/facts.json. 'subjects' is the synonym table: what a subject is called in each language and, where they exist, the tag ids that mean it; the deal matches a figure's name, what it is and its tags against it. A fact names the subjects it fits, carries its text in German and English (at most 140 characters each), exactly two sources on different hosts and the date both were read, and says which audiences it suits. It may also name the tones and genres it suits best ('fits', card ids of cards.json) and carry a one-line story hook for the playwright ('hook'). ADR-0026: no additionalProperties false anywhere (an unknown key is kept and reported), audiences and groups are open ids (an audience a reader does not know reads as 'child'), a file of a newer version is read as far as understood. A broken file is refused whole. The app never asks a model for a fact.",
   "type": "object",
   "required": ["format", "version", "subjects", "facts"],
   "properties": {
@@ -63,6 +63,17 @@
           "items": { "$ref": "#/$defs/word" }
         },
         "subjects": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/word" } },
+        "fits": {
+          "type": "array",
+          "description": "The tones and genres the fact suits best, by their card ids in cards.json (open ids: an id a reader does not know is kept and skipped). A preference for the deal, never a filter: without it, or with a tone and genre it does not name, the fact may still be dealt.",
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "hook": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "One line, in English like the playwright's instructions, on how a play could use the fact. A suggestion written for this list: not a fact, not checked against the sources, never shown or spoken as one."
+        },
         "text": {
           "type": "object",
           "description": "The fact as the playwright is given it, by language code; written for this list, not a source's sentence.",

@@ -10,11 +10,28 @@ import 'package:json_schema/json_schema.dart';
 /// true, so its shape is checked here and its content in `docs/evaluations/fact-cards.md`.
 /// 180 facts, unique ids, both texts within 140 characters, known subjects, exactly two
 /// sources of different organisations, a check date, the groups' sizes, and no number more
-/// precise than three digits unless a source's title carries it.
+/// precise than three digits unless a source's title carries it. Since the curation pass
+/// (owner, 2026-12-27) every fact also names the tones and genres it suits (`fits`, card ids
+/// of `cards.json`) and carries a one-line story hook; every tone and genre has its facts.
 
 const _asset = 'assets/stories/playwright/facts.json';
 const _schema =
     'lib/features/stories/playwright/data/schema/story-facts.v1.schema.json';
+const _cards = 'assets/stories/playwright/cards.json';
+
+/// The fewest facts a tone or genre card must find among the fits.
+const _fewestPerCard = 10;
+
+/// The ids of the tone and genre cards, the vocabulary of a fact's `fits`.
+Set<String> _tonesAndGenres() {
+  final cards = (jsonDecode(File(_cards).readAsStringSync())
+      as Map<String, Object?>)['cards']! as List;
+  return {
+    for (final card in cards.cast<Map<String, Object?>>())
+      if (card['kind'] == 'tone' || card['kind'] == 'genre')
+        card['id']! as String,
+  };
+}
 
 /// The audiences a fact may name today (open ids; the fourth, `little`, comes with plan
 /// story-audiences).
@@ -171,6 +188,39 @@ void main() {
     expect(little, greaterThanOrEqualTo(30));
     expect(little, lessThan(90),
         reason: 'most facts are not for three-year-olds');
+  });
+
+  test('every fact names tones and genres it suits, and every card has facts',
+      () {
+    final known = _tonesAndGenres();
+    expect(known, isNotEmpty);
+    final perCard = {for (final id in known) id: 0};
+    for (final fact in _facts()) {
+      final fits = (fact['fits']! as List).cast<String>();
+      expect(fits.length, inInclusiveRange(2, 4), reason: '${fact['id']}');
+      expect(fits.toSet().length, fits.length, reason: '${fact['id']}');
+      expect(known.containsAll(fits), isTrue, reason: '${fact['id']}: $fits');
+      for (final id in fits) {
+        perCard[id] = perCard[id]! + 1;
+      }
+    }
+    for (final entry in perCard.entries) {
+      expect(entry.value, greaterThanOrEqualTo(_fewestPerCard),
+          reason: entry.key);
+    }
+  });
+
+  test('every fact carries a story hook of its own, in one line', () {
+    final hooks = <String>{};
+    for (final fact in _facts()) {
+      final hook = fact['hook']! as String;
+      expect(hook.runes.length, inInclusiveRange(20, 120),
+          reason: '${fact['id']}');
+      expect(hook.contains('\n'), isFalse, reason: '${fact['id']}');
+      expect(hook, isNot(anyOf(_text(fact).values.toList())),
+          reason: '${fact['id']}: the hook is not the fact again');
+      expect(hooks.add(hook), isTrue, reason: '${fact['id']}');
+    }
   });
 
   test(
