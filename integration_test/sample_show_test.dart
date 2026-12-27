@@ -79,18 +79,23 @@ void main() {
     }, limit: const Duration(seconds: 30));
     final game = probe!;
 
-    /// Freezes the stage at [moment] (inside a transition), takes the scenery screenshot [name]
-    /// and lets the show go on.
-    Future<void> sceneryAt(String name, bool Function() moment) async {
+    /// Arms a freeze of the stage at [moment] (inside a transition); the returned function
+    /// waits for it, takes the scenery screenshot [name] and lets the show go on. Arm it before
+    /// whatever leads to the moment (a tap, a screenshot): on CI's slow emulators one frame can
+    /// take seconds (the replay's first frame did), and a moment that passes before the stage
+    /// is asked to stop at it is never seen.
+    Future<void> Function() sceneryAt(String name, bool Function() moment) {
       var paused = false;
       game.pauseWhen((_) => moment()).then((_) => paused = true);
-      await waitFor('scenery $name', () => paused,
-          limit: const Duration(minutes: 2),
-          step: const Duration(milliseconds: 50));
-      await screenshot(name, flow: 'scenery');
-      game.resume();
-      report('scenery $name: scene ${game.sceneIndex}, '
-          '${game.activity.name} ${game.activityProgress.toStringAsFixed(2)}');
+      return () async {
+        await waitFor('scenery $name', () => paused,
+            limit: const Duration(minutes: 2),
+            step: const Duration(milliseconds: 50));
+        await screenshot(name, flow: 'scenery');
+        game.resume();
+        report('scenery $name: scene ${game.sceneIndex}, '
+            '${game.activity.name} ${game.activityProgress.toStringAsFixed(2)}');
+      };
     }
 
     // Landscape: phones rotate. Tablets may keep portrait (iPadOS ignores orientation locks of
@@ -141,42 +146,45 @@ void main() {
         limit: const Duration(seconds: 90));
     await waitFor('end of the line', () => !shows(caption),
         limit: const Duration(seconds: 30));
-    await tester.pump(const Duration(milliseconds: 300));
-    await screenshot('together');
-
-    await sceneryAt(
+    final pan = sceneryAt(
         'pan',
         () =>
             game.activity == StageActivity.pan && game.activityProgress >= 0.5);
+    await tester.pump(const Duration(milliseconds: 300));
+    await screenshot('together');
+    await pan();
     await sceneryAt(
         'travel',
         () =>
             game.activity == StageActivity.travel &&
-            game.activityProgress >= 0.5);
+            game.activityProgress >= 0.5)();
     await waitFor('forest canvas',
         () => shows(find.textContaining('dark forest', findRichText: true)),
         limit: const Duration(seconds: 30));
-    await screenshot('canvas', flow: 'scenery');
-    await sceneryAt(
+    final fade = sceneryAt(
         'fade',
         () =>
             game.activity == StageActivity.change &&
             game.activityProgress >= 0.3);
+    await screenshot('canvas', flow: 'scenery');
+    await fade();
 
     final toEnd = await waitFor('replay button', () => shows(replay));
     report('show ended ${toEnd.inSeconds} s after the together moment');
     expect(find.text(l10n.theaterReplay), findsOneWidget);
     await screenshot('end');
 
-    await tester.tap(replay);
-    await tester.pump();
-    expect(shows(replay), isFalse);
-    // The replay opens again from the closing's cover (format v5: no curtain).
-    await sceneryAt(
+    // The replay opens again from the closing's cover (format v5: no curtain); armed before
+    // the tap, since the replay's first frame can outlast the whole opening on CI.
+    final opening = sceneryAt(
         'opening',
         () =>
             game.activity == StageActivity.opening &&
             game.activityProgress >= 0.35);
+    await tester.tap(replay);
+    await tester.pump();
+    expect(shows(replay), isFalse);
+    await opening();
     await waitFor('caption after replay', () => shows(caption),
         limit: const Duration(seconds: 30));
     report('replay started');
