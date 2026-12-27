@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // The gateway's language check (plan language-check, T2; plan story-audiences): for the little
-// ones, kids and (slurs only) teens the whole outgoing package first (labelled texts, the extra rules, the complete text as a backstop),
+// ones, kids and (crude sexual words and slurs only) teens the whole outgoing package first (labelled texts, the extra rules, the complete text as a backstop),
 // before consent, key and limits, with nothing sent or spent; the findings carry the origins and
 // a backstop word inside a labelled text is reported once; the device's fine words are skipped;
 // grown-ups are not checked; an answer with words gets exactly one retry (counted by the estimate
@@ -21,7 +21,8 @@ import '../support.dart';
 const _model = 'paid/model';
 
 final _lists = WordLists(lists: [
-  parseWordList('de', 'mist*\tstrong\nblöd\tmild\nhetzwort*\tslur\n'),
+  parseWordList('de',
+      'mist*\tstrong\nblöd\tmild\nhetzwort*\tslur\nschmuddelwort\tsexual\n'),
   parseWordList('en', 'darn\tmild\n'),
 ], allow: [
   'mistel'
@@ -214,7 +215,18 @@ void main() {
       }
     });
 
-    test('teens: mild and strong words pass, only a slur blocks', () async {
+    test('teens: mild and strong words pass, a sexual word and a slur block',
+        () async {
+      await expectLater(
+          gateway(audience: AiAudience.teen)
+              .complete(_request(text: 'so ein Schmuddelwort')),
+          throwsA(isA<AiUnsuitableInput>()
+              .having((f) => f.audience, 'audience', AiAudience.teen)));
+      expect(
+          (await gateway(audience: AiAudience.adult)
+                  .complete(_request(text: 'so ein Schmuddelwort')))
+              .sends,
+          1);
       final result = await gateway(audience: AiAudience.teen).complete(_request(
           text: 'blöd darn Mist',
           outgoing: const [AiTextPart('blöd darn Mist', AiTextOrigin('p'))]));
