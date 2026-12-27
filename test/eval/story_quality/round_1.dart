@@ -656,6 +656,7 @@ final class Round1 {
     }
 
     final variantCompared = <Compared>[];
+    final passArms = <({Arm arm, Set<String> fresh, int pass})>[];
     var stagingScores = <StagingScore>[];
     if (w case final w?) {
       final variants = variantsOf(w);
@@ -665,13 +666,18 @@ final class Round1 {
         arms.add(v.arm);
       }
       // The passes on the weakest cards: the stories of the rewritten cards, written again.
-      final passArms = <({Arm arm, Arm before, int pass})>[];
+      final earlier = <String>{};
       for (var n = 1; n <= passes; n++) {
         final changed = DraftCards.passCards(n);
         final arm = passArm(w, n);
+        // A pass that rewrites a card every story is dealt (the core, a step) reaches all.
+        final all =
+            changed.any((c) => c.startsWith('core/') || c.startsWith('step/'));
         final some = [
           for (final job in jobs)
-            if (changed.contains('tone/${job.tone}') ||
+            if (all ||
+                changed.contains('audience/${job.audience}') ||
+                changed.contains('tone/${job.tone}') ||
                 changed.contains('genre/${job.genre}') ||
                 changed.contains('idea/${job.idea}'))
               job,
@@ -685,8 +691,17 @@ final class Round1 {
           _asker.count('variants ${arm.id}', before);
         }
         arms.add(arm);
-        passArms
-            .add((arm: arm, before: n == 1 ? w : passArm(w, n - 1), pass: n));
+        // Compared with the winner's stories on the jobs no earlier pass reached: a later
+        // pass's stories carry the earlier passes' cards too.
+        passArms.add((
+          arm: arm,
+          fresh: {
+            for (final job in some)
+              if (!earlier.contains(job.id)) job.id
+          },
+          pass: n
+        ));
+        earlier.addAll([for (final job in some) job.id]);
       }
       stories = {
         for (final arm in arms) arm.id: storiesOf(arm, subsets[arm.id])
@@ -715,13 +730,10 @@ final class Round1 {
             pairs: counts.modelPairs, setMFirst: true, phase: phase));
       }
       for (final p in passArms) {
-        final some = {for (final job in subsets[p.arm.id]!) job.id};
         await add(Comparison(
-            'pass ${p.pass} on the weakest cards against before',
-            p.arm,
-            p.before,
+            'pass ${p.pass} on the weakest cards against before', p.arm, w,
             pairs: counts.passPairs,
-            only: (job) => some.contains(job.id),
+            only: (job) => p.fresh.contains(job.id),
             phase: phase));
       }
       await add(Comparison('sarcastic: ${w.id} against A', w, armA,
@@ -758,6 +770,7 @@ final class Round1 {
         pre,
         fullArm(w),
         for (final name in models.keys) modelArm(w, name),
+        for (final p in passArms) p.arm,
       ]) {
         // Every story against its audience's limits as they are today.
         own[arm.id] = await _asker.safety(

@@ -253,6 +253,7 @@ Every paid run of the batch, appended by the harness.
 | 2026-12-27 | round-1-variants | r1 | 6.9216 | 1.3092 | 25.3005 | phases pairs; the sends' own sum: 1.3403 |
 | 2026-12-27 | round-1-variants | r1 | 5.6124 | 0.9509 | 24.3496 | phases variants, screen; the sends' own sum: 0.9199 |
 | 2026-12-27 | round-1-variants | r1 | 4.6615 | 2.9455 | 21.4040 | phases variantPairs, staging, safety; the sends' own sum: 3.0241 |
+| 2026-12-27 | round-1-variants | r1 | 1.7160 | 0.3571 | 21.0470 | phases variants, screen, variantPairs, safety; the sends' own sum: 0.4422 |
 
 ## A first free look: the 39 committed stories
 

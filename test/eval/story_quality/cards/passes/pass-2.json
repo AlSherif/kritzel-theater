@@ -1,0 +1,16 @@
+{
+ "format": "kritzel-theater.story-craft",
+ "version": 1,
+ "cards": [
+  {
+   "kind": "audience",
+   "id": "child",
+   "text": "The audience: a young child and the grown-up beside them. The plot works for the child; the phrasing may amuse the grown-up. Short, clear sentences. The trouble is real but child-sized: a thing is lost, stuck, broken, refused or taken, and a danger is over within its scene; nobody speaks of dying. Characters may be vain, bossy, sly or wrong, and the joke falls on the proud one; nobody is laughed at or called names for being small, slow or weak."
+  },
+  {
+   "kind": "step",
+   "id": "stage",
+   "text": "Stage this play. Do not change, add or drop a spoken word. Every spoken line of the play is one \"say\" step with exactly its words, said by the figure named before the colon (\"Narrator\" is the narrator); the lines in square brackets say what the stage shows: turn them into steps, looks, lights and effects. A line \"---\" starts a new scene. The play's title is the story's title. Give every scene a time of day and a weather as a choice: what the play says or shows first (a night, a sunset, rain, fog), and where it says nothing, the one that fits the scene's mood; a plain clear day only when the play is set on one."
+  }
+ ]
+}
