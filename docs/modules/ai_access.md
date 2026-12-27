@@ -31,7 +31,7 @@ kids and teens, for grown-ups) and may add wishes of their own; every request go
 the audience chosen at that moment, and its result says which (`AiResult.audience`, `hasExtraRules`). Since plan
 [language-check](../plans/m5-easy-ai-access-content-safety-3-language-check.md) `safety` also holds the **language
 check**: German and English word lists (`assets/ai_access/word_lists/`) that the gateway runs over what leaves the
-device and over every answer, for every audience but grown-ups (for big kids and teens only the slurs). Since plan
+device and over every answer, for every audience but grown-ups (for big kids and teens only the crude sexual words and the slurs). Since plan
 [kritzel-ai-provider](../plans/m5-easy-ai-access-content-safety-6-kritzel-ai-provider.md) a fourth part, `kritzel_ai`
 (store builds only), gives the family **Kritzel AI**: a per-install OpenRouter key from the project's key service
 (ADR-0027) with a small allowance, the default way in a store build when no own key is stored. The AI settings offer
@@ -246,12 +246,13 @@ kind (the own endpoint, Kritzel AI in plan 6) is a definition away.
   - `WordCheck` (`safety/domain/word_check.dart`): whole words and `*` stems of the German and English lists, both run
     over every text (the gateway doesn't know a text's language); a fold for case, accents, umlauts (ä → a), ß,
     ligatures and full-width forms, zero-width marks dropped; letters spaced out ("A r s c h") joined; digits for
-    letters inside a word ("sch31ß"). Three levels (plan story-audiences): `mild` and `strong` (rude words and
-    swear words) block for `little` and `child`; `slur` (the lists' "# Slurs" sections: hateful words against groups
-    of people) blocks for them and for `teen`, who may read swear words (the owner, 2026-12-27); nothing is checked
+    letters inside a word ("sch31ß"). Four levels (plan story-audiences and its follow-ups): `mild` and `strong`
+    (rude words and swear words) block for `little` and `child`; `sexual` (the lists' "# Sexual" sections: crude
+    words for sex, sex work and the body) and `slur` (the "# Slurs" sections: hateful words against groups of
+    people) block for them and for `teen`, who may read swear words (the owner, 2026-12-27); nothing is checked
     for `adult`; an unknown audience counts as `child`. A line without a level or with one this version doesn't know reads as
-    `slur`, blocked for every checked audience (an older app version reads it, and `slur` itself, as `strong`, which
-    it blocks for its young children and its teens); a test pins the bundled lists to the three levels. The allow list's false friends
+    `slur`, blocked for every checked audience (an older app version reads it, and `sexual` and `slur` themselves, as
+    `strong`, which it blocks for its young children and its teens); a test pins the bundled lists to the four levels. The allow list's false friends
     ("Barsch", "Haarschopf", "Tischlampe") and a parent's fine words cover only the letters they contain.
   - The input: every consumer labels each text of the family's it sends (`AiRequest.outgoingText`: `AiTextPart` with
     an `AiTextOrigin`, an open `kind` and `ref` the consumer names, e.g. `figureName:<id>`, `storyLine:s1.t3`); the
@@ -298,9 +299,9 @@ kind (the own endpoint, Kritzel AI in plan 6) is a definition away.
 
   | Id | Name (en / de) | Preamble | Word check blocks | Stage (`theater`) |
   | --- | --- | --- | --- | --- |
-  | `little` | For the little ones / Für die Kleinsten | `littlePreamble` | mild, strong, slur | soft (`AudienceLimits.youngChildren`) |
-  | `child` | For kids / Für Kinder | `kidSafePreamble` | mild, strong, slur | as written |
-  | `teen` | For big kids and teens / Für Große | `teenPreamble` | slur | as written |
+  | `little` | For the little ones / Für die Kleinsten | `littlePreamble` | mild, strong, sexual, slur | soft (`AudienceLimits.youngChildren`) |
+  | `child` | For kids / Für Kinder | `kidSafePreamble` | mild, strong, sexual, slur | as written |
+  | `teen` | For big kids and teens / Für Große | `teenPreamble` | sexual, slur | as written |
   | `adult` | For grown-ups / Für Erwachsene | `adultPreamble` | nothing | as written |
   | unknown | "Unknown audience" on a story's chip | as `child` | as `child` | soft (fail closed) |
 

@@ -15,8 +15,9 @@ nothing; the live check cost 0.0103 USD measured, plus about 0.004 USD in two ea
 plan's 0.10 USD cap.
 
 **Since plan [story-audiences](../plans/m5-single-story-audiences.md) (2026-12-27):** the audiences are four and
-the lists have a third level, `slur`. The little ones and kids are checked as young children were here (every
-listed word); teens are checked for slurs only, so the strong hits this page counts "for teens" would pass today.
+the lists have two more levels, `sexual` and `slur`. The little ones and kids are checked as young children were
+here (every listed word); teens are checked for crude sexual words and slurs only, so the other strong hits this
+page counts "for teens" would pass today.
 The numbers below are the measurement of 2026-12-24 and were not run again (0 USD, no request); the committed
 corpora stay pinned at 0 hits for kids in `flutter test`.
 
