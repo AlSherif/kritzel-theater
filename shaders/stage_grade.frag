@@ -1,42 +1,52 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// The stage's light grade (plan lighting-spike, Decisions 5–7; docs/evaluations/lighting.md):
-// an image filter over the scenery and the figures (ImageFilter.shader, Impeller only) that
-// - darkens the night by brightness: lighter colours darken more than darker ones (uCurve 0 is
-//   the effects spike's flat multiply, 1 keeps black and takes white the whole way);
-// - keeps pools of light bright around up to three light sources (a lamp, the moon, a fire);
-// - darkens the stage around a speaker or a focus (a soft ellipse; radius 0 = the whole stage);
-// - dims the whole stage for bad weather (uStage);
-// - grades it for the scene's weather and light (uAir, uTint: saturation, contrast, a tint;
-//   plan lighting-spike revision 3);
-// - and, for the looks spike (plan looks-spike, items 1–5), the season's and the mood look's
-//   hue-selective saturation (uSel), a split tone (uSplitLo, uSplitHi), a grade of the sky
-//   region (uSky, uSkyShape: sunrise and sunset colour the top of the stage) and a vignette
-//   (uVig), all in the same pass.
-// No crayon hatching: light and darkness are smooth in every effect style (plan
-// lights-quick-wins). The glows themselves are drawn over it, undimmed. Without shader filters the stage falls back
-// to the flat multiply (StageGrade).
+// The stage's light (plan light-rig, ADR-0036 "The stage's light is one rig"; the lights round,
+// 2026-12-25): an image filter over the scenery and the figures (ImageFilter.shader, Impeller
+// only) that lights the picture with the scene's one light rig, so light multiplies the drawing
+// instead of being painted over it:
+//   colour = drawing × (mix(sky, ground, y) + key × side falloff + Σ practicals) × level,
+//   clamped, the top of a bad-weather sky a little darker (uBand);
+// then the rig's and the mood's saturation and contrast, the mood's tint, the season's and the
+// mood look's hue-selective saturation (uSel) and split tone (uSplitLo, uSplitHi); the fog veil
+// (uFog); the edge glow from the key's side as a screen term (uGlow); the speaker's or a focus's
+// shade (a soft ellipse; radius 0 = the whole stage) and the vignette (uVig).
+// The picture's rectangle (uRect, the stage opening) is where "0..1 of the picture" is measured.
+// No crayon hatching: light and darkness are smooth in every effect style. The glows themselves
+// are drawn over it, unlit. Without shader filters the stage falls back to a flat multiply
+// (StageGrade).
 
 #version 460 core
 
 #include <flutter/runtime_effect.glsl>
 
 uniform vec2 uSize;       // the filter input's size in pixels (set by the engine)
-uniform vec4 uNight;      // rgb: the night colour; a: the night's darkness 0..1
-uniform float uCurve;     // 0..1: how much the darkness follows the brightness
-uniform float uStage;     // brightness factor of the whole stage (weather), 1 = unchanged
+uniform vec4 uRect;       // the picture: left, top, right, bottom (0..1 of the stage)
+uniform vec4 uSkyAmb;     // rgb: the ambient at the top of the picture; a: the light's level
+uniform vec4 uGroundAmb;  // rgb: the ambient at its bottom; a: -
+uniform vec4 uKey;        // rgb: the key's colour × its strength; a: cos of its arc
+uniform vec4 uGlow;       // rgb: the edge glow's colour × its strength; a: its reach (share of the width)
+uniform vec4 uGlowAt;     // where the glow comes from: x, y (0..1 of the picture), its vertical spread, -
+uniform vec4 uP0;         // practicals: x, y (0..1 of the stage), rx, ry (shares of the stage height)
+uniform vec4 uP1;
+uniform vec4 uP2;
+uniform vec4 uP3;
+uniform vec4 uP4;
+uniform vec4 uP5;
+uniform vec4 uC0;         // practicals: rgb × strength; a: where the falloff starts (0..1)
+uniform vec4 uC1;
+uniform vec4 uC2;
+uniform vec4 uC3;
+uniform vec4 uC4;
+uniform vec4 uC5;
+uniform vec4 uAir;        // saturation, contrast (1 = unchanged), -, -
+uniform vec4 uTint;       // rgb: the mood's and season's tint; a: how much
+uniform vec4 uBand;       // the sky band's darkness at the top, the fog's amount at the top and at the bottom, -
+uniform vec4 uFog;        // rgb: the fog's colour; a: -
 uniform vec4 uShade;      // centre x, y (0..1) and radii x, y (0..1) of the lit ellipse
 uniform vec2 uShadeAmt;   // darkness outside the ellipse 0..1, softness of its edge
-uniform vec4 uPool0;      // light pools: x, y (0..1), radius (share of the height), strength
-uniform vec4 uPool1;
-uniform vec4 uPool2;
-uniform vec4 uAir;        // the scene's weather and light: saturation, contrast, -, - (1 = unchanged)
-uniform vec4 uTint;       // rgb: the weather's tint; a: how much
 uniform vec4 uSel;        // saturation of warm, green and cool hues (1 = unchanged), -
 uniform vec4 uSplitLo;    // rgb: the shadows' tone; a: the split tone's amount
 uniform vec4 uSplitHi;    // rgb: the highlights' tone; a: -
-uniform vec4 uSky;        // rgb: the sky region's colour; a: how much
-uniform vec4 uSkyShape;   // the region's height (share of the stage), its soft share, how much brightness it keeps, -
 uniform vec4 uVig;        // a vignette: amount, then rgb of its colour
 uniform vec2 uFlip;       // 1: the coordinates (x) and the input (y) come in upside down (filter_orientation.dart)
 
@@ -44,28 +54,44 @@ uniform sampler2D uTexture;
 
 out vec4 fragColor;
 
-float pool(vec4 p, vec2 uv) {
-  if (p.w <= 0.0 || p.z <= 0.0) return 0.0;
+vec3 practical(vec4 p, vec4 c, vec2 uv) {
+  if (c.r + c.g + c.b <= 0.0 || p.z <= 0.0 || p.w <= 0.0) return vec3(0.0);
   vec2 d = (uv - p.xy) * uSize / uSize.y;
-  float r = length(d) / p.z;
-  return p.w * (1.0 - smoothstep(0.35, 1.0, r));
+  float r = length(vec2(d.x / p.z, d.y / p.w));
+  return c.rgb * (1.0 - smoothstep(c.a, 1.0, r));
 }
 
 void main() {
   vec2 frag = FlutterFragCoord().xy;
   vec2 uv = frag / uSize;
   // Which way up the coordinates and the input come in is measured on the device
-  // (filter_probe.frag), not assumed for OpenGL ES: the fixed flip dart:ui's docs ask for turned
-  // the stage upside down there with Flutter 3.50's Impeller (plan editor-scene-looks; guarded by
+  // (filter_probe.frag), not assumed for OpenGL ES (plan editor-scene-looks; guarded by
   // integration_test/sample_stories_test.dart). uv is the position on the stage (0 at the top);
   // the input is sampled at the same place.
   if (uFlip.x > 0.5) uv.y = 1.0 - uv.y;
   vec2 at = vec2(uv.x, uFlip.y > 0.5 ? 1.0 - uv.y : uv.y);
   vec4 c = texture(uTexture, at);
-  // Brightness of the un-premultiplied colour.
   vec3 rgb = c.a > 0.0 ? c.rgb / c.a : vec3(0.0);
   const vec3 lum = vec3(0.2126, 0.7152, 0.0722);
-  // The scene's air: saturation, contrast ("colour depth"), a tint that keeps the brightness.
+
+  // Where in the picture (0..1; outside it the nearest edge's light).
+  vec2 pic = clamp((uv - uRect.xy) / max(uRect.zw - uRect.xy, vec2(0.001)), 0.0, 1.0);
+  float t = pic.y * pic.y * (3.0 - 2.0 * pic.y);
+
+  // The light: the ambient pair, the key by its side, the practicals.
+  vec3 light = mix(uSkyAmb.rgb, uGroundAmb.rgb, t);
+  if (uKey.r + uKey.g + uKey.b > 0.0) {
+    float u = uKey.a >= 0.0 ? pic.x : 1.0 - pic.x;
+    float falloff = 1.0 - abs(uKey.a) * 0.55 * (u * u * (3.0 - 2.0 * u));
+    light += uKey.rgb * falloff;
+  }
+  light += practical(uP0, uC0, uv) + practical(uP1, uC1, uv) + practical(uP2, uC2, uv)
+      + practical(uP3, uC3, uv) + practical(uP4, uC4, uv) + practical(uP5, uC5, uv);
+  light *= uSkyAmb.a;
+  if (uBand.x > 0.0) light *= 1.0 - uBand.x * (1.0 - smoothstep(0.02, 0.22, pic.y));
+  rgb = clamp(rgb * light, 0.0, 1.0);
+
+  // The weather's and the mood's air: saturation, contrast, a tint that keeps the brightness.
   float l0 = dot(rgb, lum);
   rgb = mix(vec3(l0), rgb, uAir.x);
   rgb = (rgb - 0.5) * uAir.y + 0.5;
@@ -100,32 +126,31 @@ void main() {
     rgb += ((uSplitLo.rgb - 0.5) * (1.0 - ls) + (uSplitHi.rgb - 0.5) * ls) * uSplitLo.a;
     rgb = clamp(rgb, 0.0, 1.0);
   }
-  if (uSky.a > 0.0) {
-    float start = uSkyShape.x * (1.0 - uSkyShape.y);
-    float w = uSky.a * (1.0 - smoothstep(start, max(uSkyShape.x, start + 0.001), uv.y));
-    float lk = dot(rgb, lum);
-    vec3 target = uSky.rgb * mix(1.0, lk / max(dot(uSky.rgb, lum), 0.01), uSkyShape.z);
-    rgb = clamp(mix(rgb, target, w), 0.0, 1.0);
-  }
-  float l = dot(rgb, lum);
 
-  // The night: darkness by brightness, less inside the light pools.
-  float k = uNight.a * ((1.0 - uCurve) + uCurve * l);
-  float lit = clamp(pool(uPool0, uv) + pool(uPool1, uv) + pool(uPool2, uv), 0.0, 1.0);
-  k *= 1.0 - lit;
-  vec3 factor = mix(vec3(1.0), uNight.rgb, clamp(k, 0.0, 1.0));
+  // The fog veil, thicker at the top.
+  if (uBand.y > 0.0 || uBand.z > 0.0) {
+    float f = clamp(mix(uBand.y, uBand.z, pic.y), 0.0, 1.0);
+    rgb = mix(rgb, uFog.rgb, f);
+  }
+  // The edge glow: the air near the key, a screen term.
+  if (uGlow.r + uGlow.g + uGlow.b > 0.0) {
+    vec2 g = vec2((pic.x - uGlowAt.x) / max(uGlow.a, 0.01),
+        (pic.y - uGlowAt.y) / max(uGlowAt.z, 0.01));
+    float m = 1.0 - smoothstep(0.0, 1.0, length(g));
+    rgb = 1.0 - (1.0 - rgb) * (1.0 - clamp(uGlow.rgb * m, 0.0, 1.0));
+  }
 
   // The speaker's or the focus's light: darker outside a soft ellipse.
+  float keep = 1.0;
   if (uShadeAmt.x > 0.0) {
     float outside = 1.0;
     if (uShade.z > 0.0 && uShade.w > 0.0) {
       vec2 e = (uv - uShade.xy) / uShade.zw;
       outside = smoothstep(1.0, 1.0 + max(uShadeAmt.y, 0.01), length(e));
     }
-    factor *= 1.0 - uShadeAmt.x * outside;
+    keep = 1.0 - uShadeAmt.x * outside;
   }
-  factor *= uStage;
-  vec3 outRgb = rgb * factor;
+  vec3 outRgb = rgb * keep;
   if (uVig.x > 0.0) {
     vec2 e = (uv - 0.5) * vec2(1.0, 0.82);
     float v = uVig.x * smoothstep(0.32, 0.78, length(e));

@@ -7,20 +7,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/effects/effects.dart';
 import 'package:kritzel_theater/features/theater/effects/effects_model.dart'
-    show BoltShape, NightStrength;
+    show BoltShape, NightStrength, WeatherLook, rigOf;
 import 'package:kritzel_theater/features/theater/looks/data/bundled_look_source.dart';
 import 'package:kritzel_theater/features/theater/looks/data/look_codec.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
 
 import 'theater_game_test.dart' show MapImages, Tracked, advance, cast;
 
-/// The scene looks on the stage (plan scene-looks, T2): each scene's look sets the grade, the
-/// weather streams, the fog and shimmer and the storm; a look step crossfades; thunder and the
-/// rainbow play their variants; the night and day steps change the time of day.
+/// The scene looks on the stage (plan scene-looks, T2; plan light-rig): each scene's look sets
+/// the grade and its light rig, the weather streams and the storm; a look step crossfades;
+/// thunder and the rainbow play their variants; the night and day steps change the time of day.
 
 final catalog = lookCatalogOf({
   for (final f in lookFileNames) f: File('$lookAssetDir/$f').readAsStringSync(),
 });
+
+/// The darkness of [time]'s rig under a clear sky (no mood's extra darkness).
+double rigDarkness(String time,
+        [NightStrength strength = NightStrength.normal]) =>
+    rigOf(catalog.time(time).look, WeatherLook.clear, strength: strength)
+        .darkness;
 
 Scene lookScene(String id, SceneLook look,
         {SceneTransition transition = const Cut()}) =>
@@ -95,7 +101,7 @@ void main() {
   });
 
   testWithGame<TheaterGame>(
-      'a sunny summer day: warmer, more colourful, a golden shimmer, no night',
+      'a sunny summer day: warmer, more colourful, the key\'s warm glow, no night',
       () => lookGame(look: const StoryLook(season: LookId('summer'))),
       (game) async {
     await game.beginScene(
@@ -104,7 +110,9 @@ void main() {
     expect(game.grade.darkness, 0);
     expect(game.grade.air.saturation, greaterThan(1.25));
     expect(game.grade.looks.warm, greaterThan(1.25));
-    expect(game.looks.parts.whereType<GoldenShimmer>(), hasLength(1));
+    // The weather's warm light is the rig's edge glow now, no shimmer overlay (plan light-rig).
+    expect(game.grade.shownRig.glow, 0xFFFFEFD0);
+    expect(game.looks.parts, isEmpty);
     expect(game.effects.playing, isEmpty);
   });
 
@@ -116,7 +124,7 @@ void main() {
         0, lookScene('a', SceneLook(weather: const LookId('stormy'))));
     game.update(0.1);
     expect(game.effects.playing, {EffectKind.clouds, EffectKind.rain});
-    expect(game.grade.stageLevel, lessThan(0.8));
+    expect(game.grade.darkness, greaterThan(0.3));
     expect(game.stageLook.thunder, isTrue);
     expect(game.looks.flashes, isEmpty);
     await advance(game, const Duration(milliseconds: 2100));
@@ -125,19 +133,19 @@ void main() {
   });
 
   testWithGame<TheaterGame>(
-      'a sunset grades the sky region; a moonlit night and a strong night darken distinctly',
+      'a sunset\'s key stands low at the right; a moonlit night and a strong night darken distinctly',
       lookGame, (game) async {
     await game.beginScene(
         0, lookScene('a', SceneLook(time: const LookId('sunset'))));
     game.update(0.1);
-    expect(game.grade.looks.sky, 0.5);
+    expect(game.grade.shownRig.key.arc, 175);
     final sunset = game.grade.darkness;
-    expect(sunset, closeTo(0.78 * 0.24, 1e-6));
+    expect(sunset, inExclusiveRange(0.1, 0.6));
     await game.beginScene(
         1, lookScene('b', SceneLook(time: const LookId('moonlitNight'))));
     game.update(0.1);
     final moonlit = game.grade.darkness;
-    expect(game.grade.nightColour, nightTone(0xFF22335F, NightStrength.normal));
+    expect(game.grade.shownRig.key.moon, isTrue);
     await game.beginScene(
         2,
         lookScene(
@@ -146,8 +154,8 @@ void main() {
                 time: LookIds.night, nightStrength: TimeStrength.strong)));
     game.update(0.1);
     final strong = game.grade.darkness;
-    expect(moonlit, closeTo(0.702, 1e-6));
-    expect(strong, closeTo(0.88, 1e-6));
+    expect(moonlit, closeTo(rigDarkness('moonlitNight'), 1e-6));
+    expect(strong, closeTo(rigDarkness('night', NightStrength.strong), 1e-6));
     expect(sunset < moonlit && moonlit < strong, isTrue);
   });
 
@@ -174,7 +182,7 @@ void main() {
         lookScene('a', SceneLook(weather: LookIds.rainy, time: LookIds.night)));
     game.update(0.1);
     expect(game.effects.playing, contains(EffectKind.rain));
-    expect(game.grade.darkness, closeTo(0.78, 1e-6));
+    expect(game.grade.darkness, closeTo(rigDarkness('night'), 1e-6));
     expect(game.grade.air.tint, 0);
     expect(game.grade.looks.vignette, 0);
     expect(game.stageLook.graded, isFalse);
@@ -197,7 +205,8 @@ void main() {
     expect(step.done, isFalse);
     await advance(game, const Duration(milliseconds: 1000));
     expect(step.done, isTrue);
-    expect(game.grade.darkness, closeTo(0.88, 1e-6));
+    expect(game.grade.darkness,
+        closeTo(rigDarkness('night', NightStrength.strong), 1e-6));
     expect(game.looks.sceneLook.time, LookIds.night);
     await game.beginScene(1, lookScene('b', SceneLook.plain));
     game.update(0.05);
@@ -212,7 +221,7 @@ void main() {
     final step = Tracked(game.effect(const LookStep(weather: LookIds.rainy)));
     game.update(0.016);
     expect(game.effects.playing, contains(EffectKind.rain));
-    expect(game.grade.air.tint, greaterThan(0));
+    expect(game.grade.shownRig.skyBand, greaterThan(0));
     await advance(game, const Duration(milliseconds: 500));
     expect(step.done, isFalse);
     await advance(game, const Duration(milliseconds: 700));
@@ -255,7 +264,7 @@ void main() {
     await advance(game, const Duration(milliseconds: 2200));
     expect(game.effects.playing, {EffectKind.night});
     expect(game.looks.sceneLook.time, LookIds.night);
-    expect(game.grade.darkness, closeTo(0.78, 1e-6));
+    expect(game.grade.darkness, closeTo(rigDarkness('night'), 1e-6));
     await game.effect(const StageEffectEnd(effect: EffectIds.dayToNight));
     await advance(game, const Duration(milliseconds: 1200));
     expect(game.effects.playing, isEmpty);

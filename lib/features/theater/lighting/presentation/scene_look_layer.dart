@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flame/components.dart';
@@ -11,25 +12,22 @@ import 'package:kritzel_theater/features/stories/stories.dart'
 import '../../effects/effects.dart';
 import '../../looks/looks.dart';
 
-/// One state of the grade: the night's darkness and colour, the combined grade and the sky's.
-typedef _GradeFrame = ({
-  double darkness,
-  int nightColour,
-  LookGrade grade,
-  SkyGrade sky,
-});
+/// One state of the grade: the scene's light rig and the season's and mood look's grade.
+typedef _GradeFrame = ({LightRig rig, LookGrade grade});
 
 /// The scene looks on the stage (plan scene-looks, Decisions 5, 7 and 9): each scene's look
 /// from the theater's definitions (`looks`), played through the effects; `TheaterGame` only
 /// calls it.
 ///
-/// - [begin] resolves a scene's look ([resolveSceneLook]) and sets the [grade] (the night, the
-///   time's sky region, the season, the weather and the mood look over the scenery, the
-///   letterbox paper of a drawing and the figures), the weather's clouds, rain or snow, its fog
-///   and shimmer, and thunder now and then for a stormy look;
+/// - [begin] resolves a scene's look ([resolveSceneLook]) and sets the [grade] (the scene's
+///   light rig, ADR-0036, and the season's and mood look's colours over the scenery, the
+///   letterbox paper of a drawing and the figures), the weather's clouds, rain or snow, and
+///   thunder now and then for a stormy look; it is the rig's one writer ([rig]: the rig shown
+///   now, which the cast shadows and the probe read);
 /// - [change] crossfades to a [LookStep]'s look over its pace on the stage clock (at once under
-///   reduced motion); a change of light (`transition:*`) changes the time the same way over its
-///   own length ([changeTime], [endTime]);
+///   reduced motion); a change of light (`transition:*`) travels to its time through the times
+///   of the day between ([changeTime], plan light-rig: the key moves along the sun's arc), and
+///   its end brings the earlier time back ([endTime]);
 /// - [thunder] and [rainbow] play those effect parts with their variant (the part's, else the
 ///   scene's pick, else the definition's default: the diagonal lightning);
 /// - [playStream] plays a rain, snow or clouds part with its variant, [fog] a fog part.
@@ -112,6 +110,10 @@ class SceneLookLayer {
   /// The look playing now.
   StageLook get look => _look;
 
+  /// The light rig shown now (eased; a change of time on its way): what the grade draws, the
+  /// cast shadows' key and the probe's rig.
+  LightRig get rig => _shown?.rig ?? LightRig.asDrawn;
+
   /// The mood look playing: the scene's, else the story's.
   LookId get moodLook => _current.mood ?? _story.mood;
 
@@ -130,10 +132,18 @@ class SceneLookLayer {
       {bool weatherLooks = true,
       required AudienceLimits limits,
       double fadeSeconds = 0.6}) {
+    final journey = _journey;
     _catalog = catalog;
     _weatherLooks = weatherLooks;
     _limits = limits;
-    if (_began) _apply(fadeSeconds: fadeSeconds, streams: true);
+    if (!_began) return;
+    if (journey != null) {
+      // A change of time on its way travels on to its last time under the new settings.
+      _startStreams(_resolve());
+      _journeyAlong(journey.path.sublist(journey.leg), journey.left);
+      return;
+    }
+    _apply(fadeSeconds: fadeSeconds, streams: true);
   }
 
   /// Whether a scene has begun.
@@ -150,8 +160,6 @@ class SceneLookLayer {
     _colours = colours;
     _current = scene.look;
     _timeBeforeEffect = null;
-    _timeStep?.removeFromParent();
-    _timeStep = null;
     endFog();
     _stepStreams.clear();
     _began = true;
@@ -200,54 +208,164 @@ class SceneLookLayer {
   void change(LookStep step, {double? seconds}) {
     // A look step that sets the time keeps it past a change of light's end, and a change of
     // light still on its way (a sunset towards the night) doesn't overwrite it later.
-    if (step.time != null) {
-      _timeBeforeEffect = null;
-      _timeStep?.removeFromParent();
-      _timeStep = null;
-    }
+    if (step.time != null) _timeBeforeEffect = null;
+    final journey = step.time == null ? _journey : null;
     _current = lookAfter(_current, step);
+    if (journey != null) {
+      // A change of time on its way travels on, in the step's mood, season or weather.
+      if (step.weather != null || step.mood != null || step.season != null) {
+        _startStreams(_resolve());
+      }
+      _journeyAlong(journey.path.sublist(journey.leg), journey.left);
+      return;
+    }
     _apply(
         fadeSeconds: seconds ?? step.pace.duration.inMicroseconds / 1e6,
         streams:
             step.weather != null || step.mood != null || step.season != null);
   }
 
-  /// A change of light (plan effects-round-2, Outcome 5): the time of day changes to [to] over
-  /// [seconds] (through [via] first, half the time each: a sunset's colours on the way to the
-  /// night), while the scene plays on; its end ([endTime]) brings the earlier time back. At once
-  /// under reduced motion.
+  /// A change of light (plan effects-round-2, Outcome 5; plan light-rig, "The moving sun"): the
+  /// time of day changes to [to] over [seconds] (through [via] first: a sunset on the way to the
+  /// night), while the scene plays on, travelling through every time of the day whose order
+  /// lies between, forward in the day ([timePath]), so the key moves along the sun's arc and the
+  /// cast shadows swing with it; its end ([endTime]) brings the earlier time back. Under reduced
+  /// motion a cross-fade to [to] over the same time, without travelling.
   void changeTime(LookId to, {LookId? via, double seconds = 2}) {
     final before = _timeBeforeEffect ?? _current.time;
-    _timeStep?.removeFromParent();
-    _timeStep = null;
-    if (via != null && !reduceMotion && seconds > 0) {
-      _setTime(via, seconds / 2);
-      final next = TimerComponent(
-          period: seconds / 2,
-          removeOnFinish: true,
-          onTick: () {
-            _timeStep = null;
-            _setTime(to, seconds / 2);
-          });
-      _timeStep = next;
-      front.add(next);
-    } else {
-      _setTime(to, seconds);
-    }
+    final from = _current.time;
+    _journeyAlong(
+        reduceMotion
+            ? [to]
+            : [
+                if (via != null)
+                  // A [via] behind the scene's time (a sunrise in a day scene, a sunset at
+                  // night) is reached by a fade, never by a run round the clock.
+                  ...(_ahead(from, via, to) ? timePath(from, via) : [via]),
+                ...timePath(via ?? from, to),
+              ],
+        seconds);
     _timeBeforeEffect = before;
   }
 
-  TimerComponent? _timeStep;
-
-  void _setTime(LookId time, double seconds) {
-    _current = lookAfter(_current, LookStep(time: time));
-    _apply(fadeSeconds: seconds, streams: false);
+  /// Whether [via] lies after [from] and before [to] in the day's order (a time without an
+  /// order never does, nor any when [to] is [from]'s time again).
+  bool _ahead(LookId from, LookId via, LookId to) {
+    final a = catalogOrder(from), v = catalogOrder(via), b = catalogOrder(to);
+    if (a == null || v == null || b == null || v == a) return false;
+    double ahead(double o) => (o - a) % 1;
+    return b != a && ahead(v) < ahead(b);
   }
+
+  /// A change of time on its way: the times still ahead ([path], from [leg]) and the stage
+  /// seconds [left]; null when none travels.
+  ({List<LookId> path, int leg, double left})? _journey;
+
+  /// Travels through [path] over [seconds] from the rig shown now. Each leg's time is the
+  /// scene's time while the key travels toward it: the sky bodies, the probe and a later look
+  /// step see the time on the way.
+  void _journeyAlong(List<LookId> path, double seconds) {
+    final base = _current;
+    final looks = [
+      for (final id in path) _resolve(lookAfter(base, LookStep(time: id)))
+    ];
+    void enter(int leg) {
+      _current = lookAfter(_current, LookStep(time: path[leg]));
+      final previous = _look;
+      _look = looks[leg];
+      _startExtras(previous, _look, restart: false);
+    }
+
+    enter(0);
+    _travel([for (final l in looks) _frameOf(l)],
+        [for (final id in path) catalogOrder(id)], seconds,
+        onLeg: enter,
+        onProgress: (leg, left) =>
+            _journey = left <= 0 ? null : (path: path, leg: leg, left: left));
+  }
+
+  /// The times a change of time from [from] to [to] passes, [to] last (plan light-rig, Decision
+  /// 3): every time of the day ([LookCatalog.timesOfDay]) whose order lies after [from]'s and
+  /// before [to]'s, forward in the day (past midnight from a night to a morning). A time without
+  /// an order (a dark room) or the same order goes straight.
+  List<LookId> timePath(LookId from, LookId to) {
+    final a = catalogOrder(from), b = catalogOrder(to);
+    if (a == null || b == null || a == b) return [to];
+    double ahead(double o) => (o - a) % 1;
+    final span = ahead(b);
+    final between = [
+      for (final t in _catalog.timesOfDay)
+        if (ahead(t.order) > 0 && ahead(t.order) < span) t
+    ]..sort((x, y) => ahead(x.order).compareTo(ahead(y.order)));
+    return [for (final t in between) LookId(t.id), to];
+  }
+
+  /// The order in the day of the time [id] (null: none, or no definition).
+  double? catalogOrder(LookId? id) =>
+      id == null ? null : _catalog.time(id.id).look.order;
+
+  /// Plays [frames] one after another over [seconds] (the first from the rig shown now), each
+  /// leg's share by how far it goes in the day ([orders]; equal shares without them), eased at
+  /// the ends only, so the sun travels without stopping at each time.
+  void _travel(List<_GradeFrame> frames, List<double?> orders, double seconds,
+      {void Function(int leg)? onLeg,
+      void Function(int leg, double left)? onProgress}) {
+    _fade?.removeFromParent();
+    _fade = null;
+    _journey = null;
+    final start = _shown;
+    if (start == null || seconds <= 0) {
+      for (var leg = 1; leg < frames.length; leg++) {
+        onLeg?.call(leg);
+      }
+      _shownOrder = orders.last ?? _shownOrder;
+      _setGrade(frames.last);
+      return;
+    }
+    final stops = [start, ...frames];
+    final weights = <double>[];
+    double? last = _shownOrder;
+    for (final o in orders) {
+      weights
+          .add(last == null || o == null ? 1 : math.max(0.02, (o - last) % 1));
+      last = o ?? last;
+    }
+    final total = weights.fold<double>(0, (a, b) => a + b);
+    var entered = 0;
+    final tween = StageTween(
+      seconds: seconds,
+      onProgress: (t) {
+        final e = Curves.easeInOut.transform(t) * total;
+        var acc = 0.0;
+        var leg = 0;
+        while (leg < weights.length - 1 && acc + weights[leg] < e) {
+          acc += weights[leg];
+          leg++;
+        }
+        final u = weights[leg] <= 0
+            ? 1.0
+            : ((e - acc) / weights[leg]).clamp(0.0, 1.0);
+        while (entered < leg) {
+          _shownOrder = orders[entered] ?? _shownOrder;
+          onLeg?.call(++entered);
+        }
+        if (t >= 1) _shownOrder = orders.last ?? _shownOrder;
+        onProgress?.call(entered, seconds * (1 - t));
+        final a = stops[leg], b = stops[leg + 1];
+        _setGrade((
+          rig: mixRigs(a.rig, b.rig, u),
+          grade: LookGrade.lerp(a.grade, b.grade, u),
+        ));
+      },
+    );
+    _fade = tween;
+    front.add(tween);
+  }
+
+  double? _shownOrder;
 
   /// A change of light ended (or `lights-on`): the time it changed goes back over [seconds].
   void endTime({double? seconds}) {
-    _timeStep?.removeFromParent();
-    _timeStep = null;
     final before = _timeBeforeEffect;
     if (before == null) return;
     _timeBeforeEffect = null;
@@ -353,34 +471,30 @@ class SceneLookLayer {
 
   // --- Applying a look ----------------------------------------------------------------------
 
+  StageLook _resolve([SceneLook? scene]) => resolveSceneLook(scene ?? _current,
+      story: _story,
+      storyMood: _mood,
+      catalog: _catalog,
+      weatherLooks: _weatherLooks,
+      limits: _limits);
+
   void _apply({required double fadeSeconds, required bool streams}) {
-    final catalog = _catalog;
-    final next = resolveSceneLook(_current,
-        story: _story,
-        storyMood: _mood,
-        catalog: catalog,
-        weatherLooks: _weatherLooks,
-        limits: _limits);
+    final next = _resolve();
     final previous = _look;
     _look = next;
+    _shownOrder = next.timeLook.order;
     _fadeGrade(_frameOf(next), reduceMotion ? 0 : fadeSeconds);
     if (streams) _startStreams(next);
     _startExtras(previous, next, restart: streams);
   }
 
-  _GradeFrame _frameOf(StageLook l) => (
-        darkness: l.darkness,
-        nightColour: nightTone(
-            l.nightColour ??
-                effectPalette(EffectKind.night, _colours, mood: l.motion).first,
-            l.nightStrength),
-        grade: l.grade,
-        sky: l.sky,
-      );
+  _GradeFrame _frameOf(StageLook l) =>
+      (rig: l.rig ?? LightRig.asDrawn, grade: l.grade);
 
   void _fadeGrade(_GradeFrame to, double seconds) {
     _fade?.removeFromParent();
     _fade = null;
+    _journey = null;
     final from = _shown;
     if (from == null || seconds <= 0) {
       _setGrade(to);
@@ -391,10 +505,8 @@ class SceneLookLayer {
       onProgress: (t) {
         final e = Curves.easeInOut.transform(t);
         _setGrade((
-          darkness: from.darkness + (to.darkness - from.darkness) * e,
-          nightColour: lerpArgb(from.nightColour, to.nightColour, e),
+          rig: mixRigs(from.rig, to.rig, e),
           grade: LookGrade.lerp(from.grade, to.grade, e),
-          sky: SkyGrade.lerp(from.sky, to.sky, e),
         ));
       },
     );
@@ -405,16 +517,8 @@ class SceneLookLayer {
   void _setGrade(_GradeFrame f) {
     _shown = f;
     grade
-      ..nightColour = f.nightColour
-      ..darknessTarget = f.darkness
-      ..curve = 0.7
-      ..stageLevelTarget = f.grade.level
-      ..saturationTarget = f.grade.saturation
-      ..contrastTarget = f.grade.contrast
-      ..tint = f.grade.tint
-      ..tintTarget = f.grade.tintAmount
-      ..look = f.grade
-      ..sky = f.sky;
+      ..rig = f.rig
+      ..look = f.grade;
   }
 
   /// The weather's clouds, rain and snow for the whole scene ([only] those kinds), each
@@ -447,40 +551,13 @@ class SceneLookLayer {
     }
   }
 
-  /// The fog, the shimmer and the storm of [next] (kept when they don't change).
+  /// The storm of [next] (kept when it doesn't change). The weather's fog is the rig's veil
+  /// and its warm light the key's edge glow (plan light-rig): no overlay of their own.
   void _startExtras(StageLook previous, StageLook next,
       {required bool restart}) {
-    final same = !restart &&
-        previous.fog == next.fog &&
-        previous.shimmer == next.shimmer &&
-        previous.thunder == next.thunder &&
-        previous.night == next.night;
+    final same = !restart && previous.thunder == next.thunder;
     if (same && _parts.isNotEmpty) return;
     _stopParts();
-    if (next.fog > 0) {
-      _part(
-          back,
-          PaperFog(
-              amount: next.fog,
-              style: style,
-              reduceMotion: reduceMotion,
-              seed: _seed++));
-      _part(
-          front,
-          PaperFog(
-              amount: next.fog,
-              colour: next.night ? 0xFF7D879C : 0xFFE4E7EB,
-              style: style,
-              front: true,
-              reduceMotion: reduceMotion,
-              seed: _seed++));
-    }
-    if (next.shimmer > 0) {
-      _part(
-          front,
-          GoldenShimmer(
-              amount: next.shimmer, style: style, reduceMotion: reduceMotion));
-    }
     if (next.thunder) {
       _part(
           front,
@@ -541,7 +618,7 @@ class SceneLookLayer {
   Iterable<ThunderFlash> get flashes =>
       front.children.whereType<ThunderFlash>();
 
-  /// The fog, shimmer and storm parts of the scene now (for tests).
+  /// The storm parts of the scene now (for tests).
   List<Component> get parts => List.unmodifiable(_parts);
 
   /// The rainbow playing now (for tests).

@@ -8,7 +8,7 @@ import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_failure.dar
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_ports.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_request.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/policy_gateway.dart';
-import 'package:kritzel_theater/features/theater/effects/domain/scene_time.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/light_rig.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/toolkit.dart';
 import 'package:kritzel_theater/features/theater/looks/data/look_codec.dart'
     show lookFileNames;

@@ -37,6 +37,15 @@ abstract interface class TheaterProbe {
     bool rainbow,
   }) get look;
 
+  /// The light rig the grade shows now (plan light-rig, ADR-0036; eased, a change of time on
+  /// its way): [LightRig.asDrawn] for a scene played as drawn.
+  LightRig get rig;
+
+  /// The sun bodies shown now (plan light-rig, Decision 12: at most one per scene): where each
+  /// comes from (`plate`, `layer` or `figure`), its box on the stage, and whether a second
+  /// copy of it stands over it (a sun cut out but left on the plate: a stage set to repair).
+  List<({String origin, Rect box, bool repeated})> get suns;
+
   /// The lights playing now (plan lights-and-toolkit): the scene's light sources (their light
   /// word, how much of a layer shows, whether it glows), whether the time's pool lights a role, the darkness of the speaker's or a focus's shade, the focus hint,
   /// whether a directed light and a colour wash play, and the particles alive.
@@ -110,6 +119,13 @@ class _GameProbe implements TheaterProbe {
       rainbow: state.rainbow,
     );
   }
+
+  @override
+  LightRig get rig => _game.lights.grade.shownRig;
+
+  @override
+  List<({String origin, Rect box, bool repeated})> get suns =>
+      _game.lights.suns;
 
   @override
   ({

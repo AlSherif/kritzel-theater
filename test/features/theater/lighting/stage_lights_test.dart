@@ -8,8 +8,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/effects/effects.dart'
     hide ParticleSource, ParticleSpec, WashBlend, WashMotion, WashRegion;
-import 'package:kritzel_theater/features/theater/effects/effects_model.dart'
-    show SceneTime;
 import 'package:kritzel_theater/features/theater/stage/domain/stage_port.dart';
 import 'package:kritzel_theater/features/theater/stage/domain/stage_style.dart';
 import 'package:kritzel_theater/features/theater/stage/domain/theater_images.dart';
@@ -372,14 +370,16 @@ void main() {
       await play(game, 0, scenes[0]);
       expect(game.lights.timeLightOn, fox);
       expect(poolOn(game, fox), isTrue);
-      // But the moonlight casts only from a drawn moon.
-      expect(
-          game.lights.castLights().where((l) => l.kind == CastLightKind.moon),
-          isEmpty);
+      // The moon is the key: it casts from its arc without a drawn moon (plan light-rig).
+      final key = game.lights
+          .castLights()
+          .singleWhere((l) => l.kind == CastLightKind.key);
+      expect(key.arc, 40);
+      expect(key.x, isNaN);
     });
 
     test(
-        'the low sun of a sunrise and a sunset still casts, a moon only when drawn',
+        'the key of a sunrise, a sunset and a moonlit night casts, from a drawn body when shown',
         () async {
       final scenes = [
         lightScene('sunrise', SceneLook(time: const LookId('sunrise'))),
@@ -393,15 +393,15 @@ void main() {
           expect(
               game.lights
                   .castLights()
-                  .where((l) => l.kind == CastLightKind.lowSun),
+                  .where((l) => l.kind == CastLightKind.key),
               hasLength(1),
               reason: '${scene.id}, drawn $drawn');
         }
         await play(game, 2, scenes[2]);
-        expect(
-            game.lights.castLights().where((l) => l.kind == CastLightKind.moon),
-            hasLength(drawn ? 1 : 0),
-            reason: 'moonlit, drawn $drawn');
+        final moon = game.lights
+            .castLights()
+            .singleWhere((l) => l.kind == CastLightKind.key);
+        expect(moon.x.isNaN, !drawn, reason: 'moonlit, drawn $drawn');
       }
     });
   });
@@ -464,7 +464,7 @@ void main() {
       await panned;
       final moon = game.lights
           .castLights()
-          .singleWhere((l) => l.kind == CastLightKind.moon);
+          .singleWhere((l) => l.kind == CastLightKind.key);
       // The moon layer stands at 0.15 × the stage's width, 0.3 × its height.
       expect(moon.x, inInclusiveRange(0, 0.4 * 1600));
       expect(moon.y, inInclusiveRange(0, 0.6 * 900));
@@ -706,7 +706,7 @@ void main() {
       ];
       final game = await stage(scenes);
       await play(game, 0, scenes[0]);
-      expect(game.stageLook.time, SceneTime.darkRoom);
+      expect(game.stageLook.timeId, 'darkRoom');
       expect(game.grade.darkness, greaterThan(0.5));
       expect(source(game, 'sun').shown, 0);
       expect(source(game, 'moon').shown, 0);
@@ -725,7 +725,7 @@ void main() {
         final scenes = [lightScene('a', SceneLook(time: time))];
         final game = await stage(scenes);
         await play(game, 0, scenes[0]);
-        final darkness = game.grade.darkness, level = game.grade.stageLevel;
+        final darkness = game.grade.darkness, level = game.grade.air.level;
         for (final id in [
           'light',
           'light:candle',
@@ -742,7 +742,7 @@ void main() {
                   {'flicker': 'stutter', 'edge': 'hard', 'tint': 'red'})));
           await advance(game, const Duration(milliseconds: 100));
           expect(game.grade.darkness, darkness, reason: '$time $id');
-          expect(game.grade.stageLevel, level, reason: '$time $id');
+          expect(game.grade.air.level, level, reason: '$time $id');
           for (final wash in game.lightingSteps.effectWashes.values) {
             expect(wash.spec.blend.name, 'glow', reason: '$time $id');
           }

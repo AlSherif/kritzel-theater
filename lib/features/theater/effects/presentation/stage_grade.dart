@@ -6,7 +6,7 @@ import 'dart:ui' as ui;
 import 'package:flame/components.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
-import '../domain/light_rules.dart';
+import '../domain/light_rig.dart';
 import '../domain/look_grade.dart';
 import 'filter_orientation.dart';
 import 'stage_geometry.dart';
@@ -22,18 +22,24 @@ Future<ui.FragmentProgram?> loadGradeShader() async {
   }
 }
 
-/// A light pool the night keeps bright (stage units): around a lamp, the moon, a fire.
+/// A light pool the dark keeps lit (stage units): around a lamp, a fire, a lit figure. Played as
+/// a white practical of the rig (plan light-rig, Decision 10), as strong as the scene is dark.
 typedef LightPool = ({ui.Offset at, double radius, double strength});
 
-/// The stage's light grade (plan lighting-spike, Decisions 5–7; a prototype, not mounted by the
-/// stage): its children (the scenery, the effects' back layer and the figures) are drawn through
-/// one image filter (`stage_grade.frag`) that darkens the night by brightness (smooth in every
-/// effect style: no crayon hatching since plan lights-quick-wins), keeps up to three [pools] lit, darkens the stage around a speaker or a focus
-/// ([shade]) and dims it for bad weather ([stageLevel]). The glows go over it, outside it.
+/// The stage's light (plan light-rig, ADR-0036; before it the lighting spike's grade): its
+/// children (the scenery, the effects' back layer and the figures) are drawn through one image
+/// filter (`stage_grade.frag`) that lights them with the scene's [rig] (the picture multiplied
+/// by the ambient pair, the key from its side and the practicals; the weather's saturation,
+/// contrast, sky band and fog; the edge glow at the key's side), grades them with the season's
+/// and the mood look's colours ([look]), keeps up to [LightRig.maxPracticals] [pools] lit in the
+/// dark and darkens the stage around a speaker or a focus ([shadeTarget]). The glows go over it,
+/// outside it. "0..1 of the picture" is measured in [picture], the stage opening.
 ///
-/// Every value eases toward its target ([fadeSeconds]), so a night falls and a speaker's light
-/// moves softly. Without shader filters (Skia, the widget tests) it falls back to the effects
-/// spike's flat multiply and a radial shade: [usesShader] is false.
+/// The rig eases toward its target over [fadeSeconds] ([mixRigs]; the scene look layer drives
+/// its own fades with 0); the look's amounts ease the same way and a speaker's light moves
+/// softly. Without shader filters (Skia, the widget tests) it falls back to a flat multiply by
+/// the ambient's mean and the key at the middle, the practicals and pools added, and a radial
+/// shade: [usesShader] is false.
 class StageGrade extends PositionComponent {
   StageGrade({this.program, this.devicePixelRatio = 1, super.children})
       : super(size: Vector2(StageGeometry.width, StageGeometry.height));
@@ -42,17 +48,29 @@ class StageGrade extends PositionComponent {
   double devicePixelRatio;
   ui.FragmentShader? _shader;
 
-  /// The night colour (ARGB) and its darkness 0..1 (0 = day or no light).
-  int nightColour = 0xFF1E2A5A;
-  double darknessTarget = 0;
-  double _darkness = 0;
+  LightRig _rigFrom = LightRig.asDrawn;
+  LightRig _rigTo = LightRig.asDrawn;
+  LightRig _rig = LightRig.asDrawn;
+  double _rigT = 1;
 
-  /// 0 = flat multiply (the effects spike), 1 = fully by brightness (Decision 6).
-  double curve = 0.7;
+  /// The scene's light rig to show ([LightRig.asDrawn]: the picture as drawn); a new one eases
+  /// in over [fadeSeconds] (at once for 0).
+  LightRig get rig => _rigTo;
+  set rig(LightRig target) {
+    if (target == _rigTo) return;
+    _rigFrom = _rig;
+    _rigTo = target;
+    _rigT = fadeSeconds <= 0 ? 1 : 0;
+    if (_rigT >= 1) _rig = target;
+  }
 
-  /// The weather's brightness factor (1 = clear, [StageWeather.stage]).
-  double stageLevelTarget = 1;
-  double _stageLevel = 1;
+  /// The rig shown now (eased).
+  LightRig get shownRig => _rig;
+
+  /// The picture's rectangle on the stage (stage units): the stage opening, where the ambient's
+  /// top and bottom, the key's side and the edge glow are measured.
+  ui.Rect picture =
+      const ui.Rect.fromLTWH(0, 0, StageGeometry.width, StageGeometry.height);
 
   /// The lit ellipse around a speaker or a focus (stage units), or null for none; a zero-size
   /// rect darkens the whole stage evenly (the narrator).
@@ -62,30 +80,18 @@ class StageGrade extends PositionComponent {
   double _shadeDarkness = 0;
   double shadeSoftness = 0.5;
 
-  /// The scene's weather and light (revision 3): saturation and contrast (1 = unchanged) and a
-  /// tint (ARGB) with its amount; eased like the darkness.
-  double saturationTarget = 1;
-  double _saturation = 1;
-  double contrastTarget = 1;
-  double _contrast = 1;
-  int tint = 0xFFFFFFFF;
-  double tintTarget = 0;
-  double _tint = 0;
-
-  /// The looks spike's grade (plan looks-spike, items 1–5): the hue-selective saturation, the
-  /// split tone and the vignette of the combined season and mood looks ([look]), and the sky
-  /// region's grade of the time of day ([sky]). Their amounts ease like the darkness; the
-  /// colours switch at once. Without shader filters they are left out (the fallback keeps the
-  /// lighting spike's colour matrix).
+  /// The season's and the mood look's colours (plan looks-spike, items 1–5; after the rig since
+  /// plan light-rig, Decision 8): saturation, contrast, level and tint, the hue-selective
+  /// saturation, the split tone and the vignette. Their amounts ease like the rig; the colours
+  /// switch at once. Without shader filters only the saturation, contrast, level and tint play.
   LookGrade look = LookGrade.neutral;
-  SkyGrade sky = SkyGrade.none;
+  double _saturation = 1, _contrast = 1, _level = 1, _tint = 0;
   double _warm = 1, _green = 1, _cool = 1, _split = 0, _vignette = 0;
-  double _skyAmount = 0;
 
-  /// Up to three pools of light (stage units).
+  /// Up to [LightRig.maxPracticals] pools of light (stage units).
   List<LightPool> pools = const [];
 
-  /// Seconds to ease the darkness, the shade and the weather.
+  /// Seconds to ease the rig, the look and the shade's darkness.
   double fadeSeconds = 1.2;
 
   /// Seconds for the speaker's light to move and to come and go.
@@ -97,14 +103,14 @@ class StageGrade extends PositionComponent {
 
   ui.FragmentProgram? get _program => program;
 
-  /// The darkness now (eased).
-  double get darkness => _darkness;
+  /// How dark the stage is now (the shown rig's [LightRig.darkness], 0..1).
+  double get darkness => _rig.darkness;
+
+  /// How dark the stage becomes (the target rig's).
+  double get darknessTarget => _rigTo.darkness;
 
   /// The shade's darkness now (eased).
   double get shadeDarkness => _shadeDarkness;
-
-  /// The weather's brightness factor now (eased).
-  double get stageLevel => _stageLevel;
 
   /// Whether the grade changes anything now.
   bool get active => _shadeDarkness > 0.001 || _graded;
@@ -114,39 +120,71 @@ class StageGrade extends PositionComponent {
   /// stage in one pass (a full-stage shader layer for each frame of every line costs too much
   /// on a slow GPU, plan lights-and-toolkit).
   bool get _graded =>
-      _darkness > 0.001 ||
-      (_stageLevel - 1).abs() > 0.001 ||
+      !_rig.isAsDrawn ||
+      _litPools ||
       (_saturation - 1).abs() > 0.001 ||
       (_contrast - 1).abs() > 0.001 ||
+      (_level - 1).abs() > 0.001 ||
       _tint > 0.001 ||
       (_warm - 1).abs() > 0.001 ||
       (_green - 1).abs() > 0.001 ||
       (_cool - 1).abs() > 0.001 ||
       _split > 0.001 ||
-      _vignette > 0.001 ||
-      _skyAmount > 0.001;
+      _vignette > 0.001;
 
-  /// The looks' amounts now (eased): the hue bands' saturation, the split tone, the vignette
-  /// and the sky region's grade.
-  ({
-    double warm,
-    double green,
-    double cool,
-    double split,
-    double vignette,
-    double sky
-  }) get looks => (
-        warm: _warm,
-        green: _green,
-        cool: _cool,
-        split: _split,
-        vignette: _vignette,
-        sky: _skyAmount
+  bool get _litPools => pools.isNotEmpty && _poolLevel > 0.001;
+
+  /// How strongly the pools light now: as strong as the stage is dark (by day a lamp's pool
+  /// changes nothing), the old grade's rule.
+  double get _poolLevel => math.min(1.0, _rig.darkness * 3);
+
+  /// The look's amounts now (eased): the hue bands' saturation, the split tone and the vignette.
+  ({double warm, double green, double cool, double split, double vignette})
+      get looks => (
+            warm: _warm,
+            green: _green,
+            cool: _cool,
+            split: _split,
+            vignette: _vignette
+          );
+
+  /// The saturation and contrast now (the rig's times the look's), the look's tint amount and
+  /// level (eased).
+  ({double saturation, double contrast, double tint, double level}) get air => (
+        saturation: _rig.saturation * _saturation,
+        contrast: _rig.contrast * _contrast,
+        tint: _tint,
+        level: _level,
       );
 
-  /// The scene's saturation, contrast and tint amount now (eased).
-  ({double saturation, double contrast, double tint}) get air =>
-      (saturation: _saturation, contrast: _contrast, tint: _tint);
+  /// The practicals the shader draws now (stage fractions): the rig's own (in the picture's
+  /// fractions) and the pools, the strongest first, at most [LightRig.maxPracticals].
+  List<Practical> get practicals {
+    final w = StageGeometry.width, h = StageGeometry.height;
+    final level = _poolLevel;
+    final all = <Practical>[
+      for (final p in _rig.practicals)
+        Practical(
+          x: (picture.left + p.x * picture.width) / w,
+          y: (picture.top + p.y * picture.height) / h,
+          rx: p.rx,
+          ry: p.ry,
+          colour: p.colour,
+          strength: p.strength,
+          inner: p.inner,
+        ),
+      if (level > 0.001)
+        for (final pool in pools)
+          Practical(
+            x: pool.at.dx / w,
+            y: pool.at.dy / h,
+            rx: pool.radius / h,
+            ry: pool.radius / h,
+            strength: (pool.strength * level).clamp(0.0, 1.0),
+          ),
+    ]..sort((a, b) => b.strength.compareTo(a.strength));
+    return all.take(LightRig.maxPracticals).toList();
+  }
 
   static double _toward(double value, double target, double step) =>
       value < target
@@ -156,17 +194,19 @@ class StageGrade extends PositionComponent {
   @override
   void update(double dt) {
     final step = fadeSeconds <= 0 ? 1.0 : dt / fadeSeconds;
-    _darkness = _toward(_darkness, darknessTarget, step);
-    _stageLevel = _toward(_stageLevel, stageLevelTarget, step);
-    _saturation = _toward(_saturation, saturationTarget, step);
-    _contrast = _toward(_contrast, contrastTarget, step);
-    _tint = _toward(_tint, tintTarget, step);
+    if (_rigT < 1) {
+      _rigT = math.min(1, _rigT + step);
+      _rig = _rigT >= 1 ? _rigTo : mixRigs(_rigFrom, _rigTo, _rigT);
+    }
+    _saturation = _toward(_saturation, look.saturation, step);
+    _contrast = _toward(_contrast, look.contrast, step);
+    _level = _toward(_level, look.level, step);
+    _tint = _toward(_tint, look.tintAmount, step);
     _warm = _toward(_warm, look.warm, step);
     _green = _toward(_green, look.green, step);
     _cool = _toward(_cool, look.cool, step);
     _split = _toward(_split, look.split, step);
     _vignette = _toward(_vignette, look.vignette, step);
-    _skyAmount = _toward(_skyAmount, sky.amount, step);
     final shadeStep = shadeSeconds <= 0 ? 1.0 : dt / shadeSeconds;
     final target = shadeTarget;
     _shadeDarkness = _toward(
@@ -214,9 +254,10 @@ class StageGrade extends PositionComponent {
       canvas.restore();
       return;
     }
-    final graded = (_saturation - 1).abs() > 0.001 ||
-        (_contrast - 1).abs() > 0.001 ||
-        _tint > 0.001;
+    final a = air;
+    final graded = (a.saturation - 1).abs() > 0.001 ||
+        (a.contrast - 1).abs() > 0.001 ||
+        a.tint > 0.001;
     if (graded) {
       canvas.saveLayer(
           rect, ui.Paint()..colorFilter = ui.ColorFilter.matrix(_airMatrix()));
@@ -237,32 +278,52 @@ class StageGrade extends PositionComponent {
   @visibleForTesting
   int writeUniforms(
       void Function(int index, double value) setFloat, double scale) {
-    final night = ui.Color(nightColour);
+    final rig = _rig;
     final shade = _shadeRect;
     final whole = shade.width <= 0 || shade.height <= 0;
+    final w = StageGeometry.width, h = StageGeometry.height;
     var i = 0;
     void set(double v) => setFloat(i++, v);
-    set(StageGeometry.width * scale);
-    set(StageGeometry.height * scale);
-    set(night.r);
-    set(night.g);
-    set(night.b);
-    set(_darkness);
-    set(curve);
-    set(_stageLevel);
-    set(whole ? 0 : shade.center.dx / StageGeometry.width);
-    set(whole ? 0 : shade.center.dy / StageGeometry.height);
-    set(whole ? 0 : shade.width / 2 / StageGeometry.width);
-    set(whole ? 0 : shade.height / 2 / StageGeometry.height);
-    set(_shadeDarkness);
-    set(shadeSoftness);
-    for (var p = 0; p < 3; p++) {
-      if (p < pools.length) {
-        final pool = pools[p];
-        set(pool.at.dx / StageGeometry.width);
-        set(pool.at.dy / StageGeometry.height);
-        set(pool.radius / StageGeometry.height);
-        set(pool.strength * math.min(1, _darkness * 3));
+    void rgb(int argb, [double times = 1]) {
+      final c = ui.Color(argb);
+      set(c.r * times);
+      set(c.g * times);
+      set(c.b * times);
+    }
+
+    set(w * scale);
+    set(h * scale);
+    // uRect
+    set(picture.left / w);
+    set(picture.top / h);
+    set(picture.right / w);
+    set(picture.bottom / h);
+    // uSkyAmb (a: the look's level), uGroundAmb
+    rgb(rig.sky);
+    set(_level);
+    rgb(rig.ground);
+    set(0);
+    // uKey: rgb × the strength it shines with, cos of the arc
+    final arc = rig.key.arc * math.pi / 180;
+    rgb(rig.key.colour, rig.key.shining);
+    set(math.cos(arc));
+    // uGlow, uGlowAt
+    final glow = rig.glow;
+    rgb(glow ?? 0xFF000000, glow == null ? 0 : rig.glowStrength);
+    set(rig.glowReach);
+    final from = glowFrom(rig.key.arc);
+    set(from.x);
+    set(from.y);
+    set(0.7);
+    set(0);
+    // uP0…uP5, uC0…uC5
+    final lit = practicals;
+    for (var p = 0; p < LightRig.maxPracticals; p++) {
+      if (p < lit.length) {
+        set(lit[p].x);
+        set(lit[p].y);
+        set(lit[p].rx);
+        set(lit[p].ry);
       } else {
         set(0);
         set(0);
@@ -270,43 +331,50 @@ class StageGrade extends PositionComponent {
         set(0);
       }
     }
-    final t = ui.Color(tint);
-    set(_saturation);
-    set(_contrast);
+    for (var p = 0; p < LightRig.maxPracticals; p++) {
+      if (p < lit.length) {
+        rgb(lit[p].colour, lit[p].strength);
+        set(lit[p].inner);
+      } else {
+        set(0);
+        set(0);
+        set(0);
+        set(0);
+      }
+    }
+    // uAir, uTint
+    final a = air;
+    set(a.saturation);
+    set(a.contrast);
     set(0);
     set(0);
-    set(t.r);
-    set(t.g);
-    set(t.b);
+    rgb(look.tint);
     set(_tint);
-    // The looks spike's uniforms (uSel, uSplitLo, uSplitHi, uSky, uSkyShape, uVig).
+    // uBand, uFog
+    set(rig.skyBand);
+    set(rig.fogTop);
+    set(rig.fogBottom);
+    set(0);
+    rgb(rig.fog);
+    set(0);
+    // uShade, uShadeAmt
+    set(whole ? 0 : shade.center.dx / w);
+    set(whole ? 0 : shade.center.dy / h);
+    set(whole ? 0 : shade.width / 2 / w);
+    set(whole ? 0 : shade.height / 2 / h);
+    set(_shadeDarkness);
+    set(shadeSoftness);
+    // uSel, uSplitLo, uSplitHi, uVig
     set(_warm);
     set(_green);
     set(_cool);
     set(0);
-    final lo = ui.Color(look.shadows), hi = ui.Color(look.highlights);
-    set(lo.r);
-    set(lo.g);
-    set(lo.b);
+    rgb(look.shadows);
     set(_split);
-    set(hi.r);
-    set(hi.g);
-    set(hi.b);
+    rgb(look.highlights);
     set(0);
-    final sc = ui.Color(sky.colour);
-    set(sc.r);
-    set(sc.g);
-    set(sc.b);
-    set(_skyAmount);
-    set(sky.height);
-    set(sky.softness);
-    set(sky.keep);
-    set(0);
-    final vc = ui.Color(look.vignetteColour);
     set(_vignette);
-    set(vc.r);
-    set(vc.g);
-    set(vc.b);
+    rgb(look.vignetteColour);
     set(filterFlip.coordinates);
     set(filterFlip.input);
     return i;
@@ -315,22 +383,23 @@ class StageGrade extends PositionComponent {
   /// How many floats `stage_grade.frag` declares before its sampler, in the order
   /// [_setUniforms] sets them (a test reads the shader's source and checks the count).
   @visibleForTesting
-  static const int uniformFloats = 60;
+  static const int uniformFloats = 114;
 
-  /// The scene's air as a colour matrix (saturation, contrast, tint), for the fallback.
+  /// The saturation, contrast and tint as a colour matrix, for the fallback.
   List<double> _airMatrix() {
     const lr = 0.2126, lg = 0.7152, lb = 0.0722;
     const lum = [lr, lg, lb];
-    final s = _saturation, c = _contrast;
+    final a = air;
+    final s = a.saturation, c = a.contrast;
     // Saturation about the luminance (row by row), then contrast about mid-grey.
     final sat = [
       for (var row = 0; row < 3; row++)
         for (var col = 0; col < 3; col++)
           (col == row ? s : 0) + (1 - s) * lum[col],
     ];
-    final t = ui.Color(tint);
+    final t = ui.Color(look.tint);
     final tl = math.max(0.01, lr * t.r + lg * t.g + lb * t.b);
-    final k = _tint;
+    final k = a.tint;
     final m = <double>[];
     for (var row = 0; row < 3; row++) {
       final tc = [t.r, t.g, t.b][row] / tl;
@@ -431,38 +500,51 @@ class StageGrade extends PositionComponent {
     }
   }
 
-  /// The flat multiply of the effects spike, with the shade as a radial gradient and the pools
-  /// cut out: what the stage shows where shader filters are missing.
+  /// The light without shader filters: inside a multiply layer the ambient's mean plus the key
+  /// at the picture's middle (times the look's level), the practicals and pools added as soft
+  /// discs (white leaves the stage as it is); then the fog veil and the edge glow over it, and
+  /// the shade as a radial gradient.
   void _fallback(ui.Canvas canvas, ui.Rect rect) {
-    // Inside a multiply layer: white leaves the stage as it is.
+    final rig = _rig;
     canvas.saveLayer(rect, ui.Paint()..blendMode = ui.BlendMode.multiply);
-    final night = ui.Color(nightColour);
-    final k = _darkness * ((1 - curve) + curve * 0.6);
-    final level = _stageLevel;
     ui.Color grey(double keep) =>
         ui.Color.from(alpha: 1, red: keep, green: keep, blue: keep);
+    final sky = ui.Color(rig.sky), ground = ui.Color(rig.ground);
+    final key = ui.Color(rig.key.colour);
+    final k = rig.key.shining * sideFalloff(rig.key.arc, 0.5);
+    double ch(double s, double g, double kc) =>
+        (((s + g) / 2 + kc * k) * _level).clamp(0.0, 1.0);
     canvas.drawRect(
         rect,
         ui.Paint()
           ..color = ui.Color.from(
               alpha: 1,
-              red: (1 - k + k * night.r) * level,
-              green: (1 - k + k * night.g) * level,
-              blue: (1 - k + k * night.b) * level));
-    for (final pool in pools) {
-      final strength =
-          (pool.strength * math.min(1, _darkness * 3)).clamp(0.0, 1.0);
+              red: ch(sky.r, ground.r, key.r),
+              green: ch(sky.g, ground.g, key.g),
+              blue: ch(sky.b, ground.b, key.b)));
+    for (final p in practicals) {
+      final at =
+          ui.Offset(p.x * StageGeometry.width, p.y * StageGeometry.height);
+      final radius = math.max(p.rx, p.ry) * StageGeometry.height;
+      final c = ui.Color(p.colour);
+      final strength = p.strength.clamp(0.0, 1.0);
+      final lit = ui.Color.from(
+          alpha: 1,
+          red: c.r * strength,
+          green: c.g * strength,
+          blue: c.b * strength);
       canvas.drawCircle(
-          pool.at,
-          pool.radius,
+          at,
+          radius,
           ui.Paint()
-            ..shader = ui.Gradient.radial(pool.at, pool.radius, [
-              ui.Color.fromRGBO(255, 255, 255, strength),
-              ui.Color.fromRGBO(255, 255, 255, strength),
-              const ui.Color(0x00FFFFFF),
-            ], const [
+            ..blendMode = ui.BlendMode.plus
+            ..shader = ui.Gradient.radial(at, radius, [
+              lit,
+              lit,
+              const ui.Color(0xFF000000),
+            ], [
               0,
-              0.35,
+              p.inner.clamp(0.0, 0.99),
               1
             ]));
     }
@@ -490,5 +572,31 @@ class StageGrade extends PositionComponent {
       }
     }
     canvas.restore();
+    if (rig.fogTop > 0.001 || rig.fogBottom > 0.001) {
+      final fog = ui.Color(rig.fog);
+      canvas.drawRect(
+          picture,
+          ui.Paint()
+            ..shader =
+                ui.Gradient.linear(picture.topCenter, picture.bottomCenter, [
+              fog.withValues(alpha: rig.fogTop.clamp(0.0, 1.0)),
+              fog.withValues(alpha: rig.fogBottom.clamp(0.0, 1.0)),
+            ]));
+    }
+    if (rig.glow case final glow? when rig.glowStrength > 0.001) {
+      final from = glowFrom(rig.key.arc);
+      final at = ui.Offset(picture.left + from.x * picture.width,
+          picture.top + from.y * picture.height);
+      final radius = rig.glowReach * picture.width;
+      final c = ui.Color(glow);
+      canvas.drawRect(
+          picture,
+          ui.Paint()
+            ..blendMode = ui.BlendMode.screen
+            ..shader = ui.Gradient.radial(at, math.max(1, radius), [
+              c.withValues(alpha: rig.glowStrength.clamp(0.0, 1.0)),
+              c.withValues(alpha: 0),
+            ]));
+    }
   }
 }

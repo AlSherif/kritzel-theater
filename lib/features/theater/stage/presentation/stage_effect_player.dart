@@ -508,8 +508,8 @@ final class StageEffectPlayer {
       };
     } else if (source is AmbientSource &&
         plan.id.startsWith(const EffectId('light:sun'))) {
-      cast = () => castLight(CastLightKind.sun,
-          strength: ShadowTuning.visibleSunStrength);
+      // A sun overhead too faint to cast: the mild shadow under the feet (plan light-rig).
+      cast = () => castLight(CastLightKind.key, strength: 0, arc: 90);
     }
     wash = lighting.steps.effectWash(key, spec,
         cast: cast,

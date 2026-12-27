@@ -169,9 +169,9 @@ Map<String, int> countShadows(Iterable<StoryScript> scripts,
       }
       final lights = <CastLight>[
         if (signals.contains(ShadowSignal.lowSun))
-          castLight(CastLightKind.lowSun, x: 1488, y: 315, strength: 0.6),
+          castLight(CastLightKind.key, strength: 0.5, arc: 175),
         if (signals.contains(ShadowSignal.moon))
-          castLight(CastLightKind.moon, x: 1400, y: 120, strength: 0.5),
+          castLight(CastLightKind.key, strength: 0.34, arc: 40),
         if (signals.contains(ShadowSignal.beam))
           castLight(CastLightKind.beam, x: 800, y: 0, strength: 0.8),
         if (signals.contains(ShadowSignal.placedLight))

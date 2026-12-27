@@ -78,8 +78,11 @@ final class LookCatalog {
 
   /// The effects as the script's vocabulary: the categories, the effect definitions and the
   /// steady states the times' tags name (ADR-0030; isaqb H1).
-  late final EffectVocabulary effects = effectVocabularyFrom(effectCategories,
-      definitions(DefinitionAxis.effect), definitions(DefinitionAxis.time));
+  late final EffectVocabulary effects = effectVocabularyFrom(
+      effectCategories, definitions(DefinitionAxis.effect), [
+    for (final t in definitions(DefinitionAxis.time))
+      if (t.offered) t
+  ]);
 
   /// The renderer parts the effect [id] plays (its own or its nearest ancestor's).
   List<Map<String, Object?>> effectPartsOf(EffectId id) =>
@@ -153,8 +156,25 @@ final class LookCatalog {
     return find(DefinitionAxis.variant, defaultVariant(renderer));
   }
 
-  /// The time of day [id] (an unknown one: the neutral day).
-  TimeValues time(String id) => v.timeValues(resolve(DefinitionAxis.time, id));
+  /// The time of day [id] (an unknown one: the neutral time, `noon`; an alias plays its time,
+  /// plan light-rig).
+  TimeValues time(String id) => v.timeValues(resolve(DefinitionAxis.time, id),
+      find: (other) => find(DefinitionAxis.time, other));
+
+  /// The times of the day in their order (plan light-rig, "The moving sun"): each time with an
+  /// `order` that is no alias, the first of each order (`night` before `moonlitNight`), sorted
+  /// by it; what a change of time travels through.
+  late final List<({String id, double order})> timesOfDay = () {
+    final seen = <double>{};
+    final list = <({String id, double order})>[];
+    for (final d in definitions(DefinitionAxis.time)) {
+      if (d.json['aliasOf'] != null) continue;
+      final order = time(d.id).look.order;
+      if (order == null || !seen.add(order)) continue;
+      list.add((id: d.id, order: order));
+    }
+    return list..sort((a, b) => a.order.compareTo(b.order));
+  }();
 
   /// The season [id] (an unknown one: none).
   StyleValues season(String id) =>

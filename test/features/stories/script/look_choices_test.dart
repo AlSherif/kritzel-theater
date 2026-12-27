@@ -13,6 +13,7 @@ LookEntry _e(String id, LookAxis axis, {String? kind}) =>
 final _choices = LookChoices({
   LookAxis.weather: [
     _e('neutral', LookAxis.weather),
+    _e('clear', LookAxis.weather),
     _e('sunny', LookAxis.weather)
   ],
   LookAxis.time: [_e('day', LookAxis.time), _e('night', LookAxis.time)],
@@ -145,6 +146,7 @@ void main() {
     final weathers = LookChoices({
       LookAxis.weather: [
         _e('neutral', LookAxis.weather),
+        _e('clear', LookAxis.weather),
         _e('sunny', LookAxis.weather)
       ],
     });

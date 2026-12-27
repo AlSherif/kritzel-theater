@@ -2088,6 +2088,10 @@ What follows from it (plans 2, 4, 5, 6 and 8 of the batch at revision 2):
   story asks and by itself when rain ends under a low sun; a rainbow the family drew is used in its place and glows.
   No story, scan or stage set format change.
 
+Built (2026-12-26, plan [light-rig](docs/plans/m5-lights-stage-2-light-rig.md)): the first three points, the key
+light as the sun, the default clear day at noon and one sun per scene (the probe and the pack test). The rainbow
+comes with plan 5.
+
 Open for the owner (neither blocks): whether the rainbow may appear by itself after rain (plan 5, Decision 11), and
 whether stories that stored the weather `neutral` by default should be migrated to `clear` (plan 2, Decision 13).
 Both were answered on 2026-12-26, see "Lights & stage: the owner's answers on the mock-up (2026-12-26)".

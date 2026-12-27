@@ -31,7 +31,7 @@ abstract final class LookIds {
   /// No mood look (the mood axis's neutral entry).
   static const noMood = LookId('none');
 
-  /// The times of day the migration writes; `day` is the time axis's neutral entry.
+  /// The times of day the migration writes; `day` is "no special time" (the theater plays it as noon).
   static const day = LookId('day');
   static const night = LookId('night');
 

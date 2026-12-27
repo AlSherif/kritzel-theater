@@ -213,63 +213,6 @@ int lerpArgb(int a, int b, double t) {
   return ch(24) << 24 | ch(16) << 16 | ch(8) << 8 | ch(0);
 }
 
-/// A grade of the sky region only (times of day: "color shaders especially for the sky
-/// region"): the top of the stage pulled toward [colour] by [amount] (keeping some of its
-/// brightness, [keep]), fading out from the top edge to [height] (share of the stage's height,
-/// softened over the lower [softness] of it). The stage's drawings have no sky mask: the top
-/// band stands for the sky, which on children's drawings it nearly always is.
-final class SkyGrade {
-  const SkyGrade({
-    this.colour = 0xFFFFFFFF,
-    this.amount = 0,
-    this.height = 0.45,
-    this.softness = 0.6,
-    this.keep = 0.6,
-  });
-
-  static const SkyGrade none = SkyGrade();
-
-  final int colour;
-  final double amount;
-  final double height;
-  final double softness;
-  final double keep;
-
-  bool get grades => amount > 0.001;
-
-  /// The sky grade [t] of the way from [a] to [b].
-  static SkyGrade lerp(SkyGrade a, SkyGrade b, double t) {
-    double l(double x, double y) => x + (y - x) * t;
-    double shape(double x, double y) => a.amount <= 0
-        ? y
-        : b.amount <= 0
-            ? x
-            : l(x, y);
-    return SkyGrade(
-      // From or to no sky grade only the amount changes (the colour would flash white).
-      colour: a.amount <= 0
-          ? b.colour
-          : b.amount <= 0
-              ? a.colour
-              : lerpArgb(a.colour, b.colour, t),
-      amount: l(a.amount, b.amount),
-      height: shape(a.height, b.height),
-      softness: shape(a.softness, b.softness),
-      keep: shape(a.keep, b.keep),
-    );
-  }
-
-  /// The share of [colour] at [y] (0 = top, 1 = bottom of the stage).
-  double weightAt(double y) {
-    if (amount <= 0 || height <= 0) return 0;
-    final start = height * (1 - softness.clamp(0.0, 1.0));
-    if (y <= start) return amount;
-    if (y >= height) return 0;
-    final t = (y - start) / (height - start);
-    return amount * (1 - t * t * (3 - 2 * t));
-  }
-}
-
 /// How the looks scale every glow (mood looks and the boring look): [strength] and [reach] are
 /// factors; [core] 0..1 moves the light into the source's centre (1: bright only in the middle,
 /// the boring look's "tiny light sources"); [colour] scales the glow colour's saturation;

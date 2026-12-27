@@ -182,11 +182,15 @@ class StageShadows extends PositionComponent {
     );
   }
 
-  /// The strongest placed light now (a looming shadow stands away from it); null for none.
+  /// The strongest placed light now (a looming shadow stands away from it); null for none. The
+  /// key counts at a drawn sun or moon's place, never the mild sun (strength 0).
   CastLight? get _placedLight {
     CastLight? best;
     for (final light in _lights) {
-      if (light.kind == CastLightKind.sun || light.x.isNaN) continue;
+      if (light.x.isNaN ||
+          (light.kind == CastLightKind.key && light.strength <= 0)) {
+        continue;
+      }
       if (best == null || light.strength > best.strength) best = light;
     }
     return best;

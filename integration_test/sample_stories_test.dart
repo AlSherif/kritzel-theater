@@ -146,6 +146,31 @@ void main() {
     await waitFor(tester, find.byType(TheaterScreen));
     expect(tester.widget<TheaterScreen>(find.byType(TheaterScreen)).language,
         'en-US');
+    // One sun at each scene's start (plan light-rig, Decision 12): the first two scenes on the
+    // device (every scene of both packs is checked from their data in one_sun_test.dart).
+    TheaterProbe? probe;
+    final checked = <int>{};
+    final sunClock = Stopwatch()..start();
+    while (
+        checked.length < 2 && sunClock.elapsed < const Duration(seconds: 90)) {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await tester.pump();
+      probe ??=
+          TheaterScreen.probeOf(tester.element(find.byType(TheaterScreen)));
+      final scene = probe?.sceneIndex;
+      if (probe == null ||
+          scene == null ||
+          checked.contains(scene) ||
+          probe.transitionCovered > 0) {
+        continue;
+      }
+      final suns = probe.suns;
+      expect(suns.length, lessThanOrEqualTo(1), reason: 'scene $scene: $suns');
+      expect(suns.where((s) => s.repeated), isEmpty,
+          reason: 'scene $scene: a sun drawn twice');
+      checked.add(scene);
+    }
+    expect(checked, isNotEmpty, reason: 'the story never started a scene');
     await closeShow(tester);
 
     // The Stories tab lists the samples under "Samples".

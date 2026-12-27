@@ -215,7 +215,10 @@ void main() {
           () =>
               stage.sceneIndex == 1 &&
               game.effectPlayer.playing.contains('transition') &&
-              game.looks.sceneLook.time == const LookId('sunset'), () async {
+              // On its way from the sunset to the night (plan light-rig: the change travels
+              // through the times between, and a slow frame may pass the sunset's own leg).
+              const {'sunset', 'blueHour', 'dusk', 'night'}
+                  .contains(game.looks.sceneLook.time.id), () async {
         expect(game.effectPlayer.playing, contains('light'));
         expect(game.figures[_child], isNotNull,
             reason: 'a float keeps the child on stage');

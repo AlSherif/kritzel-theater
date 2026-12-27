@@ -142,7 +142,7 @@ void main() {
       return probe!;
     }
 
-    /// Freezes the show once [line] has held for 20 frames (the cue faded in), takes the
+    /// Freezes the show once [line] has held for 20 frames or 0.6 s (the cue faded in), takes the
     /// screenshot [name] and lets the show go on. Returns the cue and whether a speech bubble
     /// showed at that moment: pausing stops the stage, not the timeline (the voice and its
     /// caption go on), so on a slow device the line may be over once the screenshot is taken.
@@ -153,13 +153,27 @@ void main() {
             bool Function(({RoleId? role, SpeakerCueStyle style}) cue)
                 line) async {
       var frames = 0;
+      final held = Stopwatch();
       var paused = false;
       ({RoleId? role, SpeakerCueStyle style})? frozen;
       var bubble = false;
       game.pauseWhen((probe) {
         final cue = probe.speakerCue;
-        frames = cue != null && line(cue) ? frames + 1 : 0;
-        if (frames < 20) return false;
+        if (cue != null && line(cue)) {
+          frames++;
+          held.start();
+        } else {
+          frames = 0;
+          held
+            ..stop()
+            ..reset();
+        }
+        // Held for 20 frames, or for 0.6 s over at least three frames on a slow device (CI's
+        // software-rendered emulators draw a graded stage at a few frames a second).
+        if (frames < 20 &&
+            (frames < 3 || held.elapsed < const Duration(milliseconds: 600))) {
+          return false;
+        }
         frozen = cue;
         bubble = shows(find.byKey(const ValueKey('speechBubble')));
         return true;

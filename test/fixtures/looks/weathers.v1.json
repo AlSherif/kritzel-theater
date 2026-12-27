@@ -1,0 +1,104 @@
+{
+  "format": "kritzel-theater.looks",
+  "version": 1,
+  "description": "The scene weathers (the lighting spike's eight, revision 3, now data; plan looks-spike, item 9; shipped since plan scene-looks). 'grade' is the day's, 'nightGrade' the night's where it differs; 'glow' and 'stars' are factors on the glows and the night's stars; 'streams' the falling weather it plays for the whole scene; 'variants' its default effect variants (a mood look's or the writer's pick comes first).",
+  "definitions": [
+    {
+      "id": "neutral",
+      "axis": "weather",
+      "labels": { "de": "Kein Wetter", "en": "No weather" },
+      "writerHint": "Leaves the stage exactly as drawn (not even the mood's colours); only with a good reason.",
+      "grade": {},
+      "neutral": true
+    },
+    {
+      "id": "sunny",
+      "axis": "weather",
+      "labels": { "de": "Sonnig", "en": "Sunny" },
+      "writerHint": "Bright, warm and colourful with a golden shimmer; at night a clear sky with many stars.",
+      "grade": { "saturation": 1.18, "contrast": 1.08, "level": 1.04, "tint": "#FFD27A", "tintAmount": 0.1 },
+      "nightGrade": { "saturation": 1.05 },
+      "shimmer": 1,
+      "nightShimmer": 0,
+      "glow": 1.1,
+      "nightGlow": 1,
+      "stars": 1.6,
+      "variants": { "sun": "sun.bright", "stars": "stars.many" }
+    },
+    {
+      "id": "clear",
+      "axis": "weather",
+      "labels": { "de": "Heiter", "en": "Fair" },
+      "writerHint": "Fair weather: nothing added, only the mood's colours.",
+      "grade": {}
+    },
+    {
+      "id": "cloudy",
+      "axis": "weather",
+      "labels": { "de": "Bewölkt", "en": "Cloudy" },
+      "writerHint": "A bit grey with drifting clouds; most stars hidden at night.",
+      "grade": { "saturation": 0.72, "contrast": 0.94, "level": 0.93, "tint": "#B7BFCB", "tintAmount": 0.1 },
+      "nightGrade": { "saturation": 0.72, "contrast": 0.94, "tint": "#B7BFCB", "tintAmount": 0.1 },
+      "glow": 0.75,
+      "sunGlow": 0.6,
+      "stars": 0.3,
+      "clouds": true,
+      "variants": { "clouds": "clouds.fluffy" }
+    },
+    {
+      "id": "foggy",
+      "axis": "weather",
+      "labels": { "de": "Neblig", "en": "Foggy" },
+      "writerHint": "Pale and soft with drifting fog; lamps and the moon glow through it.",
+      "grade": { "saturation": 0.7, "contrast": 0.85, "level": 0.98, "tint": "#D9DDE2", "tintAmount": 0.08 },
+      "nightGrade": { "saturation": 0.7, "contrast": 0.85, "tint": "#9AA6BF", "tintAmount": 0.08 },
+      "fog": 0.6,
+      "nightFog": 0.45,
+      "glow": 0.7,
+      "sunGlow": 0.6,
+      "stars": 0.2
+    },
+    {
+      "id": "rainy",
+      "axis": "weather",
+      "labels": { "de": "Regnerisch", "en": "Rainy" },
+      "writerHint": "Rain for the whole scene under dark grey clouds that move on briskly.",
+      "grade": { "saturation": 0.7, "contrast": 0.94, "level": 0.86, "tint": "#A9B4C6", "tintAmount": 0.12 },
+      "nightGrade": { "saturation": 0.7, "contrast": 0.94, "tint": "#A9B4C6", "tintAmount": 0.12 },
+      "glow": 0.55,
+      "sunGlow": 0.3,
+      "stars": 0,
+      "streams": "rain",
+      "clouds": true,
+      "variants": { "rain": "rain.rain", "clouds": "clouds.rain" }
+    },
+    {
+      "id": "snowy",
+      "axis": "weather",
+      "labels": { "de": "Verschneit", "en": "Snowy" },
+      "writerHint": "Snow falling for the whole scene, cool and bright.",
+      "grade": { "saturation": 0.8, "contrast": 0.92, "level": 0.98, "tint": "#DCE6F2", "tintAmount": 0.12 },
+      "nightGrade": { "saturation": 0.8, "contrast": 0.92, "tint": "#DCE6F2", "tintAmount": 0.12 },
+      "glow": 0.7,
+      "sunGlow": 0.3,
+      "stars": 0.3,
+      "streams": "snow",
+      "variants": { "snow": "snow.heavy" }
+    },
+    {
+      "id": "stormy",
+      "axis": "weather",
+      "labels": { "de": "Stürmisch", "en": "Stormy" },
+      "writerHint": "A storm: the darkest sky, heavy rain, fast dark clouds and lightning now and then.",
+      "grade": { "saturation": 0.6, "contrast": 1.0, "level": 0.74, "tint": "#8C93A6", "tintAmount": 0.16 },
+      "nightGrade": { "saturation": 0.6, "level": 0.9, "tint": "#8C93A6", "tintAmount": 0.16 },
+      "glow": 0.45,
+      "sunGlow": 0.3,
+      "stars": 0,
+      "streams": "rain",
+      "clouds": true,
+      "thunder": true,
+      "variants": { "rain": "rain.downpour", "clouds": "clouds.storm", "lightning": "lightning.diagonal" }
+    }
+  ]
+}

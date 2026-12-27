@@ -12,7 +12,8 @@ import 'package:kritzel_theater/features/theater/effects/domain/effect_variants.
 import 'package:kritzel_theater/features/theater/effects/domain/light_rules.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/look_grade.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/look_style.dart';
-import 'package:kritzel_theater/features/theater/effects/domain/scene_time.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/light_rig.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/light_sources.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/toolkit.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/colour_wash.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/magic_glow.dart';
@@ -84,15 +85,6 @@ void main() {
       expect(g.scaled(0.5).tintAmount, closeTo(0.1, 1e-9));
     });
 
-    test('the sky grade fades out softly toward its height', () {
-      const sky = SkyGrade(amount: 0.5, height: 0.5, softness: 0.6);
-      expect(sky.weightAt(0), 0.5);
-      expect(sky.weightAt(0.2), 0.5);
-      expect(sky.weightAt(0.35), inExclusiveRange(0, 0.5));
-      expect(sky.weightAt(0.5), 0);
-      expect(SkyGrade.none.weightAt(0), 0);
-    });
-
     test('colours round-trip through hue, saturation and value', () {
       for (final c in [0xFFFF0000, 0xFF33AA66, 0xFF6C6FD1, 0xFFFFFFFF]) {
         final (h, s, v) = argbHsv(c);
@@ -103,54 +95,37 @@ void main() {
   });
 
   group('times of day', () {
-    test('every night step is darker than the lighting spike\'s', () {
-      // The lighting spike's darkness: 0.35 + 0.4 · strength (0.47, 0.59, 0.71).
-      final old = [0.47, 0.59, 0.71];
-      for (final (i, n) in NightStrength.values.indexed) {
-        expect(n.darkness, greaterThan(old[i] + 0.1));
-      }
-      expect(NightStrength.normal.darkness,
-          greaterThan(NightStrength.soft.darkness));
-    });
-
-    test('the darkness follows the time\'s share and stays under the cap', () {
-      const night = TimeLook(night: 1);
-      const dusk = TimeLook(night: 0.2);
-      expect(sceneDarkness(night, NightStrength.normal), 0.78);
+    test('the night strengths scale the night ambient, the floor holds', () {
+      expect(
+          NightStrength.soft.factor, greaterThan(NightStrength.normal.factor));
+      expect(
+          NightStrength.strong.factor, lessThan(NightStrength.normal.factor));
+      const night = TimeLook(
+          sky: 0xFF2B3870, ground: 0xFF3A4A84, isNight: true, order: 0);
+      final soft =
+          rigOf(night, WeatherLook.clear, strength: NightStrength.soft);
+      final strong =
+          rigOf(night, WeatherLook.clear, strength: NightStrength.strong);
+      expect(soft.darkness, lessThan(strong.darkness));
+      // A pencil-black night is lifted to the floor.
+      const black =
+          TimeLook(sky: 0xFF000000, ground: 0xFF000000, isNight: true);
+      final lifted =
+          rigOf(black, WeatherLook.clear, strength: NightStrength.strong);
+      expect(
+          lumaOf(lifted.sky), greaterThanOrEqualTo(minAmbientLuminance - 0.01));
+      expect(
+          rigOf(TimeLook.neutral, WeatherLook.clear,
+                  strength: NightStrength.normal)
+              .darkness,
+          0);
       const spooky = LookGrade(level: 0.9, vignette: 0.5);
       expect(spooky.atNight(0).level, 0.9);
       expect(spooky.atNight(1).level, 1);
       expect(spooky.atNight(1).vignette, closeTo(0.15, 1e-9));
-      expect(nightTone(0xFF28345E, NightStrength.soft), 0xFF222C50);
-      expect(nightTone(0xFF28345E, NightStrength.strong), 0xFF12172A);
-      // A pencil sheet's nearly black colour is lifted to the strength's floor.
-      double lum(int c) =>
-          (0.2126 * ((c >> 16) & 0xFF) +
-              0.7152 * ((c >> 8) & 0xFF) +
-              0.0722 * (c & 0xFF)) /
-          255;
-      for (final n in NightStrength.values) {
-        expect(lum(nightTone(0xFF0A0A14, n)), closeTo(n.floor, 0.01));
-        expect(lum(nightTone(0xFF000000, n)), greaterThanOrEqualTo(n.floor));
-      }
-      expect(sceneDarkness(dusk, NightStrength.normal), closeTo(0.156, 1e-9));
-      expect(sceneDarkness(night, NightStrength.strong, moodDarken: 1),
-          maxNightDarkness);
-      expect(sceneDarkness(TimeLook.neutral, NightStrength.strong), 0);
-      expect(SceneTime.moonlitNight.sky, SkyTime.night);
-      expect(SceneTime.sunset.sky, SkyTime.day);
     });
 
-    test('the low sun stands on its side, or over the drawn sun', () {
-      const sunrise = TimeLook(
-          light:
-              TimeLight(strength: 0.6, side: TimeLightSide.left, height: 0.4));
-      const sunset =
-          TimeLook(light: TimeLight(strength: 0.6, side: TimeLightSide.right));
-      expect(lowSunAt(sunrise), (x: 0.07, y: 0.4));
-      expect(lowSunAt(sunset)!.x, 0.93);
-      expect(lowSunAt(sunset, drawnSun: (x: 0.8, y: 0.2)), (x: 0.8, y: 0.2));
-      expect(lowSunAt(TimeLook.neutral), isNull);
+    test('the glows of the time stay as they were', () {
       expect(timeGlow(const TimeLook(moon: 1.6), LightSourceKind.moon), 1.6);
       expect(timeGlow(const TimeLook(lamps: 0.5), LightSourceKind.candle), 0.5);
     });
@@ -439,11 +414,12 @@ void main() {
     });
 
     testWithGame<FlameGame>(
-        'the grade eases toward the looks\' grade and the sky grade',
-        FlameGame.new, (game) async {
+        'the grade eases toward the looks\' grade and the rig', FlameGame.new,
+        (game) async {
+      const rig = LightRig(sky: 0xFFB0B8D0, ground: 0xFFC0C8D8);
       final grade = StageGrade()
         ..look = const LookGrade(warm: 1.3, split: 0.2, vignette: 0.4)
-        ..sky = const SkyGrade(colour: 0xFFFF9A5A, amount: 0.4);
+        ..rig = rig;
       await game.ensureAdd(grade);
       expect(grade.active, isFalse);
       await run(game, 0.1);
@@ -451,7 +427,8 @@ void main() {
       expect(grade.active, isTrue);
       await run(game, 1);
       expect(grade.looks.vignette, 0.4);
-      expect(grade.looks.sky, 0.4);
+      await run(game, 0.2);
+      expect(grade.shownRig, rig);
       renderOnce(game);
     });
   });

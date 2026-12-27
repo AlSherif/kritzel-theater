@@ -24,7 +24,9 @@ import 'package:kritzel_theater/features/theater/effects/domain/effect_variants.
 import 'package:kritzel_theater/features/theater/effects/domain/light_rules.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/look_grade.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/look_style.dart';
-import 'package:kritzel_theater/features/theater/effects/domain/scene_time.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/light_rig.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/light_sources.dart'
+    show timeGlow;
 import 'package:kritzel_theater/features/theater/effects/domain/toolkit.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/colour_wash.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/directed_light.dart';
@@ -40,6 +42,8 @@ import 'package:path_provider/path_provider.dart';
 
 import 'package:kritzel_theater/features/theater/looks/data/look_codec.dart'
     show lookFileNames;
+import 'package:kritzel_theater/features/theater/looks/domain/look_definition.dart'
+    show neutralIds;
 import 'package:kritzel_theater/features/theater/looks/domain/look_values.dart';
 import 'package:kritzel_theater/features/theater/looks/data/bundled_look_source.dart';
 import 'package:kritzel_theater/features/theater/looks/looks.dart';
@@ -334,9 +338,8 @@ class _LooksLabState extends State<LooksLab> {
   // --- The scene's look ---------------------------------------------------------------------
 
   TimeValues get _timeDef => _lib.time(_time);
-  bool get _isNight => _timeDef.time?.isNight ?? _timeDef.look.night >= 0.5;
-  SkyTime get _sky =>
-      _timeDef.time?.sky ?? (_isNight ? SkyTime.night : SkyTime.day);
+  bool get _isNight => _timeDef.look.isNight;
+  SkyTime get _sky => _isNight ? SkyTime.night : SkyTime.day;
   StyleValues get _moodDef => _lib.mood(_mood);
   StyleValues get _seasonDef => _lib.season(_season);
   WeatherValues get _weatherDef => _lib.weather(_weather, night: _isNight);
@@ -365,9 +368,19 @@ class _LooksLabState extends State<LooksLab> {
   double get _particleFactor =>
       _graded ? _seasonDef.style.particles * _moodDef.style.particles : 1;
 
-  int get _nightColour =>
-      _timeDef.look.nightColour ??
-      effectPalette(EffectKind.night, _colours, mood: _moodDef.motion).first;
+  /// The scene's light rig as the stage resolves it (plan light-rig): none for a neutral
+  /// weather at the neutral time (exactly as drawn), else the time's rig under the weather's
+  /// (a clear sky with "Looks: off").
+  LightRig get _rig {
+    if (_weatherDef.neutral && _timeDef.id == neutralIds[DefinitionAxis.time]) {
+      return LightRig.asDrawn;
+    }
+    final mood = _moodDef;
+    return rigOf(_timeDef.look, _graded ? _weatherDef.rig : WeatherLook.clear,
+        strength: _night,
+        moodDarken:
+            _graded ? mood.motion.darken * 0.25 + mood.style.nightDarken : 0);
+  }
 
   /// The scene's sky bodies: the time's, the picked stars, sun and moon variants', the mood
   /// look's last (the boring look's small drooping sun wins).
@@ -388,10 +401,6 @@ class _LooksLabState extends State<LooksLab> {
       switch (c) {
         case LightGlow():
           c.stop();
-        case PaperFog():
-          c.stop();
-        case GoldenShimmer():
-          c.stop();
         case PaperRainbow():
           c.stop();
         case MagicGlow():
@@ -408,27 +417,14 @@ class _LooksLabState extends State<LooksLab> {
     final time = _timeDef.look;
     final weather = _weatherDef;
     final mood = _moodDef;
-    final darkness = (sceneDarkness(time, _night,
-                moodDarken: _graded ? mood.motion.darken : 0) *
-            (1 + (_graded ? mood.style.nightDarken : 0)))
-        .clamp(0.0, maxNightDarkness);
+    final rig = _rig;
     final grade = LookGrade.combine([
-      time.grade,
       if (_graded) _seasonDef.style.grade,
-      if (_graded) weather.grade,
       if (_graded) mood.style.grade,
-    ]).atNight(darkness);
+    ]).atNight(rig.darkness);
     _game.grade
-      ..nightColour = nightTone(_nightColour, _night)
-      ..darknessTarget = darkness
-      ..curve = 0.7
-      ..stageLevelTarget = grade.level
-      ..saturationTarget = grade.saturation
-      ..contrastTarget = grade.contrast
-      ..tint = grade.tint
-      ..tintTarget = grade.tintAmount
+      ..rig = rig
       ..look = grade
-      ..sky = time.sky
       ..shadeTarget = null;
     final pools = <LightPool>[];
     final glowScale = _glowScale;
@@ -464,16 +460,17 @@ class _LooksLabState extends State<LooksLab> {
         }
       }
     }
-    // The time's light as on the stage (plan lights-quick-wins, Decision 2): a pool on the
-    // figure the writer named (`lightOn`), no beam; none named, no pool.
-    final light = time.light;
-    final lit = light.side == TimeLightSide.moon ? _moonOn : _sunOn;
-    if (light.shines && lit != null && _game.figureBoxes.length == 3) {
+    // The key's light as on the stage (plan lights-quick-wins, Decision 2; plan light-rig): a
+    // pool on the figure the writer named (`lightOn`), no beam; none named, no pool.
+    final lit = rig.key.moon ? _moonOn : _sunOn;
+    if (rig.key.shining > 0.01 &&
+        lit != null &&
+        _game.figureBoxes.length == 3) {
       final target = _game.figureBoxes[lit];
       pools.add((
         at: target.center,
         radius: target.height * 0.8,
-        strength: light.pool * math.min(1, weatherGlow),
+        strength: 0.55,
       ));
     }
     // Optional lights (the kitchen's window) only when the writer says so.
@@ -496,34 +493,8 @@ class _LooksLabState extends State<LooksLab> {
         }
       }
     }
-    _game.grade.pools = pools.take(3).toList();
-    // Fog and shimmer of the weather.
-    if (_graded && weather.fog > 0) {
-      final back = PaperFog(
-          amount: weather.fog,
-          style: _style,
-          reduceMotion: _reduceMotion,
-          seed: 3);
-      final front = PaperFog(
-          amount: weather.fog,
-          colour: _isNight ? 0xFF7D879C : 0xFFE4E7EB,
-          style: _style,
-          front: true,
-          reduceMotion: _reduceMotion,
-          seed: 5);
-      _add(_game.extras, back);
-      _add(_game.glows, front);
-    }
-    if (_graded && weather.shimmer > 0) {
-      _add(
-          _game.glows,
-          GoldenShimmer(
-              amount: weather.shimmer *
-                  (0.6 + 0.5 * _strength.value) *
-                  math.min(1, _particleFactor),
-              style: _style,
-              reduceMotion: _reduceMotion));
-    }
+    _game.grade.pools = pools.take(LightRig.maxPracticals).toList();
+    // The weather's fog and warm light are the rig's veil and edge glow (plan light-rig).
     if (_rainbow) {
       _add(
           _game.extras,
@@ -542,7 +513,7 @@ class _LooksLabState extends State<LooksLab> {
           radius: box.height * 0.75,
           strength: 0.8,
         ));
-        _game.grade.pools = pools.take(3).toList();
+        _game.grade.pools = pools.take(LightRig.maxPracticals).toList();
       }
       _add(
           _game.extras,
@@ -1012,10 +983,13 @@ class _LooksLabState extends State<LooksLab> {
         _mood = 'none';
       }, backdrop: backdrop);
       if (wanted('night-old-$backdrop')) {
-        // The lighting spike's normal night: 0.59 with the night colour as it was.
-        _game.grade
-          ..darknessTarget = 0.59
-          ..nightColour = _nightColour;
+        // The lighting spike's normal night (darkness 0.59) as an even grey-blue ambient.
+        final ambient = mixArgb(
+            0xFFFFFFFF,
+            effectPalette(EffectKind.night, _colours, mood: EffectMood.calm)
+                .first,
+            0.59);
+        _game.grade.rig = LightRig(sky: ambient, ground: ambient);
         await _wait(1.6);
         await _hold('night-old-$backdrop');
       }
@@ -1033,9 +1007,8 @@ class _LooksLabState extends State<LooksLab> {
     }
     // 2 Times of day.
     for (final backdrop in ['Demo meadow', 'Paper', ...sheets.take(1)]) {
-      for (final t in SceneTime.values) {
-        await show('time-${t.name}-$backdrop', () => _time = t.name,
-            backdrop: backdrop);
+      for (final t in _lib.ids(DefinitionAxis.time)) {
+        await show('time-$t-$backdrop', () => _time = t, backdrop: backdrop);
       }
     }
     await show('time-sunset-crayon', () {
@@ -1447,6 +1420,12 @@ class _LooksLabState extends State<LooksLab> {
               (v) => _set(() => _strength = LightStrength.values.byName(v))),
           _chips('Time', _lib.ids(DefinitionAxis.time), _time,
               (v) => _set(() => _time = v, weather: true)),
+          // The rig's numbers (plan light-rig, T4).
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Text('$_rig  darkness ${_rig.darkness.toStringAsFixed(2)}',
+                style: const TextStyle(fontSize: 11)),
+          ),
           _chips(
               'Night',
               [for (final n in NightStrength.values) n.name],

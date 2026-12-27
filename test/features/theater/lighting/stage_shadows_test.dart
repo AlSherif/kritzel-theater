@@ -84,7 +84,7 @@ void main() {
     expect(s.shadows, hasLength(2));
     for (final x in s.shadows) {
       expect(x.shadow.mild, isFalse);
-      expect(x.light!.kind, CastLightKind.lowSun);
+      expect(x.light!.kind, CastLightKind.key);
       // The sunset's sun stands right: the shadows lie toward the left.
       expect(x.shadow.shear, lessThan(0));
       expect(x.shadow.squash, greaterThan(ShadowTuning.squashNormal));
@@ -121,26 +121,34 @@ void main() {
   });
 
   test(
-      'a clear day and a sunny day give mild shadows; a cloudy, foggy, rainy, '
-      'snowy or stormy day and a night none', () async {
+      'a clear and a sunny day: the noon key\'s short shadow under the feet; snow a mild '
+      'one; a cloudy, foggy, rainy or stormy day and a night none', () async {
     final clear = shadowScene('a', SceneLook(weather: const LookId('clear')));
     final sunny = shadowScene('b', SceneLook(weather: const LookId('sunny')));
+    final snowy = shadowScene('s', SceneLook(weather: const LookId('snowy')));
     final dull = [
-      for (final w in ['cloudy', 'foggy', 'rainy', 'snowy', 'stormy'])
+      for (final w in ['cloudy', 'foggy', 'rainy', 'stormy'])
         shadowScene(w, SceneLook(weather: LookId(w))),
     ];
     final night = shadowScene('n', SceneLook(time: LookIds.night));
-    final game = await stage([clear, sunny, ...dull, night]);
+    final game = await stage([clear, sunny, snowy, ...dull, night]);
     var s = await play(game, clear);
-    // No sun is drawn and none is added (plan lights-quick-wins): a clear sky alone, the
-    // shadows straight under the feet.
+    // No sun is drawn and none is added (plan lights-quick-wins): the key overhead (plan
+    // light-rig), the shadows straight under the feet and short.
     expect(game.lights.descendants().whereType<LightGlow>(), isEmpty);
     expect(s.shadows, hasLength(2));
-    expect(s.shadows.every((x) => x.shadow.mild), isTrue);
-    expect(s.shadows.every((x) => x.shadow.dx == 0), isTrue);
+    for (final x in s.shadows) {
+      expect(x.light!.kind, CastLightKind.key);
+      expect(x.shadow.shear.abs(), lessThan(1e-9));
+      expect(x.shadow.squash, closeTo(ShadowTuning.contactSquash, 1e-9));
+      expect(x.shadow.dx, 0);
+    }
     s = await play(game, sunny);
     expect(s.shadows, hasLength(2));
-    expect(s.shadows.every((x) => x.shadow.mild), isTrue);
+    expect(s.shadows.every((x) => x.light!.kind == CastLightKind.key), isTrue);
+    s = await play(game, snowy);
+    expect(s.shadows, hasLength(2));
+    expect(s.shadows.every((x) => x.shadow.mild), isTrue, reason: 'soft');
     for (final scene in dull) {
       s = await play(game, scene);
       expect(s.shadows, isEmpty, reason: scene.id);

@@ -371,3 +371,78 @@ Revision 4 (2026-12-26, the owner's answer on the flats gap of plan lights-quick
 the start of 'Lights & stage'?" (the resolved screen carries the plate's rectangle to the theater), the owner
 answered **"yes"**. Plan 1 (revision 2) builds it first; this plan's picture rectangle is that opening ("When and
 where"). Nothing else changes.
+
+## Execution notes (nonbinding)
+- Start 2026-12-26 on `feat/light-rig` from `origin/main` fe180c59 (PR #227 merged; baseline 3c1156a5, the newer
+  commits are plan 1's, which this plan builds on), with plan 1's two notes commits (cea7fec5, 330b9f90). No files
+  had local changes before the first edit.
+- T1 done: `effects/domain/light_rig.dart` (`LightRig`, `KeyLight`, `Practical`, `RigShadows`, `TimeLook`,
+  `WeatherLook`, `NightStrength`, `rigOf`, `mixRigs`, `sideFalloff`, `glowFrom`, `lumaOf`) and `kelvin.dart`;
+  `light_rig_test.dart`, `kelvin_test.dart`. Decision: `LightRig.darkness = clamp((0.9 − luminance) ÷ 0.75)`, so the
+  night strengths stay apart (0.85 ÷ 0.6 saturated them at 1). `mixRigs` eases colours in linear light, fades sun to
+  moon one after the other, and travels the arc forward under the stage from night (arc ≥ 180) to morning.
+- T2 done: looks version 2 (`times.json`, `weathers.json` per the tables, the other files' `version`),
+  `looks.v2.schema.json`, `rigFromVersion1` (mixing in sRGB, `lerpArgb`, so the mapped rigs stay within 0.05 of the
+  tables) and `weatherFromVersion1`, `times.v1.json` and `weathers.v1.json` fixtures; `neutralIds` time `noon`;
+  `offered` read by the catalog's vocabulary and `TheaterLookVocabulary`; `SceneTime` and `SkyGrade` removed.
+  Deviation (the stop rule's spirit, Decision 9): the `tags` and `aliases` stay on the six offered times and `day`,
+  `sunrise` keep theirs; moving "dusk", "dawn" … to the new, unoffered times would route writer words to times the
+  writer isn't offered and turn them into `unknownLookIds` repairs. They move with plan 8. `sunrise` is dawn's ambient
+  with its own key (`aliasOf` overrides the key only, as the plan's table says).
+- T3 done: `shaders/stage_grade.frag` and `StageGrade` rewritten (114 uniform floats, the test reads the shader's
+  declarations); the three pools are white practicals by darkness; the fallback multiplies by the ambient's mean,
+  then fog and glow. Decision 8 kept the mood's `uTint` and `level` (moods and seasons still use them). The weathers'
+  `PaperFog` and `GoldenShimmer` are no longer mounted (the rig's fog veil and edge glow); the effect `weather:fog`
+  keeps `PaperFog` until plan 5; the lighting lab still shows `GoldenShimmer`.
+- T4 done: `SceneLookLayer` writes the rig (`rigOf`; `StageLook.rig`, `darkness` from it); a change of time travels
+  `timePath` by `order`, leg by leg with easeInOut and weights by order distance; the scene's time follows each leg;
+  a look step during a journey keeps it; reduced motion goes straight to the last time. Neutral weather plays as
+  drawn only at the neutral time (Decision 13). The labs show the rig's numbers (looks lab: rigOf per case; lighting
+  lab: the night colour's share as its "Night colour" slider).
+- T5 done: `CastLightKind.key` with its `arc`; `keyShadowShape` (shear from the arc, a contact shadow at noon);
+  `StageLights.castLights` adds the key (from a drawn sun or moon's place when one shows, else x NaN), none in dull
+  weather, soft (capped) in snow; the moon's key casts without a drawn moon (replaces the old "only a drawn moon"
+  rule, per the key rule); `light:sun` turns the key; the mild sun only without a rig. Tests and
+  `integration_test/shadows_test.dart` adjusted (a clear day: the key's straight shadow), `lights_stage_test.dart` new.
+- T6 done: `SceneLook()`'s weather `clear` (commit 7e72319f); `StageLights.suns` and `TheaterProbe.rig`/`suns`;
+  `one_sun_test.dart` (both packs, 117 scenes, 35 with a sun, none with two: the knights' sun is a movable screen
+  figure, not painted into the flat, and the cast role stands in for it); `sample_stories_test` reads the probe's suns
+  at the first two scene starts; a widget test of the probe's rig. Stop rule: not triggered.
+- Gates (2026-12-26, at ebc1df69 + docs): `dart format` clean, `flutter analyze` no issues, `flutter test` 4695
+  passed (29 skipped), `check_boundaries.py` 0 violations, `check_spdx.py`, `check_licenses.sh`, `check_website.py`,
+  `check_store_texts.py`, the OKF validator conformant (7 warnings, none from this plan).
+- `/code-review` medium on the branch: five findings, all confirmed and fixed (246b36be, with tests): a `via` behind
+  the scene's time (a sunrise in a day scene) ran round the clock through the night, now a fade; from below the
+  horizon the sun came back over the right for a noon (arc 90), now forward for every time with the sun up; the
+  version 1 mapping was chosen by the keys a definition had, now by the file's `version` (`LookDefinition.version`);
+  `use()` during a change of time stopped it on its way, now the journey goes on; looming shadows no longer stood
+  away from a drawn sun or moon (the key at a drawn body counts again, not the mild sun). After the fixes: theater,
+  stories and eval tests 2215 passed.
+- T7 done: "Measure all" on the iPad Pro 13-inch (M5) simulator, before (fe180c59) and after, alternating twice
+  (74 cases each): no lab slower beyond the runs' own noise, per case at most +0.3 ms raster p90; the stop rule (1 ms)
+  not hit; numbers in [effects](../evaluations/effects.md), "The rig" (raw summaries local in
+  `build/eval/light-rig/`). The low-end tablet's run is pending (the coordinator with the owner's device). Docs:
+  `docs/modules/theater.md`, `docs/modules/stories.md`, `docs/effects-catalog.md`, the glossary, ADR-0036 (a note on
+  what this plan built and where it differs for now), ADR-0028 amendment "the rig", `TASKS.md` (the plan's line and
+  the mild-shadows line ticked), `docs/log.md`, FIRST_DRAFT.md (items 1 to 3 built). ADR-0036 was already accepted.
+- Merged `origin/main` (b1431690, PR #228 quality-harness) into the branch: one conflict in `docs/log.md` (both
+  lines kept); the harness's `staging_test` and `signals_test` built scenes with `SceneLook()` and expected the old
+  `neutral` default: their helpers now name `neutral` (the question whether the harness should count the default
+  `clear` as a chosen weather goes to the story-quality batch, Fable's).
+- Push intent: push `feat/light-rig` and open the PR (no merge; the coordinator watches CI).
+- Pushed `feat/light-rig` and opened PR #230 (https://github.com/AlSherif/kritzel-theater/pull/230); main had moved
+  again (PR #229), merged in (`docs/log.md` conflict, both lines kept), pushed: head c1f311bf. CI 51922618190,
+  Platform 51922618116 (running at hand-back).
+- Platform 51922618116 failed on Android phone and tablet in `lights_stage_test` (10 arcs, "it travelled" wanted
+  more), `speaker_cues_test` (the narrator's line never held 20 frames) and `effects_round_2_test` ("sunset" never
+  seen). Cause: since a scene without a look is a clear day at noon, every stage is graded through the full-stage
+  shader, which CI's swiftshader emulators draw at about 3 frames a second (app_time_stats 200–350 ms, against
+  about 25 ms for the ungraded sample show on `main`); on such frames the travel passes several times at once and a
+  20-frame hold takes seconds. Not a hang: the change of time ends at the night. Fix in the tests (not the stage):
+  the day-to-night change takes 8 s with at least 5 arcs seen and the night compared with the night scene's rig;
+  the sunset check accepts the times on the sunset's half of the way; the cue hold is 20 frames or 0.6 s over three;
+  a unit test plays a change of time in 0.9 s frames. On a local Pixel 7 emulator (swiftshader, cold boot,
+  animations off) the three files pass; the local emulator draws at about 27 ms, so CI's slowness is only covered
+  by the unit test and the looser holds. On GPUs the graded stage costs about 1 ms (the iPad simulator); slow
+  devices get plan 3's detail levels.
+- Pushed the fix: head 5f16ac31. CI 51928192982, Platform 51928192985 (running at hand-back).

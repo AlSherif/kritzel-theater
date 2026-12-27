@@ -103,10 +103,10 @@ void main() {
     expect(grade.shadeTarget, isNull, reason: 'a line without darkening');
   });
 
-  test('the shadows fall from a low sun for figures behind the port', () {
+  test('the shadows fall from a low key for figures behind the port', () {
     final shadows = StageShadows(
       figures: () => figures,
-      lights: () => [castLight(CastLightKind.lowSun, x: 0, y: 500)],
+      lights: () => [castLight(CastLightKind.key, strength: 0.5, arc: 6)],
       castsNone: (role) => role == lamp,
       placeOf: (_) => null,
       spriteOf: (_) => null,
@@ -116,7 +116,7 @@ void main() {
         reason: 'the lamp casts none');
     final [shadow] = shadows.shadows;
     expect(shadow.shadow.mild, isFalse);
-    expect(shadow.light?.kind, CastLightKind.lowSun);
+    expect(shadow.light?.kind, CastLightKind.key);
     expect(shadows.silhouettes, isNotEmpty,
         reason: 'baked from the port\'s art component');
     shadows.onRemove();

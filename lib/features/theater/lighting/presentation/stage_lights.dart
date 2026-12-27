@@ -409,6 +409,7 @@ class StageLights extends PositionComponent {
     final shade = _shade();
     _shadeGlows(shade, offset);
     grade.pools = _pools(offset);
+    grade.picture = _picture(offset);
     _snap = false;
   }
 
@@ -441,7 +442,7 @@ class StageLights extends PositionComponent {
           _look.glow);
     }
     if (s.stepOnly || lightsOff || s.light.optional) return null;
-    if (!skyBodyShown(s.light.kind, _look.time,
+    if (!skyBodyShown(s.light.kind, _look.timeLook,
         asDrawn: _scene.skyBodies == SkyBodies.asDrawn)) {
       return null;
     }
@@ -539,39 +540,51 @@ class StageLights extends PositionComponent {
 
   // --- The time's light ----------------------------------------------------------------------
 
-  /// The role the time's light lights now: the scene's `lightOn` while it is on stage and the
-  /// time has a light (plan lights-quick-wins, Decision 2: a grade pool on it, no beam; no role
-  /// named, no pool). A moonlit night's pool needs no moon on stage.
+  /// The pool's strength on the role the key lights ([timeLightOn]).
+  static const double keyPoolStrength = 0.55;
+
+  /// The rig shown now (null: the picture as drawn).
+  LightRig? get _rig {
+    final rig = grade.shownRig;
+    return rig.isAsDrawn ? null : rig;
+  }
+
+  /// The role the key lights now: the scene's `lightOn` while it is on stage and the rig's key
+  /// shines (plan lights-quick-wins, Decision 2: a grade pool on it, no beam; no role named, no
+  /// pool; plan light-rig: the key in place of the time's light). A moonlit night's pool needs
+  /// no moon on stage.
   RoleId? get timeLightOn {
     final on = _scene.lightOn;
-    if (on == null || !_look.timeLook.light.shines) return null;
+    if (on == null || (_rig?.key.shining ?? 0) <= 0.01) return null;
     return figures().containsKey(on) ? on : null;
   }
 
-  /// Where the time's light comes from for the cast shadows: the low sun of a sunrise or sunset
-  /// (a drawn sun first, else the time's side and height), or a drawn moon; null for none.
-  ui.Offset? _timeLightFrom({required bool moon}) {
-    if (moon) {
-      final drawn =
-          _sources.where((s) => s.kind == LightSourceKind.moon).firstOrNull;
-      // Only a drawn moon: the stage adds none (plan lights-quick-wins).
-      return drawn?.box.center.translate(_offset.dx, _offset.dy);
+  /// The stage opening on the stage now (the whole stage without a drawing).
+  ui.Rect _picture(ui.Offset offset) {
+    final rect = _view?.pictureRect;
+    if (rect == null) {
+      return const ui.Rect.fromLTWH(
+          0, 0, StageGeometry.width, StageGeometry.height);
     }
-    final drawn =
-        _sources.where((s) => s.kind == LightSourceKind.sun).firstOrNull;
-    final low = lowSunAt(_look.timeLook,
-        drawnSun: drawn == null
-            ? null
-            : (
-                x: (drawn.box.center.dx + _offset.dx) / size.x,
-                y: (drawn.box.center.dy + _offset.dy) / size.y
-              ));
-    return low == null ? null : ui.Offset(low.x * size.x, low.y * size.y);
+    return rect.shift(offset);
+  }
+
+  /// The drawn sun or moon shown now (stage units), for where the key's shadows point from; null
+  /// for none.
+  ui.Offset? _drawnBody(LightSourceKind kind) {
+    final drawn = _sources
+        .where((s) =>
+            s.kind == kind &&
+            s.wordKind == LightWordKind.source &&
+            !s.stepOnly &&
+            (s.item?.opacity ?? 1) >= 0.5)
+        .firstOrNull;
+    return drawn?.box.center.translate(_offset.dx, _offset.dy);
   }
 
   // --- Hiding, cast glows, the shade and the pools ------------------------------------------
 
-  double _target(String word) => skyBodyShown(word, _look.time,
+  double _target(String word) => skyBodyShown(word, _look.timeLook,
           asDrawn: _scene.skyBodies == SkyBodies.asDrawn)
       ? 1
       : 0;
@@ -614,7 +627,7 @@ class StageLights extends PositionComponent {
           );
         }
       } else if (words != null && !lightsOff && !words.optional) {
-        if (skyBodyShown(words.kind, _look.time,
+        if (skyBodyShown(words.kind, _look.timeLook,
             asDrawn: _scene.skyBodies == SkyBodies.asDrawn)) {
           glow = switch (lightWordKind(words.kind)) {
             LightWordKind.magic => (
@@ -721,7 +734,7 @@ class StageLights extends PositionComponent {
       pools.add((
         at: box.center,
         radius: box.height * 0.8,
-        strength: _look.timeLook.light.pool * math.min(1, _look.weatherGlow),
+        strength: keyPoolStrength,
       ));
     }
     final lit = <LightPool>[
@@ -743,27 +756,33 @@ class StageLights extends PositionComponent {
             strength: 0.7,
           ),
     ]..sort((a, b) => b.strength.compareTo(a.strength));
-    return [...pools, ...lit].take(3).toList();
+    return [...pools, ...lit].take(LightRig.maxPracticals).toList();
   }
 
   // --- For the cast shadows (plan shadows) ---------------------------------------------------
 
-  /// The drawn lights that cast shadows now (plan shadows, Decision 1): the time's light (the
-  /// low sun of a sunrise or sunset, the moonlight of a moonlit night where a moon shows), each
-  /// drawn lamp, candle, fire or window and each glowing cast figure keeping a pool in the dark,
-  /// and the mild level's sun when a drawn sun shows, the sky is clear or the weather is sunny by
-  /// day.
+  /// The lights that cast shadows now (plan shadows, Decision 1; plan light-rig, T5): the rig's
+  /// key (the sun or the moon on its arc, the shown rig's, so the shadows swing with a change of
+  /// time; a soft weather's key casts only the mild shadow, a weather without shadows none),
+  /// each drawn lamp, candle, fire or window and each glowing cast figure keeping a pool in the
+  /// dark, and on a stage without a rig the mild level's sun when a drawn sun shows, the sky is
+  /// clear or the weather is sunny by day.
   List<CastLight> castLights() {
     final lights = <CastLight>[];
-    final time = _look.timeLook.light;
-    if (time.shines) {
-      final moon = time.side == TimeLightSide.moon;
-      if (_timeLightFrom(moon: moon) case final from?) {
-        lights.add(castLight(moon ? CastLightKind.moon : CastLightKind.lowSun,
-            x: from.dx,
-            y: from.dy,
-            strength: time.strength * math.min(1, _look.weatherGlow)));
-      }
+    final rig = _rig;
+    if (rig != null &&
+        rig.shadows != RigShadows.none &&
+        rig.key.shining > 0.01) {
+      final from =
+          _drawnBody(rig.key.moon ? LightSourceKind.moon : LightSourceKind.sun);
+      final strength = rig.shadows == RigShadows.soft
+          ? math.min(rig.key.shining, ShadowTuning.minEffective * 0.9)
+          : rig.key.shining;
+      lights.add(castLight(CastLightKind.key,
+          x: from?.dx ?? double.nan,
+          y: from?.dy ?? double.nan,
+          strength: strength,
+          arc: rig.key.arc));
     }
     final offset = _offset;
     if (_look.night) {
@@ -798,12 +817,12 @@ class StageLights extends PositionComponent {
     return lights;
   }
 
-  /// The mild level's sun (plan shadows, Outcome 1): a drawn sun shown, a clear sky by day
-  /// (plan lights-quick-wins, Decision 1, in place of the corner sun), or the weather `sunny` by
-  /// day; null for none.
+  /// The mild level's sun on a stage without a rig (plan shadows, Outcome 1): a drawn sun shown,
+  /// a clear sky by day (plan lights-quick-wins, Decision 1, in place of the corner sun), or the
+  /// weather `sunny` by day; null for none. With a rig its key decides.
   CastLight? _mildSun(ui.Offset offset) {
-    if (_look.night) return null;
-    final time = _look.time;
+    if (_look.night || _rig != null) return null;
+    final time = _look.timeLook;
     final asDrawn = _scene.skyBodies == SkyBodies.asDrawn;
     ui.Offset? at;
     var drawn = false;
@@ -845,6 +864,59 @@ class StageLights extends PositionComponent {
   }
 
   // --- For tests and the probe ----------------------------------------------------------------
+
+  /// The sun bodies shown now (plan light-rig, Decision 12: one sun), stage units: a sun the
+  /// plate shows (`plate`), a sun layer over a drawing (`layer`), a scenery or cast figure that
+  /// is a sun (`figure`); hidden ones (at night) left out. A sun over another by more than half
+  /// of the smaller one's area is the same sun drawn twice (a sun cut out but left on the
+  /// plate): it counts once, [repeated] set, and is a stage set to repair.
+  List<({String origin, ui.Rect box, bool repeated})> get suns {
+    final offset = _offset;
+    final canvas = _view?.backdrop is CanvasBackdrop;
+    final found = <({String origin, ui.Rect box})>[
+      for (final s in _sources)
+        if (!s.stepOnly &&
+            s.kind == LightSourceKind.sun &&
+            s.wordKind == LightWordKind.source &&
+            (s.item?.opacity ?? 1) >= 0.5)
+          (
+            origin: s.item == null
+                ? 'plate'
+                : canvas
+                    ? 'figure'
+                    : 'layer',
+            box: s.box.shift(offset),
+          ),
+    ];
+    figures().forEach((role, figure) {
+      final words = roleLight(role);
+      if (words == null ||
+          lightKindOf(words.kind) != LightSourceKind.sun ||
+          lightWordKind(words.kind) != LightWordKind.source ||
+          figure.visibility < 0.5) {
+        return;
+      }
+      found.add((origin: 'figure', box: figure.stageBounds));
+    });
+    final suns = <({String origin, ui.Rect box, bool repeated})>[];
+    for (final sun in found) {
+      final same = suns.indexWhere((o) => _sameSun(o.box, sun.box));
+      if (same < 0) {
+        suns.add((origin: sun.origin, box: sun.box, repeated: false));
+      } else {
+        final o = suns[same];
+        suns[same] = (origin: o.origin, box: o.box, repeated: true);
+      }
+    }
+    return suns;
+  }
+
+  static bool _sameSun(ui.Rect a, ui.Rect b) {
+    final overlap = a.intersect(b);
+    if (overlap.width <= 0 || overlap.height <= 0) return false;
+    final smaller = math.min(a.width * a.height, b.width * b.height);
+    return smaller > 0 && overlap.width * overlap.height > smaller / 2;
+  }
 
   /// The glows drawn for the scene's light sources now (not fading out).
   List<Component> get sourceGlows => [
