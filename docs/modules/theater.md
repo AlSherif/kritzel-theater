@@ -551,10 +551,14 @@ The drawn lights and the lighting steps of format v5 (plan
   flap; a passing shadow fades in and out in the middle. A new scene clears them (`StageShadows.endScene`).
   Silhouettes are baked once (see "Image lifecycle"). **In the ambient's colour** (plan
   [lit-figures-and-shadows](../plans/m5-lights-stage-3-lit-figures-and-shadows.md), Decision 2; ADR-0036): a key's
-  shadow and the mild one are drawn with `BlendMode.multiply` in `shadowTintAt(rig, x, y)` at the feet (per channel
-  the ambient ÷ (ambient + key × side falloff), as the grade adds them), so under the grade they remove the key and
+  shadow and the mild one multiply what lies under them by `shadowTintAt(rig, x, y)` at the feet (per channel the
+  ambient ÷ (ambient + key × side falloff), as the grade adds them), so under the grade they remove the key and
   leave the ambient (blue at sunset, never grey or black); the drawn alpha is the shadow's alpha ÷ how much the tint
-  darkens, capped at 1, so a shadow darkens as before but never past the ambient. A lamp's or a beam's shadow stays
+  darkens (at least 0.02), capped at 1, so a shadow darkens as before but never past the ambient and fades with a
+  faint key. The multiply is drawn as `BlendMode.modulate` with `ShadowSilhouette.tintMatrix` (the silhouette's
+  alpha turned into an opaque factor, white where it is empty): a multiply blend reads the destination back, which
+  cost about 1 to 1.5 ms raster p90 per shadow case on the iPad simulator (see [effects](../evaluations/effects.md),
+  "Detail levels"); modulate is the GPU's fixed-function blend. A lamp's or a beam's shadow stays
   black (the pool lights around it). The detail level decides the bake size and the ovals (see "Detail levels").
   For tests: `TheaterGame.shadows` (`shadows`, `looming`, `passing`, `silhouettes`, `ovals`, `paintOf`).
 - **The figure's light** (plan [lit-figures-and-shadows](../plans/m5-lights-stage-3-lit-figures-and-shadows.md),
