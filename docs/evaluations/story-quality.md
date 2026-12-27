@@ -52,7 +52,7 @@ from round 0 on:
 
 | # | Signal | What it counts |
 | --- | --- | --- |
-| 1 | Scenes with weather or time | the share of scenes whose look names a weather or a time of day other than the default |
+| 1 | Scenes with weather or time | the share of scenes whose look names a weather or a time of day other than a plain clear day (`neutral` and `clear` count as no weather set: a script does not say whether its writer wrote `clear` or left the weather out; from round 1 on, round 0 counted `neutral` alone) |
 | 2 | Light changes per story | steps that change the light inside a scene (a look change, a glow, a focus, a light, a wash, particles, an effect of the categories light, transition, time or dark) |
 | 3 | Distinct effects per story | different effect ids used |
 | 4 | Without a repeat smell | the share of stories in which no effect plays in every scene (three scenes or more) and none makes up more than half of the effect uses (three uses or more) |

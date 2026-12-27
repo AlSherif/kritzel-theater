@@ -380,9 +380,13 @@ FigureFacts _withoutLights(FigureFacts f) => FigureFacts(
     );
 
 /// The app's request for [prompt] over [input]; without [withLights], the places' light words and
-/// the figures' light and glow tags are left out (plan effects-round-2, T3: arm S2u).
+/// the figures' light and glow tags are left out (plan effects-round-2, T3: arm S2u). The
+/// cards are dealt from [deck] (default: the shipped card file; plan round-1-variants deals
+/// draft cards).
 StoryRequestBuild requestOf(StoryInput input, WriterPrompt prompt,
-    {Map<String, InputPhoto> photos = const {}, bool withLights = true}) {
+    {Map<String, InputPhoto> photos = const {},
+    bool withLights = true,
+    CraftDeck? deck}) {
   final material = inputMaterial(input, photos: photos);
   final facts = withLights
       ? material.facts
@@ -400,7 +404,7 @@ StoryRequestBuild requestOf(StoryInput input, WriterPrompt prompt,
       stageSets: [for (final s in material.stageSets) s.id],
       figures: material.chosen,
     ),
-    deck: shippedCraftDeck,
+    deck: deck ?? shippedCraftDeck,
     language: prompt.language,
     stageSets: material.stageSets,
     facts: facts,
@@ -717,6 +721,9 @@ final class StoryEvalConfig {
     this.completionTimeout = const Duration(seconds: 240),
     this.request,
     this.audience = 'child',
+    this.first,
+    this.send,
+    this.author,
   });
 
   final String apiKey;
@@ -741,6 +748,18 @@ final class StoryEvalConfig {
   /// library, [libraryRequestOf]).
   final StoryRequestBuild Function(StoryInput input, WriterPrompt prompt)?
       request;
+
+  /// Changes the writer's first request of a job before the gateway gets it (plan
+  /// round-1-variants: a `plan` field first in a copy of the schema). A repair is the app's.
+  final AiRequest Function(AiRequest request)? first;
+
+  /// Changes every request as it goes to the provider, the audience's preamble already in
+  /// its instructions (plan round-1-variants: the preamble under test).
+  final AiRequest Function(AiRequest request)? send;
+
+  /// The writer on the run's gateway instead of the app's `OpenRouterScriptAuthor` (plan
+  /// round-1-variants: the full-length test's stager, which the length limit doesn't stop).
+  final ScriptAuthor Function(AiGateway gateway)? author;
 }
 
 /// One send of a job.
@@ -903,7 +922,9 @@ final class _Model implements ModelChoice {
 /// [before] and [after] are the hooks of the gateway's provider ([SendHooks]), since the
 /// gateway's one repair (plan provider-port) sends inside one `complete`.
 final class _RecordingGateway implements AiGateway {
-  _RecordingGateway(this._client, this._reserve, this._settle);
+  _RecordingGateway(this._client, this._reserve, this._settle, this._first);
+
+  final AiRequest Function(AiRequest request)? _first;
 
   late final AiGateway inner;
   final RecordingClient _client;
@@ -929,10 +950,14 @@ final class _RecordingGateway implements AiGateway {
       };
 
   @override
-  Future<AiResult> complete(AiRequest original) =>
-      inner.complete(rewriteRequest(original, rewrites,
-          strict: kindOf(original) == 'story',
-          instructions: instructionRewrites));
+  Future<AiResult> complete(AiRequest original) {
+    final rewritten = rewriteRequest(original, rewrites,
+        strict: kindOf(original) == 'story', instructions: instructionRewrites);
+    final first = _first;
+    return inner.complete(first != null && kindOf(original) == 'story'
+        ? first(rewritten)
+        : rewritten);
+  }
 
   /// A repair the gateway sends inside `complete`, with the job's rewrites (not strict: they
   /// were checked on the first request); any other request as it is.
@@ -1016,6 +1041,7 @@ Future<List<StoryJob>> runStoryEvaluation(StoryEvalConfig config,
                 : record.inputTokens * price.promptUsdPerToken +
                     record.outputTokens * price.completionUsdPerToken);
       },
+      config.first,
     );
     gateway.inner = PolicyGateway(
       consent: const _Consent(),
@@ -1027,11 +1053,13 @@ Future<List<StoryJob>> runStoryEvaluation(StoryEvalConfig config,
               http: client,
               completionTimeout: config.completionTimeout,
               reasoningEffort: (_, __) async => effortOf(model)),
-          transform: gateway.rewriteRepair,
-          before: gateway.before,
-          after: gateway.after),
+          transform: (request) {
+        final rewritten = gateway.rewriteRepair(request);
+        return config.send?.call(rewritten) ?? rewritten;
+      }, before: gateway.before, after: gateway.after),
     );
-    final author = OpenRouterScriptAuthor(gateway);
+    final author =
+        config.author?.call(gateway) ?? OpenRouterScriptAuthor(gateway);
 
     Future<void> run(StoryJob job, Future<AuthoredStory> Function() write,
         {StoryScript? before, Set<String> asked = const {}}) async {

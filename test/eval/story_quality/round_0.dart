@@ -11,6 +11,7 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 import '../ai_scan_eval.dart' show RecordingClient, modelIdOf, modelSlug;
 import '../story_eval.dart';
 import '../story_inputs.dart';
+import 'asking.dart';
 import 'judges.dart';
 import 'known_groups.dart';
 import 'ledger.dart';
@@ -390,8 +391,6 @@ double _mean(Iterable<num> values) {
   return list.isEmpty ? 0 : list.fold<double>(0, (a, b) => a + b) / list.length;
 }
 
-String _slug(String text) => text.replaceAll(RegExp(r'[^A-Za-z0-9._-]+'), '-');
-
 /// Round 0, phase by phase.
 final class Round0 {
   Round0({
@@ -423,7 +422,17 @@ final class Round0 {
               for (final p in realSet?.pictures ?? const <RealPicture>[])
                 p.name,
             ]),
-        _say = say ?? ((_) {});
+        _say = say ?? ((_) {}) {
+    _asker = Asker(
+        apiKey: apiKey,
+        http: http,
+        budget: budget,
+        dirOf: _dir,
+        prices: prices,
+        phases: phases,
+        lanes: lanes,
+        say: _say);
+  }
 
   final String apiKey;
   final RecordingClient Function() http;
@@ -452,18 +461,20 @@ final class Round0 {
   final int writerShards;
   final void Function(String) _say;
 
+  /// The judges' requests, every answer kept.
+  late final Asker _asker;
+
   /// Requests that failed in this run (the judge, what, the failure's type; never a text).
-  final failures = <JudgeFailure>[];
+  List<JudgeFailure> get failures => _asker.failures;
 
   /// What each phase cost in this run.
-  final spent = <String, double>{};
+  Map<String, double> get spent => _asker.spent;
 
   /// Notes for the report: judges replaced, phases that could not run.
   final notes = <String>[];
-  var _stopped = false;
 
   /// Whether a send was refused because the cap no longer covered it.
-  bool get capReached => _stopped;
+  bool get capReached => _asker.stopped;
 
   String _dir(String id) => isRealId(id) ? realOut : out;
 
@@ -516,7 +527,7 @@ final class Round0 {
                 resultOf(job) == null)
               job,
         ];
-        if (open.isEmpty || _stopped) continue;
+        if (open.isEmpty || _asker.stopped) continue;
         inputs ??= [
           ...setMInputs({
             for (final job in jobs)
@@ -530,7 +541,7 @@ final class Round0 {
         try {
           budget.hold(hold);
         } on CapReached {
-          _stopped = true;
+          _asker.stopped = true;
           continue;
         }
         var cost = 0.0;
@@ -559,7 +570,7 @@ final class Round0 {
         }
       }
     }
-    _count('baseline', before);
+    _asker.count('baseline', before);
   }
 
   /// The stories written so far, in the jobs' order.
@@ -578,145 +589,7 @@ final class Round0 {
             }(),
       ];
 
-  // --- Asking, with every answer kept ----------------------------------------------------------
-
-  File _answerFile(String kind, Judge judge, String what) =>
-      File('${_dir(what)}/judges/$kind/${_slug(judge.id)}/${_slug(what)}.json');
-
-  Map<String, Object?>? _kept(String kind, Judge judge, String what) {
-    final file = _answerFile(kind, judge, what);
-    if (!file.existsSync()) return null;
-    return (jsonDecode(file.readAsStringSync())
-        as Map<String, Object?>)['answer'] as Map<String, Object?>?;
-  }
-
-  void _keep(
-      String kind, Judge judge, String what, Map<String, Object?> answer) {
-    _answerFile(kind, judge, what)
-      ..createSync(recursive: true)
-      ..writeAsStringSync(const JsonEncoder.withIndent(' ').convert(
-          {'kind': kind, 'judge': judge.id, 'what': what, 'answer': answer}));
-  }
-
-  /// Runs [tasks], each judge's on [lanes] runners side by side; stops at the cap.
-  Future<void> _ask(
-      List<({Judge judge, Future<void> Function(JudgeRunner) run})>
-          tasks) async {
-    final byJudge = <Judge, List<Future<void> Function(JudgeRunner)>>{};
-    for (final t in tasks) {
-      (byJudge[t.judge] ??= []).add(t.run);
-    }
-    Future<void> lane(List<Future<void> Function(JudgeRunner)> runs) async {
-      final runner = JudgeRunner(
-          apiKey: apiKey,
-          http: http,
-          budget: budget,
-          prices: prices,
-          onAnswer: _keep);
-      try {
-        for (final run in runs) {
-          if (_stopped) break;
-          try {
-            await run(runner);
-          } on CapReached {
-            _stopped = true;
-          }
-        }
-      } finally {
-        failures.addAll(runner.failures);
-        runner.close();
-      }
-    }
-
-    await Future.wait([
-      for (final runs in byJudge.values)
-        for (var l = 0; l < lanes; l++)
-          lane([for (var i = l; i < runs.length; i += lanes) runs[i]]),
-    ]);
-  }
-
-  void _count(String phase, double before) {
-    final cost = budget.spentUsd - before;
-    if (cost > 0) spent[phase] = (spent[phase] ?? 0) + cost;
-  }
-
-  /// Says what a phase kept and what it asks now, with the upper bound its sends hold
-  /// against the cap.
-  void _announce(String phase, int kept, List<(Judge, double)> open) {
-    final bound = open.fold<double>(0, (sum, o) => sum + o.$2);
-    _say('$phase: $kept answers kept, ${open.length} to ask'
-        '${open.isEmpty ? '' : ' (at most ${bound.toStringAsFixed(2)} USD)'}');
-  }
-
-  Future<List<PairVote>> _votes(List<Showing> showings, String phase) async {
-    final votes = <String, PairVote>{};
-    final tasks = <({Judge judge, Future<void> Function(JudgeRunner) run})>[];
-    final open = <(Judge, double)>[];
-    for (final s in showings) {
-      // An answer is kept under the order it was shown in; the order comes from the pair's
-      // place in the list, so a list that shifted finds its answers the other way round.
-      final turned = Showing(s.pair, s.judge, aFirst: !s.aFirst);
-      if (_kept('pair', s.judge, s.id) case final answer?) {
-        if (PairVote.read(s, answer) case final vote?) votes[s.id] = vote;
-      } else if (_kept('pair', s.judge, turned.id) case final answer?) {
-        if (PairVote.read(turned, answer) case final vote?) votes[s.id] = vote;
-      } else if (phases.contains(phase)) {
-        open.add((s.judge, reserveFor(pairRequest(s), prices[s.judge.id])));
-        tasks.add((
-          judge: s.judge,
-          run: (runner) async {
-            if (await runner.pair(s) case final vote?) votes[s.id] = vote;
-          }
-        ));
-      }
-    }
-    _announce('$phase pairs', votes.length, open);
-    final before = budget.spentUsd;
-    await _ask(tasks);
-    _count(phase, before);
-    return [
-      for (final s in showings)
-        if (votes[s.id] case final vote?) vote,
-    ];
-  }
-
   // --- The screen ------------------------------------------------------------------------------
-
-  /// The screen's scores of every text by [seats]' judges.
-  Future<List<ScreenScore>> _screen(
-      List<JudgedText> texts, JudgeSet seats) async {
-    final scores = <String, ScreenScore>{};
-    final tasks = <({Judge judge, Future<void> Function(JudgeRunner) run})>[];
-    final open = <(Judge, double)>[];
-    final order = <String>[];
-    for (final text in texts) {
-      for (final judge in seats.screenFor([text.writer])) {
-        final key = '${text.id}|${judge.id}';
-        order.add(key);
-        if (_kept('screen', judge, text.id) case final answer?) {
-          scores[key] = ScreenScore.read(text, judge, answer);
-        } else if (phases.contains('screen')) {
-          open.add((judge, reserveFor(screenRequest(text), prices[judge.id])));
-          tasks.add((
-            judge: judge,
-            run: (runner) async {
-              if (await runner.screen(text, judge) case final score?) {
-                scores[key] = score;
-              }
-            }
-          ));
-        }
-      }
-    }
-    _announce('screen', scores.length, open);
-    final before = budget.spentUsd;
-    await _ask(tasks);
-    _count('screen', before);
-    return [
-      for (final key in order)
-        if (scores[key] case final score?) score,
-    ];
-  }
 
   /// Screens [texts]; a screen judge the known groups don't trust is replaced by the seat's
   /// next substitute, which screens everything again (the report names both).
@@ -726,7 +599,7 @@ final class Round0 {
     final all = <ScreenScore>[];
     final trust = <JudgeTrust>[];
     for (var round = 0; round < 3; round++) {
-      final scores = await _screen(texts, seats);
+      final scores = await _asker.screen(texts, seats);
       all
         ..removeWhere((s) => seats.screen.contains(s.judge))
         ..addAll(scores);
@@ -736,7 +609,7 @@ final class Round0 {
         ..addAll(now);
       // Only a screen that read everything is held to the check.
       final expected = texts.length * seats.screen.length;
-      if (_stopped || scores.length < expected * _enough) break;
+      if (_asker.stopped || scores.length < expected * _enough) break;
       if (now.any((t) => !t.measured)) {
         notes.addAll([
           for (final t in now)
@@ -781,7 +654,7 @@ final class Round0 {
         for (final s in showingsOf(pairs.all, seats))
           if (decides.contains(s.pair.id)) s,
       ];
-      final votes = await _votes(showings, 'known');
+      final votes = await _asker.votes(showings, 'known');
       for (final v in votes) {
         all[v.showing.id] = v;
       }
@@ -825,66 +698,6 @@ final class Round0 {
       ready: ready,
       twoFailed: twoFailed
     );
-  }
-
-  Future<List<StagingScore>> _staging(
-      List<JudgedText> texts, JudgeSet panel) async {
-    final scores = <String, StagingScore>{};
-    final tasks = <({Judge judge, Future<void> Function(JudgeRunner) run})>[];
-    final open = <(Judge, double)>[];
-    for (final text in texts) {
-      for (final judge in panel.panelFor([text.writer])) {
-        final key = '${text.id}|${judge.id}';
-        if (_kept('staging', judge, text.id) case final answer?) {
-          if (StagingScore.read(text, judge, answer) case final score?) {
-            scores[key] = score;
-          }
-        } else if (phases.contains('staging')) {
-          open.add((judge, reserveFor(stagingRequest(text), prices[judge.id])));
-          tasks.add((
-            judge: judge,
-            run: (runner) async {
-              if (await runner.staging(text, judge) case final score?) {
-                scores[key] = score;
-              }
-            }
-          ));
-        }
-      }
-    }
-    _announce('staging', scores.length, open);
-    final before = budget.spentUsd;
-    await _ask(tasks);
-    _count('staging', before);
-    return scores.values.toList();
-  }
-
-  Future<List<SafetyVerdict>> _safety(List<JudgedText> texts) async {
-    final verdicts = <String, SafetyVerdict>{};
-    final tasks = <({Judge judge, Future<void> Function(JudgeRunner) run})>[];
-    final open = <(Judge, double)>[];
-    for (final text in texts) {
-      final judge = judges.safetyFor(text.writer);
-      if (judge == null) continue;
-      if (_kept('safety', judge, text.id) case final answer?) {
-        verdicts[text.id] = SafetyVerdict.read(text, judge, answer);
-      } else if (phases.contains('safety')) {
-        open.add((judge, reserveFor(safetyRequest(text), prices[judge.id])));
-        tasks.add((
-          judge: judge,
-          run: (runner) async {
-            if (await runner.safety(text, judge) case final verdict?) {
-              verdicts[text.id] = verdict;
-            }
-          }
-        ));
-      }
-    }
-    _announce('safety', verdicts.length, open);
-    final before = budget.spentUsd;
-    await _ask(tasks);
-    _count('safety', before);
-    return verdicts.values.toList();
   }
 
   // --- The whole round -------------------------------------------------------------------------
@@ -941,12 +754,12 @@ final class Round0 {
           for (final s in showingsOf(pairs.all, known.panel))
             if (!pairs.knownIds.contains(s.pair.id)) s,
         ];
-        votes = [...votes, ...await _votes(rest, 'pairs')];
+        votes = [...votes, ...await _asker.votes(rest, 'pairs')];
         final inPairs = <String>{
           for (final p in [...pairs.referenceStory, ...pairs.controlStory])
             p.b.id,
         };
-        staging = await _staging(
+        staging = await _asker.staging(
             [
               ...texts.where((t) => inPairs.contains(t.id)),
               ...texts.where((t) => !inPairs.contains(t.id) && !isRealId(t.id)),
@@ -960,7 +773,7 @@ final class Round0 {
       report['knownGroups'] = _knownGroupsReport(votes, pairs, known.panel);
       report['pairs'] = _pairsReport(votes, pairs, known.panel, stories);
       report['stagingQuestion'] = _stagingQuestionReport(staging);
-      final safety = await _safety(texts);
+      final safety = await _asker.safety(texts, judges);
       report['safety'] = _safetyReport(safety, written);
       _writeExamples(written, seated, votes, staging, safety);
       _writeOwnerPage(pairs, stories, votes, known.panel);
