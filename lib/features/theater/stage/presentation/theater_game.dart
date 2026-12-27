@@ -126,7 +126,8 @@ class TheaterGame extends FlameGame implements StagePort {
     figureOf: _figureRefOf,
     lookOf: () => (look: _looks.look, scene: _looks.sceneLook),
   );
-  late final StageLights _lights = _lighting.lights;
+  late final StageLights _lights = _lighting.lights
+    ..journeying = (() => _looks.journeying);
   late final StageEffectPlayer _effectPlayer = StageEffectPlayer(
       effects: effects,
       looks: _looks,
@@ -143,6 +144,13 @@ class TheaterGame extends FlameGame implements StagePort {
   /// The main colours of the scene drawings (ARGB), read once before the show; absent or null =
   /// a paper scene's fallback colours.
   final Map<DrawingRef, List<int>?> _palettes = {};
+
+  /// The setting words of the scene drawings (plan light-sources-and-shapes: a room plays
+  /// indoors), read once before the show.
+  final Map<DrawingRef, List<String>> _settings = {};
+
+  /// The look definitions' room words (the empty catalog's: the built-in list).
+  Set<String> _indoorWords = builtInIndoorWords;
 
   /// Longest side a backdrop drawing is decoded at (pixels); larger drawings are scaled down.
   static const int maxDrawingSide = 2048;
@@ -287,6 +295,7 @@ class TheaterGame extends FlameGame implements StagePort {
     _looks.use(catalog, weatherLooks: weatherLooks, limits: limits);
     _effectPlayer.catalog = catalog;
     _lighting.use(catalog);
+    _indoorWords = catalog.indoorWords;
   }
 
   /// The scene look playing now (tests and the probe).
@@ -299,6 +308,10 @@ class TheaterGame extends FlameGame implements StagePort {
   /// The grade (tests).
   @visibleForTesting
   StageGrade get grade => _grade;
+
+  /// The lights' wiring (tests).
+  @visibleForTesting
+  StageLighting get lighting => _lighting;
 
   /// The scene look layer (tests).
   @visibleForTesting
@@ -360,6 +373,7 @@ class TheaterGame extends FlameGame implements StagePort {
       _grade,
       _lighting.figureLighting,
       _lights,
+      _lighting.contourGlows,
       _steps,
       _looks.front,
       effects.front,
@@ -387,6 +401,9 @@ class TheaterGame extends FlameGame implements StagePort {
       for (final drawing in _sceneDrawings())
         _images.palette(drawing).then((colours) => _palettes[drawing] = colours,
             onError: (Object _) => _palettes[drawing] = null),
+      for (final drawing in _sceneDrawings())
+        _images.setting(drawing).then((words) => _settings[drawing] = words,
+            onError: (Object _) => _settings[drawing] = const <String>[]),
       _drawings.ready(first),
       _loadLights(),
       _openings.load(_scenes, _images),
@@ -594,6 +611,20 @@ class TheaterGame extends FlameGame implements StagePort {
     ];
   }
 
+  /// Whether [scene] plays in a room by its drawing's setting words (plan
+  /// light-sources-and-shapes, Decision 8); the room times keep their own rig.
+  bool _indoorsBySetting(Scene scene) {
+    final time = scene.look.time.id;
+    if (indoorTimes.contains(time)) return false;
+    final drawing = switch (scene.backdrop) {
+      ImageBackdrop(:final drawing) => drawing,
+      _ => null,
+    };
+    if (drawing == null) return false;
+    return isIndoors(time, _settings[drawing] ?? const [],
+        indoorWords: _indoorWords);
+  }
+
   /// The backdrop a scene opens on: its travel's tile, else its own backdrop.
   static Backdrop _opening(Scene scene) => scene.travel?.tile ?? scene.backdrop;
 
@@ -620,6 +651,7 @@ class TheaterGame extends FlameGame implements StagePort {
   void _newScene(Scene scene, {double lookSeconds = 0}) {
     effects.stopAll();
     _looks.begin(scene, _drawingColours(scene), fadeSeconds: lookSeconds);
+    _grade.indoors = _indoorsBySetting(scene);
     _lighting.begin();
     _steps.endScene();
     _effectPlayer.endScene();

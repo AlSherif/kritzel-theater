@@ -32,6 +32,21 @@
       "items": {
         "$ref": "#/$defs/effectCategory"
       }
+    },
+    "sources": {
+      "type": "object",
+      "description": "The light sources by word (toolkit.json; plan light-sources-and-shapes): colour temperature, colour on stage, radius, inner edge, flicker.",
+      "additionalProperties": {
+        "$ref": "#/$defs/lightSource"
+      }
+    },
+    "indoorWords": {
+      "type": "array",
+      "description": "Setting words that make a scene indoors (toolkit.json; plan light-sources-and-shapes).",
+      "items": {
+        "type": "string",
+        "maxLength": 40
+      }
     }
   },
   "$defs": {
@@ -138,6 +153,18 @@
         "hint": {
           "type": "string",
           "maxLength": 240
+        },
+        "offered": {
+          "type": "boolean",
+          "description": "Whether the writer is offered it (default true; plan light-sources-and-shapes: false until plan writer-lights)."
+        },
+        "unofferedValues": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "description": "Values the stage plays but the writer is not offered yet."
         }
       }
     },
@@ -928,6 +955,49 @@
                     "$ref": "#/$defs/share"
                   }
                 }
+              },
+              "scary": {
+                "type": "boolean"
+              },
+              "gentle": {
+                "$ref": "#/$defs/id"
+              },
+              "gentleStrength": {
+                "enum": [
+                  "soft",
+                  "normal",
+                  "strong"
+                ]
+              },
+              "dark": {
+                "type": "object",
+                "description": "Darkness with a source (plan light-sources-and-shapes): the dark room and pitch black.",
+                "properties": {
+                  "reach": {
+                    "type": "number",
+                    "minimum": 0.1,
+                    "maximum": 1
+                  },
+                  "falloff": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 16
+                  },
+                  "contourGlow": {
+                    "$ref": "#/$defs/share"
+                  },
+                  "speakerGlow": {
+                    "$ref": "#/$defs/share"
+                  },
+                  "glowColour": {
+                    "$ref": "#/$defs/colour"
+                  },
+                  "glowWidth": {
+                    "type": "number",
+                    "minimum": 0.001,
+                    "maximum": 0.1
+                  }
+                }
               }
             },
             "anyOf": [
@@ -1205,6 +1275,9 @@
               },
               "glow": {
                 "$ref": "#/$defs/magicGlow"
+              },
+              "drawnOnly": {
+                "type": "boolean"
               }
             }
           }
@@ -1292,6 +1365,10 @@
                 "items": {
                   "$ref": "#/$defs/effectPart"
                 }
+              },
+              "offered": {
+                "type": "boolean",
+                "description": "Whether the writer is offered it (default true; plan light-sources-and-shapes)."
               }
             }
           }
@@ -1325,6 +1402,51 @@
           "type": "boolean"
         }
       }
+    },
+    "lightSource": {
+      "type": "object",
+      "properties": {
+        "kelvin": {
+          "$ref": "#/$defs/kelvin"
+        },
+        "colour": {
+          "$ref": "#/$defs/colour"
+        },
+        "colours": {
+          "$ref": "#/$defs/colours"
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 2
+        },
+        "radiusMax": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 2
+        },
+        "ry": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 2
+        },
+        "inner": {
+          "$ref": "#/$defs/share"
+        },
+        "flicker": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "pool": {
+          "type": "boolean"
+        },
+        "strength": {
+          "$ref": "#/$defs/share"
+        }
+      },
+      "required": [
+        "colour"
+      ]
     }
   }
 }

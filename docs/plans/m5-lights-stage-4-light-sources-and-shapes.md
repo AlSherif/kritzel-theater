@@ -359,3 +359,73 @@ Revision 4 (2026-12-26, the owner's answers on the mock-up): Decision 13 is deci
 by itself in pitch black); the look is accepted ("looks okay the figures are maybe glowing a tiny bit too much,
 thats ok for now"), with the contour glow lowered a fifth (0.25 to 0.2, the speaker's 0.4 to 0.32), both definition
 values in `times.json` and both in the owner's device check. The mock-up shows the new value. Nothing else changes.
+
+## Execution notes (nonbinding)
+- Start 2026-12-27 on `feat/light-sources-and-shapes` from `origin/main` a9f50d60 (PR #233 merged; baseline 3c1156a5,
+  the newer commits are plans 1 to 3, which this plan builds on), with plan 3's notes and Done commits. No files had
+  local changes before the first edit.
+- T1 done: `toolkit.json` `sources` (the table, colours as listed) and `indoorWords`, read into `LookFile.sources` /
+  `LookCatalog.lightSources` (`LightSourceLook`, `builtInLightSources` for the empty catalog) and `indoorWords`;
+  `effects.json`: `kelvin`, `from`, `radius`, `beam`, shapes `side` and `patch`, `light:torch`, `light:cool`,
+  `light:lightning`, all `offered: false` (settings `offered: false`, shape values `unofferedValues`); "torch",
+  "torchlight", "flashlight", "Taschenlampe" moved to `light:torch`, "burning torch" added to `light:fire`; the warm
+  default rule removed (`tintOf` null, `lightColourOf`: tint, glow tag, Kelvin, source Kelvin, rules, neutral).
+  Decision: the writer gets `LookCatalog.writerEffects` (offered definitions, settings and values only; its menu is
+  byte-identical to before, checked against the old `effects.json`), the stage `LookCatalog.effects` (everything,
+  every time's tags); the stories' writer tests use `writerEffects`. Deviation: fire's writer hint keeps "a torch"
+  (the menu stays identical; plan 8 adjusts hints), and until plan 8 offers `light:torch` the writer's mapper doesn't
+  know the four moved words. `times.json`: `pitchBlack` and the `dark` blocks (T4's data, added here with the schema).
+- T2 done (32bf76f9): `_light()` plays the shapes table: `wash` lifts the ambient pair (`StageGrade.skyLift`/
+  `groundLift`), `glow`/`pool`/`patch`/`beam` are practicals (`LightingSteps.effectLight`, a halo `LightGlow` on a
+  placed glow), `beam` draws its `DirectedLight` only with `beam: visible`, `side`/`light:sun`/`light:moon` replace the
+  key (`StageGrade.keyEffect`), `light:lightning` flashes the ambient twice (`StageGrade.flash`, played to its end);
+  `StageLights` chooses six (the detail level's `practicals`) out of the steps' pools, the effects', `lightOn`'s spot
+  and the drawn lights (`grade.lights`; `litNames`, `haloOnly`; probe `practicals`); the grade's fallback and shader
+  take `uDark` (118 floats). Decisions: an effect practical casts shadows over 2× its radius (`practicalCastReach`;
+  the shadows' 4× counted a pool's core, with the sources' larger radii it reached across the stage); a drawn light
+  practical's strength is 1 − the ambient's luminance (none by day), its inner edge its box (up to 0.9).
+- T3 done (same commit): the larger drawn sun (by day) or moon (at night) sets `StageGrade.drawnArc` via
+  `arcOfPlace` in the picture; on a change of time's way (`SceneLookLayer.journeying`) the key follows the time and a
+  sun or moon layer travels `placeOfArc` (back home at the next scene); `StageLights.drawnRainbow`; `drawnOnly` on
+  the sun, moon and `stars.dull` variants. `figure_lighting_test` places its drawn sun where its expected side lies
+  (the drawn sun now decides).
+- T4 done (8095f02b): stars only when asked (`light:star` 12/24/48 by strength, or a scene's `stars` variant) as
+  `StarLights` point lights in the top 40 % outside the figures; rooms by the setting (`TheaterImages.setting`, an
+  additive port method: a whole drawing's description, else the story's one stage set's or the played stage set's
+  setting; `StageGrade.indoors`: no key, no edge glow, ambient × 0.85, windows as patches in the key's colour; the dark
+  room and pitch black keep their rig); pitch black's dark block (`reach` 0.7 applied to point practicals and pools,
+  spots keep their size; `uDark` falloff 4); `LitSprite.contourGlow` (additive) set by `StageLights` from
+  `contourGlowOf(0.2 | 0.32 for the speaker, light level at the figure)`, drawn by `ContourGlows` from each figure's
+  baked `ContourGlow` (quarter size at `full`, eighth below). Deviations: the glow rule lives in
+  `practical_choice.dart` (no `contour_glow_rule.dart`); the speaker's glow is tested in `stage_lights_test` (through
+  `lights.speaker`), not `speaker_cue_test`; the kitchen sample story ("Küche") now plays as a room (no key).
+- T5 done: the player's "Light sources" page (`SourcesTour`: day, sunset, night with a torch and a cool light, the
+  dark room, pitch black) and the bench `LightsBench(sources: true)` in "Measure all" at each level (four cases);
+  docs: the theater page ("Lights"), the effects catalog, ADR-0030 amendment "Light sources and shapes", the glossary
+  (Practical light, Pitch black), `TASKS.md` (ticked, the device checks extended), `docs/log.md`, the effects
+  evaluation ("Light sources": pitch black at most 0.1 ms raster p90 over the dark room on the iPad simulator, so the
+  bake stays a quarter). Decision: the "Sources" page is a page of the built stage in the developer player, not of
+  the old lighting lab (that lab has its own game, not the rig). Gates: format, analyze, the full `flutter test`
+  (4934 passed, 32 skipped, before the review fixes; theater, editor, writing, tool, app and architecture again after
+  them: 1266 passed), boundaries, SPDX, licences, website, store texts, OKF validator (conformant, 5 known warnings).
+- Code review (medium, 7 findings, all confirmed and fixed in 74c6e611): a whole drawing keeps its own setting (the
+  stage set's only for flats and previews); a glow's halo follows its role; the contour glow is drawn along the art's
+  own axes (turned figures); `light:sun` is never the moon; a lightning light flashes by its strength within the
+  audience's `maxFlash`; by day a step's pool takes no practical's place and the grade keeps the detail budget; the
+  writer's words of an unoffered definition name its nearest offered ancestor ("torch", "flashlight": a bare light,
+  replacing the earlier deviation that they named nothing). Seen on the simulator and reported for the device check:
+  seven drawn lights make the dark room bright; black figures with light shadow rectangles in some cases, already on
+  `main` (7e6a6bbc), not from this plan.
+- Merged `origin/main` 7e6a6bbc (writer-slot; one conflict in `docs/log.md`, both entries kept); after it format,
+  analyze, boundaries, SPDX, OKF and the full `flutter test` (4986 passed, 32 skipped). Intent: push
+  `feat/light-sources-and-shapes` and open the PR (no merge; the coordinator watches CI and merges).
+- Pushed 2e452576; PR #237 (https://github.com/AlSherif/kritzel-theater/pull/237); CI runs: CI 52134732548, Platform
+  52134732584, CLA 52134732633 (passed). This note is committed locally only (no push, so CI isn't rerun).
+- CI fix (Platform 52134732584: `effects_round_2_test:192` and `sample_stories_test:271` on phone and tablet): the
+  red lamp's light and the time's spot are rig practicals now, not grade pools, so both tests read
+  `effectPracticals`/`litNames` and `grade.lights` (still waiting by time). One real regression found with it: a room
+  (by its setting) showed no key, so a `lightOn` role lost the time's spot (the kitchen sample story's moonlit
+  night): the spot now takes the time's own key in a room, like the windows' patches (test in `stage_lights_test`).
+  Local Android emulator (Pixel 7, cold boot, animations off, settle hook, `--flavor play`): `effects_round_2_test`,
+  `sample_stories_test` and `lights_stage_test` passed; theater, editor and app unit tests passed. The earlier local
+  notes commit 5a077eb8 is pushed with this.

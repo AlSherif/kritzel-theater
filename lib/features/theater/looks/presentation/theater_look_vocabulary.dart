@@ -27,9 +27,10 @@ final class TheaterLookVocabulary implements LookVocabulary {
   Future<List<LookEntry>> entries(LookAxis axis) async =>
       lookEntries(await _catalog(), axis);
 
-  /// The effect definitions with the times' steady states (plan effects-round-2, T7).
+  /// The effect definitions with the times' steady states (plan effects-round-2, T7), as far
+  /// as the writer is offered them (plan light-sources-and-shapes: [LookCatalog.writerEffects]).
   @override
-  Future<EffectVocabulary> effects() async => (await _catalog()).effects;
+  Future<EffectVocabulary> effects() async => (await _catalog()).writerEffects;
 }
 
 /// The entries of [axis] in [catalog], in the definitions' order: the toolkit's presets split

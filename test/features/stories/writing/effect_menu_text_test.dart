@@ -19,7 +19,7 @@ import 'look_vocabulary_fixture.dart';
 import 'writing_fixtures.dart';
 
 void main() {
-  final effects = shippedLookCatalog.effects;
+  final effects = shippedLookCatalog.writerEffects;
 
   test('the menu names every id below a category, within its cap', () {
     final menu = describeEffectMenu(effects);

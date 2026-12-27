@@ -391,11 +391,19 @@ final class StageEffectPlayer {
     };
   }
 
-  /// A light effect (plan effects-round-2, Outcome 3): a light of its tint, adding light and
-  /// never darkening, in its shape: `wash` all over (`sky`: from above), `glow` around its
-  /// source, `pool` a lit circle, `beam` from its source to the step's target. Without a shape: a
-  /// glow on a placed source (with a pool when the stage is dark), a wash for `scene` and `sky`.
-  /// It flickers by its `flicker` and takes a hard rim by `edge: hard`. Returns its stop.
+  /// A light effect (plan light-sources-and-shapes): a light of its source's colour (its
+  /// Kelvin; a tint word or `kelvin` wins), in its shape, as the rig's light:
+  /// - `wash` lifts the ambient (`sky`: the sky's; else the stage's);
+  /// - `glow` is a practical at its source with the source's halo;
+  /// - `pool` a practical ellipse on the floor under its target;
+  /// - `beam` a spot on its target (a torch's ellipse), the beam drawn only with
+  ///   `beam: visible`;
+  /// - `side` replaces the key while it lasts (`from` gives its side);
+  /// - `patch` a window's light on the floor beside its source.
+  /// `light:sun` and `light:moon` are the key itself (no body, rays or second glow); `light:lightning`
+  /// flashes the whole stage twice. Without a shape: a glow on a placed source, a spot for a torch,
+  /// a wash for `scene` and `sky`. It flickers by its `flicker` (else its source's) and takes a hard
+  /// rim by `edge: hard`. Returns its stop.
   void Function() _light(
       EffectPart part, EffectPlan plan, StageEffectStep step) {
     final source = step.source ?? const AmbientSource(LookId('scene'));
@@ -404,126 +412,287 @@ final class StageEffectPlayer {
       _ => lighting.lights.boundsOf(source),
     };
     final settings = plan.settings;
-    // The step's own colour (a v5 light, migrated) unless the writer named a tint.
-    final tint = step.colour != null && settings.word('tint') == null
-        ? [step.colour!]
-        : _tintColours(plan, source: source);
-    final colours = tint.length == 1 ? [tint.first, tint.first] : tint;
-    final dark = looks.look.night;
+    final key = part.key;
+    final steps = lighting.steps;
+    final word = sourceWordOf(plan.preset ??
+        (source is LightSourceTarget ? 'light:${source.kind.id}' : null));
+    final look = catalog.lightSource(word);
+    final colour = _lightColourOf(plan, step, source, look);
     final sky = source is AmbientSource && source.id.id == 'sky';
-    final flicker = LightFlicker.of(settings.word('flicker'));
     final hard = settings.word('edge') == 'hard';
+    final flickerWord = settings.word('flicker');
+    final flicker = flickerWord == null
+        ? look.flicker
+        : switch (LightFlicker.of(flickerWord)) {
+            LightFlicker.none => SourceFlicker.none,
+            LightFlicker.soft => SourceFlicker.soft,
+            _ => SourceFlicker.normal,
+          };
+    final seed = key.hashCode & 0xff;
+    double flickerNow() => effects.reduceMotion
+        ? 1
+        : LightSourceLook(colour: 0, flicker: flicker)
+            .flickerAt(steps.clock, seed: seed);
+    final strength =
+        (look.strength * (0.55 + 0.6 * part.strength)).clamp(0.0, 1.0);
+    final from = settings.word('from');
+
+    // The sun and the moon are the key (Decision 10); lightning flashes the stage.
+    if (plan.id.startsWith(const EffectId('light:sun')) ||
+        plan.id.startsWith(const EffectId('light:moon')) ||
+        settings.word('shape') == 'side') {
+      final moon = plan.id.startsWith(const EffectId('light:moon'));
+      // Only a `side` light keeps the night's moon; the sun is never the moon (code review).
+      final sun = plan.id.startsWith(const EffectId('light:sun'));
+      final shining = 0.35 + 0.6 * part.strength;
+      final arc = _arcFrom(from);
+      steps.effectKey(key, () {
+        final now = looks.grade.rig.key;
+        return KeyLight(
+          colour: colour,
+          strength: math.max(now.strength, shining) * flickerNow(),
+          arc: arc ?? (now.strength > 0 ? now.arc : 60),
+          moon: moon || (!sun && now.moon && arc == null),
+        );
+      });
+      return () => steps.endEffectWash(key);
+    }
+    if (plan.id.startsWith(const EffectId('light:star'))) {
+      // Asked-for stars: point lights in the picture's sky (Decision 4), not a practical.
+      lighting.lights.addStars(
+          key,
+          part.strength < 0.45
+              ? 12
+              : part.strength < 0.8
+                  ? 24
+                  : 48);
+      return () => lighting.lights.endStars(key);
+    }
+    if (plan.id.startsWith(const EffectId('light:lightning'))) {
+      // By the step's strength and, like the thunder's flash, within the audience's limit.
+      steps.effectFlash(
+          key,
+          math
+              .min(look.strength * (0.55 + 0.6 * part.strength),
+                  looks.limits.maxFlash)
+              .clamp(0.0, 1.0));
+      return () => steps.endEffectWash(key);
+    }
+
     final aimed =
         step.target == null ? null : onStage()[step.target!]?.stageBounds;
     final point = _pointArea(step);
     // A light without a source but at a point or around a role glows there (as a v5 light
-    // did); `scene` and `sky` wash.
+    // did); `scene` and `sky` wash; a torch is a spot.
     final placed = box != null ||
         (step.source == null && (aimed != null || point != null));
-    final shape = settings.word('shape') ?? (placed ? 'glow' : 'wash');
-    final key = part.key;
-    if (shape == 'beam') {
-      final from = box?.center ??
-          ui.Offset((aimed ?? point)?.center.dx ?? StageGeometry.width / 2, 0);
-      final to = aimed ??
-          point ??
-          ui.Rect.fromCenter(
-              center: ui.Offset(from.dx, StageGeometry.height * 0.8),
-              width: 200,
-              height: 200);
-      final beam = DirectedLight(
-        origin: from,
-        target: to,
-        colour: colours.first,
-        strength: _lightStrength(part.strength),
-        reduceMotion: effects.reduceMotion,
-        flicker: flicker,
-        hardEdge: hard,
-        priority: -1,
-      );
-      lighting.steps.effectBeam(key, beam,
-          pool: () => (
-                at: ui.Offset(beam.target.center.dx,
-                    beam.target.bottom - beam.target.height * 0.15),
-                radius: beam.target.height * 0.8,
-                strength: (0.3 + 0.6 * part.strength) * beam.flickerLevel,
-              ));
-      return () => lighting.steps.endEffectWash(key);
+    final shape = settings.word('shape') ??
+        (!placed
+            ? 'wash'
+            : look.spot
+                ? 'beam'
+                : 'glow');
+    if (shape == 'wash') {
+      steps.effectLift(key,
+          region: sky ? WashRegion.sky : WashRegion.stage,
+          colour: colour,
+          strength: 0.15 + 0.35 * part.strength);
+      return () => steps.endEffectWash(key);
     }
-    // Where a glow or a pool lies: around its source, else its target or point, else low in the
-    // middle of the stage.
-    final at = box ??
+
+    const w = StageGeometry.width, h = StageGeometry.height;
+    final radius = settings.number('radius');
+    final owner = source is RoleTarget ? source.role.value : null;
+    // Where it lies now: its source (a role walking, a pan), else its target or point, else low
+    // in the middle of the stage.
+    ui.Rect where() =>
+        (step.source == null ? null : lighting.lights.boundsOf(step.source!)) ??
+        (step.target == null ? null : onStage()[step.target!]?.stageBounds) ??
+        box ??
         aimed ??
         point ??
         ui.Rect.fromCenter(
-            center: const ui.Offset(
-                StageGeometry.width / 2, StageGeometry.height * 0.7),
-            width: 360,
-            height: 360);
-    final region = switch (shape) {
-      'wash' => sky ? WashRegion.sky : WashRegion.stage,
-      _ => WashRegion.target,
-    };
-    final reach = shape == 'pool' ? 1.8 : 1.2;
-    final spec = ColourWashSpec(
-      colours: colours,
-      region: region,
-      blend: WashBlend.glow,
-      strength: 0.15 + 0.35 * part.strength,
-      target: region == WashRegion.target
-          ? (
-              x: at.center.dx / StageGeometry.width,
-              y: at.center.dy / StageGeometry.height
-            )
-          : null,
-      radius: region == WashRegion.target
-          ? (at.longestSide / StageGeometry.height * reach).clamp(0.12, 0.8)
-          : 0.3,
-    );
-    // A pool keeps the dark lit where the light falls (a glow on a placed source in the dark
-    // too); a wash lights everything a little and keeps no pool.
-    final pools = shape == 'pool' || (shape == 'glow' && dark);
-    // What it casts shadows from (plan shadows): a placed source (or a point) as a point
-    // light reaching its pool or glow radius × 2.5, a sun from `scene` or `sky` as the mild
-    // level's sun.
-    final castRadius = shape == 'pool'
-        ? at.longestSide * reach * 0.6
-        : spec.radius * StageGeometry.height;
+            center: const ui.Offset(w / 2, h * 0.7), width: 360, height: 360);
+    final at = where();
     final castFrom = box != null || (step.source == null && point != null);
-    final owner = source is RoleTarget ? source.role.value : null;
-    late final ColourWash wash;
-    CastLight Function()? cast;
-    if (castFrom) {
-      cast = () {
-        final now = (step.source == null
+
+    switch (shape) {
+      case 'beam':
+        final spot = look.spot ? look : catalog.lightSource('torch');
+        final scale = radius == null ? 1.0 : radius / spot.radius;
+        DirectedLight? beam;
+        ui.Rect target() =>
+            (step.target == null
                 ? null
-                : lighting.lights.boundsOf(step.source!)) ??
-            at;
-        return castLight(CastLightKind.point,
-            x: now.center.dx,
-            y: now.center.dy,
-            strength: (0.3 + 0.6 * part.strength) * wash.flickerLevel,
-            reach: castRadius * ShadowTuning.reachPerRadius,
-            owner: owner);
-      };
-    } else if (source is AmbientSource &&
-        plan.id.startsWith(const EffectId('light:sun'))) {
-      // A sun overhead too faint to cast: the mild shadow under the feet (plan light-rig).
-      cast = () => castLight(CastLightKind.key, strength: 0, arc: 90);
+                : onStage()[step.target!]?.stageBounds) ??
+            point ??
+            where();
+        if (settings.word('beam') == 'visible') {
+          final origin =
+              box?.center ?? ui.Offset((aimed ?? point)?.center.dx ?? w / 2, 0);
+          beam = DirectedLight(
+            origin: origin,
+            target: target(),
+            colour: colour,
+            strength: _lightStrength(part.strength),
+            reduceMotion: effects.reduceMotion,
+            flicker: flickerWord == null
+                ? LightFlicker.none
+                : LightFlicker.of(flickerWord),
+            hardEdge: hard,
+            priority: -1,
+          );
+        }
+        steps.effectLight(key, at: () {
+          final t = target();
+          return (
+            name: key,
+            practical: Practical(
+              x: t.center.dx / w,
+              y: t.center.dy / h,
+              rx: spot.radius * scale,
+              ry: spot.radiusY * scale,
+              colour: colour,
+              strength: strength * flickerNow(),
+              inner: hard ? 0.7 : spot.inner,
+            ),
+          );
+        },
+            beam: beam,
+            cast: box == null
+                ? null
+                : () => castLight(CastLightKind.point,
+                    x: box.center.dx,
+                    y: box.center.dy,
+                    strength: strength * flickerNow(),
+                    reach: spot.radiusY * scale * h * 2 * practicalCastReach,
+                    owner: owner));
+      case 'pool' || 'patch':
+        final patch = shape == 'patch';
+        final window = catalog.lightSource('window');
+        steps.effectLight(key, at: () {
+          final b = where();
+          final rx = radius ??
+              (patch ? window.radius : math.max(0.18, b.width / h * 0.8));
+          final ry = patch ? rx * window.radiusY / window.radius : rx * 0.35;
+          // A pool lies under its target; a patch on the floor beside its window.
+          final cx = patch
+              ? (b.center.dx < w / 2
+                  ? b.right + rx * h * 0.6
+                  : b.left - rx * h * 0.6)
+              : b.center.dx;
+          final cy = patch
+              ? math.min(h * 0.92, math.max(b.bottom, h * 0.72))
+              : math.min(h * 0.95, b.bottom - ry * h * 0.3);
+          return (
+            name: key,
+            practical: Practical(
+              x: cx.clamp(0.0, w) / w,
+              y: cy / h,
+              rx: rx,
+              ry: ry,
+              colour: colour,
+              strength: strength * flickerNow(),
+              inner: patch ? window.inner : (hard ? 0.7 : look.inner),
+            ),
+          );
+        });
+      default: // 'glow'
+        final r = radius ?? look.drawnRadius(at.longestSide / h);
+        final halo = box == null ? null : _halo(box, colour, part.strength);
+        steps.effectLight(key, at: () {
+          final b = where();
+          // The halo follows its source too (a role walking; code review).
+          halo?.box = b;
+          return (
+            name: key,
+            practical: Practical(
+              x: b.center.dx / w,
+              y: b.center.dy / h,
+              rx: r,
+              ry: r * look.radiusY / look.radius,
+              colour: colour,
+              strength: strength * flickerNow(),
+              inner: hard ? 0.7 : look.inner,
+            ),
+          );
+        },
+            halo: halo,
+            cast: castFrom
+                ? () {
+                    final b = where();
+                    return castLight(CastLightKind.point,
+                        x: b.center.dx,
+                        y: b.center.dy,
+                        strength: strength * flickerNow(),
+                        reach: r * h * practicalCastReach,
+                        owner: owner);
+                  }
+                : null);
     }
-    wash = lighting.steps.effectWash(key, spec,
-        cast: cast,
-        flicker: flicker,
-        hardEdge: hard,
-        pool: pools
-            ? () => (
-                  at: at.center,
-                  radius: at.longestSide * reach * 0.6,
-                  strength: (0.3 + 0.6 * part.strength) * wash.flickerLevel,
-                )
-            : null);
-    return () => lighting.steps.endEffectWash(key);
+    return () => steps.endEffectWash(key);
   }
+
+  /// How far a practical casts shadows, in its radius (where its light ends, not a pool's
+  /// core as the shadows' reachPerRadius counts).
+  static const double practicalCastReach = 2;
+
+  /// The key's arc a `from` word names (left 25°, right 155°, above 90°); null: none.
+  static double? _arcFrom(String? from) => switch (from) {
+        'left' || 'links' => 25,
+        'right' || 'rechts' => 155,
+        'above' || 'oben' || 'overhead' => 90,
+        _ => null,
+      };
+
+  /// A light glow's halo around a placed source (screen blend capped at 0.6, the source's
+  /// colour).
+  LightGlow _halo(ui.Rect box, int colour, double strength) => LightGlow(
+        look: GlowLook(
+          kind: LightSourceKind.lamp,
+          colour: colour,
+          reach: 0.9,
+          core: 0.35,
+          strength: math.min(0.6, 0.3 + 0.4 * strength),
+        ),
+        box: box,
+        reduceMotion: effects.reduceMotion,
+      );
+
+  /// A light's colour (ARGB): the step's own (a v5 light, migrated) unless the writer named a
+  /// tint, else a tint word, a glow tag, `kelvin`, the source's Kelvin or the scene's rules.
+  int _lightColourOf(EffectPlan plan, StageEffectStep step, LightTarget source,
+      LightSourceLook look) {
+    final settings = plan.settings;
+    final tintWord = settings.word('tint');
+    if (step.colour != null && tintWord == null) return step.colour!;
+    final scene = looks.sceneLook;
+    final words = _sourceLight(source);
+    final c = lightColourOf(
+        catalog.tintRules,
+        (
+          glow: words?.colour,
+          preset: plan.preset,
+          mood: looks.moodLook.id,
+          weather: scene.weather.id,
+          time: scene.time.id,
+          source: _sourceName(source),
+        ),
+        tint: tintWord,
+        kelvin: settings.number('kelvin'),
+        sources: catalog.lightSources);
+    if (c.colour case final colour?) return colour;
+    final colours = _coloursOfTint(c.tint);
+    return colours.isEmpty ? look.colour : colours.first;
+  }
+
+  static String _sourceName(LightTarget? source) => switch (source) {
+        AmbientSource(:final id) => id.id,
+        LightSourceTarget(:final kind) => kind.id,
+        RoleTarget() => 'role',
+        FigureTarget() => 'figure',
+        PointTarget() || null => 'scene',
+      };
 
   static LightStrength _lightStrength(double strength) => strength < 0.45
       ? LightStrength.soft
@@ -652,15 +821,14 @@ final class StageEffectPlayer {
         mood: looks.moodLook.id,
         weather: scene.weather.id,
         time: scene.time.id,
-        source: switch (source) {
-          AmbientSource(:final id) => id.id,
-          LightSourceTarget(:final kind) => kind.id,
-          RoleTarget() => 'role',
-          FigureTarget() => 'figure',
-          PointTarget() || null => 'scene',
-        },
+        source: _sourceName(source),
       ));
     }
+    return _coloursOfTint(tint);
+  }
+
+  /// The glow colours of the tint word [tint] (none for null).
+  List<int> _coloursOfTint(String? tint) {
     if (tint == null) return const [];
     final variant = catalog.variant('glow', 'glow.${glowWordOfTint(tint)}');
     if (variant == null) return _fallbackTint[glowWordOfTint(tint)] ?? const [];

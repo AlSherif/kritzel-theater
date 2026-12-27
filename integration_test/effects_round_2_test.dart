@@ -177,7 +177,7 @@ void main() {
         report('$leg: $name checked (scene ${stage.sceneIndex})');
       }
 
-      // 1. The unlit kitchen: the cat peeked in and went again, the red lamp's pool lights the
+      // 1. The unlit kitchen: the cat peeked in and went again, the red lamp's light lights the
       // dark, the shadow area lies around the child.
       await at(
           'dark room',
@@ -189,8 +189,11 @@ void main() {
           () async {
         expect(game.looks.sceneLook.time, const LookId('darkRoom'));
         expect(game.grade.darkness, greaterThan(0.3));
-        expect(game.lightingSteps.pools, isNotEmpty,
-            reason: 'the lamp lights a pool in the dark');
+        // The red lamp's light is a practical of the rig (plan light-sources-and-shapes).
+        final lamp = game.lightingSteps.effectPracticals;
+        expect(lamp, isNotEmpty, reason: 'the lamp lights the dark');
+        expect(game.lights.litNames, contains(lamp.first.name),
+            reason: 'the lamp\'s light is drawn: ${game.lights.litNames}');
         expect(
             game.lights.descendants().whereType<LightGlow>().where((g) {
               final kind = g.look.kind;

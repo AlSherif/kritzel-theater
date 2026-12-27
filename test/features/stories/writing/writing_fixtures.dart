@@ -143,7 +143,7 @@ StoryRequest meadowRequest({StoryBrief? brief, String language = 'de'}) =>
         language: language,
         stageSets: [meadowSet()],
         facts: meadowFacts,
-        effects: shippedLookCatalog.effects)) {
+        effects: shippedLookCatalog.writerEffects)) {
       StoryRequestReady(:final request) => request,
       StoryRequestTooMuch() => throw StateError('too much'),
     };
