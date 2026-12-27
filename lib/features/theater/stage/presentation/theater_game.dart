@@ -285,6 +285,10 @@ class TheaterGame extends FlameGame implements StagePort {
   /// The style the effects play in.
   StoryStyle get style => storyStyleOf(_style);
 
+  /// Whether the stage plays within the little ones' limits (the soft stage); true until
+  /// [useLooks] gave the show's.
+  bool get softStage => _looks.limits.gentleVariants;
+
   /// Plays the scene looks from [catalog] (before the show starts; a scene already playing
   /// changes to its look): each scene's weather, season, time of day and mood look (plan
   /// scene-looks); [weatherLooks] false is the family's stage setting "Weather looks: off";

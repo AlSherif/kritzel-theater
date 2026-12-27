@@ -2426,6 +2426,11 @@ for teens: the word lists get a third level `slur`, which stays blocked for teen
 the instruction). The store texts say "Kids (the default)" and "Kinder (voreingestellt)" without "For"/"Für": the
 store check treats "for kids" as making children the main audience (Apple 2.3.8); the app and the website use the
 full names. Open for the owner: the choice names on the store screenshots show "For kids" too.
+
+**Two follow-ups, decided by the owner 2026-12-27 ("1. ok 2. ok"):** a show without a story (a stage set's
+play-through, "Try on stage", the built-in sample show) follows the family's setting "Who are the stories for?":
+with "For the little ones" chosen it plays the soft stage. And crude sexual words get their own word level,
+`sexual`, which stays blocked for big kids and teens like the slurs; everyday swear words stay allowed for them.
 **Newer texts, a craft study and a blind critic (owner, 2026-12-27):** old classics such as ancient fables are poor
 models for modern stories; the references and the craft notes use newer texts wherever they are free and good
 ("ideally use also more of the newer texts, stories, fairytales from 1950 etc. wherever you get copyright free

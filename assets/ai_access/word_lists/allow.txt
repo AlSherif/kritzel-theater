@@ -26,6 +26,11 @@ polarsch     # Polarschnee, Polarschiff
 sporn        # Sporn, Rittersporn, anspornen (English "porn" inside)
 chure        # Broschüre, brochure, embouchure ("hure" inside)
 unutter      # unutterable ("nutte" inside)
+# Found in the code review of the level "sexual" (everyday words a stem lies inside)
+schlamperei  # Schlamperei, Schlampereien
+verschlampe  # verschlampen, verschlampe
+schlampert   # schlampert (Austrian German: sloppy)
+nutter       # nutter, nutters (English: a crazy person)
 # English
 scunthorpe
 fickle

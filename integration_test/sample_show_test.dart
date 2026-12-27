@@ -78,6 +78,10 @@ void main() {
       return probe != null;
     }, limit: const Duration(seconds: 30));
     final game = probe!;
+    // No story, so the family's audience setting decides: kids by default, the normal stage.
+    // (The stage is soft until the setting is read.)
+    await waitFor('the normal stage', () => !game.softStage,
+        limit: const Duration(seconds: 30));
 
     /// Freezes the stage at [moment] (inside a transition), takes the scenery screenshot [name]
     /// and lets the show go on.

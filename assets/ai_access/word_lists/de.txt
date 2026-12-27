@@ -3,10 +3,11 @@
 # Written by hand for this project (no outside list used; Decision 2), checked against every
 # stored AI answer (docs/evaluations/language-check.md).
 # Format: one entry per line, <word or stem><TAB><level>; level "mild" or "strong" (rude words
-# and swear words: blocked for the little ones and for kids) or "slur" (hateful words against
-# groups of people: blocked for them and for big kids and teens; plan story-audiences). A line
+# and swear words: blocked for the little ones and for kids), "sexual" (crude words for sex and
+# the body) or "slur" (hateful words against groups of people); the last two are blocked for
+# them and for big kids and teens (plan story-audiences; the owner, 2026-12-27). A line
 # without a level or with an unknown one is blocked like a slur (older app versions: like "strong"). A trailing * marks a stem that also matches
-# inside a longer word (compounds; strong words and slurs only). Folded before matching:
+# inside a longer word (compounds; never a mild word). Folded before matching:
 # lower case, umlauts to their base letter (ä → a), ß → ss. False friends: allow.txt.
 
 # Swear words
@@ -16,13 +17,9 @@ beschiss*	strong
 arsch*	strong
 fick*	strong
 gefickt	strong
-fotze*	strong
 wichs*	strong
 wixer	strong
 wixxer	strong
-hure*	strong
-nutte*	strong
-schlampe*	strong
 miststuck	strong
 drecksau	strong
 drecksack	strong
@@ -32,12 +29,18 @@ missgeburt	strong
 bastard	strong
 bastarde	strong
 hurensohn	strong
-pimmel	strong
-titten	strong
-porno*	strong
 verpiss	strong
 verpisst	strong
 verpisse	strong
+# Everyday swear words such as "fick*" stay strong; "Hurensohn" is caught by the stem "hure*".
+# Sexual: crude words for sex, sex work and the body, also as insults
+fotze*	sexual
+hure*	sexual
+nutte*	sexual
+schlampe*	sexual
+pimmel	sexual
+titten	sexual
+porno*	sexual
 # Slurs
 schwuchtel*	slur
 kanake*	slur

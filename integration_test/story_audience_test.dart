@@ -21,7 +21,9 @@ import 'support/start_app.dart';
 /// "For the little ones" → stored → the AI settings closed and opened again: still chosen, and the
 /// gateway's setting reads `little`. Screenshot `story-audience-<locale>`. Then the stage: the same
 /// thunderstorm plays its gentle variants for the little ones and as written for kids
-/// (screenshots `story-audience-stage-little` and `story-audience-stage-child`).
+/// (screenshots `story-audience-stage-little` and `story-audience-stage-child`), and the built-in
+/// sample show, which has no story, plays the soft stage once the family chose "For the little
+/// ones" (screenshot `story-audience-sample-show-little`).
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   quietHints();
@@ -134,6 +136,61 @@ void main() {
           findsOneWidget);
     });
   }
+
+  testWidgets(
+      'the built-in sample show plays the soft stage once "For the little '
+      'ones" is chosen', (tester) async {
+    const locale = Locale('en');
+    tester.platformDispatcher.localesTestValue = [locale];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    final l10n = lookupAppLocalizations(locale);
+    final prefs = AudiencePrefs();
+    await prefs.saveAudience(AiAudience.little);
+    addTearDown(() => prefs.saveAudience(AiAudience.child));
+    // The Flame stage animates continuously: show every frame, and never pumpAndSettle while
+    // it runs.
+    final policy = binding.framePolicy;
+    binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
+    addTearDown(() => binding.framePolicy = policy);
+
+    await binding.convertFlutterSurfaceToImage();
+    await pumpKritzelApp(tester);
+    await tester.pumpAndSettle();
+    final start = find.text(l10n.playSampleShow);
+    await tester.ensureVisible(start);
+    await tester.pumpAndSettle();
+    await tester.tap(start);
+
+    // A show without a story: it has no audience of its own and follows the setting.
+    TheaterProbe? probe;
+    final clock = Stopwatch()..start();
+    while (probe == null || probe.sceneIndex == null) {
+      if (clock.elapsed > const Duration(seconds: 90)) {
+        fail('the sample show did not start within 90 s');
+      }
+      await tester.pump(const Duration(milliseconds: 100));
+      final screen = find.byType(TheaterScreen);
+      if (screen.evaluate().isNotEmpty) {
+        probe = TheaterScreen.probeOf(tester.element(screen));
+      }
+    }
+    expect(tester.widget<TheaterScreen>(find.byType(TheaterScreen)).audience,
+        isNull);
+    expect(probe.softStage, isTrue);
+    // Let the opening pass, across several frames (CI's emulators draw a few a second).
+    final settle = Stopwatch()..start();
+    while (settle.elapsed < const Duration(seconds: 6)) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await binding.takeScreenshot('story-audience-sample-show-little');
+    await tester.tap(find.byKey(const ValueKey('close')));
+    final closing = Stopwatch()..start();
+    while (find.byType(TheaterScreen).evaluate().isNotEmpty &&
+        closing.elapsed < const Duration(seconds: 20)) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byType(TheaterScreen), findsNothing);
+  });
 
   testWidgets(
       'a thunderstorm plays soft for the little ones and as written for kids',
