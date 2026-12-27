@@ -250,6 +250,7 @@ Every paid run of the batch, appended by the harness.
 | 2026-12-27 | round-1-variants | r1 | 7.6500 | 0.0417 | 27.2965 | phases pipelines |
 | 2026-12-27 | round-1-variants | r1 | 7.6083 | 0.6146 | 26.6819 | phases pipelines, screen |
 | 2026-12-27 | round-1-variants | r1 | 6.9937 | 0.0721 | 26.6098 | phases pipelines, screen |
+| 2026-12-27 | round-1-variants | r1 | 6.9216 | 1.3092 | 25.3005 | phases pairs; the sends' own sum: 1.3403 |
 
 ## A first free look: the 39 committed stories
 
