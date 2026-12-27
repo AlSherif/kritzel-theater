@@ -233,3 +233,15 @@ longer uses this plan's light map (plan 4, revision 3: a contour glow of its own
   Not taken: "multiply over a transparent destination outside the picture": the shadows draw inside the grade over
   the opaque scenery, and the opening mask covers everything beside the picture.
 - Android emulator (Pixel 7, API 36, cold boot, animations off, `--flavor play`): `shadows_test` passed (2 tests).
+- Android emulator: `lights_stage_test` passed too (2 tests, full and lean). Both device tests ran before the modulate
+  change below (a draw path, no probe or test change); CI runs them on it.
+- T4 measured: "Measure all" on the iPad Pro 13-inch (M5) simulator, alternating before (light-rig's build) and
+  after, six runs; numbers in [effects](../evaluations/effects.md), "Detail levels". Found: the shadows' multiply
+  blend cost 0.8 to 1.5 ms raster p90 per case with key shadows (at every level; it reads the destination back);
+  decided: draw the tint as `BlendMode.modulate` with `ShadowSilhouette.tintMatrix` (the same picture, pixel-tested
+  in `shadow_silhouette_test.dart`): per case at most +0.5 ms over the baseline (noise), the shadows within plan
+  2's numbers + 0.4 ms; the light map's stop rule not hit (about 0.3 ms for six lit figures). The levels barely
+  differ on the simulator; the low-end tablet's run per level is pending (the coordinator, the owner's device).
+- Merged `origin/main` (8f09dda8, PR #232 round-1-variants): one conflict in `docs/log.md` (both lines kept);
+  analyze clean, `test/eval` 179 passed.
+- Push intent: push `feat/lit-figures-and-shadows` and open the PR (no merge; the coordinator watches CI).
