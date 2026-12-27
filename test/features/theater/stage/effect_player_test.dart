@@ -469,6 +469,22 @@ void main() {
     });
 
     testWithGame<TheaterGame>(
+        'a glow from a role keeps its halo on the role as it walks', lookGame,
+        (game) async {
+      await game.beginScene(0, withFox('a'));
+      game.update(0.1);
+      game.effect(StageEffectStep(const EffectId('light:lamp'),
+          source: const RoleTarget(fox),
+          settings: EffectSettings(const {'shape': 'glow'})));
+      game.update(0.016);
+      final halo = game.lightingSteps.effectHalos.values.single;
+      game.figures[fox]!.position.x += 300;
+      game.update(0.016);
+      expect(halo.box.center.dx,
+          closeTo(game.figures[fox]!.stageBounds.center.dx, 1));
+    });
+
+    testWithGame<TheaterGame>(
         'a light at a point glows there in its colour and ends after its length',
         lookGame, (game) async {
       await game.beginScene(0, lookScene('a', SceneLook.plain));
@@ -514,6 +530,30 @@ void main() {
       game.update(0.016);
       expect(game.grade.shownRig.key.arc, 155);
       expect(game.grade.shownRig.key.strength, greaterThan(0.3));
+      // The sun at night is the sun, not the moon.
+      await game.effect(const StageEffectEnd(category: 'light'));
+      game.effect(StageEffectStep(const EffectId('light:sun'),
+          settings: EffectSettings(const {})));
+      game.update(0.016);
+      expect(game.lightingSteps.effectKeys.values.single.moon, isFalse);
+    });
+
+    testWithGame<TheaterGame>(
+        'a lightning light flashes within a young children\'s limit', lookGame,
+        (game) async {
+      game.useLooks(catalog, limits: AudienceLimits.youngChildren);
+      await game.beginScene(0, lookScene('a', SceneLook(time: LookIds.night)));
+      game.update(0.1);
+      game.effect(StageEffectStep(const EffectId('light:lightning'),
+          strength: 1, settings: EffectSettings(const {})));
+      var brightest = 0.0;
+      for (var i = 0; i < 60; i++) {
+        game.update(1 / 60);
+        brightest = math.max(brightest, game.grade.flash);
+      }
+      expect(brightest, greaterThan(0.3));
+      expect(brightest,
+          lessThanOrEqualTo(AudienceLimits.youngChildren.maxFlash + 1e-9));
     });
 
     testWithGame<TheaterGame>('up to three shadow areas lie at once', lookGame,

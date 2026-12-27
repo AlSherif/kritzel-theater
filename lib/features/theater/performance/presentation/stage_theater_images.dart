@@ -34,8 +34,8 @@ import '../../stage/stage.dart';
 /// drawing (the whole image), and for a box that isn't usable.
 ///
 /// A drawing's setting words (plan light-sources-and-shapes, "Rooms"): as given in [settings],
-/// else a whole drawing's description's setting, then [setting] (the story's or the played
-/// stage set's setting, which the caller knows).
+/// else a whole drawing's own description's setting, else (a stage set's flat image or preview)
+/// [setting] (the story's or the played stage set's setting, which the caller knows).
 final class StageTheaterImages implements TheaterImages {
   const StageTheaterImages(this._library, this._stageSets,
       {Map<String, Uint8List> previews = const {},
@@ -120,15 +120,14 @@ final class StageTheaterImages implements TheaterImages {
   @override
   Future<List<String>> setting(DrawingRef drawing) async {
     if (_settings[drawing] case final given?) return given;
-    final described = _previews.containsKey(drawing.id)
+    final metadata = _previews.containsKey(drawing.id)
         ? null
-        : (await _library.drawingMetadata(DrawingId(drawing.id)))
-            ?.description
-            ?.setting;
-    return [
-      if (described != null && described.trim().isNotEmpty) described,
-      ..._setting,
-    ];
+        : await _library.drawingMetadata(DrawingId(drawing.id));
+    // A whole drawing has its own setting (or none); only a stage set's flat image or preview
+    // takes the stage set's (code review: a forest drawing in a bedroom's story stays outdoors).
+    if (metadata == null) return _setting;
+    final described = metadata.description?.setting;
+    return [if (described != null && described.trim().isNotEmpty) described];
   }
 }
 

@@ -124,7 +124,11 @@ final class LookCatalog {
         for (final t in definitions(DefinitionAxis.time))
           if (t.offered) t
       ],
-      offeredOnly: true);
+      offeredOnly: true,
+      unoffered: [
+        for (final d in definitions(DefinitionAxis.effect))
+          if (!d.offered) d
+      ]);
 
   /// The renderer parts the effect [id] plays (its own or its nearest ancestor's).
   List<Map<String, Object?>> effectPartsOf(EffectId id) =>

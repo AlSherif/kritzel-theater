@@ -64,10 +64,17 @@ class ContourGlows extends Component {
         );
         _baked[role] = b;
       }
-      b.glow.draw(canvas, figure.stageBounds,
+      // The art's corners on the stage: its turn, tilt, size and mirror (code review).
+      final art = figure.artComponent, size = figure.artSize;
+      final o = art.absolutePositionOf(Vector2.zero());
+      final x = art.absolutePositionOf(Vector2(size.x, 0)) - o;
+      final y = art.absolutePositionOf(Vector2(0, size.y)) - o;
+      b.glow.draw(canvas,
+          origin: ui.Offset(o.x, o.y),
+          xAxis: ui.Offset(x.x, x.y),
+          yAxis: ui.Offset(y.x, y.y),
           colour: dark.glowColour,
-          strength: strength * figure.visibility,
-          mirror: figure.mirror);
+          strength: strength * figure.visibility);
     });
   }
 

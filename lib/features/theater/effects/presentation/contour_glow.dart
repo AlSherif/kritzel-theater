@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flame/components.dart';
@@ -92,15 +93,18 @@ final class ContourGlow {
         art.renderTree(canvas);
       }, sigma: sigma, scale: scale);
 
-  /// Draws the glow over the figure's box [box] (stage units; mirrored when [mirror] < 0) in
-  /// [colour] at [strength] (the blurred mask is one half at the contour: alpha 2 × strength),
-  /// added to what lies under it.
-  void draw(ui.Canvas canvas, ui.Rect box,
-      {required int colour, required double strength, double mirror = 1}) {
+  /// Draws the glow over the figure in [colour] at [strength] (the blurred mask is one half at
+  /// the contour: alpha 2 × strength), added to what lies under it. The figure's art lies on the
+  /// stage as an affine map of its local box: its top left corner at [origin], its top edge
+  /// along [xAxis] and its left edge along [yAxis] (stage units), so a turned, tilted or
+  /// mirrored figure keeps its glow on its contour (code review).
+  void draw(ui.Canvas canvas,
+      {required ui.Offset origin,
+      required ui.Offset xAxis,
+      required ui.Offset yAxis,
+      required int colour,
+      required double strength}) {
     if (_disposed || strength <= 0) return;
-    final sx = box.width / art.width, sy = box.height / art.height;
-    final dst = ui.Rect.fromLTWH(box.left - art.left * sx,
-        box.top - art.top * sy, image.width * sx, image.height * sy);
     final c = ui.Color(colour);
     final paint = ui.Paint()
       ..blendMode = ui.BlendMode.plus
@@ -109,16 +113,19 @@ final class ContourGlow {
           c.withValues(alpha: math.min(1.0, 2 * strength)), ui.BlendMode.srcIn);
     final src =
         ui.Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble());
-    if (mirror < 0) {
-      canvas
-        ..save()
-        ..translate(box.center.dx * 2, 0)
-        ..scale(-1, 1)
-        ..drawImageRect(image, src, dst, paint)
-        ..restore();
-    } else {
-      canvas.drawImageRect(image, src, dst, paint);
-    }
+    // In the art's pixels: the art's box is the unit square, the margin around it.
+    final dst = ui.Rect.fromLTWH(-art.left / art.width, -art.top / art.height,
+        image.width / art.width, image.height / art.height);
+    canvas
+      ..save()
+      ..transform(Float64List.fromList([
+        xAxis.dx, xAxis.dy, 0, 0, //
+        yAxis.dx, yAxis.dy, 0, 0, //
+        0, 0, 1, 0, //
+        origin.dx, origin.dy, 0, 1,
+      ]))
+      ..drawImageRect(image, src, dst, paint)
+      ..restore();
   }
 
   /// Releases the image (once).

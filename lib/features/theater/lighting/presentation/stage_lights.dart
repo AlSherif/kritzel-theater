@@ -1073,24 +1073,29 @@ class StageLights extends PositionComponent {
   void _chooseLights(ui.Offset offset) {
     final pools = _pools(offset);
     const w = StageGeometry.width, h = StageGeometry.height;
+    // A pool lights as strongly as the stage is dark (the grade's rule): by day it takes no
+    // practical's place (code review).
+    final poolLevel = grade.poolLevel;
+    final budget = math.min(maxPracticals, LightRig.maxPracticals);
+    grade.practicalBudget = budget;
     final candidates = <PracticalCandidate>[
       for (final (i, p) in pools.indexed)
-        (
-          name: 'pool:$i',
-          practical: Practical(
-              x: p.at.dx / w,
-              y: p.at.dy / h,
-              rx: p.radius / h,
-              ry: p.radius / h,
-              strength: p.strength),
-        ),
+        if (p.strength * poolLevel > 0.001)
+          (
+            name: 'pool:$i',
+            practical: Practical(
+                x: p.at.dx / w,
+                y: p.at.dy / h,
+                rx: p.radius / h,
+                ry: p.radius / h,
+                strength: p.strength * poolLevel),
+          ),
       ...effectPracticals(),
       if (_lightOnSpot() case final spot?) spot,
       ..._drawnPracticals(offset),
       ..._windowPatches(offset),
     ];
-    final chosen = choosePracticals(candidates,
-        max: math.min(maxPracticals, LightRig.maxPracticals));
+    final chosen = choosePracticals(candidates, max: budget);
     final lit = {for (final c in chosen.lit) c.name};
     grade.pools = [
       for (final (i, p) in pools.indexed)

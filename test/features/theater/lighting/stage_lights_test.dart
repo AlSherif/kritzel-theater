@@ -816,6 +816,29 @@ void main() {
       expect(game.lightingSteps.effectWashes, isEmpty);
     });
 
+    test(
+        'by day a step\'s pool takes no practical\'s place at a budget of one '
+        '(code review)', () async {
+      final scenes = [lightScene('day', SceneLook(time: const LookId('noon')))];
+      final game = await stage(scenes);
+      game.lights.maxPracticals = 1;
+      await play(game, 0, scenes[0]);
+      // A role lit by a magic glow keeps a big pool (strength 0.8).
+      await game.effect(const GlowStep(RoleTarget(fox),
+          colour: LookId('blue'), strength: LookStrength.strong));
+      // A faint, small candle: weaker than the pool would be at night.
+      game.effect(StageEffectStep(const EffectId('light:candle'),
+          at: const StagePoint(0.5, 0.5),
+          strength: 0,
+          settings: EffectSettings(const {'radius': 0.1})));
+      await advance(game, const Duration(milliseconds: 100));
+      expect(game.grade.poolLevel, lessThan(0.001));
+      expect(game.lights.litNames, hasLength(1));
+      expect(game.lights.litNames.where((n) => n.startsWith('pool:')), isEmpty);
+      expect(game.grade.pools, isEmpty);
+      expect(game.grade.practicalBudget, 1);
+    });
+
     test('a patch lies on the floor beside its window, wider than high',
         () async {
       final scenes = [

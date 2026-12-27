@@ -272,6 +272,25 @@ void main() {
       }
       expect(menu, contains('shape wash/pool/glow/beam;'));
     });
+
+    test(
+        'a word that moved to an unoffered effect still names a light for the writer '
+        '(its nearest offered ancestor)', () {
+      final writer = catalog.writerEffects;
+      for (final word in [
+        'torch',
+        'flashlight',
+        'torchlight',
+        'taschenlampe'
+      ]) {
+        expect(resolveEffect(word, writer)?.entry?.id, const EffectId('light'),
+            reason: word);
+      }
+      expect(resolveEffect('burning torch', writer)!.entry?.id,
+          const EffectId('light:fire'));
+      expect(resolveEffect('lamp', writer)!.entry?.id,
+          const EffectId('light:lamp'));
+    });
   });
 
   test(

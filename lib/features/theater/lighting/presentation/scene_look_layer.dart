@@ -5,7 +5,6 @@ import 'dart:ui' as ui;
 
 import 'package:flame/components.dart';
 import 'package:flutter/animation.dart' show Curves;
-import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:kritzel_theater/features/stories/stories.dart'
     show LookId, LookStep, Scene, SceneLook, StoryLook, StoryMood;
 
@@ -76,8 +75,7 @@ class SceneLookLayer {
   EffectStyle style = EffectStyle.paper;
   bool reduceMotion = false;
 
-  /// The audience limits in use (tests).
-  @visibleForTesting
+  /// The audience limits in use (the light effects' lightning flash keeps within them).
   AudienceLimits get limits => _limits;
 
   SceneLook _current = SceneLook.plain;

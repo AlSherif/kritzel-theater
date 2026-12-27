@@ -442,6 +442,8 @@ final class StageEffectPlayer {
         plan.id.startsWith(const EffectId('light:moon')) ||
         settings.word('shape') == 'side') {
       final moon = plan.id.startsWith(const EffectId('light:moon'));
+      // Only a `side` light keeps the night's moon; the sun is never the moon (code review).
+      final sun = plan.id.startsWith(const EffectId('light:sun'));
       final shining = 0.35 + 0.6 * part.strength;
       final arc = _arcFrom(from);
       steps.effectKey(key, () {
@@ -450,7 +452,7 @@ final class StageEffectPlayer {
           colour: colour,
           strength: math.max(now.strength, shining) * flickerNow(),
           arc: arc ?? (now.strength > 0 ? now.arc : 60),
-          moon: moon || (now.moon && arc == null),
+          moon: moon || (!sun && now.moon && arc == null),
         );
       });
       return () => steps.endEffectWash(key);
@@ -467,7 +469,13 @@ final class StageEffectPlayer {
       return () => lighting.lights.endStars(key);
     }
     if (plan.id.startsWith(const EffectId('light:lightning'))) {
-      steps.effectFlash(key, look.strength.clamp(0.0, 1.0));
+      // By the step's strength and, like the thunder's flash, within the audience's limit.
+      steps.effectFlash(
+          key,
+          math
+              .min(look.strength * (0.55 + 0.6 * part.strength),
+                  looks.limits.maxFlash)
+              .clamp(0.0, 1.0));
       return () => steps.endEffectWash(key);
     }
 
@@ -591,8 +599,11 @@ final class StageEffectPlayer {
         });
       default: // 'glow'
         final r = radius ?? look.drawnRadius(at.longestSide / h);
+        final halo = box == null ? null : _halo(box, colour, part.strength);
         steps.effectLight(key, at: () {
           final b = where();
+          // The halo follows its source too (a role walking; code review).
+          halo?.box = b;
           return (
             name: key,
             practical: Practical(
@@ -606,7 +617,7 @@ final class StageEffectPlayer {
             ),
           );
         },
-            halo: box == null ? null : _halo(box, colour, part.strength),
+            halo: halo,
             cast: castFrom
                 ? () {
                     final b = where();

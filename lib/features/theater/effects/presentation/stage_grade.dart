@@ -196,6 +196,13 @@ class StageGrade extends PositionComponent {
 
   bool get _litPools => pools.isNotEmpty && _poolLevel > 0.001;
 
+  /// How strongly the pools light now (0..1; [practicals] scales them by it).
+  double get poolLevel => _poolLevel;
+
+  /// The most practicals drawn (the detail level's budget, which `StageLights` chooses by;
+  /// at most [LightRig.maxPracticals]).
+  int practicalBudget = LightRig.maxPracticals;
+
   /// How strongly the pools light now: as strong as the stage is dark (by day a lamp's pool
   /// changes nothing), the old grade's rule.
   double get _poolLevel => math.min(1.0, _rig.darkness * 3);
@@ -261,7 +268,7 @@ class StageGrade extends PositionComponent {
             strength: (pool.strength * level).clamp(0.0, 1.0),
           ),
     ]..sort((a, b) => b.strength.compareTo(a.strength));
-    return all.take(LightRig.maxPracticals).toList();
+    return all.take(math.min(practicalBudget, LightRig.maxPracticals)).toList();
   }
 
   static double _toward(double value, double target, double step) =>

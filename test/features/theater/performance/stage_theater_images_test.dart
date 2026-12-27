@@ -5,7 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/library/library_model.dart'
-    show DescriptionSource, FigureDescription, NormRect;
+    show DescriptionSource, DrawingDescription, FigureDescription, NormRect;
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/performance/presentation/stage_theater_images.dart';
@@ -29,6 +29,16 @@ class _Library implements FigureCatalog {
                   }),
                   source: DescriptionSource.ai))
           : null;
+
+  @override
+  Future<DrawingMetadata?> drawingMetadata(DrawingId id) async =>
+      switch (id.value) {
+        'forest' => DrawingMetadata(
+            description: DrawingDescription(
+                setting: 'a forest', source: DescriptionSource.ai)),
+        'plain' => const DrawingMetadata(),
+        _ => null,
+      };
 
   @override
   Future<List<DrawingLight>> lights(DrawingId id) async => id.value == 'd'
@@ -148,5 +158,23 @@ void main() {
         reason: 'a whole drawing is the whole image');
     expect(await images.picture(const DrawingRef('broken')), isNull,
         reason: 'an unusable box plays as the whole image');
+  });
+
+  test(
+      'a whole drawing keeps its own setting; a flat image or a preview takes the '
+      'stage set\'s (plan light-sources-and-shapes, code review)', () async {
+    final images = StageTheaterImages(_Library(), _StageSets(), previews: {
+      'preview-1': Uint8List.fromList([1])
+    }, setting: const [
+      'a bedroom'
+    ]);
+    expect(await images.setting(const DrawingRef('forest')), ['a forest']);
+    expect(await images.setting(const DrawingRef('plain')), isEmpty);
+    expect(await images.setting(const DrawingRef('flat')), ['a bedroom']);
+    expect(await images.setting(const DrawingRef('preview-1')), ['a bedroom']);
+    final given = StageTheaterImages(_Library(), _StageSets(), settings: {
+      const DrawingRef('forest'): const ['a kitchen'],
+    });
+    expect(await given.setting(const DrawingRef('forest')), ['a kitchen']);
   });
 }
