@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import '../../safety/safety.dart' show AiAudience;
+import 'ai_request.dart' show AiAnswerKind, textOfAnswer;
 
 /// Tokens used by one completion and its cost in USD when the provider reports it.
 final class AiUsage {
@@ -44,6 +45,8 @@ enum AiRepair {
 /// audience-setting): the gateway reads the setting for each request, the consumer can't choose.
 /// [flaggedAnswer] is the answer the word check flagged before the gateway's word retry (plan
 /// language-check) with its [flaggedWords]: paid for and kept, never shown without the parent.
+/// For a text request ([kind] [AiAnswerKind.text], plan writer-slot) [json] is `{"text": …}` and
+/// [text] is the answer; the other kept answers are such objects too.
 final class AiResult {
   const AiResult({
     required this.json,
@@ -57,9 +60,16 @@ final class AiResult {
     this.hasExtraRules = false,
     this.flaggedAnswer,
     this.flaggedWords = const [],
+    this.kind = AiAnswerKind.structured,
   });
 
   final Map<String, Object?> json;
+
+  /// Whether [json] is a structured answer or a text answer's `{"text": …}`.
+  final AiAnswerKind kind;
+
+  /// The answer of a text request; null for a structured one.
+  String? get text => kind == AiAnswerKind.text ? textOfAnswer(json) : null;
   final String model;
 
   /// The tokens and cost of every send together.
@@ -106,6 +116,7 @@ final class AiResult {
         hasExtraRules: hasExtraRules,
         flaggedAnswer: flaggedAnswer ?? this.flaggedAnswer,
         flaggedWords: flaggedWords ?? this.flaggedWords,
+        kind: kind,
       );
 }
 
@@ -114,6 +125,19 @@ final class AiResult {
 /// gateway's one repair, and for a checked audience the word retry (plan language-check).
 final class CostEstimate {
   const CostEstimate({required this.minUsd, required this.maxUsd});
+
+  /// The estimate of several requests sent one after another (a story's steps: plan writer-slot,
+  /// ADR-0038 decision 5): their sum; null when one of them is unknown (null), since a total
+  /// without one step would show too little.
+  static CostEstimate? sum(Iterable<CostEstimate?> steps) {
+    var min = 0.0, max = 0.0;
+    for (final step in steps) {
+      if (step == null) return null;
+      min += step.minUsd;
+      max += step.maxUsd;
+    }
+    return CostEstimate(minUsd: min, maxUsd: max);
+  }
 
   final double minUsd;
   final double maxUsd;

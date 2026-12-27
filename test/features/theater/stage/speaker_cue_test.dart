@@ -7,12 +7,16 @@ import 'dart:ui' as ui;
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/theater/effects/effects_model.dart'
+    show AudienceLimits;
 import 'package:kritzel_theater/features/theater/stage/domain/stage_port.dart';
 import 'package:kritzel_theater/features/theater/stage/domain/stage_style.dart';
 import 'package:kritzel_theater/features/theater/stage/domain/theater_images.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/figure_component.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_geometry.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
+
+import 'scene_looks_test.dart' show catalog;
 
 class NoImages implements TheaterImages {
   @override
@@ -419,5 +423,36 @@ void main() {
       top = math.max(top, game.figures[owl]!.cueLift);
     }
     expect(top, greaterThan(StageGeometry.height * 0.03));
+  });
+
+  testWithGame<TheaterGame>(
+      "the speaker's glow and the key's lit edge draw together "
+      '(plan lit-figures-and-shadows)',
+      () => newGame(SpeakerCueStyle.glow)
+        ..useLooks(catalog, limits: AudienceLimits.asWritten), (game) async {
+    await game.beginScene(
+      0,
+      Scene(
+          id: 'morning',
+          transition: const Cut(),
+          look:
+              SceneLook(time: const LookId('morning'), weather: LookIds.clear),
+          onStage: const [
+            Placement(role: fox, at: StagePoint(0.3, 0.8)),
+            Placement(role: hedgehog, at: StagePoint(0.7, 0.8)),
+          ]),
+    );
+    await advance(game, ms * 1500);
+    game.showCaption(const Caption(speakerName: 'Fox', text: 'Hi', role: fox));
+    await advance(game, ms * 400);
+    final speaker = game.figures[fox]!;
+    expect(speaker.glowOpacity, greaterThan(0.3));
+    expect(speaker.light?.side, 'left');
+    expect(game.figures[hedgehog]!.light?.side, 'left');
+    final recorder = ui.PictureRecorder();
+    game.render(ui.Canvas(recorder));
+    recorder.endRecording().dispose();
+    expect(speaker.lightMapped, isTrue);
+    expect(speaker.glowOpacity, greaterThan(0.3));
   });
 }

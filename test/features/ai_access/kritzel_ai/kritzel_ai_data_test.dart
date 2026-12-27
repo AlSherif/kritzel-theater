@@ -437,7 +437,11 @@ void main() {
       final config = KritzelAiConfig.read(
           File('assets/ai_access/kritzel_ai.json').readAsStringSync());
       expect(config.serviceUrl, Uri.parse('https://keys.kritzeltheater.app'));
+      // A whole story with Gemini 3.8 Flash for plan and play and the default stager costs
+      // 0.0071 USD at the 90th percentile (round 1 of story-quality; plan writer-slot, Decision
+      // 4, choice (c)), rounded up to two significant digits: 150 stories for 1.08 USD stay.
       expect(config.storyCostUsd, 0.0072);
+      expect((config.subscriptionUsd / config.storyCostUsd).floor(), 150);
       expect(config.cleanUpStories, 12);
       expect(config.playCloudProjectNumber, isNull);
     });

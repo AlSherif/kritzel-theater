@@ -6,6 +6,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:kritzel_theater/features/theater/effects/effects.dart'
+    show StageDetail;
 import 'package:material_ui/material_ui.dart';
 
 import 'bench_summary.dart';
@@ -22,8 +24,10 @@ const _deviceDefine = String.fromEnvironment('BENCH_DEVICE');
 /// "Measure all" (plan tablet-effects): runs every lab's benchmark in turn on the demo meadow
 /// (effects lab, lighting lab, looks lab, then the lights on the built stage), each on its own
 /// page as when opened by hand, and shows one summary with a copy button; the summary is also
-/// printed as one `EFFECTS_BENCH` block. Works in debug and profile builds; about eight
-/// minutes.
+/// printed as one `EFFECTS_BENCH` block. The benches on the built stage run at each detail
+/// level (plan lit-figures-and-shadows, ADR-0037: full, then lean and minimal, named in the
+/// lab); the labs with their own stage don't follow the level yet. Works in debug and profile
+/// builds; about eleven minutes.
 class MeasureAll extends StatefulWidget {
   const MeasureAll({super.key, this.bundle});
 
@@ -60,6 +64,20 @@ class _MeasureAllState extends State<MeasureAll> {
       (c) => LightsBench(measured: c, round2: true)
     ),
     ('Shadows on the stage', (c) => LightsBench(measured: c, shadows: true)),
+    for (final level in [StageDetail.lean, StageDetail.minimal]) ...[
+      (
+        'Lights on the stage (${level.name})',
+        (c) => LightsBench(measured: c, detail: level)
+      ),
+      (
+        'Effects round 2 on the stage (${level.name})',
+        (c) => LightsBench(measured: c, round2: true, detail: level)
+      ),
+      (
+        'Shadows on the stage (${level.name})',
+        (c) => LightsBench(measured: c, shadows: true, detail: level)
+      ),
+    ],
   ];
 
   @override

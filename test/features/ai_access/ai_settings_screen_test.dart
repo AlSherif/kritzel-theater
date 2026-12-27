@@ -14,6 +14,8 @@ import 'package:kritzel_theater/features/ai_access/settings/presentation/model_s
     show aiModelsProvider;
 import 'package:kritzel_theater/features/ai_access/settings/presentation/settings_common.dart'
     show formatUsd;
+import 'package:kritzel_theater/features/ai_access/settings/presentation/ai_settings_screen.dart'
+    show settingsSlots;
 import 'package:kritzel_theater/features/ai_access/settings/presentation/free_models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -119,7 +121,8 @@ void main() {
       List<AiModelInfo> models = _models,
       bool allowsFreeModels = true,
       String defaults = '{"vision": "google/gemini-3.1-flash-lite", '
-          '"story": "google/gemini-3.1-flash-lite", "recommended": {"vision": '
+          '"story": "google/gemini-3.1-flash-lite", '
+          '"writer": "google/gemini-3.1-flash-lite", "recommended": {"vision": '
           '["qwen/qwen3-vl-8b-instruct", "amazon/ergo-1.0"]}}'}) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -426,6 +429,7 @@ void main() {
   ];
   const recommendedDefaults = '{"vision": "meta/muse-ember-1.1", '
       '"story": "meta/muse-ember-1.1", '
+      '"writer": "meta/muse-ember-1.1", '
       '"recommended": {"vision": ["meta/muse-ember-1.1:free", '
       '"meta/muse-ember-1.1", "anthropic/claude-haiku-5.5"]}}';
   for (final (size, label) in const [
@@ -507,6 +511,123 @@ void main() {
       });
     }
   }
+
+  // The story's two steps (plan writer-slot): "Writes the story" (the slot writer, which takes a
+  // model without structured outputs) above "Sets the stage" (the slot story).
+  const textWriter = AiModelInfo(
+    id: 'text/writer',
+    name: 'Text Writer',
+    takesImages: false,
+    structuredOutputs: false,
+    promptUsdPerToken: 0.0000008,
+    completionUsdPerToken: 0.000004,
+  );
+  const writerDefaults = '{"vision": "google/gemini-3.1-flash-lite", '
+      '"story": "google/gemini-3.1-flash-lite", "writer": "text/writer", '
+      '"recommended": {"writer": ["text/writer", '
+      '"google/gemini-3.1-flash-lite"]}}';
+  for (final (size, label) in const [
+    (Size(390, 844), 'phone portrait'),
+    (Size(844, 390), 'phone landscape'),
+    (Size(820, 1180), 'tablet portrait'),
+    (Size(1366, 1024), 'tablet landscape'),
+  ]) {
+    for (final locale in const [Locale('en'), Locale('de')]) {
+      final l10n = lookupAppLocalizations(locale);
+      testWidgets(
+          'two rows for a story, the writer above the stager, each with its '
+          'own picker ($label, ${locale.languageCode})', (tester) async {
+        await pump(tester, const AiConnected(_info),
+            size: size,
+            locale: locale,
+            models: [..._models, textWriter],
+            defaults: writerDefaults);
+        final language = locale.toLanguageTag();
+        Finder row(String slot) => find.byKey(ValueKey('aiSlot-$slot'));
+        Finder inRow(String slot, Finder finder) =>
+            find.descendant(of: row(slot), matching: finder);
+
+        await tester.ensureVisible(row('writer'));
+        await tester.pumpAndSettle();
+        expect(inRow('writer', find.text(l10n.aiSlotWriter)), findsOneWidget);
+        expect(
+            inRow('writer', find.text(l10n.aiSlotWriterHint)), findsOneWidget);
+        expect(inRow('writer', find.text('Text Writer')), findsOneWidget);
+        expect(inRow('writer', find.text(l10n.aiModelDefault)), findsOneWidget);
+        final perStory = formatUsd(
+            estimateCost(typicalWriterRequest, textWriter).maxUsd, language);
+        expect(inRow('writer', find.text(l10n.aiPricePerStory(perStory))),
+            findsOneWidget);
+        await tester.ensureVisible(row('story'));
+        await tester.pumpAndSettle();
+        expect(inRow('story', find.text(l10n.aiSlotStory)), findsOneWidget);
+        expect(inRow('story', find.text(l10n.aiSlotStoryHint)), findsOneWidget);
+        // In the order they run: pictures, the writing, the staging.
+        double top(String slot) => tester.getTopLeft(row(slot)).dy;
+        expect(top('vision'), lessThan(top('writer')));
+        expect(top('writer'), lessThan(top('story')));
+
+        // The writer's picker lists the text-only model; choosing another is stored for the
+        // writer alone.
+        final chooseWriter = find.byKey(const ValueKey('aiChooseModel-writer'));
+        await tester.ensureVisible(chooseWriter);
+        await tester.pumpAndSettle();
+        expect(tester.getSize(chooseWriter).height, greaterThanOrEqualTo(64));
+        await tester.tap(chooseWriter);
+        await tester.pumpAndSettle();
+        expect(
+            find.byKey(const ValueKey('aiModel-text/writer')), findsOneWidget);
+        await tester.tap(
+            find.byKey(const ValueKey('aiModel-google/gemini-3.1-flash-lite')));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(row('writer'));
+        await tester.pumpAndSettle();
+        expect(inRow('writer', find.text('Google: Gemini 3.1 Flash Lite')),
+            findsOneWidget);
+        final prefs = await SharedPreferences.getInstance();
+        expect(prefs.getString('ai_access.model.writer'),
+            'google/gemini-3.1-flash-lite');
+        expect(prefs.getString('ai_access.model.story'), isNull);
+
+        // The stager's picker doesn't offer a model without structured outputs.
+        final chooseStory = find.byKey(const ValueKey('aiChooseModel-story'));
+        await tester.ensureVisible(chooseStory);
+        await tester.pumpAndSettle();
+        await tester.tap(chooseStory);
+        await tester.pumpAndSettle();
+        expect(
+            find.byKey(const ValueKey('aiModel-google/gemini-3.1-flash-lite')),
+            findsOneWidget);
+        expect(find.byKey(const ValueKey('aiModel-text/writer')), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+
+  test('the settings show every slot once', () {
+    expect(settingsSlots.toSet(), AiModelSlot.values.toSet());
+    expect(settingsSlots, hasLength(AiModelSlot.values.length));
+  });
+
+  testWidgets(
+      'an earlier story choice shows as the writer until the writer has its '
+      'own', (tester) async {
+    await pump(tester, const AiConnected(_info),
+        models: [..._models, textWriter],
+        defaults: writerDefaults,
+        prefs: const {'ai_access.model.story': 'qwen/qwen3-vl-8b-instruct'});
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    final writer = find.byKey(const ValueKey('aiSlot-writer'));
+    await tester.ensureVisible(writer);
+    await tester.pumpAndSettle();
+    expect(
+        find.descendant(
+            of: writer, matching: find.text('Qwen: Qwen3 VL 8B Instruct')),
+        findsOneWidget);
+    expect(
+        find.descendant(of: writer, matching: find.text(l10n.aiModelDefault)),
+        findsNothing);
+  });
 
   for (final (size, label) in const [
     (Size(390, 844), 'phone portrait'),

@@ -1,0 +1,31 @@
+{
+  "id": "gen-0000000001-placeholder",
+  "provider": "Google",
+  "model": "google/gemini-3.8-flash",
+  "object": "chat.completion",
+  "created": 1797350000,
+  "choices": [
+    {
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "STOP",
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "TITLE: The Dragon Who Lost His Roar\n\nNARRATOR: The dragon opened his mouth.\nDRAGON: (whispers) Squeak.",
+        "refusal": null,
+        "reasoning": null
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 1926,
+    "completion_tokens": 960,
+    "total_tokens": 2886,
+    "cost": 0.0055,
+    "is_byok": false,
+    "prompt_tokens_details": { "cached_tokens": 0, "cache_write_tokens": 0, "audio_tokens": 0 },
+    "cost_details": { "upstream_inference_cost": null },
+    "completion_tokens_details": { "reasoning_tokens": 0 }
+  }
+}

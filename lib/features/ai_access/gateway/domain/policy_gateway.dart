@@ -44,7 +44,11 @@ const modelListTtl = Duration(minutes: 30);
 /// privacy settings of its definition (`data_collection: deny`). Last, for young children and
 /// teens, the word check of every string of the answer: one word retry naming the words, then
 /// [AiUnsuitableContent] with the answer kept. At most three sends per request (the send, the
-/// repair, the word retry). What a paid send cost is added to today's spend in [costs] (the cost
+/// repair, the word retry). A text request ([AiRequest.text], plan writer-slot) takes the same
+/// path: no response format and no schema, the output check is [checkTextOutput] with the
+/// request's character cap, the word check reads the whole text, and the loop runs even without
+/// a consumer's check, so a cut-off or unreadable text is asked once more (and an answer over the
+/// cap is asked once for a shorter one; never cut). What a paid send cost is added to today's spend in [costs] (the cost
 /// gate's total), also when its answer is then refused: it was paid.
 final class PolicyGateway implements AiGateway {
   PolicyGateway({
@@ -103,17 +107,28 @@ final class PolicyGateway implements AiGateway {
     }
     final info = await _infoOf(model);
     if (info != null &&
-        !SlotRequirements.of(request.slot)
-            .sendable(info, allowsFreeModels: definition.allowsFreeModels)) {
+        !(SlotRequirements.of(request.slot).sendable(info,
+                allowsFreeModels: definition.allowsFreeModels) &&
+            answers(info, request))) {
       throw const AiModelUnsupported();
     }
     final run = _Run(this, key, model, _modeOf(info), rules, request);
-    final check = request.check;
+    final check = request.check ?? (request.isText ? _anyText : null);
     final result = check == null
         ? (await run.send(request)).result
         : await run.checked(check);
     return words == null ? result : run.wordChecked(result, words);
   }
+
+  /// The check of a text request without the consumer's: every text that passed the output
+  /// check passes, so the loop only asks again for a cut-off, unreadable or too long one.
+  static AnswerVerdict _anyText(Map<String, Object?> _) => AnswerVerdict.passed;
+
+  /// Whether [model] can give [request]'s kind of answer: any model gives text; a structured
+  /// answer needs a strict schema or JSON mode (the slot `writer` doesn't require either of its
+  /// models, so a structured request in it is checked here).
+  static bool answers(AiModelInfo model, AiRequest request) =>
+      request.isText || model.structuredOutputs || model.jsonMode;
 
   /// The word check for [audience] with the parent's fine words; null for an audience that isn't
   /// checked (grown-ups) and for a gateway built without lists. Lists that can't be read check nothing (they are bundled with the app,
@@ -211,7 +226,7 @@ final class PolicyGateway implements AiGateway {
           AiAudience.teen => 'teens',
           _ => 'young children',
         }}: ${words.map((w) => '"$w"').join(', ')}. Write it again without '
-            'them, as the whole JSON object.'),
+            'them, as the whole ${request.isText ? 'text' : 'JSON object'}.'),
       ]);
 
   /// The audience's rules in force now; the child rules when the setting can't be read.
@@ -280,11 +295,12 @@ final class PolicyGateway implements AiGateway {
   }
 
   /// [request] as it is sent in [mode]: the audience's preamble ([rules]) before the consumer's
-  /// instructions, and in JSON mode the schema after them.
+  /// instructions, and in JSON mode the schema after them (a text request has none).
   static AiRequest _prepared(
           AiRequest request, AiOutputMode mode, AudienceRules rules) =>
       request.copyWith(
           instructions: rules.systemMessage(switch (mode) {
+        _ when request.isText => request.instructions,
         AiOutputMode.strictSchema => request.instructions,
         AiOutputMode.jsonObject => '${request.instructions}\n\n'
             'Answer with one JSON object, and nothing else, that matches this '
@@ -292,14 +308,17 @@ final class PolicyGateway implements AiGateway {
       }));
 
   /// The gateway's own repair request for [answer] with [problems]: the first request with the
-  /// answer and the problems after its parts.
+  /// answer (a text request's as its text) and the problems after its parts.
   static AiRequest repairOf(AiRequest request, Map<String, Object?> answer,
           List<String> problems) =>
       request.copyWith(parts: [
         ...request.parts,
-        AiText('\n\nYour answer:\n${jsonEncode(answer)}\n\n'
+        AiText('\n\nYour answer:\n'
+            '${request.isText ? textOfAnswer(answer) ?? '' : jsonEncode(answer)}'
+            '\n\n'
             'Problems:\n${problems.map((p) => '- $p').join('\n')}\n\n'
-            'Answer again with the whole corrected JSON object.'),
+            'Answer again with the whole corrected '
+            '${request.isText ? 'text' : 'JSON object'}.'),
       ]);
 
   @override
@@ -319,7 +338,8 @@ final class PolicyGateway implements AiGateway {
         if (model.id != id) continue;
         final single =
             estimateCost(_prepared(request, _modeOf(model), rules), model);
-        if (request.check == null) {
+        // A text request is asked once more when it comes back cut off, like a checked one.
+        if (request.check == null && !request.isText) {
           return CostEstimate(
               minUsd: single.minUsd, maxUsd: (1 + retry) * single.maxUsd);
         }
@@ -387,11 +407,16 @@ final class _Run {
     if (result.usage.costUsd case final c?) _cost = (_cost ?? 0) + c;
     return (
       result: AiResult(
-          json: checkOutput(result.json, fieldLimits: _request.fieldLimits),
+          json: switch (_request.maxAnswerCharacters) {
+            final cap? when _request.isText =>
+              checkTextOutput(result.json, maxCharacters: cap),
+            _ => checkOutput(result.json, fieldLimits: _request.fieldLimits),
+          },
           model: result.model,
           usage: result.usage,
           audience: _rules.audience,
-          hasExtraRules: _rules.hasExtraRules)
+          hasExtraRules: _rules.hasExtraRules,
+          kind: _request.kind)
     );
   }
 
@@ -421,6 +446,7 @@ final class _Run {
         otherAnswer: other,
         audience: _rules.audience,
         hasExtraRules: _rules.hasExtraRules,
+        kind: _request.kind,
       );
 
   /// The loop with [check]: the first answer when it passes; otherwise one repair (or, for an
@@ -528,6 +554,7 @@ final class _Run {
       hasExtraRules: _rules.hasExtraRules,
       flaggedAnswer: result.json,
       flaggedWords: hits,
+      kind: _request.kind,
     );
     final still = PolicyGateway.answerWords(again.json, words, audience);
     if (still.isNotEmpty) {

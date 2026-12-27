@@ -44,6 +44,19 @@ class _Figure implements LitSprite {
   double visibility = 1;
 
   @override
+  FigureLight? light;
+
+  FigureLightDetail detail = FigureLightDetail.edgeAndHalves;
+
+  @override
+  set lightDetail(FigureLightDetail value) => detail = value;
+
+  double brighter = 1;
+
+  @override
+  set nightLift(double value) => brighter = value;
+
+  @override
   bool get isMounted => true;
 
   @override

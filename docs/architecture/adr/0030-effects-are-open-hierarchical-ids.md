@@ -111,6 +111,14 @@ amendment, not a new ADR.
   `StageLighting` and mounted in the grade under the figures. Shadows read lights; lights never read shadows. Each
   silhouette is baked once (at most 256 px, blurred, black) and drawn per frame with one matrix and an alpha; it is
   released exactly once.
+- **Note (2026-12-27, plans [light-rig](../../plans/m5-lights-stage-2-light-rig.md) and
+  [lit-figures-and-shadows](../../plans/m5-lights-stage-3-lit-figures-and-shadows.md); ADR-0036, ADR-0037).** The rig's
+  key replaces the low sun, the moonlight and the corner sun as the whole-stage light that casts: the sun or the moon
+  on its arc, a real shadow by the arc (straight under the feet at noon, long at the horizons), none in dull weather,
+  soft in snow. A key's shadow is drawn in the ambient's colour (multiplied by ambient ÷ (ambient + key) at the feet:
+  it removes the key, not the ambient); a lamp's or a beam's stays dark. The stage's detail level bakes the
+  silhouettes at half size (`lean`) and gives the figures furthest from the light an oval under the feet (beyond four
+  at `lean`, all at `minimal`). The rule and the ids are unchanged.
 
 ## Consequences
 - A new effect, alias, preset, detail or tint rule is a definition: no format bump, no migration. An older app keeps

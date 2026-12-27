@@ -8,9 +8,39 @@ enum AiModelSlot {
   /// Image and text in, structured JSON out.
   vision,
 
-  /// Text in, structured JSON out: a long answer (a whole story; plan script-author).
+  /// Text in, structured JSON out: a long answer. Since ADR-0038 the stager, which turns a
+  /// finished play into the script format (and, until the pipeline ships, writes the whole story
+  /// in one call; plan script-author).
   story,
+
+  /// Text in, text out: the playwright that plans and writes the story as a play (ADR-0038,
+  /// plan writer-slot). No structured answer is required of its model.
+  writer,
 }
+
+/// How a request wants its answer (ADR-0038 decision 5, plan writer-slot): a JSON object
+/// matching the request's schema ([structured], every request before the writer pipeline), or
+/// plain text capped at [AiRequest.maxAnswerCharacters] ([text]). Both kinds go through the same
+/// gateway steps: preamble, word check, consent, limits, cost, `data_collection: deny`, the
+/// cut-off resend, the output check and the consumer's check with one repair.
+enum AiAnswerKind { structured, text }
+
+/// The field a text answer travels in through the gateway: the answer is the one-field object
+/// `{"text": …}` wherever an answer is kept as an object ([AiResult.json], a failure's `answer`,
+/// `otherAnswer` and `flaggedAnswer`), and [AiResult.text] reads it. [textOfAnswer] reads it
+/// from a kept answer.
+const textAnswerField = 'text';
+
+/// The text of a kept text answer (`{"text": …}`), or null for any other object.
+String? textOfAnswer(Map<String, Object?>? answer) =>
+    switch (answer?[textAnswerField]) { final String text => text, _ => null };
+
+/// The consumer's pure check of a text answer, the text kind's [AnswerCheck].
+typedef TextCheck = AnswerVerdict Function(String text);
+
+/// The consumer's repair request for a text answer with [problems], the text kind's
+/// [RepairRequest].
+typedef TextRepair = AiRequest Function(String text, List<String> problems);
 
 /// A part of the request's user message: text or an image.
 sealed class AiPart {
@@ -104,8 +134,10 @@ typedef AnswerCheck = AnswerVerdict Function(Map<String, Object?> answer);
 typedef RepairRequest = AiRequest Function(
     Map<String, Object?> answer, List<String> problems);
 
-/// One structured completion: the consumer's [instructions] (system message), the user message
-/// [parts], and the JSON Schema the answer must match (strict), capped at [maxOutputTokens];
+/// One completion: the consumer's [instructions] (system message), the user message [parts], and
+/// for a structured request ([AiRequest.new]) the JSON Schema the answer must match (strict),
+/// capped at [maxOutputTokens]; a text request ([AiRequest.text]) has no schema and a character
+/// cap instead;
 /// [fieldLimits] are the longest texts the consumer stores per answer field. With a [check] the
 /// gateway sends at most one repair (or, for an answer it couldn't read, the request once more)
 /// and its estimate counts it; [repair] builds the repair request. [outgoingText] lists every text
@@ -123,7 +155,66 @@ final class AiRequest {
     this.check,
     this.repair,
     List<AiTextPart> outgoingText = const [],
-  }) : outgoingText = List.unmodifiable(outgoingText) {
+  })  : kind = AiAnswerKind.structured,
+        maxAnswerCharacters = null,
+        outgoingText = List.unmodifiable(outgoingText) {
+    _checkCommon();
+    if (jsonSchema.isEmpty) {
+      throw ArgumentError.value(jsonSchema, 'jsonSchema',
+          'a structured request needs a schema (use AiRequest.text for text)');
+    }
+  }
+
+  /// A text request (ADR-0038 decision 5): the answer is plain text of at most
+  /// [maxAnswerCharacters] Unicode code points. No schema and no field limits: the cap is the
+  /// one limit, and an answer over it is refused, never cut (owner, 2026-12-15; ADR-0038 P4); ask
+  /// in the [instructions] for well under it (about a third: plan writer-slot, Decision 5).
+  /// [check] reads the text; [repair] builds the repair request from it. The gateway also asks
+  /// a cut-off or unreadable text once more without a [check], and its estimate counts that send.
+  AiRequest.text({
+    required this.slot,
+    required this.instructions,
+    required this.parts,
+    required this.maxOutputTokens,
+    required int this.maxAnswerCharacters,
+    TextCheck? check,
+    TextRepair? repair,
+    List<AiTextPart> outgoingText = const [],
+  })  : kind = AiAnswerKind.text,
+        schemaName = '',
+        jsonSchema = const {},
+        fieldLimits = const {},
+        check = check == null
+            ? null
+            : ((answer) => check(textOfAnswer(answer) ?? '')),
+        repair = repair == null
+            ? null
+            : ((answer, problems) =>
+                repair(textOfAnswer(answer) ?? '', problems)),
+        outgoingText = List.unmodifiable(outgoingText) {
+    _checkCommon();
+    if (maxAnswerCharacters! <= 0) {
+      throw ArgumentError.value(
+          maxAnswerCharacters, 'maxAnswerCharacters', 'must be positive');
+    }
+  }
+
+  AiRequest._copy(AiRequest from,
+      {required this.instructions,
+      required this.parts,
+      required List<AiTextPart> outgoingText})
+      : slot = from.slot,
+        kind = from.kind,
+        schemaName = from.schemaName,
+        jsonSchema = from.jsonSchema,
+        maxOutputTokens = from.maxOutputTokens,
+        maxAnswerCharacters = from.maxAnswerCharacters,
+        fieldLimits = from.fieldLimits,
+        check = from.check,
+        repair = from.repair,
+        outgoingText = List.unmodifiable(outgoingText);
+
+  void _checkCommon() {
     if (maxOutputTokens <= 0) {
       throw ArgumentError.value(
           maxOutputTokens, 'maxOutputTokens', 'must be positive');
@@ -140,10 +231,21 @@ final class AiRequest {
   final String instructions;
   final List<AiPart> parts;
 
-  /// The schema's name for the provider (letters, digits, `_` and `-`).
+  /// What the answer is: a JSON object or plain text.
+  final AiAnswerKind kind;
+
+  /// The schema's name for the provider (letters, digits, `_` and `-`); empty for a text request.
   final String schemaName;
+
+  /// The JSON Schema of a structured answer; empty for a text request.
   final Map<String, Object?> jsonSchema;
   final int maxOutputTokens;
+
+  /// The longest text answer, in Unicode code points; null for a structured request.
+  final int? maxAnswerCharacters;
+
+  /// Whether the answer is plain text.
+  bool get isText => kind == AiAnswerKind.text;
 
   /// The longest text the consumer stores, per answer field (a JSON key at any depth; a list's
   /// strings count for the list's field), in Unicode code points. The gateway refuses an answer
@@ -162,21 +264,16 @@ final class AiRequest {
   /// origin (plan language-check); the gateway checks them before anything is asked or sent.
   final List<AiTextPart> outgoingText;
 
-  /// This request with other [instructions] and [parts], everything else kept.
+  /// This request with other [instructions] and [parts], everything else (its kind included)
+  /// kept.
   AiRequest copyWith(
           {String? instructions,
           List<AiPart>? parts,
           List<AiTextPart>? outgoingText}) =>
-      AiRequest(
-        slot: slot,
+      AiRequest._copy(
+        this,
         instructions: instructions ?? this.instructions,
         parts: parts ?? this.parts,
-        schemaName: schemaName,
-        jsonSchema: jsonSchema,
-        maxOutputTokens: maxOutputTokens,
-        fieldLimits: fieldLimits,
-        check: check,
-        repair: repair,
         outgoingText: outgoingText ?? this.outgoingText,
       );
 }

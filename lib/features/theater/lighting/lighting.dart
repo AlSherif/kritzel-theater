@@ -9,6 +9,7 @@ library;
 export 'domain/stage_light_source.dart'
     show LayerLight, LightWords, PlateLight, StageLightReader, StageLightSource;
 export 'presentation/figure_light_glow.dart' show FigureGlow, FigureLightGlow;
+export 'presentation/figure_lighting.dart' show FigureLighting;
 export 'presentation/lighting_steps.dart' show LightingSteps;
 export 'presentation/lit_backdrop.dart' show LitBackdrop;
 export 'presentation/lit_sprite.dart' show LitSprite;

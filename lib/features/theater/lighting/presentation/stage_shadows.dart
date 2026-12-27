@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flame/components.dart';
@@ -42,7 +43,15 @@ typedef FigureShadow = ({RoleId role, CastShadow shadow, CastLight? light});
 /// the backdrop under the cast shadows, passing shadows above them (plan shadows, T5).
 ///
 /// It owns the baked silhouettes: each is made once per figure (and edge), released once when
-/// the figure leaves the stage, at the scene's end and when the layer goes.
+/// the figure leaves the stage, at the scene's end, when the detail level changes the bake's
+/// size and when the layer goes.
+///
+/// A key's shadow (and the mild one under the feet) is drawn in the ambient's colour (plan
+/// lit-figures-and-shadows, Decision 2): multiplied by [shadowTintAt] at the feet, so under the
+/// grade it removes the key and leaves the ambient (blue at sunset, never grey or black). A
+/// lamp's or a beam's shadow stays dark: the grade's pools light around it. The stage's
+/// [detail] level bakes the silhouettes smaller (lean) and gives the figures furthest from the
+/// light an oval under the feet instead (beyond four at lean, all at minimal; ADR-0037).
 class StageShadows extends PositionComponent {
   StageShadows({
     required this.figures,
@@ -50,7 +59,9 @@ class StageShadows extends PositionComponent {
     required this.castsNone,
     required this.placeOf,
     required this.spriteOf,
-  }) : super(
+    ({LightRig rig, ui.Rect picture}) Function()? rig,
+  })  : rig = rig ?? _asDrawn,
+        super(
             size: Vector2(StageGeometry.width, StageGeometry.height),
             priority: -1) {
     add(_CastLayer(this));
@@ -72,8 +83,50 @@ class StageShadows extends PositionComponent {
   /// role off stage); null when it isn't loaded.
   final ui.Image? Function(RoleId role) spriteOf;
 
+  /// The rig the grade shows now and the picture it is measured in (the shadows' colour).
+  final ({LightRig rig, ui.Rect picture}) Function() rig;
+
+  static ({LightRig rig, ui.Rect picture}) _asDrawn() => (
+        rig: LightRig.asDrawn,
+        picture:
+            ui.Rect.fromLTWH(0, 0, StageGeometry.width, StageGeometry.height),
+      );
+
   /// The most looming shadows at once: a third ends the oldest.
   static const maxLooming = 2;
+
+  DetailBudget _detail = DetailBudget.full;
+
+  /// The stage's detail level's budget: the silhouettes' bake size and how many figures cast
+  /// one (the rest an oval). A new bake size releases the silhouettes (they bake again at it).
+  DetailBudget get detail => _detail;
+  set detail(DetailBudget budget) {
+    final rebake = budget.shadowBakeScale != _detail.shadowBakeScale;
+    _detail = budget;
+    if (rebake) _releaseFigures();
+  }
+
+  /// The longest side a figure's silhouette is baked at now.
+  int get _bakeSide => math.max(
+      16, (ShadowSilhouette.maxSide * _detail.shadowBakeScale).round());
+
+  /// The roles whose shadow is an oval now.
+  Set<RoleId> get ovals => {..._ovals};
+  Set<RoleId> _ovals = const {};
+  Set<RoleId> _silhouetted = const {};
+
+  /// How much nearer to its light (stage units) a figure with an oval must stand than the
+  /// furthest figure with a silhouette before they swap (8 % of the stage's width).
+  static const double ovalSwapMargin = StageGeometry.width * 0.08;
+
+  ShadowSilhouette? _oval;
+
+  /// The soft oval every oval shadow is drawn with (baked once, small).
+  ShadowSilhouette get _ovalSilhouette => _oval ??= ShadowSilhouette.ofPath(
+      ui.Path()..addOval(const ui.Rect.fromLTWH(0, 0, 100, 40)),
+      const ui.Size(100, 40),
+      blurShare: 0.18,
+      side: 64);
 
   final List<LoomingShadow> _looming = [];
   final List<PassingShadow> _passing = [];
@@ -351,12 +404,70 @@ class StageShadows extends PositionComponent {
           length: ask?.length ?? ShadowLength.normal,
           hardEdge: ask?.hard ?? false);
       if (shadow == null) return;
-      // Baked here, once per figure and edge, not while drawing.
-      _silhouetteOf(figure, hard: _hard(shadow, figure));
       final light = shadow.light >= 0 ? lights[shadow.light] : from;
       now.add((role: role, shadow: shadow, light: light));
     });
     _now = now;
+    // The figures nearest their light keep their silhouettes, up to the level's number; the
+    // others get an oval. A figure keeps its silhouette until another stands clearly nearer
+    // (by [ovalSwapMargin]), so two figures walking past each other don't swap every frame.
+    final limit = _detail.silhouetteShadows;
+    if (limit >= now.length) {
+      _ovals = const {};
+      _silhouetted = {for (final s in now) s.role};
+    } else {
+      final far = {
+        for (final s in now) s.role: _distance(onStage[s.role]!, s.light)
+      };
+      final ranked = [for (final s in now) s.role]
+        ..sort((a, b) => far[a]!.compareTo(far[b]!));
+      final chosen = [
+        for (final r in ranked)
+          if (_silhouetted.contains(r)) r
+      ].take(limit).toList();
+      for (final r in ranked) {
+        if (chosen.length >= limit) break;
+        if (!chosen.contains(r)) chosen.add(r);
+      }
+      while (chosen.isNotEmpty) {
+        final others = [
+          for (final r in ranked)
+            if (!chosen.contains(r)) r
+        ];
+        if (others.isEmpty) break;
+        final furthest = chosen.reduce((a, b) => far[a]! >= far[b]! ? a : b);
+        if (far[others.first]! + ovalSwapMargin >= far[furthest]!) break;
+        chosen
+          ..remove(furthest)
+          ..add(others.first);
+      }
+      _silhouetted = chosen.toSet();
+      _ovals = {
+        for (final r in ranked)
+          if (!_silhouetted.contains(r)) r
+      };
+    }
+    for (final (:role, :shadow, light: _) in now) {
+      if (_ovals.contains(role)) continue;
+      // Baked here, once per figure and edge, not while drawing.
+      _silhouetteOf(onStage[role]!, hard: _hard(shadow, onStage[role]!));
+    }
+  }
+
+  /// How far [figure]'s feet stand from [light] (stage units; for a key without a place, how
+  /// far along the stage from the key's side; smaller is nearer).
+  static double _distance(LitSprite figure, CastLight? light) {
+    final foot = figure.absolutePosition;
+    if (light == null) return 0;
+    if (!light.x.isNaN && !light.y.isNaN) {
+      return math
+          .sqrt(math.pow(foot.x - light.x, 2) + math.pow(foot.y - light.y, 2));
+    }
+    if (!light.x.isNaN) return (foot.x - light.x).abs();
+    final arc = light.arc.isNaN ? 90.0 : light.arc;
+    final c = math.cos(arc * math.pi / 180);
+    if (c.abs() < 0.2) return (foot.x - StageGeometry.width / 2).abs();
+    return c > 0 ? foot.x : StageGeometry.width - foot.x;
   }
 
   ShadowCaster _casterOf(RoleId role, LitSprite figure) {
@@ -384,18 +495,58 @@ class StageShadows extends PositionComponent {
     final held = hard ? _hardOnes : _soft;
     return held[figure] ??= ShadowSilhouette.ofArt(
         figure.artComponent, figure.artSize,
-        blurShare: hard ? ShadowTuning.blurHard : ShadowTuning.blurSoft);
+        blurShare: hard ? ShadowTuning.blurHard : ShadowTuning.blurSoft,
+        side: _bakeSide);
+  }
+
+  /// The colour and alpha [shadow] from [light] is drawn with at [figure]'s feet: a key's in the
+  /// ambient's colour ([shadowTintAt]), at an alpha that darkens as much as the black shadow
+  /// did, never past removing the key (the ambient); others black at their alpha.
+  ({int? tint, double alpha}) _paintOf(
+      CastShadow shadow, CastLight? light, LitSprite figure) {
+    final alpha = shadow.alpha * figure.visibility;
+    if (light?.kind != CastLightKind.key) return (tint: null, alpha: alpha);
+    final (:rig, :picture) = this.rig();
+    if (rig.key.shining <= 0 || picture.width <= 0 || picture.height <= 0) {
+      return (tint: null, alpha: alpha);
+    }
+    final foot = figure.absolutePosition;
+    final tint = shadowTintAt(rig, (foot.x - picture.left) / picture.width,
+        (foot.y - picture.top) / picture.height);
+    final c = ui.Color(tint);
+    final removed = 1 - (0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b);
+    return (
+      tint: tint,
+      // Darkens by min(alpha, removed): a faint key's shadow fades with it, never cut off.
+      alpha: math.min(1.0, alpha / math.max(removed, 0.02)),
+    );
+  }
+
+  /// The colour (null: black) and alpha [role]'s shadow is drawn with now; null when it casts
+  /// none (for tests).
+  ({int? tint, double alpha})? paintOf(RoleId role) {
+    final figure = figures()[role];
+    for (final s in _now) {
+      if (s.role == role && figure != null) {
+        return _paintOf(s.shadow, s.light, figure);
+      }
+    }
+    return null;
   }
 
   void _draw(ui.Canvas canvas) {
     final onStage = figures();
-    for (final (:role, :shadow, light: _) in _now) {
+    for (final (:role, :shadow, :light) in _now) {
       final figure = onStage[role];
       if (figure == null || !figure.isMounted) continue;
+      final (:tint, :alpha) = _paintOf(shadow, light, figure);
+      if (_ovals.contains(role)) {
+        _drawOval(canvas, figure, shadow, tint: tint, alpha: alpha);
+        continue;
+      }
       final silhouette = _silhouetteOf(figure, hard: _hard(shadow, figure));
       final art = figure.artComponent;
       final w = figure.artSize.x, h = figure.artSize.y;
-      final alpha = shadow.alpha * figure.visibility;
       if (shadow.squash >= 1) {
         // A top view: the art's own placement, offset.
         final tl = art.absolutePositionOf(Vector2.zero());
@@ -408,7 +559,8 @@ class StageShadows extends PositionComponent {
             d: tr.y - tl.y,
             e: bl.y - tl.y,
             f: tl.y + shadow.dy,
-            alpha: alpha);
+            alpha: alpha,
+            tint: tint);
         continue;
       }
       // On the ground: the silhouette mirrored below the foot line (toward the viewer),
@@ -427,19 +579,60 @@ class StageShadows extends PositionComponent {
           d: 0,
           e: -drop,
           f: footY + drop + shadow.dy,
-          alpha: alpha);
+          alpha: alpha,
+          tint: tint);
     }
+  }
+
+  /// An oval under [figure]'s feet in place of its silhouette (a lean or minimal stage): as
+  /// wide as the figure, reaching along its shadow's lie, centred halfway along it.
+  void _drawOval(ui.Canvas canvas, LitSprite figure, CastShadow shadow,
+      {required int? tint, required double alpha}) {
+    final foot = figure.absolutePosition;
+    final width = figure.currentWidth * shadow.widen;
+    final height = figure.currentHeight;
+    final double cx, cy, rx, ry;
+    if (shadow.squash >= 1) {
+      // A top view: an oval at the figure's middle, offset like its drop shadow.
+      final box = figure.stageBounds;
+      cx = box.center.dx + shadow.dx;
+      cy = box.center.dy + shadow.dy;
+      rx = box.width * 0.45;
+      ry = box.height * 0.45;
+    } else {
+      final drop = shadow.squash * height;
+      final reach = shadow.shear * drop;
+      cx = foot.x + reach / 2 + shadow.dx;
+      cy = foot.y + drop * 0.3 + shadow.dy;
+      rx = (width + reach.abs()) * 0.45;
+      ry = math.max(drop * 0.45, height * 0.04);
+    }
+    _ovalSilhouette.draw(canvas,
+        a: 2 * rx,
+        b: 0,
+        c: cx - rx,
+        d: 0,
+        e: 2 * ry,
+        f: cy - ry,
+        alpha: alpha,
+        tint: tint);
   }
 
   /// The lights the last frame's shadows came from (for tests).
   List<CastLight> get castLights => _lights;
 
-  void _releaseAll() {
+  void _releaseFigures() {
     for (final silhouette in [..._soft.values, ..._hardOnes.values]) {
       silhouette.dispose();
     }
     _soft.clear();
     _hardOnes.clear();
+  }
+
+  void _releaseAll() {
+    _releaseFigures();
+    _oval?.dispose();
+    _oval = null;
   }
 
   @override
