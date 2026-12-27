@@ -501,3 +501,12 @@ Note (2026-12-26, no revision): the owner chose option (a) for the flats gap of 
   time (the old check would have failed), `struck` 0.71. The storm's screenshot now waits for rain > 100 alive:
   thin light streaks on the stormy sky, sparse (130 across the stage). A visual "brighter during the bolt" check was
   not added: at 3 fps no frame reliably falls on the flash.
+- Platform run 52178414050 failed in android-test (tablet 3/3): `sample_show_test`'s replay opening timed out
+  ("scenery opening: not within 2 min"; the same flake hit PR #239's first run). From the code: the stage can't step
+  over a progress moment (its tweens report their last frame with the activity before going idle, and each report
+  checks a pending pause; a unit test steps the opening with 0.5 s and 3 s frames and pauses inside it), so the gap was
+  in the test: the pause was armed only after the replay's tap and first frame, and on a slow emulator that frame (the
+  log shows a large JIT compile right then) can outlast the whole opening. `sceneryAt` now arms its pause before what
+  leads to the moment (the tap, the screenshots before the pan and the fade). The other `pauseWhen` users arm while
+  the stage is frozen or wait for lasting states. Merged `origin/main` with the story-audiences follow-ups (PR #241;
+  `docs/log.md` kept both sides).
