@@ -472,15 +472,18 @@ AiRequest stagingRequest(JudgedText text) {
   );
 }
 
-/// The limits of [audience] (`child`, `teen`, `adult`) as the app's writer gets them: the
-/// audience's preamble, word for word.
+/// The limits of [audience] (`little`, `child`, `teen`, `adult`; ADR-0039) as the app's writer
+/// gets them: the audience's preamble, word for word.
 String limitsOf(String audience) => switch (audience) {
+      'little' => littlePreamble,
       'teen' => teenPreamble,
       'adult' => adultPreamble,
       _ => kidSafePreamble,
     };
 
 String _audienceName(String audience) => switch (audience) {
+      'little' =>
+        'very young children, about two to five, together with their family',
       'teen' => 'older children and teenagers',
       'adult' => 'grown-ups',
       _ => 'young children, together with their family',
