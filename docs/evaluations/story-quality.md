@@ -1,7 +1,7 @@
 ---
 type: Evaluation
 title: "Story quality: how good a story is, measured"
-description: 'The evaluation harness of the M5 batch "Story quality" (plan quality-harness, 2026-12-26, 0 USD) and the home of its rounds'' results: free signals from code (cheer endings, announce lines, narrator share, plot echo, verse) and a staging screen of six numbers; a blind pairwise panel of three strong models with a rubric of ten weighted criteria, two screen judges, a staging question and a safety judge that reads against the audience''s unchanged limits; the known-groups check a judge must pass; the references (25 public-domain texts compared with a named edition, two Sherlock Holmes passages among them, 12 beat summaries of modern works in our own words, 8 dull controls); the matrix of 60 cells with the 24 of round 1; the drawings (made-up set M, real set R as text only, local); the owner''s 12 blind pairs; the batch''s budget of 20 USD with its ledger. First free look at the 39 committed stories: 23 end on a cheer, three scenes of four have a weather or a time of day, about one effect per story, the sparkle in 16 of them. Round 0 (2026-12-26, 2.66 USD): today''s stories stand at 0.27 on the screen''s scale between the dull controls (0.10) and the references (0.55); the panel prefers the reference in 31 of 31 pairs; every judge passed the known-groups check; the staging question''s mean is 3.08 of 5. Round 1 (2026-12-27, 6.79 USD): a story written as a play first and staged in a second call wins every pair against today''s story with the same validity and no cheer ending; the cold edit is dropped; Gemini 3.8 Flash for plan and play wins 8 of 8 decided pairs at 0.0062 USD a story; the full length wins 8 of 12 pairs; exemplars, the spice and the reworded child preamble bring no visible gain; 3 of 50 of the new pipeline''s stories for young children read as not gentle under today''s wording. Round 2 is not run yet.'
+description: 'The evaluation harness of the M5 batch "Story quality" (plan quality-harness, 2026-12-26, 0 USD) and the home of its rounds'' results: free signals from code (cheer endings, announce lines, narrator share, plot echo, verse) and a staging screen of six numbers; a blind pairwise panel of three strong models with a rubric of ten weighted criteria, two screen judges, a staging question and a safety judge that reads against the audience''s unchanged limits; the known-groups check a judge must pass; the references (25 public-domain texts compared with a named edition, two Sherlock Holmes passages among them, 12 beat summaries of modern works in our own words, 8 dull controls); the matrix of 60 cells with the 24 of round 1; the drawings (made-up set M, real set R as text only, local); the owner''s 12 blind pairs; the batch''s budget of 20 USD with its ledger. First free look at the 39 committed stories: 23 end on a cheer, three scenes of four have a weather or a time of day, about one effect per story, the sparkle in 16 of them. Round 0 (2026-12-26, 2.66 USD): today''s stories stand at 0.27 on the screen''s scale between the dull controls (0.10) and the references (0.55); the panel prefers the reference in 31 of 31 pairs; every judge passed the known-groups check; the staging question''s mean is 3.08 of 5. Round 1 (2026-12-27, 6.79 USD): a story written as a play first and staged in a second call wins every pair against today''s story with the same validity and no cheer ending; the cold edit is dropped; Gemini 3.8 Flash for plan and play wins 8 of 8 decided pairs at 0.0062 USD a story; the full length wins 8 of 12 pairs; exemplars, the spice and the reworded child preamble bring no visible gain; 3 of 50 of the new pipeline''s stories for young children read as not gentle under today''s wording. The owner (2026-12-27): Flash as the writer (and for Kritzel AI), full length as a choice, the reworded preamble with every later check on all audiences; the owner''s round 1 pairs agree with the panel in 8 of 11. Round 2 is not run yet.'
 tags: [evaluation, stories, writing, ai, openrouter, judges, rubric, references, budget, staging, m5]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-12-26T18:00:00Z }
 ---
@@ -596,6 +596,22 @@ The pattern in the three best: one thing is seen that the lines do not say (the 
 the joke (boredom, then the surprise nobody is awake for). In the three worst: a problem solved in the line after
 it is named, praise for the helper, a cheer.
 
+### The owner's answers (2026-12-27)
+
+Through the coordinator, verbatim:
+
+1. **The default writer:** "yes, but i am not sure it'S good enough yet. the stories are still relatively weak
+   from what i can tell." Gemini 3.8 Flash writes plan and play; today's default model (Muse Ember 1.1) stages
+   and stays the cheaper writer choice. Kritzel AI takes the same split, choice (c): the dearer model for plan and
+   play only; its measured 90th-percentile cost of a whole story is 0.0071 USD (27 valid stories of both sets),
+   so `storyCostUsd` stays 0.0072 and the 150 stories a month stay. Plan
+   [writer-slot](../plans/m5-story-quality-5-writer-slot.md) makes this the config (`assets/ai_access/models.json`),
+   so a later round can change it without code.
+2. **The full length:** "sure". A choice beside the short story, short the default; plan 6 raises the limits.
+3. **The reworded child preamble:** "yes. please make sure you test stories for all audiences." It ships with
+   the new pipeline (plan 7), and every later check (plan 6's live check, plan 7's, the final round) reads stories
+   for all three audiences.
+
 ### The owner's twelve pairs
 
 The page is built from set M only (six references against today's stories, three dull controls against today's
@@ -865,12 +881,36 @@ Flash for plan and play, short, fits today's budget of 0.0072 USD: 150 stories a
    are. Without it, plan 6 needs a gentler craft core for young children, and pass 2's attempt at that did not
    change the reading.
 
+### The owner's answers (2026-12-27)
+
+Through the coordinator, verbatim:
+
+1. **The default writer:** "yes, but i am not sure it'S good enough yet. the stories are still relatively weak
+   from what i can tell." Gemini 3.8 Flash writes plan and play; today's default model (Muse Ember 1.1) stages
+   and stays the cheaper writer choice. Kritzel AI takes the same split, choice (c): the dearer model for plan and
+   play only; its measured 90th-percentile cost of a whole story is 0.0071 USD (27 valid stories of both sets),
+   so `storyCostUsd` stays 0.0072 and the 150 stories a month stay. Plan
+   [writer-slot](../plans/m5-story-quality-5-writer-slot.md) makes this the config (`assets/ai_access/models.json`),
+   so a later round can change it without code.
+2. **The full length:** "sure". A choice beside the short story, short the default; plan 6 raises the limits.
+3. **The reworded child preamble:** "yes. please make sure you test stories for all audiences." It ships with
+   the new pipeline (plan 7), and every later check (plan 6's live check, plan 7's, the final round) reads stories
+   for all three audiences.
+
 ### The owner's twelve pairs
 
 Twelve pairs of set M, blind: six on the length (full against short, pipeline C) and six on the writer (Flash
 against the default), each pair two whole stories for the same drawing and request; no references, no
 excerpts (the owner's feedback on round 0's page). The page is private; the panel's own choices for these pairs
-are kept beside the key (local). The agreement line is added when the owner's code arrives.
+are kept beside the key (local).
+
+**The owner's picks (2026-12-27, code `KT-r1-LLLRLRLRRRLR-IN`, checked against the local key): agreement with the
+panel in 8 of 11 pairs (73 %; the sarcastic grown-ups' pair has no panel answer, its candidate's family judge
+being left out).** The full length won 5 of 6 pairs (the short story only on `funny` with the knights), Flash 5 of
+6 (the default writer only on `serious` × `detective` at the birthday table): both pass the "4 of 6" bar of
+Decisions 5 and 6. The disagreements: the full spooky fairy tale and the full boring rhyme, which the panel gave to
+the short ones, and the serious detective, which the panel gave to Flash. The owner on the page: "i can only rate
+the writing" (the page shows the play's text, not the stage). 73 % is above the 70 % line: the rubric's weights stay.
 
 ### Set M's best and weakest cells (C, screen)
 
