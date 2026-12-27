@@ -107,7 +107,8 @@ void main() {
         manageSubscriptionLinkProvider.overrideWithValue(link),
         modelSettingsProvider.overrideWithValue(ModelSettings(
             defaults: () async =>
-                '{"vision": "google/gemini-3.1-flash-lite", "story": "google/gemini-3.1-flash-lite"}')),
+                '{"vision": "google/gemini-3.1-flash-lite", "story": "google/gemini-3.1-flash-lite", '
+                '"writer": "google/gemini-3.1-flash-lite"}')),
         aiAllowsFreeModelsProvider.overrideWith((ref) async => false),
       ],
       child: MaterialApp(

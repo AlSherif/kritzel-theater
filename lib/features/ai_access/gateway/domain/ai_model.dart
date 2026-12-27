@@ -54,13 +54,17 @@ final class AiModelInfo {
 }
 
 /// What a slot needs of a model, in one place (plan provider-port): what the model picker may
-/// offer and what the gateway sends to. Image input for [AiModelSlot.vision]; for every slot a
-/// structured answer (a strict JSON Schema, or JSON mode with the gateway's checks) and at least
-/// [minContextTokens] of context (the largest request, about 12,000 tokens with four pictures,
-/// plus the largest output cap, 16,000); a model that names no context passes.
+/// offer and what the gateway sends to. Image input for [AiModelSlot.vision]; a structured
+/// answer (a strict JSON Schema, or JSON mode with the gateway's checks) for [AiModelSlot.vision]
+/// and [AiModelSlot.story], none for [AiModelSlot.writer], which answers in plain text (plan
+/// writer-slot); for every slot at least [minContextTokens] of context (the largest request,
+/// about 12,000 tokens with four pictures, plus the largest output cap, 16,000); a model that
+/// names no context passes.
 final class SlotRequirements {
   const SlotRequirements(
-      {required this.images, required this.minContextTokens});
+      {required this.images,
+      required this.minContextTokens,
+      this.structured = true});
 
   /// The requirements of [slot].
   factory SlotRequirements.of(AiModelSlot slot) => switch (slot) {
@@ -68,10 +72,15 @@ final class SlotRequirements {
           const SlotRequirements(images: true, minContextTokens: 32000),
         AiModelSlot.story =>
           const SlotRequirements(images: false, minContextTokens: 32000),
+        AiModelSlot.writer => const SlotRequirements(
+            images: false, minContextTokens: 32000, structured: false),
       };
 
   /// Whether the slot sends images.
   final bool images;
+
+  /// Whether the slot's requests want a structured answer (a strict schema or JSON mode).
+  final bool structured;
 
   /// The smallest context window the slot's requests fit in.
   final int minContextTokens;
@@ -83,13 +92,14 @@ final class SlotRequirements {
       (model.contextTokens == null || model.contextTokens! >= minContextTokens);
 
   /// Whether the gateway may send to [model]: what the request can't do without (images where
-  /// the slot sends them, a structured or JSON answer, no free model where none is allowed).
+  /// the slot sends them, a structured or JSON answer where the slot wants one, no free model
+  /// where none is allowed).
   /// The context minimum is only for what the picker offers: a model a parent chose earlier,
   /// with a smaller context, keeps working, and a request that doesn't fit comes back as the
   /// provider's own failure.
   bool sendable(AiModelInfo model, {bool allowsFreeModels = true}) =>
       (!images || model.takesImages) &&
-      (model.structuredOutputs || model.jsonMode) &&
+      (!structured || model.structuredOutputs || model.jsonMode) &&
       (allowsFreeModels || !model.id.endsWith(':free'));
 }
 
@@ -154,8 +164,23 @@ final typicalStoryRequest = AiRequest(
   maxOutputTokens: 3500,
 );
 
+/// A typical writer request for the price shown next to a model, sized like round 1 of the
+/// story-quality evaluation's plan-and-play calls (docs/evaluations/story-quality.md, "Round 1";
+/// 2026-12-27): about 2,000 input tokens (8,000 characters) and an answer of about 1,000 tokens
+/// (3,600 characters of plan and play). Text only. A model that reasons before it answers pays
+/// for that too (the default stager reasons about 2,500 tokens at low effort, Gemini 3.8 Flash
+/// none), which the price doesn't show: it is the price of the writing itself.
+final typicalWriterRequest = AiRequest.text(
+  slot: AiModelSlot.writer,
+  instructions: 'x' * 8000,
+  parts: const [],
+  maxOutputTokens: 1000,
+  maxAnswerCharacters: 12000,
+);
+
 /// The typical request of [slot], for the prices the AI settings show.
 AiRequest typicalRequestOf(AiModelSlot slot) => switch (slot) {
       AiModelSlot.vision => typicalVisionRequest,
       AiModelSlot.story => typicalStoryRequest,
+      AiModelSlot.writer => typicalWriterRequest,
     };

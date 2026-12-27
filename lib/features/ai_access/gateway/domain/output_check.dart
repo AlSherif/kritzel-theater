@@ -3,6 +3,7 @@
 import 'dart:convert';
 
 import 'ai_failure.dart';
+import 'ai_request.dart' show textAnswerField;
 
 /// At most this many bytes of JSON (UTF-8) in an answer: room for every field at its stored
 /// limit in a long answer (architecture review A3).
@@ -54,6 +55,32 @@ Map<String, Object?> checkOutput(Object? answer,
           'write it shorter'
     ]);
   }
+}
+
+/// The check of a text answer (plan writer-slot; ADR-0038 P4): [answer] must be `{"text": …}`
+/// with text that isn't blank; its control characters go (all but the newline), as for a
+/// structured answer, and a text still longer than [maxCharacters] Unicode code points fails
+/// with the answer kept, so the gateway's repair can ask for a shorter one. Nothing is cut
+/// (owner, 2026-12-15). Returns the cleaned `{"text": …}`. The word check reads the whole text
+/// after it, like every string of a structured answer.
+Map<String, Object?> checkTextOutput(Object? answer,
+    {required int maxCharacters}) {
+  final text = answer is Map ? answer[textAnswerField] : null;
+  if (text is! String) {
+    throw const AiInvalidOutput(problems: ['the answer has no text']);
+  }
+  final cleaned = text.replaceAll(_controlCharacters, '');
+  if (cleaned.trim().isEmpty) {
+    throw const AiInvalidOutput(problems: ['the answer has no text']);
+  }
+  if (cleaned.runes.length > maxCharacters) {
+    throw AiInvalidOutput(answer: {
+      textAnswerField: text
+    }, problems: [
+      'the answer is longer than $maxCharacters characters: write it shorter'
+    ]);
+  }
+  return {textAnswerField: cleaned};
 }
 
 final class _TooLong implements Exception {
