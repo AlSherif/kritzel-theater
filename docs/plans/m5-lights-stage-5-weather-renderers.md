@@ -452,3 +452,23 @@ Note (2026-12-26, no revision): the owner chose option (a) for the flats gap of 
   rainbow's raised glow), `weather_renderers_screen_test.dart` (the glowing bow with glints, none after 3 s, the bow
   by itself 0.6 with one bow, four sizes); `integration_test/lights_stage_test.dart` gains the weather test (storm
   rain, forked bolt, sparks; the bow by itself; the glowing bow with glints and a screenshot pixel check).
+- T6 (2026-12-27, in progress): the old paper and crayon weather recipes, `PaperRainbow` and `PaperFog` are gone (no
+  reference left in `lib`, `test`, `tool`); the labs' measure cases renamed where their renderer changed (effects lab:
+  `sparkle|rain|snow|clouds (light)` replace their paper and crayon pairs, the worst and cap cases say "lit"; lighting
+  lab: "impact sparks of light", "stormy (lit rain, bolt, grade)", "foggy (grade veil)"; looks lab: "mood boring (tiny
+  glows, plain grey sky band)", "stormy (storm sky band, lit downpour, diagonal bolt)", "lit snow flurry", the worst
+  case's names; the rainbow cases keep their names so the first use compares directly; the lights bench's names
+  describe scenes, not renderers, and stay). Fog's drifts now 3 / 3 / 0 as the recipe (T1's count gave 1 at minimal).
+  Docs: the effects catalog, the theater page ("The weather renderers"), the evaluation's "Built", effects
+  "Weather renderers" (the old first-use stall's cause), ADR-0036's note on the crayon style, the glossary and §12's
+  "Effects look", FIRST_DRAFT.md (the follow-up built), `TASKS.md` (the plan ticked, the stall follow-up open until
+  the tablet's number, Decision 6 in the device checks), `docs/log.md`. `origin/main` (docs only, PR #236) merged.
+  Code review (medium) found four issues, all fixed with tests (b48c7c44): a bolt held back by the gap struck in the
+  next scene; a clouds part with a length left the sky dark; a drawn rainbow counted while its glow was off; the
+  toolkit's edge sources ignored their edge. The probe's `weather.bolt` now stays until the flash has gone (a stroke
+  lasts 0.05–0.09 s, which CI's 3 fps frames step over). Android emulator (Pixel 7 API, cold boot, animations off,
+  settled, `--flavor play`): `lights_stage_test` passes; screenshots looked at: the bow by itself (faint, soft, glints)
+  and the glowing double bow (soft colours, second bow, glints) draw right on the GPU (the pixel check: colour change
+  52 at its top, 68 on a leg); the figures draw as black silhouettes there, the known regression of
+  `fix/lit-figure-blends`, not this plan. Found, not this plan's: on the street sample the cut-out sun still painted
+  on the plate is no light source, so the key keeps the morning's arc and the bow stands under the drawn sun.
