@@ -1,7 +1,7 @@
 ---
 type: Module
 title: ai_access
-description: The access and privacy gate for AI providers - owns the provider definitions and both ways to the AI (the family's own OpenRouter key, by OAuth PKCE or a pasted key, and in store builds Kritzel AI's per-install key from the key service with its subscription; each key kept in secure storage), the versioned parent consent, the audience setting and the model per slot, and applies the privacy policy (consent, limits, the preamble of the audience a parent chose, output check, the consumer's answer check with one repair, data_collection deny) to every request that leaves the device through one AiGateway.
+description: The access and privacy gate for AI providers - owns the provider definitions and both ways to the AI (the family's own OpenRouter key, by OAuth PKCE or a pasted key, and in store builds Kritzel AI's per-install key from the key service with its subscription; each key kept in secure storage), the versioned parent consent, the audience setting and the model per slot (vision, the story's writer and its stager), and applies the privacy policy (consent, limits, the preamble of the audience a parent chose, output check, the consumer's answer check with one repair, data_collection deny) to every request, structured or plain text, that leaves the device through one AiGateway.
 tags: [module, generic, privacy, ai, openrouter, consent]
 status: draft
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-15T12:00:00Z }
@@ -78,13 +78,18 @@ evaluation, owner 2026-12-16). Nothing about requests (prompts, images, results)
   since plan provider-port `check` and `repair`: the consumer's pure `AnswerCheck` of the parsed answer, giving an
   `AnswerVerdict` with `problems` (short English sentences) and whether they `block`, and its own `RepairRequest`;
   without `repair` the gateway asks with the first request, the answer and the problems),
-  `AiPart` (`AiText`, `AiImage` with bytes and MIME type), `AiModelSlot` (`vision`: pictures in, structured answer out; `story`: text in, a long structured answer out, plan [script-author](../plans/m4-story-writing-5-script-author.md)).
+  `AiPart` (`AiText`, `AiImage` with bytes and MIME type), `AiModelSlot` (`vision`: pictures in, structured answer out; `story`: text in, a long structured answer out, plan [script-author](../plans/m4-story-writing-5-script-author.md), since ADR-0038 the stager; `writer`: text in, text out, the playwright that plans and writes the play, plan [writer-slot](../plans/m5-story-quality-5-writer-slot.md)).
+  Since plan writer-slot a request has an answer kind (`AiAnswerKind`): `structured` (`AiRequest(...)`, the schema
+  required and refused when empty) or `text` (`AiRequest.text(...)`: no schema and no field limits, a
+  `maxAnswerCharacters` cap in Unicode code points, the consumer's `TextCheck` and `TextRepair` reading the text).
+  A text answer travels as `{"text": …}` wherever an answer is kept (`AiResult.json`, a failure's `answer`,
+  `otherAnswer`, `flaggedAnswer`); `AiResult.text` and `textOfAnswer` read it, `AiResult.kind` says which it is.
 - `AiResult` (`json`, `model`, `usage` of every send together, `sends` 1 or 2, `problems` the check still finds
   (never blocking), `repair`: `AiRepair.none`, `repaired`, `notTaken` (the repair came back worse), `notSent` (beyond
   the limits) or `failed`, and `otherAnswer`, the other answer that came back: paid for, never dropped), `AiUsage`
   (`inputTokens`, `outputTokens`, `costUsd` when reported), `CostEstimate` (`minUsd` … `maxUsd`: the parts' input
-  plus 0 … `maxOutputTokens` output; for a request with a check `maxUsd` also counts the repair: a second send with
-  the answer as input).
+  plus 0 … `maxOutputTokens` output; for a request with a check, and for every text request, `maxUsd` also counts the
+  repair: a second send with the answer as input; `CostEstimate.sum` adds a story's steps, unknown when one is).
 - `AiFailure` (sealed): `AiNotConnected`, `AiNoConsent`, `AiInvalidKey`, `AiNoCredit`, `AiRateLimited`, `AiOffline`,
   `AiProviderUnavailable`, `AiModelUnsupported`, `AiInvalidOutput` (with the last `answer`, its `problems`, `sends` and
   `costUsd`). A request without a check is sent once (the scan, the parts, the stage set description); one with a
@@ -116,14 +121,25 @@ evaluation, owner 2026-12-16). Nothing about requests (prompts, images, results)
   2026-12-16, from the AI scan evaluation); recommended in this order: `meta/muse-ember-1.1:free` (shown only while
   OpenRouter's live list offers it; withdrawn on 2026-12-16), `meta/muse-ember-1.1`, `anthropic/claude-haiku-5.5` at
   `medium`. A recommended model missing from the live list is left out. What a slot needs is `SlotRequirements`
-  (`vision`: images; both: structured outputs or JSON mode, at least 32,000 tokens of context when the list names
-  it; no `:free` model where the definition allows none), used by the picker; the gateway checks all but the context
+  (`vision`: images; `vision` and `story`: structured outputs or JSON mode (`structured`); every slot at least 32,000
+  tokens of context when the list names it; no `:free` model where the definition allows none), used by the picker; the gateway checks all but the context
   minimum (`sendable`), so a model a parent chose earlier with a smaller context keeps working, and the picker keeps
-  the model in use listed. The `story` slot ("Stories" / "Geschichten",
-  "Writes and changes stories (text only)") lists models (images not needed) and prices them
-  per typical story (`typicalStoryRequest`: about 12,000 characters of instructions and input, 3,500 output tokens,
-  the story spike's medians); its bundled default is `meta/muse-ember-1.1` at `low` (decided 2026-12-18 from the story
-  spike), recommended `meta/muse-ember-1.1:free`, `meta/muse-ember-1.1`, `anthropic/claude-haiku-5.5`, all at `low`.
+  the model in use listed. The settings show the slots in the order the steps run (`settingsSlots`): pictures, then
+  the `writer` slot ("Writes the story" / "Schreibt die Geschichte", "Thinks up the story and writes every line (text
+  only)"), then the `story` slot ("Sets the stage" / "Richtet die Bühne ein", "Turns the story into scenes, light and
+  effects on the stage (text only)"; "Stories" until plan writer-slot). The `story` slot lists models (images not
+  needed) and prices them per typical story (`typicalStoryRequest`: about 12,000 characters of instructions and
+  input, 3,500 output tokens, the story spike's medians); its bundled default is `meta/muse-ember-1.1` at `low`
+  (decided 2026-12-18 from the story spike), recommended `meta/muse-ember-1.1:free`, `meta/muse-ember-1.1`,
+  `anthropic/claude-haiku-5.5`, all at `low`. The `writer` slot also lists models without structured outputs and
+  prices them per typical writing (`typicalWriterRequest`: 8,000 characters in, 1,000 output tokens, round 1 of
+  story-quality's means without the reasoning); its bundled default is `google/gemini-3.8-flash` at `low` (owner,
+  2026-12-27, from round 1), recommended `google/gemini-3.8-flash`, `meta/muse-ember-1.1`,
+  `meta/muse-ember-1.1:free`, `anthropic/claude-haiku-5.5`, all at `low`: the stager's models as the cheaper choices.
+  A family that chose a story model before has it as the writer too: once, the first time the writer is read or
+  before a story model is chosen, the story choice (or an empty one, the default) is copied into
+  `ai_access.model.writer`, so a later stager choice never moves the writer; an empty writer choice is its default. Kritzel AI uses the same defaults
+  (its definition pins no model): Flash writes, Muse Ember 1.1 stages.
 - `ensureAiSend(context, slot:, alsoSlots:, maxCostUsd:) → Future<bool>`, called by every consumer before every send (first
   send and "try again"; a tap that sends with more than one slot names the others in `alsoSlots` and the sum of every
   send in `maxCostUsd`, and the gate asks when any of the slots' models is paid: the one-tap story, ADR-0016 note of
@@ -196,7 +212,7 @@ kind (the own endpoint, Kritzel AI in plan 6) is a definition away.
 - The gateway's order for `complete`: the language check of the outgoing package (`AiUnsuitableInput`, nothing sent;
   below) → consent (`AiNoConsent`) → key (`AiNotConnected`) → limits (`ArgumentError`, a
   consumer bug: at most 4 images of at most 2 MB each, none carrying EXIF, XMP or IPTC metadata (`imageMetadataOf`, JPEG segments and PNG chunks; the app's encoders write none, pinned by `test/features/drawings/metadata_stripping_test.dart`, plan privacy-and-store-texts), at most 22,000 characters of instructions and text parts; 20,000 until plan effects-round-2) →
-  the slot's model, which must be `SlotRequirements.sendable` (images where needed, a structured or JSON answer) and be no `:free` model where the definition allows none
+  the slot's model, which must be `SlotRequirements.sendable` (images where needed, a structured or JSON answer where the slot wants one, and for a structured request in any slot) and be no `:free` model where the definition allows none
   (`AiModelUnsupported`, nothing sent) → the output mode from the provider's model list (kept 30 minutes): a strict
   JSON Schema where the model reports structured outputs, otherwise JSON mode with the schema in the instructions; a
   model the list doesn't name gets the strict schema → the audience's preamble before the consumer's instructions in the system message
@@ -204,7 +220,11 @@ kind (the own endpoint, Kritzel AI in plan 6) is a definition away.
   repair goes out under the same rules; a setting that can't be read counts as `child`) → the slot's model → the provider → the output check (`AiInvalidOutput`: one JSON
   object of at most 256 KiB; every string value loses its control characters except the newline; a string still
   longer than its field's stored limit fails the whole answer: nothing is cut, since a cut story line would be read
-  aloud broken off, owner 2026-12-15). The limits come with the request (`AiRequest.fieldLimits`: answer field → the
+  aloud broken off, owner 2026-12-15; for a text request `checkTextOutput`: text that isn't blank, its control
+  characters gone except the newline, at most `maxAnswerCharacters`, refused over it with the text kept). A text
+  request goes the same way with no response format and no schema; it runs the send-check-repair loop even without
+  a consumer's check, so an unreadable text is asked once more, and a cut-off one (kept with the failure: paid for,
+  never dropped) or one over its cap gets one repair asking for a shorter one; the word check reads the whole text and its retry asks for "the whole text". The limits come with the request (`AiRequest.fieldLimits`: answer field → the
   longest text the consumer stores, in Unicode code points, the unit the stores cut by; a list's strings count for
   the list's field); a field without one may hold `defaultFieldLimit`, 4,000 (architecture review A3, ADR-0016's last
   amendment). `estimate` counts the preamble too, and the word retry as a third full send when the audience is

@@ -9,6 +9,10 @@ images. Sources, read on 2026-12-14:
   (`https://openrouter.ai/docs/use-cases/usage-accounting`: usage with `cost` is always included) and errors
   (`https://openrouter.ai/docs/api-reference/errors`: errors during generation come with status 200 and an
   `error` object).
+- `chat_completion_text.json` (plan writer-slot, 2026-12-27): a plain-text answer (a request without
+  `response_format`), shaped like `chat_completion.json` with the play's text as the message content; the
+  usage is round 1's mean of a Gemini 3.8 Flash plan-and-play call (docs/evaluations/story-quality.md), the
+  text is made up.
 - `key.json`: "Get current API key" (`https://openrouter.ai/docs/api-reference/api-keys/get-current-key`),
   trimmed to the fields the app reads plus a few it ignores.
 - `models.json`: "List models" (`GET https://openrouter.ai/api/v1/models`, public, no key), five entries

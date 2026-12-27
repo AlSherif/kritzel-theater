@@ -28,7 +28,8 @@ import 'support/parent_gate.dart';
 /// The AI settings on a real device (iOS simulator, Android emulator) with the real secure
 /// storage, the real preferences and a fake OpenRouter (no network): start screen → settings
 /// (parent gate) → AI → paste a key → the consent → agree → connected (label, limit, usage) and
-/// consent given → choose a model → withdraw the consent → disconnect. Then the send notice in a
+/// consent given → choose a model (and a writer model, plan writer-slot) → withdraw the consent →
+/// disconnect. Then the send notice in a
 /// test harness (no consumer yet). The cost gate: switched on with a tiny daily limit, a paid
 /// send asks for the parent gate. Screenshots `ai-settings-<state>-<locale>` (disconnected,
 /// connected, models), `ai-consent-<locale>`, `ai-send-notice-<locale>`, `ai-cost-gate-<locale>`
@@ -85,6 +86,7 @@ void main() {
       // And the way back at its default (Kritzel AI in the store build; plan kritzel-ai-provider).
       addTearDown(() => ProviderSettings().choose(null));
       addTearDown(() => models.choose(AiModelSlot.vision, null));
+      addTearDown(() => models.choose(AiModelSlot.writer, null));
       await models.setShowUnmeasuredFree(false);
       addTearDown(() => models.setShowUnmeasuredFree(false));
       requests.clear();
@@ -159,6 +161,37 @@ void main() {
       await tester.pumpAndSettle();
       expect(
           inSlot('story', find.text('Meta: Muse Ember 1.1')), findsOneWidget);
+      expect(inSlot('story', find.text(l10n.aiSlotStory)), findsOneWidget);
+      // The writer's row above it (plan writer-slot): Gemini 3.8 Flash by default; the parent
+      // picks the cheaper Muse Ember 1.1 for the writing alone.
+      final writerRow = find.byKey(const ValueKey('aiSlot-writer'));
+      await tester.ensureVisible(writerRow);
+      await tester.pumpAndSettle();
+      expect(inSlot('writer', find.text(l10n.aiSlotWriter)), findsOneWidget);
+      expect(inSlot('writer', find.text('Google: Gemini 3.8 Flash')),
+          findsOneWidget);
+      expect(
+          tester.getTopLeft(writerRow).dy,
+          lessThan(tester
+              .getTopLeft(find.byKey(const ValueKey('aiSlot-story')))
+              .dy));
+      final chooseWriter = find.byKey(const ValueKey('aiChooseModel-writer'));
+      await tester.ensureVisible(chooseWriter);
+      await tester.pumpAndSettle();
+      await tester.tap(chooseWriter);
+      await tester.pumpAndSettle();
+      final writerPick =
+          find.byKey(const ValueKey('aiModel-meta/muse-ember-1.1'));
+      await waitFor(tester, writerPick, 'the writer\'s picker');
+      expect(find.byKey(const ValueKey('aiModel-google/gemini-3.8-flash')),
+          findsOneWidget);
+      await binding.takeScreenshot('ai-settings-writer-models-$language');
+      await tester.tap(writerPick);
+      await tester.pumpAndSettle();
+      await waitFor(tester, inSlot('writer', find.text('Meta: Muse Ember 1.1')),
+          'the writer\'s new model in its row');
+      expect(await models.modelFor(AiModelSlot.writer), 'meta/muse-ember-1.1');
+      expect(await models.modelFor(AiModelSlot.story), 'meta/muse-ember-1.1');
 
       final choose = find.byKey(const ValueKey('aiChooseModel-vision'));
       await tester.ensureVisible(choose);
@@ -444,6 +477,10 @@ const _modelsJson = '{"data": ['
     '{"id": "anthropic/claude-haiku-5.5", "name": "Anthropic: Claude Haiku 5.5", '
     '"architecture": {"input_modalities": ["text", "image"], "output_modalities": ["text"]}, '
     '"pricing": {"prompt": "0.000001", "completion": "0.000005"}, '
+    '"supported_parameters": ["max_tokens", "reasoning", "response_format", "structured_outputs"]}, '
+    '{"id": "google/gemini-3.8-flash", "name": "Google: Gemini 3.8 Flash", '
+    '"architecture": {"input_modalities": ["text", "image"], "output_modalities": ["text"]}, '
+    '"pricing": {"prompt": "0.000000825", "completion": "0.000004125"}, '
     '"supported_parameters": ["max_tokens", "reasoning", "response_format", "structured_outputs"]}, '
     '{"id": "google/gemma-4-31b-it:free", "name": "Google: Gemma 4 31B (free)", '
     '"architecture": {"input_modalities": ["text", "image"], "output_modalities": ["text"]}, '

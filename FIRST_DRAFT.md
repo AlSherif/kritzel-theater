@@ -2363,7 +2363,7 @@ playbill → storage format v8 → the final round with the staging screen, the 
 page. Plans 1 to 4 can run alongside "Lights & stage"; the final round runs last, before the beta. The coordinator
 settles where the plans sit in the order.
 
-**Open for the owner:** after round 1, the default writer model and what Kritzel AI uses (about 150 stories a month
+**Open for the owner (answered 2026-12-27, below):** after round 1, the default writer model and what Kritzel AI uses (about 150 stories a month
 at today's budget per story; about 80 with a mid-price model for plan and play only; about 40 with it for every
 creative step; about 20 with a strong model; estimates), whether full length is kept, and the preamble's safety
 table; a separate key with a 20 USD limit for the batch (optional).
@@ -2378,6 +2378,19 @@ budget of 0.0072 USD (150 stories a month stay); (2) the full length: preferred 
 today's and no gain the panel sees, while 3 of 50 of the new pipeline's stories for young children read as "not
 gentle" under today's wording and none under the reworded one. The owner's 12 pairs of round 0 agree with the panel in 10 of 12 (2026-12-27; the owner: the pairs "were not great
 choices", known classics and cut-short texts, so later pages compare our own whole stories); round 1's are pending.
+
+**The owner's answers to round 1 (2026-12-27, through the coordinator, verbatim):**
+1. The default writer, Gemini 3.8 Flash for plan and play: "yes, but i am not sure it'S good enough yet. the stories
+   are still relatively weak from what i can tell." Decided: Flash writes plan and play, today's default model stages
+   and stays the cheaper writer choice; Kritzel AI the same (choice (c): the dearer model for plan and play only;
+   0.0062 USD a story on average, 0.0071 at the 90th percentile, inside the 0.0072 budgeted, so 150 stories a month
+   stay). It is config (`assets/ai_access/models.json`), so a later round can change it.
+2. The full length: "sure". A choice beside the short story; short stays the default (plan writer-pipeline).
+3. The reworded child preamble: "yes. please make sure you test stories for all audiences." It ships with the new
+   pipeline (plan new-cards); every later check reads stories for young children, teens and grown-ups.
+
+The owner's 12 pairs of round 1 (code `KT-r1-LLLRLRLRRRLR-IN`; "i can only rate the writing"): the full length won 5
+of 6, Flash 5 of 6, agreement with the panel 8 of 11.
 
 ### Website (requirement, 2026-12-09): **PLANNED, in two stages**
 A minimal website at the bought domain `kritzeltheater.app`, on free hosting, in the app's style.

@@ -14,6 +14,12 @@ import '../domain/ai_request.dart';
 /// and model (`"reasoning": {"vision": {"<model>": "low"}}`): only for the models named there,
 /// because a model without reasoning support has no endpoint for a request that carries it
 /// (`require_parameters`).
+///
+/// The slot `writer` (plan writer-slot, ADR-0038 decision 5) came after `story`: a family that
+/// chose a story model before has that model as the writer too, until they choose one. This is
+/// a one-time step ([_settleWriter]): the first time the writer is read, or before a story model
+/// is chosen, the story choice (or an empty choice, the default) is copied into the writer's key,
+/// so later story choices never move the writer. An empty writer choice means its default.
 final class ModelSettings implements ModelPreferences {
   ModelSettings({
     Future<SharedPreferences> Function()? store,
@@ -47,26 +53,55 @@ final class ModelSettings implements ModelPreferences {
     return model;
   }
 
-  /// The parent's choice for [slot], or null.
+  /// The parent's choice for [slot], or null; for the writer, once settled from an earlier story
+  /// choice ([_settleWriter]).
   @override
   Future<String?> chosenFor(AiModelSlot slot) async {
     try {
-      return (await _store()).getString(_key(slot));
+      final store = await _store();
+      if (slot == AiModelSlot.writer) {
+        final chosen = await _settleWriter(store);
+        return chosen.isEmpty ? null : chosen;
+      }
+      return store.getString(_key(slot));
     } on Object {
       return null;
     }
+  }
+
+  /// The writer's stored choice, copied once from the story choice when the writer has none yet
+  /// (an empty choice when there is no story choice either): the migration of plan writer-slot.
+  /// When the store can't be written, the copy is returned all the same and tried again later.
+  Future<String> _settleWriter(SharedPreferences store) async {
+    final key = _key(AiModelSlot.writer);
+    final chosen = store.getString(key);
+    if (chosen != null) return chosen;
+    final inherited = store.getString(_key(AiModelSlot.story)) ?? '';
+    try {
+      await store.setString(key, inherited);
+    } on Object {
+      // Read again next time.
+    }
+    return inherited;
   }
 
   @override
   Future<String> modelFor(AiModelSlot slot) async =>
       await chosenFor(slot) ?? await defaultFor(slot);
 
-  /// Stores [model] for [slot]; null or the default goes back to the default.
+  /// Stores [model] for [slot]; null or the default goes back to the default (for the writer,
+  /// an empty choice: see the class comment). Choosing a story model settles the writer first.
   @override
   Future<void> choose(AiModelSlot slot, String? model) async {
     final store = await _store();
+    // A story choice from now on is the stager's alone: the writer takes the earlier one first.
+    if (slot == AiModelSlot.story) await _settleWriter(store);
     if (model == null || model == await defaultFor(slot)) {
-      await store.remove(_key(slot));
+      if (slot == AiModelSlot.writer) {
+        await store.setString(_key(slot), '');
+      } else {
+        await store.remove(_key(slot));
+      }
     } else {
       await store.setString(_key(slot), model);
     }

@@ -18,7 +18,8 @@ final openRouterBaseUrl = AiProviderDefinition.openRouterOwn.baseUrl;
 
 /// The hand-written adapter for OpenAI-compatible providers (ADR-0005, ADR-0016 item 2,
 /// ADR-0027 decision 1), built from an [AiProviderDefinition] (today OpenRouter with the
-/// family's own key): chat completions with a strict JSON Schema or in JSON mode, the key check,
+/// family's own key): chat completions with a strict JSON Schema, in JSON mode or as plain text
+/// (plan writer-slot), the key check,
 /// the model list and OpenRouter's PKCE code exchange. A definition's `providerFields` go out as
 /// the request's `provider` object (OpenRouter's `{data_collection: "deny",
 /// require_parameters: true}`); a definition without them sends no `provider` field. No
@@ -107,17 +108,19 @@ final class OpenAiCompatibleProvider implements AiProvider {
             ],
           },
         ],
-        'response_format': switch (mode) {
-          AiOutputMode.strictSchema => {
-              'type': 'json_schema',
-              'json_schema': {
-                'name': request.schemaName,
-                'strict': true,
-                'schema': request.jsonSchema,
+        // A text request (plan writer-slot) asks for no format: the answer is the message text.
+        if (!request.isText)
+          'response_format': switch (mode) {
+            AiOutputMode.strictSchema => {
+                'type': 'json_schema',
+                'json_schema': {
+                  'name': request.schemaName,
+                  'strict': true,
+                  'schema': request.jsonSchema,
+                },
               },
-            },
-          AiOutputMode.jsonObject => {'type': 'json_object'},
-        },
+            AiOutputMode.jsonObject => {'type': 'json_object'},
+          },
         'max_tokens': request.maxOutputTokens,
         if (defined.reasoning && effort != null)
           'reasoning': {'effort': effort},
@@ -142,7 +145,7 @@ final class OpenAiCompatibleProvider implements AiProvider {
         completionTimeout,
         freeModel: free,
       );
-      return _answerOf(body, model, freeModel: free);
+      return _answerOf(body, model, freeModel: free, text: request.isText);
     } on AiRateLimited catch (failure) {
       if (!free || !failure.freeModelBusy) rethrow;
       // A free model's 429 from upstream (no daily limit, no rate-limit headers): the key's free
@@ -152,8 +155,10 @@ final class OpenAiCompatibleProvider implements AiProvider {
     }
   }
 
+  /// The answer of [body]: a JSON object, or for a [text] request the message text as
+  /// `{"text": …}` (the gateway's output check reads it).
   AiResult _answerOf(Map<String, Object?> body, String model,
-      {required bool freeModel}) {
+      {required bool freeModel, bool text = false}) {
     _throwIfError(body, freeModel: freeModel);
     final choices = body['choices'];
     if (choices is! List || choices.isEmpty) throw const AiInvalidOutput();
@@ -162,21 +167,38 @@ final class OpenAiCompatibleProvider implements AiProvider {
     if (choice['error'] is Map) {
       _throwIfError({'error': choice['error']}, freeModel: freeModel);
     }
-    // An answer cut off at the token cap is never read as an answer, even if what came is
-    // valid JSON (plan ai-scan-contract, 2026-12-15).
-    if (choice['finish_reason'] == 'length') throw const AiInvalidOutput();
     final message = choice['message'];
     final content = message is Map ? message['content'] : null;
+    // An answer cut off at the token cap is never read as an answer, even if what came is
+    // valid JSON (plan ai-scan-contract, 2026-12-15). A cut-off text is kept with the failure
+    // (paid for, never dropped; plan writer-slot), so the gateway's repair can ask for a
+    // shorter one instead of the same request again.
+    if (choice['finish_reason'] == 'length') {
+      if (text && content is String && content.trim().isNotEmpty) {
+        throw AiInvalidOutput(answer: {
+          textAnswerField: content
+        }, problems: const [
+          'the answer was cut off at the length limit: write it shorter, '
+              'the whole text in one answer'
+        ]);
+      }
+      throw const AiInvalidOutput();
+    }
     if (content is! String) throw const AiInvalidOutput();
     final Object? json;
-    try {
-      json = jsonDecode(content);
-    } on FormatException {
-      throw const AiInvalidOutput();
+    if (text) {
+      json = {textAnswerField: content};
+    } else {
+      try {
+        json = jsonDecode(content);
+      } on FormatException {
+        throw const AiInvalidOutput();
+      }
     }
     if (json is! Map<String, Object?>) throw const AiInvalidOutput();
     final usage = body['usage'];
     return AiResult(
+      kind: text ? AiAnswerKind.text : AiAnswerKind.structured,
       json: json,
       model: body['model'] is String ? body['model'] as String : model,
       usage: AiUsage(
