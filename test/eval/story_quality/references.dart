@@ -179,6 +179,13 @@ final class BeatSummary {
 
   /// `plot` (the beats of one work) or `devices` (an author's manner of telling).
   String get kind => fields['kind'] ?? '';
+
+  /// 1 for a summary of the first set, 2 for one of the second (`- Set: 2`).
+  int get set => int.tryParse(fields['set'] ?? '') ?? 1;
+
+  /// The id of the verbatim reference text this summarises, where the references hold it
+  /// (`- Text: <id>`; a free work).
+  String? get textId => fields['text'];
 }
 
 List<File> _files(String folder, String extension) {
@@ -192,9 +199,15 @@ List<File> _files(String folder, String extension) {
     ..sort((a, b) => a.path.compareTo(b.path));
 }
 
-/// Every beat summary, in file order.
-List<BeatSummary> beatSummaries() =>
-    [for (final file in _files('beats', '.md')) BeatSummary.read(file)];
+/// Every beat summary, in file order; with [set] only those of the first set (plan
+/// quality-harness: protected modern works) or of the second (plan new-cards: the longer free
+/// texts of the references).
+List<BeatSummary> beatSummaries({int? set}) => [
+      for (final file in _files('beats', '.md'))
+        if (BeatSummary.read(file) case final summary
+            when set == null || summary.set == set)
+          summary,
+    ];
 
 /// The beat summaries as judged texts: the second anchor ("a story with these beats"). The
 /// work and its author stay out of what a judge reads.
