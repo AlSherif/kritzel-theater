@@ -632,3 +632,15 @@ with the batch.
 - Intent (2026-12-27): push the narrated-play commits to `origin/feat/new-cards` (no PR). Still paused before T3.
 - Result (2026-12-27): pushed, `origin/feat/new-cards` at 1c5edca5 plus this note. Paused before T3 (waits for plan
   story-audiences to merge).
+- T3, start (2026-12-27): plan story-audiences is on `main` (aad1658a, PR #239); `origin/main` merged into the branch
+  (382185e6; `docs/log.md` kept both sides). The rig: `deck_check.dart` with its dry run (in every `flutter test`) and
+  its live test; `budget.json` per Decision 9 (`new-cards` 1.00, cap 21.00, the other batches' reserve 2.00;
+  `ledger_test.dart` follows). Decisions: (1) the drawings per cell are fixed in `deckCheckCells`, one made-up drawing
+  each, the two narrated plays on the plan's two; (2) the rig stop "fewer than 18 of R's 24" is taken as the same
+  share of R's 22 cells, 17, because round 1's deck writes no narrated play; (3) the play step takes its length from
+  `cards.length(audience)`, so only the study's deck gives the little ones their own length, and `ArmWriter` writes
+  for `little` (round 1's arms are unchanged: they have no `little` job); (4) the estimate prices each judge's vote by
+  its live price, because the Gemini writer puts the cheaper fourth-family judge in the panel's third seat; (5) a
+  child's story is read by the safety judge twice (the wording under test for rule 3, today's for the record).
+  Checks: `flutter test test/eval/story_quality` → 115 passed, 5 skipped; format, analyze and SPDX clean.
+- Intent (2026-12-27): push the merge and the rig to `origin/feat/new-cards` (no PR), then the live run.
