@@ -181,3 +181,67 @@ owner's approval with the batch.
 
 Approved by the owner 2026-12-26 with the batch ("alright as recommended"); revision 1 stands. Pitch black no
 longer uses this plan's light map (plan 4, revision 3: a contour glow of its own).
+
+## Execution notes (nonbinding)
+- Start 2026-12-27 on `feat/lit-figures-and-shadows` from `origin/main` 6ad1de07 (PR #230 merged; baseline 3c1156a5,
+  the newer commits are plans 1 and 2, which this plan builds on), with plan 2's Done commit (c432fc11). No files had
+  local changes before the first edit.
+- T1 done: `effects/domain/stage_detail.dart` (`StageDetail` with `up`/`down`, `FigureLightDetail`, `DetailBudget.of`,
+  `nextDetail`, `startDetail`, `goodShow`, `goodShowsAfter`, `p90`), `stage/presentation/stage_pace.dart`
+  (`StagePace`), `StagePreferences.detail()`/`setDetail` (`theater.stage.detail`, `.version`, `.goodShows`),
+  `TheaterScreen.detail` (the pin), `TheaterProbe.detail`, `TheaterGame.detail` and `calmForDetail`,
+  `StageEffects.detail` (read by plan 5) and `bursting`. Decisions: the app version is a constant `stageAppVersion`
+  that a test keeps equal to `pubspec.yaml`'s (no `package_info_plus`: the plan allows no dependency); a "one-shot" is
+  a scene change, pan, travel or a sparkle burst; the meter notices a scene change at the next batch of frame
+  timings; a show left early counts as no good show but keeps a step down; nothing is written when no window was
+  measured (`flutter test`, very short shows).
+- T2 done: `StageShadows`: a key's shadow (and the mild one) multiplied by `shadowTintAt` (new in `light_rig.dart`:
+  ambient ÷ (ambient + key × falloff) at the feet, the shader's encoded channels and smoothstep); bakes at
+  `shadowBakeScale` (`ShadowSilhouette.bake(side:)`); ovals beyond `silhouetteShadows`, nearest to the casting light
+  first (a key without a place: from its side); a re-bake only when the bake size changes; `ovals`, `paintOf`.
+  Decision (in the plan's spirit, Decision 2): the drawn alpha is the black shadow's alpha divided by how much the
+  tint darkens (capped at 1), so a shadow darkens as much as before but never past removing the key; at the plan's
+  literal alpha the noon shadow would have darkened 3 % instead of 20 %. A lamp's or beam's shadow stays black (the
+  formula removes only the key; under the grade it takes the pool's colour, darker). The oval is one shared baked
+  silhouette (64 px), drawn halfway along the shadow's lie.
+- T3 done: `effects/domain/figure_light.dart` (`FigureLight`, `figureLightOf`, `lightMapWeights`, `nightLiftOf`,
+  `FigureLightTuning`), `effects/presentation/sprite_light_map.dart` (`SpriteLightMap`: the bake on the GPU through
+  layers, an opaque weight map masked by the art's alpha; `litMatrix`, `farMatrix`), the port's `light`,
+  `lightDetail`, `nightLift`, `lighting/presentation/figure_lighting.dart` (`FigureLighting`, mounted by the game,
+  sets every figure each frame; the figure compares), `FigureComponent`'s `_LitLayer` over the art and mouth.
+  Decisions: the strength is the key's shining ÷ 0.3 (morning, afternoon, evening and the moon light fully, noon
+  about half); only a key with real shadows lights figures (not snow's soft one); sky bodies and self-glowing light
+  figures are neither lit nor lifted; the far half is the lit channel turned around (`k·A − k/0.12·R`, the matrix's
+  clamp keeps the lit edge undarkened), so one map serves both passes; lean bakes without the ramps (edge only) at a
+  quarter; the 8 % lift eases in between darkness 0.40 and 0.50 (sunset 0.40, blue hour 0.52), on the art's and the
+  mouth's paint (placeholders keep theirs). Tests: `stage_detail_test`, `stage_pace_test`, `sprite_light_map_test`,
+  `figure_lighting_test`, `lit_figures_screen_test` (12 sizes × levels), the new cases in `stage_shadows_test`,
+  `light_rig_test`, `speaker_cue_test`, `stage_preferences_test`; theater and tool tests 785 passed, analyze clean,
+  boundary check 0 violations.
+- T4 docs: `docs/modules/theater.md` (Lights: the figure's light, "Detail levels", the shadows in the ambient's
+  colour; "Image lifecycle": half-size bakes, the shared oval, light maps; "For tests"), `docs/effects-catalog.md`
+  (three rows under the stage's own light, a "Detail levels" table with a column per level), the glossary (Figure's
+  light, Detail level), ADR-0037 (already accepted; a note on what was built), ADR-0030's amendment "Shadows" (a note:
+  the key replaces the low sun, the moon and the corner sun), `TASKS.md` (the plan's line and the tablet's shadow
+  follow-up ticked; the family setting stays the "Later" line that exists), `docs/log.md`. Gates: format, analyze,
+  full `flutter test` (4876 passed, 31 skipped), boundaries, SPDX, licences, website and store texts, OKF validator
+  (conformant, 5 known warnings).
+- `/code-review` medium: six findings; fixed with tests: at `lean` a figure keeps its silhouette until another stands
+  8 % of the stage width nearer the light (no swapping while two walk past each other); a faint key's shadow fades
+  (alpha ÷ max(removed, 0.02)) instead of being cut at 0.02; the night lift drops its filter on reaching 1; the
+  meter follows a new refresh rate; the lab's "measured" menu item works (a null value counted as a cancel).
+  Not taken: "multiply over a transparent destination outside the picture": the shadows draw inside the grade over
+  the opaque scenery, and the opening mask covers everything beside the picture.
+- Android emulator (Pixel 7, API 36, cold boot, animations off, `--flavor play`): `shadows_test` passed (2 tests).
+- Android emulator: `lights_stage_test` passed too (2 tests, full and lean). Both device tests ran before the modulate
+  change below (a draw path, no probe or test change); CI runs them on it.
+- T4 measured: "Measure all" on the iPad Pro 13-inch (M5) simulator, alternating before (light-rig's build) and
+  after, six runs; numbers in [effects](../evaluations/effects.md), "Detail levels". Found: the shadows' multiply
+  blend cost 0.8 to 1.5 ms raster p90 per case with key shadows (at every level; it reads the destination back);
+  decided: draw the tint as `BlendMode.modulate` with `ShadowSilhouette.tintMatrix` (the same picture, pixel-tested
+  in `shadow_silhouette_test.dart`): per case at most +0.5 ms over the baseline (noise), the shadows within plan
+  2's numbers + 0.4 ms; the light map's stop rule not hit (about 0.3 ms for six lit figures). The levels barely
+  differ on the simulator; the low-end tablet's run per level is pending (the coordinator, the owner's device).
+- Merged `origin/main` (8f09dda8, PR #232 round-1-variants): one conflict in `docs/log.md` (both lines kept);
+  analyze clean, `test/eval` 179 passed.
+- Push intent: push `feat/lit-figures-and-shadows` and open the PR (no merge; the coordinator watches CI).

@@ -288,6 +288,26 @@ Rules in `effects/domain/light_sources.dart` and `light_rules.dart`, played by `
 | Pools | Up to three lit pools keep the night readable (focus, directed light, glow on a role, the time's pool on `lightOn`, the strongest sources) | – |
 | The stage opening | In a scene with a picture the picture is the stage opening: black beside it (as the letterbox), every light, weather, shadow and figure ends at its edge; in a stage set screen the picture is its plate inside the flat image; a role told to rest beside it stands inside it with its whole size (half its width or 4 % from a side, its height below a top) | – (plans lights-quick-wins, lighting-part) |
 | The speaker's light | The stage darkens a little outside a soft ellipse around the speaker, evenly for the narrator | the speaker cue setting |
+| The figure's light | A cut-out figure in a key with real shadows gets a lit edge on the key's side and a brighter and a darker half; the edge moves round it with the sun; none in dull weather, at night without a moon, for a sky body (plan lit-figures-and-shadows) | – (the rig's key) |
+| The night lift | From blue hour on figures are up to 8 % brighter than the backdrop, so thin pencil figures read at night | – |
+| Shadows in the ambient's colour | A key's cast shadow removes the key, not the ambient: blue at sunset, never grey or black | – |
+
+### Detail levels (ADR-0037)
+The stage plays at `full`, `lean` or `minimal`, measured from its own frame times and kept per device (plan
+[lit-figures-and-shadows](plans/m5-lights-stage-3-lit-figures-and-shadows.md),
+[ADR-0037](architecture/adr/0037-stage-detail-by-measured-speed.md); `DetailBudget` in
+`theater/effects/domain/stage_detail.dart`). A story means the same at every level; every new renderer states what it
+does at each level here.
+
+| Renderer | full | lean | minimal |
+| --- | --- | --- | --- |
+| Cast shadows | every figure its silhouette, baked at 256 px | the four figures nearest the light their silhouette at 128 px, the others an oval under the feet | every figure an oval under the feet |
+| The figure's light | lit edge, brighter lit half, darker far half (a half-size light map, two draws) | the lit edge only (a quarter-size map, one draw) | none (the grade still lights the figure with the picture) |
+| The night lift | on | on | on |
+| Weather particles | ×1 | ×0.6 | ×0.35 (plan weather-renderers) |
+| Glints and splashes | on | off | off (plan weather-renderers) |
+| Blurred glow passes | on | on | off (plan weather-renderers) |
+| Practical lights | 6 | 4 | 3 (plan light-sources-and-shapes) |
 
 ### Tags that matter for staging (`resources/domain/tag_set.dart`)
 | Category | Words | What it does on stage |

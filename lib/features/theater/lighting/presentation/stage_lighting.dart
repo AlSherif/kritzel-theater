@@ -15,6 +15,7 @@ import 'package:kritzel_theater/features/stories/stories.dart'
 import '../../effects/effects.dart'
     show
         CastLight,
+        DetailBudget,
         EffectMood,
         EffectStyle,
         ParticleBudget,
@@ -23,6 +24,7 @@ import '../../effects/effects.dart'
         lightKindOf;
 import '../../looks/looks.dart' show LookCatalog;
 import '../domain/stage_light_source.dart';
+import 'figure_lighting.dart';
 import 'lit_sprite.dart';
 import 'lighting_steps.dart';
 import 'stage_lights.dart';
@@ -64,13 +66,34 @@ final class StageLighting {
       palette: palette,
       mood: mood,
     );
+    bool castsNone(RoleId role) => castsNoShadow(_lightWords[figureOf(role)]);
     shadows = StageShadows(
       figures: figures,
       lights: castLights,
-      castsNone: (role) => castsNoShadow(_lightWords[figureOf(role)]),
+      castsNone: castsNone,
       placeOf: lights.boundsOf,
       spriteOf: (role) => sprite(figureOf(role)),
+      rig: () => (rig: grade.shownRig, picture: grade.picture),
     );
+    figureLighting = FigureLighting(
+      figures: figures,
+      rig: () => grade.shownRig,
+      castsNone: castsNone,
+    );
+  }
+
+  /// The rig's key on the figures (plan lit-figures-and-shadows): their lit edge and halves and
+  /// the lift from blue hour on. The stage mounts it.
+  late final FigureLighting figureLighting;
+
+  /// The stage's detail level's budget (plan lit-figures-and-shadows, ADR-0037): the shadows'
+  /// bakes and ovals and the figures' light follow it.
+  DetailBudget get detail => _detail;
+  DetailBudget _detail = DetailBudget.full;
+  set detail(DetailBudget budget) {
+    _detail = budget;
+    shadows.detail = budget;
+    figureLighting.detail = budget;
   }
 
   /// The figures' cast shadows, the looming and the passing shadows (plan shadows).

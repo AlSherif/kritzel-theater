@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
@@ -23,7 +24,7 @@ import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_s
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/performance/presentation/stage_theater_images.dart';
 import 'package:kritzel_theater/features/theater/effects/effects.dart'
-    show CastLightKind, StageGeometry;
+    show CastLightKind, StageDetail, StageGeometry;
 import 'package:kritzel_theater/features/theater/lighting/presentation/stage_shadows.dart'
     show FigureShadow;
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
@@ -114,6 +115,9 @@ void main() {
 
     Future<void> play({required bool upright}) async {
       final leg = upright ? 'portrait' : 'landscape';
+      // Plan lit-figures-and-shadows: the landscape leg plays at full detail, the portrait leg
+      // at a pinned lean (half-size bakes, ovals beyond four figures).
+      final level = upright ? StageDetail.lean : StageDetail.full;
       TheaterProbe? probe;
       await tester.pumpWidget(UncontrolledProviderScope(
         container: container,
@@ -130,6 +134,7 @@ void main() {
               script: script,
               language: 'en-US',
               images: images,
+              detail: level,
               onProbe: (p) => probe = p),
         ),
       ));
@@ -198,6 +203,16 @@ void main() {
               game.figures.isNotEmpty &&
               game.shadows.shadows.length >= game.figures.length, () async {
         report('$leg: ${cast()}');
+        expect(stage.detail, level);
+        report('$leg: detail ${stage.detail.name}, shadows ${stage.shadows}, '
+            'lights ${stage.figureLights}');
+        final ovals = stage.shadows.values.where((s) => s.oval).length;
+        expect(
+            ovals,
+            level == StageDetail.lean
+                ? math.max(0, stage.shadows.length - 4)
+                : 0,
+            reason: 'ovals beyond four figures at lean');
         if (!upright) {
           await takeFreshScreenshot(binding, tester, 'shadows-clear-day');
         }
@@ -262,6 +277,12 @@ void main() {
               game.shadows.passing.isNotEmpty &&
               shadowOf(_child)?.light?.kind == CastLightKind.key, () async {
         report('$leg: ${cast()}');
+        // The low sun lights the child; from the right once the rig's ease from the dark room
+        // has carried the key past 120°.
+        final lit = stage.figureLights[_child];
+        report('$leg: the child\'s light $lit, key ${stage.rig.key}');
+        expect(lit, isNotNull);
+        if (stage.rig.key.arc > 120) expect(lit!.side, 'right');
         final shadow = shadowOf(_child)!;
         final child = game.figures[_child]!;
         // The shadow leans away from the sun: to the left when the key stands right (its arc

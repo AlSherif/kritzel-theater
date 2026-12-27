@@ -81,6 +81,8 @@ current word.
 | Cast shadow | – (not shown) | A figure's own shadow on the ground, away from a light: real from the key light (short under the feet at noon, long for a low sun or the moon), a beam or a placed light, mild under the feet when a drawn sun shows without a rig, none in dull weather; `shadow:cast` forces it, `shadow:none` takes it away. | `castShadowOf`, `StageShadows`, `shadow:cast`, `shadow:none` |
 | Looming shadow | – (not shown) | A role's big silhouette (or a shape) growing on the back wall, also before the role comes in. | `shadow:looming`, `LoomingShadow` |
 | Passing shadow | – (not shown) | A shape's shadow (a bird, wings, a cloud, a blob) sweeping across the stage. | `shadow:passing`, `PassingShadow` |
+| Figure's light | – (not shown) | The key light on a cut-out figure: a thin lit edge on the key's side, a brighter lit half and a darker far half; from blue hour on figures are also a little brighter than the backdrop (the night lift). | `FigureLight`, `SpriteLightMap`, `FigureLighting` |
+| Detail level | – (not shown) | How much the stage draws on this device: `full`, `lean` or `minimal`, measured from its own frame times and kept per device ([ADR-0037](architecture/adr/0037-stage-detail-by-measured-speed.md)); lean bakes smaller shadows, gives ovals beyond four figures and only the lit edge, minimal ovals only and no lit edge. Never part of a story; no family setting. | `StageDetail`, `DetailBudget`, `StagePace` |
 
 ## Settings and AI (`app`, `ai_access`)
 | English | German | Meaning | Code |

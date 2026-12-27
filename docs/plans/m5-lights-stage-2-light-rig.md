@@ -446,3 +446,5 @@ where"). Nothing else changes.
   by the unit test and the looser holds. On GPUs the graded stage costs about 1 ms (the iPad simulator); slow
   devices get plan 3's detail levels.
 - Pushed the fix: head 5f16ac31. CI 51928192982, Platform 51928192985 (running at hand-back).
+- Coordinator: PR #230 conflicted in `docs/log.md` after #231 merged; merged `origin/main` (both entries kept; analyze, boundaries, OKF and 1,674 story/eval/architecture tests passed), pushed 89973439, CI green.
+- Done: merged as PR #230 (6ad1de07) on 2026-12-27; the owner's device checks (the times of day and a day-to-night change on a phone and a tablet; "Measure all" on the low-end Android tablet) are on the batch's list in `TASKS.md`. Not to be resumed.
