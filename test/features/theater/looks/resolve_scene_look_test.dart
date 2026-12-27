@@ -299,7 +299,7 @@ void main() {
               weather: const LookId('stormy'),
               variants: const {'lightning': LookId('lightning.forked')}),
           catalog: _catalog,
-          limits: limitsFor(StoryAudience.child));
+          limits: limitsFor(StoryAudience.little));
       expect(look.variants['lightning'], 'lightning.sheet');
       expect(look.variants['clouds'], 'clouds.rain');
       expect(look.lightning.flash, lessThanOrEqualTo(0.6));
@@ -314,8 +314,7 @@ void main() {
           'lightning.sheet');
     });
 
-    test('the young children\'s flash: at most 0.6, no snap-on, a lighter sky',
-        () {
+    test('the little ones\' flash: at most 0.6, no snap-on, a lighter sky', () {
       const bright = LightningLook(
           shape: BoltShape.forked, flash: 0.9, sharp: true, darkSky: 0.45);
       final soft = AudienceLimits.youngChildren.lightning(bright);
@@ -327,8 +326,34 @@ void main() {
       expect((same.flash, same.sharp, same.darkSky), (0.9, true, 0.45));
     });
 
-    test('teen and adult play as written; an unknown audience as child', () {
-      for (final audience in [StoryAudience.teen, StoryAudience.adult]) {
+    test('the stage\'s limits for the four audiences and an unknown one', () {
+      expect({
+        for (final audience in [
+          ...StoryAudience.known,
+          const StoryAudience('grown-ups-plus')
+        ])
+          audience.id: identical(limitsFor(audience), AudienceLimits.asWritten)
+              ? 'as written'
+              : identical(limitsFor(audience), AudienceLimits.youngChildren)
+                  ? 'soft'
+                  : 'other'
+      }, {
+        'little': 'soft',
+        'child': 'as written',
+        'teen': 'as written',
+        'adult': 'as written',
+        'grown-ups-plus': 'soft',
+      });
+    });
+
+    test(
+        'child, teen and adult play as written; an unknown audience as the '
+        'little ones', () {
+      for (final audience in [
+        StoryAudience.child,
+        StoryAudience.teen,
+        StoryAudience.adult
+      ]) {
         final look = resolveSceneLook(
             SceneLook(
                 weather: const LookId('stormy'),
@@ -342,7 +367,7 @@ void main() {
       expect(limitsFor(const StoryAudience('grown-ups-plus')),
           same(AudienceLimits.youngChildren));
       expect(
-          limitsFor(StoryAudience.child), same(AudienceLimits.youngChildren));
+          limitsFor(StoryAudience.little), same(AudienceLimits.youngChildren));
     });
 
     test('a gentle variant of another renderer is not taken', () {

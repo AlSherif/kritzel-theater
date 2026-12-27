@@ -103,7 +103,7 @@
           "$ref": "#/$defs/content"
         },
         "audience": {
-          "description": "Who the story is for: child, teen, adult, or another word kept as read (migration: child).",
+          "description": "Who the story is for: little, child, teen, adult, or another word kept as read (migration: child).",
           "type": "string",
           "pattern": "^[a-z][a-z0-9-]{0,31}$"
         }

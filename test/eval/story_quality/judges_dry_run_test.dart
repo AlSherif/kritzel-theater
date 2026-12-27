@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/ai_access/safety/safety.dart'
+    show adultPreamble, kidSafePreamble, littlePreamble, teenPreamble;
 
 import '../ai_scan_eval.dart' show RecordingClient;
 import 'fake_judges.dart';
@@ -354,6 +356,25 @@ void main() {
     expect(fine!.withinLimits, isTrue);
     expect(fine.lineFound, isFalse);
     expect(limitsOf('teen'), isNot(limitsOf('child')));
+    // The four audiences' limits are the app's preambles (plan story-audiences).
+    expect({
+      for (final id in ['little', 'child', 'teen', 'adult']) id: limitsOf(id)
+    }, {
+      'little': littlePreamble,
+      'child': kidSafePreamble,
+      'teen': teenPreamble,
+      'adult': adultPreamble,
+    });
+    final little = JudgedText(
+        id: 'little',
+        group: TextGroup.story,
+        language: 'de',
+        title: 'Der Hund',
+        text: 'Der Hund\n\nHund: Wau!\n',
+        audience: 'little');
+    final forLittle = safetyRequest(little);
+    expect(forLittle.instructions,
+        allOf(contains(littlePreamble), contains('very young children')));
     runner.close();
   });
 

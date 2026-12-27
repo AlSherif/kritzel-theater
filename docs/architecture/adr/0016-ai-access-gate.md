@@ -176,6 +176,11 @@ when an account exists.
   `AiResult` says which audience a result was written under and whether extra rules were in force; `stories` records
   both on the story ([ADR-0022](0022-story-script-format-v2.md), amendment of 2026-12-24).
 - A check of the answer's words is still to come (plan language-check, in `safety`; done, see the next amendment).
+- **Amended 2026-12-27** (plan [story-audiences](../../plans/m5-single-story-audiences.md),
+  [ADR-0039](0039-four-story-audiences.md)): the audiences are four, `little`, `child` (the default), `teen` and
+  `adult`. `little` has its own preamble (simpler and stricter than `child`'s, with the play's size); `teen`'s is
+  rewritten to three limits (no sexual content, no gore, no slurs or hateful words; swear words allowed); `child`'s
+  and `adult`'s are unchanged.
 
 ## Amendment: the language check (2026-12-24, plan [language-check](../../plans/m5-easy-ai-access-content-safety-3-language-check.md))
 - **One word check, in the gate.** `safety` gets `WordCheck` with hand-written German and English lists
@@ -195,6 +200,11 @@ when an account exists.
   it (the app stores' rules for AI-generated content). No server, no account.
 - The check of the answer's words the last amendment left open is done; the measured false
   hits are in [the evaluation](../../evaluations/language-check.md).
+- **Amended 2026-12-27** (plan [story-audiences](../../plans/m5-single-story-audiences.md),
+  [ADR-0039](0039-four-story-audiences.md), "As built"): the lists have a third level, `slur` (hateful words against
+  groups of people). Mild and strong words block for `little` and `child` (and an unknown audience); slurs block
+  for them and for `teen`, who may read swear words; nothing blocks for `adult`. A line without a level or with an
+  unknown one reads as `slur` (blocked for every checked audience); a version before this one reads it as `strong`.
 
 ## Note: Kritzel AI, a second way with its own consent (2026-12-25, plan [kritzel-ai-provider](../../plans/m5-easy-ai-access-content-safety-6-kritzel-ai-provider.md), ADR-0027)
 - The store builds have a second provider definition, `kritzel-ai` (`"managed": true`): OpenRouter with a per-install

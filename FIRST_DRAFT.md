@@ -2379,7 +2379,7 @@ today's and no gain the panel sees, while 3 of 50 of the new pipeline's stories 
 gentle" under today's wording and none under the reworded one. The owner's 12 pairs of round 0 agree with the panel in 10 of 12 (2026-12-27; the owner: the pairs "were not great
 choices", known classics and cut-short texts, so later pages compare our own whole stories); round 1's are pending.
 
-### Four story audiences (owner, 2026-12-27): **DECIDED, planned as the single plan story-audiences**
+### Four story audiences (owner, 2026-12-27): **DECIDED, built by the single plan story-audiences**
 The owner, 2026-12-27, verbatim: "Don't we have 4 audiences? i think the distinction between tiny ones and children
 is not irrelevant, teens are already a bit closer to adults. we could possibly merge adult with teen as adults are
 not as important and teens should already have full content except for R-rated stuff which we don't absolutely
@@ -2403,8 +2403,8 @@ that one line and then merge the audiences plan (PR #236)?": "yes".
   - **For kids** / Für Kinder (about 6 to 10): today's `child` audience, the default; a little richer with the
     reworded preamble of the batch "Story quality"; the word check as today; the normal stage;
   - **For big kids and teens** / Für Große: no sexual content, no gore, and no slurs or hateful words. Romance,
-    love, limited violence and everyday swear words are fine. No word check any more (the word lists do not
-    separate slurs from swear words; the preamble keeps slurs out);
+    love, limited violence and everyday swear words are fine. As built: the word check still runs for slurs and
+    hateful words only (a third word level `slur` in the lists; swear words pass);
   - **For grown-ups** / Für Erwachsene: no limits of their own, as decided on 2026-12-25 ("Library switch off by
     default, stories not softened"): free in tone and theme within the provider's rules, no word check.
   - The rules on pictures, personal data and real people stay in every audience.
@@ -2418,6 +2418,14 @@ that one line and then merge the audiences plan (PR #236)?": "yes".
   story loads. How old stories play is not kept (no release yet): a `child` story now plays on the normal stage.
 
 Plan: `docs/plans/m5-single-story-audiences.md` (revision 3); ADR-0039.
+
+**Built 2026-12-27** (plan story-audiences): the four choices in "Who are the stories for?", the little ones' and
+the teens' preambles word for word as approved, the soft stage for the little ones only, the chips' new names, the
+store texts, the website and the legal pages. Decided while building, under the owner's "yes" to keeping slurs out
+for teens: the word lists get a third level `slur`, which stays blocked for teens (the check enforces it, not only
+the instruction). The store texts say "Kids (the default)" and "Kinder (voreingestellt)" without "For"/"Für": the
+store check treats "for kids" as making children the main audience (Apple 2.3.8); the app and the website use the
+full names. Open for the owner: the choice names on the store screenshots show "For kids" too.
 **Newer texts, a craft study and a blind critic (owner, 2026-12-27):** old classics such as ancient fables are poor
 models for modern stories; the references and the craft notes use newer texts wherever they are free and good
 ("ideally use also more of the newer texts, stories, fairytales from 1950 etc. wherever you get copyright free

@@ -84,8 +84,10 @@ class TheaterScreen extends ConsumerStatefulWidget {
   /// The look definitions the scenes play; null = the theater's ([lookCatalogProvider]).
   final LookCatalog? looks;
 
-  /// Who the story was written for (plan audience-setting): young children (the default, also
-  /// for a show without a story) play the scary effect variants gentle ([limitsFor]).
+  /// Who the story was written for (plan audience-setting; ADR-0039): a story for the little
+  /// ones and one of an unknown audience play the scary effect variants gentle ([limitsFor]);
+  /// kids (the default, also for a show without a story) and the older audiences play as
+  /// written.
   final StoryAudience audience;
 
   /// The detail level the stage plays at, pinned (tests and the developer labs; plan

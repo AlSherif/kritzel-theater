@@ -27,7 +27,7 @@ the UK (Art. 27 UK GDPR) is an owner question before the UK store offers Kritzel
 | Recipients | OpenRouter, Inc. (processor, DPA of 2026-12-02); the AI model providers it routes to (sub-processors), limited by `provider.data_collection: "deny"` and the guardrail's provider allowlist; OpenRouter is an independent controller for "Transaction Data" (account, key, timestamps, IP, model, tokens) |
 | Transfers | USA: EU SCCs (Module 2), the UK Addendum and Swiss amendments in OpenRouter's DPA |
 | Retention | OpenRouter deletes inputs and outputs promptly (zero data retention, no prompt logging); its temporary output storage (up to 48 hours) is switched off by the owner (owner step); nothing is kept by us |
-| Measures | Only after consent, never in the background; only the cropped picture; metadata stripped and checked; the audience's preamble in every request; the word check for children and teens; size and count limits; a per-install key with a small limit and the guardrail's model allowlist; no logging of pictures, prompts or text (`no_logging_guard_test.dart`) |
+| Measures | Only after consent, never in the background; only the cropped picture; metadata stripped and checked; the audience's preamble in every request; the word check for the little ones and kids (every listed word) and for big kids and teens (slurs and hateful words only); size and count limits; a per-install key with a small limit and the guardrail's model allowlist; no logging of pictures, prompts or text (`no_logging_guard_test.dart`) |
 
 ## 2. The key service (Cloudflare Workers and D1)
 | | |

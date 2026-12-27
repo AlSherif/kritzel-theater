@@ -3,7 +3,8 @@
 // The instructions pass (plan language-check, Decision 2): the app's own fixed texts that go out
 // with a request (every consumer's instructions in both languages, the writer's tasks, the story
 // modifiers' labels and instructions, the audience preambles and the gateway's repair and word
-// retry templates) pass the word check for young children with the bundled lists. The check
+// retry templates) pass the word check for young children with the bundled lists (a preamble for
+// its own audience). The check
 // runs over the whole payload as a backstop, so a fixed text with a listed word would block
 // every request of its kind.
 
@@ -36,8 +37,9 @@ WordLists _bundled() {
 void main() {
   final check = WordCheck(_bundled());
 
-  void passes(String name, String text) {
-    final hits = [for (final h in check.check(text, AiAudience.child)) h.word];
+  void passes(String name, String text,
+      [AiAudience audience = AiAudience.child]) {
+    final hits = [for (final h in check.check(text, audience)) h.word];
     expect(hits, isEmpty, reason: '$name holds listed words');
   }
 
@@ -69,13 +71,17 @@ void main() {
   });
 
   test('the preambles and the gateway\'s templates pass', () {
-    for (final audience in const [
-      AiAudience.child,
-      AiAudience.teen,
-      AiAudience.adult
-    ]) {
-      passes('preamble ${audience.id}', AudienceRules(audience).preamble());
+    // Each preamble goes out only under its own audience, so it must pass that audience's
+    // check (the teens' names "bloody detail", a mild word that teens are not checked for). The
+    // little ones' and the kids' pass the full check.
+    expect(AiAudience.known, hasLength(4));
+    for (final audience in AiAudience.known) {
+      passes('preamble ${audience.id}', AudienceRules(audience).preamble(),
+          audience);
     }
+    passes('preamble little, as kids', littlePreamble);
+    passes('preamble child, as the little ones', kidSafePreamble,
+        AiAudience.little);
     passes(
         'extra rules frame',
         AudienceRules(AiAudience.child, extraRules: 'Be kind.')
@@ -93,9 +99,11 @@ void main() {
         [for (final p in r.parts.whereType<AiText>()) p.text].join();
     passes('repair template',
         textOf(PolicyGateway.repairOf(request, const {}, const ['x'])));
-    passes(
-        'word retry template',
-        textOf(
-            PolicyGateway.wordRetryOf(request, AiAudience.child, const ['x'])));
+    for (final audience in AiAudience.known) {
+      passes(
+          'word retry template ${audience.id}',
+          textOf(PolicyGateway.wordRetryOf(request, audience, const ['x'])),
+          audience);
+    }
   });
 }
