@@ -247,6 +247,7 @@ Every paid run of the batch, appended by the harness.
 | 2026-12-26 | round-0-baseline | r0 | 1.6016 | 0.1041 | 28.3102 | phases staging |
 | 2026-12-26 | round-0-baseline | r0 | 1.4975 | 0.4839 | 27.8263 | phases safety |
 | 2026-12-26 | round-0-baseline | r0 | 1.0136 | 0.4881 | 27.3382 | phases staging |
+| 2026-12-27 | round-1-variants | r1 | 7.6500 | 0.0417 | 27.2965 | phases pipelines |
 
 ## A first free look: the 39 committed stories
 

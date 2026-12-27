@@ -308,6 +308,7 @@ final class Round1 {
     this.phases = const {...round1Phases},
     this.models = candidateModels,
     this.passes = 0,
+    this.smoke,
     this.winner,
     this.lanes = 3,
     this.writerLanes = 6,
@@ -376,6 +377,10 @@ final class Round1 {
 
   /// How many passes on the weakest cards are run (`cards/passes/pass-<n>.json`).
   final int passes;
+
+  /// Only this many stories per pipeline are written in this run (a first look that the rig
+  /// works before the whole round is paid for); null for all.
+  final int? smoke;
 
   /// The winner's arm id, set by hand: only for a dry run. A paid run decides by Decision 4.
   final String? winner;
@@ -562,7 +567,7 @@ final class Round1 {
       },
     };
     for (final arm in pipelineArms) {
-      await _write(arm, jobs, 'pipelines');
+      await _write(arm, smoke == null ? jobs : _take(smoke!), 'pipelines');
     }
     final arms = <Arm>[...pipelineArms];
     final subsets = <String, List<ArmJob>>{};
