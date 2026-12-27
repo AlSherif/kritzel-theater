@@ -255,7 +255,9 @@ differs from the recipes:
   dark sky, a little more light on light paper), a test keeps advanced blends out of them. The rainbow's multiply and
   screen strips (`drawVertices`) draw right. A streak is as wide as its recipe's size (1.5 units for rain's middle
   layer) and as long as its exposure; at first it was scaled by its length alone and came out about a device pixel
-  wide.
+  wide. The atlas bakes the streak in four lengths (128 to 16 rows) so a short one is cut from a short cell and
+  keeps at least half of its fade; a streak longer than the longest cell allows at its width is drawn a little
+  wider instead of shorter. The rainbow's glints draw source-over and plus (no advanced blend in an atlas draw).
 - **Not checked yet:** a real GPU. The software renderer of `flutter test` does not show blend bugs; the device
   tests (`lights_stage_test`, the weather test) compare two screenshots at the bow's place on the CI's emulators,
   and the owner's device check compares the app with the mock-up.

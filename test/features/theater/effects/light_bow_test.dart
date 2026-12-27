@@ -14,6 +14,7 @@ import 'package:kritzel_theater/features/theater/effects/presentation/light_bow.
 import 'package:kritzel_theater/features/theater/effects/presentation/weather_atlas.dart';
 
 import 'effects_test.dart' show renderOnce, run;
+import 'image_draw_recorder.dart';
 
 /// The rainbow of light (plan weather-renderers, T5, revision 4): where it stands, its soft
 /// ramp, when it comes by itself, its shimmer, its appearing and glints, and `LightBow`'s strips
@@ -311,12 +312,18 @@ void main() {
       await game.ensureAdd(b);
       expect(budget.used, 14, reason: 'the glints count against the cap');
       var glints = 0;
+      final blends = <ui.BlendMode>{};
       for (var i = 0; i < 20; i++) {
         await run(game, 0.1);
+        final canvas = ImageDrawRecorder();
+        b.render(canvas);
+        blends.addAll(canvas.atlasBlends);
         renderOnce(game);
         glints = math.max(glints, b.glints);
       }
       expect(glints, greaterThan(0));
+      // No advanced blend in an atlas draw (one drew nothing on the emulator's Impeller).
+      expect(blends, {ui.BlendMode.srcOver, ui.BlendMode.plus});
       await run(game, 1.2);
       renderOnce(game);
       expect(b.glints, 0);

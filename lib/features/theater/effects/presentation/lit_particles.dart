@@ -483,15 +483,21 @@ class LitParticles extends PositionComponent {
       var anchor = piece == null
           ? WeatherAtlas.anchorOf(sprite)
           : ui.Offset(cell.width / 2, cell.height / 2);
-      // A streak [width] wide and [length] long (stage units): the scale sets its width, and the
-      // cell is cut to its head end so it is as long as asked (a transform scales evenly).
+      // A streak [width] wide and [length] long (stage units): the scale sets its width (wider
+      // only when the longest streak would fall short), and the shortest baked streak at least
+      // that long is cut to its head end, so it is as long as asked and still starts clear (a
+      // transform scales evenly).
       double streak(double width, double length) {
         if (piece != null) return length / cell.height;
-        final scale = width / (cell.width * WeatherAtlas.streakCore);
-        final rows = (length / scale).clamp(8.0, cell.height);
+        const cells = WeatherAtlas.streakCells;
+        final scale = math.max(
+            width / (cells.first.width * WeatherAtlas.streakCore),
+            length / cells.first.height);
+        final rows = (length / scale).clamp(8.0, cells.first.height);
+        final base = cells.lastWhere((c) => c.height >= rows);
         cell = ui.Rect.fromLTRB(
-            cell.left, cell.bottom - rows, cell.right, cell.bottom);
-        anchor = ui.Offset(cell.width / 2, rows - 2);
+            base.left, base.bottom - rows, base.right, base.bottom);
+        anchor = ui.Offset(cell.width / 2, rows - base.height / 64);
         return scale;
       }
 

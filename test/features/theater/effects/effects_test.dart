@@ -262,38 +262,52 @@ void main() {
       }
     });
 
-    testWithGame<FlameGame>(
-        'a rain streak is drawn as wide as its size and as long as its exposure '
-        '(too thin to see on a device before)',
-        newGame, (game) async {
-      final effects = StageEffects();
-      await game.ensureAddAll([effects.back, effects.front]);
-      final recipe = LitRecipes.rain(const StreamLook(count: 150));
-      final added = effects.play(
-          EffectLook(kind: EffectKind.rain, intensity: 1),
-          recipe: recipe,
-          tint: 0);
-      await run(game, 0.5);
-      // The front part's first layer is the middle one (size 1, speed 1).
-      final middle = added.whereType<LitParticles>().last;
-      final t = middle.debugTransforms(0);
-      final rects = middle.debugRects(0);
-      expect(t, isNotEmpty);
-      for (var k = 0; k < t.length ~/ 4; k++) {
-        final scale =
-            math.sqrt(t[k * 4] * t[k * 4] + t[k * 4 + 1] * t[k * 4 + 1]);
-        final width =
-            scale * (rects[k * 4 + 2] - rects[k * 4]) * WeatherAtlas.streakCore;
-        final length = scale * (rects[k * 4 + 3] - rects[k * 4 + 1]);
-        if (length < 20) continue; // a splash
-        expect(width, closeTo(1.5, 0.01));
-        expect(
-            length,
-            inInclusiveRange(
-                LitRecipes.rainSpeed * 0.85 * LitRecipes.exposure - 1,
-                LitRecipes.rainSpeed * 1.15 * LitRecipes.exposure + 1));
-      }
-    });
+    for (final factor in [1.0, 3.0]) {
+      testWithGame<FlameGame>(
+          'a rain streak (exposure × $factor) is drawn as wide as its size, as long as its '
+          'exposure and starts clear (too thin to see on a device before)',
+          newGame, (game) async {
+        final effects = StageEffects();
+        await game.ensureAddAll([effects.back, effects.front]);
+        final recipe = LitRecipes.rain(StreamLook(count: 150, streak: factor));
+        final added = effects.play(
+            EffectLook(kind: EffectKind.rain, intensity: 1),
+            recipe: recipe,
+            tint: 0);
+        await run(game, 0.5);
+        // The front part's first layer is the middle one (size 1, speed 1).
+        final middle = added.whereType<LitParticles>().last;
+        final t = middle.debugTransforms(0);
+        final rects = middle.debugRects(0);
+        expect(t, isNotEmpty);
+        final exposure = LitRecipes.exposure * factor;
+        var streaks = 0;
+        for (var k = 0; k < t.length ~/ 4; k++) {
+          final r = ui.Rect.fromLTRB(rects[k * 4], rects[k * 4 + 1],
+              rects[k * 4 + 2], rects[k * 4 + 3]);
+          final cells = WeatherAtlas.streakCells
+              .where((c) => c.left == r.left && c.bottom == r.bottom);
+          if (cells.isEmpty) continue; // a splash
+          streaks++;
+          final scale =
+              math.sqrt(t[k * 4] * t[k * 4] + t[k * 4 + 1] * t[k * 4 + 1]);
+          final width = scale * r.width * WeatherAtlas.streakCore;
+          final length = scale * r.height;
+          // Wider than its size only where the longest streak would fall short.
+          expect(width,
+              factor == 1 ? closeTo(1.5, 0.01) : greaterThanOrEqualTo(1.49));
+          // (± a little for the slant, which makes a drop a bit faster than its fall)
+          expect(
+              length,
+              inInclusiveRange(
+                  LitRecipes.rainSpeed * 0.85 * exposure * 0.97 - 1,
+                  LitRecipes.rainSpeed * 1.15 * exposure * 1.03 + 1));
+          // The cut keeps at least half of its cell's fade.
+          expect(r.height, greaterThanOrEqualTo(cells.single.height / 2));
+        }
+        expect(streaks, greaterThan(0));
+      });
+    }
 
     testWithGame<FlameGame>(
         'the crayon style draws the weather the same as paper', newGame,

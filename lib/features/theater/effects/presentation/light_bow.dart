@@ -332,7 +332,9 @@ class LightBow extends PositionComponent {
           ui.BlendMode.modulate,
           null,
           ui.Paint()
-            ..blendMode = added ? ui.BlendMode.plus : ui.BlendMode.multiply
+            // Source-over, not multiply: on light paper the two tint alike, and an advanced
+            // blend in `drawRawAtlas` drew nothing on the Android emulator's Impeller.
+            ..blendMode = added ? ui.BlendMode.plus : ui.BlendMode.srcOver
             ..filterQuality = ui.FilterQuality.low);
     }
   }

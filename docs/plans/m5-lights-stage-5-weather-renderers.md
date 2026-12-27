@@ -480,3 +480,8 @@ Note (2026-12-26, no revision): the owner chose option (a) for the flats gap of 
   blends out). `weather-storm-rain.png` now shows the rain as thin light streaks on the stormy sky (flash 0.5, forks,
   130 rain, 59 sparks). The bow-after-rain check now allows its bloom (0.55–0.95; seen 0.74). Emulator stopped.
   iPad simulator "Measure all" before (`origin/main` b72d2d44) and after: see the effects evaluation.
+- Code review (medium) of the streak and blend changes: three findings, all fixed with tests: a long streak
+  (variant `streak` 3) was cut short by the cell's 128 rows (now drawn a little wider instead), a short streak kept
+  only its bright head (the atlas now bakes the streak in four lengths, a cut keeps at least half its fade), and the
+  rainbow's glint pass still drew multiply through `drawRawAtlas` (now source-over; `ImageDrawRecorder` records atlas
+  blends and the bow's test checks them).

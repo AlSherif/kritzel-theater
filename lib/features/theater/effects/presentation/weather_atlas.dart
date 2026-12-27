@@ -52,6 +52,16 @@ final class WeatherAtlas {
   /// `w ÷ (cell width × streakCore)`.
   static const double streakCore = 0.4;
 
+  /// The streak in four lengths (128, 64, 32 and 16 rows, 8 wide), each with its whole fade: a
+  /// renderer cuts the shortest one at least as long as it needs to its head end, so the cut
+  /// keeps at least half of its fade and a short streak still starts clear.
+  static const List<ui.Rect> streakCells = [
+    ui.Rect.fromLTWH(0, 0, 8, 128),
+    ui.Rect.fromLTWH(8, 0, 8, 64),
+    ui.Rect.fromLTWH(8, 64, 8, 32),
+    ui.Rect.fromLTWH(8, 96, 8, 16),
+  ];
+
   /// Draws the sprites (a few milliseconds, once).
   factory WeatherAtlas.build() {
     final recorder = ui.PictureRecorder();
@@ -59,24 +69,25 @@ final class WeatherAtlas {
     const white = ui.Color(0xFFFFFFFF);
     ui.Color w(double a) => white.withValues(alpha: a.clamp(0.0, 1.0));
 
-    // The streak: a vertical line, clear at its tail (top), brightest at its head (bottom).
-    final s = rects[WeatherSprite.streak]!;
-    for (var x = 0; x < s.width; x++) {
-      final d = (x + 0.5 - s.width / 2).abs() / (s.width / 2);
-      final across = math.exp(-d * d * 4.5);
-      canvas.drawRect(
-          ui.Rect.fromLTWH(s.left + x, s.top, 1, s.height),
-          ui.Paint()
-            ..shader = ui.Gradient.linear(
-                ui.Offset(0, s.top), ui.Offset(0, s.bottom), [
-              w(0),
-              w(0.35 * across),
-              w(across),
-            ], const [
-              0,
-              0.55,
-              1
-            ]));
+    // The streaks: vertical lines, clear at their tail (top), brightest at their head (bottom).
+    for (final s in streakCells) {
+      for (var x = 0; x < s.width; x++) {
+        final d = (x + 0.5 - s.width / 2).abs() / (s.width / 2);
+        final across = math.exp(-d * d * 4.5);
+        canvas.drawRect(
+            ui.Rect.fromLTWH(s.left + x, s.top, 1, s.height),
+            ui.Paint()
+              ..shader = ui.Gradient.linear(
+                  ui.Offset(0, s.top), ui.Offset(0, s.bottom), [
+                w(0),
+                w(0.35 * across),
+                w(across),
+              ], const [
+                0,
+                0.55,
+                1
+              ]));
+      }
     }
     void disc(WeatherSprite sprite, List<double> stops, List<double> alphas) {
       final r = rects[sprite]!;
