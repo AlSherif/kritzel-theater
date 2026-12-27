@@ -933,6 +933,18 @@ own lines, `fairyTale`) are among the best now; the quiet tones are what the nex
 6.79 of 7.65 USD; 0.86 stays unspent, and the reserve was not touched. The key held 20.55 USD afterwards. The
 judges cost about three times what the stories did; a safety reading cost 0.0034 USD.
 
+## The craft study and the blind critic (plan new-cards)
+
+Between round 1 and the final round, plan [new-cards](../plans/m5-story-quality-7-new-cards.md) rewrites the cards.
+Its first task (2026-12-27, 0 USD) is on its own page, [Story craft study](story-craft-study.md): what named
+sources say about suspense, stakes, change, planted turns, comedy and the youngest audience, and what a critic
+who was told nothing of cards, prompts or arms found in 24 round-1 stories of the made-up set (`critic_brief.dart`
+builds its brief and reads its numbers back; the critique stays local). The critic's means of seven heads, 1 to
+5, over the 24 stories: suspense 2.75, stakes 2.38, change 2.29, twist set up 2.79, voice 3.25, comic timing 2.92,
+stage use 3.38. Its three most frequent weaknesses: a turn that was not planted or an action that cannot be
+followed (7), nothing at stake (7), verse that bends sense for a rhyme (5). The study's deck is
+`cards/cards-2.json`; the plan's paid check compares it with round 1's deck, and the critic reads again.
+
 ## Round 2: the final round
 
 Not run yet (plan [final-round](../plans/m5-story-quality-11-final-round.md)).

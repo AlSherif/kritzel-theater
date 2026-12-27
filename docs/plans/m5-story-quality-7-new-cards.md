@@ -533,3 +533,28 @@ against the shared preamble, and every shipped third-party text has a guard. App
 with the batch.
 
 ## Execution notes (nonbinding)
+
+- 2026-12-27: started in the worktree `kritzel-theater-story` on `feat/new-cards` from `origin/main` af394f50
+  (clean tree). This session does T1 and T2 only (the coordinator's scope: story-audiences is not merged yet, and
+  nothing is spent on the evaluation key); it stops before T3.
+- T1 done (2026-12-27, 0 USD). The critic: `critic_brief.dart` and its test (the brief and the reading hold no
+  cell, arm, card or model word; seeded order; numbers read back); reading 1 by a fresh Fable subagent over 24
+  set-M stories of round 1 (9 of arm C, 8 of C-flash, 7 of C-full; 12 de, 12 en; 20 child, 2 teen, 2 adult), files
+  local under `build/eval/story-quality/round-1/critic/`; means: suspense 2.75, stakes 2.38, change 2.29, twist
+  set up 2.79, voice 3.25, comic timing 2.92, stage use 3.38. The study: `docs/evaluations/story-craft-study.md`
+  (every source marked read, secondary or unconfirmed; the table finding → card line), linked from the evaluations
+  index and the page "Story quality". The deck: `cards/cards-2.json` (core +498 characters of 500, plan step +298
+  of 400; four audience cards; a `little` text on sarcastic, calm, spooky, serious, sadHopeful, detective and
+  ballad; no spice, exemplar or edit step; a step `lengthLittle`), six new device notes, `DraftCards.study()`,
+  `length()`, an audience's text on genres too. Checks: `flutter test test/eval/story_quality/cards
+  test/eval/story_quality/critic_brief_test.dart` → all passed (15 + 4, the by-hand test skipped); OKF validator
+  below with T2.
+  Decisions: (1) the critic's script runs through `flutter test` with `CRITIC_DIR` (a plain `dart run` starts
+  the native OpenCV build hook in this project); (2) round 1's note `footnoteAside` stays for round 1's deck, and
+  the study's deck uses a new note `asideThatPaysOff`, because the critic found asides that stop the play;
+  (3) sarcastic carries two notes, not three, to keep the largest deal under 7,500 characters; (4) the device note
+  "escalation by plain logic" of the plan's list is written after Tucholsky as authority covering its ignorance
+  (file `plainLogicEscalation.md`): round 1 already has `escalatingLogic` after Pratchett; (5) the UCB manual,
+  Zillmann, Loewenstein, the irony studies, the predictable-books advice and the attention-span figure were not
+  read at a source and shape no card (the page says which line rests on what instead); (6) the rig's rhyme and
+  German language cards change on the critic's finding alone, no craft source for verse was read.
