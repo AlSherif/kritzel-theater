@@ -54,3 +54,15 @@ plays the same cases in under 9 ms. A fixed budget is either wasteful on the iPa
 - A show's first seconds on a new slow device run at `full` until the first window has been measured (about 2 s);
   the level kept from then on avoids it.
 - The epilepsy setting (a later task) is a different axis: it limits what is shown for safety, whatever the speed.
+
+## Note: what was built (2026-12-27)
+Built by plan [lit-figures-and-shadows](../../plans/m5-lights-stage-3-lit-figures-and-shadows.md): the levels and the
+table in `theater/effects/domain/stage_detail.dart` (`StageDetail`, `DetailBudget`, `nextDetail`, `startDetail`, pure
+Dart), the meter `StagePace` in `theater/stage/presentation/stage_pace.dart` (owned by `TheaterScreen`, fed by
+`SchedulerBinding.addTimingsCallback`), the kept level with its app version and the count of good shows in
+`StagePreferences`, the app version as the constant `stageAppVersion` (a test keeps it equal to `pubspec.yaml`; no new
+dependency). A pending step down waits for a scene change or for a window that ends while nothing one-shot runs (no
+opening, change, pan or travel, no sparkle burst). The level is written only after a show that measured at least one
+window, so `flutter test` and a show left in its first seconds keep it. Consumed so far: the shadows (bake size, ovals)
+and the figures' light; the particles, glints, blurred glows and practicals by plans light-sources-and-shapes and
+weather-renderers. The tablet's numbers per level are the owner's run.
