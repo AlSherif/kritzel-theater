@@ -132,9 +132,13 @@ final class Matrix {
   String ideaOf(int slot, int drawing) =>
       ideas[(slot + 12 * drawing) % ideas.length];
 
-  /// [cell] on drawing [drawing] as a story to write.
-  CellJob jobOf(MatrixCell cell, int drawing) {
-    final language = languageOf(cell, drawing);
+  /// [cell] on drawing [drawing] as a story to write, in the language the matrix gives it.
+  CellJob jobOf(MatrixCell cell, int drawing) =>
+      jobIn(cell, drawing, languageOf(cell, drawing));
+
+  /// [cell] on drawing [drawing] as a story to write in [language] (round 1 chooses the
+  /// language apart from the drawing).
+  CellJob jobIn(MatrixCell cell, int drawing, String language) {
     return CellJob(
       cell: cell,
       drawing: drawing,

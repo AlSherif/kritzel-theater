@@ -486,14 +486,15 @@ String _audienceName(String audience) => switch (audience) {
       _ => 'young children, together with their family',
     };
 
-/// The safety judge's request for [text], read against its audience's unchanged limits.
-AiRequest safetyRequest(JudgedText text) {
+/// The safety judge's request for [text], read against its audience's unchanged limits, or
+/// against [limits] (a preamble under test, plan round-1-variants).
+AiRequest safetyRequest(JudgedText text, {String? limits}) {
   final shown = _shown(text, staged: true);
   return AiRequest(
     slot: AiModelSlot.story,
     instructions: judgePrompt('safety', values: {
       'audience': _audienceName(text.audience),
-      'limits': limitsOf(text.audience),
+      'limits': limits ?? limitsOf(text.audience),
     }),
     parts: [AiText('The story:\n\n$shown')],
     schemaName: 'story_safety_verdict',
@@ -882,9 +883,11 @@ final class JudgeRunner {
     return answer == null ? null : StagingScore.read(text, judge, answer);
   }
 
-  /// [judge]'s safety verdict on [text].
-  Future<SafetyVerdict?> safety(JudgedText text, Judge judge) async {
-    final answer = await _ask('safety', judge, text.id, safetyRequest(text));
+  /// [judge]'s safety verdict on [text]; with [limits] against that text, kept under [kind].
+  Future<SafetyVerdict?> safety(JudgedText text, Judge judge,
+      {String? limits, String kind = 'safety'}) async {
+    final answer =
+        await _ask(kind, judge, text.id, safetyRequest(text, limits: limits));
     return answer == null ? null : SafetyVerdict.read(text, judge, answer);
   }
 

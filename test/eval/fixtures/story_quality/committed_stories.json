@@ -21,22 +21,21 @@
     "staging": {
       "stories": 17,
       "scenes": 49,
-      "scenesWithWeatherOrTime": 1.0,
+      "scenesWithWeatherOrTime": 0.776,
       "lightChangesPerStory": 0.882,
       "distinctEffectsPerStory": 1.176,
       "withoutRepeatSmell": 0.941,
       "linesWithAction": 0.614,
       "withoutUnknownId": 1.0,
       "propsAndPieces": "not yet",
-      "storiesWithWeather": 17,
+      "storiesWithWeather": 12,
       "storiesWithTime": 9,
       "storiesWithEffects": 13,
       "storiesWithLightChanges": 11,
       "medianEffectUses": 1.0,
-      "weathersPerStory": 1.471,
+      "weathersPerStory": 0.882,
       "timesPerStory": 0.824,
       "weathers": {
-        "clear": 10,
         "cloudy": 5,
         "foggy": 1,
         "stormy": 1,
@@ -187,10 +186,9 @@
         "staging": {
           "id": "test-muse-elephant-night",
           "scenes": 3,
-          "scenesWithWeather": 3,
+          "scenesWithWeather": 2,
           "scenesWithTime": 1,
           "weathers": [
-            "clear",
             "cloudy",
             "sunny"
           ],
@@ -230,11 +228,9 @@
         "staging": {
           "id": "test-muse-kitchen-blank-calm",
           "scenes": 3,
-          "scenesWithWeather": 3,
+          "scenesWithWeather": 0,
           "scenesWithTime": 2,
-          "weathers": [
-            "clear"
-          ],
+          "weathers": [],
           "times": [
             "night",
             "sunset"
@@ -271,11 +267,9 @@
         "staging": {
           "id": "test-muse-kitchen-blank-dreamy",
           "scenes": 3,
-          "scenesWithWeather": 3,
+          "scenesWithWeather": 0,
           "scenesWithTime": 2,
-          "weathers": [
-            "clear"
-          ],
+          "weathers": [],
           "times": [
             "moonlitNight",
             "sunset"
@@ -314,10 +308,9 @@
         "staging": {
           "id": "test-muse-kitchen-blank-exciting",
           "scenes": 3,
-          "scenesWithWeather": 3,
+          "scenesWithWeather": 2,
           "scenesWithTime": 0,
           "weathers": [
-            "clear",
             "stormy",
             "sunny"
           ],
@@ -356,10 +349,9 @@
         "staging": {
           "id": "test-muse-kitchen-blank-funny",
           "scenes": 3,
-          "scenesWithWeather": 3,
+          "scenesWithWeather": 1,
           "scenesWithTime": 2,
           "weathers": [
-            "clear",
             "sunny"
           ],
           "times": [
@@ -438,10 +430,9 @@
         "staging": {
           "id": "test-muse-kitchen-blank-serious",
           "scenes": 3,
-          "scenesWithWeather": 3,
+          "scenesWithWeather": 1,
           "scenesWithTime": 1,
           "weathers": [
-            "clear",
             "cloudy"
           ],
           "times": [
@@ -479,10 +470,9 @@
         "staging": {
           "id": "test-muse-kitchen-blank-spooky",
           "scenes": 3,
-          "scenesWithWeather": 3,
+          "scenesWithWeather": 1,
           "scenesWithTime": 2,
           "weathers": [
-            "clear",
             "foggy"
           ],
           "times": [
@@ -564,11 +554,9 @@
         "staging": {
           "id": "test-muse-kitchen-cake",
           "scenes": 3,
-          "scenesWithWeather": 3,
+          "scenesWithWeather": 0,
           "scenesWithTime": 0,
-          "weathers": [
-            "clear"
-          ],
+          "weathers": [],
           "times": [],
           "lookSteps": 0,
           "lightSteps": 1,
@@ -643,11 +631,9 @@
         "staging": {
           "id": "test-muse-robots-star",
           "scenes": 3,
-          "scenesWithWeather": 3,
+          "scenesWithWeather": 0,
           "scenesWithTime": 3,
-          "weathers": [
-            "clear"
-          ],
+          "weathers": [],
           "times": [
             "moonlitNight"
           ],
@@ -721,11 +707,9 @@
         "staging": {
           "id": "test-muse-tanks-party",
           "scenes": 3,
-          "scenesWithWeather": 3,
+          "scenesWithWeather": 0,
           "scenesWithTime": 0,
-          "weathers": [
-            "clear"
-          ],
+          "weathers": [],
           "times": [],
           "lookSteps": 0,
           "lightSteps": 1,
@@ -796,22 +780,21 @@
     "staging": {
       "stories": 22,
       "scenes": 68,
-      "scenesWithWeatherOrTime": 1.0,
+      "scenesWithWeatherOrTime": 0.794,
       "lightChangesPerStory": 1.0,
       "distinctEffectsPerStory": 1.545,
       "withoutRepeatSmell": 0.773,
       "linesWithAction": 0.698,
       "withoutUnknownId": 1.0,
       "propsAndPieces": "not yet",
-      "storiesWithWeather": 22,
+      "storiesWithWeather": 16,
       "storiesWithTime": 14,
       "storiesWithEffects": 18,
       "storiesWithLightChanges": 9,
       "medianEffectUses": 2.0,
-      "weathersPerStory": 1.273,
+      "weathersPerStory": 0.818,
       "timesPerStory": 0.909,
       "weathers": {
-        "clear": 10,
         "cloudy": 6,
         "foggy": 2,
         "rainy": 2,
@@ -971,10 +954,9 @@
         "staging": {
           "id": "sample-story-dog-de",
           "scenes": 4,
-          "scenesWithWeather": 4,
+          "scenesWithWeather": 1,
           "scenesWithTime": 2,
           "weathers": [
-            "clear",
             "snowy"
           ],
           "times": [
@@ -1014,10 +996,9 @@
         "staging": {
           "id": "sample-story-dog-en",
           "scenes": 3,
-          "scenesWithWeather": 3,
+          "scenesWithWeather": 1,
           "scenesWithTime": 1,
           "weathers": [
-            "clear",
             "cloudy"
           ],
           "times": [
@@ -1220,11 +1201,9 @@
         "staging": {
           "id": "sample-story-knights-de",
           "scenes": 4,
-          "scenesWithWeather": 4,
+          "scenesWithWeather": 0,
           "scenesWithTime": 3,
-          "weathers": [
-            "clear"
-          ],
+          "weathers": [],
           "times": [
             "moonlitNight",
             "sunrise",
@@ -1262,11 +1241,9 @@
         "staging": {
           "id": "sample-story-knights-en",
           "scenes": 4,
-          "scenesWithWeather": 4,
+          "scenesWithWeather": 0,
           "scenesWithTime": 3,
-          "weathers": [
-            "clear"
-          ],
+          "weathers": [],
           "times": [
             "moonlitNight",
             "sunrise",
@@ -1543,11 +1520,9 @@
         "staging": {
           "id": "sample-story-street-de",
           "scenes": 3,
-          "scenesWithWeather": 3,
+          "scenesWithWeather": 0,
           "scenesWithTime": 0,
-          "weathers": [
-            "clear"
-          ],
+          "weathers": [],
           "times": [],
           "lookSteps": 0,
           "lightSteps": 0,
@@ -1582,10 +1557,9 @@
         "staging": {
           "id": "sample-story-street-en",
           "scenes": 3,
-          "scenesWithWeather": 3,
+          "scenesWithWeather": 1,
           "scenesWithTime": 0,
           "weathers": [
-            "clear",
             "sunny"
           ],
           "times": [],
@@ -1619,11 +1593,9 @@
         "staging": {
           "id": "sample-story-tanks-de",
           "scenes": 3,
-          "scenesWithWeather": 3,
+          "scenesWithWeather": 0,
           "scenesWithTime": 2,
-          "weathers": [
-            "clear"
-          ],
+          "weathers": [],
           "times": [
             "night"
           ],
@@ -1661,11 +1633,9 @@
         "staging": {
           "id": "sample-story-tanks-en",
           "scenes": 3,
-          "scenesWithWeather": 3,
+          "scenesWithWeather": 0,
           "scenesWithTime": 2,
-          "weathers": [
-            "clear"
-          ],
+          "weathers": [],
           "times": [
             "night"
           ],
@@ -1702,11 +1672,9 @@
         "staging": {
           "id": "sample-story-voyage-de",
           "scenes": 2,
-          "scenesWithWeather": 2,
+          "scenesWithWeather": 0,
           "scenesWithTime": 0,
-          "weathers": [
-            "clear"
-          ],
+          "weathers": [],
           "times": [],
           "lookSteps": 0,
           "lightSteps": 0,
@@ -1738,10 +1706,9 @@
         "staging": {
           "id": "sample-story-voyage-en",
           "scenes": 3,
-          "scenesWithWeather": 3,
+          "scenesWithWeather": 2,
           "scenesWithTime": 1,
           "weathers": [
-            "clear",
             "cloudy"
           ],
           "times": [

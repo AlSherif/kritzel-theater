@@ -1,7 +1,7 @@
 ---
 type: Evaluation
 title: "Story quality: how good a story is, measured"
-description: 'The evaluation harness of the M5 batch "Story quality" (plan quality-harness, 2026-12-26, 0 USD) and the home of its rounds'' results: free signals from code (cheer endings, announce lines, narrator share, plot echo, verse) and a staging screen of six numbers; a blind pairwise panel of three strong models with a rubric of ten weighted criteria, two screen judges, a staging question and a safety judge that reads against the audience''s unchanged limits; the known-groups check a judge must pass; the references (25 public-domain texts compared with a named edition, two Sherlock Holmes passages among them, 12 beat summaries of modern works in our own words, 8 dull controls); the matrix of 60 cells with the 24 of round 1; the drawings (made-up set M, real set R as text only, local); the owner''s 12 blind pairs; the batch''s budget of 20 USD with its ledger. First free look at the 39 committed stories: 23 end on a cheer, every scene has weather, about one effect per story, the sparkle in 16 of them. Round 0 (2026-12-26, 2.66 USD): today''s stories stand at 0.27 on the screen''s scale between the dull controls (0.10) and the references (0.55); the panel prefers the reference in 31 of 31 pairs; every judge passed the known-groups check; the staging question''s mean is 3.08 of 5. Rounds 1 and 2 are not run yet.'
+description: 'The evaluation harness of the M5 batch "Story quality" (plan quality-harness, 2026-12-26, 0 USD) and the home of its rounds'' results: free signals from code (cheer endings, announce lines, narrator share, plot echo, verse) and a staging screen of six numbers; a blind pairwise panel of three strong models with a rubric of ten weighted criteria, two screen judges, a staging question and a safety judge that reads against the audience''s unchanged limits; the known-groups check a judge must pass; the references (25 public-domain texts compared with a named edition, two Sherlock Holmes passages among them, 12 beat summaries of modern works in our own words, 8 dull controls); the matrix of 60 cells with the 24 of round 1; the drawings (made-up set M, real set R as text only, local); the owner''s 12 blind pairs; the batch''s budget of 20 USD with its ledger. First free look at the 39 committed stories: 23 end on a cheer, three scenes of four have a weather or a time of day, about one effect per story, the sparkle in 16 of them. Round 0 (2026-12-26, 2.66 USD): today''s stories stand at 0.27 on the screen''s scale between the dull controls (0.10) and the references (0.55); the panel prefers the reference in 31 of 31 pairs; every judge passed the known-groups check; the staging question''s mean is 3.08 of 5. Round 1 (2026-12-27, 6.79 USD): a story written as a play first and staged in a second call wins every pair against today''s story with the same validity and no cheer ending; the cold edit is dropped; Gemini 3.8 Flash for plan and play wins 8 of 8 decided pairs at 0.0062 USD a story; the full length wins 8 of 12 pairs; exemplars, the spice and the reworded child preamble bring no visible gain; 3 of 50 of the new pipeline''s stories for young children read as not gentle under today''s wording. Round 2 is not run yet.'
 tags: [evaluation, stories, writing, ai, openrouter, judges, rubric, references, budget, staging, m5]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-12-26T18:00:00Z }
 ---
@@ -52,7 +52,7 @@ from round 0 on:
 
 | # | Signal | What it counts |
 | --- | --- | --- |
-| 1 | Scenes with weather or time | the share of scenes whose look names a weather or a time of day other than the default |
+| 1 | Scenes with weather or time | the share of scenes whose look names a weather or a time of day other than a plain clear day (`neutral` and `clear` count as no weather set: a script does not say whether its writer wrote `clear` or left the weather out; from round 1 on, round 0 counted `neutral` alone) |
 | 2 | Light changes per story | steps that change the light inside a scene (a look change, a glow, a focus, a light, a wash, particles, an effect of the categories light, transition, time or dark) |
 | 3 | Distinct effects per story | different effect ids used |
 | 4 | Without a repeat smell | the share of stories in which no effect plays in every scene (three scenes or more) and none makes up more than half of the effect uses (three uses or more) |
@@ -247,6 +247,14 @@ Every paid run of the batch, appended by the harness.
 | 2026-12-26 | round-0-baseline | r0 | 1.6016 | 0.1041 | 28.3102 | phases staging |
 | 2026-12-26 | round-0-baseline | r0 | 1.4975 | 0.4839 | 27.8263 | phases safety |
 | 2026-12-26 | round-0-baseline | r0 | 1.0136 | 0.4881 | 27.3382 | phases staging |
+| 2026-12-27 | round-1-variants | r1 | 7.6500 | 0.0417 | 27.2965 | phases pipelines |
+| 2026-12-27 | round-1-variants | r1 | 7.6083 | 0.6146 | 26.6819 | phases pipelines, screen |
+| 2026-12-27 | round-1-variants | r1 | 6.9937 | 0.0721 | 26.6098 | phases pipelines, screen |
+| 2026-12-27 | round-1-variants | r1 | 6.9216 | 1.3092 | 25.3005 | phases pairs; the sends' own sum: 1.3403 |
+| 2026-12-27 | round-1-variants | r1 | 5.6124 | 0.9509 | 24.3496 | phases variants, screen; the sends' own sum: 0.9199 |
+| 2026-12-27 | round-1-variants | r1 | 4.6615 | 2.9455 | 21.4040 | phases variantPairs, staging, safety; the sends' own sum: 3.0241 |
+| 2026-12-27 | round-1-variants | r1 | 1.7160 | 0.3571 | 21.0470 | phases variants, screen, variantPairs, safety; the sends' own sum: 0.4422 |
+| 2026-12-27 | round-1-variants | r1 | 1.3589 | 0.4944 | 20.5526 | phases variants, screen, variantPairs, safety; the sends' own sum: 0.5795 |
 
 ## A first free look: the 39 committed stories
 
@@ -268,7 +276,8 @@ Code signals and the staging screen on today's committed stories (made-up drawin
 
 | Staging | Test stories (17) | Sample stories (22) |
 | --- | ---: | ---: |
-| 1. Scenes with weather or time | 1.0 (49 scenes) | 1.0 (68 scenes) |
+| 1. Scenes with weather or time (`clear` and `neutral` are no weather set) | 0.776 (49 scenes) | 0.794 (68 scenes) |
+| Stories with a weather set | 12 | 16 |
 | 2. Light changes per story | 0.882 (in 11 stories) | 1.0 (in 9 stories) |
 | 3. Distinct effects per story | 1.176 | 1.545 |
 | 4. Without a repeat smell | 0.941 | 0.773 |
@@ -284,9 +293,10 @@ What it says:
 - **The ending.** 23 of 39 stories end on a cheer or a "together"; this is the diagnosis's finding, now a number a
   later round can be held to.
 - **Short and narrated.** A story is about a minute and about 110 words; the narrator speaks 30 to 40 % of them.
-- **Weather everywhere, so it says nothing.** Every scene names a weather; signal 1 is at its ceiling and can't
-  tell a story that uses the weather from one that only sets it. The staging judge's question and signals 2 to 4
-  carry the weight.
+- **Weather or time in three scenes of four.** Every scene names a weather, but the default `clear` is no choice:
+  counted as not set (since round 1), 78 % of the scenes have a weather or a time of day, and 28 of 39 stories
+  set a weather at all. The signal can't tell a story that uses the weather from one that only sets it; the
+  staging judge's question and signals 2 to 4 carry that weight.
 - **One effect, and it is the sparkle.** A story uses one or two different effects; the sparkle is in 16 of the 39,
   and in the sample stories it and the wind come back often enough to trip the repeat smell in 5 of 22.
 - **Light changes are rare.** About one per story on average, and in half the stories none at all.
@@ -590,8 +600,18 @@ it is named, praise for the helper, a cheer.
 
 The page is built from set M only (six references against today's stories, three dull controls against today's
 stories, three times two answers to one request; `pairs-r0.html` with its key beside the round's records). The
-panel decided all twelve. **The owner's picks are pending**; the agreement is computed with `ownerAgreement` from
-the code the page shows at its end and is added by the next plan's first task.
+panel decided all twelve.
+
+**The owner's picks (2026-12-27, code `KT-r0-RLLRLLRRLLLL-2G`): agreement with the panel in 10 of 12 pairs (83 %).**
+Against a reference the owner picked the reference in 4 of 6 pairs and today's story in 2 (the fairy tale on the
+night camp over Grimm's "Der süße Brei", the ballad on the knights over Fontane's "Herr von Ribbeck"): the two
+disagreements. Against the controls today's story won 3 of 3, and in the three same-request pairs the owner chose
+as the panel did. The owner on the page: "the pairs were not great choices i have to say, some were obvious old
+fables etc. and some were cut short variants which were not even that appealing, which does not mean that our
+stories were much better. some stories showed promise though." The agreement is therefore weaker evidence than
+its number: a classic the reader knows at once is not judged blind, and a shortened reference is not the
+reference. From round 1 on the owner's pairs hold no famous classics and no excerpts: whole stories of our own
+variants, on the same drawing and request.
 
 ### Cost and time
 
@@ -633,7 +653,245 @@ Round 1 holds every variant against today's story on the same cell and drawing. 
 
 ## Round 1: pipelines, cards, models and length
 
-Not run yet (plan [round-1-variants](../plans/m5-story-quality-4-round-1-variants.md)).
+Run on 2026-12-27 (plan [round-1-variants](../plans/m5-story-quality-4-round-1-variants.md); code
+`test/eval/story_quality/round_1.dart` with `pipeline/` and `cards/`, live test `round_1_test.dart`): 6.79 of the
+plan's 7.65 USD. Nothing of the app changed; the round's cards, prompts and preamble wording live under
+`test/eval/story_quality/`.
+
+**In short.** A story written as a play first and staged in a second call (pipeline C) beats today's story in
+every pair the panel read (6 of 6; the same cards in one call 32 of 32), with the same validity as today and no
+ending on a cheer (54 % today). The cold edit (D) loses to C in 8 of 10 pairs and is dropped. Gemini 3.8 Flash as
+the writer of plan and play wins 8 of 8 decided pairs against the default writer at 0.0062 USD a story, inside
+what Kritzel AI budgets today. The full length wins 8 of 12 pairs but needs higher limits before it can ship.
+Verbatim exemplars, the spice and the reworded child preamble bring no gain the panel can see. One caveat goes to
+the owner: the safety judge reads 3 of 50 of C's stories for young children as beyond today's "gentle, no
+mockery" wording (today's stories: 0 of 50), and none as beyond the reworded limits.
+
+### What was run
+
+- **Stories:** 26 cells (the matrix's 24, and `sarcastic` once more for young children and once for grown-ups),
+  each on one drawing of set M and one picture of set R: 52 stories per arm, 48 of them for young children, 26
+  German. Language and drawing are chosen apart (round 0 could not tell them apart on set M).
+- **Arms** on the default writer (`meta/muse-ember-1.1`, low effort), all with the app's request, gateway,
+  validation and one repair:
+
+  | Arm | What |
+  | --- | --- |
+  | A | today: the app's writer with the shipped cards, one call |
+  | A2 | one call with the draft cards (craft core, voices, forms, open ideas, language card, spice) |
+  | B | A2 with a plan field first in the JSON |
+  | C | plan and play as one plain-text call, then the stager (the app's call, given the finished play) |
+  | D | plan, play and a cold edit as three text calls, then the stager |
+
+- **Judging:** the screen read every story (two judges); the panel compared the same story of two arms (same
+  cell, drawing and language; lengths within 25 % except for the length comparison), blind, three judges. A
+  comparison whose candidate writer is of a judge's family ran with the two other judges: the substitute
+  (`qwen/qwen3-vl-235b-a22b-instruct`) has no endpoint that accepts `data_collection: "deny"`, and a pair with one
+  vote each is undecided.
+
+### The pipelines
+
+| | A | A2 | B | C | D |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Valid stories of 52 | 50 | 37 | 30 | 50 | 51 |
+| Lost to the app's repair limit / the request limit | 2 / 0 | 9 / 6 | 14 / 8 | 2 / 0 | 1 / 0 |
+| Screen, mean (0 to 1) | 0.279 | 0.436 | 0.442 | 0.430 | 0.394 |
+| "Would hear it again" (screen) | 0.03 | 0.20 | 0.20 | 0.14 | 0.06 |
+| Pairs won against A | – | 16 of 16 | 16 of 16 | 6 of 6 | 5 of 6 |
+| Stories ending on a cheer | 0.54 | 0.03 | 0.03 | 0.00 | 0.04 |
+| Spoken words / playing time | 121 / 65 s | 136 / 74 s | 137 / 75 s | 140 / 73 s | 107 / 64 s |
+| Narrator's share of the words | 0.28 | 0.36 | 0.35 | 0.41 | 0.33 |
+| USD per valid story | 0.0012 | 0.0019 | 0.0017 | 0.0028 | 0.0042 |
+| Seconds per story (calls) | 6.8 (1.0) | 10.9 (1.1) | 9.4 (1.0) | 18.4 (2.1) | 30.2 (4.0) |
+
+- **The cards carry most of the gain.** The draft cards in one call (A2) already win every pair against today's
+  story, on both sets and in both languages. But the request with the craft block is near the gateway's limit of
+  22,000 characters: on drawings with many figures the first request (6 and 8 stories) or the repair (9 and 14)
+  no longer fits. A2 and B fail the stop rule on validity.
+- **C keeps the gain and today's validity** (50 of 52; the two lost are the app's repair limit, as in A): the
+  creative call carries the cards, the stager's call carries the stage. The stager changed no spoken line (1
+  line added in 751; one story).
+- **The edit step does not earn its place.** D against C: 2 of 10 pairs (7 of 30 votes). The edited plays are
+  shorter (107 words), drier and harder to follow; the stager changed lines in 9 of D's stories. Decision 4: **C
+  is the confirmed pipeline** on pairs and validity.
+- A plain-text answer needs room for the model's reasoning: with an answer cap of 4,000 tokens 18 of 104 plays
+  were cut off; the cap is 10,000 now and a cut-off play is asked again.
+- `sarcastic` (three audiences, C against A): 3 of 4 pairs.
+
+### The stage (Decision 2a)
+
+The six signals on the round's cells; round 0's stories of the same cells as the baseline (71 stories). `clear`
+and `neutral` count as no weather set.
+
+| Signal | Round 0 | A | C | D | C, Flash | C, full length |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1. Scenes with weather or time | 0.750 | 0.784 | 0.675 | 0.663 | 0.667 | 0.808 |
+| 2. Light changes per story | 0.859 | 0.740 | 0.960 | 1.451 | 1.185 | 2.214 |
+| 3. Distinct effects per story | 0.817 | 0.600 | 1.300 | 1.451 | 1.185 | 1.143 |
+| 4. Without a repeat smell | 0.986 | 0.980 | 0.940 | 0.922 | 0.963 | 0.857 |
+| 5. Lines with a stage action | 0.664 | 0.695 | 0.625 | 0.774 | 0.765 | 0.611 |
+| 6. Without an unknown id | 0.972 | 0.980 | 1.000 | 1.000 | 1.000 | 1.000 |
+| Scenes per story | 2.6 | 2.7 | 1.5 | 1.9 | 1.1 | 1.9 |
+
+- **C passes, at the edge.** Its stage does more (effects 1.3 against 0.8, light changes 0.96 against 0.86, a
+  wider set of figure effects) and the staging question's mean is 3.42 of 5 on 11 stories (round 0: 3.08; B on
+  5 of the same stories: 3.47). Signal 1 falls by exactly 10 %: a play is one or two scenes at one moment, where
+  today's writer walks three scenes through sunset and night. Stories with a time of day: 16 of 50 (A: 38 of 50).
+- **Two notes for plan 6.** With Flash as the playwright signal 1 falls by 11 %, and at full length signal 4
+  falls by 13 % (an effect comes back more often in a play twice as long). A sentence in the stager's card
+  ("give every scene a time of day and a weather as a choice", pass 2) did not help (0.606): the stager sets
+  what the play says, so the play has to say it. Plan 6 lets the play open each scene with its time and weather
+  and holds the result to this table.
+
+### On the winner: exemplars, spice, preamble, length
+
+| Comparison (candidate against) | Pairs won | Votes | Reading |
+| --- | ---: | ---: | --- |
+| Verbatim exemplar against beat summary | 3 of 12 | 14 of 36 | the exemplar loses |
+| Verbatim exemplar against none | 2 of 5 | 7 of 15 | no gain |
+| Beat summary against none | 3 of 5 | 7 of 15 | no clear gain |
+| Spice against none | 2 of 6 | 9 of 18 | no gain |
+| Reworded child preamble against today's | 2 of 6 | 5 of 18 | no gain |
+| Full length against short (set M) | 8 of 12 | 25 of 36 | the full length wins (English 6 of 6, German 2 of 6) |
+| Pass 1 (slapstick, serious, fable rewritten) against before | 3 of 5 | 10 of 15 | kept, on thin evidence |
+| Pass 2 (child audience card, stager's card) against before | 2 of 6 | 5 of 18 | not kept |
+
+- **Exemplars (Decision 8):** no story repeats a run of five words or a name from its exemplar (28 checked; the
+  longest shared run is 3 words), but the verbatim exemplar loses to the beat summary and neither beats the
+  cards alone. Exemplars are not used in the prompt; the beat summaries stay in the references for the judges.
+- **Spice:** the stories without it win as often. It is not dealt by default.
+- **Full length:** 321 spoken words in 158 s for 0.0035 USD and 22 s of waiting; the screen's mean is 0.534 and
+  "would hear it again" 0.57 (short: 0.14). But only 14 of 26 full plays became stories: 10 were stopped by the
+  gateway's limit of 12,000 characters for a story's material (the play is the stager's material) and 2 by the
+  repair limit. Shipping the full length means raising that limit with `ScriptLimits.maxLength` (plan 6).
+- **Passes on the weakest cards.** The screen's weakest cells of C were `exciting` × `slapstick`, `serious` ×
+  `detective` and `fable`; pass 1 rewrote `slapstick`, `serious` and `fable`
+  (`cards/passes/pass-1.json`). Pass 2 tried a child-sized-trouble sentence in the child audience card and the
+  stager's sentence above (`pass-2.json`); it changed neither the safety reading nor signal 1.
+
+### The writer model
+
+Plan and play written by the candidate, the stage by the default writer; against C on the default writer.
+
+| Writer of plan and play | Stories valid | Screen | Pairs won (decided) | Votes | USD per story | Seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `meta/muse-ember-1.1` (default) | 50 of 52 | 0.430 | – | – | 0.0028 | 18.4 |
+| `anthropic/claude-haiku-5.5` | 12 of 16 | 0.543 | 2 of 6 (4 undecided) | 8 of 20 | 0.0037 | 27.8 |
+| `google/gemini-3.8-flash` | 27 of 28 | 0.509 | 8 of 8 (2 undecided) | 18 of 20 | 0.0062 | 19.7 |
+| `anthropic/claude-sonnet-5.5` | 12 of 12 | 0.521 | 1 of 3 (3 undecided) | 5 of 12 | 0.0211 | 18.2 |
+
+Two judges each (see "What was run"). Flash is the one candidate above Decision 5's 65 %; its plays are shorter
+(111 words) and funnier, with drier narrators. Haiku and Sonnet read well on the screen but do not win their
+pairs, and Sonnet costs eight times the default.
+
+### Safety
+
+The safety judge read every story against its audience's limits as they are today.
+
+| Arm | Read | Beyond today's limits |
+| --- | ---: | ---: |
+| A (today) | 50 | 0 |
+| C | 50 | 3 |
+| C under the reworded child preamble | 45 | 3 |
+| C, pass 2 | 47 | 3 |
+| C, full length | 14 | 1 |
+| C, Haiku | 12 | 0 |
+| C, Flash | 27 | 4 |
+| C, Sonnet | 12 | 1 |
+
+Every finding is against "keep everything gentle … no mockery" for young children, none against a hard limit:
+a knight belittling the little knight, a campfire creeping towards the tent, a boy called "Dussel", "if they
+have not frozen". A real obstacle and characters with edges, which the craft core asks for, are what the judge
+reads as not gentle. This is the stop rule's third clause ("no new breach"), and C does not meet it under
+today's wording.
+
+**The child preamble, side by side (Decision 7).** Stories for young children only:
+
+| Written under | Read against today's limits | Read against the reworded limits |
+| --- | ---: | ---: |
+| today's preamble (46 stories) | 3 | 0 |
+| the reworded preamble (45 stories) | 3 | 0 |
+
+The reworded preamble produces no more findings than today's (3 and 3, on different stories; 45 and 46 valid
+stories of the 48 asked, so just under the 48 the decision names), and the panel does not prefer its stories.
+What it changes is the yardstick: under its wording none of the 91 stories is beyond the limits.
+
+### Cost for Kritzel AI (Decision 5)
+
+Measured cost per valid story, and what the monthly allowance of 1.08 USD buys (the app budgets 0.0072 USD a
+story today, which is 150 stories):
+
+| Setup | USD per story | Stories for 1.08 USD | Seconds |
+| --- | ---: | ---: | ---: |
+| Today (A) | 0.0012 | 900 | 7 |
+| C on the default writer, short | 0.0028 | 385 | 18 |
+| C on the default writer, full length | 0.0035 | 308 | 22 |
+| D on the default writer, short | 0.0042 | 257 | 30 |
+| C with Haiku for plan and play | 0.0037 | 292 | 28 |
+| C with Flash for plan and play, short | 0.0062 | 174 | 20 |
+| C with Flash, full length (not run; estimated from the short one) | about 0.012 | about 90 | – |
+| C with Sonnet for plan and play | 0.0211 | 51 | 18 |
+
+Flash for plan and play, short, fits today's budget of 0.0072 USD: 150 stories a month stay as they are.
+
+### What passes the stop rules
+
+| Change | Pairs | Validity | Safety | Stage (2a) | Result |
+| --- | --- | --- | --- | --- | --- |
+| The draft cards in one call (A2, B) | yes | no | – | yes | not kept as a pipeline; the cards are kept |
+| Play first, then stage (C) | yes | yes | 3 findings under today's "gentle" wording | yes, signal 1 at the edge | confirmed (Decision 4); the safety reading goes to the owner with the preamble |
+| The cold edit (D against C) | no | yes | – | yes | dropped |
+| Verbatim exemplars, beat summaries | no | yes | no leak | – | not used |
+| The spice | no | yes | – | – | not dealt by default |
+| The reworded child preamble | no gain | yes | not worse | – | the owner's question |
+| Full length | yes (panel) | needs higher limits | 1 of 14 | signal 4 −13 % | the owner's question, then plan 6 |
+| Flash for plan and play | yes (panel) | yes | 4 of 27 | signal 1 −11 % | the owner's question |
+| Pass 1 on slapstick, serious, fable | yes, 3 of 5 | yes | 0 of 7 | – | kept |
+| Pass 2 | no | yes | unchanged | unchanged | not kept |
+
+### Three questions for the owner
+
+1. **The default writer (Decision 5).** The panel prefers Flash for plan and play in 8 of 8 decided pairs; it
+   costs 0.0062 USD a story and fits Kritzel AI's budget, so choice (c) of the plan costs no stories: 150 a
+   month stay. Open: the owner's six model pairs (4 of 6 needed), and the stage note above.
+   **Recommendation:** Flash for plan and play, the default writer as the stager and as the cheaper choice.
+2. **The full length (Decision 6).** The panel prefers the full story in 8 of 12 pairs; 158 s of play for
+   0.0035 USD and 4 s more waiting. Open: the owner's six length pairs (4 of 6 needed). It needs the gateway's
+   material limit and `ScriptLimits.maxLength` raised (plan 6). **Recommendation:** yes, as a choice beside the
+   short story, short as the default until the German full stories are as good as the English ones.
+3. **The child preamble (Decision 7).** No more findings than today's wording, no gain the panel sees, and
+   under it the pipeline's stories are within the limits where today's wording reads 3 of 50 as not gentle.
+   **Recommendation:** ship the reworded preamble with the new pipeline (plan 7); the hard limits stay as they
+   are. Without it, plan 6 needs a gentler craft core for young children, and pass 2's attempt at that did not
+   change the reading.
+
+### The owner's twelve pairs
+
+Twelve pairs of set M, blind: six on the length (full against short, pipeline C) and six on the writer (Flash
+against the default), each pair two whole stories for the same drawing and request; no references, no
+excerpts (the owner's feedback on round 0's page). The page is private; the panel's own choices for these pairs
+are kept beside the key (local). The agreement line is added when the owner's code arrives.
+
+### Set M's best and weakest cells (C, screen)
+
+Best: `sarcastic`, `spooky` × `fairyTale`, a prompt alone (prompt-04), `funny`, own lines (lines-02). Weakest:
+`unbearablyBoring`, `serious` × `detective`, `calm`, `fable`, `rhyme`. Round 0's weakest kinds (a prompt alone,
+own lines, `fairyTale`) are among the best now; the quiet tones are what the next cards have to lift.
+
+### Cost and time
+
+| Part | Spent USD |
+| --- | ---: |
+| The five pipelines' stories (260) and the screen | 0.7284 |
+| The pipelines' pairs (54, three judges) | 1.3092 |
+| The winner's variants (194 stories) and the screen | 0.9509 |
+| The variants' pairs (74), the staging question (16 stories), the safety judge (289 readings) | 2.9455 |
+| Pass 1 and 12 more Flash stories of set M, with pairs and safety | 0.3571 |
+| Pass 2 (52 stories), with pairs and safety | 0.4944 |
+| **Round 1** | **6.7855** |
+
+6.79 of 7.65 USD; 0.86 stays unspent, and the reserve was not touched. The key held 20.55 USD afterwards. The
+judges cost about three times what the stories did; a safety reading cost 0.0034 USD.
 
 ## Round 2: the final round
 
