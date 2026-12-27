@@ -93,6 +93,22 @@ final class ShadowSilhouette {
         canvas.drawPath(path, ui.Paint()..color = const ui.Color(0xFF000000));
       }, blurShare: blurShare, side: side);
 
+  /// The colour matrix that turns the silhouette's alpha `m` into an opaque factor
+  /// `1 − alpha·m·(1 − tint)` per channel, white where the silhouette is empty. Drawn with
+  /// [ui.BlendMode.modulate] it multiplies what lies under it as a multiply blend of [tint] at
+  /// [alpha] would, but with the fixed-function blend: a multiply blend reads the destination
+  /// back, which costs a copy per draw where the GPU can't fetch the framebuffer.
+  static List<double> tintMatrix(int tint, double alpha) {
+    final k = alpha.clamp(0.0, 1.0);
+    double fall(int shift) => -k * (1 - ((tint >> shift) & 0xFF) / 255);
+    return <double>[
+      0, 0, 0, fall(16), 255, //
+      0, 0, 0, fall(8), 255, //
+      0, 0, 0, fall(0), 255, //
+      0, 0, 0, 0, 255, //
+    ];
+  }
+
   /// Draws the silhouette with the affine map of the shape's normalised box (s, t in 0..1, t
   /// down) onto the canvas: X = a·s + b·t + c, Y = d·s + e·t + f; at [alpha]. Black, or with a
   /// [tint] (opaque ARGB) multiplied into what lies under it (plan lit-figures-and-shadows: a
@@ -123,14 +139,14 @@ final class ShadowSilhouette {
       ..[12] = tx
       ..[13] = ty
       ..[15] = 1;
-    final p = (paint ?? ui.Paint())
-      ..filterQuality = ui.FilterQuality.low
-      ..color = ui.Color.fromRGBO(0, 0, 0, alpha.clamp(0.0, 1.0));
-    if (tint != null) {
+    final p = (paint ?? ui.Paint())..filterQuality = ui.FilterQuality.low;
+    if (tint == null) {
+      p.color = ui.Color.fromRGBO(0, 0, 0, alpha.clamp(0.0, 1.0));
+    } else {
       p
-        ..colorFilter =
-            ui.ColorFilter.mode(ui.Color(tint | 0xFF000000), ui.BlendMode.srcIn)
-        ..blendMode = ui.BlendMode.multiply;
+        ..color = const ui.Color(0xFF000000)
+        ..colorFilter = ui.ColorFilter.matrix(tintMatrix(tint, alpha))
+        ..blendMode = ui.BlendMode.modulate;
     }
     canvas
       ..save()
