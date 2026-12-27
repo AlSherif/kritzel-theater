@@ -7,8 +7,9 @@ SO GEHT'S
 
 FÜR WEN DIE GESCHICHTEN SIND
 Ein Erwachsener stellt in den Einstellungen ein, für wen die KI schreibt. Die Regeln zu persönlichen Daten und echten Menschen gelten bei jeder Wahl.
-• Kleine Kinder (voreingestellt): sanfte Geschichten in einfachen Worten, ein wenig Spannung wie im Märchen, nichts Gruseliges. Die App prüft Wörter vor dem Senden und in der Antwort.
-• Größere Kinder und Jugendliche: Spannung, Gefahr und Streit sind erlaubt und werden nicht verwässert; nichts Blutiges, nichts Sexuelles, keine Beschimpfungen. Die Wortprüfung bleibt an.
+• Die Kleinsten: ganz einfache, kurze Geschichten in leichten Worten, ein kleines Problem, ein warmes Ende, nichts Gruseliges. Gewitter und Dunkelheit spielen auf der Bühne sanfter. Die App prüft Wörter vor dem Senden und in der Antwort.
+• Kinder (voreingestellt): sanfte Geschichten in einfachen Worten, ein wenig Spannung wie im Märchen, nichts Gruseliges. Die App prüft Wörter vor dem Senden und in der Antwort.
+• Große: Spannung, Gefahr, Liebe und Streit, nicht entschärft, auch Kraftausdrücke sind erlaubt; nichts Sexuelles, nichts Blutiges, keine Hetze und keine abwertenden Wörter über Menschengruppen, darauf prüft die App weiterhin.
 • Erwachsene: frei in Ton und Thema, im Rahmen der Regeln des KI-Anbieters, ohne Abschwächen und ohne Wortprüfung.
 • Eigene Regeln, zum Beispiel „Bitte keine Spinnen.“, kommen bei jeder Wahl dazu. Eine feste Regel schalten sie nicht ab.
 
