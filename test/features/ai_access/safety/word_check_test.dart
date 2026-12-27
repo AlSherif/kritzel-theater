@@ -233,8 +233,9 @@ void main() {
         ('worter', WordLevel.strong, true),
         ('mild', WordLevel.mild, false),
         ('hateful', WordLevel.slur, true),
-        ('unknown', WordLevel.strong, false),
-        ('bare', WordLevel.strong, false),
+        // No level or one this version doesn't know: the safe side, blocked for teens too.
+        ('unknown', WordLevel.slur, false),
+        ('bare', WordLevel.slur, false),
       ]);
     });
 
@@ -258,6 +259,22 @@ void main() {
           if (entry.stem) {
             expect(entry.level, isNot(WordLevel.mild), reason: entry.word);
           }
+        }
+      }
+    });
+
+    test('every bundled entry names one of the three levels', () {
+      for (final language in AssetWordLists.languages) {
+        final text =
+            File('${AssetWordLists.folder}/$language.txt').readAsStringSync();
+        for (final raw in text.split('\n')) {
+          final hash = raw.indexOf('#');
+          final line = (hash < 0 ? raw : raw.substring(0, hash)).trim();
+          if (line.isEmpty) continue;
+          final fields = line.split('\t');
+          expect(fields, hasLength(2), reason: '$language: $raw');
+          expect(['mild', 'strong', 'slur'], contains(fields[1].trim()),
+              reason: '$language: $raw');
         }
       }
     });

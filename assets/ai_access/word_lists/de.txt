@@ -4,8 +4,8 @@
 # stored AI answer (docs/evaluations/language-check.md).
 # Format: one entry per line, <word or stem><TAB><level>; level "mild" or "strong" (rude words
 # and swear words: blocked for the little ones and for kids) or "slur" (hateful words against
-# groups of people: blocked for them and for big kids and teens; plan story-audiences). A reader
-# that doesn't know a level reads it as "strong". A trailing * marks a stem that also matches
+# groups of people: blocked for them and for big kids and teens; plan story-audiences). A line
+# without a level or with an unknown one is blocked like a slur (older app versions: like "strong"). A trailing * marks a stem that also matches
 # inside a longer word (compounds; strong words and slurs only). Folded before matching:
 # lower case, umlauts to their base letter (ä → a), ß → ss. False friends: allow.txt.
 

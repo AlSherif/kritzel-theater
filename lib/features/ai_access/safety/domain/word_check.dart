@@ -60,8 +60,9 @@ final class WordLists {
 /// Reads a list file (plan language-check, "Repository and architecture"): one entry per line,
 /// `<word or stem><TAB><level>`; a trailing `*` marks a stem; `#` starts a comment; blank lines
 /// are skipped; the levels are `mild`, `strong` and `slur`. A line without a level, or with a
-/// level this version doesn't know, counts as [WordLevel.strong] (the safe side for the young
-/// audiences; ADR-0026: kept, never dropped).
+/// level this version doesn't know, counts as [WordLevel.slur]: the safe side, blocked for every
+/// checked audience (ADR-0026: kept, never dropped). A version before the level `slur` read such
+/// a line, and `slur` itself, as `strong`, which it blocked for its teens too.
 WordList parseWordList(String language, String text) {
   final entries = <WordEntry>[];
   for (final raw in text.split('\n')) {
@@ -71,8 +72,8 @@ WordList parseWordList(String language, String text) {
     var word = fields.first.trim();
     final level = switch (fields.length > 1 ? fields[1].trim() : '') {
       'mild' => WordLevel.mild,
-      'slur' => WordLevel.slur,
-      _ => WordLevel.strong,
+      'strong' => WordLevel.strong,
+      _ => WordLevel.slur,
     };
     final stem = word.endsWith('*');
     if (stem) word = word.substring(0, word.length - 1);
