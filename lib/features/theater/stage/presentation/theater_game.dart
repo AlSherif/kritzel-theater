@@ -14,7 +14,7 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 import '../../effects/effects.dart'
     hide ParticleSource, ParticleSpec, WashBlend, WashMotion, WashRegion;
 import '../../lighting/lighting.dart';
-import '../../looks/looks.dart' show LookCatalog;
+import '../../looks/looks.dart' show DefinitionAxis, LookCatalog;
 import '../domain/sprite_turn.dart';
 import '../domain/stage_port.dart';
 import '../domain/stage_style.dart';
@@ -125,6 +125,7 @@ class TheaterGame extends FlameGame implements StagePort {
     figures: () => _onStage,
     figureOf: _figureRefOf,
     lookOf: () => (look: _looks.look, scene: _looks.sceneLook),
+    effects: effects,
   );
   late final StageLights _lights = _lighting.lights
     ..journeying = (() => _looks.journeying);
@@ -297,6 +298,22 @@ class TheaterGame extends FlameGame implements StagePort {
   void useLooks(LookCatalog catalog,
       {bool weatherLooks = true, required AudienceLimits limits}) {
     _looks.use(catalog, weatherLooks: weatherLooks, limits: limits);
+    // Every rainbow ramp a scene may ask for (each variant, and as the bow by itself after rain)
+    // before the show: a bow's first use builds nothing (plan weather-renderers).
+    final bows = [
+      for (final id in catalog.variantIds('rainbow'))
+        catalog.rainbowOf(catalog.variant('rainbow', id)),
+      if (catalog.variantIds('rainbow').isEmpty) BowLook.bright,
+    ];
+    final afterRain = {
+      for (final id in catalog.ids(DefinitionAxis.weather))
+        if (catalog.weather(id, night: false).afterRain case final a?) a,
+    };
+    effects.atlas.warm([
+      ...bows,
+      for (final bow in bows)
+        for (final a in afterRain) bow.byItself(a),
+    ]);
     _effectPlayer.catalog = catalog;
     _lighting.use(catalog);
     _indoorWords = catalog.indoorWords;
@@ -306,8 +323,53 @@ class TheaterGame extends FlameGame implements StagePort {
   StageLook get stageLook => _looks.look;
 
   /// Whether the stage has look definitions, and whether a rainbow step plays now (the probe).
-  ({bool defined, bool rainbow}) get lookState =>
-      (defined: _looks.defined, rainbow: _looks.rainbowShown);
+  ({
+    bool defined,
+    bool rainbow,
+    ({bool drawn, double strength, int bows, int glints}) bow
+  }) get lookState => (
+        defined: _looks.defined,
+        rainbow: _looks.rainbowShown,
+        bow: _looks.rainbowState,
+      );
+
+  /// The weather's light now (the probe; plan weather-renderers).
+  ({
+    int rain,
+    int snow,
+    int hail,
+    int sparks,
+    bool fog,
+    double cloudBand,
+    double flash,
+    ({double channel, bool forks, double struck})? bolt,
+  }) get weatherState {
+    int alive(LitKind kind) =>
+        effects.litOf(kind).fold(0, (n, f) => n + f.alive) +
+        _lighting.steps.particles
+            .whereType<LitParticles>()
+            .where((f) => f.recipe.kind == kind && !f.stopping)
+            .fold(0, (n, f) => n + f.alive);
+    // The latest lightning with a bolt (its strokes are a few hundredths of a second, which a
+    // slow frame can step over; the bolt stays until its flash has gone).
+    final bolt = _looks.flashes.where((f) => f.bolt != null).lastOrNull;
+    return (
+      rain: alive(LitKind.rain),
+      snow: alive(LitKind.snow),
+      hail: alive(LitKind.hail),
+      sparks: alive(LitKind.sparks) + alive(LitKind.sparkle),
+      fog: _looks.fogShown,
+      cloudBand: _grade.cloudBand,
+      flash: _grade.totalFlash,
+      bolt: bolt == null
+          ? null
+          : (
+              channel: bolt.shown.channel,
+              forks: bolt.bolt!.forks.isNotEmpty,
+              struck: bolt.struck,
+            ),
+    );
+  }
 
   /// The grade (tests).
   @visibleForTesting
@@ -360,7 +422,15 @@ class TheaterGame extends FlameGame implements StagePort {
     camera.viewfinder.anchor = Anchor.topLeft;
     effects.back.priority = -1;
     effects.front.priority = 40;
-    effects.reduceMotion = _reduceMotion;
+    _looks
+      ..drawnRainbow = (() => _lights.drawnRainbow)
+      ..setRainbowBoost = ((v) => _lights.rainbowBoost = v);
+    effects
+      ..reduceMotion = _reduceMotion
+      ..flash = (() => _grade.totalFlash)
+      ..pictureOf = (() => _grade.picture)
+      // The weather's sprites before the show: no renderer's first use stalls.
+      ..load();
     _change.reduceMotion = _reduceMotion;
     _effectPlayer.style = _style;
     _looks
@@ -1132,6 +1202,7 @@ class TheaterGame extends FlameGame implements StagePort {
     }
     _sprites.clear();
     _drawings.close();
+    effects.dispose();
     super.onRemove();
   }
 

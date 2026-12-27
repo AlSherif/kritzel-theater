@@ -71,6 +71,10 @@ typedef _Look = ({
   Map<String, String> variants,
   bool thunder,
   bool rainbow,
+  bool rainbowDrawn,
+  double rainbowStrength,
+  int rainbowBows,
+  int rainbowGlints,
 });
 
 void main() {

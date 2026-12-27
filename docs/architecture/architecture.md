@@ -873,7 +873,7 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
 | Opening / closing | How the show starts and ends (`StoryScript.opening`, `closing`): a scene change from and to a covered stage (default a paper dissolve and a slow fade). |
 | Scene change | How one scene gives way to the next: a fade, cross-fade, paper dissolve, iris or paper wipe at a pace, through black, the night or paper (`Change`, format v5; it replaced the curtain). |
 | Audience | Who a story is for: little, child, teen, adult (one per look, ADR-0039) or another word (`StoryAudience`, format v5; `child` is the default). |
-| Effects look | A stage setting: effects as each story says (the writer's paper or crayon from the drawings), or always paper, or always crayon (`theater`). |
+| Effects look | A stage setting: effects as each story says (the writer's paper or crayon from the drawings), or always paper, or always crayon (`theater`); light and weather draw the same in both (ADR-0036, L7). |
 | Weather looks | A stage setting: the weather, season and mood looks colour the stage as each story says, or off (no tints, fog or shimmer; the rain, snow, thunder and the time of day stay) (`theater`). |
 | Look definition | One weather, season, time of day, mood look, effect variant or toolkit preset as data: an id, labels, a writer hint and its renderer's parameters, in the theater's versioned look files (`theater/looks`, ADR-0028). |
 | Kritzel AI | The project's own way to the AI (ADR-0027, plan kritzel-ai-provider): a per-install OpenRouter key with a small allowance from the Kritzel key service, the default way in a store build without an own key; never in the F-Droid build (`ai_access`, part `kritzel_ai`). |

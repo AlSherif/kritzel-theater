@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/stage/domain/theater_images.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_look.dart';
-import 'package:kritzel_theater/features/theater/effects/presentation/paper_particles.dart';
+import 'package:kritzel_theater/features/theater/effects/presentation/lit_particles.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_geometry.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
 
@@ -436,7 +436,7 @@ void main() {
           duration: Duration(milliseconds: 1500))));
       await advance(game, const Duration(milliseconds: 100));
       final burst =
-          game.effects.front.children.whereType<PaperParticles>().single;
+          game.effects.front.children.whereType<LitParticles>().single;
       expect(burst.area.center.dx, closeTo(0.2 * StageGeometry.width, 2));
       await advance(game, const Duration(milliseconds: 1450));
       expect(sparkle.done, isTrue);

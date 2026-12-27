@@ -10,22 +10,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_look.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_palette.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_rules.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/effect_variants.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/stage_detail.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/weather_recipes.dart';
+import 'package:kritzel_theater/features/theater/effects/presentation/lit_particles.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/figure_effects.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/paper_particles.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_effects.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_light.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_geometry.dart';
+import 'package:kritzel_theater/features/theater/effects/presentation/weather_atlas.dart';
 
 const _stage =
     ui.Rect.fromLTWH(0, 0, StageGeometry.width, StageGeometry.height);
-
-const _particleKinds = [
-  EffectKind.sparkle,
-  EffectKind.rain,
-  EffectKind.wind,
-  EffectKind.clouds,
-  EffectKind.snow,
-];
 
 const _figureKinds = [
   EffectKind.bow,
@@ -104,89 +101,301 @@ void main() {
     });
   });
 
-  group('particles', () {
-    for (final kind in _particleKinds) {
-      for (final style in EffectStyle.values) {
+  group('lit particles (plan weather-renderers)', () {
+    // The weathers of the plan's acceptance: (name, kind, recipe).
+    final weathers = <(String, EffectKind, LitRecipe)>[
+      (
+        'rain',
+        EffectKind.rain,
+        LitRecipes.rain(const StreamLook(count: 150, slant: 0.07))
+      ),
+      (
+        'drizzle',
+        EffectKind.rain,
+        LitRecipes.rain(const StreamLook(
+            count: 90, speed: 0.6, streak: 0.7, slant: 0.04, splash: false))
+      ),
+      (
+        'downpour',
+        EffectKind.rain,
+        LitRecipes.rain(const StreamLook(
+            count: 150, speed: 1.3, streak: 1.2, slant: 0.18, glint: 0.03))
+      ),
+      (
+        'storm rain',
+        EffectKind.rain,
+        LitRecipes.rain(
+            const StreamLook(count: 150, speed: 1.4, streak: 1.3, slant: 0.34))
+      ),
+      (
+        'hail',
+        EffectKind.rain,
+        LitRecipes.hail(const StreamLook(count: 90, slant: 0.08))
+      ),
+      ('snow', EffectKind.snow, LitRecipes.snow(const StreamLook(count: 140))),
+      (
+        'flurry',
+        EffectKind.snow,
+        LitRecipes.snow(const StreamLook(count: 60, speed: 1.3, sway: 1.6))
+      ),
+    ];
+
+    for (final (name, kind, recipe) in weathers) {
+      for (final detail in const [
+        DetailBudget.full,
+        DetailBudget.lean,
+        DetailBudget.minimal
+      ]) {
         testWithGame<FlameGame>(
-            '$kind ($style) builds, runs and removes itself', newGame,
-            (game) async {
-          final field = PaperParticles(
-            look: EffectLook(
-                kind: kind,
-                intensity: 1,
-                style: style,
-                duration: kind == EffectKind.sparkle
-                    ? null
-                    : const Duration(seconds: 2)),
-            recipe: recipeFor(kind, style),
-            area: _stage,
-          );
-          await game.ensureAdd(field);
-          await run(game, 0.5);
+            '$name at ${detail.level.name}: counts, layers and the cap',
+            newGame, (game) async {
+          final effects = StageEffects()..detail = detail;
+          await game.ensureAddAll([effects.back, effects.front]);
+          final added = effects.play(EffectLook(kind: kind, intensity: 1),
+              recipe: recipe, tint: 0);
+          await run(game, 3);
           renderOnce(game);
-          expect(field.alive, greaterThan(0));
-          expect(field.alive, lessThanOrEqualTo(ParticleBudget.perEffect));
-          await run(game, 4);
-          expect(field.isMounted, isFalse);
-          expect(field.budget.used, 0);
+          final fields = added.whereType<LitParticles>().toList();
+          expect(fields, isNotEmpty);
+          final want = recipe.countAt(detail);
+          final targets = fields.fold<int>(0, (n, f) => n + f.target);
+          expect(targets, closeTo(want, 1),
+              reason: 'the parts add up to the count (each part rounds)');
+          expect(want, lessThanOrEqualTo(ParticleBudget.perEffect));
+          final alive = fields.fold<int>(0, (n, f) => n + f.alive);
+          expect(alive, greaterThan(want * 0.5));
+          expect(alive, lessThanOrEqualTo(targets));
+          expect(effects.budget.used, alive);
+          // The far layer falls behind the figures (rain and snow have three layers).
+          final behind = recipe.layers.any((l) => l.behind);
+          expect(effects.back.children.whereType<LitParticles>().isNotEmpty,
+              behind);
+          // Splashes only at the full level.
+          final splashes = fields.fold<int>(0, (n, f) => n + f.splashes);
+          if (detail.level != StageDetail.full || !recipe.splash) {
+            expect(splashes, 0);
+          }
+          effects.stop(kind);
+          await run(game, 0.5);
+          expect(fields.every((f) => !f.isMounted), isTrue);
+          expect(effects.budget.used, 0);
         });
       }
     }
 
+    test('rain counts follow the detail level: 150, 90, 53', () {
+      final rain = LitRecipes.rain(const StreamLook(count: 150));
+      expect([
+        for (final d in const [
+          DetailBudget.full,
+          DetailBudget.lean,
+          DetailBudget.minimal
+        ])
+          rain.countAt(d)
+      ], [
+        150,
+        90,
+        53
+      ]);
+    });
+
     testWithGame<FlameGame>(
-        'a stream runs until stopped, then fades out', newGame, (game) async {
-      final field = PaperParticles(
-        look: EffectLook(kind: EffectKind.rain, intensity: 1),
-        recipe: recipeFor(EffectKind.rain, EffectStyle.paper),
-        area: _stage,
-      );
-      await game.ensureAdd(field);
-      await run(game, 5);
-      expect(field.isMounted, isTrue);
-      expect(field.target, 140);
-      expect(field.alive, greaterThan(field.target * 0.85));
-      field.stop();
+        'a rain splashes where it lands at full detail', newGame, (game) async {
+      final effects = StageEffects();
+      await game.ensureAddAll([effects.back, effects.front]);
+      final added = effects.play(EffectLook(kind: EffectKind.rain),
+          recipe: LitRecipes.rain(const StreamLook(count: 150, slant: 0.07)),
+          tint: 0);
+      var most = 0;
+      for (var i = 0; i < 20; i++) {
+        await run(game, 0.1);
+        most = math.max(
+            most,
+            added
+                .whereType<LitParticles>()
+                .fold<int>(0, (n, f) => n + f.splashes));
+      }
+      expect(most, greaterThan(0));
+    });
+
+    testWithGame<FlameGame>(
+        'the rain takes the rig\'s sky and the flash', newGame, (game) async {
+      final effects = StageEffects();
+      await game.ensureAddAll([effects.back, effects.front]);
+      effects.light = const ParticleLight(sky: 0xFF203060, darkness: 0.9);
+      final added = effects.play(EffectLook(kind: EffectKind.rain),
+          recipe: LitRecipes.rain(const StreamLook(count: 150)), tint: 0);
       await run(game, 0.5);
-      expect(field.isMounted, isFalse);
+      final near = added.whereType<LitParticles>().last;
+      final dark = near.debugColours(0).first & 0xFFFFFF;
+      var flash = 0.0;
+      effects.flash = () => flash;
+      flash = 0.8;
+      await run(game, 0.05);
+      final lit = near.debugColours(0).first & 0xFFFFFF;
+      int sum(int c) => ((c >> 16) & 0xFF) + ((c >> 8) & 0xFF) + (c & 0xFF);
+      expect(sum(lit), greaterThan(sum(dark)));
+    });
+
+    test(
+        'no lit field draws with an advanced blend (screen through drawRawAtlas '
+        'drew nothing on the Android emulator\'s Impeller)', () {
+      final atlas = WeatherAtlas.build();
+      addTearDown(atlas.dispose);
+      const look = StreamLook(count: 150);
+      for (final recipe in [
+        LitRecipes.rain(look),
+        LitRecipes.hail(look),
+        LitRecipes.snow(look),
+        LitRecipes.sparks(),
+        LitRecipes.sparkle(),
+        LitRecipes.fog(1),
+      ]) {
+        final field = LitParticles(
+            recipe: recipe,
+            area: _stage,
+            atlas: atlas,
+            light: () => const ParticleLight());
+        expect(field.blendMode,
+            isIn(const [ui.BlendMode.plus, ui.BlendMode.srcOver]),
+            reason: recipe.kind.name);
+      }
+    });
+
+    for (final factor in [1.0, 3.0]) {
+      testWithGame<FlameGame>(
+          'a rain streak (exposure × $factor) is drawn as wide as its size, as long as its '
+          'exposure and starts clear (too thin to see on a device before)',
+          newGame, (game) async {
+        final effects = StageEffects();
+        await game.ensureAddAll([effects.back, effects.front]);
+        final recipe = LitRecipes.rain(StreamLook(count: 150, streak: factor));
+        final added = effects.play(
+            EffectLook(kind: EffectKind.rain, intensity: 1),
+            recipe: recipe,
+            tint: 0);
+        await run(game, 0.5);
+        // The front part's first layer is the middle one (size 1, speed 1).
+        final middle = added.whereType<LitParticles>().last;
+        final t = middle.debugTransforms(0);
+        final rects = middle.debugRects(0);
+        expect(t, isNotEmpty);
+        final exposure = LitRecipes.exposure * factor;
+        var streaks = 0;
+        for (var k = 0; k < t.length ~/ 4; k++) {
+          final r = ui.Rect.fromLTRB(rects[k * 4], rects[k * 4 + 1],
+              rects[k * 4 + 2], rects[k * 4 + 3]);
+          final cells = WeatherAtlas.streakCells
+              .where((c) => c.left == r.left && c.bottom == r.bottom);
+          if (cells.isEmpty) continue; // a splash
+          streaks++;
+          final scale =
+              math.sqrt(t[k * 4] * t[k * 4] + t[k * 4 + 1] * t[k * 4 + 1]);
+          final width = scale * r.width * WeatherAtlas.streakCore;
+          final length = scale * r.height;
+          // Wider than its size only where the longest streak would fall short.
+          expect(width,
+              factor == 1 ? closeTo(1.5, 0.01) : greaterThanOrEqualTo(1.49));
+          // (± a little for the slant, which makes a drop a bit faster than its fall)
+          expect(
+              length,
+              inInclusiveRange(
+                  LitRecipes.rainSpeed * 0.85 * exposure * 0.97 - 1,
+                  LitRecipes.rainSpeed * 1.15 * exposure * 1.03 + 1));
+          // The cut keeps at least half of its cell's fade.
+          expect(r.height, greaterThanOrEqualTo(cells.single.height / 2));
+        }
+        expect(streaks, greaterThan(0));
+      });
+    }
+
+    testWithGame<FlameGame>(
+        'the crayon style draws the weather the same as paper', newGame,
+        (game) async {
+      final effects = StageEffects();
+      await game.ensureAddAll([effects.back, effects.front]);
+      final paper = effects
+          .play(EffectLook(kind: EffectKind.snow, style: EffectStyle.paper));
+      final crayon = effects
+          .play(EffectLook(kind: EffectKind.snow, style: EffectStyle.crayon));
+      expect(paper.map((c) => c.runtimeType), crayon.map((c) => c.runtimeType));
+      expect(crayon.whereType<PaperParticles>(), isEmpty);
+    });
+
+    testWithGame<FlameGame>('clouds draw nothing but count as playing', newGame,
+        (game) async {
+      final effects = StageEffects();
+      await game.ensureAddAll([effects.back, effects.front]);
+      final added = effects.play(EffectLook(kind: EffectKind.clouds));
+      await run(game, 0.5);
+      expect(added.whereType<PositionComponent>(), isEmpty);
+      expect(effects.particles, 0);
+      expect(effects.playing, {EffectKind.clouds});
     });
 
     testWithGame<FlameGame>('effects share the total cap', newGame,
         (game) async {
-      final budget = ParticleBudget(total: 200);
-      final rain = PaperParticles(
-          look: EffectLook(kind: EffectKind.rain, intensity: 1),
-          recipe: recipeFor(EffectKind.rain, EffectStyle.paper),
-          area: _stage,
-          budget: budget);
-      final snow = PaperParticles(
-          look: EffectLook(kind: EffectKind.snow, intensity: 1),
-          recipe: recipeFor(EffectKind.snow, EffectStyle.paper),
-          area: _stage,
-          budget: budget);
-      await game.ensureAddAll([rain, snow]);
+      final effects = StageEffects(budget: ParticleBudget(total: 200));
+      await game.ensureAddAll([effects.back, effects.front]);
+      final rain = effects.play(EffectLook(kind: EffectKind.rain), tint: 0);
+      final snow = effects.play(EffectLook(kind: EffectKind.snow), tint: 0);
       await run(game, 3);
-      expect(budget.used, lessThanOrEqualTo(200));
-      expect(rain.alive + snow.alive, budget.used);
+      int alive(List<Component> added) =>
+          added.whereType<LitParticles>().fold(0, (n, f) => n + f.alive);
+      expect(effects.budget.used, lessThanOrEqualTo(200));
+      expect(alive(rain) + alive(snow), effects.budget.used);
     });
 
     testWithGame<FlameGame>(
-        'under reduced motion a few cut-outs stand still', newGame,
+        'under reduced motion a few particles stand still', newGame,
         (game) async {
-      final field = PaperParticles(
-        look: EffectLook(kind: EffectKind.snow, intensity: 1),
-        recipe: recipeFor(EffectKind.snow, EffectStyle.paper),
-        area: _stage,
-        reduceMotion: true,
-      );
-      await game.ensureAdd(field);
-      await run(game, 0.2);
+      final effects = StageEffects()..reduceMotion = true;
+      await game.ensureAddAll([effects.back, effects.front]);
+      final added = effects.play(EffectLook(kind: EffectKind.snow), tint: 0);
+      await run(game, 0.5);
       renderOnce(game);
-      expect(field.alive, PaperParticles.stillCount);
-      final before = _transforms(field);
+      final fields = added.whereType<LitParticles>().toList();
+      for (final f in fields) {
+        expect(f.alive, lessThanOrEqualTo(LitParticles.stillCount));
+      }
+      final before = [for (final f in fields) f.debugTransforms(0).join(',')];
       await run(game, 1);
       renderOnce(game);
-      expect(_transforms(field), before);
-      expect(field.alive, PaperParticles.stillCount);
+      expect([for (final f in fields) f.debugTransforms(0).join(',')], before);
+    });
+
+    testWithGame<FlameGame>(
+        'a sparkle bursts as light and ends by itself', newGame, (game) async {
+      final effects = StageEffects();
+      await game.ensureAddAll([effects.back, effects.front]);
+      final added = effects.play(EffectLook(kind: EffectKind.sparkle));
+      final field = added.single as LitParticles;
+      expect(field.blendMode, ui.BlendMode.plus);
+      await run(game, 0.3);
+      renderOnce(game);
+      expect(field.alive, greaterThan(0));
+      expect(effects.bursting, isTrue);
+      await run(game, 3);
+      expect(field.isMounted, isFalse);
+      expect(effects.budget.used, 0);
+    });
+
+    testWithGame<FlameGame>('wind keeps its paper leaves', newGame,
+        (game) async {
+      final field = PaperParticles(
+        look: EffectLook(
+            kind: EffectKind.wind,
+            intensity: 1,
+            duration: const Duration(seconds: 2)),
+        recipe: recipeFor(EffectKind.wind, EffectStyle.paper),
+        area: _stage,
+      );
+      await game.ensureAdd(field);
+      await run(game, 0.5);
+      renderOnce(game);
+      expect(field.alive, greaterThan(0));
+      await run(game, 4);
+      expect(field.isMounted, isFalse);
     });
   });
 
@@ -508,12 +717,4 @@ Future<void> _play(
   final done = figure.play(look);
   await run(game, FigureEffectLayer.secondsOf(look) + 0.1);
   await done;
-}
-
-/// What [field] draws now, as text (positions and sizes).
-String _transforms(PaperParticles field) {
-  final recorder = ui.PictureRecorder();
-  field.render(ui.Canvas(recorder));
-  recorder.endRecording().dispose();
-  return field.debugTransforms.join(',');
 }

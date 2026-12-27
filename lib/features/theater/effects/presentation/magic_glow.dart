@@ -37,6 +37,10 @@ class MagicGlow extends PositionComponent with Fading {
 
   double _clock = 0;
 
+  /// A factor on its strength now (plan weather-renderers: a drawn rainbow's glow rises while a
+  /// story asks for a rainbow); 1 as looked.
+  double boost = 1;
+
   /// Whether it shows all its colours at once (more than one, not cycling).
   bool get colourful => look.colours.length > 1 && look.cycleHz <= 0;
 
@@ -55,7 +59,7 @@ class MagicGlow extends PositionComponent with Fading {
     final breathe = look.pulseHz <= 0 || reduceMotion
         ? 1.0
         : 0.82 + 0.18 * math.sin(t * 2 * math.pi * look.pulseHz + _seed);
-    final s = level * look.strength * breathe;
+    final s = level * look.strength * breathe * boost;
     final colour = ui.Color(colourNow);
     final c = box.center;
     final r0 = math.max(box.width, box.height) / 2;

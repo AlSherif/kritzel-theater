@@ -48,7 +48,7 @@ flowchart LR
 
 | Part | Holds | Uses |
 | --- | --- | --- |
-| `effects` | `domain/`: `effect_look.dart` (`EffectKind`, `EffectLook`, `EffectMood`, `EffectStyle`), `effect_palette.dart` (`effectPalette`, `FallbackColours`), `effect_rules.dart` (`replacedBy`: one light at a time, one stream per weather kind, sparkles stack; `ParticleBudget` with the caps 300 and 150, ADR-0022), the looks' parameter types (`stage_look.dart` `StageLook`, `look_grade.dart`, `light_rig.dart` (`LightRig`, `KeyLight`, `Practical`, `TimeLook`, `WeatherLook`, `NightStrength`, `rigOf`, `mixRigs`; plan [light-rig](../plans/m5-lights-stage-2-light-rig.md), ADR-0036), `kelvin.dart` (`kelvinColour`), `light_source_look.dart` (`LightSourceLook`, `builtInLightSources`), `practical_choice.dart` (`choosePracticals`, `lightLevelAt`, `contourGlowOf`), `indoors.dart` (`isIndoors`, `indoorTimes`), `look_style.dart`, `effect_variants.dart`, `toolkit.dart`, `light_rules.dart`, `light_sources.dart`, `cast_shadow.dart` (`castShadowOf`, `keyShadowShape`, `mildSunOf`, `loomingOf`, `ShadowTuning`), `stage_opening.dart` (`OpeningRect`, `restInOpening`), `sprite_geometry.dart` (`SpriteView`, `SpriteBox`; plan [lighting-part](../plans/m5-lights-stage-1-lighting-part.md)); the model entry `effects_model.dart` for `looks`' domain); `presentation/`: `StageEffects`, `StageLight`, `StageGrade`, `StageOpeningMask`, `LightGlow`, `MagicGlow`, `DirectedLight`, `DirectedParticles`, `FocusMarker`, `ColourWash`, `PaperParticles` with the variants' recipes, `PaperShapes`, `ThunderFlash`, `PaperRainbow`, `PaperFog`, `GoldenShimmer`, `FigureEffectLayer`, `ShadowSilhouette`, `ContourGlow`, `StarLights`, `LoomingShadow` and `PassingShadow` (`shadow_shapes.dart`), `StageGeometry` (the 16:9 stage of 1600 × 900 units, ADR-0007), `StageTween` (a visual's progress on the game clock) | none |
+| `effects` | `domain/`: `effect_look.dart` (`EffectKind`, `EffectLook`, `EffectMood`, `EffectStyle`), `effect_palette.dart` (`effectPalette`, `FallbackColours`), `effect_rules.dart` (`replacedBy`: one light at a time, one stream per weather kind, sparkles stack; `ParticleBudget` with the caps 300 and 150, ADR-0022), the looks' parameter types (`stage_look.dart` `StageLook`, `look_grade.dart`, `light_rig.dart` (`LightRig`, `KeyLight`, `Practical`, `TimeLook`, `WeatherLook`, `NightStrength`, `rigOf`, `mixRigs`; plan [light-rig](../plans/m5-lights-stage-2-light-rig.md), ADR-0036), `kelvin.dart` (`kelvinColour`), `light_source_look.dart` (`LightSourceLook`, `builtInLightSources`), `practical_choice.dart` (`choosePracticals`, `lightLevelAt`, `contourGlowOf`), `indoors.dart` (`isIndoors`, `indoorTimes`), `look_style.dart`, `effect_variants.dart`, `toolkit.dart`, `light_rules.dart`, `light_sources.dart`, `cast_shadow.dart` (`castShadowOf`, `keyShadowShape`, `mildSunOf`, `loomingOf`, `ShadowTuning`), `stage_opening.dart` (`OpeningRect`, `restInOpening`), `sprite_geometry.dart` (`SpriteView`, `SpriteBox`; plan [lighting-part](../plans/m5-lights-stage-1-lighting-part.md)); the model entry `effects_model.dart` for `looks`' domain); `presentation/`: `StageEffects`, `StageLight`, `StageGrade`, `StageOpeningMask`, `LightGlow`, `MagicGlow`, `DirectedLight`, `DirectedParticles`, `FocusMarker`, `ColourWash`, `PaperParticles` (wind, hearts, confetti, the toolkit's paper shapes), `PaperShapes`, the weather renderers of plan [weather-renderers](../plans/m5-lights-stage-5-weather-renderers.md) (`WeatherAtlas`, `LitParticles`, `ThunderFlash`, `LightBow`), `GoldenShimmer`, `FigureEffectLayer`, `ShadowSilhouette`, `ContourGlow`, `StarLights`, `LoomingShadow` and `PassingShadow` (`shadow_shapes.dart`), `StageGeometry` (the 16:9 stage of 1600 × 900 units, ADR-0007), `StageTween` (a visual's progress on the game clock) | none |
 | `looks` | `domain/`: `look_definition.dart` (`DefinitionAxis`, `LookDefinition` with its whole JSON object, `neutralIds`), `look_values.dart` (a definition's typed values, read from its object), `look_source.dart` (`LookFile`, the `LookSource` port), `look_catalog.dart` (`LookCatalog`: the sources merged, the fallbacks), `resolve_scene_look.dart` (`resolveSceneLook`, `lookAfter`, `stepVariant`); `data/`: `look_codec.dart` (the file envelope, ADR-0026 reading), `bundled_look_source.dart` (`BundledLookSource`, `loadLookCatalog`), `schema/looks.v1.schema.json`; `presentation/`: `lookCatalogProvider` (the one way to the catalog), `TheaterLookVocabulary` | `effects` (through `effects_model.dart`) |
 | `stage` | `domain/`: `TimelineRunner`, `StagePort`, `TheaterImages` (it delivers `lighting`'s light sources and re-exports them, with `effects`' `SpriteBox` and `SpriteView`), `TheaterClips`, sprite turn, stage style (`WeatherLooks` among them, `SpeakerCueStyle.shadeCue`), role voices; `data/`: `StagePreferences`; `presentation/`: `TheaterScreen` (with `TheaterProbe`), `TheaterGame`, `StageOpenings` (the stage opening and the rest rule), `stage_image_loading.dart` (which images a scene and the roles need, the decoder), `script_twins.dart` (the mood, the style, the effect kinds), the components (`FigureComponent` implements `LitSprite`, `BackdropComponent` implements `LitBackdrop`), `CaptionOverlay`, `StageSettingsScreen`, `StagePreview`, `SceneStartView` | `lighting`, `effects`, `looks` |
 | `lighting` | plan [lighting-part](../plans/m5-lights-stage-1-lighting-part.md) (review "Easy AI access & content safety" G2): `domain/`: `stage_light_source.dart` (`StageLightSource`, `PlateLight`, `LayerLight`, `LightWords`, `StageLightReader`, which `TheaterImages` implements), the model entry `lighting_model.dart`; `presentation/`: the ports `LitSprite` (a figure: `role`, `isMounted`, `stageBounds`, `absolutePosition`, `currentWidth`, `currentHeight`, `lift`, `view`, `mirror`, `artComponent`, `artSize`, `visibility`, `lightGlow`) and `LitBackdrop` (the picture: `backdrop`, `drawingRect`, `items`, `lightItems`, `isMounted`, `absolutePosition`), `StageLighting` (the lighting wiring), `StageLights`, `LightingSteps` with `light_twins.dart` (the lighting enums' twins, review F8), `StageShadows`, `SceneLookLayer`, `FigureLightGlow`, `ContourGlows` (`LitSprite.contourGlow`, plan light-sources-and-shapes); nothing in it imports `stage` | `effects`, `looks` |
@@ -290,8 +290,8 @@ role, at its point or over a region. The shadow renderers (plan [shadows](../pla
 "Shadows" under "Lights"): `castShadow` forces a role's (or every figure's) cast shadow on (`source`, `length`, `edge`)
 or, with `off: true` (`shadow:none`), off, keyed by its role, lasting until an end or the scene's end; `loomingShadow`
 lays a big shadow of a role (also off stage) or a shape on the back wall; `passingShadow` sweeps a shape across (a
-burst). New renderer pieces: hail as bouncing pellets (`hailRecipe`,
-`ParticleRecipe.bounceAt`), falling leaves (`particles.fallingLeaves`), the peek (an `EnterStep` with `peek`: a third
+burst). New renderer pieces: hail as bouncing pellets (since plan weather-renderers `LitRecipes.hail`, light that
+bounces once), falling leaves (`particles.fallingLeaves`), the peek (an `EnterStep` with `peek`: a third
 of the way in and back, off stage), a move's `arc` and `roll` (`FigureComponent.walkTo`), a colourful `MagicGlow`
 (every colour at once), the cover colours `day` and `sunset`. `theater_game.dart` only hands the steps over
 (`effectPlayer`). The developer player's effect ids lab (`tool/story_player/effect_ids_lab.dart`) plays every id as a
@@ -316,8 +316,10 @@ wires them in: `TheaterGame` holds `StageEffects.back` (behind the figures) and 
   (`TheaterImages.palette`, from `drawings`' measurement) by one rule per kind, with crayon fallback colours. The
   script's `StoryMood` and `StoryStyle` map to `EffectMood` and `EffectStyle`.
 - `paper_shapes.dart` (`PaperAtlas`: cut-out shapes drawn once into one atlas image, paper with a crayon edge and a
-  shadow, or crayon strokes), `paper_particles.dart` (`PaperParticles`: one `drawRawAtlas` per field, stop-motion
-  steps of 1/12 s for paper, bursts and streams, drawing from the shared `ParticleBudget`), `stage_light.dart`
+  shadow, or crayon strokes; since plan weather-renderers without the weather's cloud and dash, smoke's `puff` kept),
+  `paper_particles.dart` (`PaperParticles`: one `drawRawAtlas` per field, stop-motion steps of 1/12 s for paper,
+  bursts and streams, drawing from the shared `ParticleBudget`; wind's leaves, hearts, confetti, fireflies and the
+  toolkit's paper shapes), `stage_light.dart`
   (`StageLight`: multiply and screen tints and a lamp's light pool, flat in both styles since plan
   lights-quick-wins, which removed `shaders/paper_light.frag` and the sky cut-outs), `stage_effects.dart` (`StageEffects`: plays a look on its layers and ends what
   `replacedBy` names) and `figure_effects.dart` (`FigureEffectLayer`: a layer between the foot point and the art
@@ -336,7 +338,8 @@ wires them in: `TheaterGame` holds `StageEffects.back` (behind the figures) and 
   weather, `nightFactor` (lighter colours darken
   more), `speakerShade` per `ShadeCue`, `FocusHint`, the transitions (`TransitionKind`, `TransitionPace`,
   `TransitionColour`, `TransitionSoftness`, `coverAt`, the defaults) and `ThunderRules`), `effects/domain/scene_weather.dart` (pure: `SceneWeather` with `neutral`, `airFor` per weather, time of day and mood, the setting "Weather looks", `moodLook` per story mood) and, in
-  `effects/presentation/` (`StageGrade`, `ThunderFlash`, `PaperRainbow`, `PaperFog` and `GoldenShimmer` on the stage
+  `effects/presentation/` (`StageGrade`, `ThunderFlash`, `LightBow` (until plan weather-renderers `PaperRainbow` and
+  `PaperFog`) and `GoldenShimmer` on the stage
   and exported by `effects.dart` since plan scene-looks, `LightGlow`, `DirectedLight`, `DirectedParticles`,
   `FocusMarker`, `MagicGlow` and `ColourWash` since plan lights-and-toolkit): `StageGrade` (the image-filter shader
   `shaders/stage_grade.frag` over the scenery and the figures: since plan
@@ -346,7 +349,7 @@ wires them in: `TheaterGame` holds `StageEffects.back` (behind the figures) and 
   sky band, the edge glow from the key's side, the shade around the speaker or a focus, the vignette; 114 floats of
   uniforms, `StageGrade.uniformFloats`); a change of rig eases over `fadeSeconds` through `mixRigs`; a multiply,
   fog and glow fallback without Impeller), `LightGlow`, `DirectedLight`, `DirectedParticles` (magic, impact, smoke, from the shared `ParticleBudget`),
-  `ThunderFlash`, `PaperRainbow`, `PaperFog` and `GoldenShimmer`, `FocusMarker`, and `StageTransition` (`shaders/stage_transition.frag`: fade,
+  `ThunderFlash`, `LightBow`, `LitParticles` and `GoldenShimmer`, `FocusMarker`, and `StageTransition` (`shaders/stage_transition.frag`: fade,
   cross-fade, paper dissolve, iris, paper wipe). Both filters turn their coordinates and their input only where `filter_orientation.dart`
   measured them upside down (`shaders/filter_probe.frag`, once, before either shader loads; a failed measurement is
   tried again), not by a fixed rule for OpenGL ES: the flip dart:ui's docs ask for there turned the stage upside down with Flutter 3.50's Impeller (plan
@@ -362,11 +365,11 @@ wires them in: `TheaterGame` holds `StageEffects.back` (behind the figures) and 
   `look_grade.dart` (`LookGrade` with hue bands, split tone and vignette, `LookGrade.combine` in the order
   season → mood, `GlowScale`), `light_rig.dart` (since plan light-rig: the rig, the time's and the weather's looks,
   `NightStrength`; it replaced `scene_time.dart`'s closed `SceneTime` and `SkyGrade`), `look_style.dart` (`LookStyle`, `variantFor`, `scaledGlow`),
-  `effect_variants.dart` (`LightningLook`, `CloudLook`, `StreamLook`, `SkyBodiesLook`, `RainbowLook`, `GlowHint`,
-  `MagicGlowLook`) and `toolkit.dart` (`ColourWashSpec`, `ParticleSpec` with their ranges); in `effects/presentation/`
-  `ColourWash`, `MagicGlow` and `variant_recipes.dart` (clouds, rain, snow and the toolkit's particles as
-  `PaperParticles` recipes, a figure or a backdrop box as sprite), and variant parameters on `StageGrade` (the shader's
-  new uniforms), `ThunderFlash` (bolt shapes), `PaperRainbow` (its glow) and `LightGlow`
+  `effect_variants.dart` (`LightningLook`, `CloudLook`, `StreamLook`, `SkyBodiesLook`, `GlowHint`,
+  `MagicGlowLook`; the rainbow's `BowLook` in `light_bow.dart` since plan weather-renderers) and `toolkit.dart` (`ColourWashSpec`, `ParticleSpec` with their ranges); in `effects/presentation/`
+  `ColourWash`, `MagicGlow` and `variant_recipes.dart` (the toolkit's particles as `PaperParticles` recipes, a
+  figure or a backdrop box as sprite; its spark, flake and drop as light, `customLitParticles`), and variant
+  parameters on `StageGrade` (the shader's new uniforms), `ThunderFlash` (bolt shapes), `LightBow` and `LightGlow`
   (ray count and droop). The developer player's looks lab (`tool/story_player/looks_lab.dart`) reads the shipped
   definitions (`assets/theater/looks/`) through the part `looks`.
 
@@ -560,8 +563,30 @@ The drawn lights and the lighting steps of format v5 (plan
   tilt and mirror). A child's story plays pitch black
   as a strong night (`LookCatalog.timeForAudience`).
 - **One look in both styles.** Since plan lights-quick-wins the grade has no crayon hatching and `DirectedLight`,
-  `LightGlow`, `MagicGlow` and `StageLight` draw their smooth form in the `crayon` style too; the style shapes the
-  particles, the weather and the focus marker.
+  `LightGlow`, `MagicGlow` and `StageLight` draw their smooth form in the `crayon` style too; since plan
+  weather-renderers the weather (rain, snow, hail, sparks, sparkles, lightning, fog, the rainbow) draws the same in both
+  styles too; the style still shapes the paper particles (wind, hearts, confetti) and the focus marker.
+- **The weather renderers** (plan [weather-renderers](../plans/m5-lights-stage-5-weather-renderers.md), ADR-0036,
+  ADR-0037): the weather is light, not paper. `WeatherAtlas` (`effects/presentation/weather_atlas.dart`) draws its
+  white sprites (a streak, discs, a four-point glint, a pellet, splash frames, a fog disc) into one 384 × 128 image
+  before the show (`StageEffects.load()` from `TheaterGame.onLoad`) and keeps the rainbow's colour ramps (warmed for
+  every catalog rainbow in `useLooks`). `LitParticles` (`lit_particles.dart`) draws rain (three depths, the far one in
+  `StageEffects.back` inside the grade, splashes and glints at `full`), hail (pellets that bounce once), snow (soft
+  discs that sway, sparkles in the key's colour), sparks (`DirectedKind.impact`, the toolkit's `spark`, white to red,
+  added light), sparkles and fog's three drifts with one `drawRawAtlas` per depth, coloured by `ParticleLight` (the
+  rig's sky and key, lightning's flash) through the atlas colours, its blend (plus or over) on the paint,
+  never a colour filter and never an advanced blend (a screen through `drawRawAtlas` drew nothing on the
+  Android emulator's Impeller, so the recipes' screen draws as plus); counts from `LitRecipes` (`effects/domain/weather_recipes.dart`) × the level's particle
+  factor within the caps. Clouds draw nothing: `StageGrade.cloudBand` darkens the sky's top (`CloudLook.skyBand`);
+  the fog part is the grade's veil (`StageGrade.effectFog`) plus the drifts. `ThunderFlash` bakes the forked bolt
+  (`buildBolt`, `effects/domain/bolt.dart`) once into two half-size images and draws them added at each stroke's
+  brightness (`strokesOf`); its flash lights the stage through the grade (`StageGrade.boltFlash`), bolts at least
+  2.5 s apart. `LightBow` (`light_bow.dart`, the rules in `effects/domain/light_bow.dart`) draws the rainbow's ramp
+  along its arc with `drawVertices` (multiply and screen strips, the shimmer and the bloom as vertex colours, glints
+  from the atlas); `SceneLookLayer` mounts it for `weather:rainbow` and, fainter, by itself when rain ends under a low
+  sun (`afterRainBow`), or raises a drawn rainbow's glow instead (`StageLights.drawnRainbow`, `rainbowBoost`). A
+  burst's light (`LightingSteps.burstLight`) is a practical for 0.4 s. The probe reports `weather` (rain, snow, hail,
+  sparks, fog, cloud band, flash, bolt) and the rainbow in `look`.
 - **The speaker's light** (Decision 8; always, looks or not): the grade's shade darkens the stage outside a soft
   ellipse around the speaker (spotlight 0.25 + 0.4 · 0.6, glow 0.1 + 0.25 · 0.6, the motion cues none) or evenly for
   the narrator (0.1 + 0.15 · 0.6, with the vignette); the other figures darken with the stage and light sources

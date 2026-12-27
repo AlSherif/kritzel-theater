@@ -636,6 +636,43 @@ void main() {
     });
 
     test(
+        'an impact flings sparks of light and lights the stage for a moment; '
+        'a custom spark is light too (plan weather-renderers)', () async {
+      final scenes = [lightScene('day', SceneLook())];
+      final game = await stage(scenes);
+      await play(game, 0, scenes[0]);
+      await game.effect(
+          const ParticlesStep(ParticlesKind.impact, from: RoleTarget(fox)));
+      await advance(game, const Duration(milliseconds: 100));
+      final sparks = game.lightingSteps.particles.whereType<LitParticles>();
+      expect(sparks.single.recipe.kind, LitKind.sparks);
+      expect(sparks.single.blendMode, ui.BlendMode.plus);
+      expect(game.weatherState.sparks, greaterThan(10));
+      expect(
+          game.lightingSteps.effectPracticals
+              .where((p) => p.name.startsWith('burst#')),
+          hasLength(1));
+      await advance(game, const Duration(milliseconds: 500));
+      expect(
+          game.lightingSteps.effectPracticals
+              .where((p) => p.name.startsWith('burst#')),
+          isEmpty,
+          reason: 'the burst\'s light lasts 0.4 s');
+      await game.effect(ParticlesStep(ParticlesKind.custom,
+          from: const RoleTarget(fox),
+          spec: ParticleSpec(shape: ParticleShape.spark, rate: 30)));
+      await advance(game, const Duration(milliseconds: 200));
+      expect(
+          game.lightingSteps.particles
+              .whereType<LitParticles>()
+              .where((f) => f.recipe.kind == LitKind.sparks),
+          hasLength(2));
+      expect(game.lightingSteps.particles.whereType<PaperParticles>(), isEmpty);
+      await advance(game, const Duration(seconds: 3));
+      game.render(ui.Canvas(ui.PictureRecorder()));
+    });
+
+    test(
         'built-in particles and custom ones with a figure\'s sprite stay in budget',
         () async {
       final scenes = [
@@ -957,6 +994,20 @@ void main() {
       await play(game, 0, scenes[0]);
       expect(game.lights.drawnRainbow, isNotNull);
       expect(game.lights.litNames.where((n) => n.contains('rainbow')), isEmpty);
+    });
+
+    test(
+        'a drawn rainbow whose glow is off is not reported (a bow of light plays '
+        'instead; code review)', () async {
+      final scenes = [
+        lightScene(
+            'night',
+            SceneLook(
+                time: const LookId('night'), lightSources: LightSources.off))
+      ];
+      final game = await stage(scenes);
+      await play(game, 0, scenes[0]);
+      expect(game.lights.drawnRainbow, isNull);
     });
   });
 

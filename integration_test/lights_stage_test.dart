@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
@@ -22,13 +25,14 @@ import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_s
     show stageSetLibraryProvider;
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/effects/effects.dart'
-    show CastLightKind, StageDetail;
+    show CastLightKind, StageDetail, bowOf;
 import 'package:kritzel_theater/features/theater/performance/presentation/stage_theater_images.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/quiet_hints.dart';
+import 'support/stage_orientation.dart' show takeFreshScreenshot;
 import 'support/start_app.dart';
 
 /// The moving sun of plan light-rig on a real device: a code-built two-scene story on the
@@ -210,6 +214,137 @@ void main() {
   });
 
   testWidgets(
+      'weather as light: a storm\'s rain, forked bolt and sparks; a fainter bow '
+      'by itself after rain; the glowing rainbow with its glints (plan '
+      'weather-renderers)', (tester) async {
+    await binding.convertFlutterSurfaceToImage();
+    final show =
+        await _sampleShow(tester, 'sample-story-street-en', _weatherShow);
+    TheaterProbe? probe;
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: show.container,
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        // CI's emulators start with animations off (reduced motion: no glints, no shimmer);
+        // this test is about them.
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: false),
+          child: child!,
+        ),
+        home: TheaterScreen(
+            script: show.script,
+            language: 'en-US',
+            images: show.images,
+            detail: StageDetail.full,
+            audience: StoryAudience.adult,
+            onProbe: (p) => probe = p),
+      ),
+    ));
+    // CI's emulators draw the graded stage at a few frames a second: wait by time.
+    Future<void> until(String what, bool Function() found,
+        {Duration limit = const Duration(seconds: 90)}) async {
+      final clock = Stopwatch()..start();
+      while (!found()) {
+        if (clock.elapsed > limit) fail('$what: not within $limit');
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+    }
+
+    await until('stage loaded', () => probe != null);
+    final stage = probe!;
+    final game = tester
+        .widget<GameWidget<TheaterGame>>(find.byType(GameWidget<TheaterGame>))
+        .game!;
+
+    /// Pauses the stage when [condition] holds, takes the screenshot [name] and resumes.
+    Future<List<int>> shoot(String name, bool Function(TheaterProbe) condition,
+        {Duration limit = const Duration(seconds: 60)}) async {
+      final paused = stage.pauseWhen(condition);
+      final clock = Stopwatch()..start();
+      var done = false;
+      unawaited(paused.then((_) => done = true));
+      while (!done) {
+        if (clock.elapsed > limit) fail('$name: not within $limit');
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      final png = await takeFreshScreenshot(binding, tester, name);
+      stage.resume();
+      return png;
+    }
+
+    // 1. The storm: rain as light, the forked bolt lights the stage, sparks fly.
+    await shoot(
+        'weather-storm-rain',
+        (p) =>
+            p.sceneIndex == 0 &&
+            p.activity == StageActivity.idle &&
+            p.weather.rain > 100);
+    // The flash fades in about a tenth of a second, which CI's slow frames (300–850 ms) step
+    // over: the bolt reports the brightest flash its strokes gave, whatever the frames saw.
+    var most = (
+      rain: 0,
+      flash: 0.0,
+      struck: 0.0,
+      forks: false,
+      sparks: 0,
+      particles: 0
+    );
+    await until('the storm\'s bolt and the sparks', () {
+      final w = stage.weather;
+      most = (
+        rain: math.max(most.rain, w.rain),
+        flash: math.max(most.flash, w.flash),
+        struck: math.max(most.struck, w.bolt?.struck ?? 0),
+        forks: most.forks || (w.bolt?.forks ?? false),
+        sparks: math.max(most.sparks, w.sparks),
+        particles: math.max(most.particles, stage.lighting.particles),
+      );
+      return stage.sceneIndex != 0 ||
+          (most.struck > 0.2 && most.forks && most.sparks > 0);
+    });
+    report('weather: storm $most');
+    expect(most.rain, inInclusiveRange(1, 150));
+    expect(most.struck, greaterThan(0.2), reason: 'the bolt\'s flash');
+    expect(most.forks, isTrue, reason: 'the forked bolt');
+    expect(most.sparks, greaterThan(0));
+    expect(most.particles, lessThanOrEqualTo(300));
+
+    // 2. Rain ends into a clear morning: the bow by itself, fainter, one bow.
+    await shoot(
+        'weather-bow-after-rain',
+        (p) =>
+            p.sceneIndex == 1 &&
+            p.look.rainbow &&
+            p.look.rainbowStrength > 0.55);
+    report('weather: bow by itself ${stage.look}');
+    // 0.6, with the bloom (up to 1.5 times) and the shimmer while it appears.
+    expect(stage.look.rainbowStrength, inInclusiveRange(0.55, 0.95));
+    expect(stage.look.rainbowBows, 1);
+
+    // 3. The glowing rainbow: before and after, its glints while it appears.
+    final before = await shoot('weather-before-glowing-bow',
+        (p) => p.sceneIndex == 2 && p.activity == StageActivity.idle);
+    var glints = 0;
+    await until('the glowing bow appears', () {
+      glints = math.max(glints, stage.look.rainbowGlints);
+      // The glints come and go over its first two seconds, longer than a slow frame.
+      return stage.look.rainbow &&
+          stage.look.rainbowStrength > 1.2 &&
+          glints > 0;
+    });
+    final after = await shoot('weather-glowing-bow',
+        (p) => p.look.rainbow && p.look.rainbowStrength > 1.25);
+    report('weather: glowing bow ${stage.look}; glints seen $glints');
+    expect(stage.look.rainbowBows, 2);
+    expect(glints, greaterThan(0));
+    report('weather: '
+        '${await _expectBowOnScreen(before, after, tester, game)}');
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 300));
+  });
+
+  testWidgets(
       'pitch black: the figures glow, a drawn lamp lights its place, a torch '
       'lights its role and takes its glow (plan light-sources-and-shapes)',
       (tester) async {
@@ -263,6 +398,172 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 300));
   });
+}
+
+/// The sample pack's story [storyId] (installed from the app's assets, offline) with [build]'s
+/// show on its cast and stage, made playable as the app plays a story.
+Future<
+        ({
+          ProviderContainer container,
+          ValidScript script,
+          TheaterImages images
+        })>
+    _sampleShow(WidgetTester tester, String storyId,
+        StoryScript Function(StoryScript sample) build) async {
+  final root = await Directory.systemTemp.createTemp('lights_stage');
+  addTearDown(() => root.delete(recursive: true));
+  final drawings = DriftDrawingLibrary(
+      DrawingsDatabase(NativeDatabase.memory()),
+      DrawingFiles(() async => Directory('${root.path}/drawings')));
+  addTearDown(drawings.close);
+  final db = StoriesDatabase(NativeDatabase.memory());
+  final stories = DriftStoryLibrary(db, closeDatabase: false);
+  final stageSets =
+      DriftStageSetLibrary(db, () async => Directory('${root.path}/stories'));
+  addTearDown(() async {
+    await stories.close();
+    await stageSets.close();
+  });
+  final container = kritzelAppContainer(overrides: [
+    drawingLibraryProvider.overrideWithValue(drawings),
+    stageSetLibraryProvider.overrideWithValue(stageSets),
+    storyLibraryProvider.overrideWithValue(stories),
+  ]);
+  addTearDown(container.dispose);
+  await tester.runAsync(() => runSampleInstall(container, memory: _Memory()));
+  final sample =
+      (await tester.runAsync(() => stories.story(StoryId(storyId))))!;
+  final playable = (await tester.runAsync(() => container
+      .read(playableStoriesProvider)
+      .of(sample.withContent(
+          ScriptedStory(build((sample.content as ScriptedStory).script))))))!;
+  final script = switch (validateScript(playable.script)) {
+    ValidScript() && final valid => valid,
+    InvalidScript(:final issues) => throw StateError([
+        for (final i in issues)
+          '${i.kind} scene ${i.scene} ${i.part} ${i.index}'
+      ].join('; ')),
+  };
+  return (
+    container: container,
+    script: script,
+    images: StageTheaterImages(container.read(figureCatalogProvider),
+        container.read(stageSetCatalogProvider),
+        palettes: playable.palettes),
+  );
+}
+
+/// Three scenes on [sample]'s cast and first stage (outdoors: a room has no sun to make a bow):
+/// a storm with the forked lightning and a spark burst at the child; a rainy morning that clears
+/// (the bow by itself); a clear morning that asks for the glowing rainbow.
+StoryScript _weatherShow(StoryScript sample) {
+  final first = sample.scenes.first;
+  Scene scene(String id, SceneLook look, List<TimelineStep> steps) => Scene(
+        id: id,
+        look: look,
+        backdrop: first.backdrop,
+        onStage: first.onStage,
+        timeline: steps,
+      );
+  return StoryScript(
+    style: sample.style,
+    cast: sample.cast,
+    scenes: [
+      scene(
+          'storm',
+          SceneLook(
+              time: const LookId('afternoon'),
+              weather: const LookId('stormy'),
+              variants: const {'lightning': LookId('lightning.forked')}),
+          [
+            const WaitStep(Duration(seconds: 4)),
+            const ParticlesStep(ParticlesKind.impact, from: RoleTarget(_child)),
+            const WaitStep(Duration(seconds: 6)),
+            const WaitStep(Duration(seconds: 6)),
+          ]),
+      scene(
+          'after-rain',
+          SceneLook(
+              time: const LookId('morning'), weather: const LookId('rainy')),
+          [
+            const WaitStep(Duration(seconds: 2)),
+            LookStep(weather: LookIds.clear),
+            const WaitStep(Duration(seconds: 7)),
+          ]),
+      scene('glowing',
+          SceneLook(time: const LookId('morning'), weather: LookIds.clear), [
+        const WaitStep(Duration(seconds: 2)),
+        StageEffectStep(EffectIds.weatherRainbow,
+            variant: const LookId('rainbow.glowing')),
+        const WaitStep(Duration(seconds: 8)),
+      ]),
+    ],
+  );
+}
+
+/// Checks on two device screenshots that the GPU draws the glowing bow (plan
+/// weather-renderers): the colour at the main bow's top and on its legs changes between [before]
+/// and [after] (the bow multiplies and screens the picture inside the grade's layer).
+Future<String> _expectBowOnScreen(List<int> before, List<int> after,
+    WidgetTester tester, TheaterGame game) async {
+  final origin = tester.getTopLeft(find.byType(GameWidget<TheaterGame>));
+  final ratio = tester.view.devicePixelRatio;
+  ui.Offset screen(double x, double y) {
+    final p = game.camera.localToGlobal(Vector2(x, y));
+    return (origin + ui.Offset(p.x, p.y)) * ratio;
+  }
+
+  Future<ByteData> decode(List<int> png) async {
+    final codec = await ui.instantiateImageCodec(Uint8List.fromList(png));
+    final image = (await codec.getNextFrame()).image;
+    final data = (await image.toByteData())!;
+    image.dispose();
+    return data;
+  }
+
+  final codec = await ui.instantiateImageCodec(Uint8List.fromList(after));
+  final frame = (await codec.getNextFrame()).image;
+  final width = frame.width, height = frame.height;
+  frame.dispose();
+  final a = await decode(before), b = await decode(after);
+  final picture = game.grade.picture;
+  final bow = bowOf(game.grade.shownRig.key.arc, (
+    left: picture.left,
+    top: picture.top,
+    width: picture.width,
+    height: picture.height
+  ));
+  // The mean change of the colour channels in a patch around (x, y) (stage units).
+  double change(double x, double y) {
+    final p = screen(x - 14, y - 6), q = screen(x + 14, y + 6);
+    var sum = 0.0;
+    var n = 0;
+    for (var py = math.max(0, p.dy.round());
+        py <= math.min(height - 1, q.dy.round());
+        py++) {
+      for (var px = math.max(0, p.dx.round());
+          px <= math.min(width - 1, q.dx.round());
+          px++) {
+        final o = (py * width + px) * 4;
+        for (var c = 0; c < 3; c++) {
+          sum += (a.getUint8(o + c) - b.getUint8(o + c)).abs();
+        }
+        n++;
+      }
+    }
+    expect(n, greaterThan(0), reason: 'the bow\'s patch is off the screenshot');
+    return sum / n;
+  }
+
+  final r = bow.radius * 0.95;
+  final top = change(bow.cx, bow.cy - r);
+  final leg = math.max(change(bow.cx - r * 0.7071, bow.cy - r * 0.7071),
+      change(bow.cx + r * 0.7071, bow.cy - r * 0.7071));
+  final numbers = 'the bow on screen: colour change at its top '
+      '${top.toStringAsFixed(1)}, on a leg ${leg.toStringAsFixed(1)}';
+  expect(math.max(top, leg), greaterThan(6),
+      reason: '$numbers: the GPU drew no bow');
+  return numbers;
 }
 
 const _fox = RoleId('fox');

@@ -2068,7 +2068,7 @@ Plans: `docs/plans/m5-lights-stage-*` (8); decisions: ADR-0036 and ADR-0037 (pro
 mock-up: `docs/evaluations/weather-renderers.md`. Decided 2026-12-26: review finding G2 (how `theater/stage` is
 cut) is option (a), the part `lighting`; the live check's budget is up to 0.30 USD.
 
-### Lights & stage: the owner's follow-up (2026-12-26): **PLANNED, in the batch's revision 2**
+### Lights & stage: the owner's follow-up (2026-12-26): **BUILT** (the sun rules 2026-12-26, the rainbow 2026-12-27)
 The owner, on the batch "Lights & stage" (verbatim):
 - On the sun: "'Your rule stays: mild shadows when a sun is visible or the weather is sunny, real shadows from real and directed light' -> this only makes sense if we replace the previous sun with a directed light or similar which casts shadows, as in 'the Lights, colours, frame and figure scale proposals' according to Times of day and also 'clear' 'moonlit light' etc. default should probably be a clear day (noon). Just trying to make sure we are on the same page and going with the proposals and not regressing our nice sun effects."
 - On a rainbow: "Also: if possible add a rainbow effect based on lighting, multicolored shimmering arcs like a real rainbow? no figures/sprites unless prop or figure by the families, in that case it is used and emanates."
@@ -2091,6 +2091,11 @@ What follows from it (plans 2, 4, 5, 6 and 8 of the batch at revision 2):
 Built (2026-12-26, plan [light-rig](docs/plans/m5-lights-stage-2-light-rig.md)): the first three points, the key
 light as the sun, the default clear day at noon and one sun per scene (the probe and the pack test). The rainbow
 comes with plan 5.
+
+Built (2026-12-27, plan [weather-renderers](docs/plans/m5-lights-stage-5-weather-renderers.md)): the rainbow made of
+light, a soft shimmer opposite the key with the fainter second bow and the darker sky between, a bloom and glints when
+it appears, by itself at 0.6 after rain under a low sun, a drawn rainbow glowing in its place; no sprite, no crayon,
+built before the show. The owner's look on a phone and a tablet is open (`TASKS.md`).
 
 Open for the owner (neither blocks): whether the rainbow may appear by itself after rain (plan 5, Decision 11), and
 whether stories that stored the weather `neutral` by default should be migrated to `clear` (plan 2, Decision 13).

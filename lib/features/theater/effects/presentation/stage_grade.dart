@@ -123,6 +123,35 @@ class StageGrade extends PositionComponent {
   double flash = 0;
   int flashColour = 0xFFDCE6FF;
 
+  /// A storm bolt's flash now (plan weather-renderers: the forked bolt lights the stage through
+  /// the rig), added to [flash].
+  double boltFlash = 0;
+
+  /// Both flashes together (0..1).
+  double get totalFlash => (flash + boltFlash).clamp(0.0, 1.0);
+
+  /// The darker top of the sky a clouds effect asks for (0..1; plan weather-renderers: the
+  /// stage draws no clouds): the larger of it and the rig's band plays.
+  double cloudBand = 0;
+
+  /// The fog veil a fog effect asks for (0..1; plan weather-renderers): the larger of it and the
+  /// rig's veil plays.
+  double effectFog = 0;
+
+  /// The fog veil drawn now: the rig's, or the fog effect's where it is thicker (its colour the
+  /// rig's, else a pale grey that darkens with the night).
+  ({double top, double bottom, int colour}) get fogVeil {
+    final rig = shownRig;
+    final top = math.max(rig.fogTop, 0.42 * effectFog);
+    final bottom = math.max(rig.fogBottom, 0.16 * effectFog);
+    final own = rig.fogTop > 0.001 || rig.fogBottom > 0.001;
+    return (
+      top: top,
+      bottom: bottom,
+      colour: own ? rig.fog : lerpArgb(0xFFDADFE4, 0xFF7D879C, rig.darkness),
+    );
+  }
+
   /// The picture's rectangle on the stage (stage units): the stage opening, where the ambient's
   /// top and bottom, the key's side and the edge glow are measured.
   ui.Rect picture =
@@ -182,7 +211,9 @@ class StageGrade extends PositionComponent {
       lights.any((p) => p.strength > 0.001) ||
       skyLift != noLift ||
       groundLift != noLift ||
-      flash > 0.001 ||
+      totalFlash > 0.001 ||
+      cloudBand > 0.001 ||
+      effectFog > 0.001 ||
       _litPools ||
       (_saturation - 1).abs() > 0.001 ||
       (_contrast - 1).abs() > 0.001 ||
@@ -385,7 +416,7 @@ class StageGrade extends PositionComponent {
     set(picture.bottom / h);
     // uSkyAmb (a: the look's level), uGroundAmb: lifted by the light washes, a flash added
     final f = ui.Color(flashColour);
-    final fl = flash.clamp(0.0, 1.0);
+    final fl = totalFlash;
     void ambient(int argb, ({double r, double g, double b}) lift) {
       final c = ui.Color(argb);
       set(c.r * lift.r + f.r * fl);
@@ -445,11 +476,12 @@ class StageGrade extends PositionComponent {
     rgb(look.tint);
     set(_tint);
     // uBand, uFog
-    set(rig.skyBand);
-    set(rig.fogTop);
-    set(rig.fogBottom);
+    final veil = fogVeil;
+    set(math.max(rig.skyBand, cloudBand));
+    set(veil.top);
+    set(veil.bottom);
     set(0);
-    rgb(rig.fog);
+    rgb(veil.colour);
     set(0);
     // uShade, uShadeAmt
     set(whole ? 0 : shade.center.dx / w);
@@ -605,7 +637,7 @@ class StageGrade extends PositionComponent {
   /// the shade as a radial gradient.
   void _fallback(ui.Canvas canvas, ui.Rect rect) {
     final rig = shownRig;
-    final fl = flash.clamp(0.0, 1.0);
+    final fl = totalFlash;
     final fc = ui.Color(flashColour);
     canvas.saveLayer(rect, ui.Paint()..blendMode = ui.BlendMode.multiply);
     ui.Color grey(double keep) =>
@@ -676,15 +708,16 @@ class StageGrade extends PositionComponent {
       }
     }
     canvas.restore();
-    if (rig.fogTop > 0.001 || rig.fogBottom > 0.001) {
-      final fog = ui.Color(rig.fog);
+    final veil = fogVeil;
+    if (veil.top > 0.001 || veil.bottom > 0.001) {
+      final fog = ui.Color(veil.colour);
       canvas.drawRect(
           picture,
           ui.Paint()
             ..shader =
                 ui.Gradient.linear(picture.topCenter, picture.bottomCenter, [
-              fog.withValues(alpha: rig.fogTop.clamp(0.0, 1.0)),
-              fog.withValues(alpha: rig.fogBottom.clamp(0.0, 1.0)),
+              fog.withValues(alpha: veil.top.clamp(0.0, 1.0)),
+              fog.withValues(alpha: veil.bottom.clamp(0.0, 1.0)),
             ]));
     }
     if (rig.glow case final glow? when rig.glowStrength > 0.001) {

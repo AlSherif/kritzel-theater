@@ -378,3 +378,135 @@ yet seen the new mock-up. Self-review: everything stays in the bottom part `effe
 one or two atlas draws of at most 20 sprites during the first 2.3 s.
 
 Note (2026-12-26, no revision): the owner chose option (a) for the flats gap of plan lights-quick-wins ("Should I add (a) to the start of 'Lights & stage'?": "yes"); plan 1 (revision 2) makes the picture's rectangle the plate's rectangle in stage-set screens. The rainbow's place (`bowOf(arc, picture)`) reads that rectangle. Nothing in this plan's tasks changes.
+
+## Execution notes (nonbinding)
+- Start 2026-12-27 on `feat/weather-renderers` from `origin/main` 450a62f1 (PR #237 merged; baseline 3c1156a5,
+  the newer commits are plans 1 to 4, which this plan builds on), with plan 4's notes and Done commits. No files had
+  local changes before the first edit. The GPU fix `fix/lit-figure-blends` (Impeller drops a paint's blend mode
+  when an image is drawn through a matrix colour filter) is open in another worktree: no renderer here pairs a
+  colour matrix with a blend mode.
+- T1 done: `effects/domain/bolt.dart` (`buildBolt`: 65 points, forks at a quarter of the joints within the level's
+  cap; `strokesOf`, `boltAt`, `boltFlashAt`), `ThunderRules.maxStrokes`, `boltGapSeconds` 2.5, `flashDecaySeconds`
+  0.11, `mayStrike`; `effects/domain/weather_recipes.dart` (`LitRecipe`, `LitLayer`, `LitRecipes`, `ParticleLight`,
+  `sparkColourAt`); `StreamLook` gains `streak`, `slant`, `glint`, `splash` (variants.json, schema); the rainbow's
+  domain (`light_bow.dart`, T5's) is written with it because `BowLook` replaces `RainbowLook` in the look values
+  (`rainbowOf` reads the paper rainbow's keys through a mapping), `weathers.json` `afterRain` 0.6 on `clear` and
+  `sunny` (`WeatherValues.afterRain`). Decisions: counts are the variant's count × the level's particle factor
+  (rain 150/90/53); `rain.rain` count 140 → 150 and `rain.downpour` speed 1.5 → 1.3 (the mock-up's 1500 against
+  1150); three keys beyond the plan's list for the bow (`secondaryLean`, `glintEvery`, `glowStrip`: the glowing
+  variant's second bow at lean, its glint every 3 s and its glow strip at 1.0), `sparkle` a pair (full, lean).
+  The cloud and rain writer hints reworded (Decision 8).
+- T2 done (2026-12-27): `weather_atlas.dart` (one 384 × 128 white sprite atlas, built before the show by
+  `StageEffects.load()` from `TheaterGame.onLoad`, disposed with the stage; the bow's ramp images cached there) and
+  `lit_particles.dart` (`LitParticles`: arrays, one `drawRawAtlas` per depth layer, colours through
+  `BlendMode.modulate`, the field's blend screen/plus/over in the paint, never a colour filter); rain, drizzle,
+  downpour, storm rain, hail, snow, flurry and fog play through it, the far layer in `effects.back` (inside the
+  grade), the others in front; `ParticleLight` from the rig in `SceneLookLayer._setGrade`, lightning's flash through
+  `StageEffects.flash` (the grade's). Decisions: clouds draw nothing, the grade gets a `cloudBand` (the larger of it
+  and the rig's band plays; `CloudLook.skyBand` = 0.1 + 1.3 × shade, at most 0.5, × the step's strength) eased over
+  1.5 s; the fog part is the grade's veil (`effectFog`, the larger of it and the rig's) plus three drifting soft
+  discs of light in front, `PaperFog` removed; the rain and snow effects keep their stage tint (so light streaks
+  read on white paper). Probe: `TheaterProbe.weather` (rain, snow, hail, sparks alive, fog, cloud band, flash, bolt).
+  Checks: `effects_test.dart` (counts per level 150/90/53, the parts add up, far layer behind, splashes only at full,
+  the shared cap, reduced motion, crayon = paper), `weather_renderers_screen_test.dart` (rainy, snowy, stormy at four
+  screen sizes, full and lean), `scene_looks_test.dart` (cloud band, the weather's rain as light, fog veil).
+- T3 done (2026-12-27): sparkles are a burst of `LitParticles` (plus, the effect's palette), `DirectedKind.impact`
+  flings sparks (`LitRecipes.sparks`, plus) with a burst light (`LightingSteps.burstLight`: a practical, 0.8 of
+  `#FFB262` fading out over 0.4 s, through `effectLight`, so it counts against the six practicals); the toolkit's
+  spark, flake and drop shapes play as light (`customLitParticles`, `isLitShape`; a figure's sprite stays paper).
+  Decision: `PaperShape.cloud` became `puff` (smoke keeps it), `dash` is gone (impact: sparks; its paper fallback
+  takes `scrap`). Checks: `stage_lights_test.dart` (impact sparks, burst light gone after 0.4 s, custom sparks as
+  light), `effect_player_test.dart`, `format_v2_stage_test.dart` (the sparkle bursts as light).
+- T4 done (2026-12-27): `ThunderFlash` rewritten: the bolt from `buildBolt` baked once into two half-size images
+  (channel; forks) with glow/body/core (core only where the level has no blurred glow), drawn with `BlendMode.plus`
+  at the stroke's brightness; strokes from `strokesOf`; the flash goes to the grade (`StageGrade.boltFlash`, added to
+  the light effects' `flash`; `totalFlash` feeds the shader, the fallback and the contour glows) through `onFlash`;
+  no dark overlay, no white rectangle. Variants: none = sheet (flash only), zigzag = lame (short, 0.6), diagonal (no
+  forks), forked (6/4/2 forks by level). Bolts keep 2.5 s apart (`ThunderRules.mayStrike` in `SceneLookLayer`; one
+  asked too soon strikes when the gap has passed, not dropped). Deviation: the variants' `darkSky` no longer draws (the
+  stormy weather's sky band darkens instead); the lightning writer hints reworded. Bake time not measured yet (T6's
+  measurement). Checks: `lighting_test.dart`, `looks_test.dart` (forks, sheet without bolt), `scene_looks_test.dart`
+  (flash through the grade and back to 0, reduced motion one soft flash without forks, a child's storm plays sheet
+  lightning).
+- T5 done (2026-12-27): `effects/presentation/light_bow.dart` (`LightBow`: the ramp from the atlas drawn with
+  `drawVertices` along four rings × 48 segments at full (288 triangles), two rings × 24 / 16 at lean / minimal;
+  strips multiply + screen at full, one by the ambient's luminance at lean/minimal; shimmer, lean, bloom, fade-out and
+  the legs' fade as vertex colours over a ramp stored twice as strong (`WeatherAtlas.rampHeadroom`), so the bloom and
+  the night's 1.5× need no second ramp; glints from the atlas's glint and soft disc, multiply 0.85 and at full plus
+  0.55 mixed to white, lent from the particle budget while they play); `SceneLookLayer.rainbow()` mounts it in the
+  looks' back layer, or, with a drawn rainbow in the scene (`StageLights.drawnRainbow`, now also a cast figure with
+  the rainbow word), raises the drawn one's glow (`MagicGlow.boost`, `FigureLightGlow.boost`, `StageLights.rainbowBoost`:
+  1.6×, with the bloom 2.4× at its top, the slow shimmer, easing back over 2.5 s); the bow by itself when rain ends
+  (a look step to a dry weather or the end of a rain step) through `afterRainBow` with `StageLook.afterRain`, once
+  per scene, 8 s; every catalog rainbow ramp (and its by-itself version) warmed in `useLooks`; `PaperRainbow`
+  removed; probe `look.rainbowDrawn`, `rainbowStrength`, `rainbowBows`, `rainbowGlints`; the labs' "rainbow" and
+  "rainbow glowing" cases draw `LightBow` under their names. Decisions: a step's strength is not applied to a
+  requested bow (it plays at its variant's strength); the night factor applies where no key shines and the stage is
+  not as drawn (a night, a room). Deviations: the second bow's peak is 0.118 (the plan's 0.12 was above 0.4 of the
+  main bow's after the one blur, which lowers the narrower main bow more); the shimmer is clamped at 1.0 (the plan's
+  waves add up to 1.02); the main bow's alpha at 0.86 R and 1.04 R is 0.013 with the plan's own blur of 0.014 R (the
+  plan's "under 0.01" can't hold with it; the softness kept, the test checks under 0.015). The simulator timeline of
+  the old "rainbow glowing" was not taken: an iOS simulator runs debug builds only, whose timeline doesn't show the
+  raster cost; the code shows the cause (finding in `docs/evaluations/effects.md`, "Weather renderers"). Checks:
+  `light_bow_test.dart` (19), `scene_looks_test.dart` (rainbow step, the bow by itself once, none at noon, the drawn
+  rainbow's raised glow), `weather_renderers_screen_test.dart` (the glowing bow with glints, none after 3 s, the bow
+  by itself 0.6 with one bow, four sizes); `integration_test/lights_stage_test.dart` gains the weather test (storm
+  rain, forked bolt, sparks; the bow by itself; the glowing bow with glints and a screenshot pixel check).
+- T6 (2026-12-27, in progress): the old paper and crayon weather recipes, `PaperRainbow` and `PaperFog` are gone (no
+  reference left in `lib`, `test`, `tool`); the labs' measure cases renamed where their renderer changed (effects lab:
+  `sparkle|rain|snow|clouds (light)` replace their paper and crayon pairs, the worst and cap cases say "lit"; lighting
+  lab: "impact sparks of light", "stormy (lit rain, bolt, grade)", "foggy (grade veil)"; looks lab: "mood boring (tiny
+  glows, plain grey sky band)", "stormy (storm sky band, lit downpour, diagonal bolt)", "lit snow flurry", the worst
+  case's names; the rainbow cases keep their names so the first use compares directly; the lights bench's names
+  describe scenes, not renderers, and stay). Fog's drifts now 3 / 3 / 0 as the recipe (T1's count gave 1 at minimal).
+  Docs: the effects catalog, the theater page ("The weather renderers"), the evaluation's "Built", effects
+  "Weather renderers" (the old first-use stall's cause), ADR-0036's note on the crayon style, the glossary and §12's
+  "Effects look", FIRST_DRAFT.md (the follow-up built), `TASKS.md` (the plan ticked, the stall follow-up open until
+  the tablet's number, Decision 6 in the device checks), `docs/log.md`. `origin/main` (docs only, PR #236) merged.
+  Code review (medium) found four issues, all fixed with tests (b48c7c44): a bolt held back by the gap struck in the
+  next scene; a clouds part with a length left the sky dark; a drawn rainbow counted while its glow was off; the
+  toolkit's edge sources ignored their edge. The probe's `weather.bolt` now stays until the flash has gone (a stroke
+  lasts 0.05–0.09 s, which CI's 3 fps frames step over). Android emulator (Pixel 7 API, cold boot, animations off,
+  settled, `--flavor play`): `lights_stage_test` passes; screenshots looked at: the bow by itself (faint, soft, glints)
+  and the glowing double bow (soft colours, second bow, glints) draw right on the GPU (the pixel check: colour change
+  52 at its top, 68 on a leg); the figures draw as black silhouettes there, the known regression of
+  `fix/lit-figure-blends`, not this plan. Found, not this plan's: on the street sample the cut-out sun still painted
+  on the plate is no light source, so the key keeps the morning's arc and the bow stands under the drawn sun.
+- T6 (continued, 2026-12-27): merged `origin/main` with fix lit-figure-blends (PR #238; `docs/log.md` conflict kept
+  both entries); the bolt's draw is guarded with its `ImageDrawRecorder` (no colour matrix, plus only). On the
+  emulator rain still showed nothing: a `drawRawAtlas` with the advanced blend screen drew no rain under Impeller
+  while the plus-blended glints showed, and a streak was scaled by its length alone (about one device pixel wide);
+  streaks now take their width from the recipe's size and the lit fields draw screen as plus (a test keeps advanced
+  blends out). `weather-storm-rain.png` now shows the rain as thin light streaks on the stormy sky (flash 0.5, forks,
+  130 rain, 59 sparks). The bow-after-rain check now allows its bloom (0.55–0.95; seen 0.74). Emulator stopped.
+  iPad simulator "Measure all" before (`origin/main` b72d2d44) and after: see the effects evaluation.
+- Code review (medium) of the streak and blend changes: three findings, all fixed with tests: a long streak
+  (variant `streak` 3) was cut short by the cell's 128 rows (now drawn a little wider instead), a short streak kept
+  only its bright head (the atlas now bakes the streak in four lengths, a cut keeps at least half its fade), and the
+  rainbow's glint pass still drew multiply through `drawRawAtlas` (now source-over; `ImageDrawRecorder` records atlas
+  blends and the bow's test checks them).
+- Final gates on a64e56a1: format, analyze, boundaries, SPDX, OKF validator, `flutter test` 5066 passed (licences,
+  website and store texts passed on 2145bdfb, no dependency or text change since). Intent: push
+  `feat/weather-renderers` and open the PR (not merged by this session).
+- Pushed `feat/weather-renderers` at 1967e837; PR #240 opened (https://github.com/AlSherif/kritzel-theater/pull/240);
+  CI run 52167951732, Platform run 52167951625. This line is committed locally only (no notes-only push).
+- Platform run 52167951625 failed in android-test (tablet 2/3): the storm's check sampled the stage's flash once per
+  frame, and at CI's 3 fps the flash (gone in a tenth of a second) was stepped over (0.03 seen). Fix: `ThunderFlash`
+  latches each stroke's peak as its time comes (`struck`), the probe reports it with the bolt and the check reads it;
+  a unit test steps a bolt with 0.4 s frames (frames see under 0.2, `struck` the brightest stroke's peak). The glowing
+  bow's check also waits until it has seen a glint (they show for about two seconds). Sparks (0.5–1.3 s) and the bow
+  after rain hold longer than a slow frame. Merged `origin/main` with story-audiences (PR #239; `docs/log.md` and the
+  glossary row in the architecture kept both sides). A fresh Pixel Tablet emulator (swiftshader, cold boot, animations
+  off, settled, `--flavor play`) passed `lights_stage_test` three times; the frames saw a flash of only 0.09–0.17 each
+  time (the old check would have failed), `struck` 0.71. The storm's screenshot now waits for rain > 100 alive:
+  thin light streaks on the stormy sky, sparse (130 across the stage). A visual "brighter during the bolt" check was
+  not added: at 3 fps no frame reliably falls on the flash.
+- Platform run 52178414050 failed in android-test (tablet 3/3): `sample_show_test`'s replay opening timed out
+  ("scenery opening: not within 2 min"; the same flake hit PR #239's first run). From the code: the stage can't step
+  over a progress moment (its tweens report their last frame with the activity before going idle, and each report
+  checks a pending pause; a unit test steps the opening with 0.5 s and 3 s frames and pauses inside it), so the gap was
+  in the test: the pause was armed only after the replay's tap and first frame, and on a slow emulator that frame (the
+  log shows a large JIT compile right then) can outlast the whole opening. `sceneryAt` now arms its pause before what
+  leads to the moment (the tap, the screenshots before the pan and the fade). The other `pauseWhen` users arm while
+  the stage is frozen or wait for lasting states. Merged `origin/main` with the story-audiences follow-ups (PR #241;
+  `docs/log.md` kept both sides).

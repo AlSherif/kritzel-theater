@@ -227,6 +227,41 @@ splashes are off below `full` (ADR-0037). The rainbow costs one or two `drawVert
 and no shader of its own, plus one or two atlas draws of at most 20 glints during its first 2.3 s, and its ramp
 exists before the show, so its first use has nothing to build.
 
+## Built (2026-12-27)
+Plan [weather-renderers](../plans/m5-lights-stage-5-weather-renderers.md) built the recipes above (`WeatherAtlas`,
+`LitParticles`, `ThunderFlash`, `LightBow`; see [theater](../modules/theater.md), "The weather renderers"). What
+differs from the recipes:
+- **Counts.** Rain's 150 at `full` play 90 at `lean` and 53 at `minimal` (150 × 0.35 rounds up); the other kinds the
+  same way, sparks 70 / 42 / 25. An effect's strength scales the count (0.25 + 0.75 × strength), within the caps.
+- **Clouds** are no sprites at all: the clouds' variant only darkens the sky's top through the grade
+  (`CloudLook.skyBand` = 0.1 + 1.3 × its shade, at most 0.5: fluffy 0.18, plain grey 0.20, snow 0.23, rain 0.33, storm
+  0.49), eased over 1.5 s; lightning's own dark sky is gone, the stormy weather's band carries it.
+- **Fog** as an effect is the grade's veil (thicker at the top) plus the three drifts in front of the figures; the
+  paper fog is gone.
+- **Lightning:** bolts at least 2.5 s apart (a too-soon one waits); its flash lights the stage through the grade
+  (`StageGrade.boltFlash`), never as an overlay; a spark burst's light is one practical for 0.4 s, within the six.
+- **The rainbow's ramp** is stored twice as strong as drawn (alpha and colour), so the vertex colours can carry the
+  bloom (1.5×) and the night's 1.5× without a second ramp. The second bow's peak is 0.118, not 0.12: after the one
+  blur the narrower main bow loses more than the second, and 0.12 would put the second above 0.4 of the main. The
+  shimmer is clamped at 1.0 (its waves add up to 1.02). With the blur of 0.014 R the main bow's alpha at 0.86 R and
+  1.04 R is 0.013, not under 0.01: the softness was kept. A requested bow plays at its variant's strength (a step's
+  strength does not scale it); the night's factor applies where no key shines and the stage is not as drawn.
+- **A drawn rainbow** is found among the scene's light sources and, since this plan, the cast figures with the
+  rainbow word; its glow rises 1.6× (2.4× at the bloom's top) and eases back over 2.5 s.
+- **Crayon:** `StoryStyle.crayon` draws the weather exactly as `paper` (tested); hearts, confetti, leaves, fireflies
+  and wind's leaves keep their paper and crayon looks (Decision 6, the owner's question after the device check).
+- **Blends on the GPU** (Android emulator, Impeller): `drawRawAtlas` with the advanced blend screen drew no rain
+  at all, while the plus-blended glints showed; the lit fields draw the recipes' screen as plus (nearly the same on a
+  dark sky, a little more light on light paper), a test keeps advanced blends out of them. The rainbow's multiply and
+  screen strips (`drawVertices`) draw right. A streak is as wide as its recipe's size (1.5 units for rain's middle
+  layer) and as long as its exposure; at first it was scaled by its length alone and came out about a device pixel
+  wide. The atlas bakes the streak in four lengths (128 to 16 rows) so a short one is cut from a short cell and
+  keeps at least half of its fade; a streak longer than the longest cell allows at its width is drawn a little
+  wider instead of shorter. The rainbow's glints draw source-over and plus (no advanced blend in an atlas draw).
+- **Not checked yet:** a real GPU. The software renderer of `flutter test` does not show blend bugs; the device
+  tests (`lights_stage_test`, the weather test) compare two screenshots at the bow's place on the CI's emulators,
+  and the owner's device check compares the app with the mock-up.
+
 ## Recommendation
 Build the recipes as plan weather-renderers describes, measure them on the low-end tablet at each detail level, and
 let the owner compare the app with the mock-up on a phone and a tablet. Decided by the owner on 2026-12-26: whether the

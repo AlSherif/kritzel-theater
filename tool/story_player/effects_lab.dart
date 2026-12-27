@@ -349,12 +349,17 @@ class _EffectsLabState extends State<EffectsLab> {
     await _wait(2);
     final cases = <String, List<(EffectKind, EffectStyle)>>{
       'idle': [],
+      // Since plan weather-renderers the sparkle, rain, snow and clouds draw as light in both
+      // styles: one case each, renamed (the old paper / crayon numbers stay in the evaluation).
       for (final kind in [
         EffectKind.sparkle,
         EffectKind.rain,
         EffectKind.snow,
-        EffectKind.wind,
         EffectKind.clouds,
+      ])
+        '${kind.name} (light)': [(kind, EffectStyle.paper)],
+      for (final kind in [
+        EffectKind.wind,
         EffectKind.night,
         EffectKind.light,
         EffectKind.day,
@@ -362,17 +367,18 @@ class _EffectsLabState extends State<EffectsLab> {
         '${kind.name} paper': [(kind, EffectStyle.paper)],
         '${kind.name} crayon': [(kind, EffectStyle.crayon)],
       },
-      'worst: rain + night + hop': [
+      'worst: lit rain + night + hop': [
         (EffectKind.rain, EffectStyle.paper),
         (EffectKind.night, EffectStyle.paper),
         (EffectKind.hop, EffectStyle.paper),
       ],
-      'worst shader: rain + night (shader) + hop': [
+      'worst shader: lit rain + night (shader) + hop': [
         (EffectKind.rain, EffectStyle.crayon),
         (EffectKind.night, EffectStyle.crayon),
         (EffectKind.hop, EffectStyle.paper),
       ],
-      'cap: rain + snow + wind + clouds + sparkle + lamp (shader) + hop': [
+      'cap: lit rain + lit snow + wind + sky band + lit sparkle + lamp (shader) + hop':
+          [
         (EffectKind.rain, EffectStyle.paper),
         (EffectKind.snow, EffectStyle.paper),
         (EffectKind.wind, EffectStyle.paper),

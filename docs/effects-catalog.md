@@ -16,12 +16,15 @@ effect, a look, a light, a scene change, a staging tag or a prop capability upda
 it moves a row from [Wanted](#wanted) to [What exists](#what-exists) with its code path, or changes the row. A new wish
 (from an evaluation, a live check's AI wishes or the owner) gets a row under Wanted with its evidence. State at plan
 [effects-round-2](plans/m4-single-effects-round-2.md) (2026-12-24; story format v6, writer LLM format 3); the lights at
-plan [light-sources-and-shapes](plans/m5-lights-stage-4-light-sources-and-shapes.md) (2026-12-27).
+plan [light-sources-and-shapes](plans/m5-lights-stage-4-light-sources-and-shapes.md) (2026-12-27), the weather at plan
+[weather-renderers](plans/m5-lights-stage-5-weather-renderers.md) (2026-12-27: rain, snow, hail, sparks, sparkles,
+lightning, fog and the rainbow drawn as light; no clouds drawn).
 
 **Columns.** *Ids and writer words*: the stored id, and the word the writer's AI writes (LLM format 3: the effect ids
 and plain words after them; the format 2 words stay aliases).
 *Settings*: what can be set, with ranges and defaults. *Pieces*: whether it draws cut-out pieces — "built-in" (shapes
-painted in code by `PaperAtlas`, see [theater](modules/theater.md#effects)), "figure" (a family figure's cut-out), or
+painted in code by `PaperAtlas`, or for the weather light sprites of `WeatherAtlas`, see
+[theater](modules/theater.md#effects)), "figure" (a family figure's cut-out), or
 "–". *Code*: the script type (`lib/features/stories/script/domain/`) and where the theater plays it
 (`lib/features/theater/`). Strength words everywhere: soft 0.3, normal 0.6, strong 0.9.
 
@@ -185,13 +188,13 @@ axis plays its neutral look.
 | Axis | Ids (writer words) | What each does |
 | --- | --- | --- |
 | Weather (`weathers.json`) | `neutral` | As drawn: no light rig at the default time, not even the mood's colours (a scene built without a look is `clear` since plan [light-rig](plans/m5-lights-stage-2-light-rig.md)) |
-| | `sunny` | Bright, warm, colourful, a strong key and a warm edge glow from the sun's side; at night many stars |
-| | `clear` | Fair weather: the time's light rig as defined, the mood's colours (the default with `noon`) |
-| | `cloudy` | A bit grey, drifting clouds; most stars hidden at night |
+| | `sunny` | Bright, warm, colourful, a strong key and a warm edge glow from the sun's side; at night many stars; after rain under a low sun a fainter rainbow by itself (`afterRain` 0.6) |
+| | `clear` | Fair weather: the time's light rig as defined, the mood's colours (the default with `noon`); after rain under a low sun a fainter rainbow by itself (`afterRain` 0.6) |
+| | `cloudy` | A bit grey, the sky's top darker (no clouds drawn since plan [weather-renderers](plans/m5-lights-stage-5-weather-renderers.md)); most stars hidden at night |
 | | `foggy` | Pale and soft under the rig's fog veil (thicker low down); lamps and moon glow through it |
-| | `rainy` | Rain for the whole scene under dark grey clouds |
+| | `rainy` | Rain of light for the whole scene, the sky's top dark grey |
 | | `snowy` | Snow for the whole scene, cool and bright |
-| | `stormy` | The darkest sky (the rig's sky band), heavy rain, fast dark clouds, no shadows, lightning after 2 s and then every 11 s |
+| | `stormy` | The darkest sky (the rig's sky band and the storm clouds' band), heavy rain, no shadows, lightning after 2 s and then every 11 s (bolts at least 2.5 s apart) |
 | Time of day (`times.json`, light rigs since plan [light-rig](plans/m5-lights-stage-2-light-rig.md)) | `noon` | A clear day at noon: the key overhead, short shadows straight under the feet (the default; an unknown time plays it) |
 | | `day` | Ordinary daylight: an alias of `noon` |
 | | `sunrise` | Dawn's light with a stronger, higher sun from the left (an alias of `dawn`) |
@@ -233,14 +236,14 @@ an effect's text or the scene look. Each is a parameter set of one renderer.
 
 | Renderer | Variants | Pieces |
 | --- | --- | --- |
-| lightning (`thunder`, `stormy`) | `lightning.diagonal`* (a long jagged bolt), `.forked` (side forks, darkest; scary), `.sheet` (the sky flashes softly, no bolt), `.lame` (a weak little zigzag) | built-in |
-| clouds | `clouds.fluffy`* (white, slow), `.rain` (dark grey, brisk), `.storm` (darkest, racing; scary), `.plainGrey` (flat, hardly moving), `.snow` (pale blue-white) | built-in |
-| rain | `rain.drizzle` (light, thin), `.rain`* (ordinary), `.downpour` (heavy, fast, slanting) | built-in |
-| snow | `snow.light` (a few flakes), `.heavy`* (thick), `.flurry` (blown sideways) | built-in |
+| lightning (`thunder`, `stormy`) | `lightning.diagonal`* (a long jagged bolt of light, no forks), `.forked` (up to 6 / 4 / 2 forks by level, re-strikes; scary), `.sheet` (only the stage's flash, no bolt), `.lame` (a short weak zigzag) | built-in (baked bolt, `ThunderFlash`) |
+| clouds | `clouds.fluffy`* (the sky's top a little darker, band 0.18), `.rain` (0.33), `.storm` (0.49; scary), `.plainGrey` (0.20), `.snow` (0.23): no clouds drawn, `CloudLook.skyBand` | – |
+| rain | `rain.drizzle` (light, thin, no splashes), `.rain`* (ordinary, 150 / 90 / 53 streaks by level), `.downpour` (heavy, fast, slanting), `.hail` (pellets that bounce once) | built-in (weather atlas, `LitParticles`) |
+| snow | `snow.light` (a few flakes), `.heavy`* (thick), `.flurry` (blown sideways); soft discs in three depths with sparkles at `full` | built-in (weather atlas, `LitParticles`) |
 | stars | `stars.twinkling`*, `.soft`, `.many`, `.dull` | built-in |
 | sun | `sun.bright`* (long rays), `.gentle` (short rays), `.lame` (five drooping rays) | built-in |
 | moon | `moon.crescent`*, `.full` (strong glow), `.lame` | built-in |
-| rainbow | `rainbow.bright`*, `.glowing` (a glowing double rainbow), `.pale` | built-in |
+| rainbow | `rainbow.bright`* (the main bow; at `full` the second bow, the darker sky between, the brighter inside; 14 / 8 / 0 glints), `.glowing` (1.3, both bows at `full` and `lean`, a glint every 3 s), `.pale` (0.55, no bloom, no glints); a bow of light (`LightBow`), or a drawn rainbow's glow raised | built-in (ramp in the weather atlas) |
 | glow (glow colours) | `glow.warm`*, `.golden`, `.white`, `.silver`, `.blue`, `.green`, `.pink`, `.purple`, `.red`, `.changing` (walks through the rainbow's colours, one at a time) | – |
 
 ### Toolkit presets (`toolkit.json`) and custom toolkit values
@@ -378,14 +381,14 @@ in [effect words](evaluations/effect-words.md).
 | Changes of light within a scene | Lights out / lights on | An indoor change: the room goes dark (to `darkRoom`) or is lit again | `transition:lights-out`, `transition:lights-on`; seconds (0.6) | `SceneLookLayer.changeTime` (`timeChange` parts), `StageTransition` (cover colours) |
 | Changes of light within a scene | Cover colour day | A scene change through a bright colour (Haiku writes it; today it plays the night colour) | `ChangeColour.day` | `SceneLookLayer.changeTime` (`timeChange` parts), `StageTransition` (cover colours) |
 | Changes of light within a scene | Cover colour sunset | A scene change through warm orange-red | `ChangeColour.sunset` | `SceneLookLayer.changeTime` (`timeChange` parts), `StageTransition` (cover colours) |
-| Weather | Storm (gale) | A gale: strong wind with dark fast clouds and things blowing by (a bare "storm", Sturm, Orkan, gale); a strong wind without clouds is `weather:wind` strong | `weather:storm` | `effects.json`, `variants.json` (`rain.hail`), `hailRecipe` (`variant_recipes.dart`), `PaperParticles` |
-| Weather | Thunderstorm | Storm clouds, downpour, wind and lightning now and then (Gewitter, thunderstorm, lightning storm) | `weather:storm:thunder` (`weather:storm:lightning` is its alias) | `effects.json`, `variants.json` (`rain.hail`), `hailRecipe` (`variant_recipes.dart`), `PaperParticles` |
-| Weather | Rainstorm | Rain slanting in a strong wind, no lightning (rainstorm, driving rain, Regensturm); a cloudburst / Wolkenbruch / Platzregen is heavy rain without a storm: `weather:rain:downpour` | `weather:storm:rain` | `effects.json`, `variants.json` (`rain.hail`), `hailRecipe` (`variant_recipes.dart`), `PaperParticles` |
-| Weather | Snowstorm | Thick snow blown sideways, wind, snow clouds (Schneesturm, blizzard) | `weather:storm:snow` | `effects.json`, `variants.json` (`rain.hail`), `hailRecipe` (`variant_recipes.dart`), `PaperParticles` |
-| Weather | Hailstorm / hail | Small white hailstones bouncing, with dark clouds and wind (hailstorm) or without (Hagel) | `weather:storm:hail`, `weather:hail` (a new `rain.hail` variant) | `effects.json`, `variants.json` (`rain.hail`), `hailRecipe` (`variant_recipes.dart`), `PaperParticles` |
-| Weather | Weather variants as details | Drizzle, downpour, a snow flurry, storm clouds named in the id | `weather:rain:drizzle`, `weather:rain:downpour`, `weather:snow:flurry`, `weather:clouds:storm` | `effects.json`, `variants.json` (`rain.hail`), `hailRecipe` (`variant_recipes.dart`), `PaperParticles` |
-| Weather | Falling leaves | Leaves drifting down from the top or around someone | `weather:leaves`; place, strength, colours, side | `effects.json`, `variants.json` (`rain.hail`), `hailRecipe` (`variant_recipes.dart`), `PaperParticles` |
-| Weather | Fog as an effect | Fog rolls in within a scene | `weather:fog` | `effects.json`, `variants.json` (`rain.hail`), `hailRecipe` (`variant_recipes.dart`), `PaperParticles` |
+| Weather | Storm (gale) | A gale: strong wind with dark fast clouds and things blowing by (a bare "storm", Sturm, Orkan, gale); a strong wind without clouds is `weather:wind` strong | `weather:storm` | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (wind's leaves: `PaperParticles`) |
+| Weather | Thunderstorm | Storm clouds, downpour, wind and lightning now and then (Gewitter, thunderstorm, lightning storm) | `weather:storm:thunder` (`weather:storm:lightning` is its alias) | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (wind's leaves: `PaperParticles`) |
+| Weather | Rainstorm | Rain slanting in a strong wind, no lightning (rainstorm, driving rain, Regensturm); a cloudburst / Wolkenbruch / Platzregen is heavy rain without a storm: `weather:rain:downpour` | `weather:storm:rain` | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (wind's leaves: `PaperParticles`) |
+| Weather | Snowstorm | Thick snow blown sideways, wind, snow clouds (Schneesturm, blizzard) | `weather:storm:snow` | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (wind's leaves: `PaperParticles`) |
+| Weather | Hailstorm / hail | Small white hailstones bouncing, with dark clouds and wind (hailstorm) or without (Hagel) | `weather:storm:hail`, `weather:hail` (a new `rain.hail` variant) | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (wind's leaves: `PaperParticles`) |
+| Weather | Weather variants as details | Drizzle, downpour, a snow flurry, storm clouds named in the id | `weather:rain:drizzle`, `weather:rain:downpour`, `weather:snow:flurry`, `weather:clouds:storm` | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (wind's leaves: `PaperParticles`) |
+| Weather | Falling leaves | Leaves drifting down from the top or around someone | `weather:leaves`; place, strength, colours, side | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (wind's leaves: `PaperParticles`) |
+| Weather | Fog as an effect | Fog rolls in within a scene | `weather:fog` | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (wind's leaves: `PaperParticles`) |
 | Magic and particles | Sparkle as an id | Today's sparkle in the new vocabulary | `magic:sparkle`; place around/above, colours | `toolkit.json` particles, `LightingSteps.presetParticles` |
 | Magic and particles | Hearts | Hearts floating up above someone | `magic:hearts` (over `particles.hearts`) | `toolkit.json` particles, `LightingSteps.presetParticles` |
 | Magic and particles | Fireflies | Tiny glowing dots floating | `magic:fireflies` (a new toolkit preset) | `toolkit.json` particles, `LightingSteps.presetParticles` |

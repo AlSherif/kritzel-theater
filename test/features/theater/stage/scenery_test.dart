@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flame/components.dart';
@@ -452,6 +453,41 @@ void main() {
     expect(game.paused, isTrue);
     game.resumeEngine();
   });
+
+  for (final step in [0.5, 3.0]) {
+    testWithGame<TheaterGame>(
+        'pauseWhen on a progress can\'t be stepped over: frames $step s apart '
+        '(CI\'s emulators) still pause inside the opening',
+        sceneryGame, (game) async {
+      await game.beginScene(0, sceneWith('a'));
+      final paused = Tracked(game.pauseWhen(() =>
+          game.activity == StageActivity.opening &&
+          game.activityProgress >= 0.35));
+      var done = false;
+      unawaited(game
+          .open(const Change(kind: ChangeKind.fade, pace: ChangePace.normal))
+          .then((_) => done = true));
+      for (var i = 0; i < 20 && !paused.done; i++) {
+        game.update(step);
+        await Future<void>.delayed(Duration.zero);
+      }
+      expect(paused.done, isTrue);
+      expect(game.paused, isTrue);
+      if (step < 1) {
+        expect(game.activity, StageActivity.opening);
+        expect(game.activityProgress, greaterThanOrEqualTo(0.35));
+      }
+      // (A frame longer than the whole opening pauses on its last frame: the stage shows the
+      // opening's end, and the activity is idle again.)
+      game.resumeEngine();
+      for (var i = 0; i < 20 && !done; i++) {
+        game.update(step);
+        await Future<void>.delayed(Duration.zero);
+      }
+      expect(done, isTrue);
+      expect(game.activity, StageActivity.idle);
+    });
+  }
 
   testWithGame<TheaterGame>(
       'a replaced pauseWhen fails, the new one pauses', sceneryGame,

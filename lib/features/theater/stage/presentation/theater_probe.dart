@@ -31,7 +31,12 @@ abstract interface class TheaterProbe {
   /// The scene look playing now (plan scene-looks): whether the stage has look definitions
   /// (false: it plays the empty catalog's neutral looks, review "Lighting & looks" F6), how
   /// dark the night is (0..1), whether the weather, season and mood tints play ("Weather looks"),
-  /// the variants chosen per renderer, and whether the storm's thunder and a rainbow play.
+  /// the variants chosen per renderer, and whether the storm's thunder and a rainbow play (a
+  /// bow of light or a drawn rainbow's raised glow; plan weather-renderers): whether it is a
+  /// drawn one raised ([rainbowDrawn]), the bow's strength now ([rainbowStrength]: the variant's
+  /// × the appearing and the fade, 0.6 of it for a bow by itself; a drawn one's glow factor),
+  /// how many bows it draws ([rainbowBows]: 1 or 2; 0 for none or a drawn one) and the glints
+  /// in the last frame ([rainbowGlints]).
   ({
     bool defined,
     double darkness,
@@ -39,7 +44,29 @@ abstract interface class TheaterProbe {
     Map<String, String> variants,
     bool thunder,
     bool rainbow,
+    bool rainbowDrawn,
+    double rainbowStrength,
+    int rainbowBows,
+    int rainbowGlints,
   }) get look;
+
+  /// The weather's light now (plan weather-renderers): the rain, snow, hail and sparks alive
+  /// (lit particles), whether a fog part's veil plays, how dark a clouds effect or the
+  /// weather's clouds turn the top of the sky (the grade's cloud band, 0..1; the rig's own band
+  /// is in [rig]), lightning's flash on the stage (0..1), and the lightning's bolt on the stage
+  /// until its flash has gone: how bright its channel is now (0 between its strokes), whether
+  /// it has forks and the brightest flash its strokes gave the stage so far (each stroke's peak,
+  /// whether or not a frame fell on it; null: none).
+  ({
+    int rain,
+    int snow,
+    int hail,
+    int sparks,
+    bool fog,
+    double cloudBand,
+    double flash,
+    ({double channel, bool forks, double struck})? bolt,
+  }) get weather;
 
   /// The light rig the grade shows now (plan light-rig, ADR-0036; eased, a change of time on
   /// its way): [LightRig.asDrawn] for a scene played as drawn.
@@ -138,6 +165,10 @@ class _GameProbe implements TheaterProbe {
     Map<String, String> variants,
     bool thunder,
     bool rainbow,
+    bool rainbowDrawn,
+    double rainbowStrength,
+    int rainbowBows,
+    int rainbowGlints,
   }) get look {
     final look = _game.stageLook;
     final state = _game.lookState;
@@ -148,8 +179,24 @@ class _GameProbe implements TheaterProbe {
       variants: look.variants,
       thunder: look.thunder,
       rainbow: state.rainbow,
+      rainbowDrawn: state.bow.drawn,
+      rainbowStrength: state.bow.strength,
+      rainbowBows: state.bow.bows,
+      rainbowGlints: state.bow.glints,
     );
   }
+
+  @override
+  ({
+    int rain,
+    int snow,
+    int hail,
+    int sparks,
+    bool fog,
+    double cloudBand,
+    double flash,
+    ({double channel, bool forks, double struck})? bolt,
+  }) get weather => _game.weatherState;
 
   @override
   LightRig get rig => _game.lights.grade.shownRig;

@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'dart:io';
+import 'dart:math' as math;
+import 'dart:ui' show Rect;
 
+import 'package:flame/components.dart' show PositionComponent;
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
@@ -129,7 +132,7 @@ void main() {
     expect(game.looks.flashes, isEmpty);
     await advance(game, const Duration(milliseconds: 2100));
     final flash = game.looks.flashes.single;
-    expect(flash.lightning!.shape, BoltShape.diagonal);
+    expect(flash.lightning.shape, BoltShape.diagonal);
   });
 
   testWithGame<TheaterGame>(
@@ -170,7 +173,7 @@ void main() {
     expect(game.stageLook.variants['clouds'], 'clouds.plainGrey');
     expect(game.grade.air.saturation, lessThan(0.8));
     await advance(game, const Duration(milliseconds: 2100));
-    expect(game.looks.flashes.single.lightning!.shape, BoltShape.zigzag);
+    expect(game.looks.flashes.single.lightning.shape, BoltShape.zigzag);
   });
 
   testWithGame<TheaterGame>(
@@ -236,22 +239,241 @@ void main() {
     game.update(0.1);
     game.effect(StageEffectStep(EffectIds.weatherThunder));
     await advance(game, const Duration(milliseconds: 100));
-    expect(game.looks.flashes.single.lightning!.shape, BoltShape.forked);
-    await advance(game, const Duration(seconds: 2));
+    expect(game.looks.flashes.single.lightning.shape, BoltShape.forked);
+    // Bolts keep 2.5 s apart (plan weather-renderers).
+    await advance(game, const Duration(milliseconds: 2500));
     game.effect(StageEffectStep(EffectIds.weatherThunder,
         variant: LookId('lightning.sheet')));
     await advance(game, const Duration(milliseconds: 100));
-    expect(game.looks.flashes.last.lightning!.shape, BoltShape.none);
+    expect(game.looks.flashes.last.lightning.shape, BoltShape.none);
     game.effect(StageEffectStep(EffectIds.weatherRainbow,
         variant: LookId('rainbow.glowing')));
     game.update(0.016);
     expect(game.looks.rainbowShown, isTrue);
     final glowing =
         catalog.rainbowOf(catalog.variant('rainbow', 'rainbow.glowing'));
-    expect(glowing.twoArcs, isTrue);
-    expect(game.looks.shownRainbow!.look!.twoArcs, isTrue);
+    expect(glowing.secondaryLean, isTrue);
+    expect(game.looks.shownRainbow!.look.secondaryLean, isTrue);
     await game.effect(const StageEffectEnd(effect: EffectIds.weatherRainbow));
     expect(game.looks.rainbowShown, isFalse);
+  });
+
+  testWithGame<TheaterGame>(
+      'a clouds step draws nothing and darkens the sky\'s top by its variant '
+      '(plan weather-renderers)',
+      lookGame, (game) async {
+    await game.beginScene(0, lookScene('a', SceneLook.plain));
+    game.update(0.1);
+    expect(game.grade.cloudBand, 0);
+    game.effect(StageEffectStep(EffectIds.weatherClouds,
+        variant: LookId('clouds.storm')));
+    await advance(game, const Duration(seconds: 2));
+    expect(game.effects.playing, {EffectKind.clouds});
+    expect(game.effects.back.children.whereType<PositionComponent>(), isEmpty);
+    // The storm clouds' band at the step's (default, 0.6) strength.
+    final storm = catalog.cloudsOf(catalog.variant('clouds', 'clouds.storm'));
+    expect(storm.skyBand, closeTo(0.49, 0.001));
+    expect(game.grade.cloudBand, closeTo(storm.skyBand * 0.6, 0.01));
+    expect(game.grade.active, isTrue);
+    await game.effect(const StageEffectEnd(effect: EffectIds.weatherClouds));
+    await advance(game, const Duration(seconds: 2));
+    expect(game.grade.cloudBand, 0);
+  });
+
+  testWithGame<TheaterGame>(
+      'the weather\'s clouds darken the sky\'s top; its rain falls as light',
+      lookGame, (game) async {
+    await game.beginScene(
+        0, lookScene('a', SceneLook(weather: const LookId('rainy'))));
+    await advance(game, const Duration(seconds: 2));
+    expect(game.grade.cloudBand, greaterThan(0.2));
+    expect(game.weatherState.rain, greaterThan(50));
+    expect(game.effects.back.children.whereType<LitParticles>(), isNotEmpty,
+        reason: 'the far rain falls behind the figures');
+    expect(game.effects.front.children.whereType<LitParticles>(), isNotEmpty);
+  });
+
+  testWithGame<TheaterGame>(
+      'a fog step veils the picture and drifts in front; its end lifts it',
+      lookGame, (game) async {
+    await game.beginScene(0, lookScene('a', SceneLook.plain));
+    game.update(0.1);
+    game.effect(StageEffectStep(EffectId('weather:fog')));
+    await advance(game, const Duration(seconds: 3));
+    expect(game.looks.fogShown, isTrue);
+    expect(game.grade.effectFog, greaterThan(0.2));
+    expect(game.grade.fogVeil.top, greaterThan(0.05));
+    expect(game.effects.front.children.whereType<LitParticles>(), isNotEmpty);
+    await game.effect(StageEffectEnd(effect: EffectId('weather:fog')));
+    await advance(game, const Duration(seconds: 3));
+    expect(game.looks.fogShown, isFalse);
+    expect(game.grade.effectFog, closeTo(0, 1e-6));
+  });
+
+  testWithGame<TheaterGame>(
+      'a bolt lights the stage through the grade\'s flash, then lets go',
+      lookGame, (game) async {
+    await game.beginScene(0, lookScene('a', SceneLook(weather: LookIds.clear)));
+    game.update(0.1);
+    game.effect(StageEffectStep(EffectIds.weatherThunder,
+        variant: LookId('lightning.forked')));
+    var most = 0.0;
+    var forks = false;
+    for (var i = 0; i < 10; i++) {
+      await advance(game, const Duration(milliseconds: 30));
+      most = math.max(most, game.grade.boltFlash);
+      forks = forks || (game.weatherState.bolt?.forks ?? false);
+    }
+    expect(most, greaterThan(0.3));
+    expect(forks, isTrue);
+    await advance(game, const Duration(seconds: 2));
+    expect(game.grade.boltFlash, 0);
+    expect(game.looks.flashes, isEmpty);
+  });
+
+  testWithGame<TheaterGame>(
+      'a bolt held back by the gap does not strike in the next scene (code '
+      'review)',
+      lookGame, (game) async {
+    await game.beginScene(0, lookScene('a', SceneLook(weather: LookIds.clear)));
+    game.update(0.1);
+    game.effect(StageEffectStep(EffectIds.weatherThunder));
+    await advance(game, const Duration(milliseconds: 500));
+    // Too soon: it waits for the gap.
+    game.effect(StageEffectStep(EffectIds.weatherThunder));
+    await game.beginScene(1, lookScene('b', SceneLook(weather: LookIds.clear)));
+    final before = game.looks.flashes.toSet();
+    final struck = <Object>{};
+    for (var i = 0; i < 40; i++) {
+      await advance(game, const Duration(milliseconds: 100));
+      struck.addAll(game.looks.flashes.where((f) => !before.contains(f)));
+    }
+    expect(struck, isEmpty, reason: 'no bolt in the calm scene');
+    expect(game.grade.boltFlash, 0);
+  });
+
+  testWithGame<TheaterGame>(
+      'a clouds part with a length lets the sky go after it (code review)',
+      lookGame, (game) async {
+    await game.beginScene(0, lookScene('a', SceneLook.plain));
+    game.update(0.1);
+    game.looks.playStream(
+        EffectKind.clouds,
+        LookId('clouds.storm'),
+        EffectLook(
+            kind: EffectKind.clouds,
+            intensity: 1,
+            duration: Duration(seconds: 2)));
+    await advance(game, const Duration(milliseconds: 1500));
+    expect(game.grade.cloudBand, greaterThan(0.3));
+    await advance(game, const Duration(seconds: 3));
+    expect(game.grade.cloudBand, 0);
+  });
+
+  testWithGame<TheaterGame>(
+      'under reduced motion a bolt is one soft flash without forks', lookGame,
+      (game) async {
+    game.reduceMotion = true;
+    await game.beginScene(0, lookScene('a', SceneLook(weather: LookIds.clear)));
+    game.update(0.1);
+    game.effect(StageEffectStep(EffectIds.weatherThunder,
+        variant: LookId('lightning.forked')));
+    await advance(game, const Duration(milliseconds: 100));
+    final flash = game.looks.flashes.single;
+    expect(flash.strokes, hasLength(1));
+    expect(flash.bolt!.forks, isEmpty);
+    expect(game.grade.boltFlash, lessThanOrEqualTo(0.5));
+  });
+
+  testWithGame<TheaterGame>(
+      'a young children\'s storm plays sheet lightning',
+      () => TheaterGame(cast: cast, scenes: const [], images: MapImages())
+        ..useLooks(catalog, limits: AudienceLimits.youngChildren),
+      (game) async {
+    await game.beginScene(
+        0, lookScene('a', SceneLook(weather: const LookId('stormy'))));
+    await advance(game, const Duration(milliseconds: 2200));
+    final flash = game.looks.flashes.single;
+    expect(flash.lightning.shape, BoltShape.none);
+    expect(flash.bolt, isNull);
+  });
+
+  testWithGame<TheaterGame>(
+      'a rainbow step mounts one bow of light behind the figures (plan '
+      'weather-renderers)',
+      lookGame, (game) async {
+    await game.beginScene(
+        0, lookScene('a', SceneLook(time: LookId('morning'))));
+    game.update(0.1);
+    game.effect(StageEffectStep(EffectIds.weatherRainbow,
+        variant: LookId('rainbow.glowing')));
+    await advance(game, const Duration(milliseconds: 500));
+    final bows = game.looks.back.children.whereType<LightBow>();
+    expect(bows, hasLength(1));
+    expect(game.lookState.bow.bows, 2);
+    expect(game.lookState.bow.drawn, isFalse);
+    await advance(game, const Duration(seconds: 3));
+    expect(game.lookState.bow.strength, closeTo(1.3, 0.01));
+    await game.effect(const StageEffectEnd(effect: EffectIds.weatherRainbow));
+    expect(game.lookState.rainbow, isFalse);
+    await advance(game, const Duration(seconds: 3));
+    expect(game.looks.back.children.whereType<LightBow>(), isEmpty);
+  });
+
+  testWithGame<TheaterGame>(
+      'rain ending into a clear morning brings a fainter bow by itself, once',
+      lookGame, (game) async {
+    await game.beginScene(
+        0,
+        lookScene(
+            'a', SceneLook(time: LookId('morning'), weather: LookId('rainy'))));
+    await advance(game, const Duration(milliseconds: 200));
+    expect(game.lookState.rainbow, isFalse);
+    game.looks.change(LookStep(weather: LookIds.clear), seconds: 0.5);
+    await advance(game, const Duration(seconds: 3));
+    expect(game.lookState.rainbow, isTrue);
+    expect(game.lookState.bow.strength, closeTo(0.6, 0.01));
+    expect(game.lookState.bow.bows, 1);
+    await advance(game, const Duration(seconds: 8));
+    expect(game.lookState.rainbow, isFalse, reason: 'it stands 8 s');
+    // Once per scene.
+    game.looks.change(LookStep(weather: LookId('rainy')), seconds: 0);
+    await advance(game, const Duration(milliseconds: 200));
+    game.looks.change(LookStep(weather: LookIds.clear), seconds: 0);
+    await advance(game, const Duration(milliseconds: 200));
+    expect(game.lookState.rainbow, isFalse);
+  });
+
+  testWithGame<TheaterGame>('at noon rain ending brings no bow', lookGame,
+      (game) async {
+    await game.beginScene(
+        0, lookScene('a', SceneLook(weather: LookId('rainy'))));
+    await advance(game, const Duration(milliseconds: 200));
+    game.looks.change(LookStep(weather: LookIds.clear), seconds: 0);
+    await advance(game, const Duration(seconds: 1));
+    expect(game.lookState.rainbow, isFalse);
+  });
+
+  testWithGame<TheaterGame>(
+      'a drawn rainbow glows brighter instead of a bow of light', lookGame,
+      (game) async {
+    await game.beginScene(
+        0, lookScene('a', SceneLook(time: LookId('morning'))));
+    game.update(0.1);
+    final boosts = <double>[];
+    game.looks
+      ..drawnRainbow = (() => const Rect.fromLTWH(200, 100, 600, 300))
+      ..setRainbowBoost = boosts.add;
+    game.effect(StageEffectStep(EffectIds.weatherRainbow));
+    await advance(game, const Duration(seconds: 3));
+    expect(game.looks.back.children.whereType<LightBow>(), isEmpty);
+    expect(game.lookState.rainbow, isTrue);
+    expect(game.lookState.bow.drawn, isTrue);
+    expect(boosts.reduce(math.max), greaterThan(1.6));
+    expect(boosts.last, inInclusiveRange(1.2, 1.7));
+    await game.effect(const StageEffectEnd(effect: EffectIds.weatherRainbow));
+    await advance(game, const Duration(seconds: 3));
+    expect(boosts.last, 1);
   });
 
   testWithGame<TheaterGame>(

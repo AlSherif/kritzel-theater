@@ -48,6 +48,7 @@ class SceneLookLayer {
         _mood = mood {
     // The grade is driven by this layer's own fades.
     grade.fadeSeconds = 0;
+    front.add(_LayerClock((dt) => _clock += dt));
   }
 
   /// The grade over the scenery, the effects' back layer and the figures (mounted by the
@@ -95,7 +96,22 @@ class SceneLookLayer {
   _GradeFrame? _shown;
   StageTween? _fade;
   final List<Component> _parts = [];
-  PaperRainbow? _rainbow;
+  LightBow? _rainbow;
+  _RainbowBoost? _boost;
+
+  /// Whether this scene's bow by itself has come (once per scene).
+  bool _autoBowHad = false;
+
+  /// Whether the weather's own rain falls now (its end may bring a bow by itself).
+  bool _weatherRain = false;
+
+  /// The drawn rainbow shown now (the lights' `drawnRainbow`; the host wires it): then no bow of
+  /// light is drawn, the drawn one's glow rises instead.
+  ui.Rect? Function() drawnRainbow = () => null;
+
+  /// Gives the drawn rainbows' glow a factor (the lights' `rainbowBoost`; the host wires it).
+  void Function(double boost) setRainbowBoost = _noBoost;
+  static void _noBoost(double _) {}
   int _seed = 0;
 
   /// Seconds between the storm's flashes, and before its first one in a scene.
@@ -118,8 +134,29 @@ class SceneLookLayer {
   /// The scene's look as changed by its steps so far.
   SceneLook get sceneLook => _current;
 
-  /// Whether a rainbow step plays now.
-  bool get rainbowShown => _rainbow?.stopping == false;
+  /// Whether a rainbow plays now: a bow of light (a step's or one by itself after rain) or a
+  /// drawn rainbow's raised glow.
+  bool get rainbowShown =>
+      _rainbow?.stopping == false || _boost?.stopping == false;
+
+  /// The rainbow now for the probe (plan weather-renderers): whether a drawn rainbow's glow is
+  /// raised, the bow's strength (the drawn one's glow factor while raised; 0: none), how many
+  /// bows it draws and the glints drawn in the last frame.
+  ({bool drawn, double strength, int bows, int glints}) get rainbowState {
+    final bow = _rainbow, boost = _boost;
+    if (boost != null && !boost.stopping) {
+      return (drawn: true, strength: boost.value, bows: 0, glints: 0);
+    }
+    if (bow == null || bow.stopping) {
+      return (drawn: false, strength: 0, bows: 0, glints: 0);
+    }
+    return (
+      drawn: false,
+      strength: bow.strength,
+      bows: bow.bows,
+      glints: bow.glints
+    );
+  }
 
   /// Whether a change of time is on its way (the drawn sun or moon travels then; plan
   /// light-sources-and-shapes).
@@ -157,13 +194,16 @@ class SceneLookLayer {
   void begin(Scene scene, List<DrawingColour> colours,
       {double fadeSeconds = 0}) {
     _stopParts();
-    _rainbow?.stop();
-    _rainbow = null;
+    endRainbow();
+    _autoBowHad = false;
+    _weatherRain = false;
     _colours = colours;
     _current = scene.look;
     _timeBeforeEffect = null;
     endFog();
     _stepStreams.clear();
+    _cancelCloudEnd();
+    _stepCloudBand = 0;
     _began = true;
     _apply(fadeSeconds: fadeSeconds, streams: true);
   }
@@ -184,9 +224,16 @@ class SceneLookLayer {
   /// of a stream only the weather played stops it, as the writer said; ending everything brings
   /// the weather back).
   void endStreams(Set<EffectKind>? kinds) {
+    if (kinds == null || kinds.contains(EffectKind.clouds)) {
+      _cancelCloudEnd();
+      _stepCloudBand = 0;
+      _easeCloudBand();
+    }
     if (kinds == null) {
+      final rained = _stepStreams.contains(EffectKind.rain);
       _stepStreams.clear();
       _startStreams(_look);
+      if (rained && _look.rain == null) _afterRain(_look);
       return;
     }
     final restarted = {
@@ -194,6 +241,10 @@ class SceneLookLayer {
         if (_stepStreams.remove(kind)) kind,
     };
     if (restarted.isNotEmpty) _startStreams(_look, only: restarted);
+    // A step's rain ended into a dry weather: a bow may come by itself.
+    if (restarted.contains(EffectKind.rain) && _look.rain == null) {
+      _afterRain(_look);
+    }
   }
 
   /// Ends what effects played here: the rainbow, a changed time, the effect fog and the
@@ -393,29 +444,77 @@ class SceneLookLayer {
     return () {
       first.removeFromParent();
       again.removeFromParent();
+      _cancelWaitingBolt();
     };
   }
 
-  /// A rainbow part: a rainbow of [variant] behind the figures until it ends.
+  /// A rainbow part: a bow of light of [variant] behind the figures until it ends, at the
+  /// variant's strength (a requested bow is what the scene is about; the part's [strength] is
+  /// not applied). Where the scene shows a drawn rainbow ([drawnRainbow]) no bow is drawn: the
+  /// drawn one's glow rises to 1.6 times, with the bloom and the slow shimmer, until it ends.
   void rainbow(LookId? variant, double strength) {
-    _rainbow?.stop();
-    final rainbow = PaperRainbow(
-        style: style,
-        strength: _strengthOf(strength),
-        look: _catalog.rainbowOf(
-            stepVariant(_catalog, _look, 'rainbow', variant, limits: _limits)));
-    _rainbow = rainbow;
-    back.add(rainbow);
+    endRainbow();
+    final look = _catalog.rainbowOf(
+        stepVariant(_catalog, _look, 'rainbow', variant, limits: _limits));
+    if (drawnRainbow() != null) {
+      final boost = _RainbowBoost(look,
+          reduceMotion: reduceMotion, onBoost: (v) => setRainbowBoost(v));
+      _boost = boost;
+      front.add(boost);
+      return;
+    }
+    _mountBow(look);
   }
 
-  /// Ends the rainbow step's rainbow.
+  void _mountBow(BowLook look, {double? seconds}) {
+    final bow = LightBow(
+      look: look,
+      atlas: effects.atlas,
+      // The shown rig: a drawn sun's arc places the bow (plan light-sources-and-shapes).
+      rig: () => grade.shownRig,
+      picture: () => grade.picture,
+      detail: effects.detail,
+      reduceMotion: reduceMotion,
+      seconds: seconds,
+      budget: effects.budget,
+    );
+    _rainbow = bow;
+    back.add(bow);
+  }
+
+  /// Rain ended into [l]'s weather: the bow by itself, once per scene, when [afterRainBow] says
+  /// so (a dry weather with `afterRain`, a low sun, outdoors, no drawn rainbow), for 8 s at its
+  /// fainter strength with the main bow only.
+  void _afterRain(StageLook l) {
+    final strength = afterRainBow(
+      rainEnded: true,
+      afterRain: l.afterRain,
+      time: l.timeLook,
+      key: switch (((l.rig ?? rig).key, grade.drawnArc)) {
+        (final key, final arc?) when key.strength > 0 => key.copyWith(arc: arc),
+        (final key, _) => key,
+      },
+      indoors: grade.indoors,
+      hadOne: _autoBowHad,
+      drawn: drawnRainbow() != null,
+    );
+    if (strength == null || rainbowShown) return;
+    _autoBowHad = true;
+    _mountBow(l.rainbow.byItself(strength), seconds: bowByItselfSeconds);
+  }
+
+  /// Ends the rainbow step's rainbow (it fades out over 2.5 s).
   void endRainbow() {
     _rainbow?.stop();
     _rainbow = null;
+    _boost?.stop();
+    _boost = null;
   }
 
   /// Plays a rain, snow or clouds part of [kind] (its [effect] look) with [variant] (null: the
-  /// scene's pick, else the renderer's default); [hail] draws a rain stream as bouncing pellets.
+  /// scene's pick, else the renderer's default); [hail] plays a rain stream as bouncing pellets.
+  /// Clouds draw nothing (plan weather-renderers): the top of the sky darkens by the variant
+  /// ([CloudLook.skyBand]) until the part ends ([endStreams]).
   void playStream(EffectKind kind, LookId? variant, EffectLook effect,
       {ui.Rect? area, bool hail = false}) {
     final catalog = _catalog;
@@ -424,52 +523,113 @@ class SceneLookLayer {
         stepVariant(catalog, _look, kind.name, variant, limits: _limits);
     final graded = _look.graded;
     if (kind == EffectKind.clouds) {
-      final c = catalog.cloudsOf(chosen);
-      effects.play(
-          c.colours.isEmpty ? effect : effect.copyWith(palette: c.colours),
-          recipe: cloudRecipe(c),
-          tint: graded ? c.shade : 0,
-          cloudArea: cloudArea(c));
+      effects.play(effect);
+      _stepCloudBand =
+          catalog.cloudsOf(chosen).skyBand * effect.intensity.clamp(0.4, 1.0);
+      _easeCloudBand();
+      // A part with a length lets the sky go after it, as the effect's own timer ends it.
+      _cancelCloudEnd();
+      if (effect.duration case final length?) {
+        final end = TimerComponent(
+            period: length.inMicroseconds / Duration.microsecondsPerSecond,
+            removeOnFinish: true,
+            onTick: () {
+              _cloudEnd = null;
+              _stepCloudBand = 0;
+              _easeCloudBand();
+            });
+        _cloudEnd = end;
+        front.add(end);
+      }
     } else {
       final s = catalog.streamOf(chosen);
-      final recipe = streamRecipe(effect.kind, s, style);
       effects.play(effect,
           area: area,
-          recipe: hail ? hailRecipe(recipe) : recipe,
+          recipe: _recipeOf(kind, s, hail: hail),
           tint: graded ? s.tint : 0);
     }
   }
 
-  /// A fog part: fog behind and in front of the figures of [amount] (0..1) until [endFog].
-  void fog(double amount) {
-    endFog();
-    final night = _look.night;
-    _effectFog
-      ..add(PaperFog(
-          amount: amount,
-          style: style,
-          reduceMotion: reduceMotion,
-          seed: _seed++))
-      ..add(PaperFog(
-          amount: amount,
-          colour: night ? 0xFF7D879C : 0xFFE4E7EB,
-          style: style,
-          front: true,
-          reduceMotion: reduceMotion,
-          seed: _seed++));
-    back.add(_effectFog.first);
-    front.add(_effectFog.last);
+  static LitRecipe _recipeOf(EffectKind kind, StreamLook s,
+          {bool hail = false}) =>
+      kind == EffectKind.snow
+          ? LitRecipes.snow(s)
+          : hail
+              ? LitRecipes.hail(s)
+              : LitRecipes.rain(s);
+
+  /// The darker top of the sky a clouds step asks for, and the weather's clouds'.
+  double _stepCloudBand = 0, _weatherCloudBand = 0;
+  StageTween? _cloudFade;
+
+  /// Ends a clouds part with a length ([playStream]).
+  TimerComponent? _cloudEnd;
+
+  void _cancelCloudEnd() {
+    _cloudEnd?.removeFromParent();
+    _cloudEnd = null;
   }
 
-  final List<PaperFog> _effectFog = [];
+  /// Eases the grade's cloud band to the larger of the step's and the weather's (1.5 s; at once
+  /// under reduced motion).
+  void _easeCloudBand() {
+    final to = math.max(_stepCloudBand, _weatherCloudBand);
+    _cloudFade?.removeFromParent();
+    _cloudFade = null;
+    final from = grade.cloudBand;
+    if (reduceMotion || (to - from).abs() < 0.001) {
+      grade.cloudBand = to;
+      return;
+    }
+    final tween = StageTween(
+        seconds: 1.5,
+        onProgress: (t) => grade.cloudBand =
+            from + (to - from) * Curves.easeInOut.transform(t));
+    _cloudFade = tween;
+    front.add(tween);
+  }
+
+  /// A fog part: a veil over the picture (the grade's, thicker at the top) and a few large soft
+  /// drifts of light in front of the figures, of [amount] (0..1), until [endFog].
+  void fog(double amount) {
+    endFog();
+    _fogFade(amount.clamp(0.0, 1.0));
+    if (_effectFog == null) {
+      final drifts = effects.lit(LitRecipes.fog(amount),
+          area: effects.pictureOf(), intensity: 1, seed: _seed++);
+      _effectFog = drifts;
+      effects.front.add(drifts);
+    }
+  }
+
+  LitParticles? _effectFog;
+  StageTween? _fogTween;
+
+  void _fogFade(double to) {
+    _fogTween?.removeFromParent();
+    _fogTween = null;
+    final from = grade.effectFog;
+    if (reduceMotion) {
+      grade.effectFog = to;
+      return;
+    }
+    final tween = StageTween(
+        seconds: 2,
+        onProgress: (t) => grade.effectFog =
+            from + (to - from) * Curves.easeInOut.transform(t));
+    _fogTween = tween;
+    front.add(tween);
+  }
 
   /// Ends the fog part's fog.
   void endFog() {
-    for (final f in _effectFog) {
-      f.stop();
-    }
-    _effectFog.clear();
+    _effectFog?.stop();
+    _effectFog = null;
+    if (grade.effectFog > 0.001 || _fogTween != null) _fogFade(0);
   }
+
+  /// Whether a fog part plays now (for tests and the probe).
+  bool get fogShown => _effectFog != null;
 
   // --- Applying a look ----------------------------------------------------------------------
 
@@ -521,6 +681,8 @@ class SceneLookLayer {
     grade
       ..rig = f.rig
       ..look = f.grade;
+    // The weather's particles take the rig's light (plan weather-renderers).
+    effects.light = ParticleLight.of(f.rig);
   }
 
   /// The weather's clouds, rain and snow for the whole scene ([only] those kinds), each
@@ -539,9 +701,18 @@ class SceneLookLayer {
         palette: palette.isEmpty
             ? effectPalette(kind, _colours, mood: l.motion)
             : palette);
-    if (l.clouds case final c? when restarts(EffectKind.clouds)) {
-      effects.play(base(EffectKind.clouds, c.colours),
-          recipe: cloudRecipe(c), tint: l.cloudTint, cloudArea: cloudArea(c));
+    if (restarts(EffectKind.clouds)) {
+      // The weather's clouds draw nothing: the top of the sky darkens by their variant.
+      final c = l.clouds;
+      if (c != null) effects.play(base(EffectKind.clouds, c.colours));
+      _weatherCloudBand = c != null && l.graded ? c.skyBand : 0;
+      _easeCloudBand();
+    }
+    if (restarts(EffectKind.rain)) {
+      final was = _weatherRain;
+      _weatherRain = l.rain != null;
+      // The weather's rain ended (a look step to a dry weather): a bow may come by itself.
+      if (was && !_weatherRain) _afterRain(l);
     }
     for (final (kind, stream) in [
       (EffectKind.rain, l.rain),
@@ -549,7 +720,7 @@ class SceneLookLayer {
     ]) {
       if (stream == null || !restarts(kind)) continue;
       effects.play(base(kind, const []),
-          recipe: streamRecipe(kind, stream, style), tint: stream.tint);
+          recipe: _recipeOf(kind, stream), tint: stream.tint);
     }
   }
 
@@ -582,6 +753,8 @@ class SceneLookLayer {
   }
 
   void _stopParts() {
+    // A bolt held back by the gap belongs to the storm that asked for it.
+    _cancelWaitingBolt();
     for (final c in _parts) {
       if (c is Fading) {
         c.stop();
@@ -597,17 +770,53 @@ class SceneLookLayer {
         stepVariant(_catalog, _look, 'lightning', chosen, limits: _limits)));
   }
 
+  /// The stage time of the last bolt (null: none yet): bolts keep [ThunderRules.boltGapSeconds]
+  /// apart.
+  double? _lastBolt;
+  double _clock = 0;
+
   void _flash(LightningLook lightning, LightStrength strength) {
-    front.add(ThunderFlash(
+    if (!ThunderRules.mayStrike(_lastBolt, _clock)) {
+      // Too soon after the last bolt: it strikes once the gap has passed (not dropped), and a
+      // later one waiting replaces it.
+      _waitingBolt?.removeFromParent();
+      final wait = TimerComponent(
+          period: ThunderRules.boltGapSeconds - (_clock - _lastBolt!) + 0.01,
+          removeOnFinish: true,
+          onTick: () {
+            _waitingBolt = null;
+            _flash(lightning, strength);
+          });
+      _waitingBolt = wait;
+      front.add(wait);
+      return;
+    }
+    _lastBolt = _clock;
+    late final ThunderFlash flash;
+    flash = ThunderFlash(
       strength: strength,
-      style: style,
       reduceMotion: reduceMotion,
       lightning: lightning,
+      picture: grade.picture,
+      detail: effects.detail,
       seed: _seed++,
-      bolt: ui.Offset(
-          StageGeometry.width * (lightning.angleDeg >= 0 ? 0.42 : 0.66), 20),
       onShake: _onShake,
-    ));
+      onFlash: (value) {
+        // The brightest flash playing lights the stage (two may overlap at their ends).
+        _boltFlashes[flash] = value;
+        if (value <= 0) _boltFlashes.remove(flash);
+        grade.boltFlash = _boltFlashes.values.fold(0.0, math.max);
+      },
+    );
+    front.add(flash);
+  }
+
+  final Map<ThunderFlash, double> _boltFlashes = {};
+  TimerComponent? _waitingBolt;
+
+  void _cancelWaitingBolt() {
+    _waitingBolt?.removeFromParent();
+    _waitingBolt = null;
   }
 
   static LightStrength _strengthOf(double intensity) => intensity < 0.45
@@ -616,13 +825,77 @@ class SceneLookLayer {
           ? LightStrength.normal
           : LightStrength.strong;
 
-  /// The playing look's thunder flashes (for tests).
+  /// The thunder flashes playing now (for tests and the probe).
   Iterable<ThunderFlash> get flashes =>
       front.children.whereType<ThunderFlash>();
 
   /// The storm parts of the scene now (for tests).
   List<Component> get parts => List.unmodifiable(_parts);
 
-  /// The rainbow playing now (for tests).
-  PaperRainbow? get shownRainbow => _rainbow;
+  /// The bow of light playing now (for tests).
+  LightBow? get shownRainbow => _rainbow;
+
+  /// The drawn rainbow's raised glow playing now (for tests).
+  double? get rainbowBoost => _boost?.value;
+}
+
+/// Runs the layer's stage clock (the bolts' gap).
+class _LayerClock extends Component {
+  _LayerClock(this.onTick);
+
+  final void Function(double dt) onTick;
+
+  @override
+  void update(double dt) => onTick(dt);
+}
+
+/// A drawn rainbow's glow raised while a story's rainbow plays (plan weather-renderers,
+/// Decision 11): 1.6 times, swelling with the look's bloom as a bow would (to 2.4 times with
+/// the default 1.5) and settling, with the slow shimmer; after [stop] it eases back to 1 over
+/// 2.5 s and removes itself. Under [reduceMotion]: a plain rise, no swell, no shimmer.
+class _RainbowBoost extends Component {
+  _RainbowBoost(this.look, {required this.reduceMotion, required this.onBoost});
+
+  final BowLook look;
+  final bool reduceMotion;
+  final void Function(double boost) onBoost;
+
+  /// The factor on the glow now.
+  double value = 1;
+  double _t = 0, _out = 0, _from = 1;
+  bool stopping = false;
+
+  void stop() {
+    stopping = true;
+    _from = value;
+  }
+
+  @override
+  void update(double dt) {
+    _t += dt;
+    if (stopping) {
+      _out += dt;
+      final k = (_out / bowFadeOutSeconds).clamp(0.0, 1.0);
+      value = _from + (1 - _from) * k;
+      onBoost(value);
+      if (k >= 1) removeFromParent();
+      return;
+    }
+    // The rise to 1.6 over the bow's fade-in, times the bloom's swell (1.5 → 2.4 at its top).
+    final fade = bowAppear(_t, bloom: 1);
+    final swell = reduceMotion || fade <= 0
+        ? 1.0
+        : bowAppear(_t, bloom: look.bloom) / fade;
+    final shimmer = reduceMotion
+        ? 1.0
+        : bowShimmer(0.5, _t, depth: look.shimmer * 0.5) / 0.82;
+    value = (1 + 0.6 * fade) * swell * shimmer;
+    onBoost(value);
+  }
+
+  @override
+  void onRemove() {
+    onBoost(1);
+    super.onRemove();
+  }
 }

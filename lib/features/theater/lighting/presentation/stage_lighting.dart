@@ -19,6 +19,7 @@ import '../../effects/effects.dart'
         EffectMood,
         EffectStyle,
         ParticleBudget,
+        StageEffects,
         StageGrade,
         StageLook,
         lightKindOf;
@@ -49,6 +50,7 @@ final class StageLighting {
     required Map<RoleId, LitSprite> Function() figures,
     required FigureRef Function(RoleId role) figureOf,
     required ({StageLook look, SceneLook scene}) Function() lookOf,
+    StageEffects? effects,
   }) {
     lights = StageLights(
       grade: grade,
@@ -67,6 +69,7 @@ final class StageLighting {
       sprite: sprite,
       palette: palette,
       mood: mood,
+      effects: effects,
     );
     bool castsNone(RoleId role) => castsNoShadow(_lightWords[figureOf(role)]);
     shadows = StageShadows(
