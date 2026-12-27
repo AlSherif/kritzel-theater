@@ -251,6 +251,7 @@ Every paid run of the batch, appended by the harness.
 | 2026-12-27 | round-1-variants | r1 | 7.6083 | 0.6146 | 26.6819 | phases pipelines, screen |
 | 2026-12-27 | round-1-variants | r1 | 6.9937 | 0.0721 | 26.6098 | phases pipelines, screen |
 | 2026-12-27 | round-1-variants | r1 | 6.9216 | 1.3092 | 25.3005 | phases pairs; the sends' own sum: 1.3403 |
+| 2026-12-27 | round-1-variants | r1 | 5.6124 | 0.9509 | 24.3496 | phases variants, screen; the sends' own sum: 0.9199 |
 
 ## A first free look: the 39 committed stories
 
@@ -272,7 +273,8 @@ Code signals and the staging screen on today's committed stories (made-up drawin
 
 | Staging | Test stories (17) | Sample stories (22) |
 | --- | ---: | ---: |
-| 1. Scenes with weather or time | 1.0 (49 scenes) | 1.0 (68 scenes) |
+| 1. Scenes with weather or time (`clear` and `neutral` are no weather set) | 0.776 (49 scenes) | 0.794 (68 scenes) |
+| Stories with a weather set | 12 | 16 |
 | 2. Light changes per story | 0.882 (in 11 stories) | 1.0 (in 9 stories) |
 | 3. Distinct effects per story | 1.176 | 1.545 |
 | 4. Without a repeat smell | 0.941 | 0.773 |
@@ -288,9 +290,10 @@ What it says:
 - **The ending.** 23 of 39 stories end on a cheer or a "together"; this is the diagnosis's finding, now a number a
   later round can be held to.
 - **Short and narrated.** A story is about a minute and about 110 words; the narrator speaks 30 to 40 % of them.
-- **Weather everywhere, so it says nothing.** Every scene names a weather; signal 1 is at its ceiling and can't
-  tell a story that uses the weather from one that only sets it. The staging judge's question and signals 2 to 4
-  carry the weight.
+- **Weather or time in three scenes of four.** Every scene names a weather, but the default `clear` is no choice:
+  counted as not set (since round 1), 78 % of the scenes have a weather or a time of day, and 28 of 39 stories
+  set a weather at all. The signal can't tell a story that uses the weather from one that only sets it; the
+  staging judge's question and signals 2 to 4 carry that weight.
 - **One effect, and it is the sparkle.** A story uses one or two different effects; the sparkle is in 16 of the 39,
   and in the sample stories it and the wind come back often enough to trip the repeat smell in 5 of 22.
 - **Light changes are rare.** About one per story on average, and in half the stories none at all.
