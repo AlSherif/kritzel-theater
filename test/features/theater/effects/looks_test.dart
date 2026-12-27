@@ -373,6 +373,26 @@ void main() {
     });
 
     testWithGame<FlameGame>(
+        'the bolt reports its flash\'s peak even when slow frames step over it '
+        '(a device test at 3 fps saw only the tail)',
+        FlameGame.new, (game) async {
+      final thunder = ThunderFlash(
+          lightning: const LightningLook(shape: BoltShape.forked, branches: 2));
+      await game.ensureAdd(thunder);
+      // Frames 0.4 s apart, as on CI's emulators.
+      var sampled = 0.0;
+      for (var i = 0; i < 4 && thunder.isMounted; i++) {
+        game.update(0.4);
+        sampled = math.max(sampled, thunder.flash);
+      }
+      expect(sampled, lessThan(0.2), reason: 'the frames miss the peak');
+      expect(thunder.struck, greaterThan(0.2));
+      final brightest =
+          thunder.strokes.map((s) => s.brightness).reduce(math.max);
+      expect(thunder.struck, closeTo(brightest * thunder.peak, 0.01));
+    });
+
+    testWithGame<FlameGame>(
         'the sheet lightning has no bolt but flashes', FlameGame.new,
         (game) async {
       final thunder =

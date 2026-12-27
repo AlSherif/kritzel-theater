@@ -338,7 +338,7 @@ class TheaterGame extends FlameGame implements StagePort {
     bool fog,
     double cloudBand,
     double flash,
-    ({double channel, bool forks})? bolt,
+    ({double channel, bool forks, double struck})? bolt,
   }) get weatherState {
     int alive(LitKind kind) =>
         effects.litOf(kind).fold(0, (n, f) => n + f.alive) +
@@ -359,7 +359,11 @@ class TheaterGame extends FlameGame implements StagePort {
       flash: _grade.totalFlash,
       bolt: bolt == null
           ? null
-          : (channel: bolt.shown.channel, forks: bolt.bolt!.forks.isNotEmpty),
+          : (
+              channel: bolt.shown.channel,
+              forks: bolt.bolt!.forks.isNotEmpty,
+              struck: bolt.struck,
+            ),
     );
   }
 

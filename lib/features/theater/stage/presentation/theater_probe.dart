@@ -50,8 +50,9 @@ abstract interface class TheaterProbe {
   /// (lit particles), whether a fog part's veil plays, how dark a clouds effect or the
   /// weather's clouds turn the top of the sky (the grade's cloud band, 0..1; the rig's own band
   /// is in [rig]), lightning's flash on the stage (0..1), and the lightning's bolt on the stage
-  /// until its flash has gone: how bright its channel is now (0 between its strokes) and whether
-  /// it has forks (null: none).
+  /// until its flash has gone: how bright its channel is now (0 between its strokes), whether
+  /// it has forks and the brightest flash its strokes gave the stage so far (each stroke's peak,
+  /// whether or not a frame fell on it; null: none).
   ({
     int rain,
     int snow,
@@ -60,7 +61,7 @@ abstract interface class TheaterProbe {
     bool fog,
     double cloudBand,
     double flash,
-    ({double channel, bool forks})? bolt,
+    ({double channel, bool forks, double struck})? bolt,
   }) get weather;
 
   /// The light rig the grade shows now (plan light-rig, ADR-0036; eased, a change of time on
@@ -187,7 +188,7 @@ class _GameProbe implements TheaterProbe {
     bool fog,
     double cloudBand,
     double flash,
-    ({double channel, bool forks})? bolt,
+    ({double channel, bool forks, double struck})? bolt,
   }) get weather => _game.weatherState;
 
   @override

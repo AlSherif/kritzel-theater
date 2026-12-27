@@ -76,6 +76,13 @@ class ThunderFlash extends PositionComponent {
   double get flash =>
       boltFlashAt(strokes, _t, reduceMotion: reduceMotion) * peak;
 
+  /// The brightest flash it has given the stage so far: each stroke's own peak once its time
+  /// has come, whether or not a frame fell on that moment (a flash fades in a tenth of a second,
+  /// which a slow frame steps over).
+  double get struck => _struck;
+  double _struck = 0;
+  late final List<bool> _struckAt = List.filled(strokes.length, false);
+
   /// How bright the bolt's channel is now and whether its forks show.
   ({double channel, bool forks}) get shown =>
       bolt == null ? (channel: 0, forks: false) : boltAt(strokes, _t);
@@ -174,6 +181,15 @@ class ThunderFlash extends PositionComponent {
   @override
   void update(double dt) {
     _t += dt;
+    for (var i = 0; i < strokes.length; i++) {
+      // A stroke's peak: its start, or the end of its rise under reduced motion.
+      final at = strokes[i].at + (reduceMotion ? 0.25 : 0);
+      if (_struckAt[i] || at > _t) continue;
+      _struckAt[i] = true;
+      _struck = math.max(
+          _struck, boltFlashAt(strokes, at, reduceMotion: reduceMotion) * peak);
+    }
+    _struck = math.max(_struck, flash);
     onFlash?.call(flash);
     if (!reduceMotion) {
       onShake?.call(

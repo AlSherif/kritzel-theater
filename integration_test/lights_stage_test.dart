@@ -280,22 +280,32 @@ void main() {
             p.sceneIndex == 0 &&
             p.activity == StageActivity.idle &&
             p.weather.rain > 40);
-    var most = (rain: 0, flash: 0.0, forks: false, sparks: 0, particles: 0);
+    // The flash fades in about a tenth of a second, which CI's slow frames (300–850 ms) step
+    // over: the bolt reports the brightest flash its strokes gave, whatever the frames saw.
+    var most = (
+      rain: 0,
+      flash: 0.0,
+      struck: 0.0,
+      forks: false,
+      sparks: 0,
+      particles: 0
+    );
     await until('the storm\'s bolt and the sparks', () {
       final w = stage.weather;
       most = (
         rain: math.max(most.rain, w.rain),
         flash: math.max(most.flash, w.flash),
+        struck: math.max(most.struck, w.bolt?.struck ?? 0),
         forks: most.forks || (w.bolt?.forks ?? false),
         sparks: math.max(most.sparks, w.sparks),
         particles: math.max(most.particles, stage.lighting.particles),
       );
       return stage.sceneIndex != 0 ||
-          (most.flash > 0.2 && most.forks && most.sparks > 0);
+          (most.struck > 0.2 && most.forks && most.sparks > 0);
     });
     report('weather: storm $most');
     expect(most.rain, inInclusiveRange(1, 150));
-    expect(most.flash, greaterThan(0.2));
+    expect(most.struck, greaterThan(0.2), reason: 'the bolt\'s flash');
     expect(most.forks, isTrue, reason: 'the forked bolt');
     expect(most.sparks, greaterThan(0));
     expect(most.particles, lessThanOrEqualTo(300));
@@ -318,7 +328,10 @@ void main() {
     var glints = 0;
     await until('the glowing bow appears', () {
       glints = math.max(glints, stage.look.rainbowGlints);
-      return stage.look.rainbow && stage.look.rainbowStrength > 1.2;
+      // The glints come and go over its first two seconds, longer than a slow frame.
+      return stage.look.rainbow &&
+          stage.look.rainbowStrength > 1.2 &&
+          glints > 0;
     });
     final after = await shoot('weather-glowing-bow',
         (p) => p.look.rainbow && p.look.rainbowStrength > 1.25);
