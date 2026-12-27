@@ -109,3 +109,16 @@ drawing must stay smooth on tablets; golden tests must be stable; the level-1 pi
 | T7 | Goldens differ slightly between macOS and Linux | medium | a tolerant comparator, proven on both in plan 1; otherwise Linux is the reference |
 | T8 | Two drawing toolkits | low | accepted; noted in §11 of the architecture document |
 | T9 | The module may pass 6,000 lines soon | low | four parts from the start; the architecture review after the batch looks at its size |
+
+## Amendment: four story audiences, and an offer in both directions (2026-12-27, plan [story-audiences](../../plans/m5-single-story-audiences.md), [ADR-0039](0039-four-story-audiences.md))
+Accepted 2026-12-27 with plan story-audiences (revision 3, approved by the owner). It changes the decision's bullet
+"The look and the AI audience are two settings" in two points and leaves the rest:
+- `ai_access` owns four audiences (`little`, `child`, `teen`, `adult`), one per preset. The shell's table is
+  `little` ↔ `little`, `kids` ↔ `child`, `teens` ↔ `teen`, `grown` ↔ `adult`.
+- "Choosing a look never changes the AI audience" becomes: choosing a look never changes the story audience **by
+  itself**. The app shell may offer the matching story audience after a look was picked, as it offers the matching
+  look after the audience was changed. Accepting it asks the parent gate unless the family is already behind it.
+
+Finding T3 stands: one setting for both, or a write without the parent gate, would let a look change what the AI
+may write. `themes` and `ai_access` still do not know each other.
+
