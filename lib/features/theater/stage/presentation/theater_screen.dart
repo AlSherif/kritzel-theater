@@ -19,6 +19,7 @@ import '../domain/theater_images.dart';
 import '../domain/timeline_runner.dart';
 import 'caption_overlay.dart';
 import 'figure_component.dart' show TalkMotion;
+import 'show_audience.dart';
 import 'stage_pace.dart';
 import 'theater_game.dart';
 
@@ -45,7 +46,7 @@ class TheaterScreen extends ConsumerStatefulWidget {
     this.effectsLook,
     this.weatherLooks,
     this.looks,
-    this.audience = StoryAudience.child,
+    this.audience,
     this.detail,
     this.onProbe,
   });
@@ -86,9 +87,11 @@ class TheaterScreen extends ConsumerStatefulWidget {
 
   /// Who the story was written for (plan audience-setting; ADR-0039): a story for the little
   /// ones and one of an unknown audience play the scary effect variants gentle ([limitsFor]);
-  /// kids (the default, also for a show without a story) and the older audiences play as
-  /// written.
-  final StoryAudience audience;
+  /// kids and the older audiences play as written. Null for a show without a story (a stage
+  /// set's play-through, the built-in sample show): it plays for the family's audience setting
+  /// ([showAudienceProvider], read once when the screen opens; the little ones' limits when it
+  /// can't be read).
+  final StoryAudience? audience;
 
   /// The detail level the stage plays at, pinned (tests and the developer labs; plan
   /// lit-figures-and-shadows, ADR-0037); null: the stage measures its own speed and keeps the
@@ -174,6 +177,9 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
   Future<void> _readStyles() async {
     // Asked before the first await: the screen may be gone once the preferences are read.
     final definitions = widget.looks == null ? _lookCatalog() : null;
+    final showAudience = widget.audience == null
+        ? _showAudience()
+        : Future.value(widget.audience);
     final preferences = StagePreferences();
     final cue = widget.cueStyle ?? await preferences.cueStyle();
     final caption = widget.captionStyle ?? await preferences.captionStyle();
@@ -205,10 +211,23 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
     }
     await _game.useStyle(look.styleFor(widget.script.script.style));
     if (!mounted) return;
+    final audience = await showAudience ?? StoryAudience.little;
+    if (!mounted) return;
     _game.useLooks(looks,
-        weatherLooks: weatherLooks.on, limits: limitsFor(widget.audience));
+        weatherLooks: weatherLooks.on, limits: limitsFor(audience));
     _game.cueStyle = cue;
     setState(() => _captionStyle = caption);
+  }
+
+  /// The family's audience for a show without a story; the little ones' when the setting can't
+  /// be read (the safe side).
+  Future<StoryAudience> _showAudience() async {
+    final read = ref.read(showAudienceProvider);
+    try {
+      return await read();
+    } on Object {
+      return StoryAudience.little;
+    }
   }
 
   /// The theater's look definitions; the empty catalog when they can't be read (the show

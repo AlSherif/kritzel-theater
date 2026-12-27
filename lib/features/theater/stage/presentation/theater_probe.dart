@@ -10,6 +10,10 @@ abstract interface class TheaterProbe {
   /// The index of the scene last begun; null before the first.
   int? get sceneIndex;
 
+  /// Whether the show plays within the little ones' limits (the soft stage: gentle variants, a
+  /// soft lightning), as its audience asks; true until the show's audience is known.
+  bool get softStage;
+
   /// What the stage is busy with, and how far along it is (linear time, 0..1).
   StageActivity get activity;
   double get activityProgress;
@@ -107,6 +111,9 @@ class _GameProbe implements TheaterProbe {
 
   @override
   int? get sceneIndex => _game.sceneIndex;
+
+  @override
+  bool get softStage => _game.softStage;
 
   @override
   StageActivity get activity => _game.activity;

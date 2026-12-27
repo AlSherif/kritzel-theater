@@ -29,7 +29,8 @@ extension type const AiAudience(String id) {
 /// which add to the fixed rules and never replace them.
 final class AudienceRules {
   AudienceRules(AiAudience audience, {String? extraRules})
-      : audience = audience.effective,
+      : chosen = audience,
+        audience = audience.effective,
         extraRules = cleanExtraRules(extraRules);
 
   /// The rules for kids, without extra rules: the default, and what the gateway applies when the
@@ -41,6 +42,10 @@ final class AudienceRules {
 
   /// The audience whose rules apply (an unknown one reads as [AiAudience.child]).
   final AiAudience audience;
+
+  /// The audience as it was chosen or stored: [audience], or an id this version doesn't know.
+  /// For a reader with its own answer for an unknown id (the stage plays it soft; ADR-0039).
+  final AiAudience chosen;
 
   /// The parent's extra rules, trimmed and cut to [maxExtraRulesLength]; null when there are
   /// none.

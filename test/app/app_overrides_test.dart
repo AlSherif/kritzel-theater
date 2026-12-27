@@ -7,6 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/app/app_overrides.dart';
 import 'package:kritzel_theater/app/library_home_screen.dart' show visitLibrary;
 import 'package:kritzel_theater/app/store_build.dart';
+import 'package:kritzel_theater/features/ai_access/ai_access.dart'
+    show AiAudience, AudienceRules, currentAudienceProvider;
+import 'package:kritzel_theater/features/ai_access/gateway/presentation/ai_providers.dart'
+    show CurrentAudienceNotifier;
 import 'package:kritzel_theater/features/audio/audio.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/editor/editor.dart';
@@ -18,7 +22,10 @@ import 'package:kritzel_theater/features/theater/looks/data/bundled_look_source.
     show lookCatalogOf;
 import 'package:kritzel_theater/features/theater/looks/looks.dart'
     show lookCatalogProvider, lookEntries;
+import 'package:kritzel_theater/features/theater/effects/effects_model.dart'
+    show AudienceLimits, limitsFor;
 import 'package:kritzel_theater/features/theater/theater.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 // One wiring entry for the app (review D6): every port provider the composition root wires
 // resolves to a wired implementation; unwired, each fails safe.
@@ -115,6 +122,40 @@ void main() {
         isNot(contains('stormy')));
   });
 
+  test(
+      'a show without a story plays for the family\'s audience setting, an '
+      'unknown one as stored, an unreadable one for the little ones', () async {
+    SharedPreferences.setMockInitialValues({});
+    // Unwired: the safe side.
+    final bare = ProviderContainer();
+    addTearDown(bare.dispose);
+    expect(await bare.read(showAudienceProvider)(), StoryAudience.little);
+
+    Future<StoryAudience> wired(AudienceRules? rules) async {
+      final container = ProviderContainer(overrides: [
+        ...appOverrides(storeBuild: StoreBuild.play),
+        currentAudienceProvider.overrideWith(() => _Audience(rules)),
+      ]);
+      addTearDown(container.dispose);
+      return container.read(showAudienceProvider)();
+    }
+
+    for (final audience in AiAudience.known) {
+      expect(await wired(AudienceRules(audience)), StoryAudience(audience.id));
+    }
+    expect(await wired(AudienceRules(const AiAudience('future'))),
+        const StoryAudience('future'));
+    expect(limitsFor(await wired(AudienceRules(const AiAudience('future')))),
+        same(AudienceLimits.youngChildren));
+    expect(await wired(null), StoryAudience.little);
+
+    // The default setting (nothing stored): kids, the normal stage.
+    final fresh =
+        ProviderContainer(overrides: appOverrides(storeBuild: StoreBuild.play));
+    addTearDown(fresh.dispose);
+    expect(await fresh.read(showAudienceProvider)(), StoryAudience.child);
+  });
+
   test('appOverrides takes another stage for every stories screen', () {
     const stage = TheaterStoryStage();
     final container = ProviderContainer(
@@ -160,4 +201,15 @@ void main() {
     // Without failOnUnknown (views that only name users) nobody is named.
     expect(await usesOfAll(const UnwiredResourceUsage(), [ref]), isEmpty);
   });
+}
+
+/// The audience setting with a fixed answer; null = it can't be read.
+class _Audience extends CurrentAudienceNotifier {
+  _Audience(this.rules);
+
+  final AudienceRules? rules;
+
+  @override
+  Future<AudienceRules> build() async =>
+      rules ?? (throw StateError('no preferences'));
 }
