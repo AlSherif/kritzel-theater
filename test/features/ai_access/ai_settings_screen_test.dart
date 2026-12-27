@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
@@ -16,6 +17,8 @@ import 'package:kritzel_theater/features/ai_access/settings/presentation/setting
     show formatUsd;
 import 'package:kritzel_theater/features/ai_access/settings/presentation/ai_settings_screen.dart'
     show settingsSlots;
+import 'package:kritzel_theater/features/ai_access/settings/presentation/audience_card.dart'
+    show audienceTexts;
 import 'package:kritzel_theater/features/ai_access/settings/presentation/free_models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -841,8 +844,9 @@ void main() {
     expect(formatUsd(0.75, 'de'), '0,75\u00a0USD');
   });
 
-  // "Who are the stories for?" (plan audience-setting): young children by default, a choice
-  // and the extra rules stored at once, at phone and tablet sizes in both languages.
+  // "Who are the stories for?" (plan audience-setting; plan story-audiences): four choices with
+  // the looks' names, kids by default, a choice and the extra rules stored at once, at phone and
+  // tablet sizes in both languages.
   for (final (size, label) in const [
     (Size(390, 844), 'phone portrait'),
     (Size(844, 390), 'phone landscape'),
@@ -854,13 +858,24 @@ void main() {
       final name = '$label, ${locale.languageCode}';
 
       testWidgets(
-          'the audience: young children by default, a choice stored ($name)',
+          'the audience: four choices, kids by default, a choice stored ($name)',
           (tester) async {
         await pump(tester, const AiDisconnected(), size: size, locale: locale);
         final card = find.byKey(const ValueKey('aiAudience'));
         await tester.ensureVisible(card);
         expect(find.text(l10n.aiAudienceHeading), findsOneWidget);
+        expect([
+          for (final tile in tester.widgetList<RadioListTile<String>>(
+              find.byType(RadioListTile<String>)))
+            tile.value
+        ], [
+          'little',
+          'child',
+          'teen',
+          'adult'
+        ]);
         for (final (key, title, hint) in [
+          ('little', l10n.audienceLittle, l10n.audienceLittleHint),
           ('child', l10n.audienceChild, l10n.audienceChildHint),
           ('teen', l10n.audienceTeen, l10n.audienceTeenHint),
           ('adult', l10n.audienceAdult, l10n.audienceAdultHint),
@@ -881,15 +896,17 @@ void main() {
         expect(radio('child').value, 'child');
         expect(selected(), 'child');
 
-        final teen = find.byKey(const ValueKey('aiAudience-teen'));
-        await tester.ensureVisible(teen);
-        await tester.tap(teen);
-        await tester.pumpAndSettle();
-        expect(selected(), 'teen');
-        expect(
-            (await SharedPreferences.getInstance())
-                .getString('ai_access.audience'),
-            'teen');
+        for (final id in ['teen', 'little']) {
+          final tile = find.byKey(ValueKey('aiAudience-$id'));
+          await tester.ensureVisible(tile);
+          await tester.tap(tile);
+          await tester.pumpAndSettle();
+          expect(selected(), id);
+          expect(
+              (await SharedPreferences.getInstance())
+                  .getString('ai_access.audience'),
+              id);
+        }
 
         final extra = find.byKey(const ValueKey('aiExtraRules'));
         await tester.ensureVisible(extra);
@@ -900,6 +917,67 @@ void main() {
                 .getString('ai_access.audience.extraRules'),
             'No spiders, please.');
         expect(find.text(l10n.aiExtraRulesHint), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+
+  // The names are the looks' (plan story-audiences, "The texts").
+  test('the four choices carry the looks\' names', () {
+    final en = lookupAppLocalizations(const Locale('en'));
+    final de = lookupAppLocalizations(const Locale('de'));
+    expect([
+      for (final a in AiAudience.known) audienceTexts(en, a).$1
+    ], [
+      'For the little ones',
+      'For kids',
+      'For big kids and teens',
+      'For grown-ups'
+    ]);
+    expect([for (final a in AiAudience.known) audienceTexts(de, a).$1],
+        ['Für die Kleinsten', 'Für Kinder', 'Für Große', 'Für Erwachsene']);
+    // An unknown id reads as the default's.
+    expect(audienceTexts(en, const AiAudience('someone-new')).$1, 'For kids');
+  });
+
+  for (final (size, label) in const [
+    (Size(390, 844), 'phone portrait'),
+    (Size(844, 390), 'phone landscape'),
+    (Size(820, 1180), 'tablet portrait'),
+    (Size(1366, 1024), 'tablet landscape'),
+  ]) {
+    for (final locale in const [Locale('en'), Locale('de')]) {
+      testWidgets(
+          'the four choices fit at text scale 2.0 ($label, '
+          '${locale.languageCode})', (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pump(tester, const AiDisconnected(), size: size, locale: locale);
+        final l10n = lookupAppLocalizations(locale);
+        final card = tester.getRect(find.byKey(const ValueKey('aiAudience')));
+        for (final audience in AiAudience.known) {
+          final tile = find.byKey(ValueKey('aiAudience-${audience.id}'));
+          await tester.ensureVisible(tile);
+          await tester.pump();
+          final (title, hint) = audienceTexts(l10n, audience);
+          for (final text in [title, hint]) {
+            final shown = find.descendant(of: tile, matching: find.text(text));
+            expect(shown, findsOneWidget);
+            // Whole inside its tile: nothing cut off or drawn over its neighbour.
+            final box = tester.getRect(shown);
+            final within = tester.getRect(tile);
+            expect(box.left >= within.left && box.right <= within.right, isTrue,
+                reason: '${audience.id}: $text');
+            expect(box.top >= within.top && box.bottom <= within.bottom, isTrue,
+                reason: '${audience.id}: $text');
+            final paragraph = tester.renderObject<RenderParagraph>(find
+                .descendant(of: shown, matching: find.byType(RichText))
+                .first);
+            expect(paragraph.didExceedMaxLines, isFalse,
+                reason: '${audience.id}: $text');
+          }
+          expect(tester.getSize(tile).width, lessThanOrEqualTo(card.width));
+        }
         expect(tester.takeException(), isNull);
       });
     }

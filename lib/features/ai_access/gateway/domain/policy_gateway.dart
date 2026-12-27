@@ -24,8 +24,9 @@ import 'request_limits.dart';
 /// How long the gateway keeps the provider's model list for choosing the output mode.
 const modelListTtl = Duration(minutes: 30);
 
-/// The gate's policy in front of the provider (ADR-0016), in this order: for young children and
-/// teens the word check of the whole outgoing package first ([AiUnsuitableInput]: every labelled
+/// The gate's policy in front of the provider (ADR-0016), in this order: for every audience but
+/// grown-ups (the little ones and kids: every listed word; big kids and teens: slurs only;
+/// ADR-0039) the word check of the whole outgoing package first ([AiUnsuitableInput]: every labelled
 /// text, the parent's extra rules and, as a backstop, the request's complete text; local, before
 /// anything is asked or sent; plan language-check); no current consent, no
 /// request ([AiNoConsent], checked before the key is read or anything is sent); no key,
@@ -41,8 +42,8 @@ const modelListTtl = Duration(minutes: 30);
 /// the consumer's [AiRequest.check]. On a problem with a check the gateway sends **one** repair
 /// (the answer and its problems; for an answer it couldn't read, the request once more): the one
 /// send-check-repair loop of every consumer (plan provider-port, D3). The provider adds the
-/// privacy settings of its definition (`data_collection: deny`). Last, for young children and
-/// teens, the word check of every string of the answer: one word retry naming the words, then
+/// privacy settings of its definition (`data_collection: deny`). Last, for the same audiences,
+/// the word check of every string of the answer: one word retry naming the words, then
 /// [AiUnsuitableContent] with the answer kept. At most three sends per request (the send, the
 /// repair, the word retry). A text request ([AiRequest.text], plan writer-slot) takes the same
 /// path: no response format and no schema, the output check is [checkTextOutput] with the
@@ -223,6 +224,7 @@ final class PolicyGateway implements AiGateway {
         ...request.parts,
         AiText('\n\nYour previous answer used words not suitable for '
             '${switch (audience) {
+          AiAudience.little => 'very young children',
           AiAudience.teen => 'teens',
           _ => 'young children',
         }}: ${words.map((w) => '"$w"').join(', ')}. Write it again without '

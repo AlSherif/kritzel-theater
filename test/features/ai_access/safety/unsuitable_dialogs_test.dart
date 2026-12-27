@@ -92,6 +92,55 @@ void main() {
   }
 
   group('the blocked package', () {
+    test(
+        'the audience\'s name per id: the looks\' names; an unknown id as kids',
+        () {
+      final en = lookupAppLocalizations(const Locale('en'));
+      final de = lookupAppLocalizations(const Locale('de'));
+      expect({
+        for (final id in ['little', 'child', 'teen', 'someone-new'])
+          id: (unsuitableAudienceName(en, id), unsuitableAudienceName(de, id))
+      }, {
+        'little': ('the little ones', 'die Kleinsten'),
+        'child': ('kids', 'Kinder'),
+        'teen': ('big kids and teens', 'Große'),
+        'someone-new': ('kids', 'Kinder'),
+      });
+    });
+
+    for (final locale in const [Locale('en'), Locale('de')]) {
+      testWidgets(
+          'a package blocked for the little ones names them '
+          '(${locale.languageCode})', (tester) async {
+        await pump(tester, locale: locale, (context) {
+          return Center(
+            child: FilledButton(
+              key: const ValueKey('go'),
+              onPressed: () => resolveUnsuitableInput(context,
+                  audience: 'little',
+                  findings: const [
+                    (kind: 'prompt', ref: null, words: ['zonk']),
+                  ],
+                  placeOf: (kind, ref) =>
+                      (place: 'Your idea', fixes: const <InputFix>[])),
+              child: const Text('go'),
+            ),
+          );
+        });
+        await tap(tester, 'go');
+        final l10n = lookupAppLocalizations(locale);
+        expect(
+            find.text(l10n.unsuitableInputTitle(l10n.unsuitableAudienceLittle)),
+            findsOneWidget);
+        expect(
+            l10n.unsuitableInputTitle(l10n.unsuitableAudienceLittle),
+            contains(locale.languageCode == 'de'
+                ? 'die Kleinsten'
+                : 'the little ones'));
+        expect(tester.takeException(), isNull);
+      });
+    }
+
     for (final (size, name) in _sizes) {
       for (final locale in const [Locale('en'), Locale('de')]) {
         testWidgets('rows, words and a fix ($name, ${locale.languageCode})',

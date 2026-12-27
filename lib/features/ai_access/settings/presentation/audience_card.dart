@@ -12,14 +12,16 @@ import '../../safety/safety.dart';
 (String label, String hint) audienceTexts(
         AppLocalizations l10n, AiAudience audience) =>
     switch (audience) {
+      AiAudience.little => (l10n.audienceLittle, l10n.audienceLittleHint),
       AiAudience.teen => (l10n.audienceTeen, l10n.audienceTeenHint),
       AiAudience.adult => (l10n.audienceAdult, l10n.audienceAdultHint),
       _ => (l10n.audienceChild, l10n.audienceChildHint),
     };
 
 /// "Who are the stories for?" (behind the settings hub's parent gate, like the whole AI
-/// settings): young children (the default), older children and teens, or grown-ups, each with
-/// one sentence on whom it is for, and the parent's optional extra rules, added after the fixed
+/// settings): four choices that carry the looks' names (ADR-0039), from the little ones over
+/// kids (the default) and big kids and teens to grown-ups, each with one sentence on whom it is
+/// for, and the parent's optional extra rules, added after the fixed
 /// rules. Every change is stored at once; the gateway reads it for the next request.
 class AudienceCard extends ConsumerStatefulWidget {
   const AudienceCard({super.key});
