@@ -88,6 +88,7 @@ export 'domain/light_rules.dart'
         FocusHint,
         ShadeCue,
         SkyTime,
+        ThunderRules,
         TransitionColour,
         TransitionKind,
         TransitionLook,

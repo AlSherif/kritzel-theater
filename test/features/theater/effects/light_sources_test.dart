@@ -273,4 +273,36 @@ void main() {
       expect(menu, contains('shape wash/pool/glow/beam;'));
     });
   });
+
+  test(
+      'every light effect the committed stories use, with the practical it gives',
+      () {
+    final ids = <String>{};
+    final pattern = RegExp(r'"effect":\s*"(light[^"]*)"');
+    for (final dir in ['assets/samples/stories', 'test/fixtures/stories']) {
+      for (final f in Directory(dir).listSync(recursive: true)) {
+        if (f is! File || !f.path.endsWith('.json')) continue;
+        for (final m in pattern.allMatches(f.readAsStringSync())) {
+          ids.add(m.group(1)!);
+        }
+      }
+    }
+    // id → the source it lights as, its radius (share of the stage height) and inner edge; the
+    // colour comes from the source's Kelvin (or the tint word in the id).
+    const expected = {
+      'light': ('light', 0.5, 0.35),
+      'light:lamp:cold': ('lamp', 0.6, 0.35),
+    };
+    expect(ids, expected.keys.toSet());
+    for (final MapEntry(key: id, value: (word, radius, inner))
+        in expected.entries) {
+      expect(catalog.effects.entry(EffectId(id.split(':').take(2).join(':'))),
+          isNotNull,
+          reason: id);
+      final look = catalog.lightSource(sourceWordOf(id));
+      expect(sourceWordOf(id), word, reason: id);
+      expect(look.radius, radius, reason: id);
+      expect(look.inner, inner, reason: id);
+    }
+  });
 }

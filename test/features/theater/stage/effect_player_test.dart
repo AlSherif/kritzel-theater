@@ -425,25 +425,47 @@ void main() {
     });
 
     testWithGame<TheaterGame>(
-        'a light effect adds a wash in its tint; an explicit red wins',
+        'light:moon is the key in its colour; a red tint wins; no body or glow is mounted '
+        '(plan light-sources-and-shapes, One sun)',
         lookGame, (game) async {
       await game.beginScene(0, lookScene('a', SceneLook.plain));
       game.update(0.1);
       game.effect(StageEffectStep(const EffectId('light:moon'),
           settings: EffectSettings(const {})));
       await advance(game, const Duration(milliseconds: 50));
-      final cold = catalog.glowOf(catalog.variant('glow', 'glow.cold')).colours;
-      var wash = game.lightingSteps.effectWashes['light']!;
-      expect(wash.spec.blend, WashBlend.glow);
-      expect(wash.spec.colours.first, cold.first);
+      expect(game.lightingSteps.effectKeys['light']!.colour, 0xFFC9D9FF);
+      expect(game.grade.shownRig.key.colour, 0xFFC9D9FF);
+      expect(game.lightingSteps.effectWashes, isEmpty);
+      expect(game.lightingSteps.effectHalos, isEmpty);
+      expect(game.descendants().whereType<LightGlow>(), isEmpty);
+      expect(game.descendants().whereType<DirectedLight>(), isEmpty);
+      expect(game.descendants().whereType<ColourWash>(), isEmpty);
       game.effect(StageEffectStep(const EffectId('light:moon'),
           settings: EffectSettings(const {'tint': 'red'})));
       await advance(game, const Duration(milliseconds: 50));
-      wash = game.lightingSteps.effectWashes['light']!;
       final red = catalog.glowOf(catalog.variant('glow', 'glow.red')).colours;
-      expect(wash.spec.colours.first, red.first);
+      expect(game.lightingSteps.effectKeys['light']!.colour, red.first);
       await game.effect(const StageEffectEnd(category: 'light'));
-      expect(game.lightingSteps.effectWashes, isEmpty);
+      expect(game.lightingSteps.effectKeys, isEmpty);
+      game.update(0.016);
+      expect(game.grade.keyEffect, isNull);
+    });
+
+    testWithGame<TheaterGame>(
+        'a light over the scene lifts the ambient (a wash); a bare light is neutral',
+        lookGame, (game) async {
+      await game.beginScene(0, lookScene('a', SceneLook.plain));
+      game.update(0.1);
+      game.effect(const StageEffectStep(EffectIds.light));
+      await advance(game, const Duration(milliseconds: 50));
+      final lift = game.lightingSteps.effectLifts['light']!;
+      expect(lift.colour, 0xFFFFF1E4);
+      expect(lift.region, WashRegion.stage);
+      expect(game.grade.skyLift, isNot(StageGrade.noLift));
+      expect(game.grade.groundLift, isNot(StageGrade.noLift));
+      await game.effect(const StageEffectEnd(category: 'light'));
+      game.update(0.016);
+      expect(game.grade.skyLift, StageGrade.noLift);
     });
 
     testWithGame<TheaterGame>(
@@ -457,13 +479,41 @@ void main() {
           colour: 0xFF66AAFF,
           duration: Duration(seconds: 3)));
       await advance(game, const Duration(milliseconds: 50));
-      final wash = game.lightingSteps.effectWashes['light']!;
-      expect(wash.spec.region, WashRegion.target);
-      expect(wash.spec.target!.x, closeTo(0.2, 0.01));
-      expect(wash.spec.colours.first, 0xFF66AAFF);
+      final light = game.lightingSteps.effectPracticals.single.practical;
+      expect(light.x, closeTo(0.2, 0.01));
+      expect(light.y, closeTo(0.6, 0.01));
+      expect(light.colour, 0xFF66AAFF);
+      expect(light.rx, 0.5);
       expect(game.effectPlayer.playing, contains('light'));
       await advance(game, const Duration(seconds: 3));
       expect(game.effectPlayer.playing, isNot(contains('light')));
+      expect(game.lightingSteps.effectPracticals, isEmpty);
+    });
+
+    testWithGame<TheaterGame>(
+        'lightning flashes the whole stage twice; side replaces the key from its side',
+        lookGame, (game) async {
+      await game.beginScene(0, lookScene('a', SceneLook(time: LookIds.night)));
+      game.update(0.1);
+      game.effect(StageEffectStep(const EffectId('light:lightning'),
+          settings: EffectSettings(const {})));
+      final seen = <double>[];
+      for (var i = 0; i < 60; i++) {
+        game.update(1 / 60);
+        seen.add(game.grade.flash);
+      }
+      expect(seen.reduce(math.max), greaterThan(0.6));
+      var flashes = 0;
+      for (var i = 0; i < seen.length; i++) {
+        if (seen[i] > 0.05 && (i == 0 || seen[i - 1] <= 0.05)) flashes++;
+      }
+      expect(flashes, 2);
+      await game.effect(const StageEffectEnd(category: 'light'));
+      game.effect(StageEffectStep(EffectIds.light,
+          settings: EffectSettings(const {'shape': 'side', 'from': 'right'})));
+      game.update(0.016);
+      expect(game.grade.shownRig.key.arc, 155);
+      expect(game.grade.shownRig.key.strength, greaterThan(0.3));
     });
 
     testWithGame<TheaterGame>('up to three shadow areas lie at once', lookGame,

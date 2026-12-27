@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/theater/effects/effects.dart'
+    show Practical;
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -163,6 +165,97 @@ void main() {
       expect(night.any((l) => l.particles > 0), isTrue);
       // The focus lasts for its line only.
       expect(night.last.focus, isNull);
+    });
+  }
+
+  // Plan light-sources-and-shapes, T2: each source is a practical of its colour and radius;
+  // lightOn is one spot, no beam.
+  ValidScript sources() {
+    final script = StoryScript(
+      cast: const [
+        CastMember(id: _fox, name: 'Fox', figure: FigureRef('fig-fox')),
+        CastMember(id: _owl, name: 'Owl', figure: FigureRef('fig-owl')),
+      ],
+      scenes: [
+        Scene(
+          id: 'night',
+          backdrop: const ImageBackdrop(_drawing),
+          look: SceneLook(time: const LookId('moonlitNight'), lightOn: _fox),
+          onStage: const [
+            Placement(role: _fox, at: StagePoint(0.25, 0.85)),
+            Placement(role: _owl, at: StagePoint(0.75, 0.85)),
+          ],
+          timeline: [
+            StageEffectStep(const EffectId('light:candle'),
+                at: const StagePoint(0.45, 0.6),
+                settings: EffectSettings(const {})),
+            const WaitStep(Duration(milliseconds: 800)),
+            StageEffectStep(const EffectId('light:torch'),
+                target: _owl, settings: EffectSettings(const {})),
+            const WaitStep(Duration(milliseconds: 1500)),
+          ],
+        ),
+      ],
+    );
+    return switch (validateScript(script)) {
+      ValidScript() && final valid => valid,
+      InvalidScript(:final issues) => throw StateError('$issues'),
+    };
+  }
+
+  for (final MapEntry(key: name, value: size) in screens.entries) {
+    testWidgets(
+        'on a $name each source is a practical of its colour and radius; '
+        'lightOn is one spot', (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      TheaterProbe? probe;
+      await tester.pumpWidget(ProviderScope(
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: TheaterScreen(
+            script: sources(),
+            language: 'en-US',
+            images: const _LitImages(),
+            voice: FakeVoice(CallLog()),
+            looks: catalog,
+            onProbe: (p) => probe = p,
+          ),
+        ),
+      ));
+      Practical? candle, torch;
+      final spots = <int>{};
+      var names = <String>[];
+      var beam = false;
+      for (var i = 0; i < 200; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+        final p = probe;
+        if (p == null || p.sceneIndex != 0) continue;
+        beam = beam || p.lighting.light;
+        final now = p.practicals;
+        candle ??= now.lit.where((l) => l.colour == 0xFFFFBB73).firstOrNull;
+        torch ??= now.lit.where((l) => l.rx == 0.17).firstOrNull;
+        if (now.names.isNotEmpty) names = now.names;
+        if (p.activity == StageActivity.idle) {
+          spots.add(now.names.where((n) => n == 'lightOn').length);
+        }
+        if (torch != null) break;
+      }
+      expect(tester.takeException(), isNull);
+      expect(candle, isNotNull);
+      expect(candle!.rx, closeTo(0.34, 1e-9));
+      expect(candle.x, closeTo(0.45, 0.01));
+      expect(torch, isNotNull);
+      expect(torch!.ry, 0.26);
+      expect(torch.colour, 0xFFFFF9F2);
+      expect(spots, {1});
+      expect(names.any((n) => n.startsWith('drawn:lamp')), isTrue);
+      expect(beam, isFalse);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
     });
   }
 }

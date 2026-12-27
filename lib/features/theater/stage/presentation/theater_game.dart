@@ -126,7 +126,8 @@ class TheaterGame extends FlameGame implements StagePort {
     figureOf: _figureRefOf,
     lookOf: () => (look: _looks.look, scene: _looks.sceneLook),
   );
-  late final StageLights _lights = _lighting.lights;
+  late final StageLights _lights = _lighting.lights
+    ..journeying = (() => _looks.journeying);
   late final StageEffectPlayer _effectPlayer = StageEffectPlayer(
       effects: effects,
       looks: _looks,

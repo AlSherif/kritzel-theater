@@ -123,6 +123,10 @@ class SceneLookLayer {
   /// Whether a rainbow step plays now.
   bool get rainbowShown => _rainbow?.stopping == false;
 
+  /// Whether a change of time is on its way (the drawn sun or moon travels then; plan
+  /// light-sources-and-shapes).
+  bool get journeying => _journey != null;
+
   /// Plays looks from [catalog]; [weatherLooks] false is the family's "Weather looks: off"
   /// (Decision 6); [limits] are the story's audience's (plan audience-setting: for young
   /// children the gentle variants and a softer flash). A scene already playing changes to its

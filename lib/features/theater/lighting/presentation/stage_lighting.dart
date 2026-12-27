@@ -58,6 +58,7 @@ final class StageLighting {
       lookOf: lookOf,
     )
       ..stepPools = (() => steps.pools)
+      ..effectPracticals = (() => steps.effectPracticals)
       ..stepShade = (() => steps.shade);
     steps = LightingSteps(
       lights: lights,
@@ -94,6 +95,7 @@ final class StageLighting {
     _detail = budget;
     shadows.detail = budget;
     figureLighting.detail = budget;
+    lights.maxPracticals = budget.practicals;
   }
 
   /// The figures' cast shadows, the looming and the passing shadows (plan shadows).

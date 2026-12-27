@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -13,6 +14,7 @@ import 'package:kritzel_theater/features/theater/stage/domain/stage_style.dart';
 import 'package:kritzel_theater/features/theater/stage/domain/theater_images.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/backdrop_component.dart';
 import 'package:kritzel_theater/features/theater/lighting/presentation/figure_light_glow.dart';
+import 'package:kritzel_theater/features/theater/lighting/presentation/stage_lights.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
 
 import '../stage/scene_looks_test.dart' show catalog;
@@ -326,11 +328,20 @@ void main() {
       expect(lamp(), closeTo(before, 1e-9));
     });
 
-    bool poolOn(TheaterGame game, RoleId role) => game.grade.pools.any(
-        (p) => (p.at - game.figures[role]!.stageBounds.center).distance < 1);
+    // The time's light is a spot on its role (plan light-sources-and-shapes): 0.2 × 0.34 of
+    // the stage height, inner 0.55, strength 0.85, in the key's colour.
+    bool poolOn(TheaterGame game, RoleId role) => game.grade.lights.any((p) =>
+        (p.x * StageGeometry.width - game.figures[role]!.stageBounds.center.dx)
+                .abs() <
+            1 &&
+        p.rx == StageLights.spotRx &&
+        p.ry == StageLights.spotRy &&
+        p.inner == StageLights.spotInner &&
+        p.strength == StageLights.spotStrength &&
+        p.colour == game.grade.shownRig.key.colour);
 
     test(
-        'the time\'s light is a pool on its lightOn role, following it, and no beam '
+        'the time\'s light is a spot on its lightOn role, following it, and no beam '
         '(plan lights-quick-wins, Decision 2)', () async {
       final scenes = [
         lightScene(
@@ -505,8 +516,7 @@ void main() {
       ];
       final game = await stage(scenes);
       await play(game, 0, scenes[0]);
-      bool lit() => game.grade.pools.any(
-          (p) => (p.at - game.figures[fox]!.stageBounds.center).distance < 1);
+      bool lit() => game.lights.litNames.contains('lightOn');
       expect(lit(), isTrue);
       await game.effect(GlowStep(const LightSourceTarget(LookId('lamp'))));
       await game.effect(const LightingEnd(kind: LightingKind.glow));
@@ -751,7 +761,8 @@ void main() {
     });
 
     test(
-        'a pool in the dark room lights where its lamp is; a beam lands a pool',
+        'a pool in the dark room lies under its lamp; a beam is a spot on its target, '
+        'drawn only with beam: visible (plan light-sources-and-shapes)',
         () async {
       final scenes = [
         lightScene('room', SceneLook(time: const LookId('darkRoom')))
@@ -764,17 +775,51 @@ void main() {
       await advance(game, const Duration(milliseconds: 100));
       final lamp =
           game.lights.boundsOf(const LightSourceTarget(LookId('lamp')))!;
-      expect(game.lightingSteps.pools.first.at, lamp.center);
+      final pool = game.lightingSteps.effectPracticals.single.practical;
+      expect(pool.x * StageGeometry.width, closeTo(lamp.center.dx, 1));
+      expect(pool.y * StageGeometry.height, greaterThan(lamp.center.dy));
+      expect(pool.rx, greaterThan(pool.ry));
+      expect(game.grade.lights, contains(pool));
+      game.effect(StageEffectStep(const EffectId('light:torch'),
+          source: const LightSourceTarget(LookId('lamp')),
+          target: fox,
+          settings: EffectSettings(const {})));
+      await advance(game, const Duration(milliseconds: 100));
+      final spot = game.lightingSteps.effectPracticals.single.practical;
+      expect(spot.x * StageGeometry.width,
+          closeTo(game.figures[fox]!.stageBounds.center.dx, 1));
+      expect(spot.rx, 0.17);
+      expect(spot.ry, 0.26);
+      expect(spot.inner, 0.5);
+      expect(spot.colour, 0xFFFFF9F2);
+      expect(game.lightingSteps.effectBeams, isEmpty);
+      expect(game.descendants().whereType<DirectedLight>(), isEmpty);
       game.effect(StageEffectStep(const EffectId('light:lamp'),
           source: const LightSourceTarget(LookId('lamp')),
           target: fox,
-          settings:
-              EffectSettings(const {'shape': 'beam', 'flicker': 'soft'})));
+          settings: EffectSettings(
+              const {'shape': 'beam', 'flicker': 'soft', 'beam': 'visible'})));
       await advance(game, const Duration(milliseconds: 100));
       final beam = game.lightingSteps.effectBeams.values.single;
       expect(beam.flicker, LightFlicker.soft);
       expect(game.lightingSteps.effectWashes, isEmpty);
-      expect(game.lightingSteps.pools, isNotEmpty);
+    });
+
+    test('a patch lies on the floor beside its window, wider than high',
+        () async {
+      final scenes = [
+        lightScene('room', SceneLook(time: const LookId('darkRoom')))
+      ];
+      final game = await stage(scenes);
+      await play(game, 0, scenes[0]);
+      game.effect(StageEffectStep(EffectIds.light,
+          source: const LightSourceTarget(LookId('lamp')),
+          settings: EffectSettings(const {'shape': 'patch'})));
+      await advance(game, const Duration(milliseconds: 100));
+      final patch = game.lightingSteps.effectPracticals.single.practical;
+      expect(patch.inner, 0.8);
+      expect(patch.rx, 0.22);
+      expect(patch.ry, closeTo(0.09, 1e-9));
     });
 
     test('a light step\'s flicker and edge reach its directed light', () async {
@@ -788,6 +833,96 @@ void main() {
       final light = game.lightingSteps.light!;
       expect(light.flicker, LightFlicker.stutter);
       expect(light.hardEdge, isTrue);
+    });
+  });
+
+  group('the key from a drawn sun or moon (plan light-sources-and-shapes, T3)',
+      () {
+    LayerLight sun(double x, double y, double scale, [String id = 'sun']) =>
+        LayerLight(FigureRef(id), LightWords('sun'), x: x, y: y, scale: scale);
+
+    test('a sun drawn top right at morning lights from the right', () async {
+      final scenes = [
+        lightScene('morning', SceneLook(time: const LookId('morning')))
+      ];
+      final game = await stage(scenes, sources: [sun(0.85, 0.2, 0.4)]);
+      await play(game, 0, scenes[0]);
+      expect(game.grade.drawnArc, greaterThan(100));
+      expect(game.grade.shownRig.key.arc, game.grade.drawnArc);
+      final key = game.lights
+          .castLights()
+          .singleWhere((l) => l.kind == CastLightKind.key);
+      expect(key.arc, game.grade.drawnArc);
+    });
+
+    test('of two drawn suns the larger decides; the probe names both',
+        () async {
+      final scenes = [lightScene('day', SceneLook(time: const LookId('day')))];
+      final game = await stage(scenes,
+          sources: [sun(0.15, 0.2, 0.15, 'small'), sun(0.85, 0.2, 0.5)]);
+      await play(game, 0, scenes[0]);
+      expect(game.lights.suns, hasLength(2));
+      expect(game.grade.drawnArc, greaterThan(100));
+    });
+
+    test(
+        'light:sun turns the key and mounts no sun, with a drawn sun and '
+        'without one', () async {
+      for (final sources in [
+        [sun(0.85, 0.2, 0.4)],
+        <StageLightSource>[],
+      ]) {
+        final scenes = [
+          lightScene('day', SceneLook(time: const LookId('day')))
+        ];
+        final game = await stage(scenes, sources: sources);
+        await play(game, 0, scenes[0]);
+        final before = game.descendants().length;
+        game.effect(StageEffectStep(const EffectId('light:sun'),
+            settings: EffectSettings(const {})));
+        await advance(game, const Duration(milliseconds: 100));
+        expect(game.lights.suns, hasLength(sources.length));
+        expect(game.lightingSteps.effectKeys, hasLength(1));
+        expect(game.descendants().whereType<LightGlow>().length,
+            lessThanOrEqualTo(sources.length + 1));
+        expect(game.descendants().whereType<DirectedLight>(), isEmpty);
+        expect(game.descendants().length, lessThanOrEqualTo(before + 1));
+      }
+    });
+
+    test(
+        'day-to-night moves the sun layer along the arc; the next scene puts it '
+        'back', () async {
+      final scenes = [
+        lightScene('day', SceneLook(time: const LookId('day'))),
+        lightScene('day2', SceneLook(time: const LookId('day'))),
+      ];
+      final game = await stage(scenes, sources: [sun(0.5, 0.2, 0.3)]);
+      await play(game, 0, scenes[0]);
+      final home = game.lights.suns.single.box.center;
+      game.effect(StageEffectStep(const EffectId('transition:day-to-night'),
+          settings: EffectSettings(const {'seconds': 6})));
+      var moved = 0.0;
+      for (var i = 0; i < 20; i++) {
+        game.update(0.2);
+        for (final s in game.lights.suns) {
+          moved = math.max(moved, (s.box.center - home).distance);
+        }
+      }
+      expect(moved, greaterThan(50));
+      await play(game, 1, scenes[1]);
+      expect(game.lights.suns.single.box.center.dx, closeTo(home.dx, 1));
+      expect(game.lights.suns.single.box.center.dy, closeTo(home.dy, 1));
+    });
+
+    test('a drawn rainbow is reported, and lights nothing', () async {
+      final scenes = [
+        lightScene('night', SceneLook(time: const LookId('night')))
+      ];
+      final game = await stage(scenes);
+      await play(game, 0, scenes[0]);
+      expect(game.lights.drawnRainbow, isNotNull);
+      expect(game.lights.litNames.where((n) => n.contains('rainbow')), isEmpty);
     });
   });
 }
