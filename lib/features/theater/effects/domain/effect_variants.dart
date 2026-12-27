@@ -6,10 +6,10 @@ import 'light_rules.dart';
 import 'look_grade.dart';
 
 // The effect variants of the looks spike (plan looks-spike, items 5–7; Decision 4): every
-// variant is a parameter set of one renderer (the lightning of `ThunderFlash`, the clouds, rain
-// and snow of `PaperParticles`, the stars, sun and moon (once of the corner sky, gone since plan
-// lights-quick-wins; their values are kept and unused), the rainbow of
-// `PaperRainbow`, the magic glow), picked by a mood look or named by the writer by id
+// variant is a parameter set of one renderer (the lightning of `ThunderFlash`, the clouds' sky
+// band, the rain and snow of `LitParticles`, the stars, sun and moon (once of the corner sky, gone
+// since plan lights-quick-wins; their values are kept and unused), the magic glow; the rainbow's
+// `BowLook` lives in light_bow.dart), picked by a mood look or named by the writer by id
 // (`lightning.diagonal`, `clouds.storm` …). The values come from the draft definitions
 // (`variants.json`); these types, their ranges and the rules stay code. Pure Dart.
 
@@ -144,10 +144,15 @@ final class CloudLook {
       );
 }
 
-/// A rain or snow variant (the streams of `PaperParticles`): [count] particles at intensity 1
-/// (held under the per-effect cap), [speed] a factor on the recipe's speed, [size] a factor on
-/// its size, [slantDeg] the fall's slant from straight down (wind), [sway] a factor on the
-/// sideways sway (snow), [alpha] 0..1, [tint] 0..0.4 the stage tint it brings (a rain sky).
+/// A rain or snow variant (the streams of `LitParticles`, plan weather-renderers): [count]
+/// particles at intensity 1 at the full detail level (held under the per-effect cap; the level's
+/// particle factor scales it), [speed] a factor on the recipe's speed, [size] a factor on its
+/// size, [slantDeg] the fall's slant from straight down (wind; [slant], the sideways share of
+/// the speed, wins when given), [sway] a factor on the sideways sway (snow), [alpha] 0..1,
+/// [tint] 0..0.4 the stage tint a stream effect brings (a rain sky), [streak] a factor on a
+/// drop's streak length, [glint] 0..0.1 the share of drops that glint (snow: sparkles a flake a
+/// second), [splash] whether the near drops splash where they land (both only at the full
+/// detail level).
 final class StreamLook {
   const StreamLook({
     this.count = 140,
@@ -157,6 +162,10 @@ final class StreamLook {
     this.sway = 1,
     this.alpha = 0.85,
     this.tint = 0.2,
+    this.streak = 1,
+    this.slant,
+    this.glint = 0.025,
+    this.splash = true,
   });
 
   final int count;
@@ -166,6 +175,13 @@ final class StreamLook {
   final double sway;
   final double alpha;
   final double tint;
+  final double streak;
+  final double? slant;
+  final double glint;
+  final bool splash;
+
+  /// The fall's sideways share of the speed (vx ÷ vy).
+  double get slope => slant ?? math.tan(slantDeg * math.pi / 180);
 
   StreamLook clamped() => StreamLook(
         count: count.clamp(5, 150),
@@ -175,6 +191,10 @@ final class StreamLook {
         sway: sway.clamp(0.0, 3.0),
         alpha: alpha.clamp(0.2, 1.0),
         tint: tint.clamp(0.0, 0.4),
+        streak: streak.clamp(0.3, 3.0),
+        slant: slant?.clamp(-1.2, 1.2),
+        glint: glint.clamp(0.0, 0.1),
+        splash: splash,
       );
 }
 
@@ -231,34 +251,6 @@ final class SkyBodiesLook {
         sunGlow: sunGlow.clamp(0.0, 2.0),
         moonGlow: moonGlow.clamp(0.0, 2.0),
         droop: droop.clamp(0.0, 1.0),
-      );
-}
-
-/// A rainbow variant: [alpha] 0..1 at normal strength, [glow] 0..1 the soft light along its
-/// bands (item 7: "the rainbow as a light source that lights itself"), [bandWidth] a factor on
-/// the bands' width, [twoArcs] a fainter second arc outside it, [pale] 0..1 how washed out the
-/// colours are.
-final class RainbowLook {
-  const RainbowLook({
-    this.alpha = 0.82,
-    this.glow = 0.5,
-    this.bandWidth = 1,
-    this.twoArcs = false,
-    this.pale = 0,
-  });
-
-  final double alpha;
-  final double glow;
-  final double bandWidth;
-  final bool twoArcs;
-  final double pale;
-
-  RainbowLook clamped() => RainbowLook(
-        alpha: alpha.clamp(0.2, 1.0),
-        glow: glow.clamp(0.0, 1.0),
-        bandWidth: bandWidth.clamp(0.5, 2.0),
-        twoArcs: twoArcs,
-        pale: pale.clamp(0.0, 0.9),
       );
 }
 

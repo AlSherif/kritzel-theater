@@ -248,8 +248,8 @@ void main() {
     expect(game.looks.rainbowShown, isTrue);
     final glowing =
         catalog.rainbowOf(catalog.variant('rainbow', 'rainbow.glowing'));
-    expect(glowing.twoArcs, isTrue);
-    expect(game.looks.shownRainbow!.look!.twoArcs, isTrue);
+    expect(glowing.secondaryLean, isTrue);
+    expect(game.looks.shownRainbow!.look!.secondaryLean, isTrue);
     await game.effect(const StageEffectEnd(effect: EffectIds.weatherRainbow));
     expect(game.looks.rainbowShown, isFalse);
   });

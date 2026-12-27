@@ -8,6 +8,7 @@ import 'package:kritzel_theater/core/crayon.dart';
 
 import '../domain/effect_look.dart';
 import '../domain/effect_variants.dart';
+import '../domain/light_bow.dart';
 import '../domain/light_rules.dart';
 import 'paper_shapes.dart';
 import 'stage_geometry.dart';
@@ -306,7 +307,7 @@ class PaperRainbow extends PositionComponent with Fading {
   final double fadeSeconds;
 
   /// The variant (null: the lighting spike's rainbow).
-  final RainbowLook? look;
+  final BowLook? look;
   final int _seed;
 
   ui.Image? _image;
@@ -338,11 +339,11 @@ class PaperRainbow extends PositionComponent with Fading {
     final canvas = ui.Canvas(recorder);
     final crayon = Crayon(canvas, seed: _seed);
     final outer = _arc;
-    final band = outer.width * 0.022 * (variant?.bandWidth ?? 1);
+    final band = outer.width * 0.022 * (variant?.width ?? 1);
     final pale = variant?.pale ?? 0;
     final arcs = [
       (outer, 1.0, colours),
-      if (variant?.twoArcs ?? false)
+      if ((variant?.secondaryLean ?? false))
         // Outside the main arc's bands with a gap of one and a half bands.
         (
           outer.inflate(band * (colours.length + 1.5)),
@@ -350,7 +351,7 @@ class PaperRainbow extends PositionComponent with Fading {
           colours.reversed.toList()
         ),
     ];
-    if (variant != null && variant.glow > 0) {
+    if (variant != null && variant.glowStrip > 0) {
       // The rainbow's own light: each band blurred wide, drawn once.
       final glowRecorder = ui.PictureRecorder();
       final glow = ui.Canvas(glowRecorder);
@@ -449,14 +450,14 @@ class PaperRainbow extends PositionComponent with Fading {
           ui.Offset.zero,
           ui.Paint()
             ..color = ui.Color.fromRGBO(
-                0, 0, 0, (level * variant.glow * shimmer).clamp(0.0, 1.0))
+                0, 0, 0, (level * variant.glowStrip * 0.6 * shimmer).clamp(0.0, 1.0))
             ..blendMode = ui.BlendMode.plus
             ..filterQuality = ui.FilterQuality.low);
     }
     final alpha = level *
         (variant == null
             ? 0.55 + 0.45 * strength.value
-            : (variant.alpha * (0.7 + 0.5 * strength.value)).clamp(0.0, 1.0));
+            : (variant.strength * 0.85 * (0.7 + 0.5 * strength.value)).clamp(0.0, 1.0));
     canvas.drawImage(
         image,
         ui.Offset.zero,

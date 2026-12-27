@@ -119,7 +119,11 @@ StageLook resolveSceneLook(
         slantDeg: s.slantDeg,
         sway: s.sway,
         alpha: s.alpha,
-        tint: graded ? s.tint : 0);
+        tint: graded ? s.tint : 0,
+        streak: s.streak,
+        slant: s.slant,
+        glint: s.glint,
+        splash: s.splash);
   }
 
   return StageLook(

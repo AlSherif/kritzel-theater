@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_look.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_rules.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_variants.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/light_bow.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/light_rules.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/look_grade.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/look_style.dart';
@@ -217,7 +218,7 @@ void main() {
       expect(const StreamLook(count: 900).clamped().count,
           ParticleBudget.perEffect);
       expect(const SkyBodiesLook(droop: 3).clamped().droop, 1);
-      expect(const RainbowLook(pale: 1).clamped().pale, 0.9);
+      expect(const BowLook(pale: 1).clamped().pale, 0.9);
       expect(
           const MagicGlowLook(colours: [], cycleHz: 3).clamped().cycleHz, 0.5);
     });
@@ -379,7 +380,7 @@ void main() {
         'the glowing rainbow, the magic glow and the colour wash draw',
         FlameGame.new, (game) async {
       final rainbow = PaperRainbow(
-          look: const RainbowLook(glow: 0.8, twoArcs: true, pale: 0.2));
+          look: const BowLook(glowStrip: 0.8, secondaryLean: true, pale: 0.2));
       final magic = MagicGlow(
           look: const MagicGlowLook(
               colours: [0xFFFF7FC8, 0xFF7FC8FF], cycleHz: 0.25, sparkles: 1),

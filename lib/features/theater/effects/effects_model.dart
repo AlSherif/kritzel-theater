@@ -80,9 +80,12 @@ export 'domain/effect_variants.dart'
         GlowHint,
         LightningLook,
         MagicGlowLook,
-        RainbowLook,
         SkyBodiesLook,
         StreamLook;
+export 'domain/light_bow.dart'
+    show BowLook, BowPlace, BowRect, afterRainBow, bowOf;
+export 'domain/weather_recipes.dart' show LitKind, LitRecipe, LitRecipes, ParticleLight;
+export 'domain/bolt.dart' show Bolt, BoltStroke, buildBolt, strokesOf;
 export 'domain/light_rules.dart' show ShadeCue, TransitionPace;
 export 'domain/look_grade.dart' show GlowScale, LookGrade, lerpArgb;
 export 'domain/look_style.dart' show LookStyle, variantFor;

@@ -2,6 +2,7 @@
 
 import 'effect_look.dart';
 import 'effect_variants.dart';
+import 'light_bow.dart';
 import 'light_rig.dart';
 import 'light_rules.dart';
 import 'look_grade.dart';
@@ -47,7 +48,7 @@ final class StageLook {
     this.snow,
     this.thunder = false,
     this.lightning = const LightningLook(shape: BoltShape.diagonal),
-    this.rainbow = const RainbowLook(),
+    this.rainbow = BowLook.bright,
     this.bodies = SkyBodiesLook.plain,
     this.stars = 1,
     this.variants = const {},
@@ -78,7 +79,7 @@ final class StageLook {
   final StreamLook? snow;
   final bool thunder;
   final LightningLook lightning;
-  final RainbowLook rainbow;
+  final BowLook rainbow;
   final SkyBodiesLook bodies;
   final double stars;
   final Map<String, String> variants;

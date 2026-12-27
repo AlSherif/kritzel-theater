@@ -255,7 +255,7 @@ final class LookCatalog {
   LightningLook lightningOf(LookDefinition? d) => v.lightningOf(d);
   CloudLook cloudsOf(LookDefinition? d) => v.cloudsOf(d);
   StreamLook streamOf(LookDefinition? d) => v.streamOf(d);
-  RainbowLook rainbowOf(LookDefinition? d) => v.rainbowOf(d);
+  BowLook rainbowOf(LookDefinition? d) => v.rainbowOf(d);
   MagicGlowLook glowOf(LookDefinition? d) => v.glowOf(d);
 
   /// The colour wash preset [id]; null when it is unknown or no wash.

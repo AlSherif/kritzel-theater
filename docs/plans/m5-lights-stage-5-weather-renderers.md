@@ -378,3 +378,21 @@ yet seen the new mock-up. Self-review: everything stays in the bottom part `effe
 one or two atlas draws of at most 20 sprites during the first 2.3 s.
 
 Note (2026-12-26, no revision): the owner chose option (a) for the flats gap of plan lights-quick-wins ("Should I add (a) to the start of 'Lights & stage'?": "yes"); plan 1 (revision 2) makes the picture's rectangle the plate's rectangle in stage-set screens. The rainbow's place (`bowOf(arc, picture)`) reads that rectangle. Nothing in this plan's tasks changes.
+
+## Execution notes (nonbinding)
+- Start 2026-12-27 on `feat/weather-renderers` from `origin/main` 450a62f1 (PR #237 merged; baseline 3c1156a5,
+  the newer commits are plans 1 to 4, which this plan builds on), with plan 4's notes and Done commits. No files had
+  local changes before the first edit. The GPU fix `fix/lit-figure-blends` (Impeller drops a paint's blend mode
+  when an image is drawn through a matrix colour filter) is open in another worktree: no renderer here pairs a
+  colour matrix with a blend mode.
+- T1 done: `effects/domain/bolt.dart` (`buildBolt`: 65 points, forks at a quarter of the joints within the level's
+  cap; `strokesOf`, `boltAt`, `boltFlashAt`), `ThunderRules.maxStrokes`, `boltGapSeconds` 2.5, `flashDecaySeconds`
+  0.11, `mayStrike`; `effects/domain/weather_recipes.dart` (`LitRecipe`, `LitLayer`, `LitRecipes`, `ParticleLight`,
+  `sparkColourAt`); `StreamLook` gains `streak`, `slant`, `glint`, `splash` (variants.json, schema); the rainbow's
+  domain (`light_bow.dart`, T5's) is written with it because `BowLook` replaces `RainbowLook` in the look values
+  (`rainbowOf` reads the paper rainbow's keys through a mapping), `weathers.json` `afterRain` 0.6 on `clear` and
+  `sunny` (`WeatherValues.afterRain`). Decisions: counts are the variant's count × the level's particle factor
+  (rain 150/90/53); `rain.rain` count 140 → 150 and `rain.downpour` speed 1.5 → 1.3 (the mock-up's 1500 against
+  1150); three keys beyond the plan's list for the bow (`secondaryLean`, `glintEvery`, `glowStrip`: the glowing
+  variant's second bow at lean, its glint every 3 s and its glow strip at 1.0), `sparkle` a pair (full, lean).
+  The cloud and rain writer hints reworded (Decision 8).

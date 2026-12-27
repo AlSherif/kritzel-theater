@@ -32,7 +32,9 @@ export 'domain/effect_look.dart'
     show EffectKind, EffectLook, EffectMood, EffectStyle;
 export 'domain/effect_palette.dart' show DrawingColour, effectPalette, mixArgb;
 export 'domain/effect_variants.dart'
-    show LightningLook, MagicGlowLook, RainbowLook, SkyBodiesLook;
+    show LightningLook, MagicGlowLook, SkyBodiesLook;
+export 'domain/light_bow.dart' show BowLook, afterRainBow, bowOf;
+export 'domain/weather_recipes.dart' show ParticleLight;
 export 'domain/figure_light.dart'
     show
         FigureLight,
