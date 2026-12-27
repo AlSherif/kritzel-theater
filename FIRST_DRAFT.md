@@ -2368,6 +2368,17 @@ at today's budget per story; about 80 with a mid-price model for plan and play o
 creative step; about 20 with a strong model; estimates), whether full length is kept, and the preamble's safety
 table; a separate key with a 20 USD limit for the batch (optional).
 
+**Round 1's result (2026-12-27, 6.79 of 7.65 USD; `docs/evaluations/story-quality.md`, "Round 1"):** the story
+written as a play first and staged in a second call wins every pair against today's story (6 of 6; the same cards in
+one call 32 of 32) with the same validity and no ending on a cheer; the cold edit loses to it in 8 of 10 pairs and is
+dropped, so the pipeline is plan and play, then stage. Open for the owner, with the measured numbers: (1) the default
+writer: Gemini 3.8 Flash for plan and play wins 8 of 8 decided pairs at 0.0062 USD a story, which fits Kritzel AI's
+budget of 0.0072 USD (150 stories a month stay); (2) the full length: preferred in 8 of 12 pairs, 158 s of play for
+0.0035 USD, and it needs higher limits; (3) the child preamble: the reworded one brings no more findings than
+today's and no gain the panel sees, while 3 of 50 of the new pipeline's stories for young children read as "not
+gentle" under today's wording and none under the reworded one. The owner's 12 pairs of round 0 agree with the panel in 10 of 12 (2026-12-27; the owner: the pairs "were not great
+choices", known classics and cut-short texts, so later pages compare our own whole stories); round 1's are pending.
+
 ### Website (requirement, 2026-12-09): **PLANNED, in two stages**
 A minimal website at the bought domain `kritzeltheater.app`, on free hosting, in the app's style.
 - **Hosting (recommendation):** GitHub Pages, built from this repository with GitHub Actions: free for public

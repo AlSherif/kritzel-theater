@@ -23,6 +23,16 @@ LookChoices shippedLooks() => shippedLookChoices;
 /// steady time, a dark room.
 const lightCategories = {'light', 'transition', 'time', 'dark'};
 
+/// The weathers a scene has without the writer choosing one, never counted as weather the
+/// writer set (plan round-1-variants, 2026-12-26): `neutral`, and `clear`, the default of a
+/// scene without a look once "Lights & stage" plan 2 is merged (`SceneLook()` then plays a
+/// clear day at noon). A script does not say whether its writer wrote `clear` or left the
+/// weather out, so a clear day counts as not set either way: signal 1 counts the scenes whose
+/// weather or time differs from a plain clear day. Round 0's numbers were counted with
+/// `neutral` alone (every scene named a weather, 131 of 149 stories `clear`: the signal stood
+/// at 1.0 and said nothing); round 1 counts its baseline again with this rule.
+const unsetWeathers = {'neutral', 'clear'};
+
 /// A repeat smell needs at least this many scenes ("in every scene") …
 const smellMinScenes = 3;
 
@@ -55,7 +65,8 @@ final class StoryStaging {
   final String id;
   final int scenes;
 
-  /// Scenes whose own look has a weather other than `neutral`, a time other than `day`, either.
+  /// Scenes whose own look has a weather the writer set (none of [unsetWeathers], nor the
+  /// default of a scene without a look), a time other than `day`, either.
   final int scenesWithWeather, scenesWithTime, scenesWithWeatherOrTime;
 
   /// The different weathers and times of the scenes' own looks (the defaults left out).
@@ -171,10 +182,12 @@ StoryStaging stagingOf(StoryFile story,
     }
   }
 
+  final defaultWeather = SceneLook().weather;
   final weathers = <String>{}, times = <String>{};
   var withWeather = 0, withTime = 0, withEither = 0;
   for (final scene in script.scenes) {
-    final weather = scene.look.weather != LookIds.neutralWeather;
+    final weather = !unsetWeathers.contains(scene.look.weather.id) &&
+        scene.look.weather != defaultWeather;
     final time = scene.look.time != LookIds.day;
     if (weather) {
       withWeather++;

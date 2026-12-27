@@ -1,0 +1,30 @@
+{
+  "description": "Round 1's exemplars (plan round-1-variants, Decision 8): two to six lines of a public-domain reference text, for the voice only, rotated per story. No text is held here: each exemplar is a passage of a file in ../../references/public_domain/ (compared with its source edition by plan quality-harness; its source is that text's entry in ../../references/sources.json), named by its lines (verse: the file's lines from..to) or by its first and last words (prose: one passage). \"for\" names the tones and genres it is dealt to. No spooky, exciting or ballad exemplar in English and no detective, spooky or musical exemplar in German: the references hold none; German detective stories wait for a Hauff passage (plan new-cards). \"names\" are the exemplar's proper names: a story that uses one, or shares five words in a row with its exemplar, leaked (the code check of Decision 8).",
+  "exemplars": [
+    {"id": "ameisen", "reference": "ringelnatz-die-ameisen", "lines": [1, 6], "names": ["Hamburg", "Australien", "Altona"], "for": ["funny", "unbearablyBoring"]},
+    {"id": "ersterStreich", "reference": "busch-max-und-moritz-erster-streich", "lines": [30, 31], "names": [], "for": ["sarcastic", "slapstick"]},
+    {"id": "kikeriki", "reference": "busch-max-und-moritz-erster-streich", "lines": [15, 18], "names": [], "for": ["slapstick", "rhyme"]},
+    {"id": "froschFliegt", "reference": "busch-fink-und-frosch", "lines": [20, 25], "names": [], "for": ["fable", "funny", "sarcastic"]},
+    {"id": "ribbeckFluestert", "reference": "fontane-herr-von-ribbeck", "lines": [37, 42], "names": ["Ribbeck", "Havelland"], "for": ["ballad", "serious", "sadHopeful"]},
+    {"id": "wortVergessen", "reference": "goethe-der-zauberlehrling", "lines": [37, 42], "names": [], "for": ["exciting", "ballad", "dreamy"]},
+    {"id": "dreiSpatzen", "reference": "morgenstern-die-drei-spatzen", "lines": [5, 10], "names": ["Hans"], "for": ["calm", "rhyme"]},
+    {"id": "haewelmann", "reference": "storm-der-kleine-haewelmann", "from": "Mutter, rief der kleine Häwelmann", "to": "wieder von Neuem an.", "names": ["Häwelmann"], "for": ["calm", "dreamy"]},
+    {"id": "suesserBrei", "reference": "grimm-der-suesse-brei", "from": "Es war einmal ein armes frommes Mädchen", "to": "hörte es wieder auf zu kochen.", "names": [], "for": ["fairyTale"]},
+    {"id": "goldenerSchluessel", "reference": "grimm-der-goldene-schluessel", "from": "Da drehte er einmal herum", "to": "in dem Kästchen lagen.", "names": [], "for": ["dreamy", "fairyTale"]},
+    {"id": "spazierritt", "reference": "hebel-seltsamer-spazierritt", "from": "Da band der Vater dem Esel", "to": "will recht machen.", "names": [], "for": ["funny", "fable", "serious"]},
+    {"id": "matilda", "reference": "belloc-matilda", "lines": [1, 6], "names": ["Matilda"], "for": ["sarcastic", "rhyme"]},
+    {"id": "fatherWilliam", "reference": "carroll-father-william", "lines": [6, 9], "names": ["William"], "for": ["funny", "rhyme"]},
+    {"id": "driestThing", "reference": "carroll-the-driest-thing", "from": "“Ahem!” said the Mouse", "to": "Silence all round, if you please!", "names": [], "for": ["unbearablyBoring"]},
+    {"id": "foundWhat", "reference": "carroll-the-driest-thing", "lines": [11, 15], "names": [], "for": ["unbearablyBoring", "funny"]},
+    {"id": "dogInTheNight", "reference": "doyle-silver-blaze", "lines": [19, 25], "names": ["Sherlock", "Holmes"], "for": ["detective"]},
+    {"id": "yourHands", "reference": "doyle-the-red-headed-league", "lines": [5, 7], "names": ["Holmes"], "for": ["detective"]},
+    {"id": "bestBeloved", "reference": "kipling-the-elephants-child", "from": "IN the High and Far-Off Times", "to": "couldn’t pick up things with it.", "names": [], "for": ["funny", "fairyTale", "dreamy"]},
+    {"id": "peaGreenBoat", "reference": "lear-the-owl-and-the-pussy-cat", "lines": [1, 4], "names": ["Pussy"], "for": ["musical", "rhyme", "dreamy"]},
+    {"id": "landOfNod", "reference": "stevenson-the-land-of-nod", "lines": [1, 4], "names": ["Nod"], "for": ["calm", "dreamy"]},
+    {"id": "goodLittleGirls", "reference": "twain-advice-to-little-girls", "lines": [1, 1], "names": [], "for": ["sarcastic"]},
+    {"id": "medals", "reference": "saki-the-story-teller", "from": "“She was so good,”", "to": "clicked against one another as she walked.", "names": [], "for": ["sarcastic", "fairyTale"]},
+    {"id": "myOwnGarden", "reference": "wilde-the-selfish-giant", "lines": [9, 9], "names": [], "for": ["fairyTale", "sadHopeful"]},
+    {"id": "steadyWins", "reference": "aesop-the-hare-and-the-tortoise", "from": "The Hare, lying down by the wayside", "to": "Slow but steady wins the race.", "names": [], "for": ["fable"]},
+    {"id": "noBelievingALiar", "reference": "aesop-the-shepherds-boy-and-the-wolf", "from": "The Wolf, however, did truly come at last.", "to": "even when he speaks the truth.", "names": [], "for": ["serious", "fable"]}
+  ]
+}
