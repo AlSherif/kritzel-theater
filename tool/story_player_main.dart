@@ -265,6 +265,8 @@ class _StoryListState extends State<_StoryList> {
           script: validation,
           language: entry.language == 'de' ? 'de-DE' : 'en-US',
           images: bundle.images,
+          // The story's own audience: the stage as it was written for.
+          audience: story.audience,
           detail: _detail,
           onProbe: onProbe,
         ),

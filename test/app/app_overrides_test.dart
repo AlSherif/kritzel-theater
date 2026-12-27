@@ -10,7 +10,8 @@ import 'package:kritzel_theater/app/store_build.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart'
     show AiAudience, AudienceRules, currentAudienceProvider;
 import 'package:kritzel_theater/features/ai_access/gateway/presentation/ai_providers.dart'
-    show CurrentAudienceNotifier;
+    show CurrentAudienceNotifier, audiencePrefsProvider;
+import 'package:kritzel_theater/features/ai_access/gateway/data/audience_prefs.dart';
 import 'package:kritzel_theater/features/audio/audio.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/editor/editor.dart';
@@ -148,6 +149,18 @@ void main() {
     expect(limitsFor(await wired(AudienceRules(const AiAudience('future')))),
         same(AudienceLimits.youngChildren));
     expect(await wired(null), StoryAudience.little);
+    // The real preferences swallow a failed read (the gateway then writes as for kids): the
+    // stage still plays soft.
+    final broken = ProviderContainer(overrides: [
+      ...appOverrides(storeBuild: StoreBuild.play),
+      audiencePrefsProvider.overrideWithValue(
+          AudiencePrefs(store: () async => throw StateError('no store'))),
+    ]);
+    addTearDown(broken.dispose);
+    final unread = await broken.read(showAudienceProvider)();
+    expect(limitsFor(unread), same(AudienceLimits.youngChildren));
+    expect((await broken.read(currentAudienceProvider.future)).audience,
+        AiAudience.child);
 
     // The default setting (nothing stored): kids, the normal stage.
     final fresh =

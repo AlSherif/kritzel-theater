@@ -37,6 +37,11 @@ final class AudienceRules {
   /// setting can't be read.
   static final AudienceRules child = AudienceRules(AiAudience.child);
 
+  /// What a setting that can't be read gives: the rules for kids for the gateway ([audience]),
+  /// and as [chosen] an id no version knows, so a reader with its own answer for an unknown
+  /// audience takes its safe side (the stage plays soft for a show without a story).
+  static final AudienceRules unread = AudienceRules(const AiAudience('unread'));
+
   /// The longest extra rules text kept, in characters (code points).
   static const maxExtraRulesLength = 1000;
 
@@ -94,7 +99,8 @@ final class AudienceRules {
 
 /// Where the gateway reads the parent's setting for each request (the consumer can't choose).
 abstract interface class AudienceSetting {
-  /// The rules in force now; [AudienceRules.child] when the setting can't be read.
+  /// The rules in force now; [AudienceRules.unread] (the rules for kids) when the setting can't
+  /// be read.
   Future<AudienceRules> rules();
 }
 

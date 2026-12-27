@@ -21,7 +21,8 @@ import '../features/theater/theater.dart'
 /// definitions (review "Lighting & looks", F5). And it tells the theater whom a show without a
 /// story plays for (the owner, 2026-12-27): the family's setting "Who are the stories for?" of
 /// `ai_access`, read when the show opens, with the id as it is stored, so the stage gives an id
-/// it doesn't know its soft answer; a setting that can't be read plays for the little ones.
+/// it doesn't know its soft answer; a setting that can't be read (`AudienceRules.unread`, an id
+/// no version knows, or a failed read) plays soft, too.
 /// Part of `appOverrides()`.
 List<Override> stageOverrides({StoryStage stage = const TheaterStoryStage()}) =>
     [

@@ -102,7 +102,9 @@ id safely; the look must never widen what the AI may write (ADR-0031, T3); a sto
   The `strong` level also held crude sexual words, which the check then no longer blocked for teens. They have
   their own level now: the lists' "# Sexual" sections (crude words for sex, sex work and the body, also where they
   are used as insults) are `sexual`, which blocks for `little`, `child`, an unknown audience and `teen`, not for
-  `adult`, like `slur`. Everyday swear words stay `strong` and pass for teens. An older reader sees `sexual` as
+  `adult`, like `slur`. Everyday swear words stay `strong` and pass for teens; everyday words a sexual stem lies
+  inside ("Schlamperei", "verschlampen", "nutter") are in the allow list (code review); "tits" stays blocked
+  as a whole word, the birds included, until a parent marks it as fine. An older reader sees `sexual` as
   `strong` (blocked for its teens too); this version still reads a missing or unknown level as `slur`.
 - **What the levels do not cover.** Sexual or hateful content written without a listed word is the preamble's to
   keep out; the story-quality rounds' safety judge reads teens' stories against the three limits.
@@ -113,7 +115,8 @@ id safely; the look must never widen what the AI may write (ADR-0031, T3); a sto
   for?" (`lib/app/stage_wiring.dart`; `theater` still does not use `ai_access`): with "For the little ones" chosen
   these shows play the soft stage. The shell hands over the id as it is stored (`AudienceRules.chosen`), so an id
   this version does not know plays soft, as a story's would; an unwired port or a setting that cannot be read
-  plays for the little ones. A story keeps its own audience, whatever the setting says.
+  plays soft, too (the preferences answer a failed read with `AudienceRules.unread`: the rules for kids for the
+  gateway, an id no version knows for the stage; code review). A story keeps its own audience, whatever the setting says.
 - **The stage's fallback in the editor.** The editor's still view plays a story that is not loaded yet within the
   little ones' limits (it used `child` as "the safe side", which now plays as written).
 - **The store texts** name the choices without "For" ("Kids (the default)", "Kinder (voreingestellt)"): the store

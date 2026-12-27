@@ -216,6 +216,19 @@ void main() {
       expect(words('Pornos und Titten. A dildo.', AiAudience.adult), isEmpty);
     });
 
+    test(
+        'everyday words around a sexual stem pass, the words themselves do not',
+        () {
+      expect(
+          words(
+              'Wegen seiner Schlamperei hat er den Schlüssel verschlampt, '
+              'wir verschlampen nichts. He is a complete nutter.',
+              AiAudience.teen),
+          isEmpty);
+      expect(words('Du Schlampe, du Nutte!', AiAudience.teen),
+          ['Schlampe', 'Nutte']);
+    });
+
     test('grown-ups are not checked; an unknown audience reads as child', () {
       expect(words('Scheiße verdammt', AiAudience.adult), isEmpty);
       expect(WordCheck.checks(AiAudience.adult), isFalse);
