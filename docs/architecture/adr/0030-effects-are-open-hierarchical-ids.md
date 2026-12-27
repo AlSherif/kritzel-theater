@@ -136,8 +136,9 @@ amendment, not a new ADR.
 - **Offered.** A definition, a setting (`offered: false`) or a setting's value (`unofferedValues`) can be defined for
   the stage before the writer is offered it: the stage's vocabulary (`LookCatalog.effects`) holds everything, the
   writer's (`LookCatalog.writerEffects`, `TheaterLookVocabulary.effects()`) only what is offered, so the writer's menu
-  is unchanged until plan writer-lights offers them. Until then the writer's mapper does not know the words moved to
-  `light:torch`.
+  is unchanged until plan writer-lights offers them. Until then the words of an unoffered definition name its nearest
+  offered ancestor in the writer's vocabulary ("torch", "flashlight", "Taschenlampe": a bare `light`), so they still
+  play a light.
 
 ## Consequences
 - A new effect, alias, preset, detail or tint rule is a definition: no format bump, no migration. An older app keeps

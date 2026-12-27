@@ -525,7 +525,9 @@ The drawn lights and the lighting steps of format v5 (plan
   `DirectedLight` drawn only with `beam: visible`), `patch` a window's light on the floor beside its source, `side`
   replaces the key while it lasts (`StageGrade.keyEffect`, its arc from `from`); `light:sun` and `light:moon` are the
   key itself (no body, rays or second glow); `light:lightning` flashes the ambient twice (`StageGrade.flash`);
-  `light:star` asks for stars. A practical casts shadows over twice its radius.
+  `light:star` asks for stars. A practical casts shadows over twice its radius; a
+  `glow`'s halo follows its source. A lightning light flashes by its strength, within the audience's `maxFlash`. A
+  step's pool lights as strongly as the stage is dark, so by day it takes no practical's place.
 - **The key from a drawn sun or moon.** The larger drawn sun (by day) or moon (at night), a plate area, a layer, a
   canvas item or a cast figure, sets the key's arc (`StageGrade.drawnArc`, `arcOfPlace` in the picture); on a change
   of time's way (`SceneLookLayer.journeying`) the key follows the time and a sun or moon layer travels along the arc
@@ -534,8 +536,9 @@ The drawn lights and the lighting steps of format v5 (plan
 - **Asked-for stars.** None by default; a `light:star` effect or a scene's `stars` variant adds 12, 24 or 48 point
   lights (`StarLights`, `effects/presentation/star_lights.dart`) in the picture's top 40 % outside the figures,
   breathing (also with reduced motion and at `minimal`), dimmed by the weather's star factor, above the grade.
-- **Rooms.** `TheaterImages.setting(drawing)` gives a drawing's setting words (`StageTheaterImages`: a whole drawing's
-  description, else the setting the caller passes: the story's one stage set's, the played stage set's); a scene whose
+- **Rooms.** `TheaterImages.setting(drawing)` gives a drawing's setting words (`StageTheaterImages`: a whole drawing's own
+  description's setting, or none; a stage set's flat image or preview the setting the caller passes: the story's one
+  stage set's, the played stage set's); a scene whose
   setting names a room (`isIndoors`, `toolkit.json` `indoorWords`) plays with `StageGrade.indoors`: no key, no edge
   glow, the ambient at 85 %, each drawn window a patch in the key's colour. `darkRoom` and `pitchBlack` are rooms by
   themselves and keep their rig.
@@ -545,7 +548,8 @@ The drawn lights and the lighting steps of format v5 (plan
   to `contourGlowOf(0.2, L)` (0.32 for the speaker), L being the practicals' level at the figure (`lightLevelAt`), and
   `ContourGlows` (`lighting/presentation/contour_glows.dart`, above the grade) draws each figure's baked
   `ContourGlow` (`effects/presentation/contour_glow.dart`: the mask blurred, thinned inside, a quarter of its size at
-  `full`, an eighth below) once per frame with `BlendMode.plus` in the glow colour. A child's story plays pitch black
+  `full`, an eighth below) once per frame with `BlendMode.plus` in the glow colour, along the art's own axes (its turn,
+  tilt and mirror). A child's story plays pitch black
   as a strong night (`LookCatalog.timeForAudience`).
 - **One look in both styles.** Since plan lights-quick-wins the grade has no crayon hatching and `DirectedLight`,
   `LightGlow`, `MagicGlow` and `StageLight` draw their smooth form in the `crayon` style too; the style shapes the
