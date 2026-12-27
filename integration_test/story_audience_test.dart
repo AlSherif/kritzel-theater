@@ -62,8 +62,11 @@ void main() {
             'the audience card');
       }
 
+      // The audience card's own choices (the way choice above it has radios too).
+      final card = find.byKey(const ValueKey('aiAudience'));
       String? selected() => tester
-          .widget<RadioGroup<String>>(find.byType(RadioGroup<String>))
+          .widget<RadioGroup<String>>(find.descendant(
+              of: card, matching: find.byType(RadioGroup<String>)))
           .groupValue;
 
       await tester.tap(find.byKey(const ValueKey('settings')));
@@ -75,7 +78,10 @@ void main() {
       // Four choices in order, with the looks' names; kids is the default.
       expect([
         for (final tile in tester.widgetList<RadioListTile<String>>(
-            find.byType(RadioListTile<String>, skipOffstage: false)))
+            find.descendant(
+                of: card,
+                matching:
+                    find.byType(RadioListTile<String>, skipOffstage: false))))
           tile.value
       ], [
         'little',
@@ -91,7 +97,10 @@ void main() {
         l10n.audienceTeen,
         l10n.audienceAdult,
       ]) {
-        expect(find.text(name, skipOffstage: false), findsOneWidget,
+        expect(
+            find.descendant(
+                of: card, matching: find.text(name, skipOffstage: false)),
+            findsOneWidget,
             reason: name);
       }
 
@@ -107,7 +116,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
       expect((await prefs.rules()).audience, AiAudience.little);
-      await tester.ensureVisible(find.byKey(const ValueKey('aiAudience')));
+      await tester.ensureVisible(card);
       await tester.pumpAndSettle();
       await binding.takeScreenshot('story-audience-${locale.languageCode}');
 
@@ -198,7 +207,10 @@ StoryScript _stormShow() => StoryScript(
             'clouds': LookId('clouds.storm'),
           }),
           onStage: const [Placement(role: _fox, at: StagePoint(0.5, 0.85))],
-          timeline: const [WaitStep(Duration(seconds: 12))],
+          timeline: const [
+            WaitStep(Duration(seconds: 8)),
+            WaitStep(Duration(seconds: 8)),
+          ],
         ),
       ],
     );
