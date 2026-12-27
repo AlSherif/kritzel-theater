@@ -413,7 +413,7 @@ final class Round0 {
     this.lanes = 3,
     this.writerShards = 6,
     void Function(String line)? say,
-  })  : references = references ?? publicDomainTexts(),
+  })  : references = references ?? publicDomainTexts(set: 1),
         controls = controls ?? controlTexts(),
         referenceTypes = referenceTypes ??
             {for (final s in referenceSources()) s.id: s.types},

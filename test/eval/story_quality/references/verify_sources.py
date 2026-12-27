@@ -4,7 +4,7 @@
 Decision 6: "compared letter by letter with the named edition").
 
 For each entry of `sources.json` the source is fetched again (Project Gutenberg's plain text, or
-Wikisource's rendered page, or Zeno's page), both sides are reduced to their letters, digits and
+Wikisource's rendered page, or Zeno's page, or an openly licensed book's page file), both sides are reduced to their letters, digits and
 punctuation with single spaces (line breaks, indentation, italics marks, page and line numbers
 and "[Illustration]" marks are layout of a transcription, not text of the work), and every part
 of the committed text (the parts between its `[…]` cut marks) must stand in the source, in
@@ -36,20 +36,20 @@ CUT = "[…]"
 _fetched = {}
 
 
-def get(url):
+def get(url, encoding="utf-8"):
     """The body at `url`, politely (a pause before every request, a longer one after a 429);
     each address is fetched once per run."""
     if url not in _fetched:
-        _fetched[url] = _get(url)
+        _fetched[url] = _get(url, encoding)
     return _fetched[url]
 
 
-def _get(url):
+def _get(url, encoding):
     for attempt in range(5):
         time.sleep(3)
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=60) as r:
-                return r.read().decode("utf-8", errors="replace")
+                return r.read().decode(encoding, errors="replace")
         except urllib.error.HTTPError as error:
             if error.code != 429:
                 raise
@@ -63,7 +63,7 @@ class _PageText(HTMLParser):
     navigation, the edition box) stays: the comparison looks for the committed text inside."""
 
     SKIP_CLASSES = ("PageNumber", "pr1pn", "zeilennummer", "ws-noexport", "noprint", "reference",
-                    "AndereVersion", "mw-editsection", "pagenum", "ws-pagenum", "zenoPLm4n0")
+                    "AndereVersion", "mw-editsection", "pagenum", "ws-pagenum", "zenoTXKonk")
     VOID = {"br", "img", "hr", "meta", "link", "input", "wbr", "area", "col", "source"}
     BLOCK = {"p", "div", "li", "tr", "td", "th", "h1", "h2", "h3", "h4", "h5", "dd", "dt", "table"}
 
@@ -113,7 +113,16 @@ def source_text(fetch):
         data = json.loads(get(f"https://{fetch['lang']}.wikisource.org/w/api.php?{query}"))
         return page_text(data["parse"]["text"]["*"])
     if kind == "zeno":
-        return page_text(get(fetch["url"]))
+        # Zeno serves its pages in Windows-1252.
+        return page_text(get(fetch["url"], encoding="cp1252"))
+    if kind == "markdown":
+        # A picture book's page file in a public repository (an openly licensed text): its front
+        # matter and layout marks are not text; a picture's description is (the book's own
+        # words for what the page shows), so `![description](file)` counts as its description.
+        text = re.sub(r"(?s)\A---\n.*?\n---\n", "", get(fetch["url"]))
+        text = re.sub(r"!\[([^\]]*)\]\([^)]*\)", r"\1", text)
+        text = re.sub(r"\{:[^}]*\}", " ", text)
+        return re.sub(r"(?m)^#+\s*", "", text)
     raise ValueError(f"unknown source kind: {kind}")
 
 
@@ -163,7 +172,7 @@ def main(argv):
     for entry in sources:
         if only and entry["id"] not in only:
             continue
-        path = HERE / "public_domain" / f"{entry['id']}.txt"
+        path = HERE / entry.get("folder", "public_domain") / f"{entry['id']}.txt"
         try:
             problem = differs(path.read_text(encoding="utf-8"), source_text(entry["fetch"]))
         except Exception as error:  # a source that can't be read is a failed check, said as such
