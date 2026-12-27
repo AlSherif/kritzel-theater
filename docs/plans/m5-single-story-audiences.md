@@ -441,3 +441,4 @@ for word for the owner; nothing is spent. Submitted for the owner's approval wit
 - Pushed `feat/story-audiences` (head e1bc6b20) and opened PR #239
   (https://github.com/AlSherif/kritzel-theater/pull/239). CI runs on that head: CI 52161731633, Platform
   52161731621. Not merged: the coordinator watches CI and merges. (This line is not pushed, to spare a platform run.)
+- Done: merged 2026-12-27 as PR #239 (merge commit aad1658a; the first platform run's two tablet failures, own_voice_test and sample_show_test, passed on a rerun of the failed jobs); the owner's checks are open (the four choices on a phone and a tablet in both languages, a story for the little ones heard once, a kids' thunderstorm on the normal stage, a look at the children's code rows). Not to be resumed.
