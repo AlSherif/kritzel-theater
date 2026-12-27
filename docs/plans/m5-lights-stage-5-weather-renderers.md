@@ -490,3 +490,14 @@ Note (2026-12-26, no revision): the owner chose option (a) for the flats gap of 
   `feat/weather-renderers` and open the PR (not merged by this session).
 - Pushed `feat/weather-renderers` at 1967e837; PR #240 opened (https://github.com/AlSherif/kritzel-theater/pull/240);
   CI run 52167951732, Platform run 52167951625. This line is committed locally only (no notes-only push).
+- Platform run 52167951625 failed in android-test (tablet 2/3): the storm's check sampled the stage's flash once per
+  frame, and at CI's 3 fps the flash (gone in a tenth of a second) was stepped over (0.03 seen). Fix: `ThunderFlash`
+  latches each stroke's peak as its time comes (`struck`), the probe reports it with the bolt and the check reads it;
+  a unit test steps a bolt with 0.4 s frames (frames see under 0.2, `struck` the brightest stroke's peak). The glowing
+  bow's check also waits until it has seen a glint (they show for about two seconds). Sparks (0.5–1.3 s) and the bow
+  after rain hold longer than a slow frame. Merged `origin/main` with story-audiences (PR #239; `docs/log.md` and the
+  glossary row in the architecture kept both sides). A fresh Pixel Tablet emulator (swiftshader, cold boot, animations
+  off, settled, `--flavor play`) passed `lights_stage_test` three times; the frames saw a flash of only 0.09–0.17 each
+  time (the old check would have failed), `struck` 0.71. The storm's screenshot now waits for rain > 100 alive:
+  thin light streaks on the stormy sky, sparse (130 across the stage). A visual "brighter during the bolt" check was
+  not added: at 3 fps no frame reliably falls on the flash.
