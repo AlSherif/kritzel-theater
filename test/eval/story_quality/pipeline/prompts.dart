@@ -7,7 +7,7 @@ import 'package:kritzel_theater/features/stories/writing/writing.dart'
     show StoryRequest;
 
 import '../cards/draft_cards.dart';
-import '../preambles_under_test.dart';
+import '../preamble_wording.dart';
 import '../references.dart' show BeatSummary;
 
 // What the pipelines of round 1 send (plan round-1-variants): the cards a story is dealt, the

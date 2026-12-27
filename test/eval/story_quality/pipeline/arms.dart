@@ -23,7 +23,7 @@ import '../../story_inputs.dart';
 import '../../../features/stories/playwright/craft_deck_fixture.dart';
 import '../cards/draft_cards.dart';
 import '../ledger.dart';
-import '../preambles_under_test.dart';
+import '../preamble_wording.dart';
 import '../references.dart' show BeatSummary;
 import 'play_text.dart';
 import 'prompts.dart';
@@ -676,7 +676,6 @@ final class ArmWriter {
         }
         var cost = 0.0;
         final byId = {for (final job in open) job.id: job};
-        PlanFieldGateway? planField;
         try {
           final done = await runStoryEvaluation(
             StoryEvalConfig(
@@ -703,8 +702,9 @@ final class ArmWriter {
               author: switch (arm) {
                 Arm(full: true) => (gateway) =>
                     LongPlayAuthor(gateway, audience),
+                // One per runner: each has its own gateway and client.
                 Arm(shape: ArmShape.planField) => (gateway) =>
-                    OpenRouterScriptAuthor(planField ??=
+                    OpenRouterScriptAuthor(
                         PlanFieldGateway(gateway, cards.step('planField'))),
                 _ => null,
               },

@@ -20,7 +20,7 @@ import 'pairs_page.dart';
 import 'pipeline/arms.dart';
 import 'pipeline/play_text.dart';
 import 'pipeline/text_calls.dart' show Price;
-import 'preambles_under_test.dart';
+import 'preamble_wording.dart';
 import 'round_0.dart' show isRealId, round0Out, round0RealOut, todaysWriter;
 import 'signals.dart';
 import 'staging.dart';
@@ -278,6 +278,16 @@ const minPipelineValid = 0.80;
 const lostRepairProblem =
     'the repair request would be beyond the limits: no repair was sent';
 
+/// A first request beyond the gateway's limit (22,000 characters): the one call with the craft
+/// in its instructions on a drawing with many figures. Nothing was sent.
+const tooLargeProblem = 'the story is too long to change';
+
+/// Whether a writer's result failed at the gateway's size limit and not at the story.
+bool failedAtLimit(Map<String, Object?> result) =>
+    result['valid'] != true &&
+    (result['problems'] as List? ?? const [])
+        .any((p) => p == lostRepairProblem || p == tooLargeProblem);
+
 /// Round 1, phase by phase.
 final class Round1 {
   Round1({
@@ -506,13 +516,25 @@ final class Round1 {
       some.where((job) => _writer.scriptOf(arm, job) != null).length;
 
   /// The stop rule's first two parts for [c] (the candidate against today's writer): at least
-  /// 60 % of the pairs, and validity not worse by more than one story on the same jobs.
+  /// 60 % of the pairs, and validity not worse by more than one story on the same jobs (a
+  /// story lost at the gateway's size limit is not held against either side).
   bool keeps(Compared c, {double share = keepShare}) {
     final same = jobs.where(c.comparison.only ?? (_) => true).toList();
     return c.complete &&
         (c.share ?? 0) >= share &&
-        validOf(c.comparison.a, same) >= validOf(c.comparison.b, same) - 1;
+        validOf(c.comparison.a, same) + atLimitOf(c.comparison.a, same) >=
+            validOf(c.comparison.b, same) + atLimitOf(c.comparison.b, same) - 1;
   }
+
+  /// How many of [some] jobs failed in [arm] at the gateway's size limit (the lost repair of
+  /// round 0, or a first request too large to send): the rig's limit, counted apart from the
+  /// stories' validity.
+  int atLimitOf(Arm arm, Iterable<ArmJob> some) => some
+      .where((job) => switch (_writer.resultOf(arm, job)) {
+            final result? => failedAtLimit(result),
+            null => false,
+          })
+      .length;
 
   // --- The whole round -------------------------------------------------------------------------
 
@@ -799,11 +821,12 @@ final class Round1 {
           if (_writer.playOf(arm, job) case final p?) p,
     ];
     final asked = arm.shape.text ? plays.length : results.length;
-    final lostRepair = results
-        .where((r) =>
-            r['valid'] != true &&
-            (r['problems'] as List? ?? const []).contains(lostRepairProblem))
-        .length;
+    bool has(Map<String, Object?> r, String problem) =>
+        r['valid'] != true &&
+        (r['problems'] as List? ?? const []).contains(problem);
+    final lostRepair = results.where((r) => has(r, lostRepairProblem)).length;
+    final tooLarge = results.where((r) => has(r, tooLargeProblem)).length;
+    final atLimit = results.where(failedAtLimit).length;
     final failures = <String, int>{};
     for (final p in plays) {
       if (p.failure case final f?) {
@@ -866,9 +889,9 @@ final class Round1 {
       'valid': written.length,
       'validShare': asked == 0 ? null : _r(written.length / asked),
       'lostRepair': lostRepair,
-      'validShareWithoutLostRepair': asked - lostRepair <= 0
-          ? null
-          : _r(written.length / (asked - lostRepair)),
+      'requestTooLarge': tooLarge,
+      'validShareWithoutLimits':
+          asked - atLimit <= 0 ? null : _r(written.length / (asked - atLimit)),
       'failures': failures,
       'problems': problems,
       'repaired': results.where((r) => r['repaired'] == true).length,
@@ -969,6 +992,8 @@ final class Round1 {
       },
       'validCandidate': validOf(c.comparison.a, same),
       'validAgainst': validOf(c.comparison.b, same),
+      'atLimitCandidate': atLimitOf(c.comparison.a, same),
+      'atLimitAgainst': atLimitOf(c.comparison.b, same),
     };
   }
 

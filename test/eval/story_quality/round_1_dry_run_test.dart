@@ -16,9 +16,8 @@ import 'judges.dart';
 import 'ledger.dart';
 import 'matrix.dart';
 import 'pairs_page.dart';
-import 'pipeline/arms.dart';
 import 'pipeline/fake_writer.dart';
-import 'preambles_under_test.dart';
+import 'preamble_wording.dart';
 import 'round_0.dart' show isRealId;
 import 'round_1.dart';
 
@@ -162,9 +161,15 @@ void main() {
       final arms = (report['arms']! as Map).cast<String, Map>();
 
       // Every pipeline wrote every story; the flagged play was never staged.
-      for (final id in ['A', 'A2', 'B']) {
-        expect(arms[id]!['asked'], 52, reason: id);
-        expect(arms[id]!['valid'], 52, reason: id);
+      expect(arms['A']!['valid'], 52);
+      // The one call with the craft in its instructions is beyond the gateway's limit on the
+      // drawings with the most figures: nothing is sent, and it is counted apart.
+      for (final id in ['A2', 'B']) {
+        final arm = arms[id]!;
+        expect(arm['asked'], 52, reason: id);
+        expect(arm['requestTooLarge'], greaterThan(0), reason: id);
+        expect(arm['valid'], 52 - (arm['requestTooLarge'] as int), reason: id);
+        expect(arm['validShareWithoutLimits'], 1, reason: id);
       }
       for (final id in ['C', 'D']) {
         expect(arms[id]!['asked'], 52, reason: id);
@@ -180,6 +185,7 @@ void main() {
         expect(stager['added'], 0);
       }
       expect(arms['A']!['callsPerStory'], 1);
+      expect(arms['B']!['callsPerStory'], 1);
       expect(arms['C']!['callsPerStory'], 2);
       expect(arms['D']!['callsPerStory'], 4);
       expect(arms['C']!['costPerValidStoryUsd'], closeTo(0.002, 1e-9));
@@ -201,8 +207,8 @@ void main() {
       // A2: the craft core, the audience's card, the language card and a spice in the
       // instructions, the draft cards in the wish.
       final withCards = plain.where((s) => s.system.contains(cards.core));
-      expect(withCards.length, greaterThanOrEqualTo(52));
-      for (final s in withCards.take(52)) {
+      expect(withCards.length, greaterThanOrEqualTo(40));
+      for (final s in withCards.take(40)) {
         expect(s.system, contains('This story also does this: '));
         expect(s.system, contains('Language ('));
       }
@@ -211,8 +217,10 @@ void main() {
               'Sarcastic. Tell it with irony.')),
           isNotEmpty);
       // B: the plan field first in the schema (the fake checks its place), the same craft.
+      expect(byKind['planField'], hasLength(arms['B']!['valid'] as int));
+      expect(byKind['planField']!.first.system,
+          contains('"plan": Before anything'));
       expect(byKind['plan'], hasLength(52));
-      expect(byKind['plan']!.first.system, contains('"plan": Before anything'));
       // C and D: plain text under the audience's preamble; the stager gets the finished play
       // and the sentence, and none of the craft.
       expect(byKind['planAndPlay']!.length, greaterThanOrEqualTo(52));

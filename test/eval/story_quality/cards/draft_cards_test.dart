@@ -136,19 +136,17 @@ void main() {
         expect(e.text, contains(name), reason: e.id);
       }
     }
-    // Every tone and genre of round 1's cells has an exemplar in a language or a beat summary.
+    // Every tone and genre of round 1's cells has an exemplar in a language or a beat
+    // summary; a cell without a tone and a genre is shown neither.
     for (final cell in matrix.round1) {
-      for (final language in ['de', 'en']) {
-        final some = cards.exemplarsFor(
-            tone: cell.tone, genre: cell.genre, language: language);
-        if (cell.tone == null && cell.genre == null) {
-          expect(some, isEmpty, reason: cell.id);
-        }
-      }
-      if (cell.tone != null || cell.genre != null) {
-        expect(cards.beatsFor(tone: cell.tone, genre: cell.genre), isNotEmpty,
-            reason: cell.id);
-      }
+      final shown = [
+        for (final language in ['de', 'en'])
+          ...cards.exemplarsFor(
+              tone: cell.tone, genre: cell.genre, language: language),
+        ...cards.beatsFor(tone: cell.tone, genre: cell.genre),
+      ];
+      expect(shown.isEmpty, cell.tone == null && cell.genre == null,
+          reason: cell.id);
     }
     // German detective stories have no verbatim exemplar yet (no Hauff passage).
     expect(cards.exemplarsFor(genre: 'detective', language: 'de'), isEmpty);

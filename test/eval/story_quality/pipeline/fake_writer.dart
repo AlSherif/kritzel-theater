@@ -25,7 +25,7 @@ final class FakeOpenRouter {
   late final http.Client client;
 
   /// The plain-text requests (their step) and the writer's requests (`story`, `stage`,
-  /// `plan`), in order.
+  /// `planField`), in order.
   final sent = <({String kind, String model, String system, String user})>[];
 
   /// A line the fake stager changes when a play holds it, and a word a play gets that the
@@ -83,8 +83,11 @@ final class FakeOpenRouter {
     final id = figure?[1] ?? 'f1';
     Play? play;
     if (user.contains('Stage this play.')) {
-      play =
-          readPlay(user.substring(user.indexOf('TITLE:')).split('\n\n').first);
+      // The play ends with its last line; the family's wish goes on after it.
+      final from = user.indexOf('TITLE:');
+      final last = 'Narrator: $changedLine';
+      play = readPlay(
+          user.substring(from, user.indexOf(last, from) + last.length));
     }
     final lines = [
       for (var n = 0; n < (long ? 8 : 1); n++) ..._lines(play, user),
@@ -149,7 +152,7 @@ final class FakeOpenRouter {
           'scene': 1,
           'place': 'p1',
           'journey': false,
-          'look': play == null ? 'neutral day' : 'rain evening',
+          'look': play == null ? 'neutral day' : 'rainy evening',
           'transition': 'paperDissolve normal day soft',
           'stageWish': '',
           'particles': <Object>[],
@@ -215,7 +218,7 @@ final class FakeOpenRouter {
       final withPlan = properties.contains('plan');
       if (withPlan) expect(properties.first, 'plan');
       kind = withPlan
-          ? 'plan'
+          ? 'planField'
           : user.contains('Stage this play.')
               ? 'stage'
               : 'story';
