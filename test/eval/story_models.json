@@ -1,5 +1,5 @@
 {
-  "description": "Text models of the story spike (plan story-generation-spike, Decision 4; test/eval/story_eval_test.dart), with the reasoning effort each runs at (OpenRouter's reasoning.effort). Chosen from OpenRouter's live model list on 2026-12-17 (structured outputs, text input): the scan's default, small Claude, a cheap model of another family, Google's newest Flash as a middle option, one strong model, and a free one (qualifies only if a provider serves it with data_collection deny). Prices in USD per million tokens (input / output) as listed on 2026-12-17.",
+  "description": "The writer's models (`writer`, plan writer-slot: the plain-text plan-and-play step of ADR-0038, as measured in round 1 of story-quality) and, in `models`, the text models of the story spike (plan story-generation-spike, Decision 4; test/eval/story_eval_test.dart), with the reasoning effort each runs at (OpenRouter's reasoning.effort). Chosen from OpenRouter's live model list on 2026-12-17 (structured outputs, text input): the scan's default, small Claude, a cheap model of another family, Google's newest Flash as a middle option, one strong model, and a free one (qualifies only if a provider serves it with data_collection deny). Prices in USD per million tokens (input / output) as listed on 2026-12-17.",
   "models": [
     { "id": "meta/muse-ember-1.1", "effort": "low", "why": "the scan's default (vision slot); 0.07 / 0.35" },
     { "id": "anthropic/claude-haiku-5.5", "effort": "low", "why": "small Claude; 0.10 / 0.50" },
@@ -7,5 +7,11 @@
     { "id": "google/gemini-3.8-flash", "effort": "low", "why": "Google's newest Flash; 0.825 / 4.125" },
     { "id": "anthropic/claude-sonnet-5.5", "effort": "low", "why": "strong: Claude Sonnet 5.5; 2 / 10" },
     { "id": "z-ai/glm-5.3:free", "effort": "low", "why": "free; the only free text model with structured outputs on 2026-12-17" }
+  ],
+  "writer": [
+    { "id": "google/gemini-3.8-flash", "effort": "low", "why": "the writer's default (plan writer-slot, owner 2026-12-27): won 8 of 8 decided pairs in round 1 of story-quality at 0.0062 USD a story" },
+    { "id": "meta/muse-ember-1.1", "effort": "low", "why": "the stager's default and the cheaper writer: round 1's baseline writer, 0.0028 USD a story" },
+    { "id": "anthropic/claude-haiku-5.5", "effort": "low", "why": "a cheaper writer choice: 2 of 6 decided pairs in round 1, 0.0037 USD a story" },
+    { "id": "anthropic/claude-sonnet-5.5", "effort": "low", "why": "measured in round 1, not offered: 1 of 3 decided pairs at 0.0211 USD a story" }
   ]
 }
