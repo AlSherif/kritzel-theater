@@ -136,7 +136,10 @@ final class TextCalls {
             choices is List && choices.isNotEmpty ? choices.first : null;
         final message = choice is Map ? choice['message'] : null;
         final content = message is Map ? message['content'] : null;
-        if (choice is Map && choice['finish_reason'] == 'length') {
+        if (body is Map && body['error'] != null && choice == null) {
+          // A provider's error inside a 200 answer: asked again like an http failure.
+          failure = 'http 200 with an error';
+        } else if (choice is Map && choice['finish_reason'] == 'length') {
           failure = 'cut off';
         } else if (content is String && content.trim().isNotEmpty) {
           text = content;
@@ -149,7 +152,8 @@ final class TextCalls {
     } on FormatException {
       failure = 'no text';
     } on Exception catch (error) {
-      failure = error.runtimeType.toString();
+      // A transport failure: the request is asked again by a later run.
+      failure = 'network: ${error.runtimeType}';
     }
     watch.stop();
     final record = http.last;

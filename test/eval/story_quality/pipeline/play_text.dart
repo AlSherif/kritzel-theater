@@ -36,13 +36,26 @@ final class Play {
 final _speech = RegExp(r'^([^:\[\]]{1,40}):\s*(\S.*)$');
 
 /// What follows [playMarker] in [answer] (the whole answer without one); with [before], what
-/// stands before it (the plan, the findings).
-({String before, String play}) splitAtMarker(String answer) {
-  final at = answer.lastIndexOf(playMarker);
+/// stands before it (the plan, the findings). With [lastTitle], an answer without the marker
+/// is split at its last `TITLE:` line: a plan ends on its own title label, and the play's
+/// title line comes after it.
+({String before, String play}) splitAtMarker(String answer,
+    {bool lastTitle = false}) {
+  var at = answer.lastIndexOf(playMarker);
+  var skip = playMarker.length;
+  if (at < 0 && lastTitle) {
+    final titles =
+        RegExp(r'^[#*\s]*TITLE:', multiLine: true, caseSensitive: false)
+            .allMatches(answer);
+    if (titles.length > 1) {
+      at = titles.last.start;
+      skip = 0;
+    }
+  }
   if (at < 0) return (before: '', play: answer.trim());
   return (
     before: answer.substring(0, at).trim(),
-    play: answer.substring(at + playMarker.length).trim()
+    play: answer.substring(at + skip).trim()
   );
 }
 

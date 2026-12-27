@@ -529,13 +529,12 @@ final class Round1 {
 
   /// The stop rule's first two parts for [c] (the candidate against today's writer): at least
   /// 60 % of the pairs, and validity not worse by more than one story on the same jobs (a
-  /// story lost at the gateway's size limit is not held against either side).
+  /// story lost at the gateway's size limit counts as lost: the report shows them apart).
   bool keeps(Compared c, {double share = keepShare}) {
     final same = jobs.where(c.comparison.only ?? (_) => true).toList();
     return c.complete &&
         (c.share ?? 0) >= share &&
-        validOf(c.comparison.a, same) + atLimitOf(c.comparison.a, same) >=
-            validOf(c.comparison.b, same) + atLimitOf(c.comparison.b, same) - 1;
+        validOf(c.comparison.a, same) >= validOf(c.comparison.b, same) - 1;
   }
 
   /// How many of [some] jobs failed in [arm] at the gateway's size limit (the lost repair of

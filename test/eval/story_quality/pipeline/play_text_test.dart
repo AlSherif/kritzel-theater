@@ -91,4 +91,18 @@ Narrator: The wall said nothing.
     expect(name.names, ['Australien']);
     expect(leaks(name), isTrue);
   });
+
+  test('an answer without the marker is split at its last title line', () {
+    const answer = 'CHOICE: the second.\nTITLE: The Door\n\n'
+        'TITLE: The Door\nNarrator: A door stood shut.\nKnight: Open up!';
+    final split = splitAtMarker(answer, lastTitle: true);
+    expect(split.before, 'CHOICE: the second.\nTITLE: The Door');
+    final play = readPlay(split.play)!;
+    expect(play.title, 'The Door');
+    expect(
+        [for (final line in play.lines) line.speaker], ['Narrator', 'Knight']);
+    // One title only: the whole answer is the play.
+    expect(
+        splitAtMarker('TITLE: A\nNarrator: Hm.', lastTitle: true).before, '');
+  });
 }

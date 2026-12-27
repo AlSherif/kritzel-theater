@@ -193,6 +193,7 @@ final class KeptPlay {
             f.endsWith('timeout') ||
             f.endsWith('cut off') ||
             f.contains(': http') ||
+            f.contains('network:') ||
             f == 'skipped: budget',
       };
 }
@@ -573,7 +574,7 @@ final class ArmWriter {
       final answer = await ask('planAndPlay', prompts.planAndPlay());
       if (answer == null) return done('skipped: budget');
       if (!answer.ok) return done('planAndPlay: ${answer.failure}');
-      final split = splitAtMarker(answer.text!);
+      final split = splitAtMarker(answer.text!, lastTitle: true);
       record['plan'] = split.before;
       play = readPlay(split.play);
       if (play == null) return done('planAndPlay: no play in the answer');
@@ -704,6 +705,10 @@ final class ArmWriter {
                       instructions: withPreambleUnderTest(request.instructions))
                   : null,
               author: switch (arm) {
+                Arm(full: true, shape: ArmShape.planField) => (gateway) =>
+                    LongPlayAuthor(
+                        PlanFieldGateway(gateway, cards.step('planField')),
+                        audience),
                 Arm(full: true) => (gateway) =>
                     LongPlayAuthor(gateway, audience),
                 // One per runner: each has its own gateway and client.
@@ -718,6 +723,10 @@ final class ArmWriter {
             progress: real ? null : say,
           );
           cost = done.fold(0, (sum, job) => sum + job.costUsd);
+          // The runner skips what the hold no longer pays for: the round stopped at the cap.
+          if (done.any((job) => job.failure == 'skipped: budget')) {
+            stopped = true;
+          }
           say('${arm.id}, set ${real ? 'R' : 'M'}, $audience: '
               '${done.where((j) => j.valid).length} of ${done.length} valid');
         } finally {
