@@ -105,7 +105,7 @@ class _StagePreviewState extends State<StagePreview> {
       final looks = await widget.looks();
       if (_disposed) return;
       _looks = looks;
-      // No story here, and the AI audience setting is not the theater's: the young children's
+      // No story here, and the AI audience setting is not the theater's: the little ones'
       // limits, the safe side (review G1, plan review-fixes-easy-ai-access Decision 2).
       game.useLooks(looks,
           weatherLooks: widget.weatherLooks.on,

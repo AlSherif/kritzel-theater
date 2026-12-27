@@ -70,7 +70,7 @@ class SceneLookLayer {
   LookCatalog _catalog = LookCatalog.empty();
   bool _weatherLooks = true;
 
-  /// Until [use] gives the story's: the young children's, the safe side (review G1).
+  /// Until [use] gives the story's: the little ones', the safe side (review G1).
   AudienceLimits _limits = AudienceLimits.youngChildren;
   EffectStyle style = EffectStyle.paper;
   bool reduceMotion = false;
@@ -126,8 +126,8 @@ class SceneLookLayer {
   bool get journeying => _journey != null;
 
   /// Plays looks from [catalog]; [weatherLooks] false is the family's "Weather looks: off"
-  /// (Decision 6); [limits] are the story's audience's (plan audience-setting: for young
-  /// children the gentle variants and a softer flash). A scene already playing changes to its
+  /// (Decision 6); [limits] are the story's audience's (plan audience-setting: for the
+  /// little ones the gentle variants and a softer flash). A scene already playing changes to its
   /// look over [fadeSeconds] (the stage settings' preview); a show calls it before its first
   /// scene.
   void use(LookCatalog catalog,
