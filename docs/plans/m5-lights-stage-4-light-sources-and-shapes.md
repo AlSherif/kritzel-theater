@@ -389,3 +389,13 @@ values in `times.json` and both in the owner's device check. The mock-up shows t
   sun or moon layer travels `placeOfArc` (back home at the next scene); `StageLights.drawnRainbow`; `drawnOnly` on
   the sun, moon and `stars.dull` variants. `figure_lighting_test` places its drawn sun where its expected side lies
   (the drawn sun now decides).
+- T4 done (8095f02b): stars only when asked (`light:star` 12/24/48 by strength, or a scene's `stars` variant) as
+  `StarLights` point lights in the top 40 % outside the figures; rooms by the setting (`TheaterImages.setting`, an
+  additive port method: a whole drawing's description, else the story's one stage set's or the played stage set's
+  setting; `StageGrade.indoors`: no key, no edge glow, ambient × 0.85, windows as patches in the key's colour; the dark
+  room and pitch black keep their rig); pitch black's dark block (`reach` 0.7 applied to point practicals and pools,
+  spots keep their size; `uDark` falloff 4); `LitSprite.contourGlow` (additive) set by `StageLights` from
+  `contourGlowOf(0.2 | 0.32 for the speaker, light level at the figure)`, drawn by `ContourGlows` from each figure's
+  baked `ContourGlow` (quarter size at `full`, eighth below). Deviations: the glow rule lives in
+  `practical_choice.dart` (no `contour_glow_rule.dart`); the speaker's glow is tested in `stage_lights_test` (through
+  `lights.speaker`), not `speaker_cue_test`; the kitchen sample story ("Küche") now plays as a room (no key).
