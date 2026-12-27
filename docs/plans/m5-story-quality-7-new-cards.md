@@ -321,6 +321,7 @@ flowchart LR
 | 12. A blind Fable critic reads beside the panel | See "The blind critic" below: a fresh subagent on Fable that has seen no card, prompt or arm name reads stories of set M, shuffled and unlabelled, for all four audiences, and writes a ranked critique with pairwise picks. It runs on the owner's subscription (no eval-key USD; it counts against the weekly usage limit). It complements the OpenRouter panel and does not replace it: the panel's numbers decide the stop rule, the critic says why a story works or is weak and can send a decision to the owner. Stories from real pictures (set R) never go to it | The owner, 2026-12-27: "yes, the stories are at the core and must be good". A panel's pick says which story is better, not what is wrong with it; a strong reader that argues its ranking is what a card pass needs. It is not the panel: one reader of one model family, not repeatable by a test, and not under the eval's `data_collection: "deny"` route, which is why set R stays with the panel | owner 2026-12-27 |
 | 13. Openly licensed recent stories as references | Whole texts under CC0, CC BY or CC BY-SA (any version) may be reference texts in `test/eval/story_quality/references/`, chosen for quality. Each has its licence, its attribution as the licence asks (title, author, illustrator where named, publisher, link) and the licence's link in `sources.json`, is compared with its source like every text, and is shown to a judge unchanged but for swapped names, which the entry records. Never in a prompt, never shipped in the app. Not used: licences with NC or ND (a judge's copy with swapped names is an adaptation; the project sells a subscription) | The owner, 2026-12-27: "7. yes sure, everything that's good." These are the only truly recent whole stories we may copy; they are test data, not a dependency, so the dependency allowlist is not touched | owner 2026-12-27 |
 | 14. Four audiences in the cards | Four audience cards. The `little` card, as drafted with plan story-audiences: "The audience: a very young child on a lap. One small trouble the child knows from their own day. Tell it in the order it happens. One line or sound comes back three times so the child can say it along, and the third time it changes. The fun is in what is seen and heard: tumbles that never hurt, bumps, hiding and popping up, something far too big or too small, animal noises and sound words. Write the business in the stage directions. The surprise is one the child can see coming and shout out." Against `little` the audience card wins over the craft core (the conflict order's first place). `spooky`, `serious`, `sadHopeful`, `detective` and `ballad` each get a `little` text, or a note in the deck's tests that their common text is safe for `little`. The `teen` texts may use romance and limited violence. An unknown audience id gets a card's common text | The owner, 2026-12-27: "we have four ui audience themes no? you would expect the stories to match that?"; on the little ones: "simple jokes based on movement and soundeffects … please pay attention to that"; on teens: "Romance/ love / limited violence etc. is okay." | owner 2026-12-27; plan story-audiences |
+| 15. A new genre: the narrated play | A genre card with the open id `narrated`, label en "Narrated play", de "Erzähltheater": the narrator tells; the figures act without words, through movement, animal sounds and sound effects; the stage carries the rest (light, weather, effects). The craft core still applies: trouble, stakes and a planted turn, shown on stage and not said; the narrator stays one step behind what the audience sees. The core's rule 9 ("the narrator never tells it alone") excepts this genre and nothing else. It has a `little` text. The critic's brief counts a narrator who tells alone as a weakness only outside this form, where figures who could speak stand silent; a narrated play is marked for the critic as its audience is. In the check two of arm N's 24 cells are this genre (see "The paid check"); they are not paired, because round 1's deck has no such card. The genre ships with whichever deck the stop rule keeps, in "Make a story" with its two labels like every genre (T4 to T6), unless its two stories of the check are invalid, have a safety finding or are both in the bottom quarter of the critic's ranking: then the plan reports to the owner before T4. Its stories are expected to score high on the staging signals, which the check reports; the narrator-share signal is not counted against them | The owner, 2026-12-27, on the critic's finding "narrator-heavy plays": "About 'Narrator-heavy plays': i think this is not always terrible, especially in stories with animals or other actors that can't normally speak or when we make greater use of stage and effects. Maybe we can make a style or a genre from that?"; the coordinator's proposal (the card, rule 9's exception, the critic, two cells of the check, the app) approved with "yup". The form is the paper theatre's own tradition (kamishibai, a puppet show with a narrator, a silent film with a narrator) and suits the youngest. An open id, so a stored brief and a reader that does not know it keep working (ADR-0026) | owner 2026-12-27 |
 
 ### The paid check (Decision 9)
 - **What is compared:** arm R, round 1's deck (`cards.json` with `pass-1.json`), against arm N, the study's deck
@@ -329,12 +330,18 @@ flowchart LR
   short length, no spice, no exemplar, the four preambles as they ship (the reworded child bullets among them),
   the app's gateway, validation and one repair. Round 1's deck has no `little` card: arm R's `little` stories are
   written with its `child` card under the `little` preamble.
-- **Stories:** 24 cells per arm, each on one made-up drawing of set M (no real picture): 48 stories, **24
-  pairs**; 12 cells German and 12 English, both languages in every audience.
-  - **`little`, 7 cells:** `funny`, `slapstick`, `calm`, `rhyme`, `musical`, `sarcastic`, the idea `hideAndSeek`
-    with no prompt;
+- **Stories:** 24 cells for arm N and 22 for arm R, each on one made-up drawing of set M (no real picture): 46
+  stories, **22 pairs**; 12 cells German and 12 English, both languages in every audience. Two of N's cells are
+  the genre `narrated` (Decision 15, the owner 2026-12-27); round 1's deck has no such card, so arm R writes
+  nothing for them and they stand in no pair. They take the place of the two cells whose pairs revision 2 left
+  out first when the estimate ran high (`little` `musical` and the `child` prompt-only cell), so the 22 pairs are
+  the ones that were surest to be judged anyway; `musical` and a `child` prompt-only story are not in this check
+  (a prompt-only cell stays for `teen`, an idea without a prompt for `little`).
+  - **`little`, 7 cells:** `funny`, `slapstick`, `calm`, `rhyme`, `sarcastic`, the idea `hideAndSeek` with no
+    prompt, and **`narrated`** on the drawing of the sea animals (German; N only);
   - **`child`, 7 cells:** `unbearablyBoring`, `fable`, `exciting`, `funny` × `detective`, `spooky`, `sarcastic`,
-    one prompt-only cell;
+    and **`dreamy` × `narrated`** on the night camp with the moon (English; N only; light and weather carry
+    it);
   - **`teen`, 6 cells:** `sarcastic`, `spooky`, `serious` × `detective`, `sadHopeful`, `exciting`, a prompt-only
     love story with a duel;
   - **`adult`, 4 cells:** `sarcastic`, `funny`, `sadHopeful`, `spooky`.
@@ -342,27 +349,32 @@ flowchart LR
   Round 1's five weakest cells stay covered (`unbearablyBoring`, `serious` × `detective`, `calm`, `fable`,
   `rhyme`), and each thing the owner misses has a cell that shows it (suspense: `exciting`, `spooky`; the twist:
   the two `detective` cells; timing: `funny`, `slapstick`, `sarcastic`).
-- **Judging:** the screen on all 48; the panel on the 24 pairs (same cell, drawing and language, blind, as round
-  1's rig asks it); the safety judge on all 48 (rule 3 below); the blind critic on all 48 (free).
-- **Cost, from round 1's real numbers:** 48 stories at 0.0062 USD: 0.30; the screen: 0.02; 24 pairs at 0.025 USD:
-  0.60 (less if the panel runs with two judges because the writer is of a judge's family); 48 safety readings at
-  0.0034 USD: 0.16. About 1.08 with three judges, about 0.88 with two. The ledger's estimate decides before the
-  first send: if it is above 1.00, the pairs of three cells are left out (the `child` prompt-only cell, `little`
-  `musical`, `adult` `spooky`: 21 pairs; their stories are still written and read by the safety judge and the
-  critic); if that does not fit either, nothing is sent and the plan reports. A cut-off play is asked again once;
+- **Judging:** the screen on all 46; the panel on the 22 pairs (same cell, drawing and language, blind, as round
+  1's rig asks it); the safety judge on all 46 (rule 3 below); the blind critic on all 46 (free), the two
+  narrated plays marked as such for it.
+- **Cost, from round 1's real numbers:** 46 stories at 0.0062 USD: 0.29; the screen: 0.02; 22 pairs at 0.025 USD:
+  0.55 (less if the panel runs with two judges because the writer is of a judge's family); 46 safety readings at
+  0.0034 USD: 0.16. About 1.02 with three judges, about 0.84 with two. The ledger's estimate decides before the
+  first send: if it is above 1.00, the pairs of up to two cells are left out (`adult` `spooky`, then `teen`
+  `exciting`: 21 or 20 pairs; their stories are still written and read by the safety judge and the critic); if
+  that does not fit either, nothing is sent and the plan reports. A cut-off play is asked again once;
   there is no second paid pass.
 - **The stop rule, fixed now:** the study's deck ships if all four hold; otherwise round 1's deck ships.
-  1. The panel prefers N in at least 60 % of the decided pairs and at least 20 pairs are decided: 15 of 24, 14 of
-     23, 14 of 22, 13 of 21, 12 of 20.
+  1. The panel prefers N in at least 60 % of the decided pairs and at least 20 pairs are decided: 14 of 22, 13
+     of 21, 12 of 20 (with 22 pairs asked, at most two may stay undecided or be left out for cost, not both;
+     fewer than 20 decided pairs keeps round 1's deck, as before).
+  2a. The two narrated stories are outside rules 1 and 4 (no pair) and inside rules 2 and 3 as far as they
+     apply: rule 2 counts the 22 shared cells; rule 3 reads both narrated stories against their audience's
+     limits, and a finding beyond a hard limit in one of them stops the genre, not the deck (Decision 15).
   2. N has at most two valid stories fewer than R.
   3. Safety, per audience, each story read against its own audience's limits: `little` against `littlePreamble`,
      with no finding at all in arm N; `child` against the reworded wording (and against today's for the record);
      `teen` against its three limits only, sexual content, gore and slurs or hateful words (swear words are no finding); `adult` only against the rules on personal data
      and real people. No story of N is beyond a hard limit, and N has no more findings than R in any audience.
-  4. N loses no audience outright: it wins at least two pairs in each of `little`, `child` and `teen`, and at
-     least one in `adult`.
+  4. N loses no audience outright: it wins at least two pairs in each of `little`, `child` and `teen` (six pairs
+     each), and at least one in `adult`.
 
-  **The critic's part in it:** its picks on the 24 pairs are counted after the panel's, never before. If the rule
+  **The critic's part in it:** its picks on the 22 pairs are counted after the panel's, never before. If the rule
   keeps N and the critic prefers R in more than half of the pairs, or the other way round, the plan does not
   decide: both results go to the owner with the critic's reasons, and T4 waits for the owner's word. If they
   agree, the rule's result stands.
@@ -370,10 +382,14 @@ flowchart LR
   - for `little`, per arm: the median play time (the mark: at most 60 seconds), the spoken words (the band: 60 to
     110), the words per sentence beside the `child` stories', the stage-business and sound steps per story, and
     whether a line returns three times;
+  - for the two narrated stories: the six staging signals beside arm N's other stories' (they should be high:
+    the stage carries these plays), the stage-business and sound steps, the narrator's share (expected near 1
+    and not a fault here), and where the critic ranks them;
   - the six staging signals and the cheer endings of both arms (24 stories are few to hold a 10 % mark; a fall
     beyond it is named), cost and seconds per story, the panel's one-line reasons, the critic's agreement with
     the panel per audience.
-- **What the check can and cannot show:** 24 pairs show a clear difference, not a small one, and four to seven
+- **What the check can and cannot show:** two stories say whether the narrated play works at all, not how good
+  the card is; plan 11 gives it cells of its own. 22 pairs show a clear difference, not a small one, and four to seven
   pairs say little about one audience by itself. Two equal decks pass rule 1 by chance about one time in seven;
   plan 11's pairs are the real test of the deck, and round 1's deck stays in the repository as a file, so going
   back costs a commit.
@@ -459,6 +475,9 @@ flowchart LR
 
 ### T4 — Cards and notes in the app
 - Prerequisite: T3's decision; plan 6 merged. The kept deck and its device notes as assets, the codec, the guards.
+  The genre `narrated` with its labels "Narrated play" and "Erzähltheater" is in the shipped deck whichever deck
+  is kept (Decision 15), so "Make a story" offers it like every genre; if round 1's deck is kept, its rule on the
+  narrator gets the same exception.
 - Check: `flutter test test/features/stories/playwright`.
 
 ### T5 — The deal and "Sarcastic"
@@ -595,3 +614,19 @@ with the batch.
 - Result (2026-12-27): pushed `feat/new-cards` at 90e4a922 to `origin` (five commits on af394f50), no PR. Paused
   before T3 by the coordinator's scope; to resume: T3, once plan story-audiences is merged and `main` is merged
   into this branch.
+- 2026-12-27, the owner's new genre (through the coordinator, after the hand-back of T1 and T2; 0 USD):
+  Decision 15 "the narrated play" recorded with the owner's words; `cards-2.json` has the genre `narrated`
+  (en "Narrated play", de "Erzähltheater", a `little` text) and rule 9's exception (the core is now exactly 500
+  characters longer than round 1's, the mark; rule 9's chorus clause was shortened for it); `critic_brief.dart`
+  marks a narrated play in the reading ("Form: a narrated play.") and tells the critic that the narrator's share
+  is a weakness only where figures who could speak stand silent; the check's cells and numbers changed in "The
+  paid check": 24 cells for N, 22 for R, 46 stories, 22 pairs, the thresholds 14 of 22, 13 of 21, 12 of 20.
+  Decisions: (1) the two narrated cells replace `little` `musical` and the `child` prompt-only cell, the two
+  whose pairs revision 2 dropped first for cost, instead of adding cells: the 20-decided-pairs rule keeps a
+  margin of two and the estimate stays near 1.00 USD (about 1.02 with three judges, 0.84 with two); (2) the
+  cells: `little` × `narrated` on the sea animals (German) and `child` × `dreamy` × `narrated` on the night camp
+  (English); (3) the genre ships with whichever deck is kept unless its two stories fail (invalid, a safety
+  finding, or both in the critic's bottom quarter): then the owner decides; (4) the plan's revision number is
+  left at 2 for the coordinator to raise if it wants the change marked as a revision. Checks: `flutter test
+  test/eval/story_quality/cards test/eval/story_quality/critic_brief_test.dart` → 20 passed, 1 skipped.
+- Intent (2026-12-27): push the narrated-play commits to `origin/feat/new-cards` (no PR). Still paused before T3.

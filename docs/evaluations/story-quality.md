@@ -1033,6 +1033,13 @@ stage use 3.38. Its three most frequent weaknesses: a turn that was not planted 
 followed (7), nothing at stake (7), verse that bends sense for a rhyme (5). The study's deck is
 `cards/cards-2.json`; the plan's paid check compares it with round 1's deck, and the critic reads again.
 
+The owner's answer to the critic's "narrator-only plays" (2026-12-27: "not always terrible, especially in stories
+with animals or other actors that can't normally speak or when we make greater use of stage and effects. Maybe we
+can make a style or a genre from that?") is a new genre in that deck, `narrated` ("Narrated play",
+"Erzähltheater"): the narrator tells, the figures act without words, the stage carries the rest. The check
+writes two such stories and reports their staging signals; they stand in no pair, since round 1's deck has no
+such card.
+
 ## Round 2: the final round
 
 Not run yet (plan [final-round](../plans/m5-story-quality-11-final-round.md)).

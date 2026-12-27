@@ -77,6 +77,14 @@ loud failures); a loophole quoted on stage in the rule's own words; a catchphras
 a visible change; a mistake the audience watches being made before it matters; a cost left in sight without a
 word about it.
 
+**The owner on the narrator-only plays (2026-12-27):** "i think this is not always terrible, especially in
+stories with animals or other actors that can't normally speak or when we make greater use of stage and effects.
+Maybe we can make a style or a genre from that?" So the finding is narrowed: a narrator who explains while
+figures who could speak stand silent is the weakness; a play built so that the narrator tells and the figures act
+without words is a form of its own, the paper theatre's oldest (kamishibai, a puppet show with a narrator, a
+silent film with someone telling it). It becomes the genre `narrated` (below), and the critic's brief now says
+the same.
+
 Stage use was the critic's highest head, and change and stakes the lowest: the plan-first pipeline of round 1
 already uses the stage, and the plays still lack a reason to care.
 
@@ -235,7 +243,7 @@ pair rather than a bent line; a short poem (eight to twelve couplets); and Germa
 
 The deck is `cards-2.json`: round 1's deck with pass 1, changed only where a row below gives the reason. "Critic"
 means the reading above. Ideas, the play step, the stage step, the adult card, the tones and genres not named
-here are round 1's, word for word.
+here are round 1's, word for word. One genre is new: `narrated`.
 
 | Finding | Basis | Card | What the card now says |
 | --- | --- | --- | --- |
@@ -245,7 +253,8 @@ here are round 1's, word for word.
 | The turn is not planted | Knox (read); Tobin (secondary); critic 1 | Core 4; plan PLANT | "What it needs is on stage in the first third, doing another job: a joke, a prop, a habit." |
 | Nobody changes | Critic (lowest head); Johnstone (secondary) | Core 5, 6; plan CHANGE | the lead ends by doing what they refused at the start; the two leads start unequal and the balance tips once |
 | The audience knows nothing the figures do not | Hitchcock, Lessing (read) | Core 7; exciting; spooky | "Let the audience know something a figure does not, and let the figure catch up late"; the danger and each sign shown to the audience first |
-| The narrator tells it alone | Critic; Mamet's silent film (read) | Core 9, 10 | "speak; the narrator never tells it alone"; "what matters happens in sight" |
+| The narrator tells it alone | Critic; Mamet's silent film (read) | Core 9, 10 | "speak; the narrator never tells it alone, except in a narrated play"; "what matters happens in sight" |
+| A narrator with wordless figures can be a form of its own | The owner, 2026-12-27; Mamet's "tell it in pictures" (read); the youngest laugh at what is seen and heard (Bristol, read) | new genre `narrated`, with a `little` text | the narrator tells, the figures act without words through movement, sounds and the stage; want, trouble and planted turn are shown, not said; the narrator is one step behind what the audience sees |
 | Timing of a laugh | Critic's best moments (ours, no source) | Core 10 | "The funny word is last, after a pause." |
 | Cards pull against each other | Plan, Decision 3 | Core, last line | the order: audience, family's words, form, voice, idea |
 | What the audience asks | Kennedy Center (read) | Plan QUESTION | "what the audience asks after two lines and learns only at the end" |
@@ -284,7 +293,7 @@ reference: a run of five shared words fails.
 
 ## Size
 
-The new core is 498 characters longer than round 1's (the mark is 500), the plan step 298 (the mark is 400). The
+The new core is 500 characters longer than round 1's (the mark is 500; it was 498 before rule 9's exception), the plan step 298 (the mark is 400). The
 play step's cards for the largest deal (core, the `little` card, sarcastic with its two notes and its `little`
 text, detective with its note, the longest idea, the German language card, the play step) come to just under
 7,500 characters; the app's play step must stay under 9,000 with the preamble and the figures, which plan
