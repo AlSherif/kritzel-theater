@@ -181,3 +181,40 @@ owner's approval with the batch.
 
 Approved by the owner 2026-12-26 with the batch ("alright as recommended"); revision 1 stands. Pitch black no
 longer uses this plan's light map (plan 4, revision 3: a contour glow of its own).
+
+## Execution notes (nonbinding)
+- Start 2026-12-27 on `feat/lit-figures-and-shadows` from `origin/main` 6ad1de07 (PR #230 merged; baseline 3c1156a5,
+  the newer commits are plans 1 and 2, which this plan builds on), with plan 2's Done commit (c432fc11). No files had
+  local changes before the first edit.
+- T1 done: `effects/domain/stage_detail.dart` (`StageDetail` with `up`/`down`, `FigureLightDetail`, `DetailBudget.of`,
+  `nextDetail`, `startDetail`, `goodShow`, `goodShowsAfter`, `p90`), `stage/presentation/stage_pace.dart`
+  (`StagePace`), `StagePreferences.detail()`/`setDetail` (`theater.stage.detail`, `.version`, `.goodShows`),
+  `TheaterScreen.detail` (the pin), `TheaterProbe.detail`, `TheaterGame.detail` and `calmForDetail`,
+  `StageEffects.detail` (read by plan 5) and `bursting`. Decisions: the app version is a constant `stageAppVersion`
+  that a test keeps equal to `pubspec.yaml`'s (no `package_info_plus`: the plan allows no dependency); a "one-shot" is
+  a scene change, pan, travel or a sparkle burst; the meter notices a scene change at the next batch of frame
+  timings; a show left early counts as no good show but keeps a step down; nothing is written when no window was
+  measured (`flutter test`, very short shows).
+- T2 done: `StageShadows`: a key's shadow (and the mild one) multiplied by `shadowTintAt` (new in `light_rig.dart`:
+  ambient ÷ (ambient + key × falloff) at the feet, the shader's encoded channels and smoothstep); bakes at
+  `shadowBakeScale` (`ShadowSilhouette.bake(side:)`); ovals beyond `silhouetteShadows`, nearest to the casting light
+  first (a key without a place: from its side); a re-bake only when the bake size changes; `ovals`, `paintOf`.
+  Decision (in the plan's spirit, Decision 2): the drawn alpha is the black shadow's alpha divided by how much the
+  tint darkens (capped at 1), so a shadow darkens as much as before but never past removing the key; at the plan's
+  literal alpha the noon shadow would have darkened 3 % instead of 20 %. A lamp's or beam's shadow stays black (the
+  formula removes only the key; under the grade it takes the pool's colour, darker). The oval is one shared baked
+  silhouette (64 px), drawn halfway along the shadow's lie.
+- T3 done: `effects/domain/figure_light.dart` (`FigureLight`, `figureLightOf`, `lightMapWeights`, `nightLiftOf`,
+  `FigureLightTuning`), `effects/presentation/sprite_light_map.dart` (`SpriteLightMap`: the bake on the GPU through
+  layers, an opaque weight map masked by the art's alpha; `litMatrix`, `farMatrix`), the port's `light`,
+  `lightDetail`, `nightLift`, `lighting/presentation/figure_lighting.dart` (`FigureLighting`, mounted by the game,
+  sets every figure each frame; the figure compares), `FigureComponent`'s `_LitLayer` over the art and mouth.
+  Decisions: the strength is the key's shining ÷ 0.3 (morning, afternoon, evening and the moon light fully, noon
+  about half); only a key with real shadows lights figures (not snow's soft one); sky bodies and self-glowing light
+  figures are neither lit nor lifted; the far half is the lit channel turned around (`k·A − k/0.12·R`, the matrix's
+  clamp keeps the lit edge undarkened), so one map serves both passes; lean bakes without the ramps (edge only) at a
+  quarter; the 8 % lift eases in between darkness 0.40 and 0.50 (sunset 0.40, blue hour 0.52), on the art's and the
+  mouth's paint (placeholders keep theirs). Tests: `stage_detail_test`, `stage_pace_test`, `sprite_light_map_test`,
+  `figure_lighting_test`, `lit_figures_screen_test` (12 sizes × levels), the new cases in `stage_shadows_test`,
+  `light_rig_test`, `speaker_cue_test`, `stage_preferences_test`; theater and tool tests 785 passed, analyze clean,
+  boundary check 0 violations.
