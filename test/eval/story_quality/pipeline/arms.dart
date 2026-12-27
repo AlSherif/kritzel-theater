@@ -185,11 +185,15 @@ final class KeptPlay {
   int get latencyMs => (json['latencyMs'] as num?)?.toInt() ?? 0;
   int get calls => (json['calls'] as List?)?.length ?? 0;
 
-  /// A request that did not reach the model, or was stopped at the cap: asked again.
+  /// A request that did not reach the model, was cut off at the token cap or was stopped at
+  /// the run's cap: asked again.
   bool get retry => switch (failure) {
         null => false,
-        final f =>
-          f.startsWith('http') || f == 'timeout' || f == 'skipped: budget',
+        final f => f.startsWith('http') ||
+            f.endsWith('timeout') ||
+            f.endsWith('cut off') ||
+            f.contains(': http') ||
+            f == 'skipped: budget',
       };
 }
 

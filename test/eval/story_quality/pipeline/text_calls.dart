@@ -78,15 +78,20 @@ final class TextCalls {
   final Map<String, Price> prices;
   final Duration timeout;
 
-  /// The most a plain-text answer may be: a plan and a full-length play, with room.
-  static const maxTokens = 4000;
+  /// The most a plain-text answer may be, the model's reasoning included: a plan and a
+  /// full-length play are about 1,500 tokens, the reasoning before them up to 4,000 (the
+  /// round's first run capped answers at 4,000 and lost 18 of 104 plays to the cap).
+  static const maxTokens = 10000;
+
+  /// What a send holds of the answer against the cap (a typical answer is 3,500 tokens).
+  static const reservedTokens = 5000;
 
   /// What a send holds against the cap before its cost is known.
   double reserveOf(String model, String system, String user) {
     final price = prices[modelIdOf(model)];
     if (price == null) return 0.02;
     return (system.length + user.length) / 3 * price.promptUsdPerToken +
-        maxTokens * price.completionUsdPerToken;
+        reservedTokens * price.completionUsdPerToken;
   }
 
   /// Asks [model] (`<id>@<effort>`); throws [CapReached] when the cap no longer covers the
