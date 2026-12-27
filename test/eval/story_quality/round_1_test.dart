@@ -124,6 +124,7 @@ void main() {
         lengthPairs: count('lengthPairs', d.lengthPairs),
         modelJobs: count('modelJobs', d.modelJobs),
         dearModelJobs: count('dearModelJobs', d.dearModelJobs),
+        flashSetMJobs: count('flashSetMJobs', d.flashSetMJobs),
         modelPairs: count('modelPairs', d.modelPairs),
         sarcasticPairs: count('sarcasticPairs', d.sarcasticPairs),
         passPairs: count('passPairs', d.passPairs),

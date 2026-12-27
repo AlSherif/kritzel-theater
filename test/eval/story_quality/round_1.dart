@@ -141,6 +141,7 @@ final class Round1Counts {
     this.lengthPairs = 12,
     this.modelJobs = 16,
     this.dearModelJobs = 12,
+    this.flashSetMJobs = 20,
     this.modelPairs = 10,
     this.sarcasticPairs = 4,
     this.passPairs = 6,
@@ -161,6 +162,11 @@ final class Round1Counts {
 
   /// Stories per candidate model (the dearest model fewer), and pairs against W.
   final int modelJobs, dearModelJobs, modelPairs;
+
+  /// Gemini Flash's stories of set M: more than the others' half, added after the panel
+  /// preferred it, so that six pairs of similar length are there for the owner's page (it
+  /// writes shorter plays; of its first eight, four matched the default writer's in length).
+  final int flashSetMJobs;
   final int sarcasticPairs;
   final int passPairs;
 
@@ -452,7 +458,8 @@ final class Round1 {
   List<ArmJob> modelJobs(String name) {
     final count = name == 'sonnet' ? counts.dearModelJobs : counts.modelJobs;
     return [
-      ..._take((count + 1) ~/ 2, (job) => !job.real),
+      ..._take(name == 'flash' ? counts.flashSetMJobs : (count + 1) ~/ 2,
+          (job) => !job.real),
       ..._take(count ~/ 2, (job) => job.real),
     ];
   }

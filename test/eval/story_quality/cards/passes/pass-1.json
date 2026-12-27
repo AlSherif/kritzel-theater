@@ -1,0 +1,48 @@
+{
+ "format": "kritzel-theater.story-craft",
+ "version": 1,
+ "cards": [
+  {
+   "kind": "tone",
+   "id": "serious",
+   "labels": {
+    "en": "Serious",
+    "de": "Ernst"
+   },
+   "text": "A real choice between two things that both matter, both of them on the stage where everyone can see them. The one who must choose tries first to keep both, and it does not work. Then they choose, late, and what is given up stays given up to the last line. Two characters disagree and both have reasons; neither is the villain, and the story does not say who was right. No jokes at the choice, no speech, no comfort from the narrator. One question stays without an answer. End on what is done with the hands, not on what it means.",
+   "mood": "calm",
+   "looks": {
+    "mood": "serious",
+    "weather": "clear",
+    "time": "day",
+    "note": "cloudy where it is heavy",
+    "variants": [
+     "lightning.diagonal",
+     "clouds.rain",
+     "rain.rain"
+    ]
+   }
+  },
+  {
+   "kind": "genre",
+   "id": "slapstick",
+   "labels": {
+    "en": "Slapstick",
+    "de": "Klamauk"
+   },
+   "text": "Physical comedy, played more than spoken. One character has a simple plan and one tool. The plan is tried three times: it nearly works, it goes wrong, it goes wrong so badly that the first problem is forgotten. Each fix causes the next disaster by plain cause and effect, and the audience sees it coming one line before the character does. Speeches are short, eight words at most; the comedy stands in the stage directions, which name the thing and what it does (the tent folds over the boy; the cake slides to the edge). Things do not talk; they fight back. The proud one falls hardest; one bystander stays calm and is right once, quietly. End on the biggest collapse and one small thing still standing.",
+   "devices": [
+    "escalatingLogic"
+   ]
+  },
+  {
+   "kind": "genre",
+   "id": "fable",
+   "labels": {
+    "en": "Fable with a lesson",
+    "de": "Fabel mit Lehre"
+   },
+   "text": "A fable: short and hard, 110 to 150 words, one scene or two. Two characters carry it, with the narrator: the one with the flaw and the one who sees it. The flaw shows in the first speech. It is tried three times: it works, it works, and the third time the same move costs the thing the character wanted most, in plain sight. Animals and things behave like people we know. Nobody is taught and nobody says sorry. The moral is the last line, a single wry sentence of at most twelve words, said by the one who lost or left unsaid; the narrator does not explain it."
+  }
+ ]
+}
