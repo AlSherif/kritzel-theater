@@ -2379,6 +2379,22 @@ today's and no gain the panel sees, while 3 of 50 of the new pipeline's stories 
 gentle" under today's wording and none under the reworded one. The owner's 12 pairs of round 0 agree with the panel in 10 of 12 (2026-12-27; the owner: the pairs "were not great
 choices", known classics and cut-short texts, so later pages compare our own whole stories); round 1's are pending.
 
+**Newer texts, a craft study and a blind critic (owner, 2026-12-27):** old classics such as ancient fables are poor
+models for modern stories; the references and the craft notes use newer texts wherever they are free and good
+("ideally use also more of the newer texts, stories, fairytales from 1950 etc. wherever you get copyright free
+materials. obviosly they still have to be good stories"), and the writer's cards take in craft research on suspense,
+arcs, twists and character ("maybe also research writing techniques … and try to factor that in"). Planned as
+revision 2 of plan new-cards ("yes, revise plan 7 as proposed"), with a check of up to 0.50 USD from the 3 USD held
+for other checks. What is free: only texts whose author died 70 full years ago (EU, UK) and that were first
+published 95 full years ago (US), so nothing from 1950; texts free in Europe only are used as our own summaries
+until the owner decides otherwise. The owner's answers to round 1's questions, the same day: Gemini 3.8 Flash for
+plan and play as the default writer ("yes, but i am not sure it'S good enough yet. the stories are still relatively
+weak from what i can tell."), the full length ("sure."), the reworded child preamble ("yes. please make sure you
+test stories for all audiences."). A blind Fable critic reads stories of the made-up set beside the judges, in
+plan new-cards' check and in the final round ("yes, the stories are at the core and must be good"); it explains,
+the panel and the owner's pairs decide. Pages for the owner hold only whole texts of similar length, no piece
+known at once.
+
 ### Website (requirement, 2026-12-09): **PLANNED, in two stages**
 A minimal website at the bought domain `kritzeltheater.app`, on free hosting, in the app's style.
 - **Hosting (recommendation):** GitHub Pages, built from this repository with GitHub Actions: free for public
