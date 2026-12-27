@@ -164,3 +164,15 @@ light tags that exist, so it is not a later `SkyTags` kind; nothing else in this
 Approved by the owner 2026-12-26 with the batch ("alright as recommended"); revision 2 stands.
 
 Note (2026-12-26, no revision): the owner chose option (a) for the flats gap of plan lights-quick-wins ("Should I add (a) to the start of 'Lights & stage'?": "yes"); plan 1 (revision 2) makes the picture's rectangle the plate's rectangle in stage-set screens. The drift's wrap at the picture's rectangle reads that rectangle. Nothing in this plan's tasks changes.
+
+## Execution notes (nonbinding)
+- Start 2026-12-28 on `feat/drawn-clouds` from `origin/main` 439b035b (PR #240 merged; baseline 3c1156a5, the newer
+  commits are plans 1 to 5, which this plan builds on), with plan 5's Done commit. No files had local changes before
+  the first edit.
+- T1 done: `resources/domain/sky_tags.dart` (`SkyKind.cloud`, `SkyTags.of`, `SkyTags.fromKindWords`: the last word
+  ends in `cloud`/`clouds`, or `wolke`/`wolken` for a family's German word), exported; the inventory
+  (`test/eval/drawn_clouds_inventory.dart` and its test; the real set read from `KRITZEL_CLOUD_INVENTORY`, e.g.
+  `../kritzel-theater/samples`, whose kept answers are in `samples/eval-records/ai-scan/`, not `build/eval/`). Result:
+  the app's scan model named 11 of 11 drawn clouds (made-up set 8 of 8 drawings, sample pack 2 of 2, real set 1 of 1):
+  above 80 %, so no scan question change and no paid measurement (Decision 5 closed). Numbers in the AI scan
+  evaluation, "Drawn clouds".
