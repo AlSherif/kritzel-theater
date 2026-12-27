@@ -24,12 +24,14 @@ provider is a port with definitions as data, the gateway runs every consumer's a
 architecture review's D3 and E4), a busy free model has its own message, and the model picker offers only measured
 models unless a parent switches on the unmeasured free ones. Since plan
 [audience-setting](../plans/m5-easy-ai-access-content-safety-2-audience-setting.md) a third part, `safety`, holds the
-audiences and their preambles: a parent picks whom the stories are for ("Who are the stories for?": young children,
-older children and teens, grown-ups) and may add wishes of their own; every request goes out under the preamble of
+audiences and their preambles: a parent picks whom the stories are for ("Who are the stories for?": four choices
+with the looks' names since plan [story-audiences](../plans/m5-single-story-audiences.md),
+[ADR-0039](../architecture/adr/0039-four-story-audiences.md): for the little ones, for kids (the default), for big
+kids and teens, for grown-ups) and may add wishes of their own; every request goes out under the preamble of
 the audience chosen at that moment, and its result says which (`AiResult.audience`, `hasExtraRules`). Since plan
 [language-check](../plans/m5-easy-ai-access-content-safety-3-language-check.md) `safety` also holds the **language
 check**: German and English word lists (`assets/ai_access/word_lists/`) that the gateway runs over what leaves the
-device and over every answer, for young children and teens. Since plan
+device and over every answer, for every audience but grown-ups (for big kids and teens only the slurs). Since plan
 [kritzel-ai-provider](../plans/m5-easy-ai-access-content-safety-6-kritzel-ai-provider.md) a fourth part, `kritzel_ai`
 (store builds only), gives the family **Kritzel AI**: a per-install OpenRouter key from the project's key service
 (ADR-0027) with a small allowance, the default way in a store build when no own key is stored. The AI settings offer
@@ -244,8 +246,11 @@ kind (the own endpoint, Kritzel AI in plan 6) is a definition away.
   - `WordCheck` (`safety/domain/word_check.dart`): whole words and `*` stems of the German and English lists, both run
     over every text (the gateway doesn't know a text's language); a fold for case, accents, umlauts (ä → a), ß,
     ligatures and full-width forms, zero-width marks dropped; letters spaced out ("A r s c h") joined; digits for
-    letters inside a word ("sch31ß"). Levels: `mild` blocks for young children, `strong` for young children and teens,
-    nothing is checked for grown-ups; an unknown audience counts as young children. The allow list's false friends
+    letters inside a word ("sch31ß"). Three levels (plan story-audiences): `mild` and `strong` (rude words and
+    swear words) block for `little` and `child`; `slur` (the lists' "# Slurs" sections: hateful words against groups
+    of people) blocks for them and for `teen`, who may read swear words (the owner, 2026-12-27); nothing is checked
+    for `adult`; an unknown audience counts as `child`. A level a reader doesn't know reads as `strong` (so an older
+    app version blocks a `slur` entry for its young audiences and its teens). The allow list's false friends
     ("Barsch", "Haarschopf", "Tischlampe") and a parent's fine words cover only the letters they contain.
   - The input: every consumer labels each text of the family's it sends (`AiRequest.outgoingText`: `AiTextPart` with
     an `AiTextOrigin`, an open `kind` and `ref` the consumer names, e.g. `figureName:<id>`, `storyLine:s1.t3`); the
@@ -273,13 +278,35 @@ kind (the own endpoint, Kritzel AI in plan 6) is a definition away.
     allow-list entries; the live check's four teen stories were clean.
 - The preambles (`safety`, plan audience-setting, Decision 2), in English like every instruction, each with the same
   fixed rules (describe only what is drawn, no personal data, never identify real people, the answer's format):
+  - `little` (`littlePreamble`, plan story-audiences; the owner's wording of 2026-12-27): for a very young child,
+    about two to five; only words a three-year-old knows, one thought per sentence, no irony; nobody means harm,
+    nothing gory, cruel or frightening, nobody in danger, nobody laughed at or left out; one small everyday trouble
+    that comes right again; and the play's size: under a minute, two or three figures, one place, a warm ending
+    (asked for, never enforced: a longer story is kept);
   - `child`, the kid-safe preamble (owner, 2026-12-15), unchanged: friendly, simple words; gentle and suitable for
     young children (a little fairy-tale suspense is fine; nothing gory, cruel or truly frightening, no mockery);
-  - `teen`: suspense and conflict allowed, no gore, no sexual content, no slurs, mild words only where a story needs
-    them; within those limits the suspense, danger, conflict or sadness a story needs is not watered down (owner,
-    2026-12-25);
+  - `teen` (rewritten by plan story-audiences; the owner, 2026-12-27): three limits stay out, sexual content, gore
+    (wounds, killing or cruelty shown in bloody detail) and slurs or hateful words against groups of people;
+    romance and love, suspense, danger, conflict, sad moments, limited violence without gore and everyday swear
+    words are fine, and within those limits nothing the story needs is watered down;
   - `adult`: creative freedom within the provider's policies; what the family asks for is not softened (tension,
     sadness, danger and dark humour are fine when the story calls for them; owner, 2026-12-25).
+- The four audiences and their readers (plan story-audiences, ADR-0039). `AiAudience.known` is `little`, `child`,
+  `teen`, `adult` (the order of the setting's choices); `child` is the default and what an unset, unreadable or
+  unknown setting reads as. Adding `little` changed no stored setting and no format (an open id, ADR-0026):
+
+  | Id | Name (en / de) | Preamble | Word check blocks | Stage (`theater`) |
+  | --- | --- | --- | --- | --- |
+  | `little` | For the little ones / Für die Kleinsten | `littlePreamble` | mild, strong, slur | soft (`AudienceLimits.youngChildren`) |
+  | `child` | For kids / Für Kinder | `kidSafePreamble` | mild, strong, slur | as written |
+  | `teen` | For big kids and teens / Für Große | `teenPreamble` | slur | as written |
+  | `adult` | For grown-ups / Für Erwachsene | `adultPreamble` | nothing | as written |
+  | unknown | "Unknown audience" on a story's chip | as `child` | as `child` | soft (fail closed) |
+
+  The names are the looks' (design system §2), so the look setting and this one read the same; `ai_access` knows
+  no look, the app shell will hold the table between the two vocabularies (plan look-setting). The word retry tells
+  the model whom its words were unsuitable for ("very young children", "young children", "teens"); the dialogs say
+  "the little ones", "kids" and "big kids and teens" (`unsuitableAudienceName`).
   An audience id the app doesn't know is kept in the store (ADR-0026) and goes out as `child`. The family's extra
   rules come after the fixed rules, framed in quotes, with the line that they only add to the rules and never replace,
   loosen or switch off any of them; they are cleaned first (control characters, runs of blank lines and quotes) and

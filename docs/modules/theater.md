@@ -390,20 +390,22 @@ plan [scene-looks](../plans/m4-lighting-looks-4-scene-looks.md)); the renderers 
   grade, sky, time, weather or style value out of the schema's range, an unknown renderer) is skipped and the rest
   load, an unknown closed value (a bolt shape, a motion) takes its fallback; each note stays on the catalog (`LookCatalog.notes`, for the tests and the labs), nothing is logged.
 - **The audience's limits** (plan [audience-setting](../plans/m5-easy-ai-access-content-safety-2-audience-setting.md),
-  T3): `limitsFor(StoryAudience)` (`effects/domain/audience_limits.dart`) gives `AudienceLimits.youngChildren` for a
-  `child` story and for an audience the app doesn't know, `AudienceLimits.asWritten` for `teen` and `adult`. Young
-  children see every variant marked `scary: true` as its `gentle` one (`LookCatalog.forAudience`, only when the gentle
+  T3; plan [story-audiences](../plans/m5-single-story-audiences.md), ADR-0039: the owner, 2026-12-27, the soft stage
+  "only for the youngest"): `limitsFor(StoryAudience)` (`effects/domain/audience_limits.dart`, a `switch` over the
+  four known ids) gives `AudienceLimits.youngChildren` for a `little` story and for an audience the app doesn't know
+  (fail closed), `AudienceLimits.asWritten` for `child`, `teen` and `adult`. The little
+  ones see every variant marked `scary: true` as its `gentle` one (`LookCatalog.forAudience`, only when the gentle
   variant belongs to the same renderer: `lightning.diagonal` and `lightning.forked` → `lightning.sheet`,
   `clouds.storm` → `clouds.rain`), a flash of at most 0.6, no snap-on flash and a sky at most 0.2 dark. They apply where
   the stage resolves variants: `resolveSceneLook` (the scene's variants and its lightning), `stepVariant` (a look or
   thunder step's variant) and the layer's step lightning. `TheaterScreen.audience` (default `child`, so the built-in
-  sample show and a stage set's play-through get the limits) reaches `SceneLookLayer.use` through
+  sample show and a stage set's play-through play as written, like a kids' story) reaches `SceneLookLayer.use` through
   `TheaterGame.useLooks`; `story_play` passes the story's own audience. Below `TheaterScreen` the limits have no
   default (plan [review-fixes-easy-ai-access](../plans/m5-single-review-fixes-easy-ai-access.md), review G1: fail
   closed): `resolveSceneLook`, `stepVariant`, `SceneLookLayer.use` and `TheaterGame.useLooks` require them, and a layer
   whose `use` never came holds `youngChildren`. The editor's still view (`SceneStartView`) takes the story's
-  `audience` (required) and calls `limitsFor` itself, so a `child` story's storm shows its gentle variants there as in
-  the show; the stage settings' preview (`StagePreview`) has no story and plays for young children; the developer
+  `audience` (required) and calls `limitsFor` itself, so a `little` story's storm shows its gentle variants there as in
+  the show (a story not loaded yet: the little ones' limits); the stage settings' preview (`StagePreview`) has no story and plays for the little ones; the developer
   lab `effect_ids_lab.dart` shows every variant as written on purpose.
 - **Effects** (axis `effect`, `effects.json`, plan [effects-round-2](../plans/m4-single-effects-round-2.md),
   [ADR-0030](../architecture/adr/0030-effects-are-open-hierarchical-ids.md)): the categories (`weather`, `light`,

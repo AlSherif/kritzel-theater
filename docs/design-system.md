@@ -37,7 +37,9 @@ Rules (owner, 2026-12-22):
   whatever look the family chose (the round-4 settings sketch: "this area always looks the same"; asked again with
   the batch, question 5).
 - The look is not the AI audience. "Who are the stories for" is a separate, parent-gated setting of `ai_access`;
-  choosing a look never changes it (ADR-0031).
+  choosing a look never changes it by itself (ADR-0031 with its amendment of 2026-12-27). The story audiences are
+  four and carry the presets' names ("For the little ones", "For kids", "For big kids and teens", "For grown-ups";
+  ADR-0039), so both settings read the same.
 
 ## 2. Presets
 | | Little ones | Kids (default) | Teens and up | Grown-ups |
