@@ -579,8 +579,17 @@ class StageLights extends PositionComponent {
   /// no moon on stage.
   RoleId? get timeLightOn {
     final on = _scene.lightOn;
-    if (on == null || (_rig?.key.shining ?? 0) <= 0.01) return null;
+    if (on == null || (_timeKey?.shining ?? 0) <= 0.01) return null;
     return figures().containsKey(on) ? on : null;
+  }
+
+  /// The time's key: the shown rig's, or in a room (which shows none) the time's own, so a
+  /// story's `lightOn` still lights its role there, as the windows' patches do (a moonlit night
+  /// in the kitchen sample story; plan light-sources-and-shapes, CI).
+  KeyLight? get _timeKey {
+    final rig = _rig;
+    if (rig == null) return null;
+    return grade.indoors && !grade.rig.isAsDrawn ? grade.rig.key : rig.key;
   }
 
   /// The stage opening on the stage now (the whole stage without a drawing).
@@ -942,7 +951,7 @@ class StageLights extends PositionComponent {
         y: cy / h,
         rx: spotRx,
         ry: spotRy,
-        colour: grade.shownRig.key.colour,
+        colour: _timeKey?.colour ?? grade.shownRig.key.colour,
         strength: spotStrength,
         inner: spotInner,
       ),

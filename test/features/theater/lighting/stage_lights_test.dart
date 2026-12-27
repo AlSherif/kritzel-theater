@@ -1010,6 +1010,24 @@ void main() {
     });
 
     test(
+        'a room\'s lightOn still gets the time\'s spot in the time\'s colour (the kitchen '
+        'sample story\'s moonlit night)', () async {
+      final scenes = [
+        lightScene('night',
+            SceneLook(time: const LookId('moonlitNight'), lightOn: fox))
+      ];
+      final game = await stage(scenes, setting: const ['A cosy kitchen']);
+      await play(game, 0, scenes[0]);
+      expect(game.grade.indoors, isTrue);
+      expect(game.grade.shownRig.key.strength, 0);
+      expect(game.lights.timeLightOn, fox);
+      expect(game.lights.litNames, contains('lightOn'));
+      final spot =
+          game.grade.lights.firstWhere((p) => p.rx == StageLights.spotRx);
+      expect(spot.colour, game.grade.rig.key.colour);
+    });
+
+    test(
         'pitch black: almost no light, every figure glows, the lamp reaches 0.7 of '
         'the dark room with falloff 4 and lights the figure beside it',
         () async {
