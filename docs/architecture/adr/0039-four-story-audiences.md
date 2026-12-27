@@ -1,14 +1,13 @@
 ---
 type: Decision
 title: "ADR-0039: Four story audiences, one per look, with their own ids"
-description: "Proposed - the story audiences become four, matching the four look presets: a new open id `little` beside `child` (the default and the fallback), `teen` and `adult`. The existing ids stay, so no setting, story or storage format changes and nothing is migrated; the looks keep their own ids and the app shell holds the one table between the two. `teen` keeps three limits (no sexual content, no gore, no slurs or hateful words; swear words are allowed) and `adult` none of its own; the word check runs for `little` and `child` only, and the soft stage is for `little` only (the owner, 2026-12-27). `ai_access/safety` owns the limits, the plain language and the play's size; `stories/playwright` owns the craft per audience. Every reader of an audience id has a defined answer for an id it does not know."
-tags: [adr, ai_access, safety, audience, stories, theater, themes, robustness, proposed]
+description: "Accepted - the story audiences become four, matching the four look presets: a new open id `little` beside `child` (the default and the fallback), `teen` and `adult`. The existing ids stay, so no setting, story or storage format changes and nothing is migrated; the looks keep their own ids and the app shell holds the one table between the two. `teen` keeps three limits (no sexual content, no gore, no slurs or hateful words; swear words are allowed) and `adult` none of its own; the word check runs for `little` and `child` only, and the soft stage is for `little` only (the owner, 2026-12-27). `ai_access/safety` owns the limits, the plain language and the play's size; `stories/playwright` owns the craft per audience. Every reader of an audience id has a defined answer for an id it does not know."
+tags: [adr, ai_access, safety, audience, stories, theater, themes, robustness, accepted]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-12-27T21:00:00Z }
 ---
 
 # ADR-0039: Four story audiences, one per look, with their own ids
-Status: **proposed** 2026-12-27 with plan [story-audiences](../../plans/m5-single-story-audiences.md); accepted
-when the owner approves that plan (the owner on the proposal, 2026-12-27: "yes, write the audiences plan as
+Status: **accepted** 2026-12-27 (the owner approved revision 3 of plan story-audiences: "yes" to the slurs line "and then merge the audiences plan"); proposed the same day with plan [story-audiences](../../plans/m5-single-story-audiences.md) (the owner on the proposal, 2026-12-27: "yes, write the audiences plan as
 proposed"; on its first revision the same day: "no limits for adults. tiny ones okay as proposed. für große: only
 limits are no sexuality and no gore. Romance/ love / limited violence etc. is okay.", on the soft stage "only
 for the youngest", and "yes" to keeping slurs and hateful words out for teens while allowing swear words). Designed with `isaqb-software-architect` in planning mode; findings A1 to A7 in the plan. Under

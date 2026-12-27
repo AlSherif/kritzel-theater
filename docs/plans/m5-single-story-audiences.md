@@ -2,7 +2,7 @@
 type: Plan
 title: "M5 · Single plan · Four story audiences, one per look"
 description: "The story audiences become four, matching the four look presets: a new audience `little` for the little ones (simple words, short sentences, plays under a minute, the strictest limits), `child` for kids (the default, now on the normal stage), `teen` with three limits left (no sexual content, no gore, no slurs or hateful words; swear words allowed) and no word check, and `adult` unchanged, without limits of its own (the owner, 2026-12-27). The ids `child`, `teen` and `adult` stay, so no story, setting or format changes and nothing is migrated (ADR-0039, proposed here). The setting's four choices take the looks' names. The look's offer of the matching story audience is built by plan look-setting (amended here, ADR-0031 amended). No AI spend: the stories of all four audiences are measured in plan new-cards' check and in the final round."
-approval: 'revision 3 holds the owner''s answers of 2026-12-27 to revision 1''s proposal and questions and to the slurs question (verbatim under Decisions); the owner approves it in its docs-only pull request'
+approval: 'approved by the owner 2026-12-27 at revision 3 ("yes" to the slurs line "and then merge the audiences plan"), with the answers to revision 1''s proposal and questions verbatim under Decisions'
 tags: [plan, ai_access, safety, audience, preamble, stories, theater, themes, settings, i18n, adr, m5]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-12-27T21:00:00Z }
 contract_version: 3
