@@ -2,6 +2,7 @@
 
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:ui' show Rect;
 
 import 'package:flame/components.dart' show PositionComponent;
 import 'package:flame_test/flame_test.dart';
@@ -252,7 +253,7 @@ void main() {
     final glowing =
         catalog.rainbowOf(catalog.variant('rainbow', 'rainbow.glowing'));
     expect(glowing.secondaryLean, isTrue);
-    expect(game.looks.shownRainbow!.look!.secondaryLean, isTrue);
+    expect(game.looks.shownRainbow!.look.secondaryLean, isTrue);
     await game.effect(const StageEffectEnd(effect: EffectIds.weatherRainbow));
     expect(game.looks.rainbowShown, isFalse);
   });
@@ -356,6 +357,84 @@ void main() {
     final flash = game.looks.flashes.single;
     expect(flash.lightning.shape, BoltShape.none);
     expect(flash.bolt, isNull);
+  });
+
+  testWithGame<TheaterGame>(
+      'a rainbow step mounts one bow of light behind the figures (plan '
+      'weather-renderers)',
+      lookGame, (game) async {
+    await game.beginScene(
+        0, lookScene('a', SceneLook(time: LookId('morning'))));
+    game.update(0.1);
+    game.effect(StageEffectStep(EffectIds.weatherRainbow,
+        variant: LookId('rainbow.glowing')));
+    await advance(game, const Duration(milliseconds: 500));
+    final bows = game.looks.back.children.whereType<LightBow>();
+    expect(bows, hasLength(1));
+    expect(game.lookState.bow.bows, 2);
+    expect(game.lookState.bow.drawn, isFalse);
+    await advance(game, const Duration(seconds: 3));
+    expect(game.lookState.bow.strength, closeTo(1.3, 0.01));
+    await game.effect(const StageEffectEnd(effect: EffectIds.weatherRainbow));
+    expect(game.lookState.rainbow, isFalse);
+    await advance(game, const Duration(seconds: 3));
+    expect(game.looks.back.children.whereType<LightBow>(), isEmpty);
+  });
+
+  testWithGame<TheaterGame>(
+      'rain ending into a clear morning brings a fainter bow by itself, once',
+      lookGame, (game) async {
+    await game.beginScene(
+        0,
+        lookScene(
+            'a', SceneLook(time: LookId('morning'), weather: LookId('rainy'))));
+    await advance(game, const Duration(milliseconds: 200));
+    expect(game.lookState.rainbow, isFalse);
+    game.looks.change(LookStep(weather: LookIds.clear), seconds: 0.5);
+    await advance(game, const Duration(seconds: 3));
+    expect(game.lookState.rainbow, isTrue);
+    expect(game.lookState.bow.strength, closeTo(0.6, 0.01));
+    expect(game.lookState.bow.bows, 1);
+    await advance(game, const Duration(seconds: 8));
+    expect(game.lookState.rainbow, isFalse, reason: 'it stands 8 s');
+    // Once per scene.
+    game.looks.change(LookStep(weather: LookId('rainy')), seconds: 0);
+    await advance(game, const Duration(milliseconds: 200));
+    game.looks.change(LookStep(weather: LookIds.clear), seconds: 0);
+    await advance(game, const Duration(milliseconds: 200));
+    expect(game.lookState.rainbow, isFalse);
+  });
+
+  testWithGame<TheaterGame>('at noon rain ending brings no bow', lookGame,
+      (game) async {
+    await game.beginScene(
+        0, lookScene('a', SceneLook(weather: LookId('rainy'))));
+    await advance(game, const Duration(milliseconds: 200));
+    game.looks.change(LookStep(weather: LookIds.clear), seconds: 0);
+    await advance(game, const Duration(seconds: 1));
+    expect(game.lookState.rainbow, isFalse);
+  });
+
+  testWithGame<TheaterGame>(
+      'a drawn rainbow glows brighter instead of a bow of light', lookGame,
+      (game) async {
+    await game.beginScene(
+        0, lookScene('a', SceneLook(time: LookId('morning'))));
+    game.update(0.1);
+    final boosts = <double>[];
+    game.looks
+      ..drawnRainbow = (() => const Rect.fromLTWH(200, 100, 600, 300))
+      ..setRainbowBoost = boosts.add;
+    game.effect(StageEffectStep(EffectIds.weatherRainbow));
+    await advance(game, const Duration(seconds: 3));
+    expect(game.looks.back.children.whereType<LightBow>(), isEmpty);
+    expect(game.lookState.rainbow, isTrue);
+    expect(game.lookState.bow.drawn, isTrue);
+    expect(boosts.reduce(math.max), greaterThan(1.6));
+    expect(boosts.last, inInclusiveRange(1.2, 1.7));
+    await game.effect(const StageEffectEnd(effect: EffectIds.weatherRainbow));
+    await advance(game, const Duration(seconds: 3));
+    expect(boosts.last, 1);
   });
 
   testWithGame<TheaterGame>(

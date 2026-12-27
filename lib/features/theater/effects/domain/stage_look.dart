@@ -49,6 +49,7 @@ final class StageLook {
     this.thunder = false,
     this.lightning = const LightningLook(shape: BoltShape.diagonal),
     this.rainbow = BowLook.bright,
+    this.afterRain,
     this.bodies = SkyBodiesLook.plain,
     this.stars = 1,
     this.variants = const {},
@@ -80,6 +81,11 @@ final class StageLook {
   final bool thunder;
   final LightningLook lightning;
   final BowLook rainbow;
+
+  /// The strength of the rainbow that comes by itself when rain ends into this look's weather
+  /// under a low sun (plan weather-renderers, Decision 11: `afterRain` of `clear` and `sunny`,
+  /// 0.6); null: none.
+  final double? afterRain;
   final SkyBodiesLook bodies;
   final double stars;
   final Map<String, String> variants;

@@ -20,6 +20,7 @@ import 'package:kritzel_theater/features/theater/effects/domain/effect_look.dart
 import 'package:kritzel_theater/features/theater/effects/domain/effect_palette.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_rules.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_variants.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/light_bow.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/light_rules.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/light_rig.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/look_grade.dart';
@@ -27,6 +28,7 @@ import 'package:kritzel_theater/features/theater/effects/domain/scene_weather.da
 import 'package:kritzel_theater/features/theater/effects/presentation/directed_light.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/directed_particles.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/focus_marker.dart';
+import 'package:kritzel_theater/features/theater/effects/presentation/light_bow.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/light_glow.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_effects.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_geometry.dart';
@@ -251,7 +253,7 @@ class _LightingLabState extends State<LightingLab> {
 
   final List<Component> _lights = [];
   int _lightsGeneration = 0;
-  PaperRainbow? _rainbowComponent;
+  LightBow? _rainbowComponent;
   final List<ui.FrameTiming> _timings = [];
   String _status = '';
 
@@ -593,8 +595,14 @@ class _LightingLabState extends State<LightingLab> {
       _lights.add(shimmer);
     }
     if (_rainbow && _rainbowComponent == null) {
-      _game.extras.add(
-          _rainbowComponent = PaperRainbow(style: _style, strength: _strength));
+      // Since plan weather-renderers the bow of light (the case keeps its name "rainbow").
+      _game.extras.add(_rainbowComponent = LightBow(
+          look: BowLook.bright,
+          atlas: _effects.atlas,
+          rig: () => grade.shownRig,
+          picture: () => grade.picture,
+          reduceMotion: _reduceMotion,
+          budget: _budget));
     } else if (!_rainbow && _rainbowComponent != null) {
       _rainbowComponent!.stop();
       _rainbowComponent = null;
@@ -656,7 +664,7 @@ class _LightingLabState extends State<LightingLab> {
     for (final kind in [EffectKind.rain, EffectKind.snow, EffectKind.clouds]) {
       _effects.stop(kind);
     }
-    // Fog is the fog layers' own; no cut-out clouds with it.
+    // Fog is the grade's veil; no sky band with it.
     final kind = _air == SceneWeather.foggy
         ? null
         : switch (_weather) {
@@ -850,9 +858,10 @@ class _LightingLabState extends State<LightingLab> {
         await _applyLights();
       },
       'magic stream (repeated)': () async => _particles(DirectedKind.magic),
-      'impact (repeated)': () async => _particles(DirectedKind.impact),
+      'impact sparks of light (repeated)': () async =>
+          _particles(DirectedKind.impact),
       'smoke (repeated)': () async => _particles(DirectedKind.smoke),
-      'stormy (rain, thunder, grade)': () async {
+      'stormy (lit rain, bolt, grade)': () async {
         _air = SceneWeather.stormy;
         _applyWeather();
       },
@@ -861,7 +870,7 @@ class _LightingLabState extends State<LightingLab> {
         _air = SceneWeather.sunny;
         _applyWeather();
       },
-      'foggy (grade + fog layers + clouds)': () async {
+      'foggy (grade veil)': () async {
         _time = SkyTime.day;
         _air = SceneWeather.foggy;
         _applyWeather();

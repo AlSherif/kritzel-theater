@@ -147,6 +147,7 @@ StageLook resolveSceneLook(
     thunder: weather.thunder,
     lightning: limits.lightning(lightningOf(variant('lightning'))),
     rainbow: rainbowOf(variant('rainbow')),
+    afterRain: graded ? weather.afterRain : null,
     // A sky-body variant someone picked wins over the time's bodies; a renderer's default
     // doesn't (the moonlit night's full moon would be lost to the default crescent).
     bodies: skyBodiesOf([

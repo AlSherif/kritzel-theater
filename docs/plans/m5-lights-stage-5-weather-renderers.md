@@ -428,3 +428,27 @@ Note (2026-12-26, no revision): the owner chose option (a) for the flats gap of 
   measurement). Checks: `lighting_test.dart`, `looks_test.dart` (forks, sheet without bolt), `scene_looks_test.dart`
   (flash through the grade and back to 0, reduced motion one soft flash without forks, a child's storm plays sheet
   lightning).
+- T5 done (2026-12-27): `effects/presentation/light_bow.dart` (`LightBow`: the ramp from the atlas drawn with
+  `drawVertices` along four rings × 48 segments at full (288 triangles), two rings × 24 / 16 at lean / minimal;
+  strips multiply + screen at full, one by the ambient's luminance at lean/minimal; shimmer, lean, bloom, fade-out and
+  the legs' fade as vertex colours over a ramp stored twice as strong (`WeatherAtlas.rampHeadroom`), so the bloom and
+  the night's 1.5× need no second ramp; glints from the atlas's glint and soft disc, multiply 0.85 and at full plus
+  0.55 mixed to white, lent from the particle budget while they play); `SceneLookLayer.rainbow()` mounts it in the
+  looks' back layer, or, with a drawn rainbow in the scene (`StageLights.drawnRainbow`, now also a cast figure with
+  the rainbow word), raises the drawn one's glow (`MagicGlow.boost`, `FigureLightGlow.boost`, `StageLights.rainbowBoost`:
+  1.6×, with the bloom 2.4× at its top, the slow shimmer, easing back over 2.5 s); the bow by itself when rain ends
+  (a look step to a dry weather or the end of a rain step) through `afterRainBow` with `StageLook.afterRain`, once
+  per scene, 8 s; every catalog rainbow ramp (and its by-itself version) warmed in `useLooks`; `PaperRainbow`
+  removed; probe `look.rainbowDrawn`, `rainbowStrength`, `rainbowBows`, `rainbowGlints`; the labs' "rainbow" and
+  "rainbow glowing" cases draw `LightBow` under their names. Decisions: a step's strength is not applied to a
+  requested bow (it plays at its variant's strength); the night factor applies where no key shines and the stage is
+  not as drawn (a night, a room). Deviations: the second bow's peak is 0.118 (the plan's 0.12 was above 0.4 of the
+  main bow's after the one blur, which lowers the narrower main bow more); the shimmer is clamped at 1.0 (the plan's
+  waves add up to 1.02); the main bow's alpha at 0.86 R and 1.04 R is 0.013 with the plan's own blur of 0.014 R (the
+  plan's "under 0.01" can't hold with it; the softness kept, the test checks under 0.015). The simulator timeline of
+  the old "rainbow glowing" was not taken: an iOS simulator runs debug builds only, whose timeline doesn't show the
+  raster cost; the code shows the cause (finding in `docs/evaluations/effects.md`, "Weather renderers"). Checks:
+  `light_bow_test.dart` (19), `scene_looks_test.dart` (rainbow step, the bow by itself once, none at noon, the drawn
+  rainbow's raised glow), `weather_renderers_screen_test.dart` (the glowing bow with glints, none after 3 s, the bow
+  by itself 0.6 with one bow, four sizes); `integration_test/lights_stage_test.dart` gains the weather test (storm
+  rain, forked bolt, sparks; the bow by itself; the glowing bow with glints and a screenshot pixel check).

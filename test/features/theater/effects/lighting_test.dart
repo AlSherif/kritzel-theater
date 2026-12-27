@@ -542,14 +542,6 @@ void main() {
     });
 
     for (final style in EffectStyle.values) {
-      testWithGame<FlameGame>('rainbow ($style)', newGame, (game) async {
-        final rainbow = PaperRainbow(style: style);
-        await game.ensureAdd(rainbow);
-        await run(game, 2.1);
-        expect(rainbow.level, 1);
-        renderOnce(game);
-      });
-
       testWithGame<FlameGame>('golden shimmer in $style', newGame,
           (game) async {
         final shimmer = GoldenShimmer(style: style);

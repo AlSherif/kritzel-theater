@@ -151,7 +151,9 @@ abstract final class BowRamp {
           .clamp(0.5, texels - 0.5);
 
   /// The main bow's peak alpha at strength 1 and the second's.
-  static const double peak = 0.30, secondPeak = 0.12;
+  /// (The second's 0.118 keeps it at most 0.4 of the main bow's peak after the blur, which
+  /// lowers the narrower main bow more.)
+  static const double peak = 0.30, secondPeak = 0.118;
 }
 
 /// The hue of the spectrum at [u] (0 violet … 1 red), ARGB.
@@ -259,7 +261,7 @@ double bowShimmer(double s, double t,
   final wave = 0.10 * math.sin(tau * (1.5 * s - 0.10 * t)) +
       0.06 * math.sin(tau * (2.5 * s + 0.17 * t)) +
       0.04 * math.sin(tau * (7 * s - 0.23 * t));
-  return (0.82 + depth * wave).clamp(0.45, 1.1);
+  return (0.82 + depth * wave).clamp(0.45, 1.0);
 }
 
 /// How the bright part leans across the bow at [s] and [t] (full level): the ring at 0.90 R is

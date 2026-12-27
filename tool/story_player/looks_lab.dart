@@ -31,6 +31,7 @@ import 'package:kritzel_theater/features/theater/effects/domain/toolkit.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/weather_recipes.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/colour_wash.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/directed_light.dart';
+import 'package:kritzel_theater/features/theater/effects/presentation/light_bow.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/light_glow.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/magic_glow.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_effects.dart';
@@ -402,7 +403,7 @@ class _LooksLabState extends State<LooksLab> {
       switch (c) {
         case LightGlow():
           c.stop();
-        case PaperRainbow():
+        case LightBow():
           c.stop();
         case MagicGlow():
           c.stop();
@@ -497,12 +498,16 @@ class _LooksLabState extends State<LooksLab> {
     _game.grade.pools = pools.take(LightRig.maxPracticals).toList();
     // The weather's fog and warm light are the rig's veil and edge glow (plan light-rig).
     if (_rainbow) {
+      // Since plan weather-renderers the bow of light (the cases keep their names).
       _add(
           _game.extras,
-          PaperRainbow(
-              style: _style,
-              strength: _strength,
-              look: _lib.rainbowOf(_variantDef('rainbow'))));
+          LightBow(
+              look: _lib.rainbowOf(_variantDef('rainbow')),
+              atlas: _effects.atlas,
+              rig: () => _game.grade.shownRig,
+              picture: () => _game.grade.picture,
+              reduceMotion: _reduceMotion,
+              budget: _budget));
     }
     if (_magicOn case final i? when i < _game.figureBoxes.length) {
       // A magic glow is a light: at night it keeps its figure lit (a pool), so its colour
@@ -801,7 +806,7 @@ class _LooksLabState extends State<LooksLab> {
         _mood = 'spooky';
         _applyWeather();
       },
-      'mood boring (tiny glows, plain grey clouds)': () async {
+      'mood boring (tiny glows, plain grey sky band)': () async {
         _mood = 'boring';
         _weather = 'cloudy';
         _applyWeather();
@@ -814,11 +819,11 @@ class _LooksLabState extends State<LooksLab> {
         _variants['lightning'] = 'lightning.forked';
         _thunder();
       },
-      'stormy (storm clouds, downpour, diagonal lightning)': () async {
+      'stormy (storm sky band, lit downpour, diagonal bolt)': () async {
         _weather = 'stormy';
         _applyWeather();
       },
-      'snow flurry': () async {
+      'lit snow flurry': () async {
         _weather = 'snowy';
         _variants['snow'] = 'snow.flurry';
         _applyWeather();
@@ -849,7 +854,7 @@ class _LooksLabState extends State<LooksLab> {
         _particlesPreset = 'particles.spriteConfetti';
         _fireParticles();
       },
-      'worst: strong night, winter, spooky, dream wash, storm clouds, forked lightning, downpour, figure confetti, glowing rainbow, magic glow (300 cap)':
+      'worst: strong night, winter, spooky, dream wash, storm sky band, forked bolt, lit downpour, figure confetti, glowing rainbow, magic glow (300 cap)':
           () async {
         _time = 'night';
         _night = NightStrength.strong;

@@ -123,10 +123,16 @@ final class LitRecipe {
   /// The particles alive at [detail] and [intensity] (0..1): the count × the level's particle
   /// factor, a quarter at intensity 0, within [ParticleBudget.perEffect]; glints and splashes
   /// only where [DetailBudget.glints] holds.
-  int countAt(DetailBudget detail, {double intensity = 1}) => math.min(
-      ParticleBudget.perEffect,
-      math.max(kind == LitKind.fog ? 0 : 1,
-          (count * detail.particleFactor * (0.25 + 0.75 * intensity)).round()));
+  int countAt(DetailBudget detail, {double intensity = 1}) => kind ==
+          LitKind.fog
+      // Fog's few drifts: all of them, or none at minimal (the grade's veil stays).
+      ? (detail.level == StageDetail.minimal ? 0 : count)
+      : math.min(
+          ParticleBudget.perEffect,
+          math.max(
+              1,
+              (count * detail.particleFactor * (0.25 + 0.75 * intensity))
+                  .round()));
 
   /// Whether glints play at [detail].
   bool glintsAt(DetailBudget detail) => glint > 0 && detail.glints;

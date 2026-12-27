@@ -27,7 +27,12 @@ abstract interface class TheaterProbe {
   /// The scene look playing now (plan scene-looks): whether the stage has look definitions
   /// (false: it plays the empty catalog's neutral looks, review "Lighting & looks" F6), how
   /// dark the night is (0..1), whether the weather, season and mood tints play ("Weather looks"),
-  /// the variants chosen per renderer, and whether the storm's thunder and a rainbow play.
+  /// the variants chosen per renderer, and whether the storm's thunder and a rainbow play (a
+  /// bow of light or a drawn rainbow's raised glow; plan weather-renderers): whether it is a
+  /// drawn one raised ([rainbowDrawn]), the bow's strength now ([rainbowStrength]: the variant's
+  /// × the appearing and the fade, 0.6 of it for a bow by itself; a drawn one's glow factor),
+  /// how many bows it draws ([rainbowBows]: 1 or 2; 0 for none or a drawn one) and the glints
+  /// in the last frame ([rainbowGlints]).
   ({
     bool defined,
     double darkness,
@@ -35,6 +40,10 @@ abstract interface class TheaterProbe {
     Map<String, String> variants,
     bool thunder,
     bool rainbow,
+    bool rainbowDrawn,
+    double rainbowStrength,
+    int rainbowBows,
+    int rainbowGlints,
   }) get look;
 
   /// The weather's light now (plan weather-renderers): the rain, snow, hail and sparks alive
@@ -147,6 +156,10 @@ class _GameProbe implements TheaterProbe {
     Map<String, String> variants,
     bool thunder,
     bool rainbow,
+    bool rainbowDrawn,
+    double rainbowStrength,
+    int rainbowBows,
+    int rainbowGlints,
   }) get look {
     final look = _game.stageLook;
     final state = _game.lookState;
@@ -157,6 +170,10 @@ class _GameProbe implements TheaterProbe {
       variants: look.variants,
       thunder: look.thunder,
       rainbow: state.rainbow,
+      rainbowDrawn: state.bow.drawn,
+      rainbowStrength: state.bow.strength,
+      rainbowBows: state.bow.bows,
+      rainbowGlints: state.bow.glints,
     );
   }
 

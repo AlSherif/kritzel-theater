@@ -191,8 +191,14 @@ final class WeatherAtlas {
 
   final Map<String, ui.Image> _ramps = {};
 
+  /// How much brighter than the bow at strength 1 its ramp image is stored: `LightBow` scales it
+  /// down by its vertex colours, which leaves room for the bloom (up to 2×) and the night's
+  /// 1.5× without a second ramp.
+  static const double rampHeadroom = 2;
+
   /// The rainbow's colour ramp of [look] at [level] (under a [moon]; with its second bow when
-  /// [second]): 256 × 2 pixels, premultiplied; built once and kept.
+  /// [second]): 256 × 2 pixels, premultiplied, [rampHeadroom] times as strong; built once and
+  /// kept.
   ui.Image ramp(BowLook look, StageDetail level,
       {bool moon = false, bool second = true}) {
     final key = '${_lookKey(look)}|${level.name}|$moon|$second';
@@ -224,9 +230,10 @@ final class WeatherAtlas {
     final paint = ui.Paint()..blendMode = ui.BlendMode.src;
     final n = texels.length ~/ 4;
     for (var i = 0; i < n; i++) {
-      final a = texels[i * 4 + 3];
+      final a = (texels[i * 4 + 3] * rampHeadroom).clamp(0.0, 1.0);
       // Premultiplied texels back to a colour with alpha (src keeps it exactly).
-      double un(double v) => a <= 1e-6 ? 0 : (v / a).clamp(0.0, 1.0);
+      double un(double v) =>
+          a <= 1e-6 ? 0 : (v * rampHeadroom / a).clamp(0.0, 1.0);
       paint.color = ui.Color.from(
           alpha: a,
           red: un(texels[i * 4]),

@@ -17,9 +17,11 @@ import 'package:kritzel_theater/features/theater/effects/domain/light_sources.da
 import 'package:kritzel_theater/features/theater/effects/domain/toolkit.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/weather_recipes.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/colour_wash.dart';
+import 'package:kritzel_theater/features/theater/effects/presentation/light_bow.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/magic_glow.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_grade.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/variant_recipes.dart';
+import 'package:kritzel_theater/features/theater/effects/presentation/weather_atlas.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/weather_extras.dart';
 
 /// The looks spike's rules and prototypes (plan looks-spike, T1–T3): the grades and how they
@@ -375,8 +377,13 @@ void main() {
     testWithGame<FlameGame>(
         'the glowing rainbow, the magic glow and the colour wash draw',
         FlameGame.new, (game) async {
-      final rainbow = PaperRainbow(
-          look: const BowLook(glowStrip: 0.8, secondaryLean: true, pale: 0.2));
+      final atlas = WeatherAtlas.build();
+      addTearDown(atlas.dispose);
+      final rainbow = LightBow(
+          look: const BowLook(glowStrip: 0.8, secondaryLean: true, pale: 0.2),
+          atlas: atlas,
+          rig: () => LightRig.asDrawn,
+          picture: () => const ui.Rect.fromLTWH(0, 0, 1600, 900));
       final magic = MagicGlow(
           look: const MagicGlowLook(
               colours: [0xFFFF7FC8, 0xFF7FC8FF], cycleHz: 0.25, sparkles: 1),
@@ -398,7 +405,7 @@ void main() {
       await game.ensureAdd(wash);
       await game.ensureAdd(target);
       await run(game, 2.2);
-      expect(rainbow.level, 1);
+      expect(rainbow.strength, greaterThan(0.9));
       expect(magic.colourNow, isNot(0xFFFF7FC8));
       expect(wash.coloursAt(2.5), isNot(wash.spec.colours));
       renderOnce(game);

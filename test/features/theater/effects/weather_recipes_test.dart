@@ -60,9 +60,14 @@ void main() {
       42,
       25
     ]);
-    expect(recipes['fog']!.countAt(DetailBudget.full), 3);
-    expect(recipes['fog']!.countAt(DetailBudget.minimal), 1,
-        reason: '3 × 0.35 rounds to 1');
+    expect([
+      for (final l in StageDetail.values)
+        recipes['fog']!.countAt(DetailBudget.of(l))
+    ], [
+      3,
+      3,
+      0
+    ], reason: 'the recipe: 3, 3, 0 drifts (the veil stays at minimal)');
   });
 
   test('glints and splashes only at the full level', () {

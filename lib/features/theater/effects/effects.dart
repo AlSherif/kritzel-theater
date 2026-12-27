@@ -33,7 +33,16 @@ export 'domain/effect_look.dart'
 export 'domain/effect_palette.dart' show DrawingColour, effectPalette, mixArgb;
 export 'domain/effect_variants.dart'
     show CloudLook, LightningLook, MagicGlowLook, SkyBodiesLook, StreamLook;
-export 'domain/light_bow.dart' show BowLook, afterRainBow, bowOf;
+export 'domain/light_bow.dart'
+    show
+        BowLook,
+        afterRainBow,
+        bowAppear,
+        bowByItselfSeconds,
+        bowFadeOutSeconds,
+        bowOf,
+        bowShimmer;
+export 'presentation/light_bow.dart' show LightBow;
 export 'domain/figure_light.dart'
     show
         FigureLight,
@@ -177,5 +186,4 @@ export 'presentation/lit_particles.dart' show LitParticles;
 export 'presentation/weather_atlas.dart' show WeatherAtlas, WeatherSprite;
 export 'domain/weather_recipes.dart'
     show LitKind, LitRecipe, LitRecipes, ParticleLight;
-export 'presentation/weather_extras.dart'
-    show GoldenShimmer, PaperRainbow, ThunderFlash;
+export 'presentation/weather_extras.dart' show GoldenShimmer, ThunderFlash;
