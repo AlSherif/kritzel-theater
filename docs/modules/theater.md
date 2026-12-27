@@ -540,7 +540,8 @@ The drawn lights and the lighting steps of format v5 (plan
   description's setting, or none; a stage set's flat image or preview the setting the caller passes: the story's one
   stage set's, the played stage set's); a scene whose
   setting names a room (`isIndoors`, `toolkit.json` `indoorWords`) plays with `StageGrade.indoors`: no key, no edge
-  glow, the ambient at 85 %, each drawn window a patch in the key's colour. `darkRoom` and `pitchBlack` are rooms by
+  glow, the ambient at 85 %, each drawn window a patch in the key's colour; a `lightOn` role keeps the time's spot
+  (both from the time's own key). `darkRoom` and `pitchBlack` are rooms by
   themselves and keep their rig.
 - **Pitch black.** The time's `dark` block (`TimeLook.dark`, `DarkLook`; the dark room's holds the neutral values)
   shortens point practicals (`reach` 0.7, applied in `StageGrade.practicals`; spots keep their size), steepens their

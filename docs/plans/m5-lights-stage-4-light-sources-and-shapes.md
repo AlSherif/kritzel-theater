@@ -421,3 +421,11 @@ values in `times.json` and both in the owner's device check. The mock-up shows t
   `feat/light-sources-and-shapes` and open the PR (no merge; the coordinator watches CI and merges).
 - Pushed 2e452576; PR #237 (https://github.com/AlSherif/kritzel-theater/pull/237); CI runs: CI 52134732548, Platform
   52134732584, CLA 52134732633 (passed). This note is committed locally only (no push, so CI isn't rerun).
+- CI fix (Platform 52134732584: `effects_round_2_test:192` and `sample_stories_test:271` on phone and tablet): the
+  red lamp's light and the time's spot are rig practicals now, not grade pools, so both tests read
+  `effectPracticals`/`litNames` and `grade.lights` (still waiting by time). One real regression found with it: a room
+  (by its setting) showed no key, so a `lightOn` role lost the time's spot (the kitchen sample story's moonlit
+  night): the spot now takes the time's own key in a room, like the windows' patches (test in `stage_lights_test`).
+  Local Android emulator (Pixel 7, cold boot, animations off, settle hook, `--flavor play`): `effects_round_2_test`,
+  `sample_stories_test` and `lights_stage_test` passed; theater, editor and app unit tests passed. The earlier local
+  notes commit 5a077eb8 is pushed with this.
