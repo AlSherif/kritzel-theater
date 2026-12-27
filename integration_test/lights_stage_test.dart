@@ -275,7 +275,11 @@ void main() {
 
     // 1. The storm: rain as light, the forked bolt lights the stage, sparks fly.
     await shoot(
-        'weather-storm-rain', (p) => p.sceneIndex == 0 && p.weather.rain > 40);
+        'weather-storm-rain',
+        (p) =>
+            p.sceneIndex == 0 &&
+            p.activity == StageActivity.idle &&
+            p.weather.rain > 40);
     var most = (rain: 0, flash: 0.0, forks: false, sparks: 0, particles: 0);
     await until('the storm\'s bolt and the sparks', () {
       final w = stage.weather;

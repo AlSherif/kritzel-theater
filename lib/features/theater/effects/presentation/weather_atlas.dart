@@ -47,6 +47,11 @@ enum WeatherSprite {
 final class WeatherAtlas {
   WeatherAtlas._(this.image);
 
+  /// The share of the streak's cell width its bright core fills (the line's width at half
+  /// its peak: the across profile `exp(−4.5 d²)`), so a streak `w` wide is drawn at
+  /// `w ÷ (cell width × streakCore)`.
+  static const double streakCore = 0.4;
+
   /// Draws the sprites (a few milliseconds, once).
   factory WeatherAtlas.build() {
     final recorder = ui.PictureRecorder();

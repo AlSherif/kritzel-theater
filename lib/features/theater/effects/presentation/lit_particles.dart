@@ -479,10 +479,22 @@ class LitParticles extends PositionComponent {
       if (!_alive[i]) continue;
       final layer = _layer[i];
       final sprite = _spriteOf(i);
-      final cell = piece?.source ?? atlas.rectOf(sprite);
-      final anchor = piece == null
+      var cell = piece?.source ?? atlas.rectOf(sprite);
+      var anchor = piece == null
           ? WeatherAtlas.anchorOf(sprite)
           : ui.Offset(cell.width / 2, cell.height / 2);
+      // A streak [width] wide and [length] long (stage units): the scale sets its width, and the
+      // cell is cut to its head end so it is as long as asked (a transform scales evenly).
+      double streak(double width, double length) {
+        if (piece != null) return length / cell.height;
+        final scale = width / (cell.width * WeatherAtlas.streakCore);
+        final rows = (length / scale).clamp(8.0, cell.height);
+        cell = ui.Rect.fromLTRB(
+            cell.left, cell.bottom - rows, cell.right, cell.bottom);
+        anchor = ui.Offset(cell.width / 2, rows - 2);
+        return scale;
+      }
+
       var alpha = _alpha[i];
       var x = _x[i], y = _y[i];
       var angle = 0.0;
@@ -496,7 +508,7 @@ class LitParticles extends PositionComponent {
             alpha = 0.4 * (1 - age / life) * recipe.layers[layer].alpha / 0.3;
           } else {
             final speed = math.sqrt(_vx[i] * _vx[i] + _vy[i] * _vy[i]);
-            scale = speed * recipe.streak / cell.height;
+            scale = streak(_size[i], speed * recipe.streak);
             angle = math.atan2(_vy[i], _vx[i]) - math.pi / 2;
             if (_glintT[i] > 0) alpha *= 2.3;
           }
@@ -516,7 +528,7 @@ class LitParticles extends PositionComponent {
           final speed =
               math.max(1e-3, math.sqrt(_vx[i] * _vx[i] + _vy[i] * _vy[i]));
           final length = (speed * recipe.streak).clamp(2.0, 34.0);
-          scale = length / cell.height;
+          scale = streak(_size[i], length);
           angle = math.atan2(_vy[i], _vx[i]) - math.pi / 2;
           alpha = 1 - k * k;
           colour = sparkColourAt(k);
@@ -577,6 +589,11 @@ class LitParticles extends PositionComponent {
   @visibleForTesting
   List<double> debugTransforms(int layer) =>
       _transforms[layer].sublist(0, _drawn[layer] * 4);
+
+  /// The atlas cells the last frame drew in [layer] (left, top, right, bottom each, for tests).
+  @visibleForTesting
+  List<double> debugRects(int layer) =>
+      _rects[layer].sublist(0, _drawn[layer] * 4);
 
   /// The colours the last frame drew in [layer] (ARGB, for tests).
   @visibleForTesting

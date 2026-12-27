@@ -19,6 +19,7 @@ import 'package:kritzel_theater/features/theater/effects/presentation/paper_part
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_effects.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_light.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_geometry.dart';
+import 'package:kritzel_theater/features/theater/effects/presentation/weather_atlas.dart';
 
 const _stage =
     ui.Rect.fromLTWH(0, 0, StageGeometry.width, StageGeometry.height);
@@ -234,6 +235,39 @@ void main() {
       final lit = near.debugColours(0).first & 0xFFFFFF;
       int sum(int c) => ((c >> 16) & 0xFF) + ((c >> 8) & 0xFF) + (c & 0xFF);
       expect(sum(lit), greaterThan(sum(dark)));
+    });
+
+    testWithGame<FlameGame>(
+        'a rain streak is drawn as wide as its size and as long as its exposure '
+        '(too thin to see on a device before)',
+        newGame, (game) async {
+      final effects = StageEffects();
+      await game.ensureAddAll([effects.back, effects.front]);
+      final recipe = LitRecipes.rain(const StreamLook(count: 150));
+      final added = effects.play(
+          EffectLook(kind: EffectKind.rain, intensity: 1),
+          recipe: recipe,
+          tint: 0);
+      await run(game, 0.5);
+      // The front part's first layer is the middle one (size 1, speed 1).
+      final middle = added.whereType<LitParticles>().last;
+      final t = middle.debugTransforms(0);
+      final rects = middle.debugRects(0);
+      expect(t, isNotEmpty);
+      for (var k = 0; k < t.length ~/ 4; k++) {
+        final scale =
+            math.sqrt(t[k * 4] * t[k * 4] + t[k * 4 + 1] * t[k * 4 + 1]);
+        final width =
+            scale * (rects[k * 4 + 2] - rects[k * 4]) * WeatherAtlas.streakCore;
+        final length = scale * (rects[k * 4 + 3] - rects[k * 4 + 1]);
+        if (length < 20) continue; // a splash
+        expect(width, closeTo(1.5, 0.01));
+        expect(
+            length,
+            inInclusiveRange(
+                LitRecipes.rainSpeed * 0.85 * LitRecipes.exposure - 1,
+                LitRecipes.rainSpeed * 1.15 * LitRecipes.exposure + 1));
+      }
     });
 
     testWithGame<FlameGame>(
