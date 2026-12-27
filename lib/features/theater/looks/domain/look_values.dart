@@ -141,8 +141,56 @@ TimeValues timeValues(LookDefinition? d,
       moon: factors.moon,
       stars: factors.stars,
       lamps: factors.lamps,
+      dark: _dark(j['dark']),
     ),
     bodies: _bodies(j['bodies']),
+  );
+}
+
+/// The `dark` block of a time (plan light-sources-and-shapes): null without one.
+DarkLook? _dark(Object? raw) {
+  if (raw == null) return null;
+  final j = _map(raw);
+  return DarkLook(
+    reach: _num(j['reach'], 1, 0.1, 1),
+    falloff: _num(j['falloff'], 0, 0, 16),
+    contourGlow: _num(j['contourGlow'], 0, 0, 1),
+    speakerGlow: _num(j['speakerGlow'], 0, 0, 1),
+    glowColour: _colour(j['glowColour'], 0xFFAFC0E6),
+    glowWidth: _num(j['glowWidth'], 0.012, 0.001, 0.1),
+  );
+}
+
+/// A light source of `toolkit.json`'s `sources` (plan light-sources-and-shapes, T1): throws a
+/// [FormatException] for a wrong type or a value out of range (the source is then left out and
+/// the built-in one plays).
+LightSourceLook lightSourceFrom(Object? raw) {
+  final j = _map(raw);
+  final kelvin = _numOrNull(j['kelvin']);
+  if (kelvin != null && (kelvin < 1000 || kelvin > 40000)) {
+    throw FormatException('out of range 1000..40000: $kelvin');
+  }
+  final colour = _colourOrNull(j['colour']) ??
+      (kelvin != null
+          ? kelvinColour(kelvin, toWhite: 0.4)
+          : throw const FormatException('a source without colour or kelvin'));
+  final flicker = j['flicker'];
+  if (flicker != null && flicker is! String) {
+    throw FormatException('not a flicker: $flicker');
+  }
+  final ry = _numOrNull(j['ry']);
+  final max = _numOrNull(j['radiusMax']);
+  return LightSourceLook(
+    kelvin: kelvin,
+    colour: colour,
+    colours: _colours(j['colours']),
+    radius: _num(j['radius'], 0.5, 0.01, 2),
+    ry: ry == null ? null : _num(ry, 0.5, 0.01, 2),
+    radiusMax: max == null ? null : _num(max, 0.5, 0.01, 2),
+    inner: _num(j['inner'], 0.35, 0, 1),
+    flicker: SourceFlicker.of(flicker),
+    pool: _bool(j['pool'], false),
+    strength: _num(j['strength'], 0.75, 0, 1),
   );
 }
 

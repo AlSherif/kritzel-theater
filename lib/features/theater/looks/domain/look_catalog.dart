@@ -19,9 +19,14 @@ import 'look_values.dart' show StyleValues, TimeValues, WeatherValues;
 /// definition is left out with a note).
 final class LookCatalog {
   LookCatalog._(this._byAxis, List<String> notes,
-      List<EffectCategoryDefinition> categories)
+      List<EffectCategoryDefinition> categories,
+      {Map<String, LightSourceLook> sources = const {},
+      Set<String> indoorWords = const {}})
       : notes = List.unmodifiable(notes),
-        effectCategories = List.unmodifiable(categories);
+        effectCategories = List.unmodifiable(categories),
+        lightSources = Map.unmodifiable({...builtInLightSources, ...sources}),
+        indoorWords = Set.unmodifiable(
+            indoorWords.isEmpty ? builtInIndoorWords : indoorWords);
 
   /// A catalog without definitions: every axis plays its built-in neutral look.
   factory LookCatalog.empty() => LookCatalog.merge(const []);
@@ -33,9 +38,21 @@ final class LookCatalog {
     };
     final notes = <String>[];
     final categories = <String, EffectCategoryDefinition>{};
+    final lightSources = <String, LightSourceLook>{};
+    final indoorWords = <String>{};
     for (final (index, files) in sources.indexed) {
       for (final file in files) {
         notes.addAll(file.notes);
+        for (final MapEntry(:key, :value) in file.sources.entries) {
+          // The first source's (the bundled files') entry wins, as for definitions.
+          if (lightSources.containsKey(key)) continue;
+          try {
+            lightSources[key] = v.lightSourceFrom(value);
+          } on FormatException catch (e) {
+            notes.add('${file.name}: source $key is broken, skipped ($e)');
+          }
+        }
+        indoorWords.addAll(file.indoorWords);
         for (final c in file.categories) {
           if (categories.containsKey(c.id)) {
             notes.add('${file.name}: category ${c.id} is known, not replaced');
@@ -65,7 +82,8 @@ final class LookCatalog {
         notes.add('effect $id: its parent ${parent.id} is not defined');
       }
     }
-    return LookCatalog._(byAxis, notes, [...categories.values]);
+    return LookCatalog._(byAxis, notes, [...categories.values],
+        sources: lightSources, indoorWords: indoorWords);
   }
 
   final Map<DefinitionAxis, Map<String, LookDefinition>> _byAxis;
@@ -76,13 +94,37 @@ final class LookCatalog {
   /// The effect categories, in file order (plan effects-round-2, T7).
   final List<EffectCategoryDefinition> effectCategories;
 
-  /// The effects as the script's vocabulary: the categories, the effect definitions and the
-  /// steady states the times' tags name (ADR-0030; isaqb H1).
-  late final EffectVocabulary effects = effectVocabularyFrom(
-      effectCategories, definitions(DefinitionAxis.effect), [
-    for (final t in definitions(DefinitionAxis.time))
-      if (t.offered) t
-  ]);
+  /// The light sources by word (plan light-sources-and-shapes): the bundled `sources` over the
+  /// built-in table ([builtInLightSources]).
+  final Map<String, LightSourceLook> lightSources;
+
+  /// The setting words that make a scene indoors ([builtInIndoorWords] when no file has any).
+  final Set<String> indoorWords;
+
+  /// The light source [word] (a light word or a light effect's preset; [lightSourceOf]).
+  LightSourceLook lightSource(String? word) =>
+      lightSourceOf(word, lightSources);
+
+  /// The effects as the stage's vocabulary: the categories, every effect definition and the
+  /// steady states every time's tags name (ADR-0030; isaqb H1), offered or not: a story may
+  /// name what the writer isn't offered yet (plan light-sources-and-shapes).
+  late final EffectVocabulary effects = effectVocabularyFrom(effectCategories,
+      definitions(DefinitionAxis.effect), definitions(DefinitionAxis.time));
+
+  /// The effects the writer is offered (its menu and its mapper; plan light-sources-and-shapes):
+  /// without the definitions, settings and setting values marked `offered: false` (`effects.json`)
+  /// and without the unoffered times' steady states; plan writer-lights offers them.
+  late final EffectVocabulary writerEffects = effectVocabularyFrom(
+      effectCategories,
+      [
+        for (final d in definitions(DefinitionAxis.effect))
+          if (d.offered) d
+      ],
+      [
+        for (final t in definitions(DefinitionAxis.time))
+          if (t.offered) t
+      ],
+      offeredOnly: true);
 
   /// The renderer parts the effect [id] plays (its own or its nearest ancestor's).
   List<Map<String, Object?>> effectPartsOf(EffectId id) =>
@@ -154,6 +196,23 @@ final class LookCatalog {
     final d = id == null ? null : find(DefinitionAxis.variant, id);
     if (d != null && d.renderer == renderer) return d;
     return find(DefinitionAxis.variant, defaultVariant(renderer));
+  }
+
+  /// The time [id] plays as under [limits] (plan light-sources-and-shapes, Decision 6): for
+  /// young children a time marked `scary` plays its `gentle` counterpart (pitch black: a strong
+  /// night), with the strength it names (`gentleStrength`; null: the scene's); otherwise [id].
+  ({String id, String? strength}) timeForAudience(
+      String id, AudienceLimits limits) {
+    final d = find(DefinitionAxis.time, id);
+    if (!limits.gentleVariants || d == null || !d.scary) {
+      return (id: id, strength: null);
+    }
+    final gentle = d.gentle;
+    if (gentle == null || find(DefinitionAxis.time, gentle) == null) {
+      return (id: id, strength: null);
+    }
+    final strength = d.json['gentleStrength'];
+    return (id: gentle, strength: strength is String ? strength : null);
   }
 
   /// The time of day [id] (an unknown one: the neutral time, `noon`; an alias plays its time,

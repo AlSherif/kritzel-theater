@@ -177,7 +177,7 @@ void main() {
 
   group('the tint rules', () {
     final rules = catalog.tintRules;
-    String tint(
+    String? tint(
             {String? glow,
             String? preset,
             String? mood,
@@ -193,15 +193,16 @@ void main() {
           source: source
         ));
 
-    test('moon cold, candle warm, a lamp by its context, warm last', () {
+    test('moon cold, candle warm, a lamp by its context, no warm default', () {
       expect(tint(preset: 'light:moon'), 'cold');
       expect(tint(preset: 'light:candle', mood: 'spooky'), 'warm');
       expect(tint(preset: 'light:lamp', mood: 'spooky'), 'cold');
-      expect(tint(preset: 'light:lamp'), 'warm');
+      // Plan light-sources-and-shapes: no warm default (a lamp plays its 2800 K then).
+      expect(tint(preset: 'light:lamp'), isNull);
       expect(tint(preset: 'light:sun', time: 'sunset'), 'orange');
       expect(tint(glow: 'red', preset: 'light:lamp'), 'red');
       expect(tint(source: 'scene', time: 'night'), 'cold');
-      expect(tint(source: 'lamp', time: 'night'), 'warm');
+      expect(tint(source: 'lamp', time: 'night'), isNull);
       expect(tint(source: 'scene', time: 'darkRoom'), 'neutral');
     });
 
@@ -221,7 +222,7 @@ void main() {
             time: null,
             source: 'scene'
           )),
-          'warm');
+          isNull);
     });
   });
 

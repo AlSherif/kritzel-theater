@@ -42,8 +42,26 @@ export 'domain/figure_light.dart'
         lightMapWeights,
         nightLiftOf;
 export 'domain/kelvin.dart' show kelvinColour;
+export 'domain/indoors.dart'
+    show builtInIndoorWords, indoorAmbient, indoorTimes, isIndoors;
+export 'domain/light_source_look.dart'
+    show
+        LightSourceLook,
+        SourceFlicker,
+        builtInLightSources,
+        lightSourceOf,
+        sourceWordOf;
+export 'domain/practical_choice.dart'
+    show
+        PracticalCandidate,
+        choosePracticals,
+        contourGlowOf,
+        isPointPractical,
+        lightLevelAt,
+        practicalLevelAt;
 export 'domain/light_rig.dart'
     show
+        DarkLook,
         KeyLight,
         LightRig,
         NightStrength,
@@ -51,11 +69,14 @@ export 'domain/light_rig.dart'
         RigShadows,
         TimeLook,
         WeatherLook,
+        arcOfPlace,
+        darkFade,
         glowFrom,
         lumaOf,
         minAmbientLuminance,
         mixLinear,
         mixRigs,
+        placeOfArc,
         rigOf,
         shadowTintAt,
         sideFalloff;
@@ -89,7 +110,13 @@ export 'domain/light_sources.dart'
         stageGlow,
         timeGlow;
 export 'domain/light_tint.dart'
-    show LightFlicker, TintContext, glowWordOfTint, tintOf;
+    show
+        LightColour,
+        LightFlicker,
+        TintContext,
+        glowWordOfTint,
+        lightColourOf,
+        tintOf;
 export 'domain/look_grade.dart' show GlowScale, LookGrade, lerpArgb;
 export 'domain/look_style.dart' show scaledGlow;
 export 'domain/sprite_geometry.dart' show SpriteBox, SpriteView;

@@ -359,3 +359,19 @@ Revision 4 (2026-12-26, the owner's answers on the mock-up): Decision 13 is deci
 by itself in pitch black); the look is accepted ("looks okay the figures are maybe glowing a tiny bit too much,
 thats ok for now"), with the contour glow lowered a fifth (0.25 to 0.2, the speaker's 0.4 to 0.32), both definition
 values in `times.json` and both in the owner's device check. The mock-up shows the new value. Nothing else changes.
+
+## Execution notes (nonbinding)
+- Start 2026-12-27 on `feat/light-sources-and-shapes` from `origin/main` a9f50d60 (PR #233 merged; baseline 3c1156a5,
+  the newer commits are plans 1 to 3, which this plan builds on), with plan 3's notes and Done commits. No files had
+  local changes before the first edit.
+- T1 done: `toolkit.json` `sources` (the table, colours as listed) and `indoorWords`, read into `LookFile.sources` /
+  `LookCatalog.lightSources` (`LightSourceLook`, `builtInLightSources` for the empty catalog) and `indoorWords`;
+  `effects.json`: `kelvin`, `from`, `radius`, `beam`, shapes `side` and `patch`, `light:torch`, `light:cool`,
+  `light:lightning`, all `offered: false` (settings `offered: false`, shape values `unofferedValues`); "torch",
+  "torchlight", "flashlight", "Taschenlampe" moved to `light:torch`, "burning torch" added to `light:fire`; the warm
+  default rule removed (`tintOf` null, `lightColourOf`: tint, glow tag, Kelvin, source Kelvin, rules, neutral).
+  Decision: the writer gets `LookCatalog.writerEffects` (offered definitions, settings and values only; its menu is
+  byte-identical to before, checked against the old `effects.json`), the stage `LookCatalog.effects` (everything,
+  every time's tags); the stories' writer tests use `writerEffects`. Deviation: fire's writer hint keeps "a torch"
+  (the menu stays identical; plan 8 adjusts hints), and until plan 8 offers `light:torch` the writer's mapper doesn't
+  know the four moved words. `times.json`: `pitchBlack` and the `dark` blocks (T4's data, added here with the schema).

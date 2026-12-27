@@ -36,7 +36,19 @@ const Map<String, Set<String>> effectRenderers = {
   'rainbow': {},
   'particles': {'tint'},
   'wash': {'region'},
-  'light': {'source', 'shape', 'tint', 'flicker', 'edge'},
+  'light': {
+    'source',
+    'shape',
+    'tint',
+    'flicker',
+    'edge',
+    // Plan light-sources-and-shapes: a colour temperature, where it comes from, its reach and
+    // whether its beam shows.
+    'kelvin',
+    'from',
+    'radius',
+    'beam',
+  },
   'timeChange': {},
   // The shadows (plan shadows): cast shadows forced or switched off (`off`), a looming shadow
   // on the backdrop, a shadow passing across.
@@ -174,9 +186,12 @@ List<Map<String, Object?>> effectParts(
 
 /// The script's vocabulary of the effect [categories], the effect [definitions] and the
 /// [times] (each time's `tags` become steady-state entries with its labels, aliases and hint,
-/// the first tag taking the aliases).
+/// the first tag taking the aliases). [offeredOnly] (the writer's vocabulary, plan
+/// light-sources-and-shapes) leaves out the settings marked `offered: false` and the setting
+/// values a setting lists under `unofferedValues` (with the words that name them).
 EffectVocabulary effectVocabularyFrom(List<EffectCategoryDefinition> categories,
-    List<LookDefinition> definitions, List<LookDefinition> times) {
+    List<LookDefinition> definitions, List<LookDefinition> times,
+    {bool offeredOnly = false}) {
   final stateCategories = {
     for (final c in categories)
       if (c.states) c.id
@@ -186,7 +201,7 @@ EffectVocabulary effectVocabularyFrom(List<EffectCategoryDefinition> categories,
       EffectCategory(c.id,
           aliases: c.aliases, defaultId: EffectId(c.defaultId)),
   ], entries: [
-    for (final d in definitions) _entry(d),
+    for (final d in definitions) _entry(d, offeredOnly: offeredOnly),
     for (final t in times)
       for (final (i, tag) in _words(t.json['tags']).indexed)
         if (EffectId(tag).wellFormed &&
@@ -199,8 +214,12 @@ EffectVocabulary effectVocabularyFrom(List<EffectCategoryDefinition> categories,
   ]);
 }
 
-EffectEntry _entry(LookDefinition d) {
+EffectEntry _entry(LookDefinition d, {bool offeredOnly = false}) {
   final j = d.json;
+  bool offered(Map<String, Object?> setting) =>
+      !offeredOnly || setting['offered'] != false;
+  Set<String> later(Map<String, Object?> setting) =>
+      offeredOnly ? {..._words(setting['unofferedValues'])} : const {};
   return EffectEntry(
     EffectId(d.id),
     labels: d.labels,
@@ -209,12 +228,17 @@ EffectEntry _entry(LookDefinition d) {
     on: j['on'] == 'figure' ? EffectPlace.figure : EffectPlace.stage,
     settings: {
       for (final MapEntry(:key, :value) in _map(j['settings']).entries)
-        if (value is Map<String, Object?>)
+        if (value is Map<String, Object?> && offered(value))
           key: EffectSettingSpec(
-            values: _words(value['values']),
+            values: [
+              for (final w in _words(value['values']))
+                if (!later(value).contains(w)) w
+            ],
             words: {
-              for (final MapEntry(:key, :value) in _map(value['words']).entries)
-                if (value is String) key: value,
+              for (final MapEntry(key: word, value: meaning)
+                  in _map(value['words']).entries)
+                if (meaning is String && !later(value).contains(meaning))
+                  word: meaning,
             },
             min: value['min'] is num ? value['min']! as num : null,
             max: value['max'] is num ? value['max']! as num : null,

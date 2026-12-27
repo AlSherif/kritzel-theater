@@ -14,15 +14,26 @@ final class LookFile {
     required List<LookDefinition> definitions,
     List<String> notes = const [],
     List<EffectCategoryDefinition> categories = const [],
+    Map<String, Map<String, Object?>> sources = const {},
+    List<String> indoorWords = const [],
   })  : definitions = List.unmodifiable(definitions),
         notes = List.unmodifiable(notes),
-        categories = List.unmodifiable(categories);
+        categories = List.unmodifiable(categories),
+        sources = Map.unmodifiable(sources),
+        indoorWords = List.unmodifiable(indoorWords);
 
   final String name;
   final int version;
   final List<LookDefinition> definitions;
   final List<String> notes;
   final List<EffectCategoryDefinition> categories;
+
+  /// The light sources it declares by word (`toolkit.json`'s `sources`, plan
+  /// light-sources-and-shapes), as read; checked by `lightSourceFrom`.
+  final Map<String, Map<String, Object?>> sources;
+
+  /// The setting words that make a scene indoors (`toolkit.json`'s `indoorWords`).
+  final List<String> indoorWords;
 }
 
 /// Where look definitions come from (port, Decision 3): the bundled files now

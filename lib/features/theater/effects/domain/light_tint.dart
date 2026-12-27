@@ -2,6 +2,9 @@
 
 import 'dart:math' as math;
 
+import 'kelvin.dart';
+import 'light_source_look.dart';
+
 // A light effect's tint when the writer gave none, and its flicker (plan effects-round-2,
 // Decision 7; ADR-0030). The rules are data (the light category's `tints` in
 // `assets/theater/looks/effects.json`), evaluated here at play time: the first rule whose `when`
@@ -24,8 +27,9 @@ typedef TintContext = ({
 /// The tint a light without one plays in by [rules] (first match wins): a colour word
 /// (`warm`, `cold`, `red` …). A rule's `when` may name `glowTag: true` (the source has a glow
 /// colour; the rule's tint `glow` then means that colour), `preset`, and lists of `mood`,
-/// `weather`, `time` and `source` ids; each named key must match. Without a matching rule: warm.
-String tintOf(List<Map<String, Object?>> rules, TintContext context) {
+/// `weather`, `time` and `source` ids; each named key must match. Without a matching rule: null
+/// (plan light-sources-and-shapes: no warm default; the light plays neutral, [lightColourOf]).
+String? tintOf(List<Map<String, Object?>> rules, TintContext context) {
   for (final rule in rules) {
     final when = rule['when'];
     final tint = rule['tint'];
@@ -37,8 +41,43 @@ String tintOf(List<Map<String, Object?>> rules, TintContext context) {
     }
     return tint;
   }
-  return 'warm';
+  return null;
 }
+
+/// The colour a light effect plays in (plan light-sources-and-shapes, Decision 1; the light
+/// category's tint order): [tint], the writer's explicit word, wins; then the source figure's
+/// glow colour ([TintContext.glow]); then the writer's [kelvin]; then the Kelvin of the source
+/// its preset names in [sources] (`light:candle`: 1900 K; not the sun, which is the key, nor
+/// magic, which plays its tint); then the tint [rules] ([tintOf]); else a bare light's neutral
+/// white (4500 K). A tint word is returned as [LightColour.tint] (the stage plays its glow
+/// variant's colours), a colour as [LightColour.colour].
+LightColour lightColourOf(List<Map<String, Object?>> rules, TintContext context,
+    {String? tint,
+    double? kelvin,
+    Map<String, LightSourceLook> sources = builtInLightSources}) {
+  if (tint != null) return (tint: tint, colour: null);
+  if (context.glow case final glow?) return (tint: glow, colour: null);
+  if (kelvin != null) {
+    return (tint: null, colour: kelvinColour(kelvin, toWhite: 0.4));
+  }
+  final preset = context.preset;
+  final word = preset == null ? null : sourceWordOf(preset);
+  if (word != null &&
+      word != 'light' &&
+      word != 'magic' &&
+      !preset!.startsWith('light:sun')) {
+    final source = lightSourceOf(word, sources);
+    return (tint: null, colour: source.colour);
+  }
+  if (tintOf(rules, context) case final ruled?) {
+    return (tint: ruled, colour: null);
+  }
+  return (tint: null, colour: lightSourceOf('light', sources).colour);
+}
+
+/// A light's colour: a tint word ([tint], its glow variant's colours) or a colour ([colour],
+/// opaque ARGB); exactly one is set.
+typedef LightColour = ({String? tint, int? colour});
 
 bool _matches(Map<String, Object?> when, TintContext c) {
   for (final MapEntry(:key, :value) in when.entries) {

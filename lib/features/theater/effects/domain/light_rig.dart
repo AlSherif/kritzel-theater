@@ -125,6 +125,7 @@ final class LightRig {
     this.fogTop = 0,
     this.fogBottom = 0,
     this.shadows = RigShadows.none,
+    this.dark = DarkLook.none,
   });
 
   /// No light of the stage's own: the picture exactly as drawn (a `neutral` weather by day).
@@ -144,6 +145,40 @@ final class LightRig {
   final int fog;
   final double fogTop, fogBottom;
   final RigShadows shadows;
+
+  /// Darkness with a source (plan light-sources-and-shapes): how far and how fast the point
+  /// practicals reach and the figures' contour glow ([DarkLook.none] for every time but the
+  /// dark room and pitch black).
+  final DarkLook dark;
+
+  /// The falloff of the point practicals (0: the rig's edge as it is; pitch black 4).
+  double get practicalFalloff => dark.falloff;
+
+  /// This rig with [key], [practicals] or [sky] and [ground] replaced (a `side` light, the key
+  /// from a drawn sun, a light wash).
+  LightRig copyWith(
+          {KeyLight? key,
+          List<Practical>? practicals,
+          int? sky,
+          int? ground,
+          DarkLook? dark}) =>
+      LightRig(
+        sky: sky ?? this.sky,
+        ground: ground ?? this.ground,
+        key: key ?? this.key,
+        glow: glow,
+        glowStrength: glowStrength,
+        glowReach: glowReach,
+        practicals: practicals ?? this.practicals,
+        saturation: saturation,
+        contrast: contrast,
+        skyBand: skyBand,
+        fog: fog,
+        fogTop: fogTop,
+        fogBottom: fogBottom,
+        shadows: shadows,
+        dark: dark ?? this.dark,
+      );
 
   /// Whether it changes nothing (within a rounding step): the stage plays as drawn.
   bool get isAsDrawn =>
@@ -183,7 +218,8 @@ final class LightRig {
       other.fog == fog &&
       other.fogTop == fogTop &&
       other.fogBottom == fogBottom &&
-      other.shadows == shadows;
+      other.shadows == shadows &&
+      other.dark == dark;
 
   @override
   int get hashCode => Object.hash(
@@ -200,7 +236,8 @@ final class LightRig {
       fog,
       fogTop,
       fogBottom,
-      shadows);
+      shadows,
+      dark);
 
   @override
   String toString() => 'LightRig(sky ${_hex(sky)}, ground ${_hex(ground)}, '
@@ -209,7 +246,7 @@ final class LightRig {
       'sat ${saturation.toStringAsFixed(2)}, con ${contrast.toStringAsFixed(2)}, '
       'band ${skyBand.toStringAsFixed(2)}, fog ${fogTop.toStringAsFixed(2)}–'
       '${fogBottom.toStringAsFixed(2)}, ${practicals.length} practicals, '
-      'shadows ${shadows.name})';
+      'shadows ${shadows.name}${dark == DarkLook.none ? '' : ', $dark'})';
 }
 
 bool _sameList(List<Practical> a, List<Practical> b) {
@@ -222,6 +259,103 @@ bool _sameList(List<Practical> a, List<Practical> b) {
 
 String _hex(int argb) =>
     '#${(argb & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
+
+/// Darkness with a source (plan light-sources-and-shapes, "Darkness with a source"; the owner,
+/// 2026-12-26: "light should still work … it will just struggle vs the missing ambient light and
+/// maybe not reach as far"): the `dark` block of the dark room and pitch black (`times.json`).
+/// [reach] multiplies the radius of every point practical, [falloff] makes it fade faster
+/// ([darkFade]); [contourGlow] is the most a figure's soft contour glow adds ([speakerGlow] for
+/// the figure that speaks), in [glowColour], blurred by [glowWidth] (a share of the stage
+/// height). [none]: the rig as it is, no glow.
+final class DarkLook {
+  const DarkLook({
+    this.reach = 1,
+    this.falloff = 0,
+    this.contourGlow = 0,
+    this.speakerGlow = 0,
+    this.glowColour = 0xFFAFC0E6,
+    this.glowWidth = 0.012,
+  });
+
+  /// No darkness of its own: reach 1, falloff 0, no contour glow (the dark room's values).
+  static const DarkLook none = DarkLook();
+
+  final double reach;
+  final double falloff;
+  final double contourGlow;
+  final double speakerGlow;
+  final int glowColour;
+  final double glowWidth;
+
+  /// Whether the figures glow along their contours.
+  bool get glows => contourGlow > 0.001 || speakerGlow > 0.001;
+
+  /// The darkness [t] (0..1) of the way from [a] to [b] (a change into pitch black tightens the
+  /// lights over its seconds).
+  static DarkLook lerp(DarkLook a, DarkLook b, double t) {
+    if (t <= 0) return a;
+    if (t >= 1) return b;
+    double l(double x, double y) => x + (y - x) * t;
+    return DarkLook(
+      reach: l(a.reach, b.reach),
+      falloff: l(a.falloff, b.falloff),
+      contourGlow: l(a.contourGlow, b.contourGlow),
+      speakerGlow: l(a.speakerGlow, b.speakerGlow),
+      glowColour: a.glows
+          ? (b.glows ? mixLinear(a.glowColour, b.glowColour, t) : a.glowColour)
+          : b.glowColour,
+      glowWidth: l(a.glowWidth, b.glowWidth),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is DarkLook &&
+      other.reach == reach &&
+      other.falloff == falloff &&
+      other.contourGlow == contourGlow &&
+      other.speakerGlow == speakerGlow &&
+      other.glowColour == glowColour &&
+      other.glowWidth == glowWidth;
+
+  @override
+  int get hashCode => Object.hash(
+      reach, falloff, contourGlow, speakerGlow, glowColour, glowWidth);
+
+  @override
+  String toString() => 'DarkLook(reach ${reach.toStringAsFixed(2)}, falloff '
+      '${falloff.toStringAsFixed(2)}, glow ${contourGlow.toStringAsFixed(2)}/'
+      '${speakerGlow.toStringAsFixed(2)})';
+}
+
+/// How strong a point practical is at the distance [s] from it (0 at the light, 1 at its
+/// radius) in the dark (plan light-sources-and-shapes): `(1 − s²)² ÷ (1 + falloff × s²)`, close
+/// to the inverse square near the light and exactly 0 at the radius; for falloff 4 about 0.70 at
+/// a quarter, 0.28 at half and 0.06 at three quarters of the reach. The grade's shader does the
+/// same per pixel (`stage_grade.frag`, `uDark`).
+double darkFade(double s, double falloff) {
+  final d = s.clamp(0.0, 1.0);
+  final q = 1 - d * d;
+  return q * q / (1 + falloff * d * d);
+}
+
+/// The key's arc (degrees: 0 the left horizon, 90 overhead, 180 the right horizon) of a sun or
+/// moon drawn at [x], [y] (0..1 of the picture, y down; plan light-sources-and-shapes, "Drawn
+/// lights"): `atan2(1 − y, 0.5 − x)` seen from the picture's bottom centre. A sun at the top
+/// right gives about 120°.
+double arcOfPlace(double x, double y) {
+  return math.atan2((1 - y).clamp(0.0, 1.0), 0.5 - x.clamp(0.0, 1.0)) *
+      180 /
+      math.pi;
+}
+
+/// Where along the sun's path a sun or moon at [arc] degrees stands (0..1 of the picture): from
+/// the left horizon over the top to the right; below the horizon (under 0, over 180) under the
+/// picture's bottom edge. The inverse of [arcOfPlace] on that path.
+({double x, double y}) placeOfArc(double arc) {
+  final a = arc * math.pi / 180;
+  return (x: 0.5 - 0.45 * math.cos(a), y: 0.95 - 0.85 * math.sin(a));
+}
 
 /// The night's strength the writer picks (soft, normal, strong): a factor on a night's ambient
 /// (the owner, Q7: "a quarter, strong a fifth"): a night's ambient luminance about 0.31, 0.25 and
@@ -261,6 +395,7 @@ final class TimeLook {
     this.moon = 1,
     this.stars = 1,
     this.lamps = 1,
+    this.dark,
   });
 
   /// The built-in neutral time (no definitions): the picture as drawn.
@@ -275,6 +410,10 @@ final class TimeLook {
   final bool hasSky;
   final double? order;
   final double sun, moon, stars, lamps;
+
+  /// Darkness with a source (the dark room and pitch black; plan light-sources-and-shapes):
+  /// null for every other time.
+  final DarkLook? dark;
 
   /// Whether its sun stands above the horizon (a drawn sun shows): a time with a sky that is
   /// no night and whose key is the sun between 0 and 180 degrees.
@@ -302,6 +441,7 @@ final class TimeLook {
         moon: moon,
         stars: stars,
         lamps: lamps,
+        dark: dark,
       );
 }
 
@@ -363,9 +503,14 @@ LightRig rigOf(TimeLook time, WeatherLook weather,
     {required NightStrength strength, double moodDarken = 0}) {
   final night =
       time.isNight ? strength.factor * (1 - moodDarken.clamp(0.0, 0.4)) : 1.0;
-  final sky = _floor(_scale(_multiply(time.sky, weather.ambientMul), night));
-  final ground = _floor(_scale(
-      _multiply(time.ground, weather.ambientMul), night * weather.groundMul));
+  // Darkness with a source (pitch black) goes below the floor: that is its point; its night
+  // strength doesn't scale it (it is the darkest already).
+  final dark = time.dark;
+  final floor = dark == null || dark == DarkLook.none ? _floor : (int c) => c;
+  final darkNight = dark != null && dark != DarkLook.none ? 1.0 : night;
+  final sky = floor(_scale(_multiply(time.sky, weather.ambientMul), darkNight));
+  final ground = floor(_scale(_multiply(time.ground, weather.ambientMul),
+      darkNight * weather.groundMul));
   final key = time.key.copyWith(strength: time.key.strength * weather.keyMul);
   final glowFactor = weather.glowMul ?? math.min(1.0, weather.keyMul);
   int? glow = time.glow;
@@ -393,6 +538,7 @@ LightRig rigOf(TimeLook time, WeatherLook weather,
     fogTop: weather.fogTop,
     fogBottom: weather.fogBottom,
     shadows: weather.shadows,
+    dark: dark ?? DarkLook.none,
   );
 }
 
@@ -527,6 +673,7 @@ LightRig mixRigs(LightRig a, LightRig b, double t) {
     fogTop: l(a.fogTop, b.fogTop),
     fogBottom: l(a.fogBottom, b.fogBottom),
     shadows: u < 0.5 ? a.shadows : b.shadows,
+    dark: DarkLook.lerp(a.dark, b.dark, u),
   );
 }
 

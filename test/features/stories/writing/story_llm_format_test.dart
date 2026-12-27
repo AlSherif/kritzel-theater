@@ -128,7 +128,7 @@ void main() {
   });
 
   test('an end names only the weather of its own clause', () {
-    final v = shippedLookCatalog.effects;
+    final v = shippedLookCatalog.writerEffects;
     List<String> ends(String effect) => [
           for (final end in stageEffectEndsOf(effect, v).ends)
             end.effect?.id ?? 'category ${end.category}',
