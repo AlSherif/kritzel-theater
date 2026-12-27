@@ -58,6 +58,7 @@ import 'package:kritzel_theater/features/stories/library/data/story_storage_code
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_look.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/stage_detail.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -137,6 +138,9 @@ class _StoryListState extends State<_StoryList> {
   String _filter = '';
   bool _withEffects = false;
   OverlayOptions _options = const OverlayOptions();
+
+  /// The detail level a story plays at (plan lit-figures-and-shadows); null: measured.
+  StageDetail? _detail;
 
   /// The app's own story store, opened on the first copy.
   DriftStoryLibrary? _myStories;
@@ -256,6 +260,7 @@ class _StoryListState extends State<_StoryList> {
           script: validation,
           language: entry.language == 'de' ? 'de-DE' : 'en-US',
           images: bundle.images,
+          detail: _detail,
           onProbe: onProbe,
         ),
       ),
@@ -305,6 +310,25 @@ class _StoryListState extends State<_StoryList> {
             tooltip: 'Measure all',
             onPressed: _openMeasureAll,
             icon: const Icon(Icons.speed),
+          ),
+          PopupMenuButton<StageDetail?>(
+            key: const ValueKey('detailLevel'),
+            tooltip: 'Detail level: ${_detail?.name ?? 'measured'}',
+            icon: const Icon(Icons.tune),
+            onSelected: (level) => setState(() => _detail = level),
+            itemBuilder: (_) => [
+              CheckedPopupMenuItem(
+                value: null,
+                checked: _detail == null,
+                child: const Text('Detail: measured on this device'),
+              ),
+              for (final level in StageDetail.values)
+                CheckedPopupMenuItem(
+                  value: level,
+                  checked: _detail == level,
+                  child: Text('Detail: ${level.name}'),
+                ),
+            ],
           ),
           PopupMenuButton<OverlayOptions>(
             key: const ValueKey('overlayOptions'),

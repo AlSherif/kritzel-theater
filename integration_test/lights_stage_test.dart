@@ -21,7 +21,7 @@ import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_s
     show stageSetLibraryProvider;
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/effects/effects.dart'
-    show CastLightKind;
+    show CastLightKind, StageDetail;
 import 'package:kritzel_theater/features/theater/performance/presentation/stage_theater_images.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
@@ -36,7 +36,9 @@ import 'support/start_app.dart';
 /// the day between, so the probe's key arc rises without going back from the morning's to
 /// beyond 180°, a figure's cast shadow changes its side once (from the key's left to its
 /// right) and the stage ends at the night's rig. The second scene is a night. The arcs and the
-/// sides seen go into the job summary.
+/// sides seen go into the job summary. It plays twice, at the pinned detail levels full and lean
+/// (plan lit-figures-and-shadows): the probe reports the level and the child lit from the left
+/// in the morning, unlit at night.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   quietHints();
@@ -96,95 +98,114 @@ void main() {
       }
     }
 
-    TheaterProbe? probe;
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        // CI's emulators start with animations off, which the stage reads as reduced motion
-        // (a plain cross-fade, no travelling key); this test is about the moving sun.
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(disableAnimations: false),
-          child: child!,
+    /// Plays the show at the pinned detail [level] (plan lit-figures-and-shadows: full and
+    /// lean, the level reported through the probe).
+    Future<void> show(StageDetail level) async {
+      TheaterProbe? probe;
+      await tester.pumpWidget(UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          // CI's emulators start with animations off, which the stage reads as reduced motion
+          // (a plain cross-fade, no travelling key); this test is about the moving sun.
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: false),
+            child: child!,
+          ),
+          home: TheaterScreen(
+              script: script,
+              language: 'en-US',
+              images: images,
+              detail: level,
+              onProbe: (p) => probe = p),
         ),
-        home: TheaterScreen(
-            script: script,
-            language: 'en-US',
-            images: images,
-            onProbe: (p) => probe = p),
-      ),
-    ));
-    await until('stage loaded', () => probe != null);
-    final stage = probe!;
-    final game = tester
-        .widget<GameWidget<TheaterGame>>(find.byType(GameWidget<TheaterGame>))
-        .game!;
+      ));
+      await until('stage loaded', () => probe != null);
+      final stage = probe!;
+      final game = tester
+          .widget<GameWidget<TheaterGame>>(find.byType(GameWidget<TheaterGame>))
+          .game!;
 
-    // The morning: its key low on the left, the child's shadow to the right.
-    await until(
-        'morning',
-        () =>
-            stage.sceneIndex == 0 &&
-            stage.activity == StageActivity.idle &&
-            (stage.rig.key.arc - 28).abs() < 0.5);
-    report('morning: ${stage.rig.key}');
+      // The morning: its key low on the left, the child's shadow to the right.
+      await until(
+          'morning',
+          () =>
+              stage.sceneIndex == 0 &&
+              stage.activity == StageActivity.idle &&
+              (stage.rig.key.arc - 28).abs() < 0.5);
+      report('${level.name}: morning: ${stage.rig.key}');
+      // The level pinned, reported through the probe; the morning's key lights the child
+      // from the left (its light map drawn except at minimal).
+      expect(stage.detail, level);
+      final lit = stage.figureLights[_child];
+      report('${level.name}: the child\'s light $lit');
+      expect(lit?.side, 'left');
+      await until('the child\'s light map',
+          () => stage.figureLights[_child]?.mapped ?? false,
+          limit: const Duration(seconds: 10));
 
-    // The change of time: sample the key's arc and the child's shadow every frame.
-    final arcs = <double>[];
-    final sides = <int>[];
-    await until('night', () {
-      final arc = stage.rig.key.arc;
-      if (arcs.isEmpty || arc != arcs.last) arcs.add(arc);
-      final shadow = [
-        for (final s in game.shadows.shadows)
-          if (s.role == _child && s.light?.kind == CastLightKind.key) s
-      ].firstOrNull;
-      final shear = shadow?.shadow.shear ?? 0;
-      if (shear.abs() > 0.05) {
-        final side = shear.sign.toInt();
-        if (sides.isEmpty || sides.last != side) sides.add(side);
+      // The change of time: sample the key's arc and the child's shadow every frame.
+      final arcs = <double>[];
+      final sides = <int>[];
+      await until('night', () {
+        final arc = stage.rig.key.arc;
+        if (arcs.isEmpty || arc != arcs.last) arcs.add(arc);
+        final shadow = [
+          for (final s in game.shadows.shadows)
+            if (s.role == _child && s.light?.kind == CastLightKind.key) s
+        ].firstOrNull;
+        final shear = shadow?.shadow.shear ?? 0;
+        if (shear.abs() > 0.05) {
+          final side = shear.sign.toInt();
+          if (sides.isEmpty || sides.last != side) sides.add(side);
+        }
+        return stage.sceneIndex == 0 && arc >= 199.5;
+      });
+      report(
+          '${level.name}: arcs (${arcs.length}): ${arcs.first.toStringAsFixed(1)} … '
+          '${arcs.last.toStringAsFixed(1)}; shadow sides $sides');
+      for (var i = 1; i < arcs.length; i++) {
+        expect(arcs[i], greaterThanOrEqualTo(arcs[i - 1] - 1e-6),
+            reason: 'the arc never goes back (${arcs[i - 1]} → ${arcs[i]})');
       }
-      return stage.sceneIndex == 0 && arc >= 199.5;
-    });
-    report('arcs (${arcs.length}): ${arcs.first.toStringAsFixed(1)} … '
-        '${arcs.last.toStringAsFixed(1)}; shadow sides $sides');
-    for (var i = 1; i < arcs.length; i++) {
-      expect(arcs[i], greaterThanOrEqualTo(arcs[i - 1] - 1e-6),
-          reason: 'the arc never goes back (${arcs[i - 1]} → ${arcs[i]})');
-    }
-    expect(arcs.first, lessThan(90));
-    expect(arcs.last, greaterThan(180));
-    expect(arcs.length, greaterThanOrEqualTo(5), reason: 'it travelled');
-    expect(sides, [1, -1], reason: 'the shadow changes its side once');
+      expect(arcs.first, lessThan(90));
+      expect(arcs.last, greaterThan(180));
+      expect(arcs.length, greaterThanOrEqualTo(5), reason: 'it travelled');
+      expect(sides, [1, -1], reason: 'the shadow changes its side once');
 
-    // The night's rig once the change has arrived: the same rig the second scene, a night,
-    // starts with (both resolved by the theater from the definitions), no key above the
-    // horizon. Colours within a step of rounding.
-    bool near(int a, int b) => [16, 8, 0]
-        .every((s) => (((a >> s) & 0xFF) - ((b >> s) & 0xFF)).abs() <= 2);
-    // The key passed 199.5° in the travel's last moments; the scene waits nine seconds more.
-    final settle = Stopwatch()..start();
-    while (settle.elapsed < const Duration(milliseconds: 1500)) {
-      await tester.pump(const Duration(milliseconds: 50));
-    }
-    expect(stage.sceneIndex, 0);
-    final night = stage.rig;
-    report('night: $night');
-    expect(night.key.shining, 0);
-    expect(night.darkness, greaterThan(0.3));
-    expect(stage.suns.length, lessThanOrEqualTo(1));
+      // The night's rig once the change has arrived: the same rig the second scene, a night,
+      // starts with (both resolved by the theater from the definitions), no key above the
+      // horizon. Colours within a step of rounding.
+      bool near(int a, int b) => [16, 8, 0]
+          .every((s) => (((a >> s) & 0xFF) - ((b >> s) & 0xFF)).abs() <= 2);
+      // The key passed 199.5° in the travel's last moments; the scene waits nine seconds more.
+      final settle = Stopwatch()..start();
+      while (settle.elapsed < const Duration(milliseconds: 1500)) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(stage.sceneIndex, 0);
+      final night = stage.rig;
+      report('${level.name}: night: $night');
+      expect(stage.figureLights, isEmpty, reason: 'no key at night');
+      expect(night.key.shining, 0);
+      expect(night.darkness, greaterThan(0.3));
+      expect(stage.suns.length, lessThanOrEqualTo(1));
 
-    await until('the second scene', () => stage.sceneIndex == 1);
-    await tester.pump(const Duration(milliseconds: 500));
-    final second = stage.rig;
-    report('second scene: $second');
-    expect(near(night.sky, second.sky), isTrue,
-        reason: '${night.sky} / ${second.sky}');
-    expect(near(night.ground, second.ground), isTrue,
-        reason: '${night.ground} / ${second.ground}');
-    await tester.pumpWidget(const SizedBox());
-    await tester.pump(const Duration(milliseconds: 300));
+      await until('the second scene', () => stage.sceneIndex == 1);
+      await tester.pump(const Duration(milliseconds: 500));
+      final second = stage.rig;
+      report('${level.name}: second scene: $second');
+      expect(near(night.sky, second.sky), isTrue,
+          reason: '${night.sky} / ${second.sky}');
+      expect(near(night.ground, second.ground), isTrue,
+          reason: '${night.ground} / ${second.ground}');
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+
+    await show(StageDetail.full);
+    await show(StageDetail.lean);
   });
 }
 

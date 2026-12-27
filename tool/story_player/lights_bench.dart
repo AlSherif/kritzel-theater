@@ -9,6 +9,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/scheduler.dart';
 import 'package:kritzel_theater/app/demo/demo_images.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/theater/effects/effects.dart'
+    show StageDetail;
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -28,9 +30,19 @@ import 'bench_summary.dart';
 /// With [shadows] it plays the shadows of plan shadows (`SHADOWS_BENCH`; cast shadows from a
 /// point light, a low sun and a moon beam, looming and passing shadows, the worst dark and sunny
 /// cases); run it after the lights' bench in the same emulator boot for the reference.
+///
+/// The stage plays at the pinned [detail] level (plan lit-figures-and-shadows, ADR-0037; full
+/// by default); a level other than full is named in the cases' lab, e.g. `shadows (lean)`.
 class LightsBench extends StatefulWidget {
   const LightsBench(
-      {super.key, this.measured, this.round2 = false, this.shadows = false});
+      {super.key,
+      this.measured,
+      this.round2 = false,
+      this.shadows = false,
+      this.detail = StageDetail.full});
+
+  /// The detail level the stage plays at.
+  final StageDetail detail;
 
   /// Set by "Measure all" (plan tablet-effects): completed with the scenes' cases when the
   /// show is measured.
@@ -514,12 +526,15 @@ class _LightsBenchState extends State<LightsBench> {
         if (t.scene == scene && t.at >= _settle && t.at <= _settle + _measure)
           t.timing,
     ];
+    final lab = widget.shadows
+        ? 'shadows'
+        : widget.round2
+            ? 'effects2'
+            : 'lights';
     _measured.add(benchCaseOfTimings(
-        widget.shadows
-            ? 'shadows'
-            : widget.round2
-                ? 'effects2'
-                : 'lights',
+        widget.detail == StageDetail.full
+            ? lab
+            : '$lab (${widget.detail.name})',
         _cases[scene].$1,
         measured));
     List<double> rounded(({double p50, double p90, double max}) s) => [
@@ -528,6 +543,7 @@ class _LightsBenchState extends State<LightsBench> {
         ];
     debugPrint('$_tag ${jsonEncode({
           'case': _cases[scene].$1,
+          'detail': widget.detail.name,
           'frames': measured.length,
           'build':
               rounded(_stats([for (final t in measured) _ms(t.buildDuration)])),
@@ -546,6 +562,7 @@ class _LightsBenchState extends State<LightsBench> {
           script: benchShow(round2: widget.round2, shadows: widget.shadows),
           language: 'en-US',
           images: const _LitDemoImages(),
+          detail: widget.detail,
           // ignore: invalid_use_of_visible_for_testing_member
           onProbe: (probe) => _probe = probe,
         ),
