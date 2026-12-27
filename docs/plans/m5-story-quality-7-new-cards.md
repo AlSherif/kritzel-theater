@@ -644,3 +644,24 @@ with the batch.
   child's story is read by the safety judge twice (the wording under test for rule 3, today's for the record).
   Checks: `flutter test test/eval/story_quality` → 115 passed, 5 skipped; format, analyze and SPDX clean.
 - Intent (2026-12-27): push the merge and the rig to `origin/feat/new-cards` (no PR), then the live run.
+- Result (2026-12-27): pushed, `origin/feat/new-cards` at ad97feca.
+- T3, the run (2026-12-27): balance read first (20.55 USD on the key, reserves 9.00 held); a smoke run of two cells
+  (0.0245 USD), then the whole check (0.8299 USD): 0.8544 of 1.00 USD, the key at 19.70 USD afterwards; every request
+  under `data_collection: "deny"`. 43 of 46 stories valid (R 20 of 22, N 23 of 24); 20 pairs. The panel's third seat
+  stayed empty (the fourth family's judge refused for all 20 pairs, HTTP 404 under the data policy), so two judges
+  read and 8 pairs split: 12 decided, 6 for each deck. Safety: 5 findings each for the little ones (form, against
+  their preamble), none for children under the wording under test, one for teens in R. Stop rule: rules 1, 3 and 4
+  do not hold, the study's deck is not kept as it stands. The critic's second reading (a fresh Fable subagent, blind,
+  43 plays, files local under `build/eval/story-quality/round-1b/critic/`) prefers N in 14 of 20 pairs and ranks it
+  17.1 against 26.6: against the rule's result, so by the plan no decision, both go to the owner, T4 waits.
+  Decisions: (1) no third judge was added on the spot: a judge outside `judges.json` has not passed the known-groups
+  check, the rule's result does not hang on it alone (rules 3 and 4), and the critic read all 20 pairs; offered to
+  the owner instead (about 0.05 of the 0.15 USD left); (2) R's answer without a play was not asked again (the plan
+  asks again only for a cut-off play); (3) the owner's page takes twelve length-matched pairs by turns over the
+  audiences: 3 little, 4 child, 4 teen, 1 adult (three grown-ups' pairs differ by more than 25 % in length); it was
+  read in full and created as a private artifact (the copy that went up carries a search description, nothing else
+  differs). Results: `docs/evaluations/story-quality.md`, "Round 1b"; follow-ups in `TASKS.md`. Checks: `flutter test
+  test/eval/story_quality` → 115 passed, 5 skipped; format, analyze, SPDX and the docs validator clean; `git status`
+  shows nothing of `build/`.
+- Intent (2026-12-27): push T3's results to `origin/feat/new-cards` (no PR). T4 onwards waits for the owner's
+  decision and for plan writer-pipeline.
