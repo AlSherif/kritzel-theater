@@ -2,6 +2,7 @@
 
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
@@ -45,7 +46,9 @@ import 'support/start_app.dart';
 /// stage's shadows (`TheaterGame.shadows`) are checked at moments frozen with
 /// `TheaterProbe.pauseWhen`. Screenshots `shadows-clear-day`, `shadows-dark-room` and
 /// `shadows-moonlit` (through a fresh image view) and `shadows-sunset`, in landscape; the
-/// shadows found go into the job summary.
+/// shadows found go into the job summary. The clear day's screenshot is measured too
+/// ([_expectLitOnScreen]): the GPU must draw the lit child in its colours and its shadow
+/// darker than the floor (fix lit-figure-blends).
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   quietHints();
@@ -214,7 +217,10 @@ void main() {
                 : 0,
             reason: 'ovals beyond four figures at lean');
         if (!upright) {
-          await takeFreshScreenshot(binding, tester, 'shadows-clear-day');
+          final png =
+              await takeFreshScreenshot(binding, tester, 'shadows-clear-day');
+          report(
+              '$leg: ${await _expectLitOnScreen(png, tester, game, _child, shadowOf(_child)!)}');
         }
         for (final role in game.figures.keys) {
           final shadow = shadowOf(role);
@@ -329,6 +335,89 @@ void main() {
     await play(upright: false);
     await play(upright: true);
   });
+}
+
+/// Measures the screenshot [png] of a lit stage (fix lit-figure-blends): [role]'s middle must
+/// show its drawn colours, not a black silhouette, and its key [shadow] must be darker than the
+/// floor beside it, not a light rectangle. On the GPU (Impeller) an image drawn through a colour
+/// matrix ignored the paint's blend mode, which drew the lit figure black and the tinted shadow
+/// white; software rendering (`flutter test`) blends as asked, so only a device screenshot shows
+/// it. Brightness is the mean luma (0..255) of a patch; returns the numbers for the summary.
+Future<String> _expectLitOnScreen(List<int> png, WidgetTester tester,
+    TheaterGame game, RoleId role, FigureShadow shadow) async {
+  final figure = game.figures[role]!;
+  final origin = tester.getTopLeft(find.byType(GameWidget<TheaterGame>));
+  final ratio = tester.view.devicePixelRatio;
+  // Stage units → device pixels on the screenshot.
+  ui.Offset screen(double x, double y) {
+    final p = game.camera.localToGlobal(Vector2(x, y));
+    return (origin + ui.Offset(p.x, p.y)) * ratio;
+  }
+
+  final codec = await ui.instantiateImageCodec(Uint8List.fromList(png));
+  final image = (await codec.getNextFrame()).image;
+  final data = (await image.toByteData())!;
+  final width = image.width, height = image.height;
+  image.dispose();
+  // The mean luma of the stage rectangle [box] (stage units) on the screenshot.
+  double luma(ui.Rect box) {
+    final a = screen(box.left, box.top), b = screen(box.right, box.bottom);
+    var sum = 0.0;
+    var n = 0;
+    for (var y = math.max(0, a.dy.round());
+        y <= math.min(height - 1, b.dy.round());
+        y++) {
+      for (var x = math.max(0, a.dx.round());
+          x <= math.min(width - 1, b.dx.round());
+          x++) {
+        final o = (y * width + x) * 4;
+        sum += 0.2126 * data.getUint8(o) +
+            0.7152 * data.getUint8(o + 1) +
+            0.0722 * data.getUint8(o + 2);
+        n++;
+      }
+    }
+    expect(n, greaterThan(0),
+        reason: 'could not measure: $box is off the screenshot');
+    return sum / n;
+  }
+
+  // The figure's middle: its shirt, drawn on light paper.
+  final bounds = figure.stageBounds;
+  final middle = luma(ui.Rect.fromCenter(
+      center: bounds.center,
+      width: bounds.width * 0.2,
+      height: bounds.height * 0.08));
+  // The shadow on the floor: the silhouette lies mirrored below the foot line, squashed to
+  // `squash × height`; halfway down it lies the shirt's mirror image. Beside it: the same
+  // height, in a gap between the figure and the picture's edge.
+  final cast = shadow.shadow;
+  final drop = cast.squash * figure.currentHeight;
+  final foot = figure.absolutePosition;
+  final y = foot.y + drop * 0.5 + cast.dy;
+  // Sheared away from the light: halfway down it lies shear × drop / 2 to the side.
+  final x = foot.x + cast.shear * drop * 0.5 + cast.dx;
+  final patch = ui.Size(figure.currentWidth * 0.2, math.max(2.0, drop * 0.2));
+  final under = luma(ui.Rect.fromCenter(
+      center: ui.Offset(x, y), width: patch.width, height: patch.height));
+  final opening = game.openingMask.openings.single;
+  // The floor beside it: the wider gap, unless the shadow leans into it (then the other).
+  final left = bounds.left - opening.left, right = opening.right - bounds.right;
+  final leansLeft = cast.shear < -0.01, leansRight = cast.shear > 0.01;
+  final besideX = (left > right && !leansLeft) || leansRight
+      ? opening.left + left / 2
+      : bounds.right + right / 2;
+  final beside = luma(ui.Rect.fromCenter(
+      center: ui.Offset(besideX, y),
+      width: patch.width / 2,
+      height: patch.height));
+  final numbers = 'lit $role on screen: middle ${middle.round()}, '
+      'shadow ${under.round()} vs floor beside ${beside.round()}';
+  expect(middle, greaterThan(70),
+      reason: '$numbers: the lit figure is drawn as a dark silhouette');
+  expect(under, lessThan(beside - 4),
+      reason: '$numbers: the shadow is not darker than the floor beside it');
+  return numbers;
 }
 
 const _child = RoleId('child');

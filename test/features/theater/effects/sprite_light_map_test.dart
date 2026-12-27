@@ -8,8 +8,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/theater/effects/effects.dart'
     hide ParticleSource, ParticleSpec, WashBlend, WashMotion, WashRegion;
 
+import 'image_draw_recorder.dart';
+
 /// A figure's light (plan lit-figures-and-shadows, T3): the light the rig gives a figure, the
-/// light map's weights by arc, its matrices, the lift from blue hour on, and the map baked from
+/// light map's weights by arc, its passes, the lift from blue hour on, and the map baked from
 /// a synthetic sprite (a solid box), read back pixel by pixel.
 
 const _sunsetKey = KeyLight(colour: 0xFFFFB165, strength: 0.5, arc: 175);
@@ -84,32 +86,66 @@ void main() {
       expect(mirrored.above, closeTo(0.469, 0.001));
     });
 
-    test('the lit matrix weighs the channels in the key colour', () {
+    test('the lit passes weigh the tiles in the key colour', () {
       const light = FigureLight(arc: 0, colour: 0xFFFF8000, strength: 0.5);
-      final m = SpriteLightMap.litMatrix(light);
-      expect(m.sublist(0, 5), [0.5, 0, 0, 0, 0]);
-      expect(m[5], closeTo(0.5 * 128 / 255, 1e-6));
-      expect(m.sublist(10, 15), [0, 0, 0, 0, 0]);
-      expect(m.sublist(15), [0, 0, 0, 1, 0], reason: 'the alpha kept');
-      final mirrored = SpriteLightMap.litMatrix(light, mirrored: true);
-      expect(mirrored.sublist(0, 3), [0, 0.5, 0]);
+      final passes = SpriteLightMap.litPasses(light);
+      expect(passes, hasLength(1), reason: 'only the left tile adds');
+      final (:tile, :colour) = passes.single;
+      expect(tile, SpriteLightMap.left);
+      // Premultiplied it is the key colour × 0.5: alpha 0.5, red 1, green 128/255.
+      expect(colour.a, closeTo(0.5, 1e-6));
+      expect(colour.r, closeTo(1, 1e-6));
+      expect(colour.g, closeTo(128 / 255, 1e-6));
+      expect(colour.b, 0);
+      final mirrored = SpriteLightMap.litPasses(light, mirrored: true);
+      expect(mirrored.single.tile, SpriteLightMap.right);
+      final morning = SpriteLightMap.litPasses(
+          const FigureLight(arc: 28, colour: 0xFFFFFFFF, strength: 1));
+      expect([for (final p in morning) p.tile],
+          [SpriteLightMap.left, SpriteLightMap.above]);
+      expect(morning.first.colour.a, closeTo(0.883, 0.001));
+      expect(morning.last.colour.a, closeTo(0.469, 0.001));
     });
 
     test('the far half: the lit side turned around, none overhead', () {
       const left = FigureLight(arc: 0, colour: 0xFFFFFFFF, strength: 1);
-      final far = SpriteLightMap.farMatrix(left)!;
+      final far = SpriteLightMap.farPass(left)!;
       final k = FigureLightTuning.farHalf;
-      expect(far.sublist(0, 15), everyElement(0));
-      expect(far[15], closeTo(-k / FigureLightTuning.litHalf, 1e-9));
-      expect(far[16], 0);
-      expect(far[18], closeTo(k, 1e-9));
-      final mirrored = SpriteLightMap.farMatrix(left, mirrored: true)!;
-      expect(mirrored[15], 0);
-      expect(mirrored[16], closeTo(-k / FigureLightTuning.litHalf, 1e-9));
+      expect(far.tile, SpriteLightMap.left);
+      expect(far.matrix.sublist(0, 15), everyElement(0));
+      expect(far.matrix[15], closeTo(-k / FigureLightTuning.litHalf, 1e-9));
+      expect(far.matrix[16], 0);
+      expect(far.matrix[18], closeTo(k, 1e-9));
+      final mirrored = SpriteLightMap.farPass(left, mirrored: true)!;
+      expect(mirrored.tile, SpriteLightMap.right);
+      expect(mirrored.matrix, far.matrix);
       expect(
-          SpriteLightMap.farMatrix(
+          SpriteLightMap.farPass(
               const FigureLight(arc: 90, colour: 0xFFFFFFFF, strength: 1)),
           isNull);
+    });
+
+    test(
+        'no image draw pairs a colour matrix with a blend mode '
+        "(Impeller's fast path draws it source-over)", () {
+      final art = RectangleComponent(
+          size: Vector2(40, 80),
+          anchor: Anchor.center,
+          paint: ui.Paint()..color = const ui.Color(0xFF222222));
+      final map =
+          SpriteLightMap.bake(art, Vector2(40, 80), scale: 1, halves: true);
+      addTearDown(map.dispose);
+      for (final arc in [0.0, 28.0, 90.0, 150.0, 180.0]) {
+        for (final mirrored in [false, true]) {
+          final canvas = ImageDrawRecorder();
+          map.draw(canvas, const ui.Rect.fromLTWH(0, 0, 40, 80),
+              FigureLight(arc: arc, colour: 0xFFFFC080, strength: 1),
+              mirrored: mirrored);
+          expect(canvas.paints, isNotEmpty);
+          expect(canvas.matrixWithBlend, isEmpty,
+              reason: 'arc $arc, mirrored $mirrored');
+        }
+      }
     });
   });
 
@@ -136,14 +172,23 @@ void main() {
       return (data: data, width: map.image.width, height: map.image.height);
     }
 
+    // The weights at x, y of each tile (as the old map's channels: r the left tile, g the
+    // right, b the top), the alpha from the left tile; a tile's grey is the same in all three.
     ({int r, int g, int b, int a}) at(
         ({ByteData data, int width, int height}) m, int x, int y) {
-      final i = (y * m.width + x) * 4;
+      final tileWidth = (m.width - 2 * SpriteLightMap.gap) ~/ 3;
+      int px(int tile, int channel) => m.data.getUint8(
+          (y * m.width + tile * (tileWidth + SpriteLightMap.gap) + x) * 4 +
+              channel);
+      for (final tile in [0, 1, 2]) {
+        expect(px(tile, 0), px(tile, 1), reason: 'grey');
+        expect(px(tile, 0), px(tile, 2), reason: 'grey');
+      }
       return (
-        r: m.data.getUint8(i),
-        g: m.data.getUint8(i + 1),
-        b: m.data.getUint8(i + 2),
-        a: m.data.getUint8(i + 3),
+        r: px(SpriteLightMap.left, 0),
+        g: px(SpriteLightMap.right, 0),
+        b: px(SpriteLightMap.above, 0),
+        a: px(SpriteLightMap.left, 3),
       );
     }
 
@@ -153,8 +198,11 @@ void main() {
       addTearDown(map.dispose);
       expect(SpriteLightMap.baked, before + 1);
       final m = await read(map);
-      expect(m.width, 100);
+      expect(map.tileWidth, 100);
+      expect(m.width, 3 * 100 + 2 * SpriteLightMap.gap);
       expect(m.height, 200);
+      // The gap between two tiles stays empty.
+      expect(m.data.getUint8((100 * m.width + 100) * 4 + 3), 0);
       const edge = FigureLightTuning.edge, half = FigureLightTuning.litHalf;
       int byte(double v) => (v * 255).round();
       // The left edge: R is the edge plus the full ramp; G only its ramp's start.
@@ -181,7 +229,7 @@ void main() {
       final map = SpriteLightMap.bake(art, size, scale: 0.5, halves: false);
       addTearDown(map.dispose);
       final m = await read(map);
-      expect(m.width, 50);
+      expect(map.tileWidth, 50);
       expect(map.halves, isFalse);
       expect(at(m, 1, 50).r, greaterThan(100), reason: 'the edge');
       expect(at(m, 25, 50).r, lessThan(3), reason: 'no ramp');
