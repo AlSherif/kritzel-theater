@@ -1,6 +1,7 @@
 {
   "vision": "meta/muse-ember-1.1",
   "story": "meta/muse-ember-1.1",
+  "writer": "google/gemini-3.8-flash",
   "recommended": {
     "vision": [
       "meta/muse-ember-1.1:free",
@@ -10,6 +11,12 @@
     "story": [
       "meta/muse-ember-1.1:free",
       "meta/muse-ember-1.1",
+      "anthropic/claude-haiku-5.5"
+    ],
+    "writer": [
+      "google/gemini-3.8-flash",
+      "meta/muse-ember-1.1",
+      "meta/muse-ember-1.1:free",
       "anthropic/claude-haiku-5.5"
     ]
   },
@@ -22,6 +29,12 @@
     "story": {
       "meta/muse-ember-1.1:free": "low",
       "meta/muse-ember-1.1": "low",
+      "anthropic/claude-haiku-5.5": "low"
+    },
+    "writer": {
+      "google/gemini-3.8-flash": "low",
+      "meta/muse-ember-1.1": "low",
+      "meta/muse-ember-1.1:free": "low",
       "anthropic/claude-haiku-5.5": "low"
     }
   }

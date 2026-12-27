@@ -158,10 +158,6 @@
       ]
      },
      "tint": "neutral"
-    },
-    {
-     "when": {},
-     "tint": "warm"
     }
    ]
   },
@@ -935,7 +931,9 @@
       "wash",
       "pool",
       "glow",
-      "beam"
+      "beam",
+      "side",
+      "patch"
      ],
      "words": {
       "beam": "beam",
@@ -945,9 +943,18 @@
       "lichtkegel": "pool",
       "glow": "glow",
       "schimmer": "glow",
-      "wash": "wash"
+      "wash": "wash",
+      "side": "side",
+      "sidelight": "side",
+      "seitenlicht": "side",
+      "patch": "patch",
+      "fleck": "patch"
      },
-     "hint": "wash (all over), pool (a lit circle), glow (around the source), beam"
+     "hint": "wash (all over), pool (a lit circle), glow (around the source), beam (a spot on the target), side (lights the scene from one side), patch (a window's light on the floor)",
+     "unofferedValues": [
+      "side",
+      "patch"
+     ]
     },
     "tint": {
      "values": [
@@ -1049,6 +1056,42 @@
       "hart": "hard"
      },
      "hint": "soft or hard (harsh)"
+    },
+    "kelvin": {
+     "min": 1000,
+     "max": 20000,
+     "hint": "its colour temperature in Kelvin: 1900 a candle, 2800 a lamp, 4100 the moon, 6000 a torch",
+     "offered": false
+    },
+    "from": {
+     "hint": "where it comes from: left, right, above, a role, or lightsource:<word>",
+     "words": {
+      "links": "left",
+      "rechts": "right",
+      "oben": "above",
+      "von oben": "above",
+      "overhead": "above"
+     },
+     "offered": false
+    },
+    "radius": {
+     "min": 0.1,
+     "max": 1.0,
+     "hint": "how far it reaches, a share of the stage height (0.1 to 1)",
+     "offered": false
+    },
+    "beam": {
+     "values": [
+      "hidden",
+      "visible"
+     ],
+     "words": {
+      "sichtbar": "visible",
+      "unsichtbar": "hidden"
+     },
+     "default": "hidden",
+     "hint": "whether its beam shows (visible) or only its light (hidden)",
+     "offered": false
     }
    },
    "details": {
@@ -1190,8 +1233,8 @@
      "fire",
      "firelight",
      "campfire",
-     "torch",
-     "fireplace"
+     "fireplace",
+     "burning torch"
     ],
     "de": [
      "feuer",
@@ -1215,15 +1258,12 @@
      "lamp",
      "lamplight",
      "lantern",
-     "street lamp",
-     "torchlight",
-     "flashlight"
+     "street lamp"
     ],
     "de": [
      "lampe",
      "lampenlicht",
      "laterne",
-     "taschenlampe",
      "straßenlaterne"
     ]
    }
@@ -1328,6 +1368,76 @@
     "de": [
      "fensterlicht",
      "licht aus dem fenster"
+    ]
+   }
+  },
+  {
+   "id": "light:torch",
+   "axis": "effect",
+   "labels": {
+    "de": "Taschenlampe",
+    "en": "Torch"
+   },
+   "writerHint": "A hand torch (a flashlight): a cool white, hard-edged spot on what it points at.",
+   "offered": false,
+   "aliases": {
+    "en": [
+     "torch",
+     "flashlight",
+     "torchlight",
+     "hand torch",
+     "torch light"
+    ],
+    "de": [
+     "taschenlampe",
+     "taschenlampenlicht",
+     "lichtkegel der taschenlampe"
+    ]
+   }
+  },
+  {
+   "id": "light:cool",
+   "axis": "effect",
+   "labels": {
+    "de": "Kühles Licht",
+    "en": "Cool light"
+   },
+   "writerHint": "A cool white light: an LED, a screen, a fridge.",
+   "offered": false,
+   "aliases": {
+    "en": [
+     "cool light",
+     "led light",
+     "screen light",
+     "neon light",
+     "fluorescent light"
+    ],
+    "de": [
+     "kühles licht",
+     "led-licht",
+     "bildschirmlicht",
+     "neonlicht"
+    ]
+   }
+  },
+  {
+   "id": "light:lightning",
+   "axis": "effect",
+   "labels": {
+    "de": "Blitzlicht",
+    "en": "Lightning light"
+   },
+   "writerHint": "The light of a lightning flash: the whole stage bright and blue-white, twice.",
+   "offered": false,
+   "aliases": {
+    "en": [
+     "lightning light",
+     "lightning flash light",
+     "light of the lightning"
+    ],
+    "de": [
+     "blitzlicht",
+     "blitzschein"
     ]
    }
   },

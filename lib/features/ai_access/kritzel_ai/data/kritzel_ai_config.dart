@@ -6,7 +6,8 @@ import 'package:flutter/services.dart';
 
 /// Kritzel AI's settings as data (`assets/ai_access/kritzel_ai.json`, plan kritzel-ai-provider):
 /// the key service's URL, what one story costs (for the allowance shown as stories: about 150 for
-/// the 1 EUR ≈ 1.08 USD allowance), what an AI background clean-up costs in stories, the Play
+/// the 1 EUR ≈ 1.08 USD allowance; since plan writer-slot the measured 90th-percentile cost of a
+/// whole story with the writer and the stager Kritzel AI uses, rounded up), what an AI background clean-up costs in stories, the Play
 /// Integrity cloud project number (null until the owner links the Play app to a cloud project),
 /// and the subscription (plan subscription): whether it is offered ([purchases], false until the
 /// public release) and its store product id.

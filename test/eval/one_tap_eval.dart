@@ -166,7 +166,7 @@ final class _Models implements ModelChoice {
   @override
   Future<String> modelFor(AiModelSlot slot) async => switch (slot) {
         AiModelSlot.vision => vision,
-        AiModelSlot.story => story,
+        AiModelSlot.story || AiModelSlot.writer => story,
       };
 }
 
@@ -261,7 +261,7 @@ Future<List<OneTapPhotoRun>> runOneTapEvaluation(OneTapEvalConfig config,
       http: client,
       reasoningEffort: (slot, _) async => switch (slot) {
             AiModelSlot.vision => config.visionEffort,
-            AiModelSlot.story => config.storyEffort,
+            AiModelSlot.story || AiModelSlot.writer => config.storyEffort,
           });
   final gateway = PolicyGateway(
     consent: const _Consent(),

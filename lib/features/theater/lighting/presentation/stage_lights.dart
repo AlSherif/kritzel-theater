@@ -41,7 +41,9 @@ class _Source {
 
   /// A scenery figure without a light word: it glows only while a glow step lights it.
   final bool stepOnly;
-  final ui.Rect box;
+
+  /// Where it stands now (a sun or moon layer travels its arc in a change of time).
+  ui.Rect box;
   final SpriteComponent? item;
   final FigureRef? figure;
   Component? glow;
@@ -134,6 +136,24 @@ class StageLights extends PositionComponent {
   /// The steps' pools of light (a focus target, a directed light's landing), first in line.
   List<LightPool> Function() stepPools = () => const [];
 
+  /// The light effects' practicals now (plan light-sources-and-shapes): a glow, a pool, a spot,
+  /// a patch; chosen with the drawn lights and `lightOn`'s spot.
+  List<PracticalCandidate> Function() effectPracticals = () => const [];
+
+  /// The most practicals the grade draws (the detail level's budget; ADR-0037).
+  int maxPracticals = LightRig.maxPracticals;
+
+  /// The stage's seconds, for the drawn lights' flicker.
+  double _clock = 0;
+
+  /// The lights left out of the six that light the picture (they keep their halo; plan
+  /// light-sources-and-shapes, Decision 3): their names (`drawn:<kind>#n`, `lightOn`, an
+  /// effect's key, `pool:n`), for the probe and the developer overlay.
+  List<String> haloOnly = const [];
+
+  /// The lights chosen to light the picture now, by name (the probe).
+  List<String> litNames = const [];
+
   /// A focus spotlight of a step: its lit ellipse and darkness; it wins over the speaker's.
   ({ui.Rect at, double darkness, double softness})? Function() stepShade =
       () => null;
@@ -157,6 +177,8 @@ class StageLights extends PositionComponent {
 
   /// A new scene: its glow steps end; its sources come with its view ([attach]).
   void begin() {
+    _goHome();
+    _effectStars.clear();
     _steps.clear();
     for (final glow in _pointGlows.values) {
       glow.stop();
@@ -366,6 +388,7 @@ class StageLights extends PositionComponent {
   }
 
   void _clearSources() {
+    _goHome();
     for (final s in _sources) {
       if (s.glow case final Fading glow) glow.stop();
     }
@@ -405,11 +428,15 @@ class StageLights extends PositionComponent {
     final offset = _offset;
     _set?.position.setValues(offset.dx, offset.dy);
     _hideSkyBodies(dt);
+    _drawnKey(offset);
+    _starLights(offset);
     _castGlows();
     final shade = _shade();
     _shadeGlows(shade, offset);
-    grade.pools = _pools(offset);
+    _clock += dt;
     grade.picture = _picture(offset);
+    _chooseLights(offset);
+    _contourGlows();
     _snap = false;
   }
 
@@ -540,9 +567,6 @@ class StageLights extends PositionComponent {
 
   // --- The time's light ----------------------------------------------------------------------
 
-  /// The pool's strength on the role the key lights ([timeLightOn]).
-  static const double keyPoolStrength = 0.55;
-
   /// The rig shown now (null: the picture as drawn).
   LightRig? get _rig {
     final rig = grade.shownRig;
@@ -555,8 +579,17 @@ class StageLights extends PositionComponent {
   /// no moon on stage.
   RoleId? get timeLightOn {
     final on = _scene.lightOn;
-    if (on == null || (_rig?.key.shining ?? 0) <= 0.01) return null;
+    if (on == null || (_timeKey?.shining ?? 0) <= 0.01) return null;
     return figures().containsKey(on) ? on : null;
+  }
+
+  /// The time's key: the shown rig's, or in a room (which shows none) the time's own, so a
+  /// story's `lightOn` still lights its role there, as the windows' patches do (a moonlit night
+  /// in the kitchen sample story; plan light-sources-and-shapes, CI).
+  KeyLight? get _timeKey {
+    final rig = _rig;
+    if (rig == null) return null;
+    return grade.indoors && !grade.rig.isAsDrawn ? grade.rig.key : rig.key;
   }
 
   /// The stage opening on the stage now (the whole stage without a drawing).
@@ -572,14 +605,11 @@ class StageLights extends PositionComponent {
   /// The drawn sun or moon shown now (stage units), for where the key's shadows point from; null
   /// for none.
   ui.Offset? _drawnBody(LightSourceKind kind) {
-    final drawn = _sources
-        .where((s) =>
-            s.kind == kind &&
-            s.wordKind == LightWordKind.source &&
-            !s.stepOnly &&
-            (s.item?.opacity ?? 1) >= 0.5)
-        .firstOrNull;
-    return drawn?.box.center.translate(_offset.dx, _offset.dy);
+    final bodies = _drawnBodies(kind, _offset);
+    if (bodies.isEmpty) return null;
+    return bodies
+        .reduce((a, b) => b.width * b.height > a.width * a.height ? b : a)
+        .center;
   }
 
   // --- Hiding, cast glows, the shade and the pools ------------------------------------------
@@ -729,34 +759,363 @@ class StageLights extends PositionComponent {
         pools.add(pool);
       }
     });
-    if (timeLightOn case final role?) {
-      final box = figures()[role]!.stageBounds;
-      pools.add((
-        at: box.center,
-        radius: box.height * 0.8,
-        strength: keyPoolStrength,
+    return pools;
+  }
+
+  // --- The key from a drawn sun or moon (plan light-sources-and-shapes, T3) ------------------
+
+  /// Whether the scene look layer is on a change of time's way (the stage sets it): the key
+  /// follows the time then, and a drawn sun or moon layer travels its arc.
+  bool Function() journeying = () => false;
+
+  /// The home places of the layers travelling now (put back at the next scene).
+  final Map<_Source, ({Vector2 position, ui.Rect box})> _homes = {};
+
+  /// The drawn suns or moons shown now (stage units): plate areas, layers, canvas items and
+  /// cast figures of [kind]; the larger one decides the key's arc (Decision 10).
+  List<ui.Rect> _drawnBodies(LightSourceKind kind, ui.Offset offset) {
+    final found = <ui.Rect>[
+      for (final s in _sources)
+        if (!s.stepOnly &&
+            s.kind == kind &&
+            s.wordKind == LightWordKind.source &&
+            (s.item?.opacity ?? 1) >= 0.5)
+          s.box.shift(offset),
+    ];
+    figures().forEach((role, figure) {
+      final words = roleLight(role);
+      if (words == null ||
+          lightKindOf(words.kind) != kind ||
+          lightWordKind(words.kind) != LightWordKind.source ||
+          figure.visibility < 0.5) {
+        return;
+      }
+      found.add(figure.stageBounds);
+    });
+    return found;
+  }
+
+  /// The drawn body is the key's place: the larger drawn sun (by day) or moon (at night) sets
+  /// the key's arc ([arcOfPlace] in the picture); on a change of time's way the key follows the
+  /// time and a sun or moon layer travels along the arc's path ([placeOfArc]) instead.
+  void _drawnKey(ui.Offset offset) {
+    final key = grade.rig.key;
+    final kind = key.moon ? LightSourceKind.moon : LightSourceKind.sun;
+    if (journeying()) {
+      grade.drawnArc = null;
+      _travel(offset);
+      return;
+    }
+    if (key.strength <= 0) {
+      grade.drawnArc = null;
+      return;
+    }
+    final bodies = _drawnBodies(kind, offset);
+    if (bodies.isEmpty) {
+      grade.drawnArc = null;
+      return;
+    }
+    final body = bodies
+        .reduce((a, b) => b.width * b.height > a.width * a.height ? b : a);
+    final picture = _picture(offset);
+    grade.drawnArc = arcOfPlace((body.center.dx - picture.left) / picture.width,
+        (body.center.dy - picture.top) / picture.height);
+  }
+
+  /// Moves each sun or moon layer along the key's arc while the time changes (Decision 7: one
+  /// painted on the plate only dims); the layer of the other body keeps its place and fades.
+  void _travel(ui.Offset offset) {
+    final key = grade.shownRig.key;
+    final picture = _picture(offset);
+    for (final s in _sources) {
+      final item = s.item;
+      if (item == null ||
+          s.stepOnly ||
+          s.wordKind != LightWordKind.source ||
+          s.kind != (key.moon ? LightSourceKind.moon : LightSourceKind.sun)) {
+        continue;
+      }
+      final home = _homes.putIfAbsent(
+          s, () => (position: item.position.clone(), box: s.box));
+      final at = placeOfArc(key.arc);
+      final to = ui.Offset(picture.left + at.x * picture.width,
+              picture.top + at.y * picture.height) -
+          offset;
+      final delta = to - home.box.center;
+      item.position = home.position + Vector2(delta.dx, delta.dy);
+      s.box = home.box.shift(delta);
+      if (s.glow case final LightGlow glow) glow.box = s.box;
+    }
+  }
+
+  /// Puts the travelled layers back at their drawn places (a new scene).
+  void _goHome() {
+    _homes.forEach((s, home) {
+      s.item?.position = home.position;
+      s.box = home.box;
+      if (s.glow case final LightGlow glow) glow.box = home.box;
+    });
+    _homes.clear();
+  }
+
+  /// The drawn rainbow shown now (stage units; the largest of several), for plan 5, which raises
+  /// its glow when a story asks for a rainbow (Decision 11); null: none.
+  ui.Rect? get drawnRainbow {
+    final offset = _offset;
+    ui.Rect? best;
+    for (final s in _sources) {
+      if (s.stepOnly ||
+          s.wordKind != LightWordKind.rainbow ||
+          (s.item?.opacity ?? 1) < 0.5) {
+        continue;
+      }
+      final box = s.box.shift(offset);
+      if (best == null || box.width * box.height > best.width * best.height) {
+        best = box;
+      }
+    }
+    return best;
+  }
+
+  // --- Asked-for stars (plan light-sources-and-shapes, Decision 4) ---------------------------
+
+  /// The stars the light effects ask for now, by their key (12, 24 or 48).
+  final Map<String, int> _effectStars = {};
+  StarLights? _stars;
+
+  /// The asked-for stars shown now (null: none).
+  StarLights? get starLights => _stars;
+
+  /// Plays [count] stars for the light effect [key] (`light:star`) until [endStars].
+  void addStars(String key, int count) {
+    _effectStars[key] = count;
+  }
+
+  /// Ends the stars of the light effect [key].
+  void endStars(String key) => _effectStars.remove(key);
+
+  /// The stars of a scene's `stars` variant (the story's pick, not a default).
+  static const Map<String, int> starCounts = {
+    'stars.soft': 12,
+    'stars.twinkling': 24,
+    'stars.many': 48,
+  };
+
+  /// Shows the asked-for stars at night (from blue hour on; drawn stars are the drawing's): a
+  /// light effect's or the scene's `stars` variant's, the most asked for; none otherwise.
+  void _starLights(ui.Offset offset) {
+    final picked = starCounts[_scene.variants['stars']?.id] ?? 0;
+    var count = picked;
+    for (final n in _effectStars.values) {
+      count = math.max(count, n);
+    }
+    final night = skyBodyShown('star', _look.timeLook,
+        asDrawn: _scene.skyBodies == SkyBodies.asDrawn);
+    if (!night || count == 0) {
+      _stars?.removeFromParent();
+      _stars = null;
+      return;
+    }
+    if (_stars case final stars? when stars.count == count) {
+      stars.dim = _look.stars;
+      return;
+    }
+    _stars?.removeFromParent();
+    _stars = StarLights(
+      count: count,
+      picture: _picture(offset),
+      avoid: [for (final f in figures().values) f.stageBounds],
+      dim: _look.stars,
+    );
+    add(_stars!);
+  }
+
+  // --- The practicals (plan light-sources-and-shapes) ---------------------------------------
+
+  /// `lightOn`'s spot: an ellipse of light on the figure and the floor (0.2 × 0.34 of the stage
+  /// height, inner 0.55, strength 0.85, the key's colour); no beam, no dot.
+  static const double spotRx = 0.2, spotRy = 0.34, spotInner = 0.55;
+  static const double spotStrength = 0.85;
+
+  PracticalCandidate? _lightOnSpot() {
+    final role = timeLightOn;
+    if (role == null) return null;
+    final box = figures()[role]!.stageBounds;
+    const h = StageGeometry.height;
+    final cy = math.min(
+        box.bottom - spotRy * h * 0.35, box.center.dy + box.height * 0.2);
+    return (
+      name: 'lightOn',
+      practical: Practical(
+        x: box.center.dx / StageGeometry.width,
+        y: cy / h,
+        rx: spotRx,
+        ry: spotRy,
+        colour: _timeKey?.colour ?? grade.shownRig.key.colour,
+        strength: spotStrength,
+        inner: spotInner,
+      ),
+    );
+  }
+
+  /// The drawn lights as practicals (Decision 9): a lamp, candle, fire, magic light or other
+  /// light that glows now lifts its box to "as drawn" in the dark (ambient + practical reaches
+  /// 1 inside it, inner up to 0.9), with its source's colour, reach and flicker. Sky bodies give
+  /// the key, a rainbow lights only itself (Decision 11), a window gives a patch indoors.
+  List<PracticalCandidate> _drawnPracticals(ui.Offset offset) {
+    final rig = grade.shownRig;
+    final need = (1 - rig.ambientLuminance).clamp(0.0, 1.0);
+    if (rig.isAsDrawn || need < 0.08) return const [];
+    const w = StageGeometry.width, h = StageGeometry.height;
+    final out = <PracticalCandidate>[];
+    var n = 0;
+    for (final s in _sources) {
+      final glow = s.glow;
+      final shown = switch (glow) {
+        final LightGlow g => !g.stopping,
+        final MagicGlow g => !g.stopping,
+        _ => false,
+      };
+      if (!shown) continue;
+      final word = switch (s.wordKind) {
+        LightWordKind.magic => 'magic',
+        LightWordKind.rainbow => null,
+        LightWordKind.source => switch (s.kind) {
+            LightSourceKind.sun ||
+            LightSourceKind.moon ||
+            LightSourceKind.star ||
+            LightSourceKind.window =>
+              null,
+            LightSourceKind.otherLight => 'cool',
+            final k => k.name,
+          },
+      };
+      if (word == null) continue;
+      final source = _catalog.lightSource(word);
+      final box = s.box.shift(offset);
+      final half = math.max(box.width, box.height) / 2 / h;
+      final radius =
+          math.max(source.drawnRadius(box.longestSide / h), half * 1.2);
+      final flicker = _reduceMotion ? 1.0 : source.flickerAt(_clock, seed: n);
+      final colour = s.wordKind == LightWordKind.magic
+          ? (glow is MagicGlow && glow.look.colours.isNotEmpty
+              ? glow.look.colours.first
+              : source.colour)
+          : glow is LightGlow && s.light.colour != null
+              ? glow.look.colour
+              : source.colour;
+      out.add((
+        name: 'drawn:$word#${n++}',
+        practical: Practical(
+          x: box.center.dx / w,
+          y: box.center.dy / h,
+          rx: radius,
+          ry: radius,
+          colour: colour,
+          strength: (need * flicker).clamp(0.0, 1.0),
+          inner: (half / radius).clamp(source.inner, 0.9),
+        ),
       ));
     }
-    final lit = <LightPool>[
-      for (final s in _sources)
-        if (s.glow case final LightGlow glow
-            when !glow.stopping && keepsPool(glow.look, night: _look.night))
+    return out;
+  }
+
+  /// In a room by its setting each drawn window lays a patch of the key's light on the floor
+  /// beside it (plan light-sources-and-shapes, "Rooms"; the key itself is off indoors).
+  List<PracticalCandidate> _windowPatches(ui.Offset offset) {
+    final key = grade.rig.key;
+    if (!grade.indoors || key.shining <= 0.05) return const [];
+    const w = StageGeometry.width, h = StageGeometry.height;
+    final window = _catalog.lightSource('window');
+    final out = <PracticalCandidate>[];
+    var n = 0;
+    for (final s in _sources) {
+      if (s.stepOnly ||
+          s.wordKind != LightWordKind.source ||
+          s.kind != LightSourceKind.window) {
+        continue;
+      }
+      final box = s.box.shift(offset);
+      final y = math.min(h * 0.92, math.max(box.bottom + h * 0.08, h * 0.75));
+      out.add((
+        name: 'window#${n++}',
+        practical: Practical(
+          x: box.center.dx / w,
+          y: y / h,
+          rx: window.radius,
+          ry: window.radiusY,
+          colour: key.colour,
+          strength: math.min(0.7, key.shining),
+          inner: window.inner,
+        ),
+      ));
+    }
+    return out;
+  }
+
+  /// Each figure's contour glow in the dark (pitch black's `dark` block): the speaker's
+  /// stronger, fading out where the practicals' light (and a flash) reaches it
+  /// ([contourGlowOf]); none in any other time.
+  void _contourGlows() {
+    final rig = grade.shownRig;
+    final dark = rig.dark;
+    final none = dark.contourGlow <= 0 && dark.speakerGlow <= 0;
+    final practicals = none ? const <Practical>[] : grade.practicals;
+    figures().forEach((role, figure) {
+      if (none) {
+        figure.contourGlow = null;
+        return;
+      }
+      final base = _speaker?.role == role ? dark.speakerGlow : dark.contourGlow;
+      final c = figure.stageBounds.center;
+      final level = lightLevelAt(
+          practicals, c.dx / StageGeometry.width, c.dy / StageGeometry.height,
+          falloff: rig.practicalFalloff, flash: grade.flash);
+      final strength = contourGlowOf(base, level);
+      figure.contourGlow = strength > 0.001 ? strength : null;
+    });
+  }
+
+  /// Chooses the six (or the detail level's fewer) lights that light the picture: the steps'
+  /// pools, the light effects', `lightOn`'s spot and the drawn lights; the rest keep only their
+  /// halo and are named in [haloOnly] (Decision 3).
+  void _chooseLights(ui.Offset offset) {
+    final pools = _pools(offset);
+    const w = StageGeometry.width, h = StageGeometry.height;
+    // A pool lights as strongly as the stage is dark (the grade's rule): by day it takes no
+    // practical's place (code review).
+    final poolLevel = grade.poolLevel;
+    final budget = math.min(maxPracticals, LightRig.maxPracticals);
+    grade.practicalBudget = budget;
+    final candidates = <PracticalCandidate>[
+      for (final (i, p) in pools.indexed)
+        if (p.strength * poolLevel > 0.001)
           (
-            at: s.box.center + offset,
-            radius: math.max(s.box.width, s.box.height) /
-                2 *
-                (1 + glow.look.reach) *
-                0.9,
-            strength: math.min(0.9, glow.look.strength * 1.1),
-          )
-        else if (s.glow case final MagicGlow glow when !glow.stopping)
-          (
-            at: s.box.center + offset,
-            radius: math.max(s.box.width, s.box.height) * 0.75,
-            strength: 0.7,
+            name: 'pool:$i',
+            practical: Practical(
+                x: p.at.dx / w,
+                y: p.at.dy / h,
+                rx: p.radius / h,
+                ry: p.radius / h,
+                strength: p.strength * poolLevel),
           ),
-    ]..sort((a, b) => b.strength.compareTo(a.strength));
-    return [...pools, ...lit].take(LightRig.maxPracticals).toList();
+      ...effectPracticals(),
+      if (_lightOnSpot() case final spot?) spot,
+      ..._drawnPracticals(offset),
+      ..._windowPatches(offset),
+    ];
+    final chosen = choosePracticals(candidates, max: budget);
+    final lit = {for (final c in chosen.lit) c.name};
+    grade.pools = [
+      for (final (i, p) in pools.indexed)
+        if (lit.contains('pool:$i')) p,
+    ];
+    grade.lights = [
+      for (final c in chosen.lit)
+        if (!c.name.startsWith('pool:')) c.practical,
+    ];
+    litNames = [for (final c in chosen.lit) c.name];
+    haloOnly = chosen.haloOnly;
   }
 
   // --- For the cast shadows (plan shadows) ---------------------------------------------------

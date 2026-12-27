@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
@@ -207,6 +208,115 @@ void main() {
     await show(StageDetail.full);
     await show(StageDetail.lean);
   });
+
+  testWidgets(
+      'pitch black: the figures glow, a drawn lamp lights its place, a torch '
+      'lights its role and takes its glow (plan light-sources-and-shapes)',
+      (tester) async {
+    final script = switch (validateScript(_pitchBlackShow())) {
+      ValidScript() && final valid => valid,
+      InvalidScript(:final issues) => throw StateError('$issues'),
+    };
+    TheaterProbe? probe;
+    await tester.pumpWidget(ProviderScope(
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: TheaterScreen(
+            script: script,
+            language: 'en-US',
+            images: const _LampImages(),
+            audience: StoryAudience.adult,
+            onProbe: (p) => probe = p),
+      ),
+    ));
+    // CI's emulators draw the dark stage at a few frames a second: wait by time.
+    Future<void> until(String what, bool Function() found,
+        {Duration limit = const Duration(seconds: 90)}) async {
+      final clock = Stopwatch()..start();
+      while (!found()) {
+        if (clock.elapsed > limit) fail('$what: not within $limit');
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+    }
+
+    await until('stage loaded', () => probe != null);
+    final stage = probe!;
+    await until(
+        'both figures glow',
+        () =>
+            stage.sceneIndex == 0 &&
+            stage.activity == StageActivity.idle &&
+            stage.contourGlows.length == 2);
+    report('pitch black: ${stage.rig}; glows ${stage.contourGlows}; '
+        'lights ${stage.practicals.names}');
+    expect(stage.rig.ambientLuminance, lessThan(0.05));
+    expect(
+        stage.practicals.names.any((n) => n.startsWith('drawn:lamp')), isTrue);
+    await until('the torch on the owl',
+        () => stage.practicals.lit.any((l) => l.rx == 0.17));
+    await until(
+        'the owl\'s glow gone', () => !stage.contourGlows.containsKey(_owl),
+        limit: const Duration(seconds: 10));
+    report('torch: glows ${stage.contourGlows}');
+    expect(stage.contourGlows[_fox], greaterThan(0));
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 300));
+  });
+}
+
+const _fox = RoleId('fox');
+const _owl = RoleId('owl');
+const _room = DrawingRef('room');
+
+/// A pitch black room with a drawn lamp on the left; the torch comes on the owl on the right.
+StoryScript _pitchBlackShow() => StoryScript(
+      cast: const [
+        CastMember(id: _fox, name: 'Fox', figure: FigureRef('fig-fox')),
+        CastMember(id: _owl, name: 'Owl', figure: FigureRef('fig-owl')),
+      ],
+      scenes: [
+        Scene(
+          id: 'black',
+          backdrop: const ImageBackdrop(_room),
+          look: SceneLook(time: const LookId('pitchBlack')),
+          onStage: const [
+            Placement(role: _fox, at: StagePoint(0.45, 0.85)),
+            Placement(role: _owl, at: StagePoint(0.8, 0.85)),
+          ],
+          timeline: [
+            const WaitStep(Duration(seconds: 3)),
+            StageEffectStep(const EffectId('light:torch'),
+                target: _owl, settings: EffectSettings(const {})),
+            const WaitStep(Duration(seconds: 8)),
+          ],
+        ),
+      ],
+    );
+
+/// Images without bytes (placeholders) whose room has a lamp painted on the left.
+class _LampImages implements TheaterImages {
+  const _LampImages();
+
+  @override
+  Future<FigureImage?> figure(FigureRef figure) async => null;
+
+  @override
+  Future<Uint8List?> drawing(DrawingRef drawing) async => null;
+
+  @override
+  Future<List<int>?> palette(DrawingRef drawing) async => null;
+
+  @override
+  Future<List<StageLightSource>> lights(DrawingRef drawing) async => [
+        PlateLight(const SpriteBox(0.08, 0.45, 0.14, 0.58), LightWords('lamp')),
+      ];
+
+  @override
+  Future<SpriteBox?> picture(DrawingRef drawing) async => null;
+
+  @override
+  Future<List<String>> setting(DrawingRef drawing) async => const [];
 }
 
 const _child = RoleId('child');

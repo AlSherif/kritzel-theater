@@ -98,7 +98,7 @@ void main() {
             instructions: '',
             parts: const [],
             schemaName: 's',
-            jsonSchema: const {},
+            jsonSchema: const {'type': 'object'},
             maxOutputTokens: 0),
         throwsArgumentError);
   });

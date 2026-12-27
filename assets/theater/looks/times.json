@@ -506,6 +506,66 @@
         "moon": 0,
         "stars": 0,
         "lamps": 1.2
+      },
+      "dark": {
+        "reach": 1,
+        "falloff": 0,
+        "contourGlow": 0,
+        "speakerGlow": 0
+      }
+    },
+    {
+      "id": "pitchBlack",
+      "axis": "time",
+      "labels": {
+        "de": "Stockfinster",
+        "en": "Pitch black"
+      },
+      "writerHint": "Total darkness, only when the story asks for it: faint glowing outlines of the figures; a lamp, a fire or a torch still lights what is near it, with a short reach.",
+      "offered": false,
+      "tags": [
+        "dark:pitch-black"
+      ],
+      "aliases": {
+        "en": [
+          "pitch black",
+          "pitch-black",
+          "total darkness",
+          "utter darkness",
+          "blackout"
+        ],
+        "de": [
+          "stockfinster",
+          "zappenduster",
+          "pechschwarz",
+          "völlige dunkelheit"
+        ]
+      },
+      "ambient": {
+        "sky": "#06070B",
+        "ground": "#0A0B11"
+      },
+      "key": {
+        "strength": 0
+      },
+      "night": true,
+      "sky": false,
+      "scary": true,
+      "gentle": "night",
+      "gentleStrength": "strong",
+      "glows": {
+        "sun": 0,
+        "moon": 0,
+        "stars": 0,
+        "lamps": 1.2
+      },
+      "dark": {
+        "reach": 0.7,
+        "falloff": 4,
+        "contourGlow": 0.2,
+        "speakerGlow": 0.32,
+        "glowColour": "#AFC0E6",
+        "glowWidth": 0.012
       }
     }
   ]

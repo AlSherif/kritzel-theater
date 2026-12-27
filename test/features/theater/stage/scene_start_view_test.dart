@@ -544,6 +544,24 @@ void main() {
       });
     }
 
+    for (final (size, label) in sizes) {
+      testWidgets(
+          'on a $label a pitch black start shows the figures\' glows and the lit '
+          'lamp (plan light-sources-and-shapes)', (tester) async {
+        await pump(tester, size,
+            initial: lookScript(SceneLook(time: const LookId('pitchBlack'))),
+            images: LightImages(png, sources: {screen: screenLights}),
+            audience: StoryAudience.adult);
+        final g = game(tester);
+        expect(g.grade.shownRig.ambientLuminance, lessThan(0.05));
+        expect(source(g, 'lamp').glows, isTrue);
+        expect(
+            g.lights.litNames.any((n) => n.startsWith('drawn:lamp')), isTrue);
+        expect(
+            g.figures.values.where((f) => f.contourGlow != null), isNotEmpty);
+      });
+    }
+
     testWidgets('the plain look stays a plain day', (tester) async {
       await pump(tester, const Size(844, 390),
           initial: lookScript(SceneLook()),

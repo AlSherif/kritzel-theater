@@ -422,7 +422,7 @@ Map<String, Object?> imageRequestBody(OpenAiCompatibleProvider client,
             'You edit photos of children\'s drawings and answer with the edited image.',
         parts: [AiText(instruction), AiImage(jpeg, 'image/jpeg')],
         schemaName: 'unused',
-        jsonSchema: const {},
+        jsonSchema: const {'type': 'object'},
         maxOutputTokens: 1,
       ));
   body

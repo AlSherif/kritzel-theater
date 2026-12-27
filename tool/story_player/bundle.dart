@@ -186,4 +186,7 @@ final class _BundleImages implements TheaterImages {
 
   @override
   Future<SpriteBox?> picture(DrawingRef drawing) async => null;
+
+  @override
+  Future<List<String>> setting(DrawingRef drawing) async => const [];
 }

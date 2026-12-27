@@ -19,7 +19,8 @@ typedef SlotModel = ({
   List<String> recommended,
 });
 
-/// The model in use per slot (the parent's choice or the default).
+/// The model in use per slot (the parent's choice, for the writer without one the story choice,
+/// or the default).
 final aiSlotModelProvider = FutureProvider.autoDispose
     .family<SlotModel, AiModelSlot>((ref, slot) async {
   final settings = ref.watch(modelPreferencesProvider);
@@ -32,8 +33,8 @@ final aiSlotModelProvider = FutureProvider.autoDispose
 });
 
 /// The price of [slot]'s typical request with [model]: per picture ("about USD 0.0015 per
-/// picture"), per story, or "free, with a daily limit" for a model without any price
-/// (OpenRouter's free models).
+/// picture"), per story (the writing and the staging each show their own step's price), or
+/// "free, with a daily limit" for a model without any price (OpenRouter's free models).
 String typicalPrice(AppLocalizations l10n, AiModelInfo model, String language,
     AiModelSlot slot) {
   final price = estimateCost(typicalRequestOf(slot), model).maxUsd;
@@ -41,17 +42,19 @@ String typicalPrice(AppLocalizations l10n, AiModelInfo model, String language,
   final amount = formatUsd(price, language);
   return switch (slot) {
     AiModelSlot.vision => l10n.aiPricePerPicture(amount),
-    AiModelSlot.story => l10n.aiPricePerStory(amount),
+    AiModelSlot.story || AiModelSlot.writer => l10n.aiPricePerStory(amount),
   };
 }
 
 String _slotTitle(AppLocalizations l10n, AiModelSlot slot) => switch (slot) {
       AiModelSlot.vision => l10n.aiSlotVision,
+      AiModelSlot.writer => l10n.aiSlotWriter,
       AiModelSlot.story => l10n.aiSlotStory,
     };
 
 String _slotHint(AppLocalizations l10n, AiModelSlot slot) => switch (slot) {
       AiModelSlot.vision => l10n.aiSlotVisionHint,
+      AiModelSlot.writer => l10n.aiSlotWriterHint,
       AiModelSlot.story => l10n.aiSlotStoryHint,
     };
 

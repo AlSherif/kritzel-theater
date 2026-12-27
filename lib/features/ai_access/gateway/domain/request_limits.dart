@@ -20,9 +20,9 @@ const maxTextCharacters = 22000;
 /// limits stop accidental raw-photo or bulk sends, an image must carry no metadata (EXIF, XMP,
 /// IPTC: [imageMetadataOf]; the consumers' encoders drop it, plan privacy-and-store-texts, and the
 /// privacy policy promises it), and its schema must keep to the portable subset
-/// ([checkPortableSchema]); all are consumer bugs, not user errors.
+/// ([checkPortableSchema]; a text request has none); all are consumer bugs, not user errors.
 void checkRequestLimits(AiRequest request) {
-  checkPortableSchema(request.jsonSchema);
+  if (!request.isText) checkPortableSchema(request.jsonSchema);
   var images = 0;
   var characters = request.instructions.length;
   for (final part in request.parts) {

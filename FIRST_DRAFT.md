@@ -2363,7 +2363,7 @@ playbill → storage format v8 → the final round with the staging screen, the 
 page. Plans 1 to 4 can run alongside "Lights & stage"; the final round runs last, before the beta. The coordinator
 settles where the plans sit in the order.
 
-**Open for the owner:** after round 1, the default writer model and what Kritzel AI uses (about 150 stories a month
+**Open for the owner (answered 2026-12-27, below):** after round 1, the default writer model and what Kritzel AI uses (about 150 stories a month
 at today's budget per story; about 80 with a mid-price model for plan and play only; about 40 with it for every
 creative step; about 20 with a strong model; estimates), whether full length is kept, and the preamble's safety
 table; a separate key with a 20 USD limit for the batch (optional).
@@ -2418,6 +2418,37 @@ that one line and then merge the audiences plan (PR #236)?": "yes".
   story loads. How old stories play is not kept (no release yet): a `child` story now plays on the normal stage.
 
 Plan: `docs/plans/m5-single-story-audiences.md` (revision 3); ADR-0039.
+**Newer texts, a craft study and a blind critic (owner, 2026-12-27):** old classics such as ancient fables are poor
+models for modern stories; the references and the craft notes use newer texts wherever they are free and good
+("ideally use also more of the newer texts, stories, fairytales from 1950 etc. wherever you get copyright free
+materials. obviosly they still have to be good stories"), and the writer's cards take in craft research on suspense,
+arcs, twists and character ("maybe also research writing techniques … and try to factor that in"). Planned as
+revision 2 of plan new-cards ("yes, revise plan 7 as proposed"), with a check from the 3 USD held
+for other checks. What is free (owner, 2026-12-27: "we don'T care about the us. who cares where it's stored. we release for europe so
+we use everything available for europe and for german texts we use everything available in german EU countries
+etc."): the EU's term alone, so every text whose author and translator died 70 full years ago (1956 or earlier
+from 2027-01-01), whenever it was first printed; that lets in Fallada's "Geschichten aus der Murkelei", Valentin
+and, from 2027, Brecht and Milne, but still nothing by authors who died later. Openly licensed recent stories (CC
+BY and the like) may be reference texts in the tests, with attribution ("yes sure, everything that's good."). The
+revision is approved ("5. okay") with the check doubled to 1.00 USD and 24 pairs ("okay double it"). The owner's answers to round 1's questions, the same day: Gemini 3.8 Flash for
+plan and play as the default writer ("yes, but i am not sure it'S good enough yet. the stories are still relatively
+weak from what i can tell."), the full length ("sure."), the reworded child preamble ("yes. please make sure you
+test stories for all audiences."). A blind Fable critic reads stories of the made-up set beside the judges, in
+plan new-cards' check and in the final round ("yes, the stories are at the core and must be good"); it explains,
+the panel and the owner's pairs decide. Pages for the owner hold only whole texts of similar length, no piece
+known at once.
+**The owner's answers to round 1 (2026-12-27, through the coordinator, verbatim):**
+1. The default writer, Gemini 3.8 Flash for plan and play: "yes, but i am not sure it'S good enough yet. the stories
+   are still relatively weak from what i can tell." Decided: Flash writes plan and play, today's default model stages
+   and stays the cheaper writer choice; Kritzel AI the same (choice (c): the dearer model for plan and play only;
+   0.0062 USD a story on average, 0.0071 at the 90th percentile, inside the 0.0072 budgeted, so 150 stories a month
+   stay). It is config (`assets/ai_access/models.json`), so a later round can change it.
+2. The full length: "sure". A choice beside the short story; short stays the default (plan writer-pipeline).
+3. The reworded child preamble: "yes. please make sure you test stories for all audiences." It ships with the new
+   pipeline (plan new-cards); every later check reads stories for young children, teens and grown-ups.
+
+The owner's 12 pairs of round 1 (code `KT-r1-LLLRLRLRRRLR-IN`; "i can only rate the writing"): the full length won 5
+of 6, Flash 5 of 6, agreement with the panel 8 of 11.
 
 ### Website (requirement, 2026-12-09): **PLANNED, in two stages**
 A minimal website at the bought domain `kritzeltheater.app`, on free hosting, in the app's style.

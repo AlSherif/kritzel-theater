@@ -103,12 +103,35 @@ LookFile? decodeLookFile(String name, String text, {List<String>? notes}) {
       categories.add(c);
     }
   }
+  // The light sources and the indoor words (toolkit.json; plan light-sources-and-shapes): a
+  // broken source is left out with a note (the built-in one plays).
+  final sources = <String, Map<String, Object?>>{};
+  final rawSources = decoded['sources'];
+  if (rawSources is Map<String, Object?>) {
+    for (final MapEntry(:key, :value) in rawSources.entries) {
+      try {
+        lightSourceFrom(value);
+        sources[key] = value! as Map<String, Object?>;
+      } on Object catch (e) {
+        fileNotes.add('$name: source $key is broken, skipped ($e)');
+      }
+    }
+  } else if (rawSources != null) {
+    fileNotes.add('$name: sources is no object, skipped');
+  }
+  final rawIndoor = decoded['indoorWords'];
+  final indoorWords = [
+    for (final w in rawIndoor is List ? rawIndoor : const [])
+      if (w is String && w.trim().isNotEmpty) w.trim().toLowerCase(),
+  ];
   return LookFile(
       name: name,
       version: version,
       definitions: definitions,
       notes: fileNotes,
-      categories: categories);
+      categories: categories,
+      sources: sources,
+      indoorWords: indoorWords);
 }
 
 /// A look file of [definitions] as JSON (the envelope of this version; the definitions' own
