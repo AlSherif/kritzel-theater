@@ -106,6 +106,7 @@ class StageEffects {
           List<int> tint = const [],
           ui.Offset? from,
           double? directionDeg,
+          bool fromArea = false,
           double? duration,
           ui.Rect? bounds,
           int? seed}) =>
@@ -122,6 +123,7 @@ class StageEffects {
         tint: tint,
         from: from,
         directionDeg: directionDeg,
+        fromArea: fromArea,
         duration: duration,
         seed: seed ?? _seed++,
       );

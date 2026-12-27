@@ -49,8 +49,9 @@ abstract interface class TheaterProbe {
   /// The weather's light now (plan weather-renderers): the rain, snow, hail and sparks alive
   /// (lit particles), whether a fog part's veil plays, how dark a clouds effect or the
   /// weather's clouds turn the top of the sky (the grade's cloud band, 0..1; the rig's own band
-  /// is in [rig]), lightning's flash on the stage (0..1), and the bolt lit now: how bright its
-  /// channel is and whether its forks show (null: none).
+  /// is in [rig]), lightning's flash on the stage (0..1), and the lightning's bolt on the stage
+  /// until its flash has gone: how bright its channel is now (0 between its strokes) and whether
+  /// it has forks (null: none).
   ({
     int rain,
     int snow,

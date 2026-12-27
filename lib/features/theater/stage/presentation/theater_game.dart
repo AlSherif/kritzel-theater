@@ -346,8 +346,9 @@ class TheaterGame extends FlameGame implements StagePort {
             .whereType<LitParticles>()
             .where((f) => f.recipe.kind == kind && !f.stopping)
             .fold(0, (n, f) => n + f.alive);
-    final bolts = _looks.flashes.where((f) => f.bolt != null);
-    final lit = bolts.map((f) => f.shown).where((s) => s.channel > 0);
+    // The latest lightning with a bolt (its strokes are a few hundredths of a second, which a
+    // slow frame can step over; the bolt stays until its flash has gone).
+    final bolt = _looks.flashes.where((f) => f.bolt != null).lastOrNull;
     return (
       rain: alive(LitKind.rain),
       snow: alive(LitKind.snow),
@@ -356,7 +357,9 @@ class TheaterGame extends FlameGame implements StagePort {
       fog: _looks.fogShown,
       cloudBand: _grade.cloudBand,
       flash: _grade.totalFlash,
-      bolt: lit.isEmpty ? null : lit.first,
+      bolt: bolt == null
+          ? null
+          : (channel: bolt.shown.channel, forks: bolt.bolt!.forks.isNotEmpty),
     );
   }
 

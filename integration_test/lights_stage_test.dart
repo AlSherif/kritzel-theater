@@ -218,10 +218,11 @@ void main() {
       'by itself after rain; the glowing rainbow with its glints (plan '
       'weather-renderers)', (tester) async {
     await binding.convertFlutterSurfaceToImage();
-    final kitchen = await _kitchenShow(tester, _weatherShow);
+    final show =
+        await _sampleShow(tester, 'sample-story-street-en', _weatherShow);
     TheaterProbe? probe;
     await tester.pumpWidget(UncontrolledProviderScope(
-      container: kitchen.container,
+      container: show.container,
       child: MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -232,9 +233,9 @@ void main() {
           child: child!,
         ),
         home: TheaterScreen(
-            script: kitchen.script,
+            script: show.script,
             language: 'en-US',
-            images: kitchen.images,
+            images: show.images,
             detail: StageDetail.full,
             audience: StoryAudience.adult,
             onProbe: (p) => probe = p),
@@ -381,7 +382,7 @@ void main() {
   });
 }
 
-/// The kitchen of the sample pack (installed from the app's assets, offline) with [build]'s
+/// The sample pack's story [storyId] (installed from the app's assets, offline) with [build]'s
 /// show on its cast and stage, made playable as the app plays a story.
 Future<
         ({
@@ -389,8 +390,8 @@ Future<
           ValidScript script,
           TheaterImages images
         })>
-    _kitchenShow(WidgetTester tester,
-        StoryScript Function(StoryScript kitchen) build) async {
+    _sampleShow(WidgetTester tester, String storyId,
+        StoryScript Function(StoryScript sample) build) async {
   final root = await Directory.systemTemp.createTemp('lights_stage');
   addTearDown(() => root.delete(recursive: true));
   final drawings = DriftDrawingLibrary(
@@ -412,15 +413,18 @@ Future<
   ]);
   addTearDown(container.dispose);
   await tester.runAsync(() => runSampleInstall(container, memory: _Memory()));
-  final kitchen = (await tester.runAsync(
-      () => stories.story(const StoryId('sample-story-kitchen-en'))))!;
+  final sample =
+      (await tester.runAsync(() => stories.story(StoryId(storyId))))!;
   final playable = (await tester.runAsync(() => container
       .read(playableStoriesProvider)
-      .of(kitchen.withContent(
-          ScriptedStory(build((kitchen.content as ScriptedStory).script))))))!;
+      .of(sample.withContent(
+          ScriptedStory(build((sample.content as ScriptedStory).script))))))!;
   final script = switch (validateScript(playable.script)) {
     ValidScript() && final valid => valid,
-    InvalidScript(:final issues) => throw StateError('$issues'),
+    InvalidScript(:final issues) => throw StateError([
+        for (final i in issues)
+          '${i.kind} scene ${i.scene} ${i.part} ${i.index}'
+      ].join('; ')),
   };
   return (
     container: container,
@@ -431,11 +435,11 @@ Future<
   );
 }
 
-/// Three scenes on [kitchen]'s cast and first stage: a storm with the forked lightning and a
-/// spark burst at the child; a rainy morning that clears (the bow by itself); a clear morning
-/// that asks for the glowing rainbow.
-StoryScript _weatherShow(StoryScript kitchen) {
-  final first = kitchen.scenes.first;
+/// Three scenes on [sample]'s cast and first stage (outdoors: a room has no sun to make a bow):
+/// a storm with the forked lightning and a spark burst at the child; a rainy morning that clears
+/// (the bow by itself); a clear morning that asks for the glowing rainbow.
+StoryScript _weatherShow(StoryScript sample) {
+  final first = sample.scenes.first;
   Scene scene(String id, SceneLook look, List<TimelineStep> steps) => Scene(
         id: id,
         look: look,
@@ -444,8 +448,8 @@ StoryScript _weatherShow(StoryScript kitchen) {
         timeline: steps,
       );
   return StoryScript(
-    style: kitchen.style,
-    cast: kitchen.cast,
+    style: sample.style,
+    cast: sample.cast,
     scenes: [
       scene(
           'storm',
@@ -456,7 +460,8 @@ StoryScript _weatherShow(StoryScript kitchen) {
           [
             const WaitStep(Duration(seconds: 4)),
             const ParticlesStep(ParticlesKind.impact, from: RoleTarget(_child)),
-            const WaitStep(Duration(seconds: 12)),
+            const WaitStep(Duration(seconds: 6)),
+            const WaitStep(Duration(seconds: 6)),
           ]),
       scene(
           'after-rain',

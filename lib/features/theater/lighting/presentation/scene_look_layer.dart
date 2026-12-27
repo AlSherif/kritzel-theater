@@ -202,6 +202,7 @@ class SceneLookLayer {
     _timeBeforeEffect = null;
     endFog();
     _stepStreams.clear();
+    _cancelCloudEnd();
     _stepCloudBand = 0;
     _began = true;
     _apply(fadeSeconds: fadeSeconds, streams: true);
@@ -224,6 +225,7 @@ class SceneLookLayer {
   /// the weather back).
   void endStreams(Set<EffectKind>? kinds) {
     if (kinds == null || kinds.contains(EffectKind.clouds)) {
+      _cancelCloudEnd();
       _stepCloudBand = 0;
       _easeCloudBand();
     }
@@ -442,6 +444,7 @@ class SceneLookLayer {
     return () {
       first.removeFromParent();
       again.removeFromParent();
+      _cancelWaitingBolt();
     };
   }
 
@@ -524,6 +527,20 @@ class SceneLookLayer {
       _stepCloudBand =
           catalog.cloudsOf(chosen).skyBand * effect.intensity.clamp(0.4, 1.0);
       _easeCloudBand();
+      // A part with a length lets the sky go after it, as the effect's own timer ends it.
+      _cancelCloudEnd();
+      if (effect.duration case final length?) {
+        final end = TimerComponent(
+            period: length.inMicroseconds / Duration.microsecondsPerSecond,
+            removeOnFinish: true,
+            onTick: () {
+              _cloudEnd = null;
+              _stepCloudBand = 0;
+              _easeCloudBand();
+            });
+        _cloudEnd = end;
+        front.add(end);
+      }
     } else {
       final s = catalog.streamOf(chosen);
       effects.play(effect,
@@ -544,6 +561,14 @@ class SceneLookLayer {
   /// The darker top of the sky a clouds step asks for, and the weather's clouds'.
   double _stepCloudBand = 0, _weatherCloudBand = 0;
   StageTween? _cloudFade;
+
+  /// Ends a clouds part with a length ([playStream]).
+  TimerComponent? _cloudEnd;
+
+  void _cancelCloudEnd() {
+    _cloudEnd?.removeFromParent();
+    _cloudEnd = null;
+  }
 
   /// Eases the grade's cloud band to the larger of the step's and the weather's (1.5 s; at once
   /// under reduced motion).
@@ -728,6 +753,8 @@ class SceneLookLayer {
   }
 
   void _stopParts() {
+    // A bolt held back by the gap belongs to the storm that asked for it.
+    _cancelWaitingBolt();
     for (final c in _parts) {
       if (c is Fading) {
         c.stop();
@@ -786,6 +813,11 @@ class SceneLookLayer {
 
   final Map<ThunderFlash, double> _boltFlashes = {};
   TimerComponent? _waitingBolt;
+
+  void _cancelWaitingBolt() {
+    _waitingBolt?.removeFromParent();
+    _waitingBolt = null;
+  }
 
   static LightStrength _strengthOf(double intensity) => intensity < 0.45
       ? LightStrength.soft

@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart';
 import '../domain/effect_rules.dart';
 import '../domain/stage_detail.dart';
 import '../domain/weather_recipes.dart';
+import 'stage_geometry.dart';
 import 'weather_atlas.dart';
 
 /// A field of particles of light (plan weather-renderers, T2 and T3): rain as streaks that take
@@ -40,6 +41,7 @@ class LitParticles extends PositionComponent {
     this.tint = const [],
     this.from,
     this.directionDeg,
+    this.fromArea = false,
     this.duration,
     this.piece,
     ui.Rect? bounds,
@@ -72,6 +74,10 @@ class LitParticles extends PositionComponent {
 
   /// A burst's direction (degrees, clockwise from "to the right"; null: upward).
   final double? directionDeg;
+
+  /// Whether each particle starts at a random point of [area] (a strip along a stage edge, the
+  /// toolkit's edge sources) and flies along [directionDeg], as from a point.
+  final bool fromArea;
 
   /// How long a stream runs or a burst spawns (seconds; null: until [stop], or the burst's own).
   final double? duration;
@@ -215,7 +221,10 @@ class LitParticles extends PositionComponent {
     final speed = _between(recipe.speed) * l.speed;
     _life[slot] = _between(recipe.life);
     final h = area.height;
-    final at = from;
+    final at = fromArea
+        ? ui.Offset(area.left + _random.nextDouble() * area.width,
+            area.top + _random.nextDouble() * area.height)
+        : from;
     if (at != null &&
         recipe.kind != LitKind.fog &&
         recipe.kind != LitKind.sparkle) {
@@ -299,8 +308,13 @@ class LitParticles extends PositionComponent {
       _vx[slot] = 0;
       _vy[slot] = 0;
       if (recipe.kind != LitKind.sparks) {
-        _x[slot] = area.left + _random.nextDouble() * area.width;
-        _y[slot] = area.top + _random.nextDouble() * area.height;
+        // Still where they can be seen (an edge strip lies outside the stage).
+        final box = fromArea
+            ? const ui.Rect.fromLTWH(
+                0, 0, StageGeometry.width, StageGeometry.height)
+            : area;
+        _x[slot] = box.left + _random.nextDouble() * box.width;
+        _y[slot] = box.top + _random.nextDouble() * box.height;
       }
     }
     if (prewarm && recipe.kind != LitKind.fog) _age[slot] = _fade;

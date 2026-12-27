@@ -332,6 +332,45 @@ void main() {
   });
 
   testWithGame<TheaterGame>(
+      'a bolt held back by the gap does not strike in the next scene (code '
+      'review)',
+      lookGame, (game) async {
+    await game.beginScene(0, lookScene('a', SceneLook(weather: LookIds.clear)));
+    game.update(0.1);
+    game.effect(StageEffectStep(EffectIds.weatherThunder));
+    await advance(game, const Duration(milliseconds: 500));
+    // Too soon: it waits for the gap.
+    game.effect(StageEffectStep(EffectIds.weatherThunder));
+    await game.beginScene(1, lookScene('b', SceneLook(weather: LookIds.clear)));
+    final before = game.looks.flashes.toSet();
+    final struck = <Object>{};
+    for (var i = 0; i < 40; i++) {
+      await advance(game, const Duration(milliseconds: 100));
+      struck.addAll(game.looks.flashes.where((f) => !before.contains(f)));
+    }
+    expect(struck, isEmpty, reason: 'no bolt in the calm scene');
+    expect(game.grade.boltFlash, 0);
+  });
+
+  testWithGame<TheaterGame>(
+      'a clouds part with a length lets the sky go after it (code review)',
+      lookGame, (game) async {
+    await game.beginScene(0, lookScene('a', SceneLook.plain));
+    game.update(0.1);
+    game.looks.playStream(
+        EffectKind.clouds,
+        LookId('clouds.storm'),
+        EffectLook(
+            kind: EffectKind.clouds,
+            intensity: 1,
+            duration: Duration(seconds: 2)));
+    await advance(game, const Duration(milliseconds: 1500));
+    expect(game.grade.cloudBand, greaterThan(0.3));
+    await advance(game, const Duration(seconds: 3));
+    expect(game.grade.cloudBand, 0);
+  });
+
+  testWithGame<TheaterGame>(
       'under reduced motion a bolt is one soft flash without forks', lookGame,
       (game) async {
     game.reduceMotion = true;

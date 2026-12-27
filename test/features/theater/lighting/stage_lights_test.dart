@@ -995,6 +995,20 @@ void main() {
       expect(game.lights.drawnRainbow, isNotNull);
       expect(game.lights.litNames.where((n) => n.contains('rainbow')), isEmpty);
     });
+
+    test(
+        'a drawn rainbow whose glow is off is not reported (a bow of light plays '
+        'instead; code review)', () async {
+      final scenes = [
+        lightScene(
+            'night',
+            SceneLook(
+                time: const LookId('night'), lightSources: LightSources.off))
+      ];
+      final game = await stage(scenes);
+      await play(game, 0, scenes[0]);
+      expect(game.lights.drawnRainbow, isNull);
+    });
   });
 
   group('stars, rooms and pitch black (plan light-sources-and-shapes, T4)', () {

@@ -861,9 +861,10 @@ class StageLights extends PositionComponent {
     _homes.clear();
   }
 
-  /// The drawn rainbow shown now (stage units; the largest of several: on the plate, in a
+  /// The drawn rainbow glowing now (stage units; the largest of several: on the plate, in a
   /// layer or a cast figure), whose glow rises when a story asks for a rainbow (plan
-  /// weather-renderers, Decision 11; then no bow of light is drawn); null: none.
+  /// weather-renderers, Decision 11; then no bow of light is drawn); null: none. One whose glow
+  /// is off (the scene's lights off, a step, the time) doesn't count: a bow of light plays.
   ui.Rect? get drawnRainbow {
     final offset = _offset;
     ui.Rect? best;
@@ -874,19 +875,15 @@ class StageLights extends PositionComponent {
     }
 
     for (final s in _sources) {
-      if (s.stepOnly ||
-          s.wordKind != LightWordKind.rainbow ||
+      if (s.wordKind != LightWordKind.rainbow ||
+          s.glow is! MagicGlow ||
           (s.item?.opacity ?? 1) < 0.5) {
         continue;
       }
       take(s.box.shift(offset));
     }
     figures().forEach((role, figure) {
-      final words = roleLight(role);
-      if (words != null &&
-          !words.optional &&
-          lightWordKind(words.kind) == LightWordKind.rainbow &&
-          figure.isMounted) {
+      if (identical(_castLooks[role]?.magic, rainbowGlow) && figure.isMounted) {
         take(figure.stageBounds);
       }
     });

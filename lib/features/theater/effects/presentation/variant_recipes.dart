@@ -117,15 +117,15 @@ LitParticles customLitParticles(ParticleSpec spec, StageEffects effects,
   const w = StageGeometry.width, h = StageGeometry.height;
   final heading = s.heading(aspect: w / h);
   final life = s.life;
-  final stage = ui.Rect.fromLTWH(0, 0, w, h);
-  final point = switch (s.source) {
-    ParticleSource.edgeTop ||
-    ParticleSource.edgeLeft ||
-    ParticleSource.edgeRight ||
-    ParticleSource.edgeBottom =>
-      null,
-    _ => ui.Offset(s.at.x * w, s.at.y * h),
+  // An edge source starts along a strip just outside that edge and flies at the heading.
+  final edge = switch (s.source) {
+    ParticleSource.edgeTop => ui.Rect.fromLTWH(0, -12, w, 12),
+    ParticleSource.edgeLeft => ui.Rect.fromLTWH(-12, 0, 12, h),
+    ParticleSource.edgeRight => ui.Rect.fromLTWH(w, 0, 12, h),
+    ParticleSource.edgeBottom => ui.Rect.fromLTWH(0, h, w, 12),
+    _ => null,
   };
+  final point = edge == null ? ui.Offset(s.at.x * w, s.at.y * h) : null;
   final kind = switch (s.shape) {
     ToolkitShape.spark => LitKind.sparks,
     ToolkitShape.flake => LitKind.snow,
@@ -160,12 +160,11 @@ LitParticles customLitParticles(ParticleSpec spec, StageEffects effects,
     blend: kind == LitKind.sparks ? LitBlend.plus : LitBlend.screen,
   );
   return effects.lit(recipe,
-      area: point == null
-          ? stage
-          : ui.Rect.fromCenter(center: point, width: 40, height: 40),
-      bounds: ui.Rect.fromLTWH(0, -h * 0.5, w, h * 1.5),
+      area: edge ?? ui.Rect.fromCenter(center: point!, width: 40, height: 40),
+      bounds: ui.Rect.fromLTWH(-w * 0.1, -h * 0.5, w * 1.2, h * 1.6),
       from: point,
-      directionDeg: point == null ? null : heading,
+      fromArea: edge != null,
+      directionDeg: heading,
       tint: s.colours,
       duration: s.duration,
       seed: seed);
