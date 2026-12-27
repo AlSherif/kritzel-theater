@@ -390,20 +390,22 @@ plan [scene-looks](../plans/m4-lighting-looks-4-scene-looks.md)); the renderers 
   grade, sky, time, weather or style value out of the schema's range, an unknown renderer) is skipped and the rest
   load, an unknown closed value (a bolt shape, a motion) takes its fallback; each note stays on the catalog (`LookCatalog.notes`, for the tests and the labs), nothing is logged.
 - **The audience's limits** (plan [audience-setting](../plans/m5-easy-ai-access-content-safety-2-audience-setting.md),
-  T3): `limitsFor(StoryAudience)` (`effects/domain/audience_limits.dart`) gives `AudienceLimits.youngChildren` for a
-  `child` story and for an audience the app doesn't know, `AudienceLimits.asWritten` for `teen` and `adult`. Young
-  children see every variant marked `scary: true` as its `gentle` one (`LookCatalog.forAudience`, only when the gentle
+  T3; plan [story-audiences](../plans/m5-single-story-audiences.md), ADR-0039: the owner, 2026-12-27, the soft stage
+  "only for the youngest"): `limitsFor(StoryAudience)` (`effects/domain/audience_limits.dart`, a `switch` over the
+  four known ids) gives `AudienceLimits.youngChildren` for a `little` story and for an audience the app doesn't know
+  (fail closed), `AudienceLimits.asWritten` for `child`, `teen` and `adult`. The little
+  ones see every variant marked `scary: true` as its `gentle` one (`LookCatalog.forAudience`, only when the gentle
   variant belongs to the same renderer: `lightning.diagonal` and `lightning.forked` → `lightning.sheet`,
   `clouds.storm` → `clouds.rain`), a flash of at most 0.6, no snap-on flash and a sky at most 0.2 dark. They apply where
   the stage resolves variants: `resolveSceneLook` (the scene's variants and its lightning), `stepVariant` (a look or
   thunder step's variant) and the layer's step lightning. `TheaterScreen.audience` (default `child`, so the built-in
-  sample show and a stage set's play-through get the limits) reaches `SceneLookLayer.use` through
+  sample show and a stage set's play-through play as written, like a kids' story) reaches `SceneLookLayer.use` through
   `TheaterGame.useLooks`; `story_play` passes the story's own audience. Below `TheaterScreen` the limits have no
   default (plan [review-fixes-easy-ai-access](../plans/m5-single-review-fixes-easy-ai-access.md), review G1: fail
   closed): `resolveSceneLook`, `stepVariant`, `SceneLookLayer.use` and `TheaterGame.useLooks` require them, and a layer
   whose `use` never came holds `youngChildren`. The editor's still view (`SceneStartView`) takes the story's
-  `audience` (required) and calls `limitsFor` itself, so a `child` story's storm shows its gentle variants there as in
-  the show; the stage settings' preview (`StagePreview`) has no story and plays for young children; the developer
+  `audience` (required) and calls `limitsFor` itself, so a `little` story's storm shows its gentle variants there as in
+  the show (a story not loaded yet: the little ones' limits); the stage settings' preview (`StagePreview`) has no story and plays for the little ones; the developer
   lab `effect_ids_lab.dart` shows every variant as written on purpose.
 - **Effects** (axis `effect`, `effects.json`, plan [effects-round-2](../plans/m4-single-effects-round-2.md),
   [ADR-0030](../architecture/adr/0030-effects-are-open-hierarchical-ids.md)): the categories (`weather`, `light`,
@@ -600,10 +602,16 @@ The drawn lights and the lighting steps of format v5 (plan
   ambient ÷ (ambient + key × side falloff), as the grade adds them), so under the grade they remove the key and
   leave the ambient (blue at sunset, never grey or black); the drawn alpha is the shadow's alpha ÷ how much the tint
   darkens (at least 0.02), capped at 1, so a shadow darkens as before but never past the ambient and fades with a
-  faint key. The multiply is drawn as `BlendMode.modulate` with `ShadowSilhouette.tintMatrix` (the silhouette's
-  alpha turned into an opaque factor, white where it is empty): a multiply blend reads the destination back, which
-  cost about 1 to 1.5 ms raster p90 per shadow case on the iPad simulator (see [effects](../evaluations/effects.md),
-  "Detail levels"); modulate is the GPU's fixed-function blend. A lamp's or a beam's shadow stays
+  faint key. The multiply is drawn as `BlendMode.modulate` of the silhouette turned around (white, its alpha
+  `1 − m`, baked at the first tinted draw) through a `dstOver` blend filter of `ShadowSilhouette.tintColour` (what a
+  full silhouette keeps of each channel), so the factor is `1 − alpha·m·(1 − tint)`, white where it is empty: a
+  multiply blend reads the destination back, which cost about 1 to 1.5 ms raster p90 per shadow case on the iPad
+  simulator (see [effects](../evaluations/effects.md), "Detail levels"); modulate is the GPU's fixed-function blend.
+  **Never a colour matrix with a blend mode on an image** (fix lit-figure-blends, 2026-12-27): Impeller draws an
+  image through a matrix colour filter on a fast path (`ColorFilterAtlasContents`) that takes its pipeline from the
+  pass alone and drops the paint's blend mode, so the draw is source-over; a Porter-Duff blend filter (up to
+  `modulate`) keeps it. Software rendering (`flutter test`) blends either as asked, so unit tests guard the paints
+  (`test/features/theater/effects/image_draw_recorder.dart`) and `shadows_test` measures the device screenshot. A lamp's or a beam's shadow stays
   black (the pool lights around it). The detail level decides the bake size and the ovals (see "Detail levels").
   For tests: `TheaterGame.shadows` (`shadows`, `looming`, `passing`, `silhouettes`, `ovals`, `paintOf`).
 - **The figure's light** (plan [lit-figures-and-shadows](../plans/m5-lights-stage-3-lit-figures-and-shadows.md),
@@ -615,11 +623,13 @@ The drawn lights and the lighting steps of format v5 (plan
   `effects/domain/figure_light.dart`: the key's shining ÷ 0.3, at most 1; none in dull weather, snow, at night
   without a moon, for a sky body or a light figure glowing by itself), `lightDetail` and `nightLift` every frame.
   `FigureComponent` draws its light map (`SpriteLightMap`, `effects/presentation/sprite_light_map.dart`: baked once per
-  level at the first lit draw, R lit from the left, G from the right, B from above, A the sprite's alpha) over its art
-  and mouth in the turn layer: once with `BlendMode.plus` through `litMatrix` (the channels weighed by
-  `lightMapWeights(arc)`, `max(cos, 0)`, `max(−cos, 0)`, `sin`, in the key's colour; a mirrored sprite swaps R and G)
-  and at full once more through `farMatrix` (black, the lit side's ramp turned around). No layer and no shader per
-  figure. **The night lift:** from blue hour on (darkness 0.40 to 0.50, eased) figures are drawn up to 8 % brighter
+  level at the first lit draw: three grey weight tiles side by side, lit from the left, from the right and from
+  above, each with the sprite's alpha) over its art and mouth in the turn layer: each tile the key weighs
+  (`lightMapWeights(arc)`, `max(cos, 0)`, `max(−cos, 0)`, `sin`; at most two) once with `BlendMode.plus` through a
+  `modulate` blend filter in the key's colour times that weight (`litPasses`; a mirrored sprite swaps the left and
+  the right tile), and at full the lit side's tile once more through a matrix drawn source-over (`farPass`: black,
+  the ramp turned around). Grey tiles because a blend filter can't move one channel into another and a matrix with
+  `plus` is drawn source-over on Impeller (see the shadows above). No layer and no shader per figure. **The night lift:** from blue hour on (darkness 0.40 to 0.50, eased) figures are drawn up to 8 % brighter
   than the backdrop (`nightLiftOf`), a colour scale on the art's and the mouth's paint. Figures painted on the plate
   are part of the picture: the grade lights them.
 - **Detail levels** (plan [lit-figures-and-shadows](../plans/m5-lights-stage-3-lit-figures-and-shadows.md),

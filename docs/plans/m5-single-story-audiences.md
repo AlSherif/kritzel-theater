@@ -369,3 +369,72 @@ everywhere, and the legal pages get a stop condition.
 Revision 1 (2026-12-27): self-review and the `isaqb-software-architect` check in planning mode (findings A1 to
 A7). Every id, reader and fallback is named; no stored data changes; the two preamble texts are in the plan word
 for word for the owner; nothing is spent. Submitted for the owner's approval with its docs-only pull request.
+
+## Execution notes (nonbinding)
+- Started 2026-12-27 on branch `feat/story-audiences` in the worktree `../kritzel-theater-audiences`, from `main`
+  at af394f50 (the plan's baseline a9f50d60 plus the plan's own merges and plan writer-slot; nothing the plan relies
+  on changed). The working tree was clean before the first edit. Runs on Fable.
+- **Adjustment (the coordinator, under the owner's "yes" to keeping slurs out for teens):** a third word level
+  `slur`. The plan's Decision 6 left teens without a word check and named the level as a follow-up; the coordinator
+  asked for it now. Reason: the owner's "yes" is best enforced by the check, not only by the instruction. So:
+  the "# Slurs" entries of `de.txt` and `en.txt` are `slur`; `WordLevel.slur` blocks for `little`, `child`, an
+  unknown audience and `teen`, not for `adult`; `mild` and `strong` block for `little`, `child` and an unknown
+  audience; an unknown level still reads as `strong`. It changes these points of the plan: `WordCheck.checks` stays
+  true for `teen` (false only for `adult`); the word retry's `teen` case and `unsuitableAudienceTeen` stay (a
+  teens' request with a slur shows the dialogs, with "big kids and teens" / "Große"); the word list files change
+  (level and header only); the estimate still counts a word retry for teens. ADR-0039 has the note "As built".
+- T1 done: `AiAudience.little`, `known` in the order `little`, `child`, `teen`, `adult`; `littlePreamble` and the
+  rewritten `teenPreamble` word for word (pinned by a test against the plan's text); `kidSafePreamble` and
+  `adultPreamble` untouched (both pinned); the word levels as above. Check: `flutter test test/features/ai_access`.
+- T2 done: the retry's audience words ("very young children", "young children", "teens"), `audienceTexts` and
+  `unsuitableAudienceName` with `little`, the ARB keys of "The texts" (`storyAudienceFor` removed; the teens' word
+  in the check's sentences is "big kids and teens" / "Große", decided here since the plan's table had none);
+  widget tests (four tiles in order at four sizes and two languages, text scale 2.0 without a cut-off line),
+  `integration_test/story_audience_test.dart`. Decision: the device test also plays one thunderstorm for `little`
+  and for `child` with a screenshot each (reason: the stage's change is otherwise only seen in software rendering).
+- T3 done: `StoryAudience.little`, the chip (labels, `Icons.child_care` for the little ones and
+  `Icons.face_outlined` for kids, the name as tooltip and screen reader label), the v6 schema's description text,
+  `limitsFor` as a `switch`, the theater's doc comments. Deviation: one line in
+  `lib/features/editor/presentation/story_editor_screen.dart` (outside the plan's paths): the still view's audience
+  for a story not loaded yet is `little` instead of `child`. Reason: its comment and review G1 want the safe side
+  there, and `child` now plays as written. Check: `flutter test test/features/stories test/features/theater
+  test/features/editor`.
+- T4 done: the safety judge's limits and audience name for `little`; a dry-run test over the four ids. No live run.
+- T5 done: store texts (four choices; the names without "For"/"Für": `check_store_texts.py` rejects "for kids" and
+  "für Kinder", the plan's stop condition, handled as the plan says, the check untouched), the website's table
+  (the full names), `docs/legal/childrens-code.md` rows 1, 3 and 7 and `record-of-processing.md`. The legal stop
+  condition was weighed and not met: the default still applies the young children's wording rules and the full
+  word check to everyone, no age is asked or stored, and a stricter choice exists; "Met" is kept, the rows say that
+  the default is no longer the strictest choice. Listed for the owner's look in `TASKS.md`. Teens' line: three
+  limits, swear words allowed, the app still checks for slurs (not "no word check", see the adjustment).
+  `check_store_texts.py`, `check_website.py` pass; `check_release_texts.py` reports the five known placeholders.
+- T6 done: ADR-0039 "built" with "As built", ADR-0031's "in force" note, two amendments in ADR-0016, the module
+  pages `ai_access` (with the table of the four audiences and their readers), `stories`, `theater`, `editor`, the
+  architecture glossary line, the glossary, `evaluations/language-check.md`, the design system §2, FIRST_DRAFT.md,
+  `TASKS.md` (with a follow-up: crude sexual words of level `strong` are no longer blocked for teens by the check),
+  `docs/log.md`. `CLAUDE.md` not touched (it names no number of audiences; its batches paragraph is the
+  coordinator's). The OKF validator: conformant; `check_boundaries.py`: 0 violations.
+- Merged `origin/main` (b72d2d44, the lit figures' fix of PR #238) into the branch before the device runs, as the
+  coordinator asked; one conflict in `docs/log.md`, both sides kept.
+- Device runs (this machine, Android emulators, cold boot, animations off, settle hook, `--flavor play`):
+  `story_audience_test` passed on a tablet (`Pixel_Tablet`) and a phone (1080×2400). Screenshots looked at: the
+  four choices in German (tablet) and English (phone), and the thunderstorm for `little` (lighter sky, rain clouds)
+  and `child` (darker sky, storm clouds) on both; the figure is drawn in its colours in all of them. The first run
+  failed on the test itself (the way card's radios were counted with the audience's; a wait above
+  `ScriptLimits.maxStepDuration`), both fixed in the test.
+- `/code-review` at medium effort on the branch: three findings. Fixed: (1) the device test's finders are scoped
+  to the audience card (the same fault the first device run showed); (3) a word list line without a level or with
+  an unknown one now reads as `slur` (blocked for every checked audience, teens included; it read as `strong`,
+  which teens no longer block), and a test pins the bundled lists to the three levels. Not fixed, listed in the
+  PR: (2) `TheaterScreen`'s default audience stays `child`, so a show without a story (a stage set's play-through,
+  the built-in sample show) plays as written also for a family whose setting is `little`; the plan's T3 decides
+  exactly this ("`TheaterScreen`'s default audience stays `child`, so a show without a story plays as written"),
+  and the theater does not know the family's setting. A question for the owner.
+- Also adapted: `test/architecture/language_check_instructions_test.dart` checks each preamble under its own
+  audience (the teens' preamble says "bloody detail", a mild word teens are not checked for; it never goes out
+  under another audience); the little ones' and the kids' preambles pass the full check.
+- T7, local gates on the merged state: `dart format` clean, `flutter analyze` clean, `flutter test` 5021 passed and
+  32 skipped, `check_boundaries.py` 0 violations, `check_spdx.py` 0, `check_website.py` and `check_store_texts.py`
+  0 problems, `build_runner` without a diff, the OKF validator conformant. `check_licenses.sh` not run (no
+  dependency changed). Intent: push `feat/story-audiences` to `origin` and open the pull request
+  "feat(ai_access): four story audiences, one per look" against `main`; the coordinator watches CI and merges.

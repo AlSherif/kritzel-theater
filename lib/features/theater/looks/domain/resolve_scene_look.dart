@@ -32,8 +32,8 @@ const _renderers = [
 /// the snow, the clouds, the thunder and the time of day with its strength. A `neutral` weather
 /// leaves the stage as drawn the same way, and by day at the neutral time without any light of
 /// the stage's (the definition's rule, Decision 13: as before this plan). [limits] are the
-/// story's audience's (plan audience-setting): for young children a scary variant plays its
-/// gentle one and the lightning flashes softer.
+/// story's audience's (plan audience-setting; ADR-0039): for the little ones a scary variant
+/// plays its gentle one and the lightning flashes softer.
 ///
 /// The light is one rig ([rigOf], ADR-0036): the time of day under the weather, a night's
 /// ambient by its strength and the mood's extra darkness (spooky-but-kind a little darker). The
@@ -47,7 +47,7 @@ StageLook resolveSceneLook(
   bool weatherLooks = true,
   required AudienceLimits limits,
 }) {
-  // For young children a scary time plays its gentle counterpart (plan
+  // For the little ones a scary time plays its gentle counterpart (plan
   // light-sources-and-shapes, Decision 6: pitch black is a strong night, without contour glows).
   final forAudience = catalog.timeForAudience(scene.time.id, limits);
   final timeDef = catalog.time(forAudience.id);

@@ -29,8 +29,8 @@ import 'theater_game.dart';
 /// the picture). It reads the theater's look definitions (`lookCatalogProvider`; unreadable: the
 /// neutral looks, reported) and the family's stage settings "Weather looks" and "Effects look"
 /// before its first frame, so it never shows the scene without its look first. It plays within
-/// the limits of the story's [audience] ([limitsFor], as the show: a `child` story's scary
-/// variants and an unknown audience's play gentle; review G1). Not shown: the
+/// the limits of the story's [audience] ([limitsFor], as the show: a `little` story's scary
+/// variants and an unknown audience's play gentle, the others as written; review G1, ADR-0039). Not shown: the
 /// scene's look steps, the speaker's light, thunder flashes and the opening's cover.
 ///
 /// It never edits the script: a tap reports the role under the finger ([onTap], null for none);
@@ -65,7 +65,7 @@ class SceneStartView extends ConsumerStatefulWidget {
   final TheaterImages images;
 
   /// Who the story was written for (plan audience-setting); no default, so a caller can't play
-  /// a young children's story as written by leaving it out (review G1).
+  /// a little ones' story as written by leaving it out (review G1).
   final StoryAudience audience;
 
   /// The story's look, mood and effects style (the scene's own look is [scene]'s).

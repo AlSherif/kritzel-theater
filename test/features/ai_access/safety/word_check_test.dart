@@ -130,20 +130,72 @@ void main() {
   });
 
   group('audiences', () {
-    test('mild words only for young children', () {
+    const future = AiAudience('future');
+
+    test('what each level blocks, for the four audiences and an unknown one',
+        () {
+      Map<String, List<String>> blocked(AiAudience audience) => {
+            audience.id: [
+              for (final level in WordLevel.values)
+                if (level.blocksFor(audience)) level.name
+            ]
+          };
+      expect({
+        for (final audience in [...AiAudience.known, future])
+          ...blocked(audience)
+      }, {
+        'little': ['mild', 'strong', 'slur'],
+        'child': ['mild', 'strong', 'slur'],
+        'teen': ['slur'],
+        'adult': <String>[],
+        'future': ['mild', 'strong', 'slur'],
+      });
+      expect({
+        for (final audience in [...AiAudience.known, future])
+          audience.id: WordCheck.checks(audience)
+      }, {
+        'little': true,
+        'child': true,
+        'teen': true,
+        'adult': false,
+        'future': true,
+      });
+    });
+
+    test('mild words for the little ones and kids only', () {
+      expect(words('verdammt', AiAudience.little), ['verdammt']);
       expect(words('verdammt', AiAudience.child), ['verdammt']);
       expect(words('verdammt', AiAudience.teen), isEmpty);
       expect(words('damn it', AiAudience.teen), isEmpty);
     });
 
-    test('strong words for young children and teens', () {
-      expect(words('Scheiße', AiAudience.teen), ['Scheiße']);
+    test('swear words for the little ones and kids; teens may read them', () {
+      expect(words('Scheiße', AiAudience.little), ['Scheiße']);
+      expect(words('Scheiße', AiAudience.child), ['Scheiße']);
+      expect(
+          words(
+              'Scheiße, so ein Arschloch! What a shitty day.', AiAudience.teen),
+          isEmpty);
+    });
+
+    test('slurs stay out for teens too, whole words and stems', () {
+      for (final audience in [
+        AiAudience.little,
+        AiAudience.child,
+        AiAudience.teen
+      ]) {
+        final hits = check.check('Du Spasti! You retards.', audience);
+        expect([for (final hit in hits) hit.word], ['Spasti', 'retards'],
+            reason: audience.id);
+        expect(hits.map((hit) => hit.level), everyElement(WordLevel.slur));
+      }
+      expect(words('Du Spasti! You retards.', AiAudience.adult), isEmpty);
     });
 
     test('grown-ups are not checked; an unknown audience reads as child', () {
       expect(words('Scheiße verdammt', AiAudience.adult), isEmpty);
       expect(WordCheck.checks(AiAudience.adult), isFalse);
-      expect(words('verdammt', const AiAudience('future')), ['verdammt']);
+      expect(words('verdammt', future), ['verdammt']);
     });
   });
 
@@ -172,6 +224,7 @@ void main() {
               'Wörter*\tstrong # stem\n'
               '\n'
               'mild\tmild\n'
+              'hateful*\tslur\n'
               'unknown\tterrible\n'
               'bare\n');
       expect([
@@ -179,8 +232,10 @@ void main() {
       ], [
         ('worter', WordLevel.strong, true),
         ('mild', WordLevel.mild, false),
-        ('unknown', WordLevel.strong, false),
-        ('bare', WordLevel.strong, false),
+        ('hateful', WordLevel.slur, true),
+        // No level or one this version doesn't know: the safe side, blocked for teens too.
+        ('unknown', WordLevel.slur, false),
+        ('bare', WordLevel.slur, false),
       ]);
     });
 
@@ -198,13 +253,48 @@ void main() {
       final lists = bundled();
       expect(lists.lists.map((l) => l.entries.length),
           everyElement(greaterThan(20)));
-      // Stems only for strong words (Decision 5).
+      // Stems only for strong words and slurs (Decision 5).
       for (final list in lists.lists) {
         for (final entry in list.entries) {
           if (entry.stem) {
-            expect(entry.level, WordLevel.strong, reason: entry.word);
+            expect(entry.level, isNot(WordLevel.mild), reason: entry.word);
           }
         }
+      }
+    });
+
+    test('every bundled entry names one of the three levels', () {
+      for (final language in AssetWordLists.languages) {
+        final text =
+            File('${AssetWordLists.folder}/$language.txt').readAsStringSync();
+        for (final raw in text.split('\n')) {
+          final hash = raw.indexOf('#');
+          final line = (hash < 0 ? raw : raw.substring(0, hash)).trim();
+          if (line.isEmpty) continue;
+          final fields = line.split('\t');
+          expect(fields, hasLength(2), reason: '$language: $raw');
+          expect(['mild', 'strong', 'slur'], contains(fields[1].trim()),
+              reason: '$language: $raw');
+        }
+      }
+    });
+
+    test('the bundled "# Slurs" sections hold the slurs, and only they', () {
+      for (final language in AssetWordLists.languages) {
+        final text =
+            File('${AssetWordLists.folder}/$language.txt').readAsStringSync();
+        var inSlurs = false;
+        var slurs = 0;
+        for (final line in text.split('\n')) {
+          if (line.startsWith('#')) {
+            inSlurs = line.startsWith('# Slurs');
+            continue;
+          }
+          if (line.trim().isEmpty) continue;
+          expect(line.endsWith('\tslur'), inSlurs, reason: '$language: $line');
+          if (inSlurs) slurs++;
+        }
+        expect(slurs, greaterThan(5), reason: language);
       }
     });
   });

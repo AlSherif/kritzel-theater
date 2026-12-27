@@ -160,8 +160,15 @@ void main() {
     });
 
     test('the audience is an open word: known ones and well-formed others', () {
-      expect(StoryAudience.known,
-          [StoryAudience.child, StoryAudience.teen, StoryAudience.adult]);
+      expect(StoryAudience.known, [
+        StoryAudience.little,
+        StoryAudience.child,
+        StoryAudience.teen,
+        StoryAudience.adult
+      ]);
+      expect([for (final a in StoryAudience.known) a.id],
+          ['little', 'child', 'teen', 'adult']);
+      expect(StoryAudience.isWellFormed('little'), isTrue);
       expect(StoryAudience.isWellFormed('grown-ups'), isTrue);
       expect(const StoryAudience('grown-ups').isKnown, isFalse);
       for (final id in ['', 'Kids', 'a b', '-x', 'a' * 33]) {

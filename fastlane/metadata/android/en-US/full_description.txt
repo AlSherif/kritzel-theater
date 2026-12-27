@@ -7,8 +7,9 @@ HOW IT WORKS
 
 WHO THE STORIES ARE FOR
 A grown-up chooses in the settings whom the AI writes for. The rules on personal data and real people apply to every choice.
-• Young children (the default): gentle stories in simple words, a little suspense as in a fairy tale, nothing frightening. The app checks the words before sending and in the answer.
-• Older children and teens: suspense, danger and conflict are allowed and not watered down; nothing gory, nothing sexual, no slurs. The word check stays on.
+• The little ones: very simple, short stories in easy words, one small trouble, a warm ending, nothing scary. Thunderstorms and darkness play softer on the stage. The app checks the words before sending and in the answer.
+• Kids (the default): gentle stories in simple words, a little suspense as in a fairy tale, nothing frightening. The app checks the words before sending and in the answer.
+• Big kids and teens: suspense, danger, romance and conflict, not watered down, and everyday swear words are allowed; nothing sexual, nothing gory, no slurs or hateful words, which the app still checks for.
 • Grown-ups: free in tone and theme, within the AI provider's rules, not softened and without the word check.
 • Extra rules, such as "No spiders, please.", add to any choice. They can't switch off a fixed rule.
 

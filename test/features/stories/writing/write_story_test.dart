@@ -215,6 +215,23 @@ void main() {
     expect(again.story.marks, isNot(contains(StoryMarks.extraAudienceRules)));
   });
 
+  test(
+      'a story for the little ones is stamped little and keeps it through '
+      'save, load and "Write again"', () async {
+    author
+      ..audience = StoryAudience.little
+      ..extraRules = false;
+    final saved = (await writer().write(onMeadow()) as Written).story;
+    expect(saved.audience, StoryAudience.little);
+    final stored = (await stories.story(saved.id))!;
+    expect(stored.audience, StoryAudience.little);
+    final again = await writer().write(StoryToWrite(
+        brief: stored.brief!,
+        language: 'de',
+        kept: StoryMarks.keptBy(stored.marks))) as Written;
+    expect(again.story.audience, StoryAudience.little);
+  });
+
   test('a story kept without the lost lines is stamped too', () async {
     author
       ..audience = StoryAudience.teen

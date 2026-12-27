@@ -342,6 +342,9 @@ void main() {
           (tester) async {
         await seedMarks(tester);
         await tester.runAsync(() async {
+          // The older version first, so the draft made from it stays the newest.
+          final en = (await h.stories.story(const StoryId('en')))!;
+          await h.stories.save(en.copyWith(audience: StoryAudience.little));
           final de = (await h.stories.story(const StoryId('de')))!;
           await h.stories.save(de.copyWith(audience: StoryAudience.teen));
           final sample = (await h.stories.story(const StoryId('sample')))!;
@@ -367,20 +370,18 @@ void main() {
               findsOneWidget,
               reason: id);
           expect(
-              find.bySemanticsLabel(
-                  RegExp(RegExp.escape(l10n.storyAudienceFor(full)))),
-              findsWidgets);
+              find.bySemanticsLabel(RegExp(RegExp.escape(full))), findsWidgets);
           final card = tester.getRect(find.byKey(ValueKey('story-$id')));
           final box = tester.getRect(chip);
           expect(card.contains(box.topLeft) && card.contains(box.bottomRight),
               isTrue,
               reason: id);
         }
-        // The versions sheet: the draft (adult) and its older version "en" (child).
+        // The versions sheet: the draft (adult) and its older version "en" (little).
         await h.tapKey(tester, 'storyVersions-draft');
         for (final (id, short) in [
           ('draft', l10n.audienceChipAdult),
-          ('en', l10n.audienceChipChild),
+          ('en', l10n.audienceChipLittle),
         ]) {
           final chip = find.byKey(ValueKey('storyVersionAudience-$id'));
           await tester.ensureVisible(chip);
