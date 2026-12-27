@@ -167,11 +167,23 @@ final class OpenAiCompatibleProvider implements AiProvider {
     if (choice['error'] is Map) {
       _throwIfError({'error': choice['error']}, freeModel: freeModel);
     }
-    // An answer cut off at the token cap is never read as an answer, even if what came is
-    // valid JSON (plan ai-scan-contract, 2026-12-15).
-    if (choice['finish_reason'] == 'length') throw const AiInvalidOutput();
     final message = choice['message'];
     final content = message is Map ? message['content'] : null;
+    // An answer cut off at the token cap is never read as an answer, even if what came is
+    // valid JSON (plan ai-scan-contract, 2026-12-15). A cut-off text is kept with the failure
+    // (paid for, never dropped; plan writer-slot), so the gateway's repair can ask for a
+    // shorter one instead of the same request again.
+    if (choice['finish_reason'] == 'length') {
+      if (text && content is String && content.trim().isNotEmpty) {
+        throw AiInvalidOutput(answer: {
+          textAnswerField: content
+        }, problems: const [
+          'the answer was cut off at the length limit: write it shorter, '
+              'the whole text in one answer'
+        ]);
+      }
+      throw const AiInvalidOutput();
+    }
     if (content is! String) throw const AiInvalidOutput();
     final Object? json;
     if (text) {

@@ -163,7 +163,8 @@ void main() {
       expect(result.usage.costUsd, closeTo(0.0055, 1e-12));
     });
 
-    test('a text cut off at the token cap is invalid output', () async {
+    test('a text cut off at the token cap is invalid output, the text kept',
+        () async {
       final cut = jsonEncode({
         'model': 'm',
         'choices': [
@@ -184,7 +185,9 @@ void main() {
                   parts: const [],
                   maxOutputTokens: 10,
                   maxAnswerCharacters: 100)),
-          throwsA(isA<AiInvalidOutput>()));
+          throwsA(isA<AiInvalidOutput>().having((f) => f.answer, 'answer', {
+            'text': 'TITLE: Half a pl'
+          }).having((f) => f.problems.single, 'problem', contains('cut off'))));
     });
 
     test('parses the answer, the model and the usage with its cost', () async {

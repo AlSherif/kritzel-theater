@@ -249,6 +249,23 @@ void main() {
           reason: 'only the send that answered reported a cost');
     });
 
+    test('a cut-off text is kept and its repair asks for a shorter one',
+        () async {
+      provider.script.addAll([
+        const AiInvalidOutput(
+            answer: {'text': 'TITLE: Half a pl'},
+            problems: ['the answer was cut off at the length limit']),
+        {'text': 'TITLE: A short play'},
+      ]);
+      final result = await gateway().complete(_text());
+      expect(result.text, 'TITLE: A short play');
+      expect(result.otherAnswer, {'text': 'TITLE: Half a pl'},
+          reason: 'paid for, kept');
+      final repair = provider.requests[1].parts.whereType<AiText>().last.text;
+      expect(repair, contains('TITLE: Half a pl'));
+      expect(repair, contains('cut off'));
+    });
+
     test('cut off twice: AiInvalidOutput', () async {
       provider.script
           .addAll([const AiInvalidOutput(), const AiInvalidOutput()]);

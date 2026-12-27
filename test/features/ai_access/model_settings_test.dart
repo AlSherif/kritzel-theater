@@ -110,6 +110,33 @@ void main() {
       expect(await settings.chosenFor(AiModelSlot.writer), isNull);
     });
 
+    test('later story choices never move the writer (the copy is once)',
+        () async {
+      final settings = ModelSettings(defaults: () async => defaults);
+      // A fresh install: the parent picks a stager; the writer keeps its default.
+      await settings.choose(AiModelSlot.story, 'stager/pick');
+      expect(await settings.modelFor(AiModelSlot.story), 'stager/pick');
+      expect(await settings.modelFor(AiModelSlot.writer), 'writer/default');
+      // And back to the stager's default: still the writer's default.
+      await settings.choose(AiModelSlot.story, null);
+      expect(await settings.modelFor(AiModelSlot.writer), 'writer/default');
+    });
+
+    test('an earlier story choice is copied once; a new one is the stager\'s',
+        () async {
+      SharedPreferences.setMockInitialValues(
+          {'ai_access.model.story': 'family/pick'});
+      final settings = ModelSettings(defaults: () async => defaults);
+      // Choosing a stager first settles the writer with the earlier choice.
+      await settings.choose(AiModelSlot.story, 'new/stager');
+      expect(await settings.modelFor(AiModelSlot.writer), 'family/pick');
+      expect(await settings.modelFor(AiModelSlot.story), 'new/stager');
+      expect(
+          (await SharedPreferences.getInstance())
+              .getString('ai_access.model.writer'),
+          'family/pick');
+    });
+
     test('a writer choice wins; choosing its default stops the following',
         () async {
       SharedPreferences.setMockInitialValues(
