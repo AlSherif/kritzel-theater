@@ -178,6 +178,7 @@ class StageLights extends PositionComponent {
   /// A new scene: its glow steps end; its sources come with its view ([attach]).
   void begin() {
     _goHome();
+    _effectStars.clear();
     _steps.clear();
     for (final glow in _pointGlows.values) {
       glow.stop();
@@ -428,12 +429,14 @@ class StageLights extends PositionComponent {
     _set?.position.setValues(offset.dx, offset.dy);
     _hideSkyBodies(dt);
     _drawnKey(offset);
+    _starLights(offset);
     _castGlows();
     final shade = _shade();
     _shadeGlows(shade, offset);
     _clock += dt;
     grade.picture = _picture(offset);
     _chooseLights(offset);
+    _contourGlows();
     _snap = false;
   }
 
@@ -599,7 +602,6 @@ class StageLights extends PositionComponent {
         .reduce((a, b) => b.width * b.height > a.width * a.height ? b : a)
         .center;
   }
-
 
   // --- Hiding, cast glows, the shade and the pools ------------------------------------------
 
@@ -866,6 +868,59 @@ class StageLights extends PositionComponent {
     return best;
   }
 
+  // --- Asked-for stars (plan light-sources-and-shapes, Decision 4) ---------------------------
+
+  /// The stars the light effects ask for now, by their key (12, 24 or 48).
+  final Map<String, int> _effectStars = {};
+  StarLights? _stars;
+
+  /// The asked-for stars shown now (null: none).
+  StarLights? get starLights => _stars;
+
+  /// Plays [count] stars for the light effect [key] (`light:star`) until [endStars].
+  void addStars(String key, int count) {
+    _effectStars[key] = count;
+  }
+
+  /// Ends the stars of the light effect [key].
+  void endStars(String key) => _effectStars.remove(key);
+
+  /// The stars of a scene's `stars` variant (the story's pick, not a default).
+  static const Map<String, int> starCounts = {
+    'stars.soft': 12,
+    'stars.twinkling': 24,
+    'stars.many': 48,
+  };
+
+  /// Shows the asked-for stars at night (from blue hour on; drawn stars are the drawing's): a
+  /// light effect's or the scene's `stars` variant's, the most asked for; none otherwise.
+  void _starLights(ui.Offset offset) {
+    final picked = starCounts[_scene.variants['stars']?.id] ?? 0;
+    var count = picked;
+    for (final n in _effectStars.values) {
+      count = math.max(count, n);
+    }
+    final night = skyBodyShown('star', _look.timeLook,
+        asDrawn: _scene.skyBodies == SkyBodies.asDrawn);
+    if (!night || count == 0) {
+      _stars?.removeFromParent();
+      _stars = null;
+      return;
+    }
+    if (_stars case final stars? when stars.count == count) {
+      stars.dim = _look.stars;
+      return;
+    }
+    _stars?.removeFromParent();
+    _stars = StarLights(
+      count: count,
+      picture: _picture(offset),
+      avoid: [for (final f in figures().values) f.stageBounds],
+      dim: _look.stars,
+    );
+    add(_stars!);
+  }
+
   // --- The practicals (plan light-sources-and-shapes) ---------------------------------------
 
   /// `lightOn`'s spot: an ellipse of light on the figure and the floor (0.2 × 0.34 of the stage
@@ -956,6 +1011,62 @@ class StageLights extends PositionComponent {
     return out;
   }
 
+  /// In a room by its setting each drawn window lays a patch of the key's light on the floor
+  /// beside it (plan light-sources-and-shapes, "Rooms"; the key itself is off indoors).
+  List<PracticalCandidate> _windowPatches(ui.Offset offset) {
+    final key = grade.rig.key;
+    if (!grade.indoors || key.shining <= 0.05) return const [];
+    const w = StageGeometry.width, h = StageGeometry.height;
+    final window = _catalog.lightSource('window');
+    final out = <PracticalCandidate>[];
+    var n = 0;
+    for (final s in _sources) {
+      if (s.stepOnly ||
+          s.wordKind != LightWordKind.source ||
+          s.kind != LightSourceKind.window) {
+        continue;
+      }
+      final box = s.box.shift(offset);
+      final y = math.min(h * 0.92, math.max(box.bottom + h * 0.08, h * 0.75));
+      out.add((
+        name: 'window#${n++}',
+        practical: Practical(
+          x: box.center.dx / w,
+          y: y / h,
+          rx: window.radius,
+          ry: window.radiusY,
+          colour: key.colour,
+          strength: math.min(0.7, key.shining),
+          inner: window.inner,
+        ),
+      ));
+    }
+    return out;
+  }
+
+  /// Each figure's contour glow in the dark (pitch black's `dark` block): the speaker's
+  /// stronger, fading out where the practicals' light (and a flash) reaches it
+  /// ([contourGlowOf]); none in any other time.
+  void _contourGlows() {
+    final rig = grade.shownRig;
+    final dark = rig.dark;
+    final none = dark.contourGlow <= 0 && dark.speakerGlow <= 0;
+    final practicals = none ? const <Practical>[] : grade.practicals;
+    figures().forEach((role, figure) {
+      if (none) {
+        figure.contourGlow = null;
+        return;
+      }
+      final base = _speaker?.role == role ? dark.speakerGlow : dark.contourGlow;
+      final c = figure.stageBounds.center;
+      final level = lightLevelAt(
+          practicals, c.dx / StageGeometry.width, c.dy / StageGeometry.height,
+          falloff: rig.practicalFalloff, flash: grade.flash);
+      final strength = contourGlowOf(base, level);
+      figure.contourGlow = strength > 0.001 ? strength : null;
+    });
+  }
+
   /// Chooses the six (or the detail level's fewer) lights that light the picture: the steps'
   /// pools, the light effects', `lightOn`'s spot and the drawn lights; the rest keep only their
   /// halo and are named in [haloOnly] (Decision 3).
@@ -976,6 +1087,7 @@ class StageLights extends PositionComponent {
       ...effectPracticals(),
       if (_lightOnSpot() case final spot?) spot,
       ..._drawnPracticals(offset),
+      ..._windowPatches(offset),
     ];
     final chosen = choosePracticals(candidates,
         max: math.min(maxPracticals, LightRig.maxPracticals));

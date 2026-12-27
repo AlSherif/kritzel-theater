@@ -32,13 +32,21 @@ import '../../stage/stage.dart';
 /// [pictures] (an in-memory preview's), else a stored stage set flat image's plate
 /// ([StageSetCatalog.flatPicture]); null for another preview, a paper screen and a whole
 /// drawing (the whole image), and for a box that isn't usable.
+///
+/// A drawing's setting words (plan light-sources-and-shapes, "Rooms"): as given in [settings],
+/// else a whole drawing's description's setting, then [setting] (the story's or the played
+/// stage set's setting, which the caller knows).
 final class StageTheaterImages implements TheaterImages {
   const StageTheaterImages(this._library, this._stageSets,
       {Map<String, Uint8List> previews = const {},
       Map<DrawingRef, List<int>> palettes = const {},
       Map<DrawingRef, List<ScreenLight>> lights = const {},
-      Map<DrawingRef, PictureArea> pictures = const {}})
+      Map<DrawingRef, PictureArea> pictures = const {},
+      Map<DrawingRef, List<String>> settings = const {},
+      List<String> setting = const []})
       : _previews = previews,
+        _settings = settings,
+        _setting = setting,
         _palettes = palettes,
         _lights = lights,
         _pictures = pictures;
@@ -49,6 +57,8 @@ final class StageTheaterImages implements TheaterImages {
   final Map<DrawingRef, List<int>> _palettes;
   final Map<DrawingRef, List<ScreenLight>> _lights;
   final Map<DrawingRef, PictureArea> _pictures;
+  final Map<DrawingRef, List<String>> _settings;
+  final List<String> _setting;
 
   @override
   Future<FigureImage?> figure(FigureRef figure) async {
@@ -105,6 +115,20 @@ final class StageTheaterImages implements TheaterImages {
     if (area == null) return null;
     final box = SpriteBox(area.left, area.top, area.right, area.bottom);
     return box.usable ? box : null;
+  }
+
+  @override
+  Future<List<String>> setting(DrawingRef drawing) async {
+    if (_settings[drawing] case final given?) return given;
+    final described = _previews.containsKey(drawing.id)
+        ? null
+        : (await _library.drawingMetadata(DrawingId(drawing.id)))
+            ?.description
+            ?.setting;
+    return [
+      if (described != null && described.trim().isNotEmpty) described,
+      ..._setting,
+    ];
   }
 }
 

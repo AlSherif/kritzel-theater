@@ -455,6 +455,17 @@ final class StageEffectPlayer {
       });
       return () => steps.endEffectWash(key);
     }
+    if (plan.id.startsWith(const EffectId('light:star'))) {
+      // Asked-for stars: point lights in the picture's sky (Decision 4), not a practical.
+      lighting.lights.addStars(
+          key,
+          part.strength < 0.45
+              ? 12
+              : part.strength < 0.8
+                  ? 24
+                  : 48);
+      return () => lighting.lights.endStars(key);
+    }
     if (plan.id.startsWith(const EffectId('light:lightning'))) {
       steps.effectFlash(key, look.strength.clamp(0.0, 1.0));
       return () => steps.endEffectWash(key);

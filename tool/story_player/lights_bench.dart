@@ -39,6 +39,7 @@ class LightsBench extends StatefulWidget {
       this.measured,
       this.round2 = false,
       this.shadows = false,
+      this.sources = false,
       this.detail = StageDetail.full});
 
   /// The detail level the stage plays at.
@@ -53,6 +54,10 @@ class LightsBench extends StatefulWidget {
 
   /// Whether it measures the shadows of plan shadows.
   final bool shadows;
+
+  /// Whether it measures the light sources of plan light-sources-and-shapes: more practicals
+  /// than six, pitch black's contour glows, asked-for stars.
+  final bool sources;
 
   @override
   State<LightsBench> createState() => _LightsBenchState();
@@ -69,7 +74,10 @@ const double _settle = 1.5, _measure = 4;
 /// The demo images with light sources: the meadow's sun, a lamp and an optional window on its
 /// plate, the oak cut as a moon layer, and the owl as a magic light in changing colours.
 class _LitDemoImages implements TheaterImages {
-  const _LitDemoImages();
+  const _LitDemoImages({this.more = false});
+
+  /// More drawn lights (plan light-sources-and-shapes: more practicals than six).
+  final bool more;
 
   static const _demo = DemoImages();
 
@@ -96,10 +104,21 @@ class _LitDemoImages implements TheaterImages {
             LightWords('window', glow: const ['optional'])),
         LayerLight(const FigureRef('demo-oak'), LightWords('moon'),
             x: 0.2, y: 0.32, scale: 0.4),
+        if (more) ...[
+          PlateLight(
+              const SpriteBox(0.3, 0.5, 0.34, 0.58), LightWords('candle')),
+          PlateLight(const SpriteBox(0.6, 0.58, 0.68, 0.7), LightWords('fire')),
+          PlateLight(const SpriteBox(0.84, 0.38, 0.9, 0.48),
+              LightWords('other_light')),
+          PlateLight(const SpriteBox(0.7, 0.4, 0.75, 0.5), LightWords('lamp')),
+        ],
       ];
 
   @override
   Future<SpriteBox?> picture(DrawingRef drawing) async => null;
+
+  @override
+  Future<List<String>> setting(DrawingRef drawing) async => const [];
 }
 
 /// The cases: a name and the scene's look and steps (at most six scenes and two toolkit uses a
@@ -367,6 +386,45 @@ final _shadowCases = <(String, SceneLook, List<TimelineStep>, List<Placement>)>[
   ),
 ];
 
+/// The cases of plan light-sources-and-shapes (six figures, more drawn lights than six
+/// practicals, the time's spot on the fox): a name, the look, the steps and who stands on stage.
+final _sourceCases = <(String, SceneLook, List<TimelineStep>, List<Placement>)>[
+  (
+    'dark room: six figures, more lights than six practicals',
+    SceneLook(time: const LookId('darkRoom'), weather: LookIds.clear),
+    [
+      _effect('light:candle', at: const StagePoint(0.5, 0.45)),
+    ],
+    _six,
+  ),
+  (
+    'pitch black: six figures with contour glows, more lights than six practicals',
+    SceneLook(time: const LookId('pitchBlack'), weather: LookIds.clear),
+    [
+      _effect('light:candle', at: const StagePoint(0.5, 0.45)),
+    ],
+    _six,
+  ),
+  (
+    'night: a torch on the hedgehog, more lights than six practicals',
+    SceneLook(
+        time: const LookId('moonlitNight'),
+        weather: LookIds.clear,
+        lightOn: _fox),
+    [_effect('light:torch', target: _hedgehog)],
+    _six,
+  ),
+  (
+    'night: 48 asked-for stars, lightning flashes',
+    SceneLook(time: LookIds.night, weather: LookIds.clear),
+    [
+      _effect('light:star', strength: 0.9),
+      _effect('light:lightning', at: const StagePoint(0.5, 0.2)),
+    ],
+    _six,
+  ),
+];
+
 /// The fox's cut-out as confetti from the owl: a stream over the whole measurement (the preset
 /// `particles.spriteConfetti` is one burst).
 final _confetti = ParticlesStep(ParticlesKind.custom,
@@ -386,14 +444,16 @@ final _confetti = ParticlesStep(ParticlesKind.custom,
 
 /// The bench's cases: a name, the look, the steps and who stands on stage.
 List<(String, SceneLook, List<TimelineStep>, List<Placement>)> _casesOf(
-        {required bool round2, required bool shadows}) =>
-    shadows
-        ? _shadowCases
-        : [
-            for (final (name, look, steps)
-                in round2 ? _round2Cases : _lightCases)
-              (name, look, steps, _three),
-          ];
+        {required bool round2, required bool shadows, bool sources = false}) =>
+    sources
+        ? _sourceCases
+        : shadows
+            ? _shadowCases
+            : [
+                for (final (name, look, steps)
+                    in round2 ? _round2Cases : _lightCases)
+                  (name, look, steps, _three),
+              ];
 
 const _three = [
   Placement(role: _fox, at: StagePoint(0.25, 0.85)),
@@ -401,15 +461,16 @@ const _three = [
   Placement(role: _hedgehog, at: StagePoint(0.8, 0.88), facing: Facing.left),
 ];
 
-ValidScript benchShow({bool round2 = false, bool shadows = false}) {
-  final cases = _casesOf(round2: round2, shadows: shadows);
+ValidScript benchShow(
+    {bool round2 = false, bool shadows = false, bool sources = false}) {
+  final cases = _casesOf(round2: round2, shadows: shadows, sources: sources);
   final script = StoryScript(
     cast: [
       const CastMember(id: _fox, name: 'Fox', figure: FigureRef('demo-fox')),
       const CastMember(id: _owl, name: 'Owl', figure: FigureRef('demo-owl')),
       const CastMember(
           id: _hedgehog, name: 'Hedgehog', figure: FigureRef('demo-hedgehog')),
-      if (shadows) ...const [
+      if (shadows || sources) ...const [
         CastMember(id: _tree, name: 'Tree', figure: FigureRef('demo-tree')),
         CastMember(id: _oak, name: 'Oak', figure: FigureRef('demo-oak')),
         CastMember(id: _wolf, name: 'Wolf', figure: FigureRef('demo-fox')),
@@ -441,12 +502,15 @@ ValidScript benchShow({bool round2 = false, bool shadows = false}) {
 }
 
 class _LightsBenchState extends State<LightsBench> {
-  late final _cases = _casesOf(round2: widget.round2, shadows: widget.shadows);
-  late final _tag = widget.shadows
-      ? 'SHADOWS_BENCH'
-      : widget.round2
-          ? 'EFFECTS2_BENCH'
-          : 'LIGHTS_BENCH';
+  late final _cases = _casesOf(
+      round2: widget.round2, shadows: widget.shadows, sources: widget.sources);
+  late final _tag = widget.sources
+      ? 'SOURCES_BENCH'
+      : widget.shadows
+          ? 'SHADOWS_BENCH'
+          : widget.round2
+              ? 'EFFECTS2_BENCH'
+              : 'LIGHTS_BENCH';
   final _timings = <({int scene, double at, ui.FrameTiming timing})>[];
   final _peaks = <int, int>{};
   final _starts = <int, DateTime>{};
@@ -526,11 +590,13 @@ class _LightsBenchState extends State<LightsBench> {
         if (t.scene == scene && t.at >= _settle && t.at <= _settle + _measure)
           t.timing,
     ];
-    final lab = widget.shadows
-        ? 'shadows'
-        : widget.round2
-            ? 'effects2'
-            : 'lights';
+    final lab = widget.sources
+        ? 'sources'
+        : widget.shadows
+            ? 'shadows'
+            : widget.round2
+                ? 'effects2'
+                : 'lights';
     _measured.add(benchCaseOfTimings(
         widget.detail == StageDetail.full
             ? lab
@@ -559,12 +625,87 @@ class _LightsBenchState extends State<LightsBench> {
   Widget build(BuildContext context) => MediaQuery(
         data: MediaQuery.of(context).copyWith(disableAnimations: false),
         child: TheaterScreen(
-          script: benchShow(round2: widget.round2, shadows: widget.shadows),
+          script: benchShow(
+              round2: widget.round2,
+              shadows: widget.shadows,
+              sources: widget.sources),
           language: 'en-US',
-          images: const _LitDemoImages(),
+          images: _LitDemoImages(more: widget.sources),
+          // Pitch black plays as itself only for older audiences (a child's: a strong night).
+          audience: widget.sources ? StoryAudience.adult : StoryAudience.child,
           detail: widget.detail,
           // ignore: invalid_use_of_visible_for_testing_member
           onProbe: (probe) => _probe = probe,
         ),
       );
+}
+
+/// The light sources' page (plan light-sources-and-shapes, T5): the demo meadow with a lamp, a
+/// candle, a fire, a window, another light, the oak as a moon and the owl as magic, by day, at
+/// sunset, by night, in the dark room and in pitch black (each scene a cut, eight seconds); by
+/// night a torch on the hedgehog and a cool light at a point, at sunset the time's spot on the
+/// fox. For looking by eye; "Measure all" measures the same lights in `LightsBench(sources:
+/// true)`.
+class SourcesTour extends StatelessWidget {
+  const SourcesTour({super.key, this.detail});
+
+  /// The detail level the stage plays at; null = measured.
+  final StageDetail? detail;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Light sources')),
+        body: MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: false),
+          child: TheaterScreen(
+            script: sourcesTourShow(),
+            language: 'en-US',
+            images: const _LitDemoImages(more: true),
+            detail: detail,
+            // Pitch black plays as itself only for older audiences.
+            audience: StoryAudience.adult,
+          ),
+        ),
+      );
+}
+
+/// The show of [SourcesTour].
+ValidScript sourcesTourShow() {
+  const wait = WaitStep(Duration(seconds: 8));
+  Scene scene(String id, String time, List<TimelineStep> steps,
+          {RoleId? lightOn}) =>
+      Scene(
+        id: id,
+        transition: const Cut(),
+        backdrop: const ImageBackdrop(_meadow),
+        look: SceneLook(
+            time: LookId(time), weather: LookIds.clear, lightOn: lightOn),
+        onStage: _three,
+        timeline: [...steps, wait],
+      );
+  final script = StoryScript(
+    cast: const [
+      CastMember(id: _fox, name: 'Fox', figure: FigureRef('demo-fox')),
+      CastMember(id: _owl, name: 'Owl', figure: FigureRef('demo-owl')),
+      CastMember(
+          id: _hedgehog, name: 'Hedgehog', figure: FigureRef('demo-hedgehog')),
+    ],
+    scenes: [
+      scene('day', 'noon', const []),
+      scene('dusk', 'sunset', const [], lightOn: _fox),
+      scene('night', 'night', [
+        _effect('light:torch', target: _hedgehog),
+        _effect('light:cool', at: const StagePoint(0.5, 0.55)),
+      ]),
+      scene('room', 'darkRoom', const []),
+      scene('pitch', 'pitchBlack', [_effect('light:torch', target: _owl)]),
+    ],
+  );
+  return switch (validateScript(script)) {
+    ValidScript() && final valid => valid,
+    InvalidScript(:final issues) => throw StateError([
+        for (final i in issues)
+          '${i.kind.name} scene ${i.scene} index ${i.index}'
+      ].join(', ')),
+  };
 }

@@ -143,6 +143,11 @@ class FigureComponent extends PositionComponent implements LitSprite {
 
   double _nightLift = 1;
 
+  /// The soft glow along its contour in the dark (pitch black; the lighting part's
+  /// `ContourGlows` draws it above the grade), null: none.
+  @override
+  double? contourGlow;
+
   /// How much brighter than the backdrop the figure is drawn (1 by day, up to 1.08 from blue
   /// hour on): a colour scale on the art's and the mouth's paint.
   double get nightLift => _nightLift;

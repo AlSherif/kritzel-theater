@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/effects/effects.dart'
-    show Practical;
+    show LightRig, Practical;
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -48,6 +48,9 @@ class _LitImages implements TheaterImages {
 
   @override
   Future<SpriteBox?> picture(DrawingRef drawing) async => null;
+
+  @override
+  Future<List<String>> setting(DrawingRef drawing) async => const [];
 }
 
 ValidScript _show() {
@@ -254,6 +257,81 @@ void main() {
       expect(spots, {1});
       expect(names.any((n) => n.startsWith('drawn:lamp')), isTrue);
       expect(beam, isFalse);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+    });
+  }
+
+  // Plan light-sources-and-shapes, T4: pitch black at phone and tablet sizes.
+  for (final MapEntry(key: name, value: size) in screens.entries) {
+    testWidgets(
+        'on a $name pitch black leaves almost no light, the figures glow and the '
+        'lamp reaches 0.7 of its dark-room radius', (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final script = StoryScript(
+        cast: const [
+          CastMember(id: _fox, name: 'Fox', figure: FigureRef('fig-fox')),
+          CastMember(id: _owl, name: 'Owl', figure: FigureRef('fig-owl')),
+        ],
+        scenes: [
+          Scene(
+            id: 'black',
+            backdrop: const ImageBackdrop(_drawing),
+            look: SceneLook(time: const LookId('pitchBlack')),
+            onStage: const [
+              Placement(role: _fox, at: StagePoint(0.15, 0.85)),
+              Placement(role: _owl, at: StagePoint(0.85, 0.85)),
+            ],
+            timeline: const [WaitStep(Duration(milliseconds: 1500))],
+          ),
+        ],
+      );
+      final valid = switch (validateScript(script)) {
+        ValidScript() && final v => v,
+        InvalidScript(:final issues) => throw StateError('$issues'),
+      };
+      TheaterProbe? probe;
+      await tester.pumpWidget(ProviderScope(
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: TheaterScreen(
+            script: valid,
+            language: 'en-US',
+            images: const _LitImages(),
+            voice: FakeVoice(CallLog()),
+            looks: catalog,
+            audience: StoryAudience.adult,
+            onProbe: (p) => probe = p,
+          ),
+        ),
+      ));
+      LightRig? rig;
+      Map<RoleId, double> glows = const {};
+      List<Practical> lit = const [];
+      for (var i = 0; i < 200; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+        final p = probe;
+        if (p == null ||
+            p.sceneIndex != 0 ||
+            p.activity != StageActivity.idle) {
+          continue;
+        }
+        rig = p.rig;
+        glows = p.contourGlows;
+        lit = p.practicals.lit;
+        if (glows.length == 2) break;
+      }
+      expect(tester.takeException(), isNull);
+      expect(rig!.ambientLuminance, lessThan(0.05));
+      expect(rig.practicalFalloff, 4);
+      expect(glows[_fox], closeTo(0.2, 1e-9));
+      expect(glows[_owl], closeTo(0.2, 1e-9));
+      final lamp = lit.firstWhere((l) => l.colour == 0xFFFFD0A7);
+      expect(lamp.rx, closeTo(0.6 * 0.7, 1e-6));
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 1));
     });

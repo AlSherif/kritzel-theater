@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../domain/light_rig.dart';
 import '../domain/look_grade.dart';
+import '../domain/indoors.dart' show indoorAmbient;
 import '../domain/practical_choice.dart' show isPointPractical;
 import 'filter_orientation.dart';
 import 'stage_geometry.dart';
@@ -69,7 +70,16 @@ class StageGrade extends PositionComponent {
   /// a drawn sun or moon ([drawnArc]) in place of its key's (plan light-sources-and-shapes): what
   /// the shader, the figures' light, the cast shadows and the probe read.
   LightRig get shownRig {
-    final r = _rig;
+    var r = _rig;
+    // A room (plan light-sources-and-shapes, "Rooms"): no sun or moon key, no edge glow, the
+    // ambient at 85 %.
+    if (indoors && !r.isAsDrawn) {
+      r = r.copyWith(
+          key: KeyLight.none,
+          glowStrength: 0,
+          sky: _scaled(r.sky, indoorAmbient),
+          ground: _scaled(r.ground, indoorAmbient));
+    }
     var key = r.key;
     if (keyEffect case final effect?) {
       key = effect;
@@ -77,6 +87,16 @@ class StageGrade extends PositionComponent {
       key = key.copyWith(arc: arc);
     }
     return identical(key, r.key) ? r : r.copyWith(key: key);
+  }
+
+  /// Whether the scene plays in a room by its setting (plan light-sources-and-shapes; the
+  /// times `darkRoom` and `pitchBlack` are rooms by themselves and keep their rig).
+  bool indoors = false;
+
+  static int _scaled(int argb, double f) {
+    final c = ui.Color(argb);
+    return ui.Color.from(alpha: 1, red: c.r * f, green: c.g * f, blue: c.b * f)
+        .toARGB32();
   }
 
   /// A light effect's key (a `side` light, `light:sun`, `light:moon`; plan
@@ -157,6 +177,7 @@ class StageGrade extends PositionComponent {
   /// on a slow GPU, plan lights-and-toolkit).
   bool get _graded =>
       !_rig.isAsDrawn ||
+      indoors ||
       keyEffect != null ||
       lights.any((p) => p.strength > 0.001) ||
       skyLift != noLift ||

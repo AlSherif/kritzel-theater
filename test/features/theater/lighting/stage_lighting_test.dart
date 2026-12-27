@@ -42,6 +42,9 @@ class _Images implements TheaterImages {
 
   @override
   Future<SpriteBox?> picture(DrawingRef drawing) async => null;
+
+  @override
+  Future<List<String>> setting(DrawingRef drawing) async => const [];
 }
 
 StageLighting _lighting({Map<RoleId, FigureRef> roles = const {}}) =>

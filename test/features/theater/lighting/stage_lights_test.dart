@@ -30,7 +30,10 @@ const screen = DrawingRef('screen');
 
 /// Images with light words and drawing light sources.
 class LightImages implements TheaterImages {
-  LightImages(this.png, {this.words = const {}, this.sources = const {}});
+  LightImages(this.png,
+      {this.words = const {},
+      this.sources = const {},
+      this.settings = const {}});
 
   final Uint8List png;
 
@@ -38,6 +41,7 @@ class LightImages implements TheaterImages {
   final Map<String, int> asked = {};
   final Map<String, LightWords> words;
   final Map<DrawingRef, List<StageLightSource>> sources;
+  final Map<DrawingRef, List<String>> settings;
 
   @override
   Future<FigureImage?> figure(FigureRef figure) async {
@@ -57,6 +61,10 @@ class LightImages implements TheaterImages {
 
   @override
   Future<SpriteBox?> picture(DrawingRef drawing) async => null;
+
+  @override
+  Future<List<String>> setting(DrawingRef drawing) async =>
+      settings[drawing] ?? const [];
 }
 
 /// A stage set screen with a sun, a moon and a star cut as figures (layers), a lamp and an
@@ -102,6 +110,7 @@ void main() {
   Future<TheaterGame> stage(List<Scene> scenes,
       {Map<String, LightWords> words = const {},
       List<StageLightSource>? sources,
+      List<String> setting = const [],
       bool looks = true}) async {
     final game = await initializeGame(() {
       final game = TheaterGame(
@@ -112,6 +121,8 @@ void main() {
           ...words,
         }, sources: {
           screen: sources ?? screenLights
+        }, settings: {
+          screen: setting
         }),
       );
       if (looks) game.useLooks(catalog, limits: AudienceLimits.asWritten);
@@ -923,6 +934,116 @@ void main() {
       await play(game, 0, scenes[0]);
       expect(game.lights.drawnRainbow, isNotNull);
       expect(game.lights.litNames.where((n) => n.contains('rainbow')), isEmpty);
+    });
+  });
+
+  group('stars, rooms and pitch black (plan light-sources-and-shapes, T4)', () {
+    test(
+        'a night without drawn stars has none; light:star adds them in the sky',
+        () async {
+      final scenes = [
+        lightScene('night', SceneLook(time: const LookId('night')))
+      ];
+      final game = await stage(scenes,
+          sources: screenLights.where((l) => l.light.kind != 'star').toList());
+      await play(game, 0, scenes[0]);
+      expect(game.lights.starLights, isNull);
+      game.effect(StageEffectStep(const EffectId('light:star'),
+          settings: EffectSettings(const {})));
+      await advance(game, const Duration(milliseconds: 100));
+      final stars = game.lights.starLights!;
+      expect(stars.count, 24);
+      expect(stars.stars, isNotEmpty);
+      final picture = game.grade.picture;
+      for (final star in stars.stars) {
+        expect(picture.contains(star.at), isTrue);
+        expect(star.at.dy,
+            lessThanOrEqualTo(picture.top + picture.height * 0.4 + 1e-6));
+        for (final f in game.figures.values) {
+          expect(f.stageBounds.contains(star.at), isFalse);
+        }
+      }
+      await game.effect(const StageEffectEnd(category: 'light'));
+      await advance(game, const Duration(milliseconds: 100));
+      expect(game.lights.starLights, isNull);
+    });
+
+    test(
+        'a room by its setting has no key and no edge glow; its window lays a patch',
+        () async {
+      final scenes = [lightScene('day', SceneLook(time: const LookId('day')))];
+      final game = await stage(scenes, setting: const ['A cosy kitchen']);
+      await play(game, 0, scenes[0]);
+      expect(game.grade.indoors, isTrue);
+      expect(game.grade.shownRig.key.strength, 0);
+      expect(game.grade.shownRig.glowStrength, 0);
+      expect(game.grade.shownRig.ambientLuminance,
+          lessThan(game.grade.rig.ambientLuminance));
+      expect(game.lights.litNames, contains('window#0'));
+      final outside = await stage(scenes, setting: const ['a sunny meadow']);
+      await play(outside, 0, scenes[0]);
+      expect(outside.grade.indoors, isFalse);
+      expect(outside.grade.shownRig.key.strength, greaterThan(0));
+    });
+
+    test(
+        'pitch black: almost no light, every figure glows, the lamp reaches 0.7 of '
+        'the dark room with falloff 4 and lights the figure beside it',
+        () async {
+      final scenes = [
+        lightScene('black', SceneLook(time: const LookId('pitchBlack'))),
+        lightScene('room', SceneLook(time: const LookId('darkRoom'))),
+      ];
+      final game = await stage(scenes);
+      await play(game, 0, scenes[0]);
+      final rig = game.grade.shownRig;
+      expect(rig.ambientLuminance, lessThan(0.05));
+      expect(rig.practicalFalloff, 4);
+      expect(rig.key.strength, 0);
+      Practical lamp() =>
+          game.grade.practicals.firstWhere((p) => p.colour == 0xFFFFD0A7);
+      final black = lamp();
+      // The fox stands across the stage: its glow at full strength; the wizard beside the
+      // lamp is lit like the picture around it and has none.
+      expect(game.figures[fox]!.contourGlow, closeTo(0.2, 1e-9));
+      final w = game.figures[wizard]!.stageBounds.center;
+      final level = lightLevelAt(game.grade.practicals,
+          w.dx / StageGeometry.width, w.dy / StageGeometry.height,
+          falloff: rig.practicalFalloff);
+      expect(level, greaterThanOrEqualTo(0.6));
+      expect(game.figures[wizard]!.contourGlow, isNull);
+      // The speaker's glow is stronger.
+      game.lights.speaker((role: fox, cue: null));
+      game.update(0.016);
+      expect(game.figures[fox]!.contourGlow, closeTo(0.32, 1e-9));
+      game.lights.speaker(null);
+      // The glows are drawn (baked once per figure) above the grade.
+      game.render(ui.Canvas(ui.PictureRecorder()));
+      expect(game.lighting.contourGlows.baked.keys, contains(fox));
+
+      await play(game, 1, scenes[1]);
+      expect(game.grade.shownRig.dark, DarkLook.none);
+      expect(game.grade.shownRig.practicalFalloff, 0);
+      expect(black.rx, closeTo(lamp().rx * 0.7, 1e-6));
+      for (final f in game.figures.values) {
+        expect(f.contourGlow, isNull);
+      }
+    });
+
+    test('a child\'s story plays pitch black as a strong night without glows',
+        () async {
+      final scenes = [
+        lightScene('black', SceneLook(time: const LookId('pitchBlack')))
+      ];
+      final game = await stage(scenes, looks: false);
+      game.useLooks(catalog, limits: AudienceLimits.youngChildren);
+      await play(game, 0, scenes[0]);
+      expect(game.stageLook.timeId, 'night');
+      expect(game.stageLook.nightStrength, NightStrength.strong);
+      expect(game.grade.shownRig.dark, DarkLook.none);
+      for (final f in game.figures.values) {
+        expect(f.contourGlow, isNull);
+      }
     });
   });
 }

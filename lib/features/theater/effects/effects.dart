@@ -154,6 +154,7 @@ export 'presentation/paper_particles.dart' show PaperParticles;
 export 'presentation/directed_light.dart' show DirectedLight;
 export 'presentation/figure_effects.dart' show FigureEffectLayer;
 export 'presentation/light_glow.dart' show LightGlow;
+export 'presentation/star_lights.dart' show StarLights;
 export 'presentation/magic_glow.dart' show MagicGlow;
 export 'presentation/sprite_light_map.dart' show SpriteLightMap;
 export 'presentation/stage_effects.dart' show StageEffects;
@@ -164,6 +165,7 @@ export 'presentation/stage_light.dart' show Fading;
 export 'presentation/stage_opening_mask.dart' show StageOpeningMask;
 export 'presentation/shadow_shapes.dart'
     show LoomingShadow, PassingShadow, passingShapes, shapePath, shapeSize;
+export 'presentation/contour_glow.dart' show ContourGlow;
 export 'presentation/shadow_silhouette.dart' show ShadowSilhouette;
 export 'presentation/stage_transition.dart'
     show StageTransition, TransitionPhase, loadTransitionShader;

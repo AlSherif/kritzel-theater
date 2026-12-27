@@ -161,13 +161,14 @@ final class LightRig {
           List<Practical>? practicals,
           int? sky,
           int? ground,
+          double? glowStrength,
           DarkLook? dark}) =>
       LightRig(
         sky: sky ?? this.sky,
         ground: ground ?? this.ground,
         key: key ?? this.key,
         glow: glow,
-        glowStrength: glowStrength,
+        glowStrength: glowStrength ?? this.glowStrength,
         glowReach: glowReach,
         practicals: practicals ?? this.practicals,
         saturation: saturation,
