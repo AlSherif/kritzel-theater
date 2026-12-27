@@ -558,3 +558,37 @@ with the batch.
   Zillmann, Loewenstein, the irony studies, the predictable-books advice and the attention-span figure were not
   read at a source and shape no card (the page says which line rests on what instead); (6) the rig's rhyme and
   German language cards change on the critic's finding alone, no craft source for verse was read.
+- T2 done (2026-12-27, 0 USD). 27 whole texts as set 2: 23 in `references/public_domain/` (Tucholsky 3, Ringelnatz
+  4, Kafka 5, Bierce 3, Potter 2, Stevenson 1, Leacock 2, Saki 3) and 4 in `references/open_licence/` (Book Dash
+  picture books, CC BY 4.0, with licence and attribution); 20 may stand in a pair (10 de, 10 en; every audience
+  has one), 7 are longer and have a beat summary (`beats/`, `Set: 2`, `Text: <id>`). `sources.json`: the rule is
+  Decision 8's and 13's; every record has `set`, `pair` and `screenOnly` (4 of the first set's 25 may stand in a
+  pair). `references.dart`: `latestDeathYear([day])` (the day's year − 71), `openLicence`, `pairWords`, the
+  record's new fields, `publicDomainTexts(set:, pairsOnly:)`, `beatTexts(set:)`; round 0's rig reads set 1 as
+  before. `verify_sources.py`: Zeno read as Windows-1252 with its paragraph class kept and its page anchors
+  skipped, a `markdown` source kind, the record's `folder`.
+  Verify run (`python3 test/eval/story_quality/references/verify_sources.py`, all ids, 2026-12-27): 52 lines
+  `ok`, 0 `FAIL` (25 of set 1, unchanged by the script's changes, and 27 of set 2). One text failed the first
+  run and was corrected before: Ringelnatz's "Sich interessant machen", where our file had dropped the rows of
+  dashes the edition prints between the parts; they are back.
+  Checks: `flutter test test/eval/story_quality/references_guard_test.dart` → 13 passed.
+  **The 1956 authors (Brecht, Walser, Milne, de la Mare):** nothing of theirs was fetched, prepared or committed
+  in this session; the guard computes the latest year of death from the day it runs (1955 today, 1956 from
+  2027-01-01; a test pins both), so a record of theirs would fail it until then. They are in `TASKS.md` for the
+  start of plan final-round. Milne's device (the request passed down a chain) is a note in our own words only.
+  Decisions and deviations: (1) seven longer texts, not about eight, and three German authors, not the plan's
+  eleven: Fallada, Borchert, Valentin, Horváth, Musil and Schwitters have no transcription on Wikisource or
+  Zeno (the plan's stop rule: left out and listed in `TASKS.md`, with the reason on the page); (2) Tucholsky's
+  "Das Nachtgespenst" was fetched and left out by content; (3) a picture book's file holds its words and the
+  repository's picture descriptions, page by page (the entry's note says so); (4) which first-set texts count
+  as "known at once" is our judgement (five, named on the page); (5) `neutralTitle`, already a field of the
+  records, is now read: Potter's cat gets another name and title for a judge; (6) Bierce's year of death is
+  Wikidata's 1914 (he disappeared at the end of 1913): free under any reading; (7) the first set's length-band
+  test stays for set 1; set 2 is held by the pair span instead.
+- Gates after T2 (2026-12-27): `dart format --set-exit-if-changed test/eval/story_quality` clean, `flutter analyze
+  test/eval/story_quality` no issues, `flutter test test/eval/story_quality` → 109 passed (4 skipped: the live
+  and by-hand runs), `flutter test test/architecture` → 55 passed, `python3 scripts/check_spdx.py` → 0 missing,
+  the OKF validator → conformant. `git status` shows nothing of `build/`.
+- Intent (2026-12-27): push `feat/new-cards` to `origin` (no PR yet; the coordinator resumes this plan at T3 once
+  plan story-audiences is merged). Open from here: T3 (the check, `deck_check.dart`, `budget.json`, the critic's
+  reading 2, the owner's page), then T4 to T7 after plan 6.

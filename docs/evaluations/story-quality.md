@@ -1,7 +1,7 @@
 ---
 type: Evaluation
 title: "Story quality: how good a story is, measured"
-description: 'The evaluation harness of the M5 batch "Story quality" (plan quality-harness, 2026-12-26, 0 USD) and the home of its rounds'' results: free signals from code (cheer endings, announce lines, narrator share, plot echo, verse) and a staging screen of six numbers; a blind pairwise panel of three strong models with a rubric of ten weighted criteria, two screen judges, a staging question and a safety judge that reads against the audience''s unchanged limits; the known-groups check a judge must pass; the references (25 public-domain texts compared with a named edition, two Sherlock Holmes passages among them, 12 beat summaries of modern works in our own words, 8 dull controls); the matrix of 60 cells with the 24 of round 1; the drawings (made-up set M, real set R as text only, local); the owner''s 12 blind pairs; the batch''s budget of 20 USD with its ledger. First free look at the 39 committed stories: 23 end on a cheer, three scenes of four have a weather or a time of day, about one effect per story, the sparkle in 16 of them. Round 0 (2026-12-26, 2.66 USD): today''s stories stand at 0.27 on the screen''s scale between the dull controls (0.10) and the references (0.55); the panel prefers the reference in 31 of 31 pairs; every judge passed the known-groups check; the staging question''s mean is 3.08 of 5. Round 1 (2026-12-27, 6.79 USD): a story written as a play first and staged in a second call wins every pair against today''s story with the same validity and no cheer ending; the cold edit is dropped; Gemini 3.8 Flash for plan and play wins 8 of 8 decided pairs at 0.0062 USD a story; the full length wins 8 of 12 pairs; exemplars, the spice and the reworded child preamble bring no visible gain; 3 of 50 of the new pipeline''s stories for young children read as not gentle under today''s wording. The owner (2026-12-27): Flash as the writer (and for Kritzel AI), full length as a choice, the reworded preamble with every later check on all audiences; the owner''s round 1 pairs agree with the panel in 8 of 11. Round 2 is not run yet.'
+description: 'The evaluation harness of the M5 batch "Story quality" (plan quality-harness, 2026-12-26, 0 USD) and the home of its rounds'' results: free signals from code (cheer endings, announce lines, narrator share, plot echo, verse) and a staging screen of six numbers; a blind pairwise panel of three strong models with a rubric of ten weighted criteria, two screen judges, a staging question and a safety judge that reads against the audience''s unchanged limits; the known-groups check a judge must pass; the references (25 public-domain texts compared with a named edition, two Sherlock Holmes passages among them, 12 beat summaries of modern works in our own words, 8 dull controls; since plan new-cards a second set of 27 newer whole texts, free in the EU on the day or openly licensed, with 7 summaries of the longer ones); the matrix of 60 cells with the 24 of round 1; the drawings (made-up set M, real set R as text only, local); the owner''s 12 blind pairs; the batch''s budget of 20 USD with its ledger. First free look at the 39 committed stories: 23 end on a cheer, three scenes of four have a weather or a time of day, about one effect per story, the sparkle in 16 of them. Round 0 (2026-12-26, 2.66 USD): today''s stories stand at 0.27 on the screen''s scale between the dull controls (0.10) and the references (0.55); the panel prefers the reference in 31 of 31 pairs; every judge passed the known-groups check; the staging question''s mean is 3.08 of 5. Round 1 (2026-12-27, 6.79 USD): a story written as a play first and staged in a second call wins every pair against today''s story with the same validity and no cheer ending; the cold edit is dropped; Gemini 3.8 Flash for plan and play wins 8 of 8 decided pairs at 0.0062 USD a story; the full length wins 8 of 12 pairs; exemplars, the spice and the reworded child preamble bring no visible gain; 3 of 50 of the new pipeline''s stories for young children read as not gentle under today''s wording. The owner (2026-12-27): Flash as the writer (and for Kritzel AI), full length as a choice, the reworded preamble with every later check on all audiences; the owner''s round 1 pairs agree with the panel in 8 of 11. Round 2 is not run yet.'
 tags: [evaluation, stories, writing, ai, openrouter, judges, rubric, references, budget, staging, m5]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-12-26T18:00:00Z }
 ---
@@ -121,14 +121,29 @@ so.
 
 ## References
 
-"Known, successful stories" to measure against. The rule (the owner's Q7): public-domain texts word for word;
-protected modern works only as our own short summaries, never quoted, neither in a prompt nor in the repository.
-The guard `references_guard_test.dart` holds the rule in every test run.
+"Known, successful stories" to measure against. The rule (the owner's Q7): free texts word for word; protected
+modern works only as our own short summaries, never quoted, neither in a prompt nor in the repository. The guard
+`references_guard_test.dart` holds the rule in every test run.
 
-### Public domain, word for word (25)
+**What "free" means (the owner, 2026-12-27; plan new-cards, Decision 8).** The EU's term alone: the author, and
+the translator of a translation, died at least 70 full years ago, so in 1955 or earlier until 2026-12-31 and in
+1956 or earlier from 2027-01-01. The guard computes the year from the day the test runs. The US term and the year
+of first publication no longer count (the first set happens to meet them too; the years stay as a record). Beside
+that, a recent text under CC0, CC BY or CC BY-SA may stand word for word with its licence and attribution
+(Decision 13): test data only, never in a prompt, never shipped in the app.
 
-Free in the EU and the UK (the author, and the translator of a translation, died in 1955 or earlier) and in the US
-(first published before 1931). Each text was cut out of its source by a script and compared with it letter by
+**Pairs and the screen.** Each record of `sources.json` says whether the text may stand in a pair beside a story
+of ours (`pair`): a whole text of 80 to 450 words that is no ancient fable, no cautionary rhyme and not known at
+once (the owner's feedback on round 0's pairs). Of the first set, four may: `grimm-der-goldene-schluessel`,
+`hebel-seltsamer-spazierritt`, `busch-fink-und-frosch` and `stevenson-the-land-of-nod`. The other 21 are for the
+screen and the study only, each with its reason (`screenOnly`): an excerpt or a trimmed text (11), known at once
+(5: Grimm's "Der süße Brei" and "Die Sterntaler", Fontane's Ribbeck, Lear's owl, Carroll's Father William), an
+ancient fable (2), a cautionary rhyme (1), outside the span (2). Which texts count as known at once is our
+judgement.
+
+### The first set: public domain, word for word (25)
+
+Taken under plan 1's stricter rule (free in the EU, the UK and the US). Each text was cut out of its source by a script and compared with it letter by
 letter (`references/verify_sources.py`, run by hand on 2026-12-26: 25 of 25 agree); the test pins each file's
 SHA-256. Cuts are marked `[…]`. German texts come from Wikisource's proofread transcriptions of the named
 edition, English ones from Project Gutenberg.
@@ -161,8 +176,81 @@ edition, English ones from Project Gutenberg.
 | `wilde-the-selfish-giant` | en | Oscar Wilde (died 1900) | 1888 | The Happy Prince and Other Tales, David Nutt, London 1888 | [Project Gutenberg](https://www.gutenberg.org/ebooks/902) | excerpt, 292 words | fairyTale, sadHopeful | none |
 | `stevenson-the-land-of-nod` | en | Robert Louis Stevenson (died 1894) | 1885 | A Child’s Garden of Verses, Longmans, Green, and Co., London 1885 | [Project Gutenberg](https://www.gutenberg.org/ebooks/25609) | whole, 106 words | calm, dreamy, rhyme | none |
 
-Left out: Lessing's fables (not on Wikisource; Zeno did not answer on 2026-12-26), A. A. Milne (free in the EU and
-the UK only from 2027). The genre `musical` has no piece of its own; Lear's sung nonsense stands in.
+Left out of the first set: Lessing's fables (not on Wikisource; Zeno did not answer on 2026-12-26), A. A. Milne
+(free in the EU only from 2027). The genre `musical` has no piece of its own; Lear's sung nonsense stands in.
+
+### The second set: newer texts, whole (27)
+
+Plan [new-cards](../plans/m5-story-quality-7-new-cards.md), T2, taken on 2026-12-27: 27 whole texts, none cut.
+Twenty may stand in a pair, ten German and ten English, four of them openly licensed picture books for the
+youngest; seven are longer than a story of ours and are kept whole for the screen and the study, each with a beat
+summary in our own words (`references/beats/`, `Set: 2`, naming its text) for anything that compares.
+`verify_sources.py` compared all 52 texts of both sets with their sources on 2026-12-27: 52 of 52 agree. German
+texts come from Wikisource (a first print or a first edition) and, where Wikisource has none, from Zeno's
+transcription of the 1975 collected Tucholsky, which names the first print; English ones from Project Gutenberg;
+the picture books from Book Dash's public repository (all content CC BY 4.0), with the book's words and its
+picture descriptions page by page, since half of a picture book's story is in its pictures.
+
+| Text | Language | Author | First published | Edition the transcription follows | Taken from | Words | Use | Nearest audience | Stands for | Names swapped for a judge |
+| --- | --- | --- | ---: | --- | --- | ---: | --- | --- | --- | --- |
+| `tucholsky-der-floh` | de | Kurt Tucholsky (died 1935) | 1932 | Die Weltbühne, 5. Januar 1932 (als Peter Panter); Text nach: Gesammelte Werke in zehn Bänden, Band 10, Rowohlt, Reinbek bei Hamburg 1975 | [Zeno.org](http://www.zeno.org/Literatur/M/Tucholsky,+Kurt/Werke/1932/Der+Floh) | 203 | pair | teen | funny, sarcastic | none |
+| `ringelnatz-die-rakete-und-der-kater` | de | Joachim Ringelnatz (died 1934) | 1924 | Geheimes Kinder-Spiel-Buch, 1. Auflage, Gustav Kiepenheuer, Potsdam 1924, S. 31–32 | [Wikisource](https://de.wikisource.org/wiki/Die_Rakete_und_der_Kater) | 139 | pair | child | rhyme, funny | none |
+| `ringelnatz-das-hexenkind` | de | Joachim Ringelnatz (died 1934) | 1931 | Kinder-Verwirr-Buch, 1. Auflage, Ernst Rowohlt, Berlin 1931, S. 13 | [Wikisource](https://de.wikisource.org/wiki/Das_Hexenkind_(Ringelnatz)) | 129 | pair | teen | rhyme, sadHopeful | none |
+| `ringelnatz-emanuel-pips` | de | Joachim Ringelnatz (died 1934) | 1931 | Kinder-Verwirr-Buch, 1. Auflage, Ernst Rowohlt, Berlin 1931, S. 14 | [Wikisource](https://de.wikisource.org/wiki/Emanuel_Pips) | 97 | pair | child | rhyme, funny | none |
+| `ringelnatz-sich-interessant-machen` | de | Joachim Ringelnatz (died 1934) | 1924 | Geheimes Kinder-Spiel-Buch, 1. Auflage, Gustav Kiepenheuer, Potsdam 1924, S. 22–23 | [Wikisource](https://de.wikisource.org/wiki/Sich_interessant_machen) | 154 | pair | teen | rhyme, sarcastic | none |
+| `kafka-auf-der-galerie` | de | Franz Kafka (died 1924) | 1919 | Ein Landarzt. Kleine Erzählungen, Kurt Wolff Verlag, München und Leipzig 1919 | [Wikisource](https://de.wikisource.org/wiki/Auf_der_Galerie) | 289 | pair | adult | serious, dreamy | none |
+| `kafka-eine-kaiserliche-botschaft` | de | Franz Kafka (died 1924) | 1919 | Selbstwehr. Unabhängige jüdische Wochenschrift, Jg. 13, Nr. 38/39, Prag, 24. September 1919 | [Wikisource](https://de.wikisource.org/wiki/Eine_kaiserliche_Botschaft) | 327 | pair | adult | dreamy, serious | none |
+| `kafka-die-vorueberlaufenden` | de | Franz Kafka (died 1924) | 1908 | Hyperion. Eine Zweimonatsschrift, hg. von Franz Blei und Carl Sternheim, München, Januar/Februar 1908 | [Wikisource](https://de.wikisource.org/wiki/Die_Vorüberlaufenden) | 161 | pair | adult | serious, exciting | none |
+| `kafka-der-neue-advokat` | de | Franz Kafka (died 1924) | 1917 | Marsyas. Eine Zweimonatsschrift, Jg. 1, Heft 1, Berlin, Juli/August 1917 | [Wikisource](https://de.wikisource.org/wiki/Der_neue_Advokat) | 262 | pair | adult | dreamy, sarcastic | none |
+| `kafka-der-ploetzliche-spaziergang` | de | Franz Kafka (died 1924) | 1912 | Betrachtung, Ernst Rowohlt Verlag, Leipzig 1912 | [Wikisource](https://de.wikisource.org/wiki/Der_plötzliche_Spaziergang) | 248 | pair | adult | calm, serious | none |
+| `tucholsky-wo-kommen-die-loecher-im-kaese-her` | de | Kurt Tucholsky (died 1935) | 1928 | Das Lächeln der Mona Lisa, Ernst Rowohlt Verlag, Berlin 1929 | [Wikisource](https://de.wikisource.org/wiki/Wo_kommen_die_Löcher_im_Käse_her_-?) | 1712 | screen and study, with a summary | adult | funny, sarcastic | none |
+| `tucholsky-ein-ehepaar-erzaehlt-einen-witz` | de | Kurt Tucholsky (died 1935) | 1931 | Vossische Zeitung, 29. September 1931, Nr. 458 (als Peter Panter); Text nach: Gesammelte Werke in zehn Bänden, Band 9, Rowohlt, Reinbek bei Hamburg 1975 | [Zeno.org](http://www.zeno.org/Literatur/M/Tucholsky,+Kurt/Werke/1931/Ein+Ehepaar+erz%C3%A4hlt+einen+Witz) | 1331 | screen and study, with a summary | adult | funny, slapstick | none |
+| `bierce-the-crimson-candle` | en | Ambrose Bierce (died 1914) | 1899 | Fantastic Fables, G. P. Putnam’s Sons, New York and London 1899 | [Project Gutenberg](https://www.gutenberg.org/ebooks/374) | 130 | pair | adult | sarcastic, fable | none |
+| `bierce-the-ingenious-patriot` | en | Ambrose Bierce (died 1914) | 1899 | Fantastic Fables, G. P. Putnam’s Sons, New York and London 1899 | [Project Gutenberg](https://www.gutenberg.org/ebooks/374) | 305 | pair | teen | sarcastic, fable | none |
+| `bierce-the-discontented-malefactor` | en | Ambrose Bierce (died 1914) | 1899 | Fantastic Fables, G. P. Putnam’s Sons, New York and London 1899 | [Project Gutenberg](https://www.gutenberg.org/ebooks/374) | 82 | pair | teen | sarcastic, funny | none |
+| `potter-the-story-of-miss-moppet` | en | Beatrix Potter (died 1943) | 1906 | The Story of Miss Moppet, Frederick Warne & Co., London 1906 | [Project Gutenberg](https://www.gutenberg.org/ebooks/14848) | 221 | pair | little | funny, slapstick | Moppet → Tibbet |
+| `potter-the-story-of-a-fierce-bad-rabbit` | en | Beatrix Potter (died 1943) | 1906 | The Story of a Fierce Bad Rabbit, Frederick Warne & Co., London and New York (first published 1906) | [Project Gutenberg](https://www.gutenberg.org/ebooks/45265) | 139 | pair | little | slapstick, exciting | none |
+| `stevenson-the-sick-man-and-the-fireman` | en | Robert Louis Stevenson (died 1894) | 1896 | Fables, Longmans, Green & Co., London 1901 (first printed 1896) | [Project Gutenberg](https://www.gutenberg.org/ebooks/343) | 195 | pair | adult | sarcastic, fable | none |
+| `leacock-borrowing-a-match` | en | Stephen Leacock (died 1944) | 1910 | Literary Lapses, John Lane, The Bodley Head, London 1910 (first printed in Montreal, 1910) | [Project Gutenberg](https://www.gutenberg.org/ebooks/6340) | 498 | screen and study, with a summary | teen | slapstick, funny | none |
+| `saki-the-open-window` | en | Saki (H. H. Munro) (died 1916) | 1914 | Beasts and Super-Beasts, John Lane, The Bodley Head, London 1914 | [Project Gutenberg](https://www.gutenberg.org/ebooks/269) | 1208 | screen and study, with a summary | teen | spooky, sarcastic | none |
+| `saki-the-lumber-room` | en | Saki (H. H. Munro) (died 1916) | 1914 | Beasts and Super-Beasts, John Lane, The Bodley Head, London 1914 | [Project Gutenberg](https://www.gutenberg.org/ebooks/269) | 2194 | screen and study, with a summary | teen | sarcastic, funny | none |
+| `saki-tobermory` | en | Saki (H. H. Munro) (died 1916) | 1911 | The Chronicles of Clovis, John Lane, The Bodley Head, London 1911 | [Project Gutenberg](https://www.gutenberg.org/ebooks/3688) | 2717 | screen and study, with a summary | adult | funny, sarcastic | none |
+| `leacock-the-awful-fate-of-melpomenus-jones` | en | Stephen Leacock (died 1944) | 1910 | Literary Lapses, John Lane, The Bodley Head, London 1910 (first printed in Montreal, 1910) | [Project Gutenberg](https://www.gutenberg.org/ebooks/6340) | 907 | screen and study, with a summary | teen | funny, unbearablyBoring | none |
+| `bookdash-come-back-cat` | en | Nicola Rijsdijk, Karen Lilje, Sam Scarborough (CC BY 4.0) | 2014 | Book Dash, Cape Town 2014, ISBN 978-0-9922358-2-6 | [Book Dash](https://github.com/bookdash/bookdash-books/tree/gh-pages/come-back-cat/en) | 184 | pair | little | funny, slapstick | none |
+| `bookdash-sleepy-mr-sloth` | en | Graham Paterson, Paul Kennedy, Nick Mulgrew (CC BY 4.0) | 2014 | Book Dash, Cape Town 2014, ISBN 978-0-9922357-0-3 | [Book Dash](https://github.com/bookdash/bookdash-books/tree/gh-pages/sleepy-mr-sloth/en) | 328 | pair | little | rhyme, calm | none |
+| `bookdash-a-house-for-mouse` | en | Michele Fry, Amy Uzzell, Jennifer Jacobs (CC BY 4.0) | 2014 | Book Dash, Cape Town 2014, ISBN 978-0-9922357-5-8 | [Book Dash](https://github.com/bookdash/bookdash-books/tree/gh-pages/a-house-for-mouse/en) | 189 | pair | little | calm, fairyTale | none |
+| `bookdash-what-is-it` | en | Kate Sidley, Robyn Penn, Ann Roberts (CC BY 4.0) | 2015 | Book Dash, Cape Town 2015, ISBN 978-1-928318-31-6 | [Book Dash](https://github.com/bookdash/bookdash-books/tree/gh-pages/what-is-it/en) | 229 | pair | little | funny, calm | none |
+
+Attribution of the openly licensed texts (as CC BY 4.0 asks; also in `sources.json`): "Come Back, Cat!" by Nicola
+Rijsdijk, Karen Lilje and Sam Scarborough (2014); "Sleepy Mr Sloth" by Graham Paterson, Paul Kennedy and Nick
+Mulgrew (2014); "A House for Mouse" by Michele Fry, Amy Uzzell and Jennifer Jacobs (2014); "What is it?" by Kate
+Sidley, Robyn Penn and Ann Roberts (2015); all published by [Book Dash](https://bookdash.org) under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); text and picture descriptions unchanged, the pictures
+not included.
+
+Years of death were checked at Wikidata on 2026-12-27 (Tucholsky 1935, Kafka 1924, Potter 1943, Stevenson 1894,
+Saki 1916; Bierce, who disappeared in Mexico at the end of 1913, is recorded there as 1914), Ringelnatz (1934) at
+Wikipedia and Leacock (1944) in Project Gutenberg's catalogue.
+
+**Not taken, and why.**
+- *Died in 1956, free from 2027-01-01:* Bertolt Brecht (Keuner stories, short calendar stories), Robert Walser
+  (short prose), A. A. Milne (poems of *When We Were Very Young* and *Now We Are Six*), Walter de la Mare. This
+  task ran on 2026-12-27, so none was fetched, prepared or committed; they are listed in `TASKS.md` for the start
+  of plan final-round. The guard would refuse them until that day in any case.
+- *No transcription at an agreed source* (Wikisource, Zeno, Project Gutenberg): Hans Fallada's "Geschichten aus
+  der Murkelei", Wolfgang Borchert's short stories, Karl Valentin's scenes, Ödön von Horváth's *Sportmärchen*,
+  Robert Musil's *Nachlass zu Lebzeiten*, Kurt Schwitters's fairy tales. All are free in the EU. Projekt
+  Gutenberg-DE has several, but claims rights in its edition and is not among the sources the plan names; a scan
+  of a lifetime edition would have to be transcribed and proofread by us. Listed in `TASKS.md`.
+- *By quality or fit:* Tucholsky's "Das Nachtgespenst" (a prowler's song; not a text to set beside a family's
+  stories), Kenneth Grahame's "The Reluctant Dragon" and E. Nesbit's dragon tales (several thousand words each;
+  Nesbit's manner is in a device note instead), Laura E. Richards's short tales (lessons), George Ade's fables in
+  slang (looked at only briefly: the slang of 1899 is the point of them), Kafka's "Die Sorge des Hausvaters" (500 words, over the span, and no plot to summarise).
+- *German openly licensed stories:* none found that is original (not a translation with unclear rights in the
+  translation) and good. The four openly licensed texts are English.
+
+So the German pairs lean on three authors (Ringelnatz, Kafka, Tucholsky), and the German texts for a young child
+are Ringelnatz's two poems only; no German text stands for `little`. That gap is in `TASKS.md` too.
 
 ### Modern works, as our own beat summaries (12)
 
