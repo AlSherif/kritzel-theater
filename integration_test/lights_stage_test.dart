@@ -308,7 +308,8 @@ void main() {
             p.look.rainbow &&
             p.look.rainbowStrength > 0.55);
     report('weather: bow by itself ${stage.look}');
-    expect(stage.look.rainbowStrength, closeTo(0.6, 0.05));
+    // 0.6, with the bloom (up to 1.5 times) and the shimmer while it appears.
+    expect(stage.look.rainbowStrength, inInclusiveRange(0.55, 0.95));
     expect(stage.look.rainbowBows, 1);
 
     // 3. The glowing rainbow: before and after, its glints while it appears.

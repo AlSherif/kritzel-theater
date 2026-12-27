@@ -24,6 +24,8 @@ import 'package:kritzel_theater/features/theater/effects/presentation/variant_re
 import 'package:kritzel_theater/features/theater/effects/presentation/weather_atlas.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/weather_extras.dart';
 
+import 'image_draw_recorder.dart';
+
 /// The looks spike's rules and prototypes (plan looks-spike, T1–T3): the grades and how they
 /// stack, the darker night and the times of day, the glows' scaling, the effect variants' ranges
 /// and the toolkit's; and that each new component plays, draws (on the fallback paths: the
@@ -354,6 +356,14 @@ void main() {
       expect(thunder.bolt!.forks.length, lessThanOrEqualTo(6));
       expect(thunder.shown.forks, isTrue);
       expect(thunder.flash, greaterThan(0));
+      // The baked bolt is drawn added, never through a colour matrix (fix lit-figure-blends:
+      // Impeller drops the blend mode of an image drawn through one).
+      final canvas = ImageDrawRecorder();
+      thunder.render(canvas);
+      expect(canvas.paints, isNotEmpty);
+      expect(canvas.matrixWithBlend, isEmpty);
+      expect(
+          canvas.paints.map((p) => p.blendMode).toSet(), {ui.BlendMode.plus});
       renderOnce(game);
       await run(game, 0.3);
       renderOnce(game);
