@@ -132,6 +132,61 @@ void main() {
           isFalse);
     });
 
+    test('a text request: no response format, data_collection deny, the text',
+        () async {
+      final client = clientAnswering(200, fixture('chat_completion_text.json'));
+      final result = await client.send(
+          apiKey: 'sk-test',
+          model: 'google/gemini-3.8-flash',
+          request: AiRequest.text(
+            slot: AiModelSlot.writer,
+            instructions: 'Write the play.',
+            parts: const [AiText('A dragon.')],
+            maxOutputTokens: 4000,
+            maxAnswerCharacters: 12000,
+          ));
+      final body = jsonDecode(sent.single.body) as Map<String, Object?>;
+      expect(
+          body.keys.toSet(), {'model', 'messages', 'max_tokens', 'provider'});
+      expect(body['provider'],
+          {'data_collection': 'deny', 'require_parameters': true});
+      expect(body['max_tokens'], 4000);
+      expect(result.kind, AiAnswerKind.text);
+      expect(
+          result.text,
+          'TITLE: The Dragon Who Lost His Roar\n\n'
+          'NARRATOR: The dragon opened his mouth.\n'
+          'DRAGON: (whispers) Squeak.');
+      expect(result.json, {'text': result.text});
+      expect(result.usage.inputTokens, 1926);
+      expect(result.usage.outputTokens, 960);
+      expect(result.usage.costUsd, closeTo(0.0055, 1e-12));
+    });
+
+    test('a text cut off at the token cap is invalid output', () async {
+      final cut = jsonEncode({
+        'model': 'm',
+        'choices': [
+          {
+            'finish_reason': 'length',
+            'message': {'role': 'assistant', 'content': 'TITLE: Half a pl'},
+          },
+        ],
+      });
+      final client = clientAnswering(200, cut);
+      await expectLater(
+          client.send(
+              apiKey: 'sk-test',
+              model: 'm',
+              request: AiRequest.text(
+                  slot: AiModelSlot.writer,
+                  instructions: 'x',
+                  parts: const [],
+                  maxOutputTokens: 10,
+                  maxAnswerCharacters: 100)),
+          throwsA(isA<AiInvalidOutput>()));
+    });
+
     test('parses the answer, the model and the usage with its cost', () async {
       final client = clientAnswering(200, fixture('chat_completion.json'));
       final result = await client.send(

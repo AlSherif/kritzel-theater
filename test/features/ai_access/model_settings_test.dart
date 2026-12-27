@@ -69,6 +69,66 @@ void main() {
     }
   });
 
+  test(
+      'the writer: Gemini 3.8 Flash at low, the stager\'s models below it as '
+      'the cheaper choices (plan writer-slot, owner 2026-12-27)', () async {
+    final settings = ModelSettings();
+    expect(await settings.defaultFor(AiModelSlot.writer),
+        'google/gemini-3.8-flash');
+    final recommended = await settings.recommendedFor(AiModelSlot.writer);
+    expect(recommended, [
+      'google/gemini-3.8-flash',
+      'meta/muse-ember-1.1',
+      'meta/muse-ember-1.1:free',
+      'anthropic/claude-haiku-5.5',
+    ]);
+    for (final model in recommended) {
+      expect(
+          await settings.reasoningEffortFor(AiModelSlot.writer, model), 'low',
+          reason: model);
+    }
+    // The stager stays today's default.
+    expect(await settings.defaultFor(AiModelSlot.story), 'meta/muse-ember-1.1');
+  });
+
+  group('the writer follows an earlier story choice until it has its own', () {
+    const defaults = '{"story": "story/default", "writer": "writer/default"}';
+
+    test('a stored story choice and no writer choice: that model for both',
+        () async {
+      SharedPreferences.setMockInitialValues(
+          {'ai_access.model.story': 'family/pick'});
+      final settings = ModelSettings(defaults: () async => defaults);
+      expect(await settings.modelFor(AiModelSlot.story), 'family/pick');
+      expect(await settings.modelFor(AiModelSlot.writer), 'family/pick');
+      expect(await settings.chosenFor(AiModelSlot.writer), 'family/pick');
+    });
+
+    test('no choice at all: each slot its own default', () async {
+      final settings = ModelSettings(defaults: () async => defaults);
+      expect(await settings.modelFor(AiModelSlot.writer), 'writer/default');
+      expect(await settings.chosenFor(AiModelSlot.writer), isNull);
+    });
+
+    test('a writer choice wins; choosing its default stops the following',
+        () async {
+      SharedPreferences.setMockInitialValues(
+          {'ai_access.model.story': 'family/pick'});
+      final settings = ModelSettings(defaults: () async => defaults);
+      await settings.choose(AiModelSlot.writer, 'other/writer');
+      expect(await settings.modelFor(AiModelSlot.writer), 'other/writer');
+      expect(await settings.modelFor(AiModelSlot.story), 'family/pick');
+
+      await settings.choose(AiModelSlot.writer, 'writer/default');
+      expect(await settings.modelFor(AiModelSlot.writer), 'writer/default');
+      expect(await settings.chosenFor(AiModelSlot.writer), isNull);
+      await settings.choose(AiModelSlot.writer, null);
+      expect(await settings.modelFor(AiModelSlot.writer), 'writer/default');
+      // The story choice is untouched.
+      expect(await settings.modelFor(AiModelSlot.story), 'family/pick');
+    });
+  });
+
   test('a chosen model wins, the default or null goes back to the default',
       () async {
     final settings =

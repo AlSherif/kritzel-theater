@@ -14,6 +14,14 @@ import 'free_models.dart';
 import 'model_slot_tile.dart';
 import 'way_card.dart';
 
+/// The model slots in the order the AI settings show them: pictures, then the story's two steps
+/// in the order they run, "Writes the story" before "Sets the stage" (plan writer-slot).
+const settingsSlots = [
+  AiModelSlot.vision,
+  AiModelSlot.writer,
+  AiModelSlot.story,
+];
+
 /// The grown-ups' AI settings ("AI (OpenRouter)", behind the parent gate of the settings hub;
 /// ADR-0016): connect by signing in on OpenRouter or by pasting a key (the consent follows right
 /// after), see the key's label, limit and usage, give or withdraw the consent, switch the cost
@@ -72,7 +80,7 @@ class AiSettingsScreen extends ConsumerWidget {
                     Text(l10n.aiModels,
                         style: Theme.of(context).textTheme.titleLarge),
                     const SizedBox(height: 8),
-                    for (final slot in AiModelSlot.values) SlotTile(slot),
+                    for (final slot in settingsSlots) SlotTile(slot),
                     const SizedBox(height: 8),
                     const FreeModelsSwitch(),
                   ],

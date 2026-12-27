@@ -277,7 +277,8 @@ void main() {
               .overrideWithValue(ConsentStore(provider: openRouterOwnId)),
           modelSettingsProvider.overrideWithValue(ModelSettings(
               defaults: () async =>
-                  '{"vision": "$model", "story": "${storyModel ?? model}"}')),
+                  '{"vision": "$model", "story": "${storyModel ?? model}", '
+                  '"writer": "${storyModel ?? model}"}')),
         ],
         child: MaterialApp(
           locale: locale,
@@ -391,7 +392,8 @@ void main() {
               .overrideWithValue(ConsentStore(provider: openRouterOwnId)),
           modelSettingsProvider.overrideWithValue(ModelSettings(
               defaults: () async =>
-                  '{"vision": "paid/model", "story": "paid/model"}')),
+                  '{"vision": "paid/model", "story": "paid/model", '
+                  '"writer": "paid/model"}')),
         ],
         child: MaterialApp(
           locale: locale,

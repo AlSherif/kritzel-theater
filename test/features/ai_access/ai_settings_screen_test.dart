@@ -119,7 +119,8 @@ void main() {
       List<AiModelInfo> models = _models,
       bool allowsFreeModels = true,
       String defaults = '{"vision": "google/gemini-3.1-flash-lite", '
-          '"story": "google/gemini-3.1-flash-lite", "recommended": {"vision": '
+          '"story": "google/gemini-3.1-flash-lite", '
+          '"writer": "google/gemini-3.1-flash-lite", "recommended": {"vision": '
           '["qwen/qwen3-vl-8b-instruct", "amazon/ergo-1.0"]}}'}) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -426,6 +427,7 @@ void main() {
   ];
   const recommendedDefaults = '{"vision": "meta/muse-ember-1.1", '
       '"story": "meta/muse-ember-1.1", '
+      '"writer": "meta/muse-ember-1.1", '
       '"recommended": {"vision": ["meta/muse-ember-1.1:free", '
       '"meta/muse-ember-1.1", "anthropic/claude-haiku-5.5"]}}';
   for (final (size, label) in const [
