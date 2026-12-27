@@ -237,6 +237,31 @@ void main() {
       expect(sum(lit), greaterThan(sum(dark)));
     });
 
+    test(
+        'no lit field draws with an advanced blend (screen through drawRawAtlas '
+        'drew nothing on the Android emulator\'s Impeller)', () {
+      final atlas = WeatherAtlas.build();
+      addTearDown(atlas.dispose);
+      const look = StreamLook(count: 150);
+      for (final recipe in [
+        LitRecipes.rain(look),
+        LitRecipes.hail(look),
+        LitRecipes.snow(look),
+        LitRecipes.sparks(),
+        LitRecipes.sparkle(),
+        LitRecipes.fog(1),
+      ]) {
+        final field = LitParticles(
+            recipe: recipe,
+            area: _stage,
+            atlas: atlas,
+            light: () => const ParticleLight());
+        expect(field.blendMode,
+            isIn(const [ui.BlendMode.plus, ui.BlendMode.srcOver]),
+            reason: recipe.kind.name);
+      }
+    });
+
     testWithGame<FlameGame>(
         'a rain streak is drawn as wide as its size and as long as its exposure '
         '(too thin to see on a device before)',

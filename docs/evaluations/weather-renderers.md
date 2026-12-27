@@ -250,6 +250,12 @@ differs from the recipes:
   rainbow word; its glow rises 1.6× (2.4× at the bloom's top) and eases back over 2.5 s.
 - **Crayon:** `StoryStyle.crayon` draws the weather exactly as `paper` (tested); hearts, confetti, leaves, fireflies
   and wind's leaves keep their paper and crayon looks (Decision 6, the owner's question after the device check).
+- **Blends on the GPU** (Android emulator, Impeller): `drawRawAtlas` with the advanced blend screen drew no rain
+  at all, while the plus-blended glints showed; the lit fields draw the recipes' screen as plus (nearly the same on a
+  dark sky, a little more light on light paper), a test keeps advanced blends out of them. The rainbow's multiply and
+  screen strips (`drawVertices`) draw right. A streak is as wide as its recipe's size (1.5 units for rain's middle
+  layer) and as long as its exposure; at first it was scaled by its length alone and came out about a device pixel
+  wide.
 - **Not checked yet:** a real GPU. The software renderer of `flutter test` does not show blend bugs; the device
   tests (`lights_stage_test`, the weather test) compare two screenshots at the bow's place on the CI's emulators,
   and the owner's device check compares the app with the mock-up.

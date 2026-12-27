@@ -600,9 +600,12 @@ class LitParticles extends PositionComponent {
   List<int> debugColours(int layer) =>
       _colours[layer].sublist(0, _drawn[layer]);
 
-  /// The blend mode it draws with.
+  /// The blend mode it draws with. A screen is drawn as plus: on the Android emulator's
+  /// Impeller a `drawRawAtlas` with the advanced blend screen showed no rain at all, while the
+  /// plus-blended glints showed; on a dark sky the two are nearly the same, on light paper plus
+  /// shows the light a little more.
   ui.BlendMode get blendMode => switch (recipe.blend) {
-        LitBlend.screen => ui.BlendMode.screen,
+        LitBlend.screen => ui.BlendMode.plus,
         LitBlend.plus => ui.BlendMode.plus,
         LitBlend.over => ui.BlendMode.srcOver,
       };

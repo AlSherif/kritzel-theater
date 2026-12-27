@@ -567,8 +567,9 @@ The drawn lights and the lighting steps of format v5 (plan
   `StageEffects.back` inside the grade, splashes and glints at `full`), hail (pellets that bounce once), snow (soft
   discs that sway, sparkles in the key's colour), sparks (`DirectedKind.impact`, the toolkit's `spark`, white to red,
   added light), sparkles and fog's three drifts with one `drawRawAtlas` per depth, coloured by `ParticleLight` (the
-  rig's sky and key, lightning's flash) through the atlas colours, its blend (screen, plus or over) on the paint,
-  never a colour filter; counts from `LitRecipes` (`effects/domain/weather_recipes.dart`) × the level's particle
+  rig's sky and key, lightning's flash) through the atlas colours, its blend (plus or over) on the paint,
+  never a colour filter and never an advanced blend (a screen through `drawRawAtlas` drew nothing on the
+  Android emulator's Impeller, so the recipes' screen draws as plus); counts from `LitRecipes` (`effects/domain/weather_recipes.dart`) × the level's particle
   factor within the caps. Clouds draw nothing: `StageGrade.cloudBand` darkens the sky's top (`CloudLook.skyBand`);
   the fog part is the grade's veil (`StageGrade.effectFog`) plus the drifts. `ThunderFlash` bakes the forked bolt
   (`buildBolt`, `effects/domain/bolt.dart`) once into two half-size images and draws them added at each stroke's
