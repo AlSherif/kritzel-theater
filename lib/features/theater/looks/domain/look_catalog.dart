@@ -183,7 +183,7 @@ final class LookCatalog {
   }
 
   /// The variant id of [renderer] that plays for [id] under [limits] (plan audience-setting):
-  /// for young children a variant marked `scary` plays its `gentle` counterpart when that is a
+  /// for the little ones a variant marked `scary` plays its `gentle` counterpart when that is a
   /// variant of the same renderer; otherwise [id] as it is (an unknown id stays, the renderer's
   /// default plays it).
   String forAudience(String renderer, String id, AudienceLimits limits) {
@@ -203,7 +203,7 @@ final class LookCatalog {
   }
 
   /// The time [id] plays as under [limits] (plan light-sources-and-shapes, Decision 6): for
-  /// young children a time marked `scary` plays its `gentle` counterpart (pitch black: a strong
+  /// the little ones a time marked `scary` plays its `gentle` counterpart (pitch black: a strong
   /// night), with the strength it names (`gentleStrength`; null: the scene's); otherwise [id].
   ({String id, String? strength}) timeForAudience(
       String id, AudienceLimits limits) {

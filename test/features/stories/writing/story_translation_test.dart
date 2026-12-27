@@ -326,6 +326,16 @@ void main() {
       // The original keeps its own.
       expect(library.storiesById[const StoryId('orig')]!.audience,
           StoryAudience.child);
+
+      // Under the little ones' rules: a translation for the little ones.
+      final little = await TranslateStory(
+        library: library,
+        translator: OpenRouterStoryTranslator(ScriptedGateway(
+            [_answer('translate_complete')],
+            audience: FixedAudience(AudienceRules(AiAudience.little)))),
+        newId: () => const StoryId('copy3'),
+      ).call(const StoryId('orig'));
+      expect(little.audience, StoryAudience.little);
     });
 
     test('the brief keeps the wish but not the original\'s own lines',

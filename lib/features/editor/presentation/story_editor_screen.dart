@@ -435,9 +435,9 @@ class _StoryEditorScreenState extends ConsumerState<StoryEditorScreen> {
           look: script.look,
           mood: script.mood,
           style: script.style,
-          // The story's audience: a young children's story plays gentle here as in the show
-          // (review G1); not loaded yet: the safe side.
-          audience: _c.story?.audience ?? StoryAudience.child,
+          // The story's audience: a little ones' story plays gentle here as in the show
+          // (review G1); not loaded yet: the safe side, the little ones' limits (ADR-0039).
+          audience: _c.story?.audience ?? StoryAudience.little,
           images: ref.watch(theaterImagesProvider),
           selected: role,
           onTap: (tapped) => setState(() => _role = tapped),

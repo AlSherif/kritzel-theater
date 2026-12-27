@@ -399,6 +399,16 @@ void main() {
               r'$.story.content.script.scenes[0].timeline[1].kind')));
     });
 
+    test('a story for the little ones round-trips with its audience', () {
+      final every = decodeStory(good('every_feature.json', version: 4));
+      final little = every.copyWith(audience: StoryAudience.little);
+      final json = encodeStory(little);
+      expect((json['story'] as Map)['audience'], 'little');
+      expect(json['version'], storyFormatVersion);
+      expect(decodeStory(jsonDecode(jsonEncode(json))).audience,
+          StoryAudience.little);
+    });
+
     test('the audience is child; the mood picks the story look and weather',
         () {
       final every = decodeStory(good('every_feature.json', version: 4));

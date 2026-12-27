@@ -1,13 +1,13 @@
 ---
 type: Decision
 title: "ADR-0039: Four story audiences, one per look, with their own ids"
-description: "Accepted - the story audiences become four, matching the four look presets: a new open id `little` beside `child` (the default and the fallback), `teen` and `adult`. The existing ids stay, so no setting, story or storage format changes and nothing is migrated; the looks keep their own ids and the app shell holds the one table between the two. `teen` keeps three limits (no sexual content, no gore, no slurs or hateful words; swear words are allowed) and `adult` none of its own; the word check runs for `little` and `child` only, and the soft stage is for `little` only (the owner, 2026-12-27). `ai_access/safety` owns the limits, the plain language and the play's size; `stories/playwright` owns the craft per audience. Every reader of an audience id has a defined answer for an id it does not know."
+description: "Accepted - the story audiences become four, matching the four look presets: a new open id `little` beside `child` (the default and the fallback), `teen` and `adult`. The existing ids stay, so no setting, story or storage format changes and nothing is migrated; the looks keep their own ids and the app shell holds the one table between the two. `teen` keeps three limits (no sexual content, no gore, no slurs or hateful words; swear words are allowed) and `adult` none of its own; the word check blocks every listed word for `little` and `child` and, with a third word level `slur`, only the slurs for `teen`; the soft stage is for `little` only (the owner, 2026-12-27). `ai_access/safety` owns the limits, the plain language and the play's size; `stories/playwright` owns the craft per audience. Every reader of an audience id has a defined answer for an id it does not know."
 tags: [adr, ai_access, safety, audience, stories, theater, themes, robustness, accepted]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-12-27T21:00:00Z }
 ---
 
 # ADR-0039: Four story audiences, one per look, with their own ids
-Status: **accepted** 2026-12-27 (the owner approved revision 3 of plan story-audiences: "yes" to the slurs line "and then merge the audiences plan"); proposed the same day with plan [story-audiences](../../plans/m5-single-story-audiences.md) (the owner on the proposal, 2026-12-27: "yes, write the audiences plan as
+Status: **accepted** 2026-12-27 and **built** by plan story-audiences (branch `feat/story-audiences`, with the note "As built" below) (the owner approved revision 3 of plan story-audiences: "yes" to the slurs line "and then merge the audiences plan"); proposed the same day with plan [story-audiences](../../plans/m5-single-story-audiences.md) (the owner on the proposal, 2026-12-27: "yes, write the audiences plan as
 proposed"; on its first revision the same day: "no limits for adults. tiny ones okay as proposed. für große: only
 limits are no sexuality and no gore. Romance/ love / limited violence etc. is okay.", on the soft stage "only
 for the youngest", and "yes" to keeping slurs and hateful words out for teens while allowing swear words). Designed with `isaqb-software-architect` in planning mode; findings A1 to A7 in the plan. Under
@@ -51,15 +51,15 @@ id safely; the look must never widen what the AI may write (ADR-0031, T3); a sto
 
   | Id | Preamble | Word check blocks | Stage |
   | --- | --- | --- | --- |
-  | `little` | its own: words a three-year-old knows, no danger, no villain, nothing frightening, under a minute | mild and strong | soft (the young children's limits) |
-  | `child` | the child preamble | mild and strong | as written |
-  | `teen` | three limits: no sexual content, no gore, no slurs or hateful words against groups of people; romance, love, limited violence and everyday swear words are fine | nothing (the lists' `strong` level holds swear words and slurs together, so slurs are kept out by the preamble) | as written |
+  | `little` | its own: words a three-year-old knows, no danger, no villain, nothing frightening, under a minute | mild, strong and slurs | soft (the young children's limits) |
+  | `child` | the child preamble | mild, strong and slurs | as written |
+  | `teen` | three limits: no sexual content, no gore, no slurs or hateful words against groups of people; romance, love, limited violence and everyday swear words are fine | slurs only (see "As built") | as written |
   | `adult` | free in tone and theme within the provider's policies, as before | nothing | as written |
 
-  The rules on pictures, personal data and real people are in all four. The word lists keep their two levels;
-  no known audience uses the difference any more.
+  The rules on pictures, personal data and real people are in all four. The word lists have three levels
+  (`mild`, `strong`, `slur`); `little` and `child` do not use the difference, `teen` is checked for `slur` only.
 - **An id a reader does not know** (a newer version's, or `little` on an older version): the gateway writes under
-  `child`; the word check blocks mild and strong words; the stage plays within the young children's limits (the
+  `child`; the word check blocks every listed word; the stage plays within the young children's limits (the
   soft stage, although `child` itself plays as written: an unknown id fails closed); the chip says "Unknown
   audience"; the id is kept and stored.
 - **Two vocabularies, one table.** The looks keep their ids. Neither `themes` nor `ai_access` knows the other; the
@@ -73,8 +73,8 @@ id safely; the look must never widen what the AI may write (ADR-0031, T3); a sto
   story is kept.
 
 ## Consequences
-- Stored stories and settings load as before. What changes in behaviour: a `teen` request is no longer word-checked
-  and has three limits; a `child` story plays on the normal stage. Nothing was released before this decision, so no
+- Stored stories and settings load as before. What changes in behaviour: a `teen` request is word-checked for
+  slurs only and has three limits; a `child` story plays on the normal stage. Nothing was released before this decision, so no
   behaviour is kept for existing stories.
 - The shell's table is the only place that names both vocabularies; it is built by plan
   [look-setting](../../plans/m5-themes-design-5-look-setting.md).
@@ -83,3 +83,27 @@ id safely; the look must never widen what the AI may write (ADR-0031, T3); a sto
 - The store texts, the website and the legal pages name four audiences (plan story-audiences).
 - The story-quality rounds measure all four audiences; the safety reading of a grown-ups' story covers only the
   rules on personal data and real people.
+
+## As built (2026-12-27, plan story-audiences)
+- **A third word level, `slur`.** The decision as accepted left the teens without a word check, because the lists
+  marked swear words and slurs alike as `strong`, so slurs were kept out "by the preamble only". The owner's "yes"
+  to keeping slurs and hateful words out for teens is better enforced by the check than by the instruction alone,
+  so the plan's execution (the coordinator, under that decision) added the level the plan had named as a follow-up:
+  the entries of the lists' "# Slurs" sections (`assets/ai_access/word_lists/de.txt`, `en.txt`) are `slur`;
+  `WordLevel.slur` blocks for `little`, `child`, an unknown audience and `teen`, not for `adult`; `mild` and
+  `strong` (rude words and swear words) block for `little`, `child` and an unknown audience only. So a teens'
+  request or answer with a swear word passes, and one with a listed slur is blocked or gets the word retry, with
+  the same dialogs as for the younger audiences ("This can't be sent for big kids and teens").
+- **An older reader stays safe.** A version before this one reads a level it does not know as `strong` (plan
+  language-check, ADR-0026), so it blocks the `slur` entries for its young children and its teens, as before. This
+  version reads a missing or unknown level as `slur`, so a mistyped or future level is blocked for teens too (code
+  review). The format of the list files does not change otherwise.
+- **What the level does not cover.** The `strong` level also holds crude sexual words; for teens they are no longer
+  blocked by the check, and the preamble's limit "no sexual content" is what keeps such content out. Hateful
+  content written without a listed word is likewise the preamble's to keep out; the story-quality rounds' safety
+  judge reads teens' stories against the three limits.
+- **The stage's fallback in the editor.** The editor's still view plays a story that is not loaded yet within the
+  little ones' limits (it used `child` as "the safe side", which now plays as written).
+- **The store texts** name the choices without "For" ("Kids (the default)", "Kinder (voreingestellt)"): the store
+  check rejects "for kids" as a phrase that makes children the main audience (Apple 2.3.8). The app and the website
+  use the full names.

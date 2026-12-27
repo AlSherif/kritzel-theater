@@ -9,10 +9,11 @@ import '../../gateway/gateway.dart';
 import '../../safety/safety.dart';
 import 'ai_settings_screen.dart';
 
-/// The audience in the language check's sentences ("can't be sent for young children"); an
-/// unknown id reads as young children, as the gateway reads it.
+/// The audience in the language check's sentences ("can't be sent for kids"); an unknown id
+/// reads as kids, as the gateway reads it. Grown-ups are not checked and have no name here.
 String unsuitableAudienceName(AppLocalizations l10n, String audience) =>
     switch (AiAudience(audience).effective) {
+      AiAudience.little => l10n.unsuitableAudienceLittle,
       AiAudience.teen => l10n.unsuitableAudienceTeen,
       _ => l10n.unsuitableAudienceChild,
     };

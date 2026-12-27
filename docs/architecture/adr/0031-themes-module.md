@@ -119,6 +119,9 @@ Accepted 2026-12-27 with plan story-audiences (revision 3, approved by the owner
   itself**. The app shell may offer the matching story audience after a look was picked, as it offers the matching
   look after the audience was changed. Accepting it asks the parent gate unless the family is already behind it.
 
+In force: the four audiences since plan story-audiences was built (2026-12-27, branch `feat/story-audiences`); the
+offer in both directions comes with plan look-setting, which builds the look setting and the shell's table.
+
 Finding T3 stands: one setting for both, or a write without the parent gate, would let a look change what the AI
 may write. `themes` and `ai_access` still do not know each other.
 

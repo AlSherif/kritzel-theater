@@ -241,14 +241,21 @@ void main() {
 
   for (final MapEntry(key: name, value: size) in screens.entries) {
     testWidgets(
-        'on a $name a child story plays the gentle variants, an adult one as '
-        'written', (tester) async {
+        'on a $name a little ones\' story plays the gentle variants, a kids\' '
+        'and an adult one as written', (tester) async {
+      final little = await playLooks(tester, size,
+          audience: StoryAudience.little, show: scaryShow());
+      expect(little[0]!.variants['lightning'], 'lightning.sheet');
+      expect(little[1]!.variants['lightning'], 'lightning.sheet');
+      expect(little[2]!.variants['clouds'], 'clouds.rain');
+      expect(little[0]!.thunder, isTrue);
+
+      // A kids' story plays on the normal stage (the owner, 2026-12-27).
       final child = await playLooks(tester, size,
           audience: StoryAudience.child, show: scaryShow());
-      expect(child[0]!.variants['lightning'], 'lightning.sheet');
-      expect(child[1]!.variants['lightning'], 'lightning.sheet');
-      expect(child[2]!.variants['clouds'], 'clouds.rain');
-      expect(child[0]!.thunder, isTrue);
+      expect(child[0]!.variants['lightning'], 'lightning.forked');
+      expect(child[1]!.variants['lightning'], 'lightning.diagonal');
+      expect(child[2]!.variants['clouds'], 'clouds.storm');
 
       final adult = await playLooks(tester, size,
           audience: StoryAudience.adult, show: scaryShow());
@@ -262,7 +269,8 @@ void main() {
     });
   }
 
-  testWidgets('a show without an audience plays for young children',
+  testWidgets(
+      'a show without an audience plays as written, like a kids\' story',
       (tester) async {
     tester.view.physicalSize = screens['phone landscape']!;
     tester.view.devicePixelRatio = 1;
@@ -286,7 +294,7 @@ void main() {
     for (var i = 0; i < 40 && probe == null; i++) {
       await tester.pump(const Duration(milliseconds: 50));
     }
-    expect(probe!.look.variants['lightning'], 'lightning.sheet');
+    expect(probe!.look.variants['lightning'], 'lightning.forked');
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });

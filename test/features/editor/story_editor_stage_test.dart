@@ -346,12 +346,23 @@ void main() {
     testWidgets(
         'on a $label: the stage view plays within the story\'s audience '
         '(review G1)', (tester) async {
-      // A young children's story (the default): gentle, as in the show.
+      // A kids' story (the default): as written, as in the show (plan story-audiences).
       await pump(tester, size);
       await tap(tester, 'editorScene-1');
       await tap(tester, 'editorShowStage');
       expect(tester.widget<SceneStartView>(key('editorStage')).audience,
           StoryAudience.child);
+      expect(game(tester).looks.limits, same(AudienceLimits.asWritten));
+
+      // A story for the little ones: gentle.
+      stories.storiesById[const StoryId('s1')] =
+          editableStory().copyWith(audience: StoryAudience.little);
+      await tester.pumpWidget(const SizedBox());
+      await pump(tester, size);
+      await tap(tester, 'editorScene-1');
+      await tap(tester, 'editorShowStage');
+      expect(tester.widget<SceneStartView>(key('editorStage')).audience,
+          StoryAudience.little);
       expect(game(tester).looks.limits, same(AudienceLimits.youngChildren));
 
       // A teen story: as written.

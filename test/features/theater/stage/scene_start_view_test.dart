@@ -629,9 +629,10 @@ void main() {
       final storm = SceneLook(weather: const LookId('stormy'));
       for (final (size, label) in sizes) {
         testWidgets(
-            'on a $label a child story\'s storm plays its gentle variants',
-            (tester) async {
-          await pump(tester, size, initial: lookScript(storm));
+            'on a $label a little ones\' story\'s storm plays its gentle '
+            'variants', (tester) async {
+          await pump(tester, size,
+              initial: lookScript(storm), audience: StoryAudience.little);
           final g = game(tester);
           expect(g.looks.limits, same(AudienceLimits.youngChildren));
           expect(g.stageLook.variants['clouds'], 'clouds.rain');
@@ -639,6 +640,15 @@ void main() {
           expect(g.stageLook.lightning.flash, lessThanOrEqualTo(0.6));
         });
       }
+
+      testWidgets('a kids\' story\'s storm plays as written', (tester) async {
+        await pump(tester, const Size(844, 390),
+            initial: lookScript(storm), audience: StoryAudience.child);
+        final g = game(tester);
+        expect(g.looks.limits, same(AudienceLimits.asWritten));
+        expect(g.stageLook.variants['clouds'], 'clouds.storm');
+        expect(g.stageLook.variants['lightning'], 'lightning.diagonal');
+      });
 
       testWidgets('a grown-up story\'s storm plays as written', (tester) async {
         await pump(tester, const Size(1366, 1024),
