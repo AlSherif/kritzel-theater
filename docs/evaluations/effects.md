@@ -442,6 +442,44 @@ before, after on one simulator (the lab built with `--flavor lab`, `KRITZEL_LAB=
 - The physical tablet and iPad were not measured; the low-end tablet's run of "Measure all" on this build is the
   coordinator's step with the owner's device and stays pending until then (ADR-0036, L6).
 
+### Detail levels (2026-12-27)
+Plan [lit-figures-and-shadows](../plans/m5-lights-stage-3-lit-figures-and-shadows.md), T4 ([ADR-0037](../architecture/adr/0037-stage-detail-by-measured-speed.md)).
+"Measure all" on the iPad Pro 13-inch (M5) simulator (iOS 27.2, debug, reference only), the lab built with
+`--flavor lab`, `KRITZEL_LAB=bench-all`; the baseline is plan light-rig's build (`origin/main` after PR #230). The
+benches on the built stage (lights, effects round 2, shadows) now run at each level, so a run has 110 cases. The runs
+alternated on one simulator: before, after (the shadows multiplied with `BlendMode.multiply`), before, after
+(modulate), before, after (modulate). Median raster p90 per lab in ms:
+
+| Lab | Cases | Before 1 / 2 / 3 | Multiply | Modulate 1 / 2 |
+| --- | --- | --- | --- | --- |
+| effects | 20 | 1.5 / 1.5 / 1.5 | 1.5 | 1.3 / 1.5 |
+| lighting | 18 | 1.1 / 1.1 / 1.1 | 1.1 | 1.1 / 1.1 |
+| looks | 18 | 1.1 / 1.15 / 1.1 | 1.1 | 1.1 / 1.1 |
+| lights (built stage), full | 6 | 3.7 / 3.5 / 3.65 | 4.0 | 2.9 / 3.6 |
+| effects round 2, full | 6 | 3.35 / 3.0 / 3.25 | 3.95 | 3.15 / 3.3 |
+| shadows, full | 6 | 3.1 / 3.15 / 3.15 | 3.6 | 2.7 / 3.15 |
+| lights, lean / minimal | 6 | – | 3.55 / 3.8 | 3.7, 3.6 / 3.65, 3.6 |
+| effects round 2, lean / minimal | 6 | – | 3.6 / 3.6 | 3.5, 3.5 / 3.5, 3.5 |
+| shadows, lean / minimal | 6 | – | 3.7 / 3.75 | 3.15, 3.25 / 3.05, 3.1 |
+
+- **A multiply blend is dear; modulate is not.** The first build drew a key's shadow with `BlendMode.multiply`:
+  every case with key shadows got 0.8 to 1.5 ms slower (the sunset's four walking figures 3.3 → 4.4 ms, the sunny
+  worst case with six figures 2.5 → 3.8 ms, even the idle stage 1.7 → 2.5 ms, its default noon casting), at every
+  level, ovals included: a multiply ("advanced") blend reads the destination back, which costs a copy of the target
+  per draw where the GPU can't fetch the framebuffer. Drawn as `BlendMode.modulate` (fixed-function) with the
+  silhouette's alpha turned into an opaque factor by a colour matrix (`ShadowSilhouette.tintMatrix`), the same
+  picture costs nothing measurable: per case the mean of the two modulate runs is at most 0.5 ms over the mean of
+  the three before runs (the storm worst case of effects round 2, whose before runs spread 2.8 to 3.7 ms), most
+  cases equal or under.
+- **The plan's acceptance holds.** The shadows' cases at `full` stay within plan light-rig's numbers + 1.0 ms
+  (at most +0.4 ms, the sunny worst case's six lit figures). The light map's stop rule (two draws at most 1.0 ms
+  for eight figures) is not hit: six lit figures cost at most about 0.3 ms over the baseline, so eight about 0.4 ms.
+- **On this simulator the levels barely differ** (lean and minimal within 0.5 ms of full, sometimes over it, by the
+  run's order): its GPU has room to spare, so the levels' savings show only on a slow device. The low-end tablet's
+  run at each level (and whether it steps down to `lean` by itself within the first scene) is the coordinator's step
+  with the owner's device and stays pending.
+- No case over 16.7 ms raster or build p90 in any run. Raw summaries local in `build/eval/lit-figures/`.
+
 ## How to watch the effects
 The developer player (`tool/story_player_main.dart`, debug builds, since plan tablet-effects profile builds too; outside `lib/`) has two new parts.
 Since 2026-12-25 (owner: "can you give the effects lab its own id?") it is built as the developer lab, the flavour

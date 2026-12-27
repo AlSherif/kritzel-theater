@@ -41,6 +41,19 @@ abstract interface class TheaterProbe {
   /// its way): [LightRig.asDrawn] for a scene played as drawn.
   LightRig get rig;
 
+  /// The detail level the stage plays at now (plan lit-figures-and-shadows, ADR-0037): measured
+  /// by the stage itself, or pinned by [TheaterScreen.detail].
+  StageDetail get detail;
+
+  /// The key's light on each figure on stage (plan lit-figures-and-shadows): the side it comes
+  /// from (`left`, `right`, `above`), its strength (0..1), and whether the figure holds a
+  /// baked light map (none at the minimal level); a figure without a light is left out.
+  Map<RoleId, ({String side, double strength, bool mapped})> get figureLights;
+
+  /// The figures' cast shadows now: each casting role, and whether it is an oval (a lean or
+  /// minimal stage's fallback) instead of its silhouette.
+  Map<RoleId, ({bool oval})> get shadows;
+
   /// The sun bodies shown now (plan light-rig, Decision 12: at most one per scene): where each
   /// comes from (`plate`, `layer` or `figure`), its box on the stage, and whether a second
   /// copy of it stands over it (a sun cut out but left on the plate: a stage set to repair).
@@ -122,6 +135,30 @@ class _GameProbe implements TheaterProbe {
 
   @override
   LightRig get rig => _game.lights.grade.shownRig;
+
+  @override
+  StageDetail get detail => _game.detail;
+
+  @override
+  Map<RoleId, ({String side, double strength, bool mapped})> get figureLights =>
+      {
+        for (final MapEntry(key: role, value: figure) in _game.figures.entries)
+          if (figure.light case final light?)
+            role: (
+              side: light.side,
+              strength: light.strength,
+              mapped: figure.lightMapped,
+            ),
+      };
+
+  @override
+  Map<RoleId, ({bool oval})> get shadows {
+    final ovals = _game.shadows.ovals;
+    return {
+      for (final s in _game.shadows.shadows)
+        s.role: (oval: ovals.contains(s.role)),
+    };
+  }
 
   @override
   List<({String origin, Rect box, bool repeated})> get suns =>

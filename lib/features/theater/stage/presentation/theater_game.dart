@@ -316,6 +316,25 @@ class TheaterGame extends FlameGame implements StagePort {
   /// The figures' cast, looming and passing shadows (plan shadows).
   StageShadows get shadows => _lighting.shadows;
 
+  StageDetail _detail = StageDetail.full;
+
+  /// The detail level the stage plays at (plan lit-figures-and-shadows, ADR-0037): measured by
+  /// the theater screen's meter, pinned by tests and the labs; [StageDetail.full] until set.
+  /// The shadows and the figures' light follow it from the next frame; the effects read it
+  /// (plan weather-renderers).
+  StageDetail get detail => _detail;
+  set detail(StageDetail level) {
+    _detail = level;
+    final budget = DetailBudget.of(level);
+    _lighting.detail = budget;
+    effects.detail = budget;
+  }
+
+  /// Whether nothing one-shot runs now (the meter may change the level): no opening, scene
+  /// change, pan or travel, and no burst playing.
+  bool get calmForDetail =>
+      _activity == StageActivity.idle && !effects.bursting;
+
   /// The thunder's shake: the whole stage moves sideways by [dx] stage units.
   void _shake(double dx) => camera.viewfinder.position = Vector2(-dx, 0);
 
@@ -339,6 +358,7 @@ class TheaterGame extends FlameGame implements StagePort {
     _grade.addAll([_scenery, _looks.back, effects.back, _lighting.shadows]);
     world.addAll([
       _grade,
+      _lighting.figureLighting,
       _lights,
       _steps,
       _looks.front,

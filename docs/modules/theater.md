@@ -549,9 +549,55 @@ The drawn lights and the lighting steps of format v5 (plan
   third ends the oldest). Passing shadows (`PassingShadow`: bird, wings, cloud, blob, paper-cut paths; a bird and wings
   flap) cross from the step's side at a height in the step's time (default 2.5 s). Reduced motion: no growth, sway or
   flap; a passing shadow fades in and out in the middle. A new scene clears them (`StageShadows.endScene`).
-  Silhouettes are baked once (see "Image lifecycle"). For tests: `TheaterGame.shadows` (`shadows`, `looming`,
-  `passing`, `silhouettes`).
-- **For tests.** `TheaterGame.lights` and `lightingSteps`, `TheaterGame.openingMask`; `TheaterProbe.lighting`
+  Silhouettes are baked once (see "Image lifecycle"). **In the ambient's colour** (plan
+  [lit-figures-and-shadows](../plans/m5-lights-stage-3-lit-figures-and-shadows.md), Decision 2; ADR-0036): a key's
+  shadow and the mild one multiply what lies under them by `shadowTintAt(rig, x, y)` at the feet (per channel the
+  ambient ÷ (ambient + key × side falloff), as the grade adds them), so under the grade they remove the key and
+  leave the ambient (blue at sunset, never grey or black); the drawn alpha is the shadow's alpha ÷ how much the tint
+  darkens (at least 0.02), capped at 1, so a shadow darkens as before but never past the ambient and fades with a
+  faint key. The multiply is drawn as `BlendMode.modulate` with `ShadowSilhouette.tintMatrix` (the silhouette's
+  alpha turned into an opaque factor, white where it is empty): a multiply blend reads the destination back, which
+  cost about 1 to 1.5 ms raster p90 per shadow case on the iPad simulator (see [effects](../evaluations/effects.md),
+  "Detail levels"); modulate is the GPU's fixed-function blend. A lamp's or a beam's shadow stays
+  black (the pool lights around it). The detail level decides the bake size and the ovals (see "Detail levels").
+  For tests: `TheaterGame.shadows` (`shadows`, `looming`, `passing`, `silhouettes`, `ovals`, `paintOf`).
+- **The figure's light** (plan [lit-figures-and-shadows](../plans/m5-lights-stage-3-lit-figures-and-shadows.md),
+  ADR-0036 option 3; the lights round, 4.1). A cut-out figure in a key with real shadows gets a lit edge on the key's
+  side (5 stage units, the key's colour at 45 %), is 12 % brighter on the lit half and, at full detail, 22 % darker on
+  the far half; the edge moves round the figure as the sun travels. `FigureLighting`
+  (`lighting/presentation/figure_lighting.dart`, built by `StageLighting`, mounted by `TheaterGame`) sets each
+  figure's `LitSprite.light` (`FigureLight(arc, colour, strength)`, `figureLightOf(rig)` in
+  `effects/domain/figure_light.dart`: the key's shining ÷ 0.3, at most 1; none in dull weather, snow, at night
+  without a moon, for a sky body or a light figure glowing by itself), `lightDetail` and `nightLift` every frame.
+  `FigureComponent` draws its light map (`SpriteLightMap`, `effects/presentation/sprite_light_map.dart`: baked once per
+  level at the first lit draw, R lit from the left, G from the right, B from above, A the sprite's alpha) over its art
+  and mouth in the turn layer: once with `BlendMode.plus` through `litMatrix` (the channels weighed by
+  `lightMapWeights(arc)`, `max(cos, 0)`, `max(−cos, 0)`, `sin`, in the key's colour; a mirrored sprite swaps R and G)
+  and at full once more through `farMatrix` (black, the lit side's ramp turned around). No layer and no shader per
+  figure. **The night lift:** from blue hour on (darkness 0.40 to 0.50, eased) figures are drawn up to 8 % brighter
+  than the backdrop (`nightLiftOf`), a colour scale on the art's and the mouth's paint. Figures painted on the plate
+  are part of the picture: the grade lights them.
+- **Detail levels** (plan [lit-figures-and-shadows](../plans/m5-lights-stage-3-lit-figures-and-shadows.md),
+  [ADR-0037](../architecture/adr/0037-stage-detail-by-measured-speed.md)). The stage plays at `full`, `lean` or
+  `minimal` (`StageDetail`, `effects/domain/stage_detail.dart`); `DetailBudget.of(level)` is the one table: shadow
+  bakes 1, 0.5, ovals; silhouettes unlimited, 4, 0 (the figures furthest from the casting light get a soft oval under
+  the feet, one shared baked oval); the figures' light edge and halves, edge only (a quarter-size map without ramps),
+  none; particle factor 1, 0.6, 0.35, glints and splashes on, off, off, blurred glows on, on, off and practicals 6,
+  4, 3 (read by plans light-sources-and-shapes and weather-renderers; `StageEffects.detail`). The meter
+  (`StagePace`, `stage/presentation/stage_pace.dart`, owned by `TheaterScreen` while a show plays) reads the engine's
+  frame timings (`SchedulerBinding.addTimingsCallback`) in windows of 120 frames against the display's frame
+  (`View.display.refreshRate`, 60 Hz when unknown): a window whose raster p90 is above 0.9 of a frame asks for one level
+  down (`nextDetail`), applied at the next scene change or at the end of a window while nothing one-shot runs
+  (`TheaterGame.calmForDetail`: no opening, change, pan or travel, no sparkle burst); never up within a show. The level
+  is a device preference (`StagePreferences.detail`: `theater.stage.detail`, `.version`, `.goodShows`), written after
+  a show that measured at least one window; the next show starts there (`startDetail`): one level up after three good
+  shows in a row (every window under 0.6 of a frame) or once for a new app version (`stageAppVersion`, kept equal to
+  `pubspec.yaml` by a test). A first show starts at `full`. `TheaterScreen.detail` pins a level (tests, the labs); no
+  family-facing setting. `TheaterGame.detail` hands the budget to `StageLighting` (shadows, figures) and
+  `StageEffects`. Tests and `flutter test` have no frame timings: the level stays where it starts.
+- **For tests.** `TheaterGame.lights` and `lightingSteps`, `TheaterGame.openingMask`; `TheaterProbe.detail` (the
+  level), `TheaterProbe.figureLights` (each lit figure's side, strength and whether its light map is baked),
+  `TheaterProbe.shadows` (each casting role and whether its shadow is an oval); `TheaterProbe.lighting`
   (sources, whether the time's pool lights a role, shade, focus, light, wash, particles), `TheaterProbe.rig` (the rig
   shown) and `TheaterProbe.suns` (`StageLights.suns`: origin `plate`, `layer` or `figure`, box, `repeated` when a
   second copy stands over more than half of it). The developer player plays v5 stories with their steps and runs the lights'
@@ -731,7 +777,12 @@ Family drawings are up to 2048 px each, so the stage doesn't hold every drawing 
   side, black, blurred, through `toImageSync`) and drawn per frame with one matrix and an alpha; a new one when the
   figure's art changes (a transformation) or the shadow turns hard. `StageShadows` releases a figure's silhouette when
   it leaves, a looming or passing shadow its own on removal, and all at the scene's end and the stage's removal;
-  `dispose` is safe twice.
+  `dispose` is safe twice. At `lean` they bake at 128 px; a change of the bake size releases them (they bake again at
+  the next frame); the ovals share one 64 px silhouette, released with the others.
+- **Light maps** (plan [lit-figures-and-shadows](../plans/m5-lights-stage-3-lit-figures-and-shadows.md)): a lit
+  figure's `SpriteLightMap` is baked at its first lit draw (half the sprite's resolution, a quarter at `lean`, at most
+  512 px; through `toImageSync`), kept by the figure, released when its detail level changes and when the figure
+  leaves the stage; none at `minimal`.
 
 ```mermaid
 sequenceDiagram
