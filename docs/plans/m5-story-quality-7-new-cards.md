@@ -665,3 +665,4 @@ with the batch.
   shows nothing of `build/`.
 - Intent (2026-12-27): push T3's results to `origin/feat/new-cards` (no PR). T4 onwards waits for the owner's
   decision and for plan writer-pipeline.
+- Result (2026-12-27): pushed, `origin/feat/new-cards` at f232b54a plus this note. Handed back; T4 waits.
