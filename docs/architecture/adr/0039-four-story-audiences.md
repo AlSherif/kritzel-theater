@@ -1,7 +1,7 @@
 ---
 type: Decision
 title: "ADR-0039: Four story audiences, one per look, with their own ids"
-description: "Proposed - the story audiences become four, matching the four look presets: a new open id `little` beside `child` (the default and the fallback), `teen` and `adult`. The existing ids stay, so no setting, story or storage format changes and nothing is migrated; the looks keep their own ids and the app shell holds the one table between the two. `adult` is narrowed to the teens' content limits with a grown-up tone, and its requests go through the word check. `ai_access/safety` owns the limits, the plain language and the play's size; `stories/playwright` owns the craft per audience. Every reader of an audience id has a defined answer for an id it does not know."
+description: "Proposed - the story audiences become four, matching the four look presets: a new open id `little` beside `child` (the default and the fallback), `teen` and `adult`. The existing ids stay, so no setting, story or storage format changes and nothing is migrated; the looks keep their own ids and the app shell holds the one table between the two. `teen` keeps two limits (no sexual content, no gore) and `adult` none of its own; the word check runs for `little` and `child` only, and the soft stage is for `little` only (the owner, 2026-12-27). `ai_access/safety` owns the limits, the plain language and the play's size; `stories/playwright` owns the craft per audience. Every reader of an audience id has a defined answer for an id it does not know."
 tags: [adr, ai_access, safety, audience, stories, theater, themes, robustness, proposed]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-12-27T21:00:00Z }
 ---
@@ -9,7 +9,9 @@ generated: { by: claude-code/claude-fable-5-2, at: 2026-12-27T21:00:00Z }
 # ADR-0039: Four story audiences, one per look, with their own ids
 Status: **proposed** 2026-12-27 with plan [story-audiences](../../plans/m5-single-story-audiences.md); accepted
 when the owner approves that plan (the owner on the proposal, 2026-12-27: "yes, write the audiences plan as
-proposed"). Designed with `isaqb-software-architect` in planning mode; findings A1 to A7 in the plan. Under
+proposed"; on its first revision the same day: "no limits for adults. tiny ones okay as proposed. für große: only
+limits are no sexuality and no gore. Romance/ love / limited violence etc. is okay." and, on the soft stage, "only
+for the youngest"). Designed with `isaqb-software-architect` in planning mode; findings A1 to A7 in the plan. Under
 [ADR-0016](0016-ai-access-gate.md) (the gateway puts the audience's preamble first),
 [ADR-0026](0026-robustness-and-extensibility.md) (open ids) and [ADR-0031](0031-themes-module.md) (the look and
 the story audience are two settings; amended with this decision).
@@ -21,8 +23,8 @@ id: the gateway (which preamble), the word check (which words), the stage (which
 app's look has four presets (`little`, `kids`, `teens`, `grown`; design system §2).
 
 The owner, 2026-12-27: the stories should match the four looks. The little ones need simpler language, less
-complex content and shorter stories, and laugh about movement and sounds; teens already get the full content
-without R-rated material, which grown-ups do not need either.
+complex content and shorter stories, and laugh about movement and sounds. Teens get everything but sexual
+content and gore; grown-ups have no limits of their own.
 
 Drivers: no family's stories or settings may break or change their meaning; an older app version must treat a new
 id safely; the look must never widen what the AI may write (ADR-0031, T3); a story's rules must have one owner.
@@ -37,7 +39,7 @@ id safely; the look must never widen what the AI may write (ADR-0031, T3); a sto
    cannot apply stricter limits or plainer language to a scan's names and descriptions, a story does not say whom
    it was written for, and the setting does not match the looks. Rejected.
 4. **Merge `adult` into `teen`.** Three audiences again, against the four looks; a family on the grown-ups' look
-   would find no matching choice. Rejected: the grown-ups keep their id and their tone and share the teens' limits.
+   would find no matching choice, and the owner wants no limits for grown-ups. Rejected.
 
 ## Decision
 - **Four known audiences**, in this order: `little`, `child`, `teen`, `adult`. `AiAudience` (`ai_access/safety`)
@@ -50,16 +52,17 @@ id safely; the look must never widen what the AI may write (ADR-0031, T3); a sto
 
   | Id | Preamble | Word check blocks | Stage |
   | --- | --- | --- | --- |
-  | `little` | its own: words a three-year-old knows, no danger, no villain, nothing frightening, under a minute | mild and strong | the young children's limits |
-  | `child` | the child preamble | mild and strong | the young children's limits |
-  | `teen` | the teen preamble | strong | as written |
-  | `adult` | the teens' limits bullet, word for word, and a grown-up tone | strong | as written |
+  | `little` | its own: words a three-year-old knows, no danger, no villain, nothing frightening, under a minute | mild and strong | soft (the young children's limits) |
+  | `child` | the child preamble | mild and strong | as written |
+  | `teen` | two limits: no sexual content, no gore; romance, love and limited violence are fine | nothing | as written |
+  | `adult` | free in tone and theme within the provider's policies, as before | nothing | as written |
 
-  The grown-ups' "free in tone and theme within your usage policies" goes, and with it the exemption from the
-  word check.
+  The rules on pictures, personal data and real people are in all four. The word lists keep their two levels;
+  no known audience uses the difference any more.
 - **An id a reader does not know** (a newer version's, or `little` on an older version): the gateway writes under
-  `child`; the word check blocks mild and strong words; the stage plays within the young children's limits; the
-  chip says "Unknown audience"; the id is kept and stored.
+  `child`; the word check blocks mild and strong words; the stage plays within the young children's limits (the
+  soft stage, although `child` itself plays as written: an unknown id fails closed); the chip says "Unknown
+  audience"; the id is kept and stored.
 - **Two vocabularies, one table.** The looks keep their ids. Neither `themes` nor `ai_access` knows the other; the
   app shell holds the table (`little` ↔ `little`, `kids` ↔ `child`, `teens` ↔ `teen`, `grown` ↔ `adult`) and
   offers in both directions: the matching look after the audience was changed, and the matching audience after a
@@ -71,11 +74,13 @@ id safely; the look must never widen what the AI may write (ADR-0031, T3); a sto
   story is kept.
 
 ## Consequences
-- A family on `adult` gets the teens' limits and the word check; every other family's rules are unchanged.
+- Stored stories and settings load as before. What changes in behaviour: a `teen` request is no longer word-checked
+  and has two limits; a `child` story plays on the normal stage. Nothing was released before this decision, so no
+  behaviour is kept for existing stories.
 - The shell's table is the only place that names both vocabularies; it is built by plan
   [look-setting](../../plans/m5-themes-design-5-look-setting.md).
 - A fifth audience later is a constant, a preamble and four `switch` cases; the tests of each reader list every
   known id, so a forgotten one fails.
 - The store texts, the website and the legal pages name four audiences (plan story-audiences).
-- The story-quality rounds measure three content levels (`little`, `child`, `teen`) and read the grown-ups'
-  stories for tone.
+- The story-quality rounds measure all four audiences; the safety reading of a grown-ups' story covers only the
+  rules on personal data and real people.
