@@ -390,19 +390,23 @@ Future<String> _expectLitOnScreen(List<int> png, WidgetTester tester,
       height: bounds.height * 0.08));
   // The shadow on the floor: the silhouette lies mirrored below the foot line, squashed to
   // `squash × height`; halfway down it lies the shirt's mirror image. Beside it: the same
-  // height, in the wider gap between the figure and the picture's edge.
+  // height, in a gap between the figure and the picture's edge.
   final cast = shadow.shadow;
   final drop = cast.squash * figure.currentHeight;
   final foot = figure.absolutePosition;
   final y = foot.y + drop * 0.5 + cast.dy;
-  final x = foot.x + cast.dx;
+  // Sheared away from the light: halfway down it lies shear × drop / 2 to the side.
+  final x = foot.x + cast.shear * drop * 0.5 + cast.dx;
   final patch = ui.Size(figure.currentWidth * 0.2, math.max(2.0, drop * 0.2));
   final under = luma(ui.Rect.fromCenter(
       center: ui.Offset(x, y), width: patch.width, height: patch.height));
   final opening = game.openingMask.openings.single;
+  // The floor beside it: the wider gap, unless the shadow leans into it (then the other).
   final left = bounds.left - opening.left, right = opening.right - bounds.right;
-  final besideX =
-      left > right ? opening.left + left / 2 : bounds.right + right / 2;
+  final leansLeft = cast.shear < -0.01, leansRight = cast.shear > 0.01;
+  final besideX = (left > right && !leansLeft) || leansRight
+      ? opening.left + left / 2
+      : bounds.right + right / 2;
   final beside = luma(ui.Rect.fromCenter(
       center: ui.Offset(besideX, y),
       width: patch.width / 2,
