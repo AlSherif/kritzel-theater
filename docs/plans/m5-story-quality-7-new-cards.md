@@ -592,3 +592,6 @@ with the batch.
 - Intent (2026-12-27): push `feat/new-cards` to `origin` (no PR yet; the coordinator resumes this plan at T3 once
   plan story-audiences is merged). Open from here: T3 (the check, `deck_check.dart`, `budget.json`, the critic's
   reading 2, the owner's page), then T4 to T7 after plan 6.
+- Result (2026-12-27): pushed `feat/new-cards` at 90e4a922 to `origin` (five commits on af394f50), no PR. Paused
+  before T3 by the coordinator's scope; to resume: T3, once plan story-audiences is merged and `main` is merged
+  into this branch.
