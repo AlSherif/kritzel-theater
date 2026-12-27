@@ -2384,10 +2384,14 @@ models for modern stories; the references and the craft notes use newer texts wh
 ("ideally use also more of the newer texts, stories, fairytales from 1950 etc. wherever you get copyright free
 materials. obviosly they still have to be good stories"), and the writer's cards take in craft research on suspense,
 arcs, twists and character ("maybe also research writing techniques … and try to factor that in"). Planned as
-revision 2 of plan new-cards ("yes, revise plan 7 as proposed"), with a check of up to 0.50 USD from the 3 USD held
-for other checks. What is free: only texts whose author died 70 full years ago (EU, UK) and that were first
-published 95 full years ago (US), so nothing from 1950; texts free in Europe only are used as our own summaries
-until the owner decides otherwise. The owner's answers to round 1's questions, the same day: Gemini 3.8 Flash for
+revision 2 of plan new-cards ("yes, revise plan 7 as proposed"), with a check from the 3 USD held
+for other checks. What is free (owner, 2026-12-27: "we don'T care about the us. who cares where it's stored. we release for europe so
+we use everything available for europe and for german texts we use everything available in german EU countries
+etc."): the EU's term alone, so every text whose author and translator died 70 full years ago (1956 or earlier
+from 2027-01-01), whenever it was first printed; that lets in Fallada's "Geschichten aus der Murkelei", Valentin
+and, from 2027, Brecht and Milne, but still nothing by authors who died later. Openly licensed recent stories (CC
+BY and the like) may be reference texts in the tests, with attribution ("yes sure, everything that's good."). The
+revision is approved ("5. okay") with the check doubled to 1.00 USD and 24 pairs ("okay double it"). The owner's answers to round 1's questions, the same day: Gemini 3.8 Flash for
 plan and play as the default writer ("yes, but i am not sure it'S good enough yet. the stories are still relatively
 weak from what i can tell."), the full length ("sure."), the reworded child preamble ("yes. please make sure you
 test stories for all audiences."). A blind Fable critic reads stories of the made-up set beside the judges, in

@@ -9,7 +9,7 @@ plan_id: final-round
 milestone: M5
 batch: "Story quality"
 revision: 3
-approval: 'revision 3 written 2026-12-27 (the newer references and the blind Fable critic, with plan new-cards revision 2); the owner sees it in that revision''s pull request and approves it there. Revision 2 was approved by the owner 2026-12-26 with the batch ("yes. with those changes i approve the batch as recommended")'
+approval: 'revision 3 written 2026-12-27 (the newer references and the blind Fable critic, with plan new-cards revision 2); approved by the owner 2026-12-27 with that revision ("5. okay"). Revision 2 was approved by the owner 2026-12-26 with the batch ("yes. with those changes i approve the batch as recommended")'
 mode: detailed
 baseline: b25b0636
 ---
@@ -109,7 +109,7 @@ screen and one judge question per round).
   HTML file and published as a private artifact (set M only).
 - **The references of the final pairs** (Decision 8): `test/eval/story_quality/references/sources.json` as plan
   new-cards left it, with its mark for the texts that may stand in a pair. Texts that became free since then (on
-  2027-01-01: A. A. Milne, Robert Walser, Brecht's pieces printed in 1930, the books of 1931) and are listed in
+  2027-01-01: A. A. Milne, Robert Walser, Brecht, Walter de la Mare) and are listed in
   `TASKS.md` by plan new-cards are taken first, through the same route (`verify_sources.py`, the guard).
 - **The blind critic** (Decision 9; the method is plan new-cards', "The blind critic"): a fresh subagent on Fable
   that has seen no card, prompt, arm name or score reads one file of 30 stories of set M, shuffled and unlabelled
@@ -135,7 +135,7 @@ screen and one judge question per round).
 | 5. The owner's taste decides ties | Where the panel and the owner's 12 pairs disagree on a tone or genre, the owner's picks decide whether its card gets a follow-up | Plan 1, Decision 4 | owner Q10 |
 | 6. Staging findings don't block | The staging screen reports; fixes to the stager's prompt that cost no new paid round are made here (hints, one-line rules), everything else becomes a task | The stage work has its own batches and checks | proposal |
 | 7. The fallback goes | Removed when the bar is met; kept and reported when not | ADR-0038, consequences | plan 6, Decision 10 |
-| 8. Reference pairs use whole, newer texts | The 40 final pairs draw on the references marked for pairs: whole texts within 25 % of the story's length, the second set (plan new-cards, T2) first; the first set's excerpts, trimmed texts and ancient fables stay on the screen only. A text is taken word for word only if it is free in the EU, the UK and the US on the day (the guard's date rule). The budget does not change | The owner, 2026-12-27: obvious old fables and cut-short variants are poor comparisons; newer texts where they are free and good | owner 2026-12-27; plan 7, Decision 8 |
+| 8. Reference pairs use whole, newer texts | The 40 final pairs draw on the references marked for pairs: whole texts within 25 % of the story's length, the second set (plan new-cards, T2) first; the first set's excerpts, trimmed texts and ancient fables stay on the screen only. A text is taken word for word only if it is free in the EU on the day (the author and any translator died 70 full years ago; the owner's rule, plan 7, Decision 8) or openly licensed (plan 7, Decision 13). The budget does not change | The owner, 2026-12-27: obvious old fables and cut-short variants are poor comparisons; newer texts where they are free and good; "we release for europe so we use everything available for europe"; openly licensed recent stories: "yes sure, everything that's good." | owner 2026-12-27; plan 7, Decision 8 |
 | 9. A blind Fable critic reads beside the panel | As described above. It runs on the owner's subscription (no eval-key USD; weekly usage). It complements the panel and does not replace it: the bar is the panel's and the owner's. Its reasons stand on the best/worst page beside the judges'; a story the panel ranks among its ten best and the critic in its bottom third is marked there for the owner; its most frequent weaknesses become card follow-ups in `TASKS.md` (and Decision 6's small fixes where they cost no paid round) | The owner, 2026-12-27: "yes, the stories are at the core and must be good". A panel says which story wins, the critic says what is wrong with it | owner 2026-12-27; plan 7, Decision 12 |
 | 10. The owner's pairs | The owner's 12 pairs hold whole texts of similar length only: our own stories, and references only from those marked for pairs; no piece a reader knows at once, no excerpt | The owner on round 0's page, 2026-12-27 | owner 2026-12-27; plan 7, Decision 10 |
 
@@ -186,7 +186,7 @@ Repository edits in `lib/features/stories/**`, `assets/samples/**`, `assets/stor
 text only, up to 8.70 USD on the owner's eval key (up to 16.00 only with the owner's word, Decision 2),
 `provider.data_collection: "deny"`; three real pictures' stored scan descriptions as text; a private artifact page
 with made-up-set stories only; one Fable subagent as the blind critic on the owner's subscription, reading
-made-up-set stories only; reads of Wikisource and Project Gutenberg for the references. No dependency. VCS writes as the batch pipeline describes.
+made-up-set stories only; reads of Wikisource, Project Gutenberg, Zeno and the open collections for the references. No dependency. VCS writes as the batch pipeline describes.
 
 **Blocking questions:** Decision 2 (only if round 1 chose a dearer writer).
 
