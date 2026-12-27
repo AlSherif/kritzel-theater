@@ -1,7 +1,7 @@
 ---
 type: Decision
 title: "ADR-0030: Effects are open hierarchical ids with named settings"
-description: "Accepted - every stage and figure effect is an open, hierarchical EffectId (category[:word…], one to five segments, general to specific) defined by the theater in assets/theater/looks/effects.json with aliases, named settings, details and renderer parts; one pure resolver in stories/script (resolveEffect) reads the most specific known id, falls back by trimming from the right, reads the tail as details and setting values, and keeps and reports what it can't read; steady states (time:, dark:) are looks and look steps built from the times, changes of light are transition: effects; light has a tint derived by data rules when the writer gives none and never darkens; the LookVocabulary port gains effects(). Story format v6 and the writer's LLM format 3. Amendment Shadows (2026-12-24): cast shadows are a stage default derived from the lights (real and mild), shadow:cast, shadow:none, shadow:looming and shadow:passing are open ids, an effect of the category shadow may name a role off stage."
+description: "Accepted - every stage and figure effect is an open, hierarchical EffectId (category[:word…], one to five segments, general to specific) defined by the theater in assets/theater/looks/effects.json with aliases, named settings, details and renderer parts; one pure resolver in stories/script (resolveEffect) reads the most specific known id, falls back by trimming from the right, reads the tail as details and setting values, and keeps and reports what it can't read; steady states (time:, dark:) are looks and look steps built from the times, changes of light are transition: effects; light has a tint derived by data rules when the writer gives none and never darkens; the LookVocabulary port gains effects(). Story format v6 and the writer's LLM format 3. Amendment Shadows (2026-12-24): cast shadows are a stage default derived from the lights (real and mild), shadow:cast, shadow:none, shadow:looming and shadow:passing are open ids, an effect of the category shadow may name a role off stage. Amendment Light sources and shapes (2026-12-27): a light's colour comes from its source's Kelvin (a bare light neutral), the light settings kelvin, from, radius and beam and the shapes side and patch say what a light does to the rig, the ids light:torch, light:cool and light:lightning; all stage-only (offered false) until the writer's plan."
 tags: [adr, stories, script, theater, effects, looks, lights, format, writer, extensibility, accepted]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-24T12:00:00Z }
 ---
@@ -119,6 +119,25 @@ amendment, not a new ADR.
   it removes the key, not the ambient); a lamp's or a beam's stays dark. The stage's detail level bakes the
   silhouettes at half size (`lean`) and gives the figures furthest from the light an oval under the feet (beyond four
   at `lean`, all at `minimal`). The rule and the ids are unchanged.
+
+## Amendment "Light sources and shapes" (2026-12-27, plan light-sources-and-shapes)
+[Plan light-sources-and-shapes](../../plans/m5-lights-stage-4-light-sources-and-shapes.md); within ADR-0036's rig.
+- **A light's colour is its source's colour temperature.** `toolkit.json`'s `sources` give each source its Kelvin,
+  on-stage colour, radius, inner edge and flicker (a bare `light` 4500 K, neutral). The category's colour order: an
+  explicit tint word, a glow tag, `kelvin`, the source's Kelvin, the tint rules (their warm default removed: "light
+  is not always warm"), the bare light's colour.
+- **Settings.** `kelvin` (1000–20000), `from` (`left`, `right`, `above`, a role, `lightsource:<word>`), `radius`
+  (0.1–1.0 of the stage height), `beam` (`hidden` default, `visible`); `shape` gains `side` (replaces the key while it
+  lasts) and `patch` (a window's light on the floor). Every shape is the rig's light: `wash` lifts the ambient, `glow`,
+  `pool`, `beam` and `patch` are practicals, `side` the key; a beam is drawn only with `beam: visible`.
+  `light:sun` and `light:moon` are the key (one sun); `light:lightning` flashes the stage; `light:star` asks for stars.
+- **Ids.** `light:torch` (a hand torch; "torch" moved from `light:fire`, which keeps "burning torch" and "Fackel"),
+  `light:cool`, `light:lightning`.
+- **Offered.** A definition, a setting (`offered: false`) or a setting's value (`unofferedValues`) can be defined for
+  the stage before the writer is offered it: the stage's vocabulary (`LookCatalog.effects`) holds everything, the
+  writer's (`LookCatalog.writerEffects`, `TheaterLookVocabulary.effects()`) only what is offered, so the writer's menu
+  is unchanged until plan writer-lights offers them. Until then the writer's mapper does not know the words moved to
+  `light:torch`.
 
 ## Consequences
 - A new effect, alias, preset, detail or tint rule is a definition: no format bump, no migration. An older app keeps
