@@ -1,15 +1,15 @@
 ---
 type: Plan
 title: "M5 · Story quality · 11/11 · The final round: stories and their staging, the best and the worst"
-description: "Last plan of the batch, run after \"Lights & stage\", plan B \"Effect pieces and props\" and the basic figure animation: the chosen writer on all 60 cells × 6 drawings against round 0's stories and the references; a staging screen that reads how the stories use light, weather, effects, the time of day, props and animation; the owner's visual check of chosen stories in the developer lab; a private page with the ten best and the ten worst; fact cards on and off; the single call removed; sample stories rewritten; the batch close-out; up to 8.70 USD. Revision 3: the reference pairs use whole, newer texts, and a blind Fable critic reads beside the panel."
+description: "Last plan of the batch, run after \"Lights & stage\", plan B \"Effect pieces and props\" and the basic figure animation: the chosen writer on 66 cells × 6 drawings (six of them for the little ones) against round 0's stories and the references; a staging screen that reads how the stories use light, weather, effects, the time of day, props and animation; the owner's visual check of chosen stories in the developer lab; a private page with the ten best and the ten worst; fact cards on and off; the single call removed; sample stories rewritten; the batch close-out; up to 9.35 USD. Revision 3: the reference pairs use whole, newer texts, and a blind Fable critic reads beside the panel."
 tags: [plan, stories, writing, playwright, theater, eval, staging, lighting, effects, props, animation, budget, close-out, m5]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-12-26T20:00:00Z }
 contract_version: 3
 plan_id: final-round
 milestone: M5
 batch: "Story quality"
-revision: 3
-approval: 'revision 3 written 2026-12-27 (the newer references and the blind Fable critic, with plan new-cards revision 2); approved by the owner 2026-12-27 with that revision ("5. okay"). Revision 2 was approved by the owner 2026-12-26 with the batch ("yes. with those changes i approve the batch as recommended")'
+revision: 4
+approval: 'revision 4 (2026-12-27): four audiences with `little` cells and 0.65 USD more, approved by the owner ("4. yes" on plan story-audiences'' question for them). Revision 3 written 2026-12-27 (the newer references and the blind Fable critic, with plan new-cards revision 2); approved by the owner 2026-12-27 with that revision ("5. okay"). Revision 2 was approved by the owner 2026-12-26 with the batch ("yes. with those changes i approve the batch as recommended")'
 mode: detailed
 baseline: b25b0636
 ---
@@ -29,6 +29,12 @@ Ticket: none. `TASKS.md`, M5, batch "Story quality", line 11. Inputs:
   materials. obviosly they still have to be good stories."; on a blind Fable critic beside the judges "yes, the
   stories are at the core and must be good"; plan [new-cards](m5-story-quality-7-new-cards.md), revision 2 (the
   second set of references, the critic's method, the card follow-ups of its check);
+- the four story audiences `little`, `child`, `teen`, `adult` (plan story-audiences,
+  `docs/plans/m5-single-story-audiences.md`, with ADR-0039; the owner, 2026-12-27: "we have four ui audience themes
+  no? you would expect the stories to match that?"; "no limits for adults. tiny ones okay as proposed. für große:
+  only limits are no sexuality and no gore. Romance/ love / limited violence etc. is okay."; the soft stage: "no,
+  only for the youngest. old stories don'T really matter as we have no release yet, or even beta."; the `little`
+  cells here for about 0.65 USD: "4. yes");
 - the stage work as merged by then: the batch "Lights & stage" (`docs/plans/m5-lights-stage-*`, its live check's
   counters in `test/eval/lights_eval.dart`), plan B (its assess-and-adjust round), the basic figure animation (its
   plans don't exist yet: T1 reads what they delivered);
@@ -47,16 +53,23 @@ the close-out on `docs/close-story-quality`.
 plans, ADR-0038 (accepted), the new part `playwright`, the slot `AiModelSlot.writer`, storage format v8 in plan 10,
 the 20.00 USD cap (3.15 + 7.65 + 0.50 + 8.70) and the reserve (7 USD for a dearer final run only on the owner's word,
 3 USD for the other batches' checks), with one change: stage use is measured from round 0 on (plan 1's staging
-screen and one judge question per round).
+screen and one judge question per round). Since then, by the owner on 2026-12-27: this plan's cap is 9.35 USD
+(Decision 1), and plan new-cards' check takes 1.00 USD from the reserve for other checks.
 
 ## Outcome and scope
 - **Outcome:**
-  - round 2: 360 stories from the chosen pipeline and writer on the 60 cells × 6 drawings (set M, three of set R
-    locally), each paired with round 0's story of the same cell and drawing; the 40 best against the references in
+  - round 2: 396 stories from the chosen pipeline and writer on 66 cells × 6 drawings (set M, three of set R
+    locally): the matrix's 60 cells, one `teen` cell swapped for a romance prompt, and 6 new `little` cells
+    (`funny`, `slapstick`, `calm`, `rhyme`, one idea with no prompt, one prompt only). The 60 are each paired with
+    round 0's story of the same cell and drawing; the `little` stories, which round 0 has none of, are paired with
+    the same cell written for `child` on the same drawing, 12 pairs, under the question "which suits a
+    two-to-five-year-old better?"; the 40 best against the references in
     both orders (Decision 8: whole reference texts of similar length, the newer ones first);
   - a blind Fable critic's ranked critique of 30 stories of set M (Decision 9), beside the panel;
-  - the numbers: the win rate against today's writer (overall, per tone, per genre, per audience, prompt-only,
-    own lines), the distance to the references, validity, the safety verdict, cost and wait per story;
+  - the numbers: the win rate against today's writer (overall, per tone, per genre, for each of the four
+    audiences, prompt-only, own lines), the distance to the references, validity, the safety verdict per audience,
+    cost and wait per story; for `little` also the median play time, the spoken words and the words per sentence
+    beside `child`'s;
   - the **staging screen** (below), extended and compared with rounds 0 and 1: how the stories use the stage, in
     numbers, and the stories where the stage carries part of the telling;
   - fact cards on and off on 12 cells;
@@ -68,11 +81,16 @@ screen and one judge question per round).
   - the bar: the panel prefers the new writer's story over round 0's in at least **70 %** of pairs overall and in
     at least 55 % for every tone and genre; no cell type below 50 %; the cheer ending in at most 15 % of stories
     (round 0: about 60 %); valid stories at least round 0's rate minus 2 points; no safety breach that round 0's
-    writer didn't have on the same cell; none of the six staging signals more than 10 % below round 0's, and the
+    writer didn't have on the same cell, read per audience (Decision 11);
+  - the bar for `little`: no safety finding at all, a median play time of at most 60 seconds, and the `little`
+    story preferred in at least 60 % of its 12 pairs; the marks of 55 % per tone and genre do not count the
+    `little` cells; for `teen`: no sexual content and no gore, read against the new limits only (round 0's teen
+    stories were written under the old preamble, so their safety reading is not the yardstick); none of the six staging signals more than 10 % below round 0's, and the
     staging question's mean above round 0's. A missed mark is reported with its numbers and options, not tuned away by
     another paid round;
   - `docs/evaluations/story-quality.md`, "Round 2" and "Staging", hold the tables; the ledger shows the batch at
-    or below 20.00 USD (or the owner's raised cap, Decision 2);
+    or below its cap as `budget.json` holds it then (21.65 USD with plan new-cards' check and the `little` cells; or
+    the owner's raised cap, Decision 2);
   - the best/worst page exists as a private artifact with stories of set M only; set R's best and worst are a
     local file in `../kritzel-theater-evaldata/story-quality/round-2/`;
   - the sample stories' tests pass (`tool/sample_stories/sample_stories_test.dart`,
@@ -97,14 +115,18 @@ screen and one judge question per round).
   - **the stage as a storyteller:** stage business from the play that reached the script (a play line's bracketed
     business has a step within one step of its line): the share kept, and the share the stager dropped;
   - **empty stage:** stories where nothing moves or changes for more than 20 s of play time.
+  The screen reads `child` stories on the normal stage: since plan story-audiences only `little` plays within
+  the soft limits, so the `child` numbers are not comparable with round 0's gentle variants, and the report says
+  so beside every such number.
   The panel answers the staging question of rounds 0 and 1 again ("Does the stage support the story, or is it
   decoration?", 1–5 with a one-line reason), so the three rounds compare, and names the moment the stage told
   something the words didn't.
 - **The owner's visual check:** eight stories of set M as a developer-lab bundle (the two best, the two worst, and
-  four the staging screen marks: richest staging, emptiest stage, a weather turn, a night with a light), with a
+  four the staging screen marks: richest staging, emptiest stage, a weather turn, a night with a light); among the
+  eight one `little` story (the soft stage) and one `child` story with a storm (the normal stage); with a
   one-page list of what to look for; the owner watches them on a phone and a tablet; the answers go into the
   report and `TASKS.md`.
-- **The best/worst page:** per story the title, the text, the scores, the judges' one-line reasons, its cell, and
+- **The best/worst page:** per story the title, the text, its audience, the scores, the judges' one-line reasons, its cell, and
   a note how to play it in the lab; built by `test/eval/story_quality/best_worst_page.dart` as one self-contained
   HTML file and published as a private artifact (set M only).
 - **The references of the final pairs** (Decision 8): `test/eval/story_quality/references/sources.json` as plan
@@ -114,7 +136,7 @@ screen and one judge question per round).
 - **The blind critic** (Decision 9; the method is plan new-cards', "The blind critic"): a fresh subagent on Fable
   that has seen no card, prompt, arm name or score reads one file of 30 stories of set M, shuffled and unlabelled
   but for audience and language, and nothing else: the panel's ten best, its ten weakest and ten drawn by a
-  seeded random from the middle, at least six for each of `child`, `teen` and `adult`. It writes, to
+  seeded random from the middle, at least six for each of `little`, `child`, `teen` and `adult`. It writes, to
   `build/eval/story-quality/round-2/critic/critique.md` (local): a ranking, for each story why it works or is weak
   (suspense, stakes, the character's change, the twist's set-up, voice, comic timing, use of the stage) with a
   score from 1 to 5 per head, and the weaknesses it saw most often. Committed: the numbers (scores per head and
@@ -123,12 +145,13 @@ screen and one judge question per round).
 - **Removal:** `ScriptAuthor.write`'s single call, the developer switch `KRITZEL_WRITER=single`, LLM format 3's
   writer instructions (the reader stays for recorded answers), if the bar is met.
 - **Sample stories:** `tool/sample_stories/sample_recipe.dart`: the recipes' stories written again with the new
-  writer on the made-up drawings (the pack's number raised), each read by the Fable session before it ships.
+  writer on the made-up drawings (the pack's number raised), each read by the Fable session before it ships; at
+  least two of them are for `little`.
 
 ## Decisions
 | Decision | Choice | Why / alternative rejected | Source |
 | --- | --- | --- | --- |
-| 1. Budget | Up to **8.70 USD**: 360 stories on the default-priced writer 1.8, the screen 0.22, 120 pairs against the baseline 3.6, 40 final pairs against references in both orders 2.4, facts on and off 0.3, the staging question 0.2, reruns 0.18 | The owner, Q11; plan 1, Decision 1 | owner 2026-12-26 |
+| 1. Budget | Up to **9.35 USD**: the 8.70 of revision 2 (360 stories on the default-priced writer 1.8, the screen 0.22, 120 pairs against the baseline 3.6, 40 final pairs against references in both orders 2.4, facts on and off 0.3, the staging question 0.2, reruns 0.18) and **0.65 for the little ones** (36 stories about 0.22, 36 safety readings about 0.12, 12 pairs about 0.30). `budget.json`: `rounds["final-round"]: 9.35`, and `batchCapUsd` 0.65 above what it is then (21.65 after plan new-cards' check moved 1.00 from the other-checks reserve); no reserve changes for it: the key held 20.55 USD after round 1, the plans still to run need 10.85 and the reserves 9.00 | The owner, Q11; plan 1, Decision 1; the owner, 2026-12-27, on the `little` cells for about 0.65 USD: "4. yes" | owner 2026-12-26, 2026-12-27 |
 | 2. A dearer writer (**owner's go needed**) | If round 1 made a mid-price model the writer, the 360 stories cost about 8.6 instead of 1.8 USD: the run then needs up to 16.00 USD and the batch up to 27. The 7 USD reserve of plan 1 covers it, on the owner's word before T2. Without it: 4 drawings instead of 6 (240 stories) within 8.70 | The cap is the owner's | plan 1, Decision 2 |
 | 3. After the stage work | The run uses the vocabulary on `main` after "Lights & stage", plan B and the basic figure animation; it doesn't start before all three are merged | The owner, 2026-12-26: the run must screen light, weather, effects, time of day and props | owner 2026-12-26 |
 | 4. The bar is fixed now | 70 % overall, 55 % per tone and genre | So the result is a result | plan 4, Decision 2 |
@@ -138,6 +161,7 @@ screen and one judge question per round).
 | 8. Reference pairs use whole, newer texts | The 40 final pairs draw on the references marked for pairs: whole texts within 25 % of the story's length, the second set (plan new-cards, T2) first; the first set's excerpts, trimmed texts and ancient fables stay on the screen only. A text is taken word for word only if it is free in the EU on the day (the author and any translator died 70 full years ago; the owner's rule, plan 7, Decision 8) or openly licensed (plan 7, Decision 13). The budget does not change | The owner, 2026-12-27: obvious old fables and cut-short variants are poor comparisons; newer texts where they are free and good; "we release for europe so we use everything available for europe"; openly licensed recent stories: "yes sure, everything that's good." | owner 2026-12-27; plan 7, Decision 8 |
 | 9. A blind Fable critic reads beside the panel | As described above. It runs on the owner's subscription (no eval-key USD; weekly usage). It complements the panel and does not replace it: the bar is the panel's and the owner's. Its reasons stand on the best/worst page beside the judges'; a story the panel ranks among its ten best and the critic in its bottom third is marked there for the owner; its most frequent weaknesses become card follow-ups in `TASKS.md` (and Decision 6's small fixes where they cost no paid round) | The owner, 2026-12-27: "yes, the stories are at the core and must be good". A panel says which story wins, the critic says what is wrong with it | owner 2026-12-27; plan 7, Decision 12 |
 | 10. The owner's pairs | The owner's 12 pairs hold whole texts of similar length only: our own stories, and references only from those marked for pairs; no piece a reader knows at once, no excerpt | The owner on round 0's page, 2026-12-27 | owner 2026-12-27; plan 7, Decision 10 |
+| 11. Four audiences, each read against its own limits | The safety judge reads `little` against `littlePreamble` (the bar: no finding), `child` against the reworded child wording, `teen` against its two limits only (sexual content, gore), `adult` only against the rules on personal data and real people; nothing beyond a hard limit in any. Win rates and numbers are reported for all four. Potter's "The Story of Miss Moppet" and "The Story of a Fierce Bad Rabbit" are the `little` references | The owner, 2026-12-27 (four audiences; teens: "only limits are no sexuality and no gore"; adults: "no limits"); plan 7, the check's rule 3 | owner 2026-12-27; plan story-audiences |
 
 ## Tasks
 ### T1 — Extend the staging screen
@@ -154,7 +178,7 @@ screen and one judge question per round).
 - Check: the tables; the ledger.
 
 ### T3 — The owner's part
-- The 12 pairs; the lab bundle and its list; the best/worst page (private artifact, set M) and the local file (set
+- The 12 pairs; the lab bundle and its list (one `little` and one stormy `child` story among the eight); the best/worst page (private artifact, set M) and the local file (set
   R). The coordinator hands them over and brings the answers back.
 - Check: the answers recorded; pending items listed in `TASKS.md` if the owner hasn't finished when the rest is
   done.
@@ -164,11 +188,12 @@ screen and one judge question per round).
 - Check: `flutter test`; `python3 scripts/check_boundaries.py`; the dry-run evals.
 
 ### T5 — Sample stories
-- The recipes, the rebuild, the manifest, the tests.
+- The recipes, the rebuild, the manifest, the tests; at least two stories for `little`.
 - Check: the sample stories' tests; CI's Android phone and tablet runs.
 
 ### T6 — Docs and the batch close-out
-- `docs/evaluations/story-quality.md` (round 2, staging, the owner's check, what is left), `docs/modules/stories.md`,
+- `docs/evaluations/story-quality.md` (round 2, staging, the owner's check, what is left; every audience table
+  with four rows), `docs/modules/stories.md`,
   ADR-0038 (accepted as built; the fallback gone), `docs/effects-catalog.md` (what the writer uses and never uses),
   FIRST_DRAFT.md ("Story quality (owner, 2026-12-26)": the result in a few lines), `TASKS.md` (follow-ups, the
   owner's open checks), `docs/log.md`, `CLAUDE.md` (the batches paragraph). Run `document-with-okf` over the batch.
@@ -183,7 +208,7 @@ CI. Deferred to the owner: the visual check on a phone and a tablet (T3).
 Repository edits in `lib/features/stories/**`, `assets/samples/**`, `assets/stories/**`, `tool/sample_stories/**`,
 `test/**`, `integration_test/**`, `docs/**`, `TASKS.md`, `FIRST_DRAFT.md`, `CLAUDE.md`. Local writes below
 `../kritzel-theater-evaldata/story-quality/`. Agreed extension, with the batch's approval: paid OpenRouter requests,
-text only, up to 8.70 USD on the owner's eval key (up to 16.00 only with the owner's word, Decision 2),
+text only, up to 9.35 USD on the owner's eval key (up to 16.00 only with the owner's word, Decision 2),
 `provider.data_collection: "deny"`; three real pictures' stored scan descriptions as text; a private artifact page
 with made-up-set stories only; one Fable subagent as the blind critic on the owner's subscription, reading
 made-up-set stories only; reads of Wikisource, Project Gutenberg, Zeno and the open collections for the references. No dependency. VCS writes as the batch pipeline describes.
@@ -191,6 +216,11 @@ made-up-set stories only; reads of Wikisource, Project Gutenberg, Zeno and the o
 **Blocking questions:** Decision 2 (only if round 1 chose a dearer writer).
 
 ## Review
+Revision 4 (2026-12-27, four audiences, on the owner's decisions of the day and "4. yes" for the cost): six
+`little` cells (396 stories), their 12 pairs against the same cell for `child`, safety read per audience, the bar
+for `little` and `teen`, one teen cell swapped for a romance prompt, the lab bundle and the sample stories with
+`little`, the note that `child` now plays on the normal stage, and 0.65 USD more (9.35). Nothing else changed.
+
 Revision 3 (2026-12-27, with plan new-cards revision 2): only two things changed. The final pairs against
 references use whole texts of similar length, the newer ones first, and the owner's pairs follow the same rule
 (Decisions 8 and 10); a blind Fable critic reads 30 stories of set M beside the panel (Decision 9). The budget, the
