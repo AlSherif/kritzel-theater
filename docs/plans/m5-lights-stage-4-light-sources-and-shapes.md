@@ -416,3 +416,6 @@ values in `times.json` and both in the owner's device check. The mock-up shows t
   replacing the earlier deviation that they named nothing). Seen on the simulator and reported for the device check:
   seven drawn lights make the dark room bright; black figures with light shadow rectangles in some cases, already on
   `main` (7e6a6bbc), not from this plan.
+- Merged `origin/main` 7e6a6bbc (writer-slot; one conflict in `docs/log.md`, both entries kept); after it format,
+  analyze, boundaries, SPDX, OKF and the full `flutter test` (4986 passed, 32 skipped). Intent: push
+  `feat/light-sources-and-shapes` and open the PR (no merge; the coordinator watches CI and merges).
