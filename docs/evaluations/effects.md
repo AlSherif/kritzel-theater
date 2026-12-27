@@ -509,6 +509,18 @@ p50 / p90 / max in ms:
   shows it is part of the batch's device check; it is reported, not fixed here.
 - The low-end tablet's run of "Measure all" (now with these cases at each level) stays the owner's step.
 
+### Weather renderers (2026-12-27)
+Plan [weather-renderers](../plans/m5-lights-stage-5-weather-renderers.md), T5 and T6. **The old "rainbow glowing"
+first use** (one 1317.7 ms frame on the low-end tablet, see "A real low-end Android tablet"): the plan asked for a
+simulator timeline of it before `PaperRainbow` went. Not taken: an iOS simulator runs debug builds only, whose
+timeline doesn't show a release build's raster cost. The code shows the cause instead: `PaperRainbow` baked, in its
+`onLoad`, two images the size of the whole stage (1600 × 900) with `toImageSync`, one of them with a wide
+`MaskFilter.blur` per band (a sigma of twice the band's width) plus crayon strokes and blurred shadows; the GPU
+rasterizes such an image synchronously on the first frame that draws it. `LightBow` builds nothing at first use: its
+ramps (256 × 2 pixels, blurred once on the CPU) are made with the weather atlas before the show, warmed in
+`useLooks` for every catalog rainbow, and each frame draws one or two `drawVertices` without blur or layer. The
+first-use number on the tablet stays the owner's step (`TASKS.md`).
+
 ## How to watch the effects
 The developer player (`tool/story_player_main.dart`, debug builds, since plan tablet-effects profile builds too; outside `lib/`) has two new parts.
 Since 2026-12-25 (owner: "can you give the effects lab its own id?") it is built as the developer lab, the flavour

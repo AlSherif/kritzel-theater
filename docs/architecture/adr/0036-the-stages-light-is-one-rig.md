@@ -125,6 +125,16 @@ combinations at 28–40 ms raster p90 ([effects](../../evaluations/effects.md#a-
   inspector (the rig's numbers beside the stage).
 - The stage sets, the story format and the scan record are untouched.
 
+## Note (2026-12-27): the crayon style after plan weather-renderers
+L7 is built for the weather: since plan [weather-renderers](../../plans/m5-lights-stage-5-weather-renderers.md)
+`StoryStyle.crayon` draws rain, snow, hail, fog, sparks, sparkles, lightning and the rainbow exactly as `paper`
+(light, not paper or crayon strokes; the crayon paths in the weather are gone). What the style still changes: the
+paper particles (hearts, confetti, leaves, fireflies, rising stars, wind's leaves) and the focus marker, listed in the
+[effects catalog](../../effects-catalog.md). Whether the style is retired for those too (they would play their paper
+look, the setting "Effects look" would go, the story's `style` field would stay and be ignored) is the owner's
+question after the device check (the plan's Decision 6). The clouds the stage drew are gone: a clouds variant
+darkens the sky's top through the grade.
+
 ## Note (2026-12-26): the picture in stage-set screens
 "The picture" this decision lights (the rig's `uRect`, the edge glow's reach, the side falloff's x, a source's place)
 is the stage opening of plan lights-quick-wins. A stage set screen reaches the theater as a 16:9 flat image with its
