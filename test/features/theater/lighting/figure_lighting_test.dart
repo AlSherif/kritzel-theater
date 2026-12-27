@@ -90,6 +90,12 @@ void main() {
     final lit = day.figures[fox]!;
     expect(lit.nightLift, 1);
     expect((lit.artComponent as SpriteComponent).paint.colorFilter, isNull);
+    // Easing back by steps smaller than the skip still ends without a filter.
+    figure
+      ..nightLift = 1.0008
+      ..nightLift = 1;
+    expect(figure.nightLift, 1);
+    expect(art.paint.colorFilter, isNull);
   });
 
   test('the light map is baked once per level and released with the figure',

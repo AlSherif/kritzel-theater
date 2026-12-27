@@ -28,7 +28,8 @@ class StagePace {
   }) : _level = level;
 
   /// How long a frame lasts on this display (ms).
-  final double frameMs;
+  /// Updated when the display's refresh rate changes during a show.
+  double frameMs;
 
   /// The scene playing now (null before the first).
   final int? Function() sceneIndex;

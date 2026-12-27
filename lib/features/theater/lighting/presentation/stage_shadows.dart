@@ -113,6 +113,11 @@ class StageShadows extends PositionComponent {
   /// The roles whose shadow is an oval now.
   Set<RoleId> get ovals => {..._ovals};
   Set<RoleId> _ovals = const {};
+  Set<RoleId> _silhouetted = const {};
+
+  /// How much nearer to its light (stage units) a figure with an oval must stand than the
+  /// furthest figure with a silhouette before they swap (8 % of the stage's width).
+  static const double ovalSwapMargin = StageGeometry.width * 0.08;
 
   ShadowSilhouette? _oval;
 
@@ -404,15 +409,43 @@ class StageShadows extends PositionComponent {
     });
     _now = now;
     // The figures nearest their light keep their silhouettes, up to the level's number; the
-    // others get an oval.
+    // others get an oval. A figure keeps its silhouette until another stands clearly nearer
+    // (by [ovalSwapMargin]), so two figures walking past each other don't swap every frame.
     final limit = _detail.silhouetteShadows;
     if (limit >= now.length) {
       _ovals = const {};
+      _silhouetted = {for (final s in now) s.role};
     } else {
-      final nearest = [...now]..sort((a, b) =>
-          _distance(onStage[a.role]!, a.light)
-              .compareTo(_distance(onStage[b.role]!, b.light)));
-      _ovals = {for (final s in nearest.skip(limit)) s.role};
+      final far = {
+        for (final s in now) s.role: _distance(onStage[s.role]!, s.light)
+      };
+      final ranked = [for (final s in now) s.role]
+        ..sort((a, b) => far[a]!.compareTo(far[b]!));
+      final chosen = [
+        for (final r in ranked)
+          if (_silhouetted.contains(r)) r
+      ].take(limit).toList();
+      for (final r in ranked) {
+        if (chosen.length >= limit) break;
+        if (!chosen.contains(r)) chosen.add(r);
+      }
+      while (chosen.isNotEmpty) {
+        final others = [
+          for (final r in ranked)
+            if (!chosen.contains(r)) r
+        ];
+        if (others.isEmpty) break;
+        final furthest = chosen.reduce((a, b) => far[a]! >= far[b]! ? a : b);
+        if (far[others.first]! + ovalSwapMargin >= far[furthest]!) break;
+        chosen
+          ..remove(furthest)
+          ..add(others.first);
+      }
+      _silhouetted = chosen.toSet();
+      _ovals = {
+        for (final r in ranked)
+          if (!_silhouetted.contains(r)) r
+      };
     }
     for (final (:role, :shadow, light: _) in now) {
       if (_ovals.contains(role)) continue;
@@ -484,7 +517,8 @@ class StageShadows extends PositionComponent {
     final removed = 1 - (0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b);
     return (
       tint: tint,
-      alpha: removed <= 0.02 ? 0.0 : math.min(1.0, alpha / removed),
+      // Darkens by min(alpha, removed): a faint key's shadow fades with it, never cut off.
+      alpha: math.min(1.0, alpha / math.max(removed, 0.02)),
     );
   }
 

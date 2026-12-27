@@ -311,20 +311,22 @@ class _StoryListState extends State<_StoryList> {
             onPressed: _openMeasureAll,
             icon: const Icon(Icons.speed),
           ),
-          PopupMenuButton<StageDetail?>(
+          // `-1` stands for "measured": a menu item whose value is null counts as a cancel.
+          PopupMenuButton<int>(
             key: const ValueKey('detailLevel'),
             tooltip: 'Detail level: ${_detail?.name ?? 'measured'}',
             icon: const Icon(Icons.tune),
-            onSelected: (level) => setState(() => _detail = level),
+            onSelected: (i) =>
+                setState(() => _detail = i < 0 ? null : StageDetail.values[i]),
             itemBuilder: (_) => [
               CheckedPopupMenuItem(
-                value: null,
+                value: -1,
                 checked: _detail == null,
                 child: const Text('Detail: measured on this device'),
               ),
               for (final level in StageDetail.values)
                 CheckedPopupMenuItem(
-                  value: level,
+                  value: level.index,
                   checked: _detail == level,
                   child: Text('Detail: ${level.name}'),
                 ),

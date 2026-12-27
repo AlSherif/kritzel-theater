@@ -232,6 +232,7 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
     _game.reduceMotion = MediaQuery.disableAnimationsOf(context);
     final rate = View.maybeOf(context)?.display.refreshRate ?? 0;
     _frameMs = rate > 1 ? 1000 / rate : 1000 / 60;
+    _pace?.frameMs = _frameMs;
   }
 
   void _play() {

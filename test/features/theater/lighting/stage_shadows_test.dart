@@ -383,6 +383,27 @@ void main() {
       expect(ShadowSilhouette.baked - before, lessThanOrEqualTo(1));
     });
 
+    test(
+        'lean: a figure keeps its silhouette until another stands clearly '
+        'nearer the light (no swapping while two walk past each other)',
+        () async {
+      final game = await fiveOnStage(StageDetail.lean);
+      expect(game.shadows.ovals, {mole});
+      final m = game.figures[mole]!, x = StageGeometry.width;
+      // Just past the fox (at 0.3): nearer the key, but within the margin.
+      m.position.x = x * 0.33;
+      await advance(game, const Duration(milliseconds: 100));
+      expect(game.shadows.ovals, {mole});
+      // Clearly nearer than the fox: they swap.
+      m.position.x = x * 0.45;
+      await advance(game, const Duration(milliseconds: 100));
+      expect(game.shadows.ovals, {fox});
+      // The fox steps just past the mole: it stays an oval.
+      game.figures[fox]!.position.x = x * 0.47;
+      await advance(game, const Duration(milliseconds: 100));
+      expect(game.shadows.ovals, {fox});
+    });
+
     test('a new bake size releases the silhouettes; the same level keeps them',
         () async {
       final game = await fiveOnStage(StageDetail.full);

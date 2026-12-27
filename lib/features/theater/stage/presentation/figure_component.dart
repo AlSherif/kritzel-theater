@@ -148,7 +148,11 @@ class FigureComponent extends PositionComponent implements LitSprite {
   double get nightLift => _nightLift;
   @override
   set nightLift(double lift) {
-    if ((lift - _nightLift).abs() < 0.001) return;
+    // Tiny steps are skipped, but reaching 1 always drops the filter.
+    if (lift == _nightLift ||
+        (lift != 1 && (lift - _nightLift).abs() < 0.001)) {
+      return;
+    }
     _nightLift = lift;
     final filter = lift == 1
         ? null
