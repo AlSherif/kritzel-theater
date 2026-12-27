@@ -472,3 +472,11 @@ Note (2026-12-26, no revision): the owner chose option (a) for the flats gap of 
   52 at its top, 68 on a leg); the figures draw as black silhouettes there, the known regression of
   `fix/lit-figure-blends`, not this plan. Found, not this plan's: on the street sample the cut-out sun still painted
   on the plate is no light source, so the key keeps the morning's arc and the bow stands under the drawn sun.
+- T6 (continued, 2026-12-27): merged `origin/main` with fix lit-figure-blends (PR #238; `docs/log.md` conflict kept
+  both entries); the bolt's draw is guarded with its `ImageDrawRecorder` (no colour matrix, plus only). On the
+  emulator rain still showed nothing: a `drawRawAtlas` with the advanced blend screen drew no rain under Impeller
+  while the plus-blended glints showed, and a streak was scaled by its length alone (about one device pixel wide);
+  streaks now take their width from the recipe's size and the lit fields draw screen as plus (a test keeps advanced
+  blends out). `weather-storm-rain.png` now shows the rain as thin light streaks on the stormy sky (flash 0.5, forks,
+  130 rain, 59 sparks). The bow-after-rain check now allows its bloom (0.55–0.95; seen 0.74). Emulator stopped.
+  iPad simulator "Measure all" before (`origin/main` b72d2d44) and after: see the effects evaluation.

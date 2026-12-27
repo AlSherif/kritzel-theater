@@ -521,6 +521,24 @@ ramps (256 × 2 pixels, blurred once on the CPU) are made with the weather atlas
 `useLooks` for every catalog rainbow, and each frame draws one or two `drawVertices` without blur or layer. The
 first-use number on the tablet stays the owner's step (`TASKS.md`).
 
+**iPad Pro 13-inch (M5) simulator, "Measure all"** (debug build, reference only; before: `main` b72d2d44, after: this
+plan's branch; raster p50 / p90 in ms; no frame over 16.7 ms at p90 in either run):
+
+| Case | Before | After |
+| --- | --- | --- |
+| looks: stormy (clouds, downpour, diagonal lightning → sky band, lit downpour, bolt) | 5.6 / 42.8 | 1.6 / 1.7 |
+| looks: lightning forked (repeated) | 6.8 / 18.3 | 1.0 / 1.2 |
+| looks: worst (night, winter, spooky, dream wash, storm, forked lightning, downpour) | 7.2 / 43.2 | 2.6 / 3.3 |
+| lighting: stormy (rain, thunder, grade → lit rain, bolt, grade) | 1.8 / 3.8 | 1.5 / 1.9 |
+| effects2: thunderstorm with hail, falling leaves (full) | 3.2 / 4.5 | 2.1 / 3.2 |
+| lights: worst, 300 cap (full / lean) | 5.7 / 6.7, 5.7 / 12.5 | 5.1 / 6.2, 5.0 / 5.7 |
+| effects: rain, snow (paper → light) | 1.4 / 1.8, 1.3 / 1.8 | 1.3 / 1.5, 1.2 / 1.9 |
+| lighting / looks: rainbow, rainbow glowing | 0.9 / 1.1, 0.9 / 1.1 | 1.7 / 2.2, 1.8 / 2.1 |
+
+The baked bolt and the sky band take away the old lightning's and storm clouds' spikes; the lit rain and snow cost
+about what the paper ones did; the rainbow of light costs about 1 ms more raster than the baked paper bow (its
+strips are drawn every frame), still far below the frame budget.
+
 ## How to watch the effects
 The developer player (`tool/story_player_main.dart`, debug builds, since plan tablet-effects profile builds too; outside `lib/`) has two new parts.
 Since 2026-12-25 (owner: "can you give the effects lab its own id?") it is built as the developer lab, the flavour
