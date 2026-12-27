@@ -2379,6 +2379,41 @@ today's and no gain the panel sees, while 3 of 50 of the new pipeline's stories 
 gentle" under today's wording and none under the reworded one. The owner's 12 pairs of round 0 agree with the panel in 10 of 12 (2026-12-27; the owner: the pairs "were not great
 choices", known classics and cut-short texts, so later pages compare our own whole stories); round 1's are pending.
 
+### Four story audiences (owner, 2026-12-27): **DECIDED, planned as the single plan story-audiences**
+The owner, 2026-12-27, verbatim: "Don't we have 4 audiences? i think the distinction between tiny ones and children
+is not irrelevant, teens are already a bit closer to adults. we could possibly merge adult with teen as adults are
+not as important and teens should already have full content except for R-rated stuff which we don't absolutely
+need. But stories for tiny one can be simpler, with simpler language and less complex content and shorter - so
+that's a bigger difference i would say. They also probably find simple jokes based on movement and soundeffects
+more funny than older ones. please pay attention to that." And: "we have four ui audience themes no? you would
+expect the stories to match that?" On the proposal below: "yes, write the audiences plan as proposed".
+
+- **Four story audiences, one per look**, with the looks' names:
+  - **For the little ones** / Für die Kleinsten (new, about 2 to 5): simple words and short sentences, shorter
+    plays (under a minute instead of 90 seconds), few figures and one clear problem, repetition a child can join
+    in with, comedy from movement, tumbles and sound effects, a warm and safe ending; limits at least as strict
+    as the child rules of today;
+  - **For kids** / Für Kinder (about 6 to 10): today's `child` audience, the default; a little richer with the
+    reworded preamble of the batch "Story quality" (real suspense and wordplay, still gentle);
+  - **For big kids and teens** / Für Große: today's `teen`: the full content without R-rated material (no gore in
+    detail, no sexual content, no slurs);
+  - **For grown-ups** / Für Erwachsene: the same content limits as teens; only the tone differs (more irony,
+    grown-up themes, dark humour). Nothing R-rated. This narrows the decision of 2026-12-25 ("Library switch off
+    by default, stories not softened"): grown-ups' stories are still not softened, but within the teens' limits,
+    no longer "free within the provider's rules".
+- **No age on a screen**; the ages are our working description.
+- **The story-quality tests cover three content levels** (little ones, kids, teens and up); the grown-ups' stories
+  share the teens' content and are spot-checked for tone.
+- **Look and story audience stay two settings** (ADR-0031: a parent may want the grown-up look with children's
+  stories). Picking a look offers the matching story audience ("Make the stories for the little ones too?"); the
+  story audience stays behind the parent gate. Built by plan look-setting of "Themes & design" (its revision 3).
+- **Existing families:** nothing is migrated. `child`, `teen` and `adult` keep their ids; a family on `adult`
+  gets the teens' limits (ADR-0039).
+- Open, not blocking (the plan's questions): the word check for grown-ups at the teens' level; whether kids'
+  stories keep the soft stage.
+
+Plan: `docs/plans/m5-single-story-audiences.md`.
+
 ### Website (requirement, 2026-12-09): **PLANNED, in two stages**
 A minimal website at the bought domain `kritzeltheater.app`, on free hosting, in the app's style.
 - **Hosting (recommendation):** GitHub Pages, built from this repository with GitHub Actions: free for public
