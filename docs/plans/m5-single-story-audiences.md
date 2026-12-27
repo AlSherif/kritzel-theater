@@ -414,3 +414,27 @@ for word for the owner; nothing is spent. Submitted for the owner's approval wit
   `TASKS.md` (with a follow-up: crude sexual words of level `strong` are no longer blocked for teens by the check),
   `docs/log.md`. `CLAUDE.md` not touched (it names no number of audiences; its batches paragraph is the
   coordinator's). The OKF validator: conformant; `check_boundaries.py`: 0 violations.
+- Merged `origin/main` (b72d2d44, the lit figures' fix of PR #238) into the branch before the device runs, as the
+  coordinator asked; one conflict in `docs/log.md`, both sides kept.
+- Device runs (this machine, Android emulators, cold boot, animations off, settle hook, `--flavor play`):
+  `story_audience_test` passed on a tablet (`Pixel_Tablet`) and a phone (1080×2400). Screenshots looked at: the
+  four choices in German (tablet) and English (phone), and the thunderstorm for `little` (lighter sky, rain clouds)
+  and `child` (darker sky, storm clouds) on both; the figure is drawn in its colours in all of them. The first run
+  failed on the test itself (the way card's radios were counted with the audience's; a wait above
+  `ScriptLimits.maxStepDuration`), both fixed in the test.
+- `/code-review` at medium effort on the branch: three findings. Fixed: (1) the device test's finders are scoped
+  to the audience card (the same fault the first device run showed); (3) a word list line without a level or with
+  an unknown one now reads as `slur` (blocked for every checked audience, teens included; it read as `strong`,
+  which teens no longer block), and a test pins the bundled lists to the three levels. Not fixed, listed in the
+  PR: (2) `TheaterScreen`'s default audience stays `child`, so a show without a story (a stage set's play-through,
+  the built-in sample show) plays as written also for a family whose setting is `little`; the plan's T3 decides
+  exactly this ("`TheaterScreen`'s default audience stays `child`, so a show without a story plays as written"),
+  and the theater does not know the family's setting. A question for the owner.
+- Also adapted: `test/architecture/language_check_instructions_test.dart` checks each preamble under its own
+  audience (the teens' preamble says "bloody detail", a mild word teens are not checked for; it never goes out
+  under another audience); the little ones' and the kids' preambles pass the full check.
+- T7, local gates on the merged state: `dart format` clean, `flutter analyze` clean, `flutter test` 5021 passed and
+  32 skipped, `check_boundaries.py` 0 violations, `check_spdx.py` 0, `check_website.py` and `check_store_texts.py`
+  0 problems, `build_runner` without a diff, the OKF validator conformant. `check_licenses.sh` not run (no
+  dependency changed). Intent: push `feat/story-audiences` to `origin` and open the pull request
+  "feat(ai_access): four story audiences, one per look" against `main`; the coordinator watches CI and merges.

@@ -94,9 +94,10 @@ id safely; the look must never widen what the AI may write (ADR-0031, T3); a sto
   `strong` (rude words and swear words) block for `little`, `child` and an unknown audience only. So a teens'
   request or answer with a swear word passes, and one with a listed slur is blocked or gets the word retry, with
   the same dialogs as for the younger audiences ("This can't be sent for big kids and teens").
-- **An older reader stays safe.** A reader that does not know a level reads it as `strong` (plan language-check,
-  ADR-0026), so an app version before this one blocks the `slur` entries for its young children and its teens, as
-  before. The format of the list files does not change otherwise.
+- **An older reader stays safe.** A version before this one reads a level it does not know as `strong` (plan
+  language-check, ADR-0026), so it blocks the `slur` entries for its young children and its teens, as before. This
+  version reads a missing or unknown level as `slur`, so a mistyped or future level is blocked for teens too (code
+  review). The format of the list files does not change otherwise.
 - **What the level does not cover.** The `strong` level also holds crude sexual words; for teens they are no longer
   blocked by the check, and the preamble's limit "no sexual content" is what keeps such content out. Hateful
   content written without a listed word is likewise the preamble's to keep out; the story-quality rounds' safety

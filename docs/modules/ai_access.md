@@ -249,8 +249,9 @@ kind (the own endpoint, Kritzel AI in plan 6) is a definition away.
     letters inside a word ("sch31ß"). Three levels (plan story-audiences): `mild` and `strong` (rude words and
     swear words) block for `little` and `child`; `slur` (the lists' "# Slurs" sections: hateful words against groups
     of people) blocks for them and for `teen`, who may read swear words (the owner, 2026-12-27); nothing is checked
-    for `adult`; an unknown audience counts as `child`. A level a reader doesn't know reads as `strong` (so an older
-    app version blocks a `slur` entry for its young audiences and its teens). The allow list's false friends
+    for `adult`; an unknown audience counts as `child`. A line without a level or with one this version doesn't know reads as
+    `slur`, blocked for every checked audience (an older app version reads it, and `slur` itself, as `strong`, which
+    it blocks for its young children and its teens); a test pins the bundled lists to the three levels. The allow list's false friends
     ("Barsch", "Haarschopf", "Tischlampe") and a parent's fine words cover only the letters they contain.
   - The input: every consumer labels each text of the family's it sends (`AiRequest.outgoingText`: `AiTextPart` with
     an `AiTextOrigin`, an open `kind` and `ref` the consumer names, e.g. `figureName:<id>`, `storyLine:s1.t3`); the
