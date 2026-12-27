@@ -80,4 +80,9 @@ abstract interface class TheaterImages implements StageLightReader {
   /// lighting-part, P3): a stage set screen's flat image shows its plate there, on paper, and
   /// the stage opening ends at it; null: the whole image (a whole drawing, a paper screen).
   Future<SpriteBox?> picture(DrawingRef drawing);
+
+  /// The setting words of [drawing] (plan light-sources-and-shapes, "Rooms"): its description's
+  /// setting, or its stage set's (a screen's flat image); empty when unknown. The stage plays a
+  /// scene indoors when one names a room (`isIndoors`).
+  Future<List<String>> setting(DrawingRef drawing);
 }

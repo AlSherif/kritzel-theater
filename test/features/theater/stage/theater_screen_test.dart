@@ -35,6 +35,9 @@ class NoImages implements TheaterImages {
 
   @override
   Future<SpriteBox?> picture(DrawingRef drawing) async => null;
+
+  @override
+  Future<List<String>> setting(DrawingRef drawing) async => const [];
 }
 
 /// Images of a stage set screen's 16:9 flat image [flat] whose plate (its [picture]) is tall

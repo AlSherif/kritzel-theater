@@ -64,6 +64,10 @@ class _MeasureAllState extends State<MeasureAll> {
       (c) => LightsBench(measured: c, round2: true)
     ),
     ('Shadows on the stage', (c) => LightsBench(measured: c, shadows: true)),
+    (
+      'Light sources on the stage',
+      (c) => LightsBench(measured: c, sources: true)
+    ),
     for (final level in [StageDetail.lean, StageDetail.minimal]) ...[
       (
         'Lights on the stage (${level.name})',
@@ -76,6 +80,10 @@ class _MeasureAllState extends State<MeasureAll> {
       (
         'Shadows on the stage (${level.name})',
         (c) => LightsBench(measured: c, shadows: true, detail: level)
+      ),
+      (
+        'Light sources on the stage (${level.name})',
+        (c) => LightsBench(measured: c, sources: true, detail: level)
       ),
     ],
   ];

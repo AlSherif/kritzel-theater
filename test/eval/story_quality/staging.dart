@@ -14,7 +14,7 @@ import 'story_text.dart';
 // staging question (`rubric.dart`).
 
 /// The theater's shipped effect definitions (`assets/theater/looks/effects.json`).
-EffectVocabulary shippedEffects() => shippedLookCatalog.effects;
+EffectVocabulary shippedEffects() => shippedLookCatalog.writerEffects;
 
 /// The theater's shipped looks, by axis.
 LookChoices shippedLooks() => shippedLookChoices;

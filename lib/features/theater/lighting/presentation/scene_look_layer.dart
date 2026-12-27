@@ -5,7 +5,6 @@ import 'dart:ui' as ui;
 
 import 'package:flame/components.dart';
 import 'package:flutter/animation.dart' show Curves;
-import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:kritzel_theater/features/stories/stories.dart'
     show LookId, LookStep, Scene, SceneLook, StoryLook, StoryMood;
 
@@ -76,8 +75,7 @@ class SceneLookLayer {
   EffectStyle style = EffectStyle.paper;
   bool reduceMotion = false;
 
-  /// The audience limits in use (tests).
-  @visibleForTesting
+  /// The audience limits in use (the light effects' lightning flash keeps within them).
   AudienceLimits get limits => _limits;
 
   SceneLook _current = SceneLook.plain;
@@ -122,6 +120,10 @@ class SceneLookLayer {
 
   /// Whether a rainbow step plays now.
   bool get rainbowShown => _rainbow?.stopping == false;
+
+  /// Whether a change of time is on its way (the drawn sun or moon travels then; plan
+  /// light-sources-and-shapes).
+  bool get journeying => _journey != null;
 
   /// Plays looks from [catalog]; [weatherLooks] false is the family's "Weather looks: off"
   /// (Decision 6); [limits] are the story's audience's (plan audience-setting: for young

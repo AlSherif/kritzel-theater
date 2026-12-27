@@ -63,4 +63,9 @@ abstract interface class LitSprite {
   /// How much brighter than the backdrop it is drawn (1 by day, up to 1.08 from blue hour
   /// on): a scale on its art's paint, no extra draw.
   set nightLift(double lift);
+
+  /// The soft glow along its contour in the dark (plan light-sources-and-shapes, pitch black):
+  /// its strength (0..1; the lighting part sets it each frame), null: none.
+  double? get contourGlow;
+  set contourGlow(double? strength);
 }

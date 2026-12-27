@@ -24,6 +24,7 @@ import '../../effects/effects.dart'
         lightKindOf;
 import '../../looks/looks.dart' show LookCatalog;
 import '../domain/stage_light_source.dart';
+import 'contour_glows.dart';
 import 'figure_lighting.dart';
 import 'lit_sprite.dart';
 import 'lighting_steps.dart';
@@ -58,6 +59,7 @@ final class StageLighting {
       lookOf: lookOf,
     )
       ..stepPools = (() => steps.pools)
+      ..effectPracticals = (() => steps.effectPracticals)
       ..stepShade = (() => steps.shade);
     steps = LightingSteps(
       lights: lights,
@@ -75,6 +77,7 @@ final class StageLighting {
       spriteOf: (role) => sprite(figureOf(role)),
       rig: () => (rig: grade.shownRig, picture: grade.picture),
     );
+    contourGlows = ContourGlows(figures: figures, rig: () => grade.shownRig);
     figureLighting = FigureLighting(
       figures: figures,
       rig: () => grade.shownRig,
@@ -86,6 +89,10 @@ final class StageLighting {
   /// the lift from blue hour on. The stage mounts it.
   late final FigureLighting figureLighting;
 
+  /// The figures' contour glows in the dark (plan light-sources-and-shapes, pitch black),
+  /// above the grade. The stage mounts it.
+  late final ContourGlows contourGlows;
+
   /// The stage's detail level's budget (plan lit-figures-and-shadows, ADR-0037): the shadows'
   /// bakes and ovals and the figures' light follow it.
   DetailBudget get detail => _detail;
@@ -94,6 +101,8 @@ final class StageLighting {
     _detail = budget;
     shadows.detail = budget;
     figureLighting.detail = budget;
+    lights.maxPracticals = budget.practicals;
+    contourGlows.detail = budget;
   }
 
   /// The figures' cast shadows, the looming and the passing shadows (plan shadows).

@@ -245,3 +245,7 @@ longer uses this plan's light map (plan 4, revision 3: a contour glow of its own
 - Merged `origin/main` (8f09dda8, PR #232 round-1-variants): one conflict in `docs/log.md` (both lines kept);
   analyze clean, `test/eval` 179 passed.
 - Push intent: push `feat/lit-figures-and-shadows` and open the PR (no merge; the coordinator watches CI).
+- Pushed `feat/lit-figures-and-shadows` at ce0b8143; PR #233 (https://github.com/AlSherif/kritzel-theater/pull/233);
+  runs: CI 52115247043, Platform 52115247094 (CLA 52115247055 passed). Not merged; the coordinator watches CI.
+  This note stays local (no notes-only push).
+- Done: merged 2026-12-27 as PR #233 (merge commit a9f50d60); the low-end tablet's "Measure all" per level and the owner's look at lit figures and tinted shadows are open (device checks). Not to be resumed.
