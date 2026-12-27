@@ -220,13 +220,14 @@ when an account exists.
   for no response format; its output check (`checkTextOutput`) wants text that isn't blank, drops control characters
   but the newline, and refuses a text over its cap with the text kept: nothing is cut (owner, 2026-12-15; ADR-0038
   P4); the consumer asks for about a third of the cap. A text request runs the repair loop even without a
-  consumer's check, so a cut-off or unreadable text is asked once more and one over the cap once for a shorter one;
+  consumer's check: an unreadable text is asked once more, and a cut-off text (readable, unlike cut-off JSON, so kept
+  with the failure) or one over the cap gets one repair asking for a shorter one;
   `estimate` counts that second send. A text answer travels as `{"text": …}` wherever an answer is kept, so every
   "paid for, never dropped" path holds for it too.
 - **A third slot, by capability.** `AiModelSlot.writer`: text in, text out, no structured-output requirement
   (`SlotRequirements.structured` is false), at least 32,000 tokens of context; `story` keeps its requirements and
   becomes the stager. A structured request needs a model with a strict schema or JSON mode in any slot, so a writer
-  model without either can't receive one. A family's story choice is their writer choice until they choose a writer.
+  model without either can't receive one. A family's earlier story choice is copied once into the writer's choice; later stager choices don't move the writer.
   The settings show "Writes the story" above "Sets the stage". The defaults are config (`models.json`): the writer
   `google/gemini-3.8-flash`, the stager `meta/muse-ember-1.1` (owner, 2026-12-27, from round 1 of story-quality).
 - Nothing about the key service changes: it knows no models.

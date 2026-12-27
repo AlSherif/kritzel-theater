@@ -136,8 +136,9 @@ evaluation, owner 2026-12-16). Nothing about requests (prompts, images, results)
   story-quality's means without the reasoning); its bundled default is `google/gemini-3.8-flash` at `low` (owner,
   2026-12-27, from round 1), recommended `google/gemini-3.8-flash`, `meta/muse-ember-1.1`,
   `meta/muse-ember-1.1:free`, `anthropic/claude-haiku-5.5`, all at `low`: the stager's models as the cheaper choices.
-  A family that chose a story model and no writer model has it as the writer too (`ModelSettings.chosenFor`);
-  choosing the writer's default stores an empty choice, which ends the following. Kritzel AI uses the same defaults
+  A family that chose a story model before has it as the writer too: once, the first time the writer is read or
+  before a story model is chosen, the story choice (or an empty one, the default) is copied into
+  `ai_access.model.writer`, so a later stager choice never moves the writer; an empty writer choice is its default. Kritzel AI uses the same defaults
   (its definition pins no model): Flash writes, Muse Ember 1.1 stages.
 - `ensureAiSend(context, slot:, alsoSlots:, maxCostUsd:) → Future<bool>`, called by every consumer before every send (first
   send and "try again"; a tap that sends with more than one slot names the others in `alsoSlots` and the sum of every
@@ -222,8 +223,8 @@ kind (the own endpoint, Kritzel AI in plan 6) is a definition away.
   aloud broken off, owner 2026-12-15; for a text request `checkTextOutput`: text that isn't blank, its control
   characters gone except the newline, at most `maxAnswerCharacters`, refused over it with the text kept). A text
   request goes the same way with no response format and no schema; it runs the send-check-repair loop even without
-  a consumer's check, so a cut-off or unreadable text is asked once more and one over its cap once for a shorter
-  one; the word check reads the whole text and its retry asks for "the whole text". The limits come with the request (`AiRequest.fieldLimits`: answer field → the
+  a consumer's check, so an unreadable text is asked once more, and a cut-off one (kept with the failure: paid for,
+  never dropped) or one over its cap gets one repair asking for a shorter one; the word check reads the whole text and its retry asks for "the whole text". The limits come with the request (`AiRequest.fieldLimits`: answer field → the
   longest text the consumer stores, in Unicode code points, the unit the stores cut by; a list's strings count for
   the list's field); a field without one may hold `defaultFieldLimit`, 4,000 (architecture review A3, ADR-0016's last
   amendment). `estimate` counts the preamble too, and the word retry as a third full send when the audience is
