@@ -279,7 +279,7 @@ void main() {
         (p) =>
             p.sceneIndex == 0 &&
             p.activity == StageActivity.idle &&
-            p.weather.rain > 40);
+            p.weather.rain > 100);
     // The flash fades in about a tenth of a second, which CI's slow frames (300–850 ms) step
     // over: the bolt reports the brightest flash its strokes gave, whatever the frames saw.
     var most = (
