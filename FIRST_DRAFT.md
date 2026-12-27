@@ -2384,6 +2384,64 @@ today's and no gain the panel sees, while 3 of 50 of the new pipeline's stories 
 gentle" under today's wording and none under the reworded one. The owner's 12 pairs of round 0 agree with the panel in 10 of 12 (2026-12-27; the owner: the pairs "were not great
 choices", known classics and cut-short texts, so later pages compare our own whole stories); round 1's are pending.
 
+### Four story audiences (owner, 2026-12-27): **DECIDED, planned as the single plan story-audiences**
+The owner, 2026-12-27, verbatim: "Don't we have 4 audiences? i think the distinction between tiny ones and children
+is not irrelevant, teens are already a bit closer to adults. we could possibly merge adult with teen as adults are
+not as important and teens should already have full content except for R-rated stuff which we don't absolutely
+need. But stories for tiny one can be simpler, with simpler language and less complex content and shorter - so
+that's a bigger difference i would say. They also probably find simple jokes based on movement and soundeffects
+more funny than older ones. please pay attention to that." And: "we have four ui audience themes no? you would
+expect the stories to match that?" On the proposal: "yes, write the audiences plan as proposed".
+
+On the plan's first revision and its questions, the same day, verbatim: "1.& 2. no limits for adults. tiny ones okay
+as proposed. für große: only limits are no sexuality and no gore. Romance/ love / limited violence etc. is okay.
+3. no, only for the youngest. old stories don'T really matter as we have no release yet, or even beta. 4. yes"
+(3: whether kids' stories keep the soft stage; 4: the final round's cells for the little ones, about 0.65 USD).
+And asked the same day, "Should Für Große keep slurs and hateful words out while allowing swear words, so I add
+that one line and then merge the audiences plan (PR #236)?": "yes".
+
+- **Four story audiences, one per look**, with the looks' names:
+  - **For the little ones** / Für die Kleinsten (new, about 2 to 5): simple words and short sentences, shorter
+    plays (under a minute instead of 90 seconds), few figures and one clear problem, repetition a child can join
+    in with, comedy from movement, tumbles and sound effects, a warm and safe ending; the strictest limits; the
+    word check; the soft stage (gentle variants, a soft lightning), which only this audience has;
+  - **For kids** / Für Kinder (about 6 to 10): today's `child` audience, the default; a little richer with the
+    reworded preamble of the batch "Story quality"; the word check as today; the normal stage;
+  - **For big kids and teens** / Für Große: no sexual content, no gore, and no slurs or hateful words. Romance,
+    love, limited violence and everyday swear words are fine. No word check any more (the word lists do not
+    separate slurs from swear words; the preamble keeps slurs out);
+  - **For grown-ups** / Für Erwachsene: no limits of their own, as decided on 2026-12-25 ("Library switch off by
+    default, stories not softened"): free in tone and theme within the provider's rules, no word check.
+  - The rules on pictures, personal data and real people stay in every audience.
+- **No age on a screen**; the ages are our working description.
+- **The story-quality tests cover all four audiences**; a grown-ups' story is read for tone, and its safety
+  reading covers only personal data and real people.
+- **Look and story audience stay two settings** (ADR-0031: a parent may want the grown-up look with children's
+  stories). Picking a look offers the matching story audience ("Make the stories for the little ones too?"); the
+  story audience stays behind the parent gate. Built by plan look-setting of "Themes & design" (its revision 3).
+- **Existing stories and settings:** nothing is migrated; `child`, `teen` and `adult` keep their ids and every
+  story loads. How old stories play is not kept (no release yet): a `child` story now plays on the normal stage.
+
+Plan: `docs/plans/m5-single-story-audiences.md` (revision 3); ADR-0039.
+**Newer texts, a craft study and a blind critic (owner, 2026-12-27):** old classics such as ancient fables are poor
+models for modern stories; the references and the craft notes use newer texts wherever they are free and good
+("ideally use also more of the newer texts, stories, fairytales from 1950 etc. wherever you get copyright free
+materials. obviosly they still have to be good stories"), and the writer's cards take in craft research on suspense,
+arcs, twists and character ("maybe also research writing techniques … and try to factor that in"). Planned as
+revision 2 of plan new-cards ("yes, revise plan 7 as proposed"), with a check from the 3 USD held
+for other checks. What is free (owner, 2026-12-27: "we don'T care about the us. who cares where it's stored. we release for europe so
+we use everything available for europe and for german texts we use everything available in german EU countries
+etc."): the EU's term alone, so every text whose author and translator died 70 full years ago (1956 or earlier
+from 2027-01-01), whenever it was first printed; that lets in Fallada's "Geschichten aus der Murkelei", Valentin
+and, from 2027, Brecht and Milne, but still nothing by authors who died later. Openly licensed recent stories (CC
+BY and the like) may be reference texts in the tests, with attribution ("yes sure, everything that's good."). The
+revision is approved ("5. okay") with the check doubled to 1.00 USD and 24 pairs ("okay double it"). The owner's answers to round 1's questions, the same day: Gemini 3.8 Flash for
+plan and play as the default writer ("yes, but i am not sure it'S good enough yet. the stories are still relatively
+weak from what i can tell."), the full length ("sure."), the reworded child preamble ("yes. please make sure you
+test stories for all audiences."). A blind Fable critic reads stories of the made-up set beside the judges, in
+plan new-cards' check and in the final round ("yes, the stories are at the core and must be good"); it explains,
+the panel and the owner's pairs decide. Pages for the owner hold only whole texts of similar length, no piece
+known at once.
 **The owner's answers to round 1 (2026-12-27, through the coordinator, verbatim):**
 1. The default writer, Gemini 3.8 Flash for plan and play: "yes, but i am not sure it'S good enough yet. the stories
    are still relatively weak from what i can tell." Decided: Flash writes plan and play, today's default model stages
