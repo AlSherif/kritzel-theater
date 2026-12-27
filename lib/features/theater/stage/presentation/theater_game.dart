@@ -125,6 +125,7 @@ class TheaterGame extends FlameGame implements StagePort {
     figures: () => _onStage,
     figureOf: _figureRefOf,
     lookOf: () => (look: _looks.look, scene: _looks.sceneLook),
+    effects: effects,
   );
   late final StageLights _lights = _lighting.lights
     ..journeying = (() => _looks.journeying);
@@ -305,6 +306,37 @@ class TheaterGame extends FlameGame implements StagePort {
   ({bool defined, bool rainbow}) get lookState =>
       (defined: _looks.defined, rainbow: _looks.rainbowShown);
 
+  /// The weather's light now (the probe; plan weather-renderers).
+  ({
+    int rain,
+    int snow,
+    int hail,
+    int sparks,
+    bool fog,
+    double cloudBand,
+    double flash,
+    ({double channel, bool forks})? bolt,
+  }) get weatherState {
+    int alive(LitKind kind) =>
+        effects.litOf(kind).fold(0, (n, f) => n + f.alive) +
+        _lighting.steps.particles
+            .whereType<LitParticles>()
+            .where((f) => f.recipe.kind == kind && !f.stopping)
+            .fold(0, (n, f) => n + f.alive);
+    final bolts = _looks.flashes.where((f) => f.bolt != null);
+    final lit = bolts.map((f) => f.shown).where((s) => s.channel > 0);
+    return (
+      rain: alive(LitKind.rain),
+      snow: alive(LitKind.snow),
+      hail: alive(LitKind.hail),
+      sparks: alive(LitKind.sparks) + alive(LitKind.sparkle),
+      fog: _looks.fogShown,
+      cloudBand: _grade.cloudBand,
+      flash: _grade.totalFlash,
+      bolt: lit.isEmpty ? null : lit.first,
+    );
+  }
+
   /// The grade (tests).
   @visibleForTesting
   StageGrade get grade => _grade;
@@ -356,7 +388,12 @@ class TheaterGame extends FlameGame implements StagePort {
     camera.viewfinder.anchor = Anchor.topLeft;
     effects.back.priority = -1;
     effects.front.priority = 40;
-    effects.reduceMotion = _reduceMotion;
+    effects
+      ..reduceMotion = _reduceMotion
+      ..flash = (() => _grade.totalFlash)
+      ..pictureOf = (() => _grade.picture)
+      // The weather's sprites before the show: no renderer's first use stalls.
+      ..load();
     _change.reduceMotion = _reduceMotion;
     _effectPlayer.style = _style;
     _looks
@@ -1128,6 +1165,7 @@ class TheaterGame extends FlameGame implements StagePort {
     }
     _sprites.clear();
     _drawings.close();
+    effects.dispose();
     super.onRemove();
   }
 

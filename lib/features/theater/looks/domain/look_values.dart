@@ -515,7 +515,8 @@ BowLook rainbowOf(LookDefinition? d) {
   };
   final old = j.isNotEmpty &&
       !j.keys.any((k) => newKeys.contains(k) && k != 'pale') &&
-      j.keys.any((k) => const {'alpha', 'glow', 'twoArcs', 'bandWidth'}.contains(k));
+      j.keys.any(
+          (k) => const {'alpha', 'glow', 'twoArcs', 'bandWidth'}.contains(k));
   if (old) {
     final twoArcs = _bool(j['twoArcs'], false);
     return BowLook(
@@ -528,7 +529,9 @@ BowLook rainbowOf(LookDefinition? d) {
     ).clamped();
   }
   final sparkle = _list(j['sparkle'] ?? const [14, 8]);
-  if (sparkle.length != 2) throw FormatException('not a sparkle pair: $sparkle');
+  if (sparkle.length != 2) {
+    throw FormatException('not a sparkle pair: $sparkle');
+  }
   return BowLook(
     strength: _num(j['strength'], 1),
     secondary: _num(j['secondary'], 1),

@@ -6,7 +6,6 @@ import 'dart:ui' as ui;
 import 'package:flame/game.dart';
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kritzel_theater/features/theater/effects/domain/effect_look.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_rules.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_variants.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/light_bow.dart';
@@ -16,9 +15,9 @@ import 'package:kritzel_theater/features/theater/effects/domain/look_style.dart'
 import 'package:kritzel_theater/features/theater/effects/domain/light_rig.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/light_sources.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/toolkit.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/weather_recipes.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/colour_wash.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/magic_glow.dart';
-import 'package:kritzel_theater/features/theater/effects/presentation/paper_particles.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_grade.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/variant_recipes.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/weather_extras.dart';
@@ -326,35 +325,32 @@ void main() {
       renderOnce(game);
     });
 
-    test('cloud and stream variants are recipes of the one renderer', () {
-      final storm = cloudRecipe(const CloudLook(speed: 90, count: 10));
-      expect(storm.velocity.$1, 90);
-      expect(storm.count, 10);
-      final grey = cloudRecipe(const CloudLook(speed: 6));
-      expect(grey.life.$1, greaterThan(storm.life.$1));
-      final downpour = streamRecipe(
-          EffectKind.rain,
-          const StreamLook(count: 150, speed: 1.5, slantDeg: 20),
-          EffectStyle.paper);
-      expect(downpour.velocity.$1, greaterThan(0));
+    test('clouds darken the sky by their shade; streams are lit recipes', () {
+      expect(const CloudLook(shade: 0.06).skyBand, closeTo(0.178, 1e-3));
+      expect(const CloudLook(shade: 0.3).skyBand, closeTo(0.49, 1e-3));
+      expect(const CloudLook(shade: 0.5).skyBand, 0.5);
+      final downpour = LitRecipes.rain(
+          const StreamLook(count: 150, speed: 1.3, slant: 0.18, streak: 1.2));
+      final rain = LitRecipes.rain(const StreamLook(count: 150, slant: 0.07));
       expect(downpour.count, 150);
-      final base = recipeFor(EffectKind.rain, EffectStyle.paper);
-      expect(downpour.life.$1, lessThan(base.life.$1));
+      expect(downpour.speed.$1, greaterThan(rain.speed.$1));
+      expect(downpour.slant, greaterThan(rain.slant));
     });
 
     testWithGame<FlameGame>(
-        'the variant lightning plays, darkens the sky and ends', FlameGame.new,
-        (game) async {
+        'the forked lightning strikes with forks, flashes and ends',
+        FlameGame.new, (game) async {
       final shakes = <double>[];
       final thunder = ThunderFlash(
         lightning: const LightningLook(
             shape: BoltShape.forked, branches: 2, darkSky: 0.3, sharp: true),
-        bolt: const ui.Offset(1000, 20),
         onShake: shakes.add,
       );
       await game.ensureAdd(thunder);
       await run(game, 0.05);
-      expect(thunder.darkSky, greaterThan(0));
+      expect(thunder.bolt!.forks, isNotEmpty);
+      expect(thunder.bolt!.forks.length, lessThanOrEqualTo(6));
+      expect(thunder.shown.forks, isTrue);
       expect(thunder.flash, greaterThan(0));
       renderOnce(game);
       await run(game, 0.3);
@@ -367,11 +363,11 @@ void main() {
     testWithGame<FlameGame>(
         'the sheet lightning has no bolt but flashes', FlameGame.new,
         (game) async {
-      final thunder = ThunderFlash(
-          lightning: const LightningLook(shape: BoltShape.none),
-          bolt: const ui.Offset(900, 20));
+      final thunder =
+          ThunderFlash(lightning: const LightningLook(shape: BoltShape.none));
       await game.ensureAdd(thunder);
       await run(game, 0.04);
+      expect(thunder.bolt, isNull);
       expect(thunder.flash, greaterThan(0));
       renderOnce(game);
     });

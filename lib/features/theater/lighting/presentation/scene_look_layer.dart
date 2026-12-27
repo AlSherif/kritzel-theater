@@ -48,6 +48,7 @@ class SceneLookLayer {
         _mood = mood {
     // The grade is driven by this layer's own fades.
     grade.fadeSeconds = 0;
+    front.add(_LayerClock((dt) => _clock += dt));
   }
 
   /// The grade over the scenery, the effects' back layer and the figures (mounted by the
@@ -164,6 +165,7 @@ class SceneLookLayer {
     _timeBeforeEffect = null;
     endFog();
     _stepStreams.clear();
+    _stepCloudBand = 0;
     _began = true;
     _apply(fadeSeconds: fadeSeconds, streams: true);
   }
@@ -184,6 +186,10 @@ class SceneLookLayer {
   /// of a stream only the weather played stops it, as the writer said; ending everything brings
   /// the weather back).
   void endStreams(Set<EffectKind>? kinds) {
+    if (kinds == null || kinds.contains(EffectKind.clouds)) {
+      _stepCloudBand = 0;
+      _easeCloudBand();
+    }
     if (kinds == null) {
       _stepStreams.clear();
       _startStreams(_look);
@@ -415,7 +421,9 @@ class SceneLookLayer {
   }
 
   /// Plays a rain, snow or clouds part of [kind] (its [effect] look) with [variant] (null: the
-  /// scene's pick, else the renderer's default); [hail] draws a rain stream as bouncing pellets.
+  /// scene's pick, else the renderer's default); [hail] plays a rain stream as bouncing pellets.
+  /// Clouds draw nothing (plan weather-renderers): the top of the sky darkens by the variant
+  /// ([CloudLook.skyBand]) until the part ends ([endStreams]).
   void playStream(EffectKind kind, LookId? variant, EffectLook effect,
       {ui.Rect? area, bool hail = false}) {
     final catalog = _catalog;
@@ -424,52 +432,91 @@ class SceneLookLayer {
         stepVariant(catalog, _look, kind.name, variant, limits: _limits);
     final graded = _look.graded;
     if (kind == EffectKind.clouds) {
-      final c = catalog.cloudsOf(chosen);
-      effects.play(
-          c.colours.isEmpty ? effect : effect.copyWith(palette: c.colours),
-          recipe: cloudRecipe(c),
-          tint: graded ? c.shade : 0,
-          cloudArea: cloudArea(c));
+      effects.play(effect);
+      _stepCloudBand =
+          catalog.cloudsOf(chosen).skyBand * effect.intensity.clamp(0.4, 1.0);
+      _easeCloudBand();
     } else {
       final s = catalog.streamOf(chosen);
-      final recipe = streamRecipe(effect.kind, s, style);
       effects.play(effect,
           area: area,
-          recipe: hail ? hailRecipe(recipe) : recipe,
+          recipe: _recipeOf(kind, s, hail: hail),
           tint: graded ? s.tint : 0);
     }
   }
 
-  /// A fog part: fog behind and in front of the figures of [amount] (0..1) until [endFog].
-  void fog(double amount) {
-    endFog();
-    final night = _look.night;
-    _effectFog
-      ..add(PaperFog(
-          amount: amount,
-          style: style,
-          reduceMotion: reduceMotion,
-          seed: _seed++))
-      ..add(PaperFog(
-          amount: amount,
-          colour: night ? 0xFF7D879C : 0xFFE4E7EB,
-          style: style,
-          front: true,
-          reduceMotion: reduceMotion,
-          seed: _seed++));
-    back.add(_effectFog.first);
-    front.add(_effectFog.last);
+  static LitRecipe _recipeOf(EffectKind kind, StreamLook s,
+          {bool hail = false}) =>
+      kind == EffectKind.snow
+          ? LitRecipes.snow(s)
+          : hail
+              ? LitRecipes.hail(s)
+              : LitRecipes.rain(s);
+
+  /// The darker top of the sky a clouds step asks for, and the weather's clouds'.
+  double _stepCloudBand = 0, _weatherCloudBand = 0;
+  StageTween? _cloudFade;
+
+  /// Eases the grade's cloud band to the larger of the step's and the weather's (1.5 s; at once
+  /// under reduced motion).
+  void _easeCloudBand() {
+    final to = math.max(_stepCloudBand, _weatherCloudBand);
+    _cloudFade?.removeFromParent();
+    _cloudFade = null;
+    final from = grade.cloudBand;
+    if (reduceMotion || (to - from).abs() < 0.001) {
+      grade.cloudBand = to;
+      return;
+    }
+    final tween = StageTween(
+        seconds: 1.5,
+        onProgress: (t) => grade.cloudBand =
+            from + (to - from) * Curves.easeInOut.transform(t));
+    _cloudFade = tween;
+    front.add(tween);
   }
 
-  final List<PaperFog> _effectFog = [];
+  /// A fog part: a veil over the picture (the grade's, thicker at the top) and a few large soft
+  /// drifts of light in front of the figures, of [amount] (0..1), until [endFog].
+  void fog(double amount) {
+    endFog();
+    _fogFade(amount.clamp(0.0, 1.0));
+    if (_effectFog == null) {
+      final drifts = effects.lit(LitRecipes.fog(amount),
+          area: effects.pictureOf(), intensity: 1, seed: _seed++);
+      _effectFog = drifts;
+      effects.front.add(drifts);
+    }
+  }
+
+  LitParticles? _effectFog;
+  StageTween? _fogTween;
+
+  void _fogFade(double to) {
+    _fogTween?.removeFromParent();
+    _fogTween = null;
+    final from = grade.effectFog;
+    if (reduceMotion) {
+      grade.effectFog = to;
+      return;
+    }
+    final tween = StageTween(
+        seconds: 2,
+        onProgress: (t) => grade.effectFog =
+            from + (to - from) * Curves.easeInOut.transform(t));
+    _fogTween = tween;
+    front.add(tween);
+  }
 
   /// Ends the fog part's fog.
   void endFog() {
-    for (final f in _effectFog) {
-      f.stop();
-    }
-    _effectFog.clear();
+    _effectFog?.stop();
+    _effectFog = null;
+    if (grade.effectFog > 0.001 || _fogTween != null) _fogFade(0);
   }
+
+  /// Whether a fog part plays now (for tests and the probe).
+  bool get fogShown => _effectFog != null;
 
   // --- Applying a look ----------------------------------------------------------------------
 
@@ -521,6 +568,8 @@ class SceneLookLayer {
     grade
       ..rig = f.rig
       ..look = f.grade;
+    // The weather's particles take the rig's light (plan weather-renderers).
+    effects.light = ParticleLight.of(f.rig);
   }
 
   /// The weather's clouds, rain and snow for the whole scene ([only] those kinds), each
@@ -539,9 +588,12 @@ class SceneLookLayer {
         palette: palette.isEmpty
             ? effectPalette(kind, _colours, mood: l.motion)
             : palette);
-    if (l.clouds case final c? when restarts(EffectKind.clouds)) {
-      effects.play(base(EffectKind.clouds, c.colours),
-          recipe: cloudRecipe(c), tint: l.cloudTint, cloudArea: cloudArea(c));
+    if (restarts(EffectKind.clouds)) {
+      // The weather's clouds draw nothing: the top of the sky darkens by their variant.
+      final c = l.clouds;
+      if (c != null) effects.play(base(EffectKind.clouds, c.colours));
+      _weatherCloudBand = c != null && l.graded ? c.skyBand : 0;
+      _easeCloudBand();
     }
     for (final (kind, stream) in [
       (EffectKind.rain, l.rain),
@@ -549,7 +601,7 @@ class SceneLookLayer {
     ]) {
       if (stream == null || !restarts(kind)) continue;
       effects.play(base(kind, const []),
-          recipe: streamRecipe(kind, stream, style), tint: stream.tint);
+          recipe: _recipeOf(kind, stream), tint: stream.tint);
     }
   }
 
@@ -597,18 +649,49 @@ class SceneLookLayer {
         stepVariant(_catalog, _look, 'lightning', chosen, limits: _limits)));
   }
 
+  /// The stage time of the last bolt (null: none yet): bolts keep [ThunderRules.boltGapSeconds]
+  /// apart.
+  double? _lastBolt;
+  double _clock = 0;
+
   void _flash(LightningLook lightning, LightStrength strength) {
-    front.add(ThunderFlash(
+    if (!ThunderRules.mayStrike(_lastBolt, _clock)) {
+      // Too soon after the last bolt: it strikes once the gap has passed (not dropped), and a
+      // later one waiting replaces it.
+      _waitingBolt?.removeFromParent();
+      final wait = TimerComponent(
+          period: ThunderRules.boltGapSeconds - (_clock - _lastBolt!) + 0.01,
+          removeOnFinish: true,
+          onTick: () {
+            _waitingBolt = null;
+            _flash(lightning, strength);
+          });
+      _waitingBolt = wait;
+      front.add(wait);
+      return;
+    }
+    _lastBolt = _clock;
+    late final ThunderFlash flash;
+    flash = ThunderFlash(
       strength: strength,
-      style: style,
       reduceMotion: reduceMotion,
       lightning: lightning,
+      picture: grade.picture,
+      detail: effects.detail,
       seed: _seed++,
-      bolt: ui.Offset(
-          StageGeometry.width * (lightning.angleDeg >= 0 ? 0.42 : 0.66), 20),
       onShake: _onShake,
-    ));
+      onFlash: (value) {
+        // The brightest flash playing lights the stage (two may overlap at their ends).
+        _boltFlashes[flash] = value;
+        if (value <= 0) _boltFlashes.remove(flash);
+        grade.boltFlash = _boltFlashes.values.fold(0.0, math.max);
+      },
+    );
+    front.add(flash);
   }
+
+  final Map<ThunderFlash, double> _boltFlashes = {};
+  TimerComponent? _waitingBolt;
 
   static LightStrength _strengthOf(double intensity) => intensity < 0.45
       ? LightStrength.soft
@@ -616,7 +699,7 @@ class SceneLookLayer {
           ? LightStrength.normal
           : LightStrength.strong;
 
-  /// The playing look's thunder flashes (for tests).
+  /// The thunder flashes playing now (for tests and the probe).
   Iterable<ThunderFlash> get flashes =>
       front.children.whereType<ThunderFlash>();
 
@@ -625,4 +708,14 @@ class SceneLookLayer {
 
   /// The rainbow playing now (for tests).
   PaperRainbow? get shownRainbow => _rainbow;
+}
+
+/// Runs the layer's stage clock (the bolts' gap).
+class _LayerClock extends Component {
+  _LayerClock(this.onTick);
+
+  final void Function(double dt) onTick;
+
+  @override
+  void update(double dt) => onTick(dt);
 }

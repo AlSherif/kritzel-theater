@@ -207,7 +207,8 @@ Float32List bowRamp(BowLook look, StageDetail level,
 
   for (var i = 0; i < n; i++) {
     final p = BowRamp.radiusAt(i);
-    add(i, bowHue((p - 0.885) / 0.13), BowRamp.peak * bowBell(p, 0.95, 0.095 * w));
+    add(i, bowHue((p - 0.885) / 0.13),
+        BowRamp.peak * bowBell(p, 0.95, 0.095 * w));
     if (withSecond) {
       add(i, _mix(bowHue(1 - (p - 1.20) / 0.15), 0xFFFFFFFF, 0.25),
           BowRamp.secondPeak * l.secondary * bowBell(p, 1.275, 0.13 * w));
@@ -298,7 +299,13 @@ const double bowByItselfSeconds = 8;
 
 /// One glint on the bow: where it is (stage units), its size (stage units), its colour (ARGB)
 /// and its brightness now (0..1).
-typedef BowGlint = ({double x, double y, double size, int colour, double alpha});
+typedef BowGlint = ({
+  double x,
+  double y,
+  double size,
+  int colour,
+  double alpha
+});
 
 /// The glints travelling along the bow [t] seconds after it began to appear: [count] of them,
 /// one born every 1.6 s ÷ [count] from 0.2 s on, each living 0.45 s (0.12 s in, 0.33 s out), at
@@ -306,8 +313,8 @@ typedef BowGlint = ({double x, double y, double size, int colour, double alpha})
 /// 2° along the arc; 1.2 to 2.5 % of [stageHeight] large, in the bow's colour at its radius.
 /// Only those inside [picture] and above the legs' fade are given. With [every] > 0 one more
 /// glint every [every] seconds after the appearing (a glowing bow). None under [reduceMotion].
-List<BowGlint> bowGlints(double t, int count, BowPlace bow, double keyArc,
-    BowRect picture,
+List<BowGlint> bowGlints(
+    double t, int count, BowPlace bow, double keyArc, BowRect picture,
     {double stageHeight = 900, double every = 0, bool reduceMotion = false}) {
   if (reduceMotion) return const [];
   final glints = <BowGlint>[];

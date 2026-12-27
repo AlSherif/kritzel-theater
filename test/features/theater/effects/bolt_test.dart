@@ -60,7 +60,9 @@ void main() {
   });
 
   group('the stroke schedule', () {
-    test('at most three strokes, the later ones dimmer, forks on the first only', () {
+    test(
+        'at most three strokes, the later ones dimmer, forks on the first only',
+        () {
       for (final strength in LightStrength.values) {
         for (final extra in [0.0, 0.5, 0.9]) {
           final strokes = strokesOf(strength, flashes: 2, extra: extra);
@@ -95,7 +97,9 @@ void main() {
       expect(ThunderRules.mayStrike(1, 3.5), isTrue);
     });
 
-    test('the stage flash decays over 110 ms; one soft flash with reduced motion', () {
+    test(
+        'the stage flash decays over 110 ms; one soft flash with reduced motion',
+        () {
       final strokes = strokesOf(LightStrength.normal, extra: 1);
       expect(boltFlashAt(strokes, 0), closeTo(strokes.first.brightness, 1e-9));
       expect(boltFlashAt(strokes, 0.11),
@@ -106,14 +110,19 @@ void main() {
       expect(calm.single.forks, isFalse);
       expect(calm.single.brightness, lessThanOrEqualTo(0.5));
       expect(boltFlashAt(calm, 0, reduceMotion: true), 0, reason: 'it rises');
-      expect(boltFlashAt(calm, 0.25, reduceMotion: true), lessThanOrEqualTo(0.5));
+      expect(
+          boltFlashAt(calm, 0.25, reduceMotion: true), lessThanOrEqualTo(0.5));
     });
 
-    test('boltAt lights the channel while a stroke lasts, the forks with the first', () {
+    test(
+        'boltAt lights the channel while a stroke lasts, the forks with the first',
+        () {
       final strokes = strokesOf(LightStrength.normal, extra: 0);
-      expect(boltAt(strokes, 0.01), (channel: strokes[0].brightness, forks: true));
+      expect(
+          boltAt(strokes, 0.01), (channel: strokes[0].brightness, forks: true));
       expect(boltAt(strokes, 0.12).channel, 0, reason: 'between strokes');
-      expect(boltAt(strokes, 0.16), (channel: strokes[1].brightness, forks: false));
+      expect(boltAt(strokes, 0.16),
+          (channel: strokes[1].brightness, forks: false));
     });
   });
 }

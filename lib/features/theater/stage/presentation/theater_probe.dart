@@ -37,6 +37,22 @@ abstract interface class TheaterProbe {
     bool rainbow,
   }) get look;
 
+  /// The weather's light now (plan weather-renderers): the rain, snow, hail and sparks alive
+  /// (lit particles), whether a fog part's veil plays, how dark a clouds effect or the
+  /// weather's clouds turn the top of the sky (the grade's cloud band, 0..1; the rig's own band
+  /// is in [rig]), lightning's flash on the stage (0..1), and the bolt lit now: how bright its
+  /// channel is and whether its forks show (null: none).
+  ({
+    int rain,
+    int snow,
+    int hail,
+    int sparks,
+    bool fog,
+    double cloudBand,
+    double flash,
+    ({double channel, bool forks})? bolt,
+  }) get weather;
+
   /// The light rig the grade shows now (plan light-rig, ADR-0036; eased, a change of time on
   /// its way): [LightRig.asDrawn] for a scene played as drawn.
   LightRig get rig;
@@ -143,6 +159,18 @@ class _GameProbe implements TheaterProbe {
       rainbow: state.rainbow,
     );
   }
+
+  @override
+  ({
+    int rain,
+    int snow,
+    int hail,
+    int sparks,
+    bool fog,
+    double cloudBand,
+    double flash,
+    ({double channel, bool forks})? bolt,
+  }) get weather => _game.weatherState;
 
   @override
   LightRig get rig => _game.lights.grade.shownRig;

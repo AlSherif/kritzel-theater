@@ -14,7 +14,8 @@ void main() {
   const snow = StreamLook(count: 140, speed: 1.1, size: 1.2);
   final recipes = {
     'rain': LitRecipes.rain(rain),
-    'downpour': LitRecipes.rain(const StreamLook(count: 150, speed: 1.3, slant: 0.18)),
+    'downpour':
+        LitRecipes.rain(const StreamLook(count: 150, speed: 1.3, slant: 0.18)),
     'hail': LitRecipes.hail(const StreamLook(count: 90, speed: 1.3)),
     'snow': LitRecipes.snow(snow),
     'sparks': LitRecipes.sparks(),
@@ -35,15 +36,30 @@ void main() {
       expect(recipe.countAt(DetailBudget.full) * 2,
           lessThanOrEqualTo(ParticleBudget.defaultTotal));
     }
-    expect(
-        [for (final l in StageDetail.values) recipes['rain']!.countAt(DetailBudget.of(l))],
-        [150, 90, 53]);
-    expect(
-        [for (final l in StageDetail.values) recipes['snow']!.countAt(DetailBudget.of(l))],
-        [140, 84, 49]);
-    expect(
-        [for (final l in StageDetail.values) recipes['sparks']!.countAt(DetailBudget.of(l))],
-        [70, 42, 25]);
+    expect([
+      for (final l in StageDetail.values)
+        recipes['rain']!.countAt(DetailBudget.of(l))
+    ], [
+      150,
+      90,
+      53
+    ]);
+    expect([
+      for (final l in StageDetail.values)
+        recipes['snow']!.countAt(DetailBudget.of(l))
+    ], [
+      140,
+      84,
+      49
+    ]);
+    expect([
+      for (final l in StageDetail.values)
+        recipes['sparks']!.countAt(DetailBudget.of(l))
+    ], [
+      70,
+      42,
+      25
+    ]);
     expect(recipes['fog']!.countAt(DetailBudget.full), 3);
     expect(recipes['fog']!.countAt(DetailBudget.minimal), 1,
         reason: '3 × 0.35 rounds to 1');
@@ -60,7 +76,9 @@ void main() {
     }
   });
 
-  test('three depth layers: the far one behind the figures, the near one larger', () {
+  test(
+      'three depth layers: the far one behind the figures, the near one larger',
+      () {
     for (final key in ['rain', 'snow']) {
       final r = recipes[key]!;
       expect(r.layers, hasLength(3));
@@ -89,14 +107,16 @@ void main() {
   });
 
   group('ParticleLight', () {
-    test('the rain\'s colour comes from the rig\'s sky, lifted toward white', () {
+    test('the rain\'s colour comes from the rig\'s sky, lifted toward white',
+        () {
       const day = LightRig(sky: 0xFFB2BCCB, ground: 0xFFB2BCCB);
       const night = LightRig(sky: 0xFF2B3870, ground: 0xFF3A4A84);
       final dayRain = ParticleLight.of(day).rain;
       final nightRain = ParticleLight.of(night).rain;
       int luma(int c) => ((c >> 16) & 0xFF) + ((c >> 8) & 0xFF) + (c & 0xFF);
       expect(luma(dayRain), greaterThan(luma(0xFFB2BCCB)), reason: 'lifted');
-      expect(luma(nightRain), lessThan(luma(dayRain)), reason: 'the night\'s sky');
+      expect(luma(nightRain), lessThan(luma(dayRain)),
+          reason: 'the night\'s sky');
       expect((nightRain & 0xFF) > ((nightRain >> 16) & 0xFF), isTrue,
           reason: 'a blue night gives blue rain');
       final flashed = ParticleLight.of(night, flash: 1).rain;
@@ -104,7 +124,9 @@ void main() {
       expect(luma(ParticleLight.of(night).snow), greaterThan(luma(nightRain)));
     });
 
-    test('the sparkle on a flake takes the key\'s colour, cool white without one', () {
+    test(
+        'the sparkle on a flake takes the key\'s colour, cool white without one',
+        () {
       const warm = LightRig(
           sky: 0xFFEAF0F8,
           ground: 0xFFEAF0F8,

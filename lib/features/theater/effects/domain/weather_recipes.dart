@@ -72,7 +72,7 @@ final class LitLayer {
 /// it leaves the picture or lands), [sway] and [swayHz] the sideways sway, [gravity] and [drag]
 /// (per second, sparks), [glint] the share that glints (snow: the sparkles a flake a second),
 /// [splash] whether the near and middle drops splash where they land, [burst] one burst instead
-/// of a stream, [bounce] the share of a pellet's speed kept on its one bounce (0: none),
+/// of a stream (a stream emitted from a point spawns as fast as its particles live), [bounce] the share of a pellet's speed kept on its one bounce (0: none),
 /// [blend] how it draws, [layers] its depth layers.
 final class LitRecipe {
   const LitRecipe({
@@ -94,6 +94,7 @@ final class LitRecipe {
     this.bounce = 0,
     this.alpha = 1,
     this.blend = LitBlend.screen,
+    this.spread = 0,
   });
 
   final LitKind kind;
@@ -115,15 +116,17 @@ final class LitRecipe {
   final double alpha;
   final LitBlend blend;
 
+  /// How far a field emitted from a point fans out (degrees; 0: the kind's own: sparks over
+  /// the upper half, ± 50° along a direction).
+  final double spread;
+
   /// The particles alive at [detail] and [intensity] (0..1): the count × the level's particle
   /// factor, a quarter at intensity 0, within [ParticleBudget.perEffect]; glints and splashes
   /// only where [DetailBudget.glints] holds.
   int countAt(DetailBudget detail, {double intensity = 1}) => math.min(
       ParticleBudget.perEffect,
-      math.max(
-          kind == LitKind.fog ? 0 : 1,
-          (count * detail.particleFactor * (0.25 + 0.75 * intensity))
-              .round()));
+      math.max(kind == LitKind.fog ? 0 : 1,
+          (count * detail.particleFactor * (0.25 + 0.75 * intensity)).round()));
 
   /// Whether glints play at [detail].
   bool glintsAt(DetailBudget detail) => glint > 0 && detail.glints;
@@ -134,11 +137,16 @@ final class LitRecipe {
   /// This recipe with only the layers [behind] (true: the far layer behind the figures) and
   /// their share of the count.
   LitRecipe part({required bool behind}) {
-    final kept = [for (final l in layers) if (l.behind == behind) l];
+    final kept = [
+      for (final l in layers)
+        if (l.behind == behind) l
+    ];
     final share = kept.fold<double>(0, (a, l) => a + l.share);
     // The two parts' counts add up to the whole one.
     final back = (count *
-            layers.where((l) => l.behind).fold<double>(0, (a, l) => a + l.share))
+            layers
+                .where((l) => l.behind)
+                .fold<double>(0, (a, l) => a + l.share))
         .round();
     return LitRecipe(
       kind: kind,
@@ -167,6 +175,7 @@ final class LitRecipe {
       bounce: bounce,
       alpha: alpha,
       blend: blend,
+      spread: spread,
     );
   }
 }
@@ -383,7 +392,8 @@ final class ParticleLight {
 /// The colour of a spark [age] (0..1 of its life): white hot, then yellow, orange, red.
 int sparkColourAt(double age) {
   final k = age.clamp(0.0, 1.0);
-  int mix(int a, int b, double t) => ParticleLight._mix(a, b, t.clamp(0.0, 1.0));
+  int mix(int a, int b, double t) =>
+      ParticleLight._mix(a, b, t.clamp(0.0, 1.0));
   if (k < 0.15) return 0xFFFFFAEB;
   if (k < 0.45) return mix(0xFFFFEC96, 0xFFFFAA3C, (k - 0.15) / 0.3);
   return mix(0xFFFFAA3C, 0xFFD73C1E, (k - 0.45) / 0.55);

@@ -1070,7 +1070,7 @@ class StageLights extends PositionComponent {
       final c = figure.stageBounds.center;
       final level = lightLevelAt(
           practicals, c.dx / StageGeometry.width, c.dy / StageGeometry.height,
-          falloff: rig.practicalFalloff, flash: grade.flash);
+          falloff: rig.practicalFalloff, flash: grade.totalFlash);
       final strength = contourGlowOf(base, level);
       figure.contourGlow = strength > 0.001 ? strength : null;
     });

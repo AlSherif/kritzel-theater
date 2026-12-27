@@ -235,7 +235,7 @@ void main() {
       game.effect(const StageEffectStep(EffectIds.magicSparkle, target: fox));
       await advance(game, const Duration(milliseconds: 100));
       final sparkle =
-          game.effects.front.children.whereType<PaperParticles>().single;
+          game.effects.front.children.whereType<LitParticles>().single;
       expect(sparkle.area, box.inflate(40));
     });
 
@@ -671,12 +671,11 @@ void main() {
       expect(figure.lift, 0);
     });
 
-    test('hail falls as round pellets that bounce on the ground line', () {
-      final hail = hailRecipe(streamRecipe(
-          EffectKind.rain,
-          catalog.streamOf(catalog.variant('rain', 'rain.hail')),
-          EffectStyle.paper));
-      expect(hail.bounceAt, StageGeometry.height * 0.9);
+    test('hail falls as round pellets that bounce once', () {
+      final hail = LitRecipes.hail(
+          catalog.streamOf(catalog.variant('rain', 'rain.hail')));
+      expect(hail.kind, LitKind.hail);
+      expect(hail.bounce, greaterThan(0));
       expect(hail.gravity, greaterThan(0));
       expect(plan('weather:storm:hail').parts.last.renderer, 'hail');
     });

@@ -101,11 +101,10 @@ final class LightningLook {
           (darkSky > 0 ? 0.6 : 0));
 }
 
-/// A cloud variant (the cut-out clouds of `PaperParticles`): [count] clouds at most, [size]
-/// stage units (min, max), [speed] stage units a second (sideways), [alpha] 0..1, [colours]
-/// ARGB (empty: the drawing's palette), [band] the share of the stage's height they drift in,
-/// [shade] 0..0.5 how much they darken the stage under them (a stage tint), [wobble] 0..1 how
-/// much they bob.
+/// A cloud variant. Since plan weather-renderers the stage draws no clouds: [shade] 0..0.5 says
+/// how dark the top of the sky turns ([skyBand]); [count], [size], [speed], [alpha],
+/// [colours], [band] and [wobble] are kept from the cut-out clouds (looks version 2 reads
+/// them, a later drawn-clouds renderer may use them) but draw nothing now.
 final class CloudLook {
   const CloudLook({
     this.count = 7,
@@ -126,6 +125,10 @@ final class CloudLook {
   final double band;
   final double shade;
   final double wobble;
+
+  /// How much the top of the sky darkens for these clouds (plan weather-renderers: the stage
+  /// draws no clouds; 0.1 + 1.3 × [shade], at most 0.5): fluffy 0.18, rain 0.33, storm 0.49.
+  double get skyBand => (0.1 + 1.3 * shade).clamp(0.0, 0.5);
 
   static (double, double) _clampedSize((double, double) size) {
     final min = size.$1.clamp(60.0, 600.0);

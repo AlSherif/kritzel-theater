@@ -396,3 +396,35 @@ Note (2026-12-26, no revision): the owner chose option (a) for the flats gap of 
   1150); three keys beyond the plan's list for the bow (`secondaryLean`, `glintEvery`, `glowStrip`: the glowing
   variant's second bow at lean, its glint every 3 s and its glow strip at 1.0), `sparkle` a pair (full, lean).
   The cloud and rain writer hints reworded (Decision 8).
+- T2 done (2026-12-27): `weather_atlas.dart` (one 384 × 128 white sprite atlas, built before the show by
+  `StageEffects.load()` from `TheaterGame.onLoad`, disposed with the stage; the bow's ramp images cached there) and
+  `lit_particles.dart` (`LitParticles`: arrays, one `drawRawAtlas` per depth layer, colours through
+  `BlendMode.modulate`, the field's blend screen/plus/over in the paint, never a colour filter); rain, drizzle,
+  downpour, storm rain, hail, snow, flurry and fog play through it, the far layer in `effects.back` (inside the
+  grade), the others in front; `ParticleLight` from the rig in `SceneLookLayer._setGrade`, lightning's flash through
+  `StageEffects.flash` (the grade's). Decisions: clouds draw nothing, the grade gets a `cloudBand` (the larger of it
+  and the rig's band plays; `CloudLook.skyBand` = 0.1 + 1.3 × shade, at most 0.5, × the step's strength) eased over
+  1.5 s; the fog part is the grade's veil (`effectFog`, the larger of it and the rig's) plus three drifting soft
+  discs of light in front, `PaperFog` removed; the rain and snow effects keep their stage tint (so light streaks
+  read on white paper). Probe: `TheaterProbe.weather` (rain, snow, hail, sparks alive, fog, cloud band, flash, bolt).
+  Checks: `effects_test.dart` (counts per level 150/90/53, the parts add up, far layer behind, splashes only at full,
+  the shared cap, reduced motion, crayon = paper), `weather_renderers_screen_test.dart` (rainy, snowy, stormy at four
+  screen sizes, full and lean), `scene_looks_test.dart` (cloud band, the weather's rain as light, fog veil).
+- T3 done (2026-12-27): sparkles are a burst of `LitParticles` (plus, the effect's palette), `DirectedKind.impact`
+  flings sparks (`LitRecipes.sparks`, plus) with a burst light (`LightingSteps.burstLight`: a practical, 0.8 of
+  `#FFB262` fading out over 0.4 s, through `effectLight`, so it counts against the six practicals); the toolkit's
+  spark, flake and drop shapes play as light (`customLitParticles`, `isLitShape`; a figure's sprite stays paper).
+  Decision: `PaperShape.cloud` became `puff` (smoke keeps it), `dash` is gone (impact: sparks; its paper fallback
+  takes `scrap`). Checks: `stage_lights_test.dart` (impact sparks, burst light gone after 0.4 s, custom sparks as
+  light), `effect_player_test.dart`, `format_v2_stage_test.dart` (the sparkle bursts as light).
+- T4 done (2026-12-27): `ThunderFlash` rewritten: the bolt from `buildBolt` baked once into two half-size images
+  (channel; forks) with glow/body/core (core only where the level has no blurred glow), drawn with `BlendMode.plus`
+  at the stroke's brightness; strokes from `strokesOf`; the flash goes to the grade (`StageGrade.boltFlash`, added to
+  the light effects' `flash`; `totalFlash` feeds the shader, the fallback and the contour glows) through `onFlash`;
+  no dark overlay, no white rectangle. Variants: none = sheet (flash only), zigzag = lame (short, 0.6), diagonal (no
+  forks), forked (6/4/2 forks by level). Bolts keep 2.5 s apart (`ThunderRules.mayStrike` in `SceneLookLayer`; one
+  asked too soon strikes when the gap has passed, not dropped). Deviation: the variants' `darkSky` no longer draws (the
+  stormy weather's sky band darkens instead); the lightning writer hints reworded. Bake time not measured yet (T6's
+  measurement). Checks: `lighting_test.dart`, `looks_test.dart` (forks, sheet without bolt), `scene_looks_test.dart`
+  (flash through the grade and back to 0, reduced motion one soft flash without forks, a child's storm plays sheet
+  lightning).

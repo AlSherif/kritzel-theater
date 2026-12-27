@@ -73,7 +73,10 @@ Bolt buildBolt(
         final len = math.max(1e-6, math.sqrt(nx * nx + ny * ny));
         final off = (random.nextDouble() * 2 - 1) * disp;
         out
-          ..add((x: (p.x + q.x) / 2 + nx / len * off, y: (p.y + q.y) / 2 + ny / len * off))
+          ..add((
+            x: (p.x + q.x) / 2 + nx / len * off,
+            y: (p.y + q.y) / 2 + ny / len * off
+          ))
           ..add(q);
       }
       points = out;
@@ -82,8 +85,8 @@ Bolt buildBolt(
     return [for (final p in points) inside(p)];
   }
 
-  final channel = grow(inside(from), inside(to), BoltRules.displacement * h,
-      BoltRules.levels);
+  final channel = grow(
+      inside(from), inside(to), BoltRules.displacement * h, BoltRules.levels);
   final branches = <List<BoltPoint>>[];
   for (var i = 6; i < channel.length - 8 && branches.length < forks; i++) {
     if (random.nextDouble() >= BoltRules.forkChance) continue;
@@ -96,7 +99,8 @@ Bolt buildBolt(
       x: p.x + side * len * (0.5 + random.nextDouble() * 0.6),
       y: p.y + len,
     );
-    branches.add(grow(p, end, BoltRules.forkDisplacement * h, BoltRules.forkLevels));
+    branches.add(
+        grow(p, end, BoltRules.forkDisplacement * h, BoltRules.forkLevels));
     // Forks stand apart along the channel.
     i += 3;
   }
@@ -106,7 +110,12 @@ Bolt buildBolt(
 /// One stroke of a lightning: it starts [at] seconds into the flash, lights the channel for
 /// [seconds] at [brightness] (0..1), with its forks ([forks]: only the first, the stepped
 /// leader's return stroke).
-typedef BoltStroke = ({double at, double brightness, bool forks, double seconds});
+typedef BoltStroke = ({
+  double at,
+  double brightness,
+  bool forks,
+  double seconds
+});
 
 /// The strokes of a lightning (plan weather-renderers, Decision 4): the return stroke with its
 /// forks, then up to two dimmer re-strikes of the channel alone (dart leaders) 150 and 240 ms
@@ -126,7 +135,8 @@ List<BoltStroke> strokesOf(
   final s = 0.75 + 0.25 * strength.value;
   return [
     (at: 0, brightness: s, forks: true, seconds: 0.09),
-    if (flashes >= 2) (at: 0.15, brightness: 0.7 * s, forks: false, seconds: 0.06),
+    if (flashes >= 2)
+      (at: 0.15, brightness: 0.7 * s, forks: false, seconds: 0.06),
     if (flashes >= 2 && extra < 0.6)
       (at: 0.24, brightness: 0.5 * s, forks: false, seconds: 0.05),
   ];

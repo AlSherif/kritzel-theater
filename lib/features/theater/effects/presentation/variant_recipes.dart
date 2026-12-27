@@ -5,87 +5,18 @@ import 'dart:ui' as ui;
 
 import '../domain/effect_look.dart';
 import '../domain/effect_rules.dart';
-import '../domain/effect_variants.dart';
+import '../domain/weather_recipes.dart';
 import '../domain/toolkit.dart';
+import 'lit_particles.dart';
 import 'paper_particles.dart';
 import 'paper_shapes.dart';
+import 'stage_effects.dart';
 import 'stage_geometry.dart';
 
-// The looks spike's particle variants and the toolkit's custom particles (plan looks-spike,
-// items 6 and 8): parameter sets of the one particle renderer (`PaperParticles`), not new
-// renderers. Prototypes for the lab; the stage plays none of them yet.
-
-/// The recipe of a cloud variant: the clouds drift sideways at [CloudLook.speed], live long
-/// enough to cross the stage, and bob a little with [CloudLook.wobble].
-ParticleRecipe cloudRecipe(CloudLook look) {
-  final c = look.clamped();
-  final cross = (StageGeometry.width + c.size.$2 * 2) / c.speed;
-  return ParticleRecipe(
-    shapes: const [PaperShape.cloud],
-    count: c.count,
-    life: (cross * 0.95, cross * 1.15),
-    size: c.size,
-    velocity: (c.speed, 0),
-    velocitySpread: (c.speed * 0.25, c.wobble * 6),
-    sway: c.wobble * 14,
-    swayHz: 0.2,
-    from: SpawnEdge.left,
-    cellSize: 192,
-    alpha: c.alpha,
-  );
-}
-
-/// The clouds' band (stage units) for [look].
-ui.Rect cloudArea(CloudLook look) => ui.Rect.fromLTWH(
-    0, 10, StageGeometry.width, StageGeometry.height * look.clamped().band);
-
-/// The recipe of a rain or snow variant: the kind's own recipe ([recipeFor]) with the
-/// variant's count, speed, size, slant, sway and opacity.
-ParticleRecipe streamRecipe(
-    EffectKind kind, StreamLook look, EffectStyle style) {
-  final base = recipeFor(kind, style);
-  final s = look.clamped();
-  final (vx, vy) = base.velocity;
-  final speed = math.sqrt(vx * vx + vy * vy) * s.speed;
-  final a = s.slantDeg * math.pi / 180;
-  return ParticleRecipe(
-    shapes: base.shapes,
-    count: s.count,
-    life: (base.life.$1 / s.speed, base.life.$2 / s.speed),
-    size: (base.size.$1 * s.size, base.size.$2 * s.size),
-    velocity: (speed * math.sin(a), speed * math.cos(a)),
-    velocitySpread: (
-      base.velocitySpread.$1 * s.speed,
-      base.velocitySpread.$2 * s.speed
-    ),
-    gravity: base.gravity,
-    sway: base.sway * s.sway,
-    swayHz: base.swayHz,
-    spin: base.spin,
-    twinkleHz: base.twinkleHz,
-    burst: base.burst,
-    from: base.from,
-    alignToMotion: base.alignToMotion,
-    cellSize: base.cellSize,
-    alpha: s.alpha,
-  );
-}
-
-/// Hail (plan effects-round-2): a rain variant's stream as small round pellets that fall
-/// under gravity and bounce once on the ground line.
-ParticleRecipe hailRecipe(ParticleRecipe rain) => ParticleRecipe(
-      shapes: const [PaperShape.dot],
-      count: rain.count,
-      life: (rain.life.$1 * 1.6, rain.life.$2 * 1.6),
-      size: (rain.size.$1 * 0.45, rain.size.$2 * 0.55),
-      velocity: rain.velocity,
-      velocitySpread: rain.velocitySpread,
-      gravity: 900,
-      from: rain.from,
-      cellSize: rain.cellSize,
-      alpha: rain.alpha,
-      bounceAt: StageGeometry.height * 0.9,
-    );
+// The toolkit's custom particles (plan looks-spike, item 8): parameter sets of the paper
+// particle renderer (`PaperParticles`); since plan weather-renderers its shapes `spark`,
+// `flake` and `drop` play as light (`LitParticles`, `customLitParticles`). The weather's
+// variants are `LitRecipes` (weather_recipes.dart).
 
 /// The paper cut-outs a toolkit shape draws (a sprite answers for any of them).
 List<PaperShape> toolkitShapes(ToolkitShape shape) => switch (shape) {
@@ -167,4 +98,75 @@ PaperParticles customParticles(
     reduceMotion: reduceMotion,
     seed: seed,
   );
+}
+
+/// Whether the toolkit's [shape] plays as light (plan weather-renderers, T3): sparks, flakes
+/// and drops.
+bool isLitShape(ToolkitShape shape) =>
+    shape == ToolkitShape.spark ||
+    shape == ToolkitShape.flake ||
+    shape == ToolkitShape.drop;
+
+/// The toolkit's custom particles of a lit shape ([isLitShape]) as light from [effects]' atlas,
+/// light and budget: sparks are hot streaks that cool (added light), flakes soft discs that
+/// sway, drops streaks of light; from the spec's point (or a stage edge) at its heading, with
+/// its spread, speed, life, gravity, size and count.
+LitParticles customLitParticles(ParticleSpec spec, StageEffects effects,
+    {int? seed}) {
+  final s = spec.clamped();
+  const w = StageGeometry.width, h = StageGeometry.height;
+  final heading = s.heading(aspect: w / h);
+  final life = s.life;
+  final stage = ui.Rect.fromLTWH(0, 0, w, h);
+  final point = switch (s.source) {
+    ParticleSource.edgeTop ||
+    ParticleSource.edgeLeft ||
+    ParticleSource.edgeRight ||
+    ParticleSource.edgeBottom =>
+      null,
+    _ => ui.Offset(s.at.x * w, s.at.y * h),
+  };
+  final kind = switch (s.shape) {
+    ToolkitShape.spark => LitKind.sparks,
+    ToolkitShape.flake => LitKind.snow,
+    _ => LitKind.rain,
+  };
+  final recipe = LitRecipe(
+    kind: kind,
+    count: s.alive,
+    layers: [
+      LitLayer(
+          share: 1,
+          alpha: switch (kind) {
+            LitKind.rain => 0.42,
+            LitKind.snow => 0.75,
+            _ => 1,
+          }),
+    ],
+    speed: (s.speed * 0.85, s.speed * 1.15),
+    size: switch (kind) {
+      LitKind.sparks => (1.2 * s.size / 24, 2.6 * s.size / 24),
+      LitKind.snow => (s.size / 8, s.size / 5),
+      _ => (1.5, 2.2),
+    },
+    streak: kind == LitKind.sparks ? 0.036 : LitRecipes.exposure,
+    life: (life * 0.8, life * 1.1),
+    sway: kind == LitKind.snow ? (8, 20) : (0, 0),
+    swayHz: kind == LitKind.snow ? (0.2, 0.5) : (0, 0),
+    gravity: s.gravity,
+    drag: kind == LitKind.sparks ? (0.9, 0.5) : (0, 0),
+    burst: s.burst,
+    spread: s.spread <= 0 ? 1 : s.spread,
+    blend: kind == LitKind.sparks ? LitBlend.plus : LitBlend.screen,
+  );
+  return effects.lit(recipe,
+      area: point == null
+          ? stage
+          : ui.Rect.fromCenter(center: point, width: 40, height: 40),
+      bounds: ui.Rect.fromLTWH(0, -h * 0.5, w, h * 1.5),
+      from: point,
+      directionDeg: point == null ? null : heading,
+      tint: s.colours,
+      duration: s.duration,
+      seed: seed);
 }

@@ -28,6 +28,7 @@ import 'package:kritzel_theater/features/theater/effects/domain/light_rig.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/light_sources.dart'
     show timeGlow;
 import 'package:kritzel_theater/features/theater/effects/domain/toolkit.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/weather_recipes.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/colour_wash.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/directed_light.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/light_glow.dart';
@@ -588,30 +589,11 @@ class _LooksLabState extends State<LooksLab> {
     final weather = _weatherDef;
     final factor = _particleFactor;
     final motion = _graded ? _moodDef.motion : EffectMood.cheerful;
-    if (weather.clouds) {
-      final c = _lib.cloudsOf(_variantDef('clouds'));
-      final look = CloudLook(
-          count: math.max(1, (c.count * math.min(1.3, factor)).round()),
-          size: c.size,
-          speed: c.speed,
-          alpha: c.alpha,
-          colours: c.colours,
-          band: c.band,
-          shade: c.shade,
-          wobble: c.wobble);
-      _effects.play(
-          EffectLook(
-              kind: EffectKind.clouds,
-              intensity: 1,
-              mood: motion,
-              style: _style,
-              palette: c.colours.isEmpty
-                  ? effectPalette(EffectKind.clouds, _colours, mood: motion)
-                  : c.colours),
-          recipe: cloudRecipe(look),
-          tint: _graded ? c.shade : 0,
-          cloudArea: cloudArea(look));
-    }
+    // Since plan weather-renderers clouds draw nothing: the top of the sky darkens by the
+    // variant; rain and snow are light (`LitParticles`).
+    _game.grade.cloudBand = weather.clouds && _graded
+        ? _lib.cloudsOf(_variantDef('clouds')).skyBand
+        : 0;
     for (final kind in [EffectKind.rain, EffectKind.snow]) {
       if (weather.streams != kind.name) continue;
       final s = _lib.streamOf(_variantDef(kind.name));
@@ -622,7 +604,11 @@ class _LooksLabState extends State<LooksLab> {
           slantDeg: s.slantDeg,
           sway: s.sway,
           alpha: s.alpha,
-          tint: s.tint);
+          tint: s.tint,
+          streak: s.streak,
+          slant: s.slant,
+          glint: s.glint,
+          splash: s.splash);
       _effects.play(
           EffectLook(
               kind: kind,
@@ -630,7 +616,9 @@ class _LooksLabState extends State<LooksLab> {
               mood: motion,
               style: _style,
               palette: effectPalette(kind, _colours, mood: motion)),
-          recipe: streamRecipe(kind, look, _style),
+          recipe: kind == EffectKind.snow
+              ? LitRecipes.snow(look)
+              : LitRecipes.rain(look),
           tint: _graded ? s.tint : 0);
     }
     if (weather.thunder) _thunder();
@@ -641,11 +629,9 @@ class _LooksLabState extends State<LooksLab> {
     final look = _lib.lightningOf(_variantDef('lightning'));
     _game.root.add(ThunderFlash(
       strength: _strength,
-      style: _style,
       reduceMotion: _reduceMotion,
       lightning: look,
-      bolt: ui.Offset(
-          StageGeometry.width * (look.angleDeg >= 0 ? 0.42 : 0.66), 20),
+      onFlash: (f) => _game.grade.boltFlash = f,
       onShake: (dx) => _game.root.position.x = dx,
     ));
   }

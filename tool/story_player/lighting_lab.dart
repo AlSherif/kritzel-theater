@@ -19,6 +19,7 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_look.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_palette.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_rules.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/effect_variants.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/light_rules.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/light_rig.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/look_grade.dart';
@@ -442,8 +443,6 @@ class _LightingLabState extends State<LightingLab> {
     for (final c in _lights) {
       if (c is LightGlow) {
         c.stop();
-      } else if (c is PaperFog) {
-        c.stop();
       } else if (c is GoldenShimmer) {
         c.stop();
       } else {
@@ -583,21 +582,8 @@ class _LightingLabState extends State<LightingLab> {
     // The scene weather's fog (behind the figures, graded with the stage, and a thin veil in
     // front) and a sunny day's golden shimmer (revision 3).
     final air = _airLook;
-    if (air.fog > 0) {
-      final night = _time == SkyTime.night;
-      final back = PaperFog(
-          amount: air.fog, style: _style, reduceMotion: _reduceMotion, seed: 3);
-      final front = PaperFog(
-          amount: air.fog,
-          colour: night ? 0xFF7D879C : 0xFFE4E7EB,
-          style: _style,
-          front: true,
-          reduceMotion: _reduceMotion,
-          seed: 5);
-      _game.extras.add(back);
-      _game.glows.add(front);
-      _lights.addAll([back, front]);
-    }
+    // Since plan weather-renderers the fog is the grade's veil (no paper fog).
+    grade.effectFog = air.fog;
     if (air.shimmer > 0) {
       final shimmer = GoldenShimmer(
           amount: air.shimmer * (0.6 + 0.5 * _strength.value),
@@ -694,9 +680,9 @@ class _LightingLabState extends State<LightingLab> {
   void _thunder() {
     _game.root.add(ThunderFlash(
       strength: _strength,
-      style: _style,
       reduceMotion: _reduceMotion,
-      bolt: const ui.Offset(StageGeometry.width * 0.62, 40),
+      lightning: const LightningLook(shape: BoltShape.forked),
+      onFlash: (f) => _game.grade.boltFlash = f,
       // The whole stage shakes: the graded scenery and its glows, effects and particles.
       onShake: (dx) => _game.root.position.x = dx,
     ));

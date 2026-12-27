@@ -79,8 +79,9 @@ final class ParticleRecipe {
 /// Where new particles appear in the field's area.
 enum SpawnEdge { inside, top, left, right }
 
-/// A field of paper particles over [area] (stage units): rain, snow, wind-blown leaves, clouds
-/// or a sparkle. Every particle is a cut-out from a [PaperAtlas]; the whole field draws in one
+/// A field of paper particles over [area] (stage units): wind-blown leaves, hearts, confetti,
+/// fireflies, rising stars and the toolkit's paper shapes (plan weather-renderers: rain, snow,
+/// sparkles and sparks are `LitParticles`). Every particle is a cut-out from a [PaperAtlas]; the whole field draws in one
 /// `drawRawAtlas` call.
 ///
 /// [EffectStyle.paper] moves in steps of 1/12 s, like a stop-motion puppet show;
@@ -447,50 +448,16 @@ class PaperParticles extends PositionComponent {
   }
 }
 
-/// The particle recipe of a particle [kind] (sparkle, rain, wind, clouds, snow) in [style].
+/// The particle recipe of a paper particle [kind] in [style]: wind's leaves and scraps (plan
+/// weather-renderers: rain, snow, sparkles and clouds are light now, `LitRecipes`; the crayon
+/// dash is gone).
 ParticleRecipe recipeFor(EffectKind kind, EffectStyle style) {
   final paper = style == EffectStyle.paper;
   return switch (kind) {
-    EffectKind.sparkle => ParticleRecipe(
-        shapes: paper
-            ? const [PaperShape.star, PaperShape.dot]
-            : const [PaperShape.star, PaperShape.flake],
-        count: 70,
-        life: (1.4, 2.4),
-        size: (26, 64),
-        velocity: (0, -40),
-        velocitySpread: (40, 40),
-        spin: 1.2,
-        twinkleHz: 2.5,
-        burst: true,
-      ),
-    EffectKind.rain => ParticleRecipe(
-        shapes: paper ? const [PaperShape.drop] : const [PaperShape.dash],
-        count: 140,
-        life: (1.0, 1.4),
-        size: paper ? (16, 28) : (28, 46),
-        velocity: (120, 900),
-        velocitySpread: (20, 120),
-        from: SpawnEdge.top,
-        alignToMotion: true,
-        alpha: 0.85,
-      ),
-    EffectKind.snow => const ParticleRecipe(
-        shapes: [PaperShape.flake],
-        count: 110,
-        life: (8, 12),
-        size: (18, 40),
-        velocity: (10, 90),
-        velocitySpread: (15, 30),
-        sway: 26,
-        swayHz: 0.45,
-        spin: 0.8,
-        from: SpawnEdge.top,
-      ),
     EffectKind.wind => ParticleRecipe(
         shapes: paper
             ? const [PaperShape.leaf, PaperShape.scrap]
-            : const [PaperShape.dash, PaperShape.leaf],
+            : const [PaperShape.scrap, PaperShape.leaf],
         count: 36,
         life: (3, 4.5),
         size: (22, 42),
@@ -501,17 +468,6 @@ ParticleRecipe recipeFor(EffectKind kind, EffectStyle style) {
         spin: 6,
         from: SpawnEdge.left,
       ),
-    EffectKind.clouds => const ParticleRecipe(
-        shapes: [PaperShape.cloud],
-        count: 7,
-        life: (60, 80),
-        size: (220, 380),
-        velocity: (26, 0),
-        velocitySpread: (8, 0),
-        from: SpawnEdge.left,
-        cellSize: 192,
-        alpha: 0.92,
-      ),
-    _ => throw ArgumentError.value(kind, 'kind', 'has no particles'),
+    _ => throw ArgumentError.value(kind, 'kind', 'has no paper particles'),
   };
 }
