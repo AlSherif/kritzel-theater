@@ -630,3 +630,5 @@ with the batch.
   left at 2 for the coordinator to raise if it wants the change marked as a revision. Checks: `flutter test
   test/eval/story_quality/cards test/eval/story_quality/critic_brief_test.dart` → 20 passed, 1 skipped.
 - Intent (2026-12-27): push the narrated-play commits to `origin/feat/new-cards` (no PR). Still paused before T3.
+- Result (2026-12-27): pushed, `origin/feat/new-cards` at 1c5edca5 plus this note. Paused before T3 (waits for plan
+  story-audiences to merge).
