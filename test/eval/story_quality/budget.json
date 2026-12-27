@@ -1,6 +1,6 @@
 {
-  "description": "The budget of the batch \"Story quality\" on the eval key (plan quality-harness, Decisions 1 and 2; approved by the owner 2026-12-26). Every paid run of the batch starts and ends through test/eval/story_quality/ledger.dart with its round's cap from here, and appends its row to docs/evaluations/story-quality.md, \"Budget ledger\". keyCreditUsd is what the key held when the batch was approved (the owner, 2026-12-26: \"toped up to 30 already\"), used for the balance only when the key reports no remaining limit of its own, and then only together with keyUsageAtApprovalUsd: what the key had used in all its time at that moment (a key's usage counts earlier batches too). Recorded by round 0 before its first send (2026-12-26): the key reported a usage of 0.00 of its limit of 30.00 USD.",
-  "batchCapUsd": 20.00,
+  "description": "The budget of the batch \"Story quality\" on the eval key (plan quality-harness, Decisions 1 and 2; approved by the owner 2026-12-26). Every paid run of the batch starts and ends through test/eval/story_quality/ledger.dart with its round's cap from here, and appends its row to docs/evaluations/story-quality.md, \"Budget ledger\". keyCreditUsd is what the key held when the batch was approved (the owner, 2026-12-26: \"toped up to 30 already\"), used for the balance only when the key reports no remaining limit of its own, and then only together with keyUsageAtApprovalUsd: what the key had used in all its time at that moment (a key's usage counts earlier batches too). Plan new-cards (Decision 9, the owner 2026-12-27: \"8. okay double it\"): 1.00 USD for its deck check, moved from the 3.00 USD held for the other batches' checks (2.00 stay), so the batch's cap is 21.00. Recorded by round 0 before its first send (2026-12-26): the key reported a usage of 0.00 of its limit of 30.00 USD.",
+  "batchCapUsd": 21.00,
   "keyCreditUsd": 30.00,
   "keyUsageAtApprovalUsd": 0.00,
   "rounds": {
@@ -8,10 +8,11 @@
     "round-0-baseline": 3.15,
     "round-1-variants": 7.65,
     "writer-pipeline": 0.50,
+    "new-cards": 1.00,
     "final-round": 8.70
   },
   "reserves": {
     "dearer-final-run": { "usd": 7.00, "releasedBy": "the owner's word after round 1" },
-    "other-batches": { "usd": 3.00, "releasedBy": "the other batches' approved checks (Lights & stage 0.30, the sample pack 0.05, plan B's round)" }
+    "other-batches": { "usd": 2.00, "releasedBy": "the other batches' approved checks (Lights & stage 0.30, the sample pack 0.05, plan B's round)" }
   }
 }

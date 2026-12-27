@@ -151,11 +151,13 @@ String wishSheet(StoryRequest request, DraftCards cards, Dealt dealt) {
 /// A creative step's two messages.
 typedef StepMessages = ({String system, String user});
 
-String _playStep(DraftCards cards, String language, Dealt dealt) => cards
-    .step('play')
-    .replaceAll('{language}', _languageName(language))
-    .replaceAll(
-        '{length}', cards.step(dealt.full ? 'lengthFull' : 'lengthShort'));
+String _playStep(
+        DraftCards cards, String language, String audience, Dealt dealt) =>
+    cards
+        .step('play')
+        .replaceAll('{language}', _languageName(language))
+        // A deck with a length of its own for the little ones gives it (plan new-cards).
+        .replaceAll('{length}', cards.length(audience, full: dealt.full));
 
 String _system(DraftCards cards, String audience, String step,
         {required bool preambleUnderTest}) =>
@@ -190,8 +192,8 @@ final class StepPrompts {
             cards
                 .step('planAndPlay')
                 .replaceAll('{plan}', cards.step('plan'))
-                .replaceAll(
-                    '{play}', _playStep(cards, request.language, dealt)),
+                .replaceAll('{play}',
+                    _playStep(cards, request.language, audience, dealt)),
             preambleUnderTest: preambleUnderTest),
         user: _material,
       );
@@ -205,8 +207,8 @@ final class StepPrompts {
 
   /// Pipeline D, step 2: the play to [plan].
   StepMessages play(String plan) => (
-        system: _system(
-            cards, audience, _playStep(cards, request.language, dealt),
+        system: _system(cards, audience,
+            _playStep(cards, request.language, audience, dealt),
             preambleUnderTest: preambleUnderTest),
         user: '$_material\n\nThe plan:\n"""\n$plan\n"""',
       );

@@ -661,7 +661,7 @@ final class ArmWriter {
     if (arm.shape.text) await create(arm, jobs);
     final model = runnerOf(arm);
     for (final real in const [false, true]) {
-      for (final audience in const ['child', 'teen', 'adult']) {
+      for (final audience in const ['little', 'child', 'teen', 'adult']) {
         final open = [
           for (final job in jobs)
             if (job.real == real &&

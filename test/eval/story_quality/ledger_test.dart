@@ -40,14 +40,15 @@ void main() {
   });
   tearDown(() => dir.deleteSync(recursive: true));
 
-  test('the committed budget: 20 USD in four paid rounds, 10 USD held back',
-      () {
-    expect(budget.batchCapUsd, 20.00);
+  test('the committed budget: 21 USD in the paid rounds, 9 USD held back', () {
+    expect(budget.batchCapUsd, 21.00);
+    // Plan new-cards, Decision 9: 1.00 USD moved from the other batches' reserve.
+    expect(budget.rounds['new-cards'], 1.00);
     expect(budget.rounds['quality-harness'], 0);
     expect(budget.rounds.values.fold<double>(0, (a, b) => a + b),
         closeTo(budget.batchCapUsd, 1e-9));
-    expect(budget.reserveHeld(), 10.00);
-    expect(budget.reserveHeld(released: {'dearer-final-run'}), 3.00);
+    expect(budget.reserveHeld(), 9.00);
+    expect(budget.reserveHeld(released: {'dearer-final-run'}), 2.00);
     expect(budget.batchCapUsd + budget.reserveHeld(), budget.keyCreditUsd);
   });
 
@@ -110,15 +111,15 @@ void main() {
             plan: 'round-1-variants',
             round: 'r1',
             capUsd: 7.65,
-            spentUsd: 17.00,
-            balanceLeftUsd: 13.00),
+            spentUsd: 18.00,
+            balanceLeftUsd: 12.00),
         file: ledger);
-    expect(ledgerSpent(file: ledger), 17.00);
+    expect(ledgerSpent(file: ledger), 18.00);
     await expectLater(
         startPlanRun(
             plan: 'round-0-baseline',
             round: 'r0',
-            keyStatus: key([17.00]),
+            keyStatus: key([18.00]),
             budget: marked(),
             file: ledger),
         throwsA(isA<RunRefused>()
