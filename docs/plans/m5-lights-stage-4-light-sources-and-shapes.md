@@ -399,3 +399,20 @@ values in `times.json` and both in the owner's device check. The mock-up shows t
   baked `ContourGlow` (quarter size at `full`, eighth below). Deviations: the glow rule lives in
   `practical_choice.dart` (no `contour_glow_rule.dart`); the speaker's glow is tested in `stage_lights_test` (through
   `lights.speaker`), not `speaker_cue_test`; the kitchen sample story ("Küche") now plays as a room (no key).
+- T5 done: the player's "Light sources" page (`SourcesTour`: day, sunset, night with a torch and a cool light, the
+  dark room, pitch black) and the bench `LightsBench(sources: true)` in "Measure all" at each level (four cases);
+  docs: the theater page ("Lights"), the effects catalog, ADR-0030 amendment "Light sources and shapes", the glossary
+  (Practical light, Pitch black), `TASKS.md` (ticked, the device checks extended), `docs/log.md`, the effects
+  evaluation ("Light sources": pitch black at most 0.1 ms raster p90 over the dark room on the iPad simulator, so the
+  bake stays a quarter). Decision: the "Sources" page is a page of the built stage in the developer player, not of
+  the old lighting lab (that lab has its own game, not the rig). Gates: format, analyze, the full `flutter test`
+  (4934 passed, 32 skipped, before the review fixes; theater, editor, writing, tool, app and architecture again after
+  them: 1266 passed), boundaries, SPDX, licences, website, store texts, OKF validator (conformant, 5 known warnings).
+- Code review (medium, 7 findings, all confirmed and fixed in 74c6e611): a whole drawing keeps its own setting (the
+  stage set's only for flats and previews); a glow's halo follows its role; the contour glow is drawn along the art's
+  own axes (turned figures); `light:sun` is never the moon; a lightning light flashes by its strength within the
+  audience's `maxFlash`; by day a step's pool takes no practical's place and the grade keeps the detail budget; the
+  writer's words of an unoffered definition name its nearest offered ancestor ("torch", "flashlight": a bare light,
+  replacing the earlier deviation that they named nothing). Seen on the simulator and reported for the device check:
+  seven drawn lights make the dark room bright; black figures with light shadow rectangles in some cases, already on
+  `main` (7e6a6bbc), not from this plan.

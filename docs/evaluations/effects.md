@@ -480,6 +480,35 @@ alternated on one simulator: before, after (the shadows multiplied with `BlendMo
   with the owner's device and stays pending.
 - No case over 16.7 ms raster or build p90 in any run. Raw summaries local in `build/eval/lit-figures/`.
 
+### Light sources (2026-12-27)
+Plan [light-sources-and-shapes](../plans/m5-lights-stage-4-light-sources-and-shapes.md), T5. The bench "Light sources
+on the stage" (`LightsBench(sources: true)`, in "Measure all" at each level, or alone with
+`STORY_PLAYER_LIGHTS_BENCH=sources`): six figures on the demo meadow with more drawn lights than six practicals (a
+lamp, a candle, a fire, another light, a second lamp, a window, the oak as a moon, the owl as magic) and a candle
+effect, in the dark room and in pitch black (the six figures' contour glows), by moonlit night with a torch on the
+hedgehog and the time's spot on the fox, and by night with 48 asked-for stars and a lightning light. Run alone twice
+on the iPad Pro 13-inch (M5) simulator (iOS 27.2, debug, reference only; the lab built with `--flavor lab`). Raster
+p50 / p90 / max in ms:
+
+| Case | Run 1 | Run 2 |
+| --- | --- | --- |
+| dark room, six figures, more lights than six practicals | 1.2 / 1.5 / 2.0 | 1.3 / 1.6 / 1.9 |
+| pitch black, six contour glows, the same lights | 1.2 / 1.6 / 1.9 | 1.4 / 1.6 / 2.0 |
+| moonlit night, a torch, the time's spot | 2.4 / 2.9 / 3.4 | 2.6 / 3.2 / 4.2 |
+| night, 48 stars, lightning | 2.6 / 3.3 / 4.7 | 2.5 / 3.4 / 5.3 |
+
+- **Pitch black costs what the dark room costs:** at most 0.1 ms raster p90 over the dark room's case in the same run
+  (the plan's limit on the low-end tablet: 1.5 ms, and under the frame's 18.2 ms), so the glow's bake stays at a
+  quarter at `full`. Build p90 at most 1.1 ms. The six practicals are one shader pass whatever their number.
+- **Looked at in the screenshots** (local, not committed): pitch black shows the soft contour glows and the lamps'
+  short reach. Two things for the owner's device check: with seven drawn lights the dark room gets bright over most
+  of the picture (each drawn light is lit "as drawn", strength one minus the ambient's luminance, and the practicals
+  add up; a real drawing has fewer); and, **already on `main`** (a build of `origin/main` 7e6a6bbc shows it in the
+  lights bench too, so not from this plan), in some cases on this simulator the cut-out figures draw black and their
+  shadows as light rectangles (the lights bench's dream-wash case by day; here the two night cases). Whether a device
+  shows it is part of the batch's device check; it is reported, not fixed here.
+- The low-end tablet's run of "Measure all" (now with these cases at each level) stays the owner's step.
+
 ## How to watch the effects
 The developer player (`tool/story_player_main.dart`, debug builds, since plan tablet-effects profile builds too; outside `lib/`) has two new parts.
 Since 2026-12-25 (owner: "can you give the effects lab its own id?") it is built as the developer lab, the flavour
