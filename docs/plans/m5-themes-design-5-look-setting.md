@@ -8,7 +8,7 @@ contract_version: 3
 plan_id: look-setting
 milestone: M5
 batch: "Themes & design"
-revision: 2
+revision: 3
 mode: detailed
 baseline: 06016929
 approved: "owner, 2026-12-25 (batch questions 1 to 6 and OFL-1.1: yes); revision 2 of the batch approved by the owner 2026-12-26 ('7. till 8. as recommended'; ADR-0032 to ADR-0035 accepted, story format v7)"
@@ -24,6 +24,29 @@ settings"), plans 1 to 4 as delivered, and plan
 
 Mode **detailed**: a persisted setting's screens, a first-start step in front of every flow, a rule between two
 settings of different modules.
+
+**Amendment (revision 3, 2026-12-27, plan [story-audiences](m5-single-story-audiences.md), Decision 9;
+[ADR-0039](../architecture/adr/0039-four-story-audiences.md) and ADR-0031's amendment):** the story audiences are
+four (`little`, `child`, `teen`, `adult`), and the offer goes both ways. Where this plan says three audiences or
+"the look never changes the AI audience", read:
+- the table in `lib/app/look_offer.dart` is `little` ↔ `little`, `kids` ↔ `child`, `teens` ↔ `teen`, `grown` ↔
+  `adult`; an unknown preset or audience maps to no offer;
+- **look → story audience (new):** after a look was picked (at the first start or under Settings → Look) and the
+  story audience does not match, one sheet offers it ("Make the stories for the little ones too?" / "Auch die
+  Geschichten für die Kleinsten schreiben?", with the audience's hint from `ai_access`'s `audienceTexts`; "Yes" and
+  "Keep"). "Yes" asks the parent gate unless the sheet is shown behind it (Settings), then writes the audience
+  through `currentAudienceProvider`; "Keep" changes nothing. Once per picked look, remembered like the other
+  offer (`themes.offeredAudienceFor`). Not shown for the kids' look on an install whose audience is still the
+  default;
+- **story audience → look:** as T3 describes, with `little` → the little ones' look;
+- the look never changes the story audience **by itself**: the test in `test/app/` asserts that the audience
+  store is written only after "Yes" and, outside Settings, only after the parent gate was passed; the guard that
+  `themes` does not import `ai_access` stays;
+- the integration test gains: first start → pick "For the little ones" → the offer → "Yes" → the maths question →
+  the AI settings show "For the little ones".
+
+Covered by the owner's approval of plan story-audiences' proposal (2026-12-27: "yes, write the audiences plan as
+proposed").
 
 **When and where:** after plan 4 is merged; worktree `../kritzel-theater-next`, branch `feat/look-setting`.
 
@@ -125,3 +148,5 @@ AI audience are two settings). Submitted with the batch for the owner's approval
 Revision 2 (2026-12-25). Revision 1 was **approved by the owner on 2026-12-25** with the batch (PR #200); the answers as the coordinator recorded them: question 1 (ADR-0031, the module `themes`): yes; question 2 (the look and the AI audience as two settings): yes; question 3 (Hershey Sans with its credit line): yes; question 4 (generated sounds): yes; question 5 (the parents' area always in the grown-ups' look): yes; question 6 (four forms for tier 1 icons only): yes; OFL-1.1 for fonts: yes; on the icon page of usability round 5: "it'S okay for now". Usability round 5 (2026-12-25) is folded in with the owner's answers of the same day (FIRST_DRAFT.md, "Usability round 5"); the batch has 15 plans, the four functional plans 6 to 9 run before the screen plans ("hm ok"). Changes in this plan: none in scope; the next branch is `feat/library-filter-sort` (plan 6).
 
 Revision 2 of the batch **approved by the owner on 2026-12-26** ("7. till 8. as recommended" to the coordinator's question "Approve 'Themes & design' revision 2 (PR #200) … format: (a) story format v7, recommended; (b) no bump; (c) don't save"): the 15 plans as written, ADR-0032 to ADR-0035 accepted, ADR-0035 with option (a), the story storage format v7 for `everyonePlays` and `leftOut`. Order: the batch runs after the batch "Lights & stage" and before plan B "Effect pieces and props"; the basic figure animation and the story-quality round come later, in an order still to be settled.
+
+Revision 3 (2026-12-27, plan [story-audiences](m5-single-story-audiences.md)): the amendment above: four story audiences in the shell's table and the look's offer of the matching story audience behind the parent gate. No other change; covered by the owner's approval of that plan's proposal ("yes, write the audiences plan as proposed") and approved with that plan's pull request.
