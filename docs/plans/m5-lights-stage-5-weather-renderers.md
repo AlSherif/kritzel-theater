@@ -485,3 +485,6 @@ Note (2026-12-26, no revision): the owner chose option (a) for the flats gap of 
   only its bright head (the atlas now bakes the streak in four lengths, a cut keeps at least half its fade), and the
   rainbow's glint pass still drew multiply through `drawRawAtlas` (now source-over; `ImageDrawRecorder` records atlas
   blends and the bow's test checks them).
+- Final gates on a64e56a1: format, analyze, boundaries, SPDX, OKF validator, `flutter test` 5066 passed (licences,
+  website and store texts passed on 2145bdfb, no dependency or text change since). Intent: push
+  `feat/weather-renderers` and open the PR (not merged by this session).
