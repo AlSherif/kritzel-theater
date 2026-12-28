@@ -23,6 +23,7 @@ import '../domain/stage_set_plates.dart';
 import '../domain/stage_set_show.dart';
 import '../domain/start_size.dart';
 import 'add_scene_dialog.dart';
+import 'balance_button.dart';
 import 'editor/base_picker.dart';
 import 'editor/editor_dialogs.dart';
 import 'editor/editor_layout.dart';
@@ -408,6 +409,23 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
             duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
       }
     });
+  }
+
+  /// Shows [balanced] on the current screen ("Balance sizes"); its undo puts the screen back as
+  /// long as nothing else changed it.
+  VoidCallback _balanced(List<PlacedFigure> balanced) {
+    final index = _current;
+    final before = _screens[index];
+    final after = before.withChanges(figures: balanced);
+    setState(() => _screens[index] = after);
+    return () {
+      if (!mounted ||
+          index >= _screens.length ||
+          !sameScreen(_screens[index], after)) {
+        return;
+      }
+      setState(() => _screens[index] = before);
+    };
   }
 
   void _update(int index, PlacedFigure Function(PlacedFigure f) change) =>
@@ -864,6 +882,13 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
               onFront: selected == null ? null : () => _reorder(toFront: true),
               onBack: selected == null ? null : () => _reorder(toFront: false),
               onRemove: selected == null ? null : _remove,
+            ),
+            const SizedBox(height: 8),
+            BalanceSizesButton(
+              screen: _screen,
+              figures: _figures,
+              catalog: _library,
+              onBalanced: _balanced,
             ),
             if (selected != null && selected < _screen.figures.length)
               StageSetFigurePanel(
