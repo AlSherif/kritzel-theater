@@ -2579,6 +2579,14 @@ Notes for the spike:
   delivered: at least 30 a second on the low-end tablet for every case of "Measure all"; no extra thinning of fog or
   shadow areas is needed before plan B.
 
+### Export a story as a video (owner, 2026-12-28): **DECIDED, a spike before the beta**
+- The owner, verbatim: "please add the option to export a story as video (compressed, small size with reasonable
+  quality) as a spike, before the beta. or add it as a point to our export plan".
+- Recorded as a spike before the beta, beside the extensibility spike and before `.story` export and import is planned
+  (`TASKS.md`, under "Export and share a story"): a small MP4 of a story with its voices and sounds, shared behind the
+  parent gate, encoded with the platforms' own encoders (no FFmpeg: its builds are GPL or LGPL), with the image check
+  on export.
+
 ### Captions in the look: the owner's feedback (2026-12-26): **PLANNED, questions answered**
 - The owner, verbatim: "the subtitles in the theater should not hide too much of the scene and also ideally be in the
   style of the ui theme. the speech bubble style and font should fit the theme and bottom subtitles too. Both should
