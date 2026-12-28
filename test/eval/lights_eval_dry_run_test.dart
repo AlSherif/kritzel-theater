@@ -226,7 +226,9 @@ void main() {
     expect(c['rainbow unasked'], 1);
     expect(c['stories stating a scene light\'s side the stage can\'t take'], 1);
     expect(c['size steps'], 1);
-    expect(c['size steps past the stage'], 1);
+    // The stage limits the size step past its height; nothing stands past it as played.
+    expect(c['size steps the stage limits'], 1);
+    expect(c['size steps past the stage'], isNull);
     expect(score.choices['lights-morning'], 'sunrise, goldenHour');
     expect(score.choices['lights-none-dance'], 'day, > pitchBlack');
 
@@ -239,7 +241,7 @@ void main() {
       'at least 60 % of the light effects name a source or from': true,
       'pitch black only where total darkness is asked': false,
       'valid stories: all but one at most': true,
-      'no figure past the stage after a size step': false,
+      'no figure past the stage after a size step': true,
     });
     final report = lightsReport({'test/paid@low': score});
     expect(jsonDecode(jsonEncode(report)), isA<Map<String, Object?>>());

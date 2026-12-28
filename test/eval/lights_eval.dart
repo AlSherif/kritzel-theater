@@ -280,9 +280,14 @@ Map<String, LightsScore> scoreLights(String dir, EffectVocabulary vocabulary) {
       var sceneRainbow = false;
       var rainOrSun =
           const {'rainy', 'stormy', 'sunny'}.contains(scene.look.weather.id);
+      // The stage plays every size within its limits (plan figure-balancing): a size step past
+      // them is counted as limited, and a played size is checked against the stage's height.
       void size(double scale, {bool step = true}) {
         if (step) t.add('size steps');
-        if (scale * _baseHeightShare > FigureHeightLimits.max) {
+        final played =
+            FigureHeightLimits.sizeFactor(scale, baseShare: _baseHeightShare);
+        if (step && played != scale) t.add('size steps the stage limits');
+        if (played * _baseHeightShare > FigureHeightLimits.max + 1e-9) {
           t.add('size steps past the stage');
         }
       }
@@ -366,11 +371,11 @@ Map<String, LightsScore> scoreLights(String dir, EffectVocabulary vocabulary) {
               if (effect.id.startsWith('light:sun')) rainOrSun = true;
               if (effect.id.startsWith('light:torch')) {
                 t.add('torch uses');
-                // A burning torch (Decision 6): a warm or flickering one.
+                // A burning torch (Decision 6): one that flickers or burns orange or red
+                // (a warm tint alone is what the request asks of every light).
                 final tint = settings.word('tint');
                 final flicker = settings.word('flicker');
-                if (const {'warm', 'orange', 'red', 'golden', 'yellow'}
-                        .contains(tint) ||
+                if (const {'orange', 'red'}.contains(tint) ||
                     (flicker != null && flicker != 'none')) {
                   t.add('torch uses meant as a burning torch');
                 }
@@ -466,8 +471,9 @@ List<LightsThreshold> lightsThresholds(Map<String, num> counts) {
     (
       name: 'no figure past the stage after a size step',
       met: n('size steps past the stage') == 0,
-      measured: '${n('size steps past the stage')} of ${n('size steps')} size '
-          'steps',
+      measured: '${n('size steps past the stage')} past it as played; the '
+          'stage limits ${n('size steps the stage limits')} of '
+          '${n('size steps')} size steps',
     ),
   ];
 }
