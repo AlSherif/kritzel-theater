@@ -464,6 +464,89 @@ void main() {
     });
   }
 
+  // The sample pack's new light (plan writer-lights, Decision 7): the stories as shipped.
+  for (final (storyId, name, what, moment) in [
+    (
+      'sample-story-boats-en',
+      'sample-boats-rainbow',
+      'the morning shower ends with a rainbow',
+      (TheaterProbe p) =>
+          p.sceneIndex == 0 &&
+          p.transitionCovered < 0.05 &&
+          p.look.rainbow &&
+          p.look.rainbowStrength > 0.9 &&
+          p.weather.rain < 5,
+    ),
+    (
+      'sample-story-knights-en',
+      'sample-knights-golden-hour',
+      'the first scene plays at the golden hour',
+      (TheaterProbe p) =>
+          p.sceneIndex == 0 &&
+          p.transitionCovered < 0.05 &&
+          p.speakerCue != null,
+    ),
+  ]) {
+    testWidgets('the sample stories\' new light: $what (plan writer-lights)',
+        (tester) async {
+      await binding.convertFlutterSurfaceToImage();
+      final show = await _sampleShow(tester, storyId, (s) => s);
+      TheaterProbe? probe;
+      await tester.pumpWidget(UncontrolledProviderScope(
+        container: show.container,
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: TheaterScreen(
+              script: show.script,
+              language: 'en-US',
+              images: show.images,
+              audience: StoryAudience.child,
+              onProbe: (p) => probe = p),
+        ),
+      ));
+      // CI's emulators draw the graded stage at a few frames a second: wait by time; the
+      // pause is armed before the show reaches the moment.
+      final clock = Stopwatch()..start();
+      while (probe == null) {
+        if (clock.elapsed > const Duration(seconds: 90)) fail('no stage');
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      final stage = probe!;
+      var done = false;
+      unawaited(stage.pauseWhen(moment).then((_) => done = true));
+      // The rain the shower opens with (latched over the slow frames).
+      var rained = 0;
+      clock.reset();
+      while (!done) {
+        if (clock.elapsed > const Duration(seconds: 120)) {
+          fail('$name: not within 2 min (${stage.look}, ${stage.weather})');
+        }
+        rained = math.max(rained, stage.weather.rain);
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await takeFreshScreenshot(binding, tester, name);
+      final first = show.script.script.scenes.first.look;
+      report('$name: ${first.weather.id} ${first.time.id}, key arc '
+          '${stage.rig.key.arc.toStringAsFixed(0)}, rained $rained, ${stage.look}');
+      if (storyId.contains('boats')) {
+        expect((first.weather.id, first.time.id), ('rainy', 'morning'));
+        expect(rained, greaterThan(0), reason: 'the scene opens in the rain');
+        // The morning's sun on the left.
+        expect(stage.rig.key.arc, lessThan(60));
+      } else {
+        expect(first.time.id, 'goldenHour');
+        // The golden hour's strong key from the right (the drawn sun gives its place on the
+        // arc, plan light-sources-and-shapes; without one it stands at 168).
+        expect(stage.rig.key.arc, greaterThan(90));
+        expect(stage.rig.key.strength, greaterThan(0.4));
+      }
+      stage.resume();
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(milliseconds: 300));
+    });
+  }
+
   testWidgets(
       'pitch black: the figures glow, a drawn lamp lights its place, a torch '
       'lights its role and takes its glow (plan light-sources-and-shapes)',
