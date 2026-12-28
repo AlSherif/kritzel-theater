@@ -29,6 +29,16 @@ from free to dear:
 3. **The panel** (dearer, chosen pairs): three strong models of three families read two stories side by side,
    blind, and must prefer one. The panel's win rates are the result; absolute scores only screen.
 
+Since plan new-cards a fourth reader stands beside them, **the blind critic** (`critic_brief.dart`): a fresh Fable
+subagent that reads a file of plays of the made-up set, numbered in a shuffled order, each with its audience and
+language and nothing else: no card, no prompt, no arm, no model. It ranks them, scores seven heads from 1 to 5
+(suspense, stakes, change, the twist's set-up, voice, comic timing, use of the stage), names the better play of
+each listed pair and its three most frequent weaknesses. What it is: a demanding reader who says why, on the
+owner's subscription (no eval-key cost). What it is not: a judge of the panel (it cannot overrule it; where the two
+disagree, the owner decides), a reader of real pictures' stories (set M only), or a measure across rounds without
+care (one reader, one sitting). It reads each play alone, so it does not see what many plays share: the names
+check below gave it two more heads for that, and the picture.
+
 The owner's taste is the target: each round the owner reads 12 blind pairs; the panel's agreement with those picks
 is reported, and under 70 % the picks retune the rubric's weights before the next round.
 
@@ -1677,6 +1687,81 @@ in 10 of them. The page is a local file handed to the coordinator, with its key 
 Spent: 0.6375 of 0.70 USD by the key's count (the thinking arm 0.2945 of its 0.30; the fitted arm 0.2647, of it
 0.0881 on the three wordings' probes; the eight Gemini stories 0.0783, of it about 0.018 on three sends lost to a
 run's cap set too low; the probe 0.0002). The key held 18.09 USD afterwards.
+
+## The birthday drawing: names, a faceless cast and one plot
+
+The owner, 2026-12-28, on the second DeepSeek test's pairs: "the stories with the birthday candles and cake and dog
+are basically all terrible, is the prompt maybe bad or something like that?" The drawing is `birthday-table` of the
+made-up set: four children (in green, purple, pink and orange), a dog, a cake with candles, three balloons, a table,
+a present and bunting, twelve figures, each listed under a German description ("Kind in Grün", "der Hund", "die
+Geburtstagstorte"), the four children with the same tags.
+
+### What the plays of all rounds show (0 USD)
+
+81 plays of this drawing from rounds 0 to 1b, the live check and the two DeepSeek tests, 23 of them English:
+
+| Finding | Count |
+| --- | --- |
+| English plays that keep the German descriptions as names (before the lines, in the stage business, as captions) | 23 of 23; 12 of 12 on the app's pipeline |
+| The same writer on the sea animals: English plays that keep a German name | 3 of 20 |
+| Who speaks: the child in green, in purple, the dog, in pink, in orange | 53, 50, 49, 43, 30 of 81 |
+| The child in green has the most lines | 35 of 81 |
+| The dog is in the play; the cake; the candles; somebody is "under the table"; candles are blown out | 81; 80; 76; 72; 48 of 81 |
+| Plans: premises about the cake or the candles; premises that name the dog | 105 and 96 of 135 |
+| Plans whose choice is not the premise they call obvious | 25 of 29 |
+
+Three causes, and none is the model:
+
+1. **Names.** The play step says "a name that is a plain word of another language is said in the story's language".
+   "Kind in Grün" is no plain word, so the rule does not reach it; the sea animals ("roter Krebs") are, and get
+   translated. The colour words become nicknames ("Rosa", "Lila"), and where a play invents a name it says it in a
+   line while the speaker's label stays "Kind in Grün".
+2. **A cast nobody can tell apart.** Four children without a name and with the same tags; nobody knows whose
+   birthday it is. The first one listed does the talking.
+3. **One plot.** The picture offers one story (the dog wants the cake before the candles are out) and nearly every
+   play tells it. The plan step's "name the obvious premise and do not use it" is obeyed, but the three premises it
+   chooses from differ in decoration only: all three are about the cake.
+
+### What the critic misses
+
+The blind critic scored the shipped writer's birthday plays like those of the other drawings (the seven heads
+summed: 23.3 against 21.2 to 23.7). It could not have done otherwise:
+
+- it reads each play alone, so the twentieth dog under the table is as fresh to it as the first;
+- it is not told the picture, so it cannot say whether a play found a story of its own in it;
+- its seven heads have no place for a figure nobody can tell from the next, or for a name left in another
+  language (it noted German names in three English plays in its first reading, as a remark outside the scores).
+
+The panel and the screen read one story at a time too, and the code signals count none of it. For this check the
+critic is told what the picture shows and scores two more heads (`moreHeads` in the selection): `names` (can you
+tell the figures apart by a name of their own and by how they speak, and is every name in the play's language) and
+`fresh` (the story anyone would write from that picture, or one of its own). The seven stay as they are. The
+check's counts (`names_check.dart`) say the rest without judging: roles that kept the listed name, roles with a
+given name, whether the play says who a renamed figure is, listed names read aloud, and how many of the five
+marks of the picture's plot a play has.
+
+### The fixes under test
+
+Each is one changed line of a step card (`cards/names_cards.dart`), so an arm is the shipped deck with one more:
+
+| Arm | The line |
+| --- | --- |
+| `before` | the shipped cards |
+| `a` | the play step: a listed name that only describes is no name; it is written in the story's language everywhere, a given name stays, and the first stage business with such a figure says who it is with the listed name in quotes |
+| `ab` | `a`, and each such figure that carries the story gets a short given name of the playwright's own and one trait that shows |
+| `abc` | `ab`, and the plan step: none of the three premises is the story the picture tells by itself (unless the family asks for it), and each starts from another figure or thing, one from the picture's edge |
+
+**No format change is needed for a name of the writer's own.** A role's name is the script's `cast[].name`, apart
+from the figure that plays it (`cast[].figure`), and the stager is already told to cast a figure under the name the
+play gives it; the quoted listed name in the stage business tells it which figure that is, and keeps the figure in
+the stager's sheet (`figuresNamedIn`). What is missing is the way for a family to change it: the story editor has
+no "rename a role" (`script_edits.dart` has none; a role keeps its name when its figure is swapped). That is an
+edit in `stories/script` with a field in the editor, no format change; it is in `TASKS.md`.
+
+The check (`names_check_test.dart`): seven cells, the same input for every arm (six on the birthday drawing: an
+open wish in English and in German, "Funny" for the little ones, "Sarcastic" for teens, an idea card, and "Somebody
+ate the cake. Who was it?" for grown-ups, which fix (c) must leave alone; one open wish on the sea animals as a
+control), two samples each, on the app's pipeline with the shipped models.
 
 ## Round 2: the final round
 

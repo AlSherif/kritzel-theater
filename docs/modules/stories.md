@@ -28,8 +28,8 @@ text's rendering in its `part` file `story_request_text.dart`, review "Easy AI a
   (`play_checks.dart`), the `Playwright` port with `WriterSteps`, `StepReceipt` and `PlaywrightProblem`
   (`playwright_port.dart`), the play's steps with `WriteProgress` (`write_play_use_case.dart`: `writePlay`), a
   script read back as a play (`play_of_script.dart`: `playOf`, `spokenLinesKept`, `isStagingRequest`); `data/` the
-  card file's codec (`craft_deck_codec.dart`, schemas `schema/story-craft.v1.schema.json` and `…v2…`), its loader
-  (`bundled_craft_deck.dart`), the play's and the plan's text (`play_text.dart`, `plan_text.dart`), the prompts
+  card file's codec (`craft_deck_codec.dart`, schemas `schema/story-craft.v1.schema.json`, `…v2…` and `…v3…`), its loader
+  (`bundled_craft_deck.dart`, with the device notes of `assets/stories/playwright/devices/`), the play's and the plan's text (`play_text.dart`, `plan_text.dart`), the prompts
   (`prompts/play_prompts.dart`) and the adapter `OpenRouterPlaywright` (`openrouter_playwright.dart`);
   `presentation/` `craftDeckProvider`, `playwrightProvider`, `writerStepsProvider`. The model entry
   `playwright_model.dart` exports the domain to the other parts' `domain/`.
@@ -268,9 +268,10 @@ and port, `writePlay`, `WriteProgress`, `playwrightProvider`, `writerStepsProvid
 request, the pipeline), `maker` (the chips, "Surprise me", the progress) and `one_tap` (an idea without a prompt, the
 progress).
 
-**The card file:** `assets/stories/playwright/cards.json`, format `kritzel-theater.story-craft`, version 2 since plan
-writer-pipeline (version 1 before; a version 1 file still reads), described
-by `playwright/data/schema/story-craft.v2.schema.json` (draft 2020-12; `…v1…` kept). One file with cards of open kinds
+**The card file:** `assets/stories/playwright/cards.json`, format `kritzel-theater.story-craft`, version 3 since plan
+[new-cards](../plans/m5-story-quality-7-new-cards.md) (version 2 since plan writer-pipeline, version 1 before; an
+older file still reads), described
+by `playwright/data/schema/story-craft.v3.schema.json` (draft 2020-12; `…v1…` and `…v2…` kept). One file with cards of open kinds
 ([ADR-0026](../architecture/adr/0026-robustness-and-extensibility.md),
 [ADR-0028](../architecture/adr/0028-looks-are-data.md)): a new tone is one file change. A card has its `kind`, its
 `id` (stable: a story's brief stores it as a plain string; unique within its kind), `labels` by language (`en`, `de`;
@@ -280,11 +281,41 @@ it starts from (mood look, weather, time, a note, the effect variants: ids of th
 Version 2 adds the playwright's prompt cards, which no family picks: the craft core (kind `core`), an audience card
 each for `child`, `teen` and `adult` (kind `audience`; an audience without its own card, `little` on this deck, gets
 the child's), a language card for `de` and `en` (kind `language`) and seven step cards (kind `step`: `plan`, `play`,
-`planAndPlay`, `edit`, and the lengths `lengthShort`, `lengthLittle`, `lengthFull`), 53 cards in all. Their texts are
-round 1's draft cards; plan new-cards replaces the deck's texts without touching the pipeline. Both versions
-hold 8 tones, 7 genres and 25 story ideas (kind `idea`; the brief's field is still `seed`), every text
+`planAndPlay`, `edit`, and the lengths `lengthShort`, `lengthLittle`, `lengthFull`). Versions 1 and 2
+held 8 tones, 7 genres and 25 story ideas (kind `idea`; the brief's field is still `seed`), every text
 word for word what the Dart constants held (round 2's texts and four new ideas, plan modifiers-round-2,
 [evaluation](../evaluations/story-modifiers.md#round-2)). **The order of the cards is the order of the chips.**
+
+**Version 3, the study's deck** (plan new-cards, Decisions 1, 4, 14 and 15): the deck the craft study wrote and
+round 1b of the [story-quality evaluation](../evaluations/story-quality.md) kept
+(`test/eval/story_quality/cards/cards-2.json`; a test holds the shipped file equal to it, card by card, except the
+steps `play`, `planAndPlay` and `edit`, which stay plan writer-pipeline's). 56 cards:
+
+| Kind | Cards | Who gets it |
+|---|---|---|
+| `tone` | 9: the eight of before and `sarcastic` ("Sarcastic" / "Sarkastisch"; mood `cheerful`, `funny`'s start looks, the flat variants of `unbearablyBoring` on call) | a story that picked it, or "Surprise me" |
+| `genre` | 8: the seven of before and `narrated` ("Narrated play" / "Erzähltheater": the narrator tells, the figures act without words) | a story that picked it |
+| `idea` | 25, as open premises | a story that picked it, or a tap without a prompt |
+| `core` | 1: the craft every play is written by | every play |
+| `audience` | 4: `little`, `child`, `teen`, `adult` (an unknown audience gets the child's) | by the story's audience |
+| `language` | 2: `de`, `en` | by the story's language |
+| `step` | 7: `plan`, `play`, `planAndPlay`, `edit`, `lengthShort`, `lengthLittle`, `lengthFull` | by the pipeline's step |
+
+A tone or a genre may say more to one audience (all three optional, and kept on a card of any kind):
+- `byAudience`: a text added to the card's for that audience (`CraftCard.textByAudience`; five tones and three
+  genres have one for `little`, `sarcastic` one each for `child`, `teen` and `adult`);
+- `insteadFor`: a text in place of the card's own and its notes for that audience (`sarcastic` for `little`: a
+  narrator who is kindly wrong, no irony);
+- `devices`: the ids of the card's **device notes**, files `assets/stories/playwright/devices/<id>.md` (nine: a
+  device in our own words, with where it comes from; nothing quoted, Decision 6). The loader reads the text after
+  "Device:" and hands the notes to the deck; a note that is missing is a deck note (ADR-0026) and the card is sent
+  without it.
+
+`CraftDeck.textFor(card, audience)` is the text a story is sent: the card's text, what it adds for the audience and
+its device notes, or the text it has instead. The playwright's wish sheet uses it (`prompts/play_prompts.dart`); the
+single-call writer (the fallback without a playwright) knows no audience and sends the card's common text. The
+labels families see for the old tones, genres and ideas are unchanged, and so are their ids, moods and start looks
+(a test compares them with plan craft-cards' constants).
 
 **Reading** (`decodeCraftDeck`, ADR-0026): an unknown key is kept (the file's in `CraftDeck.extras`, a card's in
 `CraftCard.extras`) and reported in `CraftDeck.notes`; a card of a kind this version doesn't know needs only its kind
@@ -293,8 +324,8 @@ writer picks the mood; a file of a newer version is read as far as it is underst
 everything back. A **broken file is refused whole** (`CraftDeckFormatException`: not JSON, another format, no version,
 no card list, a card without a kind or id, a tone, genre or idea without both labels or its text, a wrong type, a
 card defined twice), unlike the looks, where a broken definition is skipped: the cards are the writer's instructions,
-and a story written from half of them would be another story. Later kinds (`spice`, `exemplar`)
-and per-audience texts come with plan new-cards; fact cards get their own file (plan fact-cards).
+and a story written from half of them would be another story. Round 1 dropped the kinds `spice` and `exemplar`
+(plan new-cards, Decisions 6 and 7); fact cards get their own file (plan fact-cards).
 
 **The deck and the deal** (pure): `CraftDeck` holds the cards in the file's order, unmodifiable (`tones`, `genres`,
 `ideas`, `ofKind`, `card(kind, id)`). `dealCards(picks, deck, [pick])` gives a story's `DealtCards`: today exactly
@@ -311,11 +342,13 @@ without the theater's looks. Widget tests override the provider with the deck re
 (`test/features/stories/playwright/craft_deck_fixture.dart`: `craftDeckOverrides()`), since a widget test's fake
 clock doesn't wait for the asset bundle.
 
-**The proof that the move changed no story** (`test/features/stories/playwright/request_golden_test.dart`): the old
-constants, kept as the test's expected values (`old_story_modifiers.dart`), equal the cards field by field and in
-order, and the SHA-256 of the whole request text for each of the 40 cards, eight combinations, a request without a
-card and one with unknown ids, in both languages, equals the one the old code produced
-(`test/fixtures/stories/playwright/request_goldens.json`). Both go when plan new-cards changes the texts.
+**What a change of the cards may not move** (`test/features/stories/playwright/request_golden_test.dart`): every
+tone, genre and idea of plan craft-cards' deck (the old constants, `old_story_modifiers.dart`) is still there by id,
+label, mood and start looks, in its order, with the new ones last, so a brief that stores an old id still works and
+the chips stand where they stood. The SHA-256 of the single-call writer's whole request text per card, language and
+a few combinations (`test/fixtures/stories/playwright/request_goldens.json`) is written again by a plan that changes
+the texts on purpose (`KRITZEL_UPDATE_REQUEST_GOLDENS=1`; plan new-cards did). `request_size_test.dart` holds the
+play step's request for the largest deal of every audience under 9,000 characters.
 
 ### The play (plan writer-pipeline)
 Plan [writer-pipeline](../plans/m5-story-quality-6-writer-pipeline.md) (2026-12-28),
