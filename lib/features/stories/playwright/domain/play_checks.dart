@@ -6,6 +6,10 @@ import 'play_commission.dart';
 /// How far a play may go over its length band's words before it is asked shorter, in percent.
 const lengthTolerance = 15;
 
+/// Below which share of its length band's fewest words a play is asked again, in percent: a
+/// play of two lines is no story (the live check of plan writer-pipeline met one).
+const leastLength = 50;
+
 /// The most roles a stage holds (the script's limit).
 const maxSpeakers = 6;
 
@@ -32,6 +36,12 @@ List<CommissionLine> lostOwnLines(Play play, PlayCommission commission) {
 int maxWordsOf(PlayCommission commission) =>
     commission.askedLength.maxWords * (100 + lengthTolerance) ~/ 100;
 
+/// The fewest words a play of [commission] may have before it is asked again: half its
+/// length band's. A play around the family's own lines is as long as they make it.
+int minWordsOf(PlayCommission commission) => commission.ownLines.isNotEmpty
+    ? 0
+    : commission.askedLength.minWords * leastLength ~/ 100;
+
 /// Who speaks in [play] besides the narrator, each name once, in order.
 List<String> speakersOf(Play play) => {
       for (final line in play.lines)
@@ -42,7 +52,7 @@ List<String> speakersOf(Play play) => {
 /// names; empty when nothing is. None of them makes the play unusable: a play with a problem is
 /// asked again once, and kept when the second answer is no better.
 /// - an own line of the family's is missing or changed;
-/// - the play is longer than its length band allows;
+/// - the play is longer than its length band allows, or far shorter;
 /// - who speaks: a silent figure speaks, more than [maxSpeakers] speak, or a figure speaks
 ///   although the commission has none. A speaker the commission doesn't list by name is not a
 ///   problem: a figure's name that is a word of another language is said in the story's
@@ -59,6 +69,11 @@ List<String> playProblems(Play play, PlayCommission commission) {
     problems.add('the play has ${play.words} spoken words: at most '
         '${commission.askedLength.maxWords}; cut lines, keep the turn and the '
         'ending');
+  }
+  if (play.words < minWordsOf(commission)) {
+    problems.add('the play has only ${play.words} spoken words: write the '
+        'whole play, ${commission.askedLength.minWords} to '
+        '${commission.askedLength.maxWords} spoken words');
   }
   final speakers = speakersOf(play);
   if (commission.figures.isEmpty && speakers.isNotEmpty) {

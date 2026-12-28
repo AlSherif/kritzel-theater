@@ -23,7 +23,14 @@ export 'domain/play.dart'
         sceneBreak,
         wordsOf;
 export 'domain/play_checks.dart'
-    show lengthTolerance, lostOwnLines, maxWordsOf, playProblems, speakersOf;
+    show
+        leastLength,
+        lengthTolerance,
+        lostOwnLines,
+        maxWordsOf,
+        minWordsOf,
+        playProblems,
+        speakersOf;
 export 'domain/play_of_script.dart'
     show isStagingRequest, playOf, saidIn, spokenLinesKept;
 export 'domain/play_commission.dart'

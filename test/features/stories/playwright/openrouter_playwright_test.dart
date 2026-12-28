@@ -29,8 +29,11 @@ final testWords = FixedWordLists(WordLists(lists: [
   parseWordList('en', 'zonk\tstrong\n'),
 ]));
 
-const _play = 'TITLE: The kite\nNarrator: It was windy.\nMimi: Hold on!\n'
-    '[the kite pulls]\n---\nNarrator: And up it went.';
+/// Words enough for a play to count as whole (a play far below its length is asked again).
+final _filler = '\nNarrator: ${List.filled(60, 'wind').join(' ')}.';
+
+final _play = 'TITLE: The kite\nNarrator: It was windy.\nMimi: Hold on!\n'
+    '[the kite pulls]\n---\nNarrator: And up it went.$_filler';
 
 PlayCommission _commission(
         {String language = 'en',
@@ -268,8 +271,8 @@ void main() {
     test('a play with a problem is asked again once; the better one is kept',
         () async {
       final gateway = ScriptedGateway([
-        _text('TITLE: T\nNarrator: Windy.\nKite: Whoosh!'),
-        _text('TITLE: T\nNarrator: Windy.\n[the kite whooshes]'),
+        _text('TITLE: T\nNarrator: Windy.\nKite: Whoosh!$_filler'),
+        _text('TITLE: T\nNarrator: Windy.\n[the kite whooshes]$_filler'),
       ]);
       final written = await _playwright(gateway).planAndWrite(_commission());
       expect(written.receipt.sends, 2);
@@ -287,6 +290,7 @@ void main() {
     test(
         'a play still with its problem after the repair is kept, never dropped',
         () async {
+      // Own lines: the play is as long as the family's lines make it.
       const lost = 'TITLE: T\nNarrator: Windy.';
       final gateway = ScriptedGateway([_text(lost), _text(lost)]);
       final written = await _playwright(gateway).planAndWrite(
@@ -342,7 +346,7 @@ void main() {
     });
 
     test('a word in the answer after the retry: kept with its play', () async {
-      const bad = 'TITLE: T\nNarrator: $testBadWord.';
+      final bad = 'TITLE: T\nNarrator: $testBadWord.$_filler';
       final gateway =
           ScriptedGateway([_text(bad), _text(bad)], words: testWords);
       await expectLater(

@@ -22,6 +22,14 @@ extension type const PlayLength(String id) {
         little => 110,
         _ => 400,
       };
+
+  /// The fewest spoken words the length's band asks for; an id this version doesn't know is
+  /// held to the short length's.
+  int get minWords => switch (this) {
+        full => 250,
+        little => 60,
+        _ => 110,
+      };
 }
 
 /// A figure as the playwright reads it: no id, position or stage vocabulary (the stager gets

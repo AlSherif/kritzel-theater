@@ -175,6 +175,12 @@ void main() {
                   CommissionFigure(name: 'Bello')
                 ]);
 
+    // The checks without the one on a play far too short (the group's play is a few lines).
+    List<String> problemsOf(Play play, PlayCommission commission) => [
+          for (final problem in playProblems(play, commission))
+            if (!problem.contains('write the whole play')) problem,
+        ];
+
     test('own lines are kept word for word, in their order', () {
       expect(
           lostOwnLines(
@@ -188,9 +194,9 @@ void main() {
             (speaker: null, text: 'Once upon a time.'),
             (speaker: 'Bello', text: 'Woof'),
           ]);
-      expect(playProblems(play, commission()), isEmpty);
+      expect(problemsOf(play, commission()), isEmpty);
       expect(
-          playProblems(play, commission(own: [(speaker: null, text: 'Gone.')]))
+          problemsOf(play, commission(own: [(speaker: null, text: 'Gone.')]))
               .single,
           contains('"Gone." (Narrator) is missing or changed'));
     });
@@ -206,6 +212,13 @@ void main() {
           maxWordsOf(commission(audience: 'little', length: PlayLength.full)),
           126);
       expect(playProblems(words(172), commission(figures: [])), isEmpty);
+      // Far too short is asked again too: less than half the band's fewest words.
+      expect(minWordsOf(commission()), 55);
+      expect(minWordsOf(commission(audience: 'little')), 30);
+      expect(minWordsOf(commission(length: PlayLength.full)), 125);
+      expect(playProblems(words(55), commission(figures: [])), isEmpty);
+      expect(playProblems(words(54), commission(figures: [])).single,
+          'the play has only 54 spoken words: write the whole play, 110 to 150 spoken words');
       expect(playProblems(words(173), commission(figures: [])).single,
           contains('173 spoken words: at most 150'));
       expect(
@@ -217,25 +230,24 @@ void main() {
     test('who speaks', () {
       // A translated name is no problem; a silent figure that speaks is.
       expect(
-          playProblems(
+          problemsOf(
               play, commission(figures: [CommissionFigure(name: 'Igel')])),
           isEmpty);
       expect(
-          playProblems(
+          problemsOf(
               play,
               commission(figures: [
                 CommissionFigure(name: 'Mimi'),
                 CommissionFigure(name: 'bello', makesSounds: false),
               ])).single,
           '"Bello" is silent: it acts and never speaks');
-      expect(playProblems(play, commission(figures: [])).single,
+      expect(problemsOf(play, commission(figures: [])).single,
           contains('only the narrator speaks'));
       final crowd = Play('T', [
         [for (var i = 0; i < 7; i++) PlayLine('F$i', 'Hi.')]
       ]);
       expect(
-          playProblems(
-                  crowd, commission(figures: [CommissionFigure(name: 'F0')]))
+          problemsOf(crowd, commission(figures: [CommissionFigure(name: 'F0')]))
               .single,
           '7 figures speak: at most 6');
     });

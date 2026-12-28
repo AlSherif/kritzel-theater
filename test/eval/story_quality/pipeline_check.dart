@@ -510,14 +510,7 @@ Future<List<CheckResult>> runPipelineCheck({
     File('$out/${job.id}.json')
         .writeAsStringSync(const JsonEncoder.withIndent(' ').convert({
       ...result.toJson(),
-      if (play != null)
-        'play': [
-          for (final scene in play.scenes)
-            [
-              for (final item in scene)
-                if (item is PlayLine) '${item.speaker}: ${item.text}',
-            ],
-        ],
+      if (play != null) 'play': play.text.split('\n'),
       if (play != null) 'title': play.title,
       if (stored != null) 'story': stored,
     }));
