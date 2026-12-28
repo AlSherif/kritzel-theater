@@ -153,19 +153,19 @@ String _storyHtml(String text) {
   return out.toString();
 }
 
-/// The page for [pairs] (exactly [ownerPairs]) of [round] (letters, digits and dots, e.g.
-/// `r0`). The pair's `a` stands left on every other pair, so neither side is the newer writer
+/// The page for [pairs] (exactly [count], [ownerPairs] unless a check shows more) of [round]
+/// (letters, digits and dots, e.g. `r0`). The pair's `a` stands left on every other pair, so neither side is the newer writer
 /// more often. With [staged] a pair shows its stage business when both sides have one.
 PairsPage pairsPage(
     {required String round,
     required List<StoryPair> pairs,
-    bool staged = true}) {
+    bool staged = true,
+    int count = ownerPairs}) {
   if (!RegExp(r'^[A-Za-z0-9.]+$').hasMatch(round)) {
     throw ArgumentError.value(round, 'round', 'letters, digits and dots only');
   }
-  if (pairs.length != ownerPairs) {
-    throw ArgumentError(
-        'the page shows $ownerPairs pairs, not ${pairs.length}');
+  if (pairs.length != count) {
+    throw ArgumentError('the page shows $count pairs, not ${pairs.length}');
   }
   String shown(StoryPair pair, JudgedText text) =>
       staged && pair.staged ? text.stageText! : text.text;
@@ -176,7 +176,7 @@ PairsPage pairsPage(
     final right = i.isEven ? pair.b : pair.a;
     key.add((pair: pair.id, left: left.id, right: right.id));
     body.writeln('<section class="pair" data-n="$i">'
-        '<h2><span data-t="pair"></span> ${i + 1} / $ownerPairs</h2>'
+        '<h2><span data-t="pair"></span> ${i + 1} / $count</h2>'
         '<div class="sides">');
     for (final (side, text) in [('L', left), ('R', right)]) {
       body.writeln('<article class="side" lang="${text.language}">'
@@ -189,7 +189,7 @@ PairsPage pairsPage(
   }
   final html = _template
       .replaceAll('{{round}}', round)
-      .replaceAll('{{count}}', '$ownerPairs')
+      .replaceAll('{{count}}', '$count')
       .replaceAll('{{prefix}}', codePrefix)
       .replaceAll('{{pairs}}', body.toString());
   return PairsPage(html, PairsKey(round, key));
@@ -239,8 +239,8 @@ button { font: inherit; border-radius: 999px; border: 2px solid var(--accent); b
 (function () {
   var ROUND = '{{round}}', COUNT = {{count}}, PREFIX = '{{prefix}}';
   var T = {
-    en: { title: 'Which story would you rather hear again?', intro: 'Twelve pairs. Read both, tap the one you would rather sit through again. You can change a pick. At the end, send back the code.', pair: 'Pair', pick: 'This one', code: 'Your code:', copy: 'Copy', copied: 'Copied', left: function (n) { return n === 0 ? 'All pairs picked.' : n + ' of ' + COUNT + ' pairs still open.'; } },
-    de: { title: 'Welche Geschichte würdest du lieber noch einmal hören?', intro: 'Zwölf Paare. Lies beide und tippe die an, die du lieber noch einmal hören würdest. Du kannst eine Wahl ändern. Am Ende schickst du den Code zurück.', pair: 'Paar', pick: 'Diese', code: 'Dein Code:', copy: 'Kopieren', copied: 'Kopiert', left: function (n) { return n === 0 ? 'Alle Paare gewählt.' : 'Noch ' + n + ' von ' + COUNT + ' Paaren offen.'; } }
+    en: { title: 'Which story would you rather hear again?', intro: COUNT + ' pairs. Read both, tap the one you would rather sit through again. You can change a pick. At the end, send back the code.', pair: 'Pair', pick: 'This one', code: 'Your code:', copy: 'Copy', copied: 'Copied', left: function (n) { return n === 0 ? 'All pairs picked.' : n + ' of ' + COUNT + ' pairs still open.'; } },
+    de: { title: 'Welche Geschichte würdest du lieber noch einmal hören?', intro: COUNT + ' Paare. Lies beide und tippe die an, die du lieber noch einmal hören würdest. Du kannst eine Wahl ändern. Am Ende schickst du den Code zurück.', pair: 'Paar', pick: 'Diese', code: 'Dein Code:', copy: 'Kopieren', copied: 'Kopiert', left: function (n) { return n === 0 ? 'Alle Paare gewählt.' : 'Noch ' + n + ' von ' + COUNT + ' Paaren offen.'; } }
   };
   var lang = (navigator.language || 'en').slice(0, 2) === 'de' ? 'de' : 'en';
   var picks = [];
