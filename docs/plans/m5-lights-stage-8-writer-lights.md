@@ -216,3 +216,39 @@ owner's approval with the batch.
 - T2 done: `test/eval/lights_eval.dart` (16 prompts on the made-up inputs, the models' choice, the counts, the
   thresholds), its dry run on a fake OpenRouter with three made-up answers (`test/eval/fixtures/lights/`) and the
   live test `lights_eval_test.dart` (`KRITZEL_LIGHTS_ROUND`, `KRITZEL_LIGHTS_SCORE`).
+- T3 done (2026-12-28): the live check, two rounds, **0.1401 USD** of 0.30 by the key's usage (10.4463 → 10.5864;
+  the harness counted 0.1429). Models: Muse Ember 1.1 at `low` (the default), Haiku 5.5 and GPT-6 Luna at `low`; the
+  free model `z-ai/glm-5.3:free` answered "busy" 16 times in round 1 (0 USD), so GPT-6 Luna took its place as "the
+  next cheapest" and round 2 left the free model out. Results in `docs/evaluations/story-generation.md` ("Lights &
+  stage") and `docs/evaluations/effect-words.md` ("Lights round"). In short: 96 of 96 stories valid; round 2 on the
+  default model meets every threshold (6 of ten times, 45.7 % of the scenes at `day`, `noon` or `night`, 5 of 5 light
+  effects with a source and a side, pitch black only in the two stories that ask for total darkness, no figure past
+  the stage as played); Haiku misses the plain-time share by one scene (52.4 %) and Luna clearly (68.0 %): reported,
+  no third round (Decision 2).
+  - Adjusted after round 1: `day`'s hint ("Plain daylight; a morning, afternoon or goldenHour often tells more.",
+    `noon`'s shortened for the room; the request +19 characters, the evals' largest now 11,997 of 12,000); a
+    transition's "from right" (a wipe toward the left; "to", "toward", "from" no unread words); the request goldens
+    written again.
+  - Two counts of the eval were wrong in round 1 and corrected before round 2 (both rounds scored again): the size
+    count compared a written size with the stage's height instead of the size the stage plays (plan 7 limits it), and
+    the burning-torch count read a warm tint as a flame, though the request asks for a tint on every light.
+  - Decision 4: `pitchBlack` stays in the menu (0 unasked uses in both rounds). Decision 5: 0 of 16 stories on the
+    default model state a scene's side the stage can't take: no format v7 proposal, `TASKS.md`'s "Later" line closed.
+    Decision 6: round 1's torch uses (2, both `light:torch`, warm and steady, held by a role) mean a hand torch: the
+    word stays; round 2's Luna story gave its torch a soft flicker (2 of 4 uses), recorded for the owner.
+  - Not changed, recorded as follow-ups in `TASKS.md`: variant ids after an effect leave their first half as an
+    unread word (`resolveEffect`, outside this plan's paths); the request is at its limits; no model used the new
+    shapes, the numbers, `blueHour`, `light:cool` or `light:lightning`.
+- T4 done (2026-12-28): the boats and the knights changed by recorded edits in `tool/sample_stories/sample_polish.dart`
+  (not in `sample_recipe.dart`: a new recipe would mean new paid answers, the kept answers of pack 2 give the same
+  stories at 0 USD, and story-quality plan 11's T0 writes every sample story anew after the figure animation, the
+  owner 2026-12-28). The boats: the first scene opens in the rain of a morning, the rain ends into sunshine with a
+  rainbow, then noon, afternoon and the golden hour, and night falls before the last line (German: three scenes, its
+  own sunset rainbow removed); one English line follows it ("After a morning shower on the lake, …"). The knights:
+  the first scene at the golden hour, before their sunset. Pack 3 kept (plan 7 raised it today, nothing was released
+  between); only the four story files and the manifest changed.
+- T5 done (2026-12-28): the effects catalog (the new times as rows, the lights' "stage only" notes gone, the states,
+  the counts: 51 stage effect ids, 14 times), `docs/modules/stories.md` and `theater.md`, the glossary, ADR-0030's
+  consequences and ADR-0036's line on the times' words, `FIRST_DRAFT.md`, `TASKS.md`, `docs/log.md`. `CLAUDE.md`'s
+  batches paragraph and the batch's tick in `TASKS.md` name the pull requests and go into the close-out
+  (`docs/close-lights-stage`).
