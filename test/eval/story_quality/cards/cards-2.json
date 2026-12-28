@@ -1,7 +1,7 @@
 {
  "format": "kritzel-theater.story-craft",
  "version": 1,
- "description": "The study's deck (plan new-cards, T1, 2026-12-27; the eval's only until the paid check decides what ships): round 1's deck with pass 1, rewritten where the craft study (docs/evaluations/story-craft-study.md) gives a reason: the craft core, the plan step, the tones funny, exciting, calm, spooky, sadHopeful, serious, dreamy, unbearablyBoring and sarcastic, the genres rhyme, detective, fable and ballad, the German language card; and one new genre, narrated (the owner, 2026-12-27: the narrator tells, the figures act without words), which the core's rule 9 excepts. Four audience cards (little, child, teen, adult); \"byAudience\" holds a card's added text for one audience (sarcastic for all four; a \"little\" text on calm, spooky, sadHopeful, serious, detective, ballad and narrated). \"devices\" names the device notes in cards/devices/ a card carries. No spice, no exemplar and no edit step (round 1). The step \"lengthLittle\" is the play's length for the audience little.",
+ "description": "The study's deck (plan new-cards, T1, 2026-12-27; the eval's only until the paid check decides what ships): round 1's deck with pass 1, rewritten where the craft study (docs/evaluations/story-craft-study.md) gives a reason: the craft core, the plan step, the tones funny, exciting, calm, spooky, sadHopeful, serious, dreamy, unbearablyBoring and sarcastic, the genres rhyme, detective, fable and ballad, the German language card; and one new genre, narrated (the owner, 2026-12-27: the narrator tells, the figures act without words), which the core's rule 9 excepts. Four audience cards (little, child, teen, adult); \"byAudience\" holds a card's added text for one audience (sarcastic for all four; a \"little\" text on calm, spooky, sadHopeful, serious, detective, ballad and narrated). \"devices\" names the device notes in cards/devices/ a card carries. No spice, no exemplar and no edit step (round 1). The step \"lengthLittle\" is the play's length for the audience little. Reworked after the deck check (round 1b; the owner, 2026-12-28, Decision 16): the little ones' card (a trouble that is seen and comes right, a three-year-old's words for the narrator too, two or three figures play), `sarcastic` for the little ones as a text of its own in place of the common one (`insteadFor`: the narrator gets a plain thing wrong and the child shouts the truth; no irony in the words, no device notes), and the narrated play (the figures have no words, the narrator follows the stage and explains nothing).",
  "cards": [
   {
    "kind": "core",
@@ -11,7 +11,7 @@
   {
    "kind": "audience",
    "id": "little",
-   "text": "The audience: a very young child on a lap. One small trouble the child knows from their own day. Tell it in the order it happens. One line or sound comes back three times so the child can say it along, and the third time it changes. The fun is in what is seen and heard: tumbles that never hurt, bumps, hiding and popping up, something far too big or too small, animal noises and sound words. Write the business in the stage directions. The surprise is one the child can see coming and shout out."
+   "text": "The audience: a very young child on a lap. One small trouble from the child's own day that can be seen: something stuck, too high, lost or too loud. By the last moves it has come right on the stage: nothing stays open, nobody goes without. Tell it in the order it happens. Two or three figures play; if the picture has more, the others watch or join in at the end. Every word, the narrator's too, is one a three-year-old says, and nothing is meant the other way round. One line or sound returns three times, to say along; the third time it changes. The fun is seen and heard: tumbles that never hurt, hiding and popping up, things far too big or small, animal noises, sound words. The surprise is one the child can see coming and shout out."
   },
   {
    "kind": "audience",
@@ -257,10 +257,12 @@
     "asideThatPaysOff"
    ],
    "byAudience": {
-    "little": "For the very young: no irony in words, only the visible opposite. The narrator says 'nobody is here' while the figure stands in plain sight, and looks the wrong way three times; the child can shout the truth. The joke is on the narrator.",
     "child": "For children, make the irony visible: the stage shows the opposite of what the narrator says, so the audience can shout the truth. Use overstatement ('the bravest knight in the whole garden'), understatement ('a small problem', as the tower falls) and a know-it-all who is always wrong. Never aim it at someone smaller or weaker; the joke is often on the narrator.",
     "teen": "Dry and quick. The narrator knows how stories like this usually go, says so, and is annoyed when this one does it anyway. Friends needle each other and mean the opposite. One sincere line near the end, which the sarcasm was protecting; nobody comments on it.",
     "adult": "Dry, exact, unsentimental, in the manner of Saki or Wilde: epigrams, polite cruelty to the pompous, a moral turned on its head. The ending need not console."
+   },
+   "insteadFor": {
+    "little": "For the very young this is the 'Oh yes it is!' game, and there is no irony in the words. The narrator is friendly and a little silly and gets one plain thing wrong that the child can see: says 'Nobody is here' while the figure stands in plain sight, calls the big thing small, or looks the wrong way. The figure shows the truth with a wave, a bounce or its sound, and the child can shout it. This happens three times; the third time the narrator sees it at last and is glad. The narrator uses only simple words and names only what is on the stage. The joke is on the narrator, never on a figure, and nobody is teased."
    }
   },
   {
@@ -351,7 +353,7 @@
     "en": "Narrated play",
     "de": "Erzähltheater"
    },
-   "text": "A narrated play: the narrator tells it, and the figures act without words, through movement, animal sounds and sound effects. The stage carries the rest: light, weather, things that appear, fall or change. The story keeps its want, its trouble and its planted turn, and all of it is shown, not said. The narrator is one step behind the stage: the audience sees a thing before the narrator notices it. Write the business in the stage directions, one clear action at a time. A figure may make its sound; it speaks no sentence. The narrator's lines are short, so the stage has time.",
+   "text": "A narrated play: the narrator tells it, and the figures act without words. A figure has no sentence and no word to say; at most it makes its own sound (a miaow, a pop), and mostly it moves. The stage carries the rest: light, weather, things that appear, fall or change. The story keeps its want, its trouble and its planted turn, all shown, not said; a quiet or dreamy one too has a small trouble that is seen and a turn that sets it right. The narrator is one step behind the stage: the audience sees a thing before the narrator notices it. The narrator says what just happened or wonders at it, and never explains a rule, a reason or a figure's thoughts. The narrator's lines are short.",
    "byAudience": {
     "little": "For the very young: animals or toys, noises to join in, and one thing the child sees before the narrator does."
    }

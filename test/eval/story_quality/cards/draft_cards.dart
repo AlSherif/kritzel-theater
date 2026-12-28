@@ -216,9 +216,20 @@ final class DraftCards {
   /// audience where it has one (`sarcastic`; in the study's deck a `little` text on some
   /// cards). An audience the card has no text for gets the common text.
   String toneText(CraftCard tone, String audience) {
+    if (_insteadFor(tone, audience) case final own?) return own;
     final by = tone.extras['byAudience'];
     final more = by is Map ? by[audience] : null;
     return more is String ? '${tone.text} $more' : tone.text;
+  }
+
+  /// A card's text for [audience] that stands in place of its common text (`insteadFor`): the
+  /// little ones' `sarcastic` has no irony in it, so the common text and the device notes,
+  /// which ask for irony, are not shown to that writer at all (plan new-cards, Decision 16).
+  String? _insteadFor(CraftCard card, String audience) {
+    final own = card.extras['insteadFor'];
+    return own is Map && own[audience] is String
+        ? own[audience] as String
+        : null;
   }
 
   /// The device notes [card] carries, in its order.
@@ -231,6 +242,7 @@ final class DraftCards {
   /// text for that audience, and the device notes the card carries.
   String textFor(CraftCard card, String audience) {
     final text = toneText(card, audience);
+    if (_insteadFor(card, audience) != null) return text;
     final notes = devicesOf(card);
     return notes.isEmpty ? text : '$text Devices that fit: ${notes.join(' ')}';
   }

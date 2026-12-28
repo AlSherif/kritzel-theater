@@ -57,6 +57,8 @@ void main() {
     // The craft core still holds: a want, a trouble and a planted turn, shown.
     expect(narrated.text, contains('its planted turn'));
     expect(narrated.text, contains('one step behind the stage'));
+    expect(narrated.text, contains('no sentence and no word to say'));
+    expect(narrated.text, contains('never explains a rule'));
     expect(study.deckFor('little').card(CardKinds.genre, 'narrated')!.text,
         contains('For the very young'));
     // The core's rule against a narrator who tells it alone excepts this form, and only it.
@@ -111,6 +113,12 @@ void main() {
           reason: audience);
     }
     expect(study.audience('little'), contains('a very young child on a lap'));
+    // Reworked after the deck check: the trouble comes right, the words are a
+    // three-year-old's, and a picture with many figures still plays two or three.
+    expect(
+        study.audience('little'), contains('it has come right on the stage'));
+    expect(study.audience('little'), contains("the narrator's too"));
+    expect(study.audience('little'), contains('Two or three figures play'));
     expect(study.audience('child'), startsWith('The audience: a child and'));
     expect(study.audience('child'), isNot(contains('young')));
     expect(study.length('little'), contains('60 to 110 spoken words'));
@@ -129,10 +137,17 @@ void main() {
         study.toneText(sarcastic, a),
     };
     expect(texts, hasLength(4));
-    for (final text in texts) {
-      expect(text, startsWith(sarcastic.text));
+    for (final a in ['child', 'teen', 'adult']) {
+      expect(study.toneText(sarcastic, a), startsWith(sarcastic.text));
     }
-    expect(study.toneText(sarcastic, 'little'), contains('no irony in words'));
+    // The little ones' text stands in place of the common one (Decision 16): their preamble
+    // says "No irony", so that writer reads neither "Tell it with irony" nor the device notes.
+    final little = study.textFor(sarcastic, 'little');
+    expect(little, contains('there is no irony in the words'));
+    expect(little, contains('the child can shout it'));
+    expect(little, isNot(contains('Tell it with irony')));
+    expect(little, isNot(contains('Devices that fit')));
+    expect(study.textFor(sarcastic, 'child'), contains('Devices that fit'));
     // An audience nobody knows gets the common text.
     expect(study.toneText(sarcastic, 'elders'), sarcastic.text);
     for (final (kind, id) in [
@@ -162,7 +177,8 @@ void main() {
       final size = study.core.length +
           study.audience(audience).length +
           study.step('play').length +
-          study.step('lengthFull').length +
+          // The length the play step shows this audience (the little ones have their own).
+          study.length(audience, full: true).length +
           longest(deck.tones.map((c) => c.text)) +
           longest(deck.genres.map((c) => c.text)) +
           longest(deck.ideas.map((c) => c.text)) +
