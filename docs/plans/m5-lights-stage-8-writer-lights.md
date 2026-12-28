@@ -268,3 +268,16 @@ owner's approval with the batch.
   very much material reaches "too much" about 220 characters sooner: this is the plan's Decision 3 (the menu's cap
   may rise by 150), the follow-up is in `TASKS.md` (settle with the writer pipeline, which splits the request).
   The aliases are not part of the request, so the measured request is unchanged by these fixes.
+- Local gates on the final tree (2026-12-28): `dart format`, `flutter analyze`, `flutter test` (the full suite:
+  5,183 passed, 34 skipped, one failure fixed: the story-quality signals fixture follows the changed samples; after
+  the review fixes the affected folders again: 1,876 and 410 passed), `check_boundaries`, `check_spdx`,
+  `check_licenses.sh`, `check_website`, `check_store_texts`, the OKF validator (5 known warnings).
+  `document-with-okf` as an impact check: the pages named under T5, no new page.
+- Device checks on own temporary CI-like AVDs (API 34, swiftshader, cold boot, animations off, the settle hook, the
+  suite APK `--flavor play`; both AVDs deleted afterwards): tablet `lights_stage_test` (8 tests), `sample_stories_test`,
+  `make_story_test`, `one_tap_story_test`; phone `lights_stage_test`, `sample_stories_test`: all passed. Screenshots
+  looked at: `sample-boats-rainbow` (tablet and phone: the sky still grey from the shower, the bow of light over the
+  lake, the figures' shadows; the bow stands beside the drawn sun, which the plate keeps painted and the rig doesn't
+  read as its sun: the open follow-up of plan drawn-clouds) and `sample-knights-golden-hour` (warm light, shadows
+  under the figures, the drawn sun glowing).
+- Before the push (2026-12-28): pushing `feat/writer-lights` and opening the pull request; no merge by this session.
