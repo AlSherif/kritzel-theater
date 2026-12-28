@@ -758,3 +758,38 @@ with the batch.
   single-sample luck. The five rigs' calls say what differed in their rounds (`PairInput.ofTexts`: what two texts
   share by themselves); the page "Story quality" describes the rule. Checks: `flutter test test/eval/story_quality` →
   119 passed, 13 skipped; analyze clean.
+- T4 and T5 done (2026-12-28, `54f51fe4`), before the birthday test, so that its "before" is the deck that ships
+  on the app's pipeline (the coordinator asked for the test before T4; the test needs the shipped deck as its
+  baseline, and the wait for the owner's amount was used). The deck is format version 3
+  (`story-craft.v3.schema.json`): `cards-2.json`'s tones (nine, with `sarcastic`), genres (eight, with `narrated`),
+  ideas, core, four audience cards, language cards, the plan step and the three lengths; the steps `play`,
+  `planAndPlay` and `edit` stay plan writer-pipeline's (the app's pipeline wrote the check's and the DeepSeek tests'
+  stories with them). A card carries `byAudience` (added for one audience), `insteadFor` (in place of its text and
+  notes: `sarcastic` for `little`) and `devices`; `CraftDeck.textFor(card, audience)` is what the wish sheet
+  sends, with the notes of `assets/stories/playwright/devices/` (nine, moved from the eval's folder; a missing one
+  is a deck note, ADR-0026). Decisions: (1) the plan's `textByAudience` is the field's name in Dart, `byAudience`
+  the JSON key the study's file already used; `insteadFor` is new beside it, because "Sarcastic" for the little
+  ones replaces the card instead of adding to it. (2) `deal.dart` and `tone_looks.dart` needed no change: the deal
+  hands out cards, the audience's text is chosen where the commission's audience is known (the prompts), and the
+  looks come from the card. (3) The single-call writer (the fallback without a playwright) knows no audience and
+  sends a card's common text; the gateway's preamble still holds its limits. (4) The request-size test measures
+  the play step's request (core, audience card, play step, wish sheet) under 9,000 characters, the wish sheet
+  under a third of the playwright's material limit and the one call that plans and writes under 7,000 of
+  instructions: the plan's "largest deal under 9,000" read on the request that carries the cards. (5) The plan
+  step's new labels (STAKES, QUESTION, PLANT, CHANGE) are kept by the plan reader as unknown labels (a test pins
+  it); the playwright reads the plan's text, so nothing is lost. `matrix.json`: `notInAppYet` is empty. Checks:
+  `flutter test` → 5298 passed, 44 skipped; `dart format` clean; `flutter analyze` clean; `check_boundaries.py` 0
+  violations; `check_spdx.py` 0; the maker's widget tests with "Sarcastic" on a 320 × 568 phone in both languages;
+  `make_story_test` picks "Sarcastic" once (runs in CI on the Android phone and tablet: pending until the PR).
+- The birthday drawing, findings before any spend (2026-12-28; 81 plays of `birthday-table` from all rounds, 23 of
+  them English): the figures are listed under German descriptions and an English play keeps them (23 of 23: before
+  the lines, in the stage business, as captions), while the same writer translates the sea animals; four children
+  with the same tags and no name (the child in green has the most lines in 35 of 81); one plot (the dog in 81, the
+  cake in 80, the candles in 76, "under the table" in 72); the critic reads each play alone and has no head for
+  names, language or sameness. Fix (b) needs no format change: a role's name is the script's `cast[].name`, apart
+  from the figure. The editor has no "rename a role" yet: recorded as a task. The rig:
+  `names_check_test.dart` (arms `before`, `a`, `ab`, `abc` as one changed line of a step card,
+  `cards/names_cards.dart`; seven cells, the same input for every arm, two samples each), counts in
+  `names_check.dart`, the critic's two added heads (`names`, `fresh`). Budget: the plan's 1.00 USD is spent
+  (0.9988); the coordinator was asked for the owner's amount for this test (estimate 0.45 to 0.60 USD) before any
+  paid send.
