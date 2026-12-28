@@ -217,8 +217,13 @@ void main() {
     });
 
     test('refuses texts that make the story too long', () {
-      final script = oneScene(timeline: [SayStep(const Narrator(), 'Once.')]);
-      final result = withTexts(script, {'s0.t0': words(400)});
+      final script = oneScene(timeline: [
+        SayStep(const Narrator(), 'Once.'),
+        SayStep(const Narrator(), 'Twice.'),
+      ]);
+      // 780 words take 312 s: over 200 s.
+      final result =
+          withTexts(script, {'s0.t0': words(390), 's0.t1': words(390)});
       expect((result as EditRefused).reason, EditRefusal.breaksRule);
     });
 

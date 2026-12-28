@@ -49,9 +49,10 @@ void main() {
         expect(card.text, m.instruction, reason: m.id);
       }
     }
-    expect(deck.cards,
+    // The other cards are the playwright's prompts (plan writer-pipeline).
+    expect(deck.cards.where((c) => !CardKinds.prompt.contains(c.kind)),
         hasLength(deck.tones.length + deck.genres.length + deck.ideas.length));
-    expect(deck.cards, hasLength(40));
+    expect(deck.tones.length + deck.genres.length + deck.ideas.length, 40);
   });
 
   test('every tone has the old mood and the old start looks', () {

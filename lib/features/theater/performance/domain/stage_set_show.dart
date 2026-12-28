@@ -79,7 +79,7 @@ StageDirection stageDirection(ScreenDirection direction) => switch (direction) {
 /// first placement; nobody bounces in between (owner, 2026-12-14: only a script step or a
 /// setting makes a figure jump); each later scene starts with the narrator's [onwards]; the last
 /// ends with the ending line and the exits of the actors, movable figures (by the last screen's
-/// placement) and extras. If the estimate exceeds [ScriptLimits.maxLength], greetings
+/// placement) and extras. If the estimate exceeds [ScriptLimits.maxPlayThroughLength], greetings
 /// after the first screen become wiggles, then the travels are shortened to fit, then every
 /// greeting becomes a wiggle.
 ///
@@ -109,20 +109,21 @@ StoryScript buildStageSetShow(
   }
   final builder =
       _ShowBuilder(set, casting, flats, tiles, extras, texts, onwards: onwards);
+  const limit = ScriptLimits.maxPlayThroughLength;
   var script = builder.build();
-  if (lengthForLimits(script) <= ScriptLimits.maxLength) return script;
+  if (lengthForLimits(script) <= limit) return script;
   builder.greetLater = false;
   script = builder.build();
   final length = lengthForLimits(script);
-  if (length <= ScriptLimits.maxLength) return script;
+  if (length <= limit) return script;
   final travelTime = script.scenes.fold(Duration.zero,
       (sum, scene) => sum + (scene.travel?.duration ?? Duration.zero));
   if (travelTime > Duration.zero) {
-    final room = ScriptLimits.maxLength - (length - travelTime);
+    final room = limit - (length - travelTime);
     builder.travelShare =
         (room.inMicroseconds / travelTime.inMicroseconds).clamp(0.0, 1.0);
     script = builder.build();
-    if (lengthForLimits(script) <= ScriptLimits.maxLength) return script;
+    if (lengthForLimits(script) <= limit) return script;
   }
   builder.greetFirst = false;
   return builder.build();

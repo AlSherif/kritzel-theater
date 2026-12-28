@@ -363,6 +363,22 @@ final class StoryRequest {
   String describe({({Set<String> places, Set<String> figures})? only}) =>
       _describe(this, only);
 
+  /// The stager's sheet (plan writer-pipeline): the places, the figures, the drawings' look and
+  /// the look and effect vocabularies as [describe] gives them, without what only a playwright
+  /// reads (the figures' tags, the placements' descriptions, the family's wish, the cards'
+  /// texts), and the staging wish instead. A figure in [brief] is listed without its
+  /// description; [only] narrows as in [describe].
+  String describeForStage(
+          {({Set<String> places, Set<String> figures})? only,
+          Set<String> brief = const {}}) =>
+      _describe(this, only, stage: true, brief: brief);
+
+  /// [describeForStage] in its sections.
+  RequestSections stageSections(
+          {({Set<String> places, Set<String> figures})? only,
+          Set<String> brief = const {}}) =>
+      _sections(this, only, stage: true, brief: brief);
+
   /// The full input text ([describe] without a narrowing).
   late final String inputText = describe();
 }

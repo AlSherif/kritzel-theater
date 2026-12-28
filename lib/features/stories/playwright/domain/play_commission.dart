@@ -1,0 +1,133 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'deal.dart';
+
+/// How long a play is asked to be (ADR-0038; round 1 of the story-quality evaluation): an open
+/// id naming the deck's length step (`length<Id>`: `lengthShort`, `lengthFull`,
+/// `lengthLittle`). A length is asked for, never enforced (ADR-0039).
+extension type const PlayLength(String id) {
+  /// 60 to 90 seconds: the default.
+  static const short = PlayLength('short');
+
+  /// Two to three minutes: only when the commission names it.
+  static const full = PlayLength('full');
+
+  /// 45 to 60 seconds: every play for the little ones, whatever was asked (ADR-0039).
+  static const little = PlayLength('little');
+
+  /// The most spoken words the length's band asks for; an id this version doesn't know is held
+  /// to the full length's.
+  int get maxWords => switch (this) {
+        short => 150,
+        little => 110,
+        _ => 400,
+      };
+
+  /// The fewest spoken words the length's band asks for; an id this version doesn't know is
+  /// held to the short length's.
+  int get minWords => switch (this) {
+        full => 250,
+        little => 60,
+        _ => 110,
+      };
+}
+
+/// A figure as the playwright reads it: no id, position or stage vocabulary (the stager gets
+/// those). [name] is how it is called in the play.
+final class CommissionFigure {
+  CommissionFigure({
+    required this.name,
+    this.kind,
+    this.summary,
+    this.size,
+    this.makesSounds = true,
+    this.optional = false,
+    List<String> tags = const [],
+  }) : tags = List.unmodifiable(tags);
+
+  final String name;
+
+  /// What it is, in a few words ("rabbit").
+  final String? kind;
+  final String? summary;
+
+  /// How big it is in its own world (`tiny` … `huge`).
+  final String? size;
+  final bool makesSounds;
+
+  /// Whether it comes from the family's library as a candidate (use it only when it fits).
+  final bool optional;
+  final List<String> tags;
+}
+
+/// One of the family's own lines: who says it (null: the narrator) and its words.
+typedef CommissionLine = ({String? speaker, String text});
+
+/// A text of the family's the commission carries, with the place it comes from (the kinds and
+/// refs are the consumer's; the word check names the place of a word it finds).
+typedef CommissionText = ({String kind, String? ref, String text});
+
+/// What the playwright is asked (ADR-0038, decision 2): the [figures] by name, kind and tags,
+/// the [places] in plain words, the family's [wish] and [ownLines], the dealt [cards], the
+/// [audience]'s id, the [language] and the [length] (null: the default, short). No stage set,
+/// library id, place id or coordinate. [texts] labels every text of the family's in it.
+final class PlayCommission {
+  PlayCommission({
+    List<CommissionFigure> figures = const [],
+    List<String> places = const [],
+    this.wish,
+    List<CommissionLine> ownLines = const [],
+    DealtCards? cards,
+    this.audience = 'child',
+    required this.language,
+    this.length,
+    this.onePlaceNoWish = false,
+    List<CommissionText> texts = const [],
+  })  : figures = List.unmodifiable(figures),
+        places = List.unmodifiable(places),
+        ownLines = List.unmodifiable(ownLines),
+        cards = cards ?? DealtCards(),
+        texts = List.unmodifiable(texts);
+
+  final List<CommissionFigure> figures;
+
+  /// Each place as a sentence ("The meadow", by the pond; its lights: lamp). Empty: an empty
+  /// paper stage.
+  final List<String> places;
+
+  /// The family's prompt; null or blank when they gave none.
+  final String? wish;
+  final List<CommissionLine> ownLines;
+  final DealtCards cards;
+
+  /// The audience's id as the parent chose it (`little`, `child`, `teen`, `adult`, or one a
+  /// later version knows): it picks the audience card and, for `little`, the length.
+  final String audience;
+
+  /// `de` or `en`.
+  final String language;
+  final PlayLength? length;
+
+  /// One place and no wish: the play may pass time on it in two or three scenes (owner,
+  /// 2026-12-22).
+  final bool onePlaceNoWish;
+  final List<CommissionText> texts;
+
+  /// The length the play is asked at: the little ones' for `little`, else [length], else short.
+  PlayLength get askedLength =>
+      audience == 'little' ? PlayLength.little : (length ?? PlayLength.short);
+
+  /// This commission at [length].
+  PlayCommission withLength(PlayLength? length) => PlayCommission(
+        figures: figures,
+        places: places,
+        wish: wish,
+        ownLines: ownLines,
+        cards: cards,
+        audience: audience,
+        language: language,
+        length: length,
+        onePlaceNoWish: onePlaceNoWish,
+        texts: texts,
+      );
+}

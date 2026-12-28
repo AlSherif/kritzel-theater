@@ -8,6 +8,7 @@ import 'package:kritzel_theater/features/drawings/drawings.dart'
     show Drawing, FindFigures, PaperCorners, StraightenOutcome;
 
 import '../../library/library.dart' show StoryBrief;
+import '../../playwright/playwright.dart' show WriteProgress;
 import '../../stage_sets/stage_sets.dart' show StageSetLimits;
 import '../../writing/writing.dart' show StoryMaking, maxMakerPromptLength;
 import '../domain/one_tap_session.dart';
@@ -44,7 +45,17 @@ class OneTapController extends ChangeNotifier {
       : _story = story,
         _find = findFigures,
         _language = language,
-        _withLibrary = withLibrary;
+        _withLibrary = withLibrary {
+    _story.onWriteProgress = (step) {
+      _writeProgress = step;
+      _notify();
+    };
+  }
+
+  /// What the writer's pipeline did last (plan writer-pipeline, Decision 4); null before its
+  /// first step. Nothing shows it yet: the playbill (plan 9) will.
+  WriteProgress? get writeProgress => _writeProgress;
+  WriteProgress? _writeProgress;
 
   final OneTapStory _story;
   final FindFigures _find;

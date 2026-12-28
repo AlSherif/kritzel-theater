@@ -31,7 +31,7 @@ import '../../maker/maker.dart'
         writingColumn,
         writingHeading;
 import '../../writing/writing.dart'
-    show StoryMaking, maxMakerPromptLength, scriptAuthorProvider;
+    show StoryMaking, maxMakerPromptLength, writeStoryProvider;
 import '../domain/one_tap_session.dart';
 import '../domain/one_tap_story_use_case.dart';
 import 'one_tap_controller.dart';
@@ -227,7 +227,7 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
                   maxCostUsd: _c.fromIdea
                       ? _c.estimate
                       : () => ref
-                          .read(scriptAuthorProvider)
+                          .read(writeStoryProvider)
                           .maxCostUsd(_c.language)) ||
               !mounted)) {
         return;

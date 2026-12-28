@@ -9,6 +9,8 @@ import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_request.dar
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_result.dart';
 import 'package:kritzel_theater/features/ai_access/safety/safety.dart'
     show WordCheck;
+import 'package:kritzel_theater/features/stories/playwright/playwright_model.dart'
+    as app show Play, PlayLength;
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_answer.dart'
     as llm show readStory;
@@ -266,7 +268,8 @@ final class LongPlayAuthor implements ScriptAuthor {
   /// The audience the run's requests go out under.
   final String audience;
 
-  static const _lengthProblem = 'the story is longer than 90 seconds';
+  static final _lengthProblem = 'the story is longer than '
+      '${ScriptLimits.maxLength.inSeconds} seconds';
 
   @override
   Future<AuthoredStory> write(StoryRequest request) async {
@@ -299,8 +302,25 @@ final class LongPlayAuthor implements ScriptAuthor {
   @override
   Future<AuthoredStory> change(StoryRequest request, StoryScript current,
           List<ChangeRequest> changes,
-          {String? title}) =>
-      _inner.change(request, current, changes, title: title);
+          {String? title, app.Play? play}) =>
+      _inner.change(request, current, changes, title: title, play: play);
+
+  @override
+  Future<AuthoredStory> stage(StoryRequest request, app.Play play) =>
+      _inner.stage(request, play);
+
+  @override
+  bool canStage(StoryRequest request, app.PlayLength length) =>
+      _inner.canStage(request, length);
+
+  @override
+  Future<double?> estimateStageUsd(StoryRequest request, app.PlayLength length,
+          {StoryScript? changing, List<ChangeRequest> changes = const []}) =>
+      _inner.estimateStageUsd(request, length,
+          changing: changing, changes: changes);
+
+  @override
+  Future<double?> maxStageUsd(String language) => _inner.maxStageUsd(language);
 
   @override
   Future<double?> estimateCostUsd(StoryRequest request,

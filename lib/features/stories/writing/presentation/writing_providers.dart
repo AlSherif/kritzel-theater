@@ -9,7 +9,8 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../ai_wishes/ai_wishes.dart' show aiWishLogProvider;
 import '../../stage_sets/stage_sets.dart';
 import '../../library/library.dart';
-import '../../playwright/playwright.dart' show craftDeckProvider;
+import '../../playwright/playwright.dart'
+    show craftDeckProvider, playwrightProvider, writerStepsProvider;
 import '../data/openrouter_script_author.dart';
 import '../data/openrouter_story_translator.dart';
 import '../data/story_material.dart';
@@ -36,10 +37,16 @@ final storyMaterialProvider = Provider<StoryMaterial>((ref) => StoryMaterial(
     ));
 
 /// "Write a story" as a use case (review E2): the request from the libraries, the writer and
-/// the story store; the maker and the one-tap ways share it.
+/// the story store; the maker and the one-tap ways share it. The writer is the pipeline
+/// (ADR-0038): the playwright, then the author as the stager, for the audience the parent
+/// chose; [writerStepsProvider] can switch back to the single call.
 final writeStoryProvider = Provider<WriteStory>((ref) => WriteStory(
       material: ref.watch(storyMaterialProvider),
       author: ref.watch(scriptAuthorProvider),
+      playwright: ref.watch(playwrightProvider),
+      steps: ref.watch(writerStepsProvider),
+      audience: () async =>
+          (await ref.read(currentAudienceProvider.future)).audience.id,
       library: ref.watch(storyLibraryProvider),
       wishes: ref.watch(aiWishLogProvider),
     ));

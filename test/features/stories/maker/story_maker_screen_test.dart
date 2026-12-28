@@ -24,6 +24,9 @@ import '../../drawings/ai_scan/fake_analyzer.dart' show aiTestConsent;
 import '../../drawings/library_tabs/library_tab_harness.dart';
 import '../../../support/real_io.dart';
 import '../writing/fake_script_author.dart';
+import 'package:kritzel_theater/features/stories/playwright/playwright.dart'
+    show playwrightProvider;
+import '../playwright/fake_playwright.dart';
 import '../writing/look_vocabulary_fixture.dart';
 import '../playwright/craft_deck_fixture.dart';
 
@@ -64,6 +67,7 @@ final class _Editing implements StoryEditing {
 void main() {
   final h = LibraryTabHarness.install();
   late FakeScriptAuthor author;
+  late FakePlaywright playwright;
   late FakeDictation dictation;
   late _Stage stage;
   late _Editing editing;
@@ -71,6 +75,7 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues(aiTestConsent);
     author = FakeScriptAuthor();
+    playwright = FakePlaywright();
     dictation = FakeDictation(DictationAvailability.onDevice);
     stage = _Stage();
     editing = _Editing();
@@ -96,6 +101,7 @@ void main() {
 
   List<Object> extra({Object? cards}) => [
         scriptAuthorProvider.overrideWithValue(author),
+        playwrightProvider.overrideWithValue(playwright),
         ...lookVocabularyOverrides(shippedVocabulary),
         if (cards != null) cards else ...craftDeckOverrides(),
         dictationProvider.overrideWithValue(dictation),
@@ -223,8 +229,14 @@ void main() {
       await tester.enterText(s2, 'The ball rolls into the pond.');
       await tester.pump();
       await h.tapKey(tester, 'reviewSendChanges');
-      expect(author.changes.single.single.scene, 's2');
-      expect(find.textContaining('Changed: The ball rolls into the pond.'),
+      // A change of the story: the playwright revises the play, the author stages it again.
+      expect(playwright.revisions.single.requests,
+          ['Scene 2: The ball rolls into the pond.']);
+      expect(author.changes, isEmpty);
+      expect(author.staged, hasLength(2));
+      expect(
+          find.textContaining(
+              'Changed: Scene 2: The ball rolls into the pond.'),
           findsOneWidget);
       // Scene 1 stays as it was.
       expect(find.textContaining('Changed:'), findsOneWidget);

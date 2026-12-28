@@ -286,7 +286,8 @@ const lostRepairProblem =
 
 /// A first request beyond the gateway's limit (22,000 characters): the one call with the craft
 /// in its instructions on a drawing with many figures. Nothing was sent.
-const tooLargeProblem = 'the story is too long to change';
+const tooLargeProblem =
+    'the play and the family\'s material don\'t fit one request';
 
 /// Whether a writer's result failed at the gateway's size limit and not at the story.
 bool failedAtLimit(Map<String, Object?> result) =>
