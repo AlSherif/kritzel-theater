@@ -71,5 +71,17 @@
   "storeParts": { "ai_access": ["kritzel_ai", "purchases"] },
   "compositionRoots": ["lib/main.dart", "lib/main_fdroid.dart", "lib/app/app.dart"],
   "harness": ["tool"],
-  "diagram": "docs/architecture/architecture.md"
+  "diagram": "docs/architecture/architecture.md",
+  "sizeMarks": {
+    "skip": ["*.g.dart", "*.steps.dart", "*/key_service_api/*"],
+    "marks": {
+      "lib/features/theater/stage/presentation/theater_game.dart": 1250,
+      "lib/features/theater/stage": 9000,
+      "lib/features/theater/lighting": 6000,
+      "lib/features/theater/effects": 13000,
+      "lib/features/stories/writing": 9000,
+      "lib/features/stories/writing/domain/story_request.dart": 750,
+      "lib/features/stories/stage_sets": 10500
+    }
+  }
 }
