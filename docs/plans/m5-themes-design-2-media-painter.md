@@ -187,6 +187,8 @@ the batch pipeline describes. Blocking questions: none.
     400 × 300 (tablet element sizes, 1.45 times larger), 15 files: three per medium definition.
   - Checks: `flutter test test/features/themes test/architecture` (166 passed, 19 skipped: the goldens off Linux),
     boundaries with `--self-test`, SPDX, analyze. The preview pictures of all 15 boards looked at on macOS.
+- Intent: push `feat/media-painter` (no pull request yet) and run `goldens.yml` on it by hand, to get the Linux
+  goldens of the 15 boards.
 
 ## Review
 Revision 1: self-review and the `isaqb-software-architect` check in planning mode (2026-12-24, T5: the painter's
