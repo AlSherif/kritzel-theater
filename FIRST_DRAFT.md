@@ -2579,6 +2579,39 @@ Notes for the spike:
   delivered: at least 30 a second on the low-end tablet for every case of "Measure all"; no extra thinning of fog or
   shadow areas is needed before plan B.
 
+### Default props, and plan B as a small batch (owner, 2026-12-28): **DECIDED**
+- The owner, verbatim: "We already have a plan or spike for props right? this is a good idea: things like treasure
+  chests, cookie, pizza, (common foods), sticks, stones etc. can be used in all stories. we can offer default props that
+  can be replaced manually or are replaced automatically if found in a stageset or picture."; on the proposal: "yes, add
+  default props and split plan B as proposed."
+- **Default props** come with the app: about 30–40 common things (food: cookie, pizza, cake, apple, ice cream,
+  sandwich, carrot, bone; treasure: chest, coin, key, crown, map; nature: stick, stone, flower, leaf, shell; play: ball,
+  balloon, kite, book; tools: bucket, rope, lantern, umbrella, letter, gift box; make-believe: wand, sword, shield; the
+  final list settled in the plan), drawn in the app's crayon style for the app (never from real children's drawings;
+  CC0 drawings second; AI image generators only where their terms allow shipping in an open-source app).
+- **Replaced automatically:** the stage takes, for each prop, a matching figure of the stage set, else one from the same
+  picture, else the family's own by its tag (`prop:pizza`, set by the AI scan or by hand), else the built-in one.
+  **Replaced by hand** in the story editor and in the "System" tab of the theater's own pieces.
+- The writer gets the props by name and picks them like the effects; plan B's writer check also tests that it uses a
+  prop where the story has one and does not hand props out everywhere.
+- **Plan B becomes a small batch** when it is planned in detail (it had grown past size L): (1) the effect looks (lit
+  paper, fire, dust, impact, trails); (2) the family's effect pieces and props, with the System tab; (3) the default
+  props and their replacement; (4) the writer's vocabulary and its check (up to 1.00 USD). Each merges and is checked on
+  its own.
+
+### Sound effects, sound-only moments and musical cues (owner, 2026-12-28): **DECIDED, folded into the audio spike**
+- The owner, verbatim: "One more thing: sound effects. we should have sound effects, for all the existing effects
+  (where applicable) we should find or generate some. for other things like laughing or giggling, hickup, whistling we
+  maybe want to add some extra sound only effects, or sound with some mild animation. This can be after the beta but i
+  see the stories already having those things in them. Some generalized singing or music noises might be useful too.
+  even some bright tones for opening or closing or calm tones or discordant tones for certain endings may be great.
+  let's put that down as an idea, maybe a spike. If it fits well before the beta we can do it otherwise later is okay
+  too, it's not critical i would say."; on the proposal: "ok, fold it into the audio spike as proposed".
+- Folded into the audio spike before the beta (`TASKS.md`): sounds for the existing effects, sound-only moments or a
+  sound with a small move (the basic figure animation), music noises, and short musical cues the writer picks; the
+  spike settles the sources and their licences, the writer's words, the loudness beside the voices and the size. The
+  sound pack itself is built where it fits, before or after the beta.
+
 ### Fire, impacts, dust and trails (owner, 2026-12-28): **DECIDED, built in plan B, with a writer check of up to 1.00 USD**
 - The owner asked: "Do we have a burning fire effect? when something burns? … flames that move and burn and produce
   some spark and smoke optionally? maybe even directed fire? a fireburst as second option?"; on the proposal: "yes, add
