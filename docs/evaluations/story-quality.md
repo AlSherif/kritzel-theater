@@ -1626,7 +1626,9 @@ test, V4 Pro on the left in three of each audience's six. The fitted arm stands 
 better of its two arms by the critic (5 of 6 pairs against the thinking arm) and the only one with 24 plays. With
 every cell shown no pair could be chosen by length: 12 of the 24 lie more than 25 % apart, Gemini's play the longer
 in 10 of them. The page is a local file handed to the coordinator, with its key and the critic's picks beside it
-(local); the code's prefix is `KT-DS2-`. The critic prefers V4 Pro in 4 of these 24. The owner's code: open.
+(local); the code's prefix is `KT-ds2-` (the page writes the round in lower case). The critic prefers V4 Pro in 4 of these 24.
+
+**The owner's code (2026-12-28): `KT-ds2-RRLLLLRRLLLRRLLRRRRLRLLR-35`** (check digits verified). V4 Pro (fitted) in 10 of 24: little ones 3 of 6, children 2 of 6, teens 5 of 6, grown-ups 0 of 6. The owner and the critic agree on 14 of 24; they part most on the teens (the owner V4 Pro 5 of 6, the critic Gemini 5 of 6) and agree on the grown-ups (Gemini 6 of 6 by the owner, 5 of 6 by the critic). With the first test's 3 of 3, the owner has preferred V4 Pro for teens in 8 of 9 pairs. The owner's note: "the stories with the birthday candles and cake and dog are basically all terrible, is the prompt maybe bad or something like that?" (the drawing `birthday-table`: pairs 2, 8, 12, 16, 22 and 24). The critic did not single that drawing out (Gemini's birthday plays 23.3 against 21.2–23.7 for the other drawings). What the coordinator found in the inputs: the made-up set's scan answers name every figure in German, and `birthday-table` has twelve figures, four of them children named only by a colour (`Kind in Grün`, `Kind in Lila`, …) beside `der Hund`, `die Geburtstagstorte`, three balloons, a table, a gift and a garland; the English plays kept those German names as spoken names, and most plays fall back on the one obvious plot, the dog and the cake. To be looked into in plan new-cards (below, "Verdict").
 
 ### The owner's three questions
 
