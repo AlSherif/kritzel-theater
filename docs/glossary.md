@@ -38,6 +38,7 @@ current word.
 | Several images → one stage set | Mehrere Bilder → eine Kulisse | In the Images tab: pick up to six images in the scenes' order; each goes through "Make a stage set"'s screen, then one stage set opens with a scene per image. | `makeStageSetFromImages` |
 | Background of a scene | Hintergrund | Paper (a fill such as meadow or sky) or a figure, usually a background plate. The list filters by default role. | `ScreenBase`: `PaperScreenBase`, `PlateScreenBase` |
 | Placed figure, stage role | Fest / Beweglich / Spielt mit | A figure placed in a scene. Its role in this stage set starts as the default role and is the only one a story uses. | `Placement`, `StageRole` |
+| Balance sizes | Größen ausgleichen | Brings the open scene's actors to sizes that can be seen and fit into the picture (between 14 % and 46 % of the stage height, keeping part of the drawn differences); props follow, the background stays; "Undo" in the snack bar. A stage set made from pictures starts balanced; a show never changes sizes (plan figure-balancing). | `balanceFigures`, `BalanceSizesButton` |
 | Way | Der Weg hierher | How the stage moves from one scene to the next: direction (left or right; up and down come with M4), optional tile, length in scenes. | `ScreenWay` |
 | Tile | Eine Strecke, die sich unterwegs wiederholt | A paper fill or a figure repeated along a way. | `ScreenWay.loop`, `loopScreens` |
 | Play through | Durchspielen | Plays a stage set's scenes one after another, joined by pans. | `stage_set_show.dart` |

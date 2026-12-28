@@ -217,7 +217,11 @@ labelled with the role name; backdrop items unlabelled). Its `StagePort` behavio
 
 `FigureComponent` sits at the foot point; its scale is the size factor (base height 315 units, 35 % of the stage),
 starting at the placement's `scale` (a role entering later: its enter step's `scale`) and kept while the role exits,
-pans and travels in the scene, until a scale step changes it, so scaling keeps the feet on the line. A placement's `figure` plays the role in this scene instead of the cast figure. Inside, back to front `this → effect → hop → cue → talk → heading → turn → art, mouth`: a hop layer lifts
+pans and travels in the scene, until a scale step changes it, so scaling keeps the feet on the line. The stage keeps
+every size the script asks for (a placement's, an enter step's, a scale step's) and the effects `figure:grow` and
+`figure:shrink` within 0.10–1.00 of the stage height (`FigureHeightLimits` in `effects/domain/effect_rules.dart`; the
+grow/shrink's range through `FigureEffectLayer`'s `sizeFactor`); the script stays as written (plan
+[figure-balancing](../plans/m5-lights-stage-7-figure-balancing.md)). A placement's `figure` plays the role in this scene instead of the cast figure. Inside, back to front `this → effect → hop → cue → talk → heading → turn → art, mouth`: a hop layer lifts
 the figure (bob, bounce), a cue layer at the foot point carries the speaker cue, a talk layer at the foot point the talk
 wobble (see "Talking"), a heading layer at the figure's center
 holds the rotation of a sprite drawn from above, and a turn layer inside it rotates the figure (wiggle, spin; both

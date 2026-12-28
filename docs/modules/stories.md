@@ -991,8 +991,8 @@ figure height (`StageFrame.figureHeightShare`), clamped to its role's range; wit
   shared with the "Add scene" dialog), and the figure picker (filter by drawing: each chip shows
   the drawing's title, else its day from `drawingChipLabels`, with a 48 px thumbnail; drawings without figures are left
   out (exploration U27); or by tag). Opened after "Check the results" of a stage set description
-  (`showDescription: true`), the editor scrolls to the described fields (exploration U22). The panel's order (usability review U11): notes; the arrange buttons
-  and the selected figure's settings (once the scene has figures); "Add figures"; the background; the scene's move and
+  (`showDescription: true`), the editor scrolls to the described fields (exploration U22). The panel's order (usability review U11): notes; the arrange buttons,
+  "Balance sizes" and the selected figure's settings (once the scene has figures); "Add figures"; the background; the scene's move and
   delete buttons; title and setting. Adding a figure selects it and scrolls the panel to its settings. Actors stay
   allowed as backgrounds (owner, 2026-12-14); the role filter hides them. Notes for a missing figure or plate (they are dropped on save) and
   a hint when more than six distinct figures are live over all screens. "Play through" (app bar) plays the unsaved
@@ -1032,11 +1032,29 @@ figure height (`StageFrame.figureHeightShare`), clamped to its role's range; wit
   are placed by `originalPlaces`
   (larger ones behind, at most 24), each with its figure's default role and "makes sounds" (`startingRole`), a fixed
   one becoming movable (taking it out means it stays live), its scale clamped to the live range 0.1–3.0, its drawn look
-  and its name; no title. In the editor a plate base with a recipe whose drawing still exists offers "Change what
+  and its name, and then balanced (`balancedParts`, below); no title. In the editor a plate base with a recipe whose drawing still exists offers "Change what
   stays": the chooser opens again with the recipe's parts taken out (`AllCutOutsRemoved`: all current cut-outs);
   "Next" pops a `PlateChoice`, the editor swaps the base to the new plate, adds the newly taken-out parts at their
   places (parts already placed are not added twice) and removes the placed parts that went back into the background.
   It acts on the current screen; a replaced plate still shown by another screen of the draft is kept.
+  **Balancing figures** (plan [figure-balancing](../plans/m5-lights-stage-7-figure-balancing.md); the lights round's
+  section 6): `balanceFigures` in `stage_sets/domain/balance_figures.dart`, pure, its numbers in `BalanceTuning`,
+  brings a screen's cast to sizes that can be seen and fit into the picture (the plate's rectangle by `drawings`'
+  `containedInFlat`, the whole stage on paper). Actors (role `actor`; a movable figure that makes sounds is a prop)
+  decide: their middle height is the median, kept within 0.20–0.46 of the stage height; each becomes middle ×
+  (drawn ÷ drawn median)^0.6, within 0.14–0.46 (`huge` size class: up to 0.80), the tallest at most 3 × the smallest;
+  the widest row (foot lines within 0.10) takes at most 78 % of the picture's width and the cast's boxes at most 32 %
+  of its area, otherwise all shrink (none under 0.12). Props change by the cast's mean factor, never enlarged and never
+  shrunk under 0.06; fixed figures (scenery) stay. Actors and props then stand inside the picture (2 % margin, 5 %
+  headroom), neighbours in the widest row overlapping by at most 15 %. A cast that already keeps these limits keeps its
+  sizes, so balancing twice changes nothing the second time. `StageSetFromPictures.choose` balances its parts
+  (`balancedParts`, with `hugeFigures` from the AI scan's size classes), so every stage set made from pictures (one
+  image, several, the AI scan's drafts, one-tap) starts balanced; the editor's "Balance sizes" (`BalanceSizesButton`
+  in `presentation/balance_button.dart`, under the arrange buttons, disabled without an actor) balances the open
+  screen with a snack bar's "Undo". A show never balances: it plays the stored placements; stage sets made before
+  stay as they are until the button is used. Where a figure was drawn stays `drawings`' fact (`originalPlace`); how
+  big it stands is the stage set's. The sample pack 3 was rebalanced once by `tool/sample_stories` (its stories too:
+  each role balanced once per screen, its placements and scale steps by the same factor).
   **Plate lifetime** (`PlateTidier` in `stage_sets/domain/stage_set_plates.dart` with the `PlateStore` port, implemented by
   `LibraryPlateStore` over `drawings`' `FigureCatalog` and `BackgroundPlates.deletePlate`; `plateTidierProvider`): a `ChosenRemoved` plate made for the editor
   (or by "Change what stays") is deleted when the editor is left without saving (after a save in flight ends) or when

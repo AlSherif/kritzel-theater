@@ -949,7 +949,8 @@ background", which needs no gate (a correction of the scan). Plans
   drawing is fitted like an image backdrop (contain, centred); a figure stands at the centre-bottom of its box through
   that fit, its scale is its box height there relative to the base figure height, clamped to 0.1–3.0 (`originalPlace`
   does this for one figure); figures without a sprite file are skipped. The handover uses it for a drawing base's kept
-  figures. Nothing new is stored. The actor-free drawings (`WithoutActors`) of M2.5's original setup are no longer
+  figures. It is the drawn place only: how big a figure stands in a stage set is `stories`' balancing rule (plan
+  [figure-balancing](../plans/m5-lights-stage-7-figure-balancing.md)). Nothing new is stored. The actor-free drawings (`WithoutActors`) of M2.5's original setup are no longer
   made and are deleted when the library is first used.
 
 ```mermaid
