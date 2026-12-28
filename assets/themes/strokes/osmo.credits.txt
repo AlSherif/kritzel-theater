@@ -1,0 +1,8 @@
+EMS Osmotron, a single-line font by Sheldon B. Michaels, SVG font conversion by Windell H. Oskay, from the
+SVG fonts collection of Evil Mad Scientist Laboratories (https://gitlab.com/oskay/svg-fonts,
+fonts/EMS/EMSOsmotron.svg), licensed under the SIL Open Font License 1.1.
+EMS Osmotron is a derivative of Orbitron (Regular) by Matt McInerney, the League of Moveable Type
+(https://www.theleagueofmoveabletype.com; https://fonts.google.com/specimen/Orbitron).
+
+Stroke data made by tool/themes/strokes/convert.py from https://gitlab.com/oskay/svg-fonts/-/raw/8c71f2d9e1a5292047bb88e5595a766241b82cc6/fonts/EMS/EMSOsmotron.svg.
+Licence: OFL-1.1 (the text is in osmo.LICENSE.txt beside this file).

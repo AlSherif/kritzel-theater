@@ -65,4 +65,8 @@ dependency). A pending step down waits for a scene change or for a window that e
 opening, change, pan or travel, no sparkle burst). The level is written only after a show that measured at least one
 window, so `flutter test` and a show left in its first seconds keep it. Consumed so far: the shadows (bake size, ovals)
 and the figures' light; the particles, glints, blurred glows and practicals by plans light-sources-and-shapes and
-weather-renderers. The tablet's numbers per level are the owner's run.
+weather-renderers. The tablet's numbers per level (2026-12-28, review H9; [effects](../../evaluations/effects.md#lights--stage-on-the-low-end-tablet-2026-12-28)):
+everyday scenes keep the 55 Hz pace at every level, `full` included; fog with shadow areas plays at about 46–50 fps,
+every effect at once at the 300 cap at about 29–30 fps, at every level. The acceptance above (a raster p90 within one
+frame) is replaced by the owner's (2026-12-28: "30 fps is totally sufficient."): **at least 30 frames a second on the
+low-end tablet for every case of "Measure all"**, counted as frames delivered; the run meets it.

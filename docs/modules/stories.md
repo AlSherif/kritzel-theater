@@ -613,7 +613,11 @@ the card file of the part [`playwright`](#playwright-part): `writing` had 7,560 
 [writer-pipeline](../plans/m5-story-quality-6-writer-pipeline.md) (2026-12-28) put the play, its checks, its port,
 its adapter and the play's steps into `playwright` (2,364 lines) and the stager, the line references, the request
 budgets and the orchestration into `writing`: **8,974 lines, 26 below the mark**. The next addition to `writing`
-(plan playbill's progress, plan story-keeps-its-making's brief) needs the named cut first.
+(plan playbill's progress, plan story-keeps-its-making's brief) needs the named cut first. The marks are data since
+plan [review-fixes-lights-stage](../plans/m5-single-review-fixes-lights-stage.md) (`sizeMarks` in
+`architecture-rules.json`, reported by `scripts/check_boundaries.py`): `writing` 9,000, `story_request.dart` 750 and
+`stage_sets` **about 10,500** (review H8, owner 2026-12-28; 9,509 lines on 2026-12-28), whose named next cut is the
+stage set editor's screens.
 
 **One write path (`WriteStory`, review E2, plan
 [write-story-one-tap-part](../plans/m4-single-write-story-one-tap-part.md)):** the use case
@@ -1118,7 +1122,9 @@ figure height (`StageFrame.figureHeightShare`), clamped to its role's range; wit
   a fixed silent figure whose description has a `light` word (a sun, a moon, a lamp cut as a figure; the one-tap flow's
   sky bodies too) is left out of the flat image (`screenRecipe(screen, lights:)`; `StageSetFlats` asks its
   `LightLookup` port, `LibraryLightLookup` on `FigureCatalog`, its `figureLight` a `resources` `LightTags` read with
-  `LightTags.of`, so every path paints the same key), so the theater can
+  `LightTags.of`, so every path paints the same key; its `plateLights` and `plateClouds` ask `drawings` for what that
+  plate still shows, `FigureCatalog.lights` and `.clouds` with `plate:`, so a cut-out light a chosen plate kept painted
+  is a plate light, review "Lights & stage" H4), so the theater can
   hide it by the time of day. A removed light word paints it back in. `StageSetFlats.lightsOf(screen)` gives the
   screen's lights (`screen_lights.dart`, sealed `ScreenLight` with its `light`, a `LightTags`: `PlacedScreenLight` as placed; `PlateScreenLight`, a light painted on the screen's plate, its box mapped into the screen), never stored. The
   theater reads them by flat image (`StageSetCatalog.flatLights`: the flat's owner screen through
@@ -1221,10 +1227,12 @@ figure height (`StageFrame.figureHeightShare`), clamped to its role's range; wit
   shrunk under 0.06; fixed figures (scenery) stay. Actors and props then stand inside the picture (2 % margin, 5 %
   headroom), neighbours in the widest row overlapping by at most 15 %. A cast that already keeps these limits keeps its
   sizes, so balancing twice changes nothing the second time. `StageSetFromPictures.choose` balances its parts
-  (`balancedParts`, with `hugeFigures` from the AI scan's size classes), so every stage set made from pictures (one
+  (`balancedParts`, with `hugeFigures` from the AI scan's size classes, a top-level function in
+  `domain/start_size.dart` shared with the sample pack's builder), so every stage set made from pictures (one
   image, several, the AI scan's drafts, one-tap) starts balanced; the editor's "Balance sizes" (`BalanceSizesButton`
   in `presentation/balance_button.dart`, under the arrange buttons, disabled without an actor) balances the open
-  screen with a snack bar's "Undo". A show never balances: it plays the stored placements; stage sets made before
+  screen through the use case `BalanceScreen` (`domain/balance_screen_use_case.dart`, review "Lights & stage" H7; the
+  button keeps only its UI state) with a snack bar's "Undo". A show never balances: it plays the stored placements; stage sets made before
   stay as they are until the button is used. Where a figure was drawn stays `drawings`' fact (`originalPlace`); how
   big it stands is the stage set's. The sample pack 3 was rebalanced once by `tool/sample_stories` (its stories too:
   each role balanced once per screen, its placements and scale steps by the same factor).

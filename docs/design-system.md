@@ -1,7 +1,7 @@
 ---
 type: Design system
 title: "Design system: themes, drawing media and audience presets"
-description: "The app's look as decided in design rounds 3 and 4 and the Flutter look check (owner, 2026-12-22 to 2026-12-24): three themes (Zeichenblock, Bilderbuch, Nachtmarker), four launch media painted by the app (finger paint, coloured pencil, graphite as line and shaded, neon), four audience presets that choose theme, medium, fonts and icon forms together, writing and icons that draw in with the medium's stroke, motion, sound, reduced motion and text scale rules, the components and the screens that use them, what carries over from the look check as code and what is rebuilt, and the usability findings the design solves. Built by the batch 'Themes & design'; status: specified, not built."
+description: "The app's look as decided in design rounds 3 and 4 and the Flutter look check (owner, 2026-12-22 to 2026-12-24): three themes (Zeichenblock, Bilderbuch, Nachtmarker), four launch media painted by the app (finger paint, coloured pencil, graphite as line and shaded, neon), four audience presets that choose theme, medium, fonts and icon forms together, writing and icons that draw in with the medium's stroke, motion, sound, reduced motion and text scale rules, the components and the screens that use them, what carries over from the look check as code and what is rebuilt, and the usability findings the design solves. Built by the batch 'Themes & design'; status: specified, being built (plan themes-module: the definitions, the choice and the fonts)."
 tags: [design, themes, media, presets, audience, fonts, icons, motion, sound, accessibility, components, m5]
 status: draft
 generated: { by: claude-code/claude-fable-5-2, at: 2026-12-24T20:00:00Z }
@@ -9,7 +9,10 @@ generated: { by: claude-code/claude-fable-5-2, at: 2026-12-24T20:00:00Z }
 
 # Design system: themes, drawing media and audience presets
 
-**Status:** specified 2026-12-24, revised 2026-12-25 after usability round 5, not built. The batch "Themes & design"
+**Status:** specified 2026-12-24, revised 2026-12-25 after usability round 5; being built: the module `themes` with
+the definitions of sections 2 to 4 (`assets/themes/`), the rules of section 6 that need no painter, the family's choice
+and the fonts of section 13 with their licences exist since plan
+[themes-module](plans/m5-themes-design-1-themes-module.md) (2026-12-28); nothing on screen uses them yet. The batch "Themes & design"
 builds it ([plans](plans/index.md), `m5-themes-design-*`, 15 plans, approved by the owner on 2026-12-25); the module
 that owns it is `themes` ([ADR-0031](architecture/adr/0031-themes-module.md), accepted). When a plan changes a value here, it updates this page.
 

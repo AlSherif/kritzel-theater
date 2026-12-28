@@ -2605,6 +2605,124 @@ Notes for the spike:
 - `.story` export and import come before the beta (owner, 2026-12-28: "the story export import should come before the beta so that people can share some stories"). They follow the extensibility spike, which shapes them, and they carry the image check on export if the owner decides for one after the image check spike.
 - Moving mouths already exist (plan mouths, batch "One-tap story", PR #157); the basic figure animation adds movement of the figures' parts.
 
+### Review "Lights & stage" and the owner's answers (owner, 2026-12-28): **DECIDED**
+- **Kritzel AI's per-story budget follows the real cost of a good story.** The live check of plan writer-pipeline
+  measured about 0.0083 USD a story on average against Kritzel AI's budget of 0.0072 USD (`storyCostUsd`); the owner:
+  "if that's the price for a good story then that's what it is". The value is set at deployment, from the measured
+  average at the length Kritzel AI offers, repairs included (`TASKS.md`, batch "Story quality").
+- **The owner's device checks wait for the new test stories.** "can we wait till the batch of new test and developer
+  stories are done, you point me to a story per check? except for the checks that require creating something of
+  course" (owner, 2026-12-28): the open device checks wait for the new demo and developer test stories (the first task
+  of "Story quality" plan 11), and each check names the story to play for it. Two exceptions come before plan B
+  "Effect pieces and props" (owner, 2026-12-28: "yes"): the low-end tablet's "Measure all" at each detail level
+  (review H9) and the crayon question (Decision 6 of the plan weather-renderers).
+- **A DeepSeek comparison before "Story quality" plan 7 continues.** Asked "Do you want the DeepSeek comparison, up to
+  0.40 USD, before plan 7 continues?", the owner answered "yes" (2026-12-28): DeepSeek's models are compared with the
+  current writer models on quality and price, up to 0.40 USD on the evaluation key.
+- **The review's findings** (asked to accept them as recommended, the owner answered "okay, but H2, we can also solve
+  by increasing the limit - explain your solution and the benefits."): H1, H4's first step, H7, H8 and H10 in the single
+  plan review-fixes-lights-stage before "Themes & design"; `effects` gets a mark of about 13,000 lines and the weather
+  renderers move into a part `weather` before plan B (H3); the figures' light moves into `lighting` before the basic
+  figure animation (H5); the writer's light needs come from the look vocabulary in story-quality work (H6). H2 was
+  already solved by "Story quality" plan 6 (a budget per section of the stager's request); the gateway's cap may still
+  be raised when a batch needs more room, with the budget test updated (`TASKS.md`).
+- **The plan review-fixes-lights-stage is approved** (owner, 2026-12-28: "review-fixes-lights-stage -> alright").
+- **30 frames a second is enough on the low-end tablet.** After the tablet's "Measure all" (2026-12-28: everyday
+  scenes at the full 55 Hz; fog with shadow areas about 46–50 fps; every effect at once at the 300 cap about 29–30 fps,
+  at every detail level), the owner: "30 fps is totally sufficient." ADR-0037's acceptance becomes the frames
+  delivered: at least 30 a second on the low-end tablet for every case of "Measure all"; no extra thinning of fog or
+  shadow areas is needed before plan B.
+
+### Default props, and plan B as a small batch (owner, 2026-12-28): **DECIDED**
+- The owner, verbatim: "We already have a plan or spike for props right? this is a good idea: things like treasure
+  chests, cookie, pizza, (common foods), sticks, stones etc. can be used in all stories. we can offer default props that
+  can be replaced manually or are replaced automatically if found in a stageset or picture."; on the proposal: "yes, add
+  default props and split plan B as proposed."
+- **Default props** come with the app: about 30–40 common things (food: cookie, pizza, cake, apple, ice cream,
+  sandwich, carrot, bone; treasure: chest, coin, key, crown, map; nature: stick, stone, flower, leaf, shell; play: ball,
+  balloon, kite, book; tools: bucket, rope, lantern, umbrella, letter, gift box; make-believe: wand, sword, shield; the
+  final list settled in the plan), drawn in the app's crayon style for the app (never from real children's drawings;
+  CC0 drawings second; AI image generators only where their terms allow shipping in an open-source app).
+- **Replaced automatically:** the stage takes, for each prop, a matching figure of the stage set, else one from the same
+  picture, else the family's own by its tag (`prop:pizza`, set by the AI scan or by hand), else the built-in one.
+  **Replaced by hand** in the story editor and in the "System" tab of the theater's own pieces.
+- The writer gets the props by name and picks them like the effects; plan B's writer check also tests that it uses a
+  prop where the story has one and does not hand props out everywhere.
+- **Plan B becomes a small batch** when it is planned in detail (it had grown past size L): (1) the effect looks (lit
+  paper, fire, dust, impact, trails); (2) the family's effect pieces and props, with the System tab; (3) the default
+  props and their replacement; (4) the writer's vocabulary and its check (up to 1.00 USD). Each merges and is checked on
+  its own.
+
+### Sound effects, sound-only moments and musical cues (owner, 2026-12-28): **DECIDED, folded into the audio spike**
+- The owner, verbatim: "One more thing: sound effects. we should have sound effects, for all the existing effects
+  (where applicable) we should find or generate some. for other things like laughing or giggling, hickup, whistling we
+  maybe want to add some extra sound only effects, or sound with some mild animation. This can be after the beta but i
+  see the stories already having those things in them. Some generalized singing or music noises might be useful too.
+  even some bright tones for opening or closing or calm tones or discordant tones for certain endings may be great.
+  let's put that down as an idea, maybe a spike. If it fits well before the beta we can do it otherwise later is okay
+  too, it's not critical i would say."; on the proposal: "ok, fold it into the audio spike as proposed".
+- Folded into the audio spike before the beta (`TASKS.md`): sounds for the existing effects, sound-only moments or a
+  sound with a small move (the basic figure animation), music noises, and short musical cues the writer picks; the
+  spike settles the sources and their licences, the writer's words, the loudness beside the voices and the size. The
+  sound pack itself is built where it fits, before or after the beta.
+
+### Fire, impacts, dust and trails (owner, 2026-12-28): **DECIDED, built in plan B, with a writer check of up to 1.00 USD**
+- The owner asked: "Do we have a burning fire effect? when something burns? … flames that move and burn and produce
+  some spark and smoke optionally? maybe even directed fire? a fireburst as second option?"; on the proposal: "yes, add
+  fire to plan B as proposed. Also let's try to add some more practical things like an "impact", if someone falls or
+  gets hit, we could have impact with smoke, or with sparks or with dust. btw. lets add a dust effect, similar to smoke
+  and sparks. for example if someone falls: impact with dust. or someone sprints across the stage: trail of dust,
+  similarly trail of sparks, smoke and fire could be good. some cleans: dust rises, then sparkles (rising stars?). This
+  is a lot more choice for the ai but i think makes for very good story tools. Can we evaluate that?"; then: "yes, up to
+  1.00 USD for plan B's writer check".
+- Until now: the light of a fire (a drawn campfire, torch or fireplace glows and flickers and lights the stage), sparks
+  (a burst of hot streaks, upward or in a direction), smoke at a figure, and one impact (paper dashes and scraps).
+- New, drawn as light like the weather, each lighting the stage where it burns or glows:
+  - **fire** in three forms: **flames** on a figure or a spot (tongues that rise, flicker and go from yellow to orange
+    to red; sparks and smoke each optional; small, normal or big); **directed fire** from a figure toward a direction or
+    a figure (a dragon's breath), ending in sparks where it lands; a **fire burst** (a short ball of flame blowing
+    outward and dying down, with sparks and smoke);
+  - **dust**, beside smoke and sparks: a lit cloud that puffs up and settles;
+  - **impact with a material**: dust (a fall), smoke (a crash), sparks (swords clash) or paper (as today);
+  - **a trail behind a moving figure** with a material: dust (a sprint), sparks, smoke (a puffing train) or fire (a
+    rocket);
+  - the cleaning moment: dust rises, then the spot sparkles (the weather's sparkle; rising stars for the bigger one),
+    written by the writer as two steps.
+- For the writer, few words with choices rather than many effects: `impact` and `trail` take a material, `dust` stands
+  beside `smoke` and `sparks`, fire has its three forms; how they are spelled is settled in plan B with the effects
+  vocabulary's rules (open ids, ADR-0026).
+- The evaluation, story work on Fable in plan B's closing round, up to 1.00 USD from the eval key: about 48 stories on
+  cells that invite the effects (falls, races, fights, cooking, cleaning) for use, the right moment and wrong uses; about
+  24 on cells that don't, for overuse (effects a minute against today); the same cells with and without the new words,
+  read blind in pairs, so more tools don't make the stories worse; on the stage, a comparison page of each effect before
+  it goes in and "Measure all" on the low-end tablet (at least 30 fps). An effect the writer misuses gets tighter
+  wording and a rerun; one it ignores gets a clearer hint, or is dropped and reported.
+
+### Lit paper for the remaining effects (owner, 2026-12-28): **DECIDED, built in plan B**
+- Decision 6 of the plan weather-renderers (the crayon question), answered after the comparison page (paper and crayon
+  as the app draws them, beside animated mock-ups, made-up drawings only). The owner, on the mock-ups of hearts and
+  leaves: "the light effects for hearts and leaves don't use light but rather 3d or particle effects which look pretty
+  good?", then: "yes, build lit paper in plan B as recommended".
+- Hearts, confetti, falling leaves and wind's leaves become **lit paper**: shaded paper pieces with a lit side, a dark
+  side and a bright edge toward the key light, turning in the air (pre-drawn turning frames, since the atlas renderer
+  only rotates and scales evenly), a short glint as a piece faces the light, coloured by the scene's light (darker at
+  night, a cool moon edge; hearts with a soft glow at night), moving smoothly.
+- Fireflies and rising stars become **light** (the weather's `LitParticles`: pulsing points with a bloom, four-point
+  glints).
+- Paper cut-outs and crayon both retire for these kinds, and so does the setting "How do the effects look?"; a story's
+  `style` field stays in the format and is ignored for them (stories that say `crayon` or `paper` load and play the new
+  look). The magic sparks between two figures and the focus marker follow the same rule.
+- In plan B: about 3–5 working sessions; the new looks join "Measure all" (at least 30 fps on the low-end tablet) and are
+  compared side by side with today's looks before they replace them.
+
+### Export a story as a video (owner, 2026-12-28): **DECIDED, a spike before the beta**
+- The owner, verbatim: "please add the option to export a story as video (compressed, small size with reasonable
+  quality) as a spike, before the beta. or add it as a point to our export plan".
+- Recorded as a spike before the beta, beside the extensibility spike and before `.story` export and import is planned
+  (`TASKS.md`, under "Export and share a story"): a small MP4 of a story with its voices and sounds, shared behind the
+  parent gate, encoded with the platforms' own encoders (no FFmpeg: its builds are GPL or LGPL), with the image check
+  on export.
+
 ### Captions in the look: the owner's feedback (2026-12-26): **PLANNED, questions answered**
 - The owner, verbatim: "the subtitles in the theater should not hide too much of the scene and also ideally be in the
   style of the ui theme. the speech bubble style and font should fit the theme and bottom subtitles too. Both should

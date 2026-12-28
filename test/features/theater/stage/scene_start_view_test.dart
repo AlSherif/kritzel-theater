@@ -11,6 +11,7 @@ import 'package:kritzel_theater/features/theater/looks/looks.dart'
     show LookCatalog, lookCatalogProvider;
 import 'package:kritzel_theater/features/theater/stage/domain/stage_style.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/placeholder_sprite.dart';
+import 'package:kritzel_theater/features/theater/stage/presentation/stage_readouts.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';

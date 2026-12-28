@@ -36,8 +36,23 @@ part (and not the public entry) may import them, except another store-only part 
 (plan subscription: `purchases` → `kritzel_ai`, both behind the store entry), and nothing inside the module imports
 the store entry.
 
+Size marks (optional; review "Lights & stage" H8): "sizeMarks": {"skip": [<glob>, ...], "marks": {"<path>": <lines>}}
+names files and folders (from the root) with the size the owner set for them. A folder's size is the sum over its
+source files of the config's language below it (*.dart, or *.py), without the files matching a "skip" glob (fnmatch
+against the path from the root, e.g. "*.g.dart"); a size is a file's count of newline characters, as `wc -l` counts.
+After the violations the checker prints one line per mark past it, largest share first ("PAST MARK <path>: 13,120
+lines (mark 13,000)"), then "size marks: N checked, M past". A past mark is a warning and leaves the exit code as it
+is; a mark whose path doesn't exist is a violation ("size mark path not found: <path>"), so a rename or a cut updates
+its marks in the same change. Without the key nothing is printed.
+
+Foundation modules (optional; ADR-0031): "foundationModules": ["<module>", ...] names modules at the bottom that
+many modules may use (the look, `themes`). The level-1 diagram must show each as a block, but arrows into it need not
+be drawn (one note says who uses it); "allowedDependencies" still lists it for every module that may use it, and every
+other rule applies to it as to any module. An arrow into it that is drawn is still checked against the rules.
+
 Self-test:  python3 check_boundaries.py --self-test
 """
+import fnmatch
 import ast
 import json
 import re
@@ -189,6 +204,8 @@ class Checker:
         self.part_model_entry = cfg.get("partModelEntry", "{part}_model.dart")
         self._directives = {}
         self.part_diagrams = cfg.get("partDiagrams", {})
+        self.size_marks = cfg.get("sizeMarks")
+        self.past_marks = []  # [(path, lines, mark)], largest share first
         self.violations = []
         self.group_graph, self.module_graph = {}, {}
         self.part_graph = {key: {} for key in self.parts}
@@ -550,9 +567,10 @@ class Checker:
         f, body = found
         graph = self.group_graph if self.nested else self.module_graph
         self.compare_diagram(f"{f.relative_to(self.root)} (level-1 diagram)", body, graph, self.allowed,
-                             "allowedDependencies")
+                             "allowedDependencies", undrawn=set(self.cfg.get("foundationModules", [])))
 
-    def compare_diagram(self, where, body, graph, allowed, rules):
+    def compare_diagram(self, where, body, graph, allowed, rules, undrawn=frozenset()):
+        """[undrawn]: blocks whose incoming arrows need not be drawn (foundationModules, level 1 only)."""
         labels, edges = parse_diagram(body)
         blocks = sorted(graph)
         node_of = {b: i for i, names in labels.items() for b in blocks if b.lower() in names}
@@ -566,13 +584,39 @@ class Checker:
                        for x, y, d in edges)
         for a in sorted(graph):
             for b in sorted(graph[a]):
-                if a in node_of and b in node_of and not shown(a, b):
+                if a in node_of and b in node_of and b not in undrawn and not shown(a, b):
                     self.violations.append(f"{where}: code depends {a} -> {b}, the diagram doesn't show it")
         if allowed is not None:
             for x, y, dashed in edges:
                 a, b = block_of.get(x), block_of.get(y)
                 if a and b and not dashed and b not in allowed.get(a, []):
                     self.violations.append(f"{where}: diagram shows {a} -> {b}, {rules} doesn't allow it")
+
+    def check_size_marks(self):
+        """Measures every size mark (see the module docstring): a missing path is a violation, a
+        mark past its lines goes to [past_marks]."""
+        if self.size_marks is None:
+            return
+        pattern = "*.dart" if self.lang == "dart" else "*.py"
+        skip = self.size_marks.get("skip", [])
+
+        def lines(f):
+            return f.read_bytes().count(b"\n")
+
+        for path, mark in self.size_marks.get("marks", {}).items():
+            target = self.root / path
+            if target.is_file():
+                size = lines(target)
+            elif target.is_dir():
+                size = sum(lines(f) for f in sorted(target.rglob(pattern))
+                           if f.is_file()
+                           and not any(fnmatch.fnmatch(f.relative_to(self.root).as_posix(), g) for g in skip))
+            else:
+                self.violations.append(f"size mark path not found: {path}")
+                continue
+            if size > mark:
+                self.past_marks.append((path, size, mark))
+        self.past_marks.sort(key=lambda p: p[1] / p[2], reverse=True)
 
     def run(self):
         pattern, skip = ("*.dart", DART_SKIP_DIRS) if self.lang == "dart" else ("*.py", SKIP_DIRS)
@@ -591,8 +635,13 @@ class Checker:
         if self.cfg.get("diagram"):
             self.check_diagram()
         self.check_part_diagrams()
+        self.check_size_marks()
         for v in self.violations:
             print("ARCH VIOLATION", v)
+        if self.size_marks is not None:
+            for path, size, mark in self.past_marks:
+                print(f"PAST MARK {path}: {size:,} lines (mark {mark:,})")
+            print(f"size marks: {len(self.size_marks.get('marks', {}))} checked, {len(self.past_marks)} past")
         scope = (f"{len(self.group_graph)} group(s), " if self.nested else "") + f"{len(self.module_graph)} module(s)"
         scope += "".join(f", {len(g)} part(s) in {k}" for k, g in sorted(self.part_graph.items()))
         for path, (imports, files) in sorted(self.harness_counts.items()):
@@ -682,6 +731,25 @@ def _self_test():
     expect("diagram shows a disallowed dependency",
            run({"docs/parts.md": "```mermaid\nflowchart LR\n  %% arch:level-2 m\n  b --> a\n  a --> b\n```\n"}),
            "diagram shows a -> b, parts.m doesn't allow it")
+    # Foundation modules (ADR-0031): arrows into them need not be drawn on level 1, the block must be there.
+    expect("a foundation module's arrow may be left out",
+           run({"docs/arch.md": "```mermaid\nflowchart LR\n  %% arch:level-1\n  n\n  m\n```\n"},
+               cfg_changes={"foundationModules": ["m"]}))
+    expect("without the key the arrow is missing",
+           run({"docs/arch.md": "```mermaid\nflowchart LR\n  %% arch:level-1\n  n\n  m\n```\n"}),
+           "code depends n -> m, the diagram doesn't show it")
+    expect("a foundation module still needs its block",
+           run({"docs/arch.md": "```mermaid\nflowchart LR\n  %% arch:level-1\n  n\n```\n"},
+               cfg_changes={"foundationModules": ["m"]}),
+           "block 'm' exists in code but not in the diagram")
+    expect("a drawn arrow of a foundation module is still checked",
+           run({"docs/arch.md": "```mermaid\nflowchart LR\n  %% arch:level-1\n  n\n  m --> n\n```\n"},
+               cfg_changes={"foundationModules": ["m"]}),
+           "diagram shows m -> n, allowedDependencies doesn't allow it")
+    expect("foundation modules leave level-2 diagrams as they are",
+           run({"docs/parts.md": "```mermaid\nflowchart LR\n  %% arch:level-2 m\n  a\n  b\n```\n"},
+               cfg_changes={"foundationModules": ["a"]}),
+           "code depends b -> a, the diagram doesn't show it")
     expect("config cycle and unknown part", run(cfg_changes={"parts": {"m": {"a": ["b", "c"], "b": ["a"]}}}),
            "parts.m.a: unknown part 'c'", "allowed part dependencies form a cycle")
     expect("domain closure through a barrel that exports a widget",
@@ -772,6 +840,35 @@ def _self_test():
     expect("a store-only part from the public entry",
            run(dict(store_files, **{"lib/features/m/m.dart": "export 's/s.dart' show S;\n"}), cfg_changes=store_cfg),
            "store-only part 's' is reached only through the store entry m_store.dart")
+    # Size marks (review "Lights & stage" H8): a past mark is reported, never a violation; a missing path is one.
+    big = "x\n" * 30
+    marks_files = {"lib/features/m/a/domain/big.dart": big, "lib/features/m/a/domain/big.g.dart": "x\n" * 100}
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        files = dict(base, **marks_files, **{"pubspec.yaml": "name: demo\n"})
+        for rel, text in files.items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(text)
+        a_lines = sum(f.read_bytes().count(b"\n") for f in (root / "lib/features/m/a").rglob("*.dart")
+                      if not f.name.endswith(".g.dart"))
+        (root / "rules.json").write_text(json.dumps(dict(cfg, sizeMarks={
+            "skip": ["*.g.dart"],
+            "marks": {"lib/features/m/a": 20, "lib/features/m/a/domain/t.dart": 5, "lib/features/m/b": 10_000}})))
+        checker = Checker(root / "rules.json")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = checker.run()
+        expect("a folder past its mark is no violation", checker.violations)
+        assert code == 0, code
+        text = out.getvalue()
+        assert f"PAST MARK lib/features/m/a: {a_lines:,} lines (mark 20)" in text, text
+        assert a_lines < 100, "a skipped file is left out of a folder's sum"
+        assert "lib/features/m/a/domain/t.dart" not in text, "a file under its mark is not printed"
+        assert "lib/features/m/b:" not in text, text
+        assert "size marks: 3 checked, 1 past" in text, text
+    expect("a size mark whose path doesn't exist",
+           run(cfg_changes={"sizeMarks": {"marks": {"lib/features/m/gone": 10}}}),
+           "size mark path not found: lib/features/m/gone")
     expect("modules without parts are unchanged",
            run({"lib/features/n/n.dart": "import 'package:demo/features/m/a/domain/t.dart';\nT? t;\n"}),
            "imports internals of 'm' (a/domain/t.dart)")

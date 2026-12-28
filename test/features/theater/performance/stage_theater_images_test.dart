@@ -12,6 +12,9 @@ import 'package:kritzel_theater/features/theater/performance/presentation/stage_
 import 'package:kritzel_theater/features/theater/theater.dart';
 
 class _Library implements FigureCatalog {
+  /// The plate each `lights` call asked for (null: the automatic plate).
+  final List<FigureId?> lightPlates = [];
+
   @override
   Future<Uint8List?> spriteBytes(FigureId id) async => Uint8List.fromList([1]);
 
@@ -41,14 +44,17 @@ class _Library implements FigureCatalog {
       };
 
   @override
-  Future<List<DrawingLight>> lights(DrawingId id) async => id.value == 'd'
-      ? [
-          DrawingLight(
-              box: NormRect(0.7, 0, 0.9, 0.3),
-              light: LightTags('sun'),
-              finding: 2)
-        ]
-      : const [];
+  Future<List<DrawingLight>> lights(DrawingId id, {FigureId? plate}) async {
+    lightPlates.add(plate);
+    return id.value == 'd'
+        ? [
+            DrawingLight(
+                box: NormRect(0.7, 0, 0.9, 0.3),
+                light: LightTags('sun'),
+                finding: 2)
+          ]
+        : const [];
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -100,7 +106,8 @@ void main() {
   test(
       'a stored flat image\'s lights come from its screen, a whole drawing\'s '
       'from its plate, a preview\'s from the play-through', () async {
-    final images = StageTheaterImages(_Library(), _StageSets(), previews: {
+    final library = _Library();
+    final images = StageTheaterImages(library, _StageSets(), previews: {
       'preview': Uint8List.fromList([1]),
       'bare': Uint8List.fromList([2]),
     }, lights: {
@@ -126,6 +133,8 @@ void main() {
     final [drawn] = await images.lights(const DrawingRef('d'));
     expect((drawn as PlateLight).box, const SpriteBox(0.7, 0, 0.9, 0.3));
     expect(drawn.light.kind, 'sun');
+    // A whole drawing plays its automatic plate (review "Lights & stage" H4).
+    expect(library.lightPlates.last, isNull);
 
     final [moon] = await images.lights(const DrawingRef('preview'));
     expect((moon as LayerLight).figure, const FigureRef('moon'));

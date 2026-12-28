@@ -124,6 +124,17 @@ it (`FlatPainter.pictureArea`, `StageSetFlats.pictureOf` and `tilePictureOf`, `S
 does for light sources. No stage set, story or scan format changes; a re-cut or refreshed plate gives a new rectangle
 at the next show, as it paints a new flat image. `LibraryLightLookup`'s own copy of the contain rule went.
 
+## Note: what a plate still shows is one domain rule (review "Lights & stage" H4, 2026-12-28)
+Which cut-outs a plate painted out (the automatic plate: all of them; a plate made on request: its `removed`) and so
+which of the AI scan's findings it still shows is one domain function file in `drawings/library/domain`,
+`plate_findings.dart` (`paintedOut`, `findingsOnPlate`). The drawn lights (`FigureCatalog.lights`) and the drawn clouds
+(`FigureCatalog.clouds`) both read it, per plate (`plate:`; without it the automatic plate), so a stage set's chosen
+plate that kept a cut-out light painted shows it as a plate light. The library's data adapter only reads the rows
+(plan [review-fixes-lights-stage](../../plans/m5-single-review-fixes-lights-stage.md)). Known limit: a chosen plate
+keeps no boxes of its own, so the rule reads its cut-outs as they are now; one deleted or put back since is no
+longer counted as painted out (its finding reads as shown though the plate has a patch there) until
+[ADR-0034](0034-a-figure-put-back-plates-follow.md)'s repaint is built, and a re-cut one counts with its new box.
+
 ## Consequences
 - `stories` grows: stage sets next to stories. §11 of the architecture document names the seam: a `stage_sets` module
   if it outgrows `stories`.

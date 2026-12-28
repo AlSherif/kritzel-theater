@@ -168,7 +168,8 @@ class SceneLookLayer {
   /// (Decision 6); [limits] are the story's audience's (plan audience-setting: for the
   /// little ones the gentle variants and a softer flash). A scene already playing changes to its
   /// look over [fadeSeconds] (the stage settings' preview); a show calls it before its first
-  /// scene.
+  /// scene. Every rainbow ramp a scene may ask for is built here, before the show (plan
+  /// weather-renderers: a bow's first use builds nothing).
   void use(LookCatalog catalog,
       {bool weatherLooks = true,
       required AudienceLimits limits,
@@ -177,6 +178,7 @@ class SceneLookLayer {
     _catalog = catalog;
     _weatherLooks = weatherLooks;
     _limits = limits;
+    _warmRainbows(catalog);
     if (!_began) return;
     if (journey != null) {
       // A change of time on its way travels on to its last time under the new settings.
@@ -185,6 +187,26 @@ class SceneLookLayer {
       return;
     }
     _apply(fadeSeconds: fadeSeconds, streams: true);
+  }
+
+  /// Builds every rainbow ramp of [catalog] in the effects' atlas: each variant's bow (the
+  /// renderer's default without one) and each as the bow by itself after rain.
+  void _warmRainbows(LookCatalog catalog) {
+    final variants = catalog.variantIds('rainbow');
+    final bows = [
+      for (final id in variants)
+        catalog.rainbowOf(catalog.variant('rainbow', id)),
+      if (variants.isEmpty) BowLook.bright,
+    ];
+    final afterRain = {
+      for (final id in catalog.ids(DefinitionAxis.weather))
+        if (catalog.weather(id, night: false).afterRain case final a?) a,
+    };
+    effects.atlas.warm([
+      ...bows,
+      for (final bow in bows)
+        for (final a in afterRain) bow.byItself(a),
+    ]);
   }
 
   /// Whether a scene has begun.
