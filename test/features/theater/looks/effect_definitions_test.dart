@@ -164,11 +164,12 @@ void main() {
     }
   });
 
-  test('the tint rules cover every preset and end with a default', () {
+  test('the tint rules cover every preset and have no warm default', () {
     final rules = catalog.tintRules;
     expect(rules, isNotEmpty);
-    expect(rules.last['when'], isEmpty, reason: 'the last rule always fits');
-    expect(rules.last['tint'], 'warm');
+    // Plan light-sources-and-shapes: a light no rule fits plays a bare light's neutral white.
+    expect(rules.where((r) => (r['when'] as Map).isEmpty), isEmpty,
+        reason: 'no rule that always fits');
     final light = vocabulary.entry(const EffectId('light'))!;
     final tints = {...light.settings['tint']!.values, 'glow'};
     for (final rule in rules) {
@@ -178,9 +179,16 @@ void main() {
       for (final rule in rules)
         if ((rule['when'] as Map)['preset'] case final String p) p,
     };
+    // A preset with a source in the source table plays its Kelvin (plan
+    // light-sources-and-shapes); the others need a rule.
     for (final e in vocabulary.children(const EffectId('light'))) {
-      if (e.id.id == 'light:warm' || e.id.id == 'light:lamp') continue;
-      if (e.id.id == 'light:window') continue;
+      if (e.id.id == 'light:warm') continue;
+      final word = e.id.segments[1];
+      if (word != 'sun' &&
+          word != 'magic' &&
+          catalog.lightSources.containsKey(word)) {
+        continue;
+      }
       expect(presets, contains(e.id.id), reason: e.id.id);
     }
   });

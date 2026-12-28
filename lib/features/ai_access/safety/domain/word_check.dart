@@ -2,17 +2,22 @@
 
 import 'audience_rules.dart';
 
-/// How rough a listed word is (plan language-check, Decision 1): [mild] words are blocked for
-/// young children, [strong] words for young children and for teens; grown-ups are not checked.
+/// How rough a listed word is (plan language-check, Decision 1; plan story-audiences): [mild]
+/// and [strong] words (rude words and swear words) are blocked for the little ones and for kids;
+/// a [sexual] word (a crude word for sex or the body) and a [slur] (a hateful word against a
+/// group of people) are blocked for them and for big kids and teens, who may read swear words
+/// (the owner, 2026-12-27); grown-ups are not checked.
 enum WordLevel {
   mild,
-  strong;
+  strong,
+  sexual,
+  slur;
 
   /// Whether a word of this level is blocked for [audience] (an unknown audience reads as
   /// child).
   bool blocksFor(AiAudience audience) => switch (audience.effective) {
         AiAudience.adult => false,
-        AiAudience.teen => this == strong,
+        AiAudience.teen => this == sexual || this == slur,
         _ => true,
       };
 }
@@ -56,8 +61,10 @@ final class WordLists {
 
 /// Reads a list file (plan language-check, "Repository and architecture"): one entry per line,
 /// `<word or stem><TAB><level>`; a trailing `*` marks a stem; `#` starts a comment; blank lines
-/// are skipped. A line without a level, or with a level this version doesn't know, counts as
-/// [WordLevel.strong] (the safe side; ADR-0026: kept, never dropped).
+/// are skipped; the levels are `mild`, `strong`, `sexual` and `slur`. A line without a level, or with a
+/// level this version doesn't know, counts as [WordLevel.slur]: the safe side, blocked for every
+/// checked audience (ADR-0026: kept, never dropped). A version before the levels `sexual` and
+/// `slur` read such a line, and those two, as `strong`, which it blocked for its teens too.
 WordList parseWordList(String language, String text) {
   final entries = <WordEntry>[];
   for (final raw in text.split('\n')) {
@@ -65,9 +72,12 @@ WordList parseWordList(String language, String text) {
     if (line.isEmpty) continue;
     final fields = line.split('\t');
     var word = fields.first.trim();
-    final level = fields.length > 1 && fields[1].trim() == 'mild'
-        ? WordLevel.mild
-        : WordLevel.strong;
+    final level = switch (fields.length > 1 ? fields[1].trim() : '') {
+      'mild' => WordLevel.mild,
+      'strong' => WordLevel.strong,
+      'sexual' => WordLevel.sexual,
+      _ => WordLevel.slur,
+    };
     final stem = word.endsWith('*');
     if (stem) word = word.substring(0, word.length - 1);
     final folded = foldWord(word);
@@ -148,8 +158,8 @@ final class WordCheck {
   final _words = <String, (WordEntry, String)>{};
   final _stems = <(WordEntry, String)>[];
 
-  /// Whether [audience]'s requests are checked at all (young children and teens; an unknown
-  /// audience reads as child).
+  /// Whether [audience]'s requests are checked at all (everyone but grown-ups; big kids and
+  /// teens only for sexual words and slurs, see [WordLevel.blocksFor]; an unknown audience reads as child).
   static bool checks(AiAudience audience) =>
       audience.effective != AiAudience.adult;
 

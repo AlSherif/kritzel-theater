@@ -32,8 +32,8 @@ const _renderers = [
 /// the snow, the clouds, the thunder and the time of day with its strength. A `neutral` weather
 /// leaves the stage as drawn the same way, and by day at the neutral time without any light of
 /// the stage's (the definition's rule, Decision 13: as before this plan). [limits] are the
-/// story's audience's (plan audience-setting): for young children a scary variant plays its
-/// gentle one and the lightning flashes softer.
+/// story's audience's (plan audience-setting; ADR-0039): for the little ones a scary variant
+/// plays its gentle one and the lightning flashes softer.
 ///
 /// The light is one rig ([rigOf], ADR-0036): the time of day under the weather, a night's
 /// ambient by its strength and the mood's extra darkness (spooky-but-kind a little darker). The
@@ -47,7 +47,10 @@ StageLook resolveSceneLook(
   bool weatherLooks = true,
   required AudienceLimits limits,
 }) {
-  final timeDef = catalog.time(scene.time.id);
+  // For the little ones a scary time plays its gentle counterpart (plan
+  // light-sources-and-shapes, Decision 6: pitch black is a strong night, without contour glows).
+  final forAudience = catalog.timeForAudience(scene.time.id, limits);
+  final timeDef = catalog.time(forAudience.id);
   final isNight = timeDef.look.isNight;
   final weather = catalog.weather(scene.weather.id, night: isNight);
   final moodId = (scene.mood ?? story.mood).id;
@@ -55,7 +58,10 @@ StageLook resolveSceneLook(
   final mood = catalog.mood(moodId);
   final season = catalog.season(seasonId);
   final graded = weatherLooks && !weather.neutral;
-  final strength = NightStrength.values.byName(scene.nightStrength.name);
+  final strength = NightStrength.values
+          .where((n) => n.name == forAudience.strength)
+          .firstOrNull ??
+      NightStrength.values.byName(scene.nightStrength.name);
   final hasMood = moodId != neutralIds[DefinitionAxis.mood] &&
       catalog.find(DefinitionAxis.mood, moodId) != null;
   final motion = graded && hasMood
@@ -113,7 +119,11 @@ StageLook resolveSceneLook(
         slantDeg: s.slantDeg,
         sway: s.sway,
         alpha: s.alpha,
-        tint: graded ? s.tint : 0);
+        tint: graded ? s.tint : 0,
+        streak: s.streak,
+        slant: s.slant,
+        glint: s.glint,
+        splash: s.splash);
   }
 
   return StageLook(
@@ -137,6 +147,10 @@ StageLook resolveSceneLook(
     thunder: weather.thunder,
     lightning: limits.lightning(lightningOf(variant('lightning'))),
     rainbow: rainbowOf(variant('rainbow')),
+    afterRain: graded ? weather.afterRain : null,
+    // The drawn clouds darken with the grade and move with the weather (plan drawn-clouds).
+    cloudDark: graded ? weather.cloudDark : 0,
+    cloudDrift: weather.neutral ? 0 : weather.cloudDrift,
     // A sky-body variant someone picked wins over the time's bodies; a renderer's default
     // doesn't (the moonlit night's full moon would be lost to the default crescent).
     bodies: skyBodiesOf([

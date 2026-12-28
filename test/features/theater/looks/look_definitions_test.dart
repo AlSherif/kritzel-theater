@@ -198,20 +198,13 @@ void main() {
         'night',
         'moonlitNight',
         'darkRoom',
+        'pitchBlack',
       ]);
-      // The seven new times wait for plan 8's live check (Decision 9).
+      // Every time is offered since plan writer-lights (the seven new ones and pitch black).
       expect([
         for (final d in catalog.definitions(DefinitionAxis.time))
           if (!d.offered) d.id
-      ], [
-        'dawn',
-        'morning',
-        'noon',
-        'afternoon',
-        'goldenHour',
-        'blueHour',
-        'dusk'
-      ]);
+      ], isEmpty);
       expect([
         for (final t in catalog.timesOfDay) t.id
       ], [
@@ -295,7 +288,8 @@ void main() {
       ];
       expect(scary, isNotEmpty);
       for (final d in scary) {
-        final gentle = catalog.find(DefinitionAxis.variant, d.gentle ?? '');
+        // A scary time (pitch black, plan light-sources-and-shapes) names a gentle time.
+        final gentle = catalog.find(d.axis, d.gentle ?? '');
         expect(gentle, isNotNull, reason: d.id);
         expect(gentle!.scary, isFalse);
         expect(gentle.renderer, d.renderer);

@@ -1,0 +1,87 @@
+{
+  "description": "The reading fonts as fetched by tool/themes/fetch_fonts.py from google/fonts at one commit (plan themes-module, T3). credits.txt beside each font is made by the script.",
+  "repository": "https://github.com/google/fonts",
+  "commit": "d50d12f162efc7bde4ce60f64b03949c56c9f317",
+  "files": [
+    {
+      "family": "Chewy",
+      "path": "assets/themes/fonts/Chewy/Chewy-Regular.ttf",
+      "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/apache/chewy/Chewy-Regular.ttf",
+      "sha256": "7cf75ea288f82fd20badea8ab4da7a656a96a7277c170811e813b3d3d6294147",
+      "size": 41248,
+      "licence": "Apache-2.0"
+    },
+    {
+      "family": "Chewy",
+      "path": "assets/themes/fonts/Chewy/LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/apache/chewy/LICENSE.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "size": 11358,
+      "licence": "Apache-2.0"
+    },
+    {
+      "family": "Schoolbell",
+      "path": "assets/themes/fonts/Schoolbell/Schoolbell-Regular.ttf",
+      "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/apache/schoolbell/Schoolbell-Regular.ttf",
+      "sha256": "00ff6655a5eb1eb70d32f2b7351d1bcf3f45f3f9ca40fd5c0d25da79f7f82a50",
+      "size": 48904,
+      "licence": "Apache-2.0"
+    },
+    {
+      "family": "Schoolbell",
+      "path": "assets/themes/fonts/Schoolbell/LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/apache/schoolbell/LICENSE.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "size": 11358,
+      "licence": "Apache-2.0"
+    },
+    {
+      "family": "PermanentMarker",
+      "path": "assets/themes/fonts/PermanentMarker/PermanentMarker-Regular.ttf",
+      "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/apache/permanentmarker/PermanentMarker-Regular.ttf",
+      "sha256": "28f82c8a7943cb8e9d599f8554da1d4fc75dbcf69b9885ad6c0611d20c6946c5",
+      "size": 74632,
+      "licence": "Apache-2.0"
+    },
+    {
+      "family": "PermanentMarker",
+      "path": "assets/themes/fonts/PermanentMarker/LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/apache/permanentmarker/LICENSE.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "size": 11358,
+      "licence": "Apache-2.0"
+    },
+    {
+      "family": "ComingSoon",
+      "path": "assets/themes/fonts/ComingSoon/ComingSoon-Regular.ttf",
+      "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/apache/comingsoon/ComingSoon-Regular.ttf",
+      "sha256": "cf81388f587ff6122de1a705d1070b8f00abccdba66108509908b5d10715068c",
+      "size": 53256,
+      "licence": "Apache-2.0"
+    },
+    {
+      "family": "ComingSoon",
+      "path": "assets/themes/fonts/ComingSoon/LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/apache/comingsoon/LICENSE.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "size": 11358,
+      "licence": "Apache-2.0"
+    },
+    {
+      "family": "PlaypenSans",
+      "path": "assets/themes/fonts/PlaypenSans/PlaypenSans-Variable.ttf",
+      "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/playpensans/PlaypenSans[wght].ttf",
+      "sha256": "e083f9da8be210e08ea982ab510894641aab37590e70620d6db73f8de881ec4a",
+      "size": 1567080,
+      "licence": "OFL-1.1"
+    },
+    {
+      "family": "PlaypenSans",
+      "path": "assets/themes/fonts/PlaypenSans/LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/playpensans/OFL.txt",
+      "sha256": "59440310cc2c539b53c835306f74ac8c01f1ece58bf4c65e556fca275b80a730",
+      "size": 4399,
+      "licence": "OFL-1.1"
+    }
+  ]
+}

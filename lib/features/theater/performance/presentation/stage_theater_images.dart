@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/resources/resources.dart'
-    show LightTags, TagSet;
+    show LightTags, SkyTags, TagSet;
 import 'package:kritzel_theater/features/stories/stories.dart';
 
 import '../../stage/stage.dart';
@@ -28,19 +28,35 @@ import '../../stage/stage.dart';
 /// lights and light layers), else the light sources the AI scan found on a whole drawing's plate
 /// ([FigureCatalog.lights]).
 ///
+/// Drawn clouds (plan drawn-clouds), the same way: a figure's sky kind from its kind words
+/// (`resources`' [SkyTags]); a drawing's [clouds] as given in [clouds] (an in-memory preview's),
+/// else a stored stage set screen image's ([StageSetCatalog.flatClouds]: its plate clouds and
+/// cloud layers), else the clouds the AI scan found on a whole drawing's automatic plate
+/// ([FigureCatalog.clouds]).
+///
 /// Where the picture lies in a drawing (plan lighting-part, P3: the stage opening): as given in
 /// [pictures] (an in-memory preview's), else a stored stage set flat image's plate
 /// ([StageSetCatalog.flatPicture]); null for another preview, a paper screen and a whole
 /// drawing (the whole image), and for a box that isn't usable.
+///
+/// A drawing's setting words (plan light-sources-and-shapes, "Rooms"): as given in [settings],
+/// else a whole drawing's own description's setting, else (a stage set's flat image or preview)
+/// [setting] (the story's or the played stage set's setting, which the caller knows).
 final class StageTheaterImages implements TheaterImages {
   const StageTheaterImages(this._library, this._stageSets,
       {Map<String, Uint8List> previews = const {},
       Map<DrawingRef, List<int>> palettes = const {},
       Map<DrawingRef, List<ScreenLight>> lights = const {},
-      Map<DrawingRef, PictureArea> pictures = const {}})
+      Map<DrawingRef, List<ScreenCloud>> clouds = const {},
+      Map<DrawingRef, PictureArea> pictures = const {},
+      Map<DrawingRef, List<String>> settings = const {},
+      List<String> setting = const []})
       : _previews = previews,
+        _settings = settings,
+        _setting = setting,
         _palettes = palettes,
         _lights = lights,
+        _clouds = clouds,
         _pictures = pictures;
 
   final FigureCatalog _library;
@@ -48,7 +64,10 @@ final class StageTheaterImages implements TheaterImages {
   final Map<String, Uint8List> _previews;
   final Map<DrawingRef, List<int>> _palettes;
   final Map<DrawingRef, List<ScreenLight>> _lights;
+  final Map<DrawingRef, List<ScreenCloud>> _clouds;
   final Map<DrawingRef, PictureArea> _pictures;
+  final Map<DrawingRef, List<String>> _settings;
+  final List<String> _setting;
 
   @override
   Future<FigureImage?> figure(FigureRef figure) async {
@@ -65,7 +84,8 @@ final class StageTheaterImages implements TheaterImages {
         mouth: mouth == null
             ? null
             : SpriteBox(mouth.x0, mouth.y0, mouth.x1, mouth.y1),
-        light: lightWordsOf(description?.tags));
+        light: lightWordsOf(description?.tags),
+        sky: SkyTags.of(description?.tags));
   }
 
   @override
@@ -97,6 +117,23 @@ final class StageTheaterImages implements TheaterImages {
   }
 
   @override
+  Future<List<StageCloud>> clouds(DrawingRef drawing) async {
+    final screen = _clouds[drawing] ??
+        (_previews.containsKey(drawing.id)
+            ? const <ScreenCloud>[]
+            : await _stageSets.flatClouds(drawing));
+    if (screen.isNotEmpty || _clouds.containsKey(drawing)) {
+      return [for (final cloud in screen) stageCloudOf(cloud)];
+    }
+    if (_previews.containsKey(drawing.id)) return const [];
+    return [
+      for (final cloud in await _library.clouds(DrawingId(drawing.id)))
+        PlateCloud(
+            SpriteBox(cloud.box.x0, cloud.box.y0, cloud.box.x1, cloud.box.y1)),
+    ];
+  }
+
+  @override
   Future<SpriteBox?> picture(DrawingRef drawing) async {
     final area = _pictures[drawing] ??
         (_previews.containsKey(drawing.id)
@@ -105,6 +142,19 @@ final class StageTheaterImages implements TheaterImages {
     if (area == null) return null;
     final box = SpriteBox(area.left, area.top, area.right, area.bottom);
     return box.usable ? box : null;
+  }
+
+  @override
+  Future<List<String>> setting(DrawingRef drawing) async {
+    if (_settings[drawing] case final given?) return given;
+    final metadata = _previews.containsKey(drawing.id)
+        ? null
+        : await _library.drawingMetadata(DrawingId(drawing.id));
+    // A whole drawing has its own setting (or none); only a stage set's flat image or preview
+    // takes the stage set's (code review: a forest drawing in a bedroom's story stays outdoors).
+    if (metadata == null) return _setting;
+    final described = metadata.description?.setting;
+    return [if (described != null && described.trim().isNotEmpty) described];
   }
 }
 
@@ -115,6 +165,14 @@ StageLightSource stageLightOf(ScreenLight light) => switch (light) {
             x: x, y: y, scale: scale, facing: light.facing),
       PlateScreenLight(:final left, :final top, :final right, :final bottom) =>
         PlateLight(SpriteBox(left, top, right, bottom), light.light),
+    };
+
+/// A stage set screen's drawn cloud as the stage's (plan drawn-clouds).
+StageCloud stageCloudOf(ScreenCloud cloud) => switch (cloud) {
+      PlacedScreenCloud(:final figure, :final x, :final y, :final scale) =>
+        LayerCloud(figure, x: x, y: y, scale: scale, facing: cloud.facing),
+      PlateScreenCloud(:final left, :final top, :final right, :final bottom) =>
+        PlateCloud(SpriteBox(left, top, right, bottom)),
     };
 
 /// A figure's light words from its description's [tags] (plan glow-tags; `resources`' one

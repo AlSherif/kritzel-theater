@@ -1,0 +1,6 @@
+Relief SingleLine by Tanguy Vanlaeys and the Relief SingleLine Project Authors
+(https://github.com/isdat-type/Relief-SingleLine, fonts/open_svg/ReliefSingleLineSVG-Regular.svg),
+licensed under the SIL Open Font License 1.1.
+
+Stroke data made by tool/themes/strokes/convert.py from https://raw.githubusercontent.com/isdat-type/Relief-SingleLine/01dfc5779ec1e9e4b288d96c6c96c23bfccbaf9d/fonts/open_svg/ReliefSingleLineSVG-Regular.svg.
+Licence: OFL-1.1 (the text is in relief.LICENSE.txt beside this file).

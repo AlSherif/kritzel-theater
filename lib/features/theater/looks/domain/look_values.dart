@@ -34,8 +34,9 @@ typedef StyleValues = ({
 
 /// A scene weather at day or night: whether it leaves the stage as drawn ([neutral]), what it
 /// does to the light rig ([rig]), its factors on the drawn lights' glows ([glow], [sunGlow]) and
-/// the night's stars ([stars]), its falling weather ([streams], [clouds], [thunder]) and its
-/// default effect variants.
+/// the night's stars ([stars]), its falling weather ([streams], [clouds], [thunder]), its
+/// default effect variants and what it does to the drawn clouds ([cloudDark], [cloudDrift]; plan
+/// drawn-clouds).
 typedef WeatherValues = ({
   bool neutral,
   WeatherLook rig,
@@ -46,6 +47,9 @@ typedef WeatherValues = ({
   bool clouds,
   bool thunder,
   Map<String, String> variants,
+  double? afterRain,
+  double cloudDark,
+  double cloudDrift,
 });
 
 /// Reads every typed value of [d] once, so a broken definition throws (the codec's check).
@@ -141,8 +145,56 @@ TimeValues timeValues(LookDefinition? d,
       moon: factors.moon,
       stars: factors.stars,
       lamps: factors.lamps,
+      dark: _dark(j['dark']),
     ),
     bodies: _bodies(j['bodies']),
+  );
+}
+
+/// The `dark` block of a time (plan light-sources-and-shapes): null without one.
+DarkLook? _dark(Object? raw) {
+  if (raw == null) return null;
+  final j = _map(raw);
+  return DarkLook(
+    reach: _num(j['reach'], 1, 0.1, 1),
+    falloff: _num(j['falloff'], 0, 0, 16),
+    contourGlow: _num(j['contourGlow'], 0, 0, 1),
+    speakerGlow: _num(j['speakerGlow'], 0, 0, 1),
+    glowColour: _colour(j['glowColour'], 0xFFAFC0E6),
+    glowWidth: _num(j['glowWidth'], 0.012, 0.001, 0.1),
+  );
+}
+
+/// A light source of `toolkit.json`'s `sources` (plan light-sources-and-shapes, T1): throws a
+/// [FormatException] for a wrong type or a value out of range (the source is then left out and
+/// the built-in one plays).
+LightSourceLook lightSourceFrom(Object? raw) {
+  final j = _map(raw);
+  final kelvin = _numOrNull(j['kelvin']);
+  if (kelvin != null && (kelvin < 1000 || kelvin > 40000)) {
+    throw FormatException('out of range 1000..40000: $kelvin');
+  }
+  final colour = _colourOrNull(j['colour']) ??
+      (kelvin != null
+          ? kelvinColour(kelvin, toWhite: 0.4)
+          : throw const FormatException('a source without colour or kelvin'));
+  final flicker = j['flicker'];
+  if (flicker != null && flicker is! String) {
+    throw FormatException('not a flicker: $flicker');
+  }
+  final ry = _numOrNull(j['ry']);
+  final max = _numOrNull(j['radiusMax']);
+  return LightSourceLook(
+    kelvin: kelvin,
+    colour: colour,
+    colours: _colours(j['colours']),
+    radius: _num(j['radius'], 0.5, 0.01, 2),
+    ry: ry == null ? null : _num(ry, 0.5, 0.01, 2),
+    radiusMax: max == null ? null : _num(max, 0.5, 0.01, 2),
+    inner: _num(j['inner'], 0.35, 0, 1),
+    flicker: SourceFlicker.of(flicker),
+    pool: _bool(j['pool'], false),
+    strength: _num(j['strength'], 0.75, 0, 1),
   );
 }
 
@@ -340,6 +392,11 @@ WeatherValues weatherValues(LookDefinition? d, {required bool night}) {
     clouds: _bool(j['clouds'], false),
     thunder: _bool(j['thunder'], false),
     variants: _picks(j['variants']),
+    afterRain: _numOrNull(_map(j['afterRain'])['strength']) == null
+        ? null
+        : _num(_map(j['afterRain'])['strength'], 0.6, 0, 1),
+    cloudDark: _num(j['cloudDark'], 0, 0, 1),
+    cloudDrift: _num(j['cloudDrift'], 0, 0, 200),
   );
 }
 
@@ -444,18 +501,56 @@ StreamLook streamOf(LookDefinition? d) {
     sway: _num(j['sway'], 1),
     alpha: _num(j['alpha'], 0.85),
     tint: _num(j['tint'], 0.2),
+    streak: _num(j['streak'], 1),
+    slant: j['slant'] == null ? null : _num(j['slant'], 0),
+    glint: _num(j['glint'], 0.025),
+    splash: _bool(j['splash'], d?.renderer != 'snow'),
   ).clamped();
 }
 
-/// The rainbow of [d].
-RainbowLook rainbowOf(LookDefinition? d) {
+/// The rainbow of [d] (plan weather-renderers, revision 4: a soft shimmer). A definition with
+/// only the keys of the paper rainbow (`alpha`, `glow`, `twoArcs`, `bandWidth`, looks version
+/// 1's rainbow) is read through their mapping: `alpha` ÷ 0.9 the strength, `twoArcs` a second
+/// bow at 1.5 times also at lean, `bandWidth` the width, `glow` ÷ 0.55 × 0.8 the glow strip.
+BowLook rainbowOf(LookDefinition? d) {
   final j = _map(d?.json['rainbow']);
-  return RainbowLook(
-    alpha: _num(j['alpha'], 0.82),
-    glow: _num(j['glow'], 0.5),
-    bandWidth: _num(j['bandWidth'], 1),
-    twoArcs: _bool(j['twoArcs'], false),
+  const newKeys = {
+    'strength', 'secondary', 'band', 'lift', 'width', 'soft', 'pale', //
+    'shimmer', 'bloom', 'sparkle', 'secondaryLean', 'glintEvery', 'glowStrip',
+  };
+  final old = j.isNotEmpty &&
+      !j.keys.any((k) => newKeys.contains(k) && k != 'pale') &&
+      j.keys.any(
+          (k) => const {'alpha', 'glow', 'twoArcs', 'bandWidth'}.contains(k));
+  if (old) {
+    final twoArcs = _bool(j['twoArcs'], false);
+    return BowLook(
+      strength: _num(j['alpha'], 0.9) / 0.9,
+      secondary: twoArcs ? 1.5 : 1,
+      secondaryLean: twoArcs,
+      width: _num(j['bandWidth'], 1),
+      pale: _num(j['pale'], 0),
+      glowStrip: _num(j['glow'], 0.55) / 0.55 * 0.8,
+    ).clamped();
+  }
+  final sparkle = _list(j['sparkle'] ?? const [14, 8]);
+  if (sparkle.length != 2) {
+    throw FormatException('not a sparkle pair: $sparkle');
+  }
+  return BowLook(
+    strength: _num(j['strength'], 1),
+    secondary: _num(j['secondary'], 1),
+    secondaryLean: _bool(j['secondaryLean'], false),
+    band: _num(j['band'], 1),
+    lift: _num(j['lift'], 1),
+    width: _num(j['width'], 1),
+    soft: _num(j['soft'], 1),
     pale: _num(j['pale'], 0),
+    shimmer: _num(j['shimmer'], 1),
+    bloom: _num(j['bloom'], 1.5),
+    sparkle: (_num(sparkle[0], 14).round(), _num(sparkle[1], 8).round()),
+    glintEvery: _num(j['glintEvery'], 0),
+    glowStrip: _num(j['glowStrip'], 0.8),
   ).clamped();
 }
 

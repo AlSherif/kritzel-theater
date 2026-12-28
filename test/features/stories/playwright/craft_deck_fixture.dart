@@ -20,9 +20,16 @@ export 'package:kritzel_theater/features/stories/playwright/playwright.dart'
         moodLooks,
         surpriseIdea;
 
-/// The shipped craft cards, read from the asset file (no asset bundle needed).
-final shippedCraftDeck =
-    decodeCraftDeck(File(craftDeckAsset).readAsStringSync());
+/// The shipped craft cards with their device notes, read from the asset files (no asset
+/// bundle needed).
+final shippedCraftDeck = () {
+  final deck = decodeCraftDeck(File(craftDeckAsset).readAsStringSync());
+  return deck.withDeviceNotes({
+    for (final id in deck.deviceIds)
+      if (File(deviceNoteAsset(id)) case final file when file.existsSync())
+        if (deviceNoteOf(file.readAsStringSync()) case final note?) id: note,
+  });
+}();
 
 /// The shipped craft cards as the writer's request source and the one-tap use case read them.
 Future<CraftDeck> shippedDeck() async => shippedCraftDeck;
@@ -32,3 +39,7 @@ Future<CraftDeck> shippedDeck() async => shippedCraftDeck;
 List<Override> craftDeckOverrides([CraftDeck? deck]) => [
       craftDeckProvider.overrideWith((ref) => deck ?? shippedCraftDeck),
     ];
+
+/// The shipped card file as the codec reads it, without the device notes.
+CraftDeck decodeDeckFile() =>
+    decodeCraftDeck(File(craftDeckAsset).readAsStringSync());

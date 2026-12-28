@@ -70,13 +70,23 @@ Future<void> _play(
   final navigator = Navigator.of(context);
   switch (validateScript(playable.script)) {
     case ValidScript valid:
+      // The story's stage set's setting (one stage set: its rooms play indoors; plan
+      // light-sources-and-shapes).
+      final sets = playable.story.brief?.stageSets ?? const [];
+      final set = sets.length == 1
+          ? await providers.read(stageSetCatalogProvider).stageSet(sets.single)
+          : null;
+      final setting = set?.setting;
       await navigator.push(MaterialPageRoute<void>(
         builder: (_) => TheaterScreen(
           script: valid,
           language: playable.voiceLanguage,
           images: StageTheaterImages(providers.read(figureCatalogProvider),
               providers.read(stageSetCatalogProvider),
-              palettes: playable.palettes),
+              palettes: playable.palettes,
+              setting: [
+                if (setting != null && setting.trim().isNotEmpty) setting
+              ]),
           voice: voice,
           clips: RecordedClips(providers.read(recordingCatalogProvider)),
           playback: playback,

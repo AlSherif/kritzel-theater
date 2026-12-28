@@ -14,12 +14,15 @@ export 'domain/theater_clips.dart' show TheaterClips;
 export 'domain/theater_images.dart'
     show
         FigureImage,
+        LayerCloud,
         LayerLight,
         LightWords,
+        PlateCloud,
         PlateLight,
         SpriteBox,
         SpriteOrientation,
         SpriteView,
+        StageCloud,
         StageLightSource,
         TheaterImages;
 export 'presentation/scene_start_view.dart' show SceneStartView;

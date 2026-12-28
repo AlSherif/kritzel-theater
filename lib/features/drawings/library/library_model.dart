@@ -50,6 +50,7 @@ export 'domain/metadata.dart'
         FigureMetadata,
         maxMainColours,
         MeasuredLook;
+export 'domain/drawing_clouds.dart' show DrawingCloud, plateClouds;
 export 'domain/drawing_lights.dart' show DrawingLight, plateLights;
 export 'domain/scenery_layout.dart'
     show GradientLayoutFill, LayoutFill, SolidLayoutFill;

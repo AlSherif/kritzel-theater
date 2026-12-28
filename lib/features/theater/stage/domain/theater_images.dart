@@ -2,16 +2,30 @@
 
 import 'dart:typed_data';
 
+import 'package:kritzel_theater/features/resources/resources.dart' show SkyKind;
 import 'package:kritzel_theater/features/stories/stories.dart'
     show DrawingRef, FigureRef;
 
 import '../../effects/effects_model.dart' show SpriteBox, SpriteView;
 import '../../lighting/lighting_model.dart'
-    show LightWords, StageLightReader, StageLightSource;
+    show
+        LightWords,
+        StageCloud,
+        StageCloudReader,
+        StageLightReader,
+        StageLightSource,
+        StageSettingReader;
 
 export '../../effects/effects_model.dart' show SpriteBox, SpriteView;
 export '../../lighting/lighting_model.dart'
-    show LayerLight, LightWords, PlateLight, StageLightSource;
+    show
+        LayerCloud,
+        LayerLight,
+        LightWords,
+        PlateCloud,
+        PlateLight,
+        StageCloud,
+        StageLightSource;
 
 /// A sprite's [view] and the [headingDeg] it is drawn pointing at: whole degrees,
 /// counter-clockwise, 0° = pointing right, 90° = up (side: 0 or 180; top: 0..359; front and
@@ -43,22 +57,29 @@ final class SpriteOrientation {
 
 /// A figure's sprite PNG (cut out, transparent background), how it is drawn, where its
 /// [mouth] is (plan mouths; null: none found, the figure wobbles a little when it speaks) and
-/// what kind of [light] it is (plan lights-and-toolkit; null: none, it doesn't glow by itself).
+/// what kind of [light] it is (plan lights-and-toolkit; null: none, it doesn't glow by itself)
+/// and what [sky] thing it is (plan drawn-clouds: a drawn cloud a script places as a canvas
+/// item drifts and darkens with the weather; null: none).
 final class FigureImage {
   const FigureImage(this.bytes,
-      {this.orientation = SpriteOrientation.sideRight, this.mouth, this.light});
+      {this.orientation = SpriteOrientation.sideRight,
+      this.mouth,
+      this.light,
+      this.sky});
 
   final Uint8List bytes;
   final SpriteOrientation orientation;
   final SpriteBox? mouth;
   final LightWords? light;
+  final SkyKind? sky;
 }
 
 /// Images for the stage (port; the drawings library provides them, the sample show its own).
 ///
 /// Null means not found: the stage then shows a placeholder, so a show never fails for a missing
 /// image.
-abstract interface class TheaterImages implements StageLightReader {
+abstract interface class TheaterImages
+    implements StageLightReader, StageCloudReader, StageSettingReader {
   /// The sprite of [figure] with its orientation; the stage turns it by the display rule
   /// (`sprite_turn.dart`), so a script's `Facing` is the look on stage however it is drawn.
   Future<FigureImage?> figure(FigureRef figure);
@@ -76,8 +97,20 @@ abstract interface class TheaterImages implements StageLightReader {
   @override
   Future<List<StageLightSource>> lights(DrawingRef drawing);
 
+  /// The drawn clouds of [drawing] (plan drawn-clouds): a stage set screen's plate clouds and
+  /// cloud layers, or the clouds the AI scan found on a whole drawing's plate; empty when it has
+  /// none (or is unknown).
+  @override
+  Future<List<StageCloud>> clouds(DrawingRef drawing);
+
   /// Where the picture lies in [drawing], as fractions of its width and height (plan
   /// lighting-part, P3): a stage set screen's flat image shows its plate there, on paper, and
   /// the stage opening ends at it; null: the whole image (a whole drawing, a paper screen).
   Future<SpriteBox?> picture(DrawingRef drawing);
+
+  /// The setting words of [drawing] (plan light-sources-and-shapes, "Rooms"): its description's
+  /// setting, or its stage set's (a screen's flat image); empty when unknown. The stage plays a
+  /// scene indoors when one names a room (`isIndoors`; the room decision is `StageLighting`'s).
+  @override
+  Future<List<String>> setting(DrawingRef drawing);
 }

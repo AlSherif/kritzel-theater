@@ -40,14 +40,25 @@ void main() {
   });
   tearDown(() => dir.deleteSync(recursive: true));
 
-  test('the committed budget: 20 USD in four paid rounds, 10 USD held back',
+  test('the committed budget: 22.30 USD in the paid rounds, 7.70 USD held back',
       () {
-    expect(budget.batchCapUsd, 20.00);
+    expect(budget.batchCapUsd, 22.30);
+    // Plan new-cards, Decision 9: 1.00 USD moved from the other batches' reserve.
+    expect(budget.rounds['new-cards'], 1.00);
+    // The DeepSeek comparison (the owner, 2026-12-28): 0.40 USD moved from what round 1 left.
+    expect(budget.rounds['deepseek-check'], 0.40);
+    // The second DeepSeek test (the owner, 2026-12-28): 0.70 USD moved from the reserve for
+    // the dearer final run.
+    expect(budget.rounds['deepseek-check-2'], 0.70);
+    // The names check (the owner, 2026-12-28: "the bigger version is okay"): 0.60 USD moved
+    // from the same reserve.
+    expect(budget.rounds['names-check'], 0.60);
+    expect(budget.rounds['round-1-variants'], 7.25);
     expect(budget.rounds['quality-harness'], 0);
     expect(budget.rounds.values.fold<double>(0, (a, b) => a + b),
         closeTo(budget.batchCapUsd, 1e-9));
-    expect(budget.reserveHeld(), 10.00);
-    expect(budget.reserveHeld(released: {'dearer-final-run'}), 3.00);
+    expect(budget.reserveHeld(), 7.70);
+    expect(budget.reserveHeld(released: {'dearer-final-run'}), 2.00);
     expect(budget.batchCapUsd + budget.reserveHeld(), budget.keyCreditUsd);
   });
 
@@ -110,15 +121,15 @@ void main() {
             plan: 'round-1-variants',
             round: 'r1',
             capUsd: 7.65,
-            spentUsd: 17.00,
-            balanceLeftUsd: 13.00),
+            spentUsd: 19.60,
+            balanceLeftUsd: 10.40),
         file: ledger);
-    expect(ledgerSpent(file: ledger), 17.00);
+    expect(ledgerSpent(file: ledger), 19.60);
     await expectLater(
         startPlanRun(
             plan: 'round-0-baseline',
             round: 'r0',
-            keyStatus: key([17.00]),
+            keyStatus: key([19.60]),
             budget: marked(),
             file: ledger),
         throwsA(isA<RunRefused>()
@@ -126,12 +137,12 @@ void main() {
   });
 
   test('a run that would reach into the reserve is refused', () async {
-    // The key holds 12 USD: 3.15 more would leave 8.85, under the 10 USD held back.
+    // The key holds 10.80 USD: 3.15 more would leave 7.65, under the 7.70 USD held back.
     await expectLater(
         startPlanRun(
             plan: 'round-0-baseline',
             round: 'r0',
-            keyStatus: key([18.00]),
+            keyStatus: key([19.20]),
             budget: marked(),
             file: ledger),
         throwsA(isA<RunRefused>()
@@ -140,7 +151,7 @@ void main() {
     final run = await startPlanRun(
         plan: 'round-0-baseline',
         round: 'r0',
-        keyStatus: key([18.00]),
+        keyStatus: key([19.00]),
         released: {'dearer-final-run'},
         budget: marked(),
         file: ledger);
@@ -162,7 +173,7 @@ void main() {
             date: '2026-12-27',
             plan: 'round-1-variants',
             round: 'r1 part 1',
-            capUsd: 7.65,
+            capUsd: 7.25,
             spentUsd: 7.00,
             balanceLeftUsd: 23.00),
         file: ledger);
@@ -176,22 +187,22 @@ void main() {
         keyStatus: key([11.00]),
         budget: marked(4.00),
         file: ledger);
-    expect(run.capUsd, closeTo(0.65, 1e-9));
-    expect(() => run.hold(0.70), throwsA(isA<CapReached>()));
+    expect(run.capUsd, closeTo(0.25, 1e-9));
+    expect(() => run.hold(0.30), throwsA(isA<CapReached>()));
     appendLedgerRow(
         const LedgerRow(
             date: '2026-12-27',
             plan: 'round-1-variants',
             round: 'r1 part 2',
-            capUsd: 0.65,
-            spentUsd: 0.65,
-            balanceLeftUsd: 22.35),
+            capUsd: 0.25,
+            spentUsd: 0.25,
+            balanceLeftUsd: 22.75),
         file: ledger);
     await expectLater(
         startPlanRun(
             plan: 'round-1-variants',
             round: 'r1 part 3',
-            keyStatus: key([11.65]),
+            keyStatus: key([11.25]),
             budget: marked(4.00),
             file: ledger),
         throwsA(isA<RunRefused>()

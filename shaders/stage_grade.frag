@@ -48,6 +48,7 @@ uniform vec4 uSel;        // saturation of warm, green and cool hues (1 = unchan
 uniform vec4 uSplitLo;    // rgb: the shadows' tone; a: the split tone's amount
 uniform vec4 uSplitHi;    // rgb: the highlights' tone; a: -
 uniform vec4 uVig;        // a vignette: amount, then rgb of its colour
+uniform vec4 uDark;       // x: the point practicals' falloff in the dark (0: their edge as it is; pitch black 4), y-w: -
 uniform vec2 uFlip;       // 1: the coordinates (x) and the input (y) come in upside down (filter_orientation.dart)
 
 uniform sampler2D uTexture;
@@ -58,6 +59,13 @@ vec3 practical(vec4 p, vec4 c, vec2 uv) {
   if (c.r + c.g + c.b <= 0.0 || p.z <= 0.0 || p.w <= 0.0) return vec3(0.0);
   vec2 d = (uv - p.xy) * uSize / uSize.y;
   float r = length(vec2(d.x / p.z, d.y / p.w));
+  // In the dark a point practical (its falloff starting before 0.5, or a patch's from 0.8)
+  // fades like a real lamp: (1 - r^2)^2 / (1 + falloff r^2), 0 at its radius
+  // (plan light-sources-and-shapes, darkFade in light_rig.dart); spots keep their edge.
+  if (uDark.x > 0.0 && (c.a < 0.5 || c.a >= 0.8)) {
+    float q = max(1.0 - r * r, 0.0);
+    return c.rgb * (q * q / (1.0 + uDark.x * r * r));
+  }
   return c.rgb * (1.0 - smoothstep(c.a, 1.0, r));
 }
 

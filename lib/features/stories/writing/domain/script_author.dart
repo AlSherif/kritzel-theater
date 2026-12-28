@@ -2,6 +2,8 @@
 
 import '../../ai_wishes/ai_wishes_model.dart' show AiWish;
 import '../../library/library.dart' show StoryAudience;
+import '../../playwright/playwright_model.dart'
+    show Play, PlayLength, StepReceipt, isStagingRequest;
 import '../../script/script.dart';
 import 'own_lines.dart';
 import 'sent_texts.dart';
@@ -23,9 +25,34 @@ abstract interface class ScriptAuthor {
   /// it is (Decision 7). Repair as [write]. The merged story is checked against
   /// [request]'s own lines: a change the family asks for in one of their own lines changes the
   /// brief's own lines first (the prompt screen's job), so the request holds the new wording.
+  ///
+  /// With [play] (the story's own lines, `playOf`) the round only restages (LLM format 4): the
+  /// lines go out as numbers and come back as numbers, no spoken word, line order or scene can
+  /// change, and the own lines are not asked again.
   Future<AuthoredStory> change(
       StoryRequest request, StoryScript current, List<ChangeRequest> changes,
-      {String? title});
+      {String? title, Play? play});
+
+  /// Stages [play] (ADR-0038, decision 4; LLM format 4): the script that plays its lines, each
+  /// named by its number and filled in from the play, so no spoken word changes. One answer and
+  /// the gateway's one repair; a line the stager leaves out, names twice or misplaces is then
+  /// put right and counted in the story's needs, never dropped. The story's title is the
+  /// play's.
+  Future<AuthoredStory> stage(StoryRequest request, Play play);
+
+  /// Whether [request]'s material leaves room for a play of [length] in the stager's request:
+  /// asked before a play is paid for.
+  bool canStage(StoryRequest request, PlayLength length);
+
+  /// What one [stage] of a play of [length] for [request] may cost at most in USD (the send and
+  /// its repair); null when the price is unknown. With [changing], of the restaging of that
+  /// story with [changes] ([change] with a play), whose request also carries the staging so far.
+  Future<double?> estimateStageUsd(StoryRequest request, PlayLength length,
+      {StoryScript? changing, List<ChangeRequest> changes = const []});
+
+  /// What one [stage] in [language] may cost at most for the largest request the stager takes;
+  /// null when the price is unknown.
+  Future<double?> maxStageUsd(String language);
 
   /// What one tap on [write] (or, with [changing], on [change]) may cost at most in USD: every
   /// send it can cause, the first, the retry and the repair (review B7); null when the price is
@@ -47,6 +74,11 @@ final class ChangeRequest {
   final String? scene;
   final String text;
 }
+
+/// Whether a change round of [changes] reruns the stage step only (plan writer-pipeline,
+/// Decision 6): every change is a staging request ([isStagingRequest]).
+bool isStagingChange(List<ChangeRequest> changes) =>
+    changes.isNotEmpty && changes.every((c) => isStagingRequest(c.text));
 
 /// One outline entry of a written story: the scene's id and a short summary.
 final class OutlineEntry {
@@ -109,6 +141,27 @@ final class AuthoredStory {
 
   /// Whether the parent's extra rules were added after the fixed rules.
   final bool extraRules;
+
+  /// This story, staged after the play steps [play] paid for (plan writer-pipeline): their
+  /// sends and costs join its own, their extra rules count, [needs] join its needs.
+  AuthoredStory after(StepReceipt play, {Map<String, int> needs = const {}}) =>
+      AuthoredStory(
+        script: script,
+        title: title,
+        language: language,
+        outline: outline,
+        takenFromBackground: takenFromBackground,
+        answer: answer,
+        needs: {...this.needs, ...needs},
+        asked: asked,
+        model: model,
+        costUsd: costUsd == null && play.costUsd == null
+            ? null
+            : (costUsd ?? 0) + (play.costUsd ?? 0),
+        sends: sends + play.sends,
+        audience: audience,
+        extraRules: extraRules || play.extraRules,
+      );
 }
 
 /// Why writing failed.

@@ -106,7 +106,7 @@
          "y": 0.8
         },
         "facing": "right",
-        "scale": 3.0,
+        "scale": 1.2731813951967372,
         "figure": null
        },
        {
@@ -116,7 +116,7 @@
          "y": 0.8
         },
         "facing": "right",
-        "scale": 2.497066194899012,
+        "scale": 1.273181395196737,
         "figure": null
        },
        {
@@ -126,7 +126,7 @@
          "y": 0.8
         },
         "facing": "right",
-        "scale": 2.6529854046881907,
+        "scale": 1.2731813951967372,
         "figure": null
        }
       ],
@@ -157,7 +157,7 @@
          "y": 0.75
         },
         "from": "up",
-        "scale": 0.6988058381247236,
+        "scale": 0.5929883556618586,
         "durationMs": 2000,
         "peek": false
        },
@@ -195,7 +195,7 @@
        {
         "type": "scale",
         "role": "roboter",
-        "factor": 2.7698658410732713,
+        "factor": 1.175513885348484,
         "durationMs": 500
        },
        {
@@ -247,7 +247,7 @@
        {
         "type": "scale",
         "role": "roboter",
-        "factor": 3.0,
+        "factor": 1.2731813951967372,
         "durationMs": 500
        },
        {
@@ -326,37 +326,37 @@
          "y": 0.85
         },
         "facing": "right",
-        "scale": 3.0,
+        "scale": 1.2731813951967372,
         "figure": null
        },
        {
         "role": "fuehler",
         "at": {
-         "x": 0.6,
+         "x": 0.5358409638642035,
          "y": 0.8
         },
         "facing": "right",
-        "scale": 2.497066194899012,
+        "scale": 1.273181395196737,
         "figure": null
        },
        {
         "role": "dreiauge",
         "at": {
-         "x": 0.7,
+         "x": 0.6371696816392557,
          "y": 0.8
         },
         "facing": "right",
-        "scale": 2.6529854046881907,
+        "scale": 1.2731813951967372,
         "figure": null
        },
        {
         "role": "hund",
         "at": {
-         "x": 0.82,
+         "x": 0.7259746299424336,
          "y": 0.8
         },
         "facing": "left",
-        "scale": 0.4891640866873065,
+        "scale": 0.4150918489633009,
         "figure": null
        }
       ],
@@ -396,11 +396,11 @@
         "type": "enter",
         "role": "rakete",
         "to": {
-         "x": 0.85,
+         "x": 0.7984818055454932,
          "y": 0.78
         },
         "from": "down",
-        "scale": 2.2186348223499923,
+        "scale": 1.1859974237560145,
         "durationMs": 2000,
         "peek": false
        },

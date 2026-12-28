@@ -202,7 +202,11 @@ void main() {
       final plain = byKind['story']!;
       final today = plain.where((s) => !s.system.contains(cards.core)).toList();
       expect(today, hasLength(52));
-      expect(today.where((s) => s.user.contains('A sarcastic story.')),
+      // (Round 1 itself typed "A sarcastic story."; the tone is the app's since plan
+      // new-cards and is dealt as its card.)
+      expect(
+          today.where(
+              (s) => s.user.contains('Tone (how the story feels): Sarcastic.')),
           isNotEmpty);
       // A2: the craft core, the audience's card, the language card and a spice in the
       // instructions, the draft cards in the wish.
@@ -285,11 +289,13 @@ void main() {
           isNotEmpty);
       final leaks = report['leaks']! as Map;
       expect(leaks['checked'], greaterThan(0));
-      // The preamble under test: only in stories for young children, and in every request of
-      // such a story (the play and its staging).
+      // The preamble that was under test in round 1: in every request of a story for kids
+      // (the play and its staging). Since plan new-cards it is the app's child preamble, so
+      // the arms that ran on the old wording carry it too; round 1 is not run again.
       final underTest =
           fake.sent.where((s) => s.system.contains(newTroubleBullet)).toList();
-      expect(underTest.map((s) => s.kind).toSet(), {'planAndPlay', 'stage'});
+      expect(underTest.map((s) => s.kind).toSet(),
+          containsAll(['planAndPlay', 'stage']));
       for (final s in underTest) {
         expect(s.system, isNot(contains(oldGentleBullet)));
         expect(s.system, startsWith('You are part of a drawing and puppet'));

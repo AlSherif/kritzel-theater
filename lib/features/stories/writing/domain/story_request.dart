@@ -197,9 +197,39 @@ final class StoryRequest {
     required Map<FigureRef, FigureFacts> plates,
     required this.looks,
     required this.effects,
+    required CraftDeck deck,
   })  : places = List.unmodifiable(places),
         figures = List.unmodifiable(figures),
-        _plates = Map.unmodifiable(plates);
+        _plates = Map.unmodifiable(plates),
+        _deck = deck;
+
+  /// The deck the cards were dealt from: it knows what a card says to an audience.
+  final CraftDeck _deck;
+
+  /// This request as a story for [audience] is written: its tone, genre and idea say what
+  /// they say to that audience, with their device notes ([CraftDeck.cardFor]; plan new-cards,
+  /// Decision 14), so the stager and the single-call writer read what the playwright reads.
+  /// A request whose input would pass [limit] with those texts stays as it is (the cards'
+  /// common texts; the playwright still reads the audience's from the deck). Asking again,
+  /// for any audience, changes nothing.
+  StoryRequest forAudience(String audience,
+      {int limit = maxStoryInputCharacters}) {
+    final told = StoryRequest._(
+      brief: brief,
+      language: language,
+      ownLines: ownLines,
+      tone: tone == null ? null : _deck.cardFor(tone!, audience),
+      genre: genre == null ? null : _deck.cardFor(genre!, audience),
+      seed: seed == null ? null : _deck.cardFor(seed!, audience),
+      places: places,
+      figures: figures,
+      plates: _plates,
+      looks: looks,
+      effects: effects,
+      deck: _deck,
+    );
+    return told.inputText.length <= limit ? told : this;
+  }
 
   final StoryBrief brief;
 
@@ -363,6 +393,22 @@ final class StoryRequest {
   String describe({({Set<String> places, Set<String> figures})? only}) =>
       _describe(this, only);
 
+  /// The stager's sheet (plan writer-pipeline): the places, the figures, the drawings' look and
+  /// the look and effect vocabularies as [describe] gives them, without what only a playwright
+  /// reads (the figures' tags, the placements' descriptions, the family's wish, the cards'
+  /// texts), and the staging wish instead. A figure in [brief] is listed without its
+  /// description; [only] narrows as in [describe].
+  String describeForStage(
+          {({Set<String> places, Set<String> figures})? only,
+          Set<String> brief = const {}}) =>
+      _describe(this, only, stage: true, brief: brief);
+
+  /// [describeForStage] in its sections.
+  RequestSections stageSections(
+          {({Set<String> places, Set<String> figures})? only,
+          Set<String> brief = const {}}) =>
+      _sections(this, only, stage: true, brief: brief);
+
   /// The full input text ([describe] without a narrowing).
   late final String inputText = describe();
 }
@@ -464,6 +510,7 @@ StoryRequestBuild buildStoryRequest(
       },
       looks: looks ?? LookChoices.none,
       effects: effects ?? EffectVocabulary.empty,
+      deck: deck,
     );
   }
 

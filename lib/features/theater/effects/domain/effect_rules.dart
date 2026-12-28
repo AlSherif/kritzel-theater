@@ -50,3 +50,31 @@ final class ParticleBudget {
   /// Gives [count] particles back.
   void give(int count) => _used = math.max(0, _used - count);
 }
+
+/// How tall a figure may stand on the stage, as a share of the stage height (plan
+/// figure-balancing; the lights round's inventory found a size step at 3.15): the writer's
+/// size steps (a placement's scale, a scale step) and the effects `figure:grow` and
+/// `figure:shrink` keep a figure within [min]..[max]. The script stays as written (ADR-0026);
+/// the stage limits what it plays.
+abstract final class FigureHeightLimits {
+  static const double min = 0.10;
+  static const double max = 1.00;
+
+  /// [factor] (a figure's size, 1 = its base height) kept so a figure whose base height is
+  /// [baseShare] of the stage stands within [min]..[max].
+  static double sizeFactor(double factor, {required double baseShare}) =>
+      factor.clamp(min / baseShare, max / baseShare);
+
+  /// The range of a grow or shrink effect's factor on a figure at [sizeFactor] (base height
+  /// [baseShare]): within [min]..[max], and never past 1 the wrong way (a grow never shrinks
+  /// it, a shrink never grows it, even when it stands outside the limits already).
+  static ({double low, double high}) effectRange(
+      {required double sizeFactor, required double baseShare}) {
+    final height = sizeFactor * baseShare;
+    if (height <= 0) return (low: 1.0, high: 1.0);
+    return (
+      low: math.min(1.0, min / height),
+      high: math.max(1.0, max / height),
+    );
+  }
+}

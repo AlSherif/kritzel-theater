@@ -24,6 +24,9 @@ import '../../drawings/ai_scan/fake_analyzer.dart' show aiTestConsent;
 import '../../drawings/library_tabs/library_tab_harness.dart';
 import '../../../support/real_io.dart';
 import '../writing/fake_script_author.dart';
+import 'package:kritzel_theater/features/stories/playwright/playwright.dart'
+    show playwrightProvider;
+import '../playwright/fake_playwright.dart';
 import '../writing/look_vocabulary_fixture.dart';
 import '../playwright/craft_deck_fixture.dart';
 
@@ -64,6 +67,7 @@ final class _Editing implements StoryEditing {
 void main() {
   final h = LibraryTabHarness.install();
   late FakeScriptAuthor author;
+  late FakePlaywright playwright;
   late FakeDictation dictation;
   late _Stage stage;
   late _Editing editing;
@@ -71,6 +75,7 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues(aiTestConsent);
     author = FakeScriptAuthor();
+    playwright = FakePlaywright();
     dictation = FakeDictation(DictationAvailability.onDevice);
     stage = _Stage();
     editing = _Editing();
@@ -96,6 +101,7 @@ void main() {
 
   List<Object> extra({Object? cards}) => [
         scriptAuthorProvider.overrideWithValue(author),
+        playwrightProvider.overrideWithValue(playwright),
         ...lookVocabularyOverrides(shippedVocabulary),
         if (cards != null) cards else ...craftDeckOverrides(),
         dictationProvider.overrideWithValue(dictation),
@@ -223,8 +229,14 @@ void main() {
       await tester.enterText(s2, 'The ball rolls into the pond.');
       await tester.pump();
       await h.tapKey(tester, 'reviewSendChanges');
-      expect(author.changes.single.single.scene, 's2');
-      expect(find.textContaining('Changed: The ball rolls into the pond.'),
+      // A change of the story: the playwright revises the play, the author stages it again.
+      expect(playwright.revisions.single.requests,
+          ['Scene 2: The ball rolls into the pond.']);
+      expect(author.changes, isEmpty);
+      expect(author.staged, hasLength(2));
+      expect(
+          find.textContaining(
+              'Changed: Scene 2: The ball rolls into the pond.'),
           findsOneWidget);
       // Scene 1 stays as it was.
       expect(find.textContaining('Changed:'), findsOneWidget);
@@ -361,11 +373,35 @@ void main() {
             [for (final card in deck.ideas) card.label(locale)]);
         expect(chipLabels(tester, 'tone').first,
             locale == 'de' ? 'Lustig' : 'Funny');
+        // The ninth tone and the eighth genre (plan new-cards, Decisions 4 and 15).
+        expect(chipLabels(tester, 'tone'), hasLength(9));
+        expect(chipLabels(tester, 'tone').last,
+            locale == 'de' ? 'Sarkastisch' : 'Sarcastic');
         expect(chipLabels(tester, 'genre').last,
-            locale == 'de' ? 'Ballade' : 'Ballad');
+            locale == 'de' ? 'Erzähltheater' : 'Narrated play');
         expect(tester.takeException(), isNull);
       });
     }
+  }
+
+  for (final locale in ['en', 'de']) {
+    testWidgets(
+        '"Sarcastic" on the smallest phone: nine tones fit, and its card is '
+        'sent ($locale)', (tester) async {
+      await pumpMaker(tester, const Size(320, 568), locale: locale);
+      expect(chipLabels(tester, 'tone'), hasLength(9));
+      await h.tapKey(tester, 'maker-tone-sarcastic');
+      expect(tester.takeException(), isNull);
+      await write(tester);
+      expect(author.requests.single.brief.tone, 'sarcastic');
+      // The card as the story's audience reads it (kids here): what it adds for them and its
+      // device notes, for every writer of the request.
+      final card = shippedCraftDeck.card(CardKinds.tone, 'sarcastic')!;
+      expect(author.requests.single.tone!.text,
+          shippedCraftDeck.textFor(card, 'child'));
+      expect(author.requests.single.tone!.text, isNot(card.text));
+      expect(tester.takeException(), isNull);
+    });
   }
 
   testWidgets('a new tone is one card: its chip shows and its id is sent',
@@ -374,17 +410,17 @@ void main() {
       ...shippedCraftDeck.cards,
       CraftCard(
           kind: CardKinds.tone,
-          id: 'sarcastic',
-          labels: const {'en': 'Sarcastic', 'de': 'Sarkastisch'},
-          text: 'Tell it dryly.'),
+          id: 'grumpy',
+          labels: const {'en': 'Grumpy', 'de': 'Grantig'},
+          text: 'Tell it crossly.'),
     ]);
     await pumpMaker(tester, librarySizes.first.$1,
         cards: craftDeckOverrides(deck).single);
-    expect(chipLabels(tester, 'tone').last, 'Sarcastic');
-    await h.tapKey(tester, 'maker-tone-sarcastic');
+    expect(chipLabels(tester, 'tone').last, 'Grumpy');
+    await h.tapKey(tester, 'maker-tone-grumpy');
     await write(tester);
-    expect(author.requests.single.brief.tone, 'sarcastic');
-    expect(author.requests.single.tone!.text, 'Tell it dryly.');
+    expect(author.requests.single.brief.tone, 'grumpy');
+    expect(author.requests.single.tone!.text, 'Tell it crossly.');
     expect(tester.takeException(), isNull);
   });
 
@@ -421,8 +457,8 @@ void main() {
       cards.complete(shippedCraftDeck);
       await h.settle(tester);
       expect(find.byKey(const ValueKey('makerCardsLoading')), findsNothing);
-      expect(chipLabels(tester, 'tone'), hasLength(8));
-      expect(chipLabels(tester, 'genre'), hasLength(7));
+      expect(chipLabels(tester, 'tone'), hasLength(9));
+      expect(chipLabels(tester, 'genre'), hasLength(8));
       expect(tester.takeException(), isNull);
     });
   }

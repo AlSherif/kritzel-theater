@@ -32,6 +32,7 @@ import 'support/own_ai_account.dart';
 import 'support/quiet_hints.dart';
 import 'support/typing.dart';
 import 'support/start_app.dart';
+import 'support/pipeline_answers.dart';
 
 /// "Make a story" on a real device (plan prompt-screen): a fake gateway behind the real writer
 /// answers in the LLM format (nothing leaves the device; the parent's consent is seeded). The
@@ -221,6 +222,8 @@ void main() {
     // buttons below while a tap aims at them).
     await typeInto(tester, find.byKey(const ValueKey('makerPrompt')),
         'The fox looks for his ball.');
+    // The ninth tone (plan new-cards): picked once on the device, then the walk's own.
+    await tapKey(tester, 'maker-tone-sarcastic');
     await tapKey(tester, 'maker-tone-funny');
     await binding.takeScreenshot('make-story-maker');
     await tapKey(tester, 'makerWrite');
@@ -344,10 +347,12 @@ void main() {
   });
 }
 
-/// Answers the writer in the LLM format: a story of two scenes on the first place with the
-/// first figure, its lines in the request's language; a change round rewrites scene 2.
+/// Answers the writer's pipeline: the play of a story of two scenes, its lines in the request's
+/// language, then that story in the LLM format on the first place with the first figure; a
+/// change of the story revises the play (scene 2's line changes) and stages it again.
 class _StoryGateway implements AiGateway {
   var writes = 0, changes = 0;
+  var _changed = false;
 
   @override
   Future<CostEstimate?> estimate(AiRequest request) async =>
@@ -356,9 +361,15 @@ class _StoryGateway implements AiGateway {
   @override
   Future<AiResult> complete(AiRequest request) async {
     final text = request.parts.whereType<AiText>().map((t) => t.text).join();
-    final german = text.contains('Write every text of the story in German');
-    final change = request.instructions.contains('reviewed the story below');
-    change ? changes++ : writes++;
+    final german =
+        text.contains('Language (German)') || text.contains('is in German');
+    if (isReviseRequest(request)) {
+      changes++;
+      _changed = true;
+    } else if (isPlayRequest(request)) {
+      writes++;
+      _changed = false;
+    }
     Map<String, Object?> step(String who, String line) => {
           'action': 'say',
           'who': who,
@@ -396,13 +407,13 @@ class _StoryGateway implements AiGateway {
       'outline': [
         {
           'scene': 1,
-          'id': change ? 'scene_1' : '',
+          'id': '',
           'place': 'p1',
           'summary': 'The fox looks.',
         },
         {
           'scene': 2,
-          'id': change ? 'scene_2' : '',
+          'id': '',
           'place': 'p1',
           'summary': 'The fox finds it.',
         },
@@ -410,21 +421,23 @@ class _StoryGateway implements AiGateway {
       'cast': [
         {'role': 'fox', 'name': 'Fox', 'figure': 'f1', 'voice': 'normal'},
       ],
-      'scenes': change
-          ? [
-              scene(2, 'scene_2', [step('fox', 'It is in the pond!')]),
-            ]
-          : [
-              scene(1, '', [
-                step('narrator',
-                    german ? 'Es war einmal.' : 'Once upon a time.'),
-                step('fox', german ? 'Wo ist mein Ball?' : 'Where is my ball?'),
-              ]),
-              scene(2, '', [
-                step('fox', german ? 'Da ist er!' : 'There it is!'),
-              ]),
-            ],
+      'scenes': [
+        scene(1, '', [
+          step('narrator', german ? 'Es war einmal.' : 'Once upon a time.'),
+          step('fox', german ? 'Wo ist mein Ball?' : 'Where is my ball?'),
+        ]),
+        scene(2, '', [
+          step(
+              'fox',
+              _changed
+                  ? 'It is in the pond!'
+                  : german
+                      ? 'Da ist er!'
+                      : 'There it is!'),
+        ]),
+      ],
     };
+    if (isPlayRequest(request)) return playAnswerOf(json);
     return AiResult(
         json: json,
         model: 'fake/story',

@@ -8,7 +8,7 @@ import 'package:flame/components.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/animation.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/scheduler.dart';
+import 'package:kritzel_theater/features/resources/resources.dart' show SkyKind;
 import 'package:kritzel_theater/features/stories/stories.dart';
 
 import '../../effects/effects.dart'
@@ -24,6 +24,7 @@ import 'figure_component.dart';
 import 'placeholder_sprite.dart';
 import 'scene_change.dart';
 import 'scene_drawings.dart';
+import 'speaker_head_writer.dart';
 import 'stage_image_loading.dart';
 import 'script_twins.dart';
 import 'stage_effect_player.dart';
@@ -125,8 +126,10 @@ class TheaterGame extends FlameGame implements StagePort {
     figures: () => _onStage,
     figureOf: _figureRefOf,
     lookOf: () => (look: _looks.look, scene: _looks.sceneLook),
+    effects: effects,
   );
-  late final StageLights _lights = _lighting.lights;
+  late final StageLights _lights = _lighting.lights
+    ..journeying = (() => _looks.journeying);
   late final StageEffectPlayer _effectPlayer = StageEffectPlayer(
       effects: effects,
       looks: _looks,
@@ -157,6 +160,8 @@ class TheaterGame extends FlameGame implements StagePort {
   /// The speaking figure's head point in stage units (top centre of its bounds), updated every
   /// frame while a role on stage speaks; null otherwise. Disposed by the screen that owns the game.
   final ValueNotifier<Offset?> speakerHead = ValueNotifier(null);
+  late final SpeakerHeadWriter _head =
+      SpeakerHeadWriter(speakerHead, attached: () => isAttached);
 
   SpeakerCueStyle _cueStyle;
   bool _reduceMotion = false;
@@ -203,6 +208,9 @@ class TheaterGame extends FlameGame implements StagePort {
   /// How each figure's sprite is drawn, as the image port reported it (small; kept for the
   /// stage's lifetime, also for scenery figures whose images come and go).
   final Map<FigureRef, SpriteOrientation> _orientations = {};
+
+  /// What sky thing each figure is, as its image reported it (plan drawn-clouds).
+  final Map<FigureRef, SkyKind?> _skies = {};
 
   /// Where each figure's mouth is on its sprite (plan mouths; none: it wobbles when it talks).
   final Map<FigureRef, SpriteBox> _mouths = {};
@@ -277,6 +285,10 @@ class TheaterGame extends FlameGame implements StagePort {
   /// The style the effects play in.
   StoryStyle get style => storyStyleOf(_style);
 
+  /// Whether the stage plays within the little ones' limits (the soft stage); true until
+  /// [useLooks] gave the show's.
+  bool get softStage => _looks.limits.gentleVariants;
+
   /// Plays the scene looks from [catalog] (before the show starts; a scene already playing
   /// changes to its look): each scene's weather, season, time of day and mood look (plan
   /// scene-looks); [weatherLooks] false is the family's stage setting "Weather looks: off";
@@ -292,16 +304,13 @@ class TheaterGame extends FlameGame implements StagePort {
   /// The scene look playing now (tests and the probe).
   StageLook get stageLook => _looks.look;
 
-  /// Whether the stage has look definitions, and whether a rainbow step plays now (the probe).
-  ({bool defined, bool rainbow}) get lookState =>
-      (defined: _looks.defined, rainbow: _looks.rainbowShown);
-
-  /// The grade (tests).
-  @visibleForTesting
+  /// The grade (tests; the probe's readouts, `stage_readouts.dart`).
   StageGrade get grade => _grade;
 
-  /// The scene look layer (tests).
-  @visibleForTesting
+  /// The lights' wiring (tests; the probe's readouts).
+  StageLighting get lighting => _lighting;
+
+  /// The scene look layer (tests; the probe's readouts).
   SceneLookLayer get looks => _looks;
 
   /// The drawn lights (for tests and the probe).
@@ -343,7 +352,15 @@ class TheaterGame extends FlameGame implements StagePort {
     camera.viewfinder.anchor = Anchor.topLeft;
     effects.back.priority = -1;
     effects.front.priority = 40;
-    effects.reduceMotion = _reduceMotion;
+    _looks
+      ..drawnRainbow = (() => _lights.drawnRainbow)
+      ..setRainbowBoost = ((v) => _lights.rainbowBoost = v);
+    effects
+      ..reduceMotion = _reduceMotion
+      ..flash = (() => _grade.totalFlash)
+      ..pictureOf = (() => _grade.picture)
+      // The weather's sprites before the show: no renderer's first use stalls.
+      ..load();
     _change.reduceMotion = _reduceMotion;
     _effectPlayer.style = _style;
     _looks
@@ -360,6 +377,7 @@ class TheaterGame extends FlameGame implements StagePort {
       _grade,
       _lighting.figureLighting,
       _lights,
+      _lighting.contourGlows,
       _steps,
       _looks.front,
       effects.front,
@@ -410,7 +428,8 @@ class TheaterGame extends FlameGame implements StagePort {
   /// The scene drawings' light sources and the sprites of their light layers (small; kept for
   /// the stage's lifetime like the cast's).
   Future<void> _loadLights() async {
-    final layers = (await _lighting.load(_scenes, _images))
+    final layers = (await _lighting.load(_scenes, _images,
+        clouds: _images, settings: _images))
       ..removeAll(_roleFigures());
     await Future.wait([
       for (final figure in layers)
@@ -439,6 +458,7 @@ class TheaterGame extends FlameGame implements StagePort {
     final image = await _images.figure(figure);
     if (image != null) {
       _orientations[figure] = image.orientation;
+      _skies[figure] = image.sky;
       _lighting.noteFigure(figure, image.light);
       if (image.mouth case final mouth?) _mouths[figure] = mouth;
     }
@@ -482,38 +502,7 @@ class TheaterGame extends FlameGame implements StagePort {
     final role = caption.value?.role;
     final figure = role == null ? null : _onStage[role];
     final head = figure == null || !figure.isMounted ? null : figure.headPoint;
-    _setSpeakerHead(head == null ? null : Offset(head.x, head.y));
-  }
-
-  /// Whether a write of [speakerHead] waits for the end of the frame ([_setSpeakerHead]).
-  bool _headDeferred = false;
-  Offset? _deferredHead;
-
-  /// Writes [speakerHead], but never during the build phase: Flame's `GameWidget` runs
-  /// `update(0)` inside its `LayoutBuilder` whenever it is rebuilt or resized (a screen's
-  /// `setState`, the system bars going away). Notifying the caption overlay then would rebuild
-  /// a widget outside that builder during build ("setState() or markNeedsBuild() called during
-  /// build", the speaker-cue flake). Such a write happens right after the frame instead; the
-  /// latest value wins.
-  void _setSpeakerHead(Offset? head) {
-    // Without a widget (a game driven by tests) there is no build phase.
-    if (!isAttached ||
-        SchedulerBinding.instance.schedulerPhase !=
-            SchedulerPhase.persistentCallbacks) {
-      _headDeferred = false;
-      speakerHead.value = head;
-      return;
-    }
-    _deferredHead = head;
-    if (_headDeferred) return;
-    _headDeferred = true;
-    SchedulerBinding.instance.addPostFrameCallback((_) {
-      // A tick may have written a newer value meanwhile (it cleared the flag), and a removed
-      // stage's notifier may be disposed already.
-      if (!_headDeferred || _removed) return;
-      _headDeferred = false;
-      speakerHead.value = _deferredHead;
-    });
+    _head.write(head == null ? null : Offset(head.x, head.y));
   }
 
   /// Stores a decoded [sprite] through [store], unless the stage was removed meanwhile: then its
@@ -620,7 +609,7 @@ class TheaterGame extends FlameGame implements StagePort {
   void _newScene(Scene scene, {double lookSeconds = 0}) {
     effects.stopAll();
     _looks.begin(scene, _drawingColours(scene), fadeSeconds: lookSeconds);
-    _lighting.begin();
+    _lighting.begin(scene);
     _steps.endScene();
     _effectPlayer.endScene();
     for (final arrival in _arriving.values) {
@@ -633,9 +622,14 @@ class TheaterGame extends FlameGame implements StagePort {
       if (placement.figure case final figure?) {
         _sceneFigure[placement.role] = figure;
       }
-      _sceneScale[placement.role] = placement.scale;
+      _sceneScale[placement.role] = _limited(placement.scale);
     }
   }
+
+  /// A size from the script (a placement's scale, a scale step) as the stage plays it: within
+  /// [FigureHeightLimits] (plan figure-balancing; the script stays as written).
+  static double _limited(double scale) => FigureHeightLimits.sizeFactor(scale,
+      baseShare: StageGeometry.figureHeight / StageGeometry.height);
 
   /// The placements on stage when [scene] opens: all, or a travel's travellers.
   static List<Placement> _startingOn(Scene scene) {
@@ -726,9 +720,11 @@ class TheaterGame extends FlameGame implements StagePort {
       carried[figure] = (
         from: figure.position.clone(),
         to: _openings.restAt(placement.at,
-            backdrop: _opening(scene), figure: figure, size: placement.scale),
+            backdrop: _opening(scene),
+            figure: figure,
+            size: _limited(placement.scale)),
         size: figure.sizeFactor,
-        toSize: placement.scale,
+        toSize: _limited(placement.scale),
       );
     }
     _onStage.removeWhere((role, _) => !placements.containsKey(role));
@@ -939,6 +935,11 @@ class TheaterGame extends FlameGame implements StagePort {
             _orientations[figure] ?? SpriteOrientation.sideRight,
         drawingSprite: (drawing) => _drawings.sprite(drawingImage(drawing)),
         layers: _lighting.layerLights(backdrop),
+        clouds: _lighting.cloudsOf(backdrop),
+        // A cloud that gives light stays where it is drawn, with its glow (plan drawn-clouds).
+        figureSky: (figure) =>
+            _lighting.figureLight(figure) == null ? _skies[figure] : null,
+        cloudWeather: () => _looks.cloudWeather,
         picture: _openings.pictureOf(backdrop),
       );
 
@@ -955,7 +956,7 @@ class TheaterGame extends FlameGame implements StagePort {
         ):
         _onStage.remove(role)?.removeFromParent();
         // The role enters at its size and keeps it until a scale step (format v3).
-        _sceneScale[role] = scale;
+        _sceneScale[role] = _limited(scale);
         final figure = _place(
             role, Vector2.zero(), enterFacing(_orientationFor(role), from));
         final target = _openings.restAt(to, figure: figure);
@@ -993,8 +994,9 @@ class TheaterGame extends FlameGame implements StagePort {
           SpinStep(:final turns) => figure.spin(turns, duration),
           FlipStep() => figure.flip(duration),
           ScaleStep(:final factor) => () {
-              _sceneScale[role] = factor;
-              return figure.scaleTo(factor, duration);
+              final size = _limited(factor);
+              _sceneScale[role] = size;
+              return figure.scaleTo(size, duration);
             }(),
           FigureEffectStep() => _effectPlayer.figure(figure, step),
           TransformStep() => _transform(figure, step),
@@ -1090,12 +1092,14 @@ class TheaterGame extends FlameGame implements StagePort {
   @override
   void onRemove() {
     _removed = true;
+    _head.close();
     // Release the decoded sprites (native memory) when the stage goes away.
     for (final sprite in _sprites.values) {
       sprite?.image.dispose();
     }
     _sprites.clear();
     _drawings.close();
+    effects.dispose();
     super.onRemove();
   }
 

@@ -65,3 +65,10 @@ The script model and its validation moved from the module `story_script` into th
 every story format: the script model, `Story` with `StoryContent`, the storage and the LLM formats. The theater reads
 the script through `stories.dart` and still plays only a `ValidScript`; editors validate through the same part. The
 types, the rules and the stored format are unchanged.
+
+## Note (2026-12-28, [ADR-0038](0038-a-story-is-a-play-first.md))
+The LLM format is version 4 since plan [writer-pipeline](../../plans/m5-story-quality-6-writer-pipeline.md): the
+answer's schema is version 3's, and a `say` step's `text` may name a line of the play the request shows by its
+number (`L4`); the adapter fills in the words before the answer is mapped into the model. The storage format is
+untouched (v6), and a script still holds every spoken word. The play itself is a second, plain-text format of the
+part `playwright` (a title, lines under their speakers, stage business in brackets); it is never stored.

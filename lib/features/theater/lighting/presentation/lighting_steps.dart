@@ -48,9 +48,15 @@ class LightingSteps extends PositionComponent {
     required this.sprite,
     required this.palette,
     required this.mood,
-  }) : super(
+    StageEffects? effects,
+  })  : effects = effects ?? StageEffects(budget: budget),
+        super(
             size: Vector2(StageGeometry.width, StageGeometry.height),
             priority: 12);
+
+  /// The stage effects whose atlas, light and detail level the lit particles use (plan
+  /// weather-renderers: sparks, flakes and drops are light).
+  final StageEffects effects;
 
   final StageLights lights;
 
@@ -92,6 +98,78 @@ class LightingSteps extends PositionComponent {
 
   /// The targets each particle effect plays from and to (a lighting end on one ends it).
   final Map<Component, Set<LightTarget>> _particleTargets = {};
+
+  /// What the light effects give the rig (plan light-sources-and-shapes), by the key of what
+  /// they replace: a practical (`glow`, `pool`, `beam`, `patch`), a halo at its source, a key
+  /// (`side`, `light:sun`, `light:moon`), a lift of the ambient (`wash`) and a flash
+  /// (`light:lightning`).
+  final Map<String, PracticalCandidate? Function()> _effectPracticals = {};
+  final Map<String, LightGlow> _effectHalos = {};
+  final Map<String, KeyLight Function()> _effectKeys = {};
+  final Map<String, ({WashRegion region, int colour, double strength})>
+      _effectLifts = {};
+  final Map<String, ({double start, double strength})> _effectFlashes = {};
+  double _clock = 0;
+
+  /// The stage clock's seconds since this layer was mounted (the effects' flicker reads it).
+  double get clock => _clock;
+
+  /// The light effects' practicals now (the stage's fractions), for the drawn lights' choice of
+  /// six.
+  List<PracticalCandidate> get effectPracticals => [
+        for (final f in _effectPracticals.values)
+          if (f() case final c?) c,
+      ];
+
+  /// Plays a light effect's practical under [key] (it replaces what plays under the key); [at]
+  /// gives it now (null: none now, the role is away), [halo] its halo at its source, [cast] the
+  /// light it casts shadows from.
+  void effectLight(String key,
+      {required PracticalCandidate? Function() at,
+      LightGlow? halo,
+      CastLight Function()? cast,
+      DirectedLight? beam}) {
+    endEffectWash(key);
+    _effectPracticals[key] = at;
+    if (halo != null) {
+      _effectHalos[key] = halo;
+      add(halo);
+    }
+    if (beam != null) {
+      _effectBeams[key] = beam;
+      add(beam);
+    }
+    if (cast != null) _effectCasts[key] = cast;
+  }
+
+  /// Plays a light effect's key under [key] (a `side` light, the sun or the moon).
+  void effectKey(String key, KeyLight Function() light) {
+    endEffectWash(key);
+    _effectKeys[key] = light;
+  }
+
+  /// Plays a light wash under [key]: the ambient of [region] lifted toward [colour] by
+  /// [strength].
+  void effectLift(String key,
+      {required WashRegion region,
+      required int colour,
+      required double strength}) {
+    endEffectWash(key);
+    _effectLifts[key] = (region: region, colour: colour, strength: strength);
+  }
+
+  /// Plays a lightning light's two flashes under [key] at [strength] (its source's +0.85).
+  void effectFlash(String key, double strength) {
+    endEffectWash(key);
+    _effectFlashes[key] = (start: _clock, strength: strength);
+  }
+
+  /// Whether a light effect plays under [key] (any of its forms).
+  bool playsLight(String key) =>
+      _effectPracticals.containsKey(key) ||
+      _effectKeys.containsKey(key) ||
+      _effectLifts.containsKey(key) ||
+      _effectFlashes.containsKey(key);
 
   /// The shade a focus spotlight asks for now (StageLights reads it).
   ({ui.Rect at, double darkness, double softness})? get shade {
@@ -176,6 +254,8 @@ class LightingSteps extends PositionComponent {
         switch (particles) {
           case PaperParticles():
             particles.stop();
+          case LitParticles():
+            particles.stop();
           default:
             particles.removeFromParent();
         }
@@ -188,9 +268,16 @@ class LightingSteps extends PositionComponent {
   /// The scene ends: every lighting step's look goes with it, and the stage effects' washes.
   void endScene() {
     end(null);
-    for (final key in {..._effectWashes.keys, ..._effectBeams.keys}) {
+    for (final key in {
+      ..._effectWashes.keys,
+      ..._effectBeams.keys,
+      ..._effectPracticals.keys,
+      ..._effectKeys.keys,
+      ..._effectLifts.keys,
+    }) {
       endEffectWash(key);
     }
+    _effectFlashes.clear();
   }
 
   /// Plays a stage effect's wash [spec] under [key] (a new one under the same key replaces it):
@@ -226,23 +313,39 @@ class LightingSteps extends PositionComponent {
     add(light);
   }
 
-  /// Ends the stage effect's wash or beam under [key].
+  /// Ends the stage effect's wash, beam or light under [key].
   void endEffectWash(String key) {
     _effectWashes.remove(key)?.stop();
     _effectBeams.remove(key)?.stop();
     _effectPools.remove(key);
     _effectCasts.remove(key);
+    _effectPracticals.remove(key);
+    _effectHalos.remove(key)?.stop();
+    _effectKeys.remove(key);
+    _effectLifts.remove(key);
+    // A lightning's flashes play to their end (no cut-off flash); a new light under the key
+    // replaces them.
+    if (_effectFlashes[key] case final f?
+        when _clock - f.start >= lightningSeconds) {
+      _effectFlashes.remove(key);
+    }
   }
+
+  /// How long a lightning light's two flashes last.
+  static const double lightningSeconds = ThunderRules.flashes *
+      (ThunderRules.flashSeconds + ThunderRules.flashGapSeconds);
 
   /// The lights the steps shine that cast shadows now (plan shadows): the directed light of a
   /// light step and each light effect's beam (onto what they light), each light effect with a
   /// placed source, and a `light:sun` from `scene` or `sky` (the mild level's sun).
   List<CastLight> get castLights => [
         if (_light case final light? when !light.stopping) _beamCast(light),
-        for (final beam in _effectBeams.values)
-          if (!beam.stopping) _beamCast(beam),
+        for (final MapEntry(:key, value: beam) in _effectBeams.entries)
+          if (!beam.stopping && !_effectCasts.containsKey(key)) _beamCast(beam),
         for (final MapEntry(:key, value: cast) in _effectCasts.entries)
-          if (_effectWashes[key]?.stopping == false) cast(),
+          if (_effectWashes[key]?.stopping == false ||
+              _effectPracticals.containsKey(key))
+            cast(),
       ];
 
   static CastLight _beamCast(DirectedLight light) {
@@ -292,20 +395,57 @@ class LightingSteps extends PositionComponent {
       burst: preset.burst,
       duration: preset.duration,
     );
-    final particles = customParticles(spec,
-        budget: budget,
-        style: style,
-        reduceMotion: reduceMotion,
-        seed: _particles.length);
+    final Component particles = isLitShape(spec.shape)
+        ? customLitParticles(spec, effects, seed: _particles.length)
+        : customParticles(spec,
+            budget: budget,
+            style: style,
+            reduceMotion: reduceMotion,
+            seed: _particles.length);
     _particles.add(particles);
     _particleTargets[particles] = const {};
     add(particles);
     return particles;
   }
 
+  int _bursts = 0;
+
+  /// A burst's light (plan weather-renderers, T3: sparks and sparkles light the stage for a
+  /// moment): a practical at [at] (stage units) in [colour] (default the sparks' `#FFB262`),
+  /// 0.8 strong and fading out over 0.4 s.
+  void burstLight(ui.Offset at, {int colour = 0xFFFFB262}) {
+    final key = 'burst#${_bursts++}';
+    final start = _clock;
+    effectLight(key, at: () {
+      final t = _clock - start;
+      if (t >= burstSeconds) return null;
+      return (
+        name: key,
+        practical: Practical(
+          x: at.dx / StageGeometry.width,
+          y: at.dy / StageGeometry.height,
+          rx: 0.5,
+          ry: 0.5,
+          colour: colour,
+          strength: 0.8 * (1 - t / burstSeconds),
+          inner: 0.1,
+        ),
+      );
+    });
+    add(TimerComponent(
+        period: burstSeconds,
+        removeOnFinish: true,
+        onTick: () => endEffectWash(key)));
+  }
+
+  /// How long a burst's light lasts.
+  static const double burstSeconds = 0.4;
+
   /// Stops the particles [particles] (one [presetParticles] gave).
   void stopParticles(Component particles) {
     if (particles is PaperParticles) {
+      particles.stop();
+    } else if (particles is LitParticles) {
       particles.stop();
     } else {
       particles.removeFromParent();
@@ -395,6 +535,17 @@ class LightingSteps extends PositionComponent {
       if (spec == null) return;
       final custom = _custom(spec, from: from?.center, to: to?.center);
       final image = spec.sprite == null ? null : sprite(spec.sprite!);
+      if (image == null && isLitShape(custom.shape)) {
+        particles =
+            customLitParticles(custom, effects, seed: _particles.length);
+        _particles.add(particles);
+        _particleTargets[particles] = {
+          if (step.from case final from?) from,
+          if (step.to case final to?) to,
+        };
+        add(particles);
+        return;
+      }
       particles = customParticles(
         custom,
         budget: budget,
@@ -412,23 +563,40 @@ class LightingSteps extends PositionComponent {
     } else {
       final at = from?.center ??
           const ui.Offset(StageGeometry.width / 2, StageGeometry.height / 2);
-      particles = DirectedParticles(
-        kind: directedKindOf(step.kind),
-        from: at,
-        to: to?.center,
-        directionDeg: step.directionDeg ??
-            switch (step.kind) {
-              ParticlesKind.smoke => 0,
-              _ => to == null ? 0 : _degrees(at, to.center),
-            },
-        palette: palette(),
-        strength: strength,
-        style: style,
-        mood: mood,
-        budget: budget,
-        reduceMotion: reduceMotion,
-        seed: _particles.length,
-      );
+      final kind = directedKindOf(step.kind);
+      if (kind == DirectedKind.impact) {
+        // Sparks (plan weather-renderers, T3): hot streaks flung out along the direction, and
+        // the burst's light on the stage for a moment.
+        final direction =
+            step.directionDeg ?? (to == null ? -90.0 : _degrees(at, to.center));
+        particles = effects.lit(
+            LitRecipes.sparks(scale: 0.6 + 0.4 * strength.value),
+            area: ui.Rect.fromCenter(center: at, width: 40, height: 40),
+            bounds: ui.Rect.fromLTWH(0, -StageGeometry.height * 0.5,
+                StageGeometry.width, StageGeometry.height * 1.5),
+            from: at,
+            directionDeg: direction,
+            seed: _particles.length);
+        burstLight(at);
+      } else {
+        particles = DirectedParticles(
+          kind: kind,
+          from: at,
+          to: to?.center,
+          directionDeg: step.directionDeg ??
+              switch (step.kind) {
+                ParticlesKind.smoke => 0,
+                _ => to == null ? 0 : _degrees(at, to.center),
+              },
+          palette: palette(),
+          strength: strength,
+          style: style,
+          mood: mood,
+          budget: budget,
+          reduceMotion: reduceMotion,
+          seed: _particles.length,
+        );
+      }
     }
     _particles.add(particles);
     _particleTargets[particles] = {
@@ -535,6 +703,8 @@ class LightingSteps extends PositionComponent {
 
   @override
   void update(double dt) {
+    _clock += dt;
+    _applyToGrade();
     // The focus and the light follow their targets (a role walking, a pan).
     if (_focus case final focus? when !focus.stopping) {
       if (lights.boundsOf(_focusTarget!) case final box?) focus.target = box;
@@ -546,7 +716,55 @@ class LightingSteps extends PositionComponent {
     _particleTargets.removeWhere((p, _) => p.isRemoved);
   }
 
+  /// The light effects' key, ambient lifts and flash on the grade (plan
+  /// light-sources-and-shapes): the latest key wins; the lifts multiply; the flashes add.
+  void _applyToGrade() {
+    final grade = lights.grade;
+    grade.keyEffect = _effectKeys.isEmpty ? null : _effectKeys.values.last();
+    var sky = (r: 1.0, g: 1.0, b: 1.0), ground = (r: 1.0, g: 1.0, b: 1.0);
+    for (final lift in _effectLifts.values) {
+      final c = ui.Color(lift.colour);
+      final f = (
+        r: 1 + lift.strength * c.r,
+        g: 1 + lift.strength * c.g,
+        b: 1 + lift.strength * c.b
+      );
+      if (lift.region != WashRegion.ground) {
+        sky = (r: sky.r * f.r, g: sky.g * f.g, b: sky.b * f.b);
+      }
+      if (lift.region != WashRegion.sky) {
+        ground = (r: ground.r * f.r, g: ground.g * f.g, b: ground.b * f.b);
+      }
+    }
+    grade
+      ..skyLift = _effectLifts.isEmpty ? StageGrade.noLift : sky
+      ..groundLift = _effectLifts.isEmpty ? StageGrade.noLift : ground;
+    _effectFlashes.removeWhere((_, f) => _clock - f.start > lightningSeconds);
+    var flash = 0.0;
+    for (final f in _effectFlashes.values) {
+      flash += reduceMotion ? 0 : flashAt(_clock - f.start) * f.strength;
+    }
+    grade.flash = flash.clamp(0.0, 1.0);
+  }
+
+  /// A lightning light's brightness (0..1) at [t] seconds after it starts: two flashes, the
+  /// thunder's timing (no strobe), the second weaker.
+  static double flashAt(double t) =>
+      ThunderRules.flashAt(t, LightStrength.strong) /
+      (0.35 + 0.45 * LightStrength.strong.value);
+
   // --- For tests and the probe ----------------------------------------------------------------
+
+  /// The light effects' keys now (a `side` light, the sun, the moon), by their key.
+  Map<String, KeyLight> get effectKeys =>
+      {for (final MapEntry(:key, :value) in _effectKeys.entries) key: value()};
+
+  /// The light washes' lifts of the ambient, by their key.
+  Map<String, ({WashRegion region, int colour, double strength})>
+      get effectLifts => Map.unmodifiable(_effectLifts);
+
+  /// The halos the light effects draw at their sources, by their key.
+  Map<String, LightGlow> get effectHalos => Map.unmodifiable(_effectHalos);
 
   FocusMarker? get focus => _focus;
   DirectedLight? get light => _light;

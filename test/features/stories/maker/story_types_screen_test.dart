@@ -28,16 +28,21 @@ import '../../drawings/ai_scan/fake_analyzer.dart' show aiTestConsent;
 import '../../drawings/library_tabs/library_tab_harness.dart';
 import '../writing/fake_find_figures.dart';
 import '../writing/fake_script_author.dart';
+import 'package:kritzel_theater/features/stories/playwright/playwright.dart'
+    show playwrightProvider;
+import '../playwright/fake_playwright.dart';
 import '../writing/look_vocabulary_fixture.dart';
 import '../playwright/craft_deck_fixture.dart';
 
 void main() {
   final h = LibraryTabHarness.install();
   late FakeScriptAuthor author;
+  late FakePlaywright playwright;
 
   setUp(() {
     SharedPreferences.setMockInitialValues(aiTestConsent);
     author = FakeScriptAuthor(title: 'Der dunkle Ritter');
+    playwright = FakePlaywright(title: 'Der dunkle Ritter');
   });
 
   Future<void> pumpHome(WidgetTester tester, Size size,
@@ -60,6 +65,7 @@ void main() {
         extra: [
           findFiguresProvider.overrideWithValue(FakeFindFigures(h)),
           scriptAuthorProvider.overrideWithValue(author),
+          playwrightProvider.overrideWithValue(playwright),
           ...lookVocabularyOverrides(shippedVocabulary),
           ...craftDeckOverrides(),
           aiAccountConnectedProvider.overrideWith((ref) async => true),

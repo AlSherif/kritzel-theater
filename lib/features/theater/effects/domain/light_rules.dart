@@ -330,6 +330,21 @@ abstract final class ThunderRules {
   static const double flashGapSeconds = 0.38;
   static const double shakeSeconds = 0.5;
 
+  /// Forked lightning (plan weather-renderers, Decision 4): at most three strokes a bolt
+  /// ([strokesOf]), bolts at least this far apart, so never more than three flashes in any
+  /// second (WCAG 2.3.1).
+  static const int maxStrokes = 3;
+  static const double boltGapSeconds = 2.5;
+
+  /// How fast a stroke's flash on the stage decays (the rig's lightning light, plan
+  /// light-sources-and-shapes: +0.85, over 110 ms).
+  static const double flashDecaySeconds = 0.11;
+
+  /// Whether a new bolt may strike at [now] (stage seconds) after the last one at [last]
+  /// (null: none yet).
+  static bool mayStrike(double? last, double now) =>
+      last == null || now - last >= boltGapSeconds;
+
   /// The flash's brightness (0..1) at [t] seconds into a thunder of [strength].
   static double flashAt(double t, LightStrength strength) {
     for (var i = 0; i < flashes; i++) {

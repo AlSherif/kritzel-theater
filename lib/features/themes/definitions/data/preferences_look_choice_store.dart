@@ -1,0 +1,63 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../domain/look_choice.dart';
+import '../domain/look_definitions.dart';
+
+/// The family's look choice on this device (`shared_preferences`, keys prefixed `themes.`;
+/// ADR-0031): `themes.preset` (the preset id, kept as stored even when unknown),
+/// `themes.graphite` (a [GraphiteUse] name), `themes.lessMotion` and `themes.sounds`.
+///
+/// Reads never fail: a missing or unreadable value, or an unavailable store, gives its default
+/// ([LookChoice.defaults]). Writes throw when the store is unavailable.
+final class PreferencesLookChoiceStore implements LookChoiceStore {
+  PreferencesLookChoiceStore([Future<SharedPreferences> Function()? store])
+      : _store = store ?? SharedPreferences.getInstance;
+
+  final Future<SharedPreferences> Function() _store;
+
+  static const presetKey = 'themes.preset';
+  static const graphiteKey = 'themes.graphite';
+  static const lessMotionKey = 'themes.lessMotion';
+  static const soundsKey = 'themes.sounds';
+
+  @override
+  Future<LookChoice> read() async {
+    final SharedPreferences store;
+    try {
+      store = await _store();
+    } on Object {
+      return LookChoice.defaults;
+    }
+    T? value<T>(String key) {
+      try {
+        final v = store.get(key);
+        return v is T ? v : null;
+      } on Object {
+        return null;
+      }
+    }
+
+    const d = LookChoice.defaults;
+    final preset = value<String>(presetKey);
+    final graphite = value<String>(graphiteKey);
+    return LookChoice(
+      preset: preset == null || preset.isEmpty ? d.preset : PresetId(preset),
+      graphite:
+          GraphiteUse.values.where((g) => g.name == graphite).firstOrNull ??
+              d.graphite,
+      lessMotion: value<bool>(lessMotionKey) ?? d.lessMotion,
+      sounds: value<bool>(soundsKey) ?? d.sounds,
+    );
+  }
+
+  @override
+  Future<void> write(LookChoice choice) async {
+    final store = await _store();
+    await store.setString(presetKey, choice.preset.id);
+    await store.setString(graphiteKey, choice.graphite.name);
+    await store.setBool(lessMotionKey, choice.lessMotion);
+    await store.setBool(soundsKey, choice.sounds);
+  }
+}

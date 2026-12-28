@@ -14,10 +14,15 @@ import 'staging_format.dart';
 // staging fields and the lighting steps come from `staging_format.dart`. Version 3 (plan
 // effects-round-2, T10) names effects by the theater's open ids (ADR-0030): the menu comes from
 // the effect vocabulary in the request, the old words are its aliases; no schema change.
+// Version 4 (plan writer-pipeline; ADR-0038, decision 4) is the stager's: a `say` step's `text`
+// is the number of a line of the play ("L4", `line_references.dart` fills in the words), under
+// the stager's instructions (`stageInstructions`); no schema change (a field of its own would
+// grow the grammar the structured output is held to). The single call that types its lines
+// (version 3's meaning) stays as the fallback until plan 11.
 
 /// The version of this format (what the model is asked and answers); stored nowhere, raised
 /// when the schema or the meaning of a field changes (the eval's records name it).
-const storyLlmFormatVersion = 3;
+const storyLlmFormatVersion = 4;
 
 /// The longest text stored per answer field, in code points: far above what the instructions
 /// ask for ([askedLimits]); an answer over them is refused, never cut (owner, 2026-12-15). The

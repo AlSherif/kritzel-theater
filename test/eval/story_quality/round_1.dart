@@ -286,7 +286,8 @@ const lostRepairProblem =
 
 /// A first request beyond the gateway's limit (22,000 characters): the one call with the craft
 /// in its instructions on a drawing with many figures. Nothing was sent.
-const tooLargeProblem = 'the story is too long to change';
+const tooLargeProblem =
+    'the play and the family\'s material don\'t fit one request';
 
 /// Whether a writer's result failed at the gateway's size limit and not at the story.
 bool failedAtLimit(Map<String, Object?> result) =>
@@ -1158,7 +1159,12 @@ final class Round1 {
           'far.');
       return;
     }
-    final page = pairsPage(round: round1Name, pairs: chosen);
+    final page = pairsPage(
+        round: round1Name,
+        pairs: chosen,
+        inputs: [for (final p in chosen) PairInput.ofTexts(p.a, p.b)],
+        differs: 'the arm of round 1 (the length or the writer model); the '
+            'drawing, the cell, the audience and the language are the same.');
     final keyFile = File('$out/pairs-$round1Name.key.json');
     if (!keyFile.existsSync()) {
       page.writeTo(out);

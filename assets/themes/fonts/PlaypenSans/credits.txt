@@ -1,0 +1,6 @@
+Playpen Sans
+Designer: TypeTogether, Laura Meseguer, Veronika Burian, José Scaglione, Kostas Bartsokas, Vera Evstafieva, Tom Grace, Yorlmar Campos
+Copyright 2023 The Playpen Sans Project Authors (https://github.com/TypeTogether/Playpen-Sans)
+Licence: OFL-1.1 (the full text is in LICENSE.txt beside this file)
+Source: https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/playpensans (PlaypenSans[wght].ttf, unchanged, kept as PlaypenSans-Variable.ttf)
+Used in Kritzel-Theater as a reading font (design system section 13).

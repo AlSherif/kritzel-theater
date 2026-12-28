@@ -140,8 +140,8 @@ class DirectedParticles extends PositionComponent {
           : const [PaperShape.star, PaperShape.flake],
       DirectedKind.impact => style == EffectStyle.paper
           ? const [PaperShape.star, PaperShape.scrap, PaperShape.dot]
-          : const [PaperShape.star, PaperShape.dash, PaperShape.dot],
-      DirectedKind.smoke => const [PaperShape.cloud],
+          : const [PaperShape.star, PaperShape.scrap, PaperShape.dot],
+      DirectedKind.smoke => const [PaperShape.puff],
     };
     _atlas = PaperAtlas.build(
       shapes: _shapes,

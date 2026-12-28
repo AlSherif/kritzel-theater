@@ -32,6 +32,21 @@
       "items": {
         "$ref": "#/$defs/effectCategory"
       }
+    },
+    "sources": {
+      "type": "object",
+      "description": "The light sources by word (toolkit.json; plan light-sources-and-shapes): colour temperature, colour on stage, radius, inner edge, flicker.",
+      "additionalProperties": {
+        "$ref": "#/$defs/lightSource"
+      }
+    },
+    "indoorWords": {
+      "type": "array",
+      "description": "Setting words that make a scene indoors (toolkit.json; plan light-sources-and-shapes).",
+      "items": {
+        "type": "string",
+        "maxLength": 40
+      }
     }
   },
   "$defs": {
@@ -138,6 +153,18 @@
         "hint": {
           "type": "string",
           "maxLength": 240
+        },
+        "offered": {
+          "type": "boolean",
+          "description": "Whether the writer is offered it (default true; plan light-sources-and-shapes: false until plan writer-lights)."
+        },
+        "unofferedValues": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "description": "Values the stage plays but the writer is not offered yet."
         }
       }
     },
@@ -526,12 +553,115 @@
           "type": "number",
           "minimum": 0,
           "maximum": 0.4
+        },
+        "streak": {
+          "type": "number",
+          "minimum": 0.3,
+          "maximum": 3,
+          "description": "A factor on a drop's streak length (plan weather-renderers)."
+        },
+        "slant": {
+          "type": "number",
+          "minimum": -1.2,
+          "maximum": 1.2,
+          "description": "The fall's sideways share of its speed (vx / vy); wins over slantDeg."
+        },
+        "glint": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.1,
+          "description": "The share of drops that glint (snow: sparkles a flake a second); full detail level only."
+        },
+        "splash": {
+          "type": "boolean",
+          "description": "Whether the near drops splash where they land; full detail level only."
         }
       }
     },
     "rainbow": {
       "type": "object",
+      "description": "A rainbow of light (plan weather-renderers, revision 4). The keys 'alpha', 'glow', 'bandWidth' and 'twoArcs' of the paper rainbow are still read when none of the new keys is given.",
       "properties": {
+        "strength": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 2,
+          "description": "Multiplies the ramp's alphas (the main bow at most 0.30 times it)."
+        },
+        "secondary": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2,
+          "description": "The second bow's strength (0: none); full detail level, also lean with secondaryLean."
+        },
+        "secondaryLean": {
+          "type": "boolean"
+        },
+        "band": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2,
+          "description": "The darker sky between the bows (full level)."
+        },
+        "lift": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2,
+          "description": "The brighter inside (full level)."
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 1.5,
+          "description": "A factor on the bows' widths."
+        },
+        "soft": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 2,
+          "description": "A factor on the ramp's one blur."
+        },
+        "pale": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.9,
+          "description": "How far the colours are mixed toward white."
+        },
+        "shimmer": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2,
+          "description": "The depth of the brightness waves along the arc."
+        },
+        "bloom": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 2,
+          "description": "How far the strength swells when the bow appears."
+        },
+        "sparkle": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 24
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "The glints while it appears at the full and the lean level."
+        },
+        "glintEvery": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30,
+          "description": "Seconds between glints while it stands (full level; 0: none)."
+        },
+        "glowStrip": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "The alpha of the glow strip (screen)."
+        },
         "alpha": {
           "type": "number",
           "minimum": 0.2,
@@ -547,11 +677,6 @@
         },
         "twoArcs": {
           "type": "boolean"
-        },
-        "pale": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 0.9
         }
       }
     },
@@ -928,6 +1053,49 @@
                     "$ref": "#/$defs/share"
                   }
                 }
+              },
+              "scary": {
+                "type": "boolean"
+              },
+              "gentle": {
+                "$ref": "#/$defs/id"
+              },
+              "gentleStrength": {
+                "enum": [
+                  "soft",
+                  "normal",
+                  "strong"
+                ]
+              },
+              "dark": {
+                "type": "object",
+                "description": "Darkness with a source (plan light-sources-and-shapes): the dark room and pitch black.",
+                "properties": {
+                  "reach": {
+                    "type": "number",
+                    "minimum": 0.1,
+                    "maximum": 1
+                  },
+                  "falloff": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 16
+                  },
+                  "contourGlow": {
+                    "$ref": "#/$defs/share"
+                  },
+                  "speakerGlow": {
+                    "$ref": "#/$defs/share"
+                  },
+                  "glowColour": {
+                    "$ref": "#/$defs/colour"
+                  },
+                  "glowWidth": {
+                    "type": "number",
+                    "minimum": 0.001,
+                    "maximum": 0.1
+                  }
+                }
               }
             },
             "anyOf": [
@@ -1126,6 +1294,25 @@
               "skyBand": {
                 "$ref": "#/$defs/share"
               },
+              "cloudDark": {
+                "$ref": "#/$defs/share",
+                "description": "How far it darkens the clouds a family drew toward the storm grey #3A4254 (plan drawn-clouds)."
+              },
+              "cloudDrift": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200,
+                "description": "How fast it moves the clouds a family drew, in stage units per second (plan drawn-clouds)."
+              },
+              "afterRain": {
+                "type": "object",
+                "description": "The rainbow that comes by itself when rain ends into this weather under a low sun (plan weather-renderers, Decision 11).",
+                "properties": {
+                  "strength": {
+                    "$ref": "#/$defs/share"
+                  }
+                }
+              },
               "edgeGlow": {
                 "type": "object",
                 "properties": {
@@ -1205,6 +1392,9 @@
               },
               "glow": {
                 "$ref": "#/$defs/magicGlow"
+              },
+              "drawnOnly": {
+                "type": "boolean"
               }
             }
           }
@@ -1292,6 +1482,10 @@
                 "items": {
                   "$ref": "#/$defs/effectPart"
                 }
+              },
+              "offered": {
+                "type": "boolean",
+                "description": "Whether the writer is offered it (default true; plan light-sources-and-shapes)."
               }
             }
           }
@@ -1325,6 +1519,51 @@
           "type": "boolean"
         }
       }
+    },
+    "lightSource": {
+      "type": "object",
+      "properties": {
+        "kelvin": {
+          "$ref": "#/$defs/kelvin"
+        },
+        "colour": {
+          "$ref": "#/$defs/colour"
+        },
+        "colours": {
+          "$ref": "#/$defs/colours"
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 2
+        },
+        "radiusMax": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 2
+        },
+        "ry": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 2
+        },
+        "inner": {
+          "$ref": "#/$defs/share"
+        },
+        "flicker": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "pool": {
+          "type": "boolean"
+        },
+        "strength": {
+          "$ref": "#/$defs/share"
+        }
+      },
+      "required": [
+        "colour"
+      ]
     }
   }
 }

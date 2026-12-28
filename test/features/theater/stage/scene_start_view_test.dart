@@ -11,6 +11,7 @@ import 'package:kritzel_theater/features/theater/looks/looks.dart'
     show LookCatalog, lookCatalogProvider;
 import 'package:kritzel_theater/features/theater/stage/domain/stage_style.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/placeholder_sprite.dart';
+import 'package:kritzel_theater/features/theater/stage/presentation/stage_readouts.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
@@ -303,7 +304,7 @@ void main() {
 
       testWidgets(
           'pinching sizes a role; a pinch beside it sizes the chosen '
-          'one; sizes stay within 0.1–3', (tester) async {
+          'one; sizes stay within the stage\'s limits', (tester) async {
         await pump(tester, size);
         Future<void> pinch(Offset center, double from, double to) async {
           final a =
@@ -330,14 +331,15 @@ void main() {
         expect(placed(fox).at.x, 0.4);
         expect(game(tester).figures[fox]!.position, fox0);
 
-        // The owl chosen, a pinch in an empty corner makes it smaller, down to 0.1.
+        // The owl chosen, a pinch in an empty corner makes it smaller, down to the stage's
+        // limit: 0.10 of the stage height (plan figure-balancing; rounded to 0.29).
         await tester.tapAt(roleCenter(tester, owl));
         await tester.pumpAndSettle();
         final corner = view(tester).topLeft + const Offset(60, 30);
         await pinch(corner, 40, 1);
-        expect(log.last, 'scale owl 0.1 edited');
-        expect(placed(owl).scale, 0.1);
-        expect(game(tester).figures[owl]!.sizeFactor, closeTo(0.1, 1e-6));
+        expect(log.last, 'scale owl 0.29 edited');
+        expect(placed(owl).scale, 0.29);
+        expect(game(tester).figures[owl]!.sizeFactor, closeTo(0.29, 1e-6));
         // Still easy to touch: at least 48 pixels.
         final target =
             tester.getRect(find.byKey(const ValueKey('sceneStartRole-owl')));
@@ -544,6 +546,24 @@ void main() {
       });
     }
 
+    for (final (size, label) in sizes) {
+      testWidgets(
+          'on a $label a pitch black start shows the figures\' glows and the lit '
+          'lamp (plan light-sources-and-shapes)', (tester) async {
+        await pump(tester, size,
+            initial: lookScript(SceneLook(time: const LookId('pitchBlack'))),
+            images: LightImages(png, sources: {screen: screenLights}),
+            audience: StoryAudience.adult);
+        final g = game(tester);
+        expect(g.grade.shownRig.ambientLuminance, lessThan(0.05));
+        expect(source(g, 'lamp').glows, isTrue);
+        expect(
+            g.lights.litNames.any((n) => n.startsWith('drawn:lamp')), isTrue);
+        expect(
+            g.figures.values.where((f) => f.contourGlow != null), isNotEmpty);
+      });
+    }
+
     testWidgets('the plain look stays a plain day', (tester) async {
       await pump(tester, const Size(844, 390),
           initial: lookScript(SceneLook()),
@@ -611,9 +631,10 @@ void main() {
       final storm = SceneLook(weather: const LookId('stormy'));
       for (final (size, label) in sizes) {
         testWidgets(
-            'on a $label a child story\'s storm plays its gentle variants',
-            (tester) async {
-          await pump(tester, size, initial: lookScript(storm));
+            'on a $label a little ones\' story\'s storm plays its gentle '
+            'variants', (tester) async {
+          await pump(tester, size,
+              initial: lookScript(storm), audience: StoryAudience.little);
           final g = game(tester);
           expect(g.looks.limits, same(AudienceLimits.youngChildren));
           expect(g.stageLook.variants['clouds'], 'clouds.rain');
@@ -621,6 +642,15 @@ void main() {
           expect(g.stageLook.lightning.flash, lessThanOrEqualTo(0.6));
         });
       }
+
+      testWidgets('a kids\' story\'s storm plays as written', (tester) async {
+        await pump(tester, const Size(844, 390),
+            initial: lookScript(storm), audience: StoryAudience.child);
+        final g = game(tester);
+        expect(g.looks.limits, same(AudienceLimits.asWritten));
+        expect(g.stageLook.variants['clouds'], 'clouds.storm');
+        expect(g.stageLook.variants['lightning'], 'lightning.diagonal');
+      });
 
       testWidgets('a grown-up story\'s storm plays as written', (tester) async {
         await pump(tester, const Size(1366, 1024),

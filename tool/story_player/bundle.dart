@@ -166,6 +166,9 @@ final class _BundleImages implements TheaterImages {
   /// A plate's light sources from the index (`lights`: by plate id, each with `box` [left,
   /// top, right, bottom] in 0..1 and its light words; optional, plan lights-and-toolkit).
   @override
+  Future<List<StageCloud>> clouds(DrawingRef drawing) async => const [];
+
+  @override
   Future<List<StageLightSource>> lights(DrawingRef drawing) async => [
         for (final l
             in ((_index['lights'] as Map?)?[drawing.id] as List?) ?? const [])
@@ -186,4 +189,7 @@ final class _BundleImages implements TheaterImages {
 
   @override
   Future<SpriteBox?> picture(DrawingRef drawing) async => null;
+
+  @override
+  Future<List<String>> setting(DrawingRef drawing) async => const [];
 }

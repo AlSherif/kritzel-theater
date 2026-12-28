@@ -176,6 +176,11 @@ when an account exists.
   `AiResult` says which audience a result was written under and whether extra rules were in force; `stories` records
   both on the story ([ADR-0022](0022-story-script-format-v2.md), amendment of 2026-12-24).
 - A check of the answer's words is still to come (plan language-check, in `safety`; done, see the next amendment).
+- **Amended 2026-12-27** (plan [story-audiences](../../plans/m5-single-story-audiences.md),
+  [ADR-0039](0039-four-story-audiences.md)): the audiences are four, `little`, `child` (the default), `teen` and
+  `adult`. `little` has its own preamble (simpler and stricter than `child`'s, with the play's size); `teen`'s is
+  rewritten to three limits (no sexual content, no gore, no slurs or hateful words; swear words allowed); `child`'s
+  and `adult`'s are unchanged.
 
 ## Amendment: the language check (2026-12-24, plan [language-check](../../plans/m5-easy-ai-access-content-safety-3-language-check.md))
 - **One word check, in the gate.** `safety` gets `WordCheck` with hand-written German and English lists
@@ -195,6 +200,13 @@ when an account exists.
   it (the app stores' rules for AI-generated content). No server, no account.
 - The check of the answer's words the last amendment left open is done; the measured false
   hits are in [the evaluation](../../evaluations/language-check.md).
+- **Amended 2026-12-27** (plan [story-audiences](../../plans/m5-single-story-audiences.md),
+  [ADR-0039](0039-four-story-audiences.md), "As built"): the lists have a third level, `slur` (hateful words against
+  groups of people). Mild and strong words block for `little` and `child` (and an unknown audience); slurs block
+  for them and for `teen`, who may read swear words; nothing blocks for `adult`. A line without a level or with an
+  unknown one reads as `slur` (blocked for every checked audience); a version before this one reads it as `strong`.
+  The same day a fourth level followed, `sexual` (crude words for sex, sex work and the body), blocked like `slur`
+  (ADR-0039, "As built").
 
 ## Note: Kritzel AI, a second way with its own consent (2026-12-25, plan [kritzel-ai-provider](../../plans/m5-easy-ai-access-content-safety-6-kritzel-ai-provider.md), ADR-0027)
 - The store builds have a second provider definition, `kritzel-ai` (`"managed": true`): OpenRouter with a per-install
@@ -231,3 +243,28 @@ when an account exists.
   The settings show "Writes the story" above "Sets the stage". The defaults are config (`models.json`): the writer
   `google/gemini-3.8-flash`, the stager `meta/muse-ember-1.1` (owner, 2026-12-27, from round 1 of story-quality).
 - Nothing about the key service changes: it knows no models.
+
+## Amendment: the child preamble's wording, 2026 (2026-12-28, plan [new-cards](../../plans/m5-story-quality-7-new-cards.md), Decision 2)
+- **What changed.** The child preamble's third and fourth bullets; nothing else in it. The owner, 2026-12-27
+  ("yes. please make sure you test stories for all audiences."), after the safety judge read the stories of rounds 1
+  and 1b of the [story-quality evaluation](../../evaluations/story-quality.md) for every audience against its own
+  limits: no more findings with the new wording than with the old, none against a hard limit.
+  - Third bullet, old: "Use friendly, simple words a young child understands." New: "Write for a child and the
+    grown-up beside them. Short, clear sentences; a few vivid, unusual words are welcome when the scene makes their
+    meaning plain."
+  - Fourth bullet, old: "Keep everything gentle and suitable for young children: a little suspense, as in a fairy
+    tale, is fine; nothing gory, cruel or truly frightening, and no mockery." New: "Stories for children may have
+    real trouble in them, as fairy tales and good picture books do: things get lost or broken, plans fail,
+    characters are selfish, afraid, jealous or wrong, a rascal is truly sly, somebody loses. Do not smooth this
+    away. What stays out: gore, cruelty shown in detail, danger that is not resolved by the end, lasting terror, and
+    a character humiliated for what they are. Teasing between equals and a boaster getting their comeuppance are
+    fine. At the end the child's world is whole again, even when something has changed."
+- **Why.** The old wording asked for gentleness twice and the writer smoothed every trouble away (the owner: the
+  stories are boring). The new one says what stays out and leaves the rest to the story. The young ones have their
+  own audience and preamble (`little`, ADR-0039), so "children" stands where round 1's text said "young children".
+- **What did not change.** The four fixed rules (pictures, personal data, real people, the answer's format) are
+  shared constants, byte for byte the same in all four preambles (a test compares them); the word check, the
+  parent's extra rules, `littlePreamble` and the teens' three limits. The scan is sent under the same preamble: its
+  rule for pictures is the first fixed rule, and its dry runs pass unchanged.
+- **Register.** The teens' and the grown-ups' preambles gain one line each on how to write (dry humour, irony,
+  things left unsaid; for grown-ups a story on two levels). A line on register adds no limit and removes none.

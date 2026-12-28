@@ -22,10 +22,17 @@ text's rendering in its `part` file `story_request_text.dart`, review "Easy AI a
 - `playwright/` ([Playwright (part)](#playwright-part), [ADR-0038](../architecture/adr/0038-a-story-is-a-play-first.md),
   plan [craft-cards](../plans/m5-story-quality-3-craft-cards.md)): `domain/` `CraftCard` with `CardKinds`
   (`craft_card.dart`), `CraftDeck` (`craft_deck.dart`), the deal (`deal.dart`: `CardPicks`, `DealtCards`, `dealCards`,
-  `surpriseIdea`), `ToneLooks` and `moodLooks` (`tone_looks.dart`); `data/` the card file's codec
-  (`craft_deck_codec.dart`, schema `schema/story-craft.v1.schema.json`) and its loader (`bundled_craft_deck.dart`);
-  `presentation/` `craftDeckProvider`. The model entry `playwright_model.dart` exports the domain to the other parts'
-  `domain/`.
+  `surpriseIdea`), `ToneLooks` and `moodLooks` (`tone_looks.dart`), and since plan
+  [writer-pipeline](../plans/m5-story-quality-6-writer-pipeline.md) the play: `PlayCommission` with `PlayLength`
+  (`play_commission.dart`), `StoryPlan` (`story_plan.dart`), `Play` (`play.dart`), the checks on a play
+  (`play_checks.dart`), the `Playwright` port with `WriterSteps`, `StepReceipt` and `PlaywrightProblem`
+  (`playwright_port.dart`), the play's steps with `WriteProgress` (`write_play_use_case.dart`: `writePlay`), a
+  script read back as a play (`play_of_script.dart`: `playOf`, `spokenLinesKept`, `isStagingRequest`); `data/` the
+  card file's codec (`craft_deck_codec.dart`, schemas `schema/story-craft.v1.schema.json`, `…v2…` and `…v3…`), its loader
+  (`bundled_craft_deck.dart`, with the device notes of `assets/stories/playwright/devices/`), the play's and the plan's text (`play_text.dart`, `plan_text.dart`), the prompts
+  (`prompts/play_prompts.dart`) and the adapter `OpenRouterPlaywright` (`openrouter_playwright.dart`);
+  `presentation/` `craftDeckProvider`, `playwrightProvider`, `writerStepsProvider`. The model entry
+  `playwright_model.dart` exports the domain to the other parts' `domain/`.
 - `maker/` ([Maker (part)](#maker-part), review "Lighting & looks" F1): `data/` the remembered choices
   (`create_story_choices.dart`: the last way and each way's library switch, the maker's included; key and format
   unchanged); `presentation/` `StoryMakerController` with the `MakerProblem`s and `makerProblemOf`
@@ -69,7 +76,7 @@ flowchart LR
     stage_sets["stage_sets<br/>StageSet model, StageSetLibrary: drift_stage_set_library, stories_database<br/>flats, plates, casting, drafts, start size, analysis + ai/<br/>StageSetFromPictures (use case), stageSetsShowing<br/>editor (panels in editor/), tab, from an image, StageSetCatalog, ShowStage port"]
     script["script<br/>script model, validateScript, limits<br/>(pure, domain only)"]
     ai_wishes["ai_wishes<br/>AiWish, wishOf (privacy filter), AiWishLog port<br/>PreferencesAiWishLog (stories.aiWishes), AiWishesScreen"]
-    playwright["playwright<br/>CraftCard, CraftDeck, dealCards (pure), ToneLooks<br/>data/: the card file's codec and loader (assets/stories/playwright/cards.json)<br/>craftDeckProvider"]
+    playwright["playwright<br/>CraftCard, CraftDeck, dealCards (pure), ToneLooks<br/>PlayCommission, StoryPlan, Play, Playwright port, writePlay, WriteProgress<br/>data/: the card file's codec and loader (assets/stories/playwright/cards.json), OpenRouterPlaywright, the play's text and prompts<br/>craftDeckProvider, playwrightProvider"]
     writing["writing<br/>ScriptAuthor port, StoryRequest builder, own lines, change merge<br/>WriteStory (use case), maker session rules, TranslateStory, StoryTranslator port<br/>data/: OpenRouterScriptAuthor, OpenRouterStoryTranslator, LLM formats (schema, instructions, parser, mapping)<br/>no screens"]
     maker["maker<br/>StoryMakerScreen, StoryReviewScreen, StoryMakerController, Maker problems<br/>writing widgets, doors, the library trip<br/>TranslateStoryScreen, CreateStoryChoices"]
     one_tap["one_tap<br/>Create a story chooser, OneTapStory (use case), OneTapSession<br/>OneTapController, OneTapScreen, LibraryStoryDoors"]
@@ -96,7 +103,7 @@ flowchart LR
   writing -- "script model, validate" --> script
   writing -- "FigureCatalog (facts, from data/)" --> drawings
   writing -- "AiWish, AiWishLog" --> ai_wishes
-  writing -- "CraftDeck, dealCards, ToneLooks, moodLooks" --> playwright
+  writing -- "CraftDeck, dealCards, ToneLooks, moodLooks, Playwright, writePlay, Play" --> playwright
   playwright -- "StoryMood, LookId" --> script
   sharing -.-> library
   sharing -.-> stage_sets
@@ -151,7 +158,7 @@ fields included; refusals come first.
 **Depends on:** nothing (the bottom part of `stories`; pure Dart).
 **Invariants:**
 - **Gate type:** only `validateScript` can create a `ValidScript` (private constructor), and the theater takes a `ValidScript`, so every script from any source (LLM, editor, `.story` import, older storage version) is validated here first. The model is deeply immutable: constructors copy their lists into unmodifiable lists.
-- **Caps** (Q8 and `ScriptLimits`): 1–6 scenes (Q8 changed by the owner on 2026-12-10, from 1–3, for wide stage sets), up to 6 characters plus narrator (decision 4 after the story spike); an estimate above 90 s blocks (without the opening and the closing, `lengthForLimits`, so the frame format v5 added never makes a story that played before too long), below 30 s only warns. Steps, transitions, voices, scales, counts, canvas items and travel are bounded too.
+- **Caps** (Q8 and `ScriptLimits`): 1–6 scenes (Q8 changed by the owner on 2026-12-10, from 1–3, for wide stage sets), up to 6 characters plus narrator (decision 4 after the story spike); an estimate above 200 s blocks (`ScriptLimits.maxLength`; 90 s until plan [writer-pipeline](../plans/m5-story-quality-6-writer-pipeline.md), raised for the full-length play; without the opening and the closing, `lengthForLimits`, so the frame format v5 added never makes a story that played before too long), below 30 s only warns. A stage set's play-through keeps 90 s (`ScriptLimits.maxPlayThroughLength`). Steps, transitions, voices, scales, counts, canvas items and travel are bounded too.
 - **Scene order:** transition → travel (if any) → timeline. The show opens with the script's `opening` over the first scene (whose own transition isn't played; a `Pan` is not allowed there) and ends with its `closing`.
 - **Pan carry-over:** the camera moves toward a direction (left, right, up or down); roles on stage at the end of the previous scene that are also in the new scene's `onStage` stay visible and glide to their new placement; other old roles leave with the old view, other new roles arrive with the new one. A pan into a travel scene pans to the travel's tile.
 - **Travel:** the scene opens on the tile, which scrolls toward its direction for `screens` repeats and stops on the scene's backdrop; the `travellers` (placed roles) stay mid-stage and walk in place, the scene's other placements arrive with the backdrop. `during` steps start with the scroll; the travel ends when both have ended.
@@ -247,27 +254,79 @@ classDiagram
 ## Playwright (part)
 Plan [craft-cards](../plans/m5-story-quality-3-craft-cards.md) (2026-12-26),
 [ADR-0038](../architecture/adr/0038-a-story-is-a-play-first.md), decision 2. `playwright` is the role that plans,
-writes and edits the play. Today it owns the **craft cards**; the plan, the lines and the edit steps of the writer's
-pipeline join it with the batch's later plans (writer-pipeline, new-cards), while `writing` stays the write path and
-the staging. It uses the part `script` only (`StoryMood`, `LookId`), so the deal takes its own `CardPicks`, not a
-`StoryBrief` (the brief is `library`'s).
+writes and edits the play. It owns the **craft cards** and, since plan
+[writer-pipeline](../plans/m5-story-quality-6-writer-pipeline.md) (2026-12-28), **the plan, the play and the port that
+writes them** ([The play](#the-play-plan-writer-pipeline) below), while `writing` stays the write path and the
+staging. It uses the part `script` only (`StoryMood`, `LookId`, `StoryScript` for a script read back as a play), so
+the deal takes its own `CardPicks`, not a `StoryBrief` (the brief is `library`'s), and the play its own
+`PlayCommission`, not a `StoryRequest` (the request is `writing`'s, which builds the commission from it).
 
 **Entry:** `lib/features/stories/playwright/playwright.dart` (`CraftCard`, `CardKinds`, `CraftDeck`, `CardPicks`,
-`DealtCards`, `dealCards`, `surpriseIdea`, `ToneLooks`, `moodLooks`, `craftDeckProvider`); the model entry
-`playwright_model.dart` exports the same without the provider, for the other parts' `domain/`. Used by `writing` (the
-request), `maker` (the chips, "Surprise me") and `one_tap` (an idea without a prompt).
+`DealtCards`, `dealCards`, `surpriseIdea`, `ToneLooks`, `moodLooks`, `craftDeckProvider`; the play's types, checks
+and port, `writePlay`, `WriteProgress`, `playwrightProvider`, `writerStepsProvider`); the model entry
+`playwright_model.dart` exports the same without the providers, for the other parts' `domain/`. Used by `writing` (the
+request, the pipeline), `maker` (the chips, "Surprise me", the progress) and `one_tap` (an idea without a prompt, the
+progress).
 
-**The card file:** `assets/stories/playwright/cards.json`, format `kritzel-theater.story-craft`, version 1, described
-by `playwright/data/schema/story-craft.v1.schema.json` (draft 2020-12). One file with cards of open kinds
+**The card file:** `assets/stories/playwright/cards.json`, format `kritzel-theater.story-craft`, version 3 since plan
+[new-cards](../plans/m5-story-quality-7-new-cards.md) (version 2 since plan writer-pipeline, version 1 before; an
+older file still reads), described
+by `playwright/data/schema/story-craft.v3.schema.json` (draft 2020-12; `…v1…` and `…v2…` kept). One file with cards of open kinds
 ([ADR-0026](../architecture/adr/0026-robustness-and-extensibility.md),
 [ADR-0028](../architecture/adr/0028-looks-are-data.md)): a new tone is one file change. A card has its `kind`, its
 `id` (stable: a story's brief stores it as a plain string; unique within its kind), `labels` by language (`en`, `de`;
 in the file, not in the `.arb` files, as the looks' are), the `text` the writer is sent (English) and, for a tone, the
 story `mood` it sets (funny → cheerful, exciting → exciting, spooky → spookyButKind, the rest → calm) and the `looks`
 it starts from (mood look, weather, time, a note, the effect variants: ids of the theater's look definitions).
-Version 1 holds 8 tones, 7 genres and 25 story ideas (kind `idea`; the brief's field is still `seed`), every text
+Version 2 adds the playwright's prompt cards, which no family picks: the craft core (kind `core`), an audience card
+each for `child`, `teen` and `adult` (kind `audience`; an audience without its own card, `little` on this deck, gets
+the child's), a language card for `de` and `en` (kind `language`) and seven step cards (kind `step`: `plan`, `play`,
+`planAndPlay`, `edit`, and the lengths `lengthShort`, `lengthLittle`, `lengthFull`). Versions 1 and 2
+held 8 tones, 7 genres and 25 story ideas (kind `idea`; the brief's field is still `seed`), every text
 word for word what the Dart constants held (round 2's texts and four new ideas, plan modifiers-round-2,
 [evaluation](../evaluations/story-modifiers.md#round-2)). **The order of the cards is the order of the chips.**
+
+**Version 3, the study's deck** (plan new-cards, Decisions 1, 4, 14 and 15): the deck the craft study wrote and
+round 1b of the [story-quality evaluation](../evaluations/story-quality.md) kept
+(`test/eval/story_quality/cards/cards-2.json`; a test holds the shipped file equal to it, card by card, except the
+steps `play`, `planAndPlay` and `edit`, which stay plan writer-pipeline's). 56 cards:
+
+| Kind | Cards | Who gets it |
+|---|---|---|
+| `tone` | 9: the eight of before and `sarcastic` ("Sarcastic" / "Sarkastisch"; mood `cheerful`, `funny`'s start looks, the flat variants of `unbearablyBoring` on call) | a story that picked it, or "Surprise me" |
+| `genre` | 8: the seven of before and `narrated` ("Narrated play" / "Erzähltheater": the narrator tells, the figures act without words) | a story that picked it |
+| `idea` | 25, as open premises | a story that picked it, or a tap without a prompt |
+| `core` | 1: the craft every play is written by | every play |
+| `audience` | 4: `little`, `child`, `teen`, `adult` (an unknown audience gets the child's) | by the story's audience |
+| `language` | 2: `de`, `en` | by the story's language |
+| `step` | 7: `plan`, `play`, `planAndPlay`, `edit`, `lengthShort`, `lengthLittle`, `lengthFull` | by the pipeline's step |
+
+A tone or a genre may say more to one audience (all three optional, and kept on a card of any kind):
+- `byAudience`: a text added to the card's for that audience (`CraftCard.textByAudience`; five tones and three
+  genres have one for `little`, `sarcastic` one each for `child`, `teen` and `adult`);
+- `insteadFor`: a text in place of the card's own and its notes for that audience (`sarcastic` for `little`: a
+  narrator who is kindly wrong, no irony);
+- `devices`: the ids of the card's **device notes**, files `assets/stories/playwright/devices/<id>.md` (nine: a
+  device in our own words, with where it comes from; nothing quoted, Decision 6). The loader reads the text after
+  "Device:" and hands the notes to the deck; a note that is missing is a deck note (ADR-0026) and the card is sent
+  without it.
+
+`CraftDeck.textFor(card, audience)` is the text a story is sent: the card's text, what it adds for the audience and
+its device notes, or the text it has instead. The playwright's wish sheet uses it (`prompts/play_prompts.dart`).
+`WriteStory` asks the audience once per write, change round and estimate and hands every writer the request as that
+audience reads it (`StoryRequest.forAudience`, which swaps the dealt cards for `CraftDeck.cardFor`'s): the stager's
+sheet and the single-call writer then say what the playwright says. A request that would pass the input limit with
+those texts stays on the common ones (the playwright still reads the audience's from the deck).
+
+**Names in a play** (plan new-cards, the names check; [evaluation](../evaluations/story-quality.md), "The birthday
+drawing"): the step card `play` tells the playwright that a listed name that only describes ("Kind in Grün", "der
+Hund") is no name: it is written in the story's language, a figure that carries the story gets a short given name
+and a trait, and stage business says once who it is, with the listed name in quotes, before its first speech. The
+stager casts the figure under that name, so it is the role's name in the script (`cast[].name`; no format change),
+and the quoted listed name keeps the figure in the stager's sheet (`figuresNamedIn`). The play reader
+(`readPlay`) keeps a name alone on its line waiting for its words across stage business. The
+labels families see for the old tones, genres and ideas are unchanged, and so are their ids, moods and start looks
+(a test compares them with plan craft-cards' constants).
 
 **Reading** (`decodeCraftDeck`, ADR-0026): an unknown key is kept (the file's in `CraftDeck.extras`, a card's in
 `CraftCard.extras`) and reported in `CraftDeck.notes`; a card of a kind this version doesn't know needs only its kind
@@ -276,8 +335,8 @@ writer picks the mood; a file of a newer version is read as far as it is underst
 everything back. A **broken file is refused whole** (`CraftDeckFormatException`: not JSON, another format, no version,
 no card list, a card without a kind or id, a tone, genre or idea without both labels or its text, a wrong type, a
 card defined twice), unlike the looks, where a broken definition is skipped: the cards are the writer's instructions,
-and a story written from half of them would be another story. Later kinds (`spice`, `language`, `core`, `exemplar`)
-and per-audience texts come with plan new-cards as a newer version; fact cards get their own file (plan fact-cards).
+and a story written from half of them would be another story. Round 1 dropped the kinds `spice` and `exemplar`
+(plan new-cards, Decisions 6 and 7); fact cards get their own file (plan fact-cards).
 
 **The deck and the deal** (pure): `CraftDeck` holds the cards in the file's order, unmodifiable (`tones`, `genres`,
 `ideas`, `ofKind`, `card(kind, id)`). `dealCards(picks, deck, [pick])` gives a story's `DealtCards`: today exactly
@@ -294,11 +353,63 @@ without the theater's looks. Widget tests override the provider with the deck re
 (`test/features/stories/playwright/craft_deck_fixture.dart`: `craftDeckOverrides()`), since a widget test's fake
 clock doesn't wait for the asset bundle.
 
-**The proof that the move changed no story** (`test/features/stories/playwright/request_golden_test.dart`): the old
-constants, kept as the test's expected values (`old_story_modifiers.dart`), equal the cards field by field and in
-order, and the SHA-256 of the whole request text for each of the 40 cards, eight combinations, a request without a
-card and one with unknown ids, in both languages, equals the one the old code produced
-(`test/fixtures/stories/playwright/request_goldens.json`). Both go when plan new-cards changes the texts.
+**What a change of the cards may not move** (`test/features/stories/playwright/request_golden_test.dart`): every
+tone, genre and idea of plan craft-cards' deck (the old constants, `old_story_modifiers.dart`) is still there by id,
+label, mood and start looks, in its order, with the new ones last, so a brief that stores an old id still works and
+the chips stand where they stood. The SHA-256 of the single-call writer's whole request text per card, language and
+a few combinations (`test/fixtures/stories/playwright/request_goldens.json`) is written again by a plan that changes
+the texts on purpose (`KRITZEL_UPDATE_REQUEST_GOLDENS=1`; plan new-cards did). `request_size_test.dart` holds the
+play step's request for the largest deal of every audience under 9,000 characters.
+
+### The play (plan writer-pipeline)
+Plan [writer-pipeline](../plans/m5-story-quality-6-writer-pipeline.md) (2026-12-28),
+[ADR-0038](../architecture/adr/0038-a-story-is-a-play-first.md), decisions 1 to 4. A story is written as a play
+first: plain text with a title, spoken lines under their speakers, stage business in square brackets and `---`
+between scenes, none of the stage grammar.
+
+- **`PlayCommission`** is what the playwright is asked: the language, the audience id, the family's wish and own
+  lines, the dealt cards, the figures as the play names them (name, what it is, summary, size, tags, "makes
+  sounds", optional), the places in plain words with their lights, the length (`PlayLength`: `short`, 60 to 90
+  seconds, the default; `full`, two to three minutes; `little`, 45 to 60 seconds, every play for the little ones
+  whatever was asked), and the texts the language check names when it flags the request. No id, position or stage
+  vocabulary: those are the stager's.
+- **`StoryPlan`** (premises, the obvious one, the choice, want, obstacle, turn, cost, last image, the running
+  element, voices, beats, title; `plan_text.dart` reads its labels in English and German, keeps an unknown label
+  and reports a plan without beats or a title) and **`Play`** (title, scenes of `PlayLine` and `StageBusiness`;
+  `lines`, `words`, `text`, and `numberedText` with every spoken line numbered `L1`, `L2` … for the stager).
+- **The play's reader** (`play_text.dart`, `readPlay`) is lenient and drops nothing a model wrote: Markdown marks
+  go, a line that is no speech is stage business. A line without a speaker right below a speech is that
+  speaker's next line (a verse runs on), the lines below a name alone on its line are that speaker's; a line read
+  the first way is a guess and is reported to the repair. A heading without brackets ("Scene 2: At the pond") is
+  stage business, never a spoken line.
+- **The checks** (`playProblems`, pure): an own line of the family's missing or changed, more words than the
+  length band's most plus 15 %, fewer than half its fewest (not for a play around the family's own lines), a
+  silent figure that speaks, more than six speakers or scenes, a figure speaking when the commission has none.
+  None blocks: the play is asked again once with the problems named and kept when the second answer is no better.
+  A kept play beyond the stage's limits is brought within them before it is staged (`stageable`, every word
+  kept): the scenes after the sixth join the sixth, and the lines of the figures beyond six speakers (those with
+  the fewest lines) are told by the narrator. A figure is called in a play by a name a play can write before a
+  colon (`playName`: no colon or bracket, at most 40 characters).
+- **The port `Playwright`**: `planAndWrite` (one answer with the plan, a line `=== PLAY ===` and the play),
+  `plan`, `write`, `edit` (the cold edit, off), `revise` (a change round: the old play, the plan when the session
+  has it, the family's requests), `estimateCostUsd` and `maxCostUsd`. **`WriterSteps`** says which steps write a
+  story: `pipeline` (round 1's confirmed variant C: plan and play together, no edit), `planPlayEdit`,
+  `singleCall`. Each result carries a `StepReceipt` (model, cost, sends, the audience and whether a parent's extra
+  rules applied); every failure is a `PlaywrightProblem` with its receipt.
+- **The adapter `OpenRouterPlaywright`** sends text requests on `ai_access`'s gateway, slot `writer`
+  (`AiRequest.text`, a cap on the answer's characters, the check above with the gateway's one repair), under the
+  gateway's audience preamble; the prompts are built from the deck's cards (`play_prompts.dart`: the craft core,
+  the audience and language cards, the step card with the length, then the commission). A request or an answer
+  the language check flags is `PlaywrightUnsuitableRequest` (with the flagged commission texts) or
+  `PlaywrightUnsuitableAnswer` (with the play it holds).
+- **`writePlay`** (`write_play_use_case.dart`, pure) runs the play's steps for `WriteStory` and reports each as a
+  **`WriteProgress`** (`ProgressDealt` with the cards, `ProgressPlanned` with the title, `ProgressPlayed` with the
+  first line, `ProgressEdited`, `ProgressStaged`); it stops between two steps when the caller no longer waits.
+- **A script read back as a play** (`play_of_script.dart`): `playOf(script)` for a change round and
+  `spokenLinesKept(play, script)`, the check that the stager changed no spoken word. `isStagingRequest` is the
+  small rule on a change request's words (a staging word as a whole word with its endings, no story word, no
+  quoted text, at most six words, and besides staging and small words at most one other: whom it is about).
+  "Morgen hat der Hase Geburtstag" names a time of day and is a story wish.
 
 ## Writing (part)
 Plan [script-author](../plans/m4-story-writing-5-script-author.md) (2026-12-19). The writer turns a story's brief
@@ -325,7 +436,7 @@ theater's `TheaterLookVocabulary` by `appOverrides()`; unwired it throws, so a w
 `WriteFailed(failed)`) and reads every axis into `LookChoices` (`StoryRequest.looks`) before the candidates.
 `describeLookChoices` (`writing/domain/look_choices_text.dart`) lists them: weather, time of day, mood look, season,
 the wash and particle presets, the glow colours, the variants per effect; every id always, the definitions' writer
-hints while the text stays within `lookChoicesCap` (2,600 since plan effects-round-2, before 2,400; the shipped ids alone take about 1,270, so the later hints drop).
+hints while the text stays within `lookChoicesCap` (2,600 since plan effects-round-2, before 2,400; since plan [writer-lights](../plans/m5-lights-stage-8-writer-lights.md) the shipped looks take 2,579 with every time of day offered and its hint one short clause: its light's colour and side, "Low golden light from the right, long shadows."; `day`'s says "a morning, afternoon or goldenHour often tells more").
 Each place lists its screen's lights (`screenLights` of `stage_sets` through `lightLookupProvider`: "lamp; window 1
 (optional: glows only with a glow step); window 2"; a word outside the theater's kinds as `otherLight`, numbered as the
 stage numbers it), each figure its light and glow words (`FigureFacts.light`,
@@ -338,15 +449,15 @@ T10; [ADR-0030](../architecture/adr/0030-effects-are-open-hierarchical-ids.md)):
 theater's `EffectVocabulary` (`LookVocabulary.effects()`) into `StoryRequest.effects`; `describeEffectMenu`
 (`writing/domain/effect_menu_text.dart`) writes it after the looks, by category with the words below each (the ids
 written compactly, `weather: … storm, storm:rain …`), the settings with their words, and hints only while the menu fits
-`effectMenuCap` (1,250 since plan [shadows](../plans/m4-single-shadows.md); the shipped menu 1,215 with the four shadow ids, no hints). A figure's light is named `lightsource:<word>` with its
+`effectMenuCap` (1,400 since plan [writer-lights](../plans/m5-lights-stage-8-writer-lights.md), 1,250 since plan [shadows](../plans/m4-single-shadows.md); the shipped menu 1,395 without hints, with the light sources `torch`, `cool` and `lightning`, the shapes `side` and `patch`, the settings `kelvin`, `from left/right/above` (a free setting's word meanings are listed), `radius` and `beam` and every time's state). The evals' largest request is 11,997 of `maxStoryInputCharacters` 12,000 and the longest instructions with the largest input 21,989 of the gateway's 22,000: an addition to the request needs a cut elsewhere. A figure's light is named `lightsource:<word>` with its
 colours. The instructions carry the effect grammar (an id from general to specific, then plain words), the light rule
-(give a tint and a source; a light never darkens; darkness from the night, `dark:room` or a change to it), the shadow
+(plan writer-lights: "Light has a source and a side; name them": every light gets a tint, a source (`lightsource:<word>`, a role, `scene` for indirect light, `sky`) and its side (from left, right or above); a light never darkens; darkness from the night, `dark:room` or a change to it; `dark:pitch-black` only when the story needs total darkness), the shadow
 sentence (plan shadows: a figure's own shadow comes by itself from a placed light; `shadow:looming` for a big shadow of
 a role, also before it comes in, `shadow:passing` for one sweeping across, `shadow:area` for a dark patch,
 `shadow:none` for none) and the states-vs-changes rule (a state before the scene's first line, a `transition:` at the line where the light changes). The
 mapper (`writing/data/llm/effect_mapping.dart`) resolves every effect and end text with `resolveEffect`: strength words
 when `strength` is normal (soft/gentle → 0.3, strong/heavy → 0.9), speed words when `seconds` is 0, place, tint and
-setting words, `lightsource:<word>` → the step's `source` (`scene`/`sky` → `AmbientSource`); a state before the first
+setting words, `lightsource:<word>` → the step's `source` (`scene`/`sky` → `AmbientSource`); on a light (and only there) `from <role>`, `from <a light of the place>`, `from scene` and `from sky` name the source too (the stage reads only a side from `from`), `2800K` is `kelvin:2800` and "beam visible" sets the shape `beam` (plan writer-lights); a light that names `light:torch`, `light:cool` or `light:lightning`, a Kelvin, a radius, a side or a beam's width stays a light effect (a directed `LightStep` holds none of them); a transition's "from right" is a wipe toward the left; a state before the first
 line becomes the scene look's time, later a `LookStep`; a light with `shape beam`, a source and a target a `LightStep`;
 `wiggle` on a role a `WiggleStep`; a bare category in an `end` ends the category. An unknown id is kept and reported as
 the AI wish kind `effect`, an unread word kept in `settings.more` and reported as `effectTail` (ADR-0029). The answer is
@@ -362,8 +473,65 @@ it.
 **Own lines (Decision 4):** `parseOwnLines` reads `Name: text` (`Erzähler:` / `Narrator:` or no name = the narrator);
 the instructions ask for them word for word, and `lostOwnLines` checks each appears verbatim and in order.
 
-**Writer (`OpenRouterScriptAuthor`, slot `story`):** one request with the writer's format (`writing/data/llm/`,
-format version 3 since plan effects-round-2, 2 since plan writer-looks): title, mood, look (paper or crayon, Decision 13), the story's mood look,
+**The pipeline (plan [writer-pipeline](../plans/m5-story-quality-6-writer-pipeline.md), 2026-12-28,
+[ADR-0038](../architecture/adr/0038-a-story-is-a-play-first.md)):** `WriteStory` writes a story in two paid steps:
+the playwright's plan and play ([The play](#the-play-plan-writer-pipeline), slot `writer`), then the **stager**
+(`ScriptAuthor.stage(request, play)`, slot `story`), which turns the play into the script below without typing a
+spoken word.
+- **The commission** (`play_commission_source.dart`: `commissionOf`) is built from the `StoryRequest`: the figures
+  under the names the family gave them (never an id), the places with their lights, the wish, the own lines, the
+  dealt cards, the story's audience (`currentAudienceProvider`'s effective one) and the length
+  (`StoryToWrite.length`; null is short; nothing offers the full length to a family yet).
+- **Lines by reference (LLM format 4):** the stager's request shows the play with its lines numbered; a `say`
+  step's `text` is `L4`, and `resolveLines` (`data/llm/line_references.dart`) fills in the words. A line named
+  twice is kept once, one that names no line is left out (a number too long to be one too), a missing one is put
+  back after its neighbour in its scene, lines out of the play's order are said in its order again by the same
+  steps, the narrator's lines go to the narrator and a figure's to the role that speaks most of its lines; each is
+  told to the stager in the gateway's one repair and counted in the story's `needs`, and none blocks. The one
+  thing that blocks is a script that does not say every line of the play in order (`spokenLinesKept`).
+  A staging-only change's cost estimate is taken from its own request (with the staging so far and the changes);
+  a change round reruns the pipeline only for a story whose every scene speaks, and revises a play only when
+  the stager has room for it.
+- **The stager's instructions** (`stageInstructions`) are the writer's without the story-writing rules: the same
+  stage, light, weather, effect and transition vocabulary and the same mapping (`from <role>`, Kelvin, beams, wipe
+  directions). They add that what a line or the play's stage business shows is staged where it happens, and
+  nothing is staged that the play doesn't show (round 1b's finding).
+- **Sizes (review "Lights & stage" H2; the follow-up of plan writer-lights):** every request of the stage step has
+  a budget per section within the gateway's 22,000 characters (`StageBudget` in `data/stage_requests.dart`:
+  instructions 11,000 (10,718 used), the look and effect vocabulary 4,400 (3,979), the staging wish 600 (the tone's
+  mood and start looks, at most 534), the play 2,400 or 4,400 at full length, the family's material the rest:
+  3,600 or 1,600), and `test/eval/stage_budget_test.dart` fails when the longest instructions or the evals'
+  largest inputs go over one, so a section that grows fails there and not at a family's. The room left is for
+  what comes: format v7's brief, plan B's props, plan new-cards' deck (whose cards go to the playwright's request,
+  not the stager's). The stage request leaves out what only the playwright needs (the family's wish and the
+  cards' texts, the figures' tags); when the material is still too long the figures' sheet is cut in steps (a
+  figure the play doesn't name without its description, a library candidate by id and name; then no
+  description at all). A repair is counted
+  without the answer it repairs: it sends a shorter sheet and, at last, the play's cues only, so the answer
+  always has at least about 8,500 characters of room. A full-length play the stager has no room for is written
+  short instead.
+- **Progress, cost, cancel:** `write(story, progress:)` reports the `WriteProgress` steps (the maker's and the
+  one-tap controllers hold the last one; nothing shows it before plan playbill). `estimateUsd` and `maxCostUsd`
+  sum the steps, each with its repair; consent and the cost gate are asked once. When the caller stops waiting
+  between two steps, the next step is not sent and nothing is stored (`WrittenLate(stored: false)` with the sends
+  and their cost); inside the stage step a late story is stored as a draft, as before. `WriteFailed` and
+  `WrittenLate` carry the sends and the cost so far.
+- **A flagged play** (the language check found a word in the playwright's answer) ends the write as
+  `AuthorUnsuitableAnswer` without a story: "Show anyway" has nothing to show, because the stager's request would
+  carry the flagged words and the gateway refuses outgoing text with them. A flagged staging keeps "Show anyway".
+- **Change rounds:** a request that only stages (`isStagingChange`) reruns the stage step on the story's own play
+  (`playOf(script)`) with the staging so far and the requests; any other goes to `Playwright.revise` ("Scene n: …"
+  for a scene's request), and the new play is staged. A story with steps this version doesn't know, or without a
+  spoken line, changes with the round described below.
+- **The single call stays** as the fallback until the final round confirms the pipeline: `writerStepsProvider`
+  gives `WriterSteps.singleCall` in a build with `--dart-define=KRITZEL_WRITER=single` (or when a test or the
+  developer lab overrides it), and `WriteStory` then writes and changes as before the pipeline.
+- **The live check** (0.35 of 0.50 USD, [story-quality](../evaluations/story-quality.md), "The pipeline in the
+  app: the live check"): 16 of 16 stories valid over the four audiences, no changed spoken word, no line
+  reference wrong after the repair; median wait 19.5 s short, 36.0 s at full length.
+
+**Writer (`OpenRouterScriptAuthor`, slot `story`; the single call, and with numbered lines the stager):** one request with the writer's format (`writing/data/llm/`,
+format version 4 since plan writer-pipeline (the stager names lines by number), 3 since plan effects-round-2, 2 since plan writer-looks): title, mood, look (paper or crayon, Decision 13), the story's mood look,
 season, opening and closing, outline, cast, scenes with ids, places and figures by their request ids, each scene's look
 and transition, its toolkit (`washes`, `particles`: a name, a preset and a settings text), steps including `together`
 groups, `end` steps and the lighting steps (`look`, `glow`, `focus`, `light`, `particles`, `wash`, with `to` and
@@ -441,7 +609,15 @@ adapter and its LLM format, about 590 lines), taken when `writing` reaches the m
 `story_request.dart` (859 lines) went under writer-looks' cap of 750 by moving its input text's rendering into the
 `part` file `story_request_text.dart` (566 and 300 lines). Plan
 [craft-cards](../plans/m5-story-quality-3-craft-cards.md) (2026-12-26) moved the modifier list (554 lines) out, into
-the card file of the part [`playwright`](#playwright-part): `writing` has 7,560 lines, `playwright` 517.
+the card file of the part [`playwright`](#playwright-part): `writing` had 7,560 lines, `playwright` 517. Plan
+[writer-pipeline](../plans/m5-story-quality-6-writer-pipeline.md) (2026-12-28) put the play, its checks, its port,
+its adapter and the play's steps into `playwright` (2,364 lines) and the stager, the line references, the request
+budgets and the orchestration into `writing`: **8,974 lines, 26 below the mark**. The next addition to `writing`
+(plan playbill's progress, plan story-keeps-its-making's brief) needs the named cut first. The marks are data since
+plan [review-fixes-lights-stage](../plans/m5-single-review-fixes-lights-stage.md) (`sizeMarks` in
+`architecture-rules.json`, reported by `scripts/check_boundaries.py`): `writing` 9,000, `story_request.dart` 750 and
+`stage_sets` **about 10,500** (review H8, owner 2026-12-28; 9,509 lines on 2026-12-28), whose named next cut is the
+stage set editor's screens.
 
 **One write path (`WriteStory`, review E2, plan
 [write-story-one-tap-part](../plans/m4-single-write-story-one-tap-part.md)):** the use case
@@ -668,14 +844,16 @@ options it keeps asking for.
 `marks` (the app's system marks, `SystemMark` from `resources`: open words, the app acting on `draft` and `sample`;
 kept apart from the tags, by name, each once), `sources` (the drawings it came from, `DrawingRef`s, for the story card), `origin` (`ResourceOrigin`: made
 here, imported or a demo), `basedOn` (the `StoryId` it was made from, null for a first version), `brief` and a sealed
-`StoryContent`, and since format v5 its `audience` (`StoryAudience`, `library/domain/story_audience.dart`: child, teen, adult or another well-formed word, `^[a-z][a-z0-9-]{0,31}$`, kept as read; default child; kept by `copyWith` and every copy; no drift column). Since plan
+`StoryContent`, and since format v5 its `audience` (`StoryAudience`, `library/domain/story_audience.dart`: little, child, teen, adult (four known ids since plan [story-audiences](../plans/m5-single-story-audiences.md), ADR-0039; no format change, the id is open) or another well-formed word, `^[a-z][a-z0-9-]{0,31}$`, kept as read; default child; kept by `copyWith` and every copy; no drift column). Since plan
 [audience-setting](../plans/m5-easy-ai-access-content-safety-2-audience-setting.md) the writer stamps it: every story and
 every new version records the audience its text was written under (`AiResult.audience` through `storyAudienceOf`, on
 `AuthoredStory` and `TranslatedTexts`), not the original's; the system mark `extra-audience-rules` (`StoryMarks`, not
 kept by a copy) says the family's own extra rules were in force (`StorySession.withAudience` for a change round and a
 translation). The sample stories are `child`. The Stories tab's cards, the versions sheet and the review show it as a
-chip (`StoryAudienceChip`, `library/presentation/story_audience_chip.dart`: "Young kids", "Teens", "Grown-ups", an
-unknown id as written), and the theater plays a `child` story with the young children's limits
+chip (`StoryAudienceChip`, `library/presentation/story_audience_chip.dart`: "Little ones", "Kids", "Teens",
+"Grown-ups", an unknown id as "Unknown audience"; its tooltip and screen reader label are the choice's name, e.g.
+"For kids"), and the theater plays a `little` story and one of an unknown audience with the little ones' limits, the
+others as written
 ([theater](theater.md#looks)). v1 has one kind, `ScriptedStory`, holding a raw `StoryScript` (not a `ValidScript`, see
 ADR-0006). Since format v4 the story, its brief, its content and every script object carry `extras` (what this version
 doesn't read, written back unchanged), the story also `documentExtras` and `newerFormatVersion` (`madeByNewerVersion`);
@@ -876,7 +1054,8 @@ stageSetIdPrefix:)` deletes every stored story with the mark and every stage set
 `drawings`' `FigureCatalog` (the home's sample story and the packs' "can't play" counts). The pack is made
 by `tool/sample_stories/` from eight made-up drawings (pack 2 since plan
 [replace-real-drawings](../plans/m5-single-replace-real-drawings.md): 22 stories, 11 ideas in German and English, on
-nine stage sets; pack 1 had eighteen on seven).
+nine stage sets; pack 1 had eighteen on seven; pack 3, plan
+[figure-balancing](../plans/m5-lights-stage-7-figure-balancing.md), the same with its figures' sizes balanced once).
 
 ## Stage sets
 A *stage set* ([ADR-0015](../architecture/adr/0015-role-free-figures-and-stage-sets.md), plan
@@ -943,7 +1122,9 @@ figure height (`StageFrame.figureHeightShare`), clamped to its role's range; wit
   a fixed silent figure whose description has a `light` word (a sun, a moon, a lamp cut as a figure; the one-tap flow's
   sky bodies too) is left out of the flat image (`screenRecipe(screen, lights:)`; `StageSetFlats` asks its
   `LightLookup` port, `LibraryLightLookup` on `FigureCatalog`, its `figureLight` a `resources` `LightTags` read with
-  `LightTags.of`, so every path paints the same key), so the theater can
+  `LightTags.of`, so every path paints the same key; its `plateLights` and `plateClouds` ask `drawings` for what that
+  plate still shows, `FigureCatalog.lights` and `.clouds` with `plate:`, so a cut-out light a chosen plate kept painted
+  is a plate light, review "Lights & stage" H4), so the theater can
   hide it by the time of day. A removed light word paints it back in. `StageSetFlats.lightsOf(screen)` gives the
   screen's lights (`screen_lights.dart`, sealed `ScreenLight` with its `light`, a `LightTags`: `PlacedScreenLight` as placed; `PlateScreenLight`, a light painted on the screen's plate, its box mapped into the screen), never stored. The
   theater reads them by flat image (`StageSetCatalog.flatLights`: the flat's owner screen through
@@ -989,8 +1170,8 @@ figure height (`StageFrame.figureHeightShare`), clamped to its role's range; wit
   shared with the "Add scene" dialog), and the figure picker (filter by drawing: each chip shows
   the drawing's title, else its day from `drawingChipLabels`, with a 48 px thumbnail; drawings without figures are left
   out (exploration U27); or by tag). Opened after "Check the results" of a stage set description
-  (`showDescription: true`), the editor scrolls to the described fields (exploration U22). The panel's order (usability review U11): notes; the arrange buttons
-  and the selected figure's settings (once the scene has figures); "Add figures"; the background; the scene's move and
+  (`showDescription: true`), the editor scrolls to the described fields (exploration U22). The panel's order (usability review U11): notes; the arrange buttons,
+  "Balance sizes" and the selected figure's settings (once the scene has figures); "Add figures"; the background; the scene's move and
   delete buttons; title and setting. Adding a figure selects it and scrolls the panel to its settings. Actors stay
   allowed as backgrounds (owner, 2026-12-14); the role filter hides them. Notes for a missing figure or plate (they are dropped on save) and
   a hint when more than six distinct figures are live over all screens. "Play through" (app bar) plays the unsaved
@@ -1030,11 +1211,31 @@ figure height (`StageFrame.figureHeightShare`), clamped to its role's range; wit
   are placed by `originalPlaces`
   (larger ones behind, at most 24), each with its figure's default role and "makes sounds" (`startingRole`), a fixed
   one becoming movable (taking it out means it stays live), its scale clamped to the live range 0.1–3.0, its drawn look
-  and its name; no title. In the editor a plate base with a recipe whose drawing still exists offers "Change what
+  and its name, and then balanced (`balancedParts`, below); no title. In the editor a plate base with a recipe whose drawing still exists offers "Change what
   stays": the chooser opens again with the recipe's parts taken out (`AllCutOutsRemoved`: all current cut-outs);
   "Next" pops a `PlateChoice`, the editor swaps the base to the new plate, adds the newly taken-out parts at their
   places (parts already placed are not added twice) and removes the placed parts that went back into the background.
   It acts on the current screen; a replaced plate still shown by another screen of the draft is kept.
+  **Balancing figures** (plan [figure-balancing](../plans/m5-lights-stage-7-figure-balancing.md); the lights round's
+  section 6): `balanceFigures` in `stage_sets/domain/balance_figures.dart`, pure, its numbers in `BalanceTuning`,
+  brings a screen's cast to sizes that can be seen and fit into the picture (the plate's rectangle by `drawings`'
+  `containedInFlat`, the whole stage on paper). Actors (role `actor`; a movable figure that makes sounds is a prop)
+  decide: their middle height is the median, kept within 0.20–0.46 of the stage height; each becomes middle ×
+  (drawn ÷ drawn median)^0.6, within 0.14–0.46 (`huge` size class: up to 0.80), the tallest at most 3 × the smallest;
+  the widest row (foot lines within 0.10) takes at most 78 % of the picture's width and the cast's boxes at most 32 %
+  of its area, otherwise all shrink (none under 0.12). Props change by the cast's mean factor, never enlarged and never
+  shrunk under 0.06; fixed figures (scenery) stay. Actors and props then stand inside the picture (2 % margin, 5 %
+  headroom), neighbours in the widest row overlapping by at most 15 %. A cast that already keeps these limits keeps its
+  sizes, so balancing twice changes nothing the second time. `StageSetFromPictures.choose` balances its parts
+  (`balancedParts`, with `hugeFigures` from the AI scan's size classes, a top-level function in
+  `domain/start_size.dart` shared with the sample pack's builder), so every stage set made from pictures (one
+  image, several, the AI scan's drafts, one-tap) starts balanced; the editor's "Balance sizes" (`BalanceSizesButton`
+  in `presentation/balance_button.dart`, under the arrange buttons, disabled without an actor) balances the open
+  screen through the use case `BalanceScreen` (`domain/balance_screen_use_case.dart`, review "Lights & stage" H7; the
+  button keeps only its UI state) with a snack bar's "Undo". A show never balances: it plays the stored placements; stage sets made before
+  stay as they are until the button is used. Where a figure was drawn stays `drawings`' fact (`originalPlace`); how
+  big it stands is the stage set's. The sample pack 3 was rebalanced once by `tool/sample_stories` (its stories too:
+  each role balanced once per screen, its placements and scale steps by the same factor).
   **Plate lifetime** (`PlateTidier` in `stage_sets/domain/stage_set_plates.dart` with the `PlateStore` port, implemented by
   `LibraryPlateStore` over `drawings`' `FigureCatalog` and `BackgroundPlates.deletePlate`; `plateTidierProvider`): a `ChosenRemoved` plate made for the editor
   (or by "Change what stays") is deleted when the editor is left without saving (after a save in flight ends) or when
@@ -1064,7 +1265,7 @@ Each role's first appearance says hello (makes sounds) or wiggles, with that pla
 between (owner, 2026-12-14: a figure jumps only when a script step or a setting asks for it); the last scene ends with
 the ending line and the exits of the actors, movable figures (by that screen's own placement: a figure fixed on a
 screen stays put there) and extras. A built script always validates: if the estimate
-exceeds 90 s, greetings after the first screen become wiggles, then the travels are shortened to fit (at least 1 s
+exceeds 90 s (`ScriptLimits.maxPlayThroughLength`; a story's own limit is 200 s since plan writer-pipeline), greetings after the first screen become wiggles, then the travels are shortened to fit (at least 1 s
 each), then every greeting becomes a wiggle. The scene cap is six (`ScriptLimits.maxScenes`, a limit, not a format
 change). Figures stand at their stage set size from the start (`Placement.scale`; no start `ScaleStep` since format
 v2). A travel's travellers are the roles that stood on the screen before; the others arrive with the new screen.

@@ -28,13 +28,17 @@ final _cast = [
   const CastMember(id: sun, name: 'Sun', figure: FigureRef('fig-sun')),
 ];
 
-Scene _scene(String time, {LookId? weather}) => Scene(
+// The drawn sun is the key's place (plan light-sources-and-shapes): where it stands decides
+// the side the figures are lit from.
+Scene _scene(String time,
+        {LookId? weather, StagePoint sunAt = const StagePoint(0.8, 0.3)}) =>
+    Scene(
       id: time,
       transition: const Cut(),
       look: SceneLook(time: LookId(time), weather: weather ?? LookIds.clear),
-      onStage: const [
-        Placement(role: fox, at: StagePoint(0.4, 0.85)),
-        Placement(role: sun, at: StagePoint(0.8, 0.3)),
+      onStage: [
+        const Placement(role: fox, at: StagePoint(0.4, 0.85)),
+        Placement(role: sun, at: sunAt),
       ],
     );
 
@@ -62,7 +66,8 @@ void main() {
 
   test('a sunset lights the figure from the right; the sun itself is unlit',
       () async {
-    final game = await play(_scene('sunset'));
+    final game =
+        await play(_scene('sunset', sunAt: const StagePoint(0.9, 0.6)));
     final figure = game.figures[fox]!;
     expect(figure.light?.side, 'right');
     expect(figure.light!.strength, closeTo(1, 1e-9));
@@ -100,7 +105,8 @@ void main() {
 
   test('the light map is baked once per level and released with the figure',
       () async {
-    final game = await play(_scene('morning'));
+    final game =
+        await play(_scene('morning', sunAt: const StagePoint(0.1, 0.6)));
     final figure = game.figures[fox]!;
     expect(figure.light?.side, 'left');
     expect(figure.lightMapped, isFalse, reason: 'baked at the first draw');

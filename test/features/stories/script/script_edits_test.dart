@@ -230,9 +230,12 @@ void main() {
     });
 
     test('refuses a text that makes the story too long', () {
-      // 45.8 s now; 120 more words take 48 s at speed 1.0: over 90 s.
-      final result =
-          setLineText(sampleScript(), LinePath('meadow', [0]), words(130));
+      // 156 s now; 390 more words take 156 s at speed 1.0: over 200 s.
+      final script = oneScene(timeline: [
+        SayStep(const Narrator(), words(390)),
+        SayStep(const Narrator(), 'Short.'),
+      ]);
+      final result = setLineText(script, LinePath('s', [1]), words(390));
       expect(refused(result), EditRefusal.breaksRule);
       expect((result as EditRefused).issues.map((i) => i.kind),
           [ScriptIssueKind.tooLong]);
@@ -242,13 +245,14 @@ void main() {
         () {
       // Too long already (stored under older limits): a shorter line is fine.
       final long = oneScene(timeline: [
-        SayStep(const Narrator(), words(240)),
+        SayStep(const Narrator(), words(390)),
+        SayStep(const Narrator(), words(390)),
         SayStep(const Narrator(), words(5)),
       ]);
       expect(valid(long), isFalse);
       final after =
-          edited(setLineText(long, LinePath('s', [1]), 'Short again.'));
-      expect(lineAt(after, LinePath('s', [1]))!.text, 'Short again.');
+          edited(setLineText(long, LinePath('s', [2]), 'Short again.'));
+      expect(lineAt(after, LinePath('s', [2]))!.text, 'Short again.');
     });
   });
 
@@ -364,7 +368,10 @@ void main() {
     });
 
     test('a story already breaking a rule stays movable', () {
-      final long = oneScene(timeline: [SayStep(const Narrator(), words(240))]);
+      final long = oneScene(timeline: [
+        SayStep(const Narrator(), words(390)),
+        SayStep(const Narrator(), words(390)),
+      ]);
       expect(valid(long), isFalse);
       final after = edited(moveStart(long, 's', fox, middle));
       expect(after.scenes.single.onStage.single.at, middle);

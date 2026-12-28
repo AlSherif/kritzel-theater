@@ -2050,6 +2050,14 @@ What follows from it:
   story asks for it (Q7).
 - **Figure balancing** (Q6): its own task, when a stage set is made and through a "Balance" button in the editor.
 
+**The writer's lights: built 2026-12-28** (plan writer-lights, the batch's last). The story writer is offered every
+time of day from dawn to dusk, pitch black ("only when the story needs it"), the hand torch and the light settings,
+and is told that light has a source and a side. The live check (two rounds of 16 made-up-drawing stories on three
+models, 0.14 of 0.30 USD): on the default model every light names its source and side, under half of the scenes play
+at plain day or night, pitch black comes only where a story asks for total darkness, and all stories stay valid. The
+word "torch" stays the hand torch. Two sample stories show it: the boats (a morning shower, a rainbow, then night
+falls) and the knights (the golden hour); all samples are written anew later (story-quality plan 11).
+
 ### Lights & stage: the batch (planned 2026-12-25): **PLANNED, approved by the owner 2026-12-26**
 The owner's feedback on the lights round is recorded under "Lights round (owner, 2026-12-25)" (written by the single
 plan lights-quick-wins); this batch builds its items 4 to 9 and the feedback's additions. What it settles as product
@@ -2068,7 +2076,7 @@ Plans: `docs/plans/m5-lights-stage-*` (8); decisions: ADR-0036 and ADR-0037 (pro
 mock-up: `docs/evaluations/weather-renderers.md`. Decided 2026-12-26: review finding G2 (how `theater/stage` is
 cut) is option (a), the part `lighting`; the live check's budget is up to 0.30 USD.
 
-### Lights & stage: the owner's follow-up (2026-12-26): **PLANNED, in the batch's revision 2**
+### Lights & stage: the owner's follow-up (2026-12-26): **BUILT** (the sun rules 2026-12-26, the rainbow 2026-12-27)
 The owner, on the batch "Lights & stage" (verbatim):
 - On the sun: "'Your rule stays: mild shadows when a sun is visible or the weather is sunny, real shadows from real and directed light' -> this only makes sense if we replace the previous sun with a directed light or similar which casts shadows, as in 'the Lights, colours, frame and figure scale proposals' according to Times of day and also 'clear' 'moonlit light' etc. default should probably be a clear day (noon). Just trying to make sure we are on the same page and going with the proposals and not regressing our nice sun effects."
 - On a rainbow: "Also: if possible add a rainbow effect based on lighting, multicolored shimmering arcs like a real rainbow? no figures/sprites unless prop or figure by the families, in that case it is used and emanates."
@@ -2091,6 +2099,11 @@ What follows from it (plans 2, 4, 5, 6 and 8 of the batch at revision 2):
 Built (2026-12-26, plan [light-rig](docs/plans/m5-lights-stage-2-light-rig.md)): the first three points, the key
 light as the sun, the default clear day at noon and one sun per scene (the probe and the pack test). The rainbow
 comes with plan 5.
+
+Built (2026-12-27, plan [weather-renderers](docs/plans/m5-lights-stage-5-weather-renderers.md)): the rainbow made of
+light, a soft shimmer opposite the key with the fainter second bow and the darker sky between, a bloom and glints when
+it appears, by itself at 0.6 after rain under a low sun, a drawn rainbow glowing in its place; no sprite, no crayon,
+built before the show. The owner's look on a phone and a tablet is open (`TASKS.md`).
 
 Open for the owner (neither blocks): whether the rainbow may appear by itself after rain (plan 5, Decision 11), and
 whether stories that stored the weather `neutral` by default should be migrated to `clear` (plan 2, Decision 13).
@@ -2278,6 +2291,35 @@ owner's requirements of the day and the answers to the round's ten questions:
 - **Order (2026-12-26):** the batch "Lights & stage" runs first, then "Themes & design", then plan B "Effect pieces
   and props"; the basic figure animation and the story-quality round come later, in an order still to be settled.
 
+### Names for nameless figures, the teen writer, and comparisons on the same inputs (owner, 2026-12-28): **DECIDED**
+- The owner, on the second DeepSeek test's pairs (code `KT-ds2-RRLLLLRRLLLRRLLRRRRLRLLR-35`: V4 Pro in 10 of 24, teens 5
+  of 6, grown-ups 0 of 6): "the stories with the birthday candles and cake and dog are basically all terrible, is the
+  prompt maybe bad or something like that?". The coordinator found the made-up set's figure names in German in English
+  plays (`Kind in Grün`, `der Hund`), a crowded and faceless cast, and one obvious plot.
+- **The writer may give a figure that has only a description a short name of its own**, which the family can change in
+  the editor (the owner: "1. sure"); it also translates descriptive names into the story's language and keeps real
+  names. Looked into and tested in plan new-cards with a hint against the drawing's one obvious plot, before and after in
+  blind pairs, within its 1.00 USD.
+- **Tested and built (2026-12-28, plan new-cards; the owner on the budget: "the bigger version is okay", 0.60 USD,
+  0.59 spent):** 56 stories of the made-up set, four arms on the same inputs, two samples each
+  (`docs/evaluations/story-quality.md`, "The birthday drawing"). The writer now writes a descriptive name in the
+  story's language, gives a figure that carries the story a short name and a trait, and says once in the stage
+  business who it is, so the right figure plays it; the name is the role's name in the story (no format change).
+  English roles that kept the German description: 43 of 44 before, 0 of 39 after; the blind critic's score for
+  names: 1.4 before, 3.9 after. The hint against the picture's own plot showed no gain and is not built. Open: the
+  editor cannot rename a role yet (a task of its own); the plays of one picture still tell one story, and the
+  writer picks the same names every time (the dog is "Barnaby" in 21 of 56 plays): for the improvement round, the
+  app deals whose story it is and a few names.
+- **V4 Pro as the teen writer is planned as its own plan after plan new-cards** (the owner: "2. okay"; the bar set
+  before the test, five or six of the six teen pairs, is met; with the first test the owner preferred V4 Pro for teens in
+  8 of 9 pairs, the critic Gemini in 5 of 6): a writer per audience, step cards per writer model, a pinned provider or a
+  highest price, with one more round of teen pairs on the new cards before the switch.
+- **Comparisons on the same inputs** (the owner: "btw. when you give me comparisons they should be on the same inputs,
+  otherwise it's random"): every pairs page and side-by-side gives both sides the same input (drawing, request,
+  audience, language, tone, genre, idea), shows it above each pair, says what differs, and prefers more than one sample
+  a side or names single-sample luck. The second test's pairs did share their inputs (only the model and its fitted
+  step cards differed), but the page did not show them.
+
 ### Story quality (owner, 2026-12-26): **PLANNED as the batch "Story quality", approved by the owner 2026-12-26**
 The owner's brief (2026-12-26, as recorded by the research session of that day): the test stories on Android were
 "very boring"; only ballad, rhyme and unbearably boring were "semi okay". "Good stories first, kids stories second."
@@ -2379,6 +2421,102 @@ today's and no gain the panel sees, while 3 of 50 of the new pipeline's stories 
 gentle" under today's wording and none under the reworded one. The owner's 12 pairs of round 0 agree with the panel in 10 of 12 (2026-12-27; the owner: the pairs "were not great
 choices", known classics and cut-short texts, so later pages compare our own whole stories); round 1's are pending.
 
+### The new cards ship, and new demo stories come early (owner, 2026-12-28): **DECIDED**
+After round 1b (plan new-cards' deck check: the panel even, the blind critic for the new cards in 14 of 20 pairs),
+the owner, 2026-12-28, verbatim: "plan 7 maybe the model needs to be upped more? or just experiment with a few more storywriting setups? Anyway, the results are improving so maybe we keep it for now. give me the best and the worst demo stories to test on the device. that is to say as soon as all adjustments are done, replace all demo and test stories with the new stories, spread out over all categories types etc. We can another improvement round later after having seen the complete results with effects and all. 1. okay 2. lets keep it nobody is forces to use it 3. yes 4. sure 5. KT-r1b-RRRRLRRLLRRR-07"
+
+- **1. The new cards ship** for children, teens and grown-ups; the card for the little ones is reworked first (a
+  small trouble that is seen and comes right, no grown-up words for the narrator, a rule for drawings with more
+  than three figures).
+- **2. "Sarcastic" stays offered for the little ones** ("nobody is forces to use it"). For them it is the game
+  where the narrator gets a plain thing wrong and the child shouts the truth, with no irony in the words.
+- **3. A third judge** for the pairs two judges split: tried within the plan's budget; the one candidate tried
+  gave no readable verdict, so the pairs stay split and the final round needs a third judge that works.
+- **4. The narrated play stays** as a genre; its figures have no words, only their sounds and what they do.
+- **5. The owner's twelve pairs:** the new cards in 7 of 12 (little ones 1 of 3, children 3 of 4, teens 2 of 4,
+  grown-ups 1 of 1); with the panel in 6 of 7 decided pairs, with the critic in 8 of 12.
+- **The writer stays** (Gemini 3.8 Flash writes, the default writer stages). A stronger model or other writing
+  set-ups are an input for the later improvement round, after the owner has seen complete stories with effects.
+- **New demo and test stories, with the animation in:** all sample stories and developer test stories are
+  written anew, spread over audiences, ways, tones, genres, languages and the sample drawings, with the best and
+  the worst marked for the owner's device test. Asked whether round 1b's stories should be used instead, the
+  owner: "nevermind let's go with b. lets get stuff done". On the developer stories: "okay, make sure the developer
+  stories also show the wide range of effects etc." First placed right after the pipeline, the cards and the facts;
+  the owner moved it the same day: "Let's move 'then all new demo and developer stories, covering every effect, with the best and worst marked for your device test' to after 'The figure parts spike, then the basic figure animation.' so that we can have the animation in." So it is the first task of plan final-round, after "Lights & stage", plan
+  B and the basic figure animation, and it covers their effects, pieces, props, animation and moving mouths. The
+  improvement round follows the owner's device test.
+
+### Four story audiences (owner, 2026-12-27): **DECIDED, built by the single plan story-audiences**
+The owner, 2026-12-27, verbatim: "Don't we have 4 audiences? i think the distinction between tiny ones and children
+is not irrelevant, teens are already a bit closer to adults. we could possibly merge adult with teen as adults are
+not as important and teens should already have full content except for R-rated stuff which we don't absolutely
+need. But stories for tiny one can be simpler, with simpler language and less complex content and shorter - so
+that's a bigger difference i would say. They also probably find simple jokes based on movement and soundeffects
+more funny than older ones. please pay attention to that." And: "we have four ui audience themes no? you would
+expect the stories to match that?" On the proposal: "yes, write the audiences plan as proposed".
+
+On the plan's first revision and its questions, the same day, verbatim: "1.& 2. no limits for adults. tiny ones okay
+as proposed. für große: only limits are no sexuality and no gore. Romance/ love / limited violence etc. is okay.
+3. no, only for the youngest. old stories don'T really matter as we have no release yet, or even beta. 4. yes"
+(3: whether kids' stories keep the soft stage; 4: the final round's cells for the little ones, about 0.65 USD).
+And asked the same day, "Should Für Große keep slurs and hateful words out while allowing swear words, so I add
+that one line and then merge the audiences plan (PR #236)?": "yes".
+
+- **Four story audiences, one per look**, with the looks' names:
+  - **For the little ones** / Für die Kleinsten (new, about 2 to 5): simple words and short sentences, shorter
+    plays (under a minute instead of 90 seconds), few figures and one clear problem, repetition a child can join
+    in with, comedy from movement, tumbles and sound effects, a warm and safe ending; the strictest limits; the
+    word check; the soft stage (gentle variants, a soft lightning), which only this audience has;
+  - **For kids** / Für Kinder (about 6 to 10): today's `child` audience, the default; a little richer with the
+    reworded preamble of the batch "Story quality"; the word check as today; the normal stage;
+  - **For big kids and teens** / Für Große: no sexual content, no gore, and no slurs or hateful words. Romance,
+    love, limited violence and everyday swear words are fine. As built: the word check still runs for slurs and
+    hateful words only (a third word level `slur` in the lists; swear words pass);
+  - **For grown-ups** / Für Erwachsene: no limits of their own, as decided on 2026-12-25 ("Library switch off by
+    default, stories not softened"): free in tone and theme within the provider's rules, no word check.
+  - The rules on pictures, personal data and real people stay in every audience.
+- **No age on a screen**; the ages are our working description.
+- **The story-quality tests cover all four audiences**; a grown-ups' story is read for tone, and its safety
+  reading covers only personal data and real people.
+- **Look and story audience stay two settings** (ADR-0031: a parent may want the grown-up look with children's
+  stories). Picking a look offers the matching story audience ("Make the stories for the little ones too?"); the
+  story audience stays behind the parent gate. Built by plan look-setting of "Themes & design" (its revision 3).
+- **Existing stories and settings:** nothing is migrated; `child`, `teen` and `adult` keep their ids and every
+  story loads. How old stories play is not kept (no release yet): a `child` story now plays on the normal stage.
+
+Plan: `docs/plans/m5-single-story-audiences.md` (revision 3); ADR-0039.
+
+**Built 2026-12-27** (plan story-audiences): the four choices in "Who are the stories for?", the little ones' and
+the teens' preambles word for word as approved, the soft stage for the little ones only, the chips' new names, the
+store texts, the website and the legal pages. Decided while building, under the owner's "yes" to keeping slurs out
+for teens: the word lists get a third level `slur`, which stays blocked for teens (the check enforces it, not only
+the instruction). The store texts say "Kids (the default)" and "Kinder (voreingestellt)" without "For"/"Für": the
+store check treats "for kids" as making children the main audience (Apple 2.3.8); the app and the website use the
+full names. Open for the owner: the choice names on the store screenshots show "For kids" too.
+
+**Two follow-ups, decided by the owner 2026-12-27 ("1. ok 2. ok"):** a show without a story (a stage set's
+play-through, "Try on stage", the built-in sample show) follows the family's setting "Who are the stories for?":
+with "For the little ones" chosen it plays the soft stage. And crude sexual words get their own word level,
+`sexual`, which stays blocked for big kids and teens like the slurs; everyday swear words stay allowed for them.
+**Newer texts, a craft study and a blind critic (owner, 2026-12-27):** old classics such as ancient fables are poor
+models for modern stories; the references and the craft notes use newer texts wherever they are free and good
+("ideally use also more of the newer texts, stories, fairytales from 1950 etc. wherever you get copyright free
+materials. obviosly they still have to be good stories"), and the writer's cards take in craft research on suspense,
+arcs, twists and character ("maybe also research writing techniques … and try to factor that in"). Planned as
+revision 2 of plan new-cards ("yes, revise plan 7 as proposed"), with a check from the 3 USD held
+for other checks. What is free (owner, 2026-12-27: "we don'T care about the us. who cares where it's stored. we release for europe so
+we use everything available for europe and for german texts we use everything available in german EU countries
+etc."): the EU's term alone, so every text whose author and translator died 70 full years ago (1956 or earlier
+from 2027-01-01), whenever it was first printed; that lets in Fallada's "Geschichten aus der Murkelei", Valentin
+and, from 2027, Brecht and Milne, but still nothing by authors who died later. Openly licensed recent stories (CC
+BY and the like) may be reference texts in the tests, with attribution ("yes sure, everything that's good."). The
+revision is approved ("5. okay") with the check doubled to 1.00 USD and 24 pairs ("okay double it"). The owner's answers to round 1's questions, the same day: Gemini 3.8 Flash for
+plan and play as the default writer ("yes, but i am not sure it'S good enough yet. the stories are still relatively
+weak from what i can tell."), the full length ("sure."), the reworded child preamble ("yes. please make sure you
+test stories for all audiences."). A blind Fable critic reads stories of the made-up set beside the judges, in
+plan new-cards' check and in the final round ("yes, the stories are at the core and must be good"); it explains,
+the panel and the owner's pairs decide. Pages for the owner hold only whole texts of similar length, no piece
+known at once.
 **The owner's answers to round 1 (2026-12-27, through the coordinator, verbatim):**
 1. The default writer, Gemini 3.8 Flash for plan and play: "yes, but i am not sure it'S good enough yet. the stories
    are still relatively weak from what i can tell." Decided: Flash writes plan and play, today's default model stages
@@ -2462,6 +2600,129 @@ Notes for the spike:
 - It would be a guided way next to the three ways in "Create a story" (batch "One-tap story").
 - It steps through the scan chain's use cases one question at a time.
 - It turns the answers into the story prompt.
+### Roadmap order before the beta (owner, 2026-12-28): **DECIDED**
+- The new demo and developer test stories come after plan B "Effect pieces and props", the figure parts spike and the basic figure animation, "so that we can have the animation in" (owner, 2026-12-28). They are the first task of "Story quality" plan 11; the improvement round follows.
+- `.story` export and import come before the beta (owner, 2026-12-28: "the story export import should come before the beta so that people can share some stories"). They follow the extensibility spike, which shapes them, and they carry the image check on export if the owner decides for one after the image check spike.
+- Moving mouths already exist (plan mouths, batch "One-tap story", PR #157); the basic figure animation adds movement of the figures' parts.
+
+### Review "Lights & stage" and the owner's answers (owner, 2026-12-28): **DECIDED**
+- **Kritzel AI's per-story budget follows the real cost of a good story.** The live check of plan writer-pipeline
+  measured about 0.0083 USD a story on average against Kritzel AI's budget of 0.0072 USD (`storyCostUsd`); the owner:
+  "if that's the price for a good story then that's what it is". The value is set at deployment, from the measured
+  average at the length Kritzel AI offers, repairs included (`TASKS.md`, batch "Story quality").
+- **The owner's device checks wait for the new test stories.** "can we wait till the batch of new test and developer
+  stories are done, you point me to a story per check? except for the checks that require creating something of
+  course" (owner, 2026-12-28): the open device checks wait for the new demo and developer test stories (the first task
+  of "Story quality" plan 11), and each check names the story to play for it. Two exceptions come before plan B
+  "Effect pieces and props" (owner, 2026-12-28: "yes"): the low-end tablet's "Measure all" at each detail level
+  (review H9) and the crayon question (Decision 6 of the plan weather-renderers).
+- **A DeepSeek comparison before "Story quality" plan 7 continues.** Asked "Do you want the DeepSeek comparison, up to
+  0.40 USD, before plan 7 continues?", the owner answered "yes" (2026-12-28): DeepSeek's models are compared with the
+  current writer models on quality and price, up to 0.40 USD on the evaluation key.
+- **The review's findings** (asked to accept them as recommended, the owner answered "okay, but H2, we can also solve
+  by increasing the limit - explain your solution and the benefits."): H1, H4's first step, H7, H8 and H10 in the single
+  plan review-fixes-lights-stage before "Themes & design"; `effects` gets a mark of about 13,000 lines and the weather
+  renderers move into a part `weather` before plan B (H3); the figures' light moves into `lighting` before the basic
+  figure animation (H5); the writer's light needs come from the look vocabulary in story-quality work (H6). H2 was
+  already solved by "Story quality" plan 6 (a budget per section of the stager's request); the gateway's cap may still
+  be raised when a batch needs more room, with the budget test updated (`TASKS.md`).
+- **The plan review-fixes-lights-stage is approved** (owner, 2026-12-28: "review-fixes-lights-stage -> alright").
+- **30 frames a second is enough on the low-end tablet.** After the tablet's "Measure all" (2026-12-28: everyday
+  scenes at the full 55 Hz; fog with shadow areas about 46–50 fps; every effect at once at the 300 cap about 29–30 fps,
+  at every detail level), the owner: "30 fps is totally sufficient." ADR-0037's acceptance becomes the frames
+  delivered: at least 30 a second on the low-end tablet for every case of "Measure all"; no extra thinning of fog or
+  shadow areas is needed before plan B.
+
+### Default props, and plan B as a small batch (owner, 2026-12-28): **DECIDED**
+- The owner, verbatim: "We already have a plan or spike for props right? this is a good idea: things like treasure
+  chests, cookie, pizza, (common foods), sticks, stones etc. can be used in all stories. we can offer default props that
+  can be replaced manually or are replaced automatically if found in a stageset or picture."; on the proposal: "yes, add
+  default props and split plan B as proposed."
+- **Default props** come with the app: about 30–40 common things (food: cookie, pizza, cake, apple, ice cream,
+  sandwich, carrot, bone; treasure: chest, coin, key, crown, map; nature: stick, stone, flower, leaf, shell; play: ball,
+  balloon, kite, book; tools: bucket, rope, lantern, umbrella, letter, gift box; make-believe: wand, sword, shield; the
+  final list settled in the plan), drawn in the app's crayon style for the app (never from real children's drawings;
+  CC0 drawings second; AI image generators only where their terms allow shipping in an open-source app).
+- **Replaced automatically:** the stage takes, for each prop, a matching figure of the stage set, else one from the same
+  picture, else the family's own by its tag (`prop:pizza`, set by the AI scan or by hand), else the built-in one.
+  **Replaced by hand** in the story editor and in the "System" tab of the theater's own pieces.
+- The writer gets the props by name and picks them like the effects; plan B's writer check also tests that it uses a
+  prop where the story has one and does not hand props out everywhere.
+- **Plan B becomes a small batch** when it is planned in detail (it had grown past size L): (1) the effect looks (lit
+  paper, fire, dust, impact, trails); (2) the family's effect pieces and props, with the System tab; (3) the default
+  props and their replacement; (4) the writer's vocabulary and its check (up to 1.00 USD). Each merges and is checked on
+  its own.
+
+### Sound effects, sound-only moments and musical cues (owner, 2026-12-28): **DECIDED, folded into the audio spike**
+- The owner, verbatim: "One more thing: sound effects. we should have sound effects, for all the existing effects
+  (where applicable) we should find or generate some. for other things like laughing or giggling, hickup, whistling we
+  maybe want to add some extra sound only effects, or sound with some mild animation. This can be after the beta but i
+  see the stories already having those things in them. Some generalized singing or music noises might be useful too.
+  even some bright tones for opening or closing or calm tones or discordant tones for certain endings may be great.
+  let's put that down as an idea, maybe a spike. If it fits well before the beta we can do it otherwise later is okay
+  too, it's not critical i would say."; on the proposal: "ok, fold it into the audio spike as proposed".
+- Folded into the audio spike before the beta (`TASKS.md`): sounds for the existing effects, sound-only moments or a
+  sound with a small move (the basic figure animation), music noises, and short musical cues the writer picks; the
+  spike settles the sources and their licences, the writer's words, the loudness beside the voices and the size. The
+  sound pack itself is built where it fits, before or after the beta.
+
+### Fire, impacts, dust and trails (owner, 2026-12-28): **DECIDED, built in plan B, with a writer check of up to 1.00 USD**
+- The owner asked: "Do we have a burning fire effect? when something burns? … flames that move and burn and produce
+  some spark and smoke optionally? maybe even directed fire? a fireburst as second option?"; on the proposal: "yes, add
+  fire to plan B as proposed. Also let's try to add some more practical things like an "impact", if someone falls or
+  gets hit, we could have impact with smoke, or with sparks or with dust. btw. lets add a dust effect, similar to smoke
+  and sparks. for example if someone falls: impact with dust. or someone sprints across the stage: trail of dust,
+  similarly trail of sparks, smoke and fire could be good. some cleans: dust rises, then sparkles (rising stars?). This
+  is a lot more choice for the ai but i think makes for very good story tools. Can we evaluate that?"; then: "yes, up to
+  1.00 USD for plan B's writer check".
+- Until now: the light of a fire (a drawn campfire, torch or fireplace glows and flickers and lights the stage), sparks
+  (a burst of hot streaks, upward or in a direction), smoke at a figure, and one impact (paper dashes and scraps).
+- New, drawn as light like the weather, each lighting the stage where it burns or glows:
+  - **fire** in three forms: **flames** on a figure or a spot (tongues that rise, flicker and go from yellow to orange
+    to red; sparks and smoke each optional; small, normal or big); **directed fire** from a figure toward a direction or
+    a figure (a dragon's breath), ending in sparks where it lands; a **fire burst** (a short ball of flame blowing
+    outward and dying down, with sparks and smoke);
+  - **dust**, beside smoke and sparks: a lit cloud that puffs up and settles;
+  - **impact with a material**: dust (a fall), smoke (a crash), sparks (swords clash) or paper (as today);
+  - **a trail behind a moving figure** with a material: dust (a sprint), sparks, smoke (a puffing train) or fire (a
+    rocket);
+  - the cleaning moment: dust rises, then the spot sparkles (the weather's sparkle; rising stars for the bigger one),
+    written by the writer as two steps.
+- For the writer, few words with choices rather than many effects: `impact` and `trail` take a material, `dust` stands
+  beside `smoke` and `sparks`, fire has its three forms; how they are spelled is settled in plan B with the effects
+  vocabulary's rules (open ids, ADR-0026).
+- The evaluation, story work on Fable in plan B's closing round, up to 1.00 USD from the eval key: about 48 stories on
+  cells that invite the effects (falls, races, fights, cooking, cleaning) for use, the right moment and wrong uses; about
+  24 on cells that don't, for overuse (effects a minute against today); the same cells with and without the new words,
+  read blind in pairs, so more tools don't make the stories worse; on the stage, a comparison page of each effect before
+  it goes in and "Measure all" on the low-end tablet (at least 30 fps). An effect the writer misuses gets tighter
+  wording and a rerun; one it ignores gets a clearer hint, or is dropped and reported.
+
+### Lit paper for the remaining effects (owner, 2026-12-28): **DECIDED, built in plan B**
+- Decision 6 of the plan weather-renderers (the crayon question), answered after the comparison page (paper and crayon
+  as the app draws them, beside animated mock-ups, made-up drawings only). The owner, on the mock-ups of hearts and
+  leaves: "the light effects for hearts and leaves don't use light but rather 3d or particle effects which look pretty
+  good?", then: "yes, build lit paper in plan B as recommended".
+- Hearts, confetti, falling leaves and wind's leaves become **lit paper**: shaded paper pieces with a lit side, a dark
+  side and a bright edge toward the key light, turning in the air (pre-drawn turning frames, since the atlas renderer
+  only rotates and scales evenly), a short glint as a piece faces the light, coloured by the scene's light (darker at
+  night, a cool moon edge; hearts with a soft glow at night), moving smoothly.
+- Fireflies and rising stars become **light** (the weather's `LitParticles`: pulsing points with a bloom, four-point
+  glints).
+- Paper cut-outs and crayon both retire for these kinds, and so does the setting "How do the effects look?"; a story's
+  `style` field stays in the format and is ignored for them (stories that say `crayon` or `paper` load and play the new
+  look). The magic sparks between two figures and the focus marker follow the same rule.
+- In plan B: about 3–5 working sessions; the new looks join "Measure all" (at least 30 fps on the low-end tablet) and are
+  compared side by side with today's looks before they replace them.
+
+### Export a story as a video (owner, 2026-12-28): **DECIDED, a spike before the beta**
+- The owner, verbatim: "please add the option to export a story as video (compressed, small size with reasonable
+  quality) as a spike, before the beta. or add it as a point to our export plan".
+- Recorded as a spike before the beta, beside the extensibility spike and before `.story` export and import is planned
+  (`TASKS.md`, under "Export and share a story"): a small MP4 of a story with its voices and sounds, shared behind the
+  parent gate, encoded with the platforms' own encoders (no FFmpeg: its builds are GPL or LGPL), with the image check
+  on export.
+
 ### Captions in the look: the owner's feedback (2026-12-26): **PLANNED, questions answered**
 - The owner, verbatim: "the subtitles in the theater should not hide too much of the scene and also ideally be in the
   style of the ui theme. the speech bubble style and font should fit the theme and bottom subtitles too. Both should

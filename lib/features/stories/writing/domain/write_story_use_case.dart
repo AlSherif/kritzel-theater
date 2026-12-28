@@ -15,8 +15,12 @@ import '../../library/library.dart'
         StoryLibrary,
         StoryMarks,
         newStoryId;
-import '../../script/script.dart' show DrawingRef, StoryScript;
+import '../../playwright/playwright_model.dart' as pw;
+import '../../script/script.dart' show DrawingRef, StoryScript, storyTexts;
+import 'own_lines.dart';
+import 'play_commission_source.dart';
 import 'script_author.dart';
+import 'sent_texts.dart';
 import 'story_making.dart';
 import 'story_request.dart';
 import 'story_request_source.dart';
@@ -34,6 +38,7 @@ final class StoryToWrite {
     this.making = StoryMaking.picks,
     this.withLibrary = false,
     Iterable<SystemMark> kept = const [],
+    this.length,
   })  : pictures = List.unmodifiable(pictures),
         kept = List.unmodifiable(kept);
 
@@ -53,6 +58,10 @@ final class StoryToWrite {
   final StoryMaking making;
   final bool withLibrary;
   final List<SystemMark> kept;
+
+  /// How long a play the pipeline writes (ADR-0038; plan writer-pipeline, T6): null is the
+  /// short one. The little ones always get their own length.
+  final pw.PlayLength? length;
 }
 
 /// Why writing (or a change round) failed.
@@ -83,17 +92,26 @@ final class Written extends WriteEnd {
 }
 
 /// The caller stopped waiting before the story arrived: it was stored quietly as a draft (a
-/// failed store is ignored: the family has moved on).
+/// failed store is ignored: the family has moved on). With [stored] false the pipeline stopped
+/// between two steps, before the next send: there is no story, and [sends] and [costUsd] say
+/// what the steps before it were paid.
 final class WrittenLate extends WriteEnd {
-  const WrittenLate();
+  const WrittenLate({this.stored = true, this.sends = 0, this.costUsd});
+
+  final bool stored;
+  final int sends;
+  final double? costUsd;
 }
 
-/// Writing failed; [problem] is the writer's for [WriteFailure.author].
+/// Writing failed; [problem] is the writer's for [WriteFailure.author]. [sends] and [costUsd]
+/// are what every step was paid until then, the failed one included.
 final class WriteFailed extends WriteEnd {
-  const WriteFailed(this.failure, {this.problem});
+  const WriteFailed(this.failure, {this.problem, this.sends = 0, this.costUsd});
 
   final WriteFailure failure;
   final AuthorProblem? problem;
+  final int sends;
+  final double? costUsd;
 }
 
 /// How a change round ended.
@@ -137,17 +155,29 @@ final class ChangeFailed extends ChangeEnd {
 /// consent and the cost gate before a send. Each story the writer returns ([write], [change],
 /// also one without the family's lost lines or one that arrives late) has what its AI asked for
 /// counted in [AiWishLog] (plan ai-wishes-and-test-stories); a failing log never fails a write.
+///
+/// With a [pw.Playwright] the writer is the pipeline (ADR-0038; plan writer-pipeline): the
+/// playwright plans and writes the play from the request's commission ([commissionOf], for the
+/// [audience] the parent chose), then the author stages it; [write] reports each step. Without
+/// one, or with [pw.WriterSteps.single] (the developer switch), the author writes story and
+/// staging in one call as before.
 final class WriteStory {
   WriteStory({
     required StoryRequestSource material,
     required ScriptAuthor author,
     required StoryLibrary library,
+    pw.Playwright? playwright,
+    pw.WriterSteps steps = pw.WriterSteps.pipeline,
+    Future<String> Function()? audience,
     DateTime Function() clock = DateTime.now,
     String Function() newId = newStoryId,
     AiWishLog wishes = AiWishLog.none,
   })  : _material = material,
         _author = author,
         _library = library,
+        _playwright = steps.single ? null : playwright,
+        _steps = steps,
+        _audience = audience,
         _clock = clock,
         _newId = newId,
         _wishes = wishes;
@@ -155,6 +185,9 @@ final class WriteStory {
   final StoryRequestSource _material;
   final ScriptAuthor _author;
   final StoryLibrary _library;
+  final pw.Playwright? _playwright;
+  final pw.WriterSteps _steps;
+  final Future<String> Function()? _audience;
   final DateTime Function() _clock;
   final String Function() _newId;
   final AiWishLog _wishes;
@@ -175,20 +208,157 @@ final class WriteStory {
       _material.build(brief,
           language: language, withLibrary: withLibrary, script: script);
 
-  /// What one send of [request] may cost at most (a change round of [changing] with [changes]);
-  /// null when unknown.
-  Future<double?> estimateUsd(StoryRequest request,
-          {StoryScript? changing, List<ChangeRequest> changes = const []}) =>
-      _author.estimateCostUsd(request, changing: changing, changes: changes);
+  /// What one tap may cost at most for [request]: every step and its possible repair (a
+  /// change round of [changing] with [changes]; a play of [length]); null when unknown.
+  Future<double?> estimateUsd(StoryRequest asked,
+      {StoryScript? changing,
+      List<ChangeRequest> changes = const [],
+      pw.PlayLength? length}) async {
+    final request = await _forAudience(asked);
+    final playwright = _playwright;
+    if (playwright == null || (changing != null && !_reruns(changing))) {
+      return _author.estimateCostUsd(request,
+          changing: changing, changes: changes);
+    }
+    final commission = await _commission(request, length);
+    if (changing != null && isStagingChange(changes)) {
+      // The restaging's own request: it carries the staging so far and the changes.
+      return _author.estimateStageUsd(request, commission.askedLength,
+          changing: changing, changes: changes);
+    }
+    final stage =
+        await _author.estimateStageUsd(request, commission.askedLength);
+    final play = await playwright.estimateCostUsd(commission,
+        steps: _steps, revising: changing != null);
+    return stage == null || play == null ? null : stage + play;
+  }
 
-  /// What the writer's largest request in [language] may cost; null when unknown.
-  Future<double?> maxCostUsd(String language) => _author.maxCostUsd(language);
+  /// What the writer's largest requests in [language] may cost; null when unknown.
+  Future<double?> maxCostUsd(String language) async {
+    final playwright = _playwright;
+    if (playwright == null) return _author.maxCostUsd(language);
+    final play = await playwright.maxCostUsd(language, steps: _steps);
+    final stage = await _author.maxStageUsd(language);
+    return stage == null || play == null ? null : stage + play;
+  }
+
+  /// [request] with its cards as the story's audience reads them, for every writer of it
+  /// (the playwright, the stager, the single call).
+  Future<StoryRequest> _forAudience(StoryRequest request) async =>
+      request.forAudience(await _audience?.call() ?? 'child');
+
+  Future<pw.PlayCommission> _commission(
+          StoryRequest request, pw.PlayLength? length,
+          {Iterable<SentText> more = const []}) async =>
+      commissionOf(request,
+          audience: await _audience?.call() ?? 'child',
+          length: length,
+          more: more);
+
+  /// Whether a change round on [script] reruns the pipeline's steps: it says something, and
+  /// every step of it is one the stager can write again (a step this app can't show, ADR-0026,
+  /// is kept only by the round that answers with the changed scenes).
+  static bool _reruns(StoryScript script) =>
+      // Every scene speaks: the play of a script has no scene without a line, and a restaging
+      // answers scene by scene.
+      script.scenes.every((s) => pw.saidIn(s).isNotEmpty) &&
+      script.scenes.every(
+          (s) => [...?s.travel?.during, ...s.timeline].every(sentToWriter));
+
+  /// The pipeline (ADR-0038): the play for [request], then its staging. [progress] hears each
+  /// step; [waiting] false after a step stops before the next send (null: nothing was staged).
+  /// Throws the stage's [AuthorProblem], or the play's as one; [paid] holds every step's
+  /// receipt, a failed one's included.
+  Future<AuthoredStory?> _pipeline(
+      pw.Playwright playwright, StoryRequest request, pw.PlayLength? length,
+      {void Function(pw.WriteProgress)? progress,
+      bool Function()? waiting,
+      required List<pw.StepReceipt> paid}) async {
+    final asked = await _commission(request, length);
+    // A full play that would leave the stager no room is written short.
+    final commission = _author.canStage(request, asked.askedLength)
+        ? asked
+        : asked.withLength(pw.PlayLength.short);
+    final pw.PlayRun run;
+    try {
+      run = await pw.writePlay(playwright, commission, _steps,
+          progress: progress, goOn: waiting, paid: paid.add);
+    } on pw.PlaywrightProblem catch (problem) {
+      paid.add(problem.receipt);
+      throw _authorProblemOf(problem);
+    }
+    final written = run.play;
+    if (written == null || !(waiting?.call() ?? true)) return null;
+    final play = pw.stageable(written);
+    return _staged(request, commission, play, run,
+        stage: () => _author.stage(request, play),
+        paid: paid,
+        progress: progress,
+        shortened: commission.askedLength != asked.askedLength);
+  }
+
+  /// [run]'s play staged by [stage], as one story: the steps' sends and costs summed, the
+  /// play's left problems in its needs. A family's own line the play lost is reported with the
+  /// story the family may keep ([AuthorOwnLinesLost]).
+  Future<AuthoredStory> _staged(StoryRequest request,
+      pw.PlayCommission commission, pw.Play play, pw.PlayRun run,
+      {required Future<AuthoredStory> Function() stage,
+      required List<pw.StepReceipt> paid,
+      void Function(pw.WriteProgress)? progress,
+      bool shortened = false}) async {
+    final AuthoredStory staged;
+    try {
+      staged = await stage();
+    } on AuthorProblem catch (problem) {
+      paid.add(pw.StepReceipt(costUsd: problem.costUsd, sends: problem.sends));
+      rethrow;
+    }
+    progress?.call(const pw.ProgressStaged());
+    final story = staged.after(run.receipt, needs: {
+      if (run.problems.isNotEmpty)
+        'a problem left in the play': run.problems.length,
+      if (shortened) 'a short play (no room for a full one)': 1,
+    });
+    paid.add(pw.StepReceipt(costUsd: staged.costUsd, sends: staged.sends));
+    final lost = pw.lostOwnLines(play, commission);
+    if (lost.isEmpty) return story;
+    throw AuthorOwnLinesLost([
+      for (final line in lost) OwnLine(line.speaker, line.text),
+    ], story: story);
+  }
+
+  static AuthorProblem _authorProblemOf(pw.PlaywrightProblem problem) {
+    final pw.StepReceipt(:costUsd, :sends) = problem.receipt;
+    return switch (problem) {
+      pw.PlaywrightAiFailed(:final problem, :final dailyLimitResetsAt) =>
+        AuthorAiFailed(AuthorAiProblem.values.byName(problem.name),
+            dailyLimitResetsAt: dailyLimitResetsAt,
+            costUsd: costUsd,
+            sends: sends),
+      pw.PlaywrightInvalid(:final problems) =>
+        AuthorInvalid(const [], problems, costUsd: costUsd, sends: sends),
+      pw.PlaywrightUnsuitableRequest(:final findings, :final audience) =>
+        AuthorUnsuitableRequest(findings, audience: audience),
+      // A play is not a story yet: there is nothing a parent could choose to see.
+      pw.PlaywrightUnsuitableAnswer(:final words, :final audience) =>
+        AuthorUnsuitableAnswer(words,
+            audience: audience, costUsd: costUsd, sends: sends),
+    };
+  }
+
+  static (int, double?) _sum(List<pw.StepReceipt> paid) {
+    final all = paid.fold(pw.StepReceipt.none, (sum, step) => sum + step);
+    return (all.sends, all.costUsd);
+  }
 
   /// Writes [story] from [request] (built from its brief when not given) and stores it as a
   /// draft. [waiting] is asked once the writer answered: false means the caller stopped
-  /// waiting, and the story is kept quietly ([WrittenLate]).
+  /// waiting, and the story is kept quietly ([WrittenLate]); between two steps of the pipeline
+  /// it stops the writing before the next send. [progress] hears the pipeline's steps.
   Future<WriteEnd> write(StoryToWrite story,
-      {Future<StoryRequestBuild>? request, bool Function()? waiting}) async {
+      {Future<StoryRequestBuild>? request,
+      bool Function()? waiting,
+      void Function(pw.WriteProgress)? progress}) async {
     final StoryRequest ready;
     final List<DrawingRef> base;
     try {
@@ -196,7 +366,7 @@ final class WriteStory {
           this.request(story.brief,
               language: story.language, withLibrary: story.withLibrary))) {
         case StoryRequestReady(:final request):
-          ready = request;
+          ready = await _forAudience(request);
         case StoryRequestTooMuch():
           return const WriteFailed(WriteFailure.tooMuch);
       }
@@ -204,9 +374,24 @@ final class WriteStory {
     } on Object {
       return const WriteFailed(WriteFailure.failed);
     }
+    final playwright = _playwright;
+    if (playwright != null && !_author.canStage(ready, pw.PlayLength.short)) {
+      return const WriteFailed(WriteFailure.tooMuch);
+    }
+    final paid = <pw.StepReceipt>[];
     final AuthoredStory authored;
     try {
-      authored = await _author.write(ready);
+      if (playwright == null) {
+        authored = await _author.write(ready);
+      } else {
+        final staged = await _pipeline(playwright, ready, story.length,
+            progress: progress, waiting: waiting, paid: paid);
+        if (staged == null) {
+          final (sends, costUsd) = _sum(paid);
+          return WrittenLate(stored: false, sends: sends, costUsd: costUsd);
+        }
+        authored = staged;
+      }
       _recordWishes(authored);
     } on AuthorProblem catch (problem) {
       if (problem case AuthorOwnLinesLost(story: final lost?)) {
@@ -219,9 +404,13 @@ final class WriteStory {
         await _storeQuietly(problem.story!, story, base, ready);
         return const WrittenLate();
       }
-      return WriteFailed(WriteFailure.author, problem: problem);
+      final (sends, costUsd) =
+          playwright == null ? (problem.sends, problem.costUsd) : _sum(paid);
+      return WriteFailed(WriteFailure.author,
+          problem: problem, sends: sends, costUsd: costUsd);
     } on Object {
-      return const WriteFailed(WriteFailure.failed);
+      final (sends, costUsd) = _sum(paid);
+      return WriteFailed(WriteFailure.failed, sends: sends, costUsd: costUsd);
     }
     final sources = await _withUsed(base, authored, ready);
     if (!(waiting?.call() ?? true)) {
@@ -263,7 +452,7 @@ final class WriteStory {
     try {
       switch (await request) {
         case StoryRequestReady(:final request):
-          ready = request;
+          ready = await _forAudience(request);
         case StoryRequestTooMuch():
           return const ChangeFailed(WriteFailure.tooMuch);
       }
@@ -272,8 +461,7 @@ final class WriteStory {
     }
     final AuthoredStory authored;
     try {
-      authored = await _author.change(ready, _scriptOf(story), changes,
-          title: story.title);
+      authored = await _changed(ready, _scriptOf(story), changes, story.title);
       _recordWishes(authored);
     } on AuthorProblem catch (problem) {
       if (problem case AuthorOwnLinesLost(story: final lost?)) {
@@ -290,6 +478,59 @@ final class WriteStory {
     }
     if (!(waiting?.call() ?? true)) return ChangedLate(authored, ready);
     return applyChange(story, authored, ready);
+  }
+
+  /// The change round's answer (plan writer-pipeline, Decision 6). With the pipeline, a
+  /// staging change ([isStagingChange]) reruns the stage step on the story's own lines
+  /// ([pw.playOf]): no spoken word changes. Any other change is a story change: the playwright
+  /// revises the play and the author stages it afresh.
+  Future<AuthoredStory> _changed(StoryRequest request, StoryScript current,
+      List<ChangeRequest> changes, String title) async {
+    final playwright = _playwright;
+    if (playwright == null ||
+        !_reruns(current) ||
+        // No play is revised that the stager would have no room for.
+        (!isStagingChange(changes) &&
+            !_author.canStage(request, pw.PlayLength.short))) {
+      return _author.change(request, current, changes, title: title);
+    }
+    final play = pw.playOf(current, title: title);
+    if (isStagingChange(changes)) {
+      return _author.change(request, current, changes,
+          title: title, play: play);
+    }
+    final number = {for (final (i, s) in current.scenes.indexed) s.id: i + 1};
+    final commission = await _commission(request, null, more: [
+      for (final c in changes)
+        (kind: SentTextKind.changeRequest, ref: c.scene, text: c.text),
+      (kind: SentTextKind.storyTitle, ref: null, text: title),
+      for (final t in storyTexts(current))
+        (kind: SentTextKind.storyLine, ref: t.id, text: t.text),
+    ]);
+    final pw.Played revised;
+    try {
+      revised = await playwright.revise(commission, null, play, [
+        for (final c in changes)
+          switch (number[c.scene]) {
+            null => c.text,
+            final n => 'Scene $n: ${c.text}',
+          },
+      ]);
+    } on pw.PlaywrightProblem catch (problem) {
+      throw _authorProblemOf(problem);
+    }
+    return _staged(
+        request,
+        commission,
+        pw.stageable(revised.play),
+        (
+          plan: null,
+          play: revised.play,
+          problems: revised.problems,
+          receipt: revised.receipt
+        ),
+        stage: () => _author.stage(request, pw.stageable(revised.play)),
+        paid: []);
   }
 
   /// [authored] (a change round's answer) replaces [story]'s script and title (its own title

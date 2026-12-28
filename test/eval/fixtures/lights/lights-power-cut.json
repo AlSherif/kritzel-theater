@@ -1,0 +1,87 @@
+{
+ "title": "In the dark",
+ "mood": "calm",
+ "look": "paper",
+ "moodLook": "calm",
+ "season": "none",
+ "opening": "fade",
+ "closing": "fade",
+ "outline": [
+  {
+   "scene": 1,
+   "id": "",
+   "place": "@place",
+   "summary": "Scene 1."
+  }
+ ],
+ "cast": [
+  {
+   "role": "one",
+   "name": "One",
+   "figure": "@figure1",
+   "voice": "normal"
+  },
+  {
+   "role": "two",
+   "name": "Two",
+   "figure": "@figure2",
+   "voice": "high"
+  }
+ ],
+ "scenes": [
+  {
+   "scene": 1,
+   "id": "",
+   "place": "@place",
+   "transition": "fade",
+   "look": "clear pitchBlack",
+   "journey": false,
+   "start": [
+    {
+     "role": "one",
+     "figure": "@figure1",
+     "x": 0.4,
+     "y": 0.85,
+     "size": 1,
+     "looks": "right"
+    }
+   ],
+   "steps": [
+    {
+     "action": "say",
+     "who": "narrator",
+     "text": "The power is out.",
+     "x": 0,
+     "y": 0,
+     "side": "none",
+     "seconds": 0,
+     "amount": 0,
+     "parts": []
+    },
+    {
+     "action": "effect",
+     "who": "stage",
+     "text": "light:candle warm from one",
+     "x": 0,
+     "y": 0,
+     "side": "none",
+     "seconds": 0,
+     "amount": 0,
+     "parts": []
+    },
+    {
+     "action": "say",
+     "who": "one",
+     "text": "There is the candle!",
+     "x": 0,
+     "y": 0,
+     "side": "none",
+     "seconds": 0,
+     "amount": 0,
+     "parts": []
+    }
+   ],
+   "stageWish": ""
+  }
+ ]
+}

@@ -506,29 +506,18 @@ void main() {
       () async {
     final appTones = {for (final m in shippedCraftDeck.tones) m.id};
     final appSeeds = {for (final m in shippedCraftDeck.ideas) m.id};
-    expect({for (final m in round2Tones) m.id}, appTones);
+    // (The app has a ninth tone since plan new-cards.)
+    expect(appTones, containsAll({for (final m in round2Tones) m.id}));
     expect(appSeeds, containsAll({for (final m in round2Seeds) m.id}));
     expect(newSeeds.length, inInclusiveRange(1, 6));
     for (final m in [...round2Tones, ...round2Seeds, ...newSeeds]) {
       expect(m.id, matches(RegExp(r'^[a-z][A-Za-z]*$')));
       expect([m.en, m.de, m.instruction], everyElement(isNotEmpty));
     }
-    // The app's list holds the chosen texts (T3): round 2's tones (`serious` and `dreamy`
-    // tightened), round 2's ideas but four, and four of the new ideas.
-    final appTone = {for (final m in shippedCraftDeck.tones) m.id: m};
+    // The app's list held the chosen texts (T3) until plan new-cards rewrote every card's
+    // text as a voice, a form or an open premise: the ids and the labels are still round 2's.
     final appSeed = {for (final m in shippedCraftDeck.ideas) m.id: m};
-    final tightened = {for (final t in round2Tightened) t.id: t};
-    for (final t in round2Tones) {
-      expect(appTone[t.id]!.text, (tightened[t.id] ?? t).instruction,
-          reason: t.id);
-    }
-    const kept = {'race', 'rescue', 'somethingEscapes', 'unexpectedVisitor'};
-    final round1 = {for (final s in round1Seeds) s.id: s};
-    for (final s in round2Seeds) {
-      expect(appSeed[s.id]!.text,
-          (kept.contains(s.id) ? round1[s.id]! : s).instruction,
-          reason: s.id);
-    }
+    expect(round2Tightened, isNotEmpty);
     const joined = {
       'misunderstoodMonster',
       'raceAgainstTime',
@@ -541,18 +530,11 @@ void main() {
         expect(inApp, isNull, reason: s.id);
         continue;
       }
-      expect([
-        inApp!.label('en'),
-        inApp.label('de'),
-        inApp.text
-      ], [
-        s.en,
-        s.de,
-        s.instruction
-      ], reason: s.id);
+      expect([inApp!.label('en'), inApp.label('de')], [s.en, s.de],
+          reason: s.id);
     }
     expect(shippedCraftDeck.ideas, hasLength(21 + joined.length));
-    expect({for (final m in round1Tones) m.id}, appTones);
+    expect(appTones, containsAll({for (final m in round1Tones) m.id}));
     expect({for (final m in round1Seeds) m.id},
         {for (final s in round2Seeds) s.id});
 

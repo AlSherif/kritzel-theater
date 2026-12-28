@@ -175,6 +175,83 @@ dependency. No AI spend. VCS writes as the batch pipeline describes. Blocking: n
 question 3, Hershey, answered yes by the owner on 2026-12-25).
 
 ## Execution notes (nonbinding)
+- Start (2026-12-28): worktree `../kritzel-theater-next`, branch `feat/themes-module` from `origin/main` at ac53533b
+  (with the two notes commits of plan review-fixes-lights-stage on top, kept). No uncommitted changes before the first
+  edit. Since the baseline, main gained review-fixes-lights-stage (PR #251, size marks in the checker) and
+  writer-pipeline (#248); nothing in this plan depends on them beyond the checker's new `sizeMarks` (kept as is).
+- T1 done (05d8c0d5, 550de807): ADR-0031 was already accepted and in `adr/index.md` (nothing to change);
+  `foundationModules` in the checker with five self-test cases (arrow left out, missing without the key, block still
+  needed, a drawn arrow still checked, level 2 unchanged); `architecture-rules.json` (`themes: []`, `themes` for the
+  six modules, `parts.themes`, `partDiagrams.themes`, `foundationModules`); the level-1 block with its note; the module
+  page with the level-2 diagram; guard `test/architecture/themes_use_guard_test.dart` (also covers `lib/core`, which
+  imports no module anyway). The empty part entries hold a library comment and `library;`.
+- T2 done (550de807): model, catalog, reader, schema, rules, bundled source, providers; 23 reader and rule tests.
+  Decisions: (a) the plan's sketch had no field for the grown-ups' second medium: `LookPreset.shadedMedium`
+  (`graphiteShaded`), and `readingFontFallbacks` (`["ComingSoon"]`, Decision 5) instead of a font list in code;
+  (b) `paceFor(preset, thing, firstVisit:)` takes a `DrawnThing` (heading, icon, logo), because icons and logos have
+  their own paces and limits; `fitWriting`/`writingSeconds` port the look check's fit (8 % kept in hand, lifts at most
+  40 % of the limit, at most 520 ms a lift); (c) "one random draw per visit" is `ScreenVisits.enter(screen)` →
+  `ScreenVisit(first, shadedDraw)` and `graphiteVariantFor(use, picturesScreen:, visit:)` takes the visit instead of a
+  `Random`, so every element on a screen shares the draw; (d) the catalog checks references (theme, medium, shaded
+  medium, reading font, pen font) in `LookCatalog.of`; a missing `kids` is replaced by `builtInKidsPreset` with
+  built-in Zeichenblock and coloured pencil, so the app always has a look; (e) theme fields beyond `shapes` (`ground`,
+  `figureEdge`, `screenChange`, `settings.stickerRim`) are open words from the design system's section 3; media carry
+  the look check's renderer statistics as `settings`; (f) the names `LookCatalog`, `LookSource`, `BundledLookSource`
+  and `lookCatalogProvider` repeat names inside `theater/looks` (scene looks, ADR-0028); kept as the plan names them,
+  since neither barrel exports the theater's and `show` lists keep them apart.
+- T4 done (550de807): `PreferencesLookChoiceStore` and the providers; 7 tests. Deviation: `LookChoiceStore.read()` is
+  async (`Future<LookChoice>`), as every `shared_preferences` store in the app; the first frame gets the choice through
+  `initialLookChoiceProvider`, which the shell overrides after reading the store before `runApp`, like the app's
+  language. The shell does not read it yet: nothing shows the look before plan theme-components, which wires it. No
+  override in `app_overrides.dart` (no integration test needs a fixed choice yet).
+- T3 done (50fec649): `tool/themes/fetch_fonts.py` (google/fonts at d50d12f1, URL and SHA-256 per file in
+  `assets/themes/fonts/sources.json`, `--check` without network; it stops on a licence other than Apache-2.0 or
+  OFL-1.1) and `tool/themes/strokes/convert.py` (EMS Tech, EMS Osmotron and Hershey Sans 1-stroke from
+  `gitlab.com/oskay/svg-fonts` at 8c71f2d9, Relief SingleLine from `isdat-type/Relief-SingleLine` at 01dfc577; the
+  OFL texts of the originals, Architects Daughter and Orbitron, from google/fonts, since the collection's own OFL.txt
+  is only the template; Hershey's terms quoted from the SVG's metadata). Adjustments: (a) each stroke file has its own
+  `<id>.LICENSE.txt` and `<id>.credits.txt` beside it instead of one shared pair, because the four have three
+  different licence notices; (b) Playpen Sans' file `PlaypenSans[wght].ttf` is kept as `PlaypenSans-Variable.ttf`
+  (brackets in asset paths), recorded in its credits; it is the variable font of google/fonts, 1.5 MB; (c) font
+  families are the ids without spaces (`PermanentMarker`, `ComingSoon`, `PlaypenSans`); (d) the check "the APK
+  contains the fonts" ran as `flutter build bundle` (the same asset and font manifests, without the 15-minute native
+  Android build): FontManifest lists the five families, the stroke and licence files are in `flutter_assets`. The
+  stroke files lack „ in three fonts and ẞ in all (the design system's known gaps). OFL-1.1 for fonts added to
+  CLAUDE.md "Hard rules" (Decision 6). `registerThemeLicences()` called by `runKritzelTheater`.
+- T5 done (091edf3d): `test/support/golden.dart` (`loadThemeFonts`, `goldenSizes`, `TolerantGoldenComparator` at
+  0.5 % of pixels over Flutter's own pixel comparison, `setGoldenView`, `expectGolden`), four goldens
+  `swatches_<preset>.png` (400 × 300 at ratio 2, about 42 KB each), written and passing on macOS. Linux: CI's `checks`
+  job runs them on the same files; no local Linux run (Docker isn't running here and pulling an image is outside the
+  plan's network authority). If CI differs beyond the tolerance, Decision 10 follows (a `workflow_dispatch` job writes
+  Linux goldens, the local run skips with a note).
+- T6 done (cac9f10b): architecture §4 to §12, the module page and index, the design system's status, CLAUDE.md's
+  project specifics, `TASKS.md` (ticked), `docs/log.md`; `document-with-okf` impact check: one more finding, the
+  subdomain table in §4, fixed; OKF validator conformant (5 old warnings).
+- Gates (2026-12-28, macOS): format, analyze (no issues), `flutter test` (5,327 passed, 35 skipped; three failed in
+  that run: the store-build guard's asset list, which needed the look's files as a deliberate edit, fixed in
+  e176c344, and two new tests edited while the run was going, passing since), boundaries with `--self-test`, SPDX,
+  licences, website and store texts, `fetch_fonts.py --check`. `/code-review` (medium): two findings, both fixed in
+  28f752f8 (saves of the look could interleave and a failed save kept an unsaved look: saves now run one after
+  another and a failure goes back; the read-once cache held any `BundledLookSource`'s catalog and a failed read: only
+  the app's own source, only a read without problems). Merged `origin/main` (PR #252, docs; `docs/log.md` kept both).
+- Intent: push `feat/themes-module` to `origin` and open the PR against `main` (no merge; the coordinator watches CI).
+- Pushed 32d6269a; PR #254 (https://github.com/AlSherif/kritzel-theater/pull/254); CI runs 52346910167 (CI), 52346910130
+  (Platform), 52346910297 (CLA). Waiting for CI; not merged.
+- CI run 52352647260 (head 485b846f, the coordinator's merge of PRs #252/#253): `checks` failed on the swatch goldens,
+  macOS-written files 8.9-9.4 % off on Linux, far past the 0.5 % tolerance. Decision 10 applied (021096ac, ba04241b,
+  56d40792): Linux is the reference; `test/support/golden.dart` compares (and writes) only on Linux, elsewhere it
+  renders, finds the widget and marks the test skipped with a note; a test checks every preset has its file; the new
+  workflow `.github/workflows/goldens.yml` (`workflow_dispatch`, and `pull_request` on the look's paths) runs
+  `flutter test --update-goldens test/features/themes` on ubuntu-latest and uploads the artifact `look-goldens`.
+  Route for the Linux goldens: the workflow's `pull_request` run on this branch (a `workflow_dispatch` workflow can
+  only be dispatched once it is on `main`), its artifact downloaded and committed. Local Linux via Docker not taken
+  (pulling an image is outside the plan's network authority). Docs: architecture §8 and the module page.
+- Intent: push the Decision 10 commits, let `goldens.yml` write the Linux goldens on the PR, commit them and push.
+- Pushed 1a9b88d2 (runs 52360616695 Goldens: success, 52360616469 CI, 52360617206 Platform). The four Linux PNGs from
+  the artifact `look-goldens` looked at (bundled fonts, right colours) and committed (f3cb31f5).
+- Intent: push the Linux goldens (no merge; the coordinator watches CI).
+- Pushed 0c710866; runs 52361054428 (CI), 52361054517 (Platform), 52361054438 (Goldens), 52361047761 (CLA). PR #254's
+  body updated (Decision 10, links at the new head). Waiting for CI; not merged.
 
 ## Review
 Revision 1: self-review and the `isaqb-software-architect` check in planning mode (2026-12-24, findings T1–T9 in
@@ -183,3 +260,4 @@ ADR-0031). Submitted with the batch for the owner's approval.
 Revision 2 (2026-12-25). Revision 1 was **approved by the owner on 2026-12-25** with the batch (PR #200); the answers as the coordinator recorded them: question 1 (ADR-0031, the module `themes`): yes; question 2 (the look and the AI audience as two settings): yes; question 3 (Hershey Sans with its credit line): yes; question 4 (generated sounds): yes; question 5 (the parents' area always in the grown-ups' look): yes; question 6 (four forms for tier 1 icons only): yes; OFL-1.1 for fonts: yes; on the icon page of usability round 5: "it'S okay for now". Usability round 5 (2026-12-25) is folded in with the owner's answers of the same day (FIRST_DRAFT.md, "Usability round 5"); the batch has 15 plans, the four functional plans 6 to 9 run before the screen plans ("hm ok"). Changes in this plan: none in scope; Decision 8 and the blocking line carry the owner's answers (ADR-0031 accepted, Hershey Sans allowed with its credit line).
 
 Revision 2 of the batch **approved by the owner on 2026-12-26** ("7. till 8. as recommended" to the coordinator's question "Approve 'Themes & design' revision 2 (PR #200) … format: (a) story format v7, recommended; (b) no bump; (c) don't save"): the 15 plans as written, ADR-0032 to ADR-0035 accepted, ADR-0035 with option (a), the story storage format v7 for `everyonePlays` and `leftOut`. Order: the batch runs after the batch "Lights & stage" and before plan B "Effect pieces and props"; the basic figure animation and the story-quality round come later, in an order still to be settled.
+- Done: merged as PR #254 (merge commit 4e304937, 2026-12-28; the Linux goldens by Decision 10, written by `.github/workflows/goldens.yml`; one Android tablet shard lost its emulator once and passed on its rerun). Not to be resumed.

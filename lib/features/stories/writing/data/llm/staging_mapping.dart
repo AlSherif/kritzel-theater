@@ -125,10 +125,29 @@ DraftTransition? readTransition(Object? value) => switch (value) {
       _ => null,
     };
 
+const _transitionFillers = {'from', 'to', 'toward', 'towards'};
+const _oppositeSides = {
+  'left': 'right',
+  'right': 'left',
+  'top': 'bottom',
+  'bottom': 'top',
+};
+
 DraftTransition? _transitionOfWords(String text) {
   final words = text.trim().split(RegExp(r'[\s,;/]+'))
     ..removeWhere((w) => w.isEmpty);
   if (words.isEmpty) return null;
+  // "from right" is a wipe toward the left; "to", "toward" and "from" are no words of their
+  // own (plan writer-lights, round 1: a model wrote "paperWipe normal night soft from right").
+  for (var i = 1; i < words.length; i++) {
+    if (!_transitionFillers.contains(words[i])) continue;
+    final from = words[i] == 'from';
+    words.removeAt(i);
+    if (from && i < words.length) {
+      words[i] = _oppositeSides[words[i]] ?? words[i];
+    }
+    i--;
+  }
   String? of(List<String> names) =>
       words.skip(1).where(names.contains).firstOrNull;
   final known = {

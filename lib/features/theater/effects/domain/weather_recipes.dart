@@ -1,0 +1,406 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:math' as math;
+
+import 'effect_rules.dart';
+import 'effect_variants.dart';
+import 'light_rig.dart';
+import 'stage_detail.dart';
+
+// The weather renderers' recipes (plan weather-renderers, T1; docs/evaluations/
+// weather-renderers.md, "Recipes"): rain, hail, snow, sparks, sparkles and fog as particles of
+// light, not paper. Each kind's counts follow the detail level (ADR-0037) within ADR-0022's
+// caps; `LitParticles` draws them, one atlas draw per depth layer. Pure Dart.
+
+/// What a lit particle field shows.
+enum LitKind {
+  /// Streaks of light with a bright head (rain, drizzle, downpour, storm rain).
+  rain,
+
+  /// Bright pellets that bounce once.
+  hail,
+
+  /// Soft discs in three focus levels that sway.
+  snow,
+
+  /// Hot streaks that cool from white to red (an impact, embers, the shape `spark`).
+  sparks,
+
+  /// Four-point glints and points of light, slow (a magic sparkle).
+  sparkle,
+
+  /// Three very large soft discs drifting over the rig's fog veil.
+  fog,
+}
+
+/// How a lit field blends onto the stage.
+enum LitBlend {
+  /// Light that brightens what is behind it (rain, snow, fog).
+  screen,
+
+  /// Added light (sparks, glints).
+  plus,
+
+  /// Drawn over (hail's pellets).
+  over,
+}
+
+/// One depth layer of a field: its [share] of the particles, factors on their [speed], [size]
+/// and [alpha], and whether it stands [behind] the figures (the far layer).
+final class LitLayer {
+  const LitLayer({
+    required this.share,
+    this.speed = 1,
+    this.size = 1,
+    this.alpha = 1,
+    this.behind = false,
+  });
+
+  final double share;
+  final double speed;
+  final double size;
+  final double alpha;
+  final bool behind;
+}
+
+/// How one kind's lit particles are born and move (stage units, seconds).
+///
+/// [count] is the field's particles at intensity 1 at the full level (splashes included);
+/// [speed] the fall's speed range, [slant] its sideways share (vx ÷ vy), [size] the drawn size
+/// range (a streak's width, a disc's radius, a glint's span), [streak] the seconds of exposure a
+/// drop's streak is long (length = speed × streak), [life] how long one lives (a fall ends when
+/// it leaves the picture or lands), [sway] and [swayHz] the sideways sway, [gravity] and [drag]
+/// (per second, sparks), [glint] the share that glints (snow: the sparkles a flake a second),
+/// [splash] whether the near and middle drops splash where they land, [burst] one burst instead
+/// of a stream (a stream emitted from a point spawns as fast as its particles live), [bounce] the share of a pellet's speed kept on its one bounce (0: none),
+/// [blend] how it draws, [layers] its depth layers.
+final class LitRecipe {
+  const LitRecipe({
+    required this.kind,
+    required this.count,
+    required this.layers,
+    this.speed = (0, 0),
+    this.slant = 0,
+    this.size = (4, 8),
+    this.streak = 0,
+    this.life = (4, 6),
+    this.sway = (0, 0),
+    this.swayHz = (0, 0),
+    this.gravity = 0,
+    this.drag = (0, 0),
+    this.glint = 0,
+    this.splash = false,
+    this.burst = false,
+    this.bounce = 0,
+    this.alpha = 1,
+    this.blend = LitBlend.screen,
+    this.spread = 0,
+  });
+
+  final LitKind kind;
+  final int count;
+  final List<LitLayer> layers;
+  final (double, double) speed;
+  final double slant;
+  final (double, double) size;
+  final double streak;
+  final (double, double) life;
+  final (double, double) sway;
+  final (double, double) swayHz;
+  final double gravity;
+  final (double, double) drag;
+  final double glint;
+  final bool splash;
+  final bool burst;
+  final double bounce;
+  final double alpha;
+  final LitBlend blend;
+
+  /// How far a field emitted from a point fans out (degrees; 0: the kind's own: sparks over
+  /// the upper half, ± 50° along a direction).
+  final double spread;
+
+  /// The particles alive at [detail] and [intensity] (0..1): the count × the level's particle
+  /// factor, a quarter at intensity 0, within [ParticleBudget.perEffect]; glints and splashes
+  /// only where [DetailBudget.glints] holds.
+  int countAt(DetailBudget detail, {double intensity = 1}) => kind ==
+          LitKind.fog
+      // Fog's few drifts: all of them, or none at minimal (the grade's veil stays).
+      ? (detail.level == StageDetail.minimal ? 0 : count)
+      : math.min(
+          ParticleBudget.perEffect,
+          math.max(
+              1,
+              (count * detail.particleFactor * (0.25 + 0.75 * intensity))
+                  .round()));
+
+  /// Whether glints play at [detail].
+  bool glintsAt(DetailBudget detail) => glint > 0 && detail.glints;
+
+  /// Whether splashes play at [detail].
+  bool splashesAt(DetailBudget detail) => splash && detail.glints;
+
+  /// This recipe with only the layers [behind] (true: the far layer behind the figures) and
+  /// their share of the count.
+  LitRecipe part({required bool behind}) {
+    final kept = [
+      for (final l in layers)
+        if (l.behind == behind) l
+    ];
+    final share = kept.fold<double>(0, (a, l) => a + l.share);
+    // The two parts' counts add up to the whole one.
+    final back = (count *
+            layers
+                .where((l) => l.behind)
+                .fold<double>(0, (a, l) => a + l.share))
+        .round();
+    return LitRecipe(
+      kind: kind,
+      count: behind ? back : count - back,
+      layers: [
+        for (final l in kept)
+          LitLayer(
+              share: share <= 0 ? 0 : l.share / share,
+              speed: l.speed,
+              size: l.size,
+              alpha: l.alpha,
+              behind: l.behind),
+      ],
+      speed: speed,
+      slant: slant,
+      size: size,
+      streak: streak,
+      life: life,
+      sway: sway,
+      swayHz: swayHz,
+      gravity: gravity,
+      drag: drag,
+      glint: glint,
+      splash: splash,
+      burst: burst,
+      bounce: bounce,
+      alpha: alpha,
+      blend: blend,
+      spread: spread,
+    );
+  }
+}
+
+/// The recipes (the evaluation's table: counts 150/90/53 rain, 110/66/39 hail, 140/84/49 snow,
+/// 70/42/25 sparks and sparkles, 3/3/0 fog at full, lean and minimal).
+abstract final class LitRecipes {
+  /// Rain's base speed (stage units a second) at a variant speed of 1.
+  static const double rainSpeed = 1150;
+
+  /// A drop's exposure (seconds): its streak is its speed times this.
+  static const double exposure = 0.028;
+
+  /// Rain, drizzle, downpour or storm rain of [look]: three layers (far behind the figures at
+  /// half speed and size, middle, near at 1.6 times), the streak's length from its speed.
+  static LitRecipe rain(StreamLook look) {
+    final s = look.clamped();
+    final a = s.alpha / 0.85;
+    return LitRecipe(
+      kind: LitKind.rain,
+      count: s.count,
+      layers: [
+        LitLayer(
+            share: 0.45, speed: 0.5, size: 0.66, alpha: 0.16 * a, behind: true),
+        LitLayer(share: 0.36, speed: 1, size: 1, alpha: 0.30 * a),
+        LitLayer(share: 0.19, speed: 1.6, size: 1.5, alpha: 0.42 * a),
+      ],
+      speed: (rainSpeed * s.speed * 0.85, rainSpeed * s.speed * 1.15),
+      slant: s.slope,
+      size: (1.5 * s.size, 1.5 * s.size),
+      streak: exposure * s.streak,
+      life: (3, 3),
+      glint: s.glint,
+      splash: s.splash,
+    );
+  }
+
+  /// Hail of [look] (a rain variant): bright pellets in the middle and near layers that fall
+  /// under gravity and bounce once at a third of their speed.
+  static LitRecipe hail(StreamLook look) {
+    final s = look.clamped();
+    return LitRecipe(
+      kind: LitKind.hail,
+      count: math.min(ParticleBudget.perEffect, (s.count * 110 / 90).round()),
+      layers: const [
+        LitLayer(share: 0.6, speed: 1, size: 1, alpha: 0.9),
+        LitLayer(share: 0.4, speed: 1.3, size: 1.4, alpha: 1),
+      ],
+      speed: (700 * s.speed, 900 * s.speed),
+      slant: s.slope,
+      size: (5 * s.size, 9 * s.size),
+      life: (2.4, 3.2),
+      gravity: 900,
+      bounce: 0.3,
+      alpha: s.alpha,
+      blend: LitBlend.over,
+    );
+  }
+
+  /// Snow of [look]: soft discs in three layers (far behind the figures, middle, near large and
+  /// faint), swaying; a few flakes sparkle in the key's colour at the full level.
+  static LitRecipe snow(StreamLook look) {
+    final s = look.clamped();
+    final a = s.alpha / 0.95;
+    return LitRecipe(
+      kind: LitKind.snow,
+      count: s.count,
+      layers: [
+        LitLayer(
+            share: 0.5, speed: 0.5, size: 0.7, alpha: 0.5 * a, behind: true),
+        LitLayer(share: 0.36, speed: 1, size: 1.4, alpha: 0.75 * a),
+        LitLayer(share: 0.14, speed: 2.1, size: 5.5, alpha: 0.3 * a),
+      ],
+      speed: (40 * s.speed, 72 * s.speed),
+      slant: s.slope,
+      size: (1.7 * s.size, 3.3 * s.size),
+      life: (30, 30),
+      sway: (10 * s.sway, 26 * s.sway),
+      swayHz: (0.2, 0.5),
+      glint: 0.05 * s.glint / 0.025,
+    );
+  }
+
+  /// A burst of sparks: hot streaks flung out (upward, or along [directionDeg] ± 50°), falling
+  /// under gravity with drag, cooling from white to red.
+  static LitRecipe sparks({double scale = 1}) => LitRecipe(
+        kind: LitKind.sparks,
+        count: (70 * scale).round(),
+        layers: const [LitLayer(share: 1)],
+        speed: (185, 780),
+        size: (1.2, 2.6),
+        streak: 0.036,
+        life: (0.5, 1.3),
+        gravity: 900,
+        drag: (0.9, 0.5),
+        burst: true,
+        blend: LitBlend.plus,
+      );
+
+  /// A magic sparkle: four-point glints and points of light rising slowly and twinkling, in
+  /// the effect's tint.
+  static LitRecipe sparkle({double scale = 1}) => LitRecipe(
+        kind: LitKind.sparkle,
+        count: (70 * scale).round(),
+        layers: const [LitLayer(share: 1)],
+        speed: (0, 40),
+        size: (14, 40),
+        life: (1.4, 2.4),
+        glint: 0.6,
+        burst: true,
+        blend: LitBlend.plus,
+      );
+
+  /// Fog of [amount] (0..1): three very large soft discs drifting sideways (none at the
+  /// minimal level).
+  static LitRecipe fog(double amount) => LitRecipe(
+        kind: LitKind.fog,
+        count: 3,
+        layers: const [LitLayer(share: 1)],
+        speed: (8, 16),
+        size: (420, 620),
+        life: (1e9, 1e9),
+        alpha: 0.2 + 0.25 * amount.clamp(0.0, 1.0),
+      );
+}
+
+/// What lights the weather now (plan weather-renderers, "Repository and architecture"): the
+/// rig's sky ambient ([sky]), its key's colour and shining strength ([key], [keyStrength]),
+/// how dark the stage is ([darkness]) and lightning's flash ([flash], 0..1). The lighting part
+/// sets it each frame the rig changes; the renderers only read it.
+final class ParticleLight {
+  const ParticleLight({
+    this.sky = 0xFFFFFFFF,
+    this.key = 0xFFFFFFFF,
+    this.keyStrength = 0,
+    this.darkness = 0,
+    this.flash = 0,
+  });
+
+  /// The picture as drawn: white light.
+  static const ParticleLight asDrawn = ParticleLight();
+
+  /// The light of [rig] with lightning's [flash].
+  factory ParticleLight.of(LightRig rig, {double flash = 0}) => ParticleLight(
+        sky: rig.sky,
+        key: rig.key.colour,
+        keyStrength: rig.key.shining,
+        darkness: rig.darkness,
+        flash: flash,
+      );
+
+  final int sky;
+  final int key;
+  final double keyStrength;
+  final double darkness;
+  final double flash;
+
+  /// This light with lightning's flash [flash].
+  ParticleLight withFlash(double flash) => ParticleLight(
+      sky: sky,
+      key: key,
+      keyStrength: keyStrength,
+      darkness: darkness,
+      flash: flash);
+
+  /// How much of the light is left in the darkest dark (pitch black keeps 0.07).
+  double get _dim => 1 - 0.93 * ((darkness - 0.85) / 0.15).clamp(0.0, 1.0);
+
+  /// Rain's colour: the sky lifted toward white (a drop refracts the sky), dimmed in the dark,
+  /// brightened by a flash.
+  int get rain => _lit(_mix(sky, 0xFFEBF0FF, 0.55), 0.5 + 0.5 * _dim, 0.4);
+
+  /// Snow's colour: the sky lifted further toward white.
+  int get snow => _lit(_mix(sky, 0xFFFFFFFF, 0.75), 0.45 + 0.55 * _dim, 0.3);
+
+  /// A sparkle's colour on a flake: the key's mixed with white, a cool white without a key.
+  int get sparkle =>
+      keyStrength > 0.05 ? _mix(key, 0xFFFFFFFF, 0.5) : 0xFFE1EBFF;
+
+  /// Fog's colour: the sky lifted toward a pale grey.
+  int get fog => _lit(_mix(sky, 0xFFE4E7EB, 0.6), 0.4 + 0.6 * _dim, 0.2);
+
+  int _lit(int argb, double keep, double flashShare) {
+    int ch(int shift) {
+      final v = ((argb >> shift) & 0xFF) * keep + 255 * flash * flashShare;
+      return v.round().clamp(0, 255);
+    }
+
+    return 0xFF000000 | ch(16) << 16 | ch(8) << 8 | ch(0);
+  }
+
+  static int _mix(int a, int b, double t) {
+    int ch(int shift) {
+      final x = (a >> shift) & 0xFF, y = (b >> shift) & 0xFF;
+      return (x + (y - x) * t).round().clamp(0, 255);
+    }
+
+    return 0xFF000000 | ch(16) << 16 | ch(8) << 8 | ch(0);
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is ParticleLight &&
+      other.sky == sky &&
+      other.key == key &&
+      other.keyStrength == keyStrength &&
+      other.darkness == darkness &&
+      other.flash == flash;
+
+  @override
+  int get hashCode => Object.hash(sky, key, keyStrength, darkness, flash);
+}
+
+/// The colour of a spark [age] (0..1 of its life): white hot, then yellow, orange, red.
+int sparkColourAt(double age) {
+  final k = age.clamp(0.0, 1.0);
+  int mix(int a, int b, double t) =>
+      ParticleLight._mix(a, b, t.clamp(0.0, 1.0));
+  if (k < 0.15) return 0xFFFFFAEB;
+  if (k < 0.45) return mix(0xFFFFEC96, 0xFFFFAA3C, (k - 0.15) / 0.3);
+  return mix(0xFFFFAA3C, 0xFFD73C1E, (k - 0.45) / 0.55);
+}

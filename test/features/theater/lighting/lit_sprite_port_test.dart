@@ -57,6 +57,9 @@ class _Figure implements LitSprite {
   set nightLift(double value) => brighter = value;
 
   @override
+  double? contourGlow;
+
+  @override
   bool get isMounted => true;
 
   @override

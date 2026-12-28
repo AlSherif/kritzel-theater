@@ -221,3 +221,209 @@ settled; the conflict with "Lights & stage" plan 8 is an ordering rule; the stor
 by the owner 2026-12-26 with the batch.
 
 ## Execution notes (nonbinding)
+- Start (2026-12-28): branch `feat/writer-pipeline` from `origin/main` at 2572e98a (baseline b25b0636; "Lights &
+  stage" closed, plan 8 writer-lights merged as PR #245); the tree was clean, nothing of the owner's to preserve.
+  What changed since the baseline, and how this run takes it:
+  - **The confirmed variant is C** (round 1, Decision 4): the plan and the play in one text answer, no edit step,
+    then the stager. `WriterSteps.pipeline` is that; the port also has `plan`, `write`, `edit` and `revise`, and
+    one more method than the plan lists, `planAndWrite`, for the one answer.
+  - **The writer slot** (plan 5): Gemini 3.8 Flash writes plan and play on `AiModelSlot.writer`, Muse Ember 1.1
+    stages on `story`; kept (the owner).
+  - **Length** (the owner, 2026-12-27: "sure"; a choice beside the short story, short the default): T6 is built.
+    A commission without a length is asked short, not "the plan chooses" (the owner's answer; the full length with
+    Flash would also go past Kritzel AI's 0.0072 USD a story). Nothing offers the full length to a family yet
+    (the brief's `length` is plan 10's, the choice's place plan 9's); `StoryToWrite.length` carries it for the
+    lab and the evals.
+  - **Four audiences** (ADR-0039): the commission's audience id may be `little`; its play is asked at
+    `lengthLittle` (45 to 60 seconds) whatever length was named. An audience without its own audience card gets
+    the child's (main's deck has none for `little`; plan 7 brings it). Every step goes through the gateway, which
+    puts the audience's preamble first.
+  - **The deck stays main's** (plan 7's `cards-2.json` is not pulled in): the tones, genres and ideas as they are;
+    added from round 1's rig, word for word: the craft core, the audience cards `child`, `teen`, `adult`, the
+    language cards and the steps `plan`, `play`, `planAndPlay`, `edit`, `lengthShort`, `lengthFull`; new:
+    `lengthLittle`. The prompts read every card by kind and id and nothing else of the deck, so plan 7 swaps the
+    file without touching the pipeline. The change round's task and the repair's wording are mechanics and stay
+    in code (plan 7's deck has no card for them).
+  - **One sentence added to the `play` step card** (round 1's note for this plan, "The stage"): each scene opens
+    with a line of stage business naming the time of day and the weather or light, a light says where it comes
+    from, and a change of light or weather is said where it happens. **For plan 7:** `cards-2.json`'s `play` step
+    needs this sentence too when it replaces the deck; its `stage` step card is not read by the app (the stager's
+    task is the format's and lives in `writing`).
+- T1 done (2026-12-28): `playwright/domain` (`PlayCommission` with `PlayLength`, `StoryPlan`, `Play`, the port
+  `Playwright` with `WriterSteps`, results and problems, `play_checks.dart`), the parsers in `playwright/data`
+  (`plan_text.dart`, `play_text.dart`), the card file at version 2 with the kinds `core`, `audience`, `language`
+  and `step` (schema `story-craft.v2.schema.json`; version 1 still reads). Decisions: the card file's version is
+  an integer, so "minor version raised" is 1 → 2; a speaker the commission doesn't list is no problem (a name
+  that is a word of another language is said in the story's language), a silent figure that speaks, more than
+  six speakers and a figure speaking without figures are; a play's problems never make it unusable (asked again
+  once, kept when the second answer is no better), only an answer no play can be read from does; a lost own
+  line is reported with the play and not thrown (the stage's check reports it with the story the family may
+  keep, as today). Fixtures: two of round 1's answers for the made-up night camp drawing.
+  `flutter test test/features/stories/playwright`: 41 passed.
+- T2 done (2026-12-28): `OpenRouterPlaywright` (text requests on the slot `writer`, the gateway's one loop with
+  the play's check and a repair request of its own, the failures one to one), the prompts
+  (`data/prompts/play_prompts.dart`, from the deck's cards; the commission as plain words), `playwrightProvider`
+  and `writerStepsProvider` (the developer switch `KRITZEL_WRITER=single`; in `playwright/presentation`, beside
+  the adapter they wire, not in `writing`), `FakePlaywright`. The dry run of the whole pipeline needs
+  `WriteStory` and comes with T4. `flutter test test/features/stories/playwright`: 56 passed (every audience's
+  preamble before the step's instructions, `little` at its own length).
+- T3 done (2026-12-28): staging by reference. `ScriptAuthor.stage(request, play)` on the slot `story` with the
+  stager's instructions (`stageInstructions`: the stage's whole grammar and every light, weather and effect word
+  and mapper rule as before, nothing about writing a story), LLM format version 4, `resolveLines`
+  (`data/llm/line_references.dart`), `spokenLinesKept`, `playOf` and `isStagingRequest` (in `playwright/domain`,
+  on `script` only), `commissionOf` (`writing/domain/play_commission_source.dart`), the stager's requests and
+  their budgets (`data/stage_requests.dart`). The single call's instructions are byte-identical to before (the
+  two texts share one body). Decisions and deviations:
+  - **A line is named in the `say` step's `text` (`"L4"`), not in a new `line` field** (the plan's sketch): the
+    schema stays as it is, because a new field would grow the grammar the structured output is held to (the
+    limit the story spike met); a line typed word for word is still recognised.
+  - **Wrong references never block.** A line named twice, missing, unknown or out of order is told to the
+    gateway's one repair; after it the app puts it right (the second naming left out, a missing line put back
+    after the line before it in its scene) and counts it in the story's needs (`LineNeeds`), so every line of
+    the play is said once and no paid answer is dropped. A narrator's line is always the narrator's; a figure's
+    lines go to the role most of them were given to. A staging whose script still doesn't say exactly the
+    play's lines (a scene's steps unreadable, a role over the cast's limit) is blocked: no story passes with a
+    changed line. Decision 2's fallback (typed lines) is therefore not built unless T7 misses the 5 % mark.
+  - **The play's own lines are checked on the play only** (Decision 5 says "again on the script"): with lines
+    by reference the script says exactly the play's lines, so the second check can find nothing; the stage step
+    sends no own-lines repair.
+  - **Round 1b's finding** (stage business that doesn't show the story): the stage task says that what a line or
+    a bracket says happens is a step right before or with that line, that a figure the story hasn't brought in
+    isn't in "start" and enters when the story says so, that whoever speaks is on stage, and that there is no
+    movement, light or effect the play gives no reason for.
+  - **A staging change reruns the stage step** (Decision 6, as worded): the play, the staging so far without its
+    steps (the cast, each scene's place, look and who stands where; left out when there is no room) and the
+    family's changes; the answer is a whole staging. A first design that sent the staged story and took back
+    only the changed scenes did not fit the gateway's 22,000 characters for about half of round 1's stories.
+  - **Request sizes (the follow-up of writer-lights; review "Lights & stage", H2), settled:** the request is
+    split, so the wish and the craft cards (plan 7's too) go to the playwright and the stage's grammar and
+    vocabularies to the stager. Taken from H2: (1) each section of the stager's request has a budget
+    (`StageBudget`: instructions 11,000, vocabularies 4,400, staging wish 600, the play 2,400 or 4,400 for full
+    length, the family's material the rest: 3,600 or 1,600) and `test/eval/stage_budget_test.dart` holds the
+    longest instructions and all 249 eval requests to them with the largest play (measured: instructions 10,718
+    with a restaging, vocabularies 3,979, wish 535, the largest brief material 2,941, the longest request
+    21,974); (2) the repair is counted without the answer it repairs: the sheet and the play give way to the
+    answer in five steps, the last without the vocabularies and with the play as cues, which leaves the answer
+    at least 8,562 characters (round 1's longest answer with numbered lines: 7,232; the single call's repair
+    left about 4,300); (3) room for what is coming: 282 characters in the instructions, 421 in the vocabularies
+    (plan B's props), and format v7's brief and plan 7's cards go to the playwright's request, which is at
+    most about 9,000 characters. The stager's sheet leaves out what only a playwright reads (tags, the
+    placements' descriptions, the wish and the cards' texts) and gets brief when needed: figures the play doesn't
+    name without their description, library candidates it doesn't name left out. `ScriptAuthor.canStage` says
+    before the play is paid for whether a play of the asked length fits (a full play fits 233 of the 249 eval
+    requests; a short one all). Not done: the gateway's limit itself (`ai_access`, outside this plan).
+  - H6 (`_needsLightEffect`) untouched.
+  `flutter test test/features/stories test/eval`: 1,725 passed (32 skipped); `flutter analyze` clean; `check_boundaries.py` 0
+  violations; `writing` has 8,646 lines.
+- T4 done (2026-12-28): `WriteStory` runs the pipeline (deal → plan and play → stage) with the playwright and
+  the stager behind their ports, reports each step (`WriteProgress`: dealt with the cards, planned with the
+  title, played with the first line, edited, staged), sums the estimate and what was paid over the steps, stops
+  between two steps when the caller stopped waiting, says with its failure what the sends so far cost, and keeps
+  the single call behind `writerStepsProvider` (`KRITZEL_WRITER=single`). `StoryMakerController.writeProgress`
+  and `OneTapController.writeProgress` hold the last step (no UI change; the playbill of plan 9 shows it). The
+  device tests' fake gateways answer the playwright's request with the story's play and the stager's with the
+  story (`integration_test/support/pipeline_answers.dart`). `test/eval/pipeline_dry_run_test.dart` runs the
+  app's `WriteStory` with the real playwright, stager and gateway on a fake OpenRouter. Checks:
+  `flutter test test/features/stories test/eval test/architecture` green, `check_boundaries.py` 0 violations
+  (no new dependency between parts: `writing → playwright` and `maker`, `one_tap → playwright` were there);
+  **`writing` is 8,921 lines** (limit 9,000; 8,646 after T3), `playwright` 2,265. Decisions:
+  - **`WriteProgress` and the play's steps (`writePlay`) live in `playwright/domain`**, not in `writing`: they
+    know only the playwright's port, and `writing` stays under its limit.
+  - **A full play is written short when the stager would have no room for it** (the request's size, T3), with
+    the need "a short play (no room for a full one)" on the story; nothing is refused for it.
+  - **A play the language check flags can't be shown "anyway"** (`AuthorUnsuitableAnswer` without a story):
+    the stager's request would carry the flagged words and the gateway's check of outgoing text would refuse
+    it. Letting a parent stage a flagged play needs a way through that check, which is `ai_access`'s and not
+    this plan's: a follow-up in `TASKS.md` for the owner. A flagged staging keeps "Show anyway" as before.
+  - **Cancel between two steps stops before the next paid send and stores nothing**
+    (`WrittenLate(stored: false)` with the sends and their cost): the play alone is no story the library
+    could hold (no storage format for it before plan 10). Inside the stage step it is as before: the story
+    that arrives late is stored as a draft.
+  - **Consent and the cost gate are asked once, with the slot `story` and the summed estimate**, as before;
+    the one-tap screen asks `WriteStory.maxCostUsd` instead of the author's.
+  - **The stored `answer`** (what the writer said, for the wishes' report) is the stager's answer, with line
+    numbers in place of the words.
+  - **The word check guard** (`test/architecture/language_check_instructions_test.dart`) now also reads the
+    stager's instructions and the deck's 13 prompt cards (53 cards in all).
+- T5 done (2026-12-28): change rounds. A request that only stages (`isStagingRequest`: a staging word, no
+  story word, no quoted text, at most 6 words; anything unclear is a story change) reruns the stage step on the
+  story's own play (`playOf(script)`) with the staging so far and the requests; any other request goes to
+  `Playwright.revise` with the old play and "Scene n: …" for a scene's request, then the stager stages the new
+  play. A story whose script has steps the app doesn't know, or no spoken line, and every story under the
+  single switch, changes with the old change round. Covered by `write_story_pipeline_test.dart` (both paths,
+  the fallbacks), `stage_by_reference_test.dart` (the rule), the maker's widget tests and
+  `integration_test/make_story_test.dart` (a scene's change through the fake gateway). The session doesn't
+  keep the plan yet (`revise` gets none): plan 10 stores it with the story.
+- T6 done (2026-12-28): `ScriptLimits.maxLength` is 200 seconds (it was 90); the stager's instructions and the
+  repair hint name the limit from the constant. The single call still asks for 30 to 90 seconds, the playwright
+  for the commission's length (short 60 to 90 seconds, full two to three minutes, the little ones' 45 to 60
+  seconds). `flutter test` (the whole suite): green after the script tests were moved to the new limit.
+  - **Deviation: a stage set's play-through keeps 90 seconds** (`ScriptLimits.maxPlayThroughLength`, used by
+    the theater's `stage_set_show.dart`, a path the plan doesn't name). The plan expected only the theater's
+    tests to change; with the constant alone a family's "Play through" of a long stage set would have grown from
+    90 to 200 seconds, which nobody asked for. The theater's tests are unchanged.
+  - T4 and T5 share one commit (the change rounds live in the same use case as the first write).
+- T7 done (2026-12-28): the live check, through the app's `WriteStory` with the shipped models (Gemini 3.8 Flash,
+  Muse Ember 1.1) and the gateway's preambles and word check, 16 cells of set M, four for each audience (`little`,
+  `child`, `teen`, `adult`), four at full length. On the shipped state: **16 of 16 valid** (threshold 14), **no
+  changed spoken word, no line reference wrong after the repair**, median wait **19.5 s short** (30 s), **36.0 s
+  full length** (35 s; four stories, three of them with a repair). Over all 42 stories of the check: 42 valid,
+  0 and 0, 19.2 s short (29 stories), 31.0 s full (13 stories). Numbers and findings:
+  `docs/evaluations/story-quality.md`, "The pipeline in the app: the live check". **Spent 0.3501 of 0.50 USD**
+  (the key's usage 10.5892 → 10.9393; six ledger rows).
+  - **The full length's wait misses its mark by one second in the 16-story run and meets it over all full-length
+    stories.** Not a stop rule of T7 (those are the cap, validity and the references); reported to the owner.
+    The full length is not offered to families yet.
+  - **Two faults found by reading the stories, fixed and checked again:** a verse's running lines and a
+    speaker alone on its line were read as stage business (the play card's sentence, the reader, a repair for
+    lines read by guess), and a play of 20 words passed (a play under half its band's fewest words is asked
+    again). Plan 7's deck has to carry the play card's two added sentences (T1's and this one).
+  - **Set M only.** Set R's scan records are not on this worktree's path (`KRITZEL_REAL_SCAN_RECORDS` unset),
+    and the check counts mechanics, not quality: the final round reads the stories of both sets.
+  - **The validity threshold** is read as 14 of 16: round 1's 50 of 52 for C is 15.4 of 16, less one story.
+  - Cost per story: 0.0065 USD short without a repair, 0.0083 USD on average over the 16 (Kritzel AI budgets
+    0.0072): a follow-up in `TASKS.md` for the owner.
+- T8 done (2026-12-28): docs. `docs/modules/stories.md` (the parts list, the level-2 diagram's labels, "The play
+  (plan writer-pipeline)", "The pipeline", the caps, the sizes), ADR-0038 "As built", a note in ADR-0003 (LLM
+  format 4), `docs/architecture/architecture.md` (the ports, the parts' words, "Make a story", the ADR list), the
+  glossary (play, playwright, stager, line reference, full length), `docs/log.md`, `docs/evaluations/story-quality.md`
+  (the live check, six ledger rows), `TASKS.md` (the task ticked; the writer-lights size follow-up settled; the
+  follow-ups: a flagged play, Kritzel AI's cost per story, `writing`'s size, the full length's wait and the
+  stager's repairs, plan 7's deck, the owner's device check). `document-with-okf` impact check: no further page
+  affected (`ai_access` already names the playwright and the stager on their slots; the theater's and the
+  editor's pages name no story length). OKF validator: conformant (5 warnings, all tolerated links to root files
+  from before). `check_boundaries.py`: 0 violations.
+- Code review done (2026-12-28): `/code-review` at medium on `origin/main...feat/writer-pipeline`, ten findings.
+  Fixed (commit "the code review's findings"): (1) lines out of the play's order are said in its order again by
+  the same steps, so a swapped pair no longer fails a paid story; (2) `isStagingRequest` takes a staging word
+  only as a whole word with its endings and allows one other word besides the small ones ("hello", "window",
+  "Morgen hat der Hase Geburtstag" are story wishes); (3) a restaging's estimate is its own request's (with
+  the staging so far and the changes); (5, in part) a change round revises a play only when the stager has
+  room, and a first write beyond the limit says so in its problem; (6) a change round reruns the pipeline only
+  for a story whose every scene speaks; (7) a line number too long to be one names no line; (8, in part) a kept
+  play beyond six scenes or six speakers is brought within them (`stageable`, every word kept), and the scene
+  count is a play problem for the one repair; (9, in part) a heading without brackets ("Scene 2: At the pond")
+  is stage business; (10) a figure is called in a play by a name a play can write (`playName`).
+  Not fixed: (4) not confirmed: a library figure the play doesn't name stays choosable ("Other figures it may
+  use", by id and name), as the comment says. (5, rest) a play far over its length beside a material near the
+  limit is still refused after the play is paid (nothing is sent to the stager; the message is right now). (8,
+  rest) a play still twice its length after its repair fails at the 200 s limit. (9, rest) another unbracketed
+  line with a colon is read as a speech: unknown speakers are allowed on purpose (a translated name).
+  `writing` is 8,974 lines (26 below the mark; the cut `translation` is the follow-up in `TASKS.md`).
+  The live check was not run again after these fixes (they change no prompt; the dry runs cover them).
+- Gates (2026-12-28, final state): `flutter test` whole suite 5,259 passed, 35 skipped, 1 failed (the round-1
+  dry run compared the old "too large" message; fixed, `test/eval` then 194 passed); `dart format` clean;
+  `flutter analyze` clean; `check_boundaries.py` 0 violations; `check_spdx.py` 0; `check_licenses.sh` passed;
+  OKF validator conformant; website and store text checks 0 problems.
+- Device tests (2026-12-28, an own Android emulator, phone, API 34, `--flavor play`, deleted afterwards):
+  `make_story_test` (3), `one_tap_story_test` (7), `language_check_test` (2), `one_tap_idea_test` (3),
+  `ai_wishes_test` (2), `story_trip_test` (2) and `story_versions_test` (3) passed. Screenshots looked at:
+  the one-tap progress list and the story's review. iOS: no native change, left to the nightly run.
+- Intent (2026-12-28): push `feat/writer-pipeline` and open the pull request; no merge by this session (the
+  coordinator watches CI and merges).
+- Result (2026-12-28): pushed at `fc02c9cf`; PR #248 (https://github.com/AlSherif/kritzel-theater/pull/248)
+  opened. It conflicted with `main` in `docs/log.md` (PR #247 had merged): `origin/main` merged into the branch
+  (docs only, both log entries kept), pushed at `292ad372`. Runs on that head: CI 52285154198, Platform
+  52285154112 (in progress when this session handed back). Not merged by this session.
+
+- Done: merged 2026-12-28 as PR #248 (merge commit 1e4068fa; CI green on the first run); 0.3501 of 0.50 USD; the owner's device check is open (a story by one tap and by "Make a story" on a phone and a tablet with a real key, each changed once by a staging wish and once by a story wish); follow-ups in `TASKS.md`. Not to be resumed.

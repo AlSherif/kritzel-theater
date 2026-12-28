@@ -1,0 +1,32 @@
+{
+  "format": "kritzel-theater.themes",
+  "version": 1,
+  "description": "The themes (design system section 3, ADR-0031): the ground, the shape language of surfaces and buttons (a closed list: paperStrips, bookPages, neonMarks), how a figure sits outside the theater and how one screen changes to the next. Read by lib/features/themes/definitions; unknown keys are kept, a broken definition is skipped and reported.",
+  "definitions": [
+    {
+      "id": "zeichenblock",
+      "names": {"de": "Zeichenblock", "en": "Drawing block"},
+      "shapes": "paperStrips",
+      "ground": "fineTooth",
+      "figureEdge": "shadow",
+      "screenChange": "tearOrLay"
+    },
+    {
+      "id": "bilderbuch",
+      "names": {"de": "Bilderbuch", "en": "Picture book"},
+      "shapes": "bookPages",
+      "ground": "warmPage",
+      "figureEdge": "shadow",
+      "screenChange": "pageTurn"
+    },
+    {
+      "id": "nachtmarker",
+      "names": {"de": "Nachtmarker", "en": "Night marker"},
+      "shapes": "neonMarks",
+      "ground": "none",
+      "figureEdge": "stickerEdge",
+      "screenChange": "flicker",
+      "settings": {"stickerRim": 0.03}
+    }
+  ]
+}

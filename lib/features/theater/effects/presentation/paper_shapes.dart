@@ -16,8 +16,10 @@ enum PaperShape {
   flake,
   leaf,
   scrap,
-  cloud,
-  dash,
+
+  /// Smoke's round puff (plan weather-renderers: the weather's paper cloud and the crayon
+  /// dash are gone; smoke keeps its puff).
+  puff,
   dot,
   heart,
   spark
@@ -156,10 +158,6 @@ void _paint(ui.Canvas canvas, PaperShape shape, ui.Color colour,
   final edge = darker(colour, 0.4);
   switch (style) {
     case EffectStyle.paper:
-      if (shape == PaperShape.dash) {
-        crayon.stroke(path, colour, width: 3.2);
-        return;
-      }
       // The shadow of the cut-out on the stage, then the paper, then its crayon edge.
       canvas.drawPath(
           path.shift(const ui.Offset(1.6, 2.2)),
@@ -183,9 +181,9 @@ void _paint(ui.Canvas canvas, PaperShape shape, ui.Color colour,
               const ui.Offset(32, 32) + d
             ], colour, width: 3);
           }
-        case PaperShape.dot || PaperShape.dash:
+        case PaperShape.dot:
           crayon.stroke(path, colour, width: 3.6);
-        case PaperShape.cloud:
+        case PaperShape.puff:
           crayon.fill(path, colour.withValues(alpha: 0.55), spacing: 3.2);
           crayon.stroke(path, edge, width: 2.4);
         default:
@@ -237,7 +235,7 @@ ui.Path shapePath(PaperShape shape, math.Random random) {
           ui.Offset(48 + j(5), 46 + j(5)),
           ui.Offset(18 + j(5), 50 + j(5)),
         ], true);
-    case PaperShape.cloud:
+    case PaperShape.puff:
       // Overlapping round puffs on a flat-ish bottom.
       final puffs = [
         for (final (x, y, r) in [
@@ -253,10 +251,6 @@ ui.Path shapePath(PaperShape shape, math.Random random) {
       ];
       return puffs
           .reduce((a, b) => ui.Path.combine(ui.PathOperation.union, a, b));
-    case PaperShape.dash:
-      return ui.Path()
-        ..moveTo(32 + j(1), 8)
-        ..lineTo(32 + j(1.5), 56);
     case PaperShape.dot:
       return ui.Path()
         ..addOval(ui.Rect.fromCircle(center: c, radius: 9 + j(1.5)));

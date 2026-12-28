@@ -29,7 +29,9 @@ import 'package:kritzel_theater/features/stories/writing/writing.dart';
 import '../writing/fake_script_author.dart';
 import '../writing/writing_fixtures.dart';
 import '../writing/look_vocabulary_fixture.dart';
+import 'package:kritzel_theater/features/stories/playwright/playwright_model.dart';
 import '../playwright/craft_deck_fixture.dart';
+import '../playwright/fake_playwright.dart';
 
 final class _Catalog implements FigureCatalog {
   @override
@@ -108,9 +110,11 @@ void main() {
   StoryMakerController controller(
           {List<StageSetId> stageSets = const [StageSetId('set1')],
           String prompt = 'Hoppel sucht seinen Ball.',
-          bool withLibrary = false}) =>
+          bool withLibrary = false,
+          Playwright? playwright}) =>
       StoryMakerController(
         writer: WriteStory(
+          playwright: playwright,
           material: StoryMaterial(_Catalog(), sets,
               looks: shippedVocabulary, deck: shippedDeck),
           author: author,
@@ -128,6 +132,26 @@ void main() {
             language: 'de',
             withLibrary: withLibrary),
       );
+
+  test('with the pipeline, the writer\'s steps are reported while it writes',
+      () async {
+    final c = controller(playwright: FakePlaywright());
+    final seen = <WriteProgress?>[];
+    c.addListener(() {
+      if (seen.lastOrNull != c.writeProgress) seen.add(c.writeProgress);
+    });
+    expect(c.writeProgress, isNull);
+    expect(await c.write(), isTrue);
+    expect(seen.nonNulls.map((p) => p.runtimeType), [
+      ProgressDealt,
+      ProgressPlanned,
+      ProgressPlayed,
+      ProgressStaged,
+    ]);
+    // Nothing is being written any more.
+    expect(c.writeProgress, isNull);
+    expect(c.story!.title, 'The lost ball');
+  });
 
   test('writing stores the story at once as a draft with its brief', () async {
     final c = controller();

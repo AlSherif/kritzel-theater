@@ -11,18 +11,20 @@ import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../domain/backdrop_handover.dart';
+import '../domain/description_vocabulary.dart' show NormRect;
 import '../domain/background_plates.dart';
 import '../domain/drawing.dart';
 import '../domain/drawing_analysis.dart';
 import '../domain/drawing_library.dart';
+import '../domain/drawing_clouds.dart';
 import '../domain/drawing_lights.dart';
 import '../domain/figure_catalog.dart';
 import '../domain/figure.dart';
 import '../domain/figure_deleter.dart';
 import '../domain/figure_orientation.dart';
-import '../domain/finding_match.dart' show normalizedBox;
 import '../domain/ids.dart';
 import '../domain/metadata.dart';
+import '../domain/plate_findings.dart' show paintedOut;
 import '../domain/sample_drawings.dart';
 import '../domain/stored_analysis.dart';
 import 'backdrop_handover_access.dart';
@@ -570,14 +572,37 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
   Future<StoredAnalysis?> analysis(DrawingId id) => _scan.analysis(id);
 
   @override
-  Future<List<DrawingLight>> lights(DrawingId id) async {
+  Future<List<DrawingLight>> lights(DrawingId id, {FigureId? plate}) async {
+    final read = await _plateRead(id, plate);
+    return read == null ? const [] : plateLights(read.analysis, read.painted);
+  }
+
+  @override
+  Future<List<DrawingCloud>> clouds(DrawingId id, {FigureId? plate}) async {
+    final read = await _plateRead(id, plate);
+    return read == null ? const [] : plateClouds(read.analysis, read.painted);
+  }
+
+  /// The scan record of drawing [id] and the boxes of the cut-outs its plate [plate] painted
+  /// out (`paintedOut`; null: the automatic plate); null without a record, for an unknown
+  /// drawing, or for a [plate] that is no plate of it.
+  Future<({DrawingAnalysis analysis, List<NormRect> painted})?> _plateRead(
+      DrawingId id, FigureId? plate) async {
     final owner = await _rows.drawingRow(id);
     final record = owner == null ? null : await _scan.analysis(id);
-    if (owner == null || record == null) return const [];
-    return plateLights(record.analysis, [
-      for (final f in await _rows.readFigures(drawing: id))
-        normalizedBox(f.box, owner.widthPx, owner.heightPx),
-    ]);
+    if (owner == null || record == null) return null;
+    PlateRecipe recipe = const AllCutOutsRemoved();
+    if (plate != null) {
+      final found = await _rows.readFigure(plate);
+      final chosen = found?.drawing == id ? found?.plate : null;
+      if (chosen == null) return null;
+      recipe = chosen;
+    }
+    return (
+      analysis: record.analysis,
+      painted: paintedOut(recipe, await _rows.readFigures(drawing: id),
+          widthPx: owner.widthPx, heightPx: owner.heightPx),
+    );
   }
 
   @override

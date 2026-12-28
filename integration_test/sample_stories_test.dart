@@ -21,6 +21,7 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_sets_providers.dart'
     show stageSetLibraryProvider;
 import 'package:kritzel_theater/features/theater/effects/presentation/filter_orientation.dart';
+import 'package:kritzel_theater/features/theater/stage/presentation/stage_readouts.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
@@ -166,6 +167,16 @@ void main() {
       }
       final suns = probe.suns;
       expect(suns.length, lessThanOrEqualTo(1), reason: 'scene $scene: $suns');
+      if (scene == 0) {
+        // The pack is balanced (plan figure-balancing, pack 3): every actor of the first scene
+        // stands between 0.14 and 0.46 of the stage height.
+        final heights = probe.figureHeights;
+        expect(heights, isNotEmpty, reason: 'scene 0 has actors on stage');
+        for (final MapEntry(key: role, value: height) in heights.entries) {
+          expect(height, inInclusiveRange(0.14, 0.46),
+              reason: 'scene 0: ${role.value}');
+        }
+      }
       expect(suns.where((s) => s.repeated), isEmpty,
           reason: 'scene $scene: a sun drawn twice');
       checked.add(scene);
@@ -231,7 +242,7 @@ void main() {
     // Up or down is told from two shots of the same still frame that differ only in one grade
     // pool the test places, high up and at its mirror image (`expectGradeUprightBetween`): the
     // stage adds no corner moon any more (plan lights-quick-wins), whose pool the single-shot
-    // check measured, and this screen's only pool, the moonlit night's on the child, lies in
+    // check measured, and this screen's only light, the moonlit night's spot on the child, lies in
     // the middle. The engine is held still and stepped a frame for each pool; the screenshot
     // waits for that frame to be on screen (it showed the frame before otherwise).
     const highPool = (at: Offset(560, 220), radius: 150.0, strength: 0.9);
@@ -263,11 +274,12 @@ void main() {
       return (shots[0], shots[1]);
     }
 
-    // The still stage's night has reached its darkness and its pools.
+    // The still stage's night has reached its darkness and its light: the time's spot on the
+    // child, a practical of the rig since plan light-sources-and-shapes (no grade pool).
     final graded = Stopwatch()..start();
     while ((editor().grade.darkness - editor().grade.darknessTarget).abs() >
             0.02 ||
-        editor().grade.pools.isEmpty) {
+        editor().grade.lights.isEmpty) {
       expect(graded.elapsed, lessThan(const Duration(seconds: 10)),
           reason: 'the editor stage never reached its night');
       await Future<void>.delayed(const Duration(milliseconds: 50));
@@ -321,7 +333,7 @@ void main() {
       final grade = show.grade;
       final night = grade.darknessTarget > 0.3 &&
           (grade.darkness - grade.darknessTarget).abs() < 0.02 &&
-          grade.pools.isNotEmpty;
+          grade.lights.isNotEmpty;
       if (!night) {
         held
           ..stop()

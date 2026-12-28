@@ -5,7 +5,19 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/effects/effects.dart'
-    show EffectMood, EffectStyle, ParticleBudget, StageGrade, StageLook;
+    show
+        AudienceLimits,
+        BowLook,
+        EffectMood,
+        EffectStyle,
+        ParticleBudget,
+        StageDetail,
+        StageEffects,
+        StageGrade,
+        StageLook;
+import 'package:kritzel_theater/features/theater/looks/looks.dart'
+    show DefinitionAxis, LookCatalog, LookFile;
+import 'package:kritzel_theater/features/theater/lighting/presentation/scene_look_layer.dart';
 import 'package:kritzel_theater/features/theater/stage/domain/theater_images.dart';
 import 'package:kritzel_theater/features/theater/lighting/presentation/stage_lighting.dart';
 
@@ -19,9 +31,10 @@ const tile = DrawingRef('tile');
 const broken = DrawingRef('broken');
 
 class _Images implements TheaterImages {
-  _Images(this.sources);
+  _Images(this.sources, {this.settings = const {}});
 
   final Map<DrawingRef, List<StageLightSource>> sources;
+  final Map<DrawingRef, List<String>> settings;
   final Map<DrawingRef, int> asked = {};
 
   @override
@@ -34,6 +47,9 @@ class _Images implements TheaterImages {
   Future<List<int>?> palette(DrawingRef drawing) async => null;
 
   @override
+  Future<List<StageCloud>> clouds(DrawingRef drawing) async => const [];
+
+  @override
   Future<List<StageLightSource>> lights(DrawingRef drawing) async {
     asked.update(drawing, (n) => n + 1, ifAbsent: () => 1);
     if (drawing == broken) throw StateError('unreadable');
@@ -42,11 +58,18 @@ class _Images implements TheaterImages {
 
   @override
   Future<SpriteBox?> picture(DrawingRef drawing) async => null;
+
+  @override
+  Future<List<String>> setting(DrawingRef drawing) async {
+    if (drawing == broken) throw StateError('unreadable');
+    return settings[drawing] ?? const [];
+  }
 }
 
-StageLighting _lighting({Map<RoleId, FigureRef> roles = const {}}) =>
+StageLighting _lighting(
+        {Map<RoleId, FigureRef> roles = const {}, StageGrade? grade}) =>
     StageLighting(
-      grade: StageGrade(),
+      grade: grade ?? StageGrade(),
       budget: ParticleBudget(),
       sprite: (_) => null,
       palette: () => const [],
@@ -56,10 +79,13 @@ StageLighting _lighting({Map<RoleId, FigureRef> roles = const {}}) =>
       lookOf: () => (look: StageLook.plain, scene: SceneLook.plain),
     );
 
-Scene _scene(String id, Backdrop backdrop, {Backdrop? travelTile}) => Scene(
+Scene _scene(String id, Backdrop backdrop,
+        {Backdrop? travelTile, String time = 'day'}) =>
+    Scene(
       id: id,
       backdrop: backdrop,
       travel: travelTile == null ? null : Travel(tile: travelTile, screens: 1),
+      look: SceneLook(time: LookId(time)),
     );
 
 void main() {
@@ -141,5 +167,114 @@ void main() {
     // The lights read the steps' pools and shade.
     expect(lighting.lights.stepPools(), isEmpty);
     expect(lighting.lights.stepShade(), isNull);
+  });
+
+  group('the room decision (review "Lights & stage" H1)', () {
+    const kitchen = DrawingRef('kitchen');
+    const meadow = DrawingRef('meadow');
+    const igloo = DrawingRef('igloo');
+    final images = _Images(const {}, settings: {
+      kitchen: ['A cosy kitchen'],
+      meadow: ['a sunny meadow'],
+      igloo: ['an igloo'],
+    });
+
+    Future<StageGrade> playOn(Scene scene, {LookCatalog? catalog}) async {
+      final grade = StageGrade();
+      final lighting = _lighting(grade: grade);
+      if (catalog != null) lighting.use(catalog);
+      await lighting.load([scene], images, settings: images);
+      lighting.begin(scene);
+      return grade;
+    }
+
+    test('a kitchen at evening plays indoors, a meadow outdoors', () async {
+      expect(
+          (await playOn(
+                  _scene('a', const ImageBackdrop(kitchen), time: 'evening')))
+              .indoors,
+          isTrue);
+      expect(
+          (await playOn(
+                  _scene('b', const ImageBackdrop(meadow), time: 'evening')))
+              .indoors,
+          isFalse);
+    });
+
+    test('a dark room keeps its own rig', () async {
+      expect(
+          (await playOn(
+                  _scene('a', const ImageBackdrop(kitchen), time: 'darkRoom')))
+              .indoors,
+          isFalse);
+    });
+
+    test('a paper scene and a failing read play outdoors', () async {
+      expect((await playOn(_scene('a', Backdrop.paper))).indoors, isFalse);
+      expect((await playOn(_scene('b', const ImageBackdrop(broken)))).indoors,
+          isFalse);
+    });
+
+    test('without settings no word is read: outdoors', () async {
+      final grade = StageGrade();
+      final lighting = _lighting(grade: grade);
+      final scene = _scene('a', const ImageBackdrop(kitchen));
+      await lighting.load([scene], images);
+      lighting.begin(scene);
+      expect(grade.indoors, isFalse);
+    });
+
+    test('the catalog\'s room words apply after use', () async {
+      final scene = _scene('a', const ImageBackdrop(igloo));
+      expect((await playOn(scene)).indoors, isFalse);
+      final igloos = LookCatalog.merge([
+        [
+          LookFile(
+              name: 'toolkit',
+              version: 2,
+              definitions: const [],
+              indoorWords: const ['igloo']),
+        ]
+      ]);
+      expect((await playOn(scene, catalog: igloos)).indoors, isTrue);
+    });
+  });
+
+  testWidgets(
+      'SceneLookLayer.use builds every rainbow ramp before the show (review H1)',
+      (tester) async {
+    final effects = StageEffects();
+    addTearDown(effects.dispose);
+    SceneLookLayer(grade: StageGrade(), effects: effects, onShake: (_) {})
+        .use(catalog, limits: AudienceLimits.youngChildren);
+    final built = effects.atlas.rampCount;
+    expect(built, greaterThan(0));
+
+    // Every bow a scene may ask for, at every level: nothing new is built.
+    final variants = catalog.variantIds('rainbow');
+    final bows = [
+      for (final id in variants)
+        catalog.rainbowOf(catalog.variant('rainbow', id)),
+      if (variants.isEmpty) BowLook.bright,
+    ];
+    final afterRain = {
+      for (final id in catalog.ids(DefinitionAxis.weather))
+        if (catalog.weather(id, night: false).afterRain case final a?) a,
+    };
+    expect(afterRain, isNotEmpty);
+    for (final bow in [
+      ...bows,
+      for (final bow in bows)
+        for (final a in afterRain) bow.byItself(a),
+    ]) {
+      for (final level in StageDetail.values) {
+        for (final moon in [false, true]) {
+          for (final second in [false, true]) {
+            effects.atlas.ramp(bow, level, moon: moon, second: second);
+          }
+        }
+      }
+    }
+    expect(effects.atlas.rampCount, built);
   });
 }

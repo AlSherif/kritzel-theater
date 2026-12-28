@@ -14,6 +14,13 @@ nothing; the live check cost 0.0103 USD measured, plus about 0.004 USD in two ea
 30-second default timeout cut off (estimated from the key's daily counter), about 0.015 USD in all, well within the
 plan's 0.10 USD cap.
 
+**Since plan [story-audiences](../plans/m5-single-story-audiences.md) (2026-12-27):** the audiences are four and
+the lists have two more levels, `sexual` and `slur`. The little ones and kids are checked as young children were
+here (every listed word); teens are checked for crude sexual words and slurs only, so the other strong hits this
+page counts "for teens" would pass today.
+The numbers below are the measurement of 2026-12-24 and were not run again (0 USD, no request); the committed
+corpora stay pinned at 0 hits for kids in `flutter test`.
+
 ## Method (offline)
 The harness `test/eval/language_check_measure.dart` reads every JSON file (`.json`, `.jsonl`) of a corpus, takes every
 prose string (ids, model names, references and format words skipped; long tokens without spaces, like base64, too) and

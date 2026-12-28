@@ -19,7 +19,7 @@ import 'look_vocabulary_fixture.dart';
 import 'writing_fixtures.dart';
 
 void main() {
-  final effects = shippedLookCatalog.effects;
+  final effects = shippedLookCatalog.writerEffects;
 
   test('the menu names every id below a category, within its cap', () {
     final menu = describeEffectMenu(effects);
@@ -36,8 +36,20 @@ void main() {
     expect(menu, contains('tint warm/cold/'));
     expect(menu, contains('flicker none/soft/normal/strong/stutter'));
     expect(menu, contains('tint as for light'));
-    expect(menu, contains('time (steady states): day, morning'));
-    expect(menu, contains('dark (steady states): night, room'));
+    expect(
+        menu,
+        contains('time (steady states): day, dawn, sunrise, morning, noon, '
+            'afternoon, golden-hour, evening, sunset, blue-hour, dusk, night, '
+            'moonlit-night.'));
+    expect(menu, contains('dark (steady states): night, room, pitch-black.'));
+    // The new lights, shapes and settings (plan writer-lights); a free setting names what
+    // its words mean.
+    expect(menu, contains('window, torch, cool, lightning.'));
+    expect(menu, contains('shape wash/pool/glow/beam/side/patch;'));
+    expect(
+        menu,
+        contains('kelvin 1000-20000; from left/right/above; radius 0.1-1.0; '
+            'beam hidden/visible.'));
     expect(menu, contains('storm:thunder'));
     // A larger cap adds hints, in order.
     final hinted = describeEffectMenu(effects, cap: 5000);

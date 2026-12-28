@@ -5,13 +5,16 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/library/library_model.dart'
-    show DescriptionSource, FigureDescription, NormRect;
+    show DescriptionSource, DrawingDescription, FigureDescription, NormRect;
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/performance/presentation/stage_theater_images.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 
 class _Library implements FigureCatalog {
+  /// The plate each `lights` call asked for (null: the automatic plate).
+  final List<FigureId?> lightPlates = [];
+
   @override
   Future<Uint8List?> spriteBytes(FigureId id) async => Uint8List.fromList([1]);
 
@@ -31,14 +34,27 @@ class _Library implements FigureCatalog {
           : null;
 
   @override
-  Future<List<DrawingLight>> lights(DrawingId id) async => id.value == 'd'
-      ? [
-          DrawingLight(
-              box: NormRect(0.7, 0, 0.9, 0.3),
-              light: LightTags('sun'),
-              finding: 2)
-        ]
-      : const [];
+  Future<DrawingMetadata?> drawingMetadata(DrawingId id) async =>
+      switch (id.value) {
+        'forest' => DrawingMetadata(
+            description: DrawingDescription(
+                setting: 'a forest', source: DescriptionSource.ai)),
+        'plain' => const DrawingMetadata(),
+        _ => null,
+      };
+
+  @override
+  Future<List<DrawingLight>> lights(DrawingId id, {FigureId? plate}) async {
+    lightPlates.add(plate);
+    return id.value == 'd'
+        ? [
+            DrawingLight(
+                box: NormRect(0.7, 0, 0.9, 0.3),
+                light: LightTags('sun'),
+                finding: 2)
+          ]
+        : const [];
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -90,7 +106,8 @@ void main() {
   test(
       'a stored flat image\'s lights come from its screen, a whole drawing\'s '
       'from its plate, a preview\'s from the play-through', () async {
-    final images = StageTheaterImages(_Library(), _StageSets(), previews: {
+    final library = _Library();
+    final images = StageTheaterImages(library, _StageSets(), previews: {
       'preview': Uint8List.fromList([1]),
       'bare': Uint8List.fromList([2]),
     }, lights: {
@@ -116,6 +133,8 @@ void main() {
     final [drawn] = await images.lights(const DrawingRef('d'));
     expect((drawn as PlateLight).box, const SpriteBox(0.7, 0, 0.9, 0.3));
     expect(drawn.light.kind, 'sun');
+    // A whole drawing plays its automatic plate (review "Lights & stage" H4).
+    expect(library.lightPlates.last, isNull);
 
     final [moon] = await images.lights(const DrawingRef('preview'));
     expect((moon as LayerLight).figure, const FigureRef('moon'));
@@ -148,5 +167,23 @@ void main() {
         reason: 'a whole drawing is the whole image');
     expect(await images.picture(const DrawingRef('broken')), isNull,
         reason: 'an unusable box plays as the whole image');
+  });
+
+  test(
+      'a whole drawing keeps its own setting; a flat image or a preview takes the '
+      'stage set\'s (plan light-sources-and-shapes, code review)', () async {
+    final images = StageTheaterImages(_Library(), _StageSets(), previews: {
+      'preview-1': Uint8List.fromList([1])
+    }, setting: const [
+      'a bedroom'
+    ]);
+    expect(await images.setting(const DrawingRef('forest')), ['a forest']);
+    expect(await images.setting(const DrawingRef('plain')), isEmpty);
+    expect(await images.setting(const DrawingRef('flat')), ['a bedroom']);
+    expect(await images.setting(const DrawingRef('preview-1')), ['a bedroom']);
+    final given = StageTheaterImages(_Library(), _StageSets(), settings: {
+      const DrawingRef('forest'): const ['a kitchen'],
+    });
+    expect(await given.setting(const DrawingRef('forest')), ['a kitchen']);
   });
 }

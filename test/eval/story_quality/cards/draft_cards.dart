@@ -18,6 +18,9 @@ import '../references.dart';
 
 const draftCardsDir = 'test/eval/story_quality/cards';
 
+/// The study's deck (plan new-cards): the craft study's rewrite of round 1's deck with pass 1.
+const studyDeckFile = 'cards-2.json';
+
 /// The draft card kinds beside the app's tone, genre and idea.
 abstract final class DraftKinds {
   static const core = 'core';
@@ -97,8 +100,14 @@ final class DraftCards {
         CraftDeck(cards, version: deck.version), exemplars, _devices, _beats);
   }
 
-  factory DraftCards.load({String dir = draftCardsDir}) {
-    final deck = decodeCraftDeck(File('$dir/cards.json').readAsStringSync());
+  /// The study's deck (plan new-cards, T1): `cards-2.json`, with four audiences, no spice and
+  /// no exemplar.
+  factory DraftCards.study({String dir = draftCardsDir}) =>
+      DraftCards.load(dir: dir, file: studyDeckFile);
+
+  factory DraftCards.load(
+      {String dir = draftCardsDir, String file = 'cards.json'}) {
+    final deck = decodeCraftDeck(File('$dir/$file').readAsStringSync());
     final sources = {for (final s in referenceSources()) s.id: s};
     final list =
         (jsonDecode(File('$dir/exemplars/exemplars.json').readAsStringSync())
@@ -148,7 +157,7 @@ final class DraftCards {
       if (at < 0) throw FormatException('device note $id: no "Device:"');
       devices[id] = body.substring(at + 'Device:'.length).trim();
     }
-    return DraftCards._(deck, exemplars, devices, beatSummaries());
+    return DraftCards._(deck, exemplars, devices, beatSummaries(set: 1));
   }
 
   /// The cards as the app's reader reads them: tones, genres and ideas are dealt by the app's
@@ -170,8 +179,20 @@ final class DraftCards {
   /// The craft core's twelve rules.
   String get core => _card(DraftKinds.core, 'craftCore').text;
 
-  /// The audience card of [audience] (`child`, `teen`, `adult`).
-  String audience(String audience) => _card(DraftKinds.audience, audience).text;
+  /// The audience card of [audience] (`child`, `teen`, `adult`; the study's deck has `little`
+  /// too). A deck without a card for `little` writes for it with its `child` card (round 1's
+  /// deck in the check of plan new-cards).
+  String audience(String audience) =>
+      (deck.card(DraftKinds.audience, audience) ??
+              _card(DraftKinds.audience, 'child'))
+          .text;
+
+  /// The play's length for [audience]: `lengthLittle` for `little` where the deck has it,
+  /// else the short or the [full] length.
+  String length(String audience, {bool full = false}) =>
+      (audience == 'little' ? deck.card(DraftKinds.step, 'lengthLittle') : null)
+          ?.text ??
+      step(full ? 'lengthFull' : 'lengthShort');
 
   /// The language card of [language] (`de`, `en`).
   String language(String language) => _card(DraftKinds.language, language).text;
@@ -191,25 +212,32 @@ final class DraftCards {
   /// spice in every arm).
   CraftCard spiceOf(int seed) => spices[seed % spices.length];
 
-  /// A tone's text for [audience]: its common text, and its text for that audience where it
-  /// has one (`sarcastic`).
+  /// A tone's or a genre's text for [audience]: its common text, and its text for that
+  /// audience where it has one (`sarcastic`; in the study's deck a `little` text on some
+  /// cards). An audience the card has no text for gets the common text.
   String toneText(CraftCard tone, String audience) {
-    final by = tone.extras['byAudience'];
-    final more = by is Map ? by[audience] : null;
-    return more is String ? '${tone.text} $more' : tone.text;
+    if (_insteadFor(tone, audience) case final own?) return own;
+    final more = tone.textByAudience[audience];
+    return more == null ? tone.text : '${tone.text} $more';
   }
+
+  /// A card's text for [audience] that stands in place of its common text (`insteadFor`): the
+  /// little ones' `sarcastic` has no irony in it, so the common text and the device notes,
+  /// which ask for irony, are not shown to that writer at all (plan new-cards, Decision 16).
+  String? _insteadFor(CraftCard card, String audience) =>
+      card.insteadFor[audience];
 
   /// The device notes [card] carries, in its order.
   List<String> devicesOf(CraftCard card) => [
-        for (final id in card.extras['devices'] as List? ?? const [])
+        for (final id in card.devices)
           if (_devices[id] case final note?) note,
       ];
 
   /// A tone's or a genre's text as a writer of [audience] reads it: the card's text, a tone's
   /// text for that audience, and the device notes the card carries.
   String textFor(CraftCard card, String audience) {
-    final text =
-        card.kind == CardKinds.tone ? toneText(card, audience) : card.text;
+    final text = toneText(card, audience);
+    if (_insteadFor(card, audience) != null) return text;
     final notes = devicesOf(card);
     return notes.isEmpty ? text : '$text Devices that fit: ${notes.join(' ')}';
   }
@@ -254,6 +282,8 @@ final class DraftCards {
   }
 }
 
+// The copy carries the one text a writer reads: no text per audience and no device ids, so the
+// app's prompts add nothing to it a second time.
 CraftCard _copy(CraftCard card, String text) => CraftCard(
     kind: card.kind,
     id: card.id,

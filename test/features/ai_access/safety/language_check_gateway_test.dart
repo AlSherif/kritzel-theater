@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// The gateway's language check (plan language-check, T2): for young children and teens the whole
-// outgoing package first (labelled texts, the extra rules, the complete text as a backstop),
+// The gateway's language check (plan language-check, T2; plan story-audiences): for the little
+// ones, kids and (crude sexual words and slurs only) teens the whole outgoing package first (labelled texts, the extra rules, the complete text as a backstop),
 // before consent, key and limits, with nothing sent or spent; the findings carry the origins and
 // a backstop word inside a labelled text is reported once; the device's fine words are skipped;
 // grown-ups are not checked; an answer with words gets exactly one retry (counted by the estimate
@@ -21,7 +21,8 @@ import '../support.dart';
 const _model = 'paid/model';
 
 final _lists = WordLists(lists: [
-  parseWordList('de', 'mist*\tstrong\nblöd\tmild\n'),
+  parseWordList('de',
+      'mist*\tstrong\nblöd\tmild\nhetzwort*\tslur\nschmuddelwort\tsexual\n'),
   parseWordList('en', 'darn\tmild\n'),
 ], allow: [
   'mistel'
@@ -214,14 +215,38 @@ void main() {
       }
     });
 
-    test('teens: only strong words block', () async {
+    test('teens: mild and strong words pass, a sexual word and a slur block',
+        () async {
+      await expectLater(
+          gateway(audience: AiAudience.teen)
+              .complete(_request(text: 'so ein Schmuddelwort')),
+          throwsA(isA<AiUnsuitableInput>()
+              .having((f) => f.audience, 'audience', AiAudience.teen)));
+      expect(
+          (await gateway(audience: AiAudience.adult)
+                  .complete(_request(text: 'so ein Schmuddelwort')))
+              .sends,
+          1);
       final result = await gateway(audience: AiAudience.teen).complete(_request(
-          text: 'blöd darn',
-          outgoing: const [AiTextPart('blöd darn', AiTextOrigin('p'))]));
+          text: 'blöd darn Mist',
+          outgoing: const [AiTextPart('blöd darn Mist', AiTextOrigin('p'))]));
       expect(result.sends, 1);
       await expectLater(
-          gateway(audience: AiAudience.teen).complete(_request(text: 'Mist')),
-          throwsA(isA<AiUnsuitableInput>()));
+          gateway(audience: AiAudience.teen)
+              .complete(_request(text: 'so ein Hetzwort')),
+          throwsA(isA<AiUnsuitableInput>()
+              .having((f) => f.audience, 'audience', AiAudience.teen)));
+    });
+
+    test('the little ones are checked like kids', () async {
+      for (final text in ['blöd', 'Mist', 'Hetzwort']) {
+        await expectLater(
+            gateway(audience: AiAudience.little).complete(_request(text: text)),
+            throwsA(isA<AiUnsuitableInput>()
+                .having((f) => f.audience, 'audience', AiAudience.little)),
+            reason: text);
+      }
+      expect(provider.requests, isEmpty);
     });
 
     test('grown-ups are not checked', () async {
@@ -281,14 +306,32 @@ void main() {
           'The family asks for: a dragon.');
     });
 
-    test('teens: the retry names teens', () async {
+    test('teens: a strong word in the answer gets no retry', () async {
+      provider.answer = {'text': 'Mist'};
+      final result =
+          await gateway(audience: AiAudience.teen).complete(_request());
+      expect(result.sends, 1);
+      expect(result.json, {'text': 'Mist'});
+    });
+
+    test('teens: a slur gets the retry, which names teens', () async {
       provider.script.addAll([
-        {'text': 'Mist'},
+        {'text': 'Hetzwort'},
         {'text': 'ok'},
       ]);
       await gateway(audience: AiAudience.teen).complete(_request());
       expect(provider.requests.last.parts.whereType<AiText>().last.text,
-          contains('not suitable for teens'));
+          contains('not suitable for teens: "Hetzwort"'));
+    });
+
+    test('the little ones: the retry names very young children', () async {
+      provider.script.addAll([
+        {'text': 'Mist'},
+        {'text': 'ok'},
+      ]);
+      await gateway(audience: AiAudience.little).complete(_request());
+      expect(provider.requests.last.parts.whereType<AiText>().last.text,
+          contains('not suitable for very young children: "Mist"'));
     });
 
     test('a second hit: AiUnsuitableContent with the answer kept', () async {

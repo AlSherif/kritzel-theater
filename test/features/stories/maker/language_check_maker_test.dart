@@ -19,6 +19,9 @@ import '../../audio/dictation/dictation_fakes.dart';
 import '../../drawings/ai_scan/fake_analyzer.dart' show aiTestConsent;
 import '../../drawings/library_tabs/library_tab_harness.dart';
 import '../writing/fake_script_author.dart';
+import 'package:kritzel_theater/features/stories/playwright/playwright.dart'
+    show playwrightProvider;
+import '../playwright/fake_playwright.dart';
 import '../writing/look_vocabulary_fixture.dart';
 import '../writing/writing_fixtures.dart';
 import '../playwright/craft_deck_fixture.dart';
@@ -52,11 +55,13 @@ final class _Editing implements StoryEditing {
 void main() {
   final h = LibraryTabHarness.install();
   late FakeScriptAuthor author;
+  late FakePlaywright playwright;
   late _Editing editing;
 
   setUp(() {
     SharedPreferences.setMockInitialValues(aiTestConsent);
     author = FakeScriptAuthor();
+    playwright = FakePlaywright();
     editing = _Editing();
   });
 
@@ -82,6 +87,7 @@ void main() {
         locale: locale,
         extra: [
           scriptAuthorProvider.overrideWithValue(author),
+          playwrightProvider.overrideWithValue(playwright),
           ...lookVocabularyOverrides(shippedVocabulary),
           ...craftDeckOverrides(),
           dictationProvider

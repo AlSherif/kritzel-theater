@@ -115,7 +115,7 @@
          "y": 0.91
         },
         "facing": "left",
-        "scale": 0.11724137931034484,
+        "scale": 0.3820093152512477,
         "figure": null
        },
        {
@@ -125,22 +125,50 @@
          "y": 0.82
         },
         "facing": "left",
-        "scale": 0.1,
+        "scale": 0.35032663133507963,
         "figure": null
        },
        {
         "role": "moewe",
         "at": {
          "x": 0.45,
-         "y": 0.15
+         "y": 0.17261432096727786
         },
         "facing": "right",
-        "scale": 0.1,
+        "scale": 0.35032663133507963,
         "figure": null
        }
       ],
       "travel": null,
       "timeline": [
+       {
+        "type": "wait",
+        "durationMs": 2500
+       },
+       {
+        "type": "look",
+        "weather": "sunny",
+        "time": null,
+        "nightStrength": null,
+        "season": null,
+        "mood": null,
+        "lightSources": null,
+        "skyBodies": null,
+        "pace": "slow"
+       },
+       {
+        "type": "stageEffect",
+        "effect": "weather:rainbow",
+        "target": null,
+        "strength": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null,
+        "source": null,
+        "settings": {}
+       },
        {
         "type": "say",
         "speaker": {
@@ -181,8 +209,8 @@
       ],
       "stageWish": null,
       "look": {
-       "weather": "sunny",
-       "time": "day",
+       "weather": "rainy",
+       "time": "morning",
        "nightStrength": "normal",
        "lightOn": null,
        "lightSources": "auto",
@@ -218,7 +246,7 @@
          "y": 0.91
         },
         "facing": "right",
-        "scale": 0.11724137931034484,
+        "scale": 0.3820093152512477,
         "figure": null
        },
        {
@@ -228,17 +256,17 @@
          "y": 0.82
         },
         "facing": "right",
-        "scale": 0.1,
+        "scale": 0.35032663133507963,
         "figure": null
        },
        {
         "role": "moewe",
         "at": {
          "x": 0.45,
-         "y": 0.15
+         "y": 0.17261432096727786
         },
         "facing": "right",
-        "scale": 0.1,
+        "scale": 0.35032663133507963,
         "figure": null
        }
       ],
@@ -310,11 +338,11 @@
         "type": "enter",
         "role": "segelboot",
         "to": {
-         "x": 0.86,
+         "x": 0.7700975458651531,
          "y": 0.63
         },
         "from": "left",
-        "scale": 0.7229885057471265,
+        "scale": 1.0509798940052386,
         "durationMs": 1500,
         "peek": false
        },
@@ -346,7 +374,7 @@
       "stageWish": null,
       "look": {
        "weather": "sunny",
-       "time": "day",
+       "time": "afternoon",
        "nightStrength": "normal",
        "lightOn": null,
        "lightSources": "auto",
@@ -382,27 +410,27 @@
          "y": 0.91
         },
         "facing": "right",
-        "scale": 0.11724137931034484,
+        "scale": 0.3820093152512477,
         "figure": null
        },
        {
         "role": "fisch",
         "at": {
-         "x": 0.82,
+         "x": 0.798621731568369,
          "y": 0.82
         },
         "facing": "right",
-        "scale": 0.1,
+        "scale": 0.35032663133507963,
         "figure": null
        },
        {
         "role": "moewe",
         "at": {
          "x": 0.45,
-         "y": 0.15
+         "y": 0.17261432096727786
         },
         "facing": "right",
-        "scale": 0.1,
+        "scale": 0.35032663133507963,
         "figure": null
        },
        {
@@ -412,17 +440,17 @@
          "y": 0.89
         },
         "facing": "right",
-        "scale": 0.21300492610837438,
+        "scale": 0.5465868640184368,
         "figure": null
        },
        {
         "role": "segelboot",
         "at": {
-         "x": 0.9,
+         "x": 0.7700975458651531,
          "y": 0.63
         },
         "facing": "right",
-        "scale": 0.7229885057471265,
+        "scale": 1.0509798940052386,
         "figure": null
        },
        {
@@ -432,7 +460,7 @@
          "y": 0.54
         },
         "facing": "left",
-        "scale": 0.39517241379310347,
+        "scale": 0.7919492896797588,
         "figure": null
        }
       ],
@@ -459,19 +487,6 @@
         "recording": null
        },
        {
-        "type": "stageEffect",
-        "effect": "weather:rainbow",
-        "target": null,
-        "strength": 0.6,
-        "colour": null,
-        "at": null,
-        "direction": null,
-        "durationMs": null,
-        "variant": "rainbow.bright",
-        "source": null,
-        "settings": {}
-       },
-       {
         "type": "say",
         "speaker": {
          "type": "role",
@@ -487,6 +502,17 @@
         "durationMs": 1000
        },
        {
+        "type": "look",
+        "weather": null,
+        "time": "night",
+        "nightStrength": "soft",
+        "season": null,
+        "mood": null,
+        "lightSources": null,
+        "skyBodies": null,
+        "pace": "slow"
+       },
+       {
         "type": "say",
         "speaker": {
          "type": "narrator"
@@ -498,7 +524,7 @@
       "stageWish": null,
       "look": {
        "weather": "sunny",
-       "time": "sunset",
+       "time": "goldenHour",
        "nightStrength": "normal",
        "lightOn": null,
        "lightSources": "auto",

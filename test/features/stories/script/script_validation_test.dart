@@ -92,9 +92,15 @@ void main() {
       expect(issuesOf(script), isEmpty);
     });
 
-    test('an estimate above 90 s is too long', () {
+    test('an estimate above 200 s is too long; a full-length play fits', () {
+      // 180 s: what a full-length play may take when staged.
+      expect(
+          validateScript(oneScene(timeline: [
+            for (var i = 0; i < 18; i++) const WaitStep(Duration(seconds: 10)),
+          ])),
+          isA<ValidScript>());
       final script = oneScene(timeline: [
-        for (var i = 0; i < 10; i++) const WaitStep(Duration(seconds: 10)),
+        for (var i = 0; i < 21; i++) const WaitStep(Duration(seconds: 10)),
       ]);
       expect(validateScript(script), isA<InvalidScript>());
       expect(issuesOf(script), [issue(K.tooLong)]);

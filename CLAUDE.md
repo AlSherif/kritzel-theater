@@ -102,8 +102,9 @@ or a per-install Kritzel AI key.
   revision 3, plan 6 at revision 2, plans 1, 3 and 7 at revision 1; ADR-0036 "The stage's light is one rig" and
   ADR-0037 "The stage adapts its detail to the measured device speed" accepted; no story, stage set or scan format
   change, looks definitions version 2; the owner's answers on the mock-up of 2026-12-26 recorded: the rainbow also by
-  itself after rain, fainter; `neutral` kept for stories from a family's own lines, no migration), which is **next**
-  after those two single plans; then the batch "Themes & design" (revision 1
+  itself after rain, fainter; `neutral` kept for stories from a family's own lines, no migration), which is done, merged as PRs #227, #230, #233, #237, #240, #243, #244 and #245 (with its close-out PR; 0.14 of 0.30 USD
+  spent on plan 8's live check; the owner's device checks are open, listed in `TASKS.md`; its architecture review next)
+  after those two single plans; alongside it the single plan story-audiences (`docs/plans/m5-single-story-audiences.md`, four story audiences `little`, `child`, `teen`, `adult`, ADR-0039; approved by the owner 2026-12-27) merged as PR #239, its two owner-approved follow-ups as PR #241; then the batch "Themes & design" (revision 1
   approved by the owner 2026-12-25: its six questions and OFL-1.1 answered yes, ADR-0031 "The look lives in a module
   `themes`" accepted; **revision 2 approved by the owner 2026-12-26** ("7. till 8. as recommended") with usability
   round 5 folded in, ADR-0032 to ADR-0035 accepted, ADR-0035 with the story format v7 for `everyonePlays` and
@@ -111,9 +112,12 @@ or a per-install Kritzel AI key.
   motion-and-sound → look-setting → library-filter-sort → item-pages-and-links → one-tap-from-anywhere →
   made-together → design-home-library → design-scan → design-stories-editor → design-settings-theater →
   audience-icons-logos → design-speed-check (with the batch close-out); the design system in
-  `docs/design-system.md`; 0 USD), then plan B "Effect pieces and props"; the basic figure animation comes later, in an order still to be settled, as
-  do the extensibility spike, the offline batch,
-  `.story` export and import and the M5 audio spike. The M5 batch "Story quality" (**approved by the owner
+  `docs/design-system.md`; 0 USD), then plan B "Effect pieces and props", then the figure parts spike and the basic figure animation, then
+  the new demo and developer test stories (owner, 2026-12-28: moved "to after … the basic figure animation. so that
+  we can have the animation in."; the first task of "Story quality" plan 11, which then becomes the later improvement
+  round), then the extensibility spike and `.story` export and import, before the beta (owner, 2026-12-28: "the story
+  export import should come before the beta so that people can share some stories"); the offline batch and the M5
+  audio spike in an order still to be settled. The M5 batch "Story quality" (**approved by the owner
   2026-12-26**: "yes. with those changes i approve the batch as recommended", with stage use measured from round 0;
   `docs/plans/m5-story-quality-*`, 11 plans: quality-harness → round-0-baseline → craft-cards → round-1-variants →
   writer-slot → writer-pipeline → new-cards → fact-cards → playbill → story-keeps-its-making → final-round; ADR-0038
@@ -211,6 +215,11 @@ or a per-install Kritzel AI key.
   Development tools that never ship (owner, 2026-12-25: wrangler and Miniflare for `services/key_service`) may bring
   transitive packages outside the allowlist (LGPL libvips binaries via sharp, 0BSD, CC0); the licence checks cover
   shipped packages only.
+  Fonts (owner, 2026-12-22 and 2026-12-25; ADR-0031, plan themes-module): fonts may be Apache-2.0 or OFL-1.1; stroke
+  data made from an OFL font stays under OFL-1.1 and carries none of its reserved names; Hershey Sans ships under the
+  Hershey fonts' terms with their credit lines. Every font and stroke file in `assets/themes/` sits beside its licence
+  text and credit and is on the app's licences page, guarded by `test/features/themes/font_licences_test.dart`
+  (`scripts/check_licenses.sh` covers Dart packages only).
 - **F-Droid-friendly:** no Firebase / Google Play Services / ML Kit in the default build (optional flavor at most). With
   ADR-0027 only the Android `play` flavour may carry Play Integrity and Play Billing; the `fdroid` flavour has neither,
   nor Kritzel AI or purchases (plans kritzel-ai-provider and subscription; `fdroid/play_only_packages.txt`).
@@ -359,8 +368,11 @@ integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/R
 <!-- arch:project-specifics: maintained by isaqb-software-architect. Keep each entry to one line. -->
 - **Architecture:** designed and accepted 2026-12-07 (ADR-0001 to ADR-0005): [docs/architecture/architecture.md](docs/architecture/architecture.md). Modular monolith: one Flutter app; outside it one minimal key service (`services/key_service/`, TypeScript on Cloudflare Workers with D1, AGPL, ADR-0027; built by plan key-service, not yet deployed; page `docs/services/key-service.md`).
 - **Stack:** Flutter 3.50 (Dart 3.14) with `material_ui` + Flame, Riverpod, drift, opencv_dart, flutter_tts + `audioplayers` + `record` (`audio`; `record` for the recordings), `flutter_onnxruntime` (`audio`: the own voices; `drawings`: the cut-out model), `http` + `flutter_secure_storage` + `url_launcher` (`ai_access`), `in_app_purchase` (`ai_access/purchases`, store builds only); on-device speech-to-text through own channels in `audio` (ADR-0024); planned: go_router (when deep links or many routes need it); Android + iOS, phones and tablets. The key service (`services/key_service`): TypeScript on Cloudflare Workers, routes with Hono and `@hono/zod-openapi`, D1.
-- **Modules:** `lib/features/<module>/`, public entry `lib/features/<module>/<module>.dart` (barrel, exports with `show`): `ai_access`, `audio`, `drawings`, `editor`, `resources`, `stories`, `theater`.
-- **Allowed module dependencies:** `drawings → ai_access, audio, resources` (`audio` only for the spoken screen hints and later a figure's sounds; ADR-0002 amendment, plan screen-hints); `stories → drawings, audio, ai_access, resources`; `theater → stories, drawings, audio, resources`; `editor → theater, stories, drawings, audio, resources` (ADR-0023; `stories` reaches the theater and the editor only through the `StoryStage` and `StoryEditing` ports the app shell wires); `audio → resources` (ADR-0019; it knows no stories, scripts, theater or AI); `resources` uses none (pure Dart, only what is identical for two kinds of resources, ADR-0020); nothing else, no cycles.
+- **Modules:** `lib/features/<module>/`, public entry `lib/features/<module>/<module>.dart` (barrel, exports with `show`): `ai_access`, `audio`, `drawings`, `editor`, `resources`, `stories`, `theater`, `themes`.
+- **Allowed module dependencies:** `drawings → ai_access, audio, resources` (`audio` only for the spoken screen hints and later a figure's sounds; ADR-0002 amendment, plan screen-hints); `stories → drawings, audio, ai_access, resources`; `theater → stories, drawings, audio, resources`; `editor → theater, stories, drawings, audio, resources` (ADR-0023; `stories` reaches the theater and the editor only through the `StoryStage` and `StoryEditing` ports the app shell wires); `audio → resources` (ADR-0019; it knows no stories, scripts, theater or AI); `resources` uses none (pure Dart, only what is identical for two kinds of resources, ADR-0020); `ai_access`, `audio`,
+  `drawings`, `stories`, `theater`, `editor` → `themes`, from their `presentation/` code only (ADR-0031; guard
+  `test/architecture/themes_use_guard_test.dart`; drawn on level 1 as a foundation block, `foundationModules`);
+  `themes` uses none; nothing else, no cycles.
 - **Parts inside a module:** `drawings` has enforced parts (`library`, `rendering`, `ai_scan`, `review`, `scanning`, `library_tabs`): folders `lib/features/drawings/<part>/` with their own layers, used by the other parts only through `<part>/<part>.dart` (and, from `data/`, `library/library_data.dart`) along `parts.drawings` in `architecture-rules.json`; see `docs/modules/drawings.md`, "Structure (level 2)". `stories` has enforced parts
   too (`script`, the bottom part: the script model and its validation, domain only; `ai_wishes`, a bottom part beside it:
   what the writer's AI asked for, ADR-0029; `playwright` → `script`: the craft cards (tones, genres, story ideas) as
@@ -382,6 +394,11 @@ integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/R
   subscription through `in_app_purchase`, store builds only like `kritzel_ai`, off until the public release) along
   `parts.ai_access`; see `docs/modules/ai_access.md`, "Structure (level 2)" (plans provider-port, audience-setting,
   kritzel-ai-provider, subscription).
+  `themes` has enforced parts too (`definitions`, the bottom part: the look's model and rules, the reader of
+  `assets/themes/` with its schema, the family's choice in `shared_preferences` and the font licences; `media` →
+  `definitions`: the painter; `components` → `media`, `definitions`: the scope, the `ThemeData` and the components;
+  `settings` → `components`, `definitions`: the first-start choice and the section "Look"; the last three only entries
+  until their plans) along `parts.themes`; see `docs/modules/themes.md`, "Structure (level 2)" (ADR-0031).
   `audio` has enforced parts too (`playback`, the bottom part with the sound focus; `dictation` → `playback`;
   `voices` → `playback`; `recordings` → `playback`, `hints`; `hints` → `voices`, `playback`) along `parts.audio`;
   the shell's "Sound and speech" page composes the voices, dictation and hint settings; see `docs/modules/audio.md`,
@@ -392,7 +409,11 @@ integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/R
 - **Data:** each module owns its own drift database and file folder; other modules refer to its data by id (ADR-0004).
 - **API contracts:** the key service's HTTP API (ADR-0027): `services/key_service/openapi.json`, generated from the service's routes (`npm run spec`), committed and checked in CI; the app's client is generated from it (plan kritzel-ai-provider). OpenRouter is consumed through a hand-written client in `ai_access/gateway/data` (`OpenAiCompatibleProvider`, for every provider definition of its kind; ADR-0005, deviation approved by the owner). Story formats are serializers in the `data/` of `stories`' parts: the versioned storage/`.story` format (JSON Schema per version, migrations) and the LLM format (ADR-0003).
 - **Boundary check:** `python3 scripts/check_boundaries.py` (config `architecture-rules.json`; also compares the level-1 diagram and the modules' level-2 diagrams with the code).
+  It also reports the size marks (`sizeMarks` in `architecture-rules.json`: files and folders with the lines the owner
+  set for them): a `PAST MARK` line is a warning, not a failure; a mark whose path is gone fails. A plan that leaves a
+  marked path past its mark records it in its execution notes and PR with the named next cut; setting or raising a
+  mark is the owner's decision (review "Lights & stage" H8).
 - **Tests:** `flutter test` (unit, widget, network guard); format and analyze as in "Build & test".
-- **Commit scopes:** the module names (`resources`, `audio` and `editor` included) plus `key_service` (the service), `app`, `core`, `docs`, `ci`, `deps`.
+- **Commit scopes:** the module names (`resources`, `audio`, `editor` and `themes` included) plus `key_service` (the service), `app`, `core`, `docs`, `ci`, `deps`.
 - **Non-negotiables:** only `ai_access` sends data off the device (consent + `data_collection: deny` enforced there; to the key service only the install id, attestation, an invite code and purchase receipts, ADR-0027), except the platform speech recognition, only when a parent switched it on (owner, 2026-12-19); the theater plays only scripts validated by `stories/script`; domains reach AI only through their own ports.
 <!-- /arch:project-specifics -->

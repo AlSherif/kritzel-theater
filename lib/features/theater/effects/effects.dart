@@ -32,7 +32,17 @@ export 'domain/effect_look.dart'
     show EffectKind, EffectLook, EffectMood, EffectStyle;
 export 'domain/effect_palette.dart' show DrawingColour, effectPalette, mixArgb;
 export 'domain/effect_variants.dart'
-    show LightningLook, MagicGlowLook, RainbowLook, SkyBodiesLook;
+    show CloudLook, LightningLook, MagicGlowLook, SkyBodiesLook, StreamLook;
+export 'domain/light_bow.dart'
+    show
+        BowLook,
+        afterRainBow,
+        bowAppear,
+        bowByItselfSeconds,
+        bowFadeOutSeconds,
+        bowOf,
+        bowShimmer;
+export 'presentation/light_bow.dart' show LightBow;
 export 'domain/figure_light.dart'
     show
         FigureLight,
@@ -42,8 +52,26 @@ export 'domain/figure_light.dart'
         lightMapWeights,
         nightLiftOf;
 export 'domain/kelvin.dart' show kelvinColour;
+export 'domain/indoors.dart'
+    show builtInIndoorWords, indoorAmbient, indoorTimes, isIndoors;
+export 'domain/light_source_look.dart'
+    show
+        LightSourceLook,
+        SourceFlicker,
+        builtInLightSources,
+        lightSourceOf,
+        sourceWordOf;
+export 'domain/practical_choice.dart'
+    show
+        PracticalCandidate,
+        choosePracticals,
+        contourGlowOf,
+        isPointPractical,
+        lightLevelAt,
+        practicalLevelAt;
 export 'domain/light_rig.dart'
     show
+        DarkLook,
         KeyLight,
         LightRig,
         NightStrength,
@@ -51,11 +79,14 @@ export 'domain/light_rig.dart'
         RigShadows,
         TimeLook,
         WeatherLook,
+        arcOfPlace,
+        darkFade,
         glowFrom,
         lumaOf,
         minAmbientLuminance,
         mixLinear,
         mixRigs,
+        placeOfArc,
         rigOf,
         shadowTintAt,
         sideFalloff;
@@ -67,6 +98,7 @@ export 'domain/light_rules.dart'
         FocusHint,
         ShadeCue,
         SkyTime,
+        ThunderRules,
         TransitionColour,
         TransitionKind,
         TransitionLook,
@@ -89,7 +121,13 @@ export 'domain/light_sources.dart'
         stageGlow,
         timeGlow;
 export 'domain/light_tint.dart'
-    show LightFlicker, TintContext, glowWordOfTint, tintOf;
+    show
+        LightColour,
+        LightFlicker,
+        TintContext,
+        glowWordOfTint,
+        lightColourOf,
+        tintOf;
 export 'domain/look_grade.dart' show GlowScale, LookGrade, lerpArgb;
 export 'domain/look_style.dart' show scaledGlow;
 export 'domain/sprite_geometry.dart' show SpriteBox, SpriteView;
@@ -108,7 +146,7 @@ export 'domain/stage_detail.dart'
         startDetail;
 export 'domain/stage_look.dart' show StageLook;
 export 'domain/stage_opening.dart' show OpeningRect, restInOpening, wholeStage;
-export 'domain/effect_rules.dart' show ParticleBudget;
+export 'domain/effect_rules.dart' show FigureHeightLimits, ParticleBudget;
 export 'domain/toolkit.dart'
     show
         ColourWashSpec,
@@ -126,6 +164,7 @@ export 'presentation/paper_particles.dart' show PaperParticles;
 export 'presentation/directed_light.dart' show DirectedLight;
 export 'presentation/figure_effects.dart' show FigureEffectLayer;
 export 'presentation/light_glow.dart' show LightGlow;
+export 'presentation/star_lights.dart' show StarLights;
 export 'presentation/magic_glow.dart' show MagicGlow;
 export 'presentation/sprite_light_map.dart' show SpriteLightMap;
 export 'presentation/stage_effects.dart' show StageEffects;
@@ -136,11 +175,15 @@ export 'presentation/stage_light.dart' show Fading;
 export 'presentation/stage_opening_mask.dart' show StageOpeningMask;
 export 'presentation/shadow_shapes.dart'
     show LoomingShadow, PassingShadow, passingShapes, shapePath, shapeSize;
+export 'presentation/contour_glow.dart' show ContourGlow;
 export 'presentation/shadow_silhouette.dart' show ShadowSilhouette;
 export 'presentation/stage_transition.dart'
     show StageTransition, TransitionPhase, loadTransitionShader;
 export 'presentation/stage_tween.dart' show StageTween;
 export 'presentation/variant_recipes.dart'
-    show cloudArea, cloudRecipe, customParticles, hailRecipe, streamRecipe;
-export 'presentation/weather_extras.dart'
-    show GoldenShimmer, PaperFog, PaperRainbow, ThunderFlash;
+    show customLitParticles, customParticles, isLitShape;
+export 'presentation/lit_particles.dart' show LitParticles;
+export 'presentation/weather_atlas.dart' show WeatherAtlas, WeatherSprite;
+export 'domain/weather_recipes.dart'
+    show LitKind, LitRecipe, LitRecipes, ParticleLight;
+export 'presentation/weather_extras.dart' show GoldenShimmer, ThunderFlash;

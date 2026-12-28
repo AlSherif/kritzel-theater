@@ -69,6 +69,9 @@ class DemoImages implements TheaterImages {
   /// The demo meadow's drawn sun (plan lights-and-toolkit): it glows by day, and the stage
   /// adds no corner sun beside it.
   @override
+  Future<List<StageCloud>> clouds(DrawingRef drawing) async => const [];
+
+  @override
   Future<List<StageLightSource>> lights(DrawingRef drawing) async =>
       drawing.id == 'demo-meadow'
           ? [
@@ -79,6 +82,9 @@ class DemoImages implements TheaterImages {
 
   @override
   Future<SpriteBox?> picture(DrawingRef drawing) async => null;
+
+  @override
+  Future<List<String>> setting(DrawingRef drawing) async => const [];
 
   static Future<Uint8List> _cached(
       String key, Future<Uint8List> Function() render) async {

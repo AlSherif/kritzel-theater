@@ -42,10 +42,16 @@ class MapImages implements TheaterImages {
   Future<List<int>?> palette(DrawingRef drawing) async => null;
 
   @override
+  Future<List<StageCloud>> clouds(DrawingRef drawing) async => const [];
+
+  @override
   Future<List<StageLightSource>> lights(DrawingRef drawing) async => const [];
 
   @override
   Future<SpriteBox?> picture(DrawingRef drawing) async => null;
+
+  @override
+  Future<List<String>> setting(DrawingRef drawing) async => const [];
 }
 
 const fox = RoleId('fox');
@@ -267,6 +273,21 @@ void main() {
       await game.animate(
           const MoveStep(fox, StagePoint(0.3, 0.8), duration: Duration.zero));
       expect(figure.sizeFactor, 1.5);
+    });
+
+    testWithGame<TheaterGame>(
+        'a size step past the limit stops at 0.10..1.00 of the stage height '
+        '(plan figure-balancing)',
+        newGame, (game) async {
+      final figure = await foxOnStage(game);
+      double share() =>
+          figure.sizeFactor * StageGeometry.figureHeight / StageGeometry.height;
+      await game.animate(const ScaleStep(fox, 3, duration: Duration.zero));
+      expect(share(), closeTo(1.0, 1e-6));
+      await game.animate(const ScaleStep(fox, 0.1, duration: Duration.zero));
+      expect(share(), closeTo(0.10, 1e-6));
+      await game.animate(const ScaleStep(fox, 2, duration: Duration.zero));
+      expect(figure.sizeFactor, 2, reason: 'inside the limits as written');
     });
 
     testWithGame<TheaterGame>('spin turns and ends upright', newGame,

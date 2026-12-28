@@ -177,7 +177,7 @@ void main() {
 
   group('the tint rules', () {
     final rules = catalog.tintRules;
-    String tint(
+    String? tint(
             {String? glow,
             String? preset,
             String? mood,
@@ -193,15 +193,16 @@ void main() {
           source: source
         ));
 
-    test('moon cold, candle warm, a lamp by its context, warm last', () {
+    test('moon cold, candle warm, a lamp by its context, no warm default', () {
       expect(tint(preset: 'light:moon'), 'cold');
       expect(tint(preset: 'light:candle', mood: 'spooky'), 'warm');
       expect(tint(preset: 'light:lamp', mood: 'spooky'), 'cold');
-      expect(tint(preset: 'light:lamp'), 'warm');
+      // Plan light-sources-and-shapes: no warm default (a lamp plays its 2800 K then).
+      expect(tint(preset: 'light:lamp'), isNull);
       expect(tint(preset: 'light:sun', time: 'sunset'), 'orange');
       expect(tint(glow: 'red', preset: 'light:lamp'), 'red');
       expect(tint(source: 'scene', time: 'night'), 'cold');
-      expect(tint(source: 'lamp', time: 'night'), 'warm');
+      expect(tint(source: 'lamp', time: 'night'), isNull);
       expect(tint(source: 'scene', time: 'darkRoom'), 'neutral');
     });
 
@@ -221,7 +222,7 @@ void main() {
             time: null,
             source: 'scene'
           )),
-          'warm');
+          isNull);
     });
   });
 
@@ -234,7 +235,7 @@ void main() {
       game.effect(const StageEffectStep(EffectIds.magicSparkle, target: fox));
       await advance(game, const Duration(milliseconds: 100));
       final sparkle =
-          game.effects.front.children.whereType<PaperParticles>().single;
+          game.effects.front.children.whereType<LitParticles>().single;
       expect(sparkle.area, box.inflate(40));
     });
 
@@ -424,25 +425,63 @@ void main() {
     });
 
     testWithGame<TheaterGame>(
-        'a light effect adds a wash in its tint; an explicit red wins',
+        'light:moon is the key in its colour; a red tint wins; no body or glow is mounted '
+        '(plan light-sources-and-shapes, One sun)',
         lookGame, (game) async {
       await game.beginScene(0, lookScene('a', SceneLook.plain));
       game.update(0.1);
       game.effect(StageEffectStep(const EffectId('light:moon'),
           settings: EffectSettings(const {})));
       await advance(game, const Duration(milliseconds: 50));
-      final cold = catalog.glowOf(catalog.variant('glow', 'glow.cold')).colours;
-      var wash = game.lightingSteps.effectWashes['light']!;
-      expect(wash.spec.blend, WashBlend.glow);
-      expect(wash.spec.colours.first, cold.first);
+      expect(game.lightingSteps.effectKeys['light']!.colour, 0xFFC9D9FF);
+      expect(game.grade.shownRig.key.colour, 0xFFC9D9FF);
+      expect(game.lightingSteps.effectWashes, isEmpty);
+      expect(game.lightingSteps.effectHalos, isEmpty);
+      expect(game.descendants().whereType<LightGlow>(), isEmpty);
+      expect(game.descendants().whereType<DirectedLight>(), isEmpty);
+      expect(game.descendants().whereType<ColourWash>(), isEmpty);
       game.effect(StageEffectStep(const EffectId('light:moon'),
           settings: EffectSettings(const {'tint': 'red'})));
       await advance(game, const Duration(milliseconds: 50));
-      wash = game.lightingSteps.effectWashes['light']!;
       final red = catalog.glowOf(catalog.variant('glow', 'glow.red')).colours;
-      expect(wash.spec.colours.first, red.first);
+      expect(game.lightingSteps.effectKeys['light']!.colour, red.first);
       await game.effect(const StageEffectEnd(category: 'light'));
-      expect(game.lightingSteps.effectWashes, isEmpty);
+      expect(game.lightingSteps.effectKeys, isEmpty);
+      game.update(0.016);
+      expect(game.grade.keyEffect, isNull);
+    });
+
+    testWithGame<TheaterGame>(
+        'a light over the scene lifts the ambient (a wash); a bare light is neutral',
+        lookGame, (game) async {
+      await game.beginScene(0, lookScene('a', SceneLook.plain));
+      game.update(0.1);
+      game.effect(const StageEffectStep(EffectIds.light));
+      await advance(game, const Duration(milliseconds: 50));
+      final lift = game.lightingSteps.effectLifts['light']!;
+      expect(lift.colour, 0xFFFFF1E4);
+      expect(lift.region, WashRegion.stage);
+      expect(game.grade.skyLift, isNot(StageGrade.noLift));
+      expect(game.grade.groundLift, isNot(StageGrade.noLift));
+      await game.effect(const StageEffectEnd(category: 'light'));
+      game.update(0.016);
+      expect(game.grade.skyLift, StageGrade.noLift);
+    });
+
+    testWithGame<TheaterGame>(
+        'a glow from a role keeps its halo on the role as it walks', lookGame,
+        (game) async {
+      await game.beginScene(0, withFox('a'));
+      game.update(0.1);
+      game.effect(StageEffectStep(const EffectId('light:lamp'),
+          source: const RoleTarget(fox),
+          settings: EffectSettings(const {'shape': 'glow'})));
+      game.update(0.016);
+      final halo = game.lightingSteps.effectHalos.values.single;
+      game.figures[fox]!.position.x += 300;
+      game.update(0.016);
+      expect(halo.box.center.dx,
+          closeTo(game.figures[fox]!.stageBounds.center.dx, 1));
     });
 
     testWithGame<TheaterGame>(
@@ -456,13 +495,65 @@ void main() {
           colour: 0xFF66AAFF,
           duration: Duration(seconds: 3)));
       await advance(game, const Duration(milliseconds: 50));
-      final wash = game.lightingSteps.effectWashes['light']!;
-      expect(wash.spec.region, WashRegion.target);
-      expect(wash.spec.target!.x, closeTo(0.2, 0.01));
-      expect(wash.spec.colours.first, 0xFF66AAFF);
+      final light = game.lightingSteps.effectPracticals.single.practical;
+      expect(light.x, closeTo(0.2, 0.01));
+      expect(light.y, closeTo(0.6, 0.01));
+      expect(light.colour, 0xFF66AAFF);
+      expect(light.rx, 0.5);
       expect(game.effectPlayer.playing, contains('light'));
       await advance(game, const Duration(seconds: 3));
       expect(game.effectPlayer.playing, isNot(contains('light')));
+      expect(game.lightingSteps.effectPracticals, isEmpty);
+    });
+
+    testWithGame<TheaterGame>(
+        'lightning flashes the whole stage twice; side replaces the key from its side',
+        lookGame, (game) async {
+      await game.beginScene(0, lookScene('a', SceneLook(time: LookIds.night)));
+      game.update(0.1);
+      game.effect(StageEffectStep(const EffectId('light:lightning'),
+          settings: EffectSettings(const {})));
+      final seen = <double>[];
+      for (var i = 0; i < 60; i++) {
+        game.update(1 / 60);
+        seen.add(game.grade.flash);
+      }
+      expect(seen.reduce(math.max), greaterThan(0.6));
+      var flashes = 0;
+      for (var i = 0; i < seen.length; i++) {
+        if (seen[i] > 0.05 && (i == 0 || seen[i - 1] <= 0.05)) flashes++;
+      }
+      expect(flashes, 2);
+      await game.effect(const StageEffectEnd(category: 'light'));
+      game.effect(StageEffectStep(EffectIds.light,
+          settings: EffectSettings(const {'shape': 'side', 'from': 'right'})));
+      game.update(0.016);
+      expect(game.grade.shownRig.key.arc, 155);
+      expect(game.grade.shownRig.key.strength, greaterThan(0.3));
+      // The sun at night is the sun, not the moon.
+      await game.effect(const StageEffectEnd(category: 'light'));
+      game.effect(StageEffectStep(const EffectId('light:sun'),
+          settings: EffectSettings(const {})));
+      game.update(0.016);
+      expect(game.lightingSteps.effectKeys.values.single.moon, isFalse);
+    });
+
+    testWithGame<TheaterGame>(
+        'a lightning light flashes within a young children\'s limit', lookGame,
+        (game) async {
+      game.useLooks(catalog, limits: AudienceLimits.youngChildren);
+      await game.beginScene(0, lookScene('a', SceneLook(time: LookIds.night)));
+      game.update(0.1);
+      game.effect(StageEffectStep(const EffectId('light:lightning'),
+          strength: 1, settings: EffectSettings(const {})));
+      var brightest = 0.0;
+      for (var i = 0; i < 60; i++) {
+        game.update(1 / 60);
+        brightest = math.max(brightest, game.grade.flash);
+      }
+      expect(brightest, greaterThan(0.3));
+      expect(brightest,
+          lessThanOrEqualTo(AudienceLimits.youngChildren.maxFlash + 1e-9));
     });
 
     testWithGame<TheaterGame>('up to three shadow areas lie at once', lookGame,
@@ -541,6 +632,43 @@ void main() {
     });
 
     testWithGame<TheaterGame>(
+        'grow and shrink keep a figure within 0.10..1.00 of the stage height '
+        '(plan figure-balancing)',
+        lookGame, (game) async {
+      await game.beginScene(0, withFox('a'));
+      game.update(0.1);
+      final figure = game.figures[fox]!;
+      double share() =>
+          figure.sizeFactor *
+          figure.effectScale *
+          StageGeometry.figureHeight /
+          StageGeometry.height;
+      Future<double> tallest(EffectId effect, {bool lowest = false}) async {
+        final play = Tracked(game.animate(FigureEffectStep(fox, effect,
+            strength: 1, duration: const Duration(seconds: 1))));
+        var most = share();
+        for (var i = 0; i < 60 && !play.done; i++) {
+          await advance(game, const Duration(milliseconds: 20));
+          final now = share();
+          most = lowest ? math.min(most, now) : math.max(most, now);
+        }
+        expect(play.done, isTrue);
+        return most;
+      }
+
+      // A tall figure (0.84 of the stage) grows only up to the whole height.
+      await game.animate(const ScaleStep(fox, 2.4, duration: Duration.zero));
+      expect(await tallest(EffectIds.figureGrow), closeTo(1.0, 1e-6));
+      // A small one (0.105) shrinks only down to 0.10.
+      await game.animate(const ScaleStep(fox, 0.3, duration: Duration.zero));
+      expect(await tallest(EffectIds.figureShrink, lowest: true),
+          closeTo(0.10, 1e-6));
+      // In the middle it plays as it always did (1.5 × at full intensity).
+      await game.animate(const ScaleStep(fox, 1, duration: Duration.zero));
+      expect(await tallest(EffectIds.figureGrow), greaterThan(0.35 * 1.45));
+    });
+
+    testWithGame<TheaterGame>(
         'a peek comes partly in and goes back; the role stays off stage',
         lookGame, (game) async {
       await game.beginScene(0, lookScene('a', SceneLook.plain));
@@ -580,12 +708,11 @@ void main() {
       expect(figure.lift, 0);
     });
 
-    test('hail falls as round pellets that bounce on the ground line', () {
-      final hail = hailRecipe(streamRecipe(
-          EffectKind.rain,
-          catalog.streamOf(catalog.variant('rain', 'rain.hail')),
-          EffectStyle.paper));
-      expect(hail.bounceAt, StageGeometry.height * 0.9);
+    test('hail falls as round pellets that bounce once', () {
+      final hail = LitRecipes.hail(
+          catalog.streamOf(catalog.variant('rain', 'rain.hail')));
+      expect(hail.kind, LitKind.hail);
+      expect(hail.bounce, greaterThan(0));
       expect(hail.gravity, greaterThan(0));
       expect(plan('weather:storm:hail').parts.last.renderer, 'hail');
     });

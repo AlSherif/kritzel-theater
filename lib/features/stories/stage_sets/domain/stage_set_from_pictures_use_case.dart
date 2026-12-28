@@ -11,14 +11,17 @@ import 'package:kritzel_theater/features/drawings/drawings.dart'
         FigureId,
         SetupFigure,
         StageFacing,
+        containedInFlat,
         originalPlaces;
 import 'package:kritzel_theater/features/stories/script/script.dart'
     show Facing, FigureRef;
 
+import 'balance_figures.dart';
 import 'stage_set.dart';
 import 'stage_set_drafts.dart';
 import 'stage_set_flats.dart';
 import 'stage_set_library.dart';
+import 'start_size.dart';
 
 /// What the family chose for one picture: the new background [plate], the parts it paints out
 /// ([takenOut]) and those parts placed as [takenOutFigures] places them.
@@ -61,6 +64,26 @@ List<PlacedFigure> takenOutFigures(
         in originalPlaces(drawing, chosen).take(StageSetLimits.maxFigures))
       _placed(byId[place.figure]!, place),
   ];
+}
+
+/// [parts] (placed from [cutOuts] on a screen showing [plate]) balanced ([balancePlacedFigures],
+/// plan figure-balancing): the picture is [plate]'s rectangle on the stage (`drawings`' one
+/// contain rule, [containedInFlat]), a part's aspect its cut-out's box, and the figures of [huge]
+/// (by library id) may stand taller. Where a figure was drawn stays the drawing's fact
+/// (`originalPlace`); how big it stands on the stage is the stage set's.
+List<PlacedFigure> balancedParts(
+    Figure plate, List<Figure> cutOuts, List<PlacedFigure> parts,
+    {Set<FigureId> huge = const {}}) {
+  final boxes = {for (final f in cutOuts) f.id.value: f.box};
+  return balancePlacedFigures(
+    parts,
+    containedInFlat(plate.box.width, plate.box.height),
+    aspectOf: (p) => switch (boxes[p.figure.id]) {
+      final box? when box.width > 0 && box.height > 0 => box.width / box.height,
+      _ => null,
+    },
+    hugeOf: (p) => huge.contains(FigureId(p.figure.id)),
+  );
 }
 
 PlacedFigure _placed(Figure figure, SetupFigure place) {
@@ -112,8 +135,9 @@ final class StageSetFromPictures {
 
   /// The background plate of [drawing] with the [takenOut] ones of its [cutOuts] painted out
   /// ([BackgroundPlates.makePlate]; the whole image when nothing is taken out), and the parts it
-  /// painted out placed at their original places ([takenOutFigures]); a part without a mask
-  /// stays in the image. Throws [PlateNotMade] when the plate can't be made.
+  /// painted out placed at their original places ([takenOutFigures]) and balanced
+  /// ([balancedParts]; a `huge` size class from the AI scan's description may stand taller); a
+  /// part without a mask stays in the image. Throws [PlateNotMade] when the plate can't be made.
   Future<PlateChoice> choose(
       Drawing drawing, List<Figure> cutOuts, Set<FigureId> takenOut) async {
     Figure? plate;
@@ -133,10 +157,12 @@ final class StageSetFromPictures {
             if (await _hasMask(id)) id
         };
     }
+    final parts = takenOutFigures(drawing, cutOuts, painted);
     return (
       plate: plate,
       takenOut: painted,
-      parts: takenOutFigures(drawing, cutOuts, painted),
+      parts: balancedParts(plate, cutOuts, parts,
+          huge: await hugeFigures(_figures, parts)),
     );
   }
 

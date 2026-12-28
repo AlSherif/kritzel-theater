@@ -480,6 +480,136 @@ alternated on one simulator: before, after (the shadows multiplied with `BlendMo
   with the owner's device and stays pending.
 - No case over 16.7 ms raster or build p90 in any run. Raw summaries local in `build/eval/lit-figures/`.
 
+### Light sources (2026-12-27)
+Plan [light-sources-and-shapes](../plans/m5-lights-stage-4-light-sources-and-shapes.md), T5. The bench "Light sources
+on the stage" (`LightsBench(sources: true)`, in "Measure all" at each level, or alone with
+`STORY_PLAYER_LIGHTS_BENCH=sources`): six figures on the demo meadow with more drawn lights than six practicals (a
+lamp, a candle, a fire, another light, a second lamp, a window, the oak as a moon, the owl as magic) and a candle
+effect, in the dark room and in pitch black (the six figures' contour glows), by moonlit night with a torch on the
+hedgehog and the time's spot on the fox, and by night with 48 asked-for stars and a lightning light. Run alone twice
+on the iPad Pro 13-inch (M5) simulator (iOS 27.2, debug, reference only; the lab built with `--flavor lab`). Raster
+p50 / p90 / max in ms:
+
+| Case | Run 1 | Run 2 |
+| --- | --- | --- |
+| dark room, six figures, more lights than six practicals | 1.2 / 1.5 / 2.0 | 1.3 / 1.6 / 1.9 |
+| pitch black, six contour glows, the same lights | 1.2 / 1.6 / 1.9 | 1.4 / 1.6 / 2.0 |
+| moonlit night, a torch, the time's spot | 2.4 / 2.9 / 3.4 | 2.6 / 3.2 / 4.2 |
+| night, 48 stars, lightning | 2.6 / 3.3 / 4.7 | 2.5 / 3.4 / 5.3 |
+
+- **Pitch black costs what the dark room costs:** at most 0.1 ms raster p90 over the dark room's case in the same run
+  (the plan's limit on the low-end tablet: 1.5 ms, and under the frame's 18.2 ms), so the glow's bake stays at a
+  quarter at `full`. Build p90 at most 1.1 ms. The six practicals are one shader pass whatever their number.
+- **Looked at in the screenshots** (local, not committed): pitch black shows the soft contour glows and the lamps'
+  short reach. Two things for the owner's device check: with seven drawn lights the dark room gets bright over most
+  of the picture (each drawn light is lit "as drawn", strength one minus the ambient's luminance, and the practicals
+  add up; a real drawing has fewer); and, **already on `main`** (a build of `origin/main` 7e6a6bbc shows it in the
+  lights bench too, so not from this plan), in some cases on this simulator the cut-out figures draw black and their
+  shadows as light rectangles (the lights bench's dream-wash case by day; here the two night cases). Whether a device
+  shows it is part of the batch's device check; it is reported, not fixed here.
+- The low-end tablet's run of "Measure all" (now with these cases at each level) stays the owner's step.
+
+### Weather renderers (2026-12-27)
+Plan [weather-renderers](../plans/m5-lights-stage-5-weather-renderers.md), T5 and T6. **The old "rainbow glowing"
+first use** (one 1317.7 ms frame on the low-end tablet, see "A real low-end Android tablet"): the plan asked for a
+simulator timeline of it before `PaperRainbow` went. Not taken: an iOS simulator runs debug builds only, whose
+timeline doesn't show a release build's raster cost. The code shows the cause instead: `PaperRainbow` baked, in its
+`onLoad`, two images the size of the whole stage (1600 × 900) with `toImageSync`, one of them with a wide
+`MaskFilter.blur` per band (a sigma of twice the band's width) plus crayon strokes and blurred shadows; the GPU
+rasterizes such an image synchronously on the first frame that draws it. `LightBow` builds nothing at first use: its
+ramps (256 × 2 pixels, blurred once on the CPU) are made with the weather atlas before the show, warmed in
+`useLooks` for every catalog rainbow, and each frame draws one or two `drawVertices` without blur or layer. The
+first-use number on the tablet stays the owner's step (`TASKS.md`).
+
+**iPad Pro 13-inch (M5) simulator, "Measure all"** (debug build, reference only; before: `main` b72d2d44, after: this
+plan's branch; raster p50 / p90 in ms; no frame over 16.7 ms at p90 in either run):
+
+| Case | Before | After |
+| --- | --- | --- |
+| looks: stormy (clouds, downpour, diagonal lightning → sky band, lit downpour, bolt) | 5.6 / 42.8 | 1.6 / 1.7 |
+| looks: lightning forked (repeated) | 6.8 / 18.3 | 1.0 / 1.2 |
+| looks: worst (night, winter, spooky, dream wash, storm, forked lightning, downpour) | 7.2 / 43.2 | 2.6 / 3.3 |
+| lighting: stormy (rain, thunder, grade → lit rain, bolt, grade) | 1.8 / 3.8 | 1.5 / 1.9 |
+| effects2: thunderstorm with hail, falling leaves (full) | 3.2 / 4.5 | 2.1 / 3.2 |
+| lights: worst, 300 cap (full / lean) | 5.7 / 6.7, 5.7 / 12.5 | 5.1 / 6.2, 5.0 / 5.7 |
+| effects: rain, snow (paper → light) | 1.4 / 1.8, 1.3 / 1.8 | 1.3 / 1.5, 1.2 / 1.9 |
+| lighting / looks: rainbow, rainbow glowing | 0.9 / 1.1, 0.9 / 1.1 | 1.7 / 2.2, 1.8 / 2.1 |
+
+The baked bolt and the sky band take away the old lightning's and storm clouds' spikes; the lit rain and snow cost
+about what the paper ones did; the rainbow of light costs about 1 ms more raster than the baked paper bow (its
+strips are drawn every frame), still far below the frame budget.
+
+### Drawn clouds (2026-12-28)
+Plan [drawn-clouds](../plans/m5-lights-stage-6-drawn-clouds.md). The lights bench's meadow (`_LitDemoImages`, used by
+the lights, effects round 2, shadows and sources benches) gains two drawn clouds: the tree cut as a cloud layer and a
+cloud painted on the plate, so every case of those benches draws them, darkened and drifting in the storms.
+
+**iPad Pro 13-inch (M5) simulator, "Measure all"** (debug build, reference only; before: `main` 95bec1d4 without
+clouds, after: this plan's branch; raster p50 / p90 in ms at `full`; frames over 16.7 ms unchanged in every case):
+
+| Case | Before | After |
+| --- | --- | --- |
+| lights: worst (strong night, winter, spooky, storm, every step, 300 cap) | 4.0 / 5.4 | 4.2 / 5.5 |
+| effects2: thunderstorm with hail, falling leaves | 2.1 / 2.5 | 2.3 / 2.7 |
+| effects2: worst (dark room, storm with hail, candle glow, shadow, sparkles) | 2.0 / 2.4 | 2.3 / 2.9 |
+| shadows: worst (dark room, storm with hail, six casting, looming, passing) | 2.0 / 2.4 | 2.2 / 2.6 |
+| lights: idle (no look; the clouds as drawn) | 1.5 / 1.7 | 1.5 / 1.7 |
+| sources: pitch black, six contour glows | 1.5 / 1.7 | 1.4 / 1.7 |
+
+The storm cases cost about 0.2–0.5 ms more raster at p90 (one more sprite with a colour filter and one gradient
+ellipse, inside the grade's layer), the fair-weather cases nothing measurable; the `lean` and `minimal` levels moved
+the same way (effects2's worst 2.5 → 2.9 and 2.6 → 2.9 ms p90). Far below the frame budget; the low-end tablet's run
+stays the owner's step with the batch's "Measure all".
+
+### "Lights & stage" on the low-end tablet (2026-12-28)
+"Measure all" on the VALE V10E (Android 16, Unisoc ums512 with a Mali GPU, 1280 × 736 px, **55 Hz**, so a frame has
+18.2 ms), profile build of the developer lab (flavour `lab`, installed beside the app) from `main` at 1e4068fa, after
+the batch "Lights & stage" and the writer pipeline; 118 cases, the built stage's at each detail level; run by the
+coordinator on the owner's tablet with the owner's go (review H9). A case runs 4 s, so the screen's pace is about
+220 frames. Raster p90 per lab (median, range, cases over 18.2 ms):
+
+| Lab | Cases | Median | Range | Over 18.2 ms | 25 Dec median |
+| --- | --- | --- | --- | --- | --- |
+| effects | 16 | 4.0 ms | 3.3–18.8 ms | 1 | 5.4 ms |
+| lighting | 18 | 7.5 ms | 5.4–23.9 ms | 2 | 8.4 ms |
+| looks | 18 | 8.1 ms | 5.9–25.2 ms | 1 | 9.1 ms |
+| lights (built stage), full / lean / minimal | 6 each | 17.9 / 15.4 / 15.4 ms | 8.1–38.8 ms | 3 / 3 / 3 | 10.8 ms |
+| effects round 2, full / lean / minimal | 6 each | 10.9 / 19.1 / 15.2 ms | 8.5–27.6 ms | 2 / 4 / 3 | 15.2 ms |
+| shadows, full / lean / minimal | 6 each | 10.8 / 15.0 / 10.6 ms | 7.7–27.3 ms | 2 / 3 / 2 | 20.4 ms |
+| light sources, full / lean / minimal | 4 each | 14.9 / 9.6 / 9.3 ms | 7.9–19.0 ms | 2 / 1 / 0 | – |
+
+- **Everyday scenes play at the screen's full pace at every level, `full` included** (215–226 frames in 4 s): a day,
+  a sunset with long shadows, a moonlit night, a strong night with lamps and stars, a torch, 48 stars with lightning,
+  confetti and hearts, a thunderstorm with hail, pitch black with six figures. Build p90 is at most 6.9 ms; the raster
+  thread is the limit, as before.
+- **Many "over" cases are the screen's pace, not their cost:** they sit at a raster p50 of 18.0 ms whatever they draw
+  (the idle built stage at `lean` and `minimal`, the dark room with six figures, a stuttering lamp) and still deliver
+  216–225 frames. The same case reads 7.5 ms at one level and 18.0 ms at the next. ADR-0037's acceptance (raster p90
+  within 18.2 ms) sits too close to the frame length to tell these apart; the frames delivered tell them apart.
+- **Below the screen's pace, at every level:**
+
+  | Case | Frames in 4 s (full / lean / minimal) | Raster p90 |
+  | --- | --- | --- |
+  | lights: strong night, winter, spooky, storm, every step (300 cap) | 120 / 116 / 120 (about 30 fps) | 38.8 / 38.6 / 36.8 ms |
+  | effects round 2: sunset change of light, fog, three shadow areas | 189 / 188 / 201 | 27.6 / 27.2 / 25.1 ms |
+  | shadows: a looming shadow, a passing bird, three shadow areas | 184 / 186 / 184 | 27.3 / 27.1 / 26.7 ms |
+  | looks: the worst combination (300 cap) | 168 (no levels) | 25.2 ms |
+  | lighting: the worst combination (300 cap) | 187 (no levels) | 23.9 ms |
+  | lights: wash dream cycle, figure confetti, magic particles | 204 / 204 / 210 | 19.5 / 19.9 / 18.6 ms |
+
+  The levels change these cases by at most about 2 ms: what is left is fog, the shadow areas and a looming shadow,
+  and the stacked full-stage layers of the cap combinations, which the levels don't thin today (they switch the
+  shadow bakes and ovals, the lit edge, particle counts, glints, splashes and blurred glows).
+- **Shadows got cheaper:** the shadows lab's median went from 20.4 ms (25 Dec, the old shadows) to 10.8 ms at `full`;
+  the four-figure sunset and the moonlit night now take about 11 ms.
+- **First use:** "rainbow glowing" now has no stall (its slowest frame 9.3 ms; 1,317.7 ms on 25 Dec): the weather
+  atlas built before the show (plan weather-renderers) fixed it.
+- **ADR-0037's acceptance as written** (raster p90 within 18.2 ms at `lean` for every shadow and rig case, at
+  `minimal` for every case but the caps) is not met: the shadow-area and looming cases stay at 25–27 ms. **The owner
+  (2026-12-28): "30 fps is totally sufficient."** The acceptance becomes the frames delivered, at least 30 a second for
+  every case; this run meets it (the slowest case, every effect at once at the 300 cap, 116–120 frames in 4 s), so no
+  extra thinning is needed before plan B.
+
 ## How to watch the effects
 The developer player (`tool/story_player_main.dart`, debug builds, since plan tablet-effects profile builds too; outside `lib/`) has two new parts.
 Since 2026-12-25 (owner: "can you give the effects lab its own id?") it is built as the developer lab, the flavour

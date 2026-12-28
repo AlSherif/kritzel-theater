@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../safety/safety.dart';
 
 /// The parent's audience setting in `shared_preferences` (plan audience-setting):
-/// `ai_access.audience` (the audience's id; unset: `child`) and `ai_access.audience.extraRules`
+/// `ai_access.audience` (the audience's id: `little`, `child`, `teen`, `adult`; unset: `child`) and `ai_access.audience.extraRules`
 /// (the parent's extra rules; unset or empty: none). Nothing about the requests themselves.
 final class AudiencePrefs implements AudienceSetting {
   AudiencePrefs({Future<SharedPreferences> Function()? store})
@@ -23,7 +23,8 @@ final class AudiencePrefs implements AudienceSetting {
       return AudienceRules(AiAudience(store.getString(_audience) ?? 'child'),
           extraRules: store.getString(_extraRules));
     } on Object {
-      return AudienceRules.child;
+      // The rules for kids, marked as not read (the stage plays soft for a show without a story).
+      return AudienceRules.unread;
     }
   }
 

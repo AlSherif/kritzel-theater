@@ -94,6 +94,17 @@ void main() {
     expect(await library.story(const StoryId('nope')), isNull);
   });
 
+  test('a story for the little ones keeps its audience, as does an unknown one',
+      () async {
+    await library.save(story('s1').copyWith(audience: StoryAudience.little));
+    await library.save(
+        story('s2').copyWith(audience: const StoryAudience('someone-new')));
+    expect((await library.story(const StoryId('s1')))!.audience,
+        StoryAudience.little);
+    expect(
+        (await library.story(const StoryId('s2')))!.audience.id, 'someone-new');
+  });
+
   test('save and load: a v5 story with its looks, changes and audience',
       () async {
     final base = story('s1');

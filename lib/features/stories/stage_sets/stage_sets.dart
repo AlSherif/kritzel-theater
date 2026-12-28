@@ -31,9 +31,13 @@ export 'domain/stage_set_drafts.dart' show DraftCutOut, DraftHint, draftHintOf;
 export 'domain/screen_lights.dart'
     show
         LightLookup,
+        PlacedScreenCloud,
         PlacedScreenLight,
+        PlateScreenCloud,
         PlateScreenLight,
+        ScreenCloud,
         ScreenLight,
+        screenClouds,
         screenLights;
 export 'domain/screen_refs.dart' show screenOfRef, screenRefOf;
 export 'domain/stage_set_flats.dart' show PictureArea, StageSetFlats;

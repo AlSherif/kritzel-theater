@@ -34,6 +34,10 @@ class FigureLightGlow extends PositionComponent {
   double _clock = 0;
   bool reduceMotion = false;
 
+  /// A factor on a magic glow's strength now (plan weather-renderers: a drawn rainbow's glow
+  /// rises while a story asks for a rainbow); 1 as looked.
+  double boost = 1;
+
   /// The glow wanted now; null fades it out.
   FigureGlow? get glow => _glow;
   set glow(FigureGlow? value) {
@@ -77,7 +81,7 @@ class FigureLightGlow extends PositionComponent {
       final breathe = look.pulseHz <= 0 || reduceMotion
           ? 1.0
           : 0.82 + 0.18 * math.sin(_clock * 2 * math.pi * look.pulseHz);
-      final s = look.strength * _level * breathe;
+      final s = look.strength * _level * breathe * boost;
       final colour = Color(look.colourAt(reduceMotion ? 0 : _clock));
       _halo(canvas, colour, s, look.reach);
       _silhouette(canvas, colour, half * look.reach * 0.35, s * 0.9);

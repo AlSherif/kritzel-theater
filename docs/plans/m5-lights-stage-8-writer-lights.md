@@ -182,3 +182,107 @@ with a rainbow. No new paid step.
 Revision 1: self-review (2026-12-25): the stored format is untouched, the request's caps are named, every paid
 request is text built from made-up material, and the thresholds are fixed before the first send. Submitted for the
 owner's approval with the batch.
+
+## Execution notes (nonbinding)
+- Start 2026-12-28 on `feat/writer-lights` (from `origin/main` ae765e7f plus plan 7's two notes commits); the working
+  tree was clean. Adjusted to what is on `main`: the story is still written in one request by the `story` slot's model
+  (Muse Ember 1.1 at `low`; the writer pipeline of story-quality plan 6 is not merged), so "the default writer model"
+  is that one; `story_request.dart` is 569 lines now (the request text moved out), nothing was added to it; the
+  stored format is v6, the looks definitions version 2; four audiences exist (ADR-0039), the live check runs under
+  `child` (the soft stage plays pitch black as a strong night for `little` by itself, `scary` and `gentle` in
+  `times.json`; nothing to forbid in the request).
+- T1 done: every time and light is offered (`offered` gone from `times.json` and `effects.json`); the request stays
+  in its limits only with short hints, so each time's line is now one short clause (its light's colour and side) and
+  five weather lines are shorter. Decisions, each with its reason:
+  - `lookChoicesCap` stays 2,600 (the looks' text 2,560, was 2,535) and `effectMenuCap` rises by 150 to 1,400 (the
+    menu 1,395, was 1,215): the evals' largest request was 11,773 of 12,000 characters, so the two texts could grow
+    by 227 together; it is at 11,978 now. A doubled look set's ids no longer fit the cap (its test says so).
+  - The instructions had 23 characters left under the gateway's 22,000 (the change task with the largest input):
+    the two new sentences ("Light has a source and a side; name them: …", "dark:pitch-black only when the story
+    needs total darkness") are paid for by a shorter look line and by dropping "At a moonlit night a light from
+    "moon" onto the scene's focus may help" (the look's `lightOn` does that); 11 characters are left. The rainbow's
+    new line is in its definition; the menu shows no hints at its cap, so the writer doesn't read it.
+  - The menu says what a free setting's words mean (`from left/right/above`), a generic rule in
+    `effect_menu_text.dart`; `from` got the words `left`, `right`, `above`, `top`, so "from left" and a bare "left"
+    after a light are its side.
+  - The mapper (`effect_mapping.dart`): `from <role>` and `from <a light of the place>` name the light's source
+    (the stage reads only a side from `from`), `2800K` is `kelvin:2800`, and "beam visible" sets the shape `beam` too.
+  - `time:morning` now names `morning` (it named `sunrise`, which keeps `time:sunrise` and "early morning"): the
+    look `morning` and the state `time:morning` would otherwise be two different lights for the writer. `dawn`
+    took the words "dawn" and "Morgendämmerung" from `sunrise`, `dusk` took "dusk" and "Abenddämmerung" from
+    `sunset`; "evening" stays the sunset. No stored story holds a state tag (the mapper stores the time's id).
+  - The request goldens of plan craft-cards (`request_goldens.json`) were written again: the menu is part of every
+    request's text (`KRITZEL_UPDATE_REQUEST_GOLDENS=1`); the cards are still checked word for word.
+- T2 done: `test/eval/lights_eval.dart` (16 prompts on the made-up inputs, the models' choice, the counts, the
+  thresholds), its dry run on a fake OpenRouter with three made-up answers (`test/eval/fixtures/lights/`) and the
+  live test `lights_eval_test.dart` (`KRITZEL_LIGHTS_ROUND`, `KRITZEL_LIGHTS_SCORE`).
+- T3 done (2026-12-28): the live check, two rounds, **0.1401 USD** of 0.30 by the key's usage (10.4463 → 10.5864;
+  the harness counted 0.1429). Models: Muse Ember 1.1 at `low` (the default), Haiku 5.5 and GPT-6 Luna at `low`; the
+  free model `z-ai/glm-5.3:free` answered "busy" 16 times in round 1 (0 USD), so GPT-6 Luna took its place as "the
+  next cheapest" and round 2 left the free model out. Results in `docs/evaluations/story-generation.md` ("Lights &
+  stage") and `docs/evaluations/effect-words.md` ("Lights round"). In short: 96 of 96 stories valid; round 2 on the
+  default model meets every threshold (6 of ten times, 45.7 % of the scenes at `day`, `noon` or `night`, 5 of 5 light
+  effects with a source and a side, pitch black only in the two stories that ask for total darkness, no figure past
+  the stage as played); Haiku misses the plain-time share by one scene (52.4 %) and Luna clearly (68.0 %): reported,
+  no third round (Decision 2).
+  - Adjusted after round 1: `day`'s hint ("Plain daylight; a morning, afternoon or goldenHour often tells more.",
+    `noon`'s shortened for the room; the request +19 characters, the evals' largest now 11,997 of 12,000); a
+    transition's "from right" (a wipe toward the left; "to", "toward", "from" no unread words); the request goldens
+    written again.
+  - Two counts of the eval were wrong in round 1 and corrected before round 2 (both rounds scored again): the size
+    count compared a written size with the stage's height instead of the size the stage plays (plan 7 limits it), and
+    the burning-torch count read a warm tint as a flame, though the request asks for a tint on every light.
+  - Decision 4: `pitchBlack` stays in the menu (0 unasked uses in both rounds). Decision 5: 0 of 16 stories on the
+    default model state a scene's side the stage can't take: no format v7 proposal, `TASKS.md`'s "Later" line closed.
+    Decision 6: round 1's torch uses (2, both `light:torch`, warm and steady, held by a role) mean a hand torch: the
+    word stays; round 2's Luna story gave its torch a soft flicker (2 of 4 uses), recorded for the owner.
+  - Not changed, recorded as follow-ups in `TASKS.md`: variant ids after an effect leave their first half as an
+    unread word (`resolveEffect`, outside this plan's paths); the request is at its limits; no model used the new
+    shapes, the numbers, `blueHour`, `light:cool` or `light:lightning`.
+- T4 done (2026-12-28): the boats and the knights changed by recorded edits in `tool/sample_stories/sample_polish.dart`
+  (not in `sample_recipe.dart`: a new recipe would mean new paid answers, the kept answers of pack 2 give the same
+  stories at 0 USD, and story-quality plan 11's T0 writes every sample story anew after the figure animation, the
+  owner 2026-12-28). The boats: the first scene opens in the rain of a morning, the rain ends into sunshine with a
+  rainbow, then noon, afternoon and the golden hour, and night falls before the last line (German: three scenes, its
+  own sunset rainbow removed); one English line follows it ("After a morning shower on the lake, …"). The knights:
+  the first scene at the golden hour, before their sunset. Pack 3 kept (plan 7 raised it today, nothing was released
+  between); only the four story files and the manifest changed.
+- T5 done (2026-12-28): the effects catalog (the new times as rows, the lights' "stage only" notes gone, the states,
+  the counts: 51 stage effect ids, 14 times), `docs/modules/stories.md` and `theater.md`, the glossary, ADR-0030's
+  consequences and ADR-0036's line on the times' words, `FIRST_DRAFT.md`, `TASKS.md`, `docs/log.md`. `CLAUDE.md`'s
+  batches paragraph and the batch's tick in `TASKS.md` name the pull requests and go into the close-out
+  (`docs/close-lights-stage`).
+- Device test added (not in the plan; the lesson of plans 3–7: look at the stage before pushing):
+  `integration_test/lights_stage_test.dart` plays the boats' and the knights' samples as shipped and takes
+  `sample-boats-rainbow` and `sample-knights-golden-hour`. The knights' key stands at arc 115, not the golden hour's
+  168: their picture has a drawn sun, which gives the key its place (plan 4); the golden hour's colour and strength
+  play.
+- `/code-review` at medium on the branch (2026-12-28): six findings, all in the writer's mapping. Fixed:
+  (1) a light with a visible beam and a source became a directed `LightStep`, which holds no source kind, Kelvin,
+  radius, side or beam width: such a light stays a light effect (`_needsLightEffect`); (3) `from <role or light>` was
+  rewritten for every effect: now only when the text resolves to a light; (5) `from scene`, `from sky` and role ids
+  with `_` or `-` are read; (6) "kelvin 2800K" and "kelvin:2800K" are read. (4) in part: the alias "first light" is
+  gone from `dawn` ("the first light of the lamp" became a change to dawn); the other one-word time words (noon,
+  afternoon, Mittag …) work as "evening" and "night" always did (a text that starts with a time word is a state), kept.
+  Not fixed: (2) the request grew toward its limit (the evals' largest 11,773 → 11,997 of 12,000), so a family with
+  very much material reaches "too much" about 220 characters sooner: this is the plan's Decision 3 (the menu's cap
+  may rise by 150), the follow-up is in `TASKS.md` (settle with the writer pipeline, which splits the request).
+  The aliases are not part of the request, so the measured request is unchanged by these fixes.
+- Local gates on the final tree (2026-12-28): `dart format`, `flutter analyze`, `flutter test` (the full suite:
+  5,183 passed, 34 skipped, one failure fixed: the story-quality signals fixture follows the changed samples; after
+  the review fixes the affected folders again: 1,876 and 410 passed), `check_boundaries`, `check_spdx`,
+  `check_licenses.sh`, `check_website`, `check_store_texts`, the OKF validator (5 known warnings).
+  `document-with-okf` as an impact check: the pages named under T5, no new page.
+- Device checks on own temporary CI-like AVDs (API 34, swiftshader, cold boot, animations off, the settle hook, the
+  suite APK `--flavor play`; both AVDs deleted afterwards): tablet `lights_stage_test` (8 tests), `sample_stories_test`,
+  `make_story_test`, `one_tap_story_test`; phone `lights_stage_test`, `sample_stories_test`: all passed. Screenshots
+  looked at: `sample-boats-rainbow` (tablet and phone: the sky still grey from the shower, the bow of light over the
+  lake, the figures' shadows; the bow stands beside the drawn sun, which the plate keeps painted and the rig doesn't
+  read as its sun: the open follow-up of plan drawn-clouds) and `sample-knights-golden-hour` (warm light, shadows
+  under the figures, the drawn sun glowing).
+- Before the push (2026-12-28): pushing `feat/writer-lights` and opening the pull request; no merge by this session.
+- Pushed (2026-12-28): head 5c43f975; pull request https://github.com/AlSherif/kritzel-theater/pull/245; runs CI
+  52247125307, Platform 52247125274, CLA 52247125344 (passed). Not merged by this session; this notes commit is held
+  back (not pushed) for the close-out branch `docs/close-lights-stage`, which also takes `CLAUDE.md`'s batches
+  paragraph, the batch's tick in `TASKS.md` and the `Done` line.
+- Done: merged 2026-12-28 as PR #245 (merge commit 8b2a36ad; CI green on the first run); the batch "Lights & stage" closed on `docs/close-lights-stage` (CLAUDE.md, `TASKS.md`, `docs/log.md`); the owner's device checks are open (the boats' shower, rainbow and nightfall, the knights' golden hour, a new story with a morning, an evening or a lamp, a story asking for total darkness); its follow-ups in `TASKS.md`. Not to be resumed.

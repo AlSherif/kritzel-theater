@@ -15,7 +15,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/request_limits.dart';
 import 'package:kritzel_theater/features/ai_access/safety/safety.dart'
-    show FixedAudience, FixedWordLists, WordLists, parseWordList;
+    show
+        FixedAudience,
+        FixedWordLists,
+        WordLists,
+        littlePreamble,
+        parseWordList;
 import 'package:kritzel_theater/features/stories/library/library.dart'
     show StoryAudience;
 import 'package:kritzel_theater/features/stories/ai_wishes/ai_wishes_model.dart';
@@ -108,6 +113,15 @@ void main() {
             'family uses together; the stories are for older children'));
     expect(teen.audience, StoryAudience.teen);
     expect(teen.extraRules, isTrue);
+
+    final littleGateway = ScriptedGateway([_answer('write_valid')],
+        audience: FixedAudience(AudienceRules(AiAudience.little)));
+    final little =
+        await OpenRouterScriptAuthor(littleGateway).write(meadowRequest());
+    expect(littleGateway.requests.single.instructions,
+        startsWith('$littlePreamble\n\n'));
+    expect(little.audience, StoryAudience.little);
+    expect(little.extraRules, isFalse);
   });
 
   test('an answer cut off at the cap or unreadable is asked once more',
