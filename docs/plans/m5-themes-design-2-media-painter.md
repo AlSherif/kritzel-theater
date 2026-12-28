@@ -214,6 +214,17 @@ the batch pipeline describes. Blocking questions: none.
   (the module's row, the glossary's pen font), `TASKS.md` (ticked, the owner's device check below it),
   `docs/log.md`. Impact check by hand along `document-with-okf` (stale statements searched and fixed); the bundle
   validates (conformant, the 5 known warnings).
+- `/code-review` at medium effort on the branch: four findings, all confirmed and fixed with tests. (1) A shorthand
+  with a broken number (`@c 1.2.3 4 5`) threw and a gear with a huge tooth count froze the reader: such a part is
+  now reported and skipped (3 to 64 teeth). (2) A line break, a tab or a no-break space in a written text was drawn
+  as a question mark: white space is never drawn now, a line break starts a line. (3) Drawn in, an icon lost its
+  neon echo on a line in the fill's medium, and its second pass where a medium has both: both ways lay the same
+  strokes now. (4) `onDone` never came for an element without room or when the resources could not be loaded:
+  `MediaHost.loadFailed`, and `PictureCacheScope.load` so a test can make loading fail. None left unfixed.
+- Gates on the final state: format, analyze, `flutter test` (5,403 passed, 54 skipped: the goldens off Linux among
+  them), boundaries (0 violations), SPDX, licences, website, store and release texts, the OKF validator.
+- Intent: push the branch, run `goldens.yml` on it once more (the review's fix 3 may change a half-drawn board),
+  commit what differs, then open the pull request. `origin/main` has nothing new (still 4e304937): no merge needed.
 
 ## Review
 Revision 1: self-review and the `isaqb-software-architect` check in planning mode (2026-12-24, T5: the painter's

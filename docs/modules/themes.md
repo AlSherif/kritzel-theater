@@ -65,7 +65,7 @@ app uses it yet: the components and the theme on `MaterialApp` (plan
     written text itself (`writtenSize`), draws in at the pace of `drawPaceOf`, shows the finished picture at once
     under reduced motion, takes finished pictures from the cache and is hidden from the screen reader (the caller
     gives the name);
-  - `PictureCacheScope(lessMotion:, look:, budgetBytes:, slowDevices:, resources:)` with `MediaHost`
+  - `PictureCacheScope(lessMotion:, look:, budgetBytes:, slowDevices:, resources:, load:)` with `MediaHost`
     (`PictureCacheScope.of`): the cache, the painter's resources (`MediaResources`: the `PaperTooth` and the
     `PenFonts`, loaded once) and whether elements draw in at all; `PictureCache`, `PictureKey`; `SlowDeviceRule`;
   - `PaperTooth.paintGround(canvas, rect, dark:)`: the ground's tone and tooth, for a screen's background;
@@ -99,6 +99,11 @@ app uses it yet: the components and the theme on `MaterialApp` (plan
     in (at least 12 frames) took longer than 33 ms, nothing draws in for the rest of the run. Nothing is stored.
   - The cache never exceeds its budget; an element on screen keeps its own picture, so dropping one from the cache
     never blanks the screen. Its key is the drawable, the style, the size in pixels and the pixel ratio.
+  - `onDone` always comes: for a finished element, for one without any room, and for one that stays empty because
+    the resources could not be loaded (`MediaHost.loadFailed`); no screen waits for a drawing that never comes.
+  - Drawn in or painted at once, an element lays the same strokes (a neon echo and a second pass included).
+  - White space is never drawn: a line break starts a new line, spaces and tabs part words, a no-break space keeps
+    its word together.
   - A letter a pen font lacks is taken from the extra glyphs, then from a plain stand-in (ẞ → ß, „ → "), then `?`;
     a broken stroke file or icon part is skipped and reported (`MediaResources.problems`, `IconPathReading.problems`).
   - Neon's glow is three added strokes, no blur. Neon and the line-only graphite fill nothing.
