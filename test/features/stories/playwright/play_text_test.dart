@@ -123,6 +123,7 @@ void main() {
           '**Erzähler:** Es war windig.\n'
           '---\n'
           'Mimi: Halt ihn fest!\n'
+          '\n'
           'Der Drachen reißt sich los.\n'
           '———\n'
           '[Regen]\n'
@@ -137,6 +138,48 @@ void main() {
       expect(play.scenes, hasLength(2));
       expect(play.scenes.last.whereType<StageBusiness>().map((b) => b.text),
           ['Der Drachen reißt sich los.', 'Regen']);
+    });
+
+    test('a verse runs on below its speaker; a speaker alone on its line', () {
+      final ranOn = <String>[];
+      final play = readPlay(
+          'TITLE: Wer schläft?\n'
+          'Narrator: Der Mond steht still, die Nacht beginnt,\n'
+          'nun schlafen Hund und Katz und Kind!\n'
+          '[the girl walks to the tent]\n'
+          'The tent shivers.\n'
+          'das Mädchen:\n'
+          'Ich bin so müd, ich will hinein!\n'
+          'Lass mich ins Zelt, lass das mal sein!\n'
+          '\n'
+          'Erzähler:\n'
+          '\n'
+          'Gute Nacht.\n'
+          'die Katze:\n'
+          '---\n'
+          'der Junge: Schlaf gut.\n',
+          ranOn: ranOn)!;
+      expect(play.scenes.first.map((item) => '$item'), [
+        'Narrator: Der Mond steht still, die Nacht beginnt,',
+        'Narrator: nun schlafen Hund und Katz und Kind!',
+        '[the girl walks to the tent]',
+        // Below stage business: not a speech.
+        '[The tent shivers.]',
+        'das Mädchen: Ich bin so müd, ich will hinein!',
+        'das Mädchen: Lass mich ins Zelt, lass das mal sein!',
+        'Narrator: Gute Nacht.',
+        // A name no line follows is kept as it was written.
+        '[die Katze:]',
+      ]);
+      expect(play.scenes.last, const [PlayLine('der Junge', 'Schlaf gut.')]);
+      // A line that runs on below a speech is a guess; the first below a name alone is not.
+      expect(ranOn, [
+        'nun schlafen Hund und Katz und Kind!',
+        'Lass mich ins Zelt, lass das mal sein!',
+      ]);
+      expect(ranOnProblem(ranOn), startsWith('a line has neither a speaker'));
+      expect(ranOnProblem(['a', 'b']), startsWith('2 lines have neither'));
+      expect(ranOnProblem(const []), isNull);
     });
 
     test('no title or no spoken line is no play', () {

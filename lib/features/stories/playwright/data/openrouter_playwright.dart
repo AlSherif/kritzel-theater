@@ -147,11 +147,23 @@ final class OpenRouterPlaywright implements Playwright {
   Future<({Play play, String before, AiResult result, List<String> problems})>
       _play(PlayCommission commission, PlayPrompts prompts,
           StepMessages first) async {
+    // What the play's check finds in an answer's play part, the reader's guesses included.
+    List<String>? problemsOf(String playText) {
+      final ranOn = <String>[];
+      final play = readPlay(playText, ranOn: ranOn);
+      if (play == null) return null;
+      return [
+        ...playProblems(play, commission),
+        if (ranOnProblem(ranOn) case final problem?) problem,
+      ];
+    }
+
     AnswerVerdict check(String text) {
-      final play = readPlay(splitAtMarker(text).play);
-      if (play == null) return const AnswerVerdict(problems: [noPlayProblem]);
-      return AnswerVerdict(
-          problems: playProblems(play, commission), block: false);
+      final problems = problemsOf(splitAtMarker(text).play);
+      if (problems == null) {
+        return const AnswerVerdict(problems: [noPlayProblem]);
+      }
+      return AnswerVerdict(problems: problems, block: false);
     }
 
     final AiResult result;
@@ -178,7 +190,7 @@ final class OpenRouterPlaywright implements Playwright {
       play: play,
       before: split.before,
       result: result,
-      problems: playProblems(play, commission),
+      problems: problemsOf(split.play) ?? const [],
     );
   }
 
