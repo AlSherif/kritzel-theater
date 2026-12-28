@@ -426,3 +426,4 @@ by the owner 2026-12-26 with the batch.
   (docs only, both log entries kept), pushed at `292ad372`. Runs on that head: CI 52285154198, Platform
   52285154112 (in progress when this session handed back). Not merged by this session.
 
+- Done: merged 2026-12-28 as PR #248 (merge commit 1e4068fa; CI green on the first run); 0.3501 of 0.50 USD; the owner's device check is open (a story by one tap and by "Make a story" on a phone and a tablet with a real key, each changed once by a staging wish and once by a story wish); follow-ups in `TASKS.md`. Not to be resumed.
