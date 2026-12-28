@@ -1,0 +1,62 @@
+PREMISES:
+1. Der Junge will seine Wurst am Stock grillen, aber das Lagerfeuer verlangt "fette Beute" und nimmt den Befehl wörtlich, indem es den Stock ganz frisst.
+2. Die Katze steckt mit dem Kopf im Zelt fest und will nicht um Hilfe betteln, während der Junge "Licht ins Dunkel bringen" will und das Zelt fast abfackelt.
+3. Das Mädchen will schlafen und verlangt "Feuer aus!", worauf das Lagerfeuer beleidigt erlischt – doch der Junge fürchtet die Finsternis und muss seine geliebte Knackwurst opfern, um es wieder anzufachen.
+
+OBVIOUS:
+Premise 2 (Katze steckt fest, typischer Tier-Slapstick).
+
+CHOICE:
+Premise 3. Es nutzt das sprechende Feuer auf witzige Weise, nimmt den Ausruf wörtlich und zwingt den stolzen Jungen zum echten Opfer.
+
+WANT / OBSTACLE / TURN / COST / LAST IMAGE:
+WANT: Der Junge will am Feuer wachen, bis der Morgen graut, ohne Angst vor der Nacht zu zeigen.
+OBSTACLE: Das Mädchen ruft "Mach mal das Feuer aus!", und das Feuer nimmt es todernst und geht beleidigt schlafen.
+TURN: Die Katze erklärt dem frierenden Jungen, dass das Feuer nur für echtes Schmalz wieder aufwacht – seinen Grillstock samt Wurst.
+COST: Der Junge verliert sein gebratenes Abendbrot an die Flamme.
+LAST IMAGE: Der Junge hält einen leeren, verkohlten Stock in die Glut, satt ist nur das Feuer.
+
+RUNNING ELEMENT:
+Der Stock des Jungen: Zuerst stolz mit Wurst bestückt, am Ende schwarz und leer geraucht.
+
+VOICES:
+- der Junge: Vorlaut, trotzig, heimlich schreckhaft.
+- das Mädchen: Müde, schnippisch, kommandiert gern.
+- das Lagerfeuer: Knisternd, eitel, nimmt alles wörtlich.
+- die Katze: Trocken, schadenfroh, schnurrt überlegen.
+
+BEATS:
+1. Der Junge steht stolz am Feuer und brüstet sich, die Nacht ganz allein zu bezwingen.
+2. BUT das Mädchen will im Zelt schlafen und ruft genervt: "Feuer aus dem Weg!"
+3. THEREFORE nimmt das Lagerfeuer die Worte wörtlich: Es hüpft zur Seite und zischt beleidigt aus.
+4. BUT jetzt ist es stockfinster, und der Junge kriegt schrecklich weiche Knie.
+5. THEREFORE fragt er stolz die Katze nach Rat, die grinsend verrät: Feuer frisst nur Würste gern.
+6. THEREFORE opfert der Junge sein Abendbrot; das Feuer flackert prasselnd wieder auf.
+
+TITLE:
+Feuer aus dem Weg
+
+=== PLAY ===
+
+TITLE: Feuer aus dem Weg
+Narrator: Eine Nacht im Zelt! Sehr mutig. Wenn da bloß nicht diese riesige, schwarze Finsternis wäre.
+[das Zelt stands quiet under der Mond and the stars]
+der Junge: Ich passe auf! Mein Stock verjagt jedes Waldungeheuer.
+[das Mädchen pokes her head out of das Zelt, holding die Laterne]
+das Mädchen: Papperlapapp. Mach das Feuer aus dem Weg, es qualmt mir gradewegs in die Nase!
+[das Lagerfeuer jumps sideways, shrinks and goes completely dark]
+das Lagerfeuer: Wenn man mich bittet! Ich bin dann mal weg. Zisch!
+Narrator: Da war es duster. Mucksmäuschenduster.
+der Junge: Huch! Feuer? Wo bist du? Hier knurrt doch was im Gebüsch!
+[die Katze strolls in from the dark grass and sits down]
+die Katze: Das ist dein Magen, mein Bester. Oder der Bär.
+der Junge: Ich fürchte mich gar nicht! Aber... das Holz da friert.
+die Katze: Ein Feuer kehrt nie umsonst um. Sagtest du nicht: fette Beute?
+[der Junge looks at his stick, hesitates, and lowers it into the ashes]
+der Junge: Bitte sehr. Meine beste Knackwurst.
+[das Lagerfeuer blazes up brightly with a loud crackle]
+das Lagerfeuer: Knusperwurst! Na, für eine fette Wurst stehe ich gern wieder im Weg.
+das Mädchen: Schlaft endlich!
+[das Mädchen ducks back into das Zelt and die Laterne goes dark]
+Narrator: Der Bär blieb im Wald. Der Hunger blieb beim Jungen.
+[der Junge sits down, holding his bare, black stick over the flames]

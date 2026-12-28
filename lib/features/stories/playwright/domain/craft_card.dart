@@ -3,9 +3,11 @@
 import '../../script/script.dart' show StoryMood;
 import 'tone_looks.dart';
 
-/// The kinds of craft card this version deals. A card's kind is an open string (ADR-0026): a
-/// card file may hold kinds a later version adds (plan new-cards: `spice`, `language`, `core`,
-/// `exemplar`); the deck keeps them and deals none of them.
+/// The kinds of craft card this version knows. A card's kind is an open string (ADR-0026): a
+/// card file may hold kinds a later version adds (`spice`, `exemplar`, `fact`); the deck keeps
+/// them and deals none of them. A story is dealt a [tone], a [genre] and an [idea] ([known]);
+/// the playwright's prompts read the [core], the [audience], [language] and [step] cards
+/// ([prompt]; plan writer-pipeline).
 abstract final class CardKinds {
   /// How the story feels (funny, calm …); sets the story's mood and the looks it starts from.
   static const tone = 'tone';
@@ -17,8 +19,42 @@ abstract final class CardKinds {
   /// A story's brief stores its id as `seed`.
   static const idea = 'idea';
 
-  /// The kinds this version knows, in the card file's order.
+  /// The kinds a story is dealt, in the card file's order.
   static const known = [tone, genre, idea];
+
+  /// The craft every play is written by.
+  static const core = 'core';
+
+  /// Who the play is for; the card's id is the audience's id.
+  static const audience = 'audience';
+
+  /// How to write in a language; the card's id is the language code.
+  static const language = 'language';
+
+  /// A step's prompt ([StepIds]).
+  static const step = 'step';
+
+  /// The kinds the playwright's prompts read: such a card needs its text and no label.
+  static const prompt = [core, audience, language, step];
+}
+
+/// The ids of the step cards the playwright's prompts read.
+abstract final class StepIds {
+  /// The plan's labels.
+  static const plan = 'plan';
+
+  /// The play's shape; holds `{language}` and `{length}`.
+  static const play = 'play';
+
+  /// The plan and the play in one answer; holds `{plan}` and `{play}`.
+  static const planAndPlay = 'planAndPlay';
+
+  /// The cold edit.
+  static const edit = 'edit';
+
+  /// A length's sentence: `length` and the length's id with a capital (`lengthShort`).
+  static String length(String id) =>
+      id.isEmpty ? 'length' : 'length${id[0].toUpperCase()}${id.substring(1)}';
 }
 
 /// One craft card (ADR-0038, decision 2): a piece of the writer's craft a story is dealt. Its

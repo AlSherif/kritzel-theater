@@ -1,0 +1,243 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/stories/playwright/data/plan_text.dart';
+import 'package:kritzel_theater/features/stories/playwright/data/play_text.dart';
+import 'package:kritzel_theater/features/stories/playwright/playwright_model.dart';
+
+/// The playwright's answers read (plan writer-pipeline, T1): the plan's labels and the play's
+/// lines, on two answers round 1 kept for the made-up night camp drawing (English and German)
+/// and on the shapes models wrote beside the asked one.
+String _fixture(String name) =>
+    File('test/features/stories/playwright/fixtures/$name').readAsStringSync();
+
+void main() {
+  group('the plan', () {
+    test('every label of the plan prompt is read, in English and German', () {
+      final en =
+          readPlan(splitAtMarker(_fixture('plan-and-play.en.txt')).before);
+      expect(en.premises, contains('marshmallow stick'));
+      expect(en.obvious, startsWith('Number 1'));
+      expect(en.choice, startsWith('Number 3'));
+      expect(en.want, startsWith('The girl wants to find'));
+      expect(en.obstacle, contains('poking with his stick'));
+      expect(en.turn, contains('lantern'));
+      expect(en.cost, contains('charred'));
+      expect(en.lastImage, startsWith('A tiny lantern'));
+      expect(en.runningElement, contains('Check the paws'));
+      expect(en.voices.keys,
+          ['das Mädchen', 'der Junge', 'die Katze', 'das Lagerfeuer']);
+      expect(en.voices['die Katze'], startsWith('Haughty'));
+      expect(en.beats, hasLength(6));
+      expect(en.beats[1], startsWith('BUT the boy insists'));
+      expect(en.title, 'The Case of the Creeping Coal');
+      expect(en.extras, isEmpty);
+
+      final de =
+          readPlan(splitAtMarker(_fixture('plan-and-play.de.txt')).before);
+      // A title on the line after its label.
+      expect(de.title, 'Feuer aus dem Weg');
+      expect(de.beats, hasLength(6));
+      expect(de.want, startsWith('Der Junge will am Feuer wachen'));
+      expect(de.text, startsWith('PREMISES:'));
+      expect(planProblems(de), isEmpty);
+    });
+
+    test('an unknown label is kept, a missing one is empty', () {
+      final plan = readPlan('**WANT:** the kite\n'
+          'SECRET: the wind is a liar\nand it knows\n'
+          'BEATS:\n- It flies.\n- BUT it tears.\n'
+          'TITLE: "Up"');
+      expect(plan.want, 'the kite');
+      expect(plan.extras, {'SECRET': 'the wind is a liar\nand it knows'});
+      expect(plan.obstacle, '');
+      expect(plan.voices, isEmpty);
+      expect(plan.beats, ['It flies.', 'BUT it tears.']);
+      expect(plan.title, 'Up');
+      expect(planProblems(plan), isEmpty);
+    });
+
+    test('a name in capitals among the voices is a voice, not a label', () {
+      final plan = readPlan('VOICES:\nMIMI: quick, sly\nBEATS:\n1. One.');
+      expect(plan.voices, {'MIMI': 'quick, sly'});
+      expect(plan.extras, isEmpty);
+    });
+
+    test('a plan without beats or a title is a problem', () {
+      expect(planProblems(readPlan('WANT: a cake')), hasLength(2));
+      expect(planProblems(readPlan('TITLE: Cake\nWANT: it')), hasLength(1));
+      // What stands before the first label is kept.
+      expect(readPlan('Here is my plan.\nWANT: it').extras[''],
+          'Here is my plan.');
+    });
+  });
+
+  group('the play', () {
+    test('speakers, lines, stage business and scenes are read (English)', () {
+      final split = splitAtMarker(_fixture('plan-and-play.en.txt'));
+      final play = readPlay(split.play)!;
+      expect(play.title, 'The Case of the Creeping Coal');
+      expect(play.scenes, hasLength(2));
+      expect(play.lines, hasLength(16));
+      expect(
+          play.firstLine,
+          const PlayLine(null,
+              'Midnight on the moss. A serious crime has occurred: someone is shrinking the campfire.'));
+      expect(
+          play.lines[1],
+          const PlayLine(
+              'das Mädchen', 'Half the red coals are gone. Check the paws!'));
+      expect(play.scenes.first[1], isA<StageBusiness>());
+      expect((play.scenes.first[1] as StageBusiness).text,
+          'das Mädchen marches in, shining die Laterne at das Lagerfeuer');
+      expect(play.sceneOfLine.where((s) => s == 1), hasLength(7));
+      expect(speakersOf(play),
+          ['das Mädchen', 'die Katze', 'der Junge', 'das Lagerfeuer']);
+      // The play as text reads back to itself.
+      final again = readPlay(play.text)!;
+      expect(again.lines, play.lines);
+      expect(again.text, play.text);
+    });
+
+    test('a German play; the lines are numbered for the stager', () {
+      final play =
+          readPlay(splitAtMarker(_fixture('plan-and-play.de.txt')).play)!;
+      expect(play.title, 'Feuer aus dem Weg');
+      expect(play.lines, hasLength(13));
+      expect(play.words, 122);
+      final numbered = play.numberedText.split('\n');
+      expect(numbered.first, 'TITLE: Feuer aus dem Weg');
+      expect(numbered[1], startsWith('L1 Narrator: Eine Nacht im Zelt!'));
+      expect(
+          numbered[2], '[das Zelt stands quiet under der Mond and the stars]');
+      expect(
+          numbered.where((l) => RegExp(r'^L\d+ ').hasMatch(l)), hasLength(13));
+      expect(numbered.last, startsWith('['));
+    });
+
+    test('the shapes models write beside the asked one', () {
+      final play = readPlay('Sure, here it is.\n```\n'
+          '## TITEL: „Der Drachen“\n'
+          '**Erzähler:** Es war windig.\n'
+          '---\n'
+          'Mimi: Halt ihn fest!\n'
+          'Der Drachen reißt sich los.\n'
+          '———\n'
+          '[Regen]\n'
+          '```')!;
+      expect(play.title, 'Der Drachen');
+      expect(play.lines, const [
+        PlayLine(null, 'Es war windig.'),
+        PlayLine('Mimi', 'Halt ihn fest!')
+      ]);
+      // A line that is no speech is kept as stage business; business after the last break
+      // joins the last scene.
+      expect(play.scenes, hasLength(2));
+      expect(play.scenes.last.whereType<StageBusiness>().map((b) => b.text),
+          ['Der Drachen reißt sich los.', 'Regen']);
+    });
+
+    test('no title or no spoken line is no play', () {
+      expect(readPlay('Narrator: Hello.'), isNull);
+      expect(readPlay('TITLE: Empty\n[nothing]'), isNull);
+      expect(readPlay(''), isNull);
+    });
+
+    test('an answer without the marker is split at its last title line', () {
+      final split =
+          splitAtMarker('WANT: x\nTITLE: The plan\n\nTITLE: The play\n'
+              'Narrator: Hello.');
+      expect(split.before, 'WANT: x\nTITLE: The plan');
+      expect(readPlay(split.play)!.title, 'The play');
+      // One title only: the whole answer is the play.
+      expect(splitAtMarker('TITLE: A\nNarrator: B').before, '');
+    });
+  });
+
+  group('the checks', () {
+    final play = readPlay('TITLE: T\nNarrator: Once upon a time.\n'
+        'Mimi: Where is my ball?\nBello: Woof.')!;
+    PlayCommission commission(
+            {List<CommissionLine> own = const [],
+            List<CommissionFigure>? figures,
+            String audience = 'child',
+            PlayLength? length}) =>
+        PlayCommission(
+            language: 'en',
+            ownLines: own,
+            audience: audience,
+            length: length,
+            figures: figures ??
+                [
+                  CommissionFigure(name: 'Mimi'),
+                  CommissionFigure(name: 'Bello')
+                ]);
+
+    test('own lines are kept word for word, in their order', () {
+      expect(
+          lostOwnLines(
+              play,
+              commission(own: [
+                (speaker: 'Mimi', text: ' Where is my ball? '),
+                (speaker: null, text: 'Once upon a time.'),
+                (speaker: 'Bello', text: 'Woof'),
+              ])),
+          [
+            (speaker: null, text: 'Once upon a time.'),
+            (speaker: 'Bello', text: 'Woof'),
+          ]);
+      expect(playProblems(play, commission()), isEmpty);
+      expect(
+          playProblems(play, commission(own: [(speaker: null, text: 'Gone.')]))
+              .single,
+          contains('"Gone." (Narrator) is missing or changed'));
+    });
+
+    test('the length band with its tolerance; the little ones have their own',
+        () {
+      Play words(int n) => Play('T', [
+            [PlayLine(null, List.filled(n, 'word').join(' '))]
+          ]);
+      expect(maxWordsOf(commission()), 172);
+      expect(maxWordsOf(commission(length: PlayLength.full)), 460);
+      expect(
+          maxWordsOf(commission(audience: 'little', length: PlayLength.full)),
+          126);
+      expect(playProblems(words(172), commission(figures: [])), isEmpty);
+      expect(playProblems(words(173), commission(figures: [])).single,
+          contains('173 spoken words: at most 150'));
+      expect(
+          playProblems(
+              words(300), commission(length: PlayLength.full, figures: [])),
+          isEmpty);
+    });
+
+    test('who speaks', () {
+      // A translated name is no problem; a silent figure that speaks is.
+      expect(
+          playProblems(
+              play, commission(figures: [CommissionFigure(name: 'Igel')])),
+          isEmpty);
+      expect(
+          playProblems(
+              play,
+              commission(figures: [
+                CommissionFigure(name: 'Mimi'),
+                CommissionFigure(name: 'bello', makesSounds: false),
+              ])).single,
+          '"Bello" is silent: it acts and never speaks');
+      expect(playProblems(play, commission(figures: [])).single,
+          contains('only the narrator speaks'));
+      final crowd = Play('T', [
+        [for (var i = 0; i < 7; i++) PlayLine('F$i', 'Hi.')]
+      ]);
+      expect(
+          playProblems(
+                  crowd, commission(figures: [CommissionFigure(name: 'F0')]))
+              .single,
+          '7 figures speak: at most 6');
+    });
+  });
+}
