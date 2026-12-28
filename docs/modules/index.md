@@ -7,4 +7,4 @@
 * [stories](stories.md) - writes, keeps and shares stories; owns the story formats (the script model in its part `script`, Story, storage and LLM formats) and the stage sets.
 * [ai_access](ai_access.md) - access and privacy gate for AI providers: connection, consent, policy.
 * [resources](resources.md) - the shared vocabulary about the family's things: resource references, resource kinds and the tag rules (ADR-0020).
-* [themes](themes.md) - how the app looks, for whom, and paints it: the presets, themes and media as data, the family's chosen look, the fonts with their licences; later the painter and the components (ADR-0031).
+* [themes](themes.md) - how the app looks, for whom, and paints it: the presets, themes and media as data, the family's chosen look, the fonts with their licences, and the painter (four media, pen fonts, drawing in, a picture cache); later the components (ADR-0031).

@@ -189,6 +189,31 @@ the batch pipeline describes. Blocking questions: none.
     boundaries with `--self-test`, SPDX, analyze. The preview pictures of all 15 boards looked at on macOS.
 - Intent: push `feat/media-painter` (no pull request yet) and run `goldens.yml` on it by hand, to get the Linux
   goldens of the 15 boards.
+- Result: pushed at d968f1f1; `goldens.yml` run 52385272837 green; the artifact's 15
+  `media_*.png` looked at one by one (all four media, the written line with ẞ, the half-drawn boards) and committed;
+  its four swatch boards are byte-identical to the committed ones.
+- T5 done: `tool/themes_gallery_main.dart` with `tool/themes_gallery/` (`gallery_pages.dart`, `board.dart`,
+  `bench_page.dart`, `bench_stats.dart`, `sample_icons.dart`), `test/tool/themes_gallery_test.dart`. The bench ran
+  on the iPhone 18 Pro simulator (debug; simulators run no profile builds) and on a Pixel Tablet emulator made for
+  the run and deleted afterwards (API 34, profile, flavour `lab`), numbers in `docs/evaluations/design-speed.md`.
+  **Decision 5 on the emulator holds: build p90 at most 3.1 ms against 8 ms; the stop condition is not met.**
+  - Deviations: (l) **the emulator's animations stayed on**: with Android's animation scales at 0 the system reports
+    reduced motion and the painter shows everything finished, so there would be nothing to measure (the plan said
+    "animations off"). (m) Two emulator runs: with CI's software GPU the rasterizer took 465 ms for a median frame
+    and the slow-device rule switched drawing in off after two boards (the fallback seen working); the numbers that
+    count are from the run with the host GPU. `--dart-define=BENCH_FALLBACK=off` measures every case regardless.
+    (n) **Raster times on the emulator are high** (coloured pencil on later visits: p50 33 ms) and not judged
+    there (Decision 5); the page names the candidates, unmeasured, for plan 15 and the owner's device run.
+    (o) Seen in that run: frames over 50 ms let the strokes fall behind the clock, so `DrawnBox` now ends an element
+    at its limit on the clock too. (p) The bench's seconds come from the frames' own time stamps. (q) No golden of
+    the home-like board: plan 3 builds the real components; the board is covered by widget tests at the four sizes.
+  - The iOS run installed the gallery over the app on that simulator (iOS has one bundle id); the next
+    `flutter run` or device test installs the app again.
+- T6 docs done: `docs/modules/themes.md`, `docs/design-system.md` (section 11, "As built"),
+  `docs/evaluations/design-speed.md` (new) with the index, `docs/modules/index.md`, the architecture document
+  (the module's row, the glossary's pen font), `TASKS.md` (ticked, the owner's device check below it),
+  `docs/log.md`. Impact check by hand along `document-with-okf` (stale statements searched and fixed); the bundle
+  validates (conformant, the 5 known warnings).
 
 ## Review
 Revision 1: self-review and the `isaqb-software-architect` check in planning mode (2026-12-24, T5: the painter's
