@@ -590,7 +590,8 @@ The drawn lights and the lighting steps of format v5 (plan
   along its arc with `drawVertices` (multiply and screen strips, the shimmer and the bloom as vertex colours, glints
   from the atlas); `SceneLookLayer` mounts it for `weather:rainbow` and, fainter, by itself when rain ends under a low
   sun (`afterRainBow`), or raises a drawn rainbow's glow instead (`StageLights.drawnRainbow`, `rainbowBoost`). A
-  burst's light (`LightingSteps.burstLight`) is a practical for 0.4 s. The probe reports `weather` (rain, snow, hail,
+  burst's light (`LightingSteps.burstLight`) is a practical for 0.4 s. The probe reports `weather` (rain, the most the
+  rain's fields keep alive at the detail level (`rainTarget`, which a device test waits for a share of), snow, hail,
   sparks, fog, cloud band, flash, bolt) and the rainbow in `look`.
 - **The drawn clouds** (plan [drawn-clouds](../plans/m5-lights-stage-6-drawn-clouds.md)): the clouds a family drew
   react to the weather. `TheaterImages.clouds(DrawingRef)` (`StageCloudReader`, `lighting/domain/stage_cloud.dart`)

@@ -360,6 +360,7 @@ class TheaterGame extends FlameGame implements StagePort {
   /// The weather's light now (the probe; plan weather-renderers).
   ({
     int rain,
+    int rainTarget,
     int snow,
     int hail,
     int sparks,
@@ -368,17 +369,21 @@ class TheaterGame extends FlameGame implements StagePort {
     double flash,
     ({double channel, bool forks, double struck})? bolt,
   }) get weatherState {
-    int alive(LitKind kind) =>
-        effects.litOf(kind).fold(0, (n, f) => n + f.alive) +
-        _lighting.steps.particles
-            .whereType<LitParticles>()
-            .where((f) => f.recipe.kind == kind && !f.stopping)
-            .fold(0, (n, f) => n + f.alive);
+    Iterable<LitParticles> fields(LitKind kind) => [
+          ...effects.litOf(kind),
+          ..._lighting.steps.particles
+              .whereType<LitParticles>()
+              .where((f) => f.recipe.kind == kind && !f.stopping),
+        ];
+    int alive(LitKind kind) => fields(kind).fold(0, (n, f) => n + f.alive);
     // The latest lightning with a bolt (its strokes are a few hundredths of a second, which a
     // slow frame can step over; the bolt stays until its flash has gone).
     final bolt = _looks.flashes.where((f) => f.bolt != null).lastOrNull;
     return (
       rain: alive(LitKind.rain),
+      // The most its fields keep alive at the stage's detail level (plan figure-balancing:
+      // a test waits for a share of it, whatever the level and the frame rate).
+      rainTarget: fields(LitKind.rain).fold(0, (n, f) => n + f.target),
       snow: alive(LitKind.snow),
       hail: alive(LitKind.hail),
       sparks: alive(LitKind.sparks) + alive(LitKind.sparkle),

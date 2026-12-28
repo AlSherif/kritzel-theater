@@ -276,12 +276,17 @@ void main() {
     }
 
     // 1. The storm: rain as light, the forked bolt lights the stage, sparks fly.
+    // The rain once it falls over the whole picture: most of what its fields keep alive at the
+    // stage's detail level (a field keeps at most 85 % of its target as drops beside their
+    // splashes, and on a slow emulator a splash lasts about a frame), not a fixed count, which
+    // a slow phone emulator reached only now and then.
     await shoot(
         'weather-storm-rain',
         (p) =>
             p.sceneIndex == 0 &&
             p.activity == StageActivity.idle &&
-            p.weather.rain > 100);
+            p.weather.rainTarget > 0 &&
+            p.weather.rain >= 0.6 * p.weather.rainTarget);
     // The flash fades in about a tenth of a second, which CI's slow frames (300–850 ms) step
     // over: the bolt reports the brightest flash its strokes gave, whatever the frames saw.
     var most = (

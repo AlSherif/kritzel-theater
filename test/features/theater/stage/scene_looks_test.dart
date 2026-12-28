@@ -288,6 +288,9 @@ void main() {
     await advance(game, const Duration(seconds: 2));
     expect(game.grade.cloudBand, greaterThan(0.2));
     expect(game.weatherState.rain, greaterThan(50));
+    // The rain's fields' own target: never under what is alive, and most of it is reached.
+    final target = game.weatherState.rainTarget;
+    expect(game.weatherState.rain, inInclusiveRange(0.6 * target, target));
     expect(game.effects.back.children.whereType<LitParticles>(), isNotEmpty,
         reason: 'the far rain falls behind the figures');
     expect(game.effects.front.children.whereType<LitParticles>(), isNotEmpty);
