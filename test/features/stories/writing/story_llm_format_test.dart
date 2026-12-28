@@ -303,6 +303,44 @@ void main() {
     expect(unknownLookIds(unknown.script, request.looks), isNotEmpty);
   });
 
+  test('a light\'s words are read on lights only (plan writer-lights)', () {
+    // "from <role>" is the source of a light, a plain word of any other effect.
+    var step = _timeline(_scene([_effect('light:lamp warm from cat')])).single
+        as StageEffectStep;
+    expect(step.source, const RoleTarget(RoleId('cat')));
+    step = _timeline(_scene([_effect('weather:wind from window')])).single
+        as StageEffectStep;
+    expect(step.source, isNull);
+    expect(
+        step.settings.values.values.join(' '), isNot(contains('lightsource')));
+    // "from sky" and "from scene" are the ambient sources.
+    step = _timeline(_scene([_effect('light:warm from sky')])).single
+        as StageEffectStep;
+    expect(step.source, AmbientSource.sky);
+    // A Kelvin with its K, alone or after the setting's name.
+    for (final text in [
+      'light:lamp 2800K',
+      'light:lamp kelvin 2800K',
+      'light:lamp kelvin:2800K',
+    ]) {
+      final m = _scene([_effect(text)]);
+      step = _timeline(m).single as StageEffectStep;
+      expect(step.settings.number('kelvin'), 2800, reason: text);
+      expect(step.settings.values.containsKey('more'), isFalse, reason: text);
+    }
+    // A torch with a Kelvin and a visible beam stays a light effect: a directed light
+    // holds neither its kind nor its numbers.
+    step = _timeline(_scene([
+      {
+        ..._effect('light:torch beam visible 6000K from cat'),
+        'who': 'cat',
+      },
+    ])).single as StageEffectStep;
+    expect(step.effect.id, 'light:torch');
+    expect(step.settings.number('kelvin'), 6000);
+    expect(step.source, const RoleTarget(RoleId('cat')));
+  });
+
   test('a wipe "from right" goes toward the left; filler words are no wishes',
       () {
     final from = readTransition('paperWipe normal night soft from right')!;
