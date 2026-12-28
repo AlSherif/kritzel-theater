@@ -275,6 +275,21 @@ void main() {
       expect(figure.sizeFactor, 1.5);
     });
 
+    testWithGame<TheaterGame>(
+        'a size step past the limit stops at 0.10..1.00 of the stage height '
+        '(plan figure-balancing)',
+        newGame, (game) async {
+      final figure = await foxOnStage(game);
+      double share() =>
+          figure.sizeFactor * StageGeometry.figureHeight / StageGeometry.height;
+      await game.animate(const ScaleStep(fox, 3, duration: Duration.zero));
+      expect(share(), closeTo(1.0, 1e-6));
+      await game.animate(const ScaleStep(fox, 0.1, duration: Duration.zero));
+      expect(share(), closeTo(0.10, 1e-6));
+      await game.animate(const ScaleStep(fox, 2, duration: Duration.zero));
+      expect(figure.sizeFactor, 2, reason: 'inside the limits as written');
+    });
+
     testWithGame<TheaterGame>('spin turns and ends upright', newGame,
         (game) async {
       final figure = await foxOnStage(game);
