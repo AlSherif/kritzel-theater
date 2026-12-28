@@ -127,5 +127,8 @@ CraftDeck fittedToDeepSeek(CraftDeck shipped) {
         '${texts.keys.toSet().difference(seen)}');
   }
   return CraftDeck(cards,
-      version: shipped.version, notes: shipped.notes, extras: shipped.extras);
+      version: shipped.version,
+      notes: shipped.notes,
+      extras: shipped.extras,
+      deviceNotes: shipped.deviceNotes);
 }

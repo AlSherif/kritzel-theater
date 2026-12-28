@@ -188,6 +188,12 @@ void main() {
     final fitted = fittedToDeepSeek(shippedCraftDeck);
     expect(fitted.cards.length, shippedCraftDeck.cards.length);
     expect(fitted.core, shippedCraftDeck.core);
+    // The dealt cards read the same as the shipped deck's, device notes included.
+    for (final card in [...fitted.tones, ...fitted.genres]) {
+      expect(fitted.textFor(card, 'child'),
+          shippedCraftDeck.textFor(card, 'child'),
+          reason: card.id);
+    }
     expect(fitted.step('plan'), shippedCraftDeck.step('plan'));
     expect(fitted.step('play'),
         allOf(contains('{language}'), contains('{length}')));
@@ -336,7 +342,9 @@ void byHand() {
                 ? StoryPair(p.b, p.a, id: p.id)
                 : p,
         ]);
-    final files = page.writeTo(_out);
+    // One folder per arm: the first page's key stays (the owner's code is read against it).
+    final arm = env['DS2_OWNER_ARM']!;
+    final files = page.writeTo(arm == 'A' ? _out : '$_out/owner-$arm');
     stdout.writeln(files.page.path);
   }, skip: env['DS2_OWNER_ARM'] == null ? 'needs DS2_OWNER_ARM' : false);
 }

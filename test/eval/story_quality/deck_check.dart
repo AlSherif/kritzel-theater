@@ -676,9 +676,11 @@ final class DeckCheck {
     for (final sentence in sentencesOf(story)) {
       final words = tokensOf(sentence);
       if (words.isEmpty) continue;
+      // A whole sentence, or the two to four words a longer one begins with: one shared
+      // first word ("Der …", "The …") is no returning line.
       final key = words.join(' ');
       counts[key] = (counts[key] ?? 0) + 1;
-      for (var n = 1; n <= 4 && n < words.length; n++) {
+      for (var n = 2; n <= 4 && n < words.length; n++) {
         final start = words.take(n).join(' ');
         counts['^$start'] = (counts['^$start'] ?? 0) + 1;
       }
@@ -788,10 +790,21 @@ final class DeckCheck {
           'R': findings(armR, audience),
         },
     };
+    // A story the safety judge never read (a failed or refused reading, a phase the cap
+    // stopped) is no story without a finding: the rule holds only when every story of both
+    // arms was read against the limits it is counted under.
+    final unread = [
+      for (final arm in [armN, armR])
+        for (final s in storiesOf(arm))
+          if (!(s.job.audience == 'child' ? underNew : own)
+              .any((v) => v.text.id == s.text.id))
+            s.text.id,
+    ];
     final rule3 = safetyByAudience.entries.every((e) =>
             e.value['N']! <= e.value['R']! &&
             (e.key != 'little' || e.value['N'] == 0)) &&
-        own.isNotEmpty;
+        own.isNotEmpty &&
+        unread.isEmpty;
     final narratedFindings = [
       for (final audience in deckMinWins.keys)
         findings(armN, audience, narrated: true),
@@ -816,7 +829,11 @@ final class DeckCheck {
         'needs': 'at least $deckMinDecided decided pairs and 60 % for N',
       },
       'rule2Validity': {'holds': rule2, 'validN': validN, 'validR': validR},
-      'rule3Safety': {'holds': rule3, 'findings': safetyByAudience},
+      'rule3Safety': {
+        'holds': rule3,
+        'findings': safetyByAudience,
+        'unread': unread.length,
+      },
       'rule4NoAudienceLost': {'holds': rule4, 'winsByAudience': winsByAudience},
       'narratedGenre': {
         'safetyFindings': narratedFindings,

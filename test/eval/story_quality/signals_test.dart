@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 
+import 'deck_check.dart' show DeckCheck;
 import 'signals.dart';
 import 'staging.dart';
 import 'story_text.dart';
@@ -47,6 +48,27 @@ SayStep _say(String role, String text) =>
 SayStep _tell(String text) => SayStep(const Narrator(), text);
 
 void main() {
+  test(
+      'a returning line is a sentence or its first words said three times, '
+      'not a first word three sentences share', () {
+    bool returns(List<String> lines) => DeckCheck.returnsThreeTimes(
+        _story([for (final line in lines) _say('hund', line)]));
+    expect(
+        returns(['Der Hund rennt los. Der Ball rollt weg. Der Mond geht auf.']),
+        isFalse);
+    expect(returns(['The dog runs.', 'The ball rolls.', 'The moon rises.']),
+        isFalse);
+    expect(
+        returns([
+          'Wo ist der Ball? Hier nicht.',
+          'Wo ist der Ball? Dort nicht.',
+          'Wo ist der Ball jetzt? Da!',
+        ]),
+        isTrue);
+    expect(returns(['Plumps! Nichts.', 'Plumps! Wieder nichts.', 'Plumps!']),
+        isTrue);
+  });
+
   final test17 = readStoryFiles(testStoriesDir);
   final sample22 = readStoryFiles(sampleStoriesDir);
 

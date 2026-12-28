@@ -86,13 +86,22 @@ final class PairsPage {
   final String html;
   final PairsKey key;
 
-  /// Writes `pairs-<round>.html` and `pairs-<round>.key.json` into [dir].
-  ({File page, File key}) writeTo(String dir) {
+  /// Writes `pairs-<round>.html` and `pairs-<round>.key.json` into [dir]. A key that is there
+  /// already with other pairs or sides is not written over (a code the owner sent for the
+  /// first page would be read against the wrong stories): the page goes to another folder,
+  /// or [replace] says the first one was never handed out.
+  ({File page, File key}) writeTo(String dir, {bool replace = false}) {
     Directory(dir).createSync(recursive: true);
+    final keyFile = File('$dir/pairs-${key.round}.key.json');
+    final text = const JsonEncoder.withIndent('  ').convert(key.toJson());
+    if (!replace &&
+        keyFile.existsSync() &&
+        keyFile.readAsStringSync() != text) {
+      throw StateError('${keyFile.path} holds another page\'s key: write to '
+          'another folder, or replace it if that page was never handed out');
+    }
     final page = File('$dir/pairs-${key.round}.html')..writeAsStringSync(html);
-    final keyFile = File('$dir/pairs-${key.round}.key.json')
-      ..writeAsStringSync(
-          const JsonEncoder.withIndent('  ').convert(key.toJson()));
+    keyFile.writeAsStringSync(text);
     return (page: page, key: keyFile);
   }
 }

@@ -236,6 +236,18 @@ void main() {
         jsonDecode(files.key.readAsStringSync()) as Map<String, Object?>);
     expect(decodePicks(code, key), picks);
 
+    // The same page again is fine; another page of the round does not take its key's place
+    // (the owner's code would be read against other stories) unless it is said to.
+    page.writeTo(dir.path);
+    final swapped = pageOf([
+      for (final p in pairs()) StoryPair(p.b, p.a, id: p.id),
+    ]);
+    expect(() => swapped.writeTo(dir.path), throwsStateError);
+    expect(files.key.readAsStringSync(),
+        const JsonEncoder.withIndent('  ').convert(page.key.toJson()));
+    swapped.writeTo(dir.path, replace: true);
+    expect(files.page.readAsStringSync(), swapped.html);
+
     expect(() => decodePicks('hello', page.key), throwsFormatException);
     expect(() => decodePicks(encodePicks('r1', picked), page.key),
         throwsFormatException);
