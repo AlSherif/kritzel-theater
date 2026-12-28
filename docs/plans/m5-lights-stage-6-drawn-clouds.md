@@ -239,3 +239,8 @@ Note (2026-12-26, no revision): the owner chose option (a) for the flats gap of 
 - "Measure all" on the iPad Pro 13-inch (M5) simulator, before (`main` 95bec1d4) and after (this branch, the lights
   bench's meadow with two drawn clouds): storm cases +0.2–0.5 ms raster p90, fair cases unchanged, no new frame over
   16.7 ms; recorded in `docs/evaluations/effects.md`, "Drawn clouds".
+- Local gates on the final state (2026-12-28): `dart format` (0 changed), `flutter analyze` (no issues), `flutter test`
+  (5147 passed, 32 skipped), `check_boundaries` (0 violations), `check_spdx`, `check_licenses.sh` (allowlisted only),
+  OKF validator (conformant, 5 known warnings); `origin/main` 95bec1d4 merged in (docs only; `docs/log.md` conflict
+  resolved by keeping both entries). Intent: push `feat/drawn-clouds` and open its PR; the coordinator watches CI and
+  merges.
