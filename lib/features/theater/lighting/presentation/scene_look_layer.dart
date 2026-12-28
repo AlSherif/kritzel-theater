@@ -271,11 +271,16 @@ class SceneLookLayer {
     if (_current.skyBodies == SkyBodies.asDrawn) return CloudWeather.still;
     final playing = effects.playing;
     final wind = effects.lookOf(EffectKind.wind);
+    // The darkening follows the grade, as the scene weather's does ("Weather looks: off").
+    final graded = _look.graded;
     return CloudWeather.of([
-      if (playing.any(_streamKinds.contains))
+      // Only while the scene weather's own streams play, not a step's.
+      if (playing
+          .any((k) => _streamKinds.contains(k) && !_stepStreams.contains(k)))
         (dark: _look.cloudDark, drift: _look.cloudDrift),
       for (final MapEntry(:key, :value) in _stepClouds.entries)
-        if (playing.contains(key)) value,
+        if (playing.contains(key))
+          (dark: graded ? value.dark : 0.0, drift: value.drift),
       if (wind != null)
         cloudHoldOfStep('wind',
             strength: wind.intensity, weather: _cloudHoldOf),

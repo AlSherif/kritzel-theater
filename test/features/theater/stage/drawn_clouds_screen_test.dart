@@ -10,6 +10,8 @@ import 'package:kritzel_theater/features/resources/resources.dart' show SkyKind;
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/effects/effects.dart'
     show StageGeometry;
+import 'package:kritzel_theater/features/theater/stage/domain/stage_style.dart'
+    show WeatherLooks;
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -36,17 +38,22 @@ const _layer = LayerCloud(_cloud, x: 0.3, y: 0.3, scale: 0.5);
 const _plate = PlateCloud(SpriteBox(0.6, 0.05, 0.85, 0.25));
 
 class _CloudImages extends NoImages {
-  const _CloudImages(this.flat, this.cloud);
+  const _CloudImages(this.flat, this.cloud, {this.glowing = false});
 
   final Uint8List flat, cloud;
+
+  /// Whether the cloud figure is also a light (a thundercloud that glows).
+  final bool glowing;
 
   @override
   Future<Uint8List?> drawing(DrawingRef drawing) async =>
       drawing == _flat ? flat : null;
 
   @override
-  Future<FigureImage?> figure(FigureRef figure) async =>
-      figure == _cloud ? FigureImage(cloud, sky: SkyKind.cloud) : null;
+  Future<FigureImage?> figure(FigureRef figure) async => figure == _cloud
+      ? FigureImage(cloud,
+          sky: SkyKind.cloud, light: glowing ? LightWords('magic') : null)
+      : null;
 
   @override
   Future<List<StageCloud>> clouds(DrawingRef drawing) async =>
@@ -92,8 +99,10 @@ void main() {
 
   /// Opens the theater on [script] and returns its probe once the cloud layer's sprite is
   /// decoded and on stage.
-  Future<TheaterProbe> open(
-      WidgetTester tester, Size size, ValidScript script) async {
+  Future<TheaterProbe> open(WidgetTester tester, Size size, ValidScript script,
+      {WeatherLooks weatherLooks = WeatherLooks.automatic,
+      bool glowing = false,
+      bool Function(TheaterProbe probe)? ready}) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -113,9 +122,10 @@ void main() {
         home: TheaterScreen(
           script: script,
           language: 'en-US',
-          images: _CloudImages(flat, cloud),
+          images: _CloudImages(flat, cloud, glowing: glowing),
           voice: FakeVoice(CallLog()),
           looks: catalog,
+          weatherLooks: weatherLooks,
           audience: StoryAudience.adult,
           onProbe: (p) => probe = p,
         ),
@@ -126,7 +136,8 @@ void main() {
         i < 300 &&
             (probe == null ||
                 probe!.sceneIndex == null ||
-                !probe!.clouds.any((c) => c.origin == 'layer'));
+                !(ready ??
+                    (p) => p.clouds.any((c) => c.origin == 'layer'))(probe!));
         i++) {
       await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 10)));
@@ -223,4 +234,75 @@ void main() {
     final drawn = origin(probe, 'layer');
     expect((drawn.maxDark, drawn.moved), (0.0, 0.0));
   });
+
+  testWidgets(
+      'with weather looks off a downpour step moves the clouds but leaves '
+      'them as dark as drawn', (tester) async {
+    final probe = await open(
+        tester,
+        const Size(844, 390),
+        _valid(_script([
+          _scene('fair', SceneLook(weather: LookIds.clear), [
+            StageEffectStep(const EffectId('weather:rain:downpour')),
+          ]),
+        ])),
+        weatherLooks: WeatherLooks.off);
+    await play(tester, 3);
+    final drawn = origin(probe, 'layer');
+    expect(drawn.maxDark, 0);
+    expect(drawn.moved, greaterThan(10));
+  });
+
+  testWidgets(
+      'once the storm\'s own weather has ended, a snow step darkens as snow',
+      (tester) async {
+    final probe = await open(
+        tester,
+        const Size(844, 390),
+        _valid(_script([
+          _scene('storm', SceneLook(weather: const LookId('stormy')), [
+            const WaitStep(Duration(seconds: 2)),
+            const StageEffectEnd(category: 'weather'),
+            const WaitStep(Duration(seconds: 3)),
+            StageEffectStep(const EffectId('weather:snow')),
+          ]),
+        ])));
+    await play(tester, 1.8);
+    expect(origin(probe, 'layer').dark, closeTo(0.62, 0.01));
+    await play(tester, 7);
+    expect(origin(probe, 'layer').dark, closeTo(0.15, 0.01));
+  });
+
+  for (final glowing in [false, true]) {
+    testWidgets(
+        'a script\'s canvas cloud ${glowing ? 'that glows stays where it is' : 'drifts'}',
+        (tester) async {
+      var scenery = 0;
+      final probe = await open(
+          tester,
+          const Size(844, 390),
+          _valid(_script([
+            Scene(
+              id: 'canvas',
+              backdrop: CanvasBackdrop(items: const [
+                BackdropItem(figure: _cloud, at: StagePoint(0.3, 0.3)),
+              ]),
+              look: SceneLook(weather: const LookId('stormy')),
+              onStage: const [Placement(role: _fox, at: StagePoint(0.5, 0.9))],
+              timeline: const [
+                WaitStep(Duration(seconds: 4)),
+                WaitStep(Duration(seconds: 4)),
+              ],
+            ),
+          ])),
+          glowing: glowing,
+          ready: (p) => glowing ? ++scenery > 60 : p.clouds.isNotEmpty);
+      await play(tester, 3);
+      if (glowing) {
+        expect(probe.clouds, isEmpty);
+      } else {
+        expect(origin(probe, 'layer').moved, greaterThan(60));
+      }
+    });
+  }
 }

@@ -155,7 +155,10 @@ void main() {
 
     test('a storm darkens and moves them; the plate cloud darkens in place',
         () {
-      final c = clouds(() => CloudWeather.of([(dark: 0.62, drift: 60)]));
+      var weather = CloudWeather.still;
+      final c = clouds(() => weather);
+      c.update(0.1);
+      weather = CloudWeather.of([(dark: 0.62, drift: 60)]);
       run(c, 0.5);
       expect(c.dark, inExclusiveRange(0.1, 0.62), reason: 'it eases in');
       run(c, 3);
@@ -180,6 +183,13 @@ void main() {
       // Started at 20 (local); it left the picture's left edge and came back at the right.
       expect(x.position.x, greaterThan(400));
       expect(c.clouds.last.moved, greaterThan(120));
+    });
+
+    test('a view built in a storm starts darkened and moving', () {
+      final c = clouds(() => CloudWeather.of([(dark: 0.62, drift: 60)]));
+      c.update(0.1);
+      expect(c.dark, closeTo(0.62, 1e-9));
+      expect(c.clouds.last.moved, closeTo(6, 1e-6));
     });
 
     test('reduced motion: darkened at once, never moved', () {

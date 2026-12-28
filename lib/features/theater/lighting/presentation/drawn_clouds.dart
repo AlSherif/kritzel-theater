@@ -65,6 +65,10 @@ class DrawnClouds extends PositionComponent {
   double _velocity = 0;
   double _shown = -1;
   double _maxDark = 0;
+
+  /// Whether the next update is the first: a view built while the weather already holds (a
+  /// pan or travel in a storm) starts where the weather stands, without easing in again.
+  bool _first = true;
   final ui.Paint _platePaint = ui.Paint()..blendMode = ui.BlendMode.multiply;
 
   /// How far the clouds are darkened now (0..1, toward [cloudShade]).
@@ -101,7 +105,8 @@ class DrawnClouds extends PositionComponent {
   void update(double dt) {
     super.update(dt);
     final now = weather();
-    if (now.instant) {
+    if (now.instant || _first) {
+      _first = false;
       _dark = now.dark;
       _velocity = now.velocity;
     } else {

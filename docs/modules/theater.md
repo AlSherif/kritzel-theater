@@ -601,8 +601,10 @@ The drawn lights and the lighting steps of format v5 (plan
   `cloudDrift` (cloudy 0.2/6, rainy 0.3/10, snowy 0.15/6, stormy 0.62/60 units a second) while the scene's weather
   streams play, a step's by its renderer and variant (`cloudHoldOfStep`: clouds, rain, hail and snow take their
   weather's, a downpour darkens 0.4, a wind drifts 30, a storm's wind (strength ≥ 0.9) 60), the largest of each in
-  the wind look's direction (`CloudWeather.of`); they ease over 1.5 s (the drift 1 s). With "Weather looks: off" the
-  clouds drift but don't darken; a scene with `SkyBodies.asDrawn` and reduced motion keep them still (reduced motion
+  the wind look's direction (`CloudWeather.of`; the scene weather's only while its own streams play, not a step's);
+  they ease over 1.5 s (the drift 1 s), and a view built while the weather holds (a pan or travel in a storm) starts
+  where it stands. With "Weather looks: off" the clouds drift but don't darken, a step's darkening included; a canvas
+  item that is a cloud and a light stays where it is drawn, with its glow; a scene with `SkyBodies.asDrawn` and reduced motion keep them still (reduced motion
   darkens at once). The probe reports `clouds` (origin, box, darkening and the most, how far it moved).
 - **The speaker's light** (Decision 8; always, looks or not): the grade's shade darkens the stage outside a soft
   ellipse around the speaker (spotlight 0.25 + 0.4 · 0.6, glow 0.1 + 0.25 · 0.6, the motion cues none) or evenly for
