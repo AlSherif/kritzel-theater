@@ -9,8 +9,10 @@ import '../../script/script.dart'
 /// shadow ids); with the looks and the family's material (the evals' largest requests about
 /// 10,050 without the menu) the input stays within `maxStoryInputCharacters`, and the
 /// instructions with that input within the gateway's 22,000 characters. 1,100 until plan
-/// shadows (Decision 8).
-const effectMenuCap = 1250;
+/// shadows (Decision 8), 1,250 until plan writer-lights (Decision 3: at most 150 more), whose
+/// three light sources, two shapes, four settings and seven steady states take the menu to
+/// 1,395.
+const effectMenuCap = 1400;
 
 /// The categories as the menu names them, in this order; a category this version doesn't name
 /// follows under its own id.
@@ -63,6 +65,9 @@ String describeEffectMenu(EffectVocabulary vocabulary,
   String settingText(String name, EffectSettingSpec spec) {
     if (spec.values.isNotEmpty) return '$name ${spec.values.join('/')}';
     if (spec.isNumber) return '$name ${spec.min ?? ''}-${spec.max ?? ''}';
+    // A free setting says what its words mean (`from left/right/above`; plan writer-lights).
+    final meanings = {...spec.words.values};
+    if (meanings.isNotEmpty) return '$name ${meanings.join('/')}';
     return name;
   }
 

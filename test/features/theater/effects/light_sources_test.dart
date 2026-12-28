@@ -248,34 +248,33 @@ void main() {
       expect(beam.settings.word('beam'), 'visible');
     });
 
-    test('the writer is not offered them yet: its menu is as before', () {
+    test('the writer is offered them (plan writer-lights)', () {
       final writer = catalog.writerEffects;
       for (final id in ['light:torch', 'light:cool', 'light:lightning']) {
-        expect(writer.entry(EffectId(id)), isNull, reason: id);
+        expect(writer.entry(EffectId(id)), isNotNull, reason: id);
       }
       final light = writer.entry(const EffectId('light'))!;
-      expect(
-          light.settings.keys,
-          isNot(
-              anyOf(contains('kelvin'), contains('from'), contains('radius'))));
-      expect(light.settings['shape']!.values, ['wash', 'pool', 'glow', 'beam']);
+      expect(light.settings.keys,
+          containsAll(['kelvin', 'from', 'radius', 'beam']));
+      expect(light.settings['shape']!.values,
+          ['wash', 'pool', 'glow', 'beam', 'side', 'patch']);
       final menu = describeEffectMenu(writer, cap: 100000);
       for (final word in [
         'torch (',
         'cool (',
         'lightning (',
-        'kelvin',
-        'patch',
-        'visible'
+        'kelvin 1000-20000',
+        'from left/right/above',
+        'beam hidden/visible',
       ]) {
-        expect(menu, isNot(contains(word)), reason: word);
+        expect(menu, contains(word), reason: word);
       }
-      expect(menu, contains('shape wash/pool/glow/beam;'));
+      expect(menu, contains('shape wash/pool/glow/beam/side/patch;'));
     });
 
     test(
-        'a word that moved to an unoffered effect still names a light for the writer '
-        '(its nearest offered ancestor)', () {
+        'the hand torch\'s words name it for the writer; a burning torch is fire',
+        () {
       final writer = catalog.writerEffects;
       for (final word in [
         'torch',
@@ -283,7 +282,8 @@ void main() {
         'torchlight',
         'taschenlampe'
       ]) {
-        expect(resolveEffect(word, writer)?.entry?.id, const EffectId('light'),
+        expect(resolveEffect(word, writer)?.entry?.id,
+            const EffectId('light:torch'),
             reason: word);
       }
       expect(resolveEffect('burning torch', writer)!.entry?.id,

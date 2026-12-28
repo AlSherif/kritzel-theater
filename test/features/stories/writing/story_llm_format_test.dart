@@ -17,7 +17,10 @@ import 'package:kritzel_theater/features/stories/writing/data/llm/effect_mapping
     show effectEndStepsOf;
 import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_mapping.dart';
 
-import 'look_vocabulary_fixture.dart' show shippedLookCatalog;
+import 'look_vocabulary_fixture.dart'
+    show shippedLookCatalog, shippedLookChoices;
+import '../playwright/craft_deck_fixture.dart';
+import 'package:kritzel_theater/features/stories/writing/writing.dart';
 import 'writing_fixtures.dart';
 
 Map<String, Object?> _effect(String text) => {
@@ -38,7 +41,8 @@ Map<String, Object?> _say(String text) =>
 /// A one-scene story with the cat on stage and [steps], mapped over the meadow.
 ({StoryScript script, MappedAnswer mapped}) _scene(
         List<Map<String, Object?>> steps,
-        {String look = 'clear day'}) =>
+        {String look = 'clear day',
+        StoryRequest? request}) =>
     mapWrittenStory(
         readStory({
           'title': 'Wiese',
@@ -71,7 +75,19 @@ Map<String, Object?> _say(String text) =>
             },
           ],
         }),
-        meadowRequest());
+        request ?? meadowRequest());
+
+/// The meadow request with the shipped looks.
+StoryRequest _lookRequest() => switch (buildStoryRequest(meadowBrief(),
+        deck: shippedCraftDeck,
+        language: 'de',
+        stageSets: [meadowSet()],
+        facts: meadowFacts,
+        looks: shippedLookChoices,
+        effects: shippedLookCatalog.writerEffects)) {
+      StoryRequestReady(:final request) => request,
+      StoryRequestTooMuch() => throw StateError('too much'),
+    };
 
 List<TimelineStep> _timeline(({StoryScript script, MappedAnswer mapped}) m) =>
     m.script.scenes.single.timeline;
@@ -242,6 +258,85 @@ void main() {
     final float = steps[5] as FigureEffectStep;
     expect(float.effect.id, 'figure:float');
     expect(float.duration, const Duration(seconds: 3));
+  });
+
+  test('the new times, pitch black and an unknown time (plan writer-lights)',
+      () {
+    final request = _lookRequest();
+    LookId timeOf(String look) =>
+        _scene([], look: look, request: request).script.scenes.single.look.time;
+    for (final id in [
+      'dawn',
+      'morning',
+      'noon',
+      'afternoon',
+      'goldenHour',
+      'blueHour',
+      'dusk',
+      'pitchBlack',
+    ]) {
+      expect(timeOf('clear $id'), LookId(id), reason: id);
+    }
+    // Their steady states, as ids and as words.
+    for (final (word, id) in [
+      ('time:dawn', 'dawn'),
+      ('time:morning', 'morning'),
+      ('time:noon', 'noon'),
+      ('time:afternoon', 'afternoon'),
+      ('time:golden-hour', 'goldenHour'),
+      ('time:goldenHour', 'goldenHour'),
+      ('time:blue-hour', 'blueHour'),
+      ('time:dusk', 'dusk'),
+      ('dark:pitch-black', 'pitchBlack'),
+      ('time:sunrise', 'sunrise'),
+      ('time:evening', 'sunset'),
+    ]) {
+      expect(timeOf('clear $word'), LookId(id), reason: word);
+      final m = _scene([_effect(word), _say('Hallo.')]);
+      expect(m.script.scenes.single.look.time, LookId(id), reason: word);
+    }
+    // An unknown time id is kept as written and named (ADR-0026).
+    final unknown = _scene([], look: 'clear time:teaTime', request: request);
+    expect(unknown.script.scenes.single.look.time, const LookId('teaTime'));
+    expect(unknownLookIds(unknown.script, request.looks), isNotEmpty);
+  });
+
+  test('kelvin, from, radius, beam, side and patch reach the step', () {
+    final steps = _timeline(_scene([
+      _effect('light:lamp warm from left kelvin 2800 lightsource:lamp'),
+      _effect('light:sun side from:right'),
+      _effect('light:window patch 3200K radius 0.4 lightsource:window'),
+      _effect('light:torch beam visible from cat'),
+      _effect('light:cool from above'),
+      _effect('light:lamp von links'),
+      _effect('light:lightning'),
+    ]));
+    final lamp = steps[0] as StageEffectStep;
+    expect(lamp.settings.word('from'), 'left');
+    expect(lamp.settings.number('kelvin'), 2800);
+    expect(lamp.source, const LightSourceTarget(LookId('lamp')));
+    final sun = steps[1] as StageEffectStep;
+    expect(sun.settings.word('shape'), 'side');
+    expect(sun.settings.word('from'), 'right');
+    final window = steps[2] as StageEffectStep;
+    expect(window.settings.word('shape'), 'patch');
+    expect(window.settings.number('kelvin'), 3200);
+    expect(window.settings.number('radius'), 0.4);
+    // From a role: the role is the light's source, not a side.
+    final torch = steps[3] as StageEffectStep;
+    expect(torch.effect.id, 'light:torch');
+    expect(torch.source, const RoleTarget(RoleId('cat')));
+    expect(torch.settings.word('from'), isNull);
+    expect(torch.settings.word('shape'), 'beam');
+    expect(torch.settings.word('beam'), 'visible');
+    expect((steps[4] as StageEffectStep).effect.id, 'light:cool');
+    expect((steps[4] as StageEffectStep).settings.word('from'), 'above');
+    expect((steps[5] as StageEffectStep).settings.word('from'), 'left');
+    expect((steps[6] as StageEffectStep).effect.id, 'light:lightning');
+    for (final s in steps) {
+      expect((s as StageEffectStep).settings.word(EffectSettings.more), isNull,
+          reason: s.effect.id);
+    }
   });
 
   test('a beam from a source onto a role is a directed light', () {

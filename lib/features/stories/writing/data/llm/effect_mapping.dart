@@ -2,6 +2,7 @@
 
 import '../../../ai_wishes/ai_wishes_model.dart' show AiWishKind;
 import '../../../script/script.dart';
+import 'staging_format.dart' show lightKindWords;
 import 'staging_mapping.dart';
 import 'story_llm_answer.dart';
 import 'story_llm_format.dart';
@@ -85,6 +86,24 @@ void _report(
   if (tail.isNotEmpty) need('an effect word the stage does not read');
 }
 
+final _fromWord = RegExp(r'\bfrom[: ]\s*([\p{L}][\p{L}\d]*)',
+    caseSensitive: false, unicode: true);
+final _kelvinWord = RegExp(r'(?<![\w:.])(\d{4,5})\s?k\b', caseSensitive: false);
+
+/// [text] with a light's side and warmth as the vocabulary reads them (plan writer-lights):
+/// `from <role>` and `from <a light of the place>` name the light's source (a side stays the
+/// setting `from`: left, right, above), and `2800K` is `kelvin:2800`.
+String _lightWordsOf(String text, StagingScene scene) =>
+    text.replaceAllMapped(_fromWord, (m) {
+      final word = m[1]!;
+      final lower = word.toLowerCase();
+      return scene.isRole(lower) ||
+              lightKindWords.contains(lower) ||
+              scene.lightKinds.any((k) => k.toLowerCase() == lower)
+          ? 'lightsource:$word'
+          : m[0]!;
+    }).replaceAllMapped(_kelvinWord, (m) => 'kelvin:${m[1]}');
+
 /// The steps an `effect` step stands for in [scene]: on a role ([role]; null for the stage).
 /// A text no effect reads goes to [wishes] (the stage wish) and is reported; on a role it plays
 /// a wiggle.
@@ -113,7 +132,7 @@ MappedEffect effectStepsOf(DraftStep step,
       RegExp(r'^(wiggles?|wackelt?)$').hasMatch(rest.trim().toLowerCase())) {
     return (steps: [WiggleStep(role)], state: null);
   }
-  final read = resolveEffect(rest, vocabulary);
+  final read = resolveEffect(_lightWordsOf(rest, scene), vocabulary);
   // An effect on a figure named for the whole stage ("the stage shakes") has no role to play
   // on: it is a wish.
   final resolved =
@@ -140,6 +159,12 @@ MappedEffect effectStepsOf(DraftStep step,
       'sky' => AmbientSource.sky,
       _ => targetOf(word, 0, 0, scene, where: where),
     };
+  }
+  // "beam visible" names the shape too (the word before a setting's value is its name).
+  if (values['beam'] == 'visible' &&
+      entry?.id.category == 'light' &&
+      !values.containsKey('shape')) {
+    values['shape'] = 'beam';
   }
   if (values[EffectSettings.more] case final String more
       when !EffectSettings.isWellFormedValue(EffectSettings.more, more)) {
