@@ -20,7 +20,9 @@ plan [light-sources-and-shapes](plans/m5-lights-stage-4-light-sources-and-shapes
 [weather-renderers](plans/m5-lights-stage-5-weather-renderers.md) (2026-12-27: rain, snow, hail, sparks, sparkles,
 lightning, fog and the rainbow drawn as light; no clouds drawn), the drawn clouds at plan
 [drawn-clouds](plans/m5-lights-stage-6-drawn-clouds.md) (2026-12-28: a family's drawn clouds darken and drift with
-the weather).
+the weather), the writer's menu at plan
+[writer-lights](plans/m5-lights-stage-8-writer-lights.md) (2026-12-28: every time, light source, light shape and light
+setting on this page is offered to the writer and the editor; nothing is "stage only" any more).
 
 **Columns.** *Ids and writer words*: the stored id, and the word the writer's AI writes (LLM format 3: the effect ids
 and plain words after them; the format 2 words stay aliases).
@@ -36,13 +38,13 @@ effect words are recorded here). Free-text word counts are out of 522 free texts
 Closed menus hid wishes, so counts of missing things are lower bounds.
 
 ## Summary
-- **Exists:** 13 groups: 44 stage effect ids, 14 figure effect ids, 13 figure actions, 7 lighting steps, 8
-  weathers, 6 times of day (with `darkRoom`) and their scene-look words and states, 9 mood looks, 5 seasons, 38 effect variants (9 rows, one per
+- **Exists:** 13 groups: 51 stage effect ids, 14 figure effect ids, 13 figure actions, 7 lighting steps, 8
+  weathers, 14 times of day (with `darkRoom` and `pitchBlack`) and their scene-look words and states, 9 mood looks, 5 seasons, 38 effect variants (9 rows, one per
   renderer), 10 toolkit presets, 7 scene-change kinds and the travel, 6 stage-wide light and sky rules, 5 staging tag
   groups, 6 prop-like capabilities, 5 stage settings.
 - **Built by [effects round 2](plans/m4-single-effects-round-2.md) (2026-12-24):** 42 rows moved from Wanted to
   [What exists](#built-by-effects-round-2-format-v6-writer-llm-format-3); the effect tables above are generated from
-  `effects.json` (44 stage effect ids in 6 categories plus the `time`/`dark` states, 14 figure effect ids).
+  `effects.json` (51 stage effect ids in 5 categories plus the `time`/`dark` states, 14 figure effect ids).
 - **Wanted:** 15 rows: 8 in plan B (pieces and props; one of them how models use pieces and props), 7 ideas (some
   rows group several ids).
 - **Biggest gaps by demand:** pieces from the family's figures (747 stories, plan B), props (48, plan B); effect
@@ -81,7 +83,7 @@ stage. Rows generated from the shipped `effects.json` (aliases: the first few En
 | `weather:leaves` | Leaves fall and drift. | leaves, falling leaves, autumn leaves, blätter, fallende blätter, laub | – | until ended or replaced | leaves |
 | `weather:hail` | Small hail pellets bounce on the ground. | hail, hailing, hailstones, hagel, es hagelt, hagelkörner | – | until ended or replaced | hail (variant rain.hail) |
 | `weather:thunder` | A thunderclap: one or two flashes and a short shake (a burst). | thunder, thunderclap, flash of lightning, lightning flash, donner, donnerschlag, blitz | details: forked, sheet | burst (1 s) | thunder |
-| `weather:rainbow` | A rainbow across the sky. | rainbow, regenbogen | – | until ended or replaced | rainbow |
+| `weather:rainbow` | A rainbow of light opposite the sun; best with sun and rain or just after rain. | rainbow, regenbogen | – | until ended or replaced | rainbow |
 | `weather:storm` | A storm: strong wind with dark fast clouds (a gale); name its kind for rain, snow, hail or thunder. | storm, gale, stormy, windstorm, sturm, orkan, stürmisch | details: lightning | until ended or replaced | wind (strength 0.9); clouds (variant clouds.storm) |
 | `weather:storm:rain` | A storm with driving rain. | rainstorm, rain storm, driving rain, weather:rainstorm, regensturm, sturmregen, unwetter | details: lightning | until ended or replaced | wind (strength 0.9); clouds (variant clouds.storm); rain (variant rain.downpour) |
 | `weather:storm:snow` | A snowstorm, a blizzard. | snowstorm, snow storm, blizzard, weather:snowstorm, schneesturm, blizzard | details: lightning | until ended or replaced | wind (strength 0.9); clouds (variant clouds.storm); snow (variant snow.heavy) |
@@ -97,9 +99,9 @@ stage. Rows generated from the shipped `effects.json` (aliases: the first few En
 | `light:star` | Asked-for stars at night: 12, 24 or 48 point lights (by strength) in the picture's top 40 % outside the figures, breathing; no practical | starlight, starshine, sternenlicht, sternenschein | as `light` | until ended or replaced | light |
 | `light:magic` | A magical light in a colour or changing colours: radius 0.2–0.45, pulsing | magic light, magical light, enchanted light, zauberlicht, magisches licht | as `light` | until ended or replaced | light |
 | `light:window` | Light through a window: a `patch` (0.22 × 0.09, inner 0.8) by the key's colour; indoors each drawn window lays one | window light, light from the window, fensterlicht, licht aus dem fenster | as `light` | until ended or replaced | light |
-| `light:torch` | A hand torch (a flashlight; stage only until plan writer-lights, the writer's words for it name a bare `light` until then): 6000 K (`#FFF9F2`), a hard-edged spot 0.17 × 0.26 on its target | torch, flashlight, torchlight, hand torch, torch light, taschenlampe, taschenlampenlicht, lichtkegel der taschenlampe | as `light` | until ended or replaced | light |
-| `light:cool` | A cool LED or screen light (stage only until plan writer-lights; a drawn `other_light`): 5000 K (`#FFECDD`), radius 0.6 | cool light, led light, screen light, neon light, fluorescent light, kühles licht, led-licht, bildschirmlicht, neonlicht | as `light` | until ended or replaced | light |
-| `light:lightning` | The light of a lightning flash (stage only until plan writer-lights): the whole stage +0.85 in `#DCE6FF`, two flashes | lightning light, lightning flash light, light of the lightning, blitzlicht, blitzschein | as `light` | a burst | light |
+| `light:torch` | A hand torch (a flashlight; offered to the writer since plan writer-lights, whose live check kept the word "torch" for it): 6000 K (`#FFF9F2`), a hard-edged spot 0.17 × 0.26 on its target | torch, flashlight, torchlight, hand torch, torch light, taschenlampe, taschenlampenlicht, lichtkegel der taschenlampe | as `light` | until ended or replaced | light |
+| `light:cool` | A cool LED or screen light (a drawn `other_light`; offered to the writer since plan writer-lights, not yet written by one): 5000 K (`#FFECDD`), radius 0.6 | cool light, led light, screen light, neon light, fluorescent light, kühles licht, led-licht, bildschirmlicht, neonlicht | as `light` | until ended or replaced | light |
+| `light:lightning` | The light of a lightning flash (offered to the writer since plan writer-lights, not yet written by one): the whole stage +0.85 in `#DCE6FF`, two flashes | lightning light, lightning flash light, light of the lightning, blitzlicht, blitzschein | as `light` | a burst | light |
 | `transition` | A change of light while the scene plays on. | – | – | a path over 2 s | timeChange (to night) |
 | `transition:day-to-night` | Day turns to night while the scene plays (seconds: how long). | night falls, it gets dark, getting dark, darkness falls, es wird nacht, es wird dunkel, die nacht bricht herein | – | a path over 2 s | timeChange (to night) |
 | `transition:night-to-day` | Night turns to day. | day breaks, it gets light, morning comes, the night ends, es wird tag, es wird hell, der morgen kommt | – | a path over 2 s | timeChange (to day) |
@@ -202,11 +204,17 @@ axis plays its neutral look.
 | | `sunrise` | Dawn's light with a stronger, higher sun from the left (an alias of `dawn`) |
 | | `sunset` | Orange and pink, the key low on the right (arc 175), long shadows, the first lamps |
 | | `night` | Dark blue ambient, the moon's key; lamps, candles, fire, windows and the moon glow; strength soft / normal / strong scales the ambient by 1.25 / 1 / 0.8 |
-| | `dawn`, `morning`, `afternoon`, `goldenHour`, `blueHour`, `dusk` | New times between (not offered to the writer or the editor until plan writer-lights): a change of time passes through them in the day's `order` |
+| | `dawn` | First light: cool blue, a peach glow low on the left (key 2400 K, arc 3) |
+| | `morning` | Fresh light from the left (4000 K, arc 28), long soft shadows |
+| | `afternoon` | Warm light from the right (4800 K, arc 142) |
+| | `goldenHour` | Low golden light from the right (3400 K, arc 168), long shadows, a warm edge glow |
+| | `blueHour` | After sunset: deep blue, no key, the lamps a little brighter |
+| | `dusk` | Almost night: dim blue, no key, lamps and windows glow |
+| | all of them | Offered to the writer and the editor since plan [writer-lights](plans/m5-lights-stage-8-writer-lights.md); a change of time passes through them in the day's `order` |
 | | `moonlitNight` | A big bright moon, soft stars, cool blue light; `lightOn:<role>` lets the moonlight fall on it |
 | | `darkRoom` | An unlit room (plan effects-round-2): dark without sky (no sun, moon or stars); drawn lamps, candles, fire and windows glow and light a pool; strength as the night's |
-| | `pitchBlack` | Total darkness (plan light-sources-and-shapes; not offered to the writer until plan writer-lights): the dark room's darker relative, faint contour glows on the figures, lights with a short reach and a fast fade; scary: a child's story plays a strong night |
-| States (`tags`, `aliases` on each time) | `time:day`, `time:morning`, `time:evening`, `time:night`, `time:moonlit-night`, `dark:night`, `dark:room`, `dark:pitch-black` | The steady states the writer writes as effects (and their words: evening, Abend, dark cellar, Keller …); before a scene's first line they set its look time, later a look step |
+| | `pitchBlack` | Total darkness (plan light-sources-and-shapes; offered to the writer since plan writer-lights, "only when the story needs it": no model used it unasked in the live check): the dark room's darker relative, faint contour glows on the figures, lights with a short reach and a fast fade; scary: a child's story plays a strong night |
+| States (`tags`, `aliases` on each time) | `time:day`, `time:dawn`, `time:sunrise`, `time:morning`, `time:noon`, `time:afternoon`, `time:golden-hour`, `time:evening`, `time:sunset`, `time:blue-hour`, `time:dusk`, `time:night`, `time:moonlit-night`, `dark:night`, `dark:room`, `dark:pitch-black` | `time:morning` names `morning` since plan writer-lights (before: `sunrise`). The steady states the writer writes as effects (and their words: evening, Abend, dark cellar, Keller …); before a scene's first line they set its look time, later a look step |
 | Other words | `soft` / `strong` | The night's darkness |
 | | `lightOn:<role>` | Where the key's pool falls (the moonlight, the sun) |
 | | `lightsOff` / `lightSources: off` | Nothing glows without a glow step |

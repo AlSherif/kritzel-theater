@@ -1,7 +1,7 @@
 ---
 type: Evaluation
 title: "Story generation: flows, models and the format M4 needs"
-description: The story spike of M4 (plan story-generation-spike). A prototype story writer in test/eval sends text-only requests through the real ai_access gateway (data_collection deny) for nine inputs built offline from the six real photos (single stage sets, a three-screen path, the whole library, two photos without a stage set) and 19 German and English family prompts. It compares flow c (one call per story), b (outline, then scenes) and a (scene by scene), plus a change round, on 8 model settings. It maps every answer to today's StoryScript, validates it with one repair round and records what today's format can't hold. 184 jobs cost 1.18 USD. Also the per-field lengths with proposed limits, the characters and roles proposal, the stories seam check (Decision 10) with a proposed ADR, a developer player that shows the stories on the real stage. The owner decided on 2026-12-18 (all recommendations, ADR-0018 accepted) and watched the stories on an iPhone (findings F1–F7).
+description: The story spike of M4 (plan story-generation-spike). A prototype story writer in test/eval sends text-only requests through the real ai_access gateway (data_collection deny) for nine inputs built offline from the six real photos (single stage sets, a three-screen path, the whole library, two photos without a stage set) and 19 German and English family prompts. It compares flow c (one call per story), b (outline, then scenes) and a (scene by scene), plus a change round, on 8 model settings. It maps every answer to today's StoryScript, validates it with one repair round and records what today's format can't hold. 184 jobs cost 1.18 USD. Also the per-field lengths with proposed limits, the characters and roles proposal, the stories seam check (Decision 10) with a proposed ADR, a developer player that shows the stories on the real stage. The owner decided on 2026-12-18 (all recommendations, ADR-0018 accepted) and watched the stories on an iPhone (findings F1–F7). Plan writer-lights (2026-12-28, 0.14 USD) added the lights check, two rounds of 16 prompts on three models with the new times, light sources and pitch black offered; the default model meets every threshold in round 2.
 tags: [evaluation, stories, story_script, ai, openrouter, story-generation, architecture, m4]
 generated: { by: test/eval/story_eval_test.dart, at: 2026-12-17T17:30:00Z }
 ---
@@ -473,6 +473,88 @@ KRITZEL_EVAL_BUDGET_USD=0.045 flutter test test/eval/story_eval_test.dart`.
   moods the writer may pick (none darker than `spookyButKind`), the mild prompts and the default model's own leaning.
   The preambles allow more; they don't ask for it. Whether the grown-ups' preamble should ask the writer not to soften
   a story is the owner's call (Decision 2 settles only what it allows).
+
+## Lights & stage
+Measured 2026-12-28 with plan [writer-lights](../plans/m5-lights-stage-8-writer-lights.md) (T3), on the owner's eval
+key, text only with `provider.data_collection: "deny"`, made-up drawings only: the app's own writer (one request per
+story, audience `child`) on 16 prompts written for the check (`lightsPrompts` in `test/eval/lights_eval.dart`, 8
+German and 8 English). Ten name a light or a time (a morning, an evening, a lamp at night, a storm, a room, a camp
+fire, a torch in a cave, a rainbow after rain, and two that ask for total darkness: a power cut and the deep sea), six
+name none. Two rounds of 16 stories on the default model Muse Ember 1.1 at `low` (the `story` slot's model; the
+writer pipeline isn't merged) and on Haiku 5.5 and GPT-6 Luna at `low`; the free model `z-ai/glm-5.3:free` answered
+"busy" 16 times in round 1 and was left out of round 2. **0.1401 USD** by the key's usage (10.4463 to 10.5864; the
+harness counted 0.1429: round 1 0.0726, round 2 0.0703) of the plan's 0.30. Raw answers stay in
+`build/eval/writer-lights/` (not committed); counts only. Runs:
+`KRITZEL_LIGHTS_ROUND=round-1 KRITZEL_EVAL_MODELS=… KRITZEL_EVAL_BUDGET_USD=… flutter test
+test/eval/lights_eval_test.dart`, scored with `KRITZEL_LIGHTS_SCORE=round-1`.
+
+Muse Ember 1.1 / Haiku 5.5 / GPT-6 Luna, 16 stories each:
+
+| Score | Threshold | Round 1 | Round 2 |
+| --- | --- | --- | --- |
+| Valid stories (after the gateway's one repair) | ≥ 15 of 16 (the last recorded rate, 100 %, minus one story) | 16 / 16 / 16 (repaired 1 / 0 / 2) | 16 / 16 / 16 (repaired 1 / 0 / 1) |
+| Times of day used, of the ten from dawn to night | ≥ 5 | 5 / 5 / 5 | 6 / 6 / 5 |
+| Scenes at `day`, `noon` or `night` | ≤ 50 % | 58.8 % (20 of 34) / 72.2 % (13 of 18) / 71.4 % (15 of 21) | **45.7 %** (16 of 35) / 52.4 % (11 of 21) / 68.0 % (17 of 25) |
+| Light effects that name a source or a side | ≥ 60 % | 5 of 6 / 2 of 3 / 2 of 2 | 5 of 5 / 3 of 3 / 3 of 3 |
+| … with a source / with a side | – | 5, 2 / 2, 1 / 0, 2 | 5, 3 / 3, 3 / 3, 3 |
+| Pitch black where total darkness wasn't asked | 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| Pitch black where it was asked (2 prompts), each with a light named | – | 2 / 1 / 1 | 2 / 2 / 2 |
+| Stories with a rainbow, each with rain or sun | – | 1 / 1 / 1 | 2 / 1 / 1 |
+| Figures past the stage after a size step, as played | 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| Size steps the stage limits, of all size steps | – | 3 of 8 / 0 of 1 / 3 of 4 | 1 of 6 / 1 of 4 / 5 of 7 |
+
+- **The default model meets every threshold in round 2.** Haiku misses the plain-time share by one scene (11 of 21),
+  Luna clearly (68 %): it plays every story without a time wish at `day`. Reported, not tuned by a third round
+  (Decision 2). Six of the 16 prompts name no time, so about a third of the scenes at `day` is what the prompts ask.
+- **Which times the writers chose.** Asked for a morning: `morning`, in round 2 also `dawn` (Haiku) and `sunrise`
+  then `morning` (Muse). An evening on the road: `goldenHour` (Haiku), `afternoon` with the change to `sunset` (Muse,
+  Luna). The camp fire: `sunset`, in round 2 `dusk` on Muse. The lamp at night: `night`. The cave: `darkRoom`.
+  Without a time wish, in round 2: Muse picks `morning` or `afternoon` in three of the six stories, Haiku and Luna
+  in one each (round 1: one, none, none). `blueHour` was never chosen and `noon` once: nobody asked for them.
+- **Sources and sides.** In round 2 every light effect names its source and its side: "light:lamp warm from above
+  lightsource:lamp", "light:torch warm lightsource:robot from right", "light:fire warm from above lightsource:scene"
+  (indirect light on everything, as the request says). Muse also writes the older `light` step from one role to
+  another (2 or 3 a round). Round 1 had lights without either (Haiku's camp fire on a role), "from middle" and
+  "lightsource:stage".
+- **Pitch black only where the story needs it.** No story used it unasked in either round; where the prompt says
+  "stockfinster" or "pitch black" the writers darken the scene and name a light with it (the candle on the cake, the
+  little fish's glow). In round 1 Haiku and Luna played the power cut with `transition:lights-out` only. It stays in
+  the menu (Decision 4).
+- **The rainbow** comes after rain: `rainy morning`, the rain ends, `sunny morning`, `weather:rainbow`. Muse added one
+  unasked in round 2, after its storm.
+- **Stories stay valid:** 96 of 96, five after the one repair.
+- **A scene's side of light the stage can't take** (Decision 5): 0 of 16 stories on the default model in both rounds
+  (one Haiku stage wish in round 1 asks for the low sun "at the right edge", which `goldenHour` plays anyway). No
+  format v7 proposal.
+- **The word "torch"** (Decision 6): in round 1 two of three models wrote `light:torch` for "a torch in a cave", warm
+  and steady, held by a robot: a hand torch. It stays `light:torch`. In round 2 Luna gave its torch a soft flicker in
+  both scenes of that story (2 of the 4 torch uses of the round): one model's one story, recorded for the owner.
+
+**What changed between the rounds** (data and the mapper; the request grew by 19 characters and stays within its
+limits, the evals' largest request at 11,997 of 12,000: nothing more fits without a cut elsewhere, `TASKS.md`):
+- `day`'s line in the request went from "The default: a clear day at noon." to "Plain daylight; a morning, afternoon
+  or goldenHour often tells more." (`noon`'s line gave the room): the plain-time share fell on all three models.
+- A transition's "from right" is a wipe toward the left, and "to", "toward" and "from" are no unread words (Muse
+  wrote "paperWipe normal night soft from right").
+- The count of size steps now uses the stage's own limit (plan figure-balancing): round 1's first count compared the
+  written size with the stage's height and called 13 sizes "past the stage" that the stage plays within it.
+- The torch count no longer reads a warm tint as a flame (the request asks for a tint on every light).
+
+The source and side rule itself was not changed after round 1; round 2's 100 % is the same request (the models vary
+from run to run at these small counts: 2 to 6 light effects a model).
+
+**What the AI asked for** (unread words and wishes about light, both rounds):
+
+| Word or wish | Who, how often | What the app does with it |
+| --- | --- | --- |
+| `lightning.forked` after `weather:thunder` | Muse 2, Haiku 1 | The variant plays; its first half "lightning" is reported as an unread word (follow-up in `TASKS.md`) |
+| `rainbow.bright`, `rainbow:bright` after `weather:rainbow` | Muse 2 (round 2) | The rainbow plays in its default variant (which is `rainbow.bright`); "rainbow" or the whole word is kept in the step's `more` and reported (the same follow-up) |
+| `rain` after `weather:storm:thunder` | Luna 1 | Kept and reported (the storm's rain is `weather:storm:rain`) |
+| "from right" in a transition | Muse 1 (round 1) | Read since round 2: a wipe toward the left |
+| `morning` as a transition's colour | Haiku 1 (round 2) | Reported; the colours are black, night, paper, day and sunset |
+| "from middle", `lightsource:stage` | Muse 1 (round 1) | The light plays at the stage's middle without a source; round 2 wrote `lightsource:scene` |
+| A camp fire "on the grass between the friends" (stage wish) | all three, both rounds | A prop the drawing lacks: plan B (pieces and props); the fire's light plays |
+| "Only the lamp should glow", "the low sun warm and golden at the right edge" (stage wishes) | Muse 2, Haiku 2 (round 1); Haiku 1 (round 2) | The look and the light effect already say it; fewer in round 2 |
 
 ## Further findings
 - **No text slot in `ai_access`.** Only `AiModelSlot.vision` exists. The eval sent text-only requests on it with the

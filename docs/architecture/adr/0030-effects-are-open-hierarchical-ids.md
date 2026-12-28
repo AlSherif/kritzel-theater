@@ -138,7 +138,7 @@ amendment, not a new ADR.
   writer's (`LookCatalog.writerEffects`, `TheaterLookVocabulary.effects()`) only what is offered, so the writer's menu
   is unchanged until plan writer-lights offers them. Until then the words of an unoffered definition name its nearest
   offered ancestor in the writer's vocabulary ("torch", "flashlight", "Taschenlampe": a bare `light`), so they still
-  play a light.
+  play a light. Plan writer-lights (2026-12-28) offered them all; the mechanism stays for later definitions.
 
 ## Consequences
 - A new effect, alias, preset, detail or tint rule is a definition: no format bump, no migration. An older app keeps
@@ -152,6 +152,11 @@ amendment, not a new ADR.
 - Shadows (amendment): the writer's effect line gained one shadow sentence and the menu cap went from 1,100 to 1,250
   characters (the shipped menu is 1,215); the cast shadows' rule is tested pure (`cast_shadow_test.dart`), the stage's
   shadows in `stage_shadows_test.dart`, the off-stage rule in `script_validation_test.dart`.
+- Writer lights (plan writer-lights, 2026-12-28): the menu gained `light:torch`, `light:cool`, `light:lightning`, the
+  shapes `side` and `patch`, the settings `kelvin`, `from`, `radius` and `beam` and the states of every time of day
+  (`time:dawn` … `time:dusk`, `dark:pitch-black`); its cap went from 1,250 to 1,400 characters (the shipped menu is
+  1,395), the looks' cap stays 2,600 with shorter hints. The request is at its limits (the evals' largest 11,997 of
+  12,000): the next vocabulary needs a cut elsewhere or a second request.
 - Tests: the id form and the resolution steps (`test/features/stories/script/effect_*_test.dart`), the definitions'
   consistency (`test/features/theater/looks/`), the stage's plays (`effect_player_test.dart`), the mapping
   (`test/features/stories/writing/`) and the migration fixtures (`test/fixtures/stories/v6/`).

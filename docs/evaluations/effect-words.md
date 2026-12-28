@@ -1,7 +1,7 @@
 ---
 type: Evaluation
 title: "Effect words: what real writers write for light, darkness, weather and changes of light"
-description: "Plan effects-round-2's measurements. T1 (2026-12-24, 0 USD, local): the words of 890 kept writer answers (eight models, mostly Muse Ember 1.1 and Haiku 5.5) counted by state words (evening, night, dark, …) and change phrases (night falls, the lights go out, …) and where they stand (an effect before the scene's first line or later, a stage wish, the narration), light and its tint words, indoor darkness, storm, shadow and gloom words, strength, place, colour and speed words. Only counts; the answers stay in the owner's local samples/eval-records/. T3 (2026-12-24, 0.29 USD): four effect-menu structures tested with both story models on the real drawings and three made-up ones (128 stories), then the chosen one adjusted and retested (32 stories); counts only. T12 (2026-12-24, 0.24 USD): rounds 3 and 4 on the finished writer, 30 jobs × both models each; both write the full menu ids (no unknown category in 220 effects), one adjustment between them; counts only. Plan shadows (2026-12-24): T6 counts how the default cast shadows show on the sample pack, the test stories and rounds 3 and 4 (0 USD); T9 three shadow rounds on job set JS16 with both models (0.150 USD), one miss left (Muse 2 shadow stage wishes); counts only."
+description: "Plan effects-round-2's measurements. T1 (2026-12-24, 0 USD, local): the words of 890 kept writer answers (eight models, mostly Muse Ember 1.1 and Haiku 5.5) counted by state words (evening, night, dark, …) and change phrases (night falls, the lights go out, …) and where they stand (an effect before the scene's first line or later, a stage wish, the narration), light and its tint words, indoor darkness, storm, shadow and gloom words, strength, place, colour and speed words. Only counts; the answers stay in the owner's local samples/eval-records/. T3 (2026-12-24, 0.29 USD): four effect-menu structures tested with both story models on the real drawings and three made-up ones (128 stories), then the chosen one adjusted and retested (32 stories); counts only. T12 (2026-12-24, 0.24 USD): rounds 3 and 4 on the finished writer, 30 jobs × both models each; both write the full menu ids (no unknown category in 220 effects), one adjustment between them; counts only. Plan shadows (2026-12-24): T6 counts how the default cast shadows show on the sample pack, the test stories and rounds 3 and 4 (0 USD); T9 three shadow rounds on job set JS16 with both models (0.150 USD), one miss left (Muse 2 shadow stage wishes); counts only. Plan writer-lights (2026-12-28, 0.14 USD): the words of the lights check, two rounds of 16 stories on three models with the new times, light sources, shapes and settings offered; counts only."
 tags: [evaluation, effects, lights, darkness, weather, transitions, writer, ai, m4]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-24T08:00:00Z }
 ---
@@ -278,3 +278,45 @@ shapes, which the stage can't draw, and a dark corner's wobbling shadow); listed
 setting names the shadow ids don't declare (`source:`, `edge:`, `region:` on looming and passing shadows): kept and
 reported as AI wishes, a follow-up in `TASKS.md`. A cloud's shadow is written as `shadow:area` or with the shape
 `cloud` about half the time.
+
+## Lights round (plan writer-lights, T3)
+Measured 2026-12-28 with plan [writer-lights](../plans/m5-lights-stage-8-writer-lights.md): the method, the
+thresholds and the story counts are in [story generation](story-generation.md#lights--stage) (16 prompts on made-up
+drawings, Muse Ember 1.1, Haiku 5.5 and GPT-6 Luna at `low`, two rounds, 0.1401 USD). Here the words. The writer was
+offered, for the first time, the times `dawn`, `morning`, `noon`, `afternoon`, `goldenHour`, `blueHour`, `dusk` and
+`pitchBlack` with their states, `light:torch`, `light:cool` and `light:lightning`, the shapes `side` and `patch` and
+the settings `kelvin`, `from`, `radius` and `beam`.
+
+Muse Ember 1.1 / Haiku 5.5 / GPT-6 Luna, 16 stories each:
+
+| Words | Round 1 | Round 2 |
+| --- | --- | --- |
+| Scenes at `day` | 14 / 11 / 12 | 10 / 10 / 13 |
+| `morning` | 7 / 2 / 2 | 9 / 2 / 4 |
+| `dawn`, `sunrise` | 0 / 0 / 0 | 1 / 1 / 0 |
+| `noon` (the word) | 0 / 1 / 0 | 0 / 0 / 0 |
+| `afternoon` | 2 / 0 / 1 | 4 / 0 / 2 |
+| `goldenHour` | 0 / 1 / 0 | 0 / 1 / 0 |
+| `sunset` | 2 / 1 / 2 | 0 / 1 / 1 |
+| `dusk` | 0 / 0 / 0 | 2 / 0 / 0 |
+| `night` | 6 / 1 / 3 | 6 / 1 / 4 |
+| `darkRoom` | 1 / 1 / 0 | 1 / 3 / 0 |
+| `pitchBlack` (scenes) | 2 / 0 / 1 | 2 / 2 / 1 |
+| Changes of time within a scene (a look step or a state) | 2 / 2 / 2 | 2 / 2 / 2 |
+| Light effects (`light:fire`, `lamp`, `candle`, `torch`) | 6 / 3 / 2 | 5 / 3 / 3 |
+| … with a tint | 3 / 3 / 2 | 3 / 3 / 3 |
+| … with `lightsource:` or a role as the source | 5 / 2 / 0 | 5 / 3 / 3 |
+| … with `from left`, `right` or `above` | 2 / 1 / 2 | 3 / 3 / 3 |
+| The older `light` step (from a role to a role) | 3 / 0 / 0 | 2 / 0 / 0 |
+| A look's `lightOn:<role>` | 2 / 1 / 0 | 1 / 1 / 0 |
+| `light:torch` | 0 / 1 / 1 | 1 / 1 / 2 |
+| `blueHour`, `light:cool`, `light:lightning`, `side`, `patch`, `kelvin`, `radius`, `beam` | 0 | 0 |
+
+- **The new times are used where a story names an hour** (a morning, an evening, a fire at dusk), and by the default
+  model also where none is named. `blueHour` was never chosen: no prompt asked for the minutes after sunset.
+- **The new shapes and the numbers stay unused.** No model wrote `side`, `patch`, a Kelvin, a radius or a beam's
+  width, and nobody asked for a cool or a lightning light: these stay the editor's and the stage's vocabulary for now.
+- **Sources and sides are written as the request shows them** ("light:lamp warm from left lightsource:lamp" is its
+  example): `from above` for a lamp and a fire, `from left` or `from right` for a torch held by a role. Luna writes
+  them as settings ("source robot; tint warm; shape pool; flicker soft; from right"), which the reader takes too.
+- **Unread words:** the table "What the AI asked for" in [story generation](story-generation.md#lights--stage).
