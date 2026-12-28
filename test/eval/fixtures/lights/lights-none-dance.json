@@ -1,0 +1,117 @@
+{
+ "title": "The dance",
+ "mood": "calm",
+ "look": "paper",
+ "moodLook": "calm",
+ "season": "none",
+ "opening": "fade",
+ "closing": "fade",
+ "outline": [
+  {
+   "scene": 1,
+   "id": "",
+   "place": "@place",
+   "summary": "Scene 1."
+  }
+ ],
+ "cast": [
+  {
+   "role": "one",
+   "name": "One",
+   "figure": "@figure1",
+   "voice": "normal"
+  },
+  {
+   "role": "two",
+   "name": "Two",
+   "figure": "@figure2",
+   "voice": "high"
+  }
+ ],
+ "scenes": [
+  {
+   "scene": 1,
+   "id": "",
+   "place": "@place",
+   "transition": "fade",
+   "look": "clear day",
+   "journey": false,
+   "start": [
+    {
+     "role": "one",
+     "figure": "@figure1",
+     "x": 0.3,
+     "y": 0.85,
+     "size": 1,
+     "looks": "right"
+    },
+    {
+     "role": "two",
+     "figure": "@figure2",
+     "x": 0.7,
+     "y": 0.85,
+     "size": 1,
+     "looks": "right"
+    }
+   ],
+   "steps": [
+    {
+     "action": "say",
+     "who": "narrator",
+     "text": "The dragon shows a dance.",
+     "x": 0,
+     "y": 0,
+     "side": "none",
+     "seconds": 0,
+     "amount": 0,
+     "parts": []
+    },
+    {
+     "action": "effect",
+     "who": "stage",
+     "text": "light:warm",
+     "x": 0,
+     "y": 0,
+     "side": "none",
+     "seconds": 0,
+     "amount": 0,
+     "parts": []
+    },
+    {
+     "action": "grow",
+     "who": "one",
+     "text": "",
+     "x": 0,
+     "y": 0,
+     "side": "none",
+     "seconds": 0,
+     "amount": 4,
+     "parts": []
+    },
+    {
+     "action": "look",
+     "who": "stage",
+     "text": "pitchBlack",
+     "x": 0,
+     "y": 0,
+     "side": "none",
+     "seconds": 0,
+     "amount": 0,
+     "parts": []
+    },
+    {
+     "action": "say",
+     "who": "two",
+     "text": "Who turned off the light?",
+     "x": 0,
+     "y": 0,
+     "side": "none",
+     "seconds": 0,
+     "amount": 0,
+     "parts": []
+    }
+   ],
+   "stageWish": ""
+  }
+ ]
+}

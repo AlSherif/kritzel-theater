@@ -2050,6 +2050,14 @@ What follows from it:
   story asks for it (Q7).
 - **Figure balancing** (Q6): its own task, when a stage set is made and through a "Balance" button in the editor.
 
+**The writer's lights: built 2026-12-28** (plan writer-lights, the batch's last). The story writer is offered every
+time of day from dawn to dusk, pitch black ("only when the story needs it"), the hand torch and the light settings,
+and is told that light has a source and a side. The live check (two rounds of 16 made-up-drawing stories on three
+models, 0.14 of 0.30 USD): on the default model every light names its source and side, under half of the scenes play
+at plain day or night, pitch black comes only where a story asks for total darkness, and all stories stay valid. The
+word "torch" stays the hand torch. Two sample stories show it: the boats (a morning shower, a rainbow, then night
+falls) and the knights (the golden hour); all samples are written anew later (story-quality plan 11).
+
 ### Lights & stage: the batch (planned 2026-12-25): **PLANNED, approved by the owner 2026-12-26**
 The owner's feedback on the lights round is recorded under "Lights round (owner, 2026-12-25)" (written by the single
 plan lights-quick-wins); this batch builds its items 4 to 9 and the feedback's additions. What it settles as product

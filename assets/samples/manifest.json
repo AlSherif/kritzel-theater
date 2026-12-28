@@ -953,13 +953,13 @@
   },
   {
    "path": "stories/sample-story-boats-de.story.json",
-   "bytes": 11255,
-   "sha256": "1ac82c664b174cc41a0cb5263d62730c7668a636cf3ca3ba86684392132da254"
+   "bytes": 11829,
+   "sha256": "ee7fda71fadf3a911221e26d43b716db8e25092753ffff619c45ec9042143026"
   },
   {
    "path": "stories/sample-story-boats-en.story.json",
-   "bytes": 14326,
-   "sha256": "518517f256b45338f73e3a67e0666a0c5b6e53756dfbfb2140f6929799caedba"
+   "bytes": 15242,
+   "sha256": "20d85a7db0a67b0433343915a38dd0e5c12df514be7f09b545af38f220c0e9b7"
   },
   {
    "path": "stories/sample-story-dog-de.story.json",
@@ -993,13 +993,13 @@
   },
   {
    "path": "stories/sample-story-knights-de.story.json",
-   "bytes": 14550,
-   "sha256": "47b273e18ab7d48b25af42566956d674239f89517bcb75aae72c1089b5dcfdd8"
+   "bytes": 14557,
+   "sha256": "8366f3333020f49d7b75eb3c888dc91de1682296fe2e558f18f02cf75453ef91"
   },
   {
    "path": "stories/sample-story-knights-en.story.json",
-   "bytes": 16034,
-   "sha256": "1bc896e928915ccc02786ac9c670c5ef8f730e70701a4b831cfd7efa8d6c8b43"
+   "bytes": 16041,
+   "sha256": "3db88c2fe53913c8334bba2c016b55281719407880efe314ebb6cd3f9a13ae44"
   },
   {
    "path": "stories/sample-story-our-lines-de.story.json",

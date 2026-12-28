@@ -10,7 +10,7 @@
         "de": "Kein Wetter",
         "en": "No weather"
       },
-      "writerHint": "Leaves the stage exactly as drawn (not even the mood's colours); only with a good reason.",
+      "writerHint": "Exactly as drawn, not even the mood's colours; only with a good reason.",
       "neutral": true
     },
     {
@@ -20,7 +20,7 @@
         "de": "Sonnig",
         "en": "Sunny"
       },
-      "writerHint": "Bright, warm and colourful with a golden shimmer; at night a clear sky with many stars.",
+      "writerHint": "Bright and warm, a golden shimmer; at night a clear, starry sky.",
       "glow": 1.1,
       "nightGlow": 1,
       "stars": 1.6,
@@ -50,7 +50,7 @@
         "de": "Heiter",
         "en": "Fair"
       },
-      "writerHint": "Fair weather: nothing added, only the mood's colours.",
+      "writerHint": "Fair weather: only the mood's colours.",
       "ambientMul": "#FFFFFF",
       "keyMul": 1,
       "saturation": 1,
@@ -67,7 +67,7 @@
         "de": "Bewölkt",
         "en": "Cloudy"
       },
-      "writerHint": "A bit grey, the top of the sky darker; most stars hidden at night.",
+      "writerHint": "A bit grey, the top of the sky darker.",
       "glow": 0.75,
       "sunGlow": 0.6,
       "stars": 0.3,
@@ -119,7 +119,7 @@
         "de": "Regnerisch",
         "en": "Rainy"
       },
-      "writerHint": "Rain for the whole scene: streaks of light under a sky that darkens to grey at its top.",
+      "writerHint": "Rain for the whole scene under a grey sky.",
       "glow": 0.55,
       "sunGlow": 0.3,
       "stars": 0,
@@ -170,7 +170,7 @@
         "de": "Stürmisch",
         "en": "Stormy"
       },
-      "writerHint": "A storm: the darkest sky, heavy slanting rain and forked lightning now and then.",
+      "writerHint": "A storm: the darkest sky, heavy slanting rain, lightning now and then.",
       "glow": 0.45,
       "sunGlow": 0.3,
       "stars": 0,

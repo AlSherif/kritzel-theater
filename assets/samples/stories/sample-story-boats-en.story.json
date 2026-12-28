@@ -153,11 +153,39 @@
       "travel": null,
       "timeline": [
        {
+        "type": "wait",
+        "durationMs": 2500
+       },
+       {
+        "type": "look",
+        "weather": "sunny",
+        "time": null,
+        "nightStrength": null,
+        "season": null,
+        "mood": null,
+        "lightSources": null,
+        "skyBodies": null,
+        "pace": "slow"
+       },
+       {
+        "type": "stageEffect",
+        "effect": "weather:rainbow",
+        "target": null,
+        "strength": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null,
+        "source": null,
+        "settings": {}
+       },
+       {
         "type": "say",
         "speaker": {
          "type": "narrator"
         },
-        "text": "On a sunny lake, Duck wanted a race. Fish just wanted to splash.",
+        "text": "After a morning shower on the lake, Duck wanted a race. Fish just wanted to splash.",
         "recording": null
        },
        {
@@ -200,8 +228,8 @@
       ],
       "stageWish": null,
       "look": {
-       "weather": "sunny",
-       "time": "day",
+       "weather": "rainy",
+       "time": "morning",
        "nightStrength": "normal",
        "lightOn": null,
        "lightSources": "auto",
@@ -364,7 +392,7 @@
       "stageWish": null,
       "look": {
        "weather": "sunny",
-       "time": "day",
+       "time": "noon",
        "nightStrength": "normal",
        "lightOn": null,
        "lightSources": "auto",
@@ -519,7 +547,7 @@
       "stageWish": null,
       "look": {
        "weather": "sunny",
-       "time": "day",
+       "time": "afternoon",
        "nightStrength": "normal",
        "lightOn": null,
        "lightSources": "auto",
@@ -637,6 +665,17 @@
         "recording": null
        },
        {
+        "type": "look",
+        "weather": null,
+        "time": "night",
+        "nightStrength": "soft",
+        "season": null,
+        "mood": null,
+        "lightSources": null,
+        "skyBodies": null,
+        "pace": "slow"
+       },
+       {
         "type": "say",
         "speaker": {
          "type": "narrator"
@@ -648,7 +687,7 @@
       "stageWish": null,
       "look": {
        "weather": "sunny",
-       "time": "day",
+       "time": "goldenHour",
        "nightStrength": "normal",
        "lightOn": null,
        "lightSources": "auto",

@@ -18,7 +18,10 @@ import 'old_story_modifiers.dart' as old;
 /// Two expected values, both made from the code before the move (7f9c6d31): the old constants
 /// (`old_story_modifiers.dart`) and the SHA-256 of the whole request text per card, language
 /// and a few combinations (`test/fixtures/stories/playwright/request_goldens.json`, written
-/// once by the old `buildStoryRequest` over the meadow fixture).
+/// once by the old `buildStoryRequest` over the meadow fixture). The hashes were written again
+/// by plan writer-lights, whose new lights and times grew the request's effect menu (the cards
+/// are still checked word for word by the first two tests): a plan that changes the request's
+/// text on purpose writes them again with `KRITZEL_UPDATE_REQUEST_GOLDENS=1`.
 
 const _goldens = 'test/fixtures/stories/playwright/request_goldens.json';
 
@@ -134,6 +137,11 @@ void main() {
     }
     // 40 cards and 8 combinations, a request without a card and one with unknown ids, in
     // two languages.
+    if (Platform.environment['KRITZEL_UPDATE_REQUEST_GOLDENS'] == '1') {
+      File(_goldens).writeAsStringSync(
+          '${const JsonEncoder.withIndent('  ').convert(now)}\n');
+      return;
+    }
     expect(goldens, hasLength(100));
     expect(now.keys, unorderedEquals(goldens.keys));
     for (final MapEntry(:key, :value) in goldens.entries) {

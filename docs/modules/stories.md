@@ -325,7 +325,7 @@ theater's `TheaterLookVocabulary` by `appOverrides()`; unwired it throws, so a w
 `WriteFailed(failed)`) and reads every axis into `LookChoices` (`StoryRequest.looks`) before the candidates.
 `describeLookChoices` (`writing/domain/look_choices_text.dart`) lists them: weather, time of day, mood look, season,
 the wash and particle presets, the glow colours, the variants per effect; every id always, the definitions' writer
-hints while the text stays within `lookChoicesCap` (2,600 since plan effects-round-2, before 2,400; the shipped ids alone take about 1,270, so the later hints drop).
+hints while the text stays within `lookChoicesCap` (2,600 since plan effects-round-2, before 2,400; since plan [writer-lights](../plans/m5-lights-stage-8-writer-lights.md) the shipped looks take 2,579 with every time of day offered and its hint one short clause: its light's colour and side, "Low golden light from the right, long shadows."; `day`'s says "a morning, afternoon or goldenHour often tells more").
 Each place lists its screen's lights (`screenLights` of `stage_sets` through `lightLookupProvider`: "lamp; window 1
 (optional: glows only with a glow step); window 2"; a word outside the theater's kinds as `otherLight`, numbered as the
 stage numbers it), each figure its light and glow words (`FigureFacts.light`,
@@ -338,15 +338,15 @@ T10; [ADR-0030](../architecture/adr/0030-effects-are-open-hierarchical-ids.md)):
 theater's `EffectVocabulary` (`LookVocabulary.effects()`) into `StoryRequest.effects`; `describeEffectMenu`
 (`writing/domain/effect_menu_text.dart`) writes it after the looks, by category with the words below each (the ids
 written compactly, `weather: … storm, storm:rain …`), the settings with their words, and hints only while the menu fits
-`effectMenuCap` (1,250 since plan [shadows](../plans/m4-single-shadows.md); the shipped menu 1,215 with the four shadow ids, no hints). A figure's light is named `lightsource:<word>` with its
+`effectMenuCap` (1,400 since plan [writer-lights](../plans/m5-lights-stage-8-writer-lights.md), 1,250 since plan [shadows](../plans/m4-single-shadows.md); the shipped menu 1,395 without hints, with the light sources `torch`, `cool` and `lightning`, the shapes `side` and `patch`, the settings `kelvin`, `from left/right/above` (a free setting's word meanings are listed), `radius` and `beam` and every time's state). The evals' largest request is 11,997 of `maxStoryInputCharacters` 12,000 and the longest instructions with the largest input 21,989 of the gateway's 22,000: an addition to the request needs a cut elsewhere. A figure's light is named `lightsource:<word>` with its
 colours. The instructions carry the effect grammar (an id from general to specific, then plain words), the light rule
-(give a tint and a source; a light never darkens; darkness from the night, `dark:room` or a change to it), the shadow
+(plan writer-lights: "Light has a source and a side; name them": every light gets a tint, a source (`lightsource:<word>`, a role, `scene` for indirect light, `sky`) and its side (from left, right or above); a light never darkens; darkness from the night, `dark:room` or a change to it; `dark:pitch-black` only when the story needs total darkness), the shadow
 sentence (plan shadows: a figure's own shadow comes by itself from a placed light; `shadow:looming` for a big shadow of
 a role, also before it comes in, `shadow:passing` for one sweeping across, `shadow:area` for a dark patch,
 `shadow:none` for none) and the states-vs-changes rule (a state before the scene's first line, a `transition:` at the line where the light changes). The
 mapper (`writing/data/llm/effect_mapping.dart`) resolves every effect and end text with `resolveEffect`: strength words
 when `strength` is normal (soft/gentle → 0.3, strong/heavy → 0.9), speed words when `seconds` is 0, place, tint and
-setting words, `lightsource:<word>` → the step's `source` (`scene`/`sky` → `AmbientSource`); a state before the first
+setting words, `lightsource:<word>` → the step's `source` (`scene`/`sky` → `AmbientSource`); on a light (and only there) `from <role>`, `from <a light of the place>`, `from scene` and `from sky` name the source too (the stage reads only a side from `from`), `2800K` is `kelvin:2800` and "beam visible" sets the shape `beam` (plan writer-lights); a light that names `light:torch`, `light:cool` or `light:lightning`, a Kelvin, a radius, a side or a beam's width stays a light effect (a directed `LightStep` holds none of them); a transition's "from right" is a wipe toward the left; a state before the first
 line becomes the scene look's time, later a `LookStep`; a light with `shape beam`, a source and a target a `LightStep`;
 `wiggle` on a role a `WiggleStep`; a bare category in an `end` ends the category. An unknown id is kept and reported as
 the AI wish kind `effect`, an unread word kept in `settings.more` and reported as `effectTail` (ADR-0029). The answer is

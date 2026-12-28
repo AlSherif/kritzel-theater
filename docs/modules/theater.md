@@ -387,11 +387,11 @@ plan [scene-looks](../plans/m4-lighting-looks-4-scene-looks.md)); the renderers 
   ADR-0028 amendment "the rig": a time is a rig definition with `ambient` sky and ground, `key` (`kelvin` or `colour`,
   `strength`, `arc`), `glow`, `night`, `sky`, `order`, `moon`, `offered` and `aliasOf`; a weather the rig's
   multipliers, `saturation`, `contrast`, `shadows`, `fog`, `skyBand` and the drawn clouds' `cloudDark` and `cloudDrift` (plan drawn-clouds); a version 1 time or weather is read through
-  `rigFromVersion1` and `weatherFromVersion1`, noted on the catalog). Thirteen times: `noon` (the neutral one, the
+  `rigFromVersion1` and `weatherFromVersion1`, noted on the catalog). Fourteen times: `noon` (the neutral one, the
   default), `day` (its alias), `dawn`, `sunrise` (dawn's alias with a stronger, higher key), `morning`, `afternoon`,
-  `goldenHour`, `sunset`, `blueHour`, `dusk`, `night`, `moonlitNight`, `darkRoom`; the seven new ones are
-  `offered: false` (resolved by id, left out of the writer's and the editor's vocabulary) until plan
-  [writer-lights](../plans/m5-lights-stage-8-writer-lights.md). A definition has an `id` (unique per axis), an `axis`, `labels` (`de`, `en`),
+  `goldenHour`, `sunset`, `blueHour`, `dusk`, `night`, `moonlitNight`, `darkRoom`, `pitchBlack`; all are offered to the
+  writer and the editor since plan [writer-lights](../plans/m5-lights-stage-8-writer-lights.md) (`offered: false` stays
+  a definition's way to be played by id before it is offered; no shipped definition uses it now). A definition has an `id` (unique per axis), an `axis`, `labels` (`de`, `en`),
   a `writerHint` and its axis's parameters; a variant names its `renderer` (lightning, clouds, rain, snow, stars, sun,
   moon, rainbow, glow) and one per renderer is the `default`. The codec reads them under ADR-0026: an unknown key stays
   with its definition and is ignored, a newer file is read as far as understood, a broken definition (a wrong type, a

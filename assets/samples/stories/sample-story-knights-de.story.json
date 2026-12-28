@@ -178,7 +178,7 @@
       "stageWish": null,
       "look": {
        "weather": "clear",
-       "time": "day",
+       "time": "goldenHour",
        "nightStrength": "normal",
        "lightOn": null,
        "lightSources": "auto",

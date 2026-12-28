@@ -157,6 +157,7 @@ the travelling key and the key's shadows. Where it differs from the decision abo
 - **The mood's tint and level** stay in the pass after the rig (L4): moods and seasons still use them.
 - **Darkness** (what a night's pools, stars and lamps read) comes from the rig's ambient luminance:
   `clamp((0.9 − luminance) ÷ 0.75, 0, 1)`, so the night strengths stay apart.
-- **The words of the times** (`tags`, `aliases`) stay on the six offered times; the seven new ones are `offered: false`
-  until plan [writer-lights](../../plans/m5-lights-stage-8-writer-lights.md), so no writer word points at a time the
-  writer is not offered.
+- **The words of the times** (`tags`, `aliases`) stayed on the six offered times while the seven new ones were
+  `offered: false`, so no writer word pointed at a time the writer was not offered. Plan
+  [writer-lights](../../plans/m5-lights-stage-8-writer-lights.md) (2026-12-28) offered every time and gave each its
+  words; `time:morning` names `morning` since then (before: `sunrise`), "dawn" names `dawn` and "dusk" `dusk`.
