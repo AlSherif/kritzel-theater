@@ -315,3 +315,52 @@ by the owner 2026-12-26 with the batch.
   - H6 (`_needsLightEffect`) untouched.
   `flutter test test/features/stories test/eval`: 1,725 passed (32 skipped); `flutter analyze` clean; `check_boundaries.py` 0
   violations; `writing` has 8,646 lines.
+- T4 done (2026-12-28): `WriteStory` runs the pipeline (deal → plan and play → stage) with the playwright and
+  the stager behind their ports, reports each step (`WriteProgress`: dealt with the cards, planned with the
+  title, played with the first line, edited, staged), sums the estimate and what was paid over the steps, stops
+  between two steps when the caller stopped waiting, says with its failure what the sends so far cost, and keeps
+  the single call behind `writerStepsProvider` (`KRITZEL_WRITER=single`). `StoryMakerController.writeProgress`
+  and `OneTapController.writeProgress` hold the last step (no UI change; the playbill of plan 9 shows it). The
+  device tests' fake gateways answer the playwright's request with the story's play and the stager's with the
+  story (`integration_test/support/pipeline_answers.dart`). `test/eval/pipeline_dry_run_test.dart` runs the
+  app's `WriteStory` with the real playwright, stager and gateway on a fake OpenRouter. Checks:
+  `flutter test test/features/stories test/eval test/architecture` green, `check_boundaries.py` 0 violations
+  (no new dependency between parts: `writing → playwright` and `maker`, `one_tap → playwright` were there);
+  **`writing` is 8,921 lines** (limit 9,000; 8,646 after T3), `playwright` 2,265. Decisions:
+  - **`WriteProgress` and the play's steps (`writePlay`) live in `playwright/domain`**, not in `writing`: they
+    know only the playwright's port, and `writing` stays under its limit.
+  - **A full play is written short when the stager would have no room for it** (the request's size, T3), with
+    the need "a short play (no room for a full one)" on the story; nothing is refused for it.
+  - **A play the language check flags can't be shown "anyway"** (`AuthorUnsuitableAnswer` without a story):
+    the stager's request would carry the flagged words and the gateway's check of outgoing text would refuse
+    it. Letting a parent stage a flagged play needs a way through that check, which is `ai_access`'s and not
+    this plan's: a follow-up in `TASKS.md` for the owner. A flagged staging keeps "Show anyway" as before.
+  - **Cancel between two steps stops before the next paid send and stores nothing**
+    (`WrittenLate(stored: false)` with the sends and their cost): the play alone is no story the library
+    could hold (no storage format for it before plan 10). Inside the stage step it is as before: the story
+    that arrives late is stored as a draft.
+  - **Consent and the cost gate are asked once, with the slot `story` and the summed estimate**, as before;
+    the one-tap screen asks `WriteStory.maxCostUsd` instead of the author's.
+  - **The stored `answer`** (what the writer said, for the wishes' report) is the stager's answer, with line
+    numbers in place of the words.
+  - **The word check guard** (`test/architecture/language_check_instructions_test.dart`) now also reads the
+    stager's instructions and the deck's 13 prompt cards (53 cards in all).
+- T5 done (2026-12-28): change rounds. A request that only stages (`isStagingRequest`: a staging word, no
+  story word, no quoted text, at most 6 words; anything unclear is a story change) reruns the stage step on the
+  story's own play (`playOf(script)`) with the staging so far and the requests; any other request goes to
+  `Playwright.revise` with the old play and "Scene n: …" for a scene's request, then the stager stages the new
+  play. A story whose script has steps the app doesn't know, or no spoken line, and every story under the
+  single switch, changes with the old change round. Covered by `write_story_pipeline_test.dart` (both paths,
+  the fallbacks), `stage_by_reference_test.dart` (the rule), the maker's widget tests and
+  `integration_test/make_story_test.dart` (a scene's change through the fake gateway). The session doesn't
+  keep the plan yet (`revise` gets none): plan 10 stores it with the story.
+- T6 done (2026-12-28): `ScriptLimits.maxLength` is 200 seconds (it was 90); the stager's instructions and the
+  repair hint name the limit from the constant. The single call still asks for 30 to 90 seconds, the playwright
+  for the commission's length (short 60 to 90 seconds, full two to three minutes, the little ones' 45 to 60
+  seconds). `flutter test` (the whole suite): green after the script tests were moved to the new limit.
+  - **Deviation: a stage set's play-through keeps 90 seconds** (`ScriptLimits.maxPlayThroughLength`, used by
+    the theater's `stage_set_show.dart`, a path the plan doesn't name). The plan expected only the theater's
+    tests to change; with the constant alone a family's "Play through" of a long stage set would have grown from
+    90 to 200 seconds, which nobody asked for. The theater's tests are unchanged.
+  - T4 and T5 share one commit (the change rounds live in the same use case as the first write).
+
