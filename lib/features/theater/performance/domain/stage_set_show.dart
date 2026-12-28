@@ -109,22 +109,21 @@ StoryScript buildStageSetShow(
   }
   final builder =
       _ShowBuilder(set, casting, flats, tiles, extras, texts, onwards: onwards);
+  const limit = ScriptLimits.maxPlayThroughLength;
   var script = builder.build();
-  if (lengthForLimits(script) <= ScriptLimits.maxPlayThroughLength)
-    return script;
+  if (lengthForLimits(script) <= limit) return script;
   builder.greetLater = false;
   script = builder.build();
   final length = lengthForLimits(script);
-  if (length <= ScriptLimits.maxPlayThroughLength) return script;
+  if (length <= limit) return script;
   final travelTime = script.scenes.fold(Duration.zero,
       (sum, scene) => sum + (scene.travel?.duration ?? Duration.zero));
   if (travelTime > Duration.zero) {
-    final room = ScriptLimits.maxPlayThroughLength - (length - travelTime);
+    final room = limit - (length - travelTime);
     builder.travelShare =
         (room.inMicroseconds / travelTime.inMicroseconds).clamp(0.0, 1.0);
     script = builder.build();
-    if (lengthForLimits(script) <= ScriptLimits.maxPlayThroughLength)
-      return script;
+    if (lengthForLimits(script) <= limit) return script;
   }
   builder.greetFirst = false;
   return builder.build();
