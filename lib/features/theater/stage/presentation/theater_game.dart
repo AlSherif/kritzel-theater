@@ -360,6 +360,7 @@ class TheaterGame extends FlameGame implements StagePort {
   /// The weather's light now (the probe; plan weather-renderers).
   ({
     int rain,
+    int rainTarget,
     int snow,
     int hail,
     int sparks,
@@ -368,17 +369,21 @@ class TheaterGame extends FlameGame implements StagePort {
     double flash,
     ({double channel, bool forks, double struck})? bolt,
   }) get weatherState {
-    int alive(LitKind kind) =>
-        effects.litOf(kind).fold(0, (n, f) => n + f.alive) +
-        _lighting.steps.particles
-            .whereType<LitParticles>()
-            .where((f) => f.recipe.kind == kind && !f.stopping)
-            .fold(0, (n, f) => n + f.alive);
+    Iterable<LitParticles> fields(LitKind kind) => [
+          ...effects.litOf(kind),
+          ..._lighting.steps.particles
+              .whereType<LitParticles>()
+              .where((f) => f.recipe.kind == kind && !f.stopping),
+        ];
+    int alive(LitKind kind) => fields(kind).fold(0, (n, f) => n + f.alive);
     // The latest lightning with a bolt (its strokes are a few hundredths of a second, which a
     // slow frame can step over; the bolt stays until its flash has gone).
     final bolt = _looks.flashes.where((f) => f.bolt != null).lastOrNull;
     return (
       rain: alive(LitKind.rain),
+      // The most its fields keep alive at the stage's detail level (plan figure-balancing:
+      // a test waits for a share of it, whatever the level and the frame rate).
+      rainTarget: fields(LitKind.rain).fold(0, (n, f) => n + f.target),
       snow: alive(LitKind.snow),
       hail: alive(LitKind.hail),
       sparks: alive(LitKind.sparks) + alive(LitKind.sparkle),
@@ -764,9 +769,14 @@ class TheaterGame extends FlameGame implements StagePort {
       if (placement.figure case final figure?) {
         _sceneFigure[placement.role] = figure;
       }
-      _sceneScale[placement.role] = placement.scale;
+      _sceneScale[placement.role] = _limited(placement.scale);
     }
   }
+
+  /// A size from the script (a placement's scale, a scale step) as the stage plays it: within
+  /// [FigureHeightLimits] (plan figure-balancing; the script stays as written).
+  static double _limited(double scale) => FigureHeightLimits.sizeFactor(scale,
+      baseShare: StageGeometry.figureHeight / StageGeometry.height);
 
   /// The placements on stage when [scene] opens: all, or a travel's travellers.
   static List<Placement> _startingOn(Scene scene) {
@@ -857,9 +867,11 @@ class TheaterGame extends FlameGame implements StagePort {
       carried[figure] = (
         from: figure.position.clone(),
         to: _openings.restAt(placement.at,
-            backdrop: _opening(scene), figure: figure, size: placement.scale),
+            backdrop: _opening(scene),
+            figure: figure,
+            size: _limited(placement.scale)),
         size: figure.sizeFactor,
-        toSize: placement.scale,
+        toSize: _limited(placement.scale),
       );
     }
     _onStage.removeWhere((role, _) => !placements.containsKey(role));
@@ -1091,7 +1103,7 @@ class TheaterGame extends FlameGame implements StagePort {
         ):
         _onStage.remove(role)?.removeFromParent();
         // The role enters at its size and keeps it until a scale step (format v3).
-        _sceneScale[role] = scale;
+        _sceneScale[role] = _limited(scale);
         final figure = _place(
             role, Vector2.zero(), enterFacing(_orientationFor(role), from));
         final target = _openings.restAt(to, figure: figure);
@@ -1129,8 +1141,9 @@ class TheaterGame extends FlameGame implements StagePort {
           SpinStep(:final turns) => figure.spin(turns, duration),
           FlipStep() => figure.flip(duration),
           ScaleStep(:final factor) => () {
-              _sceneScale[role] = factor;
-              return figure.scaleTo(factor, duration);
+              final size = _limited(factor);
+              _sceneScale[role] = size;
+              return figure.scaleTo(size, duration);
             }(),
           FigureEffectStep() => _effectPlayer.figure(figure, step),
           TransformStep() => _transform(figure, step),

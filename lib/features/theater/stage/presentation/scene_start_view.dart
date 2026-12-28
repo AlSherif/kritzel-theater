@@ -351,8 +351,13 @@ class _SceneStartViewState extends ConsumerState<SceneStartView> {
       final spread = span != null && startSpan != null && startSpan > 0
           ? span / startSpan
           : details.scale;
-      final scale = (gesture.scale * spread)
-          .clamp(ScriptLimits.minScale, ScriptLimits.maxScale);
+      // Within the script's range and the stage's limits (plan figure-balancing): the size
+      // the show plays.
+      final scale = FigureHeightLimits.sizeFactor(
+              (gesture.scale * spread)
+                  .clamp(ScriptLimits.minScale, ScriptLimits.maxScale),
+              baseShare: StageGeometry.figureHeight / StageGeometry.height)
+          .toDouble();
       figure
         ..position.setValues(gesture.x, gesture.y)
         ..scale.setValues(scale, scale);

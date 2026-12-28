@@ -244,3 +244,6 @@ Note (2026-12-26, no revision): the owner chose option (a) for the flats gap of 
   OKF validator (conformant, 5 known warnings); `origin/main` 95bec1d4 merged in (docs only; `docs/log.md` conflict
   resolved by keeping both entries). Intent: push `feat/drawn-clouds` and open its PR; the coordinator watches CI and
   merges.
+- Pushed `feat/drawn-clouds` (head a3ec2bbc) and opened PR #243 (https://github.com/AlSherif/kritzel-theater/pull/243);
+  runs: CI 52204529111, Platform 52204529109, CLA 52204529119. This note stays local (no notes-only push).
+- Done: merged 2026-12-28 as PR #243 (merge commit 56ff73ec); the owner's device checks are open (the boats story in a storm, a cloud cut out and placed back as a figure, on a phone and a tablet) and the low-end tablet's "Measure all". Not to be resumed.

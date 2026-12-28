@@ -25,6 +25,8 @@ import 'package:kritzel_theater/features/drawings/rendering/domain/contact_sheet
 import 'package:kritzel_theater/features/drawings/review/presentation/review_screen.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set.dart'
+    show StageRole;
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_analysis.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_set_editor_screen.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_sets_providers.dart';
@@ -247,6 +249,13 @@ void main() {
         final placed = {for (final f in screen.figures) f.figure.id};
         expect(placed, contains(found.values.elementAt(i).id.value),
             reason: 'scene ${i + 1} has its actor at its place');
+        // Balanced as drafted (plan figure-balancing).
+        for (final f
+            in screen.figures.where((f) => f.role == StageRole.actor)) {
+          expect(f.scale * StageFrame.figureHeightShare,
+              inInclusiveRange(0.12 - 1e-9, 0.46 + 1e-9),
+              reason: 'scene ${i + 1}: ${f.figure.id}');
+        }
       }
 
       // Let the AI describe it: from the library's Stage sets tab (back through the editor

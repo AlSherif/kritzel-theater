@@ -6,6 +6,8 @@ import 'package:kritzel_theater/features/ai_access/ai_access.dart'
     show aiAccountConnectedProvider;
 import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysis.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/domain/balance_figures.dart'
+    show BalanceTuning;
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_plates.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_from_pictures_use_case.dart'
     show takenOutFigures;
@@ -122,9 +124,13 @@ void main() {
           (h.figures['Tree']!.id.value, StageRole.movable, false, 'Tree'));
       expect((mia.figure.id, mia.role, mia.makesSounds, mia.name),
           (h.figures['Mia']!.id.value, StageRole.actor, true, 'Mia'));
+      // Where it was drawn; the only actor stands at the largest balanced height (plan
+      // figure-balancing: drawn at 0.6 of the stage).
       final place = originalPlace(h.room, h.figures['Mia']!);
       expect((mia.x, mia.y), (place.x, place.y));
-      expect(mia.scale, place.scale.clamp(0.5, 2.0));
+      expect(place.scale * StageFrame.figureHeightShare, closeTo(0.6, 1e-9));
+      expect(mia.scale * StageFrame.figureHeightShare,
+          closeTo(BalanceTuning.maxHeight, 1e-9));
       expect(find.byKey(const ValueKey('stageSetChangeWhatStays')),
           findsOneWidget);
 

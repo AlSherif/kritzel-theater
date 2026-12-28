@@ -82,7 +82,8 @@ class FigureComponent extends PositionComponent implements LitSprite {
     _talk = PositionComponent(children: [_heading]);
     _cue = PositionComponent(children: [_talk]);
     _hop = PositionComponent(children: [_cue]);
-    _effect = FigureEffectLayer(artSize: artSize, children: [_hop]);
+    _effect = FigureEffectLayer(
+        artSize: artSize, sizeFactor: () => scale.y, children: [_hop]);
     add(_effect);
   }
 
@@ -195,6 +196,9 @@ class FigureComponent extends PositionComponent implements LitSprite {
 
   /// Whether no figure effect moves or holds the figure.
   bool get effectAtRest => _effect.atRest;
+
+  /// How much a figure effect stretches the figure up now (1 at rest; a grow or a shrink).
+  double get effectScale => _effect.pose.sy;
 
   /// Whether figure effects run without motion (reduced motion); talking then moves nothing.
   set reduceMotion(bool reduce) {

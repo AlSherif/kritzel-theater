@@ -27,7 +27,9 @@ import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set
 import 'package:kritzel_theater/features/stories/stage_sets/data/sample_stage_set_codec.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_from_pictures_use_case.dart'
-    show takenOutFigures;
+    show StageSetFromPictures, balancedParts, takenOutFigures;
+import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart'
+    show screenRefOf;
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/writing/data/story_material.dart';
 import 'package:kritzel_theater/features/stories/writing/domain/script_author.dart';
@@ -39,6 +41,7 @@ import '../../test/eval/cut_out/recorded_model.dart';
 import '../../test/features/stories/writing/look_vocabulary_fixture.dart'
     show shippedVocabulary;
 import '../../test/support/test_photos.dart';
+import 'sample_balance.dart';
 import 'sample_polish.dart';
 import 'sample_recipe.dart';
 import '../../test/features/stories/playwright/craft_deck_fixture.dart';
@@ -241,12 +244,16 @@ Future<List<StageSet>> makeStageSets(SampleLibraries libs,
           takenOutFindings(record.analysis, screen).intersection(cutFindings);
       final plate = plateId(screen.drawing, removed, cutFindings);
       final taken = {for (final f in removed) FigureId('${screen.drawing}-$f')};
+      // Balanced as "make a stage set" balances them (plan figure-balancing, pack 3).
+      final parts = takenOutFigures(drawing, cutOuts, taken);
+      final balanced = balancedParts(
+          (await libs.drawings.figure(FigureId(plate)))!, cutOuts, parts,
+          huge: await StageSetFromPictures.hugeFigures(libs.drawings, parts));
       screens.add(StageScreen(
         id: ScreenId('${recipe.id}-$i'),
         base: PlateScreenBase(FigureRef(plate)),
         figures: [
-          for (final (j, placed)
-              in takenOutFigures(drawing, cutOuts, taken).indexed)
+          for (final (j, placed) in balanced.indexed)
             PlacedFigure(
               id: PlacedFigureId('${recipe.id}-$i-$j'),
               figure: placed.figure,
@@ -375,6 +382,7 @@ Future<List<Story>> buildStories(SampleLibraries libs, Directory answers,
     List<String>? missing,
     void Function(String)? say}) async {
   final stories = <Story>[];
+  final balance = await _storyBalance(libs);
   for (final recipe in recipes) {
     for (final language in recipe.languages) {
       final id = recipe.storyId(language);
@@ -394,6 +402,11 @@ Future<List<Story>> buildStories(SampleLibraries libs, Directory answers,
               '$id: the polish "${edit.what}" was refused ($reason)'),
         };
       }
+      // Rebalanced once on the balanced stage sets (plan figure-balancing, pack 3).
+      script = balancedScript(script,
+          pictureOf: (screen) => balance.pictures[screen.id],
+          aspectOf: (figure) => balance.aspects[figure.id],
+          hugeOf: (figure) => balance.huge.contains(figure.id));
       final brief = recipe.brief(language);
       final sources = await libs.material.drawingsOf(brief.stageSets);
       final story = await libs.stories.save(Story(
@@ -413,6 +426,52 @@ Future<List<Story>> buildStories(SampleLibraries libs, Directory answers,
     }
   }
   return stories;
+}
+
+/// What [balancedScript] reads of the libraries: every stored screen's picture on the stage (by
+/// screen ref), every figure's aspect and the figures whose size class is `huge` (by id).
+Future<
+    ({
+      Map<String, PictureArea> pictures,
+      Map<String, double> aspects,
+      Set<String> huge
+    })> _storyBalance(SampleLibraries libs) async {
+  final figures = {
+    for (final f in await libs.drawings.figures(withPlates: true)) f.id.value: f
+  };
+  final pictures = <String, PictureArea>{};
+  for (final set in await libs.stageSets.stageSets()) {
+    for (final screen in set.screens) {
+      if (screen.base case PlateScreenBase(:final plate)) {
+        if (figures[plate.id] case final p?) {
+          pictures[screenRefOf(set.id, screen.id).id] =
+              containedInFlat(p.box.width, p.box.height);
+        }
+      }
+    }
+  }
+  final cutOuts = [
+    for (final f in figures.values)
+      if (f.plate == null) f
+  ];
+  final huge = await StageSetFromPictures.hugeFigures(libs.drawings, [
+    for (final f in cutOuts)
+      PlacedFigure(
+          figure: FigureRef(f.id.value),
+          x: 0.5,
+          y: 0.5,
+          role: StageRole.actor,
+          makesSounds: false),
+  ]);
+  return (
+    pictures: pictures,
+    aspects: {
+      for (final f in cutOuts)
+        if (f.box.width > 0 && f.box.height > 0)
+          f.id.value: f.box.width / f.box.height,
+    },
+    huge: {for (final f in huge) f.value},
+  );
 }
 
 /// The pack's stories' part: files by path in the pack.

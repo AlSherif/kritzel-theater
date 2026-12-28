@@ -146,7 +146,7 @@ export 'domain/stage_detail.dart'
         startDetail;
 export 'domain/stage_look.dart' show StageLook;
 export 'domain/stage_opening.dart' show OpeningRect, restInOpening, wholeStage;
-export 'domain/effect_rules.dart' show ParticleBudget;
+export 'domain/effect_rules.dart' show FigureHeightLimits, ParticleBudget;
 export 'domain/toolkit.dart'
     show
         ColourWashSpec,

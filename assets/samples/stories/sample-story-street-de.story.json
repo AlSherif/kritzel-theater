@@ -97,17 +97,17 @@
          "y": 0.9
         },
         "facing": "right",
-        "scale": 0.5602968460111317,
+        "scale": 0.7102261743307741,
         "figure": null
        },
        {
         "role": "radkind",
         "at": {
-         "x": 0.82,
-         "y": 1.0
+         "x": 0.8017785838778576,
+         "y": 0.98
         },
         "facing": "right",
-        "scale": 0.8126159554730984,
+        "scale": 0.887721981880822,
         "figure": null
        },
        {
@@ -117,17 +117,17 @@
          "y": 0.8
         },
         "facing": "right",
-        "scale": 0.2714162028447743,
+        "scale": 0.4597558130726153,
         "figure": null
        },
        {
         "role": "maedchen",
         "at": {
          "x": 0.39,
-         "y": 1.0
+         "y": 0.98
         },
         "facing": "right",
-        "scale": 0.24242424242424243,
+        "scale": 0.42962683011244424,
         "figure": null
        }
       ],
@@ -214,37 +214,37 @@
          "y": 0.9
         },
         "facing": "right",
-        "scale": 0.5602968460111317,
+        "scale": 0.7102261743307741,
         "figure": null
        },
        {
         "role": "radkind",
         "at": {
-         "x": 0.3,
-         "y": 1.0
+         "x": 0.33808339226334383,
+         "y": 0.98
         },
         "facing": "right",
-        "scale": 0.8126159554730984,
+        "scale": 0.887721981880822,
         "figure": null
        },
        {
         "role": "auto",
         "at": {
-         "x": 0.25,
+         "x": 0.21191660773665613,
          "y": 0.8
         },
         "facing": "right",
-        "scale": 0.2714162028447743,
+        "scale": 0.4597558130726153,
         "figure": null
        },
        {
         "role": "maedchen",
         "at": {
          "x": 0.45,
-         "y": 1.0
+         "y": 0.98
         },
         "facing": "right",
-        "scale": 0.24242424242424243,
+        "scale": 0.42962683011244424,
         "figure": null
        }
       ],
@@ -368,17 +368,17 @@
          "y": 0.9
         },
         "facing": "right",
-        "scale": 0.5602968460111317,
+        "scale": 0.7102261743307741,
         "figure": null
        },
        {
         "role": "radkind",
         "at": {
          "x": 0.42,
-         "y": 1.0
+         "y": 0.98
         },
         "facing": "right",
-        "scale": 0.8126159554730984,
+        "scale": 0.887721981880822,
         "figure": null
        },
        {
@@ -388,17 +388,17 @@
          "y": 0.8
         },
         "facing": "right",
-        "scale": 0.2714162028447743,
+        "scale": 0.4597558130726153,
         "figure": null
        },
        {
         "role": "maedchen",
         "at": {
          "x": 0.52,
-         "y": 1.0
+         "y": 0.98
         },
         "facing": "right",
-        "scale": 0.24242424242424243,
+        "scale": 0.42962683011244424,
         "figure": null
        }
       ],

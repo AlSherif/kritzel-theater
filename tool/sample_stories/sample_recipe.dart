@@ -8,8 +8,9 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 // (the editor's pure edit operations, recorded as code).
 
 /// The sample pack's version: raise it when samples are added (a newer pack installs only its
-/// new ids; a sample already installed is never replaced).
-const samplePackVersion = 2;
+/// new ids; a sample already installed is never replaced). Pack 3: the stage sets and stories
+/// balanced (plan figure-balancing).
+const samplePackVersion = 3;
 
 /// When the samples were made (their creation time in the libraries).
 final sampleDate = DateTime.utc(2026, 12, 23);

@@ -229,6 +229,13 @@ void main() {
           {ben.id.value, other.id.value});
       expect(screen.figures.every((f) => f.role != StageRole.fixed), isTrue,
           reason: 'taken-out parts stay live');
+      // Balanced as made (plan figure-balancing): every actor between 0.12 and 0.46 of the
+      // stage height (0.12 only when the row or the cast's area was full).
+      for (final f in screen.figures.where((f) => f.role == StageRole.actor)) {
+        expect(f.scale * StageFrame.figureHeightShare,
+            inInclusiveRange(0.12 - 1e-9, 0.46 + 1e-9),
+            reason: f.figure.id);
+      }
 
       // Try it on stage.
       await tapKey(tester, 'libraryTab-stageSets');

@@ -51,7 +51,8 @@ abstract interface class TheaterProbe {
   }) get look;
 
   /// The weather's light now (plan weather-renderers): the rain, snow, hail and sparks alive
-  /// (lit particles), whether a fog part's veil plays, how dark a clouds effect or the
+  /// (lit particles), the most the rain's fields keep alive at the detail level (`rainTarget`;
+  /// drops and their splashes, so the drops alone stay a little under it), whether a fog part's veil plays, how dark a clouds effect or the
   /// weather's clouds turn the top of the sky (the grade's cloud band, 0..1; the rig's own band
   /// is in [rig]), lightning's flash on the stage (0..1), and the lightning's bolt on the stage
   /// until its flash has gone: how bright its channel is now (0 between its strokes), whether
@@ -59,6 +60,7 @@ abstract interface class TheaterProbe {
   /// whether or not a frame fell on it; null: none).
   ({
     int rain,
+    int rainTarget,
     int snow,
     int hail,
     int sparks,
@@ -92,6 +94,10 @@ abstract interface class TheaterProbe {
   /// The figures' cast shadows now: each casting role, and whether it is an oval (a lean or
   /// minimal stage's fallback) instead of its silhouette.
   Map<RoleId, ({bool oval})> get shadows;
+
+  /// How tall each role on stage stands now, as a share of the stage height (its size, without
+  /// a figure effect's stretch; plan figure-balancing).
+  Map<RoleId, double> get figureHeights;
 
   /// The sun bodies shown now (plan light-rig, Decision 12: at most one per scene): where each
   /// comes from (`plate`, `layer` or `figure`), its box on the stage, and whether a second
@@ -197,6 +203,7 @@ class _GameProbe implements TheaterProbe {
   @override
   ({
     int rain,
+    int rainTarget,
     int snow,
     int hail,
     int sparks,
@@ -226,6 +233,14 @@ class _GameProbe implements TheaterProbe {
               strength: light.strength,
               mapped: figure.lightMapped,
             ),
+      };
+
+  @override
+  Map<RoleId, double> get figureHeights => {
+        for (final MapEntry(key: role, value: figure) in _game.figures.entries)
+          role: figure.sizeFactor *
+              StageGeometry.figureHeight /
+              StageGeometry.height,
       };
 
   @override
