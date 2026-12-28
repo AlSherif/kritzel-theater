@@ -225,6 +225,10 @@ the batch pipeline describes. Blocking questions: none.
   them), boundaries (0 violations), SPDX, licences, website, store and release texts, the OKF validator.
 - Intent: push the branch, run `goldens.yml` on it once more (the review's fix 3 may change a half-drawn board),
   commit what differs, then open the pull request. `origin/main` has nothing new (still 4e304937): no merge needed.
+- Result: pushed at 7bac0ca6; `goldens.yml` run 52394618874 green, all 19 files byte-identical to the committed
+  ones (the review's fixes change no golden).
+- Intent: push this note and open the pull request `feat(themes): the media painter`; not waiting for CI, not
+  merging (the coordinator watches CI and merges).
 
 ## Review
 Revision 1: self-review and the `isaqb-software-architect` check in planning mode (2026-12-24, T5: the painter's
