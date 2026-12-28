@@ -44,6 +44,9 @@ void main() {
     expect(budget.batchCapUsd, 21.00);
     // Plan new-cards, Decision 9: 1.00 USD moved from the other batches' reserve.
     expect(budget.rounds['new-cards'], 1.00);
+    // The DeepSeek comparison (the owner, 2026-12-28): 0.40 USD moved from what round 1 left.
+    expect(budget.rounds['deepseek-check'], 0.40);
+    expect(budget.rounds['round-1-variants'], 7.25);
     expect(budget.rounds['quality-harness'], 0);
     expect(budget.rounds.values.fold<double>(0, (a, b) => a + b),
         closeTo(budget.batchCapUsd, 1e-9));
@@ -163,7 +166,7 @@ void main() {
             date: '2026-12-27',
             plan: 'round-1-variants',
             round: 'r1 part 1',
-            capUsd: 7.65,
+            capUsd: 7.25,
             spentUsd: 7.00,
             balanceLeftUsd: 23.00),
         file: ledger);
@@ -177,22 +180,22 @@ void main() {
         keyStatus: key([11.00]),
         budget: marked(4.00),
         file: ledger);
-    expect(run.capUsd, closeTo(0.65, 1e-9));
-    expect(() => run.hold(0.70), throwsA(isA<CapReached>()));
+    expect(run.capUsd, closeTo(0.25, 1e-9));
+    expect(() => run.hold(0.30), throwsA(isA<CapReached>()));
     appendLedgerRow(
         const LedgerRow(
             date: '2026-12-27',
             plan: 'round-1-variants',
             round: 'r1 part 2',
-            capUsd: 0.65,
-            spentUsd: 0.65,
-            balanceLeftUsd: 22.35),
+            capUsd: 0.25,
+            spentUsd: 0.25,
+            balanceLeftUsd: 22.75),
         file: ledger);
     await expectLater(
         startPlanRun(
             plan: 'round-1-variants',
             round: 'r1 part 3',
-            keyStatus: key([11.65]),
+            keyStatus: key([11.25]),
             budget: marked(4.00),
             file: ledger),
         throwsA(isA<RunRefused>()

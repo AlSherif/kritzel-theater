@@ -182,6 +182,10 @@ final class CheckResult {
   /// What each repair was asked to set right (the problems its request lists), by slot.
   final repairs = <({String slot, List<String> problems})>[];
 
+  /// The gateway's word retries (the language check found a word in an answer and asked once
+  /// more): the slot and how many words it named.
+  final wordRetries = <({String slot, int words})>[];
+
   /// How long the family waited for the story, from the tap to the stored draft.
   int waitMs = 0;
   bool valid = false;
@@ -230,6 +234,9 @@ final class CheckResult {
         'repairs': [
           for (final r in repairs) {'slot': r.slot, 'problems': r.problems},
         ],
+        'wordRetries': [
+          for (final r in wordRetries) {'slot': r.slot, 'words': r.words},
+        ],
         'storedAudience': storedAudience,
         'scenes': scenes,
         'lines': lines,
@@ -251,6 +258,11 @@ final class CheckResult {
         ],
       };
 }
+
+/// The gateway's word retry (`PolicyGateway.wordRetryOf`): its last part names the words.
+final _wordRetry = RegExp(
+    r'Your previous answer used words not suitable for [^:]+: (.*)\. Write it again',
+    dotAll: true);
 
 final class _Consent implements ConsentCheck {
   const _Consent();
@@ -410,6 +422,13 @@ Future<List<CheckResult>> runPipelineCheck({
           reserved += reserve;
           held[request] = (reserve: reserve, watch: Stopwatch()..start());
           final asked = request.parts.whereType<AiText>().map((p) => p.text);
+          final retry = _wordRetry.firstMatch(asked.join('\n'));
+          if (retry != null) {
+            result.wordRetries.add((
+              slot: request.slot.name,
+              words: '"'.allMatches(retry.group(1)!).length ~/ 2,
+            ));
+          }
           final at = asked.join('\n').lastIndexOf('\nProblems:\n');
           if (at >= 0) {
             result.repairs.add((
@@ -601,6 +620,7 @@ Map<String, Object?> pipelineCheckReport(List<CheckResult> results) {
       'playRepairs': list
           .where((r) => r.sends.any((s) => s.slot == 'writer' && s.repair))
           .length,
+      'wordRetries': list.where((r) => r.wordRetries.isNotEmpty).length,
       'medianWaitShortSeconds': seconds(valid.where((r) => !r.job.full)),
       'medianWaitFullSeconds': seconds(valid.where((r) => r.job.full)),
       'longestWaitSeconds': valid.isEmpty
