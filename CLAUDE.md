@@ -368,8 +368,11 @@ integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/R
 <!-- arch:project-specifics: maintained by isaqb-software-architect. Keep each entry to one line. -->
 - **Architecture:** designed and accepted 2026-12-07 (ADR-0001 to ADR-0005): [docs/architecture/architecture.md](docs/architecture/architecture.md). Modular monolith: one Flutter app; outside it one minimal key service (`services/key_service/`, TypeScript on Cloudflare Workers with D1, AGPL, ADR-0027; built by plan key-service, not yet deployed; page `docs/services/key-service.md`).
 - **Stack:** Flutter 3.50 (Dart 3.14) with `material_ui` + Flame, Riverpod, drift, opencv_dart, flutter_tts + `audioplayers` + `record` (`audio`; `record` for the recordings), `flutter_onnxruntime` (`audio`: the own voices; `drawings`: the cut-out model), `http` + `flutter_secure_storage` + `url_launcher` (`ai_access`), `in_app_purchase` (`ai_access/purchases`, store builds only); on-device speech-to-text through own channels in `audio` (ADR-0024); planned: go_router (when deep links or many routes need it); Android + iOS, phones and tablets. The key service (`services/key_service`): TypeScript on Cloudflare Workers, routes with Hono and `@hono/zod-openapi`, D1.
-- **Modules:** `lib/features/<module>/`, public entry `lib/features/<module>/<module>.dart` (barrel, exports with `show`): `ai_access`, `audio`, `drawings`, `editor`, `resources`, `stories`, `theater`.
-- **Allowed module dependencies:** `drawings → ai_access, audio, resources` (`audio` only for the spoken screen hints and later a figure's sounds; ADR-0002 amendment, plan screen-hints); `stories → drawings, audio, ai_access, resources`; `theater → stories, drawings, audio, resources`; `editor → theater, stories, drawings, audio, resources` (ADR-0023; `stories` reaches the theater and the editor only through the `StoryStage` and `StoryEditing` ports the app shell wires); `audio → resources` (ADR-0019; it knows no stories, scripts, theater or AI); `resources` uses none (pure Dart, only what is identical for two kinds of resources, ADR-0020); nothing else, no cycles.
+- **Modules:** `lib/features/<module>/`, public entry `lib/features/<module>/<module>.dart` (barrel, exports with `show`): `ai_access`, `audio`, `drawings`, `editor`, `resources`, `stories`, `theater`, `themes`.
+- **Allowed module dependencies:** `drawings → ai_access, audio, resources` (`audio` only for the spoken screen hints and later a figure's sounds; ADR-0002 amendment, plan screen-hints); `stories → drawings, audio, ai_access, resources`; `theater → stories, drawings, audio, resources`; `editor → theater, stories, drawings, audio, resources` (ADR-0023; `stories` reaches the theater and the editor only through the `StoryStage` and `StoryEditing` ports the app shell wires); `audio → resources` (ADR-0019; it knows no stories, scripts, theater or AI); `resources` uses none (pure Dart, only what is identical for two kinds of resources, ADR-0020); `ai_access`, `audio`,
+  `drawings`, `stories`, `theater`, `editor` → `themes`, from their `presentation/` code only (ADR-0031; guard
+  `test/architecture/themes_use_guard_test.dart`; drawn on level 1 as a foundation block, `foundationModules`);
+  `themes` uses none; nothing else, no cycles.
 - **Parts inside a module:** `drawings` has enforced parts (`library`, `rendering`, `ai_scan`, `review`, `scanning`, `library_tabs`): folders `lib/features/drawings/<part>/` with their own layers, used by the other parts only through `<part>/<part>.dart` (and, from `data/`, `library/library_data.dart`) along `parts.drawings` in `architecture-rules.json`; see `docs/modules/drawings.md`, "Structure (level 2)". `stories` has enforced parts
   too (`script`, the bottom part: the script model and its validation, domain only; `ai_wishes`, a bottom part beside it:
   what the writer's AI asked for, ADR-0029; `playwright` → `script`: the craft cards (tones, genres, story ideas) as
@@ -391,6 +394,11 @@ integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/R
   subscription through `in_app_purchase`, store builds only like `kritzel_ai`, off until the public release) along
   `parts.ai_access`; see `docs/modules/ai_access.md`, "Structure (level 2)" (plans provider-port, audience-setting,
   kritzel-ai-provider, subscription).
+  `themes` has enforced parts too (`definitions`, the bottom part: the look's model and rules, the reader of
+  `assets/themes/` with its schema, the family's choice in `shared_preferences` and the font licences; `media` →
+  `definitions`: the painter; `components` → `media`, `definitions`: the scope, the `ThemeData` and the components;
+  `settings` → `components`, `definitions`: the first-start choice and the section "Look"; the last three only entries
+  until their plans) along `parts.themes`; see `docs/modules/themes.md`, "Structure (level 2)" (ADR-0031).
   `audio` has enforced parts too (`playback`, the bottom part with the sound focus; `dictation` → `playback`;
   `voices` → `playback`; `recordings` → `playback`, `hints`; `hints` → `voices`, `playback`) along `parts.audio`;
   the shell's "Sound and speech" page composes the voices, dictation and hint settings; see `docs/modules/audio.md`,
@@ -406,6 +414,6 @@ integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/R
   marked path past its mark records it in its execution notes and PR with the named next cut; setting or raising a
   mark is the owner's decision (review "Lights & stage" H8).
 - **Tests:** `flutter test` (unit, widget, network guard); format and analyze as in "Build & test".
-- **Commit scopes:** the module names (`resources`, `audio` and `editor` included) plus `key_service` (the service), `app`, `core`, `docs`, `ci`, `deps`.
+- **Commit scopes:** the module names (`resources`, `audio`, `editor` and `themes` included) plus `key_service` (the service), `app`, `core`, `docs`, `ci`, `deps`.
 - **Non-negotiables:** only `ai_access` sends data off the device (consent + `data_collection: deny` enforced there; to the key service only the install id, attestation, an invite code and purchase receipts, ADR-0027), except the platform speech recognition, only when a parent switched it on (owner, 2026-12-19); the theater plays only scripts validated by `stories/script`; domains reach AI only through their own ports.
 <!-- /arch:project-specifics -->

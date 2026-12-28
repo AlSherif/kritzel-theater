@@ -141,6 +141,7 @@ The app offers no API to other processes. Its only file format crossing devices 
 | Story writing, keeping, sharing; stage sets | supporting | `stories` |
 | The shared vocabulary of the family's things (references, tags, "where used") | shared kernel | `resources` |
 | AI access and privacy gate | generic (behind a policy) | `ai_access` |
+| The app's look: presets, themes, media, fonts, the family's choice (ADR-0031) | supporting | `themes` |
 
 ## 5. Building block view
 ### Level 1
@@ -205,7 +206,7 @@ into it).
 | [`themes`](../modules/themes.md) | How the app looks, for whom, and paints it (ADR-0031): the look's definitions (presets, themes, media) as data, the family's chosen look, the rules of pace, first visit and the graphite variant, the bundled fonts with their licences; later the painter, the components and the look's settings. Uses no module; used only from `presentation/` code and the app shell. Level 2: enforced parts (`definitions`, `media`, `components`, `settings`), [structure](../modules/themes.md#structure-level-2). | the definitions (`assets/themes/themes.json`, `media.json`, `presets.json`, read-only), the reading fonts and the pen fonts' stroke data with their licences (`assets/themes/fonts/`, `assets/themes/strokes/`), the family's choice (`shared_preferences`: `themes.preset`, `themes.graphite`, `themes.lessMotion`, `themes.sounds`) | `themes.dart`: the model (`PresetId`, `LookPreset`, `ThemeDefinition` with `ThemeShapes`, `MediumDefinition` with `MediumRenderer`, `LookCatalog`, `DefinitionProblem`, the `LookSource` port), the choice (`LookChoice`, `GraphiteUse`, the `LookChoiceStore` port), the rules (`paceFor`, `fitWriting`, `writingSeconds`, `ScreenVisits`, `graphiteVariantFor`), the providers (`lookCatalogProvider`, `lookChoiceProvider`, `currentPresetProvider`, `initialLookChoiceProvider`, `lookChoiceStoreProvider`, `lookSourceProvider`) and `registerThemeLicences` |
 | [`resources`](../modules/resources.md) | The vocabulary the modules share about the family's things: resource references and the tag rules (ADR-0020). | none | `resources.dart`: `ResourceRef`, `ResourceKind`, `ResourceOrigin`, `TagLimits`, `normalizeTag(s)`, `tagKey`, `compareTags`, `countTags` with `TagCount`, `SampleFiles` (how an owner reads its part of the sample pack), `LightTags` (the one reading of the light and glow words, review "Lighting & looks" F2), the `ResourceUsage` port with `ResourceUse` and `NoResourceUsage` ("where used", answered by the using module); later `ResourceInfo`, `ResourceSearch` |
 | `app shell` (`lib/app`, `lib/main.dart`, `lib/main_fdroid.dart`) | Composition root: the two entry points (`lib/main.dart` for Play and the App Store with the store-only adapters of `store_wiring.dart`, `lib/main_fdroid.dart` for F-Droid; both call `runKritzelTheater(StoreBuild)`, §8 "Builds"), home, the library screen (`LibraryHomeScreen`: tabs Stories, Figures, Stage sets, Images, Sounds, bodies from the modules), the settings hub (`SettingsScreen`: Language, Stage, Sound and speech, AI, About and legal; behind the parent gate; `SoundAndSpeechScreen` composes `audio`'s voices section, dictation card and hint card), the home's and the library's spoken hints (`audio`'s `ScreenHint`), wiring (`usage_wiring.dart`: `stories`' "where used" answer into `drawings` and `stories`' `stage_sets`; `stage_wiring.dart`: the theater as `stories`' `StoryStage` and its look definitions as the writer's `LookVocabulary`, from the theater's `lookCatalogProvider`, the one way to them (review "Lighting & looks" F5), and the family's audience setting of `ai_access` as the theater's `ShowAudience` (whom a show without a story plays for; ADR-0039, "As built"); `editor_wiring.dart`: the editor as `stories`' `StoryEditing`; the answer into `audio`'s recordings), the sample install (`sample_install.dart`: after the first frame each owner installs its part of the sample pack once, the home plays its sample story), the hub's "What the AI asked for" (`stories`' `AiWishesScreen`) and, only in `KRITZEL_DEV` developer builds, the developer entry (`lib/app/developer/`: "Load test stories", ADR-0029); "About and legal" (`about_screen.dart`: the Impressum from `assets/legal/impressum.json` through `impressum.dart`, the privacy summary, the allowance terms in store builds (`storeBuildProvider`), help, the source link and the licences page; plan privacy-and-store-texts); planned: a router (deep links, many routes). | app settings (language), the library's last tab (in memory), the installed sample ids and pack version (`shared_preferences`) | none |
-| `core` (`lib/core`) | Technical helpers without business rules: storage paths, theme, l10n, parent gate, the `Crayon` drawing toolkit, pinned asset files (`pinned_assets.dart`: the voice packs' and the cut-out model's locks, checked copies and licence texts). | none | imported directly |
+| `core` (`lib/core`) | Technical helpers without business rules: storage paths, l10n (the app's look is the module `themes`'), parent gate, the `Crayon` drawing toolkit (the stage's paper effects), pinned asset files (`pinned_assets.dart`: the voice packs' and the cut-out model's locks, checked copies and licence texts). | none | imported directly |
 
 **Dependency rules:** modules use only each other's barrel file `lib/features/<module>/<module>.dart`; inside a module,
 `presentation → data → domain`, and `domain/` imports no Flutter, plugin, database or HTTP package and no `lib/core`;
@@ -586,6 +587,21 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
   changes (`transition:`) move it at a line; light never darkens, darkness comes from the night or an unlit room
   (`darkRoom`). A new effect is a definition with renderer parts, not a format change.
 
+- **The look** ([ADR-0031](adr/0031-themes-module.md), the [design system](../design-system.md), module
+  [`themes`](../modules/themes.md)): how the app's screens look is one module's, and data. A family chooses a
+  **preset** (little ones, kids, teens, grown-ups; default `kids`), which names a **theme** (ground, shapes, screen
+  changes), a **medium** (how lines and fills are painted), a reading font, a pen font, an icon form and a logo. The
+  definitions are versioned files in `assets/themes/` read under ADR-0026 (unknown keys kept, a broken definition or an
+  unknown renderer or shape language skipped and reported); what needs code is a closed list with a fallback (a
+  medium's renderer, a theme's shape language), the rest open ids. A preset that names something missing, and an
+  unknown stored choice, show `kids`; a missing `kids` is replaced by the built-in one, so there is always a look. The
+  choice lives in `shared_preferences` (`themes.*`). Only `presentation/` code and the app shell use the module;
+  domain and data carry no look. The look is not the story audience: `ai_access` keeps "Who are the stories for"
+  behind the parent gate, and choosing a look never changes it by itself (ADR-0031, ADR-0039). The stage is not
+  themed. Fonts may be Apache-2.0 or OFL-1.1; every font and stroke file sits beside its licence and credit and is on
+  the licences page (`registerThemeLicences`, guarded by a test). Golden tests of the look use the bundled fonts and a
+  tolerant comparator (`test/support/golden.dart`), so macOS and Linux agree.
+
 ## 9. Architecture decisions
 - [ADR-0001](adr/0001-flutter-app-without-backend.md): one Flutter app without own backend; given stack.
 - [ADR-0002](adr/0002-module-layout.md): feature modules by domain, Flutter layers inside, barrel files, boundary check.
@@ -617,7 +633,7 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
 - [ADR-0027](adr/0027-kritzel-ai-per-install-keys.md): Kritzel AI (accepted 2026-12-21, an exception to ADR-0001, built by the batch "Easy AI access & content safety"): per-install OpenRouter keys from a minimal key service outside the app (`services/key_service`, Cloudflare Workers with D1) that never sees drawings, prompts or stories; anonymous install id, attestation, invite codes, a purchase ledger; OpenAPI generated, client generated; Play and F-Droid flavours.
 - [ADR-0030](adr/0030-effects-are-open-hierarchical-ids.md): effects are open hierarchical ids (accepted 2026-12-24, plan effects-round-2): format v6 with `EffectId` and `EffectSettings`, the theater's `effects.json`, one resolver in `stories/script`, states and changes of light, light that never darkens, the writer's LLM format 3 with a compact effect menu; the gateway's text limit 22,000 and the writer's input 12,000.
 - [ADR-0029](adr/0029-ai-wishes-and-developer-only-test-material.md): AI wishes stay on the device (accepted 2026-12-22, plan ai-wishes-and-test-stories): the writer's wishes for options the app lacks, filtered (kind plus an id-shaped word that is no word of the story's or family's texts), in the part `stories/ai_wishes`, shown and copied by hand behind the parent gate; test stories kept as text on the sample pack's ids and loaded only by `KRITZEL_DEV` developer builds from a pushed folder; three guard layers and `check_release_bundle.py` keep both out of store builds.
-- [ADR-0031](adr/0031-themes-module.md): the look lives in a top-level module `themes` (accepted 2026-12-25, batch "Themes & design"; not built yet).
+- [ADR-0031](adr/0031-themes-module.md): the look lives in a top-level module `themes` (accepted 2026-12-25, batch "Themes & design"; the module, its parts, the definitions, the family's choice and the fonts built 2026-12-28 by plan themes-module; the painter, the components and the settings come with the batch's next plans): it uses no module, every module with screens may use it from presentation code, drawn on level 1 as a foundation block (`foundationModules`); definitions as data with closed renderers and shape languages; sounds through a port; the look and the story audience are two settings.
 - [ADR-0032](adr/0032-one-query-shape-for-the-library.md): one query shape for finding things (`ResourceQuery` in `resources`), fields per owner (accepted 2026-12-26, batch "Themes & design"; not built yet).
 - [ADR-0033](adr/0033-item-pages-link-through-the-shell.md): item pages link across modules through doors the shell fills; the chain is read, not stored (accepted 2026-12-26, batch "Themes & design"; not built yet).
 - [ADR-0034](adr/0034-a-figure-put-back-plates-follow.md): a figure put back into its picture: the plates that hid it are painted again (accepted 2026-12-26, batch "Themes & design"; not built yet).
@@ -802,6 +818,12 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
   1,830, `dictation` 830, `hints` 580, `playback` 290; measured 2026-12-21), with two native channels (on-device dictation,
   ADR-0024) and its own database (`audio.sqlite`). The own voices are about 150 MB of bundled models (see above).
 
+- **Two drawing toolkits** (ADR-0031, T8, accepted): the stage's paper effects keep the small `Crayon` toolkit in
+  `lib/core`, the app's look gets its own painter in `themes/media` (plan media-painter). Unifying them means moving
+  the stage's effects onto the new painter; not planned. `themes` may pass 6,000 lines as the batch "Themes & design"
+  adds the painter and the components (T9): it has four parts from the start, and the batch's architecture review
+  looks at its size.
+
 ## 12. Glossary
 | Term | Meaning |
 |---|---|
@@ -909,6 +931,11 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
 | Audience | Who a story is for: little, child, teen, adult (one per look, ADR-0039) or another word (`StoryAudience`, format v5; `child` is the default). |
 | Effects look | A stage setting: effects as each story says (the writer's paper or crayon from the drawings), or always paper, or always crayon (`theater`); light and weather draw the same in both (ADR-0036, L7). |
 | Weather looks | A stage setting: the weather, season and mood looks colour the stage as each story says, or off (no tints, fog or shimmer; the rain, snow, thunder and the time of day stay) (`theater`). |
+| Preset (look) | What a family chooses for the app's look (little ones, kids, teens, grown-ups; default kids): a theme, a medium, a reading font, a pen font, an icon form, a logo, the colours and the pace, as a definition in `assets/themes/presets.json` (`themes`, ADR-0031). Not the story audience, which `ai_access` keeps. |
+| Theme | The ground, the shapes of surfaces and buttons and the way screens change (Zeichenblock, Bilderbuch, Nachtmarker), a definition in `assets/themes/themes.json`; its shape language is a closed list (`themes`). |
+| Medium | How a line, a fill and a written word are painted (finger paint, coloured pencil, graphite line only and shaded, neon), a definition in `assets/themes/media.json` on one of four renderers (`themes`). |
+| Look (of the app) | The preset a family chose with its graphite setting and the "Less motion" and "Sounds" switches (`LookChoice`, `themes`); not a scene look, which is the stage's (`theater/looks`). |
+| Pen font | Stroke data for written text (headings, button labels), drawn stroke by stroke in the preset's medium; four, made from single-line fonts (`assets/themes/strokes/`, `themes`). |
 | Look definition | One weather, season, time of day, mood look, effect variant or toolkit preset as data: an id, labels, a writer hint and its renderer's parameters, in the theater's versioned look files (`theater/looks`, ADR-0028). |
 | Kritzel AI | The project's own way to the AI (ADR-0027, plan kritzel-ai-provider): a per-install OpenRouter key with a small allowance from the Kritzel key service, the default way in a store build without an own key; never in the F-Droid build (`ai_access`, part `kritzel_ai`). |
 | Install id | An anonymous random UUID made on the device for Kritzel AI's registration, kept in the secure storage with the key and the install secret; no personal account (`ai_access`, ADR-0027 decision 7). |
