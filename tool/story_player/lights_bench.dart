@@ -72,7 +72,8 @@ const _meadow = DrawingRef('demo-meadow');
 const double _settle = 1.5, _measure = 4;
 
 /// The demo images with light sources: the meadow's sun, a lamp and an optional window on its
-/// plate, the oak cut as a moon layer, and the owl as a magic light in changing colours.
+/// plate, the oak cut as a moon layer, and the owl as a magic light in changing colours; two
+/// drawn clouds.
 class _LitDemoImages implements TheaterImages {
   const _LitDemoImages({this.more = false});
 
@@ -96,8 +97,16 @@ class _LitDemoImages implements TheaterImages {
   @override
   Future<List<int>?> palette(DrawingRef drawing) => _demo.palette(drawing);
 
+  /// Two drawn clouds (plan drawn-clouds): the tree cut as a cloud layer, which drifts and
+  /// darkens with the weather, and one painted on the plate, which darkens in place.
   @override
-  Future<List<StageCloud>> clouds(DrawingRef drawing) async => const [];
+  Future<List<StageCloud>> clouds(DrawingRef drawing) async =>
+      drawing == _meadow
+          ? const [
+              LayerCloud(FigureRef('demo-tree'), x: 0.72, y: 0.3, scale: 0.35),
+              PlateCloud(SpriteBox(0.5, 0.04, 0.68, 0.18)),
+            ]
+          : const [];
 
   @override
   Future<List<StageLightSource>> lights(DrawingRef drawing) async => [
