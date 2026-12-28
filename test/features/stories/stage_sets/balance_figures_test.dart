@@ -132,8 +132,7 @@ void main() {
         expect(
             [for (final f in out) f.id], [for (final f in set.figures) f.id]);
         for (final (i, f) in out.indexed) {
-          expect(f.height, closeTo(set.balanced[i], 0.01),
-              reason: f.id.value);
+          expect(f.height, closeTo(set.balanced[i], 0.01), reason: f.id.value);
         }
         _expectInside(out, set.picture);
         _expectSame(out, balanceFigures(out, set.picture));
