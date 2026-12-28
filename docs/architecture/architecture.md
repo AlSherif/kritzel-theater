@@ -600,7 +600,9 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
   behind the parent gate, and choosing a look never changes it by itself (ADR-0031, ADR-0039). The stage is not
   themed. Fonts may be Apache-2.0 or OFL-1.1; every font and stroke file sits beside its licence and credit and is on
   the licences page (`registerThemeLicences`, guarded by a test). Golden tests of the look use the bundled fonts and a
-  tolerant comparator (`test/support/golden.dart`), so macOS and Linux agree.
+  tolerant comparator (`test/support/golden.dart`); Linux is their reference, because macOS rasterizes the fonts
+  differently: only a Linux run (CI's `checks`) compares them, a macOS run skips the comparison with a note, and the
+  workflow `goldens.yml` writes them (by hand, or on a pull request that changes them) as an artifact to commit.
 
 ## 9. Architecture decisions
 - [ADR-0001](adr/0001-flutter-app-without-backend.md): one Flutter app without own backend; given stack.

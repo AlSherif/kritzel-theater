@@ -68,7 +68,9 @@ definitions, the family's choice, the fonts and the golden test harness. Nothing
 
 **Tests:** `test/features/themes/` (reader, catalog, rules, store, font licences, the golden swatch boards per preset
 in `goldens/`); the golden harness `test/support/golden.dart` (bundled fonts loaded, a tolerant comparator, the phone
-and tablet sizes).
+and tablet sizes). The golden files are Linux's (plan Decision 10: macOS differed on about 9 % of a board's pixels):
+only a Linux run compares them, elsewhere the comparison is skipped with a note; `.github/workflows/goldens.yml` writes
+them on Linux and uploads them as the artifact `look-goldens`, by hand or on a pull request that changes them.
 
 ## Structure (level 2)
 Refines the `themes` block of the level-1 view ([architecture §5](../architecture/architecture.md#5-building-block-view)).
