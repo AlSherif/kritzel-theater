@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AlSherif/kritzel-theater/lib/features/themes/definitions/data/schema/themes.v1.schema.json",
+  "title": "Kritzel-Theater look definitions, version 1",
+  "description": "The files in assets/themes/ (themes.json, media.json, presets.json; ADR-0031, plan themes-module). Open by ADR-0026: no additionalProperties false; the reader keeps unknown keys, skips and reports a broken definition and reads the rest. The shape language and the renderer are closed lists because each needs code.",
+  "type": "object",
+  "required": ["format", "version", "definitions"],
+  "properties": {
+    "format": { "const": "kritzel-theater.themes" },
+    "version": { "const": 1 },
+    "description": { "type": "string" },
+    "definitions": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          { "$ref": "#/$defs/preset" },
+          { "$ref": "#/$defs/theme" },
+          { "$ref": "#/$defs/medium" }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "minLength": 1 },
+    "names": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "colour": { "type": "string", "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$" },
+    "numbers": {
+      "type": "object",
+      "additionalProperties": { "type": "number" }
+    },
+    "preset": {
+      "type": "object",
+      "required": ["id", "names", "theme", "medium", "readingFont", "penFont", "iconForm", "logo", "ground", "ink", "palette", "penWidth", "iconPace"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "names": { "$ref": "#/$defs/names" },
+        "theme": { "$ref": "#/$defs/id" },
+        "medium": { "$ref": "#/$defs/id" },
+        "shadedMedium": { "$ref": "#/$defs/id" },
+        "readingFont": { "$ref": "#/$defs/id" },
+        "readingFontFallbacks": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+        "penFont": { "$ref": "#/$defs/id" },
+        "iconForm": { "$ref": "#/$defs/id" },
+        "logo": { "$ref": "#/$defs/id" },
+        "ground": { "$ref": "#/$defs/colour" },
+        "ink": { "$ref": "#/$defs/colour" },
+        "palette": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/colour" } },
+        "penWidth": { "type": "number", "exclusiveMinimum": 0 },
+        "iconPace": { "type": "number", "exclusiveMinimum": 0 },
+        "twoPasses": { "type": "boolean" },
+        "dark": { "type": "boolean" }
+      }
+    },
+    "theme": {
+      "type": "object",
+      "required": ["id", "names", "shapes", "ground", "figureEdge", "screenChange"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "names": { "$ref": "#/$defs/names" },
+        "shapes": { "enum": ["paperStrips", "bookPages", "neonMarks"] },
+        "ground": { "$ref": "#/$defs/id" },
+        "figureEdge": { "$ref": "#/$defs/id" },
+        "screenChange": { "$ref": "#/$defs/id" },
+        "settings": { "$ref": "#/$defs/numbers" }
+      }
+    },
+    "medium": {
+      "type": "object",
+      "required": ["id", "names", "renderer"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "names": { "$ref": "#/$defs/names" },
+        "renderer": { "enum": ["fingerPaint", "colouredPencil", "graphite", "neon"] },
+        "grain": { "$ref": "#/$defs/id" },
+        "settings": { "$ref": "#/$defs/numbers" }
+      }
+    }
+  }
+}

@@ -78,6 +78,41 @@ flutter:
     - assets/theater/looks/
     # The writer's craft cards: tones, genres and story ideas (plan craft-cards, ADR-0038).
     - assets/stories/playwright/
+    # The look's definitions, the pen fonts' stroke data and the fonts' credits and licence texts (plan themes-module,
+    # ADR-0031). The font files themselves are declared under `fonts:` below.
+    - assets/themes/themes.json
+    - assets/themes/media.json
+    - assets/themes/presets.json
+    - assets/themes/strokes/
+    - assets/themes/fonts/Chewy/LICENSE.txt
+    - assets/themes/fonts/Chewy/credits.txt
+    - assets/themes/fonts/Schoolbell/LICENSE.txt
+    - assets/themes/fonts/Schoolbell/credits.txt
+    - assets/themes/fonts/PermanentMarker/LICENSE.txt
+    - assets/themes/fonts/PermanentMarker/credits.txt
+    - assets/themes/fonts/ComingSoon/LICENSE.txt
+    - assets/themes/fonts/ComingSoon/credits.txt
+    - assets/themes/fonts/PlaypenSans/LICENSE.txt
+    - assets/themes/fonts/PlaypenSans/credits.txt
+  # The look's reading fonts (plan themes-module, T3; design system section 13): fetched by tool/themes/fetch_fonts.py from
+  # google/fonts at a pinned commit, each beside its LICENSE.txt and credits.txt (on the licences page through
+  # registerThemeLicences). Playpen Sans is a variable font (its weights through FontVariation).
+  fonts:
+    - family: Chewy
+      fonts:
+        - asset: assets/themes/fonts/Chewy/Chewy-Regular.ttf
+    - family: Schoolbell
+      fonts:
+        - asset: assets/themes/fonts/Schoolbell/Schoolbell-Regular.ttf
+    - family: PermanentMarker
+      fonts:
+        - asset: assets/themes/fonts/PermanentMarker/PermanentMarker-Regular.ttf
+    - family: ComingSoon
+      fonts:
+        - asset: assets/themes/fonts/ComingSoon/ComingSoon-Regular.ttf
+    - family: PlaypenSans
+      fonts:
+        - asset: assets/themes/fonts/PlaypenSans/PlaypenSans-Variable.ttf
   # The effects spike's light shader (plan effects-spike, Decision 3): crayon-hatched night.
   shaders:
     - shaders/filter_probe.frag

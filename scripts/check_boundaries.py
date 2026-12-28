@@ -45,6 +45,11 @@ lines (mark 13,000)"), then "size marks: N checked, M past". A past mark is a wa
 is; a mark whose path doesn't exist is a violation ("size mark path not found: <path>"), so a rename or a cut updates
 its marks in the same change. Without the key nothing is printed.
 
+Foundation modules (optional; ADR-0031): "foundationModules": ["<module>", ...] names modules at the bottom that
+many modules may use (the look, `themes`). The level-1 diagram must show each as a block, but arrows into it need not
+be drawn (one note says who uses it); "allowedDependencies" still lists it for every module that may use it, and every
+other rule applies to it as to any module. An arrow into it that is drawn is still checked against the rules.
+
 Self-test:  python3 check_boundaries.py --self-test
 """
 import fnmatch
@@ -562,9 +567,10 @@ class Checker:
         f, body = found
         graph = self.group_graph if self.nested else self.module_graph
         self.compare_diagram(f"{f.relative_to(self.root)} (level-1 diagram)", body, graph, self.allowed,
-                             "allowedDependencies")
+                             "allowedDependencies", undrawn=set(self.cfg.get("foundationModules", [])))
 
-    def compare_diagram(self, where, body, graph, allowed, rules):
+    def compare_diagram(self, where, body, graph, allowed, rules, undrawn=frozenset()):
+        """[undrawn]: blocks whose incoming arrows need not be drawn (foundationModules, level 1 only)."""
         labels, edges = parse_diagram(body)
         blocks = sorted(graph)
         node_of = {b: i for i, names in labels.items() for b in blocks if b.lower() in names}
@@ -578,7 +584,7 @@ class Checker:
                        for x, y, d in edges)
         for a in sorted(graph):
             for b in sorted(graph[a]):
-                if a in node_of and b in node_of and not shown(a, b):
+                if a in node_of and b in node_of and b not in undrawn and not shown(a, b):
                     self.violations.append(f"{where}: code depends {a} -> {b}, the diagram doesn't show it")
         if allowed is not None:
             for x, y, dashed in edges:
@@ -725,6 +731,25 @@ def _self_test():
     expect("diagram shows a disallowed dependency",
            run({"docs/parts.md": "```mermaid\nflowchart LR\n  %% arch:level-2 m\n  b --> a\n  a --> b\n```\n"}),
            "diagram shows a -> b, parts.m doesn't allow it")
+    # Foundation modules (ADR-0031): arrows into them need not be drawn on level 1, the block must be there.
+    expect("a foundation module's arrow may be left out",
+           run({"docs/arch.md": "```mermaid\nflowchart LR\n  %% arch:level-1\n  n\n  m\n```\n"},
+               cfg_changes={"foundationModules": ["m"]}))
+    expect("without the key the arrow is missing",
+           run({"docs/arch.md": "```mermaid\nflowchart LR\n  %% arch:level-1\n  n\n  m\n```\n"}),
+           "code depends n -> m, the diagram doesn't show it")
+    expect("a foundation module still needs its block",
+           run({"docs/arch.md": "```mermaid\nflowchart LR\n  %% arch:level-1\n  n\n```\n"},
+               cfg_changes={"foundationModules": ["m"]}),
+           "block 'm' exists in code but not in the diagram")
+    expect("a drawn arrow of a foundation module is still checked",
+           run({"docs/arch.md": "```mermaid\nflowchart LR\n  %% arch:level-1\n  n\n  m --> n\n```\n"},
+               cfg_changes={"foundationModules": ["m"]}),
+           "diagram shows m -> n, allowedDependencies doesn't allow it")
+    expect("foundation modules leave level-2 diagrams as they are",
+           run({"docs/parts.md": "```mermaid\nflowchart LR\n  %% arch:level-2 m\n  a\n  b\n```\n"},
+               cfg_changes={"foundationModules": ["a"]}),
+           "code depends b -> a, the diagram doesn't show it")
     expect("config cycle and unknown part", run(cfg_changes={"parts": {"m": {"a": ["b", "c"], "b": ["a"]}}}),
            "parts.m.a: unknown part 'c'", "allowed part dependencies form a cycle")
     expect("domain closure through a barrel that exports a widget",
