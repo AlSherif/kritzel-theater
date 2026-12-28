@@ -10,7 +10,7 @@
         "de": "Tag",
         "en": "Day"
       },
-      "writerHint": "The default: a clear day at noon.",
+      "writerHint": "Plain daylight; a morning, afternoon or goldenHour often tells more.",
       "tags": [
         "time:day"
       ],
@@ -161,7 +161,7 @@
         "de": "Mittag",
         "en": "Noon"
       },
-      "writerHint": "Sun overhead, short shadows; what day plays.",
+      "writerHint": "Sun overhead, short shadows.",
       "tags": [
         "time:noon"
       ],

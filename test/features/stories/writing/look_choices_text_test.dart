@@ -46,9 +46,11 @@ void main() {
       'darkRoom',
       'pitchBlack',
     ]);
-    expect(times, contains('day (The default: a clear day at noon.)'));
     expect(
-        times, contains('noon (Sun overhead, short shadows; what day plays.)'));
+        times,
+        contains(
+            'day (Plain daylight; a morning, afternoon or goldenHour often tells more.)'));
+    expect(times, contains('noon (Sun overhead, short shadows.)'));
     expect(times,
         contains('pitchBlack (Total darkness, only when the story needs it'));
     expect(text, contains('Glow and light colours: '));

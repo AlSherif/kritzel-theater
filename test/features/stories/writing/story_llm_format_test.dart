@@ -15,6 +15,8 @@ import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_answ
 import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_format.dart';
 import 'package:kritzel_theater/features/stories/writing/data/llm/effect_mapping.dart'
     show effectEndStepsOf;
+import 'package:kritzel_theater/features/stories/writing/data/llm/staging_mapping.dart'
+    show readTransition;
 import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_mapping.dart';
 
 import 'look_vocabulary_fixture.dart'
@@ -299,6 +301,18 @@ void main() {
     final unknown = _scene([], look: 'clear time:teaTime', request: request);
     expect(unknown.script.scenes.single.look.time, const LookId('teaTime'));
     expect(unknownLookIds(unknown.script, request.looks), isNotEmpty);
+  });
+
+  test('a wipe "from right" goes toward the left; filler words are no wishes',
+      () {
+    final from = readTransition('paperWipe normal night soft from right')!;
+    expect(from.toward, 'left');
+    expect(from.unknown, isEmpty);
+    final to = readTransition('paperWipe quick paper crisp toward left')!;
+    expect(to.toward, 'left');
+    expect(to.unknown, isEmpty);
+    expect(
+        readTransition('iris slow night dreamy sparkly')!.unknown, ['sparkly']);
   });
 
   test('kelvin, from, radius, beam, side and patch reach the step', () {
