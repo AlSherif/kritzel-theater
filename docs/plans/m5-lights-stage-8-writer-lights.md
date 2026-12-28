@@ -252,3 +252,19 @@ owner's approval with the batch.
   consequences and ADR-0036's line on the times' words, `FIRST_DRAFT.md`, `TASKS.md`, `docs/log.md`. `CLAUDE.md`'s
   batches paragraph and the batch's tick in `TASKS.md` name the pull requests and go into the close-out
   (`docs/close-lights-stage`).
+- Device test added (not in the plan; the lesson of plans 3–7: look at the stage before pushing):
+  `integration_test/lights_stage_test.dart` plays the boats' and the knights' samples as shipped and takes
+  `sample-boats-rainbow` and `sample-knights-golden-hour`. The knights' key stands at arc 115, not the golden hour's
+  168: their picture has a drawn sun, which gives the key its place (plan 4); the golden hour's colour and strength
+  play.
+- `/code-review` at medium on the branch (2026-12-28): six findings, all in the writer's mapping. Fixed:
+  (1) a light with a visible beam and a source became a directed `LightStep`, which holds no source kind, Kelvin,
+  radius, side or beam width: such a light stays a light effect (`_needsLightEffect`); (3) `from <role or light>` was
+  rewritten for every effect: now only when the text resolves to a light; (5) `from scene`, `from sky` and role ids
+  with `_` or `-` are read; (6) "kelvin 2800K" and "kelvin:2800K" are read. (4) in part: the alias "first light" is
+  gone from `dawn` ("the first light of the lamp" became a change to dawn); the other one-word time words (noon,
+  afternoon, Mittag …) work as "evening" and "night" always did (a text that starts with a time word is a state), kept.
+  Not fixed: (2) the request grew toward its limit (the evals' largest 11,773 → 11,997 of 12,000), so a family with
+  very much material reaches "too much" about 220 characters sooner: this is the plan's Decision 3 (the menu's cap
+  may rise by 150), the follow-up is in `TASKS.md` (settle with the writer pipeline, which splits the request).
+  The aliases are not part of the request, so the measured request is unchanged by these fixes.
