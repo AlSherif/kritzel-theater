@@ -1,0 +1,51 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+/// The module `themes` (ADR-0031): how the app looks, for whom, and paints it. The look's
+/// definitions (presets, themes, media), the family's choice, the rules of pace, first visit and
+/// the graphite variant, and the bundled fonts with their licences. The painter (`media`), the
+/// components (`components`) and the settings (`settings`) follow in the batch "Themes & design".
+///
+/// Only `presentation/` code and the app shell import this module: a module's `domain/` and
+/// `data/` never do (guard `test/architecture/themes_use_guard_test.dart`). See
+/// docs/modules/themes.md.
+library;
+
+export 'definitions/definitions.dart'
+    show
+        // the model
+        PresetId,
+        LookPreset,
+        ThemeShapes,
+        ThemeDefinition,
+        MediumRenderer,
+        MediumDefinition,
+        DefinitionProblem,
+        LookCatalog,
+        builtInKidsPreset,
+        LookSource,
+        // the choice
+        GraphiteUse,
+        LookChoice,
+        LookChoiceStore,
+        // the rules
+        DrawnThing,
+        Pace,
+        LookTimes,
+        paceFor,
+        WritingPlan,
+        writingSeconds,
+        fitWriting,
+        GraphiteVariant,
+        ScreenVisit,
+        ScreenVisits,
+        graphiteVariantFor,
+        // the providers
+        lookSourceProvider,
+        lookCatalogProvider,
+        lookChoiceStoreProvider,
+        initialLookChoiceProvider,
+        LookChoiceNotifier,
+        lookChoiceProvider,
+        currentPresetProvider,
+        // the licences
+        registerThemeLicences;
