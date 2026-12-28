@@ -2579,6 +2579,23 @@ Notes for the spike:
   delivered: at least 30 a second on the low-end tablet for every case of "Measure all"; no extra thinning of fog or
   shadow areas is needed before plan B.
 
+### Lit paper for the remaining effects (owner, 2026-12-28): **DECIDED, built in plan B**
+- Decision 6 of the plan weather-renderers (the crayon question), answered after the comparison page (paper and crayon
+  as the app draws them, beside animated mock-ups, made-up drawings only). The owner, on the mock-ups of hearts and
+  leaves: "the light effects for hearts and leaves don't use light but rather 3d or particle effects which look pretty
+  good?", then: "yes, build lit paper in plan B as recommended".
+- Hearts, confetti, falling leaves and wind's leaves become **lit paper**: shaded paper pieces with a lit side, a dark
+  side and a bright edge toward the key light, turning in the air (pre-drawn turning frames, since the atlas renderer
+  only rotates and scales evenly), a short glint as a piece faces the light, coloured by the scene's light (darker at
+  night, a cool moon edge; hearts with a soft glow at night), moving smoothly.
+- Fireflies and rising stars become **light** (the weather's `LitParticles`: pulsing points with a bloom, four-point
+  glints).
+- Paper cut-outs and crayon both retire for these kinds, and so does the setting "How do the effects look?"; a story's
+  `style` field stays in the format and is ignored for them (stories that say `crayon` or `paper` load and play the new
+  look). The magic sparks between two figures and the focus marker follow the same rule.
+- In plan B: about 3–5 working sessions; the new looks join "Measure all" (at least 30 fps on the low-end tablet) and are
+  compared side by side with today's looks before they replace them.
+
 ### Export a story as a video (owner, 2026-12-28): **DECIDED, a spike before the beta**
 - The owner, verbatim: "please add the option to export a story as video (compressed, small size with reasonable
   quality) as a spike, before the beta. or add it as a point to our export plan".
