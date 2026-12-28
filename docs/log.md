@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-28
+* **Update**: default props, and plan B as a small batch of four plans (owner, 2026-12-28; FIRST_DRAFT.md, "Default props, and plan B as a small batch").
 * **Update**: sound effects, sound-only moments and musical cues folded into the audio spike (owner, 2026-12-28; FIRST_DRAFT.md, "Sound effects, sound-only moments and musical cues").
 * **Update**: fire, impacts, dust and trails for plan B (owner, 2026-12-28), with a writer check of up to 1.00 USD (FIRST_DRAFT.md, "Fire, impacts, dust and trails").
 * **Update**: plan [review-fixes-lights-stage](/plans/m5-single-review-fixes-lights-stage.md) done (review H1, H4's first step, H7, H8, H10; 0 USD): `theater_game.dart` 1,235 lines (readouts in `stage_readouts.dart`, the room decision in `StageLighting` behind `StageSettingReader`, the rainbow warm-up in `SceneLookLayer.use`, `SpeakerHeadWriter`); the plate rule in `drawings/library/domain/plate_findings.dart` with `FigureCatalog.lights(plate:)` (a cut-out light a chosen plate kept painted is lit); `BalanceScreen` in `stories/stage_sets`; size marks as data (`sizeMarks` in `architecture-rules.json`, reported by the boundary check); [theater](/modules/theater.md), [drawings](/modules/drawings.md), [stories](/modules/stories.md), [architecture](/architecture/architecture.md) §4, §5, §9, §11, §12, notes in [ADR-0015](/architecture/adr/0015-role-free-figures-and-stage-sets.md) and [ADR-0020](/architecture/adr/0020-resources-share-a-vocabulary.md).

@@ -2579,6 +2579,26 @@ Notes for the spike:
   delivered: at least 30 a second on the low-end tablet for every case of "Measure all"; no extra thinning of fog or
   shadow areas is needed before plan B.
 
+### Default props, and plan B as a small batch (owner, 2026-12-28): **DECIDED**
+- The owner, verbatim: "We already have a plan or spike for props right? this is a good idea: things like treasure
+  chests, cookie, pizza, (common foods), sticks, stones etc. can be used in all stories. we can offer default props that
+  can be replaced manually or are replaced automatically if found in a stageset or picture."; on the proposal: "yes, add
+  default props and split plan B as proposed."
+- **Default props** come with the app: about 30–40 common things (food: cookie, pizza, cake, apple, ice cream,
+  sandwich, carrot, bone; treasure: chest, coin, key, crown, map; nature: stick, stone, flower, leaf, shell; play: ball,
+  balloon, kite, book; tools: bucket, rope, lantern, umbrella, letter, gift box; make-believe: wand, sword, shield; the
+  final list settled in the plan), drawn in the app's crayon style for the app (never from real children's drawings;
+  CC0 drawings second; AI image generators only where their terms allow shipping in an open-source app).
+- **Replaced automatically:** the stage takes, for each prop, a matching figure of the stage set, else one from the same
+  picture, else the family's own by its tag (`prop:pizza`, set by the AI scan or by hand), else the built-in one.
+  **Replaced by hand** in the story editor and in the "System" tab of the theater's own pieces.
+- The writer gets the props by name and picks them like the effects; plan B's writer check also tests that it uses a
+  prop where the story has one and does not hand props out everywhere.
+- **Plan B becomes a small batch** when it is planned in detail (it had grown past size L): (1) the effect looks (lit
+  paper, fire, dust, impact, trails); (2) the family's effect pieces and props, with the System tab; (3) the default
+  props and their replacement; (4) the writer's vocabulary and its check (up to 1.00 USD). Each merges and is checked on
+  its own.
+
 ### Sound effects, sound-only moments and musical cues (owner, 2026-12-28): **DECIDED, folded into the audio spike**
 - The owner, verbatim: "One more thing: sound effects. we should have sound effects, for all the existing effects
   (where applicable) we should find or generate some. for other things like laughing or giggling, hickup, whistling we
