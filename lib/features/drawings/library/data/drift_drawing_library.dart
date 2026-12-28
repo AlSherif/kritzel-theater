@@ -15,6 +15,7 @@ import '../domain/background_plates.dart';
 import '../domain/drawing.dart';
 import '../domain/drawing_analysis.dart';
 import '../domain/drawing_library.dart';
+import '../domain/drawing_clouds.dart';
 import '../domain/drawing_lights.dart';
 import '../domain/figure_catalog.dart';
 import '../domain/figure.dart';
@@ -577,6 +578,33 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
     return plateLights(record.analysis, [
       for (final f in await _rows.readFigures(drawing: id))
         normalizedBox(f.box, owner.widthPx, owner.heightPx),
+    ]);
+  }
+
+  @override
+  Future<List<DrawingCloud>> clouds(DrawingId id, {FigureId? plate}) async {
+    final owner = await _rows.drawingRow(id);
+    final record = owner == null ? null : await _scan.analysis(id);
+    if (owner == null || record == null) return const [];
+    final cutOuts = await _rows.readFigures(drawing: id);
+    // The cut-outs the plate painted out (null: all of them, the automatic plate).
+    Set<FigureId>? removed;
+    if (plate != null) {
+      final found = await _rows.readFigure(plate);
+      if (found == null || found.drawing != id) return const [];
+      switch (found.plate) {
+        case ChosenRemoved(removed: final chosen):
+          removed = chosen;
+        case AllCutOutsRemoved():
+          break;
+        case null:
+          return const [];
+      }
+    }
+    return plateClouds(record.analysis, [
+      for (final f in cutOuts)
+        if (removed == null || removed.contains(f.id))
+          normalizedBox(f.box, owner.widthPx, owner.heightPx),
     ]);
   }
 

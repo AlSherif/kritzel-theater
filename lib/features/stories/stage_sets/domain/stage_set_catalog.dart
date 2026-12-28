@@ -13,14 +13,16 @@ import 'stage_set_show.dart';
 /// The images a play-through of a stage set stands on: [flats] by screen id, the ways'
 /// [tiles] by the id of the screen they lead into, the in-memory [previews] among them, the
 /// light sources of each flat image ([lights], by its `DrawingRef`; plan lights-and-toolkit:
-/// the light figures play as layers), where the picture lies in each flat image with a plate
-/// ([pictures], by its `DrawingRef`; plan lighting-part, P2: the stage opening), and whether
-/// painting one [failed] (it plays on paper then).
+/// the light figures play as layers), the drawn clouds of each flat image ([clouds], by its
+/// `DrawingRef`; plan drawn-clouds: the cloud figures play as layers), where the picture lies in
+/// each flat image with a plate ([pictures], by its `DrawingRef`; plan lighting-part, P2: the
+/// stage opening), and whether painting one [failed] (it plays on paper then).
 typedef StageSetShowImages = ({
   Map<ScreenId, DrawingRef> flats,
   Map<ScreenId, DrawingRef> tiles,
   Map<String, Uint8List> previews,
   Map<DrawingRef, List<ScreenLight>> lights,
+  Map<DrawingRef, List<ScreenCloud>> clouds,
   Map<DrawingRef, PictureArea> pictures,
   bool failed,
 });
@@ -46,6 +48,11 @@ abstract interface class StageSetCatalog {
   /// Decision 2): its screen's plate lights and light layers as the screen is now; none when it
   /// names no stored screen image.
   Future<List<ScreenLight>> flatLights(DrawingRef drawing);
+
+  /// The drawn clouds of the stored flat image [drawing] names (plan drawn-clouds): its
+  /// screen's plate clouds and cloud layers as the screen is now; none when it names no stored
+  /// screen image.
+  Future<List<ScreenCloud>> flatClouds(DrawingRef drawing);
 
   /// Where the picture lies in the stored flat image [drawing] names (plan lighting-part, P2):
   /// its screen's plate, or its way's tile plate, as the screen is now; null when it names no
@@ -77,11 +84,22 @@ final class LibraryStageSetCatalog implements StageSetCatalog {
 
   @override
   Future<List<ScreenLight>> flatLights(DrawingRef drawing) async {
-    final owner = await _library.flatOwner(FlatId(drawing.id));
-    if (owner == null || owner.slot != FlatSlot.screen) return const [];
-    final set = await _library.stageSet(owner.set);
-    final screen = set?.screens.where((s) => s.id == owner.screen).firstOrNull;
+    final screen = await _screenOfFlat(drawing);
     return screen == null ? const [] : _flats.lightsOf(screen);
+  }
+
+  @override
+  Future<List<ScreenCloud>> flatClouds(DrawingRef drawing) async {
+    final screen = await _screenOfFlat(drawing);
+    return screen == null ? const [] : _flats.cloudsOf(screen);
+  }
+
+  /// The screen whose stored screen image [drawing] names, as it is now; null for none.
+  Future<StageScreen?> _screenOfFlat(DrawingRef drawing) async {
+    final owner = await _library.flatOwner(FlatId(drawing.id));
+    if (owner == null || owner.slot != FlatSlot.screen) return null;
+    final set = await _library.stageSet(owner.set);
+    return set?.screens.where((s) => s.id == owner.screen).firstOrNull;
   }
 
   @override
@@ -109,6 +127,7 @@ Future<StageSetShowImages> stageSetShowImages(
   final tiles = <ScreenId, DrawingRef>{};
   final previews = <String, Uint8List>{};
   final lights = <DrawingRef, List<ScreenLight>>{};
+  final clouds = <DrawingRef, List<ScreenCloud>>{};
   final pictures = <DrawingRef, PictureArea>{};
   var failed = false;
   DrawingRef preview(Uint8List bytes) {
@@ -131,6 +150,8 @@ Future<StageSetShowImages> stageSetShowImages(
       if (screenFlats[screen.id] case final flat?) {
         final shown = await flats.lightsOf(screen);
         if (shown.isNotEmpty) lights[flat] = shown;
+        final drawn = await flats.cloudsOf(screen);
+        if (drawn.isNotEmpty) clouds[flat] = drawn;
         if (await flats.pictureOf(screen) case final picture?) {
           pictures[flat] = picture;
         }
@@ -162,6 +183,7 @@ Future<StageSetShowImages> stageSetShowImages(
     tiles: tiles,
     previews: previews,
     lights: lights,
+    clouds: clouds,
     pictures: pictures,
     failed: failed,
   );

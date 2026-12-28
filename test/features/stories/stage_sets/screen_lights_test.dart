@@ -6,12 +6,12 @@ import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/resources/resources.dart'
-    show LightTags;
+    show LightTags, SkyKind;
 import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_catalog.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/screen_lights.dart'
-    show lightFigures, screenLights;
+    show cloudFigures, lightFigures, screenClouds, screenLights;
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_flats.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_library.dart'
     show FlatSlot;
@@ -20,10 +20,19 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 
 import 'stage_set_flats_test.dart' show FakePainter, fig, screenOf, setOf;
 
-/// Light words by figure id, changed by a test (the family removes a light word).
+/// Light words and sky kinds by figure id, changed by a test (the family removes a light word).
 class FakeLookup implements LightLookup {
   final words = <String, LightTags>{};
   final plates = <String, List<PlateScreenLight>>{};
+  final skies = <String, SkyKind>{};
+  final plateClouds_ = <String, List<PlateScreenCloud>>{};
+
+  @override
+  Future<SkyKind?> figureSky(FigureRef figure) async => skies[figure.id];
+
+  @override
+  Future<List<PlateScreenCloud>> plateClouds(FigureRef plate) async =>
+      plateClouds_[plate.id] ?? const [];
 
   @override
   Future<LightTags?> figureLight(FigureRef figure) async => words[figure.id];
@@ -72,6 +81,50 @@ void main() {
       final sun = lights.last as PlacedScreenLight;
       expect((sun.figure, sun.light.kind, sun.x, sun.y, sun.scale, sun.facing),
           (const FigureRef('lib-sun'), 'sun', 0.8, 0.8, 0.6, Facing.right));
+    });
+  });
+
+  group('drawn clouds (plan drawn-clouds)', () {
+    test('the flat recipe leaves the cloud figures out, and its key changes',
+        () {
+      final screen = screenOf(
+          [fig('tree', StageRole.fixed), fig('cloud', StageRole.fixed)]);
+      final all = screenRecipe(screen);
+      final clouded =
+          screenRecipe(screen, clouds: {const FigureRef('lib-cloud')});
+      expect([for (final f in clouded.figures) f.id.value], ['tree']);
+      expect(recipeJson(clouded), isNot(recipeJson(all)));
+    });
+
+    test(
+        'cloudFigures and screenClouds read the fixed silent cloud figures and '
+        'the plate\'s clouds', () async {
+      final lookup = FakeLookup()
+        ..skies['lib-cloud'] = SkyKind.cloud
+        ..skies['lib-raincloud'] = SkyKind.cloud
+        // A cloud with a light word (a glowing cloud) plays as a light layer.
+        ..skies['lib-glow'] = SkyKind.cloud
+        ..words['lib-glow'] = LightTags('magic')
+        ..plateClouds_['plate'] = [
+          const PlateScreenCloud(left: 0.1, top: 0.05, right: 0.3, bottom: 0.2)
+        ];
+      final screen = screenOf([
+        fig('tree', StageRole.fixed),
+        fig('cloud', StageRole.fixed, x: 0.3, y: 0.2, scale: 0.5),
+        fig('glow', StageRole.fixed),
+        // A cast role that is a cloud is an actor like any other: left alone.
+        fig('raincloud', StageRole.actor),
+      ], base: const PlateScreenBase(FigureRef('plate')));
+      expect(
+          await cloudFigures(screen, lookup), {const FigureRef('lib-cloud')});
+      final clouds = await screenClouds(screen, lookup);
+      expect(clouds, hasLength(2));
+      final plate = clouds.first as PlateScreenCloud;
+      expect((plate.left, plate.top, plate.right, plate.bottom),
+          (0.1, 0.05, 0.3, 0.2));
+      final layer = clouds.last as PlacedScreenCloud;
+      expect((layer.figure, layer.x, layer.y, layer.scale, layer.facing),
+          (const FigureRef('lib-cloud'), 0.3, 0.2, 0.5, Facing.right));
     });
   });
 
@@ -154,6 +207,42 @@ void main() {
         expect(images.lights[flat]!.single.light.kind, 'sun');
         if (!stored) expect(images.previews.keys, [flat.id]);
       }
+    });
+
+    test(
+        'a stage set with a cloud figure paints its flat without it, and the '
+        'catalog and a play-through carry its clouds', () async {
+      final painter = FakePainter();
+      final lookup = FakeLookup()..skies['lib-cloud'] = SkyKind.cloud;
+      final flats = StageSetFlats(library, painter, lights: lookup);
+      final catalog = LibraryStageSetCatalog(library, flats);
+      final screen = screenOf([
+        fig('tree', StageRole.fixed),
+        fig('cloud', StageRole.fixed, x: 0.25, y: 0.2),
+        fig('dragon', StageRole.actor),
+      ]);
+      final set = await library.save(setOf(screen));
+      final flat = await flats.flatOf(set.id, screen);
+      expect([for (final f in painter.recipes.single.figures) f.id.value],
+          ['tree']);
+      final clouds = await catalog.flatClouds(DrawingRef(flat!.value));
+      expect([for (final c in clouds.cast<PlacedScreenCloud>()) c.x], [0.25]);
+      expect(await catalog.flatClouds(const DrawingRef('unknown')), isEmpty);
+      for (final stored in [true, false]) {
+        final images = await stageSetShowImages(
+            flats, set, stageSetCasting(set),
+            stored: stored);
+        final shown = images.flats[screen.id]!;
+        expect(images.clouds[shown], hasLength(1));
+      }
+      await flats.previewFlat(screen, const []);
+      expect(
+          [for (final f in painter.recipes.last.figures) f.id.value], ['tree']);
+      // The family renames the kind: the figure is painted in again.
+      lookup.skies.remove('lib-cloud');
+      expect(await flats.flatOf(set.id, screen), isNot(flat));
+      expect([for (final f in painter.recipes.last.figures) f.id.value],
+          ['tree', 'cloud']);
     });
 
     test('a preview flat leaves the light figures out too', () async {

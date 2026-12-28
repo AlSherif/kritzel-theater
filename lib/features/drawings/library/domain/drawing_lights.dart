@@ -52,17 +52,31 @@ final class DrawingLight {
 /// leaves the plate, and one the family put back into the background or deleted is on it
 /// again. In the findings' order.
 List<DrawingLight> plateLights(
-    DrawingAnalysis analysis, List<NormRect> figures) {
+        DrawingAnalysis analysis, List<NormRect> figures) =>
+    [
+      for (final i in findingsOnPlate(analysis, figures))
+        if (analysis.figures[i] case final f
+            when LightTags.fromWords(f.lightWords, f.glowWords) != null)
+          DrawingLight(
+              box: f.box!,
+              light: LightTags.fromWords(f.lightWords, f.glowWords)!,
+              finding: i),
+    ];
+
+/// The indexes of [analysis]'s findings with a box that no figure cut from the drawing took
+/// away ([figures]: the cut-outs' boxes in 0..1): not matched to one by the scan's own matching
+/// ([matchFindings]) and not lying with [heldShare] of its box inside one. The rule of
+/// [plateLights], shared by the drawn clouds (plan drawn-clouds). In the findings' order.
+List<int> findingsOnPlate(DrawingAnalysis analysis, List<NormRect> figures) {
   final cut = matchFindings(figures, [
     for (final f in analysis.figures) f.box,
   ]).values.toSet();
   return [
     for (final (i, f) in analysis.figures.indexed)
-      if ((f.box, LightTags.fromWords(f.lightWords, f.glowWords))
-          case (final box?, final light?)
+      if (f.box case final box?
           when !cut.contains(i) &&
               !figures.any((figure) => _share(box, figure) >= heldShare))
-        DrawingLight(box: box, light: light, finding: i),
+        i,
   ];
 }
 

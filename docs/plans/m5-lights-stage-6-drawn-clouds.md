@@ -176,3 +176,16 @@ Note (2026-12-26, no revision): the owner chose option (a) for the flats gap of 
   the app's scan model named 11 of 11 drawn clouds (made-up set 8 of 8 drawings, sample pack 2 of 2, real set 1 of 1):
   above 80 %, so no scan question change and no paid measurement (Decision 5 closed). Numbers in the AI scan
   evaluation, "Drawn clouds".
+- T2 done (2026-12-28): `drawings`: `DrawingCloud`, `plateClouds` (the plate lights' rule shared as
+  `findingsOnPlate`), `FigureCatalog.clouds(DrawingId, {FigureId? plate})`; `stories/stage_sets`: `ScreenCloud`
+  (`PlacedScreenCloud`, `PlateScreenCloud`), `cloudFigures`, `screenClouds`, `LightLookup.figureSky` and
+  `plateClouds` (adapter `LibraryLightLookup`), `screenRecipe(…, clouds:)` and the preview flat leave cloud figures
+  out, `StageSetFlats.cloudsOf`, `StageSetCatalog.flatClouds`, `StageSetShowImages.clouds`. Decision: the clouds a
+  plate shows are read per plate (the optional `plate:` reads its recipe: a stage set's chosen plate keeps the
+  cut-outs it didn't paint out), because a cloud cut out by the scan usually stays on a stage set's plate (the sample
+  pack's boats set: its cloud, finding 8, is a cut-out kept on `sample-boats-plate-0-1-2-3-4-5-9`, so it plays as a
+  plate cloud, not a layer, and the boats flat image does not change; the plan's note assumed a layer). The lights
+  keep the drawing-level reading (plan 5's finding: a cut-out sun kept on a plate is no light source; the same
+  `plate:` reading would fix it, noted in `TASKS.md`). A cloud figure with a light word plays as a light layer. Checks:
+  `flutter test test/features/stories/stage_sets test/features/drawings/library test/features/theater/performance`
+  (661 passed); boundaries pass.
