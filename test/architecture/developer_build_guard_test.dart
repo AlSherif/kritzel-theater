@@ -28,6 +28,20 @@ const _assets = [
   'assets/samples/stories/',
   'assets/theater/looks/',
   'assets/stories/playwright/',
+  'assets/themes/themes.json',
+  'assets/themes/media.json',
+  'assets/themes/presets.json',
+  'assets/themes/strokes/',
+  'assets/themes/fonts/Chewy/LICENSE.txt',
+  'assets/themes/fonts/Chewy/credits.txt',
+  'assets/themes/fonts/Schoolbell/LICENSE.txt',
+  'assets/themes/fonts/Schoolbell/credits.txt',
+  'assets/themes/fonts/PermanentMarker/LICENSE.txt',
+  'assets/themes/fonts/PermanentMarker/credits.txt',
+  'assets/themes/fonts/ComingSoon/LICENSE.txt',
+  'assets/themes/fonts/ComingSoon/credits.txt',
+  'assets/themes/fonts/PlaypenSans/LICENSE.txt',
+  'assets/themes/fonts/PlaypenSans/credits.txt',
 ];
 
 /// The tracked files that may name a value for the switch (Markdown files may too).
