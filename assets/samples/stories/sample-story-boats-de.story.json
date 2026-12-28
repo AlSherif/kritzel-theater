@@ -142,6 +142,34 @@
       "travel": null,
       "timeline": [
        {
+        "type": "wait",
+        "durationMs": 2500
+       },
+       {
+        "type": "look",
+        "weather": "sunny",
+        "time": null,
+        "nightStrength": null,
+        "season": null,
+        "mood": null,
+        "lightSources": null,
+        "skyBodies": null,
+        "pace": "slow"
+       },
+       {
+        "type": "stageEffect",
+        "effect": "weather:rainbow",
+        "target": null,
+        "strength": 0.6,
+        "colour": null,
+        "at": null,
+        "direction": null,
+        "durationMs": null,
+        "variant": null,
+        "source": null,
+        "settings": {}
+       },
+       {
         "type": "say",
         "speaker": {
          "type": "narrator"
@@ -181,8 +209,8 @@
       ],
       "stageWish": null,
       "look": {
-       "weather": "sunny",
-       "time": "day",
+       "weather": "rainy",
+       "time": "morning",
        "nightStrength": "normal",
        "lightOn": null,
        "lightSources": "auto",
@@ -346,7 +374,7 @@
       "stageWish": null,
       "look": {
        "weather": "sunny",
-       "time": "day",
+       "time": "afternoon",
        "nightStrength": "normal",
        "lightOn": null,
        "lightSources": "auto",
@@ -459,19 +487,6 @@
         "recording": null
        },
        {
-        "type": "stageEffect",
-        "effect": "weather:rainbow",
-        "target": null,
-        "strength": 0.6,
-        "colour": null,
-        "at": null,
-        "direction": null,
-        "durationMs": null,
-        "variant": "rainbow.bright",
-        "source": null,
-        "settings": {}
-       },
-       {
         "type": "say",
         "speaker": {
          "type": "role",
@@ -487,6 +502,17 @@
         "durationMs": 1000
        },
        {
+        "type": "look",
+        "weather": null,
+        "time": "night",
+        "nightStrength": "soft",
+        "season": null,
+        "mood": null,
+        "lightSources": null,
+        "skyBodies": null,
+        "pace": "slow"
+       },
+       {
         "type": "say",
         "speaker": {
          "type": "narrator"
@@ -498,7 +524,7 @@
       "stageWish": null,
       "look": {
        "weather": "sunny",
-       "time": "sunset",
+       "time": "goldenHour",
        "nightStrength": "normal",
        "lightOn": null,
        "lightSources": "auto",
