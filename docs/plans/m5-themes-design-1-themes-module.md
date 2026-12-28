@@ -175,6 +175,35 @@ dependency. No AI spend. VCS writes as the batch pipeline describes. Blocking: n
 question 3, Hershey, answered yes by the owner on 2026-12-25).
 
 ## Execution notes (nonbinding)
+- Start (2026-12-28): worktree `../kritzel-theater-next`, branch `feat/themes-module` from `origin/main` at ac53533b
+  (with the two notes commits of plan review-fixes-lights-stage on top, kept). No uncommitted changes before the first
+  edit. Since the baseline, main gained review-fixes-lights-stage (PR #251, size marks in the checker) and
+  writer-pipeline (#248); nothing in this plan depends on them beyond the checker's new `sizeMarks` (kept as is).
+- T1 done (05d8c0d5, 550de807): ADR-0031 was already accepted and in `adr/index.md` (nothing to change);
+  `foundationModules` in the checker with five self-test cases (arrow left out, missing without the key, block still
+  needed, a drawn arrow still checked, level 2 unchanged); `architecture-rules.json` (`themes: []`, `themes` for the
+  six modules, `parts.themes`, `partDiagrams.themes`, `foundationModules`); the level-1 block with its note; the module
+  page with the level-2 diagram; guard `test/architecture/themes_use_guard_test.dart` (also covers `lib/core`, which
+  imports no module anyway). The empty part entries hold a library comment and `library;`.
+- T2 done (550de807): model, catalog, reader, schema, rules, bundled source, providers; 23 reader and rule tests.
+  Decisions: (a) the plan's sketch had no field for the grown-ups' second medium: `LookPreset.shadedMedium`
+  (`graphiteShaded`), and `readingFontFallbacks` (`["ComingSoon"]`, Decision 5) instead of a font list in code;
+  (b) `paceFor(preset, thing, firstVisit:)` takes a `DrawnThing` (heading, icon, logo), because icons and logos have
+  their own paces and limits; `fitWriting`/`writingSeconds` port the look check's fit (8 % kept in hand, lifts at most
+  40 % of the limit, at most 520 ms a lift); (c) "one random draw per visit" is `ScreenVisits.enter(screen)` →
+  `ScreenVisit(first, shadedDraw)` and `graphiteVariantFor(use, picturesScreen:, visit:)` takes the visit instead of a
+  `Random`, so every element on a screen shares the draw; (d) the catalog checks references (theme, medium, shaded
+  medium, reading font, pen font) in `LookCatalog.of`; a missing `kids` is replaced by `builtInKidsPreset` with
+  built-in Zeichenblock and coloured pencil, so the app always has a look; (e) theme fields beyond `shapes` (`ground`,
+  `figureEdge`, `screenChange`, `settings.stickerRim`) are open words from the design system's section 3; media carry
+  the look check's renderer statistics as `settings`; (f) the names `LookCatalog`, `LookSource`, `BundledLookSource`
+  and `lookCatalogProvider` repeat names inside `theater/looks` (scene looks, ADR-0028); kept as the plan names them,
+  since neither barrel exports the theater's and `show` lists keep them apart.
+- T4 done (550de807): `PreferencesLookChoiceStore` and the providers; 7 tests. Deviation: `LookChoiceStore.read()` is
+  async (`Future<LookChoice>`), as every `shared_preferences` store in the app; the first frame gets the choice through
+  `initialLookChoiceProvider`, which the shell overrides after reading the store before `runApp`, like the app's
+  language. The shell does not read it yet: nothing shows the look before plan theme-components, which wires it. No
+  override in `app_overrides.dart` (no integration test needs a fixed choice yet).
 
 ## Review
 Revision 1: self-review and the `isaqb-software-architect` check in planning mode (2026-12-24, findings T1–T9 in
