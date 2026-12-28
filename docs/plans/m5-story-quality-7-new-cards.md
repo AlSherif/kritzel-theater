@@ -690,3 +690,4 @@ with the batch.
   - Checks: `flutter test test/eval/story_quality` → 116 passed, 6 skipped; format, analyze, SPDX and the docs
     validator clean.
 - Intent (2026-12-28): push to `origin/feat/new-cards` (no PR). T4 still waits for plan writer-pipeline.
+- Result (2026-12-28): pushed, `origin/feat/new-cards` at 660f5b2c plus this note. Handed back; T4 waits.
