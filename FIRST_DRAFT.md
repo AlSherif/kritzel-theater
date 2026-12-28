@@ -2379,6 +2379,28 @@ today's and no gain the panel sees, while 3 of 50 of the new pipeline's stories 
 gentle" under today's wording and none under the reworded one. The owner's 12 pairs of round 0 agree with the panel in 10 of 12 (2026-12-27; the owner: the pairs "were not great
 choices", known classics and cut-short texts, so later pages compare our own whole stories); round 1's are pending.
 
+### The new cards ship, and new demo stories come early (owner, 2026-12-28): **DECIDED**
+After round 1b (plan new-cards' deck check: the panel even, the blind critic for the new cards in 14 of 20 pairs),
+the owner, 2026-12-28, verbatim: "plan 7 maybe the model needs to be upped more? or just experiment with a few more storywriting setups? Anyway, the results are improving so maybe we keep it for now. give me the best and the worst demo stories to test on the device. that is to say as soon as all adjustments are done, replace all demo and test stories with the new stories, spread out over all categories types etc. We can another improvement round later after having seen the complete results with effects and all. 1. okay 2. lets keep it nobody is forces to use it 3. yes 4. sure 5. KT-r1b-RRRRLRRLLRRR-07"
+
+- **1. The new cards ship** for children, teens and grown-ups; the card for the little ones is reworked first (a
+  small trouble that is seen and comes right, no grown-up words for the narrator, a rule for drawings with more
+  than three figures).
+- **2. "Sarcastic" stays offered for the little ones** ("nobody is forces to use it"). For them it is the game
+  where the narrator gets a plain thing wrong and the child shouts the truth, with no irony in the words.
+- **3. A third judge** for the pairs two judges split: tried within the plan's budget; the one candidate tried
+  gave no readable verdict, so the pairs stay split and the final round needs a third judge that works.
+- **4. The narrated play stays** as a genre; its figures have no words, only their sounds and what they do.
+- **5. The owner's twelve pairs:** the new cards in 7 of 12 (little ones 1 of 3, children 3 of 4, teens 2 of 4,
+  grown-ups 1 of 1); with the panel in 6 of 7 decided pairs, with the critic in 8 of 12.
+- **The writer stays** (Gemini 3.8 Flash writes, the default writer stages). A stronger model or other writing
+  set-ups are an input for the later improvement round, after the owner has seen complete stories with effects.
+- **New demo and test stories as soon as the adjustments are done:** all sample stories and developer test
+  stories are written anew after the pipeline, the cards and the facts are in the app (the last task of plan
+  fact-cards), spread over audiences, ways, tones, genres, languages and the sample drawings, with the best and
+  the worst marked for the owner's device test. Asked whether round 1b's stories should be used instead, the
+  owner: "nevermind let's go with b. lets get stuff done". The final round becomes the later improvement round.
+
 ### Four story audiences (owner, 2026-12-27): **DECIDED, built by the single plan story-audiences**
 The owner, 2026-12-27, verbatim: "Don't we have 4 audiences? i think the distinction between tiny ones and children
 is not irrelevant, teens are already a bit closer to adults. we could possibly merge adult with teen as adults are

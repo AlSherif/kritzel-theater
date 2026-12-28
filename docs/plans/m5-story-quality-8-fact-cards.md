@@ -90,6 +90,7 @@ screen and one judge question per round).
 | 5. The owner's spot check | The owner reads 20 facts picked at random (ten German, ten English) before the plan merges; a fact the owner doubts is rechecked or dropped, and if more than two of 20 fall, the whole list gets a third pass before merging | The owner's trust in what the app tells children | proposal; **owner's step**, about five minutes |
 | 6. Facts and audiences | A fact with `audience: teen` (a few about hunting, venom, extinction) is dealt only for older children and teens or grown-ups | The limits on what is shown stay the audience's | ADR-0016 amendment (audiences) |
 | 7. Its own file | Not in `cards.json`: another shape, many entries, its own check | plan 3, Decision 2 | plan craft-cards |
+| 8. The demo and test stories are written anew at the end of this plan | The owner (2026-12-28): "give me the best and the worst demo stories to test on the device. that is to say as soon as all adjustments are done, replace all demo and test stories with the new stories, spread out over all categories types etc. We can another improvement round later after having seen the complete results with effects and all."; and, asked about reusing round 1b's stories: "nevermind let's go with b. lets get stuff done". T5 below: with plans 6, 7 and this plan's deal in the app, the app's writer writes 24 stories for the sample pack (`tool/sample_stories/`, `assets/samples`, pack 3) and 24 developer test stories (`test/fixtures/test_stories/`, the test pack), on the eight sample drawings. Up to 0.60 USD, from what rounds 0 and 1 left unspent under the batch's cap (1.35 USD); no reserve | "All adjustments" are plans 6, 7 and 8; plans 9 and 10 change no story text. A last task here needs no new plan and no renaming in the batch. The final round (plan 11) stays the later improvement round | The owner, 2026-12-28; plan new-cards, Decision 17 |
 
 ## Tasks
 ### T1 — The list
@@ -109,6 +110,33 @@ screen and one judge question per round).
 - `docs/modules/stories.md` (fact cards), `docs/evaluations/index.md`, the glossary, `docs/log.md`, `TASKS.md`.
   Run `document-with-okf`.
 - Check: the OKF validator.
+
+### T5 — The new demo and test stories (Decision 8)
+- Prerequisite: plans 6 and 7 merged and T3 done, so the stories come from the app's own writer (`WriteStory`:
+  plan and play, then the stage) with the shipped cards and the facts. This is story work: it runs on Fable.
+- The spread, fixed in the recipes before anything is written: 48 stories on the eight sample drawings.
+  - The sample pack (24, each written in its language, 12 German and 12 English): every audience (little ones 6,
+    children 8, teens 6, grown-ups 4); the three ways (one tap with no wish, a prompt, the family's own lines);
+    every tone at least twice (`sarcastic` for each audience); every genre at least once, the narrated play for the
+    little ones and for children; at least six with a fact card; short and full length; one story on the two-screen
+    stage set. Pack version 3; the home sample stays a children's story.
+  - The developer test stories (24): the same spread on other deals, kept with their run metadata (`runs.json`),
+    built into the test pack as today.
+- The best and the worst: the screen reads all 48 and a blind Fable critic ranks them (`critic_brief.dart`); the
+  six best and the six worst get the tags `best` and `worst` in the test pack (developer builds only) and stand,
+  with title, drawing, audience and one line of why, on a short list for the owner
+  (`docs/evaluations/story-quality.md`, "The new demo and test stories"). The sample pack takes no story with a
+  safety finding and none of the worst six; a story left out is written once more on another deal.
+- The old sample and test stories are replaced, not kept beside the new ones; the polish recorded as code for the
+  old samples goes with them (a new story is shipped as written, or fixed in its recipe with a reason).
+- Budget: up to 0.60 USD under the plan key `fact-cards` (48 stories at about 0.008 USD, one more try for an
+  invalid one, the screen, the safety judge on all 48): `budget.json` moves it from what rounds 0 and 1 left
+  unspent (their caps come down to what they spent), so the batch's cap of 21.00 USD and the reserves stay. The
+  ledger gets its rows. Stop if the cap is reached or fewer than 40 of 48 are valid; report, never lower the spread.
+- Check: `tool/sample_stories/sample_stories_test.dart`, `tool/test_pack/test_pack_test.dart`,
+  `test/features/stories/library/test_stories_fixture_test.dart`, the sample pack's manifest test, `flutter test`;
+  the stories load through Settings → Developer → Load test stories on an Android phone and tablet (CI) and, since
+  assets change, locally on an iPhone and an iPad simulator; the owner's device test is listed as pending.
 
 ## Verification
 All gates of CLAUDE.md "Build & test". The measured effect of facts on stories (the criterion "intriguing detail or

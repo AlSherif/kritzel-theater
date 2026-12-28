@@ -188,6 +188,12 @@ screen and one judge question per round). Since then, by the owner on 2026-12-27
 - Check: `flutter test`; `python3 scripts/check_boundaries.py`; the dry-run evals.
 
 ### T5 — Sample stories
+- Since 2026-12-28 (the owner; plan new-cards, Decision 17, and plan fact-cards, Decision 8 and T5): the sample
+  pack's and the developer test stories are written anew at the end of plan fact-cards, with the best and the worst
+  marked for the owner's device test. This plan is the later improvement round ("We can another improvement round
+  later after having seen the complete results with effects and all."): this task only refreshes the stories that
+  round 2's adjustments change, and the round takes the owner's thought with it: "maybe the model needs to be upped
+  more? or just experiment with a few more storywriting setups?".
 - The recipes, the rebuild, the manifest, the tests; at least two stories for `little`.
 - Check: the sample stories' tests; CI's Android phone and tablet runs.
 

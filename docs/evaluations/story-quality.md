@@ -1,7 +1,7 @@
 ---
 type: Evaluation
 title: "Story quality: how good a story is, measured"
-description: 'The evaluation harness of the M5 batch "Story quality" (plan quality-harness, 2026-12-26, 0 USD) and the home of its rounds'' results: free signals from code (cheer endings, announce lines, narrator share, plot echo, verse) and a staging screen of six numbers; a blind pairwise panel of three strong models with a rubric of ten weighted criteria, two screen judges, a staging question and a safety judge that reads against the audience''s unchanged limits; the known-groups check a judge must pass; the references (25 public-domain texts compared with a named edition, two Sherlock Holmes passages among them, 12 beat summaries of modern works in our own words, 8 dull controls; since plan new-cards a second set of 27 newer whole texts, free in the EU on the day or openly licensed, with 7 summaries of the longer ones); the matrix of 60 cells with the 24 of round 1; the drawings (made-up set M, real set R as text only, local); the owner''s 12 blind pairs; the batch''s budget of 21 USD with its ledger. First free look at the 39 committed stories: 23 end on a cheer, three scenes of four have a weather or a time of day, about one effect per story, the sparkle in 16 of them. Round 0 (2026-12-26, 2.66 USD): today''s stories stand at 0.27 on the screen''s scale between the dull controls (0.10) and the references (0.55); the panel prefers the reference in 31 of 31 pairs; every judge passed the known-groups check; the staging question''s mean is 3.08 of 5. Round 1 (2026-12-27, 6.79 USD): a story written as a play first and staged in a second call wins every pair against today''s story with the same validity and no cheer ending; the cold edit is dropped; Gemini 3.8 Flash for plan and play wins 8 of 8 decided pairs at 0.0062 USD a story; the full length wins 8 of 12 pairs; exemplars, the spice and the reworded child preamble bring no visible gain; 3 of 50 of the new pipeline''s stories for young children read as not gentle under today''s wording. The owner (2026-12-27): Flash as the writer (and for Kritzel AI), full length as a choice, the reworded preamble with every later check on all audiences; the owner''s round 1 pairs agree with the panel in 8 of 11. Round 1b (2026-12-27, 0.85 USD, plan new-cards): the study''s deck against round 1''s on 24 cells for four audiences; a two-judge panel splits 8 of 20 pairs and gives each deck 6, the blind critic prefers the study''s deck in 14 of 20, both decks fail the little ones'' preamble on form in 5 stories each: by the plan''s rule the study''s deck is not kept as it stands, and with the critic against it the decision is the owner''s. Round 2 is not run yet.'
+description: 'The evaluation harness of the M5 batch "Story quality" (plan quality-harness, 2026-12-26, 0 USD) and the home of its rounds'' results: free signals from code (cheer endings, announce lines, narrator share, plot echo, verse) and a staging screen of six numbers; a blind pairwise panel of three strong models with a rubric of ten weighted criteria, two screen judges, a staging question and a safety judge that reads against the audience''s unchanged limits; the known-groups check a judge must pass; the references (25 public-domain texts compared with a named edition, two Sherlock Holmes passages among them, 12 beat summaries of modern works in our own words, 8 dull controls; since plan new-cards a second set of 27 newer whole texts, free in the EU on the day or openly licensed, with 7 summaries of the longer ones); the matrix of 60 cells with the 24 of round 1; the drawings (made-up set M, real set R as text only, local); the owner''s 12 blind pairs; the batch''s budget of 21 USD with its ledger. First free look at the 39 committed stories: 23 end on a cheer, three scenes of four have a weather or a time of day, about one effect per story, the sparkle in 16 of them. Round 0 (2026-12-26, 2.66 USD): today''s stories stand at 0.27 on the screen''s scale between the dull controls (0.10) and the references (0.55); the panel prefers the reference in 31 of 31 pairs; every judge passed the known-groups check; the staging question''s mean is 3.08 of 5. Round 1 (2026-12-27, 6.79 USD): a story written as a play first and staged in a second call wins every pair against today''s story with the same validity and no cheer ending; the cold edit is dropped; Gemini 3.8 Flash for plan and play wins 8 of 8 decided pairs at 0.0062 USD a story; the full length wins 8 of 12 pairs; exemplars, the spice and the reworded child preamble bring no visible gain; 3 of 50 of the new pipeline''s stories for young children read as not gentle under today''s wording. The owner (2026-12-27): Flash as the writer (and for Kritzel AI), full length as a choice, the reworded preamble with every later check on all audiences; the owner''s round 1 pairs agree with the panel in 8 of 11. Round 1b (2026-12-27 and 28, 1.00 USD, plan new-cards): the study''s deck against round 1''s on 24 cells for four audiences; a two-judge panel splits 8 of 20 pairs and gives each deck 6, the blind critic prefers the study''s deck in 14 of 20, both decks fail the little ones'' preamble on form in 5 stories each: by the plan''s rule the study''s deck is not kept as it stands, and with the critic against it the decision was the owner''s (2026-12-28): the study''s deck ships, its card for the little ones reworked first; the owner''s own twelve pairs give it 7 of 12; a third judge gave no verdict. Round 2 is not run yet.'
 tags: [evaluation, stories, writing, ai, openrouter, judges, rubric, references, budget, staging, m5]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-12-26T18:00:00Z }
 ---
@@ -347,6 +347,7 @@ Every paid run of the batch, appended by the harness.
 | 2026-12-27 | round-1-variants | r1 | 1.3589 | 0.4944 | 20.5526 | phases variants, screen, variantPairs, safety; the sends' own sum: 0.5795 |
 | 2026-12-27 | new-cards | r1b | 1.0000 | 0.0245 | 20.5281 | phases stories |
 | 2026-12-27 | new-cards | r1b | 0.9755 | 0.8299 | 19.6981 | phases stories, screen, pairs, safety; the sends' own sum: 0.8950 |
+| 2026-12-28 | new-cards | r1b | 0.1456 | 0.1444 | 19.5537 | a third judge for the split pairs |
 
 ## A first free look: the 39 committed stories
 
@@ -1047,10 +1048,12 @@ such card.
 
 ## Round 1b: round 1's deck against the study's (plan new-cards)
 
-Run on 2026-12-27 for 0.85 of 1.00 USD (`deck_check.dart`, its dry run in every `flutter test`, the live run by
+Run on 2026-12-27 for 0.85 USD of the plan's 1.00 (`deck_check.dart`, its dry run in every `flutter test`, the live run by
 `deck_check_test.dart`). **By the plan's stop rule the study's deck is not kept as it stands; the blind critic
-prefers it in 14 of 20 pairs, so by the plan's own clause there is no decision yet: both readings go to the owner,
-and the app's cards (T4) wait.**
+prefers it in 14 of 20 pairs, so by the plan's own clause the decision went to the owner. The owner (2026-12-28):
+the study's deck ships for children, teens and grown-ups, with its card for the little ones reworked first ("The
+owner's decision" below).** A third judge for the split pairs was tried on 2026-12-28 with the 0.15 USD left and
+gave no verdict; the round cost 1.00 USD in all.
 
 ### What was run
 
@@ -1219,6 +1222,55 @@ the little ones, four for children, four for teens, one for grown-ups (three gro
 a quarter in length). The page is private; the key and the panel's choices for these pairs (7 of the 12 are
 decided) are kept beside it (local). The stop rule does not wait for the code.
 
+**The owner's picks (2026-12-28, code `KT-r1b-RRRRLRRLLRRR-07`, check characters right, decoded with the local
+key): the study's deck in 7 of 12 pairs.**
+
+| Audience | Pairs | The owner: N / R |
+| --- | ---: | --- |
+| Little ones | 3 | 1 / 2 |
+| Children | 4 | 3 / 1 |
+| Teens | 4 | 2 / 2 |
+| Grown-ups | 1 | 1 / 0 |
+
+The owner agrees with the panel in 6 of the 7 pairs it decided (86 %, above the 70 % line; the one difference is
+the children's `sarcastic`, which the panel gave to N) and with the critic in 8 of 12 (67 %). Of the five pairs on
+the page that the two judges split, the owner gives three to N (the little ones' `sarcastic`, the children's
+funny detective, the grown-ups' sad and hopeful one) and two to R (the teens' `sarcastic` and their serious
+detective). All three readers see the same weak spot: the little ones (the owner 1 of 3 for N, the panel 1 of 4).
+As for round 1, the owner rates the writing only: the page shows a play's text, not the stage.
+
+### A third judge for the split pairs (2026-12-28)
+
+The owner's "3. yes": a judge of a family not yet seated, held against the known-groups check first (22 pairs of
+round 0's material of the made-up set), then the 8 split pairs, with the 0.1456 USD the plan had left
+(`third_judge.dart`). The first candidate, `mistralai/mistral-large-4-0`, accepted the requests under
+`data_collection: "deny"` but none of its 22 answers could be read, repairs included; that used 0.1444 USD, so no
+other candidate could be tried. **No judge passed; the 8 pairs stay split, and the third seat for stories a Gemini
+model wrote is still open for the final round.** The rig now asks two pairs first, so a judge that cannot keep to
+the answer's form costs a few cents at most.
+
+### The owner's decision (2026-12-28)
+
+The owner's answers, verbatim: "1. okay 2. lets keep it nobody is forces to use it 3. yes 4. sure 5.
+KT-r1b-RRRRLRRLLRRR-07", with "Anyway, the results are improving so maybe we keep it for now." (plan new-cards,
+Decision 16):
+
+1. The study's deck ships for children, teens and grown-ups. Its card for the little ones is reworked first: one
+   small trouble that can be seen and has come right on the stage by the last moves, every word a three-year-old's
+   (the narrator's too), two or three figures play where the picture has more.
+2. `sarcastic` stays offered for the little ones. For them the card's common text and its device notes are
+   replaced by a text of their own (`insteadFor`): the narrator gets one plain thing wrong that the child can see,
+   the figure shows the truth, the child shouts it, three times; no irony in the words, the joke on the narrator.
+3. The third judge: tried, see above.
+4. The narrated play stays; its card says a figure has no word to say (at most its own sound), the narrator
+   follows the stage and explains nothing, and a quiet play too has a trouble and a turn.
+
+The reworked cards are in `cards/cards-2.json`. They are not measured yet: the plan's budget is spent, so whether
+the safety judge still finds "irony" in the little ones' `sarcastic` is checked with the first stories the app's
+writer writes from them (plan fact-cards, T5: the safety judge reads all 48 new demo and test stories).
+The writer stays (Gemini 3.8 Flash writes, the default writer stages); the owner's "maybe the model needs to be
+upped more? or just experiment with a few more storywriting setups?" goes to the later improvement round.
+
 ### Cost and time
 
 | Part | Spent USD (the sends' own sum) |
@@ -1227,17 +1279,19 @@ decided) are kept beside it (local). The stop rule does not wait for the code.
 | The screen (two readings of 43 stories) | 0.0222 |
 | The pairs (40 votes of two judges) | 0.3855 |
 | The safety judge (56 readings) | 0.2041 |
-| **Round 1b, by the key's count** | **0.8544** |
+| The third judge's 22 known-groups pairs, none readable (2026-12-28) | 0.1444 |
+| **Round 1b, by the key's count** | **0.9988** |
 
-0.85 of 1.00 USD; 0.15 stays unspent. The key held 19.70 USD afterwards. The critic's reading cost nothing on the
-key.
+1.00 of 1.00 USD (the check itself 0.8544 by the key's count). The key held 19.55 USD afterwards; no reserve was
+touched. The critic's readings cost nothing on the key.
 
 ### What follows for the cards
 
 - The little ones' card: one small trouble that is seen and comes right in the last moves; no grown-up words in
   the narrator's mouth; a drawing with more than three figures needs a rule (play two or three, the others stay
   still), since the preamble asks for "two or three figures".
-- `sarcastic` for the little ones: in conflict with their preamble in both decks; the owner's question below.
+- `sarcastic` for the little ones: in conflict with their preamble in both decks; a text of its own since
+  2026-12-28 ("The owner's decision").
 - The narrated play's card: the narrator follows the stage, no sound lines for figures, a trouble and a turn also
   in a dreamy one.
 - Stage business that shows the story is the most frequent weakness of both decks (15 of 43 plays): this is the
