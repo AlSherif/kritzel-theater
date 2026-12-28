@@ -162,8 +162,62 @@ screen and one judge question per round). Since then, by the owner on 2026-12-27
 | 9. A blind Fable critic reads beside the panel | As described above. It runs on the owner's subscription (no eval-key USD; weekly usage). It complements the panel and does not replace it: the bar is the panel's and the owner's. Its reasons stand on the best/worst page beside the judges'; a story the panel ranks among its ten best and the critic in its bottom third is marked there for the owner; its most frequent weaknesses become card follow-ups in `TASKS.md` (and Decision 6's small fixes where they cost no paid round) | The owner, 2026-12-27: "yes, the stories are at the core and must be good". A panel says which story wins, the critic says what is wrong with it | owner 2026-12-27; plan 7, Decision 12 |
 | 10. The owner's pairs | The owner's 12 pairs hold whole texts of similar length only: our own stories, and references only from those marked for pairs; no piece a reader knows at once, no excerpt | The owner on round 0's page, 2026-12-27 | owner 2026-12-27; plan 7, Decision 10 |
 | 11. Four audiences, each read against its own limits | The safety judge reads `little` against `littlePreamble` (the bar: no finding), `child` against the reworded child wording, `teen` against its three limits only (sexual content, gore, slurs or hateful words; swear words are no finding), `adult` only against the rules on personal data and real people; nothing beyond a hard limit in any. Win rates and numbers are reported for all four. Potter's "The Story of Miss Moppet" and "The Story of a Fierce Bad Rabbit" are the `little` references | The owner, 2026-12-27 (four audiences; teens: "only limits are no sexuality and no gore"; adults: "no limits"); plan 7, the check's rule 3 | owner 2026-12-27; plan story-audiences |
+| 12. The new demo and test stories come first, then the round | The owner (2026-12-28): "give me the best and the worst demo stories to test on the device. that is to say as soon as all adjustments are done, replace all demo and test stories with the new stories, spread out over all categories types etc. We can another improvement round later after having seen the complete results with effects and all."; asked about reusing round 1b's stories: "nevermind let's go with b. lets get stuff done"; on the test stories: "okay, make sure the developer stories also show the wide range of effects etc."; and on the order: "Let's move 'then all new demo and developer stories, covering every effect, with the best and worst marked for your device test' to after 'The figure parts spike, then the basic figure animation.' so that we can have the animation in.". So this plan's first task (T0) writes the sample pack's 24 stories and the 24 developer test stories anew with the app's writer, after plans 6, 7 and 8 of this batch, "Lights & stage", plan B "Effect pieces and props" and the basic figure animation, with the best and the worst tagged and the stage's full range covered (plan B's pieces and props, the figure animation and the moving mouths included). The owner tests them on a device; round 2 (T2) starts after the owner's answer, which is one of its inputs, with the owner's thought "maybe the model needs to be upped more? or just experiment with a few more storywriting setups?". Up to 0.60 USD beside this plan's own budget, from what rounds 0 and 1 left unspent under the batch's cap (1.35 USD); no reserve | First at the end of plan fact-cards (the owner's "as soon as all adjustments are done"), moved here the same day so that the stories have the animation in. Rejected: reusing round 1b's stories (bound to the evaluation's inputs, 11 of 23 on sample drawings, written before the reworked cards) | The owner, 2026-12-28; plan new-cards, Decision 17 |
 
 ## Tasks
+### T0 — The new demo and test stories (Decision 12)
+- Prerequisite: plans 6, 7 and 8 of this batch, "Lights & stage" (its plan writer-lights has taught the writer the
+  light vocabulary), plan B "Effect pieces and props" and the basic figure animation are on `main`, and their
+  vocabularies are in the writer's request; if one is not, stop and report. T1's new counts feed the coverage
+  table, so T1 runs before or with this task. This is story work: it runs on Fable.
+- The stories come from the app's own writer (`WriteStory`: plan and play, then the stage) with the shipped cards
+  and facts. The spread is fixed in the recipes before anything is written: 48 stories on the eight sample drawings.
+  - The sample pack (24, each written in its language, 12 German and 12 English): every audience (little ones 6,
+    children 8, teens 6, grown-ups 4); the three ways (one tap with no wish, a prompt, the family's own lines);
+    every tone at least twice (`sarcastic` for each audience); every genre at least once, the narrated play for the
+    little ones and for children; at least six with a fact card; short and full length; one story on the two-screen
+    stage set. Pack version 3; the home sample stays a children's story.
+  - The developer test stories (24): the same spread on other deals, kept with their run metadata (`runs.json`),
+    built into the test pack as today.
+- The stage's full range in the developer test stories (the owner: "okay, make sure the developer stories also
+  show the wide range of effects etc."): together the 24 cover what the stage can do on the day, read from the
+  shipped vocabularies (the looks definitions, the effects catalogue, the writer's light vocabulary, plan B's
+  pieces and props, the animation's vocabulary; no list hard-coded here): the times of day and night, pitch black
+  and the dark room; light sources and practicals, glow; lit figures and shadows; each weather (rain, snow, hail,
+  fog, a storm with forked lightning, sparks, sparkles); clouds and drawn clouds; the rainbow, by itself after rain
+  and asked for; the looks and moods; the effect kinds (hearts, confetti, leaves, fireflies, rising stars, wind);
+  plan B's effect pieces and props; the figure animation and the moving mouths; music and sound cues where the
+  vocabulary has them; the screen's figure moves. Anything of this that is not built on the day is named in the
+  owner's list as not covered.
+  - How: the recipes steer the cells (prompts, story ideas, own lines, stage sets, tone and genre) so that the
+    writer has a reason for each effect: a night camp for fireflies and a dark room, a storm that ends in a
+    rainbow, a birthday for confetti. No effect is pasted into a story after the writer.
+  - The effects coverage table (`docs/evaluations/story-quality.md`, "The new demo and test stories"), built from
+    the written stories' staging (`staging.dart`): each effect, weather, time, light, look, piece, prop, animation
+    and move → the stories that use it; what is missing. A gap is filled with a targeted extra story within the
+    0.60 USD (each about 0.008 USD; a story that adds nothing is replaced, so the pack stays near 24); what still
+    cannot be had is reported with what it would cost.
+  - Tags: each test story carries tags for its main effects (for example `rain`, `night`, `rainbow`,
+    `fireflies`), so the owner picks by effect in the developer build's library.
+- The best and the worst: the screen reads all 48 and a blind Fable critic ranks them (`critic_brief.dart`); the
+  six best and the six worst get the tags `best` and `worst` in the test pack (developer builds only) and stand,
+  with title, drawing, audience and one line of why, on a short list for the owner. The safety judge reads all 48
+  (among them the little ones' `sarcastic` from the reworked card, not measured in round 1b). The sample pack takes
+  no story with a safety finding and none of the worst six; a story left out is written once more on another deal.
+- The old sample and test stories are replaced, not kept beside the new ones; the polish recorded as code for the
+  old samples goes with them (a new story is shipped as written, or fixed in its recipe with a reason).
+- Budget: up to 0.60 USD under this plan's key, beside Decision 1's budget: `budget.json` moves it from what rounds
+  0 and 1 left unspent (their caps come down to what they spent), so the batch's cap and the reserves stay. The
+  ledger gets its rows. Stop if the cap is reached or fewer than 40 of 48 are valid; report, never lower the spread.
+- Delivered on its own, before the round: its own pull request (the stories, the packs, the list and the table),
+  merged once green, so the owner can test on a phone and a tablet. **Round 2 (T2) waits for the owner's answer**:
+  what the owner sees with effects and animation, and the owner's thought on a stronger model or other writing
+  set-ups, decide what the round varies. If the owner says to go on without the test, that is recorded here.
+- Check: `tool/sample_stories/sample_stories_test.dart`, `tool/test_pack/test_pack_test.dart`,
+  `test/features/stories/library/test_stories_fixture_test.dart`, the sample pack's manifest test, `flutter test`;
+  the stories load through Settings → Developer → Load test stories on an Android phone and tablet (CI) and, since
+  assets change, locally on an iPhone and an iPad simulator; the owner's device test is listed as pending.
+
 ### T1 — Extend the staging screen
 - Read what plan B and the basic figure animation delivered (steps, tags, vocabulary); add their counts to
   `staging.dart` and its tests; rounds 0 and 1's signals stay computable (the new counts are extra columns).
@@ -188,12 +242,8 @@ screen and one judge question per round). Since then, by the owner on 2026-12-27
 - Check: `flutter test`; `python3 scripts/check_boundaries.py`; the dry-run evals.
 
 ### T5 — Sample stories
-- Since 2026-12-28 (the owner; plan new-cards, Decision 17, and plan fact-cards, Decision 8 and T5): the sample
-  pack's and the developer test stories are written anew at the end of plan fact-cards, with the best and the worst
-  marked for the owner's device test. This plan is the later improvement round ("We can another improvement round
-  later after having seen the complete results with effects and all."): this task only refreshes the stories that
-  round 2's adjustments change, and the round takes the owner's thought with it: "maybe the model needs to be upped
-  more? or just experiment with a few more storywriting setups?".
+- Since 2026-12-28 (Decision 12): the sample pack's and the developer test stories are written anew in T0, before
+  the round. This task only refreshes the stories that round 2's adjustments change.
 - The recipes, the rebuild, the manifest, the tests; at least two stories for `little`.
 - Check: the sample stories' tests; CI's Android phone and tablet runs.
 

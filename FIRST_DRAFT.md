@@ -2395,11 +2395,14 @@ the owner, 2026-12-28, verbatim: "plan 7 maybe the model needs to be upped more?
   grown-ups 1 of 1); with the panel in 6 of 7 decided pairs, with the critic in 8 of 12.
 - **The writer stays** (Gemini 3.8 Flash writes, the default writer stages). A stronger model or other writing
   set-ups are an input for the later improvement round, after the owner has seen complete stories with effects.
-- **New demo and test stories as soon as the adjustments are done:** all sample stories and developer test
-  stories are written anew after the pipeline, the cards and the facts are in the app (the last task of plan
-  fact-cards), spread over audiences, ways, tones, genres, languages and the sample drawings, with the best and
+- **New demo and test stories, with the animation in:** all sample stories and developer test stories are
+  written anew, spread over audiences, ways, tones, genres, languages and the sample drawings, with the best and
   the worst marked for the owner's device test. Asked whether round 1b's stories should be used instead, the
-  owner: "nevermind let's go with b. lets get stuff done". The final round becomes the later improvement round.
+  owner: "nevermind let's go with b. lets get stuff done". On the developer stories: "okay, make sure the developer
+  stories also show the wide range of effects etc." First placed right after the pipeline, the cards and the facts;
+  the owner moved it the same day: "Let's move 'then all new demo and developer stories, covering every effect, with the best and worst marked for your device test' to after 'The figure parts spike, then the basic figure animation.' so that we can have the animation in." So it is the first task of plan final-round, after "Lights & stage", plan
+  B and the basic figure animation, and it covers their effects, pieces, props, animation and moving mouths. The
+  improvement round follows the owner's device test.
 
 ### Four story audiences (owner, 2026-12-27): **DECIDED, built by the single plan story-audiences**
 The owner, 2026-12-27, verbatim: "Don't we have 4 audiences? i think the distinction between tiny ones and children

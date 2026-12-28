@@ -1267,7 +1267,7 @@ Decision 16):
 
 The reworked cards are in `cards/cards-2.json`. They are not measured yet: the plan's budget is spent, so whether
 the safety judge still finds "irony" in the little ones' `sarcastic` is checked with the first stories the app's
-writer writes from them (plan fact-cards, T5: the safety judge reads all 48 new demo and test stories).
+writer writes from them (plan final-round, T0: the safety judge reads all 48 new demo and test stories).
 The writer stays (Gemini 3.8 Flash writes, the default writer stages); the owner's "maybe the model needs to be
 upped more? or just experiment with a few more storywriting setups?" goes to the later improvement round.
 
