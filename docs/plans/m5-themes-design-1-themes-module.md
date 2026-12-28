@@ -250,6 +250,8 @@ question 3, Hershey, answered yes by the owner on 2026-12-25).
 - Pushed 1a9b88d2 (runs 52360616695 Goldens: success, 52360616469 CI, 52360617206 Platform). The four Linux PNGs from
   the artifact `look-goldens` looked at (bundled fonts, right colours) and committed (f3cb31f5).
 - Intent: push the Linux goldens (no merge; the coordinator watches CI).
+- Pushed 0c710866; runs 52361054428 (CI), 52361054517 (Platform), 52361054438 (Goldens), 52361047761 (CLA). PR #254's
+  body updated (Decision 10, links at the new head). Waiting for CI; not merged.
 
 ## Review
 Revision 1: self-review and the `isaqb-software-architect` check in planning mode (2026-12-24, findings T1–T9 in
