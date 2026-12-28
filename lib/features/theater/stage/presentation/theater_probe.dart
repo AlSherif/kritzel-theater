@@ -93,6 +93,10 @@ abstract interface class TheaterProbe {
   /// minimal stage's fallback) instead of its silhouette.
   Map<RoleId, ({bool oval})> get shadows;
 
+  /// How tall each role on stage stands now, as a share of the stage height (its size, without
+  /// a figure effect's stretch; plan figure-balancing).
+  Map<RoleId, double> get figureHeights;
+
   /// The sun bodies shown now (plan light-rig, Decision 12: at most one per scene): where each
   /// comes from (`plate`, `layer` or `figure`), its box on the stage, and whether a second
   /// copy of it stands over it (a sun cut out but left on the plate: a stage set to repair).
@@ -226,6 +230,14 @@ class _GameProbe implements TheaterProbe {
               strength: light.strength,
               mapped: figure.lightMapped,
             ),
+      };
+
+  @override
+  Map<RoleId, double> get figureHeights => {
+        for (final MapEntry(key: role, value: figure) in _game.figures.entries)
+          role: figure.sizeFactor *
+              StageGeometry.figureHeight /
+              StageGeometry.height,
       };
 
   @override

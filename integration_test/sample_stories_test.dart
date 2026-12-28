@@ -166,6 +166,16 @@ void main() {
       }
       final suns = probe.suns;
       expect(suns.length, lessThanOrEqualTo(1), reason: 'scene $scene: $suns');
+      if (scene == 0) {
+        // The pack is balanced (plan figure-balancing, pack 3): every actor of the first scene
+        // stands between 0.14 and 0.46 of the stage height.
+        final heights = probe.figureHeights;
+        expect(heights, isNotEmpty, reason: 'scene 0 has actors on stage');
+        for (final MapEntry(key: role, value: height) in heights.entries) {
+          expect(height, inInclusiveRange(0.14, 0.46),
+              reason: 'scene 0: ${role.value}');
+        }
+      }
       expect(suns.where((s) => s.repeated), isEmpty,
           reason: 'scene $scene: a sun drawn twice');
       checked.add(scene);
