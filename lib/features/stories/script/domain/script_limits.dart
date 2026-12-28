@@ -14,9 +14,17 @@ abstract final class ScriptLimits {
   /// not a format change: the format holds any number.
   static const int maxCharacters = 6;
 
-  /// Target length range of `estimateLength`: longer blocks, shorter only warns.
+  /// Target length range of `estimateLength`: longer blocks, shorter only warns. The most is
+  /// what a full-length play takes when staged (plan writer-pipeline, the owner 2026-12-27; it
+  /// was 90 seconds): a short story is asked at 60 to 90 seconds and may run over a little
+  /// without being thrown away.
   static const Duration minLength = Duration(seconds: 30);
-  static const Duration maxLength = Duration(seconds: 90);
+  static const Duration maxLength = Duration(seconds: 200);
+
+  /// The most a stage set's play-through takes (the theater's "Play through" and "try on
+  /// stage"): a look at the set, not a story, so it keeps the 90 seconds [maxLength] had
+  /// before the full-length play.
+  static const Duration maxPlayThroughLength = Duration(seconds: 90);
 
   /// Speaking rate at voice speed 1.0, used by the length estimate.
   static const int wordsPerMinute = 150;
