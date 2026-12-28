@@ -227,6 +227,14 @@ question 3, Hershey, answered yes by the owner on 2026-12-25).
 - T6 done (cac9f10b): architecture §4 to §12, the module page and index, the design system's status, CLAUDE.md's
   project specifics, `TASKS.md` (ticked), `docs/log.md`; `document-with-okf` impact check: one more finding, the
   subdomain table in §4, fixed; OKF validator conformant (5 old warnings).
+- Gates (2026-12-28, macOS): format, analyze (no issues), `flutter test` (5,327 passed, 35 skipped; three failed in
+  that run: the store-build guard's asset list, which needed the look's files as a deliberate edit, fixed in
+  e176c344, and two new tests edited while the run was going, passing since), boundaries with `--self-test`, SPDX,
+  licences, website and store texts, `fetch_fonts.py --check`. `/code-review` (medium): two findings, both fixed in
+  28f752f8 (saves of the look could interleave and a failed save kept an unsaved look: saves now run one after
+  another and a failure goes back; the read-once cache held any `BundledLookSource`'s catalog and a failed read: only
+  the app's own source, only a read without problems). Merged `origin/main` (PR #252, docs; `docs/log.md` kept both).
+- Intent: push `feat/themes-module` to `origin` and open the PR against `main` (no merge; the coordinator watches CI).
 
 ## Review
 Revision 1: self-review and the `isaqb-software-architect` check in planning mode (2026-12-24, findings T1–T9 in
