@@ -141,6 +141,52 @@ its `local/` file's contents into the repository). No new dependency, no AI spen
 the batch pipeline describes. Blocking questions: none.
 
 ## Execution notes (nonbinding)
+- Start (2026-12-28): worktree `../kritzel-theater-next`, branch `feat/media-painter` from `origin/main` at 4e304937
+  (with the notes commit 42ec17d8 of plan themes-module on top, kept). No uncommitted changes before the first edit.
+  Since the baseline 06016929 main gained plan 1 as delivered (PR #254); adjustments to it: goldens are Linux's (plan
+  1, Decision 10), so this plan's goldens are written by `goldens.yml` on the pull request and looked at before they
+  are committed; plan 1's `fitWriting`, `writingSeconds` and `paceFor` are used, not ported again; each stroke file
+  has its own licence and credit, so `extra.json` gets `extra.LICENSE.txt` and `extra.credits.txt`.
+- T1 to T4 done (one commit): the part `media`.
+  - T1: `domain/seeded.dart` (xorshift32, FNV-1a, value noise, the tooth tiles' alpha as numbers),
+    `presentation/tooth.dart` (`PaperTooth`: four tiles built off the UI thread, laid out in screen points, and the
+    ground's tone), `presentation/geometry.dart`.
+  - T2: `domain/pen_font.dart`, `data/pen_font_codec.dart`, `data/bundled_pen_fonts.dart`,
+    `domain/writing_layout.dart` (`layoutWriting`, `placeWriting`), `assets/themes/strokes/extra.json`.
+  - T3: `domain/drawable.dart`, `domain/icon_path_format.dart`, `domain/medium_numbers.dart`,
+    `presentation/media_painter.dart` with `renderers/` (`ColouredPencilRenderer` and `GraphiteRenderer` on
+    `DryRenderer`, `FingerPaintRenderer`, `NeonRenderer`), `presentation/element_steps.dart`.
+  - T4: `presentation/drawn_element.dart`, `picture_cache.dart`, `picture_cache_scope.dart`, `media_resources.dart`,
+    `drawn_box.dart`, `domain/slow_device_rule.dart`.
+  - Decisions and deviations: (a) **the kept picture** is an image plus the strokes of the last frames: a frame
+    records only its new strokes as a small picture, and the pictures are folded into the image every 8 frames and
+    at the end (the look check made a new full-size image every frame). Neon's recent strokes are shown through a
+    layer, because its glow is laid on with `plus` and must meet the same transparent layer as in the image.
+    (b) **`DrawStyle` has two more fields** than the plan's sketch: `iconPace` (the preset's; `DrawIn` needs it for an
+    icon's pace, with `paceOf` added beside `paceFor` in `definitions`) and `looseLine` (the blue of loose lines in
+    coloured pencil; a colour, so it can't be a medium setting); `DrawStyle.of(preset, medium, seed:)` builds one.
+    (c) **`DrawablePath`** has `boxWidth`, `boxHeight`, `stretch` (an underline or frame fills its place) and `logo`
+    (the logo's time limits); `DrawableText` has `colourBy` and `minFitScale`; `DrawablePaper` has the cut (`torn`,
+    `scissors`, `tab`) and the torn sides. The look check's ops `swatch`, `shape`, `stroke` and `rule` are all a
+    `DrawablePath`; its paper `grain` is `PaperTooth.paintGround`. (d) **The icon sets' numbers** (line width, fill
+    width, no outlines, wobble, twice, bed, spacing, reach, echo, the outline in the fill's own colour, no outline
+    from 96 points) moved into `media.json` as `icon…` settings per medium (Decision 1); the icon palettes stay with
+    the icons (plan theme-components' icon files; here `tool/themes_gallery/sample_icons.dart`). (e) **An icon keeps
+    its limit**: the look check raised the pace from a guessed cost but left the pen lifts at 110 ms each, so an icon
+    with many lines overran (the sample set's worst: 5.1 s for a 5 s logo, 2.7 s for 2 s); now the lifts are counted
+    and the pace and the lifts follow `fitWriting`, with a tenth added to the guess. `DrawnElement` also ends at the
+    limit whatever happens (`hitLimit`; the tests assert it never fires for the sample set). (f) **Decision 7**: ẞ is
+    drawn for all four fonts, „ for the three without one (Relief has its own; “ is in all four already); a font's
+    own glyph always wins. (g) **The neon blur alternative** of the look check is not carried over (Decision 2).
+    (h) **"A screen" for Decision 6** is a spell of drawing in: from the first element that starts while none draws
+    until the last has finished; frames are counted once per frame from the ticker's time stamps; a decision needs
+    at least 12 frames. (i) A part's `data/` reaches another part's only through a data entry:
+    `definitions/definitions_data.dart` (new) exports the pen fonts' ids and folder. (j) `test/support/golden.dart`
+    writes every picture it sees into `KRITZEL_GOLDEN_PREVIEW=<folder>` on any platform, for looking at them on a
+    developer's machine (never the golden files). (k) The golden boards are 400 × 220 (phone element sizes) and
+    400 × 300 (tablet element sizes, 1.45 times larger), 15 files: three per medium definition.
+  - Checks: `flutter test test/features/themes test/architecture` (166 passed, 19 skipped: the goldens off Linux),
+    boundaries with `--self-test`, SPDX, analyze. The preview pictures of all 15 boards looked at on macOS.
 
 ## Review
 Revision 1: self-review and the `isaqb-software-architect` check in planning mode (2026-12-24, T5: the painter's
