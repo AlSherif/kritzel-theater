@@ -12,7 +12,11 @@ generated: { by: claude-code/claude-fable-5-2, at: 2026-12-24T20:00:00Z }
 **Status:** specified 2026-12-24, revised 2026-12-25 after usability round 5; being built: the module `themes` with
 the definitions of sections 2 to 4 (`assets/themes/`), the rules of section 6 that need no painter, the family's choice
 and the fonts of section 13 with their licences exist since plan
-[themes-module](plans/m5-themes-design-1-themes-module.md) (2026-12-28); nothing on screen uses them yet. The batch "Themes & design"
+[themes-module](plans/m5-themes-design-1-themes-module.md) (2026-12-28), the painter of sections 4 to 6 since plan
+[media-painter](plans/m5-themes-design-2-media-painter.md), and the components of section 9 with the look on the whole
+app (the scope around `MaterialApp`: colours, reading font, fields, sheets and dialogs) since plan
+[theme-components](plans/m5-themes-design-3-theme-components.md) (2026-12-29); the screens move onto the components in
+plans 10 to 13, and until plan 5 the look is `kids`. The batch "Themes & design"
 builds it ([plans](plans/index.md), `m5-themes-design-*`, 15 plans, approved by the owner on 2026-12-25); the module
 that owns it is `themes` ([ADR-0031](architecture/adr/0031-themes-module.md), accepted). When a plan changes a value here, it updates this page.
 
@@ -153,7 +157,7 @@ All live in `themes`; a screen takes them from the module's entry and passes its
 | `KritzelButton` | the theme's primary and secondary action (strip, tab or neon label), label on up to two lines | every primary and secondary action |
 | `DrawnTile` | an icon or picture with a label, for grids and choosers | home, "Create a story", choosers, library tabs' doors |
 | `CutOutFrame` | a figure with the theme's shadow or sticker edge | library grids, choosers, home decoration |
-| `PaperSheet`, `PaperDialog` | the theme's sheet and dialog surfaces with their actions in one row or one column, never mixed | every sheet and dialog |
+| `showPaperSheet`, `PaperDialog` | the theme's sheet and dialog surfaces with their actions in one row or one column, never mixed | every sheet and dialog |
 | `DrawnTabs` | the library's tabs as paper tabs, book tabs or neon words | the library |
 | `ThemedRoute` | the theme's screen change, honouring reduced motion | navigation in the app shell and the modules |
 | `VisitPace` | says whether a screen is on its first visit, and gives the grown-ups' graphite variant for it | every screen, through `ScreenHeading` |
@@ -167,6 +171,35 @@ All live in `themes`; a screen takes them from the module's entry and passes its
 | `RelationRow` | "Made from" or "Made into" as a row of the real things | item pages, the story review |
 | `StepRow` | one step of a chain: waiting, running, done, already there, partly, failed or open with its action | one tap, "Made together" |
 | `CaptionPlate`, `SpeechBubbleFrame` | the theater's subtitle plate and speech bubble in the preset's medium, in a day and a night tone, with a see-through fill under an opaque outline; `captionTextStyleOf` gives the caption text style | the theater's captions (plan 13, revision 3) |
+
+**As built** (plan [theme-components](plans/m5-themes-design-3-theme-components.md), 2026-12-29; module page
+[themes](modules/themes.md)): every row above exists except `ThemedRoute` and `VisitPace`, which are plan 4's (until
+then a component is simply there, finished; the developer gallery shows the drawing in). What was
+settled while building:
+
+- **Sizes.** Components are drawn for a phone and grow with the screen's shorter side, up to 1.7 times
+  (`componentScaleOf`); Material's own text sizes are unchanged. A primary action is at least 64 points high, every
+  other target at least 48.
+- **Labels.** Zeichenblock and Nachtmarker write their actions in the pen font; Bilderbuch's labels and every tab's
+  label are in the reading font. Both kinds take two lines at full size before they shrink, and never break a word.
+- **The reading fonts' size.** Each preset names its reading font's size factor (`readingFontSizeFactor` in `presets.json`: Chewy 0.96,
+  Schoolbell 1.11, Permanent Marker 0.89, Playpen Sans 0.97), so the small letters are as high in every look;
+  captions use it.
+- **Written lines** are as high as their pen font needs (the font's scale plus 0.2 of the size), so the dots of Ä, Ö
+  and Ü keep clear of the line above.
+- **Colour.** A palette colour too light for a written word on its ground is darkened in its own hue until it has
+  3 : 1 (on a dark ground: lightened); reading text keeps 4.5 : 1. A test checks every bundled preset.
+- **Count.** In finger paint a filled dot with the number; in the other media a disc of the ground with a drawn ring
+  and the number in ink, so it reads on a strip, a tab or the wall.
+- **Icons.** 139 ids (`KIcons`), one per meaning. The common form draws all of them; the four forms each draw the
+  twenty ids of the look check (home, the library's tabs, "Create a story", the scan, the theater's first controls);
+  the rest of the forms is plan 14's. An id without any drawing shows a Material glyph in the ink.
+- **The filter bar's search** is the app's one search field with the look's marks: its X clears it.
+- **Captions.** "Solid" is a fill of 0.94, "Soft" 0.60 on a paper plate and 0.70 on a dark one, "Text only" no plate
+  and an outline of a tenth of the letter size in the plate's colour. A light look's night tone is its ink as the
+  plate with the ground as the text; the dark look has one tone.
+- **Cut-outs.** The soft shadow lies under the figure, a little below it; the sticker edge is a white rim of 3 % of
+  the figure's height (the theme's `stickerRim`). Both are made once per figure and size.
 
 The finding and page components take plain values (ids, labels, counts, callbacks). What a tab can be searched,
 filtered and sorted by is its owner's; the query's shape is `resources`'
@@ -240,9 +273,17 @@ gains only a frame's new strokes (`DrawnElement`). What changed against the chec
 settings of the medium in `media.json`; an icon's pen lifts count towards its time limit, and an element ends at its
 limit on the clock; ẞ and „ are the project's own strokes where a pen font lacks them; neon's blur alternative is
 gone (three added strokes only); the paper's grain is laid in screen points. The icon and logo drawings are sample
-data of the developer gallery (`tool/themes_gallery/sample_icons.dart`) until plan theme-components makes them
-definition files; the measuring page is the gallery's bench, with its numbers in
-[design speed](evaluations/design-speed.md). The sticker edge and the component tests follow in plan 3.
+data of the developer gallery's painter pages (`tool/themes_gallery/sample_icons.dart`); the measuring page is the
+gallery's bench, with its numbers in [design speed](evaluations/design-speed.md).
+
+Plan [theme-components](plans/m5-themes-design-3-theme-components.md) (2026-12-29) took the fourth and fifth rows
+of the left column and the right column's fourth and fifth: the icon and logo drawings are definition files
+(`assets/themes/icons/`, `assets/themes/logos.json`: the look check's twenty ids in four forms and four logos, and
+a common form for every id the app uses, drawn new from the round-5 icon page); the sticker edge and the shadow are
+`CutOutFrame`'s, baked once per figure and kept in the picture cache; every component of section 9 is new, and so
+are the shape languages (strips and rips, tabs and pages, neon labels), built from the browser prototypes'
+descriptions on the media painter. The tests of text scale, reduced motion and what the screen reader hears are
+`test/features/themes/components/`.
 
 Never carried over: the local file with packed fonts and real cut-outs (`local/local_assets.g.dart`). The gallery and
 the tests use made-up figures from `test/fixtures/drawings/photos/`.
