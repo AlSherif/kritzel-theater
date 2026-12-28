@@ -173,7 +173,8 @@ bool _starts(String word, List<String> stems) =>
 
 /// Whether [text], a change the family asks for, is about the staging only: it names a staging
 /// word (light, weather, time of day, place, size, side, music, an effect) and no word of the
-/// story or of what is said. A request the rule can't place is a story change (plan
+/// story or of what is said, in at most [maxStagingRequestWords] words. A request the rule
+/// can't place is a story change (plan
 /// writer-pipeline, Decision 6: rerunning the play for "make it night" would rewrite lines the
 /// family liked; the other mistake, a story wish staged only, would ignore the family).
 bool isStagingRequest(String text) {
@@ -182,6 +183,12 @@ bool isStagingRequest(String text) {
   final words = [
     for (final m in _requestWord.allMatches(text.toLowerCase())) m[0]!,
   ];
-  return words.any((w) => _starts(w, _stagingStems)) &&
+  // A long request tells more than a staging wish does.
+  return words.length <= maxStagingRequestWords &&
+      words.any((w) => _starts(w, _stagingStems)) &&
       !words.any((w) => _starts(w, _storyStems));
 }
+
+/// The most words a staging request has ("Make it night.", "Der Hase soll größer sein"); a
+/// longer one ("The ball is in the dark cave behind the tree") is a story change.
+const maxStagingRequestWords = 6;

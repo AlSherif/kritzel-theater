@@ -54,6 +54,14 @@ void main() {
     for (final task in [writeTask, changeTask, repairTask, repairChangeTask]) {
       passes('story instructions', storyInstructions(task: task));
     }
+    // The stager's (plan writer-pipeline); the playwright's are the deck's cards, below.
+    for (final task in [
+      stageTask,
+      '$stageTask\n$stageChangeTask',
+      repairStageTask,
+    ]) {
+      passes('stage instructions', stageInstructions(task: task));
+    }
     for (final (from, to) in [('de', 'en'), ('en', 'de')]) {
       for (final task in [translateTask, repairTranslationTask]) {
         passes('translation $from→$to',
@@ -63,7 +71,9 @@ void main() {
   });
 
   test('every craft card\'s labels and text pass', () {
-    expect(shippedCraftDeck.cards, hasLength(40));
+    // The cards the family picks and the playwright's prompt cards (the craft core, the
+    // audience, language and step cards).
+    expect(shippedCraftDeck.cards, hasLength(53));
     for (final card in shippedCraftDeck.cards) {
       passes('${card.kind} ${card.id}',
           '${card.label('en')}\n${card.label('de')}\n${card.text}');

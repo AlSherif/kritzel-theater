@@ -2,21 +2,30 @@
 
 import '../../playwright/playwright_model.dart'
     show CommissionFigure, DealtCards, PlayCommission, PlayLength;
+import '../../script/script.dart' show FigureRef;
 import 'sent_texts.dart';
 import 'story_request.dart';
 
-/// How each figure of [request] is called in a play, by its alias: its name, else what it is;
-/// a second of the same gets a number. A figure without facts (gone from the library) has none.
+/// How each figure of [request] is called in a play, by its alias: its name (the library's,
+/// else the one it has where it stands on a stage set), else what it is, else "Figure"; a
+/// second of the same gets a number. Never an id. A figure without facts (gone from the
+/// library) has none.
 Map<String, String> speakerNames(StoryRequest request) {
+  final placed = <FigureRef, String>{
+    for (final place in request.places)
+      for (final p in place.screen.figures)
+        if (p.name case final name? when name.trim().isNotEmpty)
+          p.figure: name.trim(),
+  };
   final names = <String, String>{};
   final taken = <String, int>{};
   for (final figure in request.figures) {
     final facts = figure.facts;
     if (facts == null) continue;
-    final base = switch (facts.name?.trim()) {
-      final name? when name.isNotEmpty => name,
-      _ => (facts.what ?? figure.alias).trim(),
-    };
+    final base = [facts.name, placed[figure.ref], facts.what, 'Figure']
+        .nonNulls
+        .map((n) => n.trim())
+        .firstWhere((n) => n.isNotEmpty);
     final n = taken.update(base.toLowerCase(), (n) => n + 1, ifAbsent: () => 1);
     names[figure.alias] = n == 1 ? base : '$base $n';
   }
@@ -33,6 +42,11 @@ PlayCommission commissionOf(StoryRequest request,
     PlayLength? length,
     Iterable<SentText> more = const []}) {
   final names = speakerNames(request);
+  final sounding = {
+    for (final place in request.places)
+      for (final p in place.screen.figures)
+        if (p.makesSounds) p.figure,
+  };
   final sets = {for (final place in request.places) place.stageSet};
   final prompt = request.brief.prompt?.trim() ?? '';
   return PlayCommission(
@@ -44,7 +58,7 @@ PlayCommission commissionOf(StoryRequest request,
             kind: facts.what,
             summary: facts.summary,
             size: facts.sizeClass,
-            makesSounds: facts.makesSounds,
+            makesSounds: facts.makesSounds || sounding.contains(figure.ref),
             optional: figure.optional,
             tags: facts.tags,
           ),

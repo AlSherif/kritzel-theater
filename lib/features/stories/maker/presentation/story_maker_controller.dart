@@ -7,6 +7,7 @@ import 'package:kritzel_theater/features/ai_access/ai_access.dart'
 import 'package:flutter/foundation.dart' show ChangeNotifier;
 
 import '../../library/library.dart';
+import '../../playwright/playwright.dart' show WriteProgress;
 import '../../script/script.dart';
 import '../../stage_sets/stage_sets.dart';
 import '../../writing/writing.dart';
@@ -132,6 +133,12 @@ class StoryMakerController extends ChangeNotifier {
 
   var _busy = false;
   bool get busy => _busy;
+
+  /// What the writer's pipeline did last while a story is being written (plan
+  /// writer-pipeline, Decision 4); null before its first step and when nothing is written.
+  /// Nothing shows it yet: the playbill (plan 9) will.
+  WriteProgress? get writeProgress => _busy ? _writeProgress : null;
+  WriteProgress? _writeProgress;
 
   MakerProblem? _problem;
   MakerProblem? get problem => _problem;
@@ -262,10 +269,16 @@ class StoryMakerController extends ChangeNotifier {
     final generation = ++_generation;
     _problem = null;
     _busy = true;
+    _writeProgress = null;
     _notify();
     final end = await _writer.write(StoryToWrite.of(_inputs),
         request: Future.sync(request),
-        waiting: () => generation == _generation);
+        waiting: () => generation == _generation,
+        progress: (step) {
+          if (generation != _generation || _disposed) return;
+          _writeProgress = step;
+          _notify();
+        });
     return switch (end) {
       Written() => _show(end),
       WrittenLate() => false,

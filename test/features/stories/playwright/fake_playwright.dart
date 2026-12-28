@@ -27,6 +27,9 @@ class FakePlaywright implements Playwright {
   String audience = 'child';
   bool extraRules = false;
 
+  /// Leaves the family's own lines out of every play.
+  bool loseOwnLines = false;
+
   /// What every play's check still finds.
   List<String> problems = const [];
 
@@ -66,8 +69,9 @@ class FakePlaywright implements Playwright {
             'Morning on the meadow; the sun shines from the left'),
         const PlayLine(null, 'Once upon a time.'),
         if (hero != null) PlayLine(hero, 'Where is my ball?'),
-        for (final line in commission.ownLines)
-          PlayLine(line.speaker, line.text),
+        if (!loseOwnLines)
+          for (final line in commission.ownLines)
+            PlayLine(line.speaker, line.text),
       ],
       [
         const StageBusiness('Evening; the lamp glows'),

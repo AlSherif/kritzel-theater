@@ -24,6 +24,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../test/fixtures/drawings/synthetic.dart';
 import 'own_ai_account.dart';
+import 'pipeline_answers.dart';
 import 'start_app.dart';
 
 /// A library for the story types that take from it (plan story-types-b-c) on a device: the
@@ -189,8 +190,13 @@ class LibraryStoryGateway implements AiGateway {
   @override
   Future<AiResult> complete(AiRequest request) async {
     final text = request.parts.whereType<AiText>().map((t) => t.text).join();
-    texts.add(text);
-    final alias = RegExp('- (f\\d+): "$castName"').firstMatch(text)?.group(1);
+    // The pipeline: the playwright's request (the family's figures by name) is answered with
+    // the story's play; the stager's (the figures by id, recorded in [texts]) with the story.
+    final play = isPlayRequest(request);
+    if (!play) texts.add(text);
+    final alias = play
+        ? (text.contains(castName) ? 'f1' : null)
+        : RegExp('- (f\\d+): "$castName"').firstMatch(text)?.group(1);
     final place = text.contains('- p1:') ? 'p1' : 'paper';
     Map<String, Object?> step(String who, String line) => {
           'action': 'say',
@@ -250,6 +256,7 @@ class LibraryStoryGateway implements AiGateway {
         scene(2, [step(hero, 'What a party!')]),
       ],
     };
+    if (play) return playAnswerOf(json);
     return AiResult(
         json: json,
         model: 'fake/story',

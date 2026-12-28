@@ -21,11 +21,16 @@ import 'package:kritzel_theater/features/drawings/library/domain/description_voc
     show NormRect;
 import 'package:kritzel_theater/features/stories/stage_sets/data/ai/stage_set_request.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_analysis.dart';
+import 'package:kritzel_theater/features/stories/playwright/data/openrouter_playwright.dart';
+import 'package:kritzel_theater/features/stories/playwright/playwright_model.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/stories/writing/data/stage_requests.dart';
+import 'package:kritzel_theater/features/stories/writing/domain/play_commission_source.dart';
 import 'package:kritzel_theater/features/stories/writing/data/llm/translation_format.dart';
 import 'package:kritzel_theater/features/stories/writing/data/openrouter_script_author.dart';
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
 
+import '../features/ai_access/support.dart' show ScriptedGateway;
 import '../features/stories/script/sample_script.dart';
 import '../features/stories/writing/look_vocabulary_fixture.dart'
     show shippedLookCatalog;
@@ -127,6 +132,124 @@ void main() {
       expect(
           _found(changeRequestOf(
               request, script, const [ChangeRequest('meadow', 'mehr zonk')])),
+          ['${SentTextKind.changeRequest}:meadow']);
+    });
+  });
+
+  group('the pipeline (plan writer-pipeline)', () {
+    final play = Play('Der Ball', [
+      [
+        const PlayLine(null, 'Es war einmal.'),
+        const PlayLine('Hoppel', 'Hallo')
+      ],
+    ]);
+
+    /// The findings of the playwright's request for [request], as `kind:ref` strings.
+    Future<List<String>> playFound(StoryRequest request,
+        {Iterable<SentText> more = const []}) async {
+      final gateway = ScriptedGateway([
+        {'text': 'TITLE: Der Ball\nNarrator: Es war einmal.'},
+      ],
+          words: FixedWordLists(WordLists(lists: [
+            parseWordList('en', 'zonk\tstrong\n'),
+          ])));
+      try {
+        await OpenRouterPlaywright(gateway, deck: () async => shippedCraftDeck)
+            .planAndWrite(commissionOf(request, audience: 'child', more: more));
+        return const [];
+      } on PlaywrightUnsuitableRequest catch (problem) {
+        return [
+          for (final f in problem.findings)
+            f.ref == null ? f.kind : '${f.kind}:${f.ref}',
+        ];
+      }
+    }
+
+    test('the play request: the wish, an own line, a figure and a stage set',
+        () async {
+      expect(await playFound(_request()), isEmpty);
+      expect(await playFound(_request(brief: meadowBrief(prompt: 'Zonk!'))),
+          [SentTextKind.prompt]);
+      expect(
+          await playFound(_request(
+              brief: meadowBrief(
+                  prompt: null,
+                  ownLines: const ['Hoppel: Hallo', 'Mimi: zonk']))),
+          ['${SentTextKind.ownLine}:1']);
+      expect(
+          await playFound(_request(facts: {
+            ...meadowFacts,
+            const FigureRef('cat'): FigureFacts(name: 'Zonk', what: 'Katze'),
+          })),
+          ['${SentTextKind.figureName}:cat']);
+      final set = meadowSet();
+      expect(
+          await playFound(_request(
+              stageSet: StageSet(
+                  id: set.id,
+                  title: set.title,
+                  setting: 'eine zonk Wiese',
+                  tags: set.tags,
+                  createdAt: set.createdAt,
+                  updatedAt: set.updatedAt,
+                  screens: set.screens))),
+          ['${SentTextKind.stageSetDescription}:set1']);
+      // A revision: the change wish by its scene.
+      expect(
+          await playFound(_request(), more: [
+            (kind: SentTextKind.changeRequest, ref: 's2', text: 'mehr zonk'),
+          ]),
+          ['${SentTextKind.changeRequest}:s2']);
+    });
+
+    test('the stage request: a figure, a stage set, a line of the play', () {
+      expect(_found(stageRequestOf(_request(), play)), isEmpty);
+      // The wish is not sent to the stager.
+      expect(
+          _found(stageRequestOf(
+              _request(brief: meadowBrief(prompt: 'Zonk!')), play)),
+          isEmpty);
+      expect(
+          _found(stageRequestOf(
+              _request(facts: {
+                ...meadowFacts,
+                const FigureRef('cat'):
+                    FigureFacts(name: 'Zonk', what: 'Katze'),
+              }),
+              play)),
+          ['${SentTextKind.figureName}:cat']);
+      expect(
+          _found(stageRequestOf(
+              _request(),
+              Play('Der Ball', [
+                [const PlayLine('Hoppel', 'Zonk, sagt er.')],
+              ]))),
+          ['${SentTextKind.playLine}:L1']);
+    });
+
+    test('a restaging: a story line, the title and a change wish', () {
+      final request = _request();
+      final script = sampleScript();
+      final line =
+          storyTexts(script).firstWhere((t) => t.kind == ScriptTextKind.line);
+      final flagged = switch (withTexts(script, {line.id: 'Zonk, sagt er.'})) {
+        Edited(:final script) => script,
+        final other => throw StateError('$other'),
+      };
+      AiRequest restage(StoryScript current, String change,
+              {String title = 'Der Ball', String? scene}) =>
+          stageRequestOf(request, playOf(current, title: title),
+              restaging: (
+                current: current,
+                changes: [ChangeRequest(scene, change)]
+              ),
+              title: title);
+      expect(_found(restage(script, 'Nacht')), isEmpty);
+      expect(_found(restage(flagged, 'Nacht')),
+          ['${SentTextKind.storyLine}:${line.id}']);
+      expect(_found(restage(script, 'Nacht', title: 'Zonk')),
+          [SentTextKind.storyTitle]);
+      expect(_found(restage(script, 'zonk Nacht', scene: 'meadow')),
           ['${SentTextKind.changeRequest}:meadow']);
     });
   });

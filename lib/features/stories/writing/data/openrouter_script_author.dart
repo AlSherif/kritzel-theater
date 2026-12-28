@@ -67,11 +67,12 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
         resolveLines(answer, play, title: title);
     AiRequest repair(Map<String, Object?> answer, List<String> problems) =>
         repairStageRequestOf(request, play, answer, problems,
-            restaging: restaging);
+            restaging: restaging, title: title);
     return _author(
       request,
       stageRequestOf(request, play,
           restaging: restaging,
+          title: title,
           check: _checkOf(request, map, null, lines: lines),
           repair: repair),
       map: map,

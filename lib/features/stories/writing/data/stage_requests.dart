@@ -168,14 +168,20 @@ String _fitting(Iterable<String Function()> versions, int room) {
 }
 
 /// The texts of the family's a stager's request carries: the request's without the prompt
-/// (the play holds the wish; it is not sent again), the play's title, lines and stage
-/// business, and a restaging's [changes].
+/// (the play holds the wish; it is not sent again) and the play's title, lines and stage
+/// business ([SentTextKind.playLine]); with [restaging], the story's own texts by their ids
+/// in the play's place (the same lines, where the family can change them) and the changes.
 Iterable<SentText> stageSentTexts(StoryRequest request, Play play,
-    [List<ChangeRequest> changes = const []]) sync* {
+    {Restaging? restaging, String? title}) sync* {
   for (final text in request.sentTexts) {
     if (text.kind != SentTextKind.prompt) yield text;
   }
-  yield (kind: SentTextKind.storyTitle, ref: null, text: play.title);
+  if (restaging != null) {
+    yield* storySentTexts(restaging.current, title);
+    yield* changeSentTexts(restaging.changes);
+    return;
+  }
+  yield (kind: SentTextKind.playLine, ref: null, text: play.title);
   var n = 0;
   for (final scene in play.scenes) {
     for (final item in scene) {
@@ -191,7 +197,6 @@ Iterable<SentText> stageSentTexts(StoryRequest request, Play play,
       }
     }
   }
-  yield* changeSentTexts(changes);
 }
 
 /// A restaging (plan writer-pipeline, Decision 6): the story as it [current]ly plays and the
@@ -232,7 +237,10 @@ String _task(Restaging? restaging) =>
 /// same for a story that is staged already: its staging so far (left out when the request has
 /// no room for it) and the family's changes.
 AiRequest stageRequestOf(StoryRequest request, Play play,
-    {Restaging? restaging, AnswerCheck? check, RepairRequest? repair}) {
+    {Restaging? restaging,
+    String? title,
+    AnswerCheck? check,
+    RepairRequest? repair}) {
   final instructions = stageInstructions(task: _task(restaging));
   final named = figuresNamedIn(request, play);
   final block = playBlock(play);
@@ -249,7 +257,7 @@ AiRequest stageRequestOf(StoryRequest request, Play play,
       ], requestLimit - instructions.length),
       check: check,
       repair: repair,
-      sent: stageSentTexts(request, play, restaging?.changes ?? const []));
+      sent: stageSentTexts(request, play, restaging: restaging, title: title));
 }
 
 /// The repair's sheets, from rich to brief, each narrowed to what the answer [used]: the last
@@ -279,7 +287,7 @@ List<String Function()> _repairSheets(StoryRequest request, Play play,
 /// stage", H2): the sheet and the play give way to it ([_repairSheets]).
 AiRequest repairStageRequestOf(StoryRequest request, Play play,
     Map<String, Object?> answer, List<String> problems,
-    {Restaging? restaging}) {
+    {Restaging? restaging, String? title}) {
   final instructions = stageInstructions(task: repairStageTask);
   final tail = '${restaging == null ? '' : '\n${_changesText(restaging)}'}\n'
       'The staging:\n${jsonEncode(compactAnswer(answer))}\n\n'
@@ -290,7 +298,7 @@ AiRequest repairStageRequestOf(StoryRequest request, Play play,
         for (final sheet in _repairSheets(request, play, idsUsedIn(answer)))
           () => '${sheet()}$tail',
       ], requestLimit - instructions.length),
-      sent: stageSentTexts(request, play, restaging?.changes ?? const []));
+      sent: stageSentTexts(request, play, restaging: restaging, title: title));
 }
 
 /// What a repair of the stage step leaves for the answer it repairs (and its problems), at its
