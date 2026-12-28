@@ -13,7 +13,8 @@ import '../../lighting/lighting_model.dart'
         StageCloud,
         StageCloudReader,
         StageLightReader,
-        StageLightSource;
+        StageLightSource,
+        StageSettingReader;
 
 export '../../effects/effects_model.dart' show SpriteBox, SpriteView;
 export '../../lighting/lighting_model.dart'
@@ -78,7 +79,7 @@ final class FigureImage {
 /// Null means not found: the stage then shows a placeholder, so a show never fails for a missing
 /// image.
 abstract interface class TheaterImages
-    implements StageLightReader, StageCloudReader {
+    implements StageLightReader, StageCloudReader, StageSettingReader {
   /// The sprite of [figure] with its orientation; the stage turns it by the display rule
   /// (`sprite_turn.dart`), so a script's `Facing` is the look on stage however it is drawn.
   Future<FigureImage?> figure(FigureRef figure);
@@ -109,6 +110,7 @@ abstract interface class TheaterImages
 
   /// The setting words of [drawing] (plan light-sources-and-shapes, "Rooms"): its description's
   /// setting, or its stage set's (a screen's flat image); empty when unknown. The stage plays a
-  /// scene indoors when one names a room (`isIndoors`).
+  /// scene indoors when one names a room (`isIndoors`; the room decision is `StageLighting`'s).
+  @override
   Future<List<String>> setting(DrawingRef drawing);
 }

@@ -222,6 +222,9 @@ final class WeatherAtlas {
         _rampImage(bowRamp(look, level, moon: moon, second: second));
   }
 
+  /// How many rainbow ramps are built and kept (tests: what [warm] built).
+  int get rampCount => _ramps.length;
+
   /// Builds the ramps [looks] can need at every level, so a bow's first use builds nothing.
   void warm(Iterable<BowLook> looks) {
     for (final look in looks) {

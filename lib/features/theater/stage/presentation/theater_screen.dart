@@ -21,6 +21,7 @@ import 'caption_overlay.dart';
 import 'figure_component.dart' show TalkMotion;
 import 'show_audience.dart';
 import 'stage_pace.dart';
+import 'stage_readouts.dart';
 import 'theater_game.dart';
 
 part 'theater_probe.dart';

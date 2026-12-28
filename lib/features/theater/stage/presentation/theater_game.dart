@@ -8,14 +8,13 @@ import 'package:flame/components.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/animation.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:kritzel_theater/features/resources/resources.dart' show SkyKind;
 import 'package:kritzel_theater/features/stories/stories.dart';
 
 import '../../effects/effects.dart'
     hide ParticleSource, ParticleSpec, WashBlend, WashMotion, WashRegion;
 import '../../lighting/lighting.dart';
-import '../../looks/looks.dart' show DefinitionAxis, LookCatalog;
+import '../../looks/looks.dart' show LookCatalog;
 import '../domain/sprite_turn.dart';
 import '../domain/stage_port.dart';
 import '../domain/stage_style.dart';
@@ -25,6 +24,7 @@ import 'figure_component.dart';
 import 'placeholder_sprite.dart';
 import 'scene_change.dart';
 import 'scene_drawings.dart';
+import 'speaker_head_writer.dart';
 import 'stage_image_loading.dart';
 import 'script_twins.dart';
 import 'stage_effect_player.dart';
@@ -147,13 +147,6 @@ class TheaterGame extends FlameGame implements StagePort {
   /// a paper scene's fallback colours.
   final Map<DrawingRef, List<int>?> _palettes = {};
 
-  /// The setting words of the scene drawings (plan light-sources-and-shapes: a room plays
-  /// indoors), read once before the show.
-  final Map<DrawingRef, List<String>> _settings = {};
-
-  /// The look definitions' room words (the empty catalog's: the built-in list).
-  Set<String> _indoorWords = builtInIndoorWords;
-
   /// Longest side a backdrop drawing is decoded at (pixels); larger drawings are scaled down.
   static const int maxDrawingSide = 2048;
 
@@ -167,6 +160,8 @@ class TheaterGame extends FlameGame implements StagePort {
   /// The speaking figure's head point in stage units (top centre of its bounds), updated every
   /// frame while a role on stage speaks; null otherwise. Disposed by the screen that owns the game.
   final ValueNotifier<Offset?> speakerHead = ValueNotifier(null);
+  late final SpeakerHeadWriter _head =
+      SpeakerHeadWriter(speakerHead, attached: () => isAttached);
 
   SpeakerCueStyle _cueStyle;
   bool _reduceMotion = false;
@@ -302,114 +297,20 @@ class TheaterGame extends FlameGame implements StagePort {
   void useLooks(LookCatalog catalog,
       {bool weatherLooks = true, required AudienceLimits limits}) {
     _looks.use(catalog, weatherLooks: weatherLooks, limits: limits);
-    // Every rainbow ramp a scene may ask for (each variant, and as the bow by itself after rain)
-    // before the show: a bow's first use builds nothing (plan weather-renderers).
-    final bows = [
-      for (final id in catalog.variantIds('rainbow'))
-        catalog.rainbowOf(catalog.variant('rainbow', id)),
-      if (catalog.variantIds('rainbow').isEmpty) BowLook.bright,
-    ];
-    final afterRain = {
-      for (final id in catalog.ids(DefinitionAxis.weather))
-        if (catalog.weather(id, night: false).afterRain case final a?) a,
-    };
-    effects.atlas.warm([
-      ...bows,
-      for (final bow in bows)
-        for (final a in afterRain) bow.byItself(a),
-    ]);
     _effectPlayer.catalog = catalog;
     _lighting.use(catalog);
-    _indoorWords = catalog.indoorWords;
   }
 
   /// The scene look playing now (tests and the probe).
   StageLook get stageLook => _looks.look;
 
-  /// Whether the stage has look definitions, and whether a rainbow step plays now (the probe).
-  ({
-    bool defined,
-    bool rainbow,
-    ({bool drawn, double strength, int bows, int glints}) bow
-  }) get lookState => (
-        defined: _looks.defined,
-        rainbow: _looks.rainbowShown,
-        bow: _looks.rainbowState,
-      );
-
-  /// The drawn clouds of the views now (the probe; plan drawn-clouds): each cloud's origin
-  /// (`layer`, `plate`), its box on the stage, how far it is darkened, the darkest it has been in
-  /// its view and how far it has moved.
-  List<({String origin, ui.Rect box, double dark, double maxDark, double moved})>
-      get cloudState => [
-            for (final view in _views)
-              if (view.drawnClouds case final clouds?)
-                for (final c in clouds.clouds)
-                  (
-                    origin: c.origin,
-                    box: c.box,
-                    dark: c.dark,
-                    maxDark: clouds.maxDark,
-                    moved: c.moved,
-                  ),
-          ];
-
-  /// What the weather does to the drawn clouds now (tests).
-  CloudWeather get cloudWeather => _looks.cloudWeather;
-
-  /// The weather's light now (the probe; plan weather-renderers).
-  ({
-    int rain,
-    int rainTarget,
-    int snow,
-    int hail,
-    int sparks,
-    bool fog,
-    double cloudBand,
-    double flash,
-    ({double channel, bool forks, double struck})? bolt,
-  }) get weatherState {
-    Iterable<LitParticles> fields(LitKind kind) => [
-          ...effects.litOf(kind),
-          ..._lighting.steps.particles
-              .whereType<LitParticles>()
-              .where((f) => f.recipe.kind == kind && !f.stopping),
-        ];
-    int alive(LitKind kind) => fields(kind).fold(0, (n, f) => n + f.alive);
-    // The latest lightning with a bolt (its strokes are a few hundredths of a second, which a
-    // slow frame can step over; the bolt stays until its flash has gone).
-    final bolt = _looks.flashes.where((f) => f.bolt != null).lastOrNull;
-    return (
-      rain: alive(LitKind.rain),
-      // The most its fields keep alive at the stage's detail level (plan figure-balancing:
-      // a test waits for a share of it, whatever the level and the frame rate).
-      rainTarget: fields(LitKind.rain).fold(0, (n, f) => n + f.target),
-      snow: alive(LitKind.snow),
-      hail: alive(LitKind.hail),
-      sparks: alive(LitKind.sparks) + alive(LitKind.sparkle),
-      fog: _looks.fogShown,
-      cloudBand: _grade.cloudBand,
-      flash: _grade.totalFlash,
-      bolt: bolt == null
-          ? null
-          : (
-              channel: bolt.shown.channel,
-              forks: bolt.bolt!.forks.isNotEmpty,
-              struck: bolt.struck,
-            ),
-    );
-  }
-
-  /// The grade (tests).
-  @visibleForTesting
+  /// The grade (tests; the probe's readouts, `stage_readouts.dart`).
   StageGrade get grade => _grade;
 
-  /// The lights' wiring (tests).
-  @visibleForTesting
+  /// The lights' wiring (tests; the probe's readouts).
   StageLighting get lighting => _lighting;
 
-  /// The scene look layer (tests).
-  @visibleForTesting
+  /// The scene look layer (tests; the probe's readouts).
   SceneLookLayer get looks => _looks;
 
   /// The drawn lights (for tests and the probe).
@@ -504,9 +405,6 @@ class TheaterGame extends FlameGame implements StagePort {
       for (final drawing in _sceneDrawings())
         _images.palette(drawing).then((colours) => _palettes[drawing] = colours,
             onError: (Object _) => _palettes[drawing] = null),
-      for (final drawing in _sceneDrawings())
-        _images.setting(drawing).then((words) => _settings[drawing] = words,
-            onError: (Object _) => _settings[drawing] = const <String>[]),
       _drawings.ready(first),
       _loadLights(),
       _openings.load(_scenes, _images),
@@ -530,7 +428,8 @@ class TheaterGame extends FlameGame implements StagePort {
   /// The scene drawings' light sources and the sprites of their light layers (small; kept for
   /// the stage's lifetime like the cast's).
   Future<void> _loadLights() async {
-    final layers = (await _lighting.load(_scenes, _images, clouds: _images))
+    final layers = (await _lighting.load(_scenes, _images,
+        clouds: _images, settings: _images))
       ..removeAll(_roleFigures());
     await Future.wait([
       for (final figure in layers)
@@ -603,38 +502,7 @@ class TheaterGame extends FlameGame implements StagePort {
     final role = caption.value?.role;
     final figure = role == null ? null : _onStage[role];
     final head = figure == null || !figure.isMounted ? null : figure.headPoint;
-    _setSpeakerHead(head == null ? null : Offset(head.x, head.y));
-  }
-
-  /// Whether a write of [speakerHead] waits for the end of the frame ([_setSpeakerHead]).
-  bool _headDeferred = false;
-  Offset? _deferredHead;
-
-  /// Writes [speakerHead], but never during the build phase: Flame's `GameWidget` runs
-  /// `update(0)` inside its `LayoutBuilder` whenever it is rebuilt or resized (a screen's
-  /// `setState`, the system bars going away). Notifying the caption overlay then would rebuild
-  /// a widget outside that builder during build ("setState() or markNeedsBuild() called during
-  /// build", the speaker-cue flake). Such a write happens right after the frame instead; the
-  /// latest value wins.
-  void _setSpeakerHead(Offset? head) {
-    // Without a widget (a game driven by tests) there is no build phase.
-    if (!isAttached ||
-        SchedulerBinding.instance.schedulerPhase !=
-            SchedulerPhase.persistentCallbacks) {
-      _headDeferred = false;
-      speakerHead.value = head;
-      return;
-    }
-    _deferredHead = head;
-    if (_headDeferred) return;
-    _headDeferred = true;
-    SchedulerBinding.instance.addPostFrameCallback((_) {
-      // A tick may have written a newer value meanwhile (it cleared the flag), and a removed
-      // stage's notifier may be disposed already.
-      if (!_headDeferred || _removed) return;
-      _headDeferred = false;
-      speakerHead.value = _deferredHead;
-    });
+    _head.write(head == null ? null : Offset(head.x, head.y));
   }
 
   /// Stores a decoded [sprite] through [store], unless the stage was removed meanwhile: then its
@@ -715,20 +583,6 @@ class TheaterGame extends FlameGame implements StagePort {
     ];
   }
 
-  /// Whether [scene] plays in a room by its drawing's setting words (plan
-  /// light-sources-and-shapes, Decision 8); the room times keep their own rig.
-  bool _indoorsBySetting(Scene scene) {
-    final time = scene.look.time.id;
-    if (indoorTimes.contains(time)) return false;
-    final drawing = switch (scene.backdrop) {
-      ImageBackdrop(:final drawing) => drawing,
-      _ => null,
-    };
-    if (drawing == null) return false;
-    return isIndoors(time, _settings[drawing] ?? const [],
-        indoorWords: _indoorWords);
-  }
-
   /// The backdrop a scene opens on: its travel's tile, else its own backdrop.
   static Backdrop _opening(Scene scene) => scene.travel?.tile ?? scene.backdrop;
 
@@ -755,8 +609,7 @@ class TheaterGame extends FlameGame implements StagePort {
   void _newScene(Scene scene, {double lookSeconds = 0}) {
     effects.stopAll();
     _looks.begin(scene, _drawingColours(scene), fadeSeconds: lookSeconds);
-    _grade.indoors = _indoorsBySetting(scene);
-    _lighting.begin();
+    _lighting.begin(scene);
     _steps.endScene();
     _effectPlayer.endScene();
     for (final arrival in _arriving.values) {
@@ -1239,6 +1092,7 @@ class TheaterGame extends FlameGame implements StagePort {
   @override
   void onRemove() {
     _removed = true;
+    _head.close();
     // Release the decoded sprites (native memory) when the stage goes away.
     for (final sprite in _sprites.values) {
       sprite?.image.dispose();

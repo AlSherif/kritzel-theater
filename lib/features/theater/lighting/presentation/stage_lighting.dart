@@ -22,10 +22,14 @@ import '../../effects/effects.dart'
         StageEffects,
         StageGrade,
         StageLook,
+        builtInIndoorWords,
+        indoorTimes,
+        isIndoors,
         lightKindOf;
 import '../../looks/looks.dart' show LookCatalog;
 import '../domain/stage_cloud.dart';
 import '../domain/stage_light_source.dart';
+import '../domain/stage_setting_reader.dart';
 import 'contour_glows.dart';
 import 'figure_lighting.dart';
 import 'lit_sprite.dart';
@@ -40,7 +44,9 @@ import 'stage_shadows.dart';
 /// and each figure's light words. `TheaterGame` builds one, mounts its [lights] and [steps] and
 /// passes the look catalog, the style and reduced motion on through it. It also builds the
 /// figures' cast shadows ([shadows], plan shadows, Decision 5): they read what the lights and
-/// steps shine ([castLights]); the lights never read the shadows.
+/// steps shine ([castLights]); the lights never read the shadows. And it decides whether a
+/// scene plays in a room (review "Lights & stage" H1): [begin] sets the grade's `indoors` from
+/// the scene drawing's setting words.
 final class StageLighting {
   StageLighting({
     required StageGrade grade,
@@ -52,7 +58,7 @@ final class StageLighting {
     required FigureRef Function(RoleId role) figureOf,
     required ({StageLook look, SceneLook scene}) Function() lookOf,
     StageEffects? effects,
-  }) {
+  }) : _grade = grade {
     lights = StageLights(
       grade: grade,
       lightsOf: (drawing) => _sceneLights[drawing] ?? const [],
@@ -122,10 +128,29 @@ final class StageLighting {
       (const {'sun', 'moon', 'star'}.contains(lightKindOf(words.kind).name) ||
           !words.optional);
 
-  /// A new scene: the drawn lights' glow steps and the shadows' asks end.
-  void begin() {
+  final StageGrade _grade;
+
+  /// A new scene: whether [scene] plays in a room goes to the grade, the drawn lights' glow
+  /// steps and the shadows' asks end.
+  void begin(Scene scene) {
+    _grade.indoors = _indoorsBySetting(scene);
     lights.begin();
     shadows.endScene();
+  }
+
+  /// Whether [scene] plays in a room by its drawing's setting words (plan
+  /// light-sources-and-shapes, Decision 8); the room times keep their own rig, a paper scene
+  /// plays outdoors.
+  bool _indoorsBySetting(Scene scene) {
+    final time = scene.look.time.id;
+    if (indoorTimes.contains(time)) return false;
+    final drawing = switch (scene.backdrop) {
+      ImageBackdrop(:final drawing) => drawing,
+      _ => null,
+    };
+    if (drawing == null) return false;
+    return isIndoors(time, _settings[drawing] ?? const [],
+        indoorWords: _indoorWords);
   }
 
   /// The drawn lights.
@@ -142,10 +167,19 @@ final class StageLighting {
   /// The drawn clouds of each scene drawing (plan drawn-clouds), read once before the show.
   final Map<DrawingRef, List<StageCloud>> _sceneClouds = {};
 
-  /// Plays the lights and the steps with [catalog]'s definitions (glow colours, presets).
+  /// The setting words of each scene drawing (plan light-sources-and-shapes: a room plays
+  /// indoors), read once before the show.
+  final Map<DrawingRef, List<String>> _settings = {};
+
+  /// The look definitions' room words (until [use]: the built-in list).
+  Set<String> _indoorWords = builtInIndoorWords;
+
+  /// Plays the lights and the steps with [catalog]'s definitions (glow colours, presets) and
+  /// decides rooms by its room words.
   void use(LookCatalog catalog) {
     lights.use(catalog);
     steps.catalog = catalog;
+    _indoorWords = catalog.indoorWords;
   }
 
   /// The style the steps' particles and focus marker draw in (the lights look the same in every
@@ -162,11 +196,12 @@ final class StageLighting {
   }
 
   /// Reads the light sources of every drawing [scenes] stand on (their travel tiles' included)
-  /// from [images], each once, and their drawn clouds from [clouds] (plan drawn-clouds); a
+  /// from [images], each once, their drawn clouds from [clouds] (plan drawn-clouds) and the
+  /// setting words of the scenes' own drawings from [settings] (a room plays indoors); a
   /// failing read gives none. Returns the figures their light and cloud layers show, whose
   /// sprites the stage loads.
   Future<Set<FigureRef>> load(Iterable<Scene> scenes, StageLightReader images,
-      {StageCloudReader? clouds}) async {
+      {StageCloudReader? clouds, StageSettingReader? settings}) async {
     final drawings = {
       for (final scene in scenes)
         for (final backdrop in [
@@ -183,6 +218,13 @@ final class StageLighting {
         for (final drawing in drawings)
           clouds.clouds(drawing).then((found) => _sceneClouds[drawing] = found,
               onError: (Object _) => _sceneClouds[drawing] = const []),
+      if (settings != null)
+        for (final drawing in {
+          for (final scene in scenes)
+            if (scene.backdrop case ImageBackdrop(:final drawing)) drawing,
+        })
+          settings.setting(drawing).then((words) => _settings[drawing] = words,
+              onError: (Object _) => _settings[drawing] = const <String>[]),
     ]);
     return {
       for (final lights in _sceneLights.values)

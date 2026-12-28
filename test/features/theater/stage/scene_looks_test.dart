@@ -13,6 +13,7 @@ import 'package:kritzel_theater/features/theater/effects/effects_model.dart'
     show BoltShape, NightStrength, WeatherLook, rigOf;
 import 'package:kritzel_theater/features/theater/looks/data/bundled_look_source.dart';
 import 'package:kritzel_theater/features/theater/looks/data/look_codec.dart';
+import 'package:kritzel_theater/features/theater/stage/presentation/stage_readouts.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
 
 import 'theater_game_test.dart' show MapImages, Tracked, advance, cast;
