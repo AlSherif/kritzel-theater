@@ -18,6 +18,7 @@ import 'ledger.dart';
 import 'matrix.dart';
 import 'pipeline/fake_writer.dart';
 import 'preamble_wording.dart';
+import 'third_judge.dart';
 
 // The deck check's dry run (plan new-cards, T3): the cells, and the whole check against a fake
 // OpenRouter: both decks through the app's request builder, writer and gateway under the four
@@ -299,6 +300,46 @@ void main() {
       expect(report['capReached'], isTrue);
       expect((report['stopRule']! as Map)['keeps'], 'R');
     });
+  }, skip: storyInputsSkip);
+
+  test(
+      'a third judge: two pairs first, and no split pair without the known groups',
+      () async {
+    final out = Directory.systemTemp.createTempSync('third-judge-dry');
+    addTearDown(() => out.deleteSync(recursive: true));
+    final judges = FakeJudges()..failing.add('test/refused');
+    final clients = <RecordingClient>[];
+    final result = await thirdJudge(
+      apiKey: fakeKey,
+      http: () {
+        final client = RecordingClient(judges.client, fakeKey);
+        clients.add(client);
+        return client;
+      },
+      budget: RunBudget.dryRun(capUsd: 100),
+      judges: JudgeSet.load(),
+      split: const [],
+      candidates: const [Judge('test/refused'), Judge('test/reads')],
+      // No story of round 0 here: only the references against the controls can be read.
+      round0Dir: '${out.path}/round-0',
+      out: out.path,
+    );
+    expect(clients.every((c) => c.privacyViolations == 0), isTrue);
+    // The refused candidate was asked two pairs and no more (each send may be tried again).
+    final refused = {
+      for (final b in judges.sent)
+        if (b['model'] == 'test/refused') FakeJudges.textOf(b),
+    };
+    expect(refused, hasLength(2));
+    expect(result.tried.first['outcome'], 'no verdicts');
+    // The second read the pairs there are; without pairs against stories it is not trusted,
+    // and no split pair is read.
+    expect(result.tried.last['judge'], 'test/reads');
+    expect(result.tried.last['outcome'], 'not trusted');
+    expect(result.tried.last['storyPairs'], 0);
+    expect(result.judge, isNull);
+    expect(result.picks, isEmpty);
+    expect(File('${out.path}/third-judge.json').existsSync(), isFalse);
   }, skip: storyInputsSkip);
 
   test('the stop rule\'s numbers are the plan\'s', () {

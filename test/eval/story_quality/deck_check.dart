@@ -352,6 +352,29 @@ final class DeckCheck {
     ];
   }
 
+  /// The planned pairs the seated judges split (read from the kept votes; nothing is asked).
+  Future<List<StoryPair>> splitPairs() async {
+    final pairs = plannedPairs();
+    final reader = Asker(
+        apiKey: apiKey,
+        http: http,
+        budget: budget,
+        dirOf: (_) => out,
+        prices: prices,
+        phases: const {},
+        say: _say);
+    final outcomes =
+        outcomesOf(await reader.votes(showingsOf(pairs, judges), 'pairs'));
+    final decided = {
+      for (final o in outcomes)
+        if (o.winner != null) o.pair.id,
+    };
+    return [
+      for (final p in pairs)
+        if (!decided.contains(p.id)) p,
+    ];
+  }
+
   // --- The run ---------------------------------------------------------------------------------
 
   Future<void> _write(Arm arm) async {

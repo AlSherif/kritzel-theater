@@ -15,6 +15,7 @@ import 'deck_check.dart';
 import 'judges.dart';
 import 'ledger.dart';
 import 'round_0.dart' show todaysWriter;
+import 'third_judge.dart';
 
 /// The deck check of plan new-cards, live (costs money, run with the owner's eval key):
 ///
@@ -30,6 +31,76 @@ import 'round_0.dart' show todaysWriter;
 void main() {
   final env = Platform.environment;
   final key = env['KRITZEL_EVAL_OPENROUTER_KEY'];
+
+  // `KRITZEL_DECK_THIRD_JUDGE=1`: a third judge for the pairs the two seated judges split
+  // (Decision 16), after the known-groups check; with what the plan has left of its cap.
+  test('a third judge for the split pairs', () async {
+    HttpOverrides.global = null;
+    RecordingClient client() => RecordingClient(http.Client(), key!);
+    final provider = OpenAiCompatibleProvider(http: client());
+    final live = await provider.models();
+    final prices = {
+      for (final m in live)
+        m.id: (
+          promptUsdPerToken: m.promptUsdPerToken,
+          completionUsdPerToken: m.completionUsdPerToken
+        ),
+    };
+    final judges = JudgeSet.load();
+    final budget = await startPlanRun(
+        plan: deckCheckPlan,
+        round: deckCheckRound,
+        keyStatus: () => provider.keyStatus(key!));
+    stdout.writeln('The run\'s cap: ${budget.capUsd.toStringAsFixed(4)} USD');
+    final check = DeckCheck(
+        apiKey: key!,
+        http: client,
+        budget: budget,
+        judges: judges,
+        words: WordCheck(bundledWordLists()),
+        writer: todaysWriter(),
+        prices: prices,
+        phases: const {});
+    try {
+      final split = await check.splitPairs();
+      stdout.writeln('${split.length} split pairs');
+      final result = await thirdJudge(
+          apiKey: key,
+          http: client,
+          budget: budget,
+          judges: judges,
+          split: split,
+          prices: prices,
+          say: stdout.writeln);
+      stdout
+        ..writeln('Tried: ${result.tried}')
+        ..writeln('Judge: ${result.judge} ${result.note}')
+        ..writeln('Picks: ${result.picks}');
+    } finally {
+      var last = -1.0;
+      for (var i = 0; i < 18 && budget.spentUsd > 0; i++) {
+        await Future<void>.delayed(const Duration(seconds: 10));
+        final double now;
+        try {
+          now = (await provider.keyStatus(key)).usageUsd;
+        } on Object {
+          break;
+        }
+        if (now == last) break;
+        last = now;
+      }
+      final row =
+          await budget.finish(note: 'a third judge for the split pairs');
+      if (row.spentUsd > 0 || budget.spentUsd > 0) appendLedgerRow(row);
+      stdout.writeln('Ledger: ${row.markdown}');
+      provider.close();
+    }
+  },
+      skip: storyInputsSkip ??
+          (key == null || key.isEmpty || env['KRITZEL_DECK_THIRD_JUDGE'] != '1'
+              ? 'Needs KRITZEL_EVAL_OPENROUTER_KEY and KRITZEL_DECK_THIRD_JUDGE=1'
+              : false),
+      timeout: Timeout.none);
 
   test('the deck check: round 1\'s deck against the study\'s', () async {
     HttpOverrides.global = null; // real network for this run only
@@ -113,7 +184,7 @@ void main() {
     }
   },
       skip: storyInputsSkip ??
-          (key == null || key.isEmpty
+          (key == null || key.isEmpty || env['KRITZEL_DECK_THIRD_JUDGE'] == '1'
               ? 'Needs KRITZEL_EVAL_OPENROUTER_KEY (costs money; run by the owner)'
               : false),
       timeout: Timeout.none);
