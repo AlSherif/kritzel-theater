@@ -63,16 +63,18 @@ void main() {
           0,
           sceneWith('a', onStage: const [
             Placement(role: fox, at: StagePoint(0.3, 0.8), scale: 2.5),
-            Placement(role: hedgehog, at: StagePoint(0.6, 0.8), scale: 0.1),
+            Placement(role: hedgehog, at: StagePoint(0.6, 0.8), scale: 0.3),
           ]));
       game.update(0);
+      // Sizes inside the stage's limits (0.10..1.00 of its height, plan figure-balancing;
+      // past them in theater_game_test.dart).
       expect(game.figures[fox]!.sizeFactor, 2.5);
-      expect(game.figures[hedgehog]!.sizeFactor, closeTo(0.1, 1e-6));
-      await game.animate(const ScaleStep(fox, 3, duration: Duration.zero));
+      expect(game.figures[hedgehog]!.sizeFactor, closeTo(0.3, 1e-6));
+      await game.animate(const ScaleStep(fox, 2.8, duration: Duration.zero));
       await game.animate(const ExitStep(fox, duration: Duration.zero));
       await game.animate(const EnterStep(fox, StagePoint(0.5, 0.8),
-          scale: 3, duration: Duration.zero));
-      expect(game.figures[fox]!.sizeFactor, 3);
+          scale: 2.8, duration: Duration.zero));
+      expect(game.figures[fox]!.sizeFactor, closeTo(2.8, 1e-6));
       await game.animate(const ExitStep(fox, duration: Duration.zero));
       await game.animate(
           const EnterStep(fox, StagePoint(0.5, 0.8), duration: Duration.zero));
