@@ -97,7 +97,7 @@
          "y": 0.9
         },
         "facing": "right",
-        "scale": 3.0,
+        "scale": 1.2516296544252743,
         "figure": null
        },
        {
@@ -107,7 +107,7 @@
          "y": 0.49
         },
         "facing": "right",
-        "scale": 1.1896419881821345,
+        "scale": 0.9755153660726711,
         "figure": null
        },
        {
@@ -117,7 +117,7 @@
          "y": 0.27
         },
         "facing": "right",
-        "scale": 0.5630865484880084,
+        "scale": 0.6227725125972421,
         "figure": null
        },
        {
@@ -127,7 +127,7 @@
          "y": 0.23
         },
         "facing": "right",
-        "scale": 0.32756343413277716,
+        "scale": 0.44994724141365355,
         "figure": null
        }
       ],
@@ -244,11 +244,11 @@
        {
         "role": "elephant",
         "at": {
-         "x": 0.62,
+         "x": 0.58769119702081,
          "y": 0.9
         },
         "facing": "left",
-        "scale": 3.0,
+        "scale": 1.2516296544252743,
         "figure": null
        }
       ],
@@ -279,11 +279,11 @@
         "type": "enter",
         "role": "yellowballoon",
         "to": {
-         "x": 0.3,
+         "x": 0.3287412091349425,
          "y": 0.82
         },
         "from": "down",
-        "scale": 1.1896419881821345,
+        "scale": 0.9755153660726711,
         "durationMs": 2000,
         "peek": false
        },
@@ -365,7 +365,7 @@
          "y": 0.9
         },
         "facing": "right",
-        "scale": 3.0,
+        "scale": 1.2516296544252743,
         "figure": null
        },
        {
@@ -375,7 +375,7 @@
          "y": 0.49
         },
         "facing": "right",
-        "scale": 1.1896419881821345,
+        "scale": 0.9755153660726711,
         "figure": null
        }
       ],
@@ -410,7 +410,7 @@
          "y": 0.3
         },
         "from": "up",
-        "scale": 0.5630865484880084,
+        "scale": 0.6227725125972421,
         "durationMs": 2000,
         "peek": false
        },
@@ -418,11 +418,11 @@
         "type": "enter",
         "role": "redballoon",
         "to": {
-         "x": 0.7,
+         "x": 0.6731879941123051,
          "y": 0.25
         },
         "from": "up",
-        "scale": 0.32756343413277716,
+        "scale": 0.44994724141365355,
         "durationMs": 2000,
         "peek": false
        },

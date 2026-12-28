@@ -114,6 +114,20 @@ List<BalanceFigure> balanceFigures(
   return [for (final f in all) f.result];
 }
 
+/// Step 5 of [balanceFigures] alone: [figures] at their heights, actors and props inside
+/// [picture] (margin, headroom), neighbours in the widest row of actors kept apart; scenery
+/// stays. For figures whose sizes were balanced elsewhere (the sample pack's stories keep the
+/// writer's size steps, each role balanced once per screen).
+List<BalanceFigure> placeFigures(
+    List<BalanceFigure> figures, PictureArea picture) {
+  final all = [for (final f in figures) _Figure(f)];
+  _Rule(picture).place(all, [
+    for (final f in all)
+      if (f.kind == BalanceKind.actor) f
+  ]);
+  return [for (final f in all) f.result];
+}
+
 /// [figures] (the placed figures of one screen) balanced by [balanceFigures] inside [picture]:
 /// an actor is a figure whose role is [StageRole.actor], a prop a movable one, scenery a fixed
 /// one; a figure whose [aspectOf] is null (its library figure is gone) stays as it stands, and
@@ -325,6 +339,7 @@ final class _Rule {
       f.y = footOf(f);
       f.x = _inside(f);
     }
+    if (cast.isEmpty) return;
     final row = widestRow(cast)..sort((a, b) => a.x.compareTo(b.x));
     for (var i = 0; i < 200; i++) {
       var moved = false;
