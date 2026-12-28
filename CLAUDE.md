@@ -215,6 +215,11 @@ or a per-install Kritzel AI key.
   Development tools that never ship (owner, 2026-12-25: wrangler and Miniflare for `services/key_service`) may bring
   transitive packages outside the allowlist (LGPL libvips binaries via sharp, 0BSD, CC0); the licence checks cover
   shipped packages only.
+  Fonts (owner, 2026-12-22 and 2026-12-25; ADR-0031, plan themes-module): fonts may be Apache-2.0 or OFL-1.1; stroke
+  data made from an OFL font stays under OFL-1.1 and carries none of its reserved names; Hershey Sans ships under the
+  Hershey fonts' terms with their credit lines. Every font and stroke file in `assets/themes/` sits beside its licence
+  text and credit and is on the app's licences page, guarded by `test/features/themes/font_licences_test.dart`
+  (`scripts/check_licenses.sh` covers Dart packages only).
 - **F-Droid-friendly:** no Firebase / Google Play Services / ML Kit in the default build (optional flavor at most). With
   ADR-0027 only the Android `play` flavour may carry Play Integrity and Play Billing; the `fdroid` flavour has neither,
   nor Kritzel AI or purchases (plans kritzel-ai-provider and subscription; `fdroid/play_only_packages.txt`).

@@ -1,0 +1,12 @@
+Hershey Sans 1-stroke, as distributed in the SVG fonts collection of Evil Mad Scientist Laboratories
+(https://gitlab.com/oskay/svg-fonts, fonts/Hershey/HersheySans1.svg). Converted to SVG fonts in 2019 by
+Windell H. Oskay, adapted from emergent.unpythonic.net/software/hershey by way of "Hershey Fonts in SVG"
+by Marty McGuire.
+
+The Hershey Fonts were originally created by Dr. A. V. Hershey while working at the U. S. National
+Bureau of Standards.
+The format of the Font data in this distribution was originally created by James Hurt, Cognition, Inc.,
+900 Technology Park Drive, Billerica, MA 01821.
+
+Stroke data made by tool/themes/strokes/convert.py from https://gitlab.com/oskay/svg-fonts/-/raw/8c71f2d9e1a5292047bb88e5595a766241b82cc6/fonts/Hershey/HersheySans1.svg.
+Licence: the Hershey fonts’ terms (the text is in hsans.LICENSE.txt beside this file).

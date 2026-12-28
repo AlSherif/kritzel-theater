@@ -22,7 +22,7 @@ const bundledReadingFonts = [
   BundledFont('Schoolbell', 'Schoolbell-Regular.ttf'),
   BundledFont('PermanentMarker', 'PermanentMarker-Regular.ttf'),
   BundledFont('ComingSoon', 'ComingSoon-Regular.ttf'),
-  BundledFont('PlaypenSans', 'PlaypenSans[wght].ttf'),
+  BundledFont('PlaypenSans', 'PlaypenSans-Variable.ttf'),
 ];
 
 /// The four pen fonts' ids: stroke data in `assets/themes/strokes/<id>.json`, made by
