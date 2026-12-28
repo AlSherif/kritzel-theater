@@ -691,3 +691,9 @@ with the batch.
     validator clean.
 - Intent (2026-12-28): push to `origin/feat/new-cards` (no PR). T4 still waits for plan writer-pipeline.
 - Result (2026-12-28): pushed, `origin/feat/new-cards` at 660f5b2c plus this note. Handed back; T4 waits.
+- The owner's addition (2026-12-28: "okay, make sure the developer stories also show the wide range of effects etc."):
+  written into plan fact-cards, Decision 8 and T5 (coverage of the stage's range by the 24 test stories, steered
+  cells, an effects coverage table, effect tags, plan B and the figure animation named as not covered) and
+  `TASKS.md`. Order checked: T5 needs plan 6, and plan 6 runs after "Lights & stage" plan writer-lights; T5 checks
+  it again before writing. Pushed to `origin/feat/new-cards` with this note.
+

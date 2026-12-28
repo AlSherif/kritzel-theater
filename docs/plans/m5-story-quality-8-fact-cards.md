@@ -90,7 +90,7 @@ screen and one judge question per round).
 | 5. The owner's spot check | The owner reads 20 facts picked at random (ten German, ten English) before the plan merges; a fact the owner doubts is rechecked or dropped, and if more than two of 20 fall, the whole list gets a third pass before merging | The owner's trust in what the app tells children | proposal; **owner's step**, about five minutes |
 | 6. Facts and audiences | A fact with `audience: teen` (a few about hunting, venom, extinction) is dealt only for older children and teens or grown-ups | The limits on what is shown stay the audience's | ADR-0016 amendment (audiences) |
 | 7. Its own file | Not in `cards.json`: another shape, many entries, its own check | plan 3, Decision 2 | plan craft-cards |
-| 8. The demo and test stories are written anew at the end of this plan | The owner (2026-12-28): "give me the best and the worst demo stories to test on the device. that is to say as soon as all adjustments are done, replace all demo and test stories with the new stories, spread out over all categories types etc. We can another improvement round later after having seen the complete results with effects and all."; and, asked about reusing round 1b's stories: "nevermind let's go with b. lets get stuff done". T5 below: with plans 6, 7 and this plan's deal in the app, the app's writer writes 24 stories for the sample pack (`tool/sample_stories/`, `assets/samples`, pack 3) and 24 developer test stories (`test/fixtures/test_stories/`, the test pack), on the eight sample drawings. Up to 0.60 USD, from what rounds 0 and 1 left unspent under the batch's cap (1.35 USD); no reserve | "All adjustments" are plans 6, 7 and 8; plans 9 and 10 change no story text. A last task here needs no new plan and no renaming in the batch. The final round (plan 11) stays the later improvement round | The owner, 2026-12-28; plan new-cards, Decision 17 |
+| 8. The demo and test stories are written anew at the end of this plan | The owner (2026-12-28): "give me the best and the worst demo stories to test on the device. that is to say as soon as all adjustments are done, replace all demo and test stories with the new stories, spread out over all categories types etc. We can another improvement round later after having seen the complete results with effects and all."; and, asked about reusing round 1b's stories: "nevermind let's go with b. lets get stuff done". T5 below: with plans 6, 7 and this plan's deal in the app, the app's writer writes 24 stories for the sample pack (`tool/sample_stories/`, `assets/samples`, pack 3) and 24 developer test stories (`test/fixtures/test_stories/`, the test pack), on the eight sample drawings. Up to 0.60 USD, from what rounds 0 and 1 left unspent under the batch's cap (1.35 USD); no reserve. The owner on the developer test stories (2026-12-28): "okay, make sure the developer stories also show the wide range of effects etc.": the 24 test stories together cover the stage's full range at the time they are written, checked with an effects coverage table and tagged by their main effects (T5) | "All adjustments" are plans 6, 7 and 8; plans 9 and 10 change no story text. A last task here needs no new plan and no renaming in the batch. The final round (plan 11) stays the later improvement round | The owner, 2026-12-28; plan new-cards, Decision 17 |
 
 ## Tasks
 ### T1 — The list
@@ -122,6 +122,30 @@ screen and one judge question per round).
     stage set. Pack version 3; the home sample stays a children's story.
   - The developer test stories (24): the same spread on other deals, kept with their run metadata (`runs.json`),
     built into the test pack as today.
+- The stage's full range in the developer test stories (the owner, 2026-12-28: "okay, make sure the developer
+  stories also show the wide range of effects etc."):
+  - Order: this task runs after plan writer-pipeline (plan 6), and plan 6 runs after "Lights & stage" plan 8
+    (writer-lights), which teaches the writer the new light vocabulary (the batch's order in `CLAUDE.md`). Before
+    the first story is written, check that writer-lights is on `main` and its vocabulary is in the writer's
+    request; if it is not, stop and report.
+  - What the 24 test stories cover together, read from the shipped vocabularies on the day (the looks
+    definitions, the effects catalogue, the writer's light vocabulary; no list hard-coded here): the times of day
+    and night, pitch black and the dark room; light sources and practicals, glow; lit figures and shadows; each
+    weather (rain, snow, hail, fog, a storm with forked lightning, sparks, sparkles); clouds and drawn clouds; the
+    rainbow, by itself after rain and asked for; the looks and moods; the effect kinds (hearts, confetti, leaves,
+    fireflies, rising stars, wind); music and sound cues where the vocabulary has them; the screen's figure moves.
+  - Not covered yet, and named so in the list for the owner: plan B's effect pieces and props, and the figure
+    animation.
+  - How: the recipes steer the cells (prompts, story ideas, own lines, stage sets, tone and genre) so that the
+    writer has a reason for each effect: a night camp for fireflies and a dark room, a storm that ends in a
+    rainbow, a birthday for confetti. No effect is pasted into a story after the writer.
+  - The effects coverage table (`docs/evaluations/story-quality.md`, with the list of the best and the worst),
+    built from the written stories' staging (`staging.dart`): each effect, weather, time, light, look and move →
+    the stories that use it; what is missing. A gap is filled with a targeted extra story within the 0.60 USD
+    (each about 0.008 USD; a story that adds nothing is replaced, so the pack stays near 24); what still cannot
+    be had is reported with what it would cost.
+  - Tags: each test story carries tags for its main effects (for example `rain`, `night`, `rainbow`,
+    `fireflies`), beside `best` and `worst`, so the owner picks by effect in the developer build's library.
 - The best and the worst: the screen reads all 48 and a blind Fable critic ranks them (`critic_brief.dart`); the
   six best and the six worst get the tags `best` and `worst` in the test pack (developer builds only) and stand,
   with title, drawing, audience and one line of why, on a short list for the owner
