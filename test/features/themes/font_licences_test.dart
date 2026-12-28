@@ -72,7 +72,7 @@ void main() {
         .listSync()
         .whereType<File>()
         .map((f) => f.uri.pathSegments.last)
-        .where((n) => n.endsWith('.json'))
+        .where((n) => n.endsWith('.json') && n != 'extra.json')
         .toList()
       ..sort();
     expect(files, [
@@ -98,6 +98,20 @@ void main() {
       expect((json['glyphs']! as Map).keys,
           containsAll(['a', 'A', 'ä', 'Ü', 'ß', '?']));
     }
+  });
+
+  test('the extra glyphs are the project\'s own, under the app\'s licence', () {
+    final json =
+        jsonDecode(File('$strokesAssetDir/extra.json').readAsStringSync())
+            as Map<String, Object?>;
+    expect(json['format'], 'kritzel-theater.themes.strokes.extra');
+    expect(json['licence'], 'AGPL-3.0-or-later');
+    expect((json['fonts']! as Map).keys.toSet(),
+        everyElement(isIn(bundledPenFonts)));
+    expect(File('$strokesAssetDir/extra.credits.txt').readAsStringSync(),
+        contains('the project\'s own work'));
+    expect(File('$strokesAssetDir/extra.LICENSE.txt').readAsStringSync(),
+        contains('GNU Affero General Public License'));
   });
 
   test('the licences page lists each font and stroke file', () async {
