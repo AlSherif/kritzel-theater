@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:kritzel_theater/features/drawings/drawings.dart'
+    show FigureCatalog, FigureId;
+
 import 'stage_set.dart';
 
 /// How big a figure is in its own world (the AI scan's size class, plan stage-set-drafts
@@ -45,3 +48,22 @@ double placedStartScale(
         ? 1
         : startScale(startSizeOf(sizeClass),
             baseHeightShare: baseHeightShare, live: live);
+
+/// The library ids of [parts] whose AI scan's size class is `huge` (read through [figures]);
+/// one whose description can't be read counts as not huge. Shared by the use cases that balance
+/// figures and the sample pack's builder (review "Lights & stage" H7).
+Future<Set<FigureId>> hugeFigures(
+    FigureCatalog figures, List<PlacedFigure> parts) async {
+  final huge = <FigureId>{};
+  for (final part in parts) {
+    final id = FigureId(part.figure.id);
+    try {
+      final size =
+          (await figures.figureMetadata(id))?.description?.sizeClass?.name;
+      if (startSizeOf(size) == StartSize.huge) huge.add(id);
+    } on Object {
+      // Not huge.
+    }
+  }
+  return huge;
+}

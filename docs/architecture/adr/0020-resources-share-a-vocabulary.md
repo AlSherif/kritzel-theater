@@ -102,3 +102,10 @@ stored `light:<word>` reads as `lightsource:<word>` and is written back as `ligh
 unchanged). The glow words gain `yellow`, `orange`, `colourful` and `cold`. The category names a figure's light
 *source*, which a light effect's `source` refers to (ADR-0030); "light" is now the effect. The AI scan's request and
 answer keep the wire key `light` until plan B re-measures the scan (owner, Q2); `drawings` maps it beside the request.
+
+## Note: `SkyTags`, the one reading of "this is a cloud" (2026-12-26, plan [drawn-clouds](../../plans/m5-lights-stage-6-drawn-clouds.md); recorded 2026-12-28, review "Lights & stage" H10)
+`SkyTags` with `SkyKind` (today one value, `cloud`) joins the vocabulary on the same ground as `LightTags`: the open
+kind words the AI scan answers and the family edits describe two kinds of resources, a figure (its tags) and a drawing
+(the cloud findings its plate keeps, `drawings`' `plateClouds`), and `drawings`, `stories` and `theater` read them the
+same way (`SkyTags.of`, `SkyTags.fromKindWords`). It carries no kind-specific field; what a cloud does on stage
+(darkening in rain, drifting with the wind) stays the theater's rule.

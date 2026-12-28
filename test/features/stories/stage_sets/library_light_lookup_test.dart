@@ -9,6 +9,9 @@ import 'package:kritzel_theater/features/stories/stage_sets/data/library_light_l
 import 'package:kritzel_theater/features/stories/stories.dart';
 
 class _Catalog implements FigureCatalog {
+  /// The plate each `lights` call asked for (review "Lights & stage" H4).
+  final List<FigureId?> lightPlates = [];
+
   @override
   Future<Figure?> figure(FigureId id) async => switch (id.value) {
         // A plate of a 2000 × 1000 drawing (wider than 16:9: letterboxed top and bottom).
@@ -42,12 +45,15 @@ class _Catalog implements FigureCatalog {
       : null;
 
   @override
-  Future<List<DrawingLight>> lights(DrawingId id) async => [
-        DrawingLight(
-            box: NormRect(0, 0, 0.5, 0.5),
-            light: LightTags('lamp', glow: const ['optional']),
-            finding: 0),
-      ];
+  Future<List<DrawingLight>> lights(DrawingId id, {FigureId? plate}) async {
+    lightPlates.add(plate);
+    return [
+      DrawingLight(
+          box: NormRect(0, 0, 0.5, 0.5),
+          light: LightTags('lamp', glow: const ['optional']),
+          finding: 0),
+    ];
+  }
 
   @override
   Future<FigureMetadata?> figureMetadata(FigureId id) async =>
@@ -80,7 +86,8 @@ class _Catalog implements FigureCatalog {
 }
 
 void main() {
-  final lookup = LibraryLightLookup(_Catalog());
+  final catalog = _Catalog();
+  final lookup = LibraryLightLookup(catalog);
 
   test('a figure\'s light words come from its description\'s tags', () async {
     final sun = await lookup.figureLight(const FigureRef('sun'));
@@ -102,6 +109,8 @@ void main() {
     expect(lamp.bottom, closeTo(top + h / 2, 1e-9));
     expect(lamp.light.kind, 'lamp');
     expect(lamp.light.glow, ['optional']);
+    // It asked for this plate's lights, not the drawing's automatic plate (review H4).
+    expect(catalog.lightPlates, [const FigureId('plate')]);
     expect(await lookup.plateLights(const FigureRef('gone')), isEmpty);
   });
 

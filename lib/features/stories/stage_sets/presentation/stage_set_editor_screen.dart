@@ -13,6 +13,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/field_row.dart';
 import '../../../../core/widgets/roomy_title.dart';
 import '../../../../core/widgets/leave_dialog.dart';
+import '../domain/balance_screen_use_case.dart';
 import '../domain/stage_set.dart';
 import '../domain/stage_set_analysis.dart';
 import '../domain/stage_set_changes.dart';
@@ -889,7 +890,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
             BalanceSizesButton(
               screen: _screen,
               figures: _figures,
-              catalog: _library,
+              balance: BalanceScreen(_library),
               onBalanced: _balanced,
             ),
             if (selected != null && selected < _screen.figures.length)

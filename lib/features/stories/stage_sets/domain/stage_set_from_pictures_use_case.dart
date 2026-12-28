@@ -166,24 +166,6 @@ final class StageSetFromPictures {
     );
   }
 
-  /// The library ids of [parts] whose AI scan's size class is `huge`; one whose description
-  /// can't be read counts as not huge.
-  static Future<Set<FigureId>> hugeFigures(
-      FigureCatalog figures, List<PlacedFigure> parts) async {
-    final huge = <FigureId>{};
-    for (final part in parts) {
-      final id = FigureId(part.figure.id);
-      try {
-        final size =
-            (await figures.figureMetadata(id))?.description?.sizeClass?.name;
-        if (startSizeOf(size) == StartSize.huge) huge.add(id);
-      } on Object {
-        // Not huge.
-      }
-    }
-    return huge;
-  }
-
   Future<bool> _hasMask(FigureId id) async {
     try {
       return await _figures.hasMask(id);

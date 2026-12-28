@@ -4,41 +4,12 @@ import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../domain/balance_figures.dart';
+import '../domain/balance_screen_use_case.dart';
 import '../domain/stage_set.dart';
 import '../domain/stage_set_changes.dart' show sameScreen;
-import '../domain/stage_set_from_pictures_use_case.dart';
-
-/// [screen]'s placed figures balanced ([balancePlacedFigures], plan figure-balancing): the
-/// picture is its plate's rectangle (`drawings`' one contain rule; the whole stage for paper or a
-/// gone plate), a figure's aspect its library figure's box (a gone one stays as it stands), and
-/// a `huge` size class (read through [catalog]) may stand taller.
-Future<List<PlacedFigure>> balanceScreen(StageScreen screen,
-    Map<FigureId, Figure> figures, FigureCatalog catalog) async {
-  final plate = switch (screen.base) {
-    PlateScreenBase(:final plate) => figures[FigureId(plate.id)],
-    PaperScreenBase() => null,
-  };
-  final huge = await StageSetFromPictures.hugeFigures(catalog, [
-    for (final f in screen.figures)
-      if (f.role == StageRole.actor) f
-  ]);
-  return balancePlacedFigures(
-    screen.figures,
-    plate == null
-        ? (left: 0.0, top: 0.0, right: 1.0, bottom: 1.0)
-        : containedInFlat(plate.box.width, plate.box.height),
-    aspectOf: (p) => switch (figures[FigureId(p.figure.id)]) {
-      final Figure f when f.box.width > 0 && f.box.height > 0 =>
-        f.box.width / f.box.height,
-      _ => null,
-    },
-    hugeOf: (p) => huge.contains(FigureId(p.figure.id)),
-  );
-}
 
 /// "Balance sizes" in the stage set editor (plan figure-balancing): balances the open screen's
-/// figures ([balanceScreen]) and hands them to [onBalanced] with the screen they were balanced
+/// figures through [balance] (the use case [BalanceScreen], review "Lights & stage" H7) and hands them to [onBalanced] with the screen they were balanced
 /// from; it applies them only while that screen is still the open one and unchanged and returns
 /// their undo (null: not applied); a snack bar then offers "Undo". A screen that changed while
 /// it worked (another scene opened, a figure moved) is left as it is. Disabled while it works
@@ -49,7 +20,7 @@ class BalanceSizesButton extends StatefulWidget {
       {super.key,
       required this.screen,
       required this.figures,
-      required this.catalog,
+      required this.balance,
       required this.onBalanced});
 
   final StageScreen screen;
@@ -57,8 +28,8 @@ class BalanceSizesButton extends StatefulWidget {
   /// The library figures by id (boxes, the plate).
   final Map<FigureId, Figure> figures;
 
-  /// Reads the figures' size classes.
-  final FigureCatalog catalog;
+  /// Balances a screen's figures.
+  final BalanceScreen balance;
 
   final VoidCallback? Function(StageScreen from, List<PlacedFigure> balanced)
       onBalanced;
@@ -81,7 +52,7 @@ class _BalanceSizesButtonState extends State<BalanceSizesButton> {
     setState(() => _busy = true);
     final List<PlacedFigure> balanced;
     try {
-      balanced = await balanceScreen(screen, widget.figures, widget.catalog);
+      balanced = await widget.balance(screen, widget.figures);
     } on Object {
       if (mounted) setState(() => _busy = false);
       messenger.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));

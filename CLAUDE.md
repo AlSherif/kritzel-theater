@@ -396,6 +396,10 @@ integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/R
 - **Data:** each module owns its own drift database and file folder; other modules refer to its data by id (ADR-0004).
 - **API contracts:** the key service's HTTP API (ADR-0027): `services/key_service/openapi.json`, generated from the service's routes (`npm run spec`), committed and checked in CI; the app's client is generated from it (plan kritzel-ai-provider). OpenRouter is consumed through a hand-written client in `ai_access/gateway/data` (`OpenAiCompatibleProvider`, for every provider definition of its kind; ADR-0005, deviation approved by the owner). Story formats are serializers in the `data/` of `stories`' parts: the versioned storage/`.story` format (JSON Schema per version, migrations) and the LLM format (ADR-0003).
 - **Boundary check:** `python3 scripts/check_boundaries.py` (config `architecture-rules.json`; also compares the level-1 diagram and the modules' level-2 diagrams with the code).
+  It also reports the size marks (`sizeMarks` in `architecture-rules.json`: files and folders with the lines the owner
+  set for them): a `PAST MARK` line is a warning, not a failure; a mark whose path is gone fails. A plan that leaves a
+  marked path past its mark records it in its execution notes and PR with the named next cut; setting or raising a
+  mark is the owner's decision (review "Lights & stage" H8).
 - **Tests:** `flutter test` (unit, widget, network guard); format and analyze as in "Build & test".
 - **Commit scopes:** the module names (`resources`, `audio` and `editor` included) plus `key_service` (the service), `app`, `core`, `docs`, `ci`, `deps`.
 - **Non-negotiables:** only `ai_access` sends data off the device (consent + `data_collection: deny` enforced there; to the key service only the install id, attestation, an invite code and purchase receipts, ADR-0027), except the platform speech recognition, only when a parent switched it on (owner, 2026-12-19); the theater plays only scripts validated by `stories/script`; domains reach AI only through their own ports.

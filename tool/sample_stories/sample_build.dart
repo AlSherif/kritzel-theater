@@ -27,7 +27,9 @@ import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set
 import 'package:kritzel_theater/features/stories/stage_sets/data/sample_stage_set_codec.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_from_pictures_use_case.dart'
-    show StageSetFromPictures, balancedParts, takenOutFigures;
+    show balancedParts, takenOutFigures;
+import 'package:kritzel_theater/features/stories/stage_sets/domain/start_size.dart'
+    show hugeFigures;
 import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart'
     show screenRefOf;
 import 'package:kritzel_theater/features/stories/stories.dart';
@@ -248,7 +250,7 @@ Future<List<StageSet>> makeStageSets(SampleLibraries libs,
       final parts = takenOutFigures(drawing, cutOuts, taken);
       final balanced = balancedParts(
           (await libs.drawings.figure(FigureId(plate)))!, cutOuts, parts,
-          huge: await StageSetFromPictures.hugeFigures(libs.drawings, parts));
+          huge: await hugeFigures(libs.drawings, parts));
       screens.add(StageScreen(
         id: ScreenId('${recipe.id}-$i'),
         base: PlateScreenBase(FigureRef(plate)),
@@ -454,7 +456,7 @@ Future<
     for (final f in figures.values)
       if (f.plate == null) f
   ];
-  final huge = await StageSetFromPictures.hugeFigures(libs.drawings, [
+  final huge = await hugeFigures(libs.drawings, [
     for (final f in cutOuts)
       PlacedFigure(
           figure: FigureRef(f.id.value),

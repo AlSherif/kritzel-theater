@@ -532,8 +532,11 @@ void main() {
       if (storyId.contains('boats')) {
         expect((first.weather.id, first.time.id), ('rainy', 'morning'));
         expect(rained, greaterThan(0), reason: 'the scene opens in the rain');
-        // The morning's sun on the left.
-        expect(stage.rig.key.arc, lessThan(60));
+        // The morning's key from the sun drawn at the top right, which the stage set's chosen
+        // plate keeps painted (review "Lights & stage" H4; before: the time's own place on the
+        // left, an arc under 60).
+        expect(stage.rig.key.arc, greaterThan(90));
+        expect([for (final sun in stage.suns) sun.origin], ['plate']);
       } else {
         expect(first.time.id, 'goldenHour');
         // The golden hour's strong key from the right (the drawn sun gives its place on the
@@ -546,6 +549,97 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
     });
   }
+
+  // The sample pack's street on its stage set: the chosen plate `sample-street-plate-7-8-9-10`
+  // painted out only the cars and the two children, so the cut-out sun and street lamp are
+  // still painted on it and play as plate lights (review "Lights & stage" H4).
+  testWidgets('a light a chosen plate kept painted is lit (review H4)',
+      (tester) async {
+    await binding.convertFlutterSurfaceToImage();
+    final show =
+        await _sampleShow(tester, 'sample-story-street-en', _keptLightsShow);
+    TheaterProbe? probe;
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: show.container,
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: TheaterScreen(
+            script: show.script,
+            language: 'en-US',
+            images: show.images,
+            audience: StoryAudience.adult,
+            onProbe: (p) => probe = p),
+      ),
+    ));
+    // CI's emulators draw the graded stage at a few frames a second: wait by time, and arm
+    // each pause before the show reaches its moment.
+    Future<void> until(String what, bool Function() found,
+        {Duration limit = const Duration(seconds: 90)}) async {
+      final clock = Stopwatch()..start();
+      while (!found()) {
+        if (clock.elapsed > limit) fail('$what: not within $limit');
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+    }
+
+    await until('stage loaded', () => probe != null);
+    final stage = probe!;
+    Future<void> shoot(String name, bool Function(TheaterProbe) condition,
+        {Duration limit = const Duration(seconds: 90)}) async {
+      var done = false;
+      unawaited(stage.pauseWhen(condition).then((_) => done = true));
+      final clock = Stopwatch()..start();
+      while (!done) {
+        if (clock.elapsed > limit) {
+          fail('$name: not within $limit (suns ${stage.suns}, lights '
+              '${stage.practicals.names})');
+        }
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await takeFreshScreenshot(binding, tester, name);
+      stage.resume();
+    }
+
+    // 1. Noon: the drawn sun on the plate is the one sun, and the key.
+    await shoot(
+        'kept-light-street-noon',
+        (p) =>
+            p.sceneIndex == 0 &&
+            p.activity == StageActivity.idle &&
+            p.transitionCovered < 0.05 &&
+            p.suns.isNotEmpty);
+    final suns = stage.suns;
+    report('kept lights: noon suns $suns, key ${stage.rig.key}');
+    expect(suns, hasLength(1));
+    expect(suns.single.origin, 'plate');
+    expect(suns.single.repeated, isFalse);
+
+    // 2. Night, the lamp asked to glow: the drawn street lamp lights its place, and the drawn
+    // sun no longer glows (its glow fades out over 1.2 s of stage time: wait for it).
+    bool lampLit(TheaterProbe p) =>
+        p.sceneIndex == 1 &&
+        p.transitionCovered < 0.05 &&
+        p.practicals.names.any((n) => n.startsWith('drawn:lamp'));
+    await until('the night with its lamp', () => lampLit(stage));
+    final settle = Stopwatch()..start();
+    while (settle.elapsed < const Duration(seconds: 3)) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await shoot('kept-light-street-night', lampLit);
+    report('kept lights: night lights ${stage.practicals.names}, sources '
+        '${stage.lighting.sources}');
+    expect(
+        stage.practicals.names.any((n) => n.startsWith('drawn:lamp')), isTrue);
+    expect([
+      for (final s in stage.lighting.sources)
+        if (s.word == 'sun') s.glows
+    ], [
+      false
+    ], reason: 'a drawn sun glows by day only');
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 300));
+  });
 
   testWidgets(
       'pitch black: the figures glow, a drawn lamp lights its place, a torch '
@@ -701,6 +795,34 @@ StoryScript _weatherShow(StoryScript sample) {
         const WaitStep(Duration(seconds: 2)),
         StageEffectStep(EffectIds.weatherRainbow,
             variant: const LookId('rainbow.glowing')),
+        const WaitStep(Duration(seconds: 8)),
+      ]),
+    ],
+  );
+}
+
+/// Two scenes on [sample]'s cast and first stage (the street's stage set): a clear noon, then a
+/// night that asks the drawn street lamp to glow (its glow word is `optional`).
+StoryScript _keptLightsShow(StoryScript sample) {
+  final first = sample.scenes.first;
+  Scene scene(String id, SceneLook look, List<TimelineStep> steps) => Scene(
+        id: id,
+        look: look,
+        backdrop: first.backdrop,
+        onStage: first.onStage,
+        timeline: steps,
+      );
+  return StoryScript(
+    style: sample.style,
+    cast: sample.cast,
+    scenes: [
+      scene('noon',
+          SceneLook(time: const LookId('noon'), weather: LookIds.clear), [
+        const WaitStep(Duration(seconds: 6)),
+      ]),
+      scene('night', SceneLook(time: LookIds.night, weather: LookIds.clear), [
+        GlowStep(const LightSourceTarget(LookId('lamp'))),
+        const WaitStep(Duration(seconds: 8)),
         const WaitStep(Duration(seconds: 8)),
       ]),
     ],

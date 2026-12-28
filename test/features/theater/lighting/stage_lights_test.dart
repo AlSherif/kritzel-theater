@@ -15,6 +15,7 @@ import 'package:kritzel_theater/features/theater/stage/domain/theater_images.dar
 import 'package:kritzel_theater/features/theater/stage/presentation/backdrop_component.dart';
 import 'package:kritzel_theater/features/theater/lighting/presentation/figure_light_glow.dart';
 import 'package:kritzel_theater/features/theater/lighting/presentation/stage_lights.dart';
+import 'package:kritzel_theater/features/theater/stage/presentation/stage_readouts.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
 
 import '../stage/scene_looks_test.dart' show catalog;

@@ -17,6 +17,7 @@ export 'domain/stage_cloud.dart'
         cloudShade;
 export 'domain/stage_light_source.dart'
     show LayerLight, LightWords, PlateLight, StageLightReader, StageLightSource;
+export 'domain/stage_setting_reader.dart' show StageSettingReader;
 export 'presentation/drawn_clouds.dart' show DrawnClouds;
 export 'presentation/figure_light_glow.dart' show FigureGlow, FigureLightGlow;
 export 'presentation/figure_lighting.dart' show FigureLighting;
