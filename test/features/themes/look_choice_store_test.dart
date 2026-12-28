@@ -105,6 +105,41 @@ void main() {
         .choose(const LookChoice(preset: PresetId.teens));
     expect(container.read(currentPresetProvider).id, PresetId.teens);
   });
+
+  test('saves run one after another, and a failed save goes back', () async {
+    final store = _SlowStore();
+    final container = ProviderContainer(
+        overrides: [lookChoiceStoreProvider.overrideWithValue(store)]);
+    addTearDown(container.dispose);
+    final notifier = container.read(lookChoiceProvider.notifier);
+    const a = LookChoice(preset: PresetId.teens, sounds: false);
+    const b = LookChoice(preset: PresetId.grown, lessMotion: true);
+    final first = notifier.choose(a);
+    final second = notifier.choose(b);
+    await Future.wait([first, second]);
+    expect(store.written, [a, b], reason: 'b is saved after a, whole');
+    expect(container.read(lookChoiceProvider), b);
+    store.fail = true;
+    await expectLater(notifier.choose(LookChoice.defaults), throwsStateError);
+    expect(container.read(lookChoiceProvider), b,
+        reason: 'back to the saved choice');
+  });
+}
+
+class _SlowStore implements LookChoiceStore {
+  final written = <LookChoice>[];
+  bool fail = false;
+
+  @override
+  Future<LookChoice> read() async => LookChoice.defaults;
+
+  @override
+  Future<void> write(LookChoice choice) async {
+    await Future<void>.delayed(
+        Duration(milliseconds: choice.preset == PresetId.teens ? 20 : 1));
+    if (fail) throw StateError('no store');
+    written.add(choice);
+  }
 }
 
 class _Source implements LookSource {

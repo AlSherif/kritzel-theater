@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/bundled_look_source.dart';
@@ -9,17 +11,25 @@ import '../domain/look_choice.dart';
 import '../domain/look_definitions.dart';
 import '../domain/look_source.dart';
 
+/// The app's own source of the definitions: the bundled files of the app's asset bundle.
+final _appSource = BundledLookSource();
+
 /// Where the look's definitions come from (the bundled files; a test overrides it).
-final lookSourceProvider = Provider<LookSource>((ref) => BundledLookSource());
+final lookSourceProvider = Provider<LookSource>((ref) => _appSource);
 
 LookCatalog? _bundled;
 
-/// The look's definitions, read once per app run and kept. Keeps the catalog, not the Future:
-/// a Future kept across zones (one widget test's) would never complete in another.
+/// The look's definitions. The app's bundled catalog is read once per app run and kept when it
+/// read without a problem (a failed read is tried again next time); any other source is read
+/// each time. Keeps the catalog, not the Future: a Future kept across zones (one widget test's)
+/// would never complete in another.
 final lookCatalogProvider = FutureProvider<LookCatalog>((ref) async {
   final source = ref.watch(lookSourceProvider);
-  if (source is! BundledLookSource) return source.load();
-  return _bundled ??= await source.load();
+  if (!identical(source, _appSource)) return source.load();
+  if (_bundled case final cached?) return cached;
+  final catalog = await source.load();
+  if (catalog.problems.isEmpty) _bundled = catalog;
+  return catalog;
 });
 
 /// Where the family's choice is kept (tests override it).
@@ -37,10 +47,28 @@ class LookChoiceNotifier extends Notifier<LookChoice> {
   @override
   LookChoice build() => ref.watch(initialLookChoiceProvider);
 
-  /// Switches to [choice] at once and saves it.
+  /// The last save, so saves run one after another and never mix two choices.
+  Future<void> _saving = Future.value();
+
+  /// Switches to [choice] at once and saves it, after any save still running. When the save
+  /// fails, the look goes back to what it was (unless another choice came since) and the error
+  /// is passed on.
   Future<void> choose(LookChoice choice) async {
+    final before = state;
     state = choice;
-    await ref.read(lookChoiceStoreProvider).write(choice);
+    final store = ref.read(lookChoiceStoreProvider);
+    final previous = _saving;
+    final done = Completer<void>();
+    _saving = done.future;
+    try {
+      await previous;
+      await store.write(choice);
+    } on Object {
+      if (state == choice) state = before;
+      rethrow;
+    } finally {
+      done.complete();
+    }
   }
 }
 

@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:json_schema/json_schema.dart';
 import 'package:kritzel_theater/features/themes/definitions/data/bundled_look_source.dart';
@@ -267,6 +268,20 @@ void main() {
     final kids = lookCatalogOf(_bundledTexts()).presetOrDefault(PresetId.kids);
     expect(kids.nameFor('de'), 'Für Kinder');
     expect(kids.nameFor('fr'), 'For kids');
+  });
+
+  test('a source of its own is read each time, not the cached one', () async {
+    Future<LookCatalog> read(LookSource source) async {
+      final container = ProviderContainer(
+          overrides: [lookSourceProvider.overrideWithValue(source)]);
+      addTearDown(container.dispose);
+      return container.read(lookCatalogProvider.future);
+    }
+
+    expect((await read(BundledLookSource(_FileBundle()))).problems, isEmpty);
+    final missing =
+        await read(BundledLookSource(_FileBundle(missing: 'presets.json')));
+    expect(missing.problems.first.file, 'presets.json');
   });
 }
 
