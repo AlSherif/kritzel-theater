@@ -21,6 +21,11 @@ class SearchField extends StatefulWidget {
     required this.onChanged,
     this.controller,
     this.autofocus = false,
+    this.prefixIcon,
+    this.clearIcon,
+    this.trailing,
+    this.outlined = true,
+    this.dense = false,
   });
 
   final String hintText;
@@ -29,6 +34,19 @@ class SearchField extends StatefulWidget {
   /// The field's text; null: the field keeps its own.
   final TextEditingController? controller;
   final bool autofocus;
+
+  /// The look's own search and clear marks (the module `themes`' filter bar draws them);
+  /// null: Material's.
+  final Widget? prefixIcon;
+  final Widget? clearIcon;
+
+  /// A button of the screen's at the field's end, after the X (the filter bar's "what the
+  /// search looks at").
+  final Widget? trailing;
+
+  /// Whether the field draws its outline; false when the caller draws a line of its own.
+  final bool outlined;
+  final bool dense;
 
   @override
   State<SearchField> createState() => _SearchFieldState();
@@ -78,25 +96,36 @@ class _SearchFieldState extends State<SearchField> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final key = widget.key;
+    final clear = _controller.text.isEmpty
+        ? null
+        : IconButton(
+            key: ValueKey(key is ValueKey<String>
+                ? '${key.value}-clear'
+                : 'searchFieldClear'),
+            constraints: const BoxConstraints(
+                minWidth: searchClearTarget, minHeight: searchClearTarget),
+            tooltip: l10n.searchClear,
+            icon: widget.clearIcon ?? const Icon(Icons.close),
+            onPressed: _clear,
+          );
+    final trailing = widget.trailing;
     return TextField(
       controller: _controller,
       focusNode: _focus,
       autofocus: widget.autofocus,
+      textInputAction: TextInputAction.search,
       decoration: InputDecoration(
-        prefixIcon: const Icon(Icons.search),
+        prefixIcon: widget.prefixIcon ?? const Icon(Icons.search),
         hintText: widget.hintText,
-        border: const OutlineInputBorder(),
-        suffixIcon: _controller.text.isEmpty
-            ? null
-            : IconButton(
-                key: ValueKey(key is ValueKey<String>
-                    ? '${key.value}-clear'
-                    : 'searchFieldClear'),
-                constraints: const BoxConstraints(
-                    minWidth: searchClearTarget, minHeight: searchClearTarget),
-                tooltip: l10n.searchClear,
-                icon: const Icon(Icons.close),
-                onPressed: _clear,
+        isDense: widget.dense ? true : null,
+        border: widget.outlined ? const OutlineInputBorder() : InputBorder.none,
+        enabledBorder: widget.outlined ? null : InputBorder.none,
+        focusedBorder: widget.outlined ? null : InputBorder.none,
+        suffixIcon: trailing == null
+            ? clear
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [if (clear != null) clear, trailing],
               ),
       ),
       onChanged: widget.onChanged,

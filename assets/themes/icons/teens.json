@@ -1,0 +1,34 @@
+{
+  "format": "kritzel-theater.themes.icons",
+  "version": 1,
+  "description": "The icon form \"streetArt\" (design system section 9, plan theme-components): the project's own drawings in the icon path format (lib/features/themes/media/domain/icon_path_format.dart), by icon id, in a 48 box. The palette is the form's own: index 0 is the line colour.",
+  "form": "streetArt",
+  "palette": [
+    "#39FFB0",
+    "#FF3DF0",
+    "#FFE14A",
+    "#3FD0FF"
+  ],
+  "icons": {
+    "ai": "s0w2 M24 3 L28 18 L44 22 L28 27 L24 44 L20 27 L4 22 L20 18 Z;s1w2 M38 4 L39.5 9 L44 10.5 L39.5 12 L38 17 L36.5 12 L32 10.5 L36.5 9 Z;s2 @c 9 38 3;s2 M12 36 L19 30",
+    "back": "s0w3 M24 8 L8 24 L24 40;s1w3 M40 8 L24 24 L40 40",
+    "delete": "s0w2 M10 14 L38 14 L35 42 L13 42 Z;s0w2 M5 14 L43 14;s0w2 M19 14 L19 8 L29 8 L29 14;s1w3 M18 22 L30 34;s1w3 M30 22 L18 34",
+    "figures": "s0w2 M4 18 C12 12 18 14 24 18 C30 14 36 12 44 18 C44 28 38 34 32 33 C28 32.5 26 29 24 27 C22 29 20 32.5 16 33 C10 34 4 28 4 18 Z;s1w2 M11 22 L19 21 L17 26 L12 26 Z;s1w2 M37 22 L29 21 L31 26 L36 26 Z;s2 M2 12 L6 8;s2 M46 12 L42 8",
+    "forward": "s0w3 M24 8 L40 24 L24 40;s1w3 M8 8 L24 24 L8 40",
+    "hints": "s0w2 M24 4 C33 4 39 10 39 18 C39 24 35 27 32 31 L32 35 L16 35 L16 31 C13 27 9 24 9 18 C9 10 15 4 24 4 Z;s0w2 M18 40 L30 40;s0w2 M20 44 L28 44;s2w2 M26 11 L20 20 L25 20 L22 28 L29 18 L24 18 Z",
+    "library": "s0w2 M6 8 L20 8 L20 22 L6 22 Z;s3w2 M26 8 L42 8 L42 22 L26 22 Z;s1w2 M6 28 L20 28 L20 42 L6 42 Z;s0w2 M27 30 L41 27 L43 40 L29 43 Z",
+    "mic": "s1w3 @c 24 24 7;s0w2 @c 24 24 18;s2 M24 1 L24 4;s2 M47 24 L44 24;s2 M24 47 L24 44;s2 M1 24 L4 24",
+    "ownLines": "s0w2 M31 5 L43 17 L21 39 L9 27 Z;s0w2 M9 27 L5 43 L21 39;s1w2 M27 9 L39 21;s2w2 M24 45 L30 41 L34 45 L40 41 L45 44",
+    "pictures": "s3w2 M13 5 L41 10 L36 40;s0w2 M7 10 L35 10 L35 43 L7 43 Z;s0 M11 14 L31 14 L31 33 L11 33 Z;s1 M11 31 L18 23 L23 28 L27 24 L31 29",
+    "scan": "s0w2 M6 16 L6 6 L16 6;s0w2 M32 6 L42 6 L42 16;s0w2 M42 32 L42 42 L32 42;s0w2 M16 42 L6 42 L6 32;s2w2 M27 12 L18 26 L25 26 L21 37 L31 21 L24 21 Z",
+    "settings": "s0w2 M6 12 L42 12;s0w2 M6 24 L42 24;s0w2 M6 36 L42 36;s1w3 @c 30 12 4;s2w3 @c 15 24 4;s3w3 @c 34 36 4",
+    "sounds": "s0w3 M8 40 L8 24;s1w3 M16 40 L16 10;s0w3 M24 40 L24 18;s3w3 M32 40 L32 6;s0w3 M40 40 L40 28",
+    "speaks": "s0w2 M5 7 L43 7 L43 31 L26 31 L16 42 L17 31 L5 31 Z;s1w2 M10 19 L14 19 L17 12 L21 26 L25 14 L29 23 L32 17 L34 19 L38 19",
+    "stageSets": "s0w2 M3 42 L3 26 L11 26 L11 14 L20 14 L20 30 L27 30 L27 8 L36 8 L36 22 L45 22 L45 42;s1 M14 19 L17 19;s1 M14 24 L17 24;s1 M30 13 L33 13;s1 M30 18 L33 18;s2 M1 42 L47 42;s2 @c 41 8 3",
+    "story.create": "s0w2 M16 18 L32 18 L32 42 L16 42 Z;s0 M19 18 L19 13 L29 13 L29 18;s1w2 M22 13 L22 8 L27 8 L27 13;s2 M31 6 L36 3;s2 M32 9 L38 9;s2 M31 12 L36 15;s1 M16 26 L32 26",
+    "story.play": "s0w2 M16 8 L40 24 L16 40 Z;s1 M4 16 L11 16;s1 M2 24 L10 24;s1 M4 32 L11 32",
+    "translate": "s0w2 M4 6 L28 6 L28 24 L14 24 L8 30 L9 24 L4 24 Z;s3w2 M32 22 L44 22 L44 40 L39 40 L40 46 L34 40 L20 40 L20 28;s1w2 M10 20 L16 9 L22 20;s1 M12 17 L20 17;s2w2 M26 30 L38 30;s2w2 M32 27.5 L32 30;s2 M27 37 C32 36 35 33 36 30",
+    "undo": "s0w3 M10 14 L34 14 L42 22 L42 30 L34 38 L16 38;s1w3 M18 5 L8 14 L18 23",
+    "volume": "s0w2 M6 18 L15 18 L27 8 L27 40 L15 30 L6 30 Z;s1w2 M33 17 L37 24 L33 31;s3w2 M38 11 L45 24 L38 37"
+  }
+}

@@ -3,8 +3,10 @@
 /// The module `themes` (ADR-0031): how the app looks, for whom, and paints it. The look's
 /// definitions (presets, themes, media), the family's choice, the rules of pace, first visit and
 /// the graphite variant, the bundled fonts with their licences, and the painter (`media`): a
-/// shape, an icon, a written text or a paper piece in a medium, finished or drawing in. The
-/// components (`components`) and the settings (`settings`) follow in the batch "Themes & design".
+/// shape, an icon, a written text or a paper piece in a medium, finished or drawing in, and the
+/// components (`components`): the scope at the app's root with the Material theme built from
+/// the preset, the themes' shape languages and what screens are built from (design system
+/// section 9). The settings (`settings`) follow in the batch "Themes & design".
 ///
 /// Only `presentation/` code and the app shell import this module: a module's `domain/` and
 /// `data/` never do (guard `test/architecture/themes_use_guard_test.dart`). See
@@ -80,4 +82,79 @@ export 'media/media.dart'
         PenFont,
         PenFonts,
         PenGlyph,
-        SlowDeviceRule;
+        SlowDeviceRule,
+        WrittenFit,
+        fitWritten;
+export 'components/components.dart'
+    show
+        // the scope and the Material bridge
+        KritzelThemeScope,
+        KritzelLook,
+        LookScope,
+        ParentAreaScope,
+        ComponentScale,
+        componentScaleOf,
+        iconLibraryProvider,
+        themeDataFor,
+        LookColours,
+        contrastRatio,
+        relativeLuminance,
+        ShapeLanguage,
+        // text, icons, logo
+        WrittenText,
+        WrittenSize,
+        ScreenHeading,
+        ReadingLabel,
+        DrawnIcon,
+        DrawnLogo,
+        IconId,
+        KIcons,
+        IconLibrary,
+        IconForm,
+        IconDrawing,
+        LogoDefinition,
+        materialGlyphFor,
+        hasMaterialGlyph,
+        unknownGlyph,
+        // actions, tiles, tabs, surfaces
+        PaperGround,
+        KritzelButton,
+        ActionRank,
+        ActionSpec,
+        ActionsRowOrColumn,
+        DrawnTile,
+        DrawnTabs,
+        TabSpec,
+        SurfaceKind,
+        showPaperSheet,
+        showPaperDialog,
+        PaperDialog,
+        sheetIsSidePanel,
+        CutOutFrame,
+        CutOutEdge,
+        // finding and pages
+        FilterBar,
+        SortButton,
+        FilterSheet,
+        showFilterSheet,
+        SortChoice,
+        showSortDialog,
+        FilterMark,
+        FilterMarks,
+        ChoiceSpec,
+        FilterGroupSpec,
+        CountBadge,
+        PickBar,
+        ItemPage,
+        RelationRow,
+        StepRow,
+        StepStatus,
+        // captions
+        CaptionPlate,
+        SpeechBubbleFrame,
+        CaptionTone,
+        CaptionColours,
+        CaptionFill,
+        captionTextStyleOf,
+        captionSizeFactorOf,
+        captionOutlineShare;
