@@ -752,3 +752,9 @@ with the batch.
   takes `KRITZEL_DS2_LANES`. Open: the owner's code for the 24 pairs and the decision on the slot `writer`; then
   T4.
 - 2026-12-28 (coordinator): the owner's code for the second test's pairs, `KT-ds2-RRLLLLRRLLLRRLLRRRRLRLLR-35`: V4 Pro 10 of 24 (teens 5 of 6, grown-ups 0 of 6); recorded in `docs/evaluations/story-quality.md`. The owner's decisions (FIRST_DRAFT.md, "Names for nameless figures, the teen writer, and comparisons on the same inputs"): the slot `writer` stays Gemini 3.8 Flash for now; V4 Pro for teens becomes its own plan after this one. Added to this plan before T4: the birthday drawing's weak plays, tested with three fixes (descriptive names translated into the story's language, a short own name and trait for a figure with only a description, a hint against the one obvious plot), before and after in blind pairs on the same inputs, within this plan's 1.00 USD; every pairs page shows each pair's input.
+- Resumed (2026-12-28, on Fable) at 6ad2b579, clean tree. The pairs page first (the owner's rule of the same inputs):
+  `pairs_page.dart` takes, per pair, the input both sides were given (`PairInput`, shown above the pair), one
+  sentence on what differs and the samples a side, and builds no page without them; with one sample it names
+  single-sample luck. The five rigs' calls say what differed in their rounds (`PairInput.ofTexts`: what two texts
+  share by themselves); the page "Story quality" describes the rule. Checks: `flutter test test/eval/story_quality` →
+  119 passed, 13 skipped; analyze clean.

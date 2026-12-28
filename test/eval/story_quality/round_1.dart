@@ -1159,7 +1159,12 @@ final class Round1 {
           'far.');
       return;
     }
-    final page = pairsPage(round: round1Name, pairs: chosen);
+    final page = pairsPage(
+        round: round1Name,
+        pairs: chosen,
+        inputs: [for (final p in chosen) PairInput.ofTexts(p.a, p.b)],
+        differs: 'the arm of round 1 (the length or the writer model); the '
+            'drawing, the cell, the audience and the language are the same.');
     final keyFile = File('$out/pairs-$round1Name.key.json');
     if (!keyFile.existsSync()) {
       page.writeTo(out);

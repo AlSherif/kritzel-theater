@@ -225,10 +225,17 @@ void byHand() {
     // The other writer stands left in six of the twelve pairs, in no regular order (the page
     // puts a pair's `a` left on every other pair).
     const otherLeft = {0, 3, 4, 7, 9, 10};
-    final page = pairsPage(round: 'ds', pairs: [
-      for (final (i, p) in chosen.indexed)
-        i.isEven == otherLeft.contains(i) ? StoryPair(p.b, p.a, id: p.id) : p,
-    ]);
+    final page = pairsPage(
+        round: 'ds',
+        inputs: [for (final p in chosen) PairInput.ofTexts(p.a, p.b)],
+        differs: 'the playwright\'s model; the drawing, the cell, the '
+            'audience, the language, the cards and the stager are the same.',
+        pairs: [
+          for (final (i, p) in chosen.indexed)
+            i.isEven == otherLeft.contains(i)
+                ? StoryPair(p.b, p.a, id: p.id)
+                : p,
+        ]);
     final files = page.writeTo(_out);
     stdout.writeln(files.page.path);
   }, skip: env['DS_OWNER_ARM'] == null ? 'needs DS_OWNER_ARM' : false);

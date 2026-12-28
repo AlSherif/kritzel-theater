@@ -301,6 +301,14 @@ German or English labels. It loads nothing and says nothing about where a story 
 in a key file beside it. At the end it shows a code (`KT-<round>-<twelve L or R>-<check>`) that the owner sends
 back.
 
+**Both sides of a pair get the same input** (the owner, 2026-12-28: "when you give me comparisons they should be on
+the same inputs, otherwise it's random"): the drawing, the request, the audience, the language, the tone, the genre,
+the idea and the seed. The page shows that input above each pair (`PairInput`), says at its top in one sentence what
+differs between the two sides (never which side is which) and how many stories a side wrote for one input; with one
+it says that a single pair can be luck. `pairsPage` builds no page without them. The pages of the rounds before the
+rule show what their texts share by themselves (`PairInput.ofTexts`); round 0's pairs, a story against a reference
+text, shared only the language and say so.
+
 ## Budget
 
 The batch's cap is 21.00 USD on the eval key (20.00 from the owner on 2026-12-26, when the key held 30.00 USD, and

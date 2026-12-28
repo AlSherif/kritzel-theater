@@ -12,6 +12,11 @@ import 'story_text.dart';
 // or image from outside) and says nothing about where a story comes from: which side is which
 // stays in the key, a local file beside the page. A page with only set M's stories may also be
 // published as a private artifact; one with set R's stories stays a local file.
+//
+// Both sides of a pair get the same input (the owner, 2026-12-28: "when you give me comparisons
+// they should be on the same inputs, otherwise it's random"): the page shows that input above
+// each pair ([PairInput]), says at its top what differs between the sides and how many samples
+// a side each input has, and names single-sample luck when it is one.
 
 /// How many pairs the owner reads per round.
 const ownerPairs = 12;
@@ -45,6 +50,30 @@ final class PairsKey {
             {'pair': p.pair, 'left': p.left, 'right': p.right},
         ],
       };
+}
+
+/// What both sides of a pair were given, as the page shows it above the pair: labelled values
+/// in their order (the drawing, the request, the audience, the language, the tone, the genre,
+/// the idea, the seed or the sample's number). Never anything that tells the sides apart.
+final class PairInput {
+  PairInput(List<(String label, String value)> rows)
+      : rows = List.unmodifiable([
+          for (final (label, value) in rows)
+            if (value.trim().isNotEmpty) (label, value.trim()),
+        ]);
+
+  /// The input two judged texts share as far as the texts themselves say it: the audience,
+  /// the language, and the cell and the order when both sides have the same. For the pages of
+  /// the rounds before the rule; a new page lists its input itself.
+  factory PairInput.ofTexts(JudgedText a, JudgedText b) => PairInput([
+        if (a.audience == b.audience) ('Audience', a.audience),
+        if (a.language == b.language) ('Language', a.language),
+        if (a.cell != null && a.cell == b.cell) ('Cell', a.cell!),
+        if (a.ordered != null && a.ordered == b.ordered)
+          ('Ordered', a.ordered!),
+      ]);
+
+  final List<(String label, String value)> rows;
 }
 
 /// One of the owner's picks: the pair, the text picked and the other one.
@@ -156,9 +185,17 @@ String _storyHtml(String text) {
 /// The page for [pairs] (exactly [count], [ownerPairs] unless a check shows more) of [round]
 /// (letters, digits and dots, e.g. `r0`). The pair's `a` stands left on every other pair, so neither side is the newer writer
 /// more often. With [staged] a pair shows its stage business when both sides have one.
+///
+/// [inputs] holds, per pair, what both of its sides were given; [differs] says in a sentence
+/// what differs between the two sides of every pair (never which side is which); [samples] is
+/// how many stories a side wrote for one input (with one the page says that a single pair can
+/// be luck). A page without them is not built.
 PairsPage pairsPage(
     {required String round,
     required List<StoryPair> pairs,
+    required List<PairInput> inputs,
+    required String differs,
+    int samples = 1,
     bool staged = true,
     int count = ownerPairs}) {
   if (!RegExp(r'^[A-Za-z0-9.]+$').hasMatch(round)) {
@@ -167,6 +204,13 @@ PairsPage pairsPage(
   if (pairs.length != count) {
     throw ArgumentError('the page shows $count pairs, not ${pairs.length}');
   }
+  if (inputs.length != pairs.length || inputs.any((i) => i.rows.isEmpty)) {
+    throw ArgumentError('every pair shows the input both sides were given');
+  }
+  if (differs.trim().isEmpty) {
+    throw ArgumentError.value(differs, 'differs', 'say what differs');
+  }
+  if (samples < 1) throw ArgumentError.value(samples, 'samples');
   String shown(StoryPair pair, JudgedText text) =>
       staged && pair.staged ? text.stageText! : text.text;
   final key = <({String pair, String left, String right})>[];
@@ -177,6 +221,11 @@ PairsPage pairsPage(
     key.add((pair: pair.id, left: left.id, right: right.id));
     body.writeln('<section class="pair" data-n="$i">'
         '<h2><span data-t="pair"></span> ${i + 1} / $count</h2>'
+        '<dl class="input"><dt data-t="same"></dt>'
+        '${[
+      for (final (label, value) in inputs[i].rows)
+        '<dd><b>${_escape.convert(label)}:</b> ${_escape.convert(value)}</dd>',
+    ].join()}</dl>'
         '<div class="sides">');
     for (final (side, text) in [('L', left), ('R', right)]) {
       body.writeln('<article class="side" lang="${text.language}">'
@@ -191,6 +240,8 @@ PairsPage pairsPage(
       .replaceAll('{{round}}', round)
       .replaceAll('{{count}}', '$count')
       .replaceAll('{{prefix}}', codePrefix)
+      .replaceAll('{{samples}}', '$samples')
+      .replaceAll('{{differs}}', _escape.convert(differs.trim()))
       .replaceAll('{{pairs}}', body.toString());
   return PairsPage(html, PairsKey(round, key));
 }
@@ -212,6 +263,10 @@ h2 { font-size: 1rem; margin: 32px 0 8px; opacity: .7; }
 h3 { font-size: 1.1rem; margin: 0 0 8px; }
 p { margin: 0 0 6px; }
 .gap { height: 10px; }
+.input { margin: 0 0 10px; padding: 10px 14px; border-left: 4px solid var(--accent); background: #8881; border-radius: 6px; font-size: .9em; }
+.input dt { font-weight: 600; margin-bottom: 4px; }
+.input dd { margin: 0; }
+#about { border: 2px solid var(--line); border-radius: 14px; padding: 10px 14px; margin-top: 12px; font-size: .95em; }
 .stage { font-style: italic; opacity: .65; font-size: .9em; }
 .sides { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .side { border: 2px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; }
@@ -230,6 +285,10 @@ button { font: inherit; border-radius: 999px; border: 2px solid var(--accent); b
 <div><h1 data-t="title"></h1><p data-t="intro"></p></div>
 <div id="lang"><button type="button" data-lang="de">DE</button> <button type="button" data-lang="en">EN</button></div>
 </header>
+<div id="about">
+<p><b data-t="differs"></b> {{differs}}</p>
+<p data-t="luck"></p>
+</div>
 {{pairs}}
 <div id="done">
 <p id="left"></p>
@@ -237,10 +296,10 @@ button { font: inherit; border-radius: 999px; border: 2px solid var(--accent); b
 </div>
 <script>
 (function () {
-  var ROUND = '{{round}}', COUNT = {{count}}, PREFIX = '{{prefix}}';
+  var ROUND = '{{round}}', COUNT = {{count}}, PREFIX = '{{prefix}}', SAMPLES = {{samples}};
   var T = {
-    en: { title: 'Which story would you rather hear again?', intro: COUNT + ' pairs. Read both, tap the one you would rather sit through again. You can change a pick. At the end, send back the code.', pair: 'Pair', pick: 'This one', code: 'Your code:', copy: 'Copy', copied: 'Copied', left: function (n) { return n === 0 ? 'All pairs picked.' : n + ' of ' + COUNT + ' pairs still open.'; } },
-    de: { title: 'Welche Geschichte würdest du lieber noch einmal hören?', intro: COUNT + ' Paare. Lies beide und tippe die an, die du lieber noch einmal hören würdest. Du kannst eine Wahl ändern. Am Ende schickst du den Code zurück.', pair: 'Paar', pick: 'Diese', code: 'Dein Code:', copy: 'Kopieren', copied: 'Kopiert', left: function (n) { return n === 0 ? 'Alle Paare gewählt.' : 'Noch ' + n + ' von ' + COUNT + ' Paaren offen.'; } }
+    en: { title: 'Which story would you rather hear again?', intro: COUNT + ' pairs. Read both, tap the one you would rather sit through again. You can change a pick. At the end, send back the code.', pair: 'Pair', same: 'Both sides were given the same:', differs: 'What differs between the two sides of a pair:', luck: SAMPLES > 1 ? 'Each side wrote ' + SAMPLES + ' stories for every input; each pair shows one of them a side.' : 'Each side wrote one story for every input: a single pair can be luck, the count over all pairs says more.', pick: 'This one', code: 'Your code:', copy: 'Copy', copied: 'Copied', left: function (n) { return n === 0 ? 'All pairs picked.' : n + ' of ' + COUNT + ' pairs still open.'; } },
+    de: { title: 'Welche Geschichte würdest du lieber noch einmal hören?', intro: COUNT + ' Paare. Lies beide und tippe die an, die du lieber noch einmal hören würdest. Du kannst eine Wahl ändern. Am Ende schickst du den Code zurück.', pair: 'Paar', same: 'Beide Seiten bekamen dasselbe:', differs: 'Was die beiden Seiten eines Paars unterscheidet:', luck: SAMPLES > 1 ? 'Jede Seite hat zu jeder Vorgabe ' + SAMPLES + ' Geschichten geschrieben; jedes Paar zeigt je eine davon.' : 'Jede Seite hat zu jeder Vorgabe eine Geschichte geschrieben: ein einzelnes Paar kann Zufall sein, die Summe über alle Paare sagt mehr.', pick: 'Diese', code: 'Dein Code:', copy: 'Kopieren', copied: 'Kopiert', left: function (n) { return n === 0 ? 'Alle Paare gewählt.' : 'Noch ' + n + ' von ' + COUNT + ' Paaren offen.'; } }
   };
   var lang = (navigator.language || 'en').slice(0, 2) === 'de' ? 'de' : 'en';
   var picks = [];

@@ -1317,7 +1317,13 @@ final class Round0 {
     }
     // The page the owner reads is written once: a later run with other pairs must not
     // change the key the owner's code is read with.
-    final page = pairsPage(round: round0Name, pairs: chosen);
+    final page = pairsPage(
+        round: round0Name,
+        pairs: chosen,
+        inputs: [for (final p in chosen) PairInput.ofTexts(p.a, p.b)],
+        differs: 'one side is a story of today\'s writer, the other a '
+            'reference text: they share the language and nothing else (round '
+            '0, before the rule of the same inputs).');
     final keyFile = File('$out/pairs-$round0Name.key.json');
     if (!keyFile.existsSync()) {
       page.writeTo(out);
