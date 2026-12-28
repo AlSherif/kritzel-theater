@@ -5,7 +5,7 @@ import 'package:kritzel_theater/features/resources/resources.dart'
 
 import 'description_vocabulary.dart';
 import 'drawing_analysis.dart';
-import 'drawing_lights.dart' show findingsOnPlate;
+import 'plate_findings.dart' show findingsOnPlate;
 
 /// A drawn cloud the AI scan found that a background plate still shows (plan drawn-clouds):
 /// its [box] in the drawing (0..1) and the [finding]'s index in the scan record. A finding is a

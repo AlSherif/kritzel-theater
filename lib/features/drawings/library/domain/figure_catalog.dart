@@ -55,10 +55,13 @@ abstract interface class FigureCatalog {
   /// A legacy saved backdrop's flat image has none.
   Future<DrawingMetadata?> drawingMetadata(DrawingId id);
 
-  /// The light sources the AI scan found that the drawing's background plate still shows (plan
-  /// glow-tags, Decision 6: [plateLights]); none without a scan record (a drawing scanned before
-  /// the light words reads as one without lights) or for an unknown id.
-  Future<List<DrawingLight>> lights(DrawingId id);
+  /// The light sources the AI scan found that a background plate of the drawing still shows
+  /// (plan glow-tags, Decision 6: [plateLights]): those of the plate [plate] (its recipe says
+  /// which cut-outs it painted out: the automatic plate all of them, a chosen one only its own;
+  /// review "Lights & stage" H4), else of the automatic plate; none without a scan record (a
+  /// drawing scanned before the light words reads as one without lights), for an unknown
+  /// drawing, or for a [plate] that is no plate of it.
+  Future<List<DrawingLight>> lights(DrawingId id, {FigureId? plate});
 
   /// The drawn clouds the AI scan found that a background plate of the drawing still shows
   /// (plan drawn-clouds: [plateClouds], the findings whose kind words name a cloud): those of

@@ -8,8 +8,8 @@ import '../domain/screen_lights.dart';
 
 /// [LightLookup] on `drawings`' [FigureCatalog] (plan lights-and-toolkit): a figure's light and
 /// glow words and its sky kind (plan drawn-clouds) come from its description's tags (plan
-/// glow-tags; the family's words as they stand), a plate's light sources from its drawing's
-/// plate lights ([FigureCatalog.lights]) and its drawn clouds from [FigureCatalog.clouds],
+/// glow-tags; the family's words as they stand), a plate's light sources and drawn clouds from
+/// what that plate still shows ([FigureCatalog.lights], [FigureCatalog.clouds], per plate),
 /// mapped from the drawing into a screen the way the flat image lays the plate: its box contained
 /// and centred in the 16:9 screen by `drawings`' one layout rule ([containedInFlat]; plan
 /// lighting-part, P1). A `FigureRef` names the drawings `FigureId` with the same string.
@@ -26,7 +26,10 @@ final class LibraryLightLookup implements LightLookup {
   Future<List<PlateScreenLight>> plateLights(FigureRef plate) async {
     final place = await _plateOf(plate);
     if (place == null) return const [];
-    final lights = await _library.lights(place.drawing);
+    // The lights this plate shows: a stage set's chosen plate keeps the cut-out lights it
+    // didn't paint out (review "Lights & stage" H4).
+    final lights =
+        await _library.lights(place.drawing, plate: FigureId(plate.id));
     return [
       for (final light in lights)
         if (place.toScreen(
