@@ -258,7 +258,8 @@ error: the empty catalog, reported) and the stage settings "Weather looks" and "
 loaded); a change of the scene's look begins the scene again, and the game is rebuilt when the figures to decode or the
 story's look, mood or style change. It never edits a script: a tap reports the role under the
 finger (targets at least 48 px), one finger dragging a role reports its new start place (`onMove`, stage shares,
-rounded to 0.001, kept on the stage), two fingers size it about its foot point (`onScale`, 0.1–3, rounded to 0.01; a
+rounded to 0.001, kept on the stage), two fingers size it about its foot point (`onScale`, 0.1–3 and within the stage's 0.10–1.00 of its height
+(`FigureHeightLimits`, plan figure-balancing), rounded to 0.01; a
 pinch beside the figures sizes the `selected` role). When the parent keeps the scene as it was (a refused edit), the
 figure goes back. The chosen role is outlined.
 
@@ -708,7 +709,8 @@ The drawn lights and the lighting steps of format v5 (plan
   `TheaterProbe.shadows` (each casting role and whether its shadow is an oval); `TheaterProbe.lighting`
   (sources, whether the time's spot lights a role, shade, focus, light, wash, particles), `TheaterProbe.rig` (the rig
   shown), `TheaterProbe.practicals` (the practicals drawn, their names and the halo-only ones),
-  `TheaterProbe.contourGlows` (each glowing figure's strength) and `TheaterProbe.suns` (`StageLights.suns`: origin `plate`, `layer` or `figure`, box, `repeated` when a
+  `TheaterProbe.contourGlows` (each glowing figure's strength), `TheaterProbe.figureHeights` (each figure's height as
+  a share of the stage height, its size factor included; plan figure-balancing) and `TheaterProbe.suns` (`StageLights.suns`: origin `plate`, `layer` or `figure`, box, `repeated` when a
   second copy stands over more than half of it). The developer player plays v5 stories with their steps and runs the lights'
   benchmark on the built stage (`--dart-define=STORY_PLAYER_LIGHTS_BENCH=1`, `tool/story_player/lights_bench.dart`).
 

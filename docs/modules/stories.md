@@ -878,7 +878,8 @@ stageSetIdPrefix:)` deletes every stored story with the mark and every stage set
 `drawings`' `FigureCatalog` (the home's sample story and the packs' "can't play" counts). The pack is made
 by `tool/sample_stories/` from eight made-up drawings (pack 2 since plan
 [replace-real-drawings](../plans/m5-single-replace-real-drawings.md): 22 stories, 11 ideas in German and English, on
-nine stage sets; pack 1 had eighteen on seven).
+nine stage sets; pack 1 had eighteen on seven; pack 3, plan
+[figure-balancing](../plans/m5-lights-stage-7-figure-balancing.md), the same with its figures' sizes balanced once).
 
 ## Stage sets
 A *stage set* ([ADR-0015](../architecture/adr/0015-role-free-figures-and-stage-sets.md), plan
