@@ -179,6 +179,9 @@ final class CheckResult {
   final sends = <CheckSend>[];
   final steps = <String>[];
 
+  /// What each repair was asked to set right (the problems its request lists), by slot.
+  final repairs = <({String slot, List<String> problems})>[];
+
   /// How long the family waited for the story, from the tap to the stored draft.
   int waitMs = 0;
   bool valid = false;
@@ -224,6 +227,9 @@ final class CheckResult {
         'wordsKept': wordsKept,
         'wrongReferences': wrongReferences,
         'needs': needs,
+        'repairs': [
+          for (final r in repairs) {'slot': r.slot, 'problems': r.problems},
+        ],
         'storedAudience': storedAudience,
         'scenes': scenes,
         'lines': lines,
@@ -403,6 +409,18 @@ Future<List<CheckResult>> runPipelineCheck({
           }
           reserved += reserve;
           held[request] = (reserve: reserve, watch: Stopwatch()..start());
+          final asked = request.parts.whereType<AiText>().map((p) => p.text);
+          final at = asked.join('\n').lastIndexOf('\nProblems:\n');
+          if (at >= 0) {
+            result.repairs.add((
+              slot: request.slot.name,
+              problems: [
+                for (final line in const LineSplitter().convert(
+                    asked.join('\n').substring(at + '\nProblems:\n'.length)))
+                  if (line.startsWith('- ')) line.substring(2),
+              ],
+            ));
+          }
         },
         after: (request, answer, failure) {
           final hold = held.remove(request);

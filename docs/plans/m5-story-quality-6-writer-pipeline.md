@@ -363,4 +363,24 @@ by the owner 2026-12-26 with the batch.
     tests to change; with the constant alone a family's "Play through" of a long stage set would have grown from
     90 to 200 seconds, which nobody asked for. The theater's tests are unchanged.
   - T4 and T5 share one commit (the change rounds live in the same use case as the first write).
+- T7 done (2026-12-28): the live check, through the app's `WriteStory` with the shipped models (Gemini 3.8 Flash,
+  Muse Ember 1.1) and the gateway's preambles and word check, 16 cells of set M, four for each audience (`little`,
+  `child`, `teen`, `adult`), four at full length. On the shipped state: **16 of 16 valid** (threshold 14), **no
+  changed spoken word, no line reference wrong after the repair**, median wait **19.5 s short** (30 s), **36.0 s
+  full length** (35 s; four stories, three of them with a repair). Over all 42 stories of the check: 42 valid,
+  0 and 0, 19.2 s short (29 stories), 31.0 s full (13 stories). Numbers and findings:
+  `docs/evaluations/story-quality.md`, "The pipeline in the app: the live check". **Spent 0.3501 of 0.50 USD**
+  (the key's usage 10.5892 → 10.9393; six ledger rows).
+  - **The full length's wait misses its mark by one second in the 16-story run and meets it over all full-length
+    stories.** Not a stop rule of T7 (those are the cap, validity and the references); reported to the owner.
+    The full length is not offered to families yet.
+  - **Two faults found by reading the stories, fixed and checked again:** a verse's running lines and a
+    speaker alone on its line were read as stage business (the play card's sentence, the reader, a repair for
+    lines read by guess), and a play of 20 words passed (a play under half its band's fewest words is asked
+    again). Plan 7's deck has to carry the play card's two added sentences (T1's and this one).
+  - **Set M only.** Set R's scan records are not on this worktree's path (`KRITZEL_REAL_SCAN_RECORDS` unset),
+    and the check counts mechanics, not quality: the final round reads the stories of both sets.
+  - **The validity threshold** is read as 14 of 16: round 1's 50 of 52 for C is 15.4 of 16, less one story.
+  - Cost per story: 0.0065 USD short without a repair, 0.0083 USD on average over the 16 (Kritzel AI budgets
+    0.0072): a follow-up in `TASKS.md` for the owner.
 
