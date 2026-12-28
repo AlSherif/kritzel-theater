@@ -2551,6 +2551,34 @@ Notes for the spike:
 - `.story` export and import come before the beta (owner, 2026-12-28: "the story export import should come before the beta so that people can share some stories"). They follow the extensibility spike, which shapes them, and they carry the image check on export if the owner decides for one after the image check spike.
 - Moving mouths already exist (plan mouths, batch "One-tap story", PR #157); the basic figure animation adds movement of the figures' parts.
 
+### Review "Lights & stage" and the owner's answers (owner, 2026-12-28): **DECIDED**
+- **Kritzel AI's per-story budget follows the real cost of a good story.** The live check of plan writer-pipeline
+  measured about 0.0083 USD a story on average against Kritzel AI's budget of 0.0072 USD (`storyCostUsd`); the owner:
+  "if that's the price for a good story then that's what it is". The value is set at deployment, from the measured
+  average at the length Kritzel AI offers, repairs included (`TASKS.md`, batch "Story quality").
+- **The owner's device checks wait for the new test stories.** "can we wait till the batch of new test and developer
+  stories are done, you point me to a story per check? except for the checks that require creating something of
+  course" (owner, 2026-12-28): the open device checks wait for the new demo and developer test stories (the first task
+  of "Story quality" plan 11), and each check names the story to play for it. Two exceptions come before plan B
+  "Effect pieces and props" (owner, 2026-12-28: "yes"): the low-end tablet's "Measure all" at each detail level
+  (review H9) and the crayon question (Decision 6 of the plan weather-renderers).
+- **A DeepSeek comparison before "Story quality" plan 7 continues.** Asked "Do you want the DeepSeek comparison, up to
+  0.40 USD, before plan 7 continues?", the owner answered "yes" (2026-12-28): DeepSeek's models are compared with the
+  current writer models on quality and price, up to 0.40 USD on the evaluation key.
+- **The review's findings** (asked to accept them as recommended, the owner answered "okay, but H2, we can also solve
+  by increasing the limit - explain your solution and the benefits."): H1, H4's first step, H7, H8 and H10 in the single
+  plan review-fixes-lights-stage before "Themes & design"; `effects` gets a mark of about 13,000 lines and the weather
+  renderers move into a part `weather` before plan B (H3); the figures' light moves into `lighting` before the basic
+  figure animation (H5); the writer's light needs come from the look vocabulary in story-quality work (H6). H2 was
+  already solved by "Story quality" plan 6 (a budget per section of the stager's request); the gateway's cap may still
+  be raised when a batch needs more room, with the budget test updated (`TASKS.md`).
+- **The plan review-fixes-lights-stage is approved** (owner, 2026-12-28: "review-fixes-lights-stage -> alright").
+- **30 frames a second is enough on the low-end tablet.** After the tablet's "Measure all" (2026-12-28: everyday
+  scenes at the full 55 Hz; fog with shadow areas about 46–50 fps; every effect at once at the 300 cap about 29–30 fps,
+  at every detail level), the owner: "30 fps is totally sufficient." ADR-0037's acceptance becomes the frames
+  delivered: at least 30 a second on the low-end tablet for every case of "Measure all"; no extra thinning of fog or
+  shadow areas is needed before plan B.
+
 ### Captions in the look: the owner's feedback (2026-12-26): **PLANNED, questions answered**
 - The owner, verbatim: "the subtitles in the theater should not hide too much of the scene and also ideally be in the
   style of the ui theme. the speech bubble style and font should fit the theme and bottom subtitles too. Both should
