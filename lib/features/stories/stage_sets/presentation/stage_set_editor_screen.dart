@@ -413,9 +413,11 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
 
   /// Shows [balanced] on the current screen ("Balance sizes"); its undo puts the screen back as
   /// long as nothing else changed it.
-  VoidCallback _balanced(List<PlacedFigure> balanced) {
+  VoidCallback? _balanced(StageScreen from, List<PlacedFigure> balanced) {
     final index = _current;
     final before = _screens[index];
+    // Only onto the screen they were balanced from, unchanged (plan figure-balancing).
+    if (!sameScreen(before, from)) return null;
     final after = before.withChanges(figures: balanced);
     setState(() => _screens[index] = after);
     return () {

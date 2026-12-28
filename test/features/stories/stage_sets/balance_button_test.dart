@@ -2,12 +2,16 @@
 
 // "Balance sizes" in the stage set editor (plan figure-balancing, T3), at phone and tablet
 // sizes: it balances the open screen, its snack bar's "Undo" puts the screen back, and it is
-// disabled for a screen without an actor.
+// disabled for a screen without an actor; a screen that changed while it worked is left alone.
+
+import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/balance_figures.dart'
     show BalanceTuning;
+import 'package:kritzel_theater/features/stories/stage_sets/presentation/balance_button.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_set_editor_screen.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:material_ui/material_ui.dart';
@@ -113,4 +117,71 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('a screen that changed while it worked is left as it is',
+      (tester) async {
+    await h.fill(tester);
+    final mia = h.figures['Mia']!;
+    StageScreen screen(double scale, {int count = 1}) => StageScreen(
+          base: const PaperScreenBase(SolidFill(0xFF88CC66)),
+          figures: [
+            for (var i = 0; i < count; i++)
+              PlacedFigure(
+                id: PlacedFigureId('placed-$i'),
+                figure: FigureRef(mia.id.value),
+                x: 0.3 + 0.3 * i,
+                y: 0.9,
+                scale: scale,
+                role: StageRole.actor,
+                makesSounds: true,
+                name: 'Mia',
+              ),
+          ],
+        );
+    final catalog = _SlowCatalog();
+    final shown = ValueNotifier(screen(2.6, count: 2));
+    final applied = <StageScreen>[];
+    await tester.pumpWidget(MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: Scaffold(
+        body: ValueListenableBuilder(
+          valueListenable: shown,
+          builder: (context, value, child) => BalanceSizesButton(
+            screen: value,
+            figures: {mia.id: mia},
+            catalog: catalog,
+            onBalanced: (from, balanced) {
+              applied.add(from);
+              return () {};
+            },
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.byKey(const ValueKey('stageSetBalance')));
+    await tester.pump();
+    // Another scene (one figure fewer) opens while the size classes are read.
+    shown.value = screen(1.0);
+    await tester.pump();
+    catalog.gate.complete();
+    await tester.pumpAndSettle();
+    expect(applied, isEmpty);
+    expect(find.byKey(const ValueKey('stageSetBalanced')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+}
+
+/// A catalog whose size class reads wait for [gate] (only those are used here).
+class _SlowCatalog implements FigureCatalog {
+  final gate = Completer<void>();
+
+  @override
+  Future<FigureMetadata?> figureMetadata(FigureId id) async {
+    await gate.future;
+    return null;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
 }
