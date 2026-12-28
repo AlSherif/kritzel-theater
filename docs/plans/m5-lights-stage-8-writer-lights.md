@@ -285,3 +285,4 @@ owner's approval with the batch.
   52247125307, Platform 52247125274, CLA 52247125344 (passed). Not merged by this session; this notes commit is held
   back (not pushed) for the close-out branch `docs/close-lights-stage`, which also takes `CLAUDE.md`'s batches
   paragraph, the batch's tick in `TASKS.md` and the `Done` line.
+- Done: merged 2026-12-28 as PR #245 (merge commit 8b2a36ad; CI green on the first run); the batch "Lights & stage" closed on `docs/close-lights-stage` (CLAUDE.md, `TASKS.md`, `docs/log.md`); the owner's device checks are open (the boats' shower, rainbow and nightfall, the knights' golden hour, a new story with a morning, an evening or a lamp, a story asking for total darkness); its follow-ups in `TASKS.md`. Not to be resumed.

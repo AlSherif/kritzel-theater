@@ -102,7 +102,8 @@ or a per-install Kritzel AI key.
   revision 3, plan 6 at revision 2, plans 1, 3 and 7 at revision 1; ADR-0036 "The stage's light is one rig" and
   ADR-0037 "The stage adapts its detail to the measured device speed" accepted; no story, stage set or scan format
   change, looks definitions version 2; the owner's answers on the mock-up of 2026-12-26 recorded: the rainbow also by
-  itself after rain, fainter; `neutral` kept for stories from a family's own lines, no migration), which is **current** (plans 1–5 merged, plan 5 as PR #240; plan 6 drawn-clouds being built)
+  itself after rain, fainter; `neutral` kept for stories from a family's own lines, no migration), which is done, merged as PRs #227, #230, #233, #237, #240, #243, #244 and #245 (with its close-out PR; 0.14 of 0.30 USD
+  spent on plan 8's live check; the owner's device checks are open, listed in `TASKS.md`; its architecture review next)
   after those two single plans; alongside it the single plan story-audiences (`docs/plans/m5-single-story-audiences.md`, four story audiences `little`, `child`, `teen`, `adult`, ADR-0039; approved by the owner 2026-12-27) merged as PR #239, its two owner-approved follow-ups as PR #241; then the batch "Themes & design" (revision 1
   approved by the owner 2026-12-25: its six questions and OFL-1.1 answered yes, ADR-0031 "The look lives in a module
   `themes`" accepted; **revision 2 approved by the owner 2026-12-26** ("7. till 8. as recommended") with usability
