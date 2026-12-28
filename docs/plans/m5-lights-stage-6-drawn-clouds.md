@@ -189,3 +189,28 @@ Note (2026-12-26, no revision): the owner chose option (a) for the flats gap of 
   `plate:` reading would fix it, noted in `TASKS.md`). A cloud figure with a light word plays as a light layer. Checks:
   `flutter test test/features/stories/stage_sets test/features/drawings/library test/features/theater/performance`
   (661 passed); boundaries pass.
+- T3 done (2026-12-28): `lighting/domain/stage_cloud.dart` (`StageCloud`: `PlateCloud`, `LayerCloud`;
+  `StageCloudReader`; `CloudHold`, `CloudWeather`, `cloudHoldOfStep`, `wrappedCentre`, `cloudShade` #3A4254),
+  `lighting/presentation/drawn_clouds.dart` (`DrawnClouds`: one per backdrop view, priority between the drawing and
+  the light layers, inside the grade, clipped to the picture; layers move by the weather's drift and wrap, darken with
+  `ColorFilter.mode(…, srcATop)` (no colour matrix, the paint stays source-over); plate clouds get a soft radial
+  ellipse multiplied over their box), `weathers.json` `cloudDark`/`cloudDrift` (cloudy 0.2/6, rainy 0.3/10, snowy
+  0.15/6, stormy 0.62/60; schema, `WeatherValues`, `StageLook`), `SceneLookLayer.cloudWeather` (the scene weather's
+  values while its streams play, a step's by its renderer and variant, a wind's in its direction; still for
+  `SkyBodies.asDrawn` and reduced motion), `StageEffects.lookOf`, `TheaterImages.clouds` (adapters
+  `StageTheaterImages` with `StageSetShowImages.clouds` through `openShow`, the demo, the labs and every fake),
+  `FigureImage.sky`, `StageLighting.load(…, clouds:)`/`cloudsOf`, `TheaterProbe.clouds`. Decisions: the steps' values
+  come from the matching scene weather (`clouds` → cloudy, storm clouds → stormy's darkening, `rain` → rainy,
+  `hail` → rainy, `snow` → snowy, a storm's wind (strength ≥ 0.9) → stormy's drift); the two values no weather
+  carries are named constants (downpour 0.4, wind 30); with "Weather looks: off" the clouds drift but don't darken
+  (the darkening follows the grade, the drift the weather, as the rain does); a script's canvas item whose figure is a
+  cloud (`FigureImage.sky`) drifts and darkens the same way, behind the other items (the plan's use of
+  `FigureImage.sky`); a plate cloud's ellipse is a radial gradient, not the atlas's disc (no colour filter needed
+  for its dark colour, safe on Impeller). Checks: `drawn_clouds_test.dart` (12: the weathers' values, the scene
+  look, the steps, `CloudWeather`, the wrap, the component: fair, storm, a left wind with the wrap, reduced motion,
+  the image-draw guard), `drawn_clouds_screen_test.dart` (four sizes: fair at its drawn place and undarkened, the
+  storm 0.62 and moving, the plate cloud darkened in place; a storm step; a scene as drawn);
+  `flutter test test/features/theater test/features/resources test/app` 1126 passed; analyze clean.
+  `integration_test/lights_stage_test.dart` gains the cloud test (a made-up stage set on the street sample's automatic
+  plate with its cloud placed back as a fixed figure; fair and storm, screenshots `drawn-cloud-fair` and
+  `drawn-cloud-storm`).

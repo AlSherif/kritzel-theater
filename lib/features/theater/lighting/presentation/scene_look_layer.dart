@@ -6,10 +6,11 @@ import 'dart:ui' as ui;
 import 'package:flame/components.dart';
 import 'package:flutter/animation.dart' show Curves;
 import 'package:kritzel_theater/features/stories/stories.dart'
-    show LookId, LookStep, Scene, SceneLook, StoryLook, StoryMood;
+    show LookId, LookStep, Scene, SceneLook, SkyBodies, StoryLook, StoryMood;
 
 import '../../effects/effects.dart';
 import '../../looks/looks.dart';
+import '../domain/stage_cloud.dart';
 
 /// One state of the grade: the scene's light rig and the season's and mood look's grade.
 typedef _GradeFrame = ({LightRig rig, LookGrade grade});
@@ -29,7 +30,8 @@ typedef _GradeFrame = ({LightRig rig, LookGrade grade});
 ///   its end brings the earlier time back ([endTime]);
 /// - [thunder] and [rainbow] play those effect parts with their variant (the part's, else the
 ///   scene's pick, else the definition's default: the diagonal lightning);
-/// - [playStream] plays a rain, snow or clouds part with its variant, [fog] a fog part.
+/// - [playStream] plays a rain, snow or clouds part with its variant, [fog] a fog part;
+/// - [cloudWeather] says what the weather does to the drawn clouds now (plan drawn-clouds).
 ///
 /// `StageEffectPlayer` decides which effect parts come here.
 ///
@@ -202,6 +204,7 @@ class SceneLookLayer {
     _timeBeforeEffect = null;
     endFog();
     _stepStreams.clear();
+    _stepClouds.clear();
     _cancelCloudEnd();
     _stepCloudBand = 0;
     _began = true;
@@ -232,10 +235,12 @@ class SceneLookLayer {
     if (kinds == null) {
       final rained = _stepStreams.contains(EffectKind.rain);
       _stepStreams.clear();
+      _stepClouds.clear();
       _startStreams(_look);
       if (rained && _look.rain == null) _afterRain(_look);
       return;
     }
+    kinds.forEach(_stepClouds.remove);
     final restarted = {
       for (final kind in kinds.intersection(_streamKinds))
         if (_stepStreams.remove(kind)) kind,
@@ -245,6 +250,36 @@ class SceneLookLayer {
     if (restarted.contains(EffectKind.rain) && _look.rain == null) {
       _afterRain(_look);
     }
+  }
+
+  /// What a rain, snow or clouds step playing now does to the drawn clouds, by its kind.
+  final Map<EffectKind, CloudHold> _stepClouds = {};
+
+  /// The drawn clouds' values of the scene weather [id] (`weathers.json`'s `cloudDark` and
+  /// `cloudDrift`).
+  CloudHold _cloudHoldOf(String id) {
+    final w = _catalog.weather(id, night: false);
+    return (dark: w.cloudDark, drift: w.cloudDrift);
+  }
+
+  /// What the weather does to the drawn clouds now (plan drawn-clouds): the scene weather's
+  /// values while its clouds, rain or snow play, a rain, snow or clouds step's while it plays,
+  /// and a wind's (`weather:wind`, a storm's wind) in its direction; the larger of each. A scene
+  /// played as drawn (`SkyBodies.asDrawn`) keeps them still and undarkened; reduced motion
+  /// keeps them still.
+  CloudWeather get cloudWeather {
+    if (_current.skyBodies == SkyBodies.asDrawn) return CloudWeather.still;
+    final playing = effects.playing;
+    final wind = effects.lookOf(EffectKind.wind);
+    return CloudWeather.of([
+      if (playing.any(_streamKinds.contains))
+        (dark: _look.cloudDark, drift: _look.cloudDrift),
+      for (final MapEntry(:key, :value) in _stepClouds.entries)
+        if (playing.contains(key)) value,
+      if (wind != null)
+        cloudHoldOfStep('wind',
+            strength: wind.intensity, weather: _cloudHoldOf),
+    ], directionDeg: wind?.directionDeg, reduceMotion: reduceMotion);
   }
 
   /// Ends what effects played here: the rainbow, a changed time, the effect fog and the
@@ -521,6 +556,11 @@ class SceneLookLayer {
     _stepStreams.add(kind);
     final chosen =
         stepVariant(catalog, _look, kind.name, variant, limits: _limits);
+    _stepClouds[kind] = cloudHoldOfStep(
+        kind == EffectKind.rain && hail ? 'hail' : kind.name,
+        variant: chosen?.id,
+        strength: effect.intensity,
+        weather: _cloudHoldOf);
     final graded = _look.graded;
     if (kind == EffectKind.clouds) {
       effects.play(effect);

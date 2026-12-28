@@ -97,6 +97,9 @@ class _LitDemoImages implements TheaterImages {
   Future<List<int>?> palette(DrawingRef drawing) => _demo.palette(drawing);
 
   @override
+  Future<List<StageCloud>> clouds(DrawingRef drawing) async => const [];
+
+  @override
   Future<List<StageLightSource>> lights(DrawingRef drawing) async => [
         ...await _demo.lights(drawing),
         PlateLight(const SpriteBox(0.1, 0.45, 0.16, 0.58), LightWords('lamp')),

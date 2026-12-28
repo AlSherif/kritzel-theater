@@ -5,10 +5,19 @@ import 'dart:ui' as ui;
 
 import 'package:flame/components.dart';
 import 'package:flutter/painting.dart';
+import 'package:kritzel_theater/features/resources/resources.dart' show SkyKind;
 import 'package:kritzel_theater/features/stories/stories.dart';
 
 import '../../effects/effects.dart';
-import '../../lighting/lighting.dart' show LayerLight, LitBackdrop;
+import '../../lighting/lighting.dart'
+    show
+        CloudWeather,
+        DrawnClouds,
+        LayerCloud,
+        LayerLight,
+        LitBackdrop,
+        PlateCloud,
+        StageCloud;
 import '../domain/sprite_turn.dart';
 import '../domain/theater_images.dart';
 import 'placeholder_sprite.dart';
@@ -29,6 +38,12 @@ import 'placeholder_sprite.dart';
 /// is left out, as the flat image would leave it. The stage's light layer hides and shows them
 /// ([lightItems]) by the time of day.
 ///
+/// Drawn clouds (plan drawn-clouds): an [ImageBackdrop]'s [clouds] (the cloud figures a stage set
+/// screen's flat image leaves out, and the clouds still painted on its plate) and a
+/// [CanvasBackdrop]'s items whose figure is a cloud ([figureSky]) play in one [DrawnClouds] over
+/// the drawing, behind the light layers and the other items, inside the picture: the weather
+/// ([cloudWeather]) darkens them and the wind moves the cut-out ones.
+///
 /// The picture (plan lighting-part, P3): a stage set screen's flat image shows its plate at
 /// [picture] (fractions of the image), on paper; [pictureRect] is that part of [drawingRect],
 /// the stage opening. [drawingRect] stays where the whole image is drawn: plate lights' boxes and
@@ -40,6 +55,9 @@ class BackdropComponent extends PositionComponent implements LitBackdrop {
     SpriteOrientation Function(FigureRef figure)? figureOrientation,
     required Sprite? Function(DrawingRef drawing) drawingSprite,
     List<LayerLight> layers = const [],
+    List<StageCloud> clouds = const [],
+    SkyKind? Function(FigureRef figure)? figureSky,
+    CloudWeather Function() cloudWeather = _still,
     this.picture,
     super.position,
   })  : topColor = _fillColors(backdrop).$1,
@@ -55,17 +73,49 @@ class BackdropComponent extends PositionComponent implements LitBackdrop {
             sprite: sprite,
             position: Vector2(rect.left, rect.top),
             size: Vector2(rect.width, rect.height),
+            priority: -1,
           ));
         }
         final area = drawingRect ??
             const Rect.fromLTWH(
                 0, 0, StageGeometry.width, StageGeometry.height);
+        final cloudLayers = <PositionComponent>[];
+        final plates = <Rect>[];
+        for (final cloud in clouds) {
+          switch (cloud) {
+            case LayerCloud(:final figure):
+              final sprite = figureSprite(figure);
+              if (sprite == null || sprite.srcSize.y <= 0) continue;
+              cloudLayers.add(_layerItem(
+                  cloud.x,
+                  cloud.y,
+                  cloud.scale,
+                  cloud.facing,
+                  sprite,
+                  figureOrientation?.call(figure) ??
+                      SpriteOrientation.sideRight,
+                  area));
+            case PlateCloud(:final box):
+              if (drawingRect != null && box.usable) {
+                plates.add(narrowed(area, box));
+              }
+          }
+        }
+        if (cloudLayers.isNotEmpty || plates.isNotEmpty) {
+          drawnClouds = DrawnClouds(
+              picture: narrowed(area, picture),
+              layers: cloudLayers,
+              plates: plates,
+              weather: cloudWeather);
+          add(drawnClouds!);
+        }
         for (final (index, layer) in layers.indexed) {
           final sprite = figureSprite(layer.figure);
           if (sprite == null || sprite.srcSize.y <= 0) continue;
           final orientation = figureOrientation?.call(layer.figure) ??
               SpriteOrientation.sideRight;
-          final item = _layerItem(layer, sprite, orientation, area)
+          final item = _layerItem(layer.x, layer.y, layer.scale, layer.facing,
+              sprite, orientation, area)
             ..priority = 1 + index;
           lightItems.add((light: layer, item: item));
           add(item);
@@ -74,15 +124,29 @@ class BackdropComponent extends PositionComponent implements LitBackdrop {
         // Unresolved (`stories` resolves screens before playing): plain paper.
         break;
       case CanvasBackdrop(:final items):
+        final cloudItems = <PositionComponent>[];
         for (final (index, item) in items.indexed) {
           final sprite = figureSprite(item.figure);
           final orientation = sprite == null
               ? SpriteOrientation.sideRight
               : figureOrientation?.call(item.figure) ??
                   SpriteOrientation.sideRight;
-          final component = _item(item, sprite, orientation)..priority = index;
+          final component = _item(item, sprite, orientation)
+            ..priority = 1 + index;
           this.items.add(component);
-          add(component);
+          if (sprite != null && figureSky?.call(item.figure) == SkyKind.cloud) {
+            cloudItems.add(component);
+          } else {
+            add(component);
+          }
+        }
+        if (cloudItems.isNotEmpty) {
+          drawnClouds = DrawnClouds(
+              picture: const Rect.fromLTWH(
+                  0, 0, StageGeometry.width, StageGeometry.height),
+              layers: cloudItems,
+              weather: cloudWeather);
+          add(drawnClouds!);
         }
     }
     _fill = topColor == bottomColor
@@ -125,6 +189,11 @@ class BackdropComponent extends PositionComponent implements LitBackdrop {
   @override
   final List<({LayerLight light, SpriteComponent item})> lightItems = [];
 
+  /// The drawn clouds of this view (plan drawn-clouds); null: none.
+  DrawnClouds? drawnClouds;
+
+  static CloudWeather _still() => CloudWeather.still;
+
   late final Paint _fill;
 
   @override
@@ -165,17 +234,18 @@ class BackdropComponent extends PositionComponent implements LitBackdrop {
               rect.left + picture.right * rect.width,
               rect.top + picture.bottom * rect.height);
 
-  /// A light layer standing in [area] (the drawing's rectangle): its centre at x, its feet at y
-  /// of the drawing, its height × the drawing's share of the stage height.
-  static SpriteComponent _layerItem(LayerLight layer, Sprite sprite,
-      SpriteOrientation orientation, Rect area) {
+  /// A light or cloud layer standing in [area] (the drawing's rectangle): its centre at [x],
+  /// its feet at [y] of the drawing, its height × the drawing's share of the stage height,
+  /// [scale] × the base figure height, looking to [facing].
+  static SpriteComponent _layerItem(double x, double y, double scale,
+      Facing facing, Sprite sprite, SpriteOrientation orientation, Rect area) {
     final height = StageGeometry.figureHeight *
-        layer.scale *
+        scale *
         (area.height / StageGeometry.height);
     final width = height * sprite.srcSize.x / sprite.srcSize.y;
-    final pose = spritePose(orientation, layer.facing);
-    final foot = Vector2(
-        area.left + layer.x * area.width, area.top + layer.y * area.height);
+    final pose = spritePose(orientation, facing);
+    final foot =
+        Vector2(area.left + x * area.width, area.top + y * area.height);
     final art = SpriteComponent(sprite: sprite)
       ..size = Vector2(width, height)
       ..scale = Vector2(pose.mirrored ? -1 : 1, 1);

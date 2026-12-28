@@ -21,6 +21,8 @@ import 'package:kritzel_theater/features/drawings/library/presentation/library_p
 import 'package:kritzel_theater/features/stories/library/data/drift_story_library.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart'
+    show screenRefOf;
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_sets_providers.dart'
     show stageSetLibraryProvider;
 import 'package:kritzel_theater/features/stories/stories.dart';
@@ -345,6 +347,91 @@ void main() {
   });
 
   testWidgets(
+      'a drawn cloud cut out as a fixed figure plays as a layer: as drawn in '
+      'fair weather, darker and drifting in a storm (plan drawn-clouds)',
+      (tester) async {
+    await binding.convertFlutterSurfaceToImage();
+    final show = await _sampleShow(tester, 'sample-story-street-en', _cloudShow,
+        before: (stageSets) => stageSets.save(_cloudSet()));
+    TheaterProbe? probe;
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: show.container,
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        // CI's emulators start with animations off (reduced motion keeps the clouds still);
+        // this test is about their drift.
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: false),
+          child: child!,
+        ),
+        home: TheaterScreen(
+            script: show.script,
+            language: 'en-US',
+            images: show.images,
+            audience: StoryAudience.adult,
+            onProbe: (p) => probe = p),
+      ),
+    ));
+    // CI's emulators draw the graded stage at a few frames a second: wait by time and read
+    // latched values (the darkest the cloud was, how far it moved).
+    Future<void> until(String what, bool Function() found,
+        {Duration limit = const Duration(seconds: 90)}) async {
+      final clock = Stopwatch()..start();
+      while (!found()) {
+        if (clock.elapsed > limit) fail('$what: not within $limit');
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+    }
+
+    await until('stage loaded', () => probe != null);
+    final stage = probe!;
+    Future<void> shoot(String name, bool Function(TheaterProbe) condition,
+        {Duration limit = const Duration(seconds: 60)}) async {
+      final paused = stage.pauseWhen(condition);
+      final clock = Stopwatch()..start();
+      var done = false;
+      unawaited(paused.then((_) => done = true));
+      while (!done) {
+        if (clock.elapsed > limit) fail('$name: not within $limit');
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await takeFreshScreenshot(binding, tester, name);
+      stage.resume();
+    }
+
+    ({String origin, Rect box, double dark, double maxDark, double moved})?
+        layer() => stage.clouds.where((c) => c.origin == 'layer').firstOrNull;
+
+    // 1. Fair weather: the cloud layer at its place, as drawn.
+    await shoot(
+        'drawn-cloud-fair',
+        (p) =>
+            p.sceneIndex == 0 &&
+            p.activity == StageActivity.idle &&
+            p.clouds.any((c) => c.origin == 'layer'));
+    final fair = layer()!;
+    report('drawn cloud: fair $fair');
+    expect((fair.maxDark, fair.moved), (0.0, 0.0));
+    // 2. The storm: darker and moving (latched over the slow frames).
+    await until('the storm darkens and moves the cloud', () {
+      final l = layer();
+      return stage.sceneIndex == 1 &&
+          l != null &&
+          l.maxDark > 0.5 &&
+          l.moved > 40;
+    });
+    await shoot('drawn-cloud-storm',
+        (p) => p.sceneIndex == 1 && (layer()?.moved ?? 0) > 60);
+    final storm = layer()!;
+    report('drawn cloud: storm $storm');
+    expect(storm.maxDark, greaterThan(0.5));
+    expect(storm.moved, greaterThan(40));
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 300));
+  });
+
+  testWidgets(
       'pitch black: the figures glow, a drawn lamp lights its place, a torch '
       'lights its role and takes its glow (plan light-sources-and-shapes)',
       (tester) async {
@@ -401,7 +488,8 @@ void main() {
 }
 
 /// The sample pack's story [storyId] (installed from the app's assets, offline) with [build]'s
-/// show on its cast and stage, made playable as the app plays a story.
+/// show on its cast and stage, made playable as the app plays a story; [before] runs on the
+/// stage set library once the pack is installed (a test's own stage set).
 Future<
         ({
           ProviderContainer container,
@@ -409,7 +497,8 @@ Future<
           TheaterImages images
         })>
     _sampleShow(WidgetTester tester, String storyId,
-        StoryScript Function(StoryScript sample) build) async {
+        StoryScript Function(StoryScript sample) build,
+        {Future<void> Function(DriftStageSetLibrary stageSets)? before}) async {
   final root = await Directory.systemTemp.createTemp('lights_stage');
   addTearDown(() => root.delete(recursive: true));
   final drawings = DriftDrawingLibrary(
@@ -431,6 +520,7 @@ Future<
   ]);
   addTearDown(container.dispose);
   await tester.runAsync(() => runSampleInstall(container, memory: _Memory()));
+  if (before != null) await tester.runAsync(() => before(stageSets));
   final sample =
       (await tester.runAsync(() => stories.story(StoryId(storyId))))!;
   final playable = (await tester.runAsync(() => container
@@ -497,6 +587,68 @@ StoryScript _weatherShow(StoryScript sample) {
             variant: const LookId('rainbow.glowing')),
         const WaitStep(Duration(seconds: 8)),
       ]),
+    ],
+  );
+}
+
+/// A made-up stage set on the sample pack's street (plan drawn-clouds): its automatic plate
+/// (every cut-out painted out, the drawn cloud too) with the cloud placed back as a fixed
+/// figure, so the flat image leaves it out and the stage plays it as a layer.
+StageSet _cloudSet() {
+  final now = DateTime.utc(2026, 12, 28);
+  return StageSet(
+    id: _cloudSetId,
+    title: 'Cloud street',
+    screens: [
+      StageScreen(
+        id: _cloudScreen,
+        base: const PlateScreenBase(FigureRef('sample-street-plate')),
+        figures: [
+          PlacedFigure(
+            figure: const FigureRef('sample-street-1'),
+            x: 0.3,
+            y: 0.32,
+            scale: 0.5,
+            role: StageRole.fixed,
+            makesSounds: false,
+          ),
+        ],
+      ),
+    ],
+    createdAt: now,
+    updatedAt: now,
+  );
+}
+
+const _cloudSetId = StageSetId('test-set-cloud');
+const _cloudScreen = ScreenId('cloud-screen');
+
+/// Two scenes on [sample]'s cast and the cloud stage set: a fair afternoon and a storm.
+StoryScript _cloudShow(StoryScript sample) {
+  final first = sample.scenes.first;
+  Scene scene(String id, SceneLook look, List<TimelineStep> steps) => Scene(
+        id: id,
+        look: look,
+        backdrop: ScreenBackdrop(screenRefOf(_cloudSetId, _cloudScreen)),
+        onStage: first.onStage,
+        timeline: steps,
+      );
+  return StoryScript(
+    style: sample.style,
+    cast: sample.cast,
+    scenes: [
+      scene('fair',
+          SceneLook(time: const LookId('afternoon'), weather: LookIds.clear), [
+        const WaitStep(Duration(seconds: 4)),
+      ]),
+      scene(
+          'storm',
+          SceneLook(
+              time: const LookId('afternoon'), weather: const LookId('stormy')),
+          [
+            const WaitStep(Duration(seconds: 8)),
+            const WaitStep(Duration(seconds: 8)),
+          ]),
     ],
   );
 }
@@ -607,6 +759,9 @@ class _LampImages implements TheaterImages {
 
   @override
   Future<List<int>?> palette(DrawingRef drawing) async => null;
+
+  @override
+  Future<List<StageCloud>> clouds(DrawingRef drawing) async => const [];
 
   @override
   Future<List<StageLightSource>> lights(DrawingRef drawing) async => [

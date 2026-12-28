@@ -99,6 +99,11 @@ class StageEffects {
   /// The lasting kinds playing (lights and weather; not fading out).
   Set<EffectKind> get playing => _lasting.keys.toSet();
 
+  /// The look a lasting [kind] plays with now (its strength and direction: the wind moves the
+  /// drawn clouds, plan drawn-clouds); null when it doesn't play.
+  EffectLook? lookOf(EffectKind kind) => _lookOf[kind];
+  final Map<EffectKind, EffectLook> _lookOf = {};
+
   /// A lit particle field of [recipe] over [area] from the stage's atlas, light and budget.
   LitParticles lit(LitRecipe recipe,
           {required ui.Rect area,
@@ -228,6 +233,7 @@ class StageEffects {
   /// stops as a whole: particles, tint and light).
   void _keep(EffectLook look, List<Component> added) {
     _lasting[look.kind] = added;
+    _lookOf[look.kind] = look;
     final duration = look.duration;
     if (duration == null) return;
     front.add(TimerComponent(
@@ -242,6 +248,7 @@ class StageEffects {
 
   /// Stops [kind]: it fades out and removes itself.
   void stop(EffectKind kind) {
+    _lookOf.remove(kind);
     for (final c in _lasting.remove(kind) ?? const <Component>[]) {
       switch (c) {
         case PaperParticles():
