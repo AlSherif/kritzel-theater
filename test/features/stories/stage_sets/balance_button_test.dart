@@ -11,6 +11,7 @@ import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/balance_figures.dart'
     show BalanceTuning;
+import 'package:kritzel_theater/features/stories/stage_sets/domain/balance_screen_use_case.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/balance_button.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_set_editor_screen.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
@@ -149,7 +150,7 @@ void main() {
           builder: (context, value, child) => BalanceSizesButton(
             screen: value,
             figures: {mia.id: mia},
-            catalog: catalog,
+            balance: BalanceScreen(catalog),
             onBalanced: (from, balanced) {
               applied.add(from);
               return () {};
