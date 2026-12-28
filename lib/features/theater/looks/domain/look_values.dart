@@ -34,8 +34,9 @@ typedef StyleValues = ({
 
 /// A scene weather at day or night: whether it leaves the stage as drawn ([neutral]), what it
 /// does to the light rig ([rig]), its factors on the drawn lights' glows ([glow], [sunGlow]) and
-/// the night's stars ([stars]), its falling weather ([streams], [clouds], [thunder]) and its
-/// default effect variants.
+/// the night's stars ([stars]), its falling weather ([streams], [clouds], [thunder]), its
+/// default effect variants and what it does to the drawn clouds ([cloudDark], [cloudDrift]; plan
+/// drawn-clouds).
 typedef WeatherValues = ({
   bool neutral,
   WeatherLook rig,
@@ -47,6 +48,8 @@ typedef WeatherValues = ({
   bool thunder,
   Map<String, String> variants,
   double? afterRain,
+  double cloudDark,
+  double cloudDrift,
 });
 
 /// Reads every typed value of [d] once, so a broken definition throws (the codec's check).
@@ -392,6 +395,8 @@ WeatherValues weatherValues(LookDefinition? d, {required bool night}) {
     afterRain: _numOrNull(_map(j['afterRain'])['strength']) == null
         ? null
         : _num(_map(j['afterRain'])['strength'], 0.6, 0, 1),
+    cloudDark: _num(j['cloudDark'], 0, 0, 1),
+    cloudDrift: _num(j['cloudDrift'], 0, 0, 200),
   );
 }
 

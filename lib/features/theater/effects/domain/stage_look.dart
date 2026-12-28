@@ -19,7 +19,8 @@ import 'look_grade.dart';
 ///   for the night);
 /// - the weather: the [clouds], [rain] or [snow] it plays for the whole scene (null: none;
 ///   counts already scaled by [particles]), [cloudTint] the clouds' stage tint, [thunder] now
-///   and then with its [lightning];
+///   and then with its [lightning], and what it does to the drawn clouds ([cloudDark] toward
+///   their storm grey, while graded; [cloudDrift] in stage units per second; plan drawn-clouds);
 /// - for the steps and for the lights (plan lights-and-toolkit): the [rainbow] a rainbow step
 ///   plays, the [variants] chosen per renderer, the glows' scale ([glow], [weatherGlow], and
 ///   [weatherSunGlow] on a drawn sun's glow: the looks spike's K15, a sun doesn't glow through
@@ -50,6 +51,8 @@ final class StageLook {
     this.lightning = const LightningLook(shape: BoltShape.diagonal),
     this.rainbow = BowLook.bright,
     this.afterRain,
+    this.cloudDark = 0,
+    this.cloudDrift = 0,
     this.bodies = SkyBodiesLook.plain,
     this.stars = 1,
     this.variants = const {},
@@ -86,6 +89,11 @@ final class StageLook {
   /// under a low sun (plan weather-renderers, Decision 11: `afterRain` of `clear` and `sunny`,
   /// 0.6); null: none.
   final double? afterRain;
+
+  /// How far the weather darkens the drawn clouds (0..1; 0 when not [graded]) and how fast it
+  /// moves them (stage units per second; plan drawn-clouds).
+  final double cloudDark;
+  final double cloudDrift;
   final SkyBodiesLook bodies;
   final double stars;
   final Map<String, String> variants;

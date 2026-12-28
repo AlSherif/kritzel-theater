@@ -9,6 +9,7 @@ import 'package:flame/game.dart';
 import 'package:flutter/animation.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:kritzel_theater/features/resources/resources.dart' show SkyKind;
 import 'package:kritzel_theater/features/stories/stories.dart';
 
 import '../../effects/effects.dart'
@@ -213,6 +214,9 @@ class TheaterGame extends FlameGame implements StagePort {
   /// stage's lifetime, also for scenery figures whose images come and go).
   final Map<FigureRef, SpriteOrientation> _orientations = {};
 
+  /// What sky thing each figure is, as its image reported it (plan drawn-clouds).
+  final Map<FigureRef, SkyKind?> _skies = {};
+
   /// Where each figure's mouth is on its sprite (plan mouths; none: it wobbles when it talks).
   final Map<FigureRef, SpriteBox> _mouths = {};
   late final SceneDrawings _drawings = SceneDrawings(_decodeScenery);
@@ -332,6 +336,26 @@ class TheaterGame extends FlameGame implements StagePort {
         rainbow: _looks.rainbowShown,
         bow: _looks.rainbowState,
       );
+
+  /// The drawn clouds of the views now (the probe; plan drawn-clouds): each cloud's origin
+  /// (`layer`, `plate`), its box on the stage, how far it is darkened, the darkest it has been in
+  /// its view and how far it has moved.
+  List<({String origin, ui.Rect box, double dark, double maxDark, double moved})>
+      get cloudState => [
+            for (final view in _views)
+              if (view.drawnClouds case final clouds?)
+                for (final c in clouds.clouds)
+                  (
+                    origin: c.origin,
+                    box: c.box,
+                    dark: c.dark,
+                    maxDark: clouds.maxDark,
+                    moved: c.moved,
+                  ),
+          ];
+
+  /// What the weather does to the drawn clouds now (tests).
+  CloudWeather get cloudWeather => _looks.cloudWeather;
 
   /// The weather's light now (the probe; plan weather-renderers).
   ({
@@ -501,7 +525,7 @@ class TheaterGame extends FlameGame implements StagePort {
   /// The scene drawings' light sources and the sprites of their light layers (small; kept for
   /// the stage's lifetime like the cast's).
   Future<void> _loadLights() async {
-    final layers = (await _lighting.load(_scenes, _images))
+    final layers = (await _lighting.load(_scenes, _images, clouds: _images))
       ..removeAll(_roleFigures());
     await Future.wait([
       for (final figure in layers)
@@ -530,6 +554,7 @@ class TheaterGame extends FlameGame implements StagePort {
     final image = await _images.figure(figure);
     if (image != null) {
       _orientations[figure] = image.orientation;
+      _skies[figure] = image.sky;
       _lighting.noteFigure(figure, image.light);
       if (image.mouth case final mouth?) _mouths[figure] = mouth;
     }
@@ -1045,6 +1070,11 @@ class TheaterGame extends FlameGame implements StagePort {
             _orientations[figure] ?? SpriteOrientation.sideRight,
         drawingSprite: (drawing) => _drawings.sprite(drawingImage(drawing)),
         layers: _lighting.layerLights(backdrop),
+        clouds: _lighting.cloudsOf(backdrop),
+        // A cloud that gives light stays where it is drawn, with its glow (plan drawn-clouds).
+        figureSky: (figure) =>
+            _lighting.figureLight(figure) == null ? _skies[figure] : null,
+        cloudWeather: () => _looks.cloudWeather,
         picture: _openings.pictureOf(backdrop),
       );
 

@@ -21,6 +21,26 @@ six photos and the same 18 parts crops, each at the reasoning effort picked by t
 tags and parts are marked *(judgement)*. Round 1 (2026-12-15, five models at their default effort) is summarised at
 the end of this section; its raw answers are in the git history (commit `b81fc3a`).
 
+### Drawn clouds (plan drawn-clouds, 2026-12-28)
+Plan [drawn-clouds](../plans/m5-lights-stage-6-drawn-clouds.md), Decision 5: does the scan name a drawn cloud with
+the kind word `cloud` often enough for the stage to find it (`SkyTags`, the open `kind` tag)? Counted with
+`test/eval/drawn_clouds_inventory_test.dart` over kept answers, **0 USD**, no request: a drawing has a drawn cloud
+when its expected answers name an item or actor "cloud"; an answer names it when a figure's kind words name a cloud;
+a cloud is matched when such a figure's box lies on it (IoU ≥ 0.25).
+
+| Set (answers) | Drawings with a drawn cloud | Answer names one | Drawn clouds | Answer cloud on it | Answer clouds on none |
+|---|---|---|---|---|---|
+| made-up set (committed, `meta/muse-ember-1.1` minimal) | 8 | 8 | 10 | 10 | 0 |
+| sample pack (its stored scans) | 2 | 2 | 2 | 2 | 0 |
+| real set, `meta/muse-ember-1.1` minimal (local records) | 1 | 1 | 1 | 1 | 0 |
+| real set, `meta/muse-ember-1.1:free` minimal | 1 | 1 | 1 | 1 | 0 |
+| real set, the other 16 kept models | 1 each | 8 of 16 | 1 each | 7 of 16 | 5 |
+
+The app's scan model names 11 of 11 drawn clouds (100 %, at or above the plan's 80 %): the scan question stays as it is
+and no paid re-measurement is needed. The real set has only one drawn cloud (a cloud drawn into a rainbow), so its
+number says little; older models (`meta/muse-ember` before 1.1, the Gemini 3.1 models, Claude Haiku 5.5) often leave a
+cloud out or call it scenery without the word.
+
 ### Asking again for one figure (plan ask-the-ai-again, 2026-12-21)
 Plan [ask-the-ai-again](../plans/m4-one-tap-story-7-ask-the-ai-again.md) sends one cut-out figure (its sprite on white,
 as the parts request) with its name and "what" as text and asks the scan's figure fields again (no box, no colours).

@@ -1294,6 +1294,16 @@
               "skyBand": {
                 "$ref": "#/$defs/share"
               },
+              "cloudDark": {
+                "$ref": "#/$defs/share",
+                "description": "How far it darkens the clouds a family drew toward the storm grey #3A4254 (plan drawn-clouds)."
+              },
+              "cloudDrift": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200,
+                "description": "How fast it moves the clouds a family drew, in stage units per second (plan drawn-clouds)."
+              },
               "afterRain": {
                 "type": "object",
                 "description": "The rainbow that comes by itself when rain ends into this weather under a low sun (plan weather-renderers, Decision 11).",

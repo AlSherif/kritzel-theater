@@ -39,6 +39,9 @@ class _LitImages implements TheaterImages {
   Future<List<int>?> palette(DrawingRef drawing) async => null;
 
   @override
+  Future<List<StageCloud>> clouds(DrawingRef drawing) async => const [];
+
+  @override
   Future<List<StageLightSource>> lights(DrawingRef drawing) async => [
         PlateLight(const SpriteBox(0.8, 0.05, 0.95, 0.3), LightWords('sun')),
         PlateLight(const SpriteBox(0.55, 0.5, 0.6, 0.6), LightWords('lamp')),

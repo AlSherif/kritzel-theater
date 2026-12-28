@@ -18,8 +18,22 @@ class _Catalog implements FigureCatalog {
             defaultRole: DefaultRole.fixed,
             box: PixelBox(x: 0, y: 0, width: 2000, height: 1000),
             createdAt: DateTime.utc(2026)),
+        // A stage set's plate that kept the cut-out cloud.
+        'chosen' => Figure(
+            id: id,
+            drawing: const DrawingId('d'),
+            defaultRole: DefaultRole.fixed,
+            box: PixelBox(x: 0, y: 0, width: 2000, height: 1000),
+            plate: ChosenRemoved(const []),
+            createdAt: DateTime.utc(2026)),
         _ => null,
       };
+
+  @override
+  Future<List<DrawingCloud>> clouds(DrawingId id, {FigureId? plate}) async =>
+      plate?.value == 'chosen'
+          ? [DrawingCloud(box: NormRect(0.5, 0, 1, 0.25), finding: 2)]
+          : const [];
 
   @override
   Future<Drawing?> drawing(DrawingId id) async => id.value == 'd'
@@ -46,6 +60,12 @@ class _Catalog implements FigureCatalog {
                   TagCategory.kind: ['sky'],
                 }),
                 source: DescriptionSource.ai)),
+        'cloud' => FigureMetadata(
+            description: FigureDescription(
+                tags: TagSet({
+                  TagCategory.kind: ['nature', 'Storm Cloud'],
+                }),
+                source: DescriptionSource.family)),
         'tree' => FigureMetadata(
             description: FigureDescription(
                 tags: TagSet({
@@ -83,5 +103,24 @@ void main() {
     expect(lamp.light.kind, 'lamp');
     expect(lamp.light.glow, ['optional']);
     expect(await lookup.plateLights(const FigureRef('gone')), isEmpty);
+  });
+
+  test('a figure\'s sky kind comes from its kind words (plan drawn-clouds)',
+      () async {
+    expect(await lookup.figureSky(const FigureRef('cloud')), SkyKind.cloud);
+    expect(await lookup.figureSky(const FigureRef('tree')), isNull);
+    expect(await lookup.figureSky(const FigureRef('gone')), isNull);
+  });
+
+  test('the clouds of the plate itself are mapped into the screen', () async {
+    final [cloud] = await lookup.plateClouds(const FigureRef('chosen'));
+    const h = (16 / 9) / 2;
+    const top = (1 - h) / 2;
+    expect(cloud.left, closeTo(0.5, 1e-9));
+    expect(cloud.right, closeTo(1, 1e-9));
+    expect(cloud.top, closeTo(top, 1e-9));
+    expect(cloud.bottom, closeTo(top + h / 4, 1e-9));
+    expect(await lookup.plateClouds(const FigureRef('plate')), isEmpty);
+    expect(await lookup.plateClouds(const FigureRef('gone')), isEmpty);
   });
 }

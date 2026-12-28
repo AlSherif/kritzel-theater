@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:kritzel_theater/features/resources/resources.dart';
 
 import 'drawing.dart';
+import 'drawing_clouds.dart';
 import 'drawing_lights.dart';
 import 'figure.dart';
 import 'ids.dart';
@@ -58,6 +59,13 @@ abstract interface class FigureCatalog {
   /// glow-tags, Decision 6: [plateLights]); none without a scan record (a drawing scanned before
   /// the light words reads as one without lights) or for an unknown id.
   Future<List<DrawingLight>> lights(DrawingId id);
+
+  /// The drawn clouds the AI scan found that a background plate of the drawing still shows
+  /// (plan drawn-clouds: [plateClouds], the findings whose kind words name a cloud): those of
+  /// the plate [plate] (its recipe says which cut-outs it painted out: the automatic plate all
+  /// of them, a chosen one only its own), else of the automatic plate; none without a scan
+  /// record, for an unknown drawing, or for a [plate] that is no plate of it.
+  Future<List<DrawingCloud>> clouds(DrawingId id, {FigureId? plate});
 
   /// Every cut-out figure (no background plates) with its metadata and its drawing's, in the
   /// order they were saved: one read for a whole library (plan story-types-b-c, Decision 5; the

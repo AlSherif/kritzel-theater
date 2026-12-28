@@ -15,13 +15,14 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 PlacedFigure fig(String id, StageRole role,
         {bool? makesSounds,
         double x = 0.5,
+        double y = 0.8,
         double scale = 1.0,
         String? name}) =>
     PlacedFigure(
       id: PlacedFigureId(id),
       figure: FigureRef('lib-$id'),
       x: x,
-      y: 0.8,
+      y: y,
       scale: scale,
       role: role,
       makesSounds: makesSounds ?? role == StageRole.actor,

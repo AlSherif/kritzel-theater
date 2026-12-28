@@ -510,3 +510,4 @@ Note (2026-12-26, no revision): the owner chose option (a) for the flats gap of 
   leads to the moment (the tap, the screenshots before the pan and the fade). The other `pauseWhen` users arm while
   the stage is frozen or wait for lasting states. Merged `origin/main` with the story-audiences follow-ups (PR #241;
   `docs/log.md` kept both sides).
+- Done: merged 2026-12-28 as PR #240 (merge commit 439b035b; two CI fixes on the way: the lightning flash latched as `struck`, the sample show's scenery pauses armed before their trigger); the owner's device checks are open (rain, snow, sparks, forked lightning, the rainbow; the rain reads faint on the tablet emulator, a look to judge), Decision 6's crayon question and the tablet's "Measure all". Not to be resumed.

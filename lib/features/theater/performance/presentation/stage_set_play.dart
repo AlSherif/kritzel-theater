@@ -59,17 +59,19 @@ Future<void> playStageSet(
   openShow(context, providers, script,
       previews: images.previews,
       lights: images.lights,
+      clouds: images.clouds,
       pictures: images.pictures,
       setting: [if (setting != null && setting.trim().isNotEmpty) setting],
       voice: voice);
 }
 
 /// Opens the theater with [script] (validated; the builders only make valid scripts) on the
-/// family's images and the in-memory [previews] with their [lights] and [pictures].
+/// family's images and the in-memory [previews] with their [lights], [clouds] and [pictures].
 void openShow(
     BuildContext context, ProviderContainer providers, StoryScript script,
     {Map<String, Uint8List> previews = const {},
     Map<DrawingRef, List<ScreenLight>> lights = const {},
+    Map<DrawingRef, List<ScreenCloud>> clouds = const {},
     Map<DrawingRef, PictureArea> pictures = const {},
     List<String> setting = const [],
     VoiceSource? voice}) {
@@ -84,6 +86,7 @@ void openShow(
               providers.read(stageSetCatalogProvider),
               previews: previews,
               lights: lights,
+              clouds: clouds,
               pictures: pictures,
               setting: setting),
           voice: voice,

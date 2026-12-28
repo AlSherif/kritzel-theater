@@ -68,6 +68,14 @@ abstract interface class TheaterProbe {
     ({double channel, bool forks, double struck})? bolt,
   }) get weather;
 
+  /// The drawn clouds now (plan drawn-clouds): each cloud's origin (`layer`: cut out as a fixed
+  /// figure, it moves with the wind; `plate`: painted on the plate, darkened in place), its box
+  /// on the stage, how far the weather darkens it now (0..1, toward the storm grey), the darkest
+  /// it has been since its view began ([maxDark], latched) and how far it has moved (stage
+  /// units, latched: a slow frame never misses it).
+  List<({String origin, Rect box, double dark, double maxDark, double moved})>
+      get clouds;
+
   /// The light rig the grade shows now (plan light-rig, ADR-0036; eased, a change of time on
   /// its way): [LightRig.asDrawn] for a scene played as drawn.
   LightRig get rig;
@@ -197,6 +205,10 @@ class _GameProbe implements TheaterProbe {
     double flash,
     ({double channel, bool forks, double struck})? bolt,
   }) get weather => _game.weatherState;
+
+  @override
+  List<({String origin, Rect box, double dark, double maxDark, double moved})>
+      get clouds => _game.cloudState;
 
   @override
   LightRig get rig => _game.lights.grade.shownRig;
