@@ -78,6 +78,8 @@ flutter:
     - assets/theater/looks/
     # The writer's craft cards: tones, genres and story ideas (plan craft-cards, ADR-0038).
     - assets/stories/playwright/
+    # The cards' device notes, our own words on a device (plan new-cards, Decision 11).
+    - assets/stories/playwright/devices/
   # The effects spike's light shader (plan effects-spike, Decision 3): crayon-hatched night.
   shaders:
     - shaders/filter_probe.frag

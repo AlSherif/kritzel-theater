@@ -28,6 +28,7 @@ const _assets = [
   'assets/samples/stories/',
   'assets/theater/looks/',
   'assets/stories/playwright/',
+  'assets/stories/playwright/devices/',
 ];
 
 /// The tracked files that may name a value for the switch (Markdown files may too).

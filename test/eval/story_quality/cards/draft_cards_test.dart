@@ -30,7 +30,8 @@ void main() {
     for (final idea in deck.ideas) {
       final shipped = shippedCraftDeck.card(CardKinds.idea, idea.id)!;
       expect(idea.labels, shipped.labels, reason: idea.id);
-      expect(idea.text, isNot(shipped.text), reason: idea.id);
+      // The app's ideas are round 1's open premises since plan new-cards.
+      expect(idea.text, shipped.text, reason: idea.id);
       // An open premise: it ends on a question and names no moral.
       expect(idea.text.trim(), endsWith('?'), reason: idea.id);
       expect(idea.text.toLowerCase(), isNot(contains('learn')),

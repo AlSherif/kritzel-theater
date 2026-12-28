@@ -32,21 +32,20 @@ void main() {
 
   test('an id the deck doesn\'t hold is reported and not dealt', () {
     final dealt = dealCards(
-        const CardPicks(tone: 'sarcastic', genre: 'ballad', idea: 'gone'),
-        deck);
+        const CardPicks(tone: 'grumpy', genre: 'ballad', idea: 'gone'), deck);
     expect(dealt.tone, isNull);
     expect(dealt.idea, isNull);
     expect(dealt.genre!.id, 'ballad');
-    expect(dealt.unknown, unorderedEquals(['tone/sarcastic', 'idea/gone']));
+    expect(dealt.unknown, unorderedEquals(['tone/grumpy', 'idea/gone']));
     // A tone id is no genre.
     expect(dealCards(const CardPicks(genre: 'funny'), deck).unknown,
         ['genre/funny']);
   });
 
   test('the brief keeps an unknown id, the request leaves it out', () {
-    final brief = meadowBrief(tone: 'sarcastic', genre: 'gone', seed: 'gone');
+    final brief = meadowBrief(tone: 'grumpy', genre: 'gone', seed: 'gone');
     final request = meadowRequest(brief: brief);
-    expect(request.brief.tone, 'sarcastic');
+    expect(request.brief.tone, 'grumpy');
     expect(request.brief.genre, 'gone');
     expect(request.brief.seed, 'gone');
     expect(request.tone, isNull);
@@ -55,7 +54,7 @@ void main() {
     expect(request.mood, isNull);
     expect(request.startLooks, isNull);
     expect(request.inputText, meadowRequest().inputText);
-    expect(request.inputText, isNot(contains('sarcastic')));
+    expect(request.inputText, isNot(contains('grumpy')));
   });
 
   test('"Surprise me" draws another idea, by the seeded pick', () {
@@ -93,6 +92,56 @@ void main() {
     expect(dealt.tone!.id, 'calm');
     expect(dealt.idea!.id, ids.first);
     expect(dealt.unknown, isEmpty);
+  });
+
+  test(
+      'a writer reads a card\'s text for its audience and the device notes the '
+      'card names, never another note (plan new-cards)', () {
+    final sarcastic = deck.card(CardKinds.tone, 'sarcastic')!;
+    // A text for each of the four audiences and a common one.
+    final texts = {
+      for (final a in ['little', 'child', 'teen', 'adult'])
+        a: deck.textFor(sarcastic, a),
+    };
+    expect(texts.values.toSet(), hasLength(4));
+    for (final a in ['child', 'teen', 'adult']) {
+      expect(texts[a],
+          startsWith('${sarcastic.text} ${sarcastic.textByAudience[a]}'),
+          reason: a);
+      expect(texts[a], contains(' Devices that fit: '), reason: a);
+    }
+    // The little ones' text stands in place of the common one and the notes (Decision 16:
+    // their preamble says "No irony").
+    expect(texts['little'], sarcastic.insteadFor['little']);
+    expect(texts['little'], contains('there is no irony in the words'));
+    expect(texts['little'], isNot(contains('Tell it with irony')));
+    expect(texts['little'], isNot(contains('Devices that fit')));
+    // An audience id nobody knows reads the common text with the notes.
+    expect(deck.textFor(sarcastic, 'elders'),
+        startsWith('${sarcastic.text} Devices that fit: '));
+    expect(deck.textFor(sarcastic, 'elders'), isNot(contains('For children')));
+
+    // Only the notes a card names, in its order; a card without any reads its text alone.
+    for (final card in deck.cards) {
+      final text = deck.textFor(card, 'child');
+      for (final MapEntry(key: id, value: note) in deck.deviceNotes.entries) {
+        expect(text.contains(note), card.devices.contains(id),
+            reason: '${card.id}: $id');
+      }
+      if (card.devices.isEmpty && card.textByAudience['child'] == null) {
+        expect(text, card.text, reason: card.id);
+      }
+    }
+    final funny = deck.card(CardKinds.tone, 'funny')!;
+    expect(funny.devices, ['deadpanAbsurdity', 'plainLogicEscalation']);
+    expect(
+        deck.textFor(funny, 'teen'),
+        '${funny.text} Devices that fit: '
+        '${deck.deviceNotes['deadpanAbsurdity']} '
+        '${deck.deviceNotes['plainLogicEscalation']}');
+    // A deck that lacks a note deals the card without it.
+    final bare = deck.withDeviceNotes(const {});
+    expect(bare.textFor(funny, 'teen'), funny.text);
   });
 
   test('a deck without another idea deals none', () {

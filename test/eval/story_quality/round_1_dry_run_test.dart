@@ -202,7 +202,11 @@ void main() {
       final plain = byKind['story']!;
       final today = plain.where((s) => !s.system.contains(cards.core)).toList();
       expect(today, hasLength(52));
-      expect(today.where((s) => s.user.contains('A sarcastic story.')),
+      // (Round 1 itself typed "A sarcastic story."; the tone is the app's since plan
+      // new-cards and is dealt as its card.)
+      expect(
+          today.where(
+              (s) => s.user.contains('Tone (how the story feels): Sarcastic.')),
           isNotEmpty);
       // A2: the craft core, the audience's card, the language card and a spice in the
       // instructions, the draft cards in the wish.

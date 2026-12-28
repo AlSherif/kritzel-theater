@@ -5,16 +5,19 @@ import 'craft_card.dart';
 /// The craft cards the app holds (ADR-0038, decision 2), as the card file lists them: the
 /// order of [cards] is the file's, and the order of the chips. Unmodifiable. [notes] says what
 /// the reader met and didn't know (an unknown key, an unknown kind, a newer version; ADR-0026):
-/// reported, never dropped. [extras] holds the file's own unknown keys.
+/// reported, never dropped. [extras] holds the file's own unknown keys. [deviceNotes] are the
+/// device notes the cards name, by id, as the loader read them from their own files.
 final class CraftDeck {
   CraftDeck(
     List<CraftCard> cards, {
     this.version = 1,
     List<String> notes = const [],
     Map<String, Object?> extras = const {},
+    Map<String, String> deviceNotes = const {},
   })  : cards = List.unmodifiable(cards),
         notes = List.unmodifiable(notes),
-        extras = Map.unmodifiable(extras);
+        extras = Map.unmodifiable(extras),
+        deviceNotes = Map.unmodifiable(deviceNotes);
 
   /// A deck without cards: nothing to pick and nothing dealt.
   static final empty = CraftDeck(const []);
@@ -25,6 +28,44 @@ final class CraftDeck {
   final int version;
   final List<String> notes;
   final Map<String, Object?> extras;
+
+  /// The device notes by id (a device in our own words, one or a few sentences). A card names
+  /// its notes; a note no card names is never dealt. Unmodifiable.
+  final Map<String, String> deviceNotes;
+
+  /// The ids of the device notes the cards name, each once, in the cards' order.
+  late final List<String> deviceIds = List.unmodifiable({
+    for (final card in cards) ...card.devices,
+  });
+
+  /// This deck with [deviceNotes] and [more] notes of the reader's (a note that is missing).
+  CraftDeck withDeviceNotes(Map<String, String> deviceNotes,
+          {List<String> more = const []}) =>
+      CraftDeck(cards,
+          version: version,
+          notes: [...notes, ...more],
+          extras: extras,
+          deviceNotes: deviceNotes);
+
+  /// What a writer for the audience [audience] reads of [card] (plan new-cards, Decisions 4,
+  /// 14 and 16; the wording the deck check measured):
+  /// - the card's text for that audience in place of everything else, where it has one
+  ///   ([CraftCard.insteadFor]);
+  /// - else its common text, then what it adds for that audience
+  ///   ([CraftCard.textByAudience]), then the device notes it names and this deck holds.
+  ///
+  /// An audience the card says nothing to (an id a later version adds, too) reads the common
+  /// text with the notes. Never a note the card doesn't name.
+  String textFor(CraftCard card, String audience) {
+    if (card.insteadFor[audience] case final own?) return own;
+    final more = card.textByAudience[audience];
+    final text = more == null ? card.text : '${card.text} $more';
+    final notes = [
+      for (final id in card.devices)
+        if (deviceNotes[id] case final note?) note,
+    ];
+    return notes.isEmpty ? text : '$text Devices that fit: ${notes.join(' ')}';
+  }
 
   late final List<CraftCard> tones = ofKind(CardKinds.tone);
   late final List<CraftCard> genres = ofKind(CardKinds.genre);

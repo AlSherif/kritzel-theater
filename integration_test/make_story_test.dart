@@ -222,6 +222,8 @@ void main() {
     // buttons below while a tap aims at them).
     await typeInto(tester, find.byKey(const ValueKey('makerPrompt')),
         'The fox looks for his ball.');
+    // The ninth tone (plan new-cards): picked once on the device, then the walk's own.
+    await tapKey(tester, 'maker-tone-sarcastic');
     await tapKey(tester, 'maker-tone-funny');
     await binding.takeScreenshot('make-story-maker');
     await tapKey(tester, 'makerWrite');

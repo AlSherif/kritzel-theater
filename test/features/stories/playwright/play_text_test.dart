@@ -59,6 +59,29 @@ void main() {
       expect(planProblems(plan), isEmpty);
     });
 
+    test(
+        'the plan step\'s labels since plan new-cards (STAKES, QUESTION, PLANT, '
+        'CHANGE) are kept beside the known ones', () {
+      final plan = readPlan('WANT: the cake\n'
+          'STAKES: the candles burn down\n'
+          'QUESTION: who took the knife?\n'
+          'PLANT: the dog\'s bib, a joke in scene one\n'
+          'CHANGE: she shares\n'
+          'RUNNING ELEMENT: the counting\n'
+          'VOICES:\nMila: short, bossy\n'
+          'BEATS:\n- One.\n- BUT two.\nTITLE: Five');
+      expect(plan.want, 'the cake');
+      expect(plan.extras, {
+        'STAKES': 'the candles burn down',
+        'QUESTION': 'who took the knife?',
+        'PLANT': 'the dog\'s bib, a joke in scene one',
+        'CHANGE': 'she shares',
+      });
+      expect(plan.runningElement, 'the counting');
+      expect(plan.voices, {'Mila': 'short, bossy'});
+      expect(planProblems(plan), isEmpty);
+    });
+
     test('a name in capitals among the voices is a voice, not a label', () {
       final plan = readPlan('VOICES:\nMIMI: quick, sly\nBEATS:\n1. One.');
       expect(plan.voices, {'MIMI': 'quick, sly'});

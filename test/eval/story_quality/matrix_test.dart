@@ -35,9 +35,11 @@ void main() {
 
   test('the tones, genres and ideas are the app\'s, plus what the batch adds',
       () {
-    expect(matrix.notInAppYet, {'sarcastic'});
+    // "sarcastic" is the app's since plan new-cards; its genre "narrated" has no cell yet
+    // (plan final-round gives it cells).
+    expect(matrix.notInAppYet, isEmpty);
     expect(matrix.tones.toSet(), {...appToneIds(), ...matrix.notInAppYet});
-    expect(matrix.genres.toSet(), appGenreIds());
+    expect(matrix.genres.toSet(), appGenreIds().difference({'narrated'}));
     expect(matrix.ideas.toSet(), appIdeaIds());
     expect(matrix.ideas, hasLength(25));
     for (final cell in matrix.cells) {

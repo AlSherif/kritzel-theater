@@ -193,7 +193,7 @@ void main() {
 
   test('a card names only device notes that exist, at most three', () {
     for (final card in study.deck.cards) {
-      final ids = [...card.extras['devices'] as List? ?? const []];
+      final ids = card.devices;
       expect(ids.length, lessThanOrEqualTo(3), reason: card.id);
       for (final id in ids) {
         expect(study.devices, contains(id), reason: '${card.id}: $id');

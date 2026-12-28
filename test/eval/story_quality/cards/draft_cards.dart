@@ -217,24 +217,19 @@ final class DraftCards {
   /// cards). An audience the card has no text for gets the common text.
   String toneText(CraftCard tone, String audience) {
     if (_insteadFor(tone, audience) case final own?) return own;
-    final by = tone.extras['byAudience'];
-    final more = by is Map ? by[audience] : null;
-    return more is String ? '${tone.text} $more' : tone.text;
+    final more = tone.textByAudience[audience];
+    return more == null ? tone.text : '${tone.text} $more';
   }
 
   /// A card's text for [audience] that stands in place of its common text (`insteadFor`): the
   /// little ones' `sarcastic` has no irony in it, so the common text and the device notes,
   /// which ask for irony, are not shown to that writer at all (plan new-cards, Decision 16).
-  String? _insteadFor(CraftCard card, String audience) {
-    final own = card.extras['insteadFor'];
-    return own is Map && own[audience] is String
-        ? own[audience] as String
-        : null;
-  }
+  String? _insteadFor(CraftCard card, String audience) =>
+      card.insteadFor[audience];
 
   /// The device notes [card] carries, in its order.
   List<String> devicesOf(CraftCard card) => [
-        for (final id in card.extras['devices'] as List? ?? const [])
+        for (final id in card.devices)
           if (_devices[id] case final note?) note,
       ];
 
@@ -287,6 +282,8 @@ final class DraftCards {
   }
 }
 
+// The copy carries the one text a writer reads: no text per audience and no device ids, so the
+// app's prompts add nothing to it a second time.
 CraftCard _copy(CraftCard card, String text) => CraftCard(
     kind: card.kind,
     id: card.id,

@@ -90,7 +90,7 @@ void main() {
     expect(text, contains('The family asks for: Hoppel sucht seinen Ball.'));
     expect(text, contains('- Hoppel: Wo ist mein Ball?'));
     expect(text, contains('- narrator: Ende.'));
-    expect(text, contains('Story idea: Rescue. Someone is trapped'));
+    expect(text, contains('Story idea: Rescue. Someone is stuck'));
     expect(text, contains('Tone (how the story feels): A little spooky.'));
     expect(text, contains('Genre (what kind of story): Ballad.'));
     expect(text, contains('Mood: spookyButKind.'));
@@ -101,20 +101,18 @@ void main() {
     }
   });
 
-  test('"Unbearably boring" asks for boredom that hurts and is funny (T1b)',
-      () {
+  test(
+      '"Unbearably boring" asks for boredom performed with pride, in a play '
+      'as short as any other (plan new-cards)', () {
     final text =
         meadowRequest(brief: meadowBrief(tone: 'unbearablyBoring')).inputText;
     expect(
         text,
-        contains('Tone (how the story feels): Unbearably boring. Make it so '
-            'boring that it hurts, and funny again because of it'));
-    expect(text, contains('the narrator explains tiny, ordinary things'));
-    expect(text, contains('the characters notice how little happens'));
-    expect(text, contains('fizzles into nothing'));
-    expect(text, contains('running gag'));
-    expect(text, contains('Grey clouds hang over every scene'));
-    expect(text, contains('a whole story with a beginning and an end'));
+        contains('Tone (how the story feels): Unbearably boring. Boredom '
+            'performed with pride, and never inflicted'));
+    expect(text, contains('The narrator is a pedant'));
+    expect(text, contains('The one great event happens in plain sight'));
+    expect(text, contains('the pedantry costs the narrator something'));
     expect(text, contains('Mood: calm.'));
   });
 

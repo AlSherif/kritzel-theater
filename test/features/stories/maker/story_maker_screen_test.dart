@@ -373,11 +373,31 @@ void main() {
             [for (final card in deck.ideas) card.label(locale)]);
         expect(chipLabels(tester, 'tone').first,
             locale == 'de' ? 'Lustig' : 'Funny');
+        // The ninth tone and the eighth genre (plan new-cards, Decisions 4 and 15).
+        expect(chipLabels(tester, 'tone'), hasLength(9));
+        expect(chipLabels(tester, 'tone').last,
+            locale == 'de' ? 'Sarkastisch' : 'Sarcastic');
         expect(chipLabels(tester, 'genre').last,
-            locale == 'de' ? 'Ballade' : 'Ballad');
+            locale == 'de' ? 'Erzähltheater' : 'Narrated play');
         expect(tester.takeException(), isNull);
       });
     }
+  }
+
+  for (final locale in ['en', 'de']) {
+    testWidgets(
+        '"Sarcastic" on the smallest phone: nine tones fit, and its card is '
+        'sent ($locale)', (tester) async {
+      await pumpMaker(tester, const Size(320, 568), locale: locale);
+      expect(chipLabels(tester, 'tone'), hasLength(9));
+      await h.tapKey(tester, 'maker-tone-sarcastic');
+      expect(tester.takeException(), isNull);
+      await write(tester);
+      expect(author.requests.single.brief.tone, 'sarcastic');
+      expect(author.requests.single.tone!.text,
+          shippedCraftDeck.card(CardKinds.tone, 'sarcastic')!.text);
+      expect(tester.takeException(), isNull);
+    });
   }
 
   testWidgets('a new tone is one card: its chip shows and its id is sent',
@@ -386,17 +406,17 @@ void main() {
       ...shippedCraftDeck.cards,
       CraftCard(
           kind: CardKinds.tone,
-          id: 'sarcastic',
-          labels: const {'en': 'Sarcastic', 'de': 'Sarkastisch'},
-          text: 'Tell it dryly.'),
+          id: 'grumpy',
+          labels: const {'en': 'Grumpy', 'de': 'Grantig'},
+          text: 'Tell it crossly.'),
     ]);
     await pumpMaker(tester, librarySizes.first.$1,
         cards: craftDeckOverrides(deck).single);
-    expect(chipLabels(tester, 'tone').last, 'Sarcastic');
-    await h.tapKey(tester, 'maker-tone-sarcastic');
+    expect(chipLabels(tester, 'tone').last, 'Grumpy');
+    await h.tapKey(tester, 'maker-tone-grumpy');
     await write(tester);
-    expect(author.requests.single.brief.tone, 'sarcastic');
-    expect(author.requests.single.tone!.text, 'Tell it dryly.');
+    expect(author.requests.single.brief.tone, 'grumpy');
+    expect(author.requests.single.tone!.text, 'Tell it crossly.');
     expect(tester.takeException(), isNull);
   });
 
@@ -433,8 +453,8 @@ void main() {
       cards.complete(shippedCraftDeck);
       await h.settle(tester);
       expect(find.byKey(const ValueKey('makerCardsLoading')), findsNothing);
-      expect(chipLabels(tester, 'tone'), hasLength(8));
-      expect(chipLabels(tester, 'genre'), hasLength(7));
+      expect(chipLabels(tester, 'tone'), hasLength(9));
+      expect(chipLabels(tester, 'genre'), hasLength(8));
       expect(tester.takeException(), isNull);
     });
   }
