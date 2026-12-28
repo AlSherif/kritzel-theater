@@ -177,7 +177,8 @@ void main() {
         'nun schlafen Hund und Katz und Kind!',
         'Lass mich ins Zelt, lass das mal sein!',
       ]);
-      expect(ranOnProblem(ranOn), startsWith('a line has neither a speaker'));
+      expect(ranOnProblem(ranOn), startsWith('2 lines have neither'));
+      expect(ranOnProblem(['a']), startsWith('a line has neither a speaker'));
       expect(ranOnProblem(['a', 'b']), startsWith('2 lines have neither'));
       expect(ranOnProblem(const []), isNull);
     });
@@ -293,6 +294,65 @@ void main() {
           problemsOf(crowd, commission(figures: [CommissionFigure(name: 'F0')]))
               .single,
           '7 figures speak: at most 6');
+    });
+
+    test(
+        'a play beyond the stage\'s limits is brought within them, every word kept',
+        () {
+      // Seven speakers: the one with the fewest lines (the later of two) is the narrator's.
+      final crowd = Play('T', [
+        [
+          for (var i = 0; i < 7; i++) PlayLine('F$i', 'Hi $i.'),
+          for (var i = 0; i < 5; i++) PlayLine('F$i', 'Again $i.'),
+          const PlayLine('F6', 'Me too.'),
+        ]
+      ]);
+      final fit = stageable(crowd);
+      expect(speakersOf(fit), ['F0', 'F1', 'F2', 'F3', 'F4', 'F6']);
+      expect(fit.lines.map((l) => l.text), crowd.lines.map((l) => l.text));
+      expect(fit.lines[5].speaker, isNull);
+      // Eight scenes: the seventh and eighth join the sixth.
+      final long = Play('T', [
+        for (var i = 0; i < 8; i++)
+          [StageBusiness('Place $i'), PlayLine('A', 'Line $i.')]
+      ]);
+      expect(
+          problemsOf(long, commission(figures: [CommissionFigure(name: 'A')]))
+              .single,
+          '8 scenes: at most 6');
+      final six = stageable(long);
+      expect(six.scenes, hasLength(6));
+      expect(six.scenes.last.whereType<PlayLine>(), hasLength(3));
+      expect(six.lines.map((l) => l.text), long.lines.map((l) => l.text));
+      // A play within the limits is itself.
+      final small = Play('T', [
+        [const PlayLine('A', 'Hi.')]
+      ]);
+      expect(identical(stageable(small), small), isTrue);
+    });
+
+    test(
+        'a heading without brackets is stage business; a name with a colon '
+        'speaks under a name a play can write', () {
+      final play = readPlay('TITLE: T\n'
+          '**Scene 1: At the pond**\n'
+          'Mimi: Hello!\n'
+          '---\n'
+          'Szene 2: Im Wald\n'
+          'Mimi: Hallo!')!;
+      expect(play.lines.map((l) => '$l'), ['Mimi: Hello!', 'Mimi: Hallo!']);
+      expect(play.scenes.first.first, isA<StageBusiness>());
+      expect('${play.scenes.first.first}', contains('At the pond'));
+      expect(playName('Opa: der Beste'), 'Opa der Beste');
+      expect(playName(' [Mimi] '), 'Mimi');
+      expect(playName('Der allerbeste und allergrößte Drache der ganzen Welt'),
+          'Der allerbeste und allergrößte Drache');
+      expect(
+          readPlay('TITLE: T\n${playName('Opa: der Beste')}: Guten Morgen!')!
+              .lines
+              .single
+              .speaker,
+          'Opa der Beste');
     });
   });
 }

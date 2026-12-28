@@ -12,6 +12,9 @@ import '../domain/play.dart';
 const playMarker = '=== PLAY ===';
 
 final _speech = RegExp(r'^([^:\[\]]{1,40}):\s*(\S.*)$');
+final _heading = RegExp(
+    r'^[#*\s]*(?:scene|szene|act|akt|place|ort|setting|schauplatz|cast|figuren|characters)\b[^:]{0,20}(?::|$)',
+    caseSensitive: false);
 final _name = RegExp(r'^([^:\[\]]{1,40}):$');
 final _title =
     RegExp(r'^[#*\s]*(?:TITLE|TITEL):\s*(.+)$', caseSensitive: false);
@@ -97,6 +100,14 @@ Play? readPlay(String text, {List<String>? ranOn}) {
     } else if (line.startsWith('[')) {
       close();
       final business = line.replaceAll(RegExp(r'^\[|\]$'), '').trim();
+      if (business.isNotEmpty) scenes.last.add(StageBusiness(business));
+    } else if (_heading.hasMatch(line)) {
+      // A heading without brackets ("Scene 2: At the pond") is stage business, never spoken.
+      close();
+      final business = line
+          .replaceAll(_emphasis, '')
+          .replaceAll(RegExp(r'^#+\s*'), '')
+          .trim();
       if (business.isNotEmpty) scenes.last.add(StageBusiness(business));
     } else if (_speech.firstMatch(line) case final match?) {
       close();

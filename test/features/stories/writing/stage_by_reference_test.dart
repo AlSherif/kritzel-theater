@@ -165,7 +165,7 @@ void main() {
       expect(resolved.answer['title'], _play.title);
     });
 
-    test('lines out of order are reported and stay where the stager put them',
+    test('lines out of order are reported and said in the play\'s order again',
         () {
       final answer = _staged();
       final says = _says(answer);
@@ -175,8 +175,27 @@ void main() {
       final resolved = resolveLines(answer, _play);
       expect(resolved.needs[LineNeeds.order], 1);
       expect(resolved.problems.single, contains('keep the play\'s order'));
-      expect(
-          _says(resolved.answer).map((s) => s['text']).toSet(), lines.toSet());
+      expect(_says(resolved.answer).map((s) => s['text']), lines);
+      // Each line by its own speaker, as the stager gave it.
+      final (:script, mapped: _) =
+          mapWrittenStory(readStory(resolved.answer), meadowRequest());
+      expect(spokenLinesKept(_play, script), isTrue);
+      expect([
+        for (final scene in script.scenes)
+          for (final step in saidIn(scene)) step.speaker.runtimeType,
+      ], [
+        for (final scene in _script.scenes)
+          for (final step in saidIn(scene)) step.speaker.runtimeType,
+      ]);
+    });
+
+    test('a number too long to be one names no line', () {
+      final answer = _staged();
+      _says(answer)[0]['text'] = 'L99999999999999999999';
+      final resolved = resolveLines(answer, _play);
+      expect(resolved.needs[LineNeeds.unknown], 1);
+      expect(resolved.needs[LineNeeds.missing], 1);
+      expect(_says(resolved.answer).map((s) => s['text']), lines);
     });
 
     test(
@@ -316,6 +335,11 @@ void main() {
       'A different ending in the rain',
       'something else',
       'The ball is in the dark cave behind the tree',
+      // A word that only begins like a staging word, and a story wish that names a time.
+      'hello',
+      'Start at the window',
+      'On Sunday',
+      'Morgen hat der Hase Geburtstag',
       '',
     ]) {
       expect(isStagingRequest(text), isFalse, reason: text);

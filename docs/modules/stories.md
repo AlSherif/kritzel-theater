@@ -336,11 +336,16 @@ between scenes, none of the stage grammar.
 - **The play's reader** (`play_text.dart`, `readPlay`) is lenient and drops nothing a model wrote: Markdown marks
   go, a line that is no speech is stage business. A line without a speaker right below a speech is that
   speaker's next line (a verse runs on), the lines below a name alone on its line are that speaker's; a line read
-  the first way is a guess and is reported to the repair.
+  the first way is a guess and is reported to the repair. A heading without brackets ("Scene 2: At the pond") is
+  stage business, never a spoken line.
 - **The checks** (`playProblems`, pure): an own line of the family's missing or changed, more words than the
   length band's most plus 15 %, fewer than half its fewest (not for a play around the family's own lines), a
-  silent figure that speaks, more than six speakers, a figure speaking when the commission has none. None blocks:
-  the play is asked again once with the problems named and kept when the second answer is no better.
+  silent figure that speaks, more than six speakers or scenes, a figure speaking when the commission has none.
+  None blocks: the play is asked again once with the problems named and kept when the second answer is no better.
+  A kept play beyond the stage's limits is brought within them before it is staged (`stageable`, every word
+  kept): the scenes after the sixth join the sixth, and the lines of the figures beyond six speakers (those with
+  the fewest lines) are told by the narrator. A figure is called in a play by a name a play can write before a
+  colon (`playName`: no colon or bracket, at most 40 characters).
 - **The port `Playwright`**: `planAndWrite` (one answer with the plan, a line `=== PLAY ===` and the play),
   `plan`, `write`, `edit` (the cold edit, off), `revise` (a change round: the old play, the plan when the session
   has it, the family's requests), `estimateCostUsd` and `maxCostUsd`. **`WriterSteps`** says which steps write a
@@ -358,7 +363,9 @@ between scenes, none of the stage grammar.
   first line, `ProgressEdited`, `ProgressStaged`); it stops between two steps when the caller no longer waits.
 - **A script read back as a play** (`play_of_script.dart`): `playOf(script)` for a change round and
   `spokenLinesKept(play, script)`, the check that the stager changed no spoken word. `isStagingRequest` is the
-  small rule on a change request's words (a staging word, no story word, no quoted text, at most six words).
+  small rule on a change request's words (a staging word as a whole word with its endings, no story word, no
+  quoted text, at most six words, and besides staging and small words at most one other: whom it is about).
+  "Morgen hat der Hase Geburtstag" names a time of day and is a story wish.
 
 ## Writing (part)
 Plan [script-author](../plans/m4-story-writing-5-script-author.md) (2026-12-19). The writer turns a story's brief
@@ -433,10 +440,14 @@ spoken word.
   (`StoryToWrite.length`; null is short; nothing offers the full length to a family yet).
 - **Lines by reference (LLM format 4):** the stager's request shows the play with its lines numbered; a `say`
   step's `text` is `L4`, and `resolveLines` (`data/llm/line_references.dart`) fills in the words. A line named
-  twice is kept once, one that names no line is left out, a missing one is put back after its neighbour in its
-  scene, the narrator's lines go to the narrator and a figure's to the role that speaks most of its lines; each is
+  twice is kept once, one that names no line is left out (a number too long to be one too), a missing one is put
+  back after its neighbour in its scene, lines out of the play's order are said in its order again by the same
+  steps, the narrator's lines go to the narrator and a figure's to the role that speaks most of its lines; each is
   told to the stager in the gateway's one repair and counted in the story's `needs`, and none blocks. The one
   thing that blocks is a script that does not say every line of the play in order (`spokenLinesKept`).
+  A staging-only change's cost estimate is taken from its own request (with the staging so far and the changes);
+  a change round reruns the pipeline only for a story whose every scene speaks, and revises a play only when
+  the stager has room for it.
 - **The stager's instructions** (`stageInstructions`) are the writer's without the story-writing rules: the same
   stage, light, weather, effect and transition vocabulary and the same mapping (`from <role>`, Kelvin, beams, wipe
   directions). They add that what a line or the play's stage business shows is staged where it happens, and
@@ -557,7 +568,7 @@ adapter and its LLM format, about 590 lines), taken when `writing` reaches the m
 the card file of the part [`playwright`](#playwright-part): `writing` had 7,560 lines, `playwright` 517. Plan
 [writer-pipeline](../plans/m5-story-quality-6-writer-pipeline.md) (2026-12-28) put the play, its checks, its port,
 its adapter and the play's steps into `playwright` (2,364 lines) and the stager, the line references, the request
-budgets and the orchestration into `writing`: **8,921 lines, 79 below the mark**. The next addition to `writing`
+budgets and the orchestration into `writing`: **8,974 lines, 26 below the mark**. The next addition to `writing`
 (plan playbill's progress, plan story-keeps-its-making's brief) needs the named cut first.
 
 **One write path (`WriteStory`, review E2, plan

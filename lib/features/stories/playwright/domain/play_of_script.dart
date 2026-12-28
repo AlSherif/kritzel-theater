@@ -31,7 +31,8 @@ Play playOf(StoryScript script, {required String title}) {
           for (final step in said)
             PlayLine(
                 switch (step.speaker) {
-                  RoleSpeaker(:final role) => names[role] ?? role.value,
+                  RoleSpeaker(:final role) =>
+                    playName(names[role] ?? role.value),
                   Narrator() => null,
                 },
                 step.text),
@@ -171,12 +172,41 @@ final _requestWord = RegExp(r'[\p{L}]+', unicode: true);
 bool _starts(String word, List<String> stems) =>
     stems.any((stem) => word.startsWith(stem));
 
+// The endings a staging word may have after its stem ("brighter", "regnet", "sonnig"): a
+// longer word that only begins like one ("hello", "window", "start", "Sunday") is none.
+const _endings = {
+  '', 's', 'e', 'en', 'er', 'es', 'em', 'n', 'ig', 'ige', 'y', 'ny', 'gy', //
+  'ing', 'ed', 'ier', 'ly', 'et', 'el', 'ler', 'ung', 'ful', 'ere', 'eren',
+};
+
+bool _staging(String word) => _stagingStems.any((stem) =>
+    word.startsWith(stem) && _endings.contains(word.substring(stem.length)));
+
+// The small words a staging request is made of besides its staging words.
+const _smallWords = {
+  'make', 'it', 'be', 'should', 'the', 'a', 'an', 'in', 'on', 'at', 'from', //
+  'to', 'of', 'with', 'and', 'more', 'less', 'much', 'very', 'please', 'let',
+  'there', 'is', 'are', 'scene', 'first', 'second', 'third', 'last', 'whole',
+  'all', 'every', 'for', 'during', 'then', 'now', 'some', 'bit', 'little',
+  'also', 'too', 'get', 'gets', 'turn', 'turns', 'become', 'becomes', 'put',
+  'move', 'come', 'comes', 'go', 'goes',
+  'mach', 'mache', 'es', 'soll', 'sollen', 'sein', 'der', 'die', 'das', 'den',
+  'dem', 'ein', 'eine', 'einen', 'im', 'am', 'auf', 'von', 'zu', 'mit', 'und',
+  'mehr', 'weniger', 'viel', 'sehr', 'bitte', 'lass', 'da', 'ist', 'sind',
+  'szene', 'erste', 'ersten', 'zweite', 'zweiten', 'dritte', 'dritten',
+  'letzte', 'letzten', 'ganze', 'alle', 'jede', 'für', 'dann', 'jetzt',
+  'etwas', 'bisschen', 'auch', 'wird', 'werden', 'kommt', 'kommen', 'geht',
+  'schneit', 'steht', 'stellt',
+};
+
 /// Whether [text], a change the family asks for, is about the staging only: it names a staging
 /// word (light, weather, time of day, place, size, side, music, an effect) and no word of the
-/// story or of what is said, in at most [maxStagingRequestWords] words. A request the rule
-/// can't place is a story change (plan
-/// writer-pipeline, Decision 6: rerunning the play for "make it night" would rewrite lines the
-/// family liked; the other mistake, a story wish staged only, would ignore the family).
+/// story or of what is said, in at most [maxStagingRequestWords] words, and besides its
+/// staging and small words ("make", "it", "soll", "sein") at most one other: whom or what it
+/// is about ("Der Hase soll größer sein"). A request the rule can't place is a story change
+/// (plan writer-pipeline, Decision 6: rerunning the play for "make it night" would rewrite
+/// lines the family liked; the other mistake, a story wish staged only, would ignore the
+/// family: "Morgen hat der Hase Geburtstag" names a time of day and is a story wish).
 bool isStagingRequest(String text) {
   // A quoted text is words to be said.
   if (RegExp('["„“”»«]').hasMatch(text)) return false;
@@ -184,9 +214,12 @@ bool isStagingRequest(String text) {
     for (final m in _requestWord.allMatches(text.toLowerCase())) m[0]!,
   ];
   // A long request tells more than a staging wish does.
-  return words.length <= maxStagingRequestWords &&
-      words.any((w) => _starts(w, _stagingStems)) &&
-      !words.any((w) => _starts(w, _storyStems));
+  if (words.length > maxStagingRequestWords) return false;
+  if (words.any((w) => _starts(w, _storyStems))) return false;
+  final staging = words.where(_staging).length;
+  final others =
+      words.where((w) => !_staging(w) && !_smallWords.contains(w)).length;
+  return staging > 0 && others <= 1;
 }
 
 /// The most words a staging request has ("Make it night.", "Der Hase soll größer sein"); a

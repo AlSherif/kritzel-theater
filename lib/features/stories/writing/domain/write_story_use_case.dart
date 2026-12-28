@@ -220,9 +220,13 @@ final class WriteStory {
           changing: changing, changes: changes);
     }
     final commission = await _commission(request, length);
+    if (changing != null && isStagingChange(changes)) {
+      // The restaging's own request: it carries the staging so far and the changes.
+      return _author.estimateStageUsd(request, commission.askedLength,
+          changing: changing, changes: changes);
+    }
     final stage =
         await _author.estimateStageUsd(request, commission.askedLength);
-    if (changing != null && isStagingChange(changes)) return stage;
     final play = await playwright.estimateCostUsd(commission,
         steps: _steps, revising: changing != null);
     return stage == null || play == null ? null : stage + play;
@@ -249,7 +253,9 @@ final class WriteStory {
   /// every step of it is one the stager can write again (a step this app can't show, ADR-0026,
   /// is kept only by the round that answers with the changed scenes).
   static bool _reruns(StoryScript script) =>
-      script.scenes.any((s) => pw.saidIn(s).isNotEmpty) &&
+      // Every scene speaks: the play of a script has no scene without a line, and a restaging
+      // answers scene by scene.
+      script.scenes.every((s) => pw.saidIn(s).isNotEmpty) &&
       script.scenes.every(
           (s) => [...?s.travel?.during, ...s.timeline].every(sentToWriter));
 
@@ -275,8 +281,9 @@ final class WriteStory {
       paid.add(problem.receipt);
       throw _authorProblemOf(problem);
     }
-    final play = run.play;
-    if (play == null || !(waiting?.call() ?? true)) return null;
+    final written = run.play;
+    if (written == null || !(waiting?.call() ?? true)) return null;
+    final play = pw.stageable(written);
     return _staged(request, commission, play, run,
         stage: () => _author.stage(request, play),
         paid: paid,
@@ -474,7 +481,11 @@ final class WriteStory {
   Future<AuthoredStory> _changed(StoryRequest request, StoryScript current,
       List<ChangeRequest> changes, String title) async {
     final playwright = _playwright;
-    if (playwright == null || !_reruns(current)) {
+    if (playwright == null ||
+        !_reruns(current) ||
+        // No play is revised that the stager would have no room for.
+        (!isStagingChange(changes) &&
+            !_author.canStage(request, pw.PlayLength.short))) {
       return _author.change(request, current, changes, title: title);
     }
     final play = pw.playOf(current, title: title);
@@ -505,14 +516,14 @@ final class WriteStory {
     return _staged(
         request,
         commission,
-        revised.play,
+        pw.stageable(revised.play),
         (
           plan: null,
           play: revised.play,
           problems: revised.problems,
           receipt: revised.receipt
         ),
-        stage: () => _author.stage(request, revised.play),
+        stage: () => _author.stage(request, pw.stageable(revised.play)),
         paid: []);
   }
 

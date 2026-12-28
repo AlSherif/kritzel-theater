@@ -193,9 +193,14 @@ class FakeScriptAuthor implements ScriptAuthor {
   double? stageEstimate = 0.004;
 
   @override
-  Future<double?> estimateStageUsd(
-          StoryRequest request, PlayLength length) async =>
-      stageEstimate;
+  Future<double?> estimateStageUsd(StoryRequest request, PlayLength length,
+      {StoryScript? changing, List<ChangeRequest> changes = const []}) async {
+    restagingEstimates += changing == null ? 0 : 1;
+    return stageEstimate;
+  }
+
+  /// How often a restaging's estimate was asked.
+  int restagingEstimates = 0;
 
   @override
   Future<double?> maxStageUsd(String language) async => stageEstimate;

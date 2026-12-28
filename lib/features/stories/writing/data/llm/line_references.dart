@@ -50,6 +50,7 @@ const _narrator = 'narrator';
 /// - a step that names no line of the play is left out (it has no words of the play);
 /// - a line named a second time is left out the second time;
 /// - a line the answer doesn't name is put back after the line before it;
+/// - lines out of the play's order say the play's order again, in the same steps;
 /// - a narrator's line is the narrator's, and all lines of one figure are said by the role most
 ///   of them were given to;
 /// - the title is the play's (with [title], that one).
@@ -74,7 +75,8 @@ ResolvedLines resolveLines(Map<String, Object?> answer, Play play,
   final order = <int>[];
 
   int? lineOf(String text, Set<int> used) {
-    if (_ref.firstMatch(text) case final match?) return int.parse(match[1]!);
+    // A number too long to be one is no line.
+    if (_ref.firstMatch(text) case final match?) return int.tryParse(match[1]!);
     final typed = wordsOf(text).join(' ');
     if (typed.isEmpty) return null;
     for (final (i, line) in lines.indexed) {
@@ -239,6 +241,23 @@ ResolvedLines resolveLines(Map<String, Object?> answer, Play play,
     } else if (who != role) {
       need(LineNeeds.speaker);
       step['who'] = role;
+    }
+  }
+
+  // Lines out of the play's order are put back into it: the say steps stay where they are and
+  // say the placed lines in rising order, each by its line's speaker.
+  if (needs.containsKey(LineNeeds.order)) {
+    final rising = [...order]..sort();
+    final steps = [for (final n in order) saidBy[n]!];
+    final who = {for (final n in order) n: saidBy[n]!['who']};
+    final homes = [for (final n in order) (sceneOf[n], stepOf[n])];
+    for (final (i, n) in rising.indexed) {
+      steps[i]
+        ..['text'] = lines[n - 1].text
+        ..['who'] = who[n];
+      saidBy[n] = steps[i];
+      sceneOf[n] = homes[i].$1!;
+      stepOf[n] = homes[i].$2;
     }
   }
 

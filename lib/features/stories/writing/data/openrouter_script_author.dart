@@ -7,7 +7,7 @@ import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import '../../ai_wishes/ai_wishes_model.dart';
 import '../../library/library.dart' show StoryAudience;
 import '../../playwright/playwright_model.dart'
-    show Play, PlayLength, spokenLinesKept;
+    show Play, PlayLength, playOf, spokenLinesKept;
 import '../../script/script.dart';
 import '../domain/own_lines.dart';
 import '../domain/script_author.dart';
@@ -100,7 +100,22 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
       stageFits(request, length);
 
   @override
-  Future<double?> estimateStageUsd(StoryRequest request, PlayLength length) {
+  Future<double?> estimateStageUsd(StoryRequest request, PlayLength length,
+      {StoryScript? changing, List<ChangeRequest> changes = const []}) {
+    if (changing != null) {
+      // The play is the story's own: the request as it will be sent.
+      final play = playOf(changing, title: '');
+      final Restaging restaging = (current: changing, changes: changes);
+      try {
+        return _estimate(
+            stageRequestOf(request, play,
+                restaging: restaging, check: _anyAnswer),
+            stageRequestOf(request, play, restaging: restaging),
+            ownLines: false);
+      } on ArgumentError {
+        return Future.value();
+      }
+    }
     final instructions = stageInstructions(task: stageTask);
     final sheet = request.describeForStage();
     // The play isn't written yet: its room, as far as the request leaves it.
@@ -219,8 +234,13 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
     try {
       result = await _gateway.complete(first);
     } on ArgumentError {
-      // A change round on a long story beyond the gateway's limits: nothing was sent.
-      throw AuthorInvalid(const [], const ['the story is too long to change']);
+      // Beyond the gateway's limits (a change round on a long story, or a play far over its
+      // length beside a large material): nothing was sent.
+      throw AuthorInvalid(const [], [
+        current == null
+            ? 'the play and the family\'s material don\'t fit one request'
+            : 'the story is too long to change',
+      ]);
     } on AiUnsuitableInput catch (failure) {
       throw AuthorUnsuitableRequest(flaggedTextsOf(failure),
           audience: failure.audience.id);

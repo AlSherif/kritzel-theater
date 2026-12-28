@@ -13,6 +13,7 @@ export 'domain/craft_deck.dart' show CraftDeck;
 export 'domain/deal.dart' show CardPicks, DealtCards, dealCards, surpriseIdea;
 export 'domain/play.dart'
     show
+        playName,
         Play,
         PlayItem,
         PlayLine,
@@ -30,6 +31,7 @@ export 'domain/play_checks.dart'
         maxWordsOf,
         minWordsOf,
         playProblems,
+        stageable,
         speakersOf;
 export 'domain/play_of_script.dart'
     show isStagingRequest, playOf, saidIn, spokenLinesKept;

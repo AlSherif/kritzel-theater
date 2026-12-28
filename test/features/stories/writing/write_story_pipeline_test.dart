@@ -384,13 +384,14 @@ void main() {
       expect(end.story.title, story.title);
       final script = (end.story.content as ScriptedStory).script;
       expect(script.scenes[1].stageWish, 'Restaged: Es soll Nacht sein.');
-      // Its estimate is the stage step's alone.
+      // Its estimate is the stage step's alone, asked for the restaging's own request.
       final request = (await requestOf(w, story) as StoryRequestReady).request;
       expect(
           await w.estimateUsd(request,
               changing: script,
               changes: const [ChangeRequest(null, 'Es soll regnen')]),
           0.004);
+      expect(author.restagingEstimates, 1);
     });
 
     test('a story change reruns from the play: revised, then staged afresh',

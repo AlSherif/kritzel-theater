@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import '../../playwright/playwright_model.dart'
-    show CommissionFigure, DealtCards, PlayCommission, PlayLength;
+    show CommissionFigure, DealtCards, PlayCommission, PlayLength, playName;
 import '../../script/script.dart' show FigureRef;
 import 'sent_texts.dart';
 import 'story_request.dart';
 
 /// How each figure of [request] is called in a play, by its alias: its name (the library's,
-/// else the one it has where it stands on a stage set), else what it is, else "Figure"; a
+/// else the one it has where it stands on a stage set), else what it is, else "Figure", as a play can
+/// write it before a line's colon ([playName]); a
 /// second of the same gets a number. Never an id. A figure without facts (gone from the
 /// library) has none.
 Map<String, String> speakerNames(StoryRequest request) {
@@ -24,7 +25,7 @@ Map<String, String> speakerNames(StoryRequest request) {
     if (facts == null) continue;
     final base = [facts.name, placed[figure.ref], facts.what, 'Figure']
         .nonNulls
-        .map((n) => n.trim())
+        .map(playName)
         .firstWhere((n) => n.isNotEmpty);
     final n = taken.update(base.toLowerCase(), (n) => n + 1, ifAbsent: () => 1);
     names[figure.alias] = n == 1 ? base : '$base $n';

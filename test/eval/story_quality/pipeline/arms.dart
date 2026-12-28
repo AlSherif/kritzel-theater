@@ -314,9 +314,10 @@ final class LongPlayAuthor implements ScriptAuthor {
       _inner.canStage(request, length);
 
   @override
-  Future<double?> estimateStageUsd(
-          StoryRequest request, app.PlayLength length) =>
-      _inner.estimateStageUsd(request, length);
+  Future<double?> estimateStageUsd(StoryRequest request, app.PlayLength length,
+          {StoryScript? changing, List<ChangeRequest> changes = const []}) =>
+      _inner.estimateStageUsd(request, length,
+          changing: changing, changes: changes);
 
   @override
   Future<double?> maxStageUsd(String language) => _inner.maxStageUsd(language);

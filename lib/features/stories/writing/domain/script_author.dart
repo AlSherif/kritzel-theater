@@ -45,8 +45,10 @@ abstract interface class ScriptAuthor {
   bool canStage(StoryRequest request, PlayLength length);
 
   /// What one [stage] of a play of [length] for [request] may cost at most in USD (the send and
-  /// its repair); null when the price is unknown.
-  Future<double?> estimateStageUsd(StoryRequest request, PlayLength length);
+  /// its repair); null when the price is unknown. With [changing], of the restaging of that
+  /// story with [changes] ([change] with a play), whose request also carries the staging so far.
+  Future<double?> estimateStageUsd(StoryRequest request, PlayLength length,
+      {StoryScript? changing, List<ChangeRequest> changes = const []});
 
   /// What one [stage] in [language] may cost at most for the largest request the stager takes;
   /// null when the price is unknown.

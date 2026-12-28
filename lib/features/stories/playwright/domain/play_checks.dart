@@ -13,6 +13,49 @@ const leastLength = 50;
 /// The most roles a stage holds (the script's limit).
 const maxSpeakers = 6;
 
+/// The most scenes a stage plays (the script's limit).
+const maxPlayScenes = 6;
+
+/// [play] as the stage can take it, every spoken word kept (a play is asked again once and then
+/// kept, so one beyond the script's limits would be paid for and never staged): the scenes
+/// after the last the stage plays join that one, and the lines of the figures beyond
+/// [maxSpeakers] (those with the fewest lines; the later one of two) are told by the narrator,
+/// as the stage does with a role over its cast's limit. [play] itself when it fits.
+Play stageable(Play play) {
+  final speakers = speakersOf(play);
+  if (play.scenes.length <= maxPlayScenes && speakers.length <= maxSpeakers) {
+    return play;
+  }
+  final count = <String, int>{};
+  for (final line in play.lines) {
+    if (line.speaker case final speaker?) {
+      count.update(speaker, (n) => n + 1, ifAbsent: () => 1);
+    }
+  }
+  final ranked = [...speakers.indexed]..sort((a, b) {
+      final byLines = count[b.$2]!.compareTo(count[a.$2]!);
+      return byLines != 0 ? byLines : a.$1.compareTo(b.$1);
+    });
+  final keeps = {for (final (_, name) in ranked.take(maxSpeakers)) name};
+  final scenes = <List<PlayItem>>[];
+  for (final scene in play.scenes) {
+    final items = <PlayItem>[
+      for (final item in scene)
+        if (item case PlayLine(:final speaker?, :final text)
+            when !keeps.contains(speaker))
+          PlayLine(null, text)
+        else
+          item,
+    ];
+    if (scenes.length < maxPlayScenes) {
+      scenes.add(items);
+    } else {
+      scenes.last.addAll(items);
+    }
+  }
+  return Play(play.title, scenes);
+}
+
 /// The own lines of [commission] that [play] doesn't say word for word in their order: looked
 /// for one after the other among the play's lines (a line is found when a spoken text equals
 /// it, blanks around it aside). Empty when every line is kept.
@@ -74,6 +117,9 @@ List<String> playProblems(Play play, PlayCommission commission) {
     problems.add('the play has only ${play.words} spoken words: write the '
         'whole play, ${commission.askedLength.minWords} to '
         '${commission.askedLength.maxWords} spoken words');
+  }
+  if (play.scenes.length > maxPlayScenes) {
+    problems.add('${play.scenes.length} scenes: at most $maxPlayScenes');
   }
   final speakers = speakersOf(play);
   if (commission.figures.isEmpty && speakers.isNotEmpty) {

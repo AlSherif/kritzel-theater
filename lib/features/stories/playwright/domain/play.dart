@@ -42,6 +42,26 @@ const narratorName = 'Narrator';
 /// The names that mean the narrator before a line's colon, lower case.
 const narratorNames = {'narrator', 'erzähler', 'erzählerin', 'erzähler*in'};
 
+/// [name] as a play calls its speaker: without what ends a speaker in a play's text (a colon,
+/// a bracket) and at most [maxSpeakerLength] characters, so a line the playwright writes under
+/// it is read as that speaker's ("Opa: der Beste" speaks as "Opa der Beste").
+String playName(String name) {
+  var out = name
+      .replaceAll(RegExp(r'[:\[\]]'), ' ')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+  if (out.length > maxSpeakerLength) {
+    final cut = out.substring(0, maxSpeakerLength);
+    final blank = cut.lastIndexOf(' ');
+    out =
+        (blank > maxSpeakerLength ~/ 2 ? cut.substring(0, blank) : cut).trim();
+  }
+  return out;
+}
+
+/// The most characters a speaker's name has before its line's colon.
+const maxSpeakerLength = 40;
+
 /// The line between a play's scenes.
 const sceneBreak = '---';
 
