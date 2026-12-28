@@ -247,6 +247,9 @@ question 3, Hershey, answered yes by the owner on 2026-12-25).
   only be dispatched once it is on `main`), its artifact downloaded and committed. Local Linux via Docker not taken
   (pulling an image is outside the plan's network authority). Docs: architecture §8 and the module page.
 - Intent: push the Decision 10 commits, let `goldens.yml` write the Linux goldens on the PR, commit them and push.
+- Pushed 1a9b88d2 (runs 52360616695 Goldens: success, 52360616469 CI, 52360617206 Platform). The four Linux PNGs from
+  the artifact `look-goldens` looked at (bundled fonts, right colours) and committed (f3cb31f5).
+- Intent: push the Linux goldens (no merge; the coordinator watches CI).
 
 ## Review
 Revision 1: self-review and the `isaqb-software-architect` check in planning mode (2026-12-24, findings T1–T9 in
