@@ -33,8 +33,28 @@ String _quote(String? s) => s == null || s.isEmpty ? '(none)' : '"$s"';
 String _languageName(String language) =>
     language == 'de' ? 'German' : 'English';
 
+/// [request]'s input text. With [stage] the stager's sheet (plan writer-pipeline): what a
+/// figure is and how it stands, without its tags and its placement's description (they tell a
+/// playwright who it is, not a stager where it goes), a figure in [brief] without its
+/// description too, and the staging wish ([describeStaging]) in place of the family's.
 String _describe(
-    StoryRequest request, ({Set<String> places, Set<String> figures})? only) {
+        StoryRequest request, ({Set<String> places, Set<String> figures})? only,
+        {bool stage = false, Set<String> brief = const {}}) =>
+    _sections(request, only, stage: stage, brief: brief).text;
+
+/// The sections of a request's input text, in order (review "Lights & stage", H2: each has its
+/// budget): the family's [material] (the places, the figures, the drawings' look), the
+/// [vocabulary] (the looks and the effects the writer may name) and the [wish] (the family's,
+/// or the staging wish). [text] is the three in a row.
+typedef RequestSections = ({String material, String vocabulary, String wish});
+
+extension RequestSectionsText on RequestSections {
+  String get text => '$material$vocabulary$wish';
+}
+
+RequestSections _sections(
+    StoryRequest request, ({Set<String> places, Set<String> figures})? only,
+    {bool stage = false, Set<String> brief = const {}}) {
   final out = StringBuffer();
   final figureByRef = {for (final f in request.figures) f.ref: f};
   String aliasOf(FigureRef ref) => figureByRef[ref]?.alias ?? '?';
@@ -42,10 +62,19 @@ String _describe(
   String placedText(PlacedFigure p) {
     final f = figureByRef[p.figure];
     final name = p.name ?? f?.facts?.name;
+    // A brief sheet doesn't repeat what the figures' list says of the figure.
+    if (f != null &&
+        brief.contains(f.alias) &&
+        (p.name == null || p.name == f.facts?.name) &&
+        f.facts?.role == p.role &&
+        f.facts?.makesSounds == p.makesSounds) {
+      return '${f.alias} at x ${_num(p.x)}, y ${_num(p.y)}, '
+          'size ${_num(p.scale)}';
+    }
     return '${aliasOf(p.figure)} ${_quote(name)} '
         '(${p.role.name}, ${p.makesSounds ? 'speaks' : 'silent'}'
-        '${p.description == null ? '' : ', ${_quote(p.description)}'}'
-        '${p.tags.isEmpty ? '' : ', tags ${p.tags.join(', ')}'}) '
+        '${stage || p.description == null ? '' : ', ${_quote(p.description)}'}'
+        '${stage || p.tags.isEmpty ? '' : ', tags ${p.tags.join(', ')}'}) '
         'at x ${_num(p.x)}, y ${_num(p.y)}, size ${_num(p.scale)}';
   }
 
@@ -63,7 +92,7 @@ String _describe(
         out.writeln('${place.optional ? 'Optional stage set from the '
                 'family\'s library' : 'Stage set'} ${_quote(set.title)}, '
             'setting ${_quote(set.setting)}'
-            '${set.tags.isEmpty ? '' : ', tags ${set.tags.join(', ')}'}. '
+            '${stage || set.tags.isEmpty ? '' : ', tags ${set.tags.join(', ')}'}. '
             'Its screens are places in path order; a story usually plays '
             'them in order (it may use fewer or come back).');
       }
@@ -107,7 +136,7 @@ String _describe(
   } else {
     out.writeln('${only == null ? 'Figures' : 'Figures (those the story uses)'}'
         ' (id: name; what it is; default role; speaks or silent; size in its '
-        'world; drawn looking; description; tags):');
+        'world; drawn looking; description${stage ? '' : '; tags'}):');
     var optionalHeading = false;
     for (final figure in request.figures) {
       if (only != null && !only.figures.contains(figure.alias)) continue;
@@ -123,8 +152,9 @@ String _describe(
       }
       out.writeln('- ${figure.alias}: ${_quote(d.name)}; ${d.what ?? '?'}; '
           '${d.role.name}; ${d.makesSounds ? 'speaks' : 'silent'}; '
-          '${d.sizeClass ?? '?'}; looks ${d.looks ?? '?'}; '
-          '${d.summary ?? ''}; ${d.tags.join(', ')}'
+          '${d.sizeClass ?? '?'}; looks ${d.looks ?? '?'}'
+          '${brief.contains(figure.alias) ? '' : '; ${d.summary ?? ''}'}'
+          '${stage ? '' : '; ${d.tags.join(', ')}'}'
           '${d.light == null ? '' : '; lightsource:${_lightText(LightTags(d.light!, glow: d.glow))}'}');
     }
   }
@@ -159,6 +189,8 @@ String _describe(
       '${technique.isEmpty ? 'unknown' : technique.join(', ')}; style '
       '${style.isEmpty ? 'unknown' : style.join(', ')} (suggested look: '
       '${suggestedLook(request).name}).');
+  final material = out.toString();
+  out.clear();
   final looks = describeLookChoices(request.looks);
   if (looks.isNotEmpty) {
     out.writeln();
@@ -170,7 +202,32 @@ String _describe(
     out.writeln(effects);
   }
   out.writeln();
-  out.write(describeWish(request));
+  return (
+    material: material,
+    vocabulary: out.toString(),
+    wish: stage ? describeStaging(request) : describeWish(request),
+  );
+}
+
+/// What the stager is told in place of the family's wish (plan writer-pipeline): the play has
+/// the wish, the tone and the genre in it already; the tone's mood and looks still start the
+/// staging, and the cast's names are the play's.
+String describeStaging(StoryRequest request) {
+  final out = StringBuffer();
+  if (request.tone case final tone?) {
+    out.writeln('The play is written in the tone "${tone.label('en')}": '
+        'choose the looks, the light and the weather that fit it.');
+  }
+  if (request.mood case final mood?) out.writeln('Mood: ${mood.name}.');
+  if (request.startLooks case final looks?) {
+    out.writeln('Looks to start from (the tone\'s; where the play names a '
+        'time of day, a weather or a light, the play decides): mood look '
+        '${looks.mood.id}; weather ${looks.weather.id}; time ${looks.time.id}'
+        '${looks.note == null ? '' : ' (${looks.note})'}; the look picks the '
+        'variants ${looks.variants.map((v) => v.id).join(', ')}.');
+  }
+  out.writeln('The play is in ${_languageName(request.language)}: a role\'s '
+      'name is the name the play gives the figure.');
   return out.toString();
 }
 

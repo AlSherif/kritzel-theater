@@ -34,6 +34,8 @@ export 'domain/play.dart'
         wordsOf;
 export 'domain/play_checks.dart'
     show lengthTolerance, lostOwnLines, maxWordsOf, playProblems, speakersOf;
+export 'domain/play_of_script.dart'
+    show isStagingRequest, playOf, saidIn, spokenLinesKept;
 export 'domain/play_commission.dart'
     show
         CommissionFigure,
@@ -57,6 +59,16 @@ export 'domain/playwright_port.dart'
         StepReceipt,
         WriterSteps;
 export 'domain/story_plan.dart' show StoryPlan;
+export 'domain/write_play_use_case.dart'
+    show
+        PlayRun,
+        ProgressDealt,
+        ProgressEdited,
+        ProgressPlanned,
+        ProgressPlayed,
+        ProgressStaged,
+        WriteProgress,
+        writePlay;
 export 'domain/tone_looks.dart' show ToneLooks, moodLooks;
 export 'presentation/craft_deck_provider.dart' show craftDeckProvider;
 export 'presentation/playwright_provider.dart'

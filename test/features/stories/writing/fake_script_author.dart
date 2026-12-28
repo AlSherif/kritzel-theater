@@ -3,6 +3,8 @@
 import 'dart:async';
 
 import 'package:kritzel_theater/features/stories/ai_wishes/ai_wishes_model.dart';
+import 'package:kritzel_theater/features/stories/playwright/playwright_model.dart'
+    show Play, PlayLength, PlayLine, StageBusiness;
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
 
@@ -19,6 +21,13 @@ class FakeScriptAuthor implements ScriptAuthor {
 
   final requests = <StoryRequest>[];
   final changes = <List<ChangeRequest>>[];
+
+  /// The plays staged, and the plays of the change rounds that only restaged.
+  final staged = <Play>[];
+  final restaged = <Play>[];
+
+  /// Whether a request leaves room for a play ([canStage]); the lengths asked.
+  bool Function(PlayLength length) fits = (_) => true;
   AuthorProblem? failNext;
   Completer<void>? _hold;
 
@@ -116,13 +125,118 @@ class FakeScriptAuthor implements ScriptAuthor {
     );
   }
 
+  /// Stages [play] as it is: a scene per scene of the play (on the request's places in order,
+  /// then paper), the narrator's lines the narrator's, every figure's line said by "hero" (the
+  /// request's first figure; the narrator without one), each scene's first stage business its
+  /// stage wish.
+  @override
+  Future<AuthoredStory> stage(StoryRequest request, Play play) async {
+    requests.add(request);
+    staged.add(play);
+    await _wait();
+    final hero = castOptionalInWrite
+        ? request.figures.where((f) => f.optional).firstOrNull
+        : request.figures.firstOrNull;
+    final script = StoryScript(
+      cast: [
+        if (hero != null)
+          CastMember(
+              id: const RoleId('hero'),
+              name: hero.facts?.name ?? 'Hero',
+              figure: hero.ref),
+      ],
+      scenes: [
+        for (final (i, scene) in play.scenes.indexed)
+          Scene(
+            id: 's${i + 1}',
+            backdrop: i < request.places.length
+                ? ScreenBackdrop(request.places[i].ref)
+                : Backdrop.paper,
+            onStage: [
+              if (hero != null)
+                const Placement(role: RoleId('hero'), at: StagePoint(0.4, 0.9)),
+            ],
+            stageWish: scene.whereType<StageBusiness>().firstOrNull?.text,
+            timeline: [
+              for (final line in scene.whereType<PlayLine>())
+                SayStep(
+                    line.speaker == null || hero == null
+                        ? const Narrator()
+                        : const RoleSpeaker(RoleId('hero')),
+                    line.text),
+            ],
+          ),
+      ],
+      mood: request.mood ?? StoryMood.cheerful,
+    );
+    return AuthoredStory(
+      script: script,
+      title: play.title,
+      language: request.language,
+      outline: [
+        for (final scene in script.scenes) OutlineEntry(scene.id, 'A scene.'),
+      ],
+      takenFromBackground: takeFromBackground,
+      asked: asked,
+      answer: const {'fake': true},
+      model: 'fake/stager',
+      costUsd: 0.002,
+      audience: audience,
+      extraRules: extraRules,
+    );
+  }
+
+  @override
+  bool canStage(StoryRequest request, PlayLength length) => fits(length);
+
+  /// What [estimateStageUsd] and [maxStageUsd] answer.
+  double? stageEstimate = 0.004;
+
+  @override
+  Future<double?> estimateStageUsd(
+          StoryRequest request, PlayLength length) async =>
+      stageEstimate;
+
+  @override
+  Future<double?> maxStageUsd(String language) async => stageEstimate;
+
   @override
   Future<AuthoredStory> change(
       StoryRequest request, StoryScript current, List<ChangeRequest> changes,
-      {String? title}) async {
+      {String? title, Play? play}) async {
     requests.add(request);
     this.changes.add(changes);
     await _wait();
+    if (play != null) {
+      // A restaging: every line stays; a scene asked for (all of them for a change of the
+      // whole story) gets the request as its stage wish.
+      restaged.add(play);
+      final whole = [
+        for (final c in changes)
+          if (c.scene == null) c.text
+      ];
+      return AuthoredStory(
+        script: current.copyWith(scenes: [
+          for (final scene in current.scenes)
+            switch ([
+              ...whole,
+              for (final c in changes)
+                if (c.scene == scene.id) c.text,
+            ]) {
+              [] => scene,
+              final texts =>
+                scene.copyWith(stageWish: () => 'Restaged: ${texts.join(' ')}'),
+            },
+        ]),
+        title: title ?? this.title,
+        language: request.language,
+        asked: this.asked,
+        answer: const {'fake': true},
+        costUsd: 0.001,
+        audience: audience,
+        extraRules: extraRules,
+      );
+    }
     final asked = {
       for (final c in changes)
         if (c.scene case final scene?) scene: c.text

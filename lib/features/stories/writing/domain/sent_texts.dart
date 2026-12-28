@@ -27,6 +27,12 @@ abstract final class SentTextKind {
   /// names it (`n0`, `s1.t3`, `s0.w`, …).
   static const storyLine = 'storyLine';
 
+  /// A line or a piece of stage business of the play a story is staged from (plan
+  /// writer-pipeline); ref: the line's number (`L3`), none for stage business. The play is the
+  /// AI's own text and passed the word check when it came back; a word found in it here has no
+  /// place the family can fix.
+  static const playLine = 'playLine';
+
   /// A stored story's title; no ref.
   static const storyTitle = 'storyTitle';
 
