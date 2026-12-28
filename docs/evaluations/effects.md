@@ -539,6 +539,28 @@ The baked bolt and the sky band take away the old lightning's and storm clouds' 
 about what the paper ones did; the rainbow of light costs about 1 ms more raster than the baked paper bow (its
 strips are drawn every frame), still far below the frame budget.
 
+### Drawn clouds (2026-12-28)
+Plan [drawn-clouds](../plans/m5-lights-stage-6-drawn-clouds.md). The lights bench's meadow (`_LitDemoImages`, used by
+the lights, effects round 2, shadows and sources benches) gains two drawn clouds: the tree cut as a cloud layer and a
+cloud painted on the plate, so every case of those benches draws them, darkened and drifting in the storms.
+
+**iPad Pro 13-inch (M5) simulator, "Measure all"** (debug build, reference only; before: `main` 95bec1d4 without
+clouds, after: this plan's branch; raster p50 / p90 in ms at `full`; frames over 16.7 ms unchanged in every case):
+
+| Case | Before | After |
+| --- | --- | --- |
+| lights: worst (strong night, winter, spooky, storm, every step, 300 cap) | 4.0 / 5.4 | 4.2 / 5.5 |
+| effects2: thunderstorm with hail, falling leaves | 2.1 / 2.5 | 2.3 / 2.7 |
+| effects2: worst (dark room, storm with hail, candle glow, shadow, sparkles) | 2.0 / 2.4 | 2.3 / 2.9 |
+| shadows: worst (dark room, storm with hail, six casting, looming, passing) | 2.0 / 2.4 | 2.2 / 2.6 |
+| lights: idle (no look; the clouds as drawn) | 1.5 / 1.7 | 1.5 / 1.7 |
+| sources: pitch black, six contour glows | 1.5 / 1.7 | 1.4 / 1.7 |
+
+The storm cases cost about 0.2–0.5 ms more raster at p90 (one more sprite with a colour filter and one gradient
+ellipse, inside the grade's layer), the fair-weather cases nothing measurable; the `lean` and `minimal` levels moved
+the same way (effects2's worst 2.5 → 2.9 and 2.6 → 2.9 ms p90). Far below the frame budget; the low-end tablet's run
+stays the owner's step with the batch's "Measure all".
+
 ## How to watch the effects
 The developer player (`tool/story_player_main.dart`, debug builds, since plan tablet-effects profile builds too; outside `lib/`) has two new parts.
 Since 2026-12-25 (owner: "can you give the effects lab its own id?") it is built as the developer lab, the flavour

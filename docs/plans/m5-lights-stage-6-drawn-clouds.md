@@ -236,3 +236,6 @@ Note (2026-12-26, no revision): the owner chose option (a) for the flats gap of 
   weather's clouds only; OKF validator conformant (5 known warnings). Finding (not this plan's, in `TASKS.md`): the
   drawn lights read only the automatic plate, so a cut-out sun kept painted on a chosen plate is no light source
   (the street sample's sun of plan 5's report has this cause).
+- "Measure all" on the iPad Pro 13-inch (M5) simulator, before (`main` 95bec1d4) and after (this branch, the lights
+  bench's meadow with two drawn clouds): storm cases +0.2–0.5 ms raster p90, fair cases unchanged, no new frame over
+  16.7 ms; recorded in `docs/evaluations/effects.md`, "Drawn clouds".
