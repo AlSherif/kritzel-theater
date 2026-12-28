@@ -267,3 +267,51 @@ by the owner 2026-12-26 with the batch.
   the adapter they wire, not in `writing`), `FakePlaywright`. The dry run of the whole pipeline needs
   `WriteStory` and comes with T4. `flutter test test/features/stories/playwright`: 56 passed (every audience's
   preamble before the step's instructions, `little` at its own length).
+- T3 done (2026-12-28): staging by reference. `ScriptAuthor.stage(request, play)` on the slot `story` with the
+  stager's instructions (`stageInstructions`: the stage's whole grammar and every light, weather and effect word
+  and mapper rule as before, nothing about writing a story), LLM format version 4, `resolveLines`
+  (`data/llm/line_references.dart`), `spokenLinesKept`, `playOf` and `isStagingRequest` (in `playwright/domain`,
+  on `script` only), `commissionOf` (`writing/domain/play_commission_source.dart`), the stager's requests and
+  their budgets (`data/stage_requests.dart`). The single call's instructions are byte-identical to before (the
+  two texts share one body). Decisions and deviations:
+  - **A line is named in the `say` step's `text` (`"L4"`), not in a new `line` field** (the plan's sketch): the
+    schema stays as it is, because a new field would grow the grammar the structured output is held to (the
+    limit the story spike met); a line typed word for word is still recognised.
+  - **Wrong references never block.** A line named twice, missing, unknown or out of order is told to the
+    gateway's one repair; after it the app puts it right (the second naming left out, a missing line put back
+    after the line before it in its scene) and counts it in the story's needs (`LineNeeds`), so every line of
+    the play is said once and no paid answer is dropped. A narrator's line is always the narrator's; a figure's
+    lines go to the role most of them were given to. A staging whose script still doesn't say exactly the
+    play's lines (a scene's steps unreadable, a role over the cast's limit) is blocked: no story passes with a
+    changed line. Decision 2's fallback (typed lines) is therefore not built unless T7 misses the 5 % mark.
+  - **The play's own lines are checked on the play only** (Decision 5 says "again on the script"): with lines
+    by reference the script says exactly the play's lines, so the second check can find nothing; the stage step
+    sends no own-lines repair.
+  - **Round 1b's finding** (stage business that doesn't show the story): the stage task says that what a line or
+    a bracket says happens is a step right before or with that line, that a figure the story hasn't brought in
+    isn't in "start" and enters when the story says so, that whoever speaks is on stage, and that there is no
+    movement, light or effect the play gives no reason for.
+  - **A staging change reruns the stage step** (Decision 6, as worded): the play, the staging so far without its
+    steps (the cast, each scene's place, look and who stands where; left out when there is no room) and the
+    family's changes; the answer is a whole staging. A first design that sent the staged story and took back
+    only the changed scenes did not fit the gateway's 22,000 characters for about half of round 1's stories.
+  - **Request sizes (the follow-up of writer-lights; review "Lights & stage", H2), settled:** the request is
+    split, so the wish and the craft cards (plan 7's too) go to the playwright and the stage's grammar and
+    vocabularies to the stager. Taken from H2: (1) each section of the stager's request has a budget
+    (`StageBudget`: instructions 11,000, vocabularies 4,400, staging wish 600, the play 2,400 or 4,400 for full
+    length, the family's material the rest: 3,600 or 1,600) and `test/eval/stage_budget_test.dart` holds the
+    longest instructions and all 249 eval requests to them with the largest play (measured: instructions 10,718
+    with a restaging, vocabularies 3,979, wish 535, the largest brief material 2,941, the longest request
+    21,974); (2) the repair is counted without the answer it repairs: the sheet and the play give way to the
+    answer in five steps, the last without the vocabularies and with the play as cues, which leaves the answer
+    at least 8,562 characters (round 1's longest answer with numbered lines: 7,232; the single call's repair
+    left about 4,300); (3) room for what is coming: 282 characters in the instructions, 421 in the vocabularies
+    (plan B's props), and format v7's brief and plan 7's cards go to the playwright's request, which is at
+    most about 9,000 characters. The stager's sheet leaves out what only a playwright reads (tags, the
+    placements' descriptions, the wish and the cards' texts) and gets brief when needed: figures the play doesn't
+    name without their description, library candidates it doesn't name left out. `ScriptAuthor.canStage` says
+    before the play is paid for whether a play of the asked length fits (a full play fits 233 of the 249 eval
+    requests; a short one all). Not done: the gateway's limit itself (`ai_access`, outside this plan).
+  - H6 (`_needsLightEffect`) untouched.
+  `flutter test test/features/stories test/eval`: 1,725 passed (32 skipped); `flutter analyze` clean; `check_boundaries.py` 0
+  violations; `writing` has 8,646 lines.
