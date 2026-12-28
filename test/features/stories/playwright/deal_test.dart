@@ -153,6 +153,24 @@ void main() {
     expect(dealCards(const CardPicks(surprise: true), deck).idea, isNull);
   });
 
+  test('a card as an audience is dealt it reads the same for everybody after',
+      () {
+    final sarcastic = deck.card(CardKinds.tone, 'sarcastic')!;
+    for (final audience in ['little', 'child', 'teen', 'adult', 'elders']) {
+      final dealt = deck.cardFor(sarcastic, audience);
+      expect(dealt.text, deck.textFor(sarcastic, audience), reason: audience);
+      expect((dealt.id, dealt.kind, dealt.mood),
+          (sarcastic.id, sarcastic.kind, sarcastic.mood));
+      expect(dealt.labels, sarcastic.labels);
+      expect(dealt.looks, same(sarcastic.looks));
+      for (final other in ['little', 'child', 'adult']) {
+        expect(deck.textFor(dealt, other), dealt.text,
+            reason: '$audience/$other');
+        expect(CraftDeck(const []).textFor(dealt, other), dealt.text);
+      }
+    }
+  });
+
   test('a story without a tone takes its mood look from the story mood', () {
     expect(moodLooks.keys, unorderedEquals(StoryMood.values));
     expect(moodLooks[StoryMood.spookyButKind], const LookId('spooky'));

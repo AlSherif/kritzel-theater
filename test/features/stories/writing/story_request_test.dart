@@ -169,6 +169,35 @@ void main() {
     expect(tooMuch.characters, greaterThan(200));
   });
 
+  test(
+      'a request says its cards to every writer as the audience reads them '
+      'once the audience is known, where they fit (plan new-cards)', () {
+    final request = (buildStoryRequest(
+            StoryBrief(stageSets: [meadowSet().id], tone: 'sarcastic'),
+            deck: shippedCraftDeck,
+            language: 'en',
+            stageSets: [meadowSet()],
+            facts: meadowFacts) as StoryRequestReady)
+        .request;
+    final card = shippedCraftDeck.card(CardKinds.tone, 'sarcastic')!;
+    final common = request.inputText.length;
+    for (final audience in ['little', 'child', 'teen', 'adult']) {
+      final told = request.forAudience(audience);
+      expect(told.tone!.text, shippedCraftDeck.textFor(card, audience));
+      expect(told.inputText, contains(told.tone!.text));
+      expect(told.forAudience('little').inputText, told.inputText);
+      expect((told.brief, told.places.length, told.figures.length),
+          (request.brief, request.places.length, request.figures.length));
+    }
+    // Without room for the audience's text the request stays as it is: it was built to fit.
+    final added = request.forAudience('child').inputText.length - common;
+    expect(added, greaterThan(0));
+    expect(
+        request.forAudience('child', limit: common + added - 1), same(request));
+    expect(request.forAudience('child', limit: common + added).tone!.text,
+        shippedCraftDeck.textFor(card, 'child'));
+  });
+
   test('a narrowed input lists the other places and figures by id', () {
     final text =
         meadowRequest().describe(only: (places: {'p1'}, figures: {'f2'}));

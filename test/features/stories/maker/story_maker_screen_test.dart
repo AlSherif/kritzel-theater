@@ -394,8 +394,12 @@ void main() {
       expect(tester.takeException(), isNull);
       await write(tester);
       expect(author.requests.single.brief.tone, 'sarcastic');
+      // The card as the story's audience reads it (kids here): what it adds for them and its
+      // device notes, for every writer of the request.
+      final card = shippedCraftDeck.card(CardKinds.tone, 'sarcastic')!;
       expect(author.requests.single.tone!.text,
-          shippedCraftDeck.card(CardKinds.tone, 'sarcastic')!.text);
+          shippedCraftDeck.textFor(card, 'child'));
+      expect(author.requests.single.tone!.text, isNot(card.text));
       expect(tester.takeException(), isNull);
     });
   }

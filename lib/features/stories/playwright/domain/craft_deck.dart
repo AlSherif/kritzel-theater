@@ -47,6 +47,20 @@ final class CraftDeck {
           extras: extras,
           deviceNotes: deviceNotes);
 
+  /// [card] as a story for [audience] is dealt it: its text is [textFor]'s, and it carries no
+  /// text per audience and no device note any more, so whoever reads it again, for any
+  /// audience and from any deck, reads the same. For a request that is written without the
+  /// deck at hand (the single-call writer, the stager's sheet).
+  CraftCard cardFor(CraftCard card, String audience) => CraftCard(
+        kind: card.kind,
+        id: card.id,
+        labels: card.labels,
+        text: textFor(card, audience),
+        mood: card.mood,
+        looks: card.looks,
+        extras: card.extras,
+      );
+
   /// What a writer for the audience [audience] reads of [card] (plan new-cards, Decisions 4,
   /// 14 and 16; the wording the deck check measured):
   /// - the card's text for that audience in place of everything else, where it has one
