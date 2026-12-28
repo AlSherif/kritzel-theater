@@ -2300,6 +2300,16 @@ owner's requirements of the day and the answers to the round's ten questions:
   the editor (the owner: "1. sure"); it also translates descriptive names into the story's language and keeps real
   names. Looked into and tested in plan new-cards with a hint against the drawing's one obvious plot, before and after in
   blind pairs, within its 1.00 USD.
+- **Tested and built (2026-12-28, plan new-cards; the owner on the budget: "the bigger version is okay", 0.60 USD,
+  0.59 spent):** 56 stories of the made-up set, four arms on the same inputs, two samples each
+  (`docs/evaluations/story-quality.md`, "The birthday drawing"). The writer now writes a descriptive name in the
+  story's language, gives a figure that carries the story a short name and a trait, and says once in the stage
+  business who it is, so the right figure plays it; the name is the role's name in the story (no format change).
+  English roles that kept the German description: 43 of 44 before, 0 of 39 after; the blind critic's score for
+  names: 1.4 before, 3.9 after. The hint against the picture's own plot showed no gain and is not built. Open: the
+  editor cannot rename a role yet (a task of its own); the plays of one picture still tell one story, and the
+  writer picks the same names every time (the dog is "Barnaby" in 21 of 56 plays): for the improvement round, the
+  app deals whose story it is and a few names.
 - **V4 Pro as the teen writer is planned as its own plan after plan new-cards** (the owner: "2. okay"; the bar set
   before the test, five or six of the six teen pairs, is met; with the first test the owner preferred V4 Pro for teens in
   8 of 9 pairs, the critic Gemini in 5 of 6): a writer per audience, step cards per writer model, a pinned provider or a

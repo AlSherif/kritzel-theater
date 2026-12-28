@@ -312,8 +312,19 @@ A tone or a genre may say more to one audience (all three optional, and kept on 
   without it.
 
 `CraftDeck.textFor(card, audience)` is the text a story is sent: the card's text, what it adds for the audience and
-its device notes, or the text it has instead. The playwright's wish sheet uses it (`prompts/play_prompts.dart`); the
-single-call writer (the fallback without a playwright) knows no audience and sends the card's common text. The
+its device notes, or the text it has instead. The playwright's wish sheet uses it (`prompts/play_prompts.dart`).
+`WriteStory` asks the audience once per write, change round and estimate and hands every writer the request as that
+audience reads it (`StoryRequest.forAudience`, which swaps the dealt cards for `CraftDeck.cardFor`'s): the stager's
+sheet and the single-call writer then say what the playwright says. A request that would pass the input limit with
+those texts stays on the common ones (the playwright still reads the audience's from the deck).
+
+**Names in a play** (plan new-cards, the names check; [evaluation](../evaluations/story-quality.md), "The birthday
+drawing"): the step card `play` tells the playwright that a listed name that only describes ("Kind in Grün", "der
+Hund") is no name: it is written in the story's language, a figure that carries the story gets a short given name
+and a trait, and stage business says once who it is, with the listed name in quotes, before its first speech. The
+stager casts the figure under that name, so it is the role's name in the script (`cast[].name`; no format change),
+and the quoted listed name keeps the figure in the stager's sheet (`figuresNamedIn`). The play reader
+(`readPlay`) keeps a name alone on its line waiting for its words across stage business. The
 labels families see for the old tones, genres and ideas are unchanged, and so are their ids, moods and start looks
 (a test compares them with plan craft-cards' constants).
 

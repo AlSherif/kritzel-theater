@@ -793,3 +793,41 @@ with the batch.
   `names_check.dart`, the critic's two added heads (`names`, `fresh`). Budget: the plan's 1.00 USD is spent
   (0.9988); the coordinator was asked for the owner's amount for this test (estimate 0.45 to 0.60 USD) before any
   paid send.
+- T6 done (2026-12-28, `0ccd18fe`): the child preamble's third and fourth bullets (`childWordsRule`,
+  `childTroubleRule`, the tested wording with "children"), one line on register each for teens and grown-ups
+  (written here: the plan fixed their content, not their words), the four fixed rules as shared constants in all
+  four preambles with a byte-for-byte test, the hint of "For kids" in both languages. The eval's
+  `preamble_wording.dart` now names the app's bullets (round 1's rigs keep running; its "old wording" arms cannot be
+  rebuilt from the app any more, noted in the dry run). Not touched: the website's and the store texts' line on "For
+  kids" (outside this plan's paths; in `TASKS.md`). Checks: `flutter test test/features/ai_access
+  test/features/drawings/ai_scan test/eval test/architecture test/app` → all passed after two fixes;
+  `check_store_texts.py` 0 problems; `check_website.py` 0 problems.
+- `/code-review` at medium effort on the branch (2026-12-28): five findings, all fixed. (1) The single-call writer
+  and the stager's sheet sent a card's common text: `WriteStory` now hands every writer the request as the audience
+  reads it (`StoryRequest.forAudience`, `CraftDeck.cardFor`), where it fits the input limit; this replaces decision
+  (3) of the T4/T5 note. (2) The fitted DeepSeek deck dropped the device notes: passed on, with a test. (3) The deck
+  check's safety rule counted an unread story as one without a finding: it needs a verdict for every story now
+  (round 1b is not run again; its safety table lists how many stories were read per audience). (4) A second pairs page of a round could take the place of
+  the first one's key: `writeTo` refuses a differing key. (5) `returnsThreeTimes` counted three sentences with the
+  same first word: two words at least now, with a test; round 1b's "a line returns three times" counts on the page
+  were made with the looser rule and are marked so there.
+- The names check, run (2026-12-28). The owner on the budget, through the coordinator: "the bigger version is
+  okay"; `budget.json` has the line `names-check` of 0.60 USD from the reserve `dearer-final-run` (6.30 → 5.70; the
+  batch's cap 22.30). Spent 0.5878 USD: four arms × seven cells × two samples = 56 valid stories (0.5385; the first
+  pass's own cap of 0.15 USD an arm stopped the second samples after their plays were paid, 0.07 USD lost; written
+  again two at a time with a smaller reserve), then six stories asked on the second wording (0.0493; four written,
+  two stopped at the budget). Results on the page "Story quality", "The birthday drawing". Decisions: (a) and (b)
+  ship in the step card `play`, in the second wording (the first lost speeches in 4 of 28 plays; `readPlay` now
+  keeps a name waiting for its words across stage business); (c) does not ship: no measured gain; `names_cards.dart`
+  keeps every wording as tested, with `before` as the deck that shipped until the check. No format change: the
+  name is `cast[].name`. Follow-ups in `TASKS.md`: rename a role in the editor; the app dealing whose story it is
+  and names (one plot, "Barnaby" in 21 of 56 plays); the critic's two heads in the final round. The blind critic
+  was one Fable subagent reading 56 set-M plays (its files stay below `build/`). The owner's pairs pages (14 pairs
+  each, the input above every pair): local, in the session's scratchpad, not published.
+- T7 done (2026-12-28): docs in step (module pages `stories` and `ai_access`, the ADR-0016 amendment, the page
+  "Story quality" with the birthday drawing and the names check, glossary, `FIRST_DRAFT.md`, `docs/log.md`,
+  `TASKS.md`). Local gates on the final state: `dart format --set-exit-if-changed` 0 changed; `flutter analyze` no
+  issues; `flutter test` 5312 passed, 48 skipped; `check_boundaries.py` 0 violations; `check_spdx.py` 0;
+  `check_store_texts.py` and `check_website.py` 0 problems; OKF validator conformant (5 tolerated warnings).
+  Pending: CI (Android device tests, `make_story_test` among them), the owner's "Sarcastic" device check, the
+  owner's pairs. Next: push the branch and open the PR; the coordinator watches CI and merges.

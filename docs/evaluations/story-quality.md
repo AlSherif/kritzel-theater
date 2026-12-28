@@ -332,10 +332,13 @@ The batch's cap is 21.00 USD on the eval key (20.00 from the owner on 2026-12-26
 | writer-pipeline (live check) | 0.50 |
 | new-cards (the deck check, round 1b) | 1.00 |
 | new-cards, the DeepSeek comparison (`deepseek-check`; the owner, 2026-12-28) | 0.40 |
+| new-cards, the second DeepSeek test (`deepseek-check-2`; the owner, 2026-12-28) | 0.70 |
+| new-cards, the names check (`names-check`; the owner, 2026-12-28: "the bigger version is okay") | 0.60 |
 | final-round | 8.70 |
 
 Held back on the key: 7.00 USD for a dearer final run (released by the owner's word after round 1) and 2.00 USD for
-the other batches' approved checks. `ledger.dart` enforces it: a paid run reads the key's usage before it starts,
+the other batches' approved checks. The owner moved 0.70 USD of the first to the second DeepSeek test and 0.60 USD
+to the names check (both 2026-12-28): the cap is 22.30 USD and 5.70 USD are held for the dearer final run. `ledger.dart` enforces it: a paid run reads the key's usage before it starts,
 does not start when its estimate is above its cap, when the batch's cap would be passed or when it would reach into
 a reserve, holds a rough cost before every send and stops at its cap, reads the usage again at the end and appends
 one row below. A plan that runs in parts has only what its earlier rows left of its cap, and a run whose key can't be
@@ -387,6 +390,15 @@ Every paid run of the batch, appended by the harness.
 | 2026-12-28 | deepseek-check-2 | ds2 | 0.1408 | 0.0499 | 18.1174 | the arm shipped (google/gemini-3.8-flash), 8 stories; 4 written, 4 stopped at this run's own cap (three after the playwright's send) |
 | 2026-12-28 | deepseek-check-2 | ds2 | 0.0909 | 0.0284 | 18.0890 | the arm shipped (google/gemini-3.8-flash), 4 stories |
 | 2026-12-28 | deepseek-check-2 | ds2 | 0.0625 | 0.0002 | 18.0890 | the probe by hand before the first run (one small request to deepseek/deepseek-v4-pro with 32,000 output tokens under deny), by the key's count: its usage rose by 0.6375 over the whole test |
+| 2026-12-28 | names-check | names | 0.6000 | 0.0706 | 18.0184 | the arm before, 2 samples of 7 cells |
+| 2026-12-28 | names-check | names | 0.5294 | 0.0790 | 17.9395 | the arm a, 2 samples of 7 cells |
+| 2026-12-28 | names-check | names | 0.4504 | 0.0808 | 17.8586 | the arm ab, 2 samples of 7 cells |
+| 2026-12-28 | names-check | names | 0.3696 | 0.0778 | 17.7809 | the arm abc, 2 samples of 7 cells |
+| 2026-12-28 | names-check | names | 0.2918 | 0.0585 | 17.7223 | the arm before, 2 samples of 7 cells |
+| 2026-12-28 | names-check | names | 0.2333 | 0.0536 | 17.6687 | the arm abc, 2 samples of 7 cells |
+| 2026-12-28 | names-check | names | 0.1797 | 0.0579 | 17.6109 | the arm ab, 2 samples of 7 cells |
+| 2026-12-28 | names-check | names | 0.1218 | 0.0603 | 17.5506 | the arm a, 2 samples of 7 cells |
+| 2026-12-28 | names-check | names | 0.0615 | 0.0493 | 17.5013 | the arm ab2, 1 samples of 6 cells |
 
 ## A first free look: the 39 committed stories
 
@@ -1204,7 +1216,7 @@ wording under test (which the rule counts) and against today's.
 | Words per sentence (the same arm's children's plays) | 4.2 (4.1) | 3.9 (4.4) |
 | Lines with a stage action | 88 % | 87 % |
 | Effect uses per play | 2.3 | 1.6 |
-| A line or sound returns three times | 4 | 5 |
+| A line or sound returns three times (counted with a looser rule than the rig has since 2026-12-28: one shared first word of three sentences counted too) | 4 | 5 |
 
 The study's card and its own length make the plays short enough and simpler than the children's; round 1's deck,
 with its child card under the little ones' preamble, writes them at the children's length. What the card does not
@@ -1762,6 +1774,77 @@ The check (`names_check_test.dart`): seven cells, the same input for every arm (
 open wish in English and in German, "Funny" for the little ones, "Sarcastic" for teens, an idea card, and "Somebody
 ate the cake. Who was it?" for grown-ups, which fix (c) must leave alone; one open wish on the sea animals as a
 control), two samples each, on the app's pipeline with the shipped models.
+
+### The run (2026-12-28, 0.59 of 0.60 USD)
+
+The owner, 2026-12-28: "the bigger version is okay" (0.60 USD as the line `names-check`, moved from the reserve for
+the dearer final run). 56 stories: four arms, seven cells, two samples each, all valid; no spoken word changed in
+staging. The first pass stopped the second samples at a cap of 0.15 USD an arm after their plays were paid for
+(0.07 USD lost); they were written again two at a time.
+
+**The counts** (`names_check.dart`; the 10 English plays of the birthday drawing per arm, the 12 with the two
+German ones where said):
+
+| | `before` | `a` | `ab` | `abc` |
+| --- | ---: | ---: | ---: | ---: |
+| Roles that keep the German description as their name | 43 of 44 | 13 of 44 | 0 of 39 | 0 of 40 |
+| Roles with a given name | 0 | 2 | 29 | 27 |
+| Renamed roles whose stage business says who they are, cast on that figure | 0 | 25 | 28 | 27 |
+| Renamed roles cast on another figure than the play says | 0 | 0 | 0 | 2 |
+| Plays with a German description read aloud in a line | 1 | 2 | 0 | 0 |
+| Plays with four or five marks of the picture's plot (of 12) | 11 | 11 | 11 | 10 |
+| Plays that lost speeches to stage business (of 14, the control included) | 0 | 0 | 3 (13 speeches) | 1 (7) |
+| Repairs (of 14 stories) | 3 | 4 | 4 | 2 |
+
+The renamed roles without a line that says who they are (11 in `ab` and `abc`) are the things, translated ("the
+blue gift", "Birthday Cake"): the stager cast every one on the right figure. On the control the shipped cards
+already translate ("Red Crab"); with (b) the sea animals get names too (8 of 10 roles).
+
+**The blind critic** (56 plays, told the picture, nine heads, 42 pairs of the shipped cards against an arm on the
+same input):
+
+| | `before` | `a` | `ab` | `abc` |
+| --- | ---: | ---: | ---: | ---: |
+| `names` (1 to 5) | 1.43 | 1.93 | 3.86 | 4.07 |
+| `fresh` (1 to 5) | 3.50 | 2.86 | 2.86 | 2.93 |
+| The seven heads, summed | 23.1 | 21.4 | 20.6 | 21.9 |
+| Mean rank of 56 | 22.8 | 33.7 | 32.4 | 25.1 |
+| Pairs against `before`, of 14 | | 4 | 5 | 8 |
+
+What it says, in our words:
+
+- **(a) alone is half a fix.** "The child in green" is English, and still nobody: the critic's most frequent
+  weakness is names and lines in the wrong language (20 plays), almost all in `before` and `a`.
+- **(b) works on what it aims at**: each figure is somebody (`names` from 1.4 to about 4), with no figure cast
+  wrongly in `ab`. Its first wording cost speeches: where a figure's first appearance was a speech, the playwright
+  wrote the name alone, the business that says who it is, then the words, and the play reader took the words for
+  stage business (4 of 28 plays, 20 speeches). Both ends are fixed: the reader keeps a name waiting for its words
+  across stage business (`readPlay`), and the second wording says the business comes first and the speech follows
+  on its own line. Four more plays on that wording (`ab2`, six asked, two stopped at the budget): every speech
+  spoken, every introduction before the first speech.
+- **(c) shows no gain.** `fresh` is 2.9 with it and 2.9 without, the plot's marks stay, and the critic, reading
+  across the plays, finds the same play in every arm: a bossy birthday child with a rule is undone by the dog under
+  the table; the dog puts the candles out by a sneeze, a bark or a wag in 15 plays, so the trouble is solved for the
+  hero and not by them. That `abc` wins 8 of 14 pairs where `ab` wins 5 is two samples a cell and three plays of
+  `ab` with lost speeches: not a measure of (c).
+- **A new sameness: the names.** The dog is Barnaby in 21 plays (and so is a crab, an octopus and a boy), Pip in
+  12, Leo in 9, Bello in every German play that names the dog. A writer without a memory picks the same names
+  every time.
+- The seven heads do not rise with the names: the plays are no better built for being better cast.
+
+**What ships** (the step card `play` in `assets/stories/playwright/cards.json`): (a) and (b) in the second
+wording. A listed name that only describes is written in the story's language; a figure that carries the story
+gets a short given name and one trait; a figure has one name in the whole play; stage business says once who it
+is, with the listed name in quotes, before its first speech. **What does not:** (c), which stays a candidate in
+`cards/names_cards.dart`. The sameness of plot and of names is not a matter of one more sentence in a prompt:
+the next step is the app's, which deals (as it deals ideas) whose story it is, a few names to choose from and
+one thing at the picture's edge; it is in `TASKS.md` for the improvement round.
+
+**The owner's pairs:** two pages, 14 pairs each (seven cells, two samples), the shipped cards against `abc`
+(`KT-namesabc-…`) and against `ab` (`KT-namesab-…`), each pair with its input above it; local, not published.
+
+Spent: 0.5878 of 0.60 USD by the key's count (the four arms 0.5385, of it 0.07 on plays whose staging the first
+pass's cap stopped; the second wording's six stories 0.0493). The key held 17.50 USD afterwards.
 
 ## Round 2: the final round
 
