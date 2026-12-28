@@ -214,3 +214,25 @@ Note (2026-12-26, no revision): the owner chose option (a) for the flats gap of 
   `integration_test/lights_stage_test.dart` gains the cloud test (a made-up stage set on the street sample's automatic
   plate with its cloud placed back as a fixed figure; fair and storm, screenshots `drawn-cloud-fair` and
   `drawn-cloud-storm`).
+- Device checks (2026-12-28, own temporary CI-like Pixel Tablet AVD, API 34, swiftshader, cold boot, animations off,
+  settle hook 137 s, `--flavor play`): `lights_stage_test` twice (all passed; the cloud test in the second run for both
+  a layer (the street sample's automatic plate with its cloud placed back as a fixed figure: fair 0/0, storm dark 0.62,
+  moved 72 units) and a plate cloud (the boats sample's cloud on its chosen plate: storm dark 0.62, moved 0, box
+  unchanged)); `stage_sets_from_image_test` and `stage_set_drafts_test` passed. Screenshots looked at: on the GPU the
+  layer turns storm grey through its colour filter and the plate cloud's soft ellipse multiplies dark over the
+  painted cloud; the rest of the picture keeps the storm's grade. Finding: no sample flat image changes (the boats'
+  and the street's clouds are cut-outs their chosen plates keep painted, so they play as plate clouds), unlike the
+  plan's verification note. The AVD was deleted afterwards.
+- Code review (`/code-review` medium, 4 findings, all confirmed and fixed in 485f6c40, each with a test that fails
+  without the fix): a new backdrop view (a pan or travel in a storm) started undarkened and eased in again (now it
+  starts where the weather stands); with "Weather looks: off" a step still darkened the clouds (now the darkening
+  follows the grade for steps too, as documented); the scene weather's values came back while a step's stream played
+  after the weather's own streams had ended (now only while its own streams play); a canvas cloud that is also a
+  light drifted away from its glow (now a glowing cloud stays where it is drawn).
+- T4 done: docs (`resources.md`, `drawings.md`, `stories.md`, `theater.md` with its level-2 diagram, the effects
+  catalog's row "Drawn clouds" and plan B's row, the glossary's "Drawn cloud", `TASKS.md` with plan B's note, this
+  plan ticked, the device check's sentence and the follow-up "lights per plate", `docs/log.md`); `document-with-okf`
+  impact check: the theater's port list and the looks keys gained the clouds, "Clouds draw nothing" now names the
+  weather's clouds only; OKF validator conformant (5 known warnings). Finding (not this plan's, in `TASKS.md`): the
+  drawn lights read only the automatic plate, so a cut-out sun kept painted on a chosen plate is no light source
+  (the street sample's sun of plan 5's report has this cause).
