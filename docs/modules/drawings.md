@@ -676,7 +676,9 @@ cloud, `SkyTags`; plan [drawn-clouds](../plans/m5-lights-stage-6-drawn-clouds.md
 `plate_findings.dart` (review "Lights & stage" H4): for the automatic plate (no `plate:`), every cut-out is painted
 out; with `plate:` for one plate, a stage set's chosen plate (`ChosenRemoved`) counts only the cut-outs it painted
 out, so a cut-out light or cloud it kept is still on it (a kept sun is the stage's key by day); a figure that is no
-plate of the drawing reads none. `DriftDrawingLibrary` only reads the rows (one helper for both).
+plate of the drawing reads none. `DriftDrawingLibrary` only reads the rows (one helper for both). A chosen plate
+keeps no boxes of its own: a cut-out deleted or put back since it was made no longer counts as painted out (until
+ADR-0034's repaint), and a re-cut one counts with its new box (follow-up in `TASKS.md`).
 Nothing about images, prompts or answers is logged.
 
 **Language check (plan [language-check](../plans/m5-easy-ai-access-content-safety-3-language-check.md)):** the scan,

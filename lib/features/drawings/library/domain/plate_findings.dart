@@ -14,6 +14,12 @@ import 'finding_match.dart';
 /// [cutOuts] for the automatic plate, only those in `removed` for a chosen plate (ids not among
 /// [cutOuts] are left out). [cutOuts] are the drawing's figures without its plates; the drawing
 /// is [widthPx] × [heightPx]. In [cutOuts]' order.
+///
+/// A chosen plate is a snapshot (ADR-0015) and keeps no boxes of its own, so its cut-outs are
+/// read as they are now: one deleted or put back since ("Not a figure") is no longer painted
+/// out here though the plate still shows its patch, and a re-cut one counts with its new box
+/// (code review of plan review-fixes-lights-stage; ADR-0034's repaint of such plates closes the
+/// first case, a follow-up in `TASKS.md`).
 List<NormRect> paintedOut(PlateRecipe recipe, Iterable<Figure> cutOuts,
         {required int widthPx, required int heightPx}) =>
     [

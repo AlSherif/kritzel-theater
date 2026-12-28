@@ -130,7 +130,10 @@ which of the AI scan's findings it still shows is one domain function file in `d
 `plate_findings.dart` (`paintedOut`, `findingsOnPlate`). The drawn lights (`FigureCatalog.lights`) and the drawn clouds
 (`FigureCatalog.clouds`) both read it, per plate (`plate:`; without it the automatic plate), so a stage set's chosen
 plate that kept a cut-out light painted shows it as a plate light. The library's data adapter only reads the rows
-(plan [review-fixes-lights-stage](../../plans/m5-single-review-fixes-lights-stage.md)).
+(plan [review-fixes-lights-stage](../../plans/m5-single-review-fixes-lights-stage.md)). Known limit: a chosen plate
+keeps no boxes of its own, so the rule reads its cut-outs as they are now; one deleted or put back since is no
+longer counted as painted out (its finding reads as shown though the plate has a patch there) until
+[ADR-0034](0034-a-figure-put-back-plates-follow.md)'s repaint is built, and a re-cut one counts with its new box.
 
 ## Consequences
 - `stories` grows: stage sets next to stories. §11 of the architecture document names the seam: a `stage_sets` module
