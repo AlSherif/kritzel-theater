@@ -2579,6 +2579,38 @@ Notes for the spike:
   delivered: at least 30 a second on the low-end tablet for every case of "Measure all"; no extra thinning of fog or
   shadow areas is needed before plan B.
 
+### Fire, impacts, dust and trails (owner, 2026-12-28): **DECIDED, built in plan B, with a writer check of up to 1.00 USD**
+- The owner asked: "Do we have a burning fire effect? when something burns? … flames that move and burn and produce
+  some spark and smoke optionally? maybe even directed fire? a fireburst as second option?"; on the proposal: "yes, add
+  fire to plan B as proposed. Also let's try to add some more practical things like an "impact", if someone falls or
+  gets hit, we could have impact with smoke, or with sparks or with dust. btw. lets add a dust effect, similar to smoke
+  and sparks. for example if someone falls: impact with dust. or someone sprints across the stage: trail of dust,
+  similarly trail of sparks, smoke and fire could be good. some cleans: dust rises, then sparkles (rising stars?). This
+  is a lot more choice for the ai but i think makes for very good story tools. Can we evaluate that?"; then: "yes, up to
+  1.00 USD for plan B's writer check".
+- Until now: the light of a fire (a drawn campfire, torch or fireplace glows and flickers and lights the stage), sparks
+  (a burst of hot streaks, upward or in a direction), smoke at a figure, and one impact (paper dashes and scraps).
+- New, drawn as light like the weather, each lighting the stage where it burns or glows:
+  - **fire** in three forms: **flames** on a figure or a spot (tongues that rise, flicker and go from yellow to orange
+    to red; sparks and smoke each optional; small, normal or big); **directed fire** from a figure toward a direction or
+    a figure (a dragon's breath), ending in sparks where it lands; a **fire burst** (a short ball of flame blowing
+    outward and dying down, with sparks and smoke);
+  - **dust**, beside smoke and sparks: a lit cloud that puffs up and settles;
+  - **impact with a material**: dust (a fall), smoke (a crash), sparks (swords clash) or paper (as today);
+  - **a trail behind a moving figure** with a material: dust (a sprint), sparks, smoke (a puffing train) or fire (a
+    rocket);
+  - the cleaning moment: dust rises, then the spot sparkles (the weather's sparkle; rising stars for the bigger one),
+    written by the writer as two steps.
+- For the writer, few words with choices rather than many effects: `impact` and `trail` take a material, `dust` stands
+  beside `smoke` and `sparks`, fire has its three forms; how they are spelled is settled in plan B with the effects
+  vocabulary's rules (open ids, ADR-0026).
+- The evaluation, story work on Fable in plan B's closing round, up to 1.00 USD from the eval key: about 48 stories on
+  cells that invite the effects (falls, races, fights, cooking, cleaning) for use, the right moment and wrong uses; about
+  24 on cells that don't, for overuse (effects a minute against today); the same cells with and without the new words,
+  read blind in pairs, so more tools don't make the stories worse; on the stage, a comparison page of each effect before
+  it goes in and "Measure all" on the low-end tablet (at least 30 fps). An effect the writer misuses gets tighter
+  wording and a rerun; one it ignores gets a clearer hint, or is dropped and reported.
+
 ### Lit paper for the remaining effects (owner, 2026-12-28): **DECIDED, built in plan B**
 - Decision 6 of the plan weather-renderers (the crayon question), answered after the comparison page (paper and crayon
   as the app draws them, beside animated mock-ups, made-up drawings only). The owner, on the mock-ups of hearts and
