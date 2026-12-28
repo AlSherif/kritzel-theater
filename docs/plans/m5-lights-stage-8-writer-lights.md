@@ -182,3 +182,37 @@ with a rainbow. No new paid step.
 Revision 1: self-review (2026-12-25): the stored format is untouched, the request's caps are named, every paid
 request is text built from made-up material, and the thresholds are fixed before the first send. Submitted for the
 owner's approval with the batch.
+
+## Execution notes (nonbinding)
+- Start 2026-12-28 on `feat/writer-lights` (from `origin/main` ae765e7f plus plan 7's two notes commits); the working
+  tree was clean. Adjusted to what is on `main`: the story is still written in one request by the `story` slot's model
+  (Muse Ember 1.1 at `low`; the writer pipeline of story-quality plan 6 is not merged), so "the default writer model"
+  is that one; `story_request.dart` is 569 lines now (the request text moved out), nothing was added to it; the
+  stored format is v6, the looks definitions version 2; four audiences exist (ADR-0039), the live check runs under
+  `child` (the soft stage plays pitch black as a strong night for `little` by itself, `scary` and `gentle` in
+  `times.json`; nothing to forbid in the request).
+- T1 done: every time and light is offered (`offered` gone from `times.json` and `effects.json`); the request stays
+  in its limits only with short hints, so each time's line is now one short clause (its light's colour and side) and
+  five weather lines are shorter. Decisions, each with its reason:
+  - `lookChoicesCap` stays 2,600 (the looks' text 2,560, was 2,535) and `effectMenuCap` rises by 150 to 1,400 (the
+    menu 1,395, was 1,215): the evals' largest request was 11,773 of 12,000 characters, so the two texts could grow
+    by 227 together; it is at 11,978 now. A doubled look set's ids no longer fit the cap (its test says so).
+  - The instructions had 23 characters left under the gateway's 22,000 (the change task with the largest input):
+    the two new sentences ("Light has a source and a side; name them: …", "dark:pitch-black only when the story
+    needs total darkness") are paid for by a shorter look line and by dropping "At a moonlit night a light from
+    "moon" onto the scene's focus may help" (the look's `lightOn` does that); 11 characters are left. The rainbow's
+    new line is in its definition; the menu shows no hints at its cap, so the writer doesn't read it.
+  - The menu says what a free setting's words mean (`from left/right/above`), a generic rule in
+    `effect_menu_text.dart`; `from` got the words `left`, `right`, `above`, `top`, so "from left" and a bare "left"
+    after a light are its side.
+  - The mapper (`effect_mapping.dart`): `from <role>` and `from <a light of the place>` name the light's source
+    (the stage reads only a side from `from`), `2800K` is `kelvin:2800`, and "beam visible" sets the shape `beam` too.
+  - `time:morning` now names `morning` (it named `sunrise`, which keeps `time:sunrise` and "early morning"): the
+    look `morning` and the state `time:morning` would otherwise be two different lights for the writer. `dawn`
+    took the words "dawn" and "Morgendämmerung" from `sunrise`, `dusk` took "dusk" and "Abenddämmerung" from
+    `sunset`; "evening" stays the sunset. No stored story holds a state tag (the mapper stores the time's id).
+  - The request goldens of plan craft-cards (`request_goldens.json`) were written again: the menu is part of every
+    request's text (`KRITZEL_UPDATE_REQUEST_GOLDENS=1`); the cards are still checked word for word.
+- T2 done: `test/eval/lights_eval.dart` (16 prompts on the made-up inputs, the models' choice, the counts, the
+  thresholds), its dry run on a fake OpenRouter with three made-up answers (`test/eval/fixtures/lights/`) and the
+  live test `lights_eval_test.dart` (`KRITZEL_LIGHTS_ROUND`, `KRITZEL_LIGHTS_SCORE`).
