@@ -2572,6 +2572,12 @@ Notes for the spike:
   figure animation (H5); the writer's light needs come from the look vocabulary in story-quality work (H6). H2 was
   already solved by "Story quality" plan 6 (a budget per section of the stager's request); the gateway's cap may still
   be raised when a batch needs more room, with the budget test updated (`TASKS.md`).
+- **The plan review-fixes-lights-stage is approved** (owner, 2026-12-28: "review-fixes-lights-stage -> alright").
+- **30 frames a second is enough on the low-end tablet.** After the tablet's "Measure all" (2026-12-28: everyday
+  scenes at the full 55 Hz; fog with shadow areas about 46–50 fps; every effect at once at the 300 cap about 29–30 fps,
+  at every detail level), the owner: "30 fps is totally sufficient." ADR-0037's acceptance becomes the frames
+  delivered: at least 30 a second on the low-end tablet for every case of "Measure all"; no extra thinning of fog or
+  shadow areas is needed before plan B.
 
 ### Captions in the look: the owner's feedback (2026-12-26): **PLANNED, questions answered**
 - The owner, verbatim: "the subtitles in the theater should not hide too much of the scene and also ideally be in the

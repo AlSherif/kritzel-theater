@@ -604,11 +604,11 @@ coordinator on the owner's tablet with the owner's go (review H9). A case runs 4
   the four-figure sunset and the moonlit night now take about 11 ms.
 - **First use:** "rainbow glowing" now has no stall (its slowest frame 9.3 ms; 1,317.7 ms on 25 Dec): the weather
   atlas built before the show (plan weather-renderers) fixed it.
-- **ADR-0037's acceptance is not met as written:** at `lean` the shadow-area case (27.1 ms) and the looming one stay
-  over 18.2 ms; at `minimal` the fog-and-shadow-areas case (25.1 ms) and the looming one. Follow-ups in `TASKS.md`:
-  the levels also thin fog, shadow areas and a looming shadow (and the cap combinations' full-stage layers) before
-  plan B adds new pieces, and the acceptance is measured by the frames delivered (at least 95 % of the screen's pace)
-  next to the raster p90.
+- **ADR-0037's acceptance as written** (raster p90 within 18.2 ms at `lean` for every shadow and rig case, at
+  `minimal` for every case but the caps) is not met: the shadow-area and looming cases stay at 25–27 ms. **The owner
+  (2026-12-28): "30 fps is totally sufficient."** The acceptance becomes the frames delivered, at least 30 a second for
+  every case; this run meets it (the slowest case, every effect at once at the 300 cap, 116–120 frames in 4 s), so no
+  extra thinning is needed before plan B.
 
 ## How to watch the effects
 The developer player (`tool/story_player_main.dart`, debug builds, since plan tablet-effects profile builds too; outside `lib/`) has two new parts.

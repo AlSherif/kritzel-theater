@@ -9,6 +9,7 @@ plan_id: review-fixes-lights-stage
 milestone: M5
 batch: "Single plan"
 revision: 1
+approval: 'approved by the owner 2026-12-28 ("review-fixes-lights-stage -> alright")'
 mode: detailed
 baseline: 1e4068fa
 ---
