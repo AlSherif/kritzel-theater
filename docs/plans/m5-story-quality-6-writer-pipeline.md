@@ -260,3 +260,10 @@ by the owner 2026-12-26 with the batch.
   line is reported with the play and not thrown (the stage's check reports it with the story the family may
   keep, as today). Fixtures: two of round 1's answers for the made-up night camp drawing.
   `flutter test test/features/stories/playwright`: 41 passed.
+- T2 done (2026-12-28): `OpenRouterPlaywright` (text requests on the slot `writer`, the gateway's one loop with
+  the play's check and a repair request of its own, the failures one to one), the prompts
+  (`data/prompts/play_prompts.dart`, from the deck's cards; the commission as plain words), `playwrightProvider`
+  and `writerStepsProvider` (the developer switch `KRITZEL_WRITER=single`; in `playwright/presentation`, beside
+  the adapter they wire, not in `writing`), `FakePlaywright`. The dry run of the whole pipeline needs
+  `WriteStory` and comes with T4. `flutter test test/features/stories/playwright`: 56 passed (every audience's
+  preamble before the step's instructions, `little` at its own length).
