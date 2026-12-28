@@ -50,6 +50,11 @@ import 'story_text.dart';
 /// - `KRITZEL_NAMES_SAMPLES`: how often each cell is written (2).
 /// - `KRITZEL_PIPELINE_CHECK_JOBS`: only these stories, by id.
 /// - `KRITZEL_NAMES_CAP`: this run's own cap in USD, below what the plan has left.
+/// - `KRITZEL_NAMES_LANES`: how many stories are written at a time (4), and
+///   `KRITZEL_NAMES_RESERVE`: the output tokens held for a send (6,000). Every send in flight
+///   holds its reserve against the cap, so a run close to its cap writes fewer at a time with
+///   a smaller reserve; the first run's cap of 0.15 USD an arm stopped the second samples
+///   after their plays were paid for.
 const plan = 'names-check';
 const _out = 'build/eval/story-quality/names-check';
 
@@ -300,6 +305,9 @@ void main() {
           words: bundledWordLists(),
           out: dir,
           deck: deck,
+          lanes: int.tryParse(env['KRITZEL_NAMES_LANES'] ?? '') ?? 4,
+          reserveOutputTokens:
+              int.tryParse(env['KRITZEL_NAMES_RESERVE'] ?? '') ?? 6000,
           onSpend: (usd) {
             sent += usd;
             budget.settle(0, usd);
@@ -337,20 +345,23 @@ void main() {
 
   group('the candidates', () {
     test('each arm changes one line of a step card and nothing else', () {
-      final shipped = shippedCraftDeck;
+      // Against the deck as it shipped before the check; `ab2` is the shipped deck.
+      final before = beforeNames(shippedCraftDeck);
+      expect(before.step(StepIds.play), contains(shippedSpeakers));
+      expect(namesArms['ab2']!(shippedCraftDeck), same(shippedCraftDeck));
       for (final MapEntry(key: arm, value: of) in namesArms.entries) {
-        final deck = of(shipped);
-        expect(deck.cards.length, shipped.cards.length, reason: arm);
-        expect(deck.deviceNotes, shipped.deviceNotes, reason: arm);
+        final deck = of(shippedCraftDeck);
+        expect(deck.cards.length, before.cards.length, reason: arm);
+        expect(deck.deviceNotes, before.deviceNotes, reason: arm);
         final changed = [
           for (final (i, card) in deck.cards.indexed)
-            if (card.text != shipped.cards[i].text) '${card.kind}/${card.id}',
+            if (card.text != before.cards[i].text) '${card.kind}/${card.id}',
         ];
         expect(
             changed,
             switch (arm) {
               'before' => isEmpty,
-              'abc' => unorderedEquals(['step/plan', 'step/play']),
+              'abc' || 'abc2' => unorderedEquals(['step/plan', 'step/play']),
               _ => ['step/play'],
             },
             reason: arm);
@@ -439,7 +450,8 @@ void main() {
 /// - `NAMES_CRITIC=1`: the blind critic's selection for `critic_brief.dart`: every valid
 ///   story, and per cell and sample the pairs `before` against each other arm.
 /// - `NAMES_OWNER_ARM=a|ab|abc`: the owner's pairs, `before` against that arm, each cell's
-///   samples side by side, as `pairs-names.html` with its key in `NAMES_PAGE_DIR`.
+///   samples side by side, as `pairs-names<arm>.html` with its key in `NAMES_PAGE_DIR` (the
+///   code's prefix is `KT-names<arm>-`).
 void byHand() {
   final env = Platform.environment;
 
@@ -530,7 +542,8 @@ void byHand() {
     }
     expect(pairs, isNotEmpty);
     final page = pairsPage(
-        round: 'names',
+        // The arm is part of the round's name, so a code names its page.
+        round: 'names$arm',
         count: pairs.length,
         samples: samples,
         inputs: inputs,

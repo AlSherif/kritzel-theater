@@ -33,7 +33,12 @@ final class NameCounts {
     required this.plotMarks,
     required this.speakers,
     required this.topSpeaker,
+    this.namesAlone = 0,
   });
+
+  /// Names that stand alone in stage business (`[Mila:]`): a speech the play reader could not
+  /// give its speaker, so its words were kept as stage business and are not spoken.
+  final int namesAlone;
 
   /// The roles played by a figure (the narrator is none).
   final int roles;
@@ -82,6 +87,7 @@ final class NameCounts {
         'plotMarks': plotMarks,
         'speakers': speakers,
         'topSpeaker': topSpeaker,
+        'namesAlone': namesAlone,
       };
 }
 
@@ -168,6 +174,9 @@ NameCounts countNames({
     ],
     speakers: lines.length,
     topSpeaker: top?.key ?? '',
+    namesAlone: business
+        .where((b) => RegExp(r'^\[[^\[\]]{1,40}:\]$').hasMatch(b))
+        .length,
   );
 }
 
@@ -192,6 +201,8 @@ Map<String, Object?> sumNames(Iterable<NameCounts> counts) {
     'unsaid': sum((c) => c.unsaid),
     'storiesWithListedInSpeech': list.where((c) => c.listedInSpeech > 0).length,
     'labelsNotCast': sum((c) => c.labelsNotCast),
+    'storiesWithLostSpeeches': list.where((c) => c.namesAlone > 0).length,
+    'lostSpeeches': sum((c) => c.namesAlone),
     'storiesWithFourPlotMarks':
         list.where((c) => c.plotMarks.length >= 4).length,
     'plotMarks': marks,
