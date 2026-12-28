@@ -29,6 +29,15 @@ void main() {
     });
   }
 
+  test('every preset has its golden file (written on Linux, the reference)',
+      () {
+    for (final preset in catalog.presets) {
+      expect(
+          File('${goldenDir}swatches_${preset.id.id}.png').existsSync(), isTrue,
+          reason: preset.id.id);
+    }
+  });
+
   test('the golden sizes are the phone and the tablet, both ways round', () {
     expect(goldenSizes.values, [
       const Size(390, 844),

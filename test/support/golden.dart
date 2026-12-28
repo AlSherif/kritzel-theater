@@ -10,14 +10,25 @@ import 'package:kritzel_theater/features/themes/definitions/data/bundled_fonts.d
 // The golden test harness of the look (ADR-0031, plan themes-module, Decisions 9 and 10).
 //
 // Golden files are PNGs under `test/features/themes/goldens/`, at most 400 × 300 logical pixels
-// at pixel ratio 2, painted with the bundled fonts (not the test font) and fixed seeds. They are
-// compared with a tolerance ([goldenTolerance]) because macOS and Linux anti-alias text a little
-// differently; the same files pass on both.
+// at pixel ratio 2, painted with the bundled fonts (not the test font) and fixed seeds, compared
+// with a tolerance ([goldenTolerance]).
 //
-// Update them with `flutter test --update-goldens test/features/themes`.
+// Linux is the reference (Decision 10): macOS and Linux rasterize the fonts differently (about
+// 9 % of a swatch board's pixels differed in PR #254's first run, far past the tolerance), so
+// the files are Linux's and only a Linux run compares them. Elsewhere [expectGolden] still
+// renders the widget, then skips the comparison with a note (the test shows as skipped).
+//
+// Update them on Linux: the workflow `goldens.yml` (run it by hand on a branch, or it runs on a
+// pull request that changes the look's goldens or this harness) runs
+// `flutter test --update-goldens test/features/themes` and uploads the folder as the artifact
+// `look-goldens`; commit its files. On a Linux machine the same command writes them in place.
 
 /// The share of pixels that may differ from the golden file (0.5 %).
 const goldenTolerance = 0.005;
+
+/// Whether this run compares (and, with `--update-goldens`, writes) the golden files: only on
+/// Linux, the reference (Decision 10).
+bool get comparesGoldens => Platform.isLinux;
 
 /// The folder of the look's golden files.
 const goldenDir = 'test/features/themes/goldens/';
@@ -75,16 +86,23 @@ void setGoldenView(WidgetTester tester, Size size, {double pixelRatio = 2}) {
 }
 
 /// Compares what [finder] shows (default: the first [RepaintBoundary]) with the golden file
-/// `goldens/<name>.png`, with the tolerant comparator.
+/// `goldens/<name>.png`, with the tolerant comparator; off Linux it only checks that [finder]
+/// finds the widget and skips the comparison with a note ([comparesGoldens]).
 Future<void> expectGolden(WidgetTester tester, String name,
     {Finder? finder}) async {
+  final target = finder ?? find.byType(RepaintBoundary).first;
+  expect(target, findsOneWidget);
+  if (!comparesGoldens) {
+    markTestSkipped('golden "$name.png" not compared: Linux is the reference '
+        '(test/support/golden.dart)');
+    return;
+  }
   final previous = goldenFileComparator;
   goldenFileComparator =
       TolerantGoldenComparator(Uri.file('${Directory.current.path}/$goldenDir'
           'golden_test.dart'));
   try {
-    await expectLater(finder ?? find.byType(RepaintBoundary).first,
-        matchesGoldenFile('$name.png'));
+    await expectLater(target, matchesGoldenFile('$name.png'));
   } finally {
     goldenFileComparator = previous;
   }
