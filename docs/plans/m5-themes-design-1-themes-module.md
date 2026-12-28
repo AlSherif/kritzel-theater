@@ -204,6 +204,29 @@ question 3, Hershey, answered yes by the owner on 2026-12-25).
   `initialLookChoiceProvider`, which the shell overrides after reading the store before `runApp`, like the app's
   language. The shell does not read it yet: nothing shows the look before plan theme-components, which wires it. No
   override in `app_overrides.dart` (no integration test needs a fixed choice yet).
+- T3 done (50fec649): `tool/themes/fetch_fonts.py` (google/fonts at d50d12f1, URL and SHA-256 per file in
+  `assets/themes/fonts/sources.json`, `--check` without network; it stops on a licence other than Apache-2.0 or
+  OFL-1.1) and `tool/themes/strokes/convert.py` (EMS Tech, EMS Osmotron and Hershey Sans 1-stroke from
+  `gitlab.com/oskay/svg-fonts` at 8c71f2d9, Relief SingleLine from `isdat-type/Relief-SingleLine` at 01dfc577; the
+  OFL texts of the originals, Architects Daughter and Orbitron, from google/fonts, since the collection's own OFL.txt
+  is only the template; Hershey's terms quoted from the SVG's metadata). Adjustments: (a) each stroke file has its own
+  `<id>.LICENSE.txt` and `<id>.credits.txt` beside it instead of one shared pair, because the four have three
+  different licence notices; (b) Playpen Sans' file `PlaypenSans[wght].ttf` is kept as `PlaypenSans-Variable.ttf`
+  (brackets in asset paths), recorded in its credits; it is the variable font of google/fonts, 1.5 MB; (c) font
+  families are the ids without spaces (`PermanentMarker`, `ComingSoon`, `PlaypenSans`); (d) the check "the APK
+  contains the fonts" ran as `flutter build bundle` (the same asset and font manifests, without the 15-minute native
+  Android build): FontManifest lists the five families, the stroke and licence files are in `flutter_assets`. The
+  stroke files lack „ in three fonts and ẞ in all (the design system's known gaps). OFL-1.1 for fonts added to
+  CLAUDE.md "Hard rules" (Decision 6). `registerThemeLicences()` called by `runKritzelTheater`.
+- T5 done (091edf3d): `test/support/golden.dart` (`loadThemeFonts`, `goldenSizes`, `TolerantGoldenComparator` at
+  0.5 % of pixels over Flutter's own pixel comparison, `setGoldenView`, `expectGolden`), four goldens
+  `swatches_<preset>.png` (400 × 300 at ratio 2, about 42 KB each), written and passing on macOS. Linux: CI's `checks`
+  job runs them on the same files; no local Linux run (Docker isn't running here and pulling an image is outside the
+  plan's network authority). If CI differs beyond the tolerance, Decision 10 follows (a `workflow_dispatch` job writes
+  Linux goldens, the local run skips with a note).
+- T6 done (cac9f10b): architecture §4 to §12, the module page and index, the design system's status, CLAUDE.md's
+  project specifics, `TASKS.md` (ticked), `docs/log.md`; `document-with-okf` impact check: one more finding, the
+  subdomain table in §4, fixed; OKF validator conformant (5 old warnings).
 
 ## Review
 Revision 1: self-review and the `isaqb-software-architect` check in planning mode (2026-12-24, findings T1–T9 in
