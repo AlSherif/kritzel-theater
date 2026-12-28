@@ -1457,6 +1457,13 @@ because it won more pairs with the critic and because V4.1 Flash has only two te
 file handed to the coordinator, with the key and the critic's picks beside it (local); the code's prefix is
 `KT-ds-`. The critic prefers V4 Pro in 4 of these 12.
 
+**The owner's code** (2026-12-28): `KT-ds-LLRRLLRLRRLR-7R` (check valid). The owner prefers **V4 Pro in 8 of 12**:
+little 2 of 3, child 1 of 3, teen 3 of 3, adult 2 of 3. The owner and the critic agree on 6 of 12. Three pairs per
+audience is too few to call an audience; together with the critic (6 of 16 pairs for V4 Pro, a lower mean score)
+it says V4 Pro's writing is at least level with Gemini's, while its form (repairs, stage business in the spoken
+lines), its price and its wait are worse. The owner's follow-up questions (2026-12-28): give the thinking room to
+finish, how high the providers' prices are, and whether to mix the models by what each does best.
+
 ### Verdict
 
 - **V4 Pro: no.** It costs more than Gemini 3.8 Flash a story (0.0106 against 0.0083 USD), waits longer, needs a
