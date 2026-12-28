@@ -393,4 +393,32 @@ by the owner 2026-12-26 with the batch.
   affected (`ai_access` already names the playwright and the stager on their slots; the theater's and the
   editor's pages name no story length). OKF validator: conformant (5 warnings, all tolerated links to root files
   from before). `check_boundaries.py`: 0 violations.
+- Code review done (2026-12-28): `/code-review` at medium on `origin/main...feat/writer-pipeline`, ten findings.
+  Fixed (commit "the code review's findings"): (1) lines out of the play's order are said in its order again by
+  the same steps, so a swapped pair no longer fails a paid story; (2) `isStagingRequest` takes a staging word
+  only as a whole word with its endings and allows one other word besides the small ones ("hello", "window",
+  "Morgen hat der Hase Geburtstag" are story wishes); (3) a restaging's estimate is its own request's (with
+  the staging so far and the changes); (5, in part) a change round revises a play only when the stager has
+  room, and a first write beyond the limit says so in its problem; (6) a change round reruns the pipeline only
+  for a story whose every scene speaks; (7) a line number too long to be one names no line; (8, in part) a kept
+  play beyond six scenes or six speakers is brought within them (`stageable`, every word kept), and the scene
+  count is a play problem for the one repair; (9, in part) a heading without brackets ("Scene 2: At the pond")
+  is stage business; (10) a figure is called in a play by a name a play can write (`playName`).
+  Not fixed: (4) not confirmed: a library figure the play doesn't name stays choosable ("Other figures it may
+  use", by id and name), as the comment says. (5, rest) a play far over its length beside a material near the
+  limit is still refused after the play is paid (nothing is sent to the stager; the message is right now). (8,
+  rest) a play still twice its length after its repair fails at the 200 s limit. (9, rest) another unbracketed
+  line with a colon is read as a speech: unknown speakers are allowed on purpose (a translated name).
+  `writing` is 8,974 lines (26 below the mark; the cut `translation` is the follow-up in `TASKS.md`).
+  The live check was not run again after these fixes (they change no prompt; the dry runs cover them).
+- Gates (2026-12-28, final state): `flutter test` whole suite 5,259 passed, 35 skipped, 1 failed (the round-1
+  dry run compared the old "too large" message; fixed, `test/eval` then 194 passed); `dart format` clean;
+  `flutter analyze` clean; `check_boundaries.py` 0 violations; `check_spdx.py` 0; `check_licenses.sh` passed;
+  OKF validator conformant; website and store text checks 0 problems.
+- Device tests (2026-12-28, an own Android emulator, phone, API 34, `--flavor play`, deleted afterwards):
+  `make_story_test` (3), `one_tap_story_test` (7), `language_check_test` (2), `one_tap_idea_test` (3),
+  `ai_wishes_test` (2), `story_trip_test` (2) and `story_versions_test` (3) passed. Screenshots looked at:
+  the one-tap progress list and the story's review. iOS: no native change, left to the nightly run.
+- Intent (2026-12-28): push `feat/writer-pipeline` and open the pull request; no merge by this session (the
+  coordinator watches CI and merges).
 
