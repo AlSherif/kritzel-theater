@@ -2031,7 +2031,7 @@
   "@audienceLittleHint": {"description": "One sentence on whom the little ones' audience is for."},
   "audienceChild": "For kids",
   "@audienceChild": {"description": "The audience for kids (the default). Same name as the kids' look."},
-  "audienceChildHint": "Gentle stories in simple words: a little suspense, as in a fairy tale, and nothing frightening.",
+  "audienceChildHint": "Stories with real trouble that comes right in the end, as in fairy tales and good picture books: nothing gory, nothing cruel, no lasting fear.",
   "@audienceChildHint": {"description": "One sentence on whom the kids' audience is for."},
   "audienceTeen": "For big kids and teens",
   "@audienceTeen": {"description": "The audience for big kids and teens. Same name as the look for them."},

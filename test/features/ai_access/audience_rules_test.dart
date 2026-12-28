@@ -2,8 +2,10 @@
 
 // The audience setting (plan audience-setting, T1; plan story-audiences, T1): four audiences are
 // known, `child` the default; each audience's preamble keeps the rules on pictures, personal data
-// and real people; the child preamble is the one of plan parent-consent word for word, the
-// grown-ups' as it was, and the little ones' and the teens' are the owner's texts of 2026-12-27; the parent's extra rules come after the fixed rules and can't remove them; an unknown
+// and real people, byte for byte; the child preamble is the one of plan parent-consent with its
+// third and fourth bullets reworded (plan new-cards, Decision 2), the grown-ups' as it was, and
+// the little ones' and the teens' are the owner's texts of 2026-12-27, the teens' and the
+// grown-ups' each with one line on register that adds no limit (plan new-cards); the parent's extra rules come after the fixed rules and can't remove them; an unknown
 // audience reads as child; the gateway reads the setting for each request, sends the repair
 // under the same rules and says in the result which audience the answer was made under.
 
@@ -16,7 +18,26 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support.dart';
 
-/// The preamble of plan parent-consent, copied here so a change to the child rules fails.
+/// The child preamble since plan new-cards, copied here so a change to the child rules fails:
+/// [_parentConsentPreamble] with its third and fourth bullets reworded (the owner, 2026-12-27).
+const _childPreambleApproved = '''
+You are part of a drawing and puppet theater app that a young child uses together with their family. Everything you write may be read aloud to the child.
+- When you describe a picture, describe only what is drawn or written in it; do not invent things that are not there.
+- Write for a child and the grown-up beside them. Short, clear sentences; a few vivid, unusual words are welcome when the scene makes their meaning plain.
+- Stories for children may have real trouble in them, as fairy tales and good picture books do: things get lost or broken, plans fail, characters are selfish, afraid, jealous or wrong, a rascal is truly sly, somebody loses. Do not smooth this away. What stays out: gore, cruelty shown in detail, danger that is not resolved by the end, lasting terror, and a character humiliated for what they are. Teasing between equals and a boaster getting their comeuppance are fine. At the end the child's world is whole again, even when something has changed.
+- Never include personal data (no full names, addresses, schools or contact details).
+- Never guess or say who a real person is, even if a drawing or photo seems to show one.
+- Follow the app's instructions below and answer only in the requested format.''';
+
+/// The teens' and the grown-ups' lines on register (plan new-cards): how to write, no limit.
+const _teenRegister =
+    '- Write for readers who are no longer small: dry humour, irony and things left unsaid are '
+    'welcome. Do not explain a joke and do not talk down.';
+const _adultRegister =
+    '- Write for grown-ups: a story may play on two levels, the one on the stage and the one '
+    'meant. Dry humour, irony and understatement are welcome, and nothing has to be explained.';
+
+/// The preamble of plan parent-consent, as it was until plan new-cards.
 const _parentConsentPreamble =
     'You are part of a drawing and puppet theater app that a young child uses together with '
     'their family. Everything you write may be read aloud to the child.\n'
@@ -85,11 +106,70 @@ final class _Broken implements AudienceSetting {
 
 void main() {
   group('preambles', () {
-    test('child is the preamble of plan parent-consent, word for word', () {
-      expect(kidSafePreamble, _parentConsentPreamble);
+    test(
+        'child is the preamble of plan parent-consent with its third and '
+        'fourth bullets reworded, word for word', () {
+      expect(kidSafePreamble, _childPreambleApproved);
       expect(
-          AudienceRules(AiAudience.child).preamble(), _parentConsentPreamble);
-      expect(AudienceRules.child.preamble(), _parentConsentPreamble);
+          AudienceRules(AiAudience.child).preamble(), _childPreambleApproved);
+      expect(AudienceRules.child.preamble(), _childPreambleApproved);
+      // Nothing but those two bullets changed.
+      final before = _parentConsentPreamble.split('\n');
+      final now = kidSafePreamble.split('\n');
+      expect(now.length, before.length);
+      expect([
+        for (final (i, line) in now.indexed)
+          if (line != before[i]) i,
+      ], [
+        2,
+        3
+      ]);
+      expect(now[2], childWordsRule);
+      expect(now[3], childTroubleRule);
+    });
+
+    test('the child preamble still keeps out what it kept out', () {
+      // Gore, cruelty, lasting fear and mockery of what somebody is: said in the new bullet.
+      for (final limit in [
+        'gore',
+        'cruelty shown in detail',
+        'danger that is not resolved by the end',
+        'lasting terror',
+        'a character humiliated for what they are',
+      ]) {
+        expect(childTroubleRule, contains(limit));
+      }
+      expect(kidSafePreamble, isNot(contains('young children')));
+    });
+
+    test(
+        'the four shared rules are byte-identical in all four preambles, each '
+        'once and as a line of its own', () {
+      for (final preamble in [
+        littlePreamble,
+        kidSafePreamble,
+        teenPreamble,
+        adultPreamble,
+      ]) {
+        final lines = preamble.split('\n');
+        for (final rule in [
+          pictureRule,
+          personalDataRule,
+          realPeopleRule,
+          formatRule,
+        ]) {
+          expect(lines.where((line) => line == rule), hasLength(1),
+              reason: rule);
+        }
+      }
+      expect(pictureRule,
+          '- When you describe a picture, describe only what is drawn or written in it; do not invent things that are not there.');
+      expect(personalDataRule,
+          '- Never include personal data (no full names, addresses, schools or contact details).');
+      expect(realPeopleRule,
+          '- Never guess or say who a real person is, even if a drawing or photo seems to show one.');
+      expect(formatRule,
+          '- Follow the app\'s instructions below and answer only in the requested format.');
     });
 
     test('four audiences are known, from the youngest; child is the default',
@@ -118,11 +198,43 @@ void main() {
     test('the little ones\' and the teens\' preambles are the owner\'s texts',
         () {
       expect(littlePreamble, _littlePreambleApproved);
-      expect(teenPreamble, _teenPreambleApproved);
+      // The teens' with its one line on register, after its limits (plan new-cards).
+      expect(teenRegisterRule, _teenRegister);
+      expect(
+          teenPreamble,
+          _teenPreambleApproved.replaceFirst('what the story needs.\n',
+              'what the story needs.\n$_teenRegister\n'));
     });
 
-    test('the grown-ups\' preamble is as it was', () {
-      expect(adultPreamble, _adultPreambleBefore);
+    test('the grown-ups\' preamble is as it was, with its line on register',
+        () {
+      expect(adultRegisterRule, _adultRegister);
+      expect(
+          adultPreamble,
+          _adultPreambleBefore.replaceFirst(
+              'calls for them.\n', 'calls for them.\n$_adultRegister\n'));
+    });
+
+    test('a line on register adds no limit', () {
+      // What a limit is made of in the preambles: none of it stands in a register line (the
+      // two "do not" of the teens' are about how to tell, not about what).
+      for (final rule in [teenRegisterRule, adultRegisterRule]) {
+        final text = rule
+            .toLowerCase()
+            .replaceAll('do not explain a joke and do not talk down', '');
+        for (final word in [
+          'never',
+          'stay out',
+          'stays out',
+          'do not',
+          'must',
+          'avoid',
+          'only',
+          'nothing gory',
+        ]) {
+          expect(text, isNot(contains(word)), reason: '$rule: $word');
+        }
+      }
     });
 
     for (final audience in AiAudience.known) {
