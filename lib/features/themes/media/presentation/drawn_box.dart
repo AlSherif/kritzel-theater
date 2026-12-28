@@ -149,6 +149,9 @@ class _DrawingState extends State<_Drawing> with TickerProviderStateMixin {
   bool _reporting = false;
   final ValueNotifier<int> _repaint = ValueNotifier(0);
 
+  /// Whether `onDone` was called for an element that stays empty (no resources).
+  bool _saidDoneEmpty = false;
+
   /// The longest the element may take to draw in, on the clock.
   Duration _limit = Duration.zero;
 
@@ -183,7 +186,14 @@ class _DrawingState extends State<_Drawing> with TickerProviderStateMixin {
     final key = PictureKey(widget.drawable, widget.style, widget.size.width,
         widget.size.height, ratio,
         textScale: widget.textScale);
-    if (resources == null) return;
+    if (resources == null) {
+      // nothing to draw with: when that is final, the element is as finished as it will get
+      if (host.loadFailed && !_saidDoneEmpty) {
+        _saidDoneEmpty = true;
+        _announceDone();
+      }
+      return;
+    }
     if (key == _key && widget.drawIn == _drawIn) {
       if (still == _still) return;
       _still = still;
@@ -197,7 +207,11 @@ class _DrawingState extends State<_Drawing> with TickerProviderStateMixin {
     _stopDrawing();
     _finished?.dispose();
     _finished = null;
-    if (widget.size.isEmpty) return;
+    if (widget.size.isEmpty) {
+      // nothing to draw: done
+      _announceDone();
+      return;
+    }
     final pace =
         still ? null : drawPaceOf(widget.drawable, widget.style, widget.drawIn);
     if (pace == null) {

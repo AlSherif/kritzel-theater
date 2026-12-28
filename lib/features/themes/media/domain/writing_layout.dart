@@ -61,6 +61,17 @@ final class WritingLayout {
 /// start, in points.
 const writingPad = 6.0;
 
+/// White space inside a word: the no-break spaces and whatever else Unicode calls a space.
+bool _isSpace(int rune) =>
+    rune == 0xA0 ||
+    rune == 0x202F ||
+    rune == 0x2007 ||
+    rune == 0x2060 ||
+    rune == 0x0B ||
+    rune == 0x0C ||
+    (rune >= 0x2000 && rune <= 0x200B) ||
+    rune == 0x3000;
+
 /// Lays [text] out in [font] at [size] points inside [width] (and [height], when it is finite
 /// and the text fits itself): words wrap, a fitting text shrinks, every letter gets its own
 /// tilt, size and offset from [random] ([jitter] 0: none). [baseline] is the first line's
@@ -84,35 +95,52 @@ WritingLayout layoutWriting(
   final startX = align == WritingAlign.start ? writingPad : 0.0;
   final maxW = math.max(1.0, width - 2 * writingPad - startX);
   final lh = size * lineHeight;
-  final words = text.split(' ');
+  // A line break in the text starts a new line; words part at spaces and tabs; a no-break
+  // space keeps its word together and is an empty advance, like every other white space.
+  final paragraphs = [
+    for (final line in text.split(RegExp(r'\r?\n')))
+      [
+        for (final word in line.split(RegExp(r'[ \t]+')))
+          if (word.isNotEmpty) word,
+      ],
+  ];
   final sp = (font.glyph('n')?.advance ?? 400) * sc * 0.62;
   double wordWidth(String word) {
     var x = 0.0;
     for (final ch in word.runes) {
-      x += (font.glyph(String.fromCharCode(ch))?.advance ?? 400) * sc;
+      x += _isSpace(ch)
+          ? sp
+          : (font.glyph(String.fromCharCode(ch))?.advance ?? 400) * sc;
     }
     return x;
   }
 
   var one = 0.0;
-  for (var i = 0; i < words.length; i++) {
-    one += wordWidth(words[i]) + (i > 0 ? sp : 0);
+  for (final words in paragraphs) {
+    var w = 0.0;
+    for (var i = 0; i < words.length; i++) {
+      w += wordWidth(words[i]) + (i > 0 ? sp : 0);
+    }
+    if (w > one) one = w;
   }
   final noWrap = fit && one > 0 && maxW / one >= minFitScale;
   final lines = <(List<String>, double)>[];
-  var cur = <String>[];
-  var cw = 0.0;
-  for (final word in words) {
-    final l = wordWidth(word);
-    if (!noWrap && cur.isNotEmpty && cw + sp + l > maxW) {
-      lines.add((cur, cw));
-      cur = [];
-      cw = 0;
+  for (final words in paragraphs) {
+    var cur = <String>[];
+    var cw = 0.0;
+    for (final word in words) {
+      final l = wordWidth(word);
+      if (!noWrap && cur.isNotEmpty && cw + sp + l > maxW) {
+        lines.add((cur, cw));
+        cur = [];
+        cw = 0;
+      }
+      cw += (cur.isNotEmpty ? sp : 0) + l;
+      cur.add(word);
     }
-    cw += (cur.isNotEmpty ? sp : 0) + l;
-    cur.add(word);
+    // an empty line between two breaks keeps its height
+    if (cur.isNotEmpty || paragraphs.length > 1) lines.add((cur, cw));
   }
-  if (cur.isNotEmpty) lines.add((cur, cw));
   var widest = 0.0;
   for (final l in lines) {
     if (l.$2 > widest) widest = l.$2;
@@ -135,6 +163,10 @@ WritingLayout layoutWriting(
     final y = y0 + ln * lh * k + random.gauss() * jitter * size * 0.02;
     for (final word in line.$1) {
       for (final r in word.runes) {
+        if (_isSpace(r)) {
+          x += sp * k;
+          continue;
+        }
         final g = font.glyph(String.fromCharCode(r));
         if (g == null) {
           x += 400 * sc * k;

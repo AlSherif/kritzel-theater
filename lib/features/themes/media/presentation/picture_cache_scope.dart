@@ -34,9 +34,21 @@ final class MediaHost extends ChangeNotifier {
   /// Everything is simply there: no drawing in.
   bool get finishedOnly => _lessMotion || slowDevice;
 
+  /// True when the resources could not be loaded: the elements stay empty for this run, and
+  /// each reports itself done so no screen waits for a drawing that never comes.
+  bool get loadFailed => _loadFailed;
+  bool _loadFailed = false;
+
   void _setResources(MediaResources? value) {
     if (identical(value, _resources)) return;
     _resources = value;
+    if (value != null) _loadFailed = false;
+    notifyListeners();
+  }
+
+  void _setLoadFailed() {
+    if (_loadFailed || _resources != null) return;
+    _loadFailed = true;
     notifyListeners();
   }
 
@@ -93,6 +105,7 @@ class PictureCacheScope extends StatefulWidget {
     super.key,
     this.resources,
     this.bundle,
+    this.load,
     this.lessMotion = false,
     this.look,
     this.budgetBytes = PictureCache.defaultBudgetBytes,
@@ -105,6 +118,10 @@ class PictureCacheScope extends StatefulWidget {
 
   /// Where the pen fonts are read from when the scope loads them (default: the app's bundle).
   final AssetBundle? bundle;
+
+  /// How the scope loads the resources (default: [MediaResources.load] from [bundle]). When it
+  /// throws, the elements stay empty and report themselves done ([MediaHost.loadFailed]).
+  final Future<MediaResources> Function()? load;
 
   /// The family's switch "Less motion": everything is simply there.
   final bool lessMotion;
@@ -155,9 +172,11 @@ class _PictureCacheScopeState extends State<PictureCacheScope>
   Future<void> _load() async {
     final MediaResources loaded;
     try {
-      loaded = await MediaResources.load(bundle: widget.bundle);
+      loaded = await (widget.load?.call() ??
+          MediaResources.load(bundle: widget.bundle));
     } on Object {
       // without resources the elements stay empty; nothing is logged
+      if (mounted && widget.resources == null) _host._setLoadFailed();
       return;
     }
     if (!mounted || widget.resources != null) {

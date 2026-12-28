@@ -247,6 +247,38 @@ void main() {
         PenTipKind.finger);
   });
 
+  testWidgets('drawn in, an icon lays the same strokes as painted at once',
+      (tester) async {
+    final media = await loadTestMedia(tester);
+    // a line in the fill's medium ('m1'), a plain line and a filled part
+    final drawable =
+        readIconPath('s0m1 M6 8 L40 12;s1 M8 40 L42 36;f2s0 @c 24 24 9')
+            .drawable;
+    for (final preset in presets) {
+      final style = iconStyle(preset);
+      final at = element(media, drawable, style)..finish();
+      final drawn = element(media, drawable, style, drawIn: DrawIn.first);
+      drawIn(drawn);
+      // the neon echo and the second pass included: as much of the picture is covered
+      int covered(Uint8List rgba) {
+        var n = 0;
+        for (var i = 3; i < rgba.length; i += 4) {
+          if (rgba[i] > 24) n++;
+        }
+        return n;
+      }
+
+      final a = covered(await pixels(tester, at));
+      final b = covered(await pixels(tester, drawn));
+      printOnFailure('covered: $preset $a $b');
+      // neon lays its strokes without chance: the same pixels are covered; the others' grain
+      // falls a little differently when a stroke is laid in pieces
+      expect(b, closeTo(a, preset == 'teens' ? 0 : a * 0.04), reason: preset);
+      at.dispose();
+      drawn.dispose();
+    }
+  });
+
   testWidgets('paper is simply there, at any pace', (tester) async {
     final media = await loadTestMedia(tester);
     for (final cut in PaperCut.values) {

@@ -93,4 +93,21 @@ void main() {
     expect(
         const DrawablePaper(cut: PaperCut.tab), isNot(const DrawablePaper()));
   });
+
+  test('a shorthand with a broken number is reported, never thrown', () {
+    for (final bad in [
+      's0 @c 1.2.3 4 5',
+      's0 @c . 4 5',
+      's0 @c 4 5 1.2.3',
+      's0 @r 1 2 3 4 5.',
+      's0 @e 1 2 3',
+      's0 @g 24 24 17 12 999999999',
+      's0 @g 24 24 17 12 2',
+    ]) {
+      final reading = readIconPath(bad);
+      expect(reading.drawable.parts, isEmpty, reason: bad);
+      expect(reading.problems, hasLength(1), reason: bad);
+    }
+    expect(readIconPath('s0 @g 24 24 17 12 8').problems, isEmpty);
+  });
 }

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:async';
+
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/themes/themes.dart';
@@ -275,6 +276,24 @@ void main() {
     expect(rule.finishedOnly, isFalse);
   });
 
+  testWidgets('an element without any room is done at once', (tester) async {
+    final media = await loadTestMedia(tester);
+    var done = 0;
+    await tester.pumpWidget(mediaTestApp(media,
+        child: Align(
+            child: SizedBox(
+                width: 0,
+                height: 40,
+                child: DrawnBox(
+                    drawable: play,
+                    style: iconStyle,
+                    drawIn: DrawIn.first,
+                    onDone: () => done++)))));
+    await tester.pump();
+    expect(done, 1);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('without a scope the widget says what is missing',
       (tester) async {
     await tester.pumpWidget(Directionality(
@@ -288,23 +307,51 @@ void main() {
       (tester) async {
     final media = await loadTestMedia(tester);
     setGoldenView(tester, goldenSizes['phone portrait']!);
+    final loading = Completer<MediaResources>();
+    var done = 0;
     Widget app(MediaResources? resources) => Directionality(
         textDirection: TextDirection.ltr,
         child: PictureCacheScope(
             resources: resources,
-            bundle: _NoBundle(),
+            load: () => loading.future,
             child: Builder(builder: (context) {
               _host = PictureCacheScope.of(context);
-              return screen(DrawIn.finished);
+              return screen(DrawIn.finished, onDone: () => done++);
             })));
     await tester.pumpWidget(app(null));
     await tester.pump();
     expect(tester.takeException(), isNull);
     expect(_host!.resources, isNull);
     expect(_host!.cache.length, 0);
+    expect(done, 0);
     await tester.pumpWidget(app(media));
     await tester.pump();
     expect(_host!.cache.length, 3);
+    expect(done, 1);
+  });
+
+  testWidgets('when the resources can\'t be loaded, an element is done, empty',
+      (tester) async {
+    setGoldenView(tester, goldenSizes['phone portrait']!);
+    var done = 0;
+    await tester.pumpWidget(Directionality(
+        textDirection: TextDirection.ltr,
+        child: PictureCacheScope(
+            load: () async => throw StateError('no tooth'),
+            child: Builder(builder: (context) {
+              _host = PictureCacheScope.of(context);
+              return screen(DrawIn.first, onDone: () => done++);
+            }))));
+    expect(done, 0);
+    await tester.pump();
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(_host!.loadFailed, isTrue);
+    expect(_host!.resources, isNull);
+    // no screen waits for ever for a heading that can't be drawn
+    expect(done, 1);
+    await tester.pump(const Duration(seconds: 1));
+    expect(done, 1);
   });
 }
 
@@ -318,9 +365,3 @@ const _paperStyle = DrawStyle(
     palette: [0xFFD9432F],
     ink: 0xFF2B2433,
     seed: 3);
-
-/// A bundle without any file: the pen fonts can't be loaded.
-class _NoBundle extends CachingAssetBundle {
-  @override
-  Future<ByteData> load(String key) => Future.error(StateError('no $key'));
-}

@@ -87,20 +87,28 @@ IconPathReading readIconPath(String data,
 
 String _f(double v) => v.toString();
 
-/// Replaces the shorthands `@c`, `@e`, `@r` and `@g` in path data by plain path commands.
+/// Replaces the shorthands `@c`, `@e`, `@r` and `@g` in path data by plain path commands. A
+/// shorthand with a number that is none (`1.2.3`, `.`) is left as written: the `@` then fails
+/// the reader's path check, and the part is reported, never thrown.
 String expandPathShorthands(String d) {
-  d = d.replaceAllMapped(RegExp(r'@c ([\d.]+) ([\d.]+) ([\d.]+)'), (m) {
+  d = d.replaceAllMapped(
+      RegExp(r'@c (\d+(?:\.\d+)?) (\d+(?:\.\d+)?) (\d+(?:\.\d+)?)(?![\d.])'),
+      (m) {
     final x = double.parse(m[1]!), y = double.parse(m[2]!);
     final r = double.parse(m[3]!);
     return _ellipse(x, y, r, r);
   });
-  d = d.replaceAllMapped(RegExp(r'@e ([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)'),
+  d = d.replaceAllMapped(
+      RegExp(
+          r'@e (\d+(?:\.\d+)?) (\d+(?:\.\d+)?) (\d+(?:\.\d+)?) (\d+(?:\.\d+)?)(?![\d.])'),
       (m) {
     return _ellipse(double.parse(m[1]!), double.parse(m[2]!),
         double.parse(m[3]!), double.parse(m[4]!));
   });
   d = d.replaceAllMapped(
-      RegExp(r'@r ([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)'), (m) {
+      RegExp(
+          r'@r (\d+(?:\.\d+)?) (\d+(?:\.\d+)?) (\d+(?:\.\d+)?) (\d+(?:\.\d+)?) (\d+(?:\.\d+)?)(?![\d.])'),
+      (m) {
     final x = double.parse(m[1]!),
         y = double.parse(m[2]!),
         w = double.parse(m[3]!),
@@ -117,12 +125,16 @@ String expandPathShorthands(String d) {
         'Q${_f(x)} ${_f(y)} ${_f(x + r)} ${_f(y)} Z';
   });
   d = d.replaceAllMapped(
-      RegExp(r'@g ([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+) (\d+)'), (m) {
+      RegExp(
+          r'@g (\d+(?:\.\d+)?) (\d+(?:\.\d+)?) (\d+(?:\.\d+)?) (\d+(?:\.\d+)?) (\d+)(?![\d.])'),
+      (m) {
     final x = double.parse(m[1]!),
         y = double.parse(m[2]!),
         r1 = double.parse(m[3]!),
         r2 = double.parse(m[4]!);
-    final n = int.parse(m[5]!);
+    final n = int.tryParse(m[5]!) ?? 0;
+    // a gear has 3 to 64 teeth; anything else stays as written and fails the path check
+    if (n < 3 || n > 64) return m[0]!;
     final st = math.pi * 2 / n;
     final s = StringBuffer();
     for (var i = 0; i < n; i++) {

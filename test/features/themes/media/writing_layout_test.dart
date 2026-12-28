@@ -212,4 +212,26 @@ void main() {
       }
     }
   });
+
+  test('white space is never drawn: line breaks, tabs and no-break spaces', () {
+    for (final id in ids) {
+      // a line break starts a new line, and no question mark stands for it
+      final two = lay('Kritzel-\nTheater', id, jitter: 0);
+      final joined = lay('Kritzel-Theater', id, jitter: 0);
+      expect(two.lines, 2, reason: id);
+      expect(two.strokes.length, joined.strokes.length, reason: id);
+      // a tab parts words like a space
+      expect(lay('a\tb', id, jitter: 0).strokes.length,
+          lay('a b', id, jitter: 0).strokes.length,
+          reason: id);
+      // a no-break space is an empty advance and keeps its word in one piece
+      final spaced = lay('z. B.', id, jitter: 0);
+      final kept = lay('z.\u00A0B.', id, jitter: 0);
+      expect(kept.strokes.length, spaced.strokes.length, reason: id);
+      expect(kept.width, closeTo(spaced.width, 0.01), reason: id);
+      expect(lay('ein z.\u00A0B.', id, width: 70, fit: false).lines, 2,
+          reason: id);
+      expect(lay('ein z. B.', id, width: 70, fit: false).lines, 3, reason: id);
+    }
+  });
 }

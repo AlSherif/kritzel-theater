@@ -219,8 +219,9 @@ Iterable<PaintStep> _path(DrawablePath shape, DrawStyle style, PaintJob j,
             }
           }
           if (pt.lineInFillMedium) {
-            yield* painter.stroke(j, pp, lc,
-                width: m.w * 0.6 * unit * pt.weight);
+            final line =
+                painter.stroke(j, pp, lc, width: m.w * 0.6 * unit * pt.weight);
+            yield* (echo != null ? together(echo, line) : line);
             continue;
           }
           final g1 = painter.stroke(j, pp, lc, width: lineWidth(pt));
@@ -231,9 +232,9 @@ Iterable<PaintStep> _path(DrawablePath shape, DrawStyle style, PaintJob j,
               : null;
           if (pace != null) {
             // the echo and the second pass follow the same movement of the pen
-            yield* (echo != null
-                ? together(echo, g1)
-                : (g2 != null ? together(g1, g2) : g1));
+            // (drawn in or painted at once, the same strokes are laid)
+            final line = echo != null ? together(echo, g1) : g1;
+            yield* (g2 != null ? together(line, g2) : line);
             yield PaintStep.pause(iconLiftMilliseconds * liftScale);
           } else {
             yield* g1;
