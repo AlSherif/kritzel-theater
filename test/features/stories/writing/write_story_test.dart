@@ -188,6 +188,49 @@ void main() {
   });
 
   test(
+      'the single call reads a card as the story\'s audience does: the little '
+      'ones\' "Sarcastic" has no irony, the kids\' has its addition and notes '
+      '(plan new-cards)', () async {
+    final card = shippedCraftDeck.card(CardKinds.tone, 'sarcastic')!;
+    StoryToWrite sarcastic() => StoryToWrite.of(MakerInputs(
+          stageSets: const [StageSetId('set1')],
+          pictures: const [DrawingRef('picked')],
+          tone: 'sarcastic',
+          language: 'en',
+          making: StoryMaking.picture,
+        ));
+    for (final audience in ['little', 'child', 'teen', 'adult', 'later']) {
+      author.requests.clear();
+      final writer = WriteStory(
+        material: material,
+        author: author,
+        library: library,
+        audience: () async => audience,
+        newId: () => 'story-${ids++}',
+      );
+      expect(await writer.write(sarcastic()), isA<Written>());
+      final sent = author.requests.single;
+      expect(sent.tone!.text, shippedCraftDeck.textFor(card, audience),
+          reason: audience);
+      expect(sent.inputText, contains(sent.tone!.text), reason: audience);
+      // Asked again, for anybody, the request says the same.
+      expect(sent.forAudience('adult').tone!.text, sent.tone!.text);
+    }
+    author.requests.clear();
+    await WriteStory(
+      material: material,
+      author: author,
+      library: library,
+      audience: () async => 'little',
+      newId: () => 'story-${ids++}',
+    ).write(sarcastic());
+    final little = author.requests.single.tone!.text;
+    expect(little, card.insteadFor['little']);
+    expect(little, isNot(contains('irony. The narrator says one thing')));
+    expect(little, isNot(contains('Devices that fit')));
+  });
+
+  test(
       'every written story is stamped with the audience it was written under '
       '(plan audience-setting)', () async {
     var saved = (await writer().write(onMeadow()) as Written).story;

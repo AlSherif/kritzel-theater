@@ -2291,6 +2291,35 @@ owner's requirements of the day and the answers to the round's ten questions:
 - **Order (2026-12-26):** the batch "Lights & stage" runs first, then "Themes & design", then plan B "Effect pieces
   and props"; the basic figure animation and the story-quality round come later, in an order still to be settled.
 
+### Names for nameless figures, the teen writer, and comparisons on the same inputs (owner, 2026-12-28): **DECIDED**
+- The owner, on the second DeepSeek test's pairs (code `KT-ds2-RRLLLLRRLLLRRLLRRRRLRLLR-35`: V4 Pro in 10 of 24, teens 5
+  of 6, grown-ups 0 of 6): "the stories with the birthday candles and cake and dog are basically all terrible, is the
+  prompt maybe bad or something like that?". The coordinator found the made-up set's figure names in German in English
+  plays (`Kind in Grün`, `der Hund`), a crowded and faceless cast, and one obvious plot.
+- **The writer may give a figure that has only a description a short name of its own**, which the family can change in
+  the editor (the owner: "1. sure"); it also translates descriptive names into the story's language and keeps real
+  names. Looked into and tested in plan new-cards with a hint against the drawing's one obvious plot, before and after in
+  blind pairs, within its 1.00 USD.
+- **Tested and built (2026-12-28, plan new-cards; the owner on the budget: "the bigger version is okay", 0.60 USD,
+  0.59 spent):** 56 stories of the made-up set, four arms on the same inputs, two samples each
+  (`docs/evaluations/story-quality.md`, "The birthday drawing"). The writer now writes a descriptive name in the
+  story's language, gives a figure that carries the story a short name and a trait, and says once in the stage
+  business who it is, so the right figure plays it; the name is the role's name in the story (no format change).
+  English roles that kept the German description: 43 of 44 before, 0 of 39 after; the blind critic's score for
+  names: 1.4 before, 3.9 after. The hint against the picture's own plot showed no gain and is not built. Open: the
+  editor cannot rename a role yet (a task of its own); the plays of one picture still tell one story, and the
+  writer picks the same names every time (the dog is "Barnaby" in 21 of 56 plays): for the improvement round, the
+  app deals whose story it is and a few names.
+- **V4 Pro as the teen writer is planned as its own plan after plan new-cards** (the owner: "2. okay"; the bar set
+  before the test, five or six of the six teen pairs, is met; with the first test the owner preferred V4 Pro for teens in
+  8 of 9 pairs, the critic Gemini in 5 of 6): a writer per audience, step cards per writer model, a pinned provider or a
+  highest price, with one more round of teen pairs on the new cards before the switch.
+- **Comparisons on the same inputs** (the owner: "btw. when you give me comparisons they should be on the same inputs,
+  otherwise it's random"): every pairs page and side-by-side gives both sides the same input (drawing, request,
+  audience, language, tone, genre, idea), shows it above each pair, says what differs, and prefers more than one sample
+  a side or names single-sample luck. The second test's pairs did share their inputs (only the model and its fitted
+  step cards differed), but the page did not show them.
+
 ### Story quality (owner, 2026-12-26): **PLANNED as the batch "Story quality", approved by the owner 2026-12-26**
 The owner's brief (2026-12-26, as recorded by the research session of that day): the test stories on Android were
 "very boring"; only ballad, rhyme and unbearably boring were "semi okay". "Good stories first, kids stories second."
@@ -2391,6 +2420,31 @@ budget of 0.0072 USD (150 stories a month stay); (2) the full length: preferred 
 today's and no gain the panel sees, while 3 of 50 of the new pipeline's stories for young children read as "not
 gentle" under today's wording and none under the reworded one. The owner's 12 pairs of round 0 agree with the panel in 10 of 12 (2026-12-27; the owner: the pairs "were not great
 choices", known classics and cut-short texts, so later pages compare our own whole stories); round 1's are pending.
+
+### The new cards ship, and new demo stories come early (owner, 2026-12-28): **DECIDED**
+After round 1b (plan new-cards' deck check: the panel even, the blind critic for the new cards in 14 of 20 pairs),
+the owner, 2026-12-28, verbatim: "plan 7 maybe the model needs to be upped more? or just experiment with a few more storywriting setups? Anyway, the results are improving so maybe we keep it for now. give me the best and the worst demo stories to test on the device. that is to say as soon as all adjustments are done, replace all demo and test stories with the new stories, spread out over all categories types etc. We can another improvement round later after having seen the complete results with effects and all. 1. okay 2. lets keep it nobody is forces to use it 3. yes 4. sure 5. KT-r1b-RRRRLRRLLRRR-07"
+
+- **1. The new cards ship** for children, teens and grown-ups; the card for the little ones is reworked first (a
+  small trouble that is seen and comes right, no grown-up words for the narrator, a rule for drawings with more
+  than three figures).
+- **2. "Sarcastic" stays offered for the little ones** ("nobody is forces to use it"). For them it is the game
+  where the narrator gets a plain thing wrong and the child shouts the truth, with no irony in the words.
+- **3. A third judge** for the pairs two judges split: tried within the plan's budget; the one candidate tried
+  gave no readable verdict, so the pairs stay split and the final round needs a third judge that works.
+- **4. The narrated play stays** as a genre; its figures have no words, only their sounds and what they do.
+- **5. The owner's twelve pairs:** the new cards in 7 of 12 (little ones 1 of 3, children 3 of 4, teens 2 of 4,
+  grown-ups 1 of 1); with the panel in 6 of 7 decided pairs, with the critic in 8 of 12.
+- **The writer stays** (Gemini 3.8 Flash writes, the default writer stages). A stronger model or other writing
+  set-ups are an input for the later improvement round, after the owner has seen complete stories with effects.
+- **New demo and test stories, with the animation in:** all sample stories and developer test stories are
+  written anew, spread over audiences, ways, tones, genres, languages and the sample drawings, with the best and
+  the worst marked for the owner's device test. Asked whether round 1b's stories should be used instead, the
+  owner: "nevermind let's go with b. lets get stuff done". On the developer stories: "okay, make sure the developer
+  stories also show the wide range of effects etc." First placed right after the pipeline, the cards and the facts;
+  the owner moved it the same day: "Let's move 'then all new demo and developer stories, covering every effect, with the best and worst marked for your device test' to after 'The figure parts spike, then the basic figure animation.' so that we can have the animation in." So it is the first task of plan final-round, after "Lights & stage", plan
+  B and the basic figure animation, and it covers their effects, pieces, props, animation and moving mouths. The
+  improvement round follows the owner's device test.
 
 ### Four story audiences (owner, 2026-12-27): **DECIDED, built by the single plan story-audiences**
 The owner, 2026-12-27, verbatim: "Don't we have 4 audiences? i think the distinction between tiny ones and children

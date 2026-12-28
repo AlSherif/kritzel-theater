@@ -90,7 +90,7 @@ void main() {
     expect(text, contains('The family asks for: Hoppel sucht seinen Ball.'));
     expect(text, contains('- Hoppel: Wo ist mein Ball?'));
     expect(text, contains('- narrator: Ende.'));
-    expect(text, contains('Story idea: Rescue. Someone is trapped'));
+    expect(text, contains('Story idea: Rescue. Someone is stuck'));
     expect(text, contains('Tone (how the story feels): A little spooky.'));
     expect(text, contains('Genre (what kind of story): Ballad.'));
     expect(text, contains('Mood: spookyButKind.'));
@@ -101,20 +101,18 @@ void main() {
     }
   });
 
-  test('"Unbearably boring" asks for boredom that hurts and is funny (T1b)',
-      () {
+  test(
+      '"Unbearably boring" asks for boredom performed with pride, in a play '
+      'as short as any other (plan new-cards)', () {
     final text =
         meadowRequest(brief: meadowBrief(tone: 'unbearablyBoring')).inputText;
     expect(
         text,
-        contains('Tone (how the story feels): Unbearably boring. Make it so '
-            'boring that it hurts, and funny again because of it'));
-    expect(text, contains('the narrator explains tiny, ordinary things'));
-    expect(text, contains('the characters notice how little happens'));
-    expect(text, contains('fizzles into nothing'));
-    expect(text, contains('running gag'));
-    expect(text, contains('Grey clouds hang over every scene'));
-    expect(text, contains('a whole story with a beginning and an end'));
+        contains('Tone (how the story feels): Unbearably boring. Boredom '
+            'performed with pride, and never inflicted'));
+    expect(text, contains('The narrator is a pedant'));
+    expect(text, contains('The one great event happens in plain sight'));
+    expect(text, contains('the pedantry costs the narrator something'));
     expect(text, contains('Mood: calm.'));
   });
 
@@ -169,6 +167,35 @@ void main() {
     final tooMuch = built as StoryRequestTooMuch;
     expect(tooMuch.limit, 200);
     expect(tooMuch.characters, greaterThan(200));
+  });
+
+  test(
+      'a request says its cards to every writer as the audience reads them '
+      'once the audience is known, where they fit (plan new-cards)', () {
+    final request = (buildStoryRequest(
+            StoryBrief(stageSets: [meadowSet().id], tone: 'sarcastic'),
+            deck: shippedCraftDeck,
+            language: 'en',
+            stageSets: [meadowSet()],
+            facts: meadowFacts) as StoryRequestReady)
+        .request;
+    final card = shippedCraftDeck.card(CardKinds.tone, 'sarcastic')!;
+    final common = request.inputText.length;
+    for (final audience in ['little', 'child', 'teen', 'adult']) {
+      final told = request.forAudience(audience);
+      expect(told.tone!.text, shippedCraftDeck.textFor(card, audience));
+      expect(told.inputText, contains(told.tone!.text));
+      expect(told.forAudience('little').inputText, told.inputText);
+      expect((told.brief, told.places.length, told.figures.length),
+          (request.brief, request.places.length, request.figures.length));
+    }
+    // Without room for the audience's text the request stays as it is: it was built to fit.
+    final added = request.forAudience('child').inputText.length - common;
+    expect(added, greaterThan(0));
+    expect(
+        request.forAudience('child', limit: common + added - 1), same(request));
+    expect(request.forAudience('child', limit: common + added).tone!.text,
+        shippedCraftDeck.textFor(card, 'child'));
   });
 
   test('a narrowed input lists the other places and figures by id', () {

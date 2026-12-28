@@ -8,12 +8,15 @@ import 'story_text.dart';
 // The story-quality harness (plan quality-harness, T3; Decisions 5, 6 and 8): the references a
 // judge must rank above today's stories, and the dull controls it must rank below them.
 //
-// - `references/public_domain/<id>.txt`: a public-domain text, word for word as in the edition
+// - `references/public_domain/<id>.txt`: a text free in the EU, word for word as in the edition
 //   `references/sources.json` names (cuts marked `[…]`). The file stays verbatim; the neutral
 //   names of Decision 8 are swapped in here, when the text is loaded for a judge.
+// - `references/open_licence/<id>.txt`: a recent text under CC0, CC BY or CC BY-SA, with its
+//   licence and attribution in `sources.json` (plan new-cards, Decision 13). Test data only.
 // - `references/beats/<id>.md`: our own summary of a protected modern work (who wants what, the
-//   obstacle, the turn, the last image, five to eight beats), or of an author's devices. No
-//   sentence of the work. A judge sees it only as a summary.
+//   obstacle, the turn, the last image, five to eight beats), or of an author's devices, or
+//   (set 2) of a free text too long for a pair. No sentence of the work. A judge sees it only
+//   as a summary.
 // - `references/controls/<id>.txt`: a deliberately dull story written by us, in the shape of a
 //   played story (a title, then lines with their speakers).
 
@@ -25,11 +28,18 @@ const cutMark = '[…]';
 /// A cut as a judge reads it (square brackets are stage business in a judge's prompt).
 const cutShown = '…';
 
-/// The latest year of death that makes an author's work free in the EU and the UK (70 years
-/// after death, counted from this plan's year, 2026), and the year before which a first
-/// publication is free in the US.
-const latestDeathYear = 1955;
-const publishedBeforeYear = 1931;
+/// The latest year of death that makes an author's work free in the EU on [day] (plan new-cards,
+/// Decision 8, the owner's rule of 2026-12-27: the EU's term alone): 70 full calendar years
+/// after the death, so 1955 until 2026-12-31 and 1956 from 2027-01-01. The year a text was
+/// first published is a record only.
+int latestDeathYear([DateTime? day]) => (day ?? DateTime.now()).year - 71;
+
+/// The open licences a recent text may stand under word for word (Decision 13): CC0, CC BY
+/// and CC BY-SA in any version; none with NC or ND.
+final openLicence = RegExp(r'^(CC0|CC BY|CC BY-SA)( \d\.\d)?$');
+
+/// The span of a text that may stand in a pair beside a story of ours, in words.
+const pairWords = (min: 80, max: 450);
 
 /// One name swapped for a neutral one when a judge reads the text.
 typedef NameSwap = ({String from, String to});
@@ -42,7 +52,7 @@ final class ReferenceSource {
         work = json['work']! as String,
         title = json['title']! as String,
         author = json['author']! as String,
-        authorDied = json['authorDied']! as int,
+        authorDied = json['authorDied'] as int?,
         translator = json['translator'] as String?,
         translatorDied = json['translatorDied'] as int?,
         firstPublished = json['firstPublished']! as int,
@@ -60,7 +70,16 @@ final class ReferenceSource {
             ),
         ],
         words = json['words']! as int,
-        sha256 = json['sha256']! as String;
+        sha256 = json['sha256']! as String,
+        set = json['set'] as int? ?? 1,
+        pair = json['pair'] as bool? ?? false,
+        screenOnly = json['screenOnly'] as String?,
+        audience = json['audience'] as String?,
+        folder = json['folder'] as String? ?? 'public_domain',
+        licence = (json['licence'] as Map?)?['name'] as String?,
+        licenceUrl = (json['licence'] as Map?)?['url'] as String?,
+        attribution = json['attribution'] as String?,
+        neutralTitle = json['neutralTitle'] as String?;
 
   final String id;
   final String language;
@@ -71,7 +90,9 @@ final class ReferenceSource {
   /// The title a judge reads (for a passage without one of its own, ours).
   final String title;
   final String author;
-  final int authorDied;
+
+  /// The year the author died; null only for a text under an open [licence].
+  final int? authorDied;
   final String? translator;
   final int? translatorDied;
   final int firstPublished;
@@ -93,7 +114,29 @@ final class ReferenceSource {
   final int words;
   final String sha256;
 
-  File get file => File('$referencesDir/public_domain/$id.txt');
+  /// 1: the first set (plan quality-harness). 2: the newer texts (plan new-cards).
+  final int set;
+
+  /// Whether the text may stand in a pair beside a story of ours; if not, [screenOnly] says
+  /// why (it is for the screen and the study only).
+  final bool pair;
+  final String? screenOnly;
+
+  /// The audience the text is nearest to (set 2).
+  final String? audience;
+
+  /// `public_domain`, or `open_licence` for a text under an open [licence].
+  final String folder;
+
+  /// The open licence's name and link, and the attribution it asks for (Decision 13).
+  final String? licence;
+  final String? licenceUrl;
+  final String? attribution;
+
+  /// The title a judge reads where the text's own would give it away.
+  final String? neutralTitle;
+
+  File get file => File('$referencesDir/$folder/$id.txt');
 
   /// The text word for word, as committed.
   String get verbatim => file.readAsStringSync();
@@ -121,16 +164,25 @@ List<ReferenceSource> referenceSources() {
   ];
 }
 
-/// The public-domain texts as judged texts, [neutral] names swapped in (Decision 8).
-List<JudgedText> publicDomainTexts({bool neutral = true}) => [
+/// The verbatim texts as judged texts, [neutral] names swapped in (Decision 8 of plan
+/// quality-harness); with [set] only that set's, with [pairsOnly] only those that may stand in
+/// a pair.
+List<JudgedText> publicDomainTexts(
+        {bool neutral = true, int? set, bool pairsOnly = false}) =>
+    [
       for (final source in referenceSources())
-        JudgedText(
-          id: source.id,
-          group: TextGroup.reference,
-          language: source.language,
-          title: source.title,
-          text: '${source.title}\n\n${source.judged(neutral: neutral)}\n',
-        ),
+        if ((set == null || source.set == set) && (!pairsOnly || source.pair))
+          () {
+            final title =
+                neutral ? source.neutralTitle ?? source.title : source.title;
+            return JudgedText(
+              id: source.id,
+              group: TextGroup.reference,
+              language: source.language,
+              title: title,
+              text: '$title\n\n${source.judged(neutral: neutral)}\n',
+            );
+          }(),
     ];
 
 /// Our summary of a modern work, read from `beats/<id>.md`: a `# Title`, a list of `- Key:
@@ -179,6 +231,13 @@ final class BeatSummary {
 
   /// `plot` (the beats of one work) or `devices` (an author's manner of telling).
   String get kind => fields['kind'] ?? '';
+
+  /// 1 for a summary of the first set, 2 for one of the second (`- Set: 2`).
+  int get set => int.tryParse(fields['set'] ?? '') ?? 1;
+
+  /// The id of the verbatim reference text this summarises, where the references hold it
+  /// (`- Text: <id>`; a free work).
+  String? get textId => fields['text'];
 }
 
 List<File> _files(String folder, String extension) {
@@ -192,14 +251,20 @@ List<File> _files(String folder, String extension) {
     ..sort((a, b) => a.path.compareTo(b.path));
 }
 
-/// Every beat summary, in file order.
-List<BeatSummary> beatSummaries() =>
-    [for (final file in _files('beats', '.md')) BeatSummary.read(file)];
+/// Every beat summary, in file order; with [set] only those of the first set (plan
+/// quality-harness: protected modern works) or of the second (plan new-cards: the longer free
+/// texts of the references).
+List<BeatSummary> beatSummaries({int? set}) => [
+      for (final file in _files('beats', '.md'))
+        if (BeatSummary.read(file) case final summary
+            when set == null || summary.set == set)
+          summary,
+    ];
 
 /// The beat summaries as judged texts: the second anchor ("a story with these beats"). The
 /// work and its author stay out of what a judge reads.
-List<JudgedText> beatTexts() => [
-      for (final summary in beatSummaries())
+List<JudgedText> beatTexts({int? set}) => [
+      for (final summary in beatSummaries(set: set))
         JudgedText(
           id: summary.id,
           group: TextGroup.beats,

@@ -11,54 +11,50 @@ import '../writing/writing_fixtures.dart';
 import 'craft_deck_fixture.dart';
 import 'old_story_modifiers.dart' as old;
 
-/// The proof that moving the tones, genres and story ideas into the card file changes no
-/// story (plan craft-cards, Decision 4): every card is the old Dart constant word for word,
-/// and the writer's request for each of the 40 cards is byte-identical to before.
-///
-/// Two expected values, both made from the code before the move (7f9c6d31): the old constants
-/// (`old_story_modifiers.dart`) and the SHA-256 of the whole request text per card, language
-/// and a few combinations (`test/fixtures/stories/playwright/request_goldens.json`, written
-/// once by the old `buildStoryRequest` over the meadow fixture). The hashes were written again
-/// by plan writer-lights, whose new lights and times grew the request's effect menu (the cards
-/// are still checked word for word by the first two tests): a plan that changes the request's
-/// text on purpose writes them again with `KRITZEL_UPDATE_REQUEST_GOLDENS=1`.
+/// The shipped cards against the deck of plan craft-cards (the old Dart constants,
+/// `old_story_modifiers.dart`, made from the code before the cards became data, 7f9c6d31):
+/// every tone, genre and idea of it is still there by id, label, mood and start looks, in its
+/// order, so a brief that stores an old id still works and the chips stand where they stood;
+/// the texts are the study's since plan new-cards (voices, forms and open premises). And the
+/// SHA-256 of the single-call writer's whole request text per card, language and a few
+/// combinations (`test/fixtures/stories/playwright/request_goldens.json`, over the meadow
+/// fixture): a plan that changes the request's text on purpose writes them again with
+/// `KRITZEL_UPDATE_REQUEST_GOLDENS=1` (plan writer-lights for the effect menu, plan new-cards
+/// for the cards' texts).
 
 const _goldens = 'test/fixtures/stories/playwright/request_goldens.json';
 
 String _hash(String text) => sha256.convert(utf8.encode(text)).toString();
 
-String _wish(String what, old.StoryModifier m) =>
-    '$what: ${m.en}. ${m.instruction}\n';
-
 void main() {
   final deck = shippedCraftDeck;
 
-  test('every card is the old constant, word for word and in its order', () {
-    for (final (kind, olds) in [
-      (CardKinds.tone, old.storyTones),
-      (CardKinds.genre, old.storyGenres),
-      (CardKinds.idea, old.storySeeds),
+  test(
+      'every card of plan craft-cards\' deck is still there by id and label, '
+      'in its order; the new ones come last', () {
+    for (final (kind, olds, added) in [
+      (CardKinds.tone, old.storyTones, ['sarcastic']),
+      (CardKinds.genre, old.storyGenres, ['narrated']),
+      (CardKinds.idea, old.storySeeds, <String>[]),
     ]) {
       final cards = deck.ofKind(kind);
-      expect(cards.map((c) => c.id), olds.map((m) => m.id), reason: kind);
+      expect(cards.map((c) => c.id), [...olds.map((m) => m.id), ...added],
+          reason: kind);
       for (final (i, m) in olds.indexed) {
         final card = cards[i];
         expect(card.label('en'), m.en, reason: m.id);
         expect(card.label('de'), m.de, reason: m.id);
         expect(card.label('fr'), m.label('fr'), reason: m.id);
-        expect(card.text, m.instruction, reason: m.id);
       }
     }
     // The other cards are the playwright's prompts (plan writer-pipeline).
     expect(deck.cards.where((c) => !CardKinds.prompt.contains(c.kind)),
         hasLength(deck.tones.length + deck.genres.length + deck.ideas.length));
-    expect(deck.tones.length + deck.genres.length + deck.ideas.length, 40);
+    expect(deck.tones.length + deck.genres.length + deck.ideas.length, 42);
   });
 
-  test('every tone has the old mood and the old start looks', () {
-    expect(old.toneMoods.keys, deck.tones.map((t) => t.id));
-    expect(old.toneLooks.keys, deck.tones.map((t) => t.id));
-    for (final tone in deck.tones) {
+  test('every old tone has the old mood and the old start looks', () {
+    for (final tone in deck.tones.where((t) => t.id != 'sarcastic')) {
       final looks = tone.looks!;
       final was = old.toneLooks[tone.id]!;
       expect(tone.mood, old.toneMoods[tone.id], reason: tone.id);
@@ -71,44 +67,48 @@ void main() {
     expect(moodLooks, old.moodLooks);
   });
 
-  test('the request names each card as the old constants did', () {
+  test('the single-call request names each card with its label and its text',
+      () {
+    String wish(String what, CraftCard card) =>
+        '$what: ${card.label('en')}. ${card.text}\n';
     for (final language in ['de', 'en']) {
-      for (final m in old.storyTones) {
-        final request =
-            meadowRequest(brief: meadowBrief(tone: m.id), language: language);
-        final looks = old.toneLooks[m.id]!;
+      for (final card in deck.tones) {
+        final request = meadowRequest(
+            brief: meadowBrief(tone: card.id), language: language);
+        final looks = card.looks!;
         expect(
             request.inputText,
-            contains('${_wish('Tone (how the story feels)', m)}'
-                'Mood: ${old.toneMoods[m.id]!.name}.\n'
+            contains('${wish('Tone (how the story feels)', card)}'
+                'Mood: ${card.mood!.name}.\n'
                 'Looks to start from (the tone\'s; change them per scene '
                 'where the story asks): mood look ${looks.mood.id}; weather '
                 '${looks.weather.id}; time ${looks.time.id}'
                 '${looks.note == null ? '' : ' (${looks.note})'}; the look '
                 'picks the variants '
                 '${looks.variants.map((v) => v.id).join(', ')}.\n'),
-            reason: m.id);
+            reason: card.id);
       }
-      for (final m in old.storyGenres) {
-        expect(
-            meadowRequest(brief: meadowBrief(genre: m.id), language: language)
-                .inputText,
-            contains(_wish('Genre (what kind of story)', m)),
-            reason: m.id);
-      }
-      for (final m in old.storySeeds) {
+      for (final card in deck.genres) {
         expect(
             meadowRequest(
-                    brief: meadowBrief(prompt: null, seed: m.id),
+                    brief: meadowBrief(genre: card.id), language: language)
+                .inputText,
+            contains(wish('Genre (what kind of story)', card)),
+            reason: card.id);
+      }
+      for (final card in deck.ideas) {
+        expect(
+            meadowRequest(
+                    brief: meadowBrief(prompt: null, seed: card.id),
                     language: language)
                 .inputText,
-            contains(_wish('Story idea', m)),
-            reason: m.id);
+            contains(wish('Story idea', card)),
+            reason: card.id);
       }
     }
   });
 
-  test('the whole request text is byte-identical to before, per card', () {
+  test('the whole request text is as recorded, per card', () {
     final goldens = (jsonDecode(File(_goldens).readAsStringSync()) as Map)
         .cast<String, String>();
     final now = <String, String>{};
@@ -136,19 +136,19 @@ void main() {
       now['unknown/$language'] = text(
           meadowBrief(tone: 'gone', genre: 'gone', seed: 'gone'), language);
     }
-    // 40 cards and 8 combinations, a request without a card and one with unknown ids, in
+    // 42 cards and 9 combinations, a request without a card and one with unknown ids, in
     // two languages.
     if (Platform.environment['KRITZEL_UPDATE_REQUEST_GOLDENS'] == '1') {
       File(_goldens).writeAsStringSync(
           '${const JsonEncoder.withIndent('  ').convert(now)}\n');
       return;
     }
-    expect(goldens, hasLength(100));
+    expect(goldens, hasLength(106));
     expect(now.keys, unorderedEquals(goldens.keys));
     for (final MapEntry(:key, :value) in goldens.entries) {
       expect(now[key], value, reason: key);
     }
     // The hashes tell the cards apart: a request with a card differs from one without.
-    expect(goldens.values.toSet(), hasLength(98));
+    expect(goldens.values.toSet(), hasLength(104));
   });
 }

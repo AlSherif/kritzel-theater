@@ -52,7 +52,8 @@ final _emphasis = RegExp(r'^\*{1,2}|\*{1,2}$');
 /// plan writer-pipeline: half of a rhyme's lines and all of one play's speeches stood so):
 /// - right below a spoken line, it is that speaker's next line (a verse runs on);
 /// - below a speaker alone on its line (`Name:`), it is that speaker's line, and so are the
-///   lines right below it;
+///   lines right below it; stage business between the name and its line stays where it is
+///   and the name still waits for the line;
 /// - anywhere else (after an empty line, stage business or a scene break) it is kept as stage
 ///   business, as is a speaker's name that no line follows.
 ///
@@ -98,7 +99,10 @@ Play? readPlay(String text, {List<String>? ranOn}) {
       // A break before the first line or twice in a row starts no empty scene.
       if (scenes.last.any((item) => item is PlayLine)) scenes.add([]);
     } else if (line.startsWith('[')) {
-      close();
+      // What a figure does between its name alone on a line and its speech: the name still
+      // waits for its line (the names check of plan new-cards: a playwright that says who a
+      // figure is at its first speech writes the name, the business, then the words).
+      if (named == null) close();
       final business = line.replaceAll(RegExp(r'^\[|\]$'), '').trim();
       if (business.isNotEmpty) scenes.last.add(StageBusiness(business));
     } else if (_heading.hasMatch(line)) {

@@ -132,10 +132,10 @@ void main() {
     expect({for (final j in jobs) j.id}, hasLength(16));
     expect({for (final j in jobs) j.language}, {'de', 'en'});
     expect(jobs.where((j) => j.ownLines.isNotEmpty), hasLength(1));
-    // "sarcastic" is not a tone of the app yet: typed, as a family would.
+    // "sarcastic" is a tone of the app since plan new-cards: dealt as its card (the live
+    // check of plan writer-pipeline typed it, as a family would).
     final sarcastic = jobs.singleWhere((j) => j.cell.contains('sarcastic'));
-    expect(sarcastic.tone, isNull);
-    expect(sarcastic.prompt, isNotEmpty);
+    expect(sarcastic.tone, 'sarcastic');
   });
 
   test(

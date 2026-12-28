@@ -62,8 +62,11 @@ abstract final class StepIds {
 /// language, and the [text] the writer is sent (English, like every model instruction; a label
 /// is more than a word, owner 2026-12-19). The request says `<what>: <English label>. <text>`,
 /// as the story modifiers spike measured it. A tone card also carries the story [mood] it sets
-/// and the [looks] it starts from. [extras] holds every key of the card file this version
-/// doesn't read, unchanged (ADR-0026).
+/// and the [looks] it starts from. A tone or a genre may say more to one audience
+/// ([textByAudience]), say something else to one ([insteadFor]) and name device notes
+/// ([devices]); what a writer of an audience reads of it is the deck's
+/// (`CraftDeck.textFor`). [extras] holds every key of the card file this version doesn't
+/// read, unchanged (ADR-0026).
 final class CraftCard {
   CraftCard({
     required this.kind,
@@ -72,8 +75,14 @@ final class CraftCard {
     this.text = '',
     this.mood,
     this.looks,
+    Map<String, String> textByAudience = const {},
+    Map<String, String> insteadFor = const {},
+    List<String> devices = const [],
     Map<String, Object?> extras = const {},
   })  : labels = Map.unmodifiable(labels),
+        textByAudience = Map.unmodifiable(textByAudience),
+        insteadFor = Map.unmodifiable(insteadFor),
+        devices = List.unmodifiable(devices),
         extras = Map.unmodifiable(extras);
 
   final String kind;
@@ -92,6 +101,19 @@ final class CraftCard {
 
   /// The looks a tone starts from; null for other cards.
   final ToneLooks? looks;
+
+  /// What the card says to one audience on top of its [text], by audience id (`byAudience` in
+  /// the card file): the common text stays and this follows it. Unmodifiable.
+  final Map<String, String> textByAudience;
+
+  /// What the card says to one audience in place of its [text], by audience id: that writer
+  /// reads neither the common text nor the device notes (the little ones' `sarcastic` has no
+  /// irony in it; plan new-cards, Decision 16). Unmodifiable.
+  final Map<String, String> insteadFor;
+
+  /// The ids of the device notes the card carries, in their order (ADR-0038, P7: our own
+  /// words on a device, nothing quoted). Unmodifiable.
+  final List<String> devices;
 
   /// What this version doesn't read of the card. Unmodifiable.
   final Map<String, Object?> extras;

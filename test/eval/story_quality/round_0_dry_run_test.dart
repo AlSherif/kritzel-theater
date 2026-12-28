@@ -85,16 +85,16 @@ void main() {
   });
 
   test(
-      'a tone the app does not have yet is asked for as a family would type it',
-      () {
+      'a tone the app has is dealt as its card ("sarcastic" since plan '
+      'new-cards; round 0 itself typed it as a family would)', () {
     final jobs = round0Jobs(matrix);
     final sarcastic = jobs.where((j) => j.job.tone == 'sarcastic').toList();
     expect(sarcastic, isNotEmpty);
     for (final job in sarcastic) {
-      expect(job.prompt.tone, isNull);
-      expect(job.prompt.text, tonePrompts['sarcastic']![job.job.language]);
+      expect(job.prompt.tone, 'sarcastic');
       expect(job.job.ordered, contains('Sarcastic'));
     }
+    expect(tonePrompts['sarcastic']!.keys, {'de', 'en'});
     final funny = jobs.firstWhere((j) => j.job.cell.id == 'tone-funny');
     expect(funny.prompt.tone, 'funny');
     expect(funny.prompt.text, isEmpty);

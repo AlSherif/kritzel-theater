@@ -75,11 +75,12 @@ void main() {
 
   test('the shipped deck holds every card the prompts read', () {
     expect(deck.core, startsWith('You are a playwright'));
-    for (final id in ['child', 'teen', 'adult']) {
+    for (final id in ['little', 'child', 'teen', 'adult']) {
       expect(deck.card(CardKinds.audience, id), isNotNull);
     }
+    expect(
+        deck.audienceText('little'), contains('a very young child on a lap'));
     // An audience without its own card gets the child's.
-    expect(deck.audienceText('little'), deck.audienceText('child'));
     expect(deck.audienceText('newer'), deck.audienceText('child'));
     expect(deck.languageText('de'), contains('Knittelvers'));
     expect(deck.languageText('fr'), '');
@@ -193,10 +194,8 @@ void main() {
                 ? '45 to 60 seconds when played'
                 : '60 to 90 seconds when played'),
             reason: audience.id);
-        expect(
-            instructions,
-            contains(deck.audienceText(
-                audience == AiAudience.little ? 'child' : audience.id)));
+        expect(instructions, contains(deck.audienceText(audience.id)),
+            reason: audience.id);
       }
     });
 

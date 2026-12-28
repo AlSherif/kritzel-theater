@@ -127,7 +127,10 @@ final class PlayPrompts {
       ('Tone (how the story is told)', cards.tone),
       ('Genre (the story\'s form)', cards.genre),
     ]) {
-      if (card != null) out.add('$label: ${card.label('en')}. ${card.text}');
+      if (card != null) {
+        out.add('$label: ${card.label('en')}. '
+            '${deck.textFor(card, commission.audience)}');
+      }
     }
     if (commission.onePlaceNoWish) {
       out.add('There is one place and no prompt: where the story allows it, '

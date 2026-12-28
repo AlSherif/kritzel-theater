@@ -28,6 +28,7 @@ const _assets = [
   'assets/samples/stories/',
   'assets/theater/looks/',
   'assets/stories/playwright/',
+  'assets/stories/playwright/devices/',
   'assets/themes/themes.json',
   'assets/themes/media.json',
   'assets/themes/presets.json',

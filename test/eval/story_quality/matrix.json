@@ -1,8 +1,6 @@
 {
-  "description": "The story-quality matrix (plan quality-harness, T4): 60 cells, each written once per drawing of a run. 9 tones alone (with 'sarcastic', which the app gets in plan 7 of the batch: notInAppYet), 7 genres alone, 14 tone x genre pairs (every genre in two, every tone in at least one, so with its own cell every tone is covered twice or more), 12 idea cells without a prompt (cell slot s on drawing k takes idea (s + 12 k) mod 25, so three drawings cover all 25), 8 prompt-only cells with plain family prompts, 4 own-lines cells, 6 audience cells (sarcastic for a child, a teen and an adult; three more tones for a teen or an adult; every other cell is written for a child). Cell c on drawing k is German when c + k is even, else English. round1 is the 24-cell subset the other writers run in round 1. setM names the made-up drawings with a recorded scan answer; a run takes 3 to 6 of them (setMDefault) and three real pictures as text only (set R, local).",
-  "notInAppYet": [
-    "sarcastic"
-  ],
+  "description": "The story-quality matrix (plan quality-harness, T4): 60 cells, each written once per drawing of a run. 9 tones alone (with 'sarcastic', the app's since plan 7 of the batch; notInAppYet is empty since then, and the app's eighth genre, 'narrated', has no cell here yet: plan final-round gives it cells), 7 genres alone, 14 tone x genre pairs (every genre in two, every tone in at least one, so with its own cell every tone is covered twice or more), 12 idea cells without a prompt (cell slot s on drawing k takes idea (s + 12 k) mod 25, so three drawings cover all 25), 8 prompt-only cells with plain family prompts, 4 own-lines cells, 6 audience cells (sarcastic for a child, a teen and an adult; three more tones for a teen or an adult; every other cell is written for a child). Cell c on drawing k is German when c + k is even, else English. round1 is the 24-cell subset the other writers run in round 1. setM names the made-up drawings with a recorded scan answer; a run takes 3 to 6 of them (setMDefault) and three real pictures as text only (set R, local).",
+  "notInAppYet": [],
   "tones": [
     "funny",
     "exciting",

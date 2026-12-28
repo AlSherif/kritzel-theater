@@ -40,24 +40,42 @@ void main() {
     return [for (var i = 0; i < ownerPairs; i++) StoryPair(ours[i], theirs[i])];
   }
 
-  String heard0() => pairsPage(round: 'r0', pairs: pairs(), staged: false).html;
+  const differs = 'the deck <2> the story was written with';
+  List<PairInput> inputsOf(List<StoryPair> pairs) => [
+        for (final (i, _) in pairs.indexed)
+          PairInput([
+            ('Drawing', 'drawing-$i'),
+            ('Request', 'A <cake> & a dog'),
+            ('Audience', 'child'),
+            ('Genre', ''),
+          ]),
+      ];
+  PairsPage pageOf(List<StoryPair> pairs,
+          {String round = 'r0', bool staged = true, int samples = 1}) =>
+      pairsPage(
+          round: round,
+          pairs: pairs,
+          inputs: inputsOf(pairs),
+          differs: differs,
+          samples: samples,
+          staged: staged);
+  String heard0() => pageOf(pairs(), staged: false).html;
 
   test('the page shows twelve pairs side by side, one tap each', () {
-    final page = pairsPage(round: 'r0', pairs: pairs());
+    final page = pageOf(pairs());
     expect('<section class="pair"'.allMatches(page.html), hasLength(12));
     expect('<article class="side"'.allMatches(page.html), hasLength(24));
     expect(RegExp(r'<button type="button" class="pick"').allMatches(page.html),
         hasLength(24));
-    expect(() => pairsPage(round: 'r0', pairs: pairs().sublist(1)),
-        throwsArgumentError);
-    expect(() => pairsPage(round: 'r 0', pairs: pairs()), throwsArgumentError);
+    expect(() => pageOf(pairs().sublist(1)), throwsArgumentError);
+    expect(() => pageOf(pairs(), round: 'r 0'), throwsArgumentError);
   });
 
   test(
       'the page is blind: no id, writer, cell or group, and the sides alternate',
       () {
     final all = pairs();
-    final page = pairsPage(round: 'r0', pairs: all);
+    final page = pageOf(all);
     for (final pair in all) {
       for (final text in [pair.a, pair.b]) {
         expect(page.html, isNot(contains(text.id)));
@@ -83,8 +101,57 @@ void main() {
         [for (final p in page.key.pairs) p.pair], [for (final p in all) p.id]);
   });
 
+  test(
+      'both sides get the same input: the page shows it above each pair, says '
+      'what differs and names single-sample luck (the owner, 2026-12-28)', () {
+    final all = pairs();
+    final html = pageOf(all).html;
+    // Above each pair, once, before its two sides; escaped; an empty value is left out.
+    expect('<dl class="input">'.allMatches(html), hasLength(12));
+    for (var i = 0; i < 12; i++) {
+      final section = html.split('<section class="pair"')[i + 1];
+      expect(section.indexOf('<dd><b>Drawing:</b> drawing-$i</dd>'),
+          inInclusiveRange(0, section.indexOf('<div class="sides">')),
+          reason: 'pair $i');
+    }
+    expect(
+        html, contains('<dd><b>Request:</b> A &lt;cake&gt; &amp; a dog</dd>'));
+    expect(html, isNot(contains('<b>Genre:</b>')));
+    // What differs, once at the top, and never which side is which.
+    expect(html, contains('the deck &lt;2&gt; the story was written with'));
+    expect(html.indexOf('id="about"'), lessThan(html.indexOf('class="pair"')));
+    expect(html, contains('a single pair can be luck'));
+    expect(html, contains('ein einzelnes Paar kann Zufall sein'));
+    expect(pageOf(all, samples: 2).html, contains('SAMPLES = 2;'));
+
+    // A page without its inputs or without what differs is not built.
+    expect(
+        () => pairsPage(
+            round: 'r0',
+            pairs: all,
+            inputs: inputsOf(all).sublist(1),
+            differs: differs),
+        throwsArgumentError);
+    expect(
+        () => pairsPage(
+            round: 'r0',
+            pairs: all,
+            inputs: [for (final _ in all) PairInput(const [])],
+            differs: differs),
+        throwsArgumentError);
+    expect(
+        () => pairsPage(
+            round: 'r0', pairs: all, inputs: inputsOf(all), differs: ' '),
+        throwsArgumentError);
+    expect(() => pageOf(all, samples: 0), throwsArgumentError);
+
+    // What two texts share by themselves: the audience, the language, the cell.
+    final shared = PairInput.ofTexts(all.first.a, all.first.a);
+    expect(shared.rows.map((r) => r.$1), containsAll(['Audience', 'Language']));
+  });
+
   test('the page loads nothing from outside', () {
-    final html = pairsPage(round: 'r0', pairs: pairs()).html;
+    final html = pageOf(pairs()).html;
     for (final pattern in [
       'http:',
       'https:',
@@ -110,7 +177,7 @@ void main() {
   test(
       'the page is escaped, shows the stage business and marks each story\'s language',
       () {
-    final html = pairsPage(round: 'r0', pairs: pairs()).html;
+    final html = pageOf(pairs()).html;
     expect(html, contains('<h3>Other &lt;0&gt; &amp; co</h3>'));
     expect(html, isNot(contains('Other <0>')));
     expect(
@@ -128,7 +195,7 @@ void main() {
   test(
       'the page has German and English labels and a phone and a desktop layout',
       () {
-    final html = pairsPage(round: 'r0', pairs: pairs()).html;
+    final html = pageOf(pairs()).html;
     expect(html, contains('Which story would you rather hear again?'));
     expect(html,
         contains('Welche Geschichte würdest du lieber noch einmal hören?'));
@@ -146,7 +213,7 @@ void main() {
   });
 
   test('the result code round-trips, and a wrong one says why', () {
-    final page = pairsPage(round: 'r0', pairs: pairs());
+    final page = pageOf(pairs());
     const picked = 'LRLLRRLRLLRL';
     final code = encodePicks('r0', picked);
     expect(code, matches(RegExp(r'^KT-r0-[LR]{12}-[0-9A-Z]{2}$')));
@@ -169,6 +236,18 @@ void main() {
         jsonDecode(files.key.readAsStringSync()) as Map<String, Object?>);
     expect(decodePicks(code, key), picks);
 
+    // The same page again is fine; another page of the round does not take its key's place
+    // (the owner's code would be read against other stories) unless it is said to.
+    page.writeTo(dir.path);
+    final swapped = pageOf([
+      for (final p in pairs()) StoryPair(p.b, p.a, id: p.id),
+    ]);
+    expect(() => swapped.writeTo(dir.path), throwsStateError);
+    expect(files.key.readAsStringSync(),
+        const JsonEncoder.withIndent('  ').convert(page.key.toJson()));
+    swapped.writeTo(dir.path, replace: true);
+    expect(files.page.readAsStringSync(), swapped.html);
+
     expect(() => decodePicks('hello', page.key), throwsFormatException);
     expect(() => decodePicks(encodePicks('r1', picked), page.key),
         throwsFormatException);
@@ -180,17 +259,18 @@ void main() {
   });
 
   test('the page\'s script computes the same check as the harness', () {
-    final html = pairsPage(round: 'r0', pairs: pairs()).html;
+    final html = pageOf(pairs()).html;
     expect(html, contains('var h = 7;'));
     expect(html, contains('h = (h * 31 + body.charCodeAt(i)) % 1296;'));
-    expect(html, contains("var ROUND = 'r0', COUNT = 12, PREFIX = 'KT';"));
+    expect(html,
+        contains("var ROUND = 'r0', COUNT = 12, PREFIX = 'KT', SAMPLES = 1;"));
     expect(html, contains("PREFIX + '-' + body + '-' + check(body)"));
     expect(checkOf('r0-LRLLRRLRLLRL'), hasLength(2));
     expect(checkOf(''), '07');
   });
 
   test('the owner\'s picks are compared with the panel\'s', () {
-    final page = pairsPage(round: 'r0', pairs: pairs());
+    final page = pageOf(pairs());
     final picks = decodePicks(encodePicks('r0', 'L' * 12), page.key);
     // The panel preferred the left text in nine pairs and has no answer for two.
     final preferred = {

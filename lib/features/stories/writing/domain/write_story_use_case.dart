@@ -210,10 +210,11 @@ final class WriteStory {
 
   /// What one tap may cost at most for [request]: every step and its possible repair (a
   /// change round of [changing] with [changes]; a play of [length]); null when unknown.
-  Future<double?> estimateUsd(StoryRequest request,
+  Future<double?> estimateUsd(StoryRequest asked,
       {StoryScript? changing,
       List<ChangeRequest> changes = const [],
       pw.PlayLength? length}) async {
+    final request = await _forAudience(asked);
     final playwright = _playwright;
     if (playwright == null || (changing != null && !_reruns(changing))) {
       return _author.estimateCostUsd(request,
@@ -240,6 +241,11 @@ final class WriteStory {
     final stage = await _author.maxStageUsd(language);
     return stage == null || play == null ? null : stage + play;
   }
+
+  /// [request] with its cards as the story's audience reads them, for every writer of it
+  /// (the playwright, the stager, the single call).
+  Future<StoryRequest> _forAudience(StoryRequest request) async =>
+      request.forAudience(await _audience?.call() ?? 'child');
 
   Future<pw.PlayCommission> _commission(
           StoryRequest request, pw.PlayLength? length,
@@ -360,7 +366,7 @@ final class WriteStory {
           this.request(story.brief,
               language: story.language, withLibrary: story.withLibrary))) {
         case StoryRequestReady(:final request):
-          ready = request;
+          ready = await _forAudience(request);
         case StoryRequestTooMuch():
           return const WriteFailed(WriteFailure.tooMuch);
       }
@@ -446,7 +452,7 @@ final class WriteStory {
     try {
       switch (await request) {
         case StoryRequestReady(:final request):
-          ready = request;
+          ready = await _forAudience(request);
         case StoryRequestTooMuch():
           return const ChangeFailed(WriteFailure.tooMuch);
       }
