@@ -360,6 +360,15 @@ Every paid run of the batch, appended by the harness.
 | 2026-12-28 | deepseek-check | ds | 0.3147 | 0.0086 | 18.9668 | the probes by hand (10 small requests: under deny, in German, the reasoning efforts), by the key's count |
 | 2026-12-28 | deepseek-check | ds | 0.3061 | 0.0706 | 18.8962 | the writer deepseek/deepseek-v4.1-flash at effort none, 16 stories; corrected by hand: the row was read as 0.0495 before the key's count had settled (0.0706 is the sends' own sum, and the key's usage after the check less the other rows) |
 | 2026-12-28 | deepseek-check | ds | 0.2355 | 0.1697 | 18.7265 | the writer deepseek/deepseek-v4-pro at effort none, 16 stories (the cap as it stands with the row above corrected; the run started with 0.2566) |
+| 2026-12-28 | deepseek-check-2 | ds2 | 0.7000 | 0.0383 | 18.6882 | the arm thinking (deepseek/deepseek-v4-pro), 1 story |
+| 2026-12-28 | deepseek-check-2 | ds2 | 0.6617 | 0.2562 | 18.4320 | the arm thinking (deepseek/deepseek-v4-pro), 7 stories; 5 written, 2 stopped at the arm's cap of 0.30 after the playwright's send |
+| 2026-12-28 | deepseek-check-2 | ds2 | 0.4055 | 0.0229 | 18.4091 | the arm fitted (deepseek/deepseek-v4-pro), 4 stories; the cards' first wording |
+| 2026-12-28 | deepseek-check-2 | ds2 | 0.3826 | 0.0296 | 18.3795 | the arm fitted (deepseek/deepseek-v4-pro), 4 stories; the cards' second wording |
+| 2026-12-28 | deepseek-check-2 | ds2 | 0.3530 | 0.0356 | 18.3439 | the arm fitted (deepseek/deepseek-v4-pro), 6 stories; the cards' third wording, 2 stories kept, 3 stopped at this run's own cap |
+| 2026-12-28 | deepseek-check-2 | ds2 | 0.3174 | 0.1766 | 18.1673 | the arm fitted (deepseek/deepseek-v4-pro), 22 stories |
+| 2026-12-28 | deepseek-check-2 | ds2 | 0.1408 | 0.0499 | 18.1174 | the arm shipped (google/gemini-3.8-flash), 8 stories; 4 written, 4 stopped at this run's own cap (three after the playwright's send) |
+| 2026-12-28 | deepseek-check-2 | ds2 | 0.0909 | 0.0284 | 18.0890 | the arm shipped (google/gemini-3.8-flash), 4 stories |
+| 2026-12-28 | deepseek-check-2 | ds2 | 0.0625 | 0.0002 | 18.0890 | the probe by hand before the first run (one small request to deepseek/deepseek-v4-pro with 32,000 output tokens under deny), by the key's count: its usage rose by 0.6375 over the whole test |
 
 ## A first free look: the 39 committed stories
 
@@ -1481,6 +1490,183 @@ finish, how high the providers' prices are, and whether to mix the models by wha
 
 Spent: 0.3342 of 0.40 USD by the key's count (the probes 0.0086, four stories at the effort `low` 0.0853, the two
 arms 0.0706 and 0.1697). The key held 18.73 USD afterwards; no reserve was touched.
+
+## DeepSeek, second test
+
+Plan [new-cards](../plans/m5-story-quality-7-new-cards.md), the owner's second added step of 2026-12-28 ("yes, run
+the second DeepSeek test", up to 0.70 USD from the reserve), after the owner's questions on the first test: give the
+thinking room to finish, how high the providers' prices are, and whether to mix the models by what each does best.
+**In short: room lets V4 Pro's thinking finish, at 0.037 USD and about three minutes a story, and the plays are
+the weakest of the three arms. Cards fitted to V4 Pro without thinking set its form right and bring it to Gemini's
+cost (0.0079 against 0.0080 USD a story), not below it, with a longer wait; the blind critic prefers Gemini 3.8
+Flash in 20 of 24 pairs, 5 of 6 for every audience. No audience is V4 Pro's by the critic; the owner's 24 pairs
+are out.** The model list and the shipped cards are not changed.
+
+### What was run
+
+The pipeline's live check (`pipeline_check.dart`: the app's `WriteStory`, gateway, preambles, word check, one
+repair per step, `meta/muse-ember-1.1` staging) on 24 cells of set M, six for each audience: plan writer-pipeline's
+16 and the eight that were left of round 1's subset of the matrix, two for each audience, all short
+(`deepseek_second_test.dart`, `moreCells`). Every request went out under `data_collection: "deny"`.
+
+- **Thinking, with room** (`thinking`): `deepseek/deepseek-v4-pro` at the effort `low` with the shipped cards; the
+  playwright's requests carry 32,000 output tokens in place of the app's 10,000 (changed on the wire, in the rig
+  only; the model's endpoints take up to 393,216). Eight cells, two for each audience, all short; the arm's own cap
+  was 0.30 USD.
+- **No thinking, fitted cards** (`fitted`): the same model at the effort `none` with the step cards of
+  `test/eval/story_quality/cards/deepseek_play_cards.dart`, a candidate kept in the rig: what a spoken line may
+  hold, with a wrong and a right example; the length as a limit at both ends with a number to aim at; the answer's
+  three parts with the line `=== PLAY ===` as a part of its own; the form said once more at the end of the request.
+  The craft (the core, the audience and language cards, the plan's labels, the dealt cards) is the shipped deck's.
+  The wording is the third: the first wrote two of four plays at about half their band, the second wrote notes into
+  the spoken lines of two of four (four cells each, not judged). All 24 cells.
+- **Gemini 3.8 Flash** (`shipped`): plan writer-pipeline's 16 on the shipped state and the eight new cells written
+  with the shipped setup.
+
+### The numbers
+
+| | Gemini 3.8 Flash (`low`) | V4 Pro, fitted cards (`none`) | V4 Pro, thinking with room (`low`) | For comparison: V4 Pro in the first test (`none`, shipped cards) |
+| --- | ---: | ---: | ---: | ---: |
+| Stories asked / valid | 24 / 24 | 24 / 24 | 8 / 6 (2 stopped at the arm's cap after the playwright's send) | 16 / 16 |
+| Stories with a changed spoken word | 0 | 0 | 0 | 0 |
+| Line references still wrong after the stager's repair | 0 | 0 | 0 | 0 |
+| Stories whose play was asked again | 2 | 5 | 0 of the 6 finished | 12 |
+| Stories whose staging was asked again | 4 | 4 | 1 | 3 |
+| Stories whose spoken lines carry stage business in brackets | 1 | 2 | 2 of 6 | 10 |
+| Median wait, short | 21.9 s (20 stories) | 29.7 s (20) | 187 s (6; 151 to 227 s) | 30.8 s |
+| Median wait, full length (4 stories) | 36.0 s | 35.6 s (one 230 s) | not run | 33.4 s |
+| The playwright's first send, median | 14.0 s | 15.2 s | 188 s (8 sends; 134 to 374 s) | not recorded |
+| The stager's first send, median | 7.6 s | 10.1 s | 8.5 s | not recorded |
+| The playwright's answer, median output tokens (of them thinking) | 1,009 (0 reported) | 1,345 (0) | 19,543 (18,516); the most 25,343 of 32,000, none cut off | about 1,500 |
+| USD per story asked | 0.0080 | 0.0079 | 0.037 (the playwright's send 0.0354, the stager's 0.0019) | 0.0106 |
+| of it the playwright / the stager | 0.0063 / 0.0018 | 0.0060 / 0.0019 | 0.0354 / 0.0019 | 0.0089 / 0.0017 |
+| A short story without a repair: USD, wait (stories) | 0.0069, 21.1 s (18) | 0.0061, 23.7 s (13) | 0.037, 195 s (5) | 0.0075, 22.8 s (1) |
+| Spoken words of a short play for kids, teens, grown-ups, median (band 110 to 150) | 140 (2 under, 4 over, of 14) | 121 (7 under, 4 over, of 14) | 144 (5 plays; none over the tolerance) | not counted |
+| Spoken words of a little ones' play, median (band 60 to 110) | 98.5 (3 over, of 6) | 63 (1 under, of 6) | 105 (1 play) | not counted |
+
+- **The fitted cards do what they were written for.** Against the first test, V4 Pro's plays asked again fall
+  from 12 of 16 to 5 of 24 (four over their band, one with a silent figure speaking), the stories with stage
+  business in a spoken line from 10 of 16 to 2 of 24, the cost from 0.0106 to 0.0079 USD a story. The wait does
+  not fall: 29.7 s for a short story, 8 s more than Gemini's; four of 24 stories waited more than 45 s (Gemini's:
+  one), one playwright's send 219 s at one provider.
+- **They also made the plays thinner.** Half of the fitted arm's short plays stay under their band's 110 words
+  (none under half of it, where the app asks again), and its little ones' plays sit at the band's low end. One
+  of its 24 plays is written in German where English was asked (read by the critic; no check counts it).
+- **Thinking needs the room and uses it:** 12,800 to 24,300 thinking tokens for an answer of about 1,000; no send
+  was cut off at 32,000. A story costs 0.037 USD, 4.6 times Gemini's, and a family waits a median 3 minutes 7
+  seconds (2.5 to 3.8 minutes for the six finished; one playwright's send took 6.2 minutes). The plays keep their
+  form (none of the six asked again, all within their band's tolerance) but two of six still carry notes in a
+  spoken line.
+- No word of any arm was flagged by the language check; every valid story was stored under its audience.
+
+### What the providers billed
+
+OpenRouter's answers name the provider that served each send. Under `data_collection: "deny"` V4 Pro's 49
+playwright sends of this test (the probes of the first two wordings included) were served by five providers; the
+model's listed price is the cheapest one's.
+
+| Provider | Sends (of 49) | Billed, USD per million tokens in / out | A send's cost against the listed price |
+| --- | ---: | ---: | ---: |
+| Relace (a 4-bit endpoint) | 37 | 0.89 / 1.51 (the listed price; a repair's send less, its input read from the cache) | 0.57 to 1.0 times |
+| Inworld | 8 | 1.30 / 2.60 | 1.55 to 1.7 times |
+| Alibaba | 2 | 1.56 / 3.12 | 1.86 times |
+| SiliconFlow | 1 | 0.90 / 1.70 | 1.07 times |
+| DeepInfra | 1 | 1.04 / 2.08 | 1.37 times |
+
+- One send in four went to a provider dearer than the list. The fitted arm's story cost 0.0079 USD as billed; at
+  the listed price for every send it would have cost about 0.0075, at Inworld's for every send 0.0107, at the
+  dearest seen (1.86 times) about 0.013. The model list on OpenRouter names endpoints up to 1.95 / 3.90 (2.2 and
+  2.6 times the list); none of those served a send here.
+- Gemini 3.8 Flash's playwright sends (the nine of this test's eight stories; plan writer-pipeline's run did not
+  record the provider) were all served by Google at one price, 9 % under the listed 0.825 / 4.125; the stager's
+  by Google and Meta, none above its listed price.
+- A request can name its providers or a highest price (`provider.order`, `provider.max_price`); the app's
+  provider definition sends neither today.
+
+### The blind critic
+
+The executing session read all 54 valid plays with their stage business before opening the key: numbered in a
+shuffled order, with audience and language and nothing else, the seven heads scored play by play, then the picks
+in 36 pairs (`critic_brief.dart`; the critique stays local). **The first test's leak is closed:** the list holds
+every pair among a cell's plays (one pair for a cell with two plays, three for a cell with three), so no play
+stands in more pairs than the others of its cell. A limit that stays: the session wrote the fitted cards and had
+seen each arm's word counts by cell before it read.
+
+| | Gemini 3.8 Flash | V4 Pro, fitted cards | V4 Pro, thinking with room |
+| --- | ---: | ---: | ---: |
+| Plays read | 24 | 24 | 6 |
+| Mean sum of the seven heads (7 to 35) | 22.9 | 19.4 | 16.3 |
+| The same over the six cells all three wrote | 24.7 | 20.7 | 16.3 |
+| Mean sum for the little ones / kids / teens / grown-ups | 21.8 / 23.7 / 25.0 / 21.2 | 18.0 / 20.5 / 22.0 / 17.0 | 17.0 / 15.0 / 17.5 / 16.0 (1 / 2 / 2 / 1 plays) |
+| Mean rank of 54 (1 is best) | 17.5 | 33.0 | 45.5 |
+| Plays among the best 12 / the weakest 12 | 9 / 0 | 3 / 8 | 0 / 4 |
+| Pairs won against Gemini | | 4 of 24 | 0 of 6 |
+| of them little / child / teen / adult | | 1 of 6 / 1 of 6 / 1 of 6 / 1 of 6 | 0 of 1 / 0 of 2 / 0 of 2 / 0 of 1 |
+| Pairs won against the fitted arm | | | 1 of 6 |
+
+- **Gemini leads on every head,** most on voice (4.38 against 3.33 and 2.50), the twist's set-up (3.62, 2.88,
+  2.50) and comic timing (3.54, 2.71, 2.17).
+- **The fitted arm's weakness is the thin play:** all nine plays in which an action or a turn cannot be followed
+  from what is said and shown are its own. Its best plays are for teens (mean 22.0, three of its plays among the
+  best 14 are teens'), its weakest for grown-ups and the little ones.
+- **Thinking did not write better plays.** Four of the seven plays that say their moral or their tone out loud
+  are the thinking arm's (of six), and it has the lowest voice score.
+- **Gemini's own weakness is the one the first test found:** all six plays in which the narrator tells alone are
+  Gemini's.
+- The critic's most frequent weaknesses over all 54: a turn that cannot be followed (9), the moral or the tone
+  said out loud (7), a narrator who tells alone (6), notes inside a spoken line (5).
+- **Against the first test:** there the critic gave V4 Pro with the shipped cards 8 of 16 pairs and a lower mean
+  score (20.4 against 22.6); here, with the fitted cards, 4 of 24 and 19.4 against 22.9. The form got better and
+  the plays did not.
+
+### The owner's 24 pairs
+
+24 pairs, six for each audience: the fitted arm against Gemini 3.8 Flash for the same request, every cell of the
+test, V4 Pro on the left in three of each audience's six. The fitted arm stands for V4 Pro because it is the
+better of its two arms by the critic (5 of 6 pairs against the thinking arm) and the only one with 24 plays. With
+every cell shown no pair could be chosen by length: 12 of the 24 lie more than 25 % apart, Gemini's play the longer
+in 10 of them. The page is a local file handed to the coordinator, with its key and the critic's picks beside it
+(local); the code's prefix is `KT-DS2-`. The critic prefers V4 Pro in 4 of these 24. The owner's code: open.
+
+### The owner's three questions
+
+1. **Room.** With room the thinking finishes and the play keeps its form without a repair. It adds no quality the
+   critic could see (the lowest scores of the three arms, 0 of 6 pairs against Gemini), costs 0.037 USD a story
+   (4.6 times Gemini's, five times Kritzel AI's 0.0072) and makes a family wait about three minutes. Not usable.
+2. **Price.** A V4 Pro story as billed cost 0.0079 USD with the fitted cards (0.0106 with the shipped ones); one
+   send in four went to a provider at 1.1 to 1.9 times the listed price, so the same story costs between about
+   0.0075 and 0.013 USD by who serves it. Gemini 3.8 Flash cost 0.0080 USD a story, from one provider at one price.
+3. **Mixing.** By the critic no audience is V4 Pro's: Gemini wins 5 of 6 for each. The owner's first twelve pairs
+   said otherwise for teens (3 of 3 for V4 Pro) and the little ones (2 of 3), on three pairs each and with the
+   shipped cards; the 24 pairs settle it. If they give V4 Pro an audience (teens are its best by the critic too),
+   a writer per audience needs, in the app:
+   - the model list (`assets/ai_access/models.json`) to name a writer per audience with its reasoning effort
+     (`none` is already a known value), and `ModelChoice.modelFor` to take the audience, which the gateway
+     already reads before it picks the model (`PolicyGateway.complete` and `estimate`); a parent's own choice of
+     writer stays one model for every audience;
+   - the step cards per writer: the fitted cards are a second set of four step cards, and the playwright
+     (`stories/playwright`) does not know which model writes today, so the deck's format gains card sets and the
+     gateway a way to say which set the writer's model takes (a new interface between `stories` and `ai_access`);
+   - the reader to take a note at the head of a spoken line as stage business (2 of 24 plays still carry one),
+     and a pinned provider or a highest price for the slot, or the cost shown to a parent is up to 1.9 times off;
+   - a live check per audience, and the settings' text for "the writer" when it is two models.
+   That is one plan of about the size of plan writer-slot (two modules, one new interface with its architecture
+   check, the cards' format version 3), not a setting.
+
+### Verdict
+
+- **Thinking with room: no.** Five times the cost, three minutes' wait, the weakest plays.
+- **V4 Pro with fitted cards: not for the slot `writer`.** It is no cheaper than Gemini 3.8 Flash (0.0079 against
+  0.0080 USD a story, more when a dearer provider serves), a short story waits 8 s longer, and the critic prefers
+  Gemini in 20 of 24 pairs.
+- **A mix by audience: only if the owner's 24 pairs give V4 Pro an audience by a clear margin** (five or six of
+  that audience's six); then teens first, as its own plan. By the critic alone there is nothing to mix.
+- **Recommended: Gemini 3.8 Flash stays the one writer.** What the test leaves for the cards is Gemini's narrator
+  who tells alone (6 of 24 plays), which plan new-cards' deck already addresses.
+
+Spent: 0.6375 of 0.70 USD by the key's count (the thinking arm 0.2945 of its 0.30; the fitted arm 0.2647, of it
+0.0881 on the three wordings' probes; the eight Gemini stories 0.0783, of it about 0.018 on three sends lost to a
+run's cap set too low; the probe 0.0002). The key held 18.09 USD afterwards.
 
 ## Round 2: the final round
 

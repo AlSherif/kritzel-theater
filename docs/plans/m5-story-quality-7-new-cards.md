@@ -728,3 +728,26 @@ with the batch.
   `test/eval/pipeline_dry_run_test.dart`, format, analyze, SPDX and the docs validator (below).
 - Intent (2026-12-28): push the DeepSeek comparison to `origin/feat/new-cards` (no PR). T4 follows.
 - Result (2026-12-28): pushed, `origin/feat/new-cards` at ebd0f8ff plus this note. Handed back; the owner's code for the pairs and the decision on the slot `writer` are open; T4 follows.
+- The second DeepSeek test (2026-12-28, the owner: "yes, run the second DeepSeek test", up to 0.70 USD from the
+  reserve; plan 7 waits for it), run on Fable: done, 0.6375 USD by the key's count. Budget: its own line
+  `deepseek-check-2` of 0.70 USD, moved from the reserve `dearer-final-run` (7.00 to 6.30; the batch's cap 21.70),
+  `ledger_test.dart` adapted. Rig: `deepseek_second_test.dart` (the arms `thinking`, `fitted`, `shipped` on 24
+  cells: plan 6's 16 and `moreCells`, the eight left of round 1's subset), the candidate step cards
+  `cards/deepseek_play_cards.dart` (not shipped), `pipeline_check.dart` takes a deck, more cells, a send's reserve
+  and timeout and records each send's provider and thinking tokens, `pairs_page.dart` takes a page's pair count.
+  Decisions: the answer limit raised on the wire in the rig (32,000 tokens; the app's adapter is untouched); the
+  thinking arm on eight short cells and stopped at its cap of 0.30 (6 finished, 2 stopped after the playwright's
+  send); the fitted cards' third wording is the judged one (the first two were probed on four cells each and are
+  not judged); the reserve taken is the story batch's own (`dearer-final-run`), not the other batches'; the
+  critic's pairs list every pair among a cell's plays, which closes the first test's leak; the owner's page shows
+  all 24 cells (no choice by length was possible). Result: thinking with room 0.037 USD and about three minutes a
+  story, the weakest plays; the fitted cards bring V4 Pro's repairs from 12 of 16 to 5 of 24 and its cost to
+  0.0079 USD a story (Gemini 0.0080), with a longer wait and thinner plays; the blind critic prefers Gemini 3.8
+  Flash in 20 of 24 pairs, 5 of 6 for every audience; one V4 Pro send in four was billed at 1.1 to 1.9 times the
+  listed price. Recommendation: Gemini 3.8 Flash stays the one writer; a writer per audience only if the owner's
+  24 pairs give V4 Pro an audience, as its own plan. Everything is in `docs/evaluations/story-quality.md`,
+  "DeepSeek, second test"; the pairs page (`pairs-ds2.html`, code prefix `KT-DS2-`), its key and the critic's
+  picks are in `build/eval/story-quality/deepseek-check-2/` (local). Two sums were lost to a run's cap set too
+  low for the sends in flight (about 0.03 USD: three fitted and three Gemini playwright sends); the test now
+  takes `KRITZEL_DS2_LANES`. Open: the owner's code for the 24 pairs and the decision on the slot `writer`; then
+  T4.
