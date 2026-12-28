@@ -221,3 +221,42 @@ settled; the conflict with "Lights & stage" plan 8 is an ordering rule; the stor
 by the owner 2026-12-26 with the batch.
 
 ## Execution notes (nonbinding)
+- Start (2026-12-28): branch `feat/writer-pipeline` from `origin/main` at 2572e98a (baseline b25b0636; "Lights &
+  stage" closed, plan 8 writer-lights merged as PR #245); the tree was clean, nothing of the owner's to preserve.
+  What changed since the baseline, and how this run takes it:
+  - **The confirmed variant is C** (round 1, Decision 4): the plan and the play in one text answer, no edit step,
+    then the stager. `WriterSteps.pipeline` is that; the port also has `plan`, `write`, `edit` and `revise`, and
+    one more method than the plan lists, `planAndWrite`, for the one answer.
+  - **The writer slot** (plan 5): Gemini 3.8 Flash writes plan and play on `AiModelSlot.writer`, Muse Ember 1.1
+    stages on `story`; kept (the owner).
+  - **Length** (the owner, 2026-12-27: "sure"; a choice beside the short story, short the default): T6 is built.
+    A commission without a length is asked short, not "the plan chooses" (the owner's answer; the full length with
+    Flash would also go past Kritzel AI's 0.0072 USD a story). Nothing offers the full length to a family yet
+    (the brief's `length` is plan 10's, the choice's place plan 9's); `StoryToWrite.length` carries it for the
+    lab and the evals.
+  - **Four audiences** (ADR-0039): the commission's audience id may be `little`; its play is asked at
+    `lengthLittle` (45 to 60 seconds) whatever length was named. An audience without its own audience card gets
+    the child's (main's deck has none for `little`; plan 7 brings it). Every step goes through the gateway, which
+    puts the audience's preamble first.
+  - **The deck stays main's** (plan 7's `cards-2.json` is not pulled in): the tones, genres and ideas as they are;
+    added from round 1's rig, word for word: the craft core, the audience cards `child`, `teen`, `adult`, the
+    language cards and the steps `plan`, `play`, `planAndPlay`, `edit`, `lengthShort`, `lengthFull`; new:
+    `lengthLittle`. The prompts read every card by kind and id and nothing else of the deck, so plan 7 swaps the
+    file without touching the pipeline. The change round's task and the repair's wording are mechanics and stay
+    in code (plan 7's deck has no card for them).
+  - **One sentence added to the `play` step card** (round 1's note for this plan, "The stage"): each scene opens
+    with a line of stage business naming the time of day and the weather or light, a light says where it comes
+    from, and a change of light or weather is said where it happens. **For plan 7:** `cards-2.json`'s `play` step
+    needs this sentence too when it replaces the deck; its `stage` step card is not read by the app (the stager's
+    task is the format's and lives in `writing`).
+- T1 done (2026-12-28): `playwright/domain` (`PlayCommission` with `PlayLength`, `StoryPlan`, `Play`, the port
+  `Playwright` with `WriterSteps`, results and problems, `play_checks.dart`), the parsers in `playwright/data`
+  (`plan_text.dart`, `play_text.dart`), the card file at version 2 with the kinds `core`, `audience`, `language`
+  and `step` (schema `story-craft.v2.schema.json`; version 1 still reads). Decisions: the card file's version is
+  an integer, so "minor version raised" is 1 → 2; a speaker the commission doesn't list is no problem (a name
+  that is a word of another language is said in the story's language), a silent figure that speaks, more than
+  six speakers and a figure speaking without figures are; a play's problems never make it unusable (asked again
+  once, kept when the second answer is no better), only an answer no play can be read from does; a lost own
+  line is reported with the play and not thrown (the stage's check reports it with the story the family may
+  keep, as today). Fixtures: two of round 1's answers for the made-up night camp drawing.
+  `flutter test test/features/stories/playwright`: 41 passed.
