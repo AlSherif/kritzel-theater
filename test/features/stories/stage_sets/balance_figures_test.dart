@@ -243,6 +243,18 @@ void main() {
     expect([for (final f in out) f.height], [0.40, 0.16]);
   });
 
+  test('placeFigures: only inside the picture, the heights kept', () {
+    final picture = _picture(0.285, 0.715);
+    final out = placeFigures([
+      _f('a', 0.05, 0.99, 0.6, 0.5),
+      _f('b', 0.9, 0.3, 0.3, 0.8, kind: _prop),
+      _f('s', 0.0, 0.2, 0.9, 1.0, kind: BalanceKind.scenery),
+    ], picture);
+    expect([for (final f in out) f.height], [0.6, 0.3, 0.9]);
+    _expectInside(out.take(2).toList(), picture);
+    expect(out[2].x, 0.0, reason: 'scenery stays');
+  });
+
   group('balancePlacedFigures', () {
     PlacedFigure placed(String id, StageRole role, double scale) =>
         PlacedFigure(
