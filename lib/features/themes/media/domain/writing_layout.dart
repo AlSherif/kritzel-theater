@@ -61,6 +61,11 @@ final class WritingLayout {
 /// start, in points.
 const writingPad = 6.0;
 
+/// A written line's height as a share of the letters' size, for [font]: its capitals' height
+/// (the font's scale) and room for the dots of Ä, Ö and Ü under the line above (1.12 for every
+/// font, the look check's, let them run into that line).
+double writingLineHeight(PenFont font) => font.scale + 0.2;
+
 /// White space inside a word: the no-break spaces and whatever else Unicode calls a space.
 bool _isSpace(int rune) =>
     rune == 0xA0 ||
@@ -88,13 +93,13 @@ WritingLayout layoutWriting(
   ColourBy colourBy = ColourBy.word,
   double? baseline,
   double jitter = 0.6,
-  double lineHeight = 1.12,
+  double? lineHeight,
   required SeededRandom random,
 }) {
   final sc = size / font.unitsPerEm * font.scale;
   final startX = align == WritingAlign.start ? writingPad : 0.0;
   final maxW = math.max(1.0, width - 2 * writingPad - startX);
-  final lh = size * lineHeight;
+  final lh = size * (lineHeight ?? writingLineHeight(font));
   // A line break in the text starts a new line; words part at spaces and tabs; a no-break
   // space keeps its word together and is an empty advance, like every other white space.
   final paragraphs = [

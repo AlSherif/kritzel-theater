@@ -28,6 +28,7 @@ final class LookPreset {
     this.shadedMedium,
     required this.readingFont,
     this.readingFontFallbacks = const [],
+    this.readingFontSizeFactor = 1,
     required this.penFont,
     required this.iconForm,
     required this.logo,
@@ -57,6 +58,10 @@ final class LookPreset {
   /// to, in order.
   final String readingFont;
   final List<String> readingFontFallbacks;
+
+  /// What a size is multiplied by so the reading font's small letters are as high as the other
+  /// presets' (measured from the font files; 1: as it is). The theater's captions use it.
+  final double readingFontSizeFactor;
 
   /// The id of the pen font (`assets/themes/strokes/<id>.json`), the icon form and the logo.
   final String penFont, iconForm, logo;

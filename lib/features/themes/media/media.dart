@@ -23,6 +23,7 @@ export 'domain/drawable.dart'
         DrawIn;
 export 'domain/icon_path_format.dart' show IconPathReading, readIconPath;
 export 'domain/pen_font.dart' show PenFont, PenFonts, PenGlyph;
+export 'domain/seeded.dart' show hashText, mixSeed;
 export 'domain/slow_device_rule.dart' show SlowDeviceRule;
 export 'presentation/drawn_box.dart' show DrawnBox, drawPaceOf, writtenSize;
 export 'presentation/media_resources.dart' show MediaResources;
@@ -30,3 +31,4 @@ export 'presentation/picture_cache.dart' show PictureCache, PictureKey;
 export 'presentation/picture_cache_scope.dart'
     show PictureCacheScope, MediaHost;
 export 'presentation/tooth.dart' show PaperTooth;
+export 'presentation/written_fit.dart' show WrittenFit, fitWritten;

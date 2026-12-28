@@ -1,7 +1,7 @@
 {
   "format": "kritzel-theater.themes",
   "version": 1,
-  "description": "The audience presets (design system section 2, ADR-0031): what a family chooses. Each names a theme and a medium (and, for an alternating preset, the shaded medium), a reading font (a family bundled by pubspec.yaml, with fallbacks), a pen font (assets/themes/strokes/<id>.json), an icon form and a logo, with its ground, ink and palette (#RRGGBB), the pen's width for written text, the icon pace on a first visit (px/s), whether written text goes over twice and whether the ground is dark. Read by lib/features/themes/definitions; unknown keys are kept, a preset that names a missing theme, medium or font is skipped and reported, and 'kids' stands in for it.",
+  "description": "The audience presets (design system section 2, ADR-0031): what a family chooses. Each names a theme and a medium (and, for an alternating preset, the shaded medium), a reading font (a family bundled by pubspec.yaml, with fallbacks, and readingFontSizeFactor: what a size is multiplied by so the small letters are as high as Roboto's, 0.528 of the size, measured from the letter x in the font file), a pen font (assets/themes/strokes/<id>.json), an icon form and a logo, with its ground, ink and palette (#RRGGBB), the pen's width for written text, the icon pace on a first visit (px/s), whether written text goes over twice and whether the ground is dark. Read by lib/features/themes/definitions; unknown keys are kept, a preset that names a missing theme, medium or font is skipped and reported, and 'kids' stands in for it.",
   "definitions": [
     {
       "id": "little",
@@ -9,6 +9,7 @@
       "theme": "bilderbuch",
       "medium": "fingerPaint",
       "readingFont": "Chewy",
+      "readingFontSizeFactor": 0.96,
       "penFont": "hsans",
       "iconForm": "blobs",
       "logo": "owlPaint",
@@ -24,6 +25,7 @@
       "theme": "zeichenblock",
       "medium": "colouredPencil",
       "readingFont": "Schoolbell",
+      "readingFontSizeFactor": 1.11,
       "penFont": "tech",
       "iconForm": "pencil",
       "logo": "owlPencil",
@@ -40,6 +42,7 @@
       "theme": "nachtmarker",
       "medium": "neon",
       "readingFont": "PermanentMarker",
+      "readingFontSizeFactor": 0.89,
       "penFont": "osmo",
       "iconForm": "streetArt",
       "logo": "owlNeon",
@@ -57,6 +60,7 @@
       "medium": "graphiteLine",
       "shadedMedium": "graphiteShaded",
       "readingFont": "PlaypenSans",
+      "readingFontSizeFactor": 0.97,
       "readingFontFallbacks": ["ComingSoon"],
       "penFont": "relief",
       "iconForm": "sketch",

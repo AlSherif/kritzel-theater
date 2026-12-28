@@ -204,6 +204,9 @@ class _DrawingState extends State<_Drawing> with TickerProviderStateMixin {
     _key = key;
     _still = still;
     _drawIn = widget.drawIn;
+    // another picture: the one painter's layer is painted again (and only then, see
+    // [_ElementPainter.shouldRepaint])
+    _repaint.value++;
     _stopDrawing();
     _finished?.dispose();
     _finished = null;
@@ -329,6 +332,8 @@ class _ElementPainter extends CustomPainter {
     }
   }
 
+  /// Whatever changes what is painted counts [_DrawingState._repaint] up; a rebuild with the
+  /// same picture (a parent that moves something else, a speech bubble's tail) paints nothing.
   @override
-  bool shouldRepaint(_ElementPainter old) => true;
+  bool shouldRepaint(_ElementPainter old) => old.state != state;
 }
