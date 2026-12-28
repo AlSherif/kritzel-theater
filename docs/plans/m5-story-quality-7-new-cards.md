@@ -727,3 +727,4 @@ with the batch.
   then the owner's decision on the slot `writer`. Checks: `flutter test test/eval/story_quality` and
   `test/eval/pipeline_dry_run_test.dart`, format, analyze, SPDX and the docs validator (below).
 - Intent (2026-12-28): push the DeepSeek comparison to `origin/feat/new-cards` (no PR). T4 follows.
+- Result (2026-12-28): pushed, `origin/feat/new-cards` at ebd0f8ff plus this note. Handed back; the owner's code for the pairs and the decision on the slot `writer` are open; T4 follows.
