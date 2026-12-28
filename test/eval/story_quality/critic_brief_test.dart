@@ -151,6 +151,53 @@ void main() {
     expect(jsonEncode(numbers), isNot(contains('Title')));
   });
 
+  test('more heads are asked, scored and read back; the seven stay', () {
+    final brief = buildCriticBrief([
+      for (final s in _stories())
+        CriticStory(
+            id: s.id,
+            audience: s.audience,
+            language: s.language,
+            text: s.text,
+            arm: s.arm,
+            picture: 'a table and a dog.'),
+    ],
+        moreHeads: const {
+          'names': 'can you tell the figures apart?'
+        },
+        seed: 7,
+        critiquePath: 'build/x/critique.md',
+        scoresPath: 'build/x/scores.json',
+        readingPath: 'build/x/reading.md');
+    expect(brief.brief, contains('- names: can you tell the figures apart?'));
+    expect(brief.brief, contains('"stageUse": 3, "names": 3'));
+    expect(brief.brief, contains('all 8 scores'));
+    expect(brief.reading,
+        contains('The picture it was written from: a table and a dog.'));
+    Map<String, Object?> scores({bool names = true}) => {
+          'ranking': [for (final n in brief.key.keys) n],
+          'stories': [
+            for (final n in brief.key.keys)
+              {
+                'n': n,
+                'scores': {
+                  for (final head in criticHeads) head: 3,
+                  if (names) 'names': n.isEven ? 1 : 5,
+                },
+              },
+          ],
+          'pairs': const <Object>[],
+        };
+    final critique = Critique.read(jsonEncode(scores()), brief);
+    expect(critique.means()['names'], 3);
+    expect(critique.means()['voice'], 3);
+    expect(() => Critique.read(jsonEncode(scores(names: false)), brief),
+        throwsFormatException);
+    // Without more heads the brief is the one of the rounds before.
+    expect(_brief().brief, contains('all seven scores'));
+    expect(_brief().reading, isNot(contains('The picture')));
+  });
+
   test('a critique that skips a story, a score or a pick is refused', () {
     final brief = _brief();
     Map<String, Object?> good() => {

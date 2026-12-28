@@ -43,7 +43,13 @@ final class CriticStory {
     required this.text,
     this.arm,
     this.narrated = false,
+    this.picture,
   });
+
+  /// What the picture shows the play was written from, in a sentence (made-up drawings only);
+  /// the critic reads it where a head asks about the picture ([buildCriticBrief]'s
+  /// `moreHeads`). Null: not told.
+  final String? picture;
 
   /// The play is a narrated play by its form (the owner, 2026-12-27): the narrator tells and
   /// the figures act without words. The critic is told so, as it is told the audience: a
@@ -60,7 +66,11 @@ final class CriticStory {
 /// What the critic gets ([brief], [reading]) and what stays with the executing session ([key]:
 /// the critic's number of each story id).
 final class CriticBrief {
-  const CriticBrief(this.brief, this.reading, this.key, this.pairs);
+  const CriticBrief(this.brief, this.reading, this.key, this.pairs,
+      {this.moreHeads = const []});
+
+  /// The heads asked beside [criticHeads] ([buildCriticBrief]'s `moreHeads`).
+  final List<String> moreHeads;
 
   final String brief;
   final String reading;
@@ -96,10 +106,16 @@ const _audienceWords = {
 /// The brief and the reading file for [stories], shuffled by [seed]. [pairs] lists stories that
 /// answer the same request, by id. [questions] adds one plain question per audience to the
 /// brief. Nothing of a story's id or arm reaches either text.
+///
+/// [moreHeads] are heads scored beside the seven, each with what it asks (the names check: the
+/// seven read a play alone and have no place for a figure nobody can tell from the next, a
+/// name left in another language, or the story every play of one picture tells). The seven
+/// stay as they are, so their numbers compare with earlier readings.
 CriticBrief buildCriticBrief(
   List<CriticStory> stories, {
   List<(String, String)> pairs = const [],
   Map<String, String> questions = const {},
+  Map<String, String> moreHeads = const {},
   required int seed,
   required String critiquePath,
   required String scoresPath,
@@ -127,7 +143,9 @@ CriticBrief buildCriticBrief(
       ..writeln('## Story ${e.key}')
       ..writeln('Audience: ${_audienceWords[s.audience] ?? s.audience}. '
           'Language: ${s.language == 'de' ? 'German' : 'English'}.'
-          '${s.narrated ? ' Form: a narrated play.' : ''}')
+          '${s.narrated ? ' Form: a narrated play.' : ''}'
+          '${s.picture == null ? '' : ' The picture it was written from: '
+              '${s.picture}'}')
       ..writeln()
       ..writeln(s.text.trim())
       ..writeln();
@@ -173,6 +191,13 @@ CriticBrief buildCriticBrief(
         'weak, under these heads where they apply: suspense, stakes, the '
         'character\'s change, the twist\'s set-up, voice, comic timing, use '
         'of the stage; and a score from 1 (weak) to 5 (strong) per head;');
+  if (moreHeads.isNotEmpty) {
+    brief.writeln('   - for each play also a score from 1 to 5 under each of '
+        'these heads, with a sentence where it is 1 or 2:');
+    for (final MapEntry(key: head, value: asks) in moreHeads.entries) {
+      brief.writeln('     - $head: $asks');
+    }
+  }
   if (numbered.isNotEmpty) {
     brief.writeln('   - for each listed pair, which play is the better one, '
         'with one reason;');
@@ -190,12 +215,17 @@ CriticBrief buildCriticBrief(
     ..writeln()
     ..writeln('2. $scoresPath, the same numbers as JSON and nothing else:')
     ..writeln('   {"ranking": [numbers, best first], "stories": [{"n": 1, '
-        '"scores": {${criticHeads.map((h) => '"$h": 3').join(', ')}}}], '
+        '"scores": {${[
+      ...criticHeads,
+      ...moreHeads.keys
+    ].map((h) => '"$h": 3').join(', ')}}}], '
         '"pairs": [{"a": 1, "b": 2, "pick": 1}], "weaknesses": [{"what": '
         '"…", "stories": [numbers]}], "bestMoments": [{"n": 1, "what": "…"}]}')
-    ..writeln('   Every play has an entry with all seven scores; "pairs" is '
-        'empty when no pair is listed.');
-  return CriticBrief(brief.toString(), reading.toString(), key, numbered);
+    ..writeln('   Every play has an entry with all '
+        '${moreHeads.isEmpty ? 'seven' : criticHeads.length + moreHeads.length} '
+        'scores; "pairs" is empty when no pair is listed.');
+  return CriticBrief(brief.toString(), reading.toString(), key, numbered,
+      moreHeads: moreHeads.keys.toList());
 }
 
 /// The critic's numbers, read back from its scores file and the key.
@@ -215,7 +245,7 @@ final class Critique {
       final n = entry['n'] as int;
       final given = (entry['scores']! as Map).cast<String, Object?>();
       scores[n] = {
-        for (final head in criticHeads)
+        for (final head in [...criticHeads, ...brief.moreHeads])
           head: switch (given[head]) {
             final int v when v >= 1 && v <= 5 => v,
             _ => throw FormatException('story $n: no score 1..5 for $head'),
@@ -269,7 +299,7 @@ final class Critique {
         if (where == null || where(e.value)) scores[e.key]!,
     ];
     return {
-      for (final head in criticHeads)
+      for (final head in [...criticHeads, ..._brief.moreHeads])
         head: kept.isEmpty
             ? double.nan
             : (kept.fold<int>(0, (a, s) => a + s[head]!) / kept.length * 100)
@@ -304,6 +334,10 @@ final class Critique {
   Map<String, Object?> numbers() => {
         'stories': _brief.key.length,
         'means': means(),
+        'meansByArm': {
+          for (final a in {for (final s in _brief.key.values) s.arm ?? '?'})
+            a: means((s) => (s.arm ?? '?') == a),
+        },
         'meansByAudience': {
           for (final a in {for (final s in _brief.key.values) s.audience})
             a: means((s) => s.audience == a),
@@ -325,7 +359,8 @@ final class Critique {
 ({
   List<CriticStory> stories,
   List<(String, String)> pairs,
-  Map<String, String> questions
+  Map<String, String> questions,
+  Map<String, String> moreHeads
 }) readSelection(String path) {
   final data =
       jsonDecode(File(path).readAsStringSync()) as Map<String, Object?>;
@@ -338,6 +373,7 @@ final class Critique {
           language: s['language']! as String,
           arm: s['arm'] as String?,
           narrated: s['narrated'] as bool? ?? false,
+          picture: s['picture'] as String?,
           text: File(s['file']! as String).readAsStringSync(),
         ),
     ],
@@ -346,6 +382,7 @@ final class Critique {
         (p[0] as String, p[1] as String),
     ],
     questions: ((data['questions'] as Map?) ?? const {}).cast<String, String>(),
+    moreHeads: ((data['moreHeads'] as Map?) ?? const {}).cast<String, String>(),
   );
 }
 
@@ -382,13 +419,15 @@ CriticBrief _build(
         ({
           List<CriticStory> stories,
           List<(String, String)> pairs,
-          Map<String, String> questions
+          Map<String, String> questions,
+          Map<String, String> moreHeads
         }) selection,
         String dir,
         int seed) =>
     buildCriticBrief(selection.stories,
         pairs: selection.pairs,
         questions: selection.questions,
+        moreHeads: selection.moreHeads,
         seed: seed,
         critiquePath: '$dir/critique.md',
         scoresPath: '$dir/scores.json',
