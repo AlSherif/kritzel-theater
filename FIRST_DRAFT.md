@@ -2291,6 +2291,25 @@ owner's requirements of the day and the answers to the round's ten questions:
 - **Order (2026-12-26):** the batch "Lights & stage" runs first, then "Themes & design", then plan B "Effect pieces
   and props"; the basic figure animation and the story-quality round come later, in an order still to be settled.
 
+### Names for nameless figures, the teen writer, and comparisons on the same inputs (owner, 2026-12-28): **DECIDED**
+- The owner, on the second DeepSeek test's pairs (code `KT-ds2-RRLLLLRRLLLRRLLRRRRLRLLR-35`: V4 Pro in 10 of 24, teens 5
+  of 6, grown-ups 0 of 6): "the stories with the birthday candles and cake and dog are basically all terrible, is the
+  prompt maybe bad or something like that?". The coordinator found the made-up set's figure names in German in English
+  plays (`Kind in Grün`, `der Hund`), a crowded and faceless cast, and one obvious plot.
+- **The writer may give a figure that has only a description a short name of its own**, which the family can change in
+  the editor (the owner: "1. sure"); it also translates descriptive names into the story's language and keeps real
+  names. Looked into and tested in plan new-cards with a hint against the drawing's one obvious plot, before and after in
+  blind pairs, within its 1.00 USD.
+- **V4 Pro as the teen writer is planned as its own plan after plan new-cards** (the owner: "2. okay"; the bar set
+  before the test, five or six of the six teen pairs, is met; with the first test the owner preferred V4 Pro for teens in
+  8 of 9 pairs, the critic Gemini in 5 of 6): a writer per audience, step cards per writer model, a pinned provider or a
+  highest price, with one more round of teen pairs on the new cards before the switch.
+- **Comparisons on the same inputs** (the owner: "btw. when you give me comparisons they should be on the same inputs,
+  otherwise it's random"): every pairs page and side-by-side gives both sides the same input (drawing, request,
+  audience, language, tone, genre, idea), shows it above each pair, says what differs, and prefers more than one sample
+  a side or names single-sample luck. The second test's pairs did share their inputs (only the model and its fitted
+  step cards differed), but the page did not show them.
+
 ### Story quality (owner, 2026-12-26): **PLANNED as the batch "Story quality", approved by the owner 2026-12-26**
 The owner's brief (2026-12-26, as recorded by the research session of that day): the test stories on Android were
 "very boring"; only ballad, rhyme and unbearably boring were "semi okay". "Good stories first, kids stories second."
