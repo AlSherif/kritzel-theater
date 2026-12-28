@@ -133,3 +133,28 @@ flowchart LR
 - If round 1 does not confirm a pipeline (the stop rule: the panel prefers it in at least 60 % of pairs, validity and
   safety no worse), decisions 1, 3 and 4 are withdrawn and this ADR keeps decisions 2 (the cards as data) and 5
   only as far as a text slot is still needed; the ADR is updated then.
+
+## As built (plan writer-pipeline, 2026-12-28)
+Plan [writer-pipeline](../../plans/m5-story-quality-6-writer-pipeline.md) built decisions 1 to 4 as round 1 confirmed
+them ([story-quality](../../evaluations/story-quality.md), "Round 1" and "The pipeline in the app: the live check"):
+
+- **The steps** are variant C: the plan and the play as one text answer on the slot `writer`, no edit step, then the
+  stager on the slot `story`. `WriterSteps` is the configuration (`pipeline`, `planPlayEdit`, `singleCall`); the port
+  `Playwright` also has `plan`, `write`, `edit` and `revise`.
+- **Lines by reference (LLM format 4):** the stager's request shows the play with numbered lines, and a `say` step's
+  `text` is the line's number (`L4`), not a new `line` field: the answer's schema stays the writer's, and the single
+  call and the stager share the parser and the mapping. A wrong reference never blocks (the app sets it right and
+  says so in the one repair); a script that does not say the play's lines in order does. The live check found no
+  changed word and no reference wrong after the repair in 42 stories.
+- **The play's own lines** (the family's) are checked on the play; the script is checked against the play.
+- **The request is split:** the wish and the cards go to the playwright only, the stage's grammar and vocabularies
+  to the stager only, each section of the stager's request with a size budget and a worst-case test.
+- **The length:** `short` (the default), `full` (a choice; `ScriptLimits.maxLength` is 200 s for it) and `little`
+  (every play for the little ones, [ADR-0039](0039-four-story-audiences.md)).
+- **Not yet built:** nothing shows the progress (plan playbill) or offers the full length; the plan is not stored
+  with the story (plan story-keeps-its-making, format v8), so a change round revises the play without it; a play
+  the language check flags can't be shown "anyway" (the stager's request would carry its words; a follow-up in
+  `TASKS.md`).
+- **A story costs** about 0.0065 USD (short, no repair) on the shipped models, 0.0083 USD on average in the live
+  check with its four full-length stories; a full-length story or one with a repair is above Kritzel AI's
+  0.0072 USD. The wait is about 19 s for a short story and 31 to 36 s at full length.

@@ -383,4 +383,14 @@ by the owner 2026-12-26 with the batch.
   - **The validity threshold** is read as 14 of 16: round 1's 50 of 52 for C is 15.4 of 16, less one story.
   - Cost per story: 0.0065 USD short without a repair, 0.0083 USD on average over the 16 (Kritzel AI budgets
     0.0072): a follow-up in `TASKS.md` for the owner.
+- T8 done (2026-12-28): docs. `docs/modules/stories.md` (the parts list, the level-2 diagram's labels, "The play
+  (plan writer-pipeline)", "The pipeline", the caps, the sizes), ADR-0038 "As built", a note in ADR-0003 (LLM
+  format 4), `docs/architecture/architecture.md` (the ports, the parts' words, "Make a story", the ADR list), the
+  glossary (play, playwright, stager, line reference, full length), `docs/log.md`, `docs/evaluations/story-quality.md`
+  (the live check, six ledger rows), `TASKS.md` (the task ticked; the writer-lights size follow-up settled; the
+  follow-ups: a flagged play, Kritzel AI's cost per story, `writing`'s size, the full length's wait and the
+  stager's repairs, plan 7's deck, the owner's device check). `document-with-okf` impact check: no further page
+  affected (`ai_access` already names the playwright and the stager on their slots; the theater's and the
+  editor's pages name no story length). OKF validator: conformant (5 warnings, all tolerated links to root files
+  from before). `check_boundaries.py`: 0 violations.
 
