@@ -43,6 +43,11 @@ const repairTask = 'Your answer below has the problems listed after it. Write '
     'the whole answer again in the same shape, with exactly these problems '
     'fixed and everything else kept.';
 
+/// What stands above the facts a story was dealt: how many it may use and that their words
+/// are the checked ones.
+const factsHeading = 'True facts you may use (each was checked; let at most '
+    'one matter, or none; add nothing to it and change nothing in it):';
+
 /// The playwright's messages for one commission, from [deck].
 final class PlayPrompts {
   PlayPrompts(this.deck, this.commission);
@@ -105,7 +110,8 @@ final class PlayPrompts {
     return out.join('\n\n');
   }();
 
-  /// What the family wishes: the prompt, the own lines, the dealt cards, the language card.
+  /// What the family wishes: the prompt, the own lines, the dealt cards, the facts the story
+  /// was dealt, the language card.
   late final String wishSheet = () {
     final out = <String>[];
     final wish = commission.wish?.trim() ?? '';
@@ -131,6 +137,16 @@ final class PlayPrompts {
         out.add('$label: ${card.label('en')}. '
             '${deck.textFor(card, commission.audience)}');
       }
+    }
+    if (commission.facts.isNotEmpty) {
+      // The facts are the list's own (checked, plan fact-cards); a hook is a suggestion.
+      out.add([
+        factsHeading,
+        for (final fact in commission.facts)
+          '- ${fact.text(commission.language)}'
+              '${fact.hook == null ? '' : ' (An idea for it, yours to ignore: '
+                  '${fact.hook})'}',
+      ].join('\n'));
     }
     if (commission.onePlaceNoWish) {
       out.add('There is one place and no prompt: where the story allows it, '

@@ -1977,8 +1977,7 @@
       "de": [
         "Meer",
         "Meere",
-        "Ozean",
-        "See"
+        "Ozean"
       ],
       "tags": [
         "setting:sea"
@@ -3366,7 +3365,8 @@
       "fits": [
         "funny",
         "slapstick",
-        "fable"
+        "fable",
+        "sarcastic"
       ],
       "hook": "Everyone scolds the pig for its mud bath until the hot day proves the pig right.",
       "text": {
@@ -3610,7 +3610,8 @@
       "fits": [
         "calm",
         "dreamy",
-        "rhyme"
+        "rhyme",
+        "narrated"
       ],
       "hook": "Every evening a new bed high in the trees: where shall we sleep tonight?",
       "text": {
@@ -3645,7 +3646,8 @@
       "fits": [
         "funny",
         "fable",
-        "slapstick"
+        "slapstick",
+        "sarcastic"
       ],
       "hook": "The fastest cat is asked to roar like a lion, and all that comes out is a purr.",
       "text": {
@@ -3715,7 +3717,8 @@
       "fits": [
         "funny",
         "exciting",
-        "slapstick"
+        "slapstick",
+        "narrated"
       ],
       "hook": "A snorkel crosses the river, and under it walks an elephant.",
       "text": {
@@ -3854,7 +3857,8 @@
       "fits": [
         "detective",
         "fairyTale",
-        "dreamy"
+        "dreamy",
+        "narrated"
       ],
       "hook": "The white fox of winter and the brown fox of summer turn out to be the same fox.",
       "text": {
@@ -4658,7 +4662,8 @@
       "fits": [
         "funny",
         "fable",
-        "calm"
+        "calm",
+        "narrated"
       ],
       "hook": "Moving day: the crab has outgrown its house and goes looking for a bigger one.",
       "text": {
@@ -4693,7 +4698,8 @@
       "fits": [
         "spooky",
         "dreamy",
-        "exciting"
+        "exciting",
+        "narrated"
       ],
       "hook": "A friendly little light in the deep dark, and something much bigger behind it.",
       "text": {
@@ -4728,7 +4734,8 @@
       "fits": [
         "exciting",
         "dreamy",
-        "rhyme"
+        "rhyme",
+        "narrated"
       ],
       "hook": "A fish that wants to fly leaps out of the sea, and really does glide over the waves.",
       "text": {
@@ -4974,7 +4981,8 @@
       "fits": [
         "dreamy",
         "calm",
-        "spooky"
+        "spooky",
+        "narrated"
       ],
       "hook": "A silent forest of giants standing upright in the water: the whales are asleep.",
       "text": {
@@ -5011,7 +5019,8 @@
       "fits": [
         "calm",
         "dreamy",
-        "funny"
+        "funny",
+        "narrated"
       ],
       "hook": "Bedtime on the reef: one fish blows itself a sleeping bag.",
       "text": {
@@ -5118,7 +5127,8 @@
       "fits": [
         "calm",
         "dreamy",
-        "rhyme"
+        "rhyme",
+        "narrated"
       ],
       "hook": "So as not to drift away in their sleep, the otters tuck themselves in with seaweed.",
       "text": {
@@ -5500,7 +5510,8 @@
       "fits": [
         "spooky",
         "detective",
-        "dreamy"
+        "dreamy",
+        "narrated"
       ],
       "hook": "Under a special lamp, something on the dark path suddenly glows.",
       "text": {
@@ -5610,7 +5621,8 @@
       "fits": [
         "sadHopeful",
         "calm",
-        "ballad"
+        "ballad",
+        "narrated"
       ],
       "hook": "A father stands through the long dark winter with the egg on his feet and does not move.",
       "text": {
@@ -5645,7 +5657,8 @@
       "fits": [
         "funny",
         "slapstick",
-        "fable"
+        "fable",
+        "sarcastic"
       ],
       "hook": "It sees everything and understands little: the eye is bigger than the brain.",
       "text": {
@@ -5718,7 +5731,8 @@
       "fits": [
         "spooky",
         "detective",
-        "dreamy"
+        "dreamy",
+        "narrated"
       ],
       "hook": "Nobody heard it coming. The owl flies without a sound.",
       "text": {
@@ -6039,7 +6053,8 @@
       "fits": [
         "detective",
         "fable",
-        "serious"
+        "serious",
+        "sarcastic"
       ],
       "hook": "The ring is gone and everyone blames the magpie. But magpies do not steal shiny things.",
       "text": {
@@ -6076,7 +6091,8 @@
       "fits": [
         "calm",
         "sadHopeful",
-        "fable"
+        "fable",
+        "narrated"
       ],
       "hook": "In the icy storm everyone gets a turn in the warm middle, and nobody is left out in the cold.",
       "text": {
@@ -6288,7 +6304,8 @@
       "fits": [
         "funny",
         "detective",
-        "spooky"
+        "spooky",
+        "sarcastic"
       ],
       "hook": "The fearsome raptor of the films, covered in feathers like a bird.",
       "text": {
@@ -6322,7 +6339,8 @@
       "fits": [
         "funny",
         "fable",
-        "dreamy"
+        "dreamy",
+        "sarcastic"
       ],
       "hook": "The pigeon on the roof has a famous great-great-grand-uncle with very big teeth.",
       "text": {
@@ -6355,7 +6373,8 @@
       "fits": [
         "funny",
         "slapstick",
-        "fable"
+        "fable",
+        "sarcastic"
       ],
       "hook": "Big does not mean clever: the giant with the plum-sized brain needs a small friend's help.",
       "text": {
@@ -6638,7 +6657,8 @@
       "fits": [
         "spooky",
         "fairyTale",
-        "dreamy"
+        "dreamy",
+        "narrated"
       ],
       "hook": "A giant with a halo stands in the fog on the mountain. It moves when you move: it is your shadow.",
       "text": {
@@ -6709,7 +6729,8 @@
       "fits": [
         "calm",
         "dreamy",
-        "spooky"
+        "spooky",
+        "narrated"
       ],
       "hook": "Overnight the whole world is hushed. Even a shout sounds small in the fresh snow.",
       "text": {
@@ -7235,7 +7256,8 @@
       "fits": [
         "calm",
         "rhyme",
-        "sadHopeful"
+        "sadHopeful",
+        "narrated"
       ],
       "hook": "The young sunflower follows the Sun all day. What does it do on a cloudy one?",
       "text": {
@@ -7307,7 +7329,8 @@
       "fits": [
         "spooky",
         "fairyTale",
-        "dreamy"
+        "dreamy",
+        "narrated"
       ],
       "hook": "A faint green glow among the trees at night. A ghost? Only an old log and its fungi.",
       "text": {
@@ -7416,7 +7439,8 @@
       "fits": [
         "funny",
         "unbearablyBoring",
-        "slapstick"
+        "slapstick",
+        "sarcastic"
       ],
       "hook": "Everyone waits years for the great flower to open. When it does, they all hold their noses.",
       "text": {
@@ -7591,7 +7615,8 @@
       ],
       "fits": [
         "detective",
-        "funny"
+        "funny",
+        "sarcastic"
       ],
       "hook": "Everyone searches for a black box. It was bright orange all along.",
       "text": {
@@ -7698,7 +7723,8 @@
       "fits": [
         "detective",
         "exciting",
-        "calm"
+        "calm",
+        "narrated"
       ],
       "hook": "Every lighthouse blinks its own name. One night the rhythm is wrong.",
       "text": {
@@ -7837,7 +7863,8 @@
       "fits": [
         "unbearablyBoring",
         "funny",
-        "serious"
+        "serious",
+        "sarcastic"
       ],
       "hook": "People have watched a funnel for almost a hundred years, and the drop falls when nobody looks.",
       "text": {
@@ -7982,7 +8009,8 @@
       "fits": [
         "funny",
         "detective",
-        "slapstick"
+        "slapstick",
+        "sarcastic"
       ],
       "hook": "The berry club throws out the strawberry and lets the banana in.",
       "text": {
@@ -8018,7 +8046,8 @@
       "fits": [
         "detective",
         "funny",
-        "serious"
+        "serious",
+        "sarcastic"
       ],
       "hook": "A rumour is spread on purpose to hide a secret, and everyone believes it for years.",
       "text": {
@@ -8505,7 +8534,8 @@
       "fits": [
         "funny",
         "detective",
-        "slapstick"
+        "slapstick",
+        "sarcastic"
       ],
       "hook": "The costume is wrong! Real Vikings wore no horns.",
       "text": {
@@ -8540,7 +8570,8 @@
       "fits": [
         "funny",
         "detective",
-        "exciting"
+        "exciting",
+        "sarcastic"
       ],
       "hook": "The map with the X leads nowhere: real pirates hardly ever buried anything.",
       "text": {
@@ -8573,7 +8604,8 @@
       "fits": [
         "fairyTale",
         "funny",
-        "dreamy"
+        "dreamy",
+        "sarcastic"
       ],
       "hook": "A real country has chosen an animal nobody has ever seen as its own.",
       "text": {

@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:math';
+
 import '../../playwright/playwright_model.dart'
-    show CommissionFigure, DealtCards, PlayCommission, PlayLength, playName;
+    show
+        CommissionFigure,
+        DealtCards,
+        PlayCommission,
+        PlayLength,
+        matchFacts,
+        playName;
 import '../../script/script.dart' show FigureRef;
 import 'sent_texts.dart';
 import 'story_request.dart';
@@ -38,10 +46,17 @@ Map<String, String> speakerNames(StoryRequest request) {
 /// cards the request was dealt, the [audience]'s id and the [length]. No id, position or stage
 /// vocabulary: the stager gets those. [more] are texts a change round carries beside the
 /// request's (the story's lines, the family's changes), labelled for the word check.
+///
+/// With [facts], the story is dealt its checked true facts here (plan fact-cards): up to two
+/// that its figures match in the story's language and that suit the [audience], those the
+/// tone or the genre fits first, by the request's seed (so the same request is dealt the same
+/// facts). A change round asks without them: its play is written, and a fact that comes late
+/// would only be added.
 PlayCommission commissionOf(StoryRequest request,
     {required String audience,
     PlayLength? length,
-    Iterable<SentText> more = const []}) {
+    Iterable<SentText> more = const [],
+    bool facts = true}) {
   final names = speakerNames(request);
   final sounding = {
     for (final place in request.places)
@@ -50,20 +65,21 @@ PlayCommission commissionOf(StoryRequest request,
   };
   final sets = {for (final place in request.places) place.stageSet};
   final prompt = request.brief.prompt?.trim() ?? '';
+  final figures = [
+    for (final figure in request.figures)
+      if (figure.facts case final known?)
+        CommissionFigure(
+          name: names[figure.alias]!,
+          kind: known.what,
+          summary: known.summary,
+          size: known.sizeClass,
+          makesSounds: known.makesSounds || sounding.contains(figure.ref),
+          optional: figure.optional,
+          tags: known.tags,
+        ),
+  ];
   return PlayCommission(
-    figures: [
-      for (final figure in request.figures)
-        if (figure.facts case final facts?)
-          CommissionFigure(
-            name: names[figure.alias]!,
-            kind: facts.what,
-            summary: facts.summary,
-            size: facts.sizeClass,
-            makesSounds: facts.makesSounds || sounding.contains(figure.ref),
-            optional: figure.optional,
-            tags: facts.tags,
-          ),
-    ],
+    figures: figures,
     places: [
       for (final set in sets)
         () {
@@ -86,7 +102,17 @@ PlayCommission commissionOf(StoryRequest request,
         (speaker: line.speaker, text: line.text),
     ],
     cards: DealtCards(
-        tone: request.tone, genre: request.genre, idea: request.seed),
+        tone: request.tone,
+        genre: request.genre,
+        idea: request.seed,
+        facts: facts
+            ? matchFacts(figures,
+                language: request.language,
+                deck: request.factDeck,
+                random: Random(request.factSeed),
+                audience: audience,
+                fits: [request.tone?.id, request.genre?.id].nonNulls)
+            : const []),
     audience: audience,
     language: request.language,
     length: length,

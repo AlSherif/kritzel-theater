@@ -13,6 +13,8 @@ import 'package:json_schema/json_schema.dart';
 /// precise than three digits unless a source's title carries it. Since the curation pass
 /// (owner, 2026-12-27) every fact also names the tones and genres it suits (`fits`, card ids
 /// of `cards.json`) and carries a one-line story hook; every tone and genre has its facts.
+/// The reader, the match and the language check on the facts' words are tested in
+/// `fact_deck_codec_test.dart` and `fact_match_test.dart` (T3).
 
 const _asset = 'assets/stories/playwright/facts.json';
 const _schema =
