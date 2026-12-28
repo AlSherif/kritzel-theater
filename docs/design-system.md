@@ -231,6 +231,19 @@ raster p90 at most 1.5 ms).
 | the tests of writing time, reduced motion, text scale and what the screen reader hears | the themes' shape languages: strips and rips, page turns, flaps and tabs, the neon labels. They exist only in the browser prototypes |
 | the measuring page (`pages/perf_page.dart`), as the frame-time check | sounds: there are none yet |
 
+**As built** (plan [media-painter](plans/m5-themes-design-2-media-painter.md), 2026-12-28; module page
+[themes](modules/themes.md)): the first three rows of the left column are the part `themes/media`, ported stroke for
+stroke (`seeded.dart` and `tooth.dart`; one renderer class per medium behind `MediaPainter`; `pen_font.dart`,
+`writing_layout.dart`, `icon_path_format.dart`, `element_steps.dart`), and the right column's first three rows are
+built: typed `Drawable` values with `DrawStyle`, a `PictureCacheScope` with a 48 MB budget, and a kept picture that
+gains only a frame's new strokes (`DrawnElement`). What changed against the check: the icon sets' numbers are
+settings of the medium in `media.json`; an icon's pen lifts count towards its time limit, and an element ends at its
+limit on the clock; ẞ and „ are the project's own strokes where a pen font lacks them; neon's blur alternative is
+gone (three added strokes only); the paper's grain is laid in screen points. The icon and logo drawings are sample
+data of the developer gallery (`tool/themes_gallery/sample_icons.dart`) until plan theme-components makes them
+definition files; the measuring page is the gallery's bench, with its numbers in
+[design speed](evaluations/design-speed.md). The sticker edge and the component tests follow in plan 3.
+
 Never carried over: the local file with packed fonts and real cut-outs (`local/local_assets.g.dart`). The gallery and
 the tests use made-up figures from `test/fixtures/drawings/photos/`.
 

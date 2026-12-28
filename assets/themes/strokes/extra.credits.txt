@@ -1,0 +1,5 @@
+Extra pen strokes: the capital sharp s (ẞ) for the pen fonts hsans, tech, osmo and relief, and the low opening
+quotation mark („) for hsans, tech and osmo.
+Drawn for Kritzel-Theater by the Kritzel-Theater project (2026), as the project's own work; laid out to each font's
+cap height and letter widths, with no outline copied from any font.
+Licence: AGPL-3.0-or-later, like the app's code.

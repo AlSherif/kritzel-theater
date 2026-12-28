@@ -48,9 +48,13 @@ abstract final class LookTimes {
 
 /// The pace for [thing] in [preset]: writing at 220 px/s, icons and logos at the preset's icon
 /// pace, twice as fast after the first visit, each with its limit.
-Pace paceFor(LookPreset preset, DrawnThing thing, {required bool firstVisit}) {
-  final base =
-      thing == DrawnThing.heading ? LookTimes.writingPace : preset.iconPace;
+Pace paceFor(LookPreset preset, DrawnThing thing, {required bool firstVisit}) =>
+    paceOf(thing, iconPace: preset.iconPace, firstVisit: firstVisit);
+
+/// The pace for [thing] where only the preset's [iconPace] is at hand (the painter's style).
+Pace paceOf(DrawnThing thing,
+    {required double iconPace, required bool firstVisit}) {
+  final base = thing == DrawnThing.heading ? LookTimes.writingPace : iconPace;
   final pace = firstVisit ? base : base * LookTimes.laterFactor;
   final limit = switch ((thing, firstVisit)) {
     (DrawnThing.heading, true) => LookTimes.headingFirst,

@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'dart:io';
+import 'dart:ui' show ImageByteFormat;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,6 +31,11 @@ const goldenTolerance = 0.005;
 /// Whether this run compares (and, with `--update-goldens`, writes) the golden files: only on
 /// Linux, the reference (Decision 10).
 bool get comparesGoldens => Platform.isLinux;
+
+/// A folder to write every picture [expectGolden] sees into, on any platform: for looking at
+/// them on a developer's machine (`KRITZEL_GOLDEN_PREVIEW=build/golden-preview flutter test
+/// test/features/themes`). These are never the golden files.
+final String? goldenPreviewDir = Platform.environment['KRITZEL_GOLDEN_PREVIEW'];
 
 /// The folder of the look's golden files.
 const goldenDir = 'test/features/themes/goldens/';
@@ -92,6 +99,19 @@ Future<void> expectGolden(WidgetTester tester, String name,
     {Finder? finder}) async {
   final target = finder ?? find.byType(RepaintBoundary).first;
   expect(target, findsOneWidget);
+  if (goldenPreviewDir case final dir?) {
+    final bytes = await tester.runAsync(() async {
+      final boundary = tester.renderObject<RenderRepaintBoundary>(target);
+      final image =
+          await boundary.toImage(pixelRatio: tester.view.devicePixelRatio);
+      final png = await image.toByteData(format: ImageByteFormat.png);
+      image.dispose();
+      return png!.buffer.asUint8List();
+    });
+    File('$dir/$name.png')
+      ..createSync(recursive: true)
+      ..writeAsBytesSync(bytes!);
+  }
   if (!comparesGoldens) {
     markTestSkipped('golden "$name.png" not compared: Linux is the reference '
         '(test/support/golden.dart)');

@@ -25,6 +25,7 @@ export 'domain/look_rules.dart'
         Pace,
         LookTimes,
         paceFor,
+        paceOf,
         WritingPlan,
         maxLiftMilliseconds,
         writingSeconds,
