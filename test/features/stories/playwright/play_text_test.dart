@@ -60,6 +60,40 @@ void main() {
     });
 
     test(
+        'a name alone, what the figure does, then its words: the words are '
+        'spoken, the business stays before them', () {
+      final play = readPlay('TITLE: Five\n'
+          '[Afternoon; candles]\n'
+          'Mika:\n'
+          '[Mika, the child in green ("Kind in Grün"), puffs out his cheeks]\n'
+          'Nicht wackeln! Ich puste alle aus.\n'
+          'Ganz allein!\n'
+          '[the dog sneezes]\n'
+          'Bello: Hatschi!\n'
+          'Lasse:\n'
+          '[Lasse points]\n')!;
+      expect([
+        for (final line in play.lines) (line.speaker, line.text),
+      ], [
+        ('Mika', 'Nicht wackeln! Ich puste alle aus.'),
+        ('Mika', 'Ganz allein!'),
+        ('Bello', 'Hatschi!'),
+      ]);
+      expect(
+          play.text.split('\n'),
+          containsAllInOrder([
+            '[Mika, the child in green ("Kind in Grün"), puffs out his cheeks]',
+            'Mika: Nicht wackeln! Ich puste alle aus.',
+            'Mika: Ganz allein!',
+            '[the dog sneezes]',
+            'Bello: Hatschi!',
+            // A name that no line follows is kept as written, after its business.
+            '[Lasse points]',
+            '[Lasse:]',
+          ]));
+    });
+
+    test(
         'the plan step\'s labels since plan new-cards (STAKES, QUESTION, PLANT, '
         'CHANGE) are kept beside the known ones', () {
       final plan = readPlan('WANT: the cake\n'
