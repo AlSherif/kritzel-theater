@@ -2538,6 +2538,11 @@ Notes for the spike:
 - It would be a guided way next to the three ways in "Create a story" (batch "One-tap story").
 - It steps through the scan chain's use cases one question at a time.
 - It turns the answers into the story prompt.
+### Roadmap order before the beta (owner, 2026-12-28): **DECIDED**
+- The new demo and developer test stories come after plan B "Effect pieces and props", the figure parts spike and the basic figure animation, "so that we can have the animation in" (owner, 2026-12-28). They are the first task of "Story quality" plan 11; the improvement round follows.
+- `.story` export and import come before the beta (owner, 2026-12-28: "the story export import should come before the beta so that people can share some stories"). They follow the extensibility spike, which shapes them, and they carry the image check on export if the owner decides for one after the image check spike.
+- Moving mouths already exist (plan mouths, batch "One-tap story", PR #157); the basic figure animation adds movement of the figures' parts.
+
 ### Captions in the look: the owner's feedback (2026-12-26): **PLANNED, questions answered**
 - The owner, verbatim: "the subtitles in the theater should not hide too much of the scene and also ideally be in the
   style of the ui theme. the speech bubble style and font should fit the theme and bottom subtitles too. Both should
