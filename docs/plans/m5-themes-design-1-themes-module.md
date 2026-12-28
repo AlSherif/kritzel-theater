@@ -237,6 +237,16 @@ question 3, Hershey, answered yes by the owner on 2026-12-25).
 - Intent: push `feat/themes-module` to `origin` and open the PR against `main` (no merge; the coordinator watches CI).
 - Pushed 32d6269a; PR #254 (https://github.com/AlSherif/kritzel-theater/pull/254); CI runs 52346910167 (CI), 52346910130
   (Platform), 52346910297 (CLA). Waiting for CI; not merged.
+- CI run 52352647260 (head 485b846f, the coordinator's merge of PRs #252/#253): `checks` failed on the swatch goldens,
+  macOS-written files 8.9-9.4 % off on Linux, far past the 0.5 % tolerance. Decision 10 applied (021096ac, ba04241b,
+  56d40792): Linux is the reference; `test/support/golden.dart` compares (and writes) only on Linux, elsewhere it
+  renders, finds the widget and marks the test skipped with a note; a test checks every preset has its file; the new
+  workflow `.github/workflows/goldens.yml` (`workflow_dispatch`, and `pull_request` on the look's paths) runs
+  `flutter test --update-goldens test/features/themes` on ubuntu-latest and uploads the artifact `look-goldens`.
+  Route for the Linux goldens: the workflow's `pull_request` run on this branch (a `workflow_dispatch` workflow can
+  only be dispatched once it is on `main`), its artifact downloaded and committed. Local Linux via Docker not taken
+  (pulling an image is outside the plan's network authority). Docs: architecture §8 and the module page.
+- Intent: push the Decision 10 commits, let `goldens.yml` write the Linux goldens on the PR, commit them and push.
 
 ## Review
 Revision 1: self-review and the `isaqb-software-architect` check in planning mode (2026-12-24, findings T1–T9 in
