@@ -234,6 +234,27 @@ void main() {
     expect(SchedulerBinding.instance.transientCallbackCount, 0);
   });
 
+  testWidgets('a stuttering screen still ends at the limit on the clock',
+      (tester) async {
+    final media = await loadTestMedia(tester);
+    setGoldenView(tester, goldenSizes['phone portrait']!);
+    var done = 0;
+    await tester.pumpWidget(mediaTestApp(media,
+        // never decides: the screen keeps drawing in
+        slowDevices: SlowDeviceRule(screens: 1 << 30),
+        child: screen(DrawIn.first, onDone: () => done++)));
+    // frames of 200 ms draw 50 ms of strokes each: the heading would take four times its time
+    var seconds = 0.0;
+    while (
+        SchedulerBinding.instance.transientCallbackCount > 0 && seconds < 30) {
+      await tester.pump(const Duration(milliseconds: 200));
+      seconds += 0.2;
+    }
+    await tester.pump();
+    expect(seconds, lessThanOrEqualTo(5.4));
+    expect(done, 1);
+  });
+
   testWidgets('a fast device keeps drawing in', (tester) async {
     final media = await loadTestMedia(tester);
     setGoldenView(tester, goldenSizes['phone portrait']!);

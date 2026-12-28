@@ -18,6 +18,11 @@
 //
 //   flutter run --profile --flavor lab -t tool/themes_gallery_main.dart \
 //     --dart-define=KRITZEL_LAB=look-bench -d <device>
+//
+// The slow-device rule is on, as in the app: when it finds the device too slow, the later cases
+// show finished pictures and the last line says `"slow_device_fallback":true`. Add
+// `--dart-define=BENCH_FALLBACK=off` to measure every case all the same. Leave the device's
+// animations on: with them off the painter shows everything finished (reduced motion).
 
 import 'package:flutter/foundation.dart';
 import 'package:kritzel_theater/features/themes/definitions/data/bundled_look_source.dart';
@@ -29,6 +34,10 @@ import 'themes_gallery/gallery_pages.dart';
 
 /// `look-bench` runs the frame-time bench at once.
 const _labDefine = String.fromEnvironment('KRITZEL_LAB');
+
+/// `off` keeps the bench drawing in on a device the slow-device rule would give finished
+/// pictures (to measure what the rule spares it).
+const _fallbackDefine = String.fromEnvironment('BENCH_FALLBACK');
 
 void main() {
   if (kReleaseMode) {
@@ -62,6 +71,9 @@ class _GalleryAppState extends State<GalleryApp> {
   Widget build(BuildContext context) => PictureCacheScope(
         resources: widget.resources,
         lessMotion: _lessMotion,
+        // a rule that never decides: every spell of drawing in is measured
+        slowDevices:
+            _fallbackDefine == 'off' ? SlowDeviceRule(screens: 1 << 30) : null,
         child: MaterialApp(
           title: 'Look gallery (developer)',
           debugShowCheckedModeBanner: false,

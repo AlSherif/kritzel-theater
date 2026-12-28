@@ -149,6 +149,9 @@ class _DrawingState extends State<_Drawing> with TickerProviderStateMixin {
   bool _reporting = false;
   final ValueNotifier<int> _repaint = ValueNotifier(0);
 
+  /// The longest the element may take to draw in, on the clock.
+  Duration _limit = Duration.zero;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -221,6 +224,7 @@ class _DrawingState extends State<_Drawing> with TickerProviderStateMixin {
       _keep();
     } else {
       _last = Duration.zero;
+      _limit = Duration(microseconds: (pace.maxSeconds * 1e6).round());
       _reporting = true;
       host.drawingStarted();
       _ticker = createTicker(_tick)..start();
@@ -230,6 +234,12 @@ class _DrawingState extends State<_Drawing> with TickerProviderStateMixin {
   void _tick(Duration elapsed) {
     final element = _element;
     if (element == null) return;
+    if (elapsed >= _limit) {
+      // The limit is time on the clock: where frames take so long that the strokes fall behind
+      // (a frame draws at most 50 ms of them), the rest is simply there at the limit.
+      _finishNow();
+      return;
+    }
     final dt = math.min(50.0, (elapsed - _last).inMicroseconds / 1000);
     _last = elapsed;
     if (dt <= 0) return;
