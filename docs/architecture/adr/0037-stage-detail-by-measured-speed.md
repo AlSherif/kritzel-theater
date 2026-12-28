@@ -65,4 +65,9 @@ dependency). A pending step down waits for a scene change or for a window that e
 opening, change, pan or travel, no sparkle burst). The level is written only after a show that measured at least one
 window, so `flutter test` and a show left in its first seconds keep it. Consumed so far: the shadows (bake size, ovals)
 and the figures' light; the particles, glints, blurred glows and practicals by plans light-sources-and-shapes and
-weather-renderers. The tablet's numbers per level are the owner's run.
+weather-renderers. The tablet's numbers per level (2026-12-28, review H9; [effects](../../evaluations/effects.md#lights--stage-on-the-low-end-tablet-2026-12-28)):
+everyday scenes keep the 55 Hz pace at every level, `full` included; the acceptance above is not met as written,
+because fog, shadow areas, a looming shadow and the 300-cap combinations stay at 25–39 ms raster p90 at every level
+(the levels don't thin them yet), and because a raster p90 near the frame length also counts cases that keep the
+screen's pace. Follow-ups: the levels thin those layers too, and the acceptance adds the frames delivered (at least
+95 % of the screen's pace).

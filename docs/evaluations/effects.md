@@ -561,6 +561,55 @@ ellipse, inside the grade's layer), the fair-weather cases nothing measurable; t
 the same way (effects2's worst 2.5 → 2.9 and 2.6 → 2.9 ms p90). Far below the frame budget; the low-end tablet's run
 stays the owner's step with the batch's "Measure all".
 
+### "Lights & stage" on the low-end tablet (2026-12-28)
+"Measure all" on the VALE V10E (Android 16, Unisoc ums512 with a Mali GPU, 1280 × 736 px, **55 Hz**, so a frame has
+18.2 ms), profile build of the developer lab (flavour `lab`, installed beside the app) from `main` at 1e4068fa, after
+the batch "Lights & stage" and the writer pipeline; 118 cases, the built stage's at each detail level; run by the
+coordinator on the owner's tablet with the owner's go (review H9). A case runs 4 s, so the screen's pace is about
+220 frames. Raster p90 per lab (median, range, cases over 18.2 ms):
+
+| Lab | Cases | Median | Range | Over 18.2 ms | 25 Dec median |
+| --- | --- | --- | --- | --- | --- |
+| effects | 16 | 4.0 ms | 3.3–18.8 ms | 1 | 5.4 ms |
+| lighting | 18 | 7.5 ms | 5.4–23.9 ms | 2 | 8.4 ms |
+| looks | 18 | 8.1 ms | 5.9–25.2 ms | 1 | 9.1 ms |
+| lights (built stage), full / lean / minimal | 6 each | 17.9 / 15.4 / 15.4 ms | 8.1–38.8 ms | 3 / 3 / 3 | 10.8 ms |
+| effects round 2, full / lean / minimal | 6 each | 10.9 / 19.1 / 15.2 ms | 8.5–27.6 ms | 2 / 4 / 3 | 15.2 ms |
+| shadows, full / lean / minimal | 6 each | 10.8 / 15.0 / 10.6 ms | 7.7–27.3 ms | 2 / 3 / 2 | 20.4 ms |
+| light sources, full / lean / minimal | 4 each | 14.9 / 9.6 / 9.3 ms | 7.9–19.0 ms | 2 / 1 / 0 | – |
+
+- **Everyday scenes play at the screen's full pace at every level, `full` included** (215–226 frames in 4 s): a day,
+  a sunset with long shadows, a moonlit night, a strong night with lamps and stars, a torch, 48 stars with lightning,
+  confetti and hearts, a thunderstorm with hail, pitch black with six figures. Build p90 is at most 6.9 ms; the raster
+  thread is the limit, as before.
+- **Many "over" cases are the screen's pace, not their cost:** they sit at a raster p50 of 18.0 ms whatever they draw
+  (the idle built stage at `lean` and `minimal`, the dark room with six figures, a stuttering lamp) and still deliver
+  216–225 frames. The same case reads 7.5 ms at one level and 18.0 ms at the next. ADR-0037's acceptance (raster p90
+  within 18.2 ms) sits too close to the frame length to tell these apart; the frames delivered tell them apart.
+- **Below the screen's pace, at every level:**
+
+  | Case | Frames in 4 s (full / lean / minimal) | Raster p90 |
+  | --- | --- | --- |
+  | lights: strong night, winter, spooky, storm, every step (300 cap) | 120 / 116 / 120 (about 30 fps) | 38.8 / 38.6 / 36.8 ms |
+  | effects round 2: sunset change of light, fog, three shadow areas | 189 / 188 / 201 | 27.6 / 27.2 / 25.1 ms |
+  | shadows: a looming shadow, a passing bird, three shadow areas | 184 / 186 / 184 | 27.3 / 27.1 / 26.7 ms |
+  | looks: the worst combination (300 cap) | 168 (no levels) | 25.2 ms |
+  | lighting: the worst combination (300 cap) | 187 (no levels) | 23.9 ms |
+  | lights: wash dream cycle, figure confetti, magic particles | 204 / 204 / 210 | 19.5 / 19.9 / 18.6 ms |
+
+  The levels change these cases by at most about 2 ms: what is left is fog, the shadow areas and a looming shadow,
+  and the stacked full-stage layers of the cap combinations, which the levels don't thin today (they switch the
+  shadow bakes and ovals, the lit edge, particle counts, glints, splashes and blurred glows).
+- **Shadows got cheaper:** the shadows lab's median went from 20.4 ms (25 Dec, the old shadows) to 10.8 ms at `full`;
+  the four-figure sunset and the moonlit night now take about 11 ms.
+- **First use:** "rainbow glowing" now has no stall (its slowest frame 9.3 ms; 1,317.7 ms on 25 Dec): the weather
+  atlas built before the show (plan weather-renderers) fixed it.
+- **ADR-0037's acceptance is not met as written:** at `lean` the shadow-area case (27.1 ms) and the looming one stay
+  over 18.2 ms; at `minimal` the fog-and-shadow-areas case (25.1 ms) and the looming one. Follow-ups in `TASKS.md`:
+  the levels also thin fog, shadow areas and a looming shadow (and the cap combinations' full-stage layers) before
+  plan B adds new pieces, and the acceptance is measured by the frames delivered (at least 95 % of the screen's pace)
+  next to the raster p90.
+
 ## How to watch the effects
 The developer player (`tool/story_player_main.dart`, debug builds, since plan tablet-effects profile builds too; outside `lib/`) has two new parts.
 Since 2026-12-25 (owner: "can you give the effects lab its own id?") it is built as the developer lab, the flavour
