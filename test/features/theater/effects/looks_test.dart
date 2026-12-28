@@ -6,21 +6,25 @@ import 'dart:ui' as ui;
 import 'package:flame/game.dart';
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kritzel_theater/features/theater/effects/domain/effect_look.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_rules.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_variants.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/light_bow.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/light_rules.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/look_grade.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/look_style.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/light_rig.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/light_sources.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/toolkit.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/weather_recipes.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/colour_wash.dart';
+import 'package:kritzel_theater/features/theater/effects/presentation/light_bow.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/magic_glow.dart';
-import 'package:kritzel_theater/features/theater/effects/presentation/paper_particles.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_grade.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/variant_recipes.dart';
+import 'package:kritzel_theater/features/theater/effects/presentation/weather_atlas.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/weather_extras.dart';
+
+import 'image_draw_recorder.dart';
 
 /// The looks spike's rules and prototypes (plan looks-spike, T1–T3): the grades and how they
 /// stack, the darker night and the times of day, the glows' scaling, the effect variants' ranges
@@ -217,7 +221,7 @@ void main() {
       expect(const StreamLook(count: 900).clamped().count,
           ParticleBudget.perEffect);
       expect(const SkyBodiesLook(droop: 3).clamped().droop, 1);
-      expect(const RainbowLook(pale: 1).clamped().pale, 0.9);
+      expect(const BowLook(pale: 1).clamped().pale, 0.9);
       expect(
           const MagicGlowLook(colours: [], cycleHz: 3).clamped().cycleHz, 0.5);
     });
@@ -325,36 +329,41 @@ void main() {
       renderOnce(game);
     });
 
-    test('cloud and stream variants are recipes of the one renderer', () {
-      final storm = cloudRecipe(const CloudLook(speed: 90, count: 10));
-      expect(storm.velocity.$1, 90);
-      expect(storm.count, 10);
-      final grey = cloudRecipe(const CloudLook(speed: 6));
-      expect(grey.life.$1, greaterThan(storm.life.$1));
-      final downpour = streamRecipe(
-          EffectKind.rain,
-          const StreamLook(count: 150, speed: 1.5, slantDeg: 20),
-          EffectStyle.paper);
-      expect(downpour.velocity.$1, greaterThan(0));
+    test('clouds darken the sky by their shade; streams are lit recipes', () {
+      expect(const CloudLook(shade: 0.06).skyBand, closeTo(0.178, 1e-3));
+      expect(const CloudLook(shade: 0.3).skyBand, closeTo(0.49, 1e-3));
+      expect(const CloudLook(shade: 0.5).skyBand, 0.5);
+      final downpour = LitRecipes.rain(
+          const StreamLook(count: 150, speed: 1.3, slant: 0.18, streak: 1.2));
+      final rain = LitRecipes.rain(const StreamLook(count: 150, slant: 0.07));
       expect(downpour.count, 150);
-      final base = recipeFor(EffectKind.rain, EffectStyle.paper);
-      expect(downpour.life.$1, lessThan(base.life.$1));
+      expect(downpour.speed.$1, greaterThan(rain.speed.$1));
+      expect(downpour.slant, greaterThan(rain.slant));
     });
 
     testWithGame<FlameGame>(
-        'the variant lightning plays, darkens the sky and ends', FlameGame.new,
-        (game) async {
+        'the forked lightning strikes with forks, flashes and ends',
+        FlameGame.new, (game) async {
       final shakes = <double>[];
       final thunder = ThunderFlash(
         lightning: const LightningLook(
             shape: BoltShape.forked, branches: 2, darkSky: 0.3, sharp: true),
-        bolt: const ui.Offset(1000, 20),
         onShake: shakes.add,
       );
       await game.ensureAdd(thunder);
       await run(game, 0.05);
-      expect(thunder.darkSky, greaterThan(0));
+      expect(thunder.bolt!.forks, isNotEmpty);
+      expect(thunder.bolt!.forks.length, lessThanOrEqualTo(6));
+      expect(thunder.shown.forks, isTrue);
       expect(thunder.flash, greaterThan(0));
+      // The baked bolt is drawn added, never through a colour matrix (fix lit-figure-blends:
+      // Impeller drops the blend mode of an image drawn through one).
+      final canvas = ImageDrawRecorder();
+      thunder.render(canvas);
+      expect(canvas.paints, isNotEmpty);
+      expect(canvas.matrixWithBlend, isEmpty);
+      expect(
+          canvas.paints.map((p) => p.blendMode).toSet(), {ui.BlendMode.plus});
       renderOnce(game);
       await run(game, 0.3);
       renderOnce(game);
@@ -364,13 +373,33 @@ void main() {
     });
 
     testWithGame<FlameGame>(
+        'the bolt reports its flash\'s peak even when slow frames step over it '
+        '(a device test at 3 fps saw only the tail)',
+        FlameGame.new, (game) async {
+      final thunder = ThunderFlash(
+          lightning: const LightningLook(shape: BoltShape.forked, branches: 2));
+      await game.ensureAdd(thunder);
+      // Frames 0.4 s apart, as on CI's emulators.
+      var sampled = 0.0;
+      for (var i = 0; i < 4 && thunder.isMounted; i++) {
+        game.update(0.4);
+        sampled = math.max(sampled, thunder.flash);
+      }
+      expect(sampled, lessThan(0.2), reason: 'the frames miss the peak');
+      expect(thunder.struck, greaterThan(0.2));
+      final brightest =
+          thunder.strokes.map((s) => s.brightness).reduce(math.max);
+      expect(thunder.struck, closeTo(brightest * thunder.peak, 0.01));
+    });
+
+    testWithGame<FlameGame>(
         'the sheet lightning has no bolt but flashes', FlameGame.new,
         (game) async {
-      final thunder = ThunderFlash(
-          lightning: const LightningLook(shape: BoltShape.none),
-          bolt: const ui.Offset(900, 20));
+      final thunder =
+          ThunderFlash(lightning: const LightningLook(shape: BoltShape.none));
       await game.ensureAdd(thunder);
       await run(game, 0.04);
+      expect(thunder.bolt, isNull);
       expect(thunder.flash, greaterThan(0));
       renderOnce(game);
     });
@@ -378,8 +407,13 @@ void main() {
     testWithGame<FlameGame>(
         'the glowing rainbow, the magic glow and the colour wash draw',
         FlameGame.new, (game) async {
-      final rainbow = PaperRainbow(
-          look: const RainbowLook(glow: 0.8, twoArcs: true, pale: 0.2));
+      final atlas = WeatherAtlas.build();
+      addTearDown(atlas.dispose);
+      final rainbow = LightBow(
+          look: const BowLook(glowStrip: 0.8, secondaryLean: true, pale: 0.2),
+          atlas: atlas,
+          rig: () => LightRig.asDrawn,
+          picture: () => const ui.Rect.fromLTWH(0, 0, 1600, 900));
       final magic = MagicGlow(
           look: const MagicGlowLook(
               colours: [0xFFFF7FC8, 0xFF7FC8FF], cycleHz: 0.25, sparkles: 1),
@@ -401,7 +435,7 @@ void main() {
       await game.ensureAdd(wash);
       await game.ensureAdd(target);
       await run(game, 2.2);
-      expect(rainbow.level, 1);
+      expect(rainbow.strength, greaterThan(0.9));
       expect(magic.colourNow, isNot(0xFFFF7FC8));
       expect(wash.coloursAt(2.5), isNot(wash.spec.colours));
       renderOnce(game);

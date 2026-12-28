@@ -23,7 +23,8 @@ import 'package:kritzel_theater/features/drawings/drawings.dart'
         PartsFound;
 
 import '../../library/library.dart' show Story, StoryBrief;
-import '../../playwright/playwright_model.dart' show CraftDeck, surpriseIdea;
+import '../../playwright/playwright_model.dart'
+    show CraftDeck, WriteProgress, surpriseIdea;
 import '../../script/script.dart' show DrawingRef;
 import '../../stage_sets/stage_sets.dart'
     show
@@ -197,6 +198,10 @@ final class OneTapStory {
         _stageSets = stageSets,
         _writer = writer,
         _clock = clock;
+
+  /// Hears the steps of the writer's pipeline while a story is written (plan
+  /// writer-pipeline, Decision 4): the screen's controller sets it.
+  void Function(WriteProgress step)? onWriteProgress;
 
   final FindFigures _find;
   final FigureCatalog _figures;
@@ -540,7 +545,9 @@ final class OneTapStory {
   /// ended for the run on [stageSet].
   Future<OneTapEnd> _write(
       StoryToWrite story, StoryRequestBuild build, StageSet? stageSet) async {
-    final end = await _writer.write(story, request: Future.value(build));
+    final end = await _writer.write(story,
+        request: Future.value(build),
+        progress: (step) => onWriteProgress?.call(step));
     return _ended(
         end,
         story,

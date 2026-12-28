@@ -71,6 +71,10 @@ typedef _Look = ({
   Map<String, String> variants,
   bool thunder,
   bool rainbow,
+  bool rainbowDrawn,
+  double rainbowStrength,
+  int rainbowBows,
+  int rainbowGlints,
 });
 
 void main() {
@@ -265,35 +269,66 @@ void main() {
     });
   }
 
-  testWidgets(
-      'a show without an audience plays as written, like a kids\' story',
-      (tester) async {
-    tester.view.physicalSize = screens['phone landscape']!;
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    TheaterProbe? probe;
-    await tester.pumpWidget(ProviderScope(
-      child: MaterialApp(
-        locale: const Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: TheaterScreen(
-          script: scaryShow(),
-          language: 'en-US',
-          images: const NoImages(),
-          voice: FakeVoice(CallLog()),
-          looks: catalog,
-          onProbe: (p) => probe = p,
+  // A stage set's play-through and the sample show have no story (the owner, 2026-12-27): they
+  // play for the family's audience setting, which the app shell wires.
+  for (final (name, answer, lightning, soft)
+      in <(String, ShowAudience?, String, bool)>[
+    ('the port unwired', null, 'lightning.sheet', true),
+    (
+      'the little ones',
+      () async => StoryAudience.little,
+      'lightning.sheet',
+      true
+    ),
+    ('kids', () async => StoryAudience.child, 'lightning.forked', false),
+    ('grown-ups', () async => StoryAudience.adult, 'lightning.forked', false),
+    (
+      'an unknown audience',
+      () async => const StoryAudience('future'),
+      'lightning.sheet',
+      true
+    ),
+    (
+      'a setting that cannot be read',
+      () async => throw StateError('no preferences'),
+      'lightning.sheet',
+      true
+    ),
+  ]) {
+    testWidgets(
+        'a show without a story plays for the family\'s audience: $name',
+        (tester) async {
+      tester.view.physicalSize = screens['phone landscape']!;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      TheaterProbe? probe;
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          if (answer != null) showAudienceProvider.overrideWithValue(answer),
+        ],
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: TheaterScreen(
+            script: scaryShow(),
+            language: 'en-US',
+            images: const NoImages(),
+            voice: FakeVoice(CallLog()),
+            looks: catalog,
+            onProbe: (p) => probe = p,
+          ),
         ),
-      ),
-    ));
-    for (var i = 0; i < 40 && probe == null; i++) {
-      await tester.pump(const Duration(milliseconds: 50));
-    }
-    expect(probe!.look.variants['lightning'], 'lightning.forked');
-    await tester.pumpWidget(const SizedBox());
-    await tester.pump(const Duration(seconds: 1));
-  });
+      ));
+      for (var i = 0; i < 40 && probe == null; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(probe!.look.variants['lightning'], lightning);
+      expect(probe!.softStage, soft);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+    });
+  }
 
   testWidgets(
       '"Weather looks: off" keeps the storm and the night, not the tints',

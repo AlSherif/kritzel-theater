@@ -763,14 +763,14 @@
     "signals": {
       "stories": 22,
       "valid": 22,
-      "medianSpokenWords": 105.5,
+      "medianSpokenWords": 107.0,
       "minSpokenWords": 74,
       "maxSpokenWords": 179,
       "medianLines": 11.5,
       "medianSpeakingRoles": 2.0,
       "medianPlaySeconds": 65.3,
       "narratorShare": 0.412,
-      "actionShare": 0.698,
+      "actionShare": 0.711,
       "cheerEndings": 12,
       "storiesWithAnnounceLines": 4,
       "announceLines": 4,
@@ -780,32 +780,36 @@
     "staging": {
       "stories": 22,
       "scenes": 68,
-      "scenesWithWeatherOrTime": 0.794,
-      "lightChangesPerStory": 1.0,
-      "distinctEffectsPerStory": 1.545,
+      "scenesWithWeatherOrTime": 0.824,
+      "lightChangesPerStory": 1.182,
+      "distinctEffectsPerStory": 1.591,
       "withoutRepeatSmell": 0.773,
-      "linesWithAction": 0.698,
+      "linesWithAction": 0.711,
       "withoutUnknownId": 1.0,
       "propsAndPieces": "not yet",
       "storiesWithWeather": 16,
-      "storiesWithTime": 14,
+      "storiesWithTime": 15,
       "storiesWithEffects": 18,
-      "storiesWithLightChanges": 9,
+      "storiesWithLightChanges": 11,
       "medianEffectUses": 2.0,
-      "weathersPerStory": 0.818,
-      "timesPerStory": 0.909,
+      "weathersPerStory": 0.909,
+      "timesPerStory": 1.273,
       "weathers": {
         "cloudy": 6,
         "foggy": 2,
-        "rainy": 2,
+        "rainy": 4,
         "snowy": 1,
         "sunny": 7
       },
       "times": {
+        "afternoon": 2,
+        "goldenHour": 4,
         "moonlitNight": 7,
+        "morning": 2,
         "night": 3,
+        "noon": 1,
         "sunrise": 2,
-        "sunset": 8
+        "sunset": 7
       },
       "effects": {
         "figure:fall-over": {
@@ -841,8 +845,8 @@
           "uses": 3
         },
         "weather:rainbow": {
-          "stories": 3,
-          "uses": 3
+          "stories": 4,
+          "uses": 4
         },
         "weather:snow": {
           "stories": 1,
@@ -859,13 +863,13 @@
         "id": "sample-story-boats-de",
         "language": "de",
         "valid": true,
-        "playSeconds": 56.6,
+        "playSeconds": 62.7,
         "scenes": 3,
         "lines": 9,
         "spokenWords": 74,
         "narratorLines": 3,
         "speakingRoles": 3,
-        "linesWithAction": 8,
+        "linesWithAction": 9,
         "cheerEnding": false,
         "announceLines": 0,
         "repeatedTokenRatio": 0.159,
@@ -876,14 +880,17 @@
           "id": "sample-story-boats-de",
           "scenes": 3,
           "scenesWithWeather": 3,
-          "scenesWithTime": 1,
+          "scenesWithTime": 3,
           "weathers": [
+            "rainy",
             "sunny"
           ],
           "times": [
-            "sunset"
+            "afternoon",
+            "goldenHour",
+            "morning"
           ],
-          "lookSteps": 0,
+          "lookSteps": 2,
           "lightSteps": 0,
           "lightEffects": 0,
           "effects": {
@@ -900,16 +907,16 @@
         "id": "sample-story-boats-en",
         "language": "en",
         "valid": true,
-        "playSeconds": 79.3,
+        "playSeconds": 87.6,
         "scenes": 4,
         "lines": 11,
-        "spokenWords": 106,
+        "spokenWords": 109,
         "narratorLines": 3,
         "speakingRoles": 2,
-        "linesWithAction": 8,
+        "linesWithAction": 10,
         "cheerEnding": false,
         "announceLines": 0,
-        "repeatedTokenRatio": 0.429,
+        "repeatedTokenRatio": 0.418,
         "englishWords": [],
         "rhymeShare": 0.182,
         "beatShare": 0.4,
@@ -917,15 +924,22 @@
           "id": "sample-story-boats-en",
           "scenes": 4,
           "scenesWithWeather": 4,
-          "scenesWithTime": 0,
+          "scenesWithTime": 4,
           "weathers": [
+            "rainy",
             "sunny"
           ],
-          "times": [],
-          "lookSteps": 0,
+          "times": [
+            "afternoon",
+            "goldenHour",
+            "morning",
+            "noon"
+          ],
+          "lookSteps": 2,
           "lightSteps": 0,
           "lightEffects": 0,
           "effects": {
+            "weather:rainbow": 1,
             "weather:wind": 1
           },
           "inEveryScene": [],
@@ -1202,9 +1216,10 @@
           "id": "sample-story-knights-de",
           "scenes": 4,
           "scenesWithWeather": 0,
-          "scenesWithTime": 3,
+          "scenesWithTime": 4,
           "weathers": [],
           "times": [
+            "goldenHour",
             "moonlitNight",
             "sunrise",
             "sunset"
@@ -1242,9 +1257,10 @@
           "id": "sample-story-knights-en",
           "scenes": 4,
           "scenesWithWeather": 0,
-          "scenesWithTime": 3,
+          "scenesWithTime": 4,
           "weathers": [],
           "times": [
+            "goldenHour",
             "moonlitNight",
             "sunrise",
             "sunset"

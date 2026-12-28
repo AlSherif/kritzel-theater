@@ -10,6 +10,10 @@ abstract interface class TheaterProbe {
   /// The index of the scene last begun; null before the first.
   int? get sceneIndex;
 
+  /// Whether the show plays within the little ones' limits (the soft stage: gentle variants, a
+  /// soft lightning), as its audience asks; true until the show's audience is known.
+  bool get softStage;
+
   /// What the stage is busy with, and how far along it is (linear time, 0..1).
   StageActivity get activity;
   double get activityProgress;
@@ -27,7 +31,12 @@ abstract interface class TheaterProbe {
   /// The scene look playing now (plan scene-looks): whether the stage has look definitions
   /// (false: it plays the empty catalog's neutral looks, review "Lighting & looks" F6), how
   /// dark the night is (0..1), whether the weather, season and mood tints play ("Weather looks"),
-  /// the variants chosen per renderer, and whether the storm's thunder and a rainbow play.
+  /// the variants chosen per renderer, and whether the storm's thunder and a rainbow play (a
+  /// bow of light or a drawn rainbow's raised glow; plan weather-renderers): whether it is a
+  /// drawn one raised ([rainbowDrawn]), the bow's strength now ([rainbowStrength]: the variant's
+  /// × the appearing and the fade, 0.6 of it for a bow by itself; a drawn one's glow factor),
+  /// how many bows it draws ([rainbowBows]: 1 or 2; 0 for none or a drawn one) and the glints
+  /// in the last frame ([rainbowGlints]).
   ({
     bool defined,
     double darkness,
@@ -35,7 +44,39 @@ abstract interface class TheaterProbe {
     Map<String, String> variants,
     bool thunder,
     bool rainbow,
+    bool rainbowDrawn,
+    double rainbowStrength,
+    int rainbowBows,
+    int rainbowGlints,
   }) get look;
+
+  /// The weather's light now (plan weather-renderers): the rain, snow, hail and sparks alive
+  /// (lit particles), the most the rain's fields keep alive at the detail level (`rainTarget`;
+  /// drops and their splashes, so the drops alone stay a little under it), whether a fog part's veil plays, how dark a clouds effect or the
+  /// weather's clouds turn the top of the sky (the grade's cloud band, 0..1; the rig's own band
+  /// is in [rig]), lightning's flash on the stage (0..1), and the lightning's bolt on the stage
+  /// until its flash has gone: how bright its channel is now (0 between its strokes), whether
+  /// it has forks and the brightest flash its strokes gave the stage so far (each stroke's peak,
+  /// whether or not a frame fell on it; null: none).
+  ({
+    int rain,
+    int rainTarget,
+    int snow,
+    int hail,
+    int sparks,
+    bool fog,
+    double cloudBand,
+    double flash,
+    ({double channel, bool forks, double struck})? bolt,
+  }) get weather;
+
+  /// The drawn clouds now (plan drawn-clouds): each cloud's origin (`layer`: cut out as a fixed
+  /// figure, it moves with the wind; `plate`: painted on the plate, darkened in place), its box
+  /// on the stage, how far the weather darkens it now (0..1, toward the storm grey), the darkest
+  /// it has been since its view began ([maxDark], latched) and how far it has moved (stage
+  /// units, latched: a slow frame never misses it).
+  List<({String origin, Rect box, double dark, double maxDark, double moved})>
+      get clouds;
 
   /// The light rig the grade shows now (plan light-rig, ADR-0036; eased, a change of time on
   /// its way): [LightRig.asDrawn] for a scene played as drawn.
@@ -53,6 +94,10 @@ abstract interface class TheaterProbe {
   /// The figures' cast shadows now: each casting role, and whether it is an oval (a lean or
   /// minimal stage's fallback) instead of its silhouette.
   Map<RoleId, ({bool oval})> get shadows;
+
+  /// How tall each role on stage stands now, as a share of the stage height (its size, without
+  /// a figure effect's stretch; plan figure-balancing).
+  Map<RoleId, double> get figureHeights;
 
   /// The sun bodies shown now (plan light-rig, Decision 12: at most one per scene): where each
   /// comes from (`plate`, `layer` or `figure`), its box on the stage, and whether a second
@@ -109,6 +154,9 @@ class _GameProbe implements TheaterProbe {
   int? get sceneIndex => _game.sceneIndex;
 
   @override
+  bool get softStage => _game.softStage;
+
+  @override
   StageActivity get activity => _game.activity;
 
   @override
@@ -131,6 +179,10 @@ class _GameProbe implements TheaterProbe {
     Map<String, String> variants,
     bool thunder,
     bool rainbow,
+    bool rainbowDrawn,
+    double rainbowStrength,
+    int rainbowBows,
+    int rainbowGlints,
   }) get look {
     final look = _game.stageLook;
     final state = _game.lookState;
@@ -141,8 +193,29 @@ class _GameProbe implements TheaterProbe {
       variants: look.variants,
       thunder: look.thunder,
       rainbow: state.rainbow,
+      rainbowDrawn: state.bow.drawn,
+      rainbowStrength: state.bow.strength,
+      rainbowBows: state.bow.bows,
+      rainbowGlints: state.bow.glints,
     );
   }
+
+  @override
+  ({
+    int rain,
+    int rainTarget,
+    int snow,
+    int hail,
+    int sparks,
+    bool fog,
+    double cloudBand,
+    double flash,
+    ({double channel, bool forks, double struck})? bolt,
+  }) get weather => _game.weatherState;
+
+  @override
+  List<({String origin, Rect box, double dark, double maxDark, double moved})>
+      get clouds => _game.cloudState;
 
   @override
   LightRig get rig => _game.lights.grade.shownRig;
@@ -160,6 +233,14 @@ class _GameProbe implements TheaterProbe {
               strength: light.strength,
               mapped: figure.lightMapped,
             ),
+      };
+
+  @override
+  Map<RoleId, double> get figureHeights => {
+        for (final MapEntry(key: role, value: figure) in _game.figures.entries)
+          role: figure.sizeFactor *
+              StageGeometry.figureHeight /
+              StageGeometry.height,
       };
 
   @override

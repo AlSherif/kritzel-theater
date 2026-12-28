@@ -22,8 +22,37 @@ void main() {
       final name = e.effectKind == 'glow' ? e.id.id.split('.').last : e.id.id;
       expect(text, contains(name), reason: name);
     }
-    // The first axes keep their hints.
+    // The first axes keep their hints: the weathers and every time of day, in the day's order
+    // (plan writer-lights), pitch black with its "only when".
     expect(text, contains('stormy (A storm'));
+    final times =
+        text.split('\n').firstWhere((l) => l.startsWith('Time of day'));
+    expect([
+      for (final item in times.substring('Time of day: '.length).split('.); '))
+        if (item.contains(' (')) item.split(' (').first
+    ], [
+      'day',
+      'dawn',
+      'sunrise',
+      'morning',
+      'noon',
+      'afternoon',
+      'goldenHour',
+      'sunset',
+      'blueHour',
+      'dusk',
+      'night',
+      'moonlitNight',
+      'darkRoom',
+      'pitchBlack',
+    ]);
+    expect(
+        times,
+        contains(
+            'day (Plain daylight; a morning, afternoon or goldenHour often tells more.)'));
+    expect(times, contains('noon (Sun overhead, short shadows.)'));
+    expect(times,
+        contains('pitchBlack (Total darkness, only when the story needs it'));
     expect(text, contains('Glow and light colours: '));
     expect(text, contains('Variants of thunder: lightning.diagonal'));
   });
@@ -49,9 +78,11 @@ void main() {
     // Past the cap only ids are added: the text is the ids' text plus hints up to the cap.
     expect(ids.length, lessThan(cap));
     expect(text.length, lessThanOrEqualTo(cap));
-    // With the shipped cap the ids remain, all of them, and hardly a hint.
+    // With the shipped cap the ids remain, all of them, and no hint: the doubled ids alone
+    // are past it since plan writer-lights (the cap never drops an id).
     final capped = describeLookChoices(doubled);
-    expect(capped.length, lessThanOrEqualTo(lookChoicesCap));
+    expect(ids.length, greaterThan(lookChoicesCap));
+    expect(capped, ids);
     for (final e in all(doubled)) {
       final name = e.effectKind == 'glow' ? e.id.id.split('.').last : e.id.id;
       expect(capped, contains(name), reason: name);

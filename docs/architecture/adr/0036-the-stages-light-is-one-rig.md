@@ -125,6 +125,16 @@ combinations at 28–40 ms raster p90 ([effects](../../evaluations/effects.md#a-
   inspector (the rig's numbers beside the stage).
 - The stage sets, the story format and the scan record are untouched.
 
+## Note (2026-12-27): the crayon style after plan weather-renderers
+L7 is built for the weather: since plan [weather-renderers](../../plans/m5-lights-stage-5-weather-renderers.md)
+`StoryStyle.crayon` draws rain, snow, hail, fog, sparks, sparkles, lightning and the rainbow exactly as `paper`
+(light, not paper or crayon strokes; the crayon paths in the weather are gone). What the style still changes: the
+paper particles (hearts, confetti, leaves, fireflies, rising stars, wind's leaves) and the focus marker, listed in the
+[effects catalog](../../effects-catalog.md). Whether the style is retired for those too (they would play their paper
+look, the setting "Effects look" would go, the story's `style` field would stay and be ignored) is the owner's
+question after the device check (the plan's Decision 6). The clouds the stage drew are gone: a clouds variant
+darkens the sky's top through the grade.
+
 ## Note (2026-12-26): the picture in stage-set screens
 "The picture" this decision lights (the rig's `uRect`, the edge glow's reach, the side falloff's x, a source's place)
 is the stage opening of plan lights-quick-wins. A stage set screen reaches the theater as a 16:9 flat image with its
@@ -147,6 +157,7 @@ the travelling key and the key's shadows. Where it differs from the decision abo
 - **The mood's tint and level** stay in the pass after the rig (L4): moods and seasons still use them.
 - **Darkness** (what a night's pools, stars and lamps read) comes from the rig's ambient luminance:
   `clamp((0.9 − luminance) ÷ 0.75, 0, 1)`, so the night strengths stay apart.
-- **The words of the times** (`tags`, `aliases`) stay on the six offered times; the seven new ones are `offered: false`
-  until plan [writer-lights](../../plans/m5-lights-stage-8-writer-lights.md), so no writer word points at a time the
-  writer is not offered.
+- **The words of the times** (`tags`, `aliases`) stayed on the six offered times while the seven new ones were
+  `offered: false`, so no writer word pointed at a time the writer was not offered. Plan
+  [writer-lights](../../plans/m5-lights-stage-8-writer-lights.md) (2026-12-28) offered every time and gave each its
+  words; `time:morning` names `morning` since then (before: `sunrise`), "dawn" names `dawn` and "dusk" `dusk`.

@@ -348,6 +348,12 @@ Every paid run of the batch, appended by the harness.
 | 2026-12-27 | new-cards | r1b | 1.0000 | 0.0245 | 20.5281 | phases stories |
 | 2026-12-27 | new-cards | r1b | 0.9755 | 0.8299 | 19.6981 | phases stories, screen, pairs, safety; the sends' own sum: 0.8950 |
 | 2026-12-28 | new-cards | r1b | 0.1456 | 0.1444 | 19.5537 | a third judge for the split pairs |
+| 2026-12-28 | writer-pipeline | p6 | 0.5000 | 0.0069 | 19.4039 | the live check, 1 story |
+| 2026-12-28 | writer-pipeline | p6 | 0.4931 | 0.0068 | 19.3971 | the live check, 1 story |
+| 2026-12-28 | writer-pipeline | p6 | 0.4863 | 0.1247 | 19.2724 | the live check, 16 stories |
+| 2026-12-28 | writer-pipeline | p6 | 0.3616 | 0.0308 | 19.2416 | the live check, 3 stories |
+| 2026-12-28 | writer-pipeline | p6 | 0.3308 | 0.1322 | 19.1094 | the live check, 16 stories |
+| 2026-12-28 | writer-pipeline | p6 | 0.1986 | 0.0487 | 19.0607 | the live check, 5 stories |
 
 ## A first free look: the 39 committed stories
 
@@ -1300,6 +1306,59 @@ touched. The critic's readings cost nothing on the key.
   "deny"`, before the final round.
 - Figure names: English plays of both decks still carry German figure names ("Kind in Rosa", "Ritter Rot") where
   the drawing's names are German; the critic's finding of reading 1 stands for both decks.
+
+## The pipeline in the app: the live check
+
+Plan [writer-pipeline](../plans/m5-story-quality-6-writer-pipeline.md), 2026-12-28. Round 1's confirmed pipeline
+(C: plan and play as one text, then the stager) is now the app's writer. The check ran the app's own `WriteStory`
+with the app's playwright, stager, gateway (its preambles, its word check, its one repair per step) and models
+(`google/gemini-3.8-flash` writes plan and play, `meta/muse-ember-1.1` stages), on 16 cells of the matrix on set M:
+four for each of the four audiences, four of them at full length, half in German and half in English
+(`test/eval/story_quality/pipeline_check.dart`; the dry run on a fake OpenRouter is
+`test/eval/pipeline_dry_run_test.dart`). No judge read the stories: that is the final round's.
+
+| What the plan asks | Threshold | The 16 stories on the shipped state | All 42 stories of the check |
+| --- | --- | --- | --- |
+| Valid stories | at least 14 of 16 (round 1's 50 of 52 for C, less one story) | 16 of 16 | 42 of 42 |
+| Stories with a changed spoken word | 0 | 0 | 0 |
+| Stories with a line reference still wrong after the stager's repair | at most 5 % | 0 | 0 |
+| Median wait, short | at most 30 s | 19.5 s | 19.2 s (29 stories; longest 34.2 s) |
+| Median wait, full length | at most 35 s | 36.0 s (4 stories: 27.6, 30.1, 41.9, 47.4) | 31.0 s (13 stories; longest 47.4 s) |
+
+- **The full length's wait is at its mark, not safely under it.** The four full-length stories of the second run
+  came to a median of 36.0 s, one second over; the first run's four to 26.7 s, the third's to 31.9 s. A step's one
+  repair costs 10 to 15 seconds, and three of the second run's four had one. Without a repair a full-length story
+  takes 18 to 38 s. Short stories are well under their mark in every run.
+- **Every audience got its stories, stored under its audience** (four of four each). The little ones' plays have 61
+  to 119 spoken words and play 35 to 64 s (asked: 60 to 110 words, 45 to 60 s); the others' short plays a median of 141 words and 66 s; the full-length
+  plays a median of 278 words and 128 s (the longest 186 s, under the new limit of 200 s).
+- **Repairs** in the second run: the stager's in 4 of 16 stories, the playwright's in 1.
+  What the app set right itself in the stager's answers is what it set right before the pipeline (a scene's look
+  without a weather in 11 of 16 stories: the stager names the time of day the play opens with and leaves the
+  weather out when the play names none, and the stage plays `clear`; a size outside its range in 5).
+- **Cost:** a short story without a repair cost 0.0065 USD (11 stories), the 16 stories 0.0083 USD each on
+  average (a full-length one 0.013 USD with its repairs). Kritzel AI budgets 0.0072 USD a story (round 1,
+  Decision 5): a short story fits, a full-length one or one with a repair does not. The full length is not offered
+  to families yet.
+
+**Two faults the check found by reading the plays, both fixed in the plan:**
+
+1. **A verse's second line was lost as stage business.** Gemini 3.8 Flash wrote a rhyme's couplets with the speaker
+   on the first line only, and one play with each speaker alone on a line above the speech; the play's reader
+   took every line without a speaker as stage business, so the first run's rhyme had 58 of its about 110 words
+   and the play around the family's own lines 13 words. The play card now asks for a speaker on every spoken
+   line, "each line of a verse or a song too"; the reader takes a line right below a speech as that speaker's
+   next line and the lines below a name alone as that speaker's; and a line read that way is a problem of the
+   play, asked again once. The second run's rhyme has 105 words in 13 lines, each with its speaker.
+2. **A play of two lines.** One of the first stories was a play of 20 words that passed every check. A play
+   with less than half its length band's fewest words is now asked again once (not a play around the family's
+   own lines, which is as long as they make it).
+
+Spent: 0.3501 of the plan's 0.50 USD (the key's usage before and after; 42 stories in six runs: two single
+stories to see the rig work, the 16, three written again after the reader's fix, the 16 on the shipped state,
+and five written again to see what the repairs ask for). The key held 19.06 USD afterwards. What each repair was
+asked for is in the check's output from the last run on (`repairs`); for the second run's four stager repairs it
+was not recorded yet.
 
 ## Round 2: the final round
 

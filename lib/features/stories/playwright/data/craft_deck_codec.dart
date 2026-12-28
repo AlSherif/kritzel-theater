@@ -8,13 +8,15 @@ import '../domain/craft_deck.dart';
 import '../domain/tone_looks.dart';
 
 // The card file's codec (ADR-0038, decision 2; ADR-0026, ADR-0028): the envelope
-// `{"format": "kritzel-theater.story-craft", "version": 1, "cards": [...]}`, described by
-// `schema/story-craft.v1.schema.json`. Reading follows ADR-0026: an unknown key is kept (the
+// `{"format": "kritzel-theater.story-craft", "version": 2, "cards": [...]}`, described by
+// `schema/story-craft.v2.schema.json` (version 1, `story-craft.v1.schema.json`, had no cards for
+// the playwright's prompts and is read as before). Reading follows ADR-0026: an unknown key is kept (the
 // file's in the deck's extras, a card's in the card's) and reported in a note; a card of a kind
 // this version doesn't know is kept with all it carries and reported; a file of a newer
 // version is read as far as it is understood and reported. A broken file (not JSON, another
 // format, no version, no card list, a card without a kind or an id, a tone, genre or idea
-// without both labels or its text, a wrong type, a card defined twice) is refused whole with a
+// without both labels or its text, a core, audience, language or step card without its text, a
+// wrong type, a card defined twice) is refused whole with a
 // [CraftDeckFormatException]: the cards are the writer's instructions, and a story written
 // from half of them would be another story.
 
@@ -22,7 +24,7 @@ import '../domain/tone_looks.dart';
 const craftDeckFormat = 'kritzel-theater.story-craft';
 
 /// The version this reader understands and the shipped file declares.
-const craftDeckVersion = 1;
+const craftDeckVersion = 2;
 
 /// A card file that can't be read, with the [reason].
 final class CraftDeckFormatException implements Exception {
@@ -93,7 +95,8 @@ CraftCard _card(Object? entry, int index, List<String> notes) {
   if (id is! String || !_id.hasMatch(id)) broken('no id');
   final name = '$kind $id';
   final known = CardKinds.known.contains(kind);
-  if (!known) notes.add('$name: unknown kind, kept and not dealt');
+  final prompt = CardKinds.prompt.contains(kind);
+  if (!known && !prompt) notes.add('$name: unknown kind, kept and not dealt');
   final extras = <String, Object?>{
     for (final MapEntry(:key, :value) in entry.entries)
       if (!_cardKeys.contains(key)) key: value,
@@ -125,8 +128,8 @@ CraftCard _card(Object? entry, int index, List<String> notes) {
         broken('no label in "$language"');
       }
     }
-    if (text.trim().isEmpty) broken('no text');
   }
+  if ((known || prompt) && text.trim().isEmpty) broken('no text');
 
   StoryMood? mood;
   switch (entry['mood']) {

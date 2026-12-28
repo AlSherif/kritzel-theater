@@ -28,13 +28,14 @@ void main() {
         expect(entry.writerHint, isNotEmpty, reason: '${entry.id}');
       }
     }
-    // The effect definitions reach the writer through `effects()` (plan effects-round-2); the
-    // times not offered yet stay out (plan light-rig, Decision 9).
+    // The effect definitions reach the writer through `effects()` (plan effects-round-2); a
+    // definition marked `offered: false` would stay out (none since plan writer-lights).
     final looks = [
       for (final d in catalog.all)
         if (d.axis != DefinitionAxis.effect && d.offered) d
     ];
-    expect(listed, isNot(contains('time:goldenHour')));
+    expect(listed,
+        containsAll(['time:goldenHour', 'time:dusk', 'time:pitchBlack']));
     expect(count, looks.length);
     expect({for (final key in listed) key.split(':').last},
         {for (final d in looks) d.id});

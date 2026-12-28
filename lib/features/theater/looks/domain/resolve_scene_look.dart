@@ -119,7 +119,11 @@ StageLook resolveSceneLook(
         slantDeg: s.slantDeg,
         sway: s.sway,
         alpha: s.alpha,
-        tint: graded ? s.tint : 0);
+        tint: graded ? s.tint : 0,
+        streak: s.streak,
+        slant: s.slant,
+        glint: s.glint,
+        splash: s.splash);
   }
 
   return StageLook(
@@ -143,6 +147,10 @@ StageLook resolveSceneLook(
     thunder: weather.thunder,
     lightning: limits.lightning(lightningOf(variant('lightning'))),
     rainbow: rainbowOf(variant('rainbow')),
+    afterRain: graded ? weather.afterRain : null,
+    // The drawn clouds darken with the grade and move with the weather (plan drawn-clouds).
+    cloudDark: graded ? weather.cloudDark : 0,
+    cloudDrift: weather.neutral ? 0 : weather.cloudDrift,
     // A sky-body variant someone picked wins over the time's bodies; a renderer's default
     // doesn't (the moonlit night's full moon would be lost to the default crescent).
     bodies: skyBodiesOf([

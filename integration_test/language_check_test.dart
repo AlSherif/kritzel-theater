@@ -31,6 +31,7 @@ import 'support/own_ai_account.dart';
 import 'support/parent_gate.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
+import 'support/pipeline_answers.dart';
 import 'support/typing.dart';
 
 /// The language check on a real device (plan language-check, T3): a gateway that runs the real
@@ -188,20 +189,22 @@ void main() {
     gateway.flagAnswer = true;
     await tapKey(tester, 'makerWrite');
     await waitFor(tester, find.byKey(const ValueKey('writingShowAnyway')));
-    expect(gateway.sent, 1);
+    // The play, then its staging: that one is flagged.
+    expect(gateway.sent, 2);
     expect(await stories.stories(), isEmpty);
     await tapKey(tester, 'writingShowAnyway');
     await passParentGate(tester);
     await settle(tester);
     await waitFor(tester, find.byKey(const ValueKey('storyReview')));
-    expect(gateway.sent, 1, reason: 'shown without a new request');
+    expect(gateway.sent, 2, reason: 'shown without a new request');
     expect((await stories.stories()).single.title, 'The fox and the ball');
     expect(tester.takeException(), isNull);
   });
 }
 
 /// Runs the real word check (one made-up listed word) over each request as the gateway does;
-/// answers with a two-scene story, flagged when [flagAnswer] is set.
+/// answers the pipeline with a two-scene story (its play, then its staging), the staging
+/// flagged when [flagAnswer] is set.
 class _CheckedGateway implements AiGateway {
   final _check =
       WordCheck(WordLists(lists: [parseWordList('en', 'zonk\tstrong\n')]));
@@ -251,26 +254,28 @@ class _CheckedGateway implements AiGateway {
           'steps': steps,
           'stageWish': '',
         };
+    final story = <String, Object?>{
+      'title': 'The fox and the ball',
+      'mood': 'cheerful',
+      'look': 'crayon',
+      'outline': [
+        {'scene': 1, 'id': '', 'place': 'p1', 'summary': 'The fox looks.'},
+        {'scene': 2, 'id': '', 'place': 'p1', 'summary': 'It is found.'},
+      ],
+      'cast': [
+        {'role': 'fox', 'name': 'Fox', 'figure': 'f1', 'voice': 'normal'},
+      ],
+      'scenes': [
+        scene(1, [
+          step('narrator', 'Once upon a time.'),
+          step('fox', 'Where is my ball?'),
+        ]),
+        scene(2, [step('fox', 'There it is!')]),
+      ],
+    };
+    if (isPlayRequest(request)) return playAnswerOf(story);
     final result = AiResult(
-        json: {
-          'title': 'The fox and the ball',
-          'mood': 'cheerful',
-          'look': 'crayon',
-          'outline': [
-            {'scene': 1, 'id': '', 'place': 'p1', 'summary': 'The fox looks.'},
-            {'scene': 2, 'id': '', 'place': 'p1', 'summary': 'It is found.'},
-          ],
-          'cast': [
-            {'role': 'fox', 'name': 'Fox', 'figure': 'f1', 'voice': 'normal'},
-          ],
-          'scenes': [
-            scene(1, [
-              step('narrator', 'Once upon a time.'),
-              step('fox', 'Zonk, where is my ball?'),
-            ]),
-            scene(2, [step('fox', 'There it is!')]),
-          ],
-        },
+        json: story,
         model: 'fake/story',
         usage: const AiUsage(
             inputTokens: 1000, outputTokens: 500, costUsd: 0.001));

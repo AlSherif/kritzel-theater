@@ -1,7 +1,7 @@
 {
   "format": "kritzel-theater.looks",
   "version": 2,
-  "description": "The scene weathers (looks version 2, plan light-rig; ADR-0036): what each does to the time's light rig: 'ambientMul' multiplies the ambient pair ('groundMul' the ground once more: snow's bounce), 'keyMul' the key, 'saturation' and 'contrast' grade the lit picture, 'shadows' says whether the key casts (real, soft: only the mild shadow, none), 'fog' is the veil from 'top' to 'bottom', 'skyBand' the darker top of the sky, 'edgeGlow' the edge glow's factor (default: the key's, at most 1) and the glow a time without one gets while the sun is up (sunny). 'neutral' leaves the stage as drawn. 'glow' and 'stars' are factors on the drawn lights' glows and the night's stars, 'sunGlow' on a drawn sun's; 'streams' the falling weather it plays for the whole scene; 'variants' its default effect variants (a mood look's or the writer's pick comes first).",
+  "description": "The scene weathers (looks version 2, plan light-rig; ADR-0036): what each does to the time's light rig: 'ambientMul' multiplies the ambient pair ('groundMul' the ground once more: snow's bounce), 'keyMul' the key, 'saturation' and 'contrast' grade the lit picture, 'shadows' says whether the key casts (real, soft: only the mild shadow, none), 'fog' is the veil from 'top' to 'bottom', 'skyBand' the darker top of the sky, 'edgeGlow' the edge glow's factor (default: the key's, at most 1) and the glow a time without one gets while the sun is up (sunny). 'neutral' leaves the stage as drawn. 'glow' and 'stars' are factors on the drawn lights' glows and the night's stars, 'sunGlow' on a drawn sun's; 'streams' the falling weather it plays for the whole scene; 'variants' its default effect variants (a mood look's or the writer's pick comes first); 'afterRain' (plan weather-renderers, Decision 11) the strength of the rainbow that comes by itself when rain ends into this weather under a low sun (0.6 of a requested bow's). 'cloudDark' and 'cloudDrift' (plan drawn-clouds) what it does to the clouds a family drew: how far it darkens them toward the storm grey #3A4254 (0..1) and how fast it moves them (stage units per second).",
   "definitions": [
     {
       "id": "neutral",
@@ -10,7 +10,7 @@
         "de": "Kein Wetter",
         "en": "No weather"
       },
-      "writerHint": "Leaves the stage exactly as drawn (not even the mood's colours); only with a good reason.",
+      "writerHint": "Exactly as drawn, not even the mood's colours; only with a good reason.",
       "neutral": true
     },
     {
@@ -20,7 +20,7 @@
         "de": "Sonnig",
         "en": "Sunny"
       },
-      "writerHint": "Bright, warm and colourful with a golden shimmer; at night a clear sky with many stars.",
+      "writerHint": "Bright and warm, a golden shimmer; at night a clear, starry sky.",
       "glow": 1.1,
       "nightGlow": 1,
       "stars": 1.6,
@@ -33,6 +33,9 @@
       "saturation": 1.1,
       "contrast": 1.04,
       "shadows": "real",
+      "afterRain": {
+        "strength": 0.6
+      },
       "edgeGlow": {
         "factor": 1.25,
         "colour": "#FFEFD0",
@@ -47,12 +50,15 @@
         "de": "Heiter",
         "en": "Fair"
       },
-      "writerHint": "Fair weather: nothing added, only the mood's colours.",
+      "writerHint": "Fair weather: only the mood's colours.",
       "ambientMul": "#FFFFFF",
       "keyMul": 1,
       "saturation": 1,
       "contrast": 1,
-      "shadows": "real"
+      "shadows": "real",
+      "afterRain": {
+        "strength": 0.6
+      }
     },
     {
       "id": "cloudy",
@@ -61,7 +67,7 @@
         "de": "Bewölkt",
         "en": "Cloudy"
       },
-      "writerHint": "A bit grey with drifting clouds; most stars hidden at night.",
+      "writerHint": "A bit grey, the top of the sky darker.",
       "glow": 0.75,
       "sunGlow": 0.6,
       "stars": 0.3,
@@ -77,7 +83,9 @@
       "skyBand": 0.15,
       "edgeGlow": {
         "factor": 0.3
-      }
+      },
+      "cloudDark": 0.2,
+      "cloudDrift": 6
     },
     {
       "id": "foggy",
@@ -111,7 +119,7 @@
         "de": "Regnerisch",
         "en": "Rainy"
       },
-      "writerHint": "Rain for the whole scene under dark grey clouds that move on briskly.",
+      "writerHint": "Rain for the whole scene under a grey sky.",
       "glow": 0.55,
       "sunGlow": 0.3,
       "stars": 0,
@@ -126,7 +134,9 @@
       "saturation": 0.7,
       "contrast": 0.95,
       "shadows": "none",
-      "skyBand": 0.25
+      "skyBand": 0.25,
+      "cloudDark": 0.3,
+      "cloudDrift": 10
     },
     {
       "id": "snowy",
@@ -149,7 +159,9 @@
       "saturation": 0.85,
       "contrast": 0.95,
       "shadows": "soft",
-      "skyBand": 0.08
+      "skyBand": 0.08,
+      "cloudDark": 0.15,
+      "cloudDrift": 6
     },
     {
       "id": "stormy",
@@ -158,7 +170,7 @@
         "de": "Stürmisch",
         "en": "Stormy"
       },
-      "writerHint": "A storm: the darkest sky, heavy rain, fast dark clouds and lightning now and then.",
+      "writerHint": "A storm: the darkest sky, heavy slanting rain, lightning now and then.",
       "glow": 0.45,
       "sunGlow": 0.3,
       "stars": 0,
@@ -175,7 +187,9 @@
       "saturation": 0.6,
       "contrast": 1.05,
       "shadows": "none",
-      "skyBand": 0.5
+      "skyBand": 0.5,
+      "cloudDark": 0.62,
+      "cloudDrift": 60
     }
   ]
 }

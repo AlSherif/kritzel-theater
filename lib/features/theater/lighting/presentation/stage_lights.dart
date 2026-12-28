@@ -431,6 +431,7 @@ class StageLights extends PositionComponent {
     _drawnKey(offset);
     _starLights(offset);
     _castGlows();
+    _boostRainbows();
     final shade = _shade();
     _shadeGlows(shade, offset);
     _clock += dt;
@@ -679,7 +680,9 @@ class StageLights extends PositionComponent {
         }
       }
       _castLooks[role] = glow;
-      figure.lightGlow.glow = glow;
+      figure.lightGlow
+        ..glow = glow
+        ..boost = identical(glow?.magic, rainbowGlow) ? rainbowBoost : 1;
     });
     _castLooks.removeWhere((role, _) => !figures().containsKey(role));
   }
@@ -858,23 +861,46 @@ class StageLights extends PositionComponent {
     _homes.clear();
   }
 
-  /// The drawn rainbow shown now (stage units; the largest of several), for plan 5, which raises
-  /// its glow when a story asks for a rainbow (Decision 11); null: none.
+  /// The drawn rainbow glowing now (stage units; the largest of several: on the plate, in a
+  /// layer or a cast figure), whose glow rises when a story asks for a rainbow (plan
+  /// weather-renderers, Decision 11; then no bow of light is drawn); null: none. One whose glow
+  /// is off (the scene's lights off, a step, the time) doesn't count: a bow of light plays.
   ui.Rect? get drawnRainbow {
     final offset = _offset;
     ui.Rect? best;
-    for (final s in _sources) {
-      if (s.stepOnly ||
-          s.wordKind != LightWordKind.rainbow ||
-          (s.item?.opacity ?? 1) < 0.5) {
-        continue;
-      }
-      final box = s.box.shift(offset);
-      if (best == null || box.width * box.height > best.width * best.height) {
+    void take(ui.Rect box) {
+      if (best == null || box.width * box.height > best!.width * best!.height) {
         best = box;
       }
     }
+
+    for (final s in _sources) {
+      if (s.wordKind != LightWordKind.rainbow ||
+          s.glow is! MagicGlow ||
+          (s.item?.opacity ?? 1) < 0.5) {
+        continue;
+      }
+      take(s.box.shift(offset));
+    }
+    figures().forEach((role, figure) {
+      if (identical(_castLooks[role]?.magic, rainbowGlow) && figure.isMounted) {
+        take(figure.stageBounds);
+      }
+    });
     return best;
+  }
+
+  /// The factor on the drawn rainbows' glow now (plan weather-renderers: 1.6 while a story's
+  /// rainbow plays, swelling with the bloom; the scene looks set it); 1 otherwise.
+  double rainbowBoost = 1;
+
+  /// Gives the drawn rainbows on the plate and in the layers their [rainbowBoost].
+  void _boostRainbows() {
+    for (final s in _sources) {
+      if (s.wordKind == LightWordKind.rainbow && s.glow is MagicGlow) {
+        (s.glow! as MagicGlow).boost = rainbowBoost;
+      }
+    }
   }
 
   // --- Asked-for stars (plan light-sources-and-shapes, Decision 4) ---------------------------
@@ -1070,7 +1096,7 @@ class StageLights extends PositionComponent {
       final c = figure.stageBounds.center;
       final level = lightLevelAt(
           practicals, c.dx / StageGeometry.width, c.dy / StageGeometry.height,
-          falloff: rig.practicalFalloff, flash: grade.flash);
+          falloff: rig.practicalFalloff, flash: grade.totalFlash);
       final strength = contourGlowOf(base, level);
       figure.contourGlow = strength > 0.001 ? strength : null;
     });

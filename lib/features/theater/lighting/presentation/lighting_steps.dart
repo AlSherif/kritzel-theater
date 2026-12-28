@@ -48,9 +48,15 @@ class LightingSteps extends PositionComponent {
     required this.sprite,
     required this.palette,
     required this.mood,
-  }) : super(
+    StageEffects? effects,
+  })  : effects = effects ?? StageEffects(budget: budget),
+        super(
             size: Vector2(StageGeometry.width, StageGeometry.height),
             priority: 12);
+
+  /// The stage effects whose atlas, light and detail level the lit particles use (plan
+  /// weather-renderers: sparks, flakes and drops are light).
+  final StageEffects effects;
 
   final StageLights lights;
 
@@ -248,6 +254,8 @@ class LightingSteps extends PositionComponent {
         switch (particles) {
           case PaperParticles():
             particles.stop();
+          case LitParticles():
+            particles.stop();
           default:
             particles.removeFromParent();
         }
@@ -387,20 +395,57 @@ class LightingSteps extends PositionComponent {
       burst: preset.burst,
       duration: preset.duration,
     );
-    final particles = customParticles(spec,
-        budget: budget,
-        style: style,
-        reduceMotion: reduceMotion,
-        seed: _particles.length);
+    final Component particles = isLitShape(spec.shape)
+        ? customLitParticles(spec, effects, seed: _particles.length)
+        : customParticles(spec,
+            budget: budget,
+            style: style,
+            reduceMotion: reduceMotion,
+            seed: _particles.length);
     _particles.add(particles);
     _particleTargets[particles] = const {};
     add(particles);
     return particles;
   }
 
+  int _bursts = 0;
+
+  /// A burst's light (plan weather-renderers, T3: sparks and sparkles light the stage for a
+  /// moment): a practical at [at] (stage units) in [colour] (default the sparks' `#FFB262`),
+  /// 0.8 strong and fading out over 0.4 s.
+  void burstLight(ui.Offset at, {int colour = 0xFFFFB262}) {
+    final key = 'burst#${_bursts++}';
+    final start = _clock;
+    effectLight(key, at: () {
+      final t = _clock - start;
+      if (t >= burstSeconds) return null;
+      return (
+        name: key,
+        practical: Practical(
+          x: at.dx / StageGeometry.width,
+          y: at.dy / StageGeometry.height,
+          rx: 0.5,
+          ry: 0.5,
+          colour: colour,
+          strength: 0.8 * (1 - t / burstSeconds),
+          inner: 0.1,
+        ),
+      );
+    });
+    add(TimerComponent(
+        period: burstSeconds,
+        removeOnFinish: true,
+        onTick: () => endEffectWash(key)));
+  }
+
+  /// How long a burst's light lasts.
+  static const double burstSeconds = 0.4;
+
   /// Stops the particles [particles] (one [presetParticles] gave).
   void stopParticles(Component particles) {
     if (particles is PaperParticles) {
+      particles.stop();
+    } else if (particles is LitParticles) {
       particles.stop();
     } else {
       particles.removeFromParent();
@@ -490,6 +535,17 @@ class LightingSteps extends PositionComponent {
       if (spec == null) return;
       final custom = _custom(spec, from: from?.center, to: to?.center);
       final image = spec.sprite == null ? null : sprite(spec.sprite!);
+      if (image == null && isLitShape(custom.shape)) {
+        particles =
+            customLitParticles(custom, effects, seed: _particles.length);
+        _particles.add(particles);
+        _particleTargets[particles] = {
+          if (step.from case final from?) from,
+          if (step.to case final to?) to,
+        };
+        add(particles);
+        return;
+      }
       particles = customParticles(
         custom,
         budget: budget,
@@ -507,23 +563,40 @@ class LightingSteps extends PositionComponent {
     } else {
       final at = from?.center ??
           const ui.Offset(StageGeometry.width / 2, StageGeometry.height / 2);
-      particles = DirectedParticles(
-        kind: directedKindOf(step.kind),
-        from: at,
-        to: to?.center,
-        directionDeg: step.directionDeg ??
-            switch (step.kind) {
-              ParticlesKind.smoke => 0,
-              _ => to == null ? 0 : _degrees(at, to.center),
-            },
-        palette: palette(),
-        strength: strength,
-        style: style,
-        mood: mood,
-        budget: budget,
-        reduceMotion: reduceMotion,
-        seed: _particles.length,
-      );
+      final kind = directedKindOf(step.kind);
+      if (kind == DirectedKind.impact) {
+        // Sparks (plan weather-renderers, T3): hot streaks flung out along the direction, and
+        // the burst's light on the stage for a moment.
+        final direction =
+            step.directionDeg ?? (to == null ? -90.0 : _degrees(at, to.center));
+        particles = effects.lit(
+            LitRecipes.sparks(scale: 0.6 + 0.4 * strength.value),
+            area: ui.Rect.fromCenter(center: at, width: 40, height: 40),
+            bounds: ui.Rect.fromLTWH(0, -StageGeometry.height * 0.5,
+                StageGeometry.width, StageGeometry.height * 1.5),
+            from: at,
+            directionDeg: direction,
+            seed: _particles.length);
+        burstLight(at);
+      } else {
+        particles = DirectedParticles(
+          kind: kind,
+          from: at,
+          to: to?.center,
+          directionDeg: step.directionDeg ??
+              switch (step.kind) {
+                ParticlesKind.smoke => 0,
+                _ => to == null ? 0 : _degrees(at, to.center),
+              },
+          palette: palette(),
+          strength: strength,
+          style: style,
+          mood: mood,
+          budget: budget,
+          reduceMotion: reduceMotion,
+          seed: _particles.length,
+        );
+      }
     }
     _particles.add(particles);
     _particleTargets[particles] = {

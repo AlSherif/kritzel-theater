@@ -30,6 +30,24 @@ final class CraftDeck {
   late final List<CraftCard> genres = ofKind(CardKinds.genre);
   late final List<CraftCard> ideas = ofKind(CardKinds.idea);
 
+  /// The craft core's text; empty for a deck without one.
+  late final String core = ofKind(CardKinds.core).firstOrNull?.text ?? '';
+
+  /// The audience card's text for the audience [id]; the child's for an audience without its
+  /// own card (as the gateway writes under the child's rules for an id it doesn't know), empty
+  /// for a deck without either.
+  String audienceText(String id) =>
+      (card(CardKinds.audience, id) ?? card(CardKinds.audience, 'child'))
+          ?.text ??
+      '';
+
+  /// The language card's text for [language] (`de`, `en`); empty without one.
+  String languageText(String language) =>
+      card(CardKinds.language, language)?.text ?? '';
+
+  /// The step card's text for [id] ([StepIds]); null for a deck without it.
+  String? step(String id) => card(CardKinds.step, id)?.text;
+
   /// The cards of [kind], in the file's order. Unmodifiable.
   List<CraftCard> ofKind(String kind) =>
       List.unmodifiable(cards.where((c) => c.kind == kind));

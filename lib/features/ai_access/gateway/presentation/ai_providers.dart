@@ -207,7 +207,7 @@ class CurrentAudienceNotifier extends AsyncNotifier<AudienceRules> {
   Future<void> setExtraRules(String text) async {
     final before = await future.catchError((Object _) => AudienceRules.child);
     await _prefs.saveExtraRules(text);
-    state = AsyncData(AudienceRules(before.audience, extraRules: text));
+    state = AsyncData(AudienceRules(before.chosen, extraRules: text));
   }
 }
 

@@ -8,6 +8,7 @@ import 'package:flutter/animation.dart';
 
 import 'stage_geometry.dart';
 import '../domain/effect_look.dart';
+import '../domain/effect_rules.dart' show FigureHeightLimits;
 
 /// The easing of a figure effect's moves in [mood].
 Curve moodCurve(EffectMood mood) => switch (mood) {
@@ -42,10 +43,21 @@ final FigurePose _rest =
 /// up first) instead of jumping. Under [reduceMotion] the one-shots don't move (their Future completes at once) and
 /// the lasting ones take their end pose in 0.2 s without overshoot.
 class FigureEffectLayer extends PositionComponent {
-  FigureEffectLayer({required this.artSize, super.position, super.children});
+  FigureEffectLayer(
+      {required this.artSize,
+      double Function()? sizeFactor,
+      super.position,
+      super.children})
+      : _sizeFactor = sizeFactor ?? _atBase;
 
   /// Size of the art at rest (stage units), its feet at the layer's origin.
   final Vector2 artSize;
+
+  /// The figure's size now (1 = its base height, [StageGeometry.figureHeight]): a grow or a
+  /// shrink keeps it within [FigureHeightLimits] (plan figure-balancing).
+  final double Function() _sizeFactor;
+
+  static double _atBase() => 1;
 
   bool reduceMotion = false;
 
@@ -359,8 +371,14 @@ class FigureEffectLayer extends PositionComponent {
               : Vector2(side * artSize.x / 2, 0),
         );
       case EffectKind.grow || EffectKind.shrink:
-        final to = look.kind == EffectKind.grow ? 1 + 0.5 * a : 1 - 0.4 * a;
-        final g = 1 + (to - 1) * (curve.transform(t) + _settle(t, o));
+        final (:low, :high) = FigureHeightLimits.effectRange(
+            sizeFactor: _sizeFactor(),
+            baseShare: StageGeometry.figureHeight / StageGeometry.height);
+        final to = (look.kind == EffectKind.grow ? 1 + 0.5 * a : 1 - 0.4 * a)
+            .clamp(low, high);
+        final g = (1 + (to - 1) * (curve.transform(t) + _settle(t, o)))
+            .clamp(low, high)
+            .toDouble();
         return (angle: 0, sx: g, sy: g, dx: 0, dy: 0, pivot: feet);
       case EffectKind.spin:
         return (

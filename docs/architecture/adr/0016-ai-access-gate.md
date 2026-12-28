@@ -205,6 +205,8 @@ when an account exists.
   groups of people). Mild and strong words block for `little` and `child` (and an unknown audience); slurs block
   for them and for `teen`, who may read swear words; nothing blocks for `adult`. A line without a level or with an
   unknown one reads as `slur` (blocked for every checked audience); a version before this one reads it as `strong`.
+  The same day a fourth level followed, `sexual` (crude words for sex, sex work and the body), blocked like `slur`
+  (ADR-0039, "As built").
 
 ## Note: Kritzel AI, a second way with its own consent (2026-12-25, plan [kritzel-ai-provider](../../plans/m5-easy-ai-access-content-safety-6-kritzel-ai-provider.md), ADR-0027)
 - The store builds have a second provider definition, `kritzel-ai` (`"managed": true`): OpenRouter with a per-install

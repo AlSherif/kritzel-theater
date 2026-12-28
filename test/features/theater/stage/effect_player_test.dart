@@ -235,7 +235,7 @@ void main() {
       game.effect(const StageEffectStep(EffectIds.magicSparkle, target: fox));
       await advance(game, const Duration(milliseconds: 100));
       final sparkle =
-          game.effects.front.children.whereType<PaperParticles>().single;
+          game.effects.front.children.whereType<LitParticles>().single;
       expect(sparkle.area, box.inflate(40));
     });
 
@@ -632,6 +632,43 @@ void main() {
     });
 
     testWithGame<TheaterGame>(
+        'grow and shrink keep a figure within 0.10..1.00 of the stage height '
+        '(plan figure-balancing)',
+        lookGame, (game) async {
+      await game.beginScene(0, withFox('a'));
+      game.update(0.1);
+      final figure = game.figures[fox]!;
+      double share() =>
+          figure.sizeFactor *
+          figure.effectScale *
+          StageGeometry.figureHeight /
+          StageGeometry.height;
+      Future<double> tallest(EffectId effect, {bool lowest = false}) async {
+        final play = Tracked(game.animate(FigureEffectStep(fox, effect,
+            strength: 1, duration: const Duration(seconds: 1))));
+        var most = share();
+        for (var i = 0; i < 60 && !play.done; i++) {
+          await advance(game, const Duration(milliseconds: 20));
+          final now = share();
+          most = lowest ? math.min(most, now) : math.max(most, now);
+        }
+        expect(play.done, isTrue);
+        return most;
+      }
+
+      // A tall figure (0.84 of the stage) grows only up to the whole height.
+      await game.animate(const ScaleStep(fox, 2.4, duration: Duration.zero));
+      expect(await tallest(EffectIds.figureGrow), closeTo(1.0, 1e-6));
+      // A small one (0.105) shrinks only down to 0.10.
+      await game.animate(const ScaleStep(fox, 0.3, duration: Duration.zero));
+      expect(await tallest(EffectIds.figureShrink, lowest: true),
+          closeTo(0.10, 1e-6));
+      // In the middle it plays as it always did (1.5 × at full intensity).
+      await game.animate(const ScaleStep(fox, 1, duration: Duration.zero));
+      expect(await tallest(EffectIds.figureGrow), greaterThan(0.35 * 1.45));
+    });
+
+    testWithGame<TheaterGame>(
         'a peek comes partly in and goes back; the role stays off stage',
         lookGame, (game) async {
       await game.beginScene(0, lookScene('a', SceneLook.plain));
@@ -671,12 +708,11 @@ void main() {
       expect(figure.lift, 0);
     });
 
-    test('hail falls as round pellets that bounce on the ground line', () {
-      final hail = hailRecipe(streamRecipe(
-          EffectKind.rain,
-          catalog.streamOf(catalog.variant('rain', 'rain.hail')),
-          EffectStyle.paper));
-      expect(hail.bounceAt, StageGeometry.height * 0.9);
+    test('hail falls as round pellets that bounce once', () {
+      final hail = LitRecipes.hail(
+          catalog.streamOf(catalog.variant('rain', 'rain.hail')));
+      expect(hail.kind, LitKind.hail);
+      expect(hail.bounce, greaterThan(0));
       expect(hail.gravity, greaterThan(0));
       expect(plan('weather:storm:hail').parts.last.renderer, 'hail');
     });

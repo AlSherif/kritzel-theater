@@ -18,7 +18,7 @@ import 'craft_deck_fixture.dart';
 /// version load, are kept and reported; a broken file is refused whole.
 
 const _schema =
-    'lib/features/stories/playwright/data/schema/story-craft.v1.schema.json';
+    'lib/features/stories/playwright/data/schema/story-craft.v2.schema.json';
 
 Map<String, Object?> _shipped() =>
     jsonDecode(File(craftDeckAsset).readAsStringSync()) as Map<String, Object?>;
@@ -234,7 +234,7 @@ void main() {
     final deck = _read(_file([_tone()], version: 3));
     expect(deck.version, 3);
     expect(deck.tones.single.id, 'funny');
-    expect(deck.notes.single, contains('version 3 is newer than 1'));
+    expect(deck.notes.single, contains('version 3 is newer than 2'));
     expect(encodeCraftDeck(deck)['version'], 3);
   });
 

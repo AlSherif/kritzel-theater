@@ -303,7 +303,7 @@ void main() {
 
       testWidgets(
           'pinching sizes a role; a pinch beside it sizes the chosen '
-          'one; sizes stay within 0.1–3', (tester) async {
+          'one; sizes stay within the stage\'s limits', (tester) async {
         await pump(tester, size);
         Future<void> pinch(Offset center, double from, double to) async {
           final a =
@@ -330,14 +330,15 @@ void main() {
         expect(placed(fox).at.x, 0.4);
         expect(game(tester).figures[fox]!.position, fox0);
 
-        // The owl chosen, a pinch in an empty corner makes it smaller, down to 0.1.
+        // The owl chosen, a pinch in an empty corner makes it smaller, down to the stage's
+        // limit: 0.10 of the stage height (plan figure-balancing; rounded to 0.29).
         await tester.tapAt(roleCenter(tester, owl));
         await tester.pumpAndSettle();
         final corner = view(tester).topLeft + const Offset(60, 30);
         await pinch(corner, 40, 1);
-        expect(log.last, 'scale owl 0.1 edited');
-        expect(placed(owl).scale, 0.1);
-        expect(game(tester).figures[owl]!.sizeFactor, closeTo(0.1, 1e-6));
+        expect(log.last, 'scale owl 0.29 edited');
+        expect(placed(owl).scale, 0.29);
+        expect(game(tester).figures[owl]!.sizeFactor, closeTo(0.29, 1e-6));
         // Still easy to touch: at least 48 pixels.
         final target =
             tester.getRect(find.byKey(const ValueKey('sceneStartRole-owl')));

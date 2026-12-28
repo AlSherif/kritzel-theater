@@ -3,7 +3,8 @@
 /// resources: the vocabulary the modules share about the things the family keeps (ADR-0020):
 /// [ResourceRef], [ResourceKind], [ResourceOrigin], the family's tag rules ([normalizeTags],
 /// [TagLimits], [countTags]), the descriptive tags by category ([TagSet], [TagCategory]), the one
-/// reading of the light and glow words ([LightTags]), the reserved system marks ([SystemMark]), the sample pack's file reader ([SampleFiles]) and the
+/// reading of the light and glow words ([LightTags]) and of the sky words ([SkyTags]: a drawn
+/// cloud), the reserved system marks ([SystemMark]), the sample pack's file reader ([SampleFiles]) and the
 /// [ResourceUsage] port ("where is this used") with its shared loop [usesOfAll]. A shared
 /// vocabulary, not a store: each module keeps its own entities, tables and rules.
 ///
@@ -17,6 +18,7 @@ export 'domain/light_tags.dart' show LightTags;
 export 'domain/resource_ref.dart'
     show ResourceKind, ResourceOrigin, ResourceRef;
 export 'domain/sample_files.dart' show SampleFiles;
+export 'domain/sky_tags.dart' show SkyKind, SkyTags;
 export 'domain/resource_usage.dart'
     show
         NoResourceUsage,

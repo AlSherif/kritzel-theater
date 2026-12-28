@@ -2,6 +2,7 @@
 
 import '../../../ai_wishes/ai_wishes_model.dart' show AiWishKind;
 import '../../../script/script.dart';
+import 'staging_format.dart' show lightKindWords;
 import 'staging_mapping.dart';
 import 'story_llm_answer.dart';
 import 'story_llm_format.dart';
@@ -85,6 +86,45 @@ void _report(
   if (tail.isNotEmpty) need('an effect word the stage does not read');
 }
 
+final _fromWord = RegExp(r'\bfrom[: ]\s*([\p{L}][\p{L}\d_-]*)',
+    caseSensitive: false, unicode: true);
+final _kelvinWord = RegExp(r'(?<![\w:.])(?:kelvin[: ]\s*)?(\d{4,5})\s?k\b',
+    caseSensitive: false);
+
+/// A light's [text] with its source and warmth as the vocabulary reads them (plan
+/// writer-lights): `from <role>`, `from <a light of the place>`, `from scene` and `from sky`
+/// name the light's source (a side stays the setting `from`: left, right, above), and `2800K`
+/// (also after "kelvin") is `kelvin:2800`.
+String _lightWordsOf(String text, StagingScene scene) =>
+    text.replaceAllMapped(_fromWord, (m) {
+      final word = m[1]!;
+      final lower = word.toLowerCase();
+      return scene.isRole(lower) ||
+              lower == 'scene' ||
+              lower == 'sky' ||
+              lightKindWords.contains(lower) ||
+              scene.lightKinds.any((k) => k.toLowerCase() == lower)
+          ? 'lightsource:$word'
+          : m[0]!;
+    }).replaceAllMapped(_kelvinWord, (m) => 'kelvin:${m[1]}');
+
+/// [text] resolved; a light's words are read as a light's ([_lightWordsOf]), any other
+/// effect's stay as written ("figure:smoke from fire" names no light source).
+ResolvedEffect? _resolved(
+    String text, EffectVocabulary vocabulary, StagingScene scene) {
+  final plain = resolveEffect(text, vocabulary);
+  if (plain == null || plain.id.category != 'light') return plain;
+  final asLight = _lightWordsOf(text, scene);
+  return asLight == text ? plain : resolveEffect(asLight, vocabulary) ?? plain;
+}
+
+/// What a directed light (a `LightStep`) can't hold: a source kind with its own colour and
+/// shape, a Kelvin, a radius, a side or a beam's width. Such a light stays a light effect.
+bool _needsLightEffect(EffectId id, EffectSettings settings) =>
+    const {'light:torch', 'light:cool', 'light:lightning'}
+        .any((kind) => id.id == kind || id.id.startsWith('$kind:')) ||
+    const ['kelvin', 'radius', 'from', 'beam'].any(settings.values.containsKey);
+
 /// The steps an `effect` step stands for in [scene]: on a role ([role]; null for the stage).
 /// A text no effect reads goes to [wishes] (the stage wish) and is reported; on a role it plays
 /// a wiggle.
@@ -113,7 +153,7 @@ MappedEffect effectStepsOf(DraftStep step,
       RegExp(r'^(wiggles?|wackelt?)$').hasMatch(rest.trim().toLowerCase())) {
     return (steps: [WiggleStep(role)], state: null);
   }
-  final read = resolveEffect(rest, vocabulary);
+  final read = _resolved(rest, vocabulary, scene);
   // An effect on a figure named for the whole stage ("the stage shakes") has no role to play
   // on: it is a wish.
   final resolved =
@@ -140,6 +180,12 @@ MappedEffect effectStepsOf(DraftStep step,
       'sky' => AmbientSource.sky,
       _ => targetOf(word, 0, 0, scene, where: where),
     };
+  }
+  // "beam visible" names the shape too (the word before a setting's value is its name).
+  if (values['beam'] == 'visible' &&
+      entry?.id.category == 'light' &&
+      !values.containsKey('shape')) {
+    values['shape'] = 'beam';
   }
   if (values[EffectSettings.more] case final String more
       when !EffectSettings.isWellFormedValue(EffectSettings.more, more)) {
@@ -197,7 +243,8 @@ MappedEffect effectStepsOf(DraftStep step,
       settings.word('shape') == 'beam' &&
       source != null &&
       source is! AmbientSource &&
-      to != null) {
+      to != null &&
+      !_needsLightEffect(id, settings)) {
     // A beam from a placed source onto a target is a directed light; from `scene` or `sky`
     // it stays a light effect, which shines it from above (a directed light needs a place).
     return (

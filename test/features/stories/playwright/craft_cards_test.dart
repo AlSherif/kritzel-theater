@@ -14,9 +14,10 @@ void main() {
   test(
       'the deck holds 8 tones, 7 genres and 25 story ideas (Decision 16, plan '
       'modifiers-round-2), and nothing it doesn\'t know', () {
-    expect(deck.version, 1);
+    expect(deck.version, 2);
     expect(deck.notes, isEmpty);
-    expect(deck.cards, hasLength(40));
+    expect(deck.cards.where((c) => CardKinds.known.contains(c.kind)),
+        hasLength(40));
     expect(deck.tones.map((m) => m.id), [
       'funny',
       'exciting',

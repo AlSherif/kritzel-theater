@@ -429,3 +429,4 @@ values in `times.json` and both in the owner's device check. The mock-up shows t
   Local Android emulator (Pixel 7, cold boot, animations off, settle hook, `--flavor play`): `effects_round_2_test`,
   `sample_stories_test` and `lights_stage_test` passed; theater, editor and app unit tests passed. The earlier local
   notes commit 5a077eb8 is pushed with this.
+- Done: merged 2026-12-27 as PR #237 (merge commit 450a62f1), after a CI fix (outdated pool expectations; the room's lightOn spot took the time's key); the owner's device checks (light sources at night, pitch black glow strength, a drawn sun travelling, the kitchen as a room) and the low-end tablet's "Measure all" are open. Not to be resumed.

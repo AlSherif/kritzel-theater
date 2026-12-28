@@ -523,44 +523,33 @@ void main() {
     testWithGame<FlameGame>('thunder flashes, shakes and goes', newGame,
         (game) async {
       final shakes = <double>[];
+      final flashes = <double>[];
       final thunder = ThunderFlash(
           strength: LightStrength.strong,
           onShake: shakes.add,
-          bolt: const ui.Offset(900, 40));
+          onFlash: flashes.add);
       await game.ensureAdd(thunder);
       await run(game, 0.05);
       expect(thunder.flash, greaterThan(0));
+      expect(thunder.shown.channel, greaterThan(0));
       renderOnce(game);
-      await run(game, ThunderFlash.seconds + 0.1);
+      await run(game, thunder.seconds + 0.1);
       expect(thunder.isMounted, isFalse);
       expect(shakes.last, 0);
       expect(shakes.any((s) => s != 0), isTrue);
+      expect(flashes.any((f) => f > 0.3), isTrue);
+      expect(flashes.last, 0, reason: 'the grade gets its flash back to 0');
     });
 
     for (final style in EffectStyle.values) {
-      testWithGame<FlameGame>('rainbow ($style)', newGame, (game) async {
-        final rainbow = PaperRainbow(style: style);
-        await game.ensureAdd(rainbow);
-        await run(game, 2.1);
-        expect(rainbow.level, 1);
-        renderOnce(game);
-      });
-
-      testWithGame<FlameGame>('fog and golden shimmer in $style', newGame,
+      testWithGame<FlameGame>('golden shimmer in $style', newGame,
           (game) async {
-        final fog = PaperFog(amount: 0.6, style: style);
-        final veil = PaperFog(amount: 0.6, style: style, front: true);
         final shimmer = GoldenShimmer(style: style);
-        await game.ensureAdd(fog);
-        await game.ensureAdd(veil);
         await game.ensureAdd(shimmer);
         await run(game, 2.1);
-        expect(fog.level, 1);
         renderOnce(game);
-        fog.stop();
         shimmer.stop();
         await run(game, 2.1);
-        expect(fog.isMounted, isFalse);
         expect(shimmer.isMounted, isFalse);
       });
     }

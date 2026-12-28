@@ -102,8 +102,9 @@ or a per-install Kritzel AI key.
   revision 3, plan 6 at revision 2, plans 1, 3 and 7 at revision 1; ADR-0036 "The stage's light is one rig" and
   ADR-0037 "The stage adapts its detail to the measured device speed" accepted; no story, stage set or scan format
   change, looks definitions version 2; the owner's answers on the mock-up of 2026-12-26 recorded: the rainbow also by
-  itself after rain, fainter; `neutral` kept for stories from a family's own lines, no migration), which is **next**
-  after those two single plans; then the batch "Themes & design" (revision 1
+  itself after rain, fainter; `neutral` kept for stories from a family's own lines, no migration), which is done, merged as PRs #227, #230, #233, #237, #240, #243, #244 and #245 (with its close-out PR; 0.14 of 0.30 USD
+  spent on plan 8's live check; the owner's device checks are open, listed in `TASKS.md`; its architecture review next)
+  after those two single plans; alongside it the single plan story-audiences (`docs/plans/m5-single-story-audiences.md`, four story audiences `little`, `child`, `teen`, `adult`, ADR-0039; approved by the owner 2026-12-27) merged as PR #239, its two owner-approved follow-ups as PR #241; then the batch "Themes & design" (revision 1
   approved by the owner 2026-12-25: its six questions and OFL-1.1 answered yes, ADR-0031 "The look lives in a module
   `themes`" accepted; **revision 2 approved by the owner 2026-12-26** ("7. till 8. as recommended") with usability
   round 5 folded in, ADR-0032 to ADR-0035 accepted, ADR-0035 with the story format v7 for `everyonePlays` and
@@ -111,9 +112,12 @@ or a per-install Kritzel AI key.
   motion-and-sound → look-setting → library-filter-sort → item-pages-and-links → one-tap-from-anywhere →
   made-together → design-home-library → design-scan → design-stories-editor → design-settings-theater →
   audience-icons-logos → design-speed-check (with the batch close-out); the design system in
-  `docs/design-system.md`; 0 USD), then plan B "Effect pieces and props"; the basic figure animation comes later, in an order still to be settled, as
-  do the extensibility spike, the offline batch,
-  `.story` export and import and the M5 audio spike. The M5 batch "Story quality" (**approved by the owner
+  `docs/design-system.md`; 0 USD), then plan B "Effect pieces and props", then the figure parts spike and the basic figure animation, then
+  the new demo and developer test stories (owner, 2026-12-28: moved "to after … the basic figure animation. so that
+  we can have the animation in."; the first task of "Story quality" plan 11, which then becomes the later improvement
+  round), then the extensibility spike and `.story` export and import, before the beta (owner, 2026-12-28: "the story
+  export import should come before the beta so that people can share some stories"); the offline batch and the M5
+  audio spike in an order still to be settled. The M5 batch "Story quality" (**approved by the owner
   2026-12-26**: "yes. with those changes i approve the batch as recommended", with stage use measured from round 0;
   `docs/plans/m5-story-quality-*`, 11 plans: quality-harness → round-0-baseline → craft-cards → round-1-variants →
   writer-slot → writer-pipeline → new-cards → fact-cards → playbill → story-keeps-its-making → final-round; ADR-0038

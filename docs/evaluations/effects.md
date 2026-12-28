@@ -509,6 +509,58 @@ p50 / p90 / max in ms:
   shows it is part of the batch's device check; it is reported, not fixed here.
 - The low-end tablet's run of "Measure all" (now with these cases at each level) stays the owner's step.
 
+### Weather renderers (2026-12-27)
+Plan [weather-renderers](../plans/m5-lights-stage-5-weather-renderers.md), T5 and T6. **The old "rainbow glowing"
+first use** (one 1317.7 ms frame on the low-end tablet, see "A real low-end Android tablet"): the plan asked for a
+simulator timeline of it before `PaperRainbow` went. Not taken: an iOS simulator runs debug builds only, whose
+timeline doesn't show a release build's raster cost. The code shows the cause instead: `PaperRainbow` baked, in its
+`onLoad`, two images the size of the whole stage (1600 × 900) with `toImageSync`, one of them with a wide
+`MaskFilter.blur` per band (a sigma of twice the band's width) plus crayon strokes and blurred shadows; the GPU
+rasterizes such an image synchronously on the first frame that draws it. `LightBow` builds nothing at first use: its
+ramps (256 × 2 pixels, blurred once on the CPU) are made with the weather atlas before the show, warmed in
+`useLooks` for every catalog rainbow, and each frame draws one or two `drawVertices` without blur or layer. The
+first-use number on the tablet stays the owner's step (`TASKS.md`).
+
+**iPad Pro 13-inch (M5) simulator, "Measure all"** (debug build, reference only; before: `main` b72d2d44, after: this
+plan's branch; raster p50 / p90 in ms; no frame over 16.7 ms at p90 in either run):
+
+| Case | Before | After |
+| --- | --- | --- |
+| looks: stormy (clouds, downpour, diagonal lightning → sky band, lit downpour, bolt) | 5.6 / 42.8 | 1.6 / 1.7 |
+| looks: lightning forked (repeated) | 6.8 / 18.3 | 1.0 / 1.2 |
+| looks: worst (night, winter, spooky, dream wash, storm, forked lightning, downpour) | 7.2 / 43.2 | 2.6 / 3.3 |
+| lighting: stormy (rain, thunder, grade → lit rain, bolt, grade) | 1.8 / 3.8 | 1.5 / 1.9 |
+| effects2: thunderstorm with hail, falling leaves (full) | 3.2 / 4.5 | 2.1 / 3.2 |
+| lights: worst, 300 cap (full / lean) | 5.7 / 6.7, 5.7 / 12.5 | 5.1 / 6.2, 5.0 / 5.7 |
+| effects: rain, snow (paper → light) | 1.4 / 1.8, 1.3 / 1.8 | 1.3 / 1.5, 1.2 / 1.9 |
+| lighting / looks: rainbow, rainbow glowing | 0.9 / 1.1, 0.9 / 1.1 | 1.7 / 2.2, 1.8 / 2.1 |
+
+The baked bolt and the sky band take away the old lightning's and storm clouds' spikes; the lit rain and snow cost
+about what the paper ones did; the rainbow of light costs about 1 ms more raster than the baked paper bow (its
+strips are drawn every frame), still far below the frame budget.
+
+### Drawn clouds (2026-12-28)
+Plan [drawn-clouds](../plans/m5-lights-stage-6-drawn-clouds.md). The lights bench's meadow (`_LitDemoImages`, used by
+the lights, effects round 2, shadows and sources benches) gains two drawn clouds: the tree cut as a cloud layer and a
+cloud painted on the plate, so every case of those benches draws them, darkened and drifting in the storms.
+
+**iPad Pro 13-inch (M5) simulator, "Measure all"** (debug build, reference only; before: `main` 95bec1d4 without
+clouds, after: this plan's branch; raster p50 / p90 in ms at `full`; frames over 16.7 ms unchanged in every case):
+
+| Case | Before | After |
+| --- | --- | --- |
+| lights: worst (strong night, winter, spooky, storm, every step, 300 cap) | 4.0 / 5.4 | 4.2 / 5.5 |
+| effects2: thunderstorm with hail, falling leaves | 2.1 / 2.5 | 2.3 / 2.7 |
+| effects2: worst (dark room, storm with hail, candle glow, shadow, sparkles) | 2.0 / 2.4 | 2.3 / 2.9 |
+| shadows: worst (dark room, storm with hail, six casting, looming, passing) | 2.0 / 2.4 | 2.2 / 2.6 |
+| lights: idle (no look; the clouds as drawn) | 1.5 / 1.7 | 1.5 / 1.7 |
+| sources: pitch black, six contour glows | 1.5 / 1.7 | 1.4 / 1.7 |
+
+The storm cases cost about 0.2–0.5 ms more raster at p90 (one more sprite with a colour filter and one gradient
+ellipse, inside the grade's layer), the fair-weather cases nothing measurable; the `lean` and `minimal` levels moved
+the same way (effects2's worst 2.5 → 2.9 and 2.6 → 2.9 ms p90). Far below the frame budget; the low-end tablet's run
+stays the owner's step with the batch's "Measure all".
+
 ## How to watch the effects
 The developer player (`tool/story_player_main.dart`, debug builds, since plan tablet-effects profile builds too; outside `lib/`) has two new parts.
 Since 2026-12-25 (owner: "can you give the effects lab its own id?") it is built as the developer lab, the flavour

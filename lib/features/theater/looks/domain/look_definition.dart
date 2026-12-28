@@ -82,6 +82,11 @@ const Map<DefinitionAxis, Set<String>> axisKeys = {
     'fog',
     'skyBand',
     'edgeGlow',
+    // Plan weather-renderers: the rainbow that comes by itself after rain.
+    'afterRain',
+    // Plan drawn-clouds: what the weather does to the drawn clouds.
+    'cloudDark',
+    'cloudDrift',
     'neutral',
     // Version 1, read through `weatherFromVersion1`.
     'grade',

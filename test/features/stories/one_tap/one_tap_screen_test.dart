@@ -31,6 +31,9 @@ import '../../drawings/ai_scan/fake_analyzer.dart' show aiTestConsent;
 import '../../drawings/library_tabs/library_tab_harness.dart';
 import '../writing/fake_find_figures.dart';
 import '../writing/fake_script_author.dart';
+import 'package:kritzel_theater/features/stories/playwright/playwright.dart'
+    show playwrightProvider;
+import '../playwright/fake_playwright.dart';
 import '../writing/look_vocabulary_fixture.dart';
 import '../playwright/craft_deck_fixture.dart';
 
@@ -102,6 +105,7 @@ void main() {
   final h = LibraryTabHarness.install();
   late FakeFindFigures chain;
   late FakeScriptAuthor author;
+  late FakePlaywright playwright;
   late _Source source;
   late _Stage stage;
 
@@ -110,6 +114,7 @@ void main() {
     h.remover.painted = libraryRealJpeg;
     chain = FakeFindFigures(h);
     author = FakeScriptAuthor(title: 'Mimi im Garten');
+    playwright = FakePlaywright(title: 'Mimi im Garten');
     source = _Source();
     stage = _Stage();
   });
@@ -128,6 +133,7 @@ void main() {
         extra: [
           findFiguresProvider.overrideWithValue(chain),
           scriptAuthorProvider.overrideWithValue(author),
+          playwrightProvider.overrideWithValue(playwright),
           ...lookVocabularyOverrides(shippedVocabulary),
           ...craftDeckOverrides(),
           photoSourceProvider.overrideWithValue(source),

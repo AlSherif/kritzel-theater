@@ -144,11 +144,11 @@ void main() {
         for (final audience in [...AiAudience.known, future])
           ...blocked(audience)
       }, {
-        'little': ['mild', 'strong', 'slur'],
-        'child': ['mild', 'strong', 'slur'],
-        'teen': ['slur'],
+        'little': ['mild', 'strong', 'sexual', 'slur'],
+        'child': ['mild', 'strong', 'sexual', 'slur'],
+        'teen': ['sexual', 'slur'],
         'adult': <String>[],
-        'future': ['mild', 'strong', 'slur'],
+        'future': ['mild', 'strong', 'sexual', 'slur'],
       });
       expect({
         for (final audience in [...AiAudience.known, future])
@@ -192,6 +192,43 @@ void main() {
       expect(words('Du Spasti! You retards.', AiAudience.adult), isEmpty);
     });
 
+    test('crude sexual words stay out for teens too, whole words and stems',
+        () {
+      for (final audience in [
+        AiAudience.little,
+        AiAudience.child,
+        AiAudience.teen,
+        future,
+      ]) {
+        final hits =
+            check.check('Pornos und Titten. A dildo, porno.', audience);
+        // A word both languages list is found by each list.
+        expect({
+          for (final hit in hits) hit.word
+        }, {
+          'Pornos',
+          'Titten',
+          'dildo',
+          'porno'
+        }, reason: audience.id);
+        expect(hits.map((hit) => hit.level), everyElement(WordLevel.sexual));
+      }
+      expect(words('Pornos und Titten. A dildo.', AiAudience.adult), isEmpty);
+    });
+
+    test(
+        'everyday words around a sexual stem pass, the words themselves do not',
+        () {
+      expect(
+          words(
+              'Wegen seiner Schlamperei hat er den Schlüssel verschlampt, '
+              'wir verschlampen nichts. He is a complete nutter.',
+              AiAudience.teen),
+          isEmpty);
+      expect(words('Du Schlampe, du Nutte!', AiAudience.teen),
+          ['Schlampe', 'Nutte']);
+    });
+
     test('grown-ups are not checked; an unknown audience reads as child', () {
       expect(words('Scheiße verdammt', AiAudience.adult), isEmpty);
       expect(WordCheck.checks(AiAudience.adult), isFalse);
@@ -225,6 +262,7 @@ void main() {
               '\n'
               'mild\tmild\n'
               'hateful*\tslur\n'
+              'crude\tsexual\n'
               'unknown\tterrible\n'
               'bare\n');
       expect([
@@ -233,6 +271,7 @@ void main() {
         ('worter', WordLevel.strong, true),
         ('mild', WordLevel.mild, false),
         ('hateful', WordLevel.slur, true),
+        ('crude', WordLevel.sexual, false),
         // No level or one this version doesn't know: the safe side, blocked for teens too.
         ('unknown', WordLevel.slur, false),
         ('bare', WordLevel.slur, false),
@@ -263,7 +302,7 @@ void main() {
       }
     });
 
-    test('every bundled entry names one of the three levels', () {
+    test('every bundled entry names one of the four levels', () {
       for (final language in AssetWordLists.languages) {
         final text =
             File('${AssetWordLists.folder}/$language.txt').readAsStringSync();
@@ -273,28 +312,38 @@ void main() {
           if (line.isEmpty) continue;
           final fields = line.split('\t');
           expect(fields, hasLength(2), reason: '$language: $raw');
-          expect(['mild', 'strong', 'slur'], contains(fields[1].trim()),
+          expect(
+              ['mild', 'strong', 'sexual', 'slur'], contains(fields[1].trim()),
               reason: '$language: $raw');
         }
       }
     });
 
-    test('the bundled "# Slurs" sections hold the slurs, and only they', () {
-      for (final language in AssetWordLists.languages) {
-        final text =
-            File('${AssetWordLists.folder}/$language.txt').readAsStringSync();
-        var inSlurs = false;
-        var slurs = 0;
-        for (final line in text.split('\n')) {
-          if (line.startsWith('#')) {
-            inSlurs = line.startsWith('# Slurs');
-            continue;
+    test(
+        'the bundled "# Slurs" and "# Sexual" sections hold the slurs and the '
+        'crude sexual words, and only they', () {
+      for (final (heading, level, least) in [
+        ('# Slurs', 'slur', 6),
+        ('# Sexual', 'sexual', 3),
+      ]) {
+        for (final language in AssetWordLists.languages) {
+          final text =
+              File('${AssetWordLists.folder}/$language.txt').readAsStringSync();
+          var inside = false;
+          var found = 0;
+          for (final line in text.split('\n')) {
+            if (line.startsWith('#')) {
+              inside = line.startsWith(heading);
+              continue;
+            }
+            if (line.trim().isEmpty) continue;
+            expect(line.endsWith('\t$level'), inside,
+                reason: '$language: $line');
+            if (inside) found++;
           }
-          if (line.trim().isEmpty) continue;
-          expect(line.endsWith('\tslur'), inSlurs, reason: '$language: $line');
-          if (inSlurs) slurs++;
+          expect(found, greaterThanOrEqualTo(least),
+              reason: '$language $heading');
         }
-        expect(slurs, greaterThan(5), reason: language);
       }
     });
   });

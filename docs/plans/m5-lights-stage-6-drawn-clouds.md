@@ -164,3 +164,86 @@ light tags that exist, so it is not a later `SkyTags` kind; nothing else in this
 Approved by the owner 2026-12-26 with the batch ("alright as recommended"); revision 2 stands.
 
 Note (2026-12-26, no revision): the owner chose option (a) for the flats gap of plan lights-quick-wins ("Should I add (a) to the start of 'Lights & stage'?": "yes"); plan 1 (revision 2) makes the picture's rectangle the plate's rectangle in stage-set screens. The drift's wrap at the picture's rectangle reads that rectangle. Nothing in this plan's tasks changes.
+
+## Execution notes (nonbinding)
+- Start 2026-12-28 on `feat/drawn-clouds` from `origin/main` 439b035b (PR #240 merged; baseline 3c1156a5, the newer
+  commits are plans 1 to 5, which this plan builds on), with plan 5's Done commit. No files had local changes before
+  the first edit.
+- T1 done: `resources/domain/sky_tags.dart` (`SkyKind.cloud`, `SkyTags.of`, `SkyTags.fromKindWords`: the last word
+  ends in `cloud`/`clouds`, or `wolke`/`wolken` for a family's German word), exported; the inventory
+  (`test/eval/drawn_clouds_inventory.dart` and its test; the real set read from `KRITZEL_CLOUD_INVENTORY`, e.g.
+  `../kritzel-theater/samples`, whose kept answers are in `samples/eval-records/ai-scan/`, not `build/eval/`). Result:
+  the app's scan model named 11 of 11 drawn clouds (made-up set 8 of 8 drawings, sample pack 2 of 2, real set 1 of 1):
+  above 80 %, so no scan question change and no paid measurement (Decision 5 closed). Numbers in the AI scan
+  evaluation, "Drawn clouds".
+- T2 done (2026-12-28): `drawings`: `DrawingCloud`, `plateClouds` (the plate lights' rule shared as
+  `findingsOnPlate`), `FigureCatalog.clouds(DrawingId, {FigureId? plate})`; `stories/stage_sets`: `ScreenCloud`
+  (`PlacedScreenCloud`, `PlateScreenCloud`), `cloudFigures`, `screenClouds`, `LightLookup.figureSky` and
+  `plateClouds` (adapter `LibraryLightLookup`), `screenRecipe(…, clouds:)` and the preview flat leave cloud figures
+  out, `StageSetFlats.cloudsOf`, `StageSetCatalog.flatClouds`, `StageSetShowImages.clouds`. Decision: the clouds a
+  plate shows are read per plate (the optional `plate:` reads its recipe: a stage set's chosen plate keeps the
+  cut-outs it didn't paint out), because a cloud cut out by the scan usually stays on a stage set's plate (the sample
+  pack's boats set: its cloud, finding 8, is a cut-out kept on `sample-boats-plate-0-1-2-3-4-5-9`, so it plays as a
+  plate cloud, not a layer, and the boats flat image does not change; the plan's note assumed a layer). The lights
+  keep the drawing-level reading (plan 5's finding: a cut-out sun kept on a plate is no light source; the same
+  `plate:` reading would fix it, noted in `TASKS.md`). A cloud figure with a light word plays as a light layer. Checks:
+  `flutter test test/features/stories/stage_sets test/features/drawings/library test/features/theater/performance`
+  (661 passed); boundaries pass.
+- T3 done (2026-12-28): `lighting/domain/stage_cloud.dart` (`StageCloud`: `PlateCloud`, `LayerCloud`;
+  `StageCloudReader`; `CloudHold`, `CloudWeather`, `cloudHoldOfStep`, `wrappedCentre`, `cloudShade` #3A4254),
+  `lighting/presentation/drawn_clouds.dart` (`DrawnClouds`: one per backdrop view, priority between the drawing and
+  the light layers, inside the grade, clipped to the picture; layers move by the weather's drift and wrap, darken with
+  `ColorFilter.mode(…, srcATop)` (no colour matrix, the paint stays source-over); plate clouds get a soft radial
+  ellipse multiplied over their box), `weathers.json` `cloudDark`/`cloudDrift` (cloudy 0.2/6, rainy 0.3/10, snowy
+  0.15/6, stormy 0.62/60; schema, `WeatherValues`, `StageLook`), `SceneLookLayer.cloudWeather` (the scene weather's
+  values while its streams play, a step's by its renderer and variant, a wind's in its direction; still for
+  `SkyBodies.asDrawn` and reduced motion), `StageEffects.lookOf`, `TheaterImages.clouds` (adapters
+  `StageTheaterImages` with `StageSetShowImages.clouds` through `openShow`, the demo, the labs and every fake),
+  `FigureImage.sky`, `StageLighting.load(…, clouds:)`/`cloudsOf`, `TheaterProbe.clouds`. Decisions: the steps' values
+  come from the matching scene weather (`clouds` → cloudy, storm clouds → stormy's darkening, `rain` → rainy,
+  `hail` → rainy, `snow` → snowy, a storm's wind (strength ≥ 0.9) → stormy's drift); the two values no weather
+  carries are named constants (downpour 0.4, wind 30); with "Weather looks: off" the clouds drift but don't darken
+  (the darkening follows the grade, the drift the weather, as the rain does); a script's canvas item whose figure is a
+  cloud (`FigureImage.sky`) drifts and darkens the same way, behind the other items (the plan's use of
+  `FigureImage.sky`); a plate cloud's ellipse is a radial gradient, not the atlas's disc (no colour filter needed
+  for its dark colour, safe on Impeller). Checks: `drawn_clouds_test.dart` (12: the weathers' values, the scene
+  look, the steps, `CloudWeather`, the wrap, the component: fair, storm, a left wind with the wrap, reduced motion,
+  the image-draw guard), `drawn_clouds_screen_test.dart` (four sizes: fair at its drawn place and undarkened, the
+  storm 0.62 and moving, the plate cloud darkened in place; a storm step; a scene as drawn);
+  `flutter test test/features/theater test/features/resources test/app` 1126 passed; analyze clean.
+  `integration_test/lights_stage_test.dart` gains the cloud test (a made-up stage set on the street sample's automatic
+  plate with its cloud placed back as a fixed figure; fair and storm, screenshots `drawn-cloud-fair` and
+  `drawn-cloud-storm`).
+- Device checks (2026-12-28, own temporary CI-like Pixel Tablet AVD, API 34, swiftshader, cold boot, animations off,
+  settle hook 137 s, `--flavor play`): `lights_stage_test` twice (all passed; the cloud test in the second run for both
+  a layer (the street sample's automatic plate with its cloud placed back as a fixed figure: fair 0/0, storm dark 0.62,
+  moved 72 units) and a plate cloud (the boats sample's cloud on its chosen plate: storm dark 0.62, moved 0, box
+  unchanged)); `stage_sets_from_image_test` and `stage_set_drafts_test` passed. Screenshots looked at: on the GPU the
+  layer turns storm grey through its colour filter and the plate cloud's soft ellipse multiplies dark over the
+  painted cloud; the rest of the picture keeps the storm's grade. Finding: no sample flat image changes (the boats'
+  and the street's clouds are cut-outs their chosen plates keep painted, so they play as plate clouds), unlike the
+  plan's verification note. The AVD was deleted afterwards.
+- Code review (`/code-review` medium, 4 findings, all confirmed and fixed in 485f6c40, each with a test that fails
+  without the fix): a new backdrop view (a pan or travel in a storm) started undarkened and eased in again (now it
+  starts where the weather stands); with "Weather looks: off" a step still darkened the clouds (now the darkening
+  follows the grade for steps too, as documented); the scene weather's values came back while a step's stream played
+  after the weather's own streams had ended (now only while its own streams play); a canvas cloud that is also a
+  light drifted away from its glow (now a glowing cloud stays where it is drawn).
+- T4 done: docs (`resources.md`, `drawings.md`, `stories.md`, `theater.md` with its level-2 diagram, the effects
+  catalog's row "Drawn clouds" and plan B's row, the glossary's "Drawn cloud", `TASKS.md` with plan B's note, this
+  plan ticked, the device check's sentence and the follow-up "lights per plate", `docs/log.md`); `document-with-okf`
+  impact check: the theater's port list and the looks keys gained the clouds, "Clouds draw nothing" now names the
+  weather's clouds only; OKF validator conformant (5 known warnings). Finding (not this plan's, in `TASKS.md`): the
+  drawn lights read only the automatic plate, so a cut-out sun kept painted on a chosen plate is no light source
+  (the street sample's sun of plan 5's report has this cause).
+- "Measure all" on the iPad Pro 13-inch (M5) simulator, before (`main` 95bec1d4) and after (this branch, the lights
+  bench's meadow with two drawn clouds): storm cases +0.2–0.5 ms raster p90, fair cases unchanged, no new frame over
+  16.7 ms; recorded in `docs/evaluations/effects.md`, "Drawn clouds".
+- Local gates on the final state (2026-12-28): `dart format` (0 changed), `flutter analyze` (no issues), `flutter test`
+  (5147 passed, 32 skipped), `check_boundaries` (0 violations), `check_spdx`, `check_licenses.sh` (allowlisted only),
+  OKF validator (conformant, 5 known warnings); `origin/main` 95bec1d4 merged in (docs only; `docs/log.md` conflict
+  resolved by keeping both entries). Intent: push `feat/drawn-clouds` and open its PR; the coordinator watches CI and
+  merges.
+- Pushed `feat/drawn-clouds` (head a3ec2bbc) and opened PR #243 (https://github.com/AlSherif/kritzel-theater/pull/243);
+  runs: CI 52204529111, Platform 52204529109, CLA 52204529119. This note stays local (no notes-only push).
+- Done: merged 2026-12-28 as PR #243 (merge commit 56ff73ec); the owner's device checks are open (the boats story in a storm, a cloud cut out and placed back as a figure, on a phone and a tablet) and the low-end tablet's "Measure all". Not to be resumed.

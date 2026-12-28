@@ -39,6 +39,7 @@ import 'support/own_ai_account.dart';
 import 'support/quiet_hints.dart';
 import 'support/typing.dart';
 import 'support/start_app.dart';
+import 'support/pipeline_answers.dart';
 
 /// "One picture, one tap" on a device (plan one-tap-story) with the real OpenCV, the cut-out
 /// model the build carries and a fake AI (no key, no request leaves the device): the scan
@@ -354,9 +355,11 @@ void main() {
 /// The AI: a scan answers with the default model's recorded answer for the dog photo (or fails
 /// with [failScans]); a drawing's parts request (the one-tap chain asks per drawing, plan
 /// mouths) with a head and a mouth for every actor it lists (or fails with [failParts]); a story
-/// casts the first figure, named after the prompt's "heißt …".
+/// casts the first figure, named after the prompt's "heißt …": first its play (the pipeline's
+/// playwright, counted in [writes]), then its staging.
 class _Gateway implements AiGateway {
   var scans = 0, writes = 0, parts = 0, partsActors = 0;
+  var _name = 'the dog';
   var failParts = false;
   final scanTexts = <String>[];
   var failScans = false;
@@ -424,10 +427,15 @@ class _Gateway implements AiGateway {
           usage: const AiUsage(
               inputTokens: 1500, outputTokens: 700, costUsd: 0.002));
     }
-    writes++;
-    final hold = holdWrites;
-    if (hold != null) await hold.future;
-    final name = RegExp(r'heißt (\w+)').firstMatch(text)?.group(1) ?? 'the dog';
+    final play = isPlayRequest(request);
+    if (play) {
+      writes++;
+      final hold = holdWrites;
+      if (hold != null) await hold.future;
+      // The wish goes to the playwright only.
+      _name = RegExp(r'heißt (\w+)').firstMatch(text)?.group(1) ?? 'the dog';
+    }
+    final name = _name;
     Map<String, Object?> step(String who, String line) => {
           'action': 'say',
           'who': who,
@@ -439,42 +447,44 @@ class _Gateway implements AiGateway {
           'amount': 0,
           'parts': [],
         };
+    final story = <String, Object?>{
+      'title': '$name im Garten',
+      'mood': 'cheerful',
+      'look': 'crayon',
+      'outline': [
+        {'scene': 1, 'id': '', 'place': 'p1', 'summary': '$name spielt.'},
+      ],
+      'cast': [
+        {'role': 'dog', 'name': name, 'figure': 'f1', 'voice': 'normal'},
+      ],
+      'scenes': [
+        {
+          'scene': 1,
+          'id': '',
+          'place': 'p1',
+          'transition': 'fade',
+          'journey': false,
+          'start': [
+            {
+              'role': 'dog',
+              'figure': 'f1',
+              'x': 0.5,
+              'y': 0.85,
+              'size': 1,
+              'looks': 'right',
+            },
+          ],
+          'steps': [
+            step('narrator', 'Es war einmal $name.'),
+            step('dog', 'Wuff!'),
+          ],
+          'stageWish': '',
+        },
+      ],
+    };
+    if (play) return playAnswerOf(story);
     return AiResult(
-      json: {
-        'title': '$name im Garten',
-        'mood': 'cheerful',
-        'look': 'crayon',
-        'outline': [
-          {'scene': 1, 'id': '', 'place': 'p1', 'summary': '$name spielt.'},
-        ],
-        'cast': [
-          {'role': 'dog', 'name': name, 'figure': 'f1', 'voice': 'normal'},
-        ],
-        'scenes': [
-          {
-            'scene': 1,
-            'id': '',
-            'place': 'p1',
-            'transition': 'fade',
-            'journey': false,
-            'start': [
-              {
-                'role': 'dog',
-                'figure': 'f1',
-                'x': 0.5,
-                'y': 0.85,
-                'size': 1,
-                'looks': 'right',
-              },
-            ],
-            'steps': [
-              step('narrator', 'Es war einmal $name.'),
-              step('dog', 'Wuff!'),
-            ],
-            'stageWish': '',
-          },
-        ],
-      },
+      json: story,
       model: 'fake/story',
       usage:
           const AiUsage(inputTokens: 1000, outputTokens: 500, costUsd: 0.001),

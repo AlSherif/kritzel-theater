@@ -1,0 +1,147 @@
+{
+ "title": "Morning",
+ "mood": "calm",
+ "look": "paper",
+ "moodLook": "calm",
+ "season": "none",
+ "opening": "fade",
+ "closing": "fade",
+ "outline": [
+  {
+   "scene": 1,
+   "id": "",
+   "place": "@place",
+   "summary": "Scene 1."
+  },
+  {
+   "scene": 2,
+   "id": "",
+   "place": "@place",
+   "summary": "Scene 2."
+  }
+ ],
+ "cast": [
+  {
+   "role": "one",
+   "name": "One",
+   "figure": "@figure1",
+   "voice": "normal"
+  },
+  {
+   "role": "two",
+   "name": "Two",
+   "figure": "@figure2",
+   "voice": "high"
+  }
+ ],
+ "scenes": [
+  {
+   "scene": 1,
+   "id": "",
+   "place": "@place",
+   "transition": "fade",
+   "look": "rainy sunrise",
+   "journey": false,
+   "start": [
+    {
+     "role": "one",
+     "figure": "@figure1",
+     "x": 0.3,
+     "y": 0.85,
+     "size": 1,
+     "looks": "right"
+    }
+   ],
+   "steps": [
+    {
+     "action": "effect",
+     "who": "stage",
+     "text": "light:sun golden side from left",
+     "x": 0,
+     "y": 0,
+     "side": "none",
+     "seconds": 0,
+     "amount": 0,
+     "parts": []
+    },
+    {
+     "action": "say",
+     "who": "narrator",
+     "text": "The sun comes up over the lake.",
+     "x": 0,
+     "y": 0,
+     "side": "none",
+     "seconds": 0,
+     "amount": 0,
+     "parts": []
+    },
+    {
+     "action": "effect",
+     "who": "stage",
+     "text": "weather:rainbow",
+     "x": 0,
+     "y": 0,
+     "side": "none",
+     "seconds": 0,
+     "amount": 0,
+     "parts": []
+    },
+    {
+     "action": "say",
+     "who": "one",
+     "text": "A rainbow!",
+     "x": 0,
+     "y": 0,
+     "side": "none",
+     "seconds": 0,
+     "amount": 0,
+     "parts": []
+    }
+   ],
+   "stageWish": ""
+  },
+  {
+   "scene": 2,
+   "id": "",
+   "place": "@place",
+   "transition": "cut",
+   "look": "clear goldenHour lightFrom:right",
+   "journey": false,
+   "start": [
+    {
+     "role": "one",
+     "figure": "@figure1",
+     "x": 0.3,
+     "y": 0.85,
+     "size": 1,
+     "looks": "right"
+    }
+   ],
+   "steps": [
+    {
+     "action": "effect",
+     "who": "stage",
+     "text": "light:torch warm flickering lightsource:one",
+     "x": 0,
+     "y": 0,
+     "side": "none",
+     "seconds": 0,
+     "amount": 0,
+     "parts": []
+    },
+    {
+     "action": "say",
+     "who": "one",
+     "text": "Good night, lake.",
+     "x": 0,
+     "y": 0,
+     "side": "none",
+     "seconds": 0,
+     "amount": 0,
+     "parts": []
+    }
+   ],
+   "stageWish": "The light should come from the right side."
+  }
+ ]
+}

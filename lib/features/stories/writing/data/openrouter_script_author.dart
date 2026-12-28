@@ -6,15 +6,19 @@ import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 
 import '../../ai_wishes/ai_wishes_model.dart';
 import '../../library/library.dart' show StoryAudience;
+import '../../playwright/playwright_model.dart'
+    show Play, PlayLength, playOf, spokenLinesKept;
 import '../../script/script.dart';
 import '../domain/own_lines.dart';
 import '../domain/script_author.dart';
 import '../domain/sent_texts.dart';
 import '../domain/story_request.dart';
+import 'llm/line_references.dart';
 import 'llm/story_llm_answer.dart';
 import 'llm/story_llm_format.dart';
 import 'llm/story_llm_instructions.dart';
 import 'llm/story_llm_mapping.dart';
+import 'stage_requests.dart';
 
 /// The writer on `ai_access`'s gateway (plan script-author, Decisions 1, 2, 5), on the `story`
 /// slot with its model and reasoning effort from the settings. The gateway checks consent, the
@@ -51,9 +55,94 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
   }
 
   @override
+  Future<AuthoredStory> stage(StoryRequest request, Play play) =>
+      _stage(request, play, null, null);
+
+  /// The stage step; with [restaging], for a story that plays already ([title] its title).
+  Future<AuthoredStory> _stage(
+      StoryRequest request, Play play, Restaging? restaging, String? title) {
+    ({StoryScript script, MappedAnswer mapped}) map(DraftStory story) =>
+        _keepingLines(mapWrittenStory(story, request), play);
+    ResolvedLines lines(Map<String, Object?> answer) =>
+        resolveLines(answer, play, title: title);
+    AiRequest repair(Map<String, Object?> answer, List<String> problems) =>
+        repairStageRequestOf(request, play, answer, problems,
+            restaging: restaging, title: title);
+    return _author(
+      request,
+      stageRequestOf(request, play,
+          restaging: restaging,
+          title: title,
+          check: _checkOf(request, map, null, lines: lines),
+          repair: repair),
+      map: map,
+      repair: repair,
+      lines: lines,
+      title: title ?? play.title,
+      changes: restaging?.changes ?? const [],
+    );
+  }
+
+  /// [made] with a blocking problem when its script doesn't say exactly [play]'s lines (a scene
+  /// the answer dropped, a role over the cast's limit): no staging passes with a changed line.
+  static ({StoryScript script, MappedAnswer mapped}) _keepingLines(
+      ({StoryScript script, MappedAnswer mapped}) made, Play play) {
+    if (!spokenLinesKept(play, made.script)) {
+      made.mapped.problems.add('the staging doesn\'t say the play\'s lines as '
+          'they are: every scene and every line stays, in the play\'s order, '
+          'each said by a role of the cast or the narrator');
+    }
+    return made;
+  }
+
+  @override
+  bool canStage(StoryRequest request, PlayLength length) =>
+      stageFits(request, length);
+
+  @override
+  Future<double?> estimateStageUsd(StoryRequest request, PlayLength length,
+      {StoryScript? changing, List<ChangeRequest> changes = const []}) {
+    if (changing != null) {
+      // The play is the story's own: the request as it will be sent.
+      final play = playOf(changing, title: '');
+      final Restaging restaging = (current: changing, changes: changes);
+      try {
+        return _estimate(
+            stageRequestOf(request, play,
+                restaging: restaging, check: _anyAnswer),
+            stageRequestOf(request, play, restaging: restaging),
+            ownLines: false);
+      } on ArgumentError {
+        return Future.value();
+      }
+    }
+    final instructions = stageInstructions(task: stageTask);
+    final sheet = request.describeForStage();
+    // The play isn't written yet: its room, as far as the request leaves it.
+    final room = requestLimit - instructions.length - sheet.length;
+    final play = StageBudget.play(length).clamp(0, room < 0 ? 0 : room);
+    AiRequest first({AnswerCheck? check}) =>
+        storyAiRequest(instructions, '$sheet${'a' * play}', check: check);
+    return _estimate(first(check: _anyAnswer), first(), ownLines: false);
+  }
+
+  @override
+  Future<double?> maxStageUsd(String language) {
+    final instructions = stageInstructions(task: stageTask);
+    final filler = language == 'de' ? 'ä' : 'a';
+    AiRequest first({AnswerCheck? check}) => storyAiRequest(
+        instructions, filler * (requestLimit - instructions.length),
+        check: check);
+    return _estimate(first(check: _anyAnswer), first(), ownLines: false);
+  }
+
+  @override
   Future<AuthoredStory> change(
       StoryRequest request, StoryScript current, List<ChangeRequest> changes,
-      {String? title}) {
+      {String? title, Play? play}) {
+    if (play != null) {
+      return _stage(request, play, (current: current, changes: changes), title);
+    }
     ({StoryScript script, MappedAnswer mapped}) map(DraftStory story) =>
         mapChangedStory(story, request, current);
     AiRequest repair(Map<String, Object?> answer, List<String> problems) =>
@@ -77,9 +166,10 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
   AnswerCheck _checkOf(
           StoryRequest request,
           ({StoryScript script, MappedAnswer mapped}) Function(DraftStory) map,
-          StoryScript? current) =>
+          StoryScript? current,
+          {_Lines? lines}) =>
       (answer) {
-        final checked = _check(request, answer, map, current);
+        final checked = _check(request, answer, map, current, lines: lines);
         return AnswerVerdict(
             problems: checked.problemsBesideLost.isEmpty
                 ? const []
@@ -135,6 +225,7 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
         map,
     required AiRequest Function(Map<String, Object?> answer, List<String>)
         repair,
+    _Lines? lines,
     String? title,
     StoryScript? current,
     List<ChangeRequest> changes = const [],
@@ -143,15 +234,20 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
     try {
       result = await _gateway.complete(first);
     } on ArgumentError {
-      // A change round on a long story beyond the gateway's limits: nothing was sent.
-      throw AuthorInvalid(const [], const ['the story is too long to change']);
+      // Beyond the gateway's limits (a change round on a long story, or a play far over its
+      // length beside a large material): nothing was sent.
+      throw AuthorInvalid(const [], [
+        current == null
+            ? 'the play and the family\'s material don\'t fit one request'
+            : 'the story is too long to change',
+      ]);
     } on AiUnsuitableInput catch (failure) {
       throw AuthorUnsuitableRequest(flaggedTextsOf(failure),
           audience: failure.audience.id);
     } on AiUnsuitableContent catch (failure) {
       // Kept (paid for, never dropped): the story it makes, for a parent who chooses to see it.
       final kept = failure.result;
-      final checked = _check(request, kept.json, map, current);
+      final checked = _check(request, kept.json, map, current, lines: lines);
       // Offered only when it keeps the family's own lines: "Show anyway" would otherwise store a
       // story without them and nobody would be told (the answer stays in the failure).
       final valid = checked.issues.isEmpty &&
@@ -175,7 +271,7 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
             costUsd: failure.costUsd, sends: failure.sends);
       }
       // Still breaking a rule after the gateway's repair (paid for, never dropped).
-      final checked = _check(request, answer, map, current);
+      final checked = _check(request, answer, map, current, lines: lines);
       throw AuthorInvalid(
           checked.issues,
           [
@@ -199,11 +295,11 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
     var model = result.model;
     var answer = result.json;
     var rules = result;
-    var checked = _check(request, answer, map, current);
+    var checked = _check(request, answer, map, current, lines: lines);
     // Every answer that came back, for what the AI asked for.
     final seen = [
       if (result.otherAnswer case final other?)
-        _check(request, other, map, current),
+        _check(request, other, map, current, lines: lines),
       checked,
     ];
     final needs = <String, int>{};
@@ -227,7 +323,8 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
         final again = await _gateway.complete(repair(answer, checked.problems));
         sends += again.sends;
         if (again.usage.costUsd case final c?) cost = (cost ?? 0) + c;
-        final repaired = _check(request, again.json, map, current);
+        final repaired =
+            _check(request, again.json, map, current, lines: lines);
         seen.add(repaired);
         if (repaired.issues.isEmpty && repaired.mapped.problems.isEmpty) {
           (answer, checked, model, rules) =
@@ -242,7 +339,8 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
         // wishes read; the first answer stays the story (its lost lines are reported below).
         sends += failure.sends;
         if (failure.costUsd case final c?) cost = (cost ?? 0) + c;
-        seen.add(_check(request, failure.result.json, map, current));
+        seen.add(
+            _check(request, failure.result.json, map, current, lines: lines));
         needs['a repair answer not taken (the language check flagged it)'] = 1;
       } on AiFailure catch (failure) {
         sends += failure.sends > 0 ? failure.sends : 1;
@@ -311,8 +409,14 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
       StoryRequest request,
       Map<String, Object?> answer,
       ({StoryScript script, MappedAnswer mapped}) Function(DraftStory) map,
-      StoryScript? current) {
-    final (:script, :mapped) = map(readStory(answer));
+      StoryScript? current,
+      {_Lines? lines}) {
+    // A staging names its lines: they are filled in from the play first. The play holds the
+    // family's own lines (the play step checked them), so they are not asked for again.
+    final resolved = lines?.call(answer);
+    final (:script, :mapped) = map(readStory(resolved?.answer ?? answer));
+    resolved?.needs.forEach((need, n) =>
+        mapped.needs.update(need, (v) => v + n, ifAbsent: () => n));
     final issues = switch (validateScript(script)) {
       InvalidScript(:final issues) => [
           for (final i in issues)
@@ -320,7 +424,9 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
         ],
       ValidScript() => const <ScriptIssue>[],
     };
-    final lost = lostOwnLines(script, request.ownLines);
+    final lost = resolved == null
+        ? lostOwnLines(script, request.ownLines)
+        : const <OwnLine>[];
     bool answered(UnknownLookId unknown) => switch ((current, unknown.scene)) {
           (null, _) => true,
           (final current?, null) => script.look != current.look ||
@@ -335,6 +441,7 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
     ];
     List<String> problems(List<OwnLine> lost) => [
           ...describeProblems(issues, mapped.problems, script, lost),
+          ...?resolved?.problems,
           ...mapped.hints,
           for (final u in unknownLooks) describeUnknownLook(u),
         ];
@@ -369,6 +476,9 @@ List<AiWish> _askedOf(StoryRequest request, List<_Checked> checks,
     ],
   }.toList();
 }
+
+/// Fills in the lines a staging's answer names (`resolveLines` for its play).
+typedef _Lines = ResolvedLines Function(Map<String, Object?> answer);
 
 final class _Checked {
   _Checked(this.script, this.mapped, this.issues, this.lost, this.unknownLooks,
@@ -638,7 +748,8 @@ List<String> describeProblems(List<ScriptIssue> issues, List<String> problems,
 
 String _hint(ScriptIssueKind kind) => switch (kind) {
       ScriptIssueKind.tooLong =>
-        'the story is longer than 90 seconds: fewer or shorter lines, fewer steps',
+        'the story is longer than ${ScriptLimits.maxLength.inSeconds} seconds: '
+            'fewer or shorter lines, fewer steps',
       ScriptIssueKind.tooManyScenes => 'more than 6 scenes',
       ScriptIssueKind.tooManyCharacters => 'more than 6 roles',
       ScriptIssueKind.noScenes => 'no scene',

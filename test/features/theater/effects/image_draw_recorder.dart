@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 /// A canvas that records the paints of its image draws and ignores everything else, for the
@@ -32,6 +33,20 @@ class ImageDrawRecorder implements ui.Canvas {
   void drawImageNine(
           ui.Image image, ui.Rect center, ui.Rect dst, ui.Paint paint) =>
       paints.add(paint);
+
+  /// The blend modes of the atlas draws (`drawRawAtlas`, `drawAtlas`), in order.
+  final List<ui.BlendMode> atlasBlends = [];
+
+  @override
+  void drawRawAtlas(
+          ui.Image atlas,
+          Float32List rstTransforms,
+          Float32List rects,
+          Int32List? colors,
+          ui.BlendMode? blendMode,
+          ui.Rect? cullRect,
+          ui.Paint paint) =>
+      atlasBlends.add(paint.blendMode);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => null;

@@ -32,6 +32,7 @@ export 'domain/script_author.dart'
         OutlineEntry,
         SceneEntry,
         ScriptAuthor,
+        isStagingChange,
         mergeChangedScenes,
         rolesOf;
 export 'domain/library_candidates.dart'

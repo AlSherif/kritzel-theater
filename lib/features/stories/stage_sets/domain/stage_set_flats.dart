@@ -36,16 +36,20 @@ abstract interface class FlatPainter {
 
 /// The flat recipe of [screen]: its base and its fixed silent figures in list order (the live
 /// ones are played as layers of their own), without the figures in [lights] (light sources
-/// played as layers so the stage can hide a sun at night; plan lights-and-toolkit, Decision 1).
-/// Leaving one out changes the recipe's key, so such a screen's stored flat image is painted
-/// once again.
+/// played as layers so the stage can hide a sun at night; plan lights-and-toolkit, Decision 1)
+/// and the figures in [clouds] (drawn clouds played as layers so the stage can darken and move
+/// them; plan drawn-clouds). Leaving one out changes the recipe's key, so such a screen's stored
+/// flat image is painted once again.
 FlatRecipe screenRecipe(StageScreen screen,
-        {Set<FigureRef> lights = const {}}) =>
+        {Set<FigureRef> lights = const {}, Set<FigureRef> clouds = const {}}) =>
     (
       base: screen.base,
       figures: [
         for (final f in screen.figures)
-          if (!f.isLive && !lights.contains(f.figure)) f
+          if (!f.isLive &&
+              !lights.contains(f.figure) &&
+              !clouds.contains(f.figure))
+            f
       ],
     );
 
@@ -104,8 +108,9 @@ Object? _sorted(Object? value) => switch (value) {
 
 /// The flat images of stage sets' screens (ADR-0015): a stored one is used while its recipe is
 /// unchanged, else one is painted and stored. With a [LightLookup] the screens' light figures
-/// stay out of the flat images and are played as layers ([lightsOf]; plan lights-and-toolkit);
-/// without one (tests, older callers) every fixed silent figure is painted in.
+/// and cloud figures stay out of the flat images and are played as layers ([lightsOf]; plan
+/// lights-and-toolkit; [cloudsOf]; plan drawn-clouds); without one (tests, older callers) every
+/// fixed silent figure is painted in.
 final class StageSetFlats {
   StageSetFlats(this._library, this._painter, {LightLookup? lights})
       : _lights = lights;
@@ -121,7 +126,9 @@ final class StageSetFlats {
       set,
       screen.id,
       FlatSlot.screen,
-      screenRecipe(screen, lights: await _lightFigures(screen)));
+      screenRecipe(screen,
+          lights: await _lightFigures(screen),
+          clouds: await _cloudFigures(screen)));
 
   /// The light sources [screen] shows (its plate's, its light layers); none without a
   /// [LightLookup].
@@ -134,6 +141,20 @@ final class StageSetFlats {
   Future<Set<FigureRef>> _lightFigures(StageScreen screen) async =>
       switch (_lights) {
         final lookup? => lightFigures(screen, lookup),
+        null => const {},
+      };
+
+  /// The drawn clouds [screen] shows (its plate's, its cloud layers; plan drawn-clouds); none
+  /// without a [LightLookup].
+  Future<List<ScreenCloud>> cloudsOf(StageScreen screen) async =>
+      switch (_lights) {
+        final lookup? => screenClouds(screen, lookup),
+        null => const [],
+      };
+
+  Future<Set<FigureRef>> _cloudFigures(StageScreen screen) async =>
+      switch (_lights) {
+        final lookup? => cloudFigures(screen, lookup),
         null => const {},
       };
 
@@ -187,16 +208,20 @@ final class StageSetFlats {
   }
 
   /// A flat image of [screen] with [alsoFlatten] painted in too (live figures the show can't
-  /// cast), in screen order, without its light figures (they play as layers); not stored.
+  /// cast), in screen order, without its light and cloud figures (they play as layers); not
+  /// stored.
   Future<Uint8List> previewFlat(
       StageScreen screen, Iterable<PlacedFigure> alsoFlatten) async {
     final extra = {for (final f in alsoFlatten) f.id};
-    final lights = await _lightFigures(screen);
+    final layers = {
+      ...await _lightFigures(screen),
+      ...await _cloudFigures(screen),
+    };
     return _painter.paint((
       base: screen.base,
       figures: [
         for (final f in screen.figures)
-          if ((!f.isLive && !lights.contains(f.figure)) || extra.contains(f.id))
+          if ((!f.isLive && !layers.contains(f.figure)) || extra.contains(f.id))
             f
       ],
     ));

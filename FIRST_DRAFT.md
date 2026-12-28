@@ -2050,6 +2050,14 @@ What follows from it:
   story asks for it (Q7).
 - **Figure balancing** (Q6): its own task, when a stage set is made and through a "Balance" button in the editor.
 
+**The writer's lights: built 2026-12-28** (plan writer-lights, the batch's last). The story writer is offered every
+time of day from dawn to dusk, pitch black ("only when the story needs it"), the hand torch and the light settings,
+and is told that light has a source and a side. The live check (two rounds of 16 made-up-drawing stories on three
+models, 0.14 of 0.30 USD): on the default model every light names its source and side, under half of the scenes play
+at plain day or night, pitch black comes only where a story asks for total darkness, and all stories stay valid. The
+word "torch" stays the hand torch. Two sample stories show it: the boats (a morning shower, a rainbow, then night
+falls) and the knights (the golden hour); all samples are written anew later (story-quality plan 11).
+
 ### Lights & stage: the batch (planned 2026-12-25): **PLANNED, approved by the owner 2026-12-26**
 The owner's feedback on the lights round is recorded under "Lights round (owner, 2026-12-25)" (written by the single
 plan lights-quick-wins); this batch builds its items 4 to 9 and the feedback's additions. What it settles as product
@@ -2068,7 +2076,7 @@ Plans: `docs/plans/m5-lights-stage-*` (8); decisions: ADR-0036 and ADR-0037 (pro
 mock-up: `docs/evaluations/weather-renderers.md`. Decided 2026-12-26: review finding G2 (how `theater/stage` is
 cut) is option (a), the part `lighting`; the live check's budget is up to 0.30 USD.
 
-### Lights & stage: the owner's follow-up (2026-12-26): **PLANNED, in the batch's revision 2**
+### Lights & stage: the owner's follow-up (2026-12-26): **BUILT** (the sun rules 2026-12-26, the rainbow 2026-12-27)
 The owner, on the batch "Lights & stage" (verbatim):
 - On the sun: "'Your rule stays: mild shadows when a sun is visible or the weather is sunny, real shadows from real and directed light' -> this only makes sense if we replace the previous sun with a directed light or similar which casts shadows, as in 'the Lights, colours, frame and figure scale proposals' according to Times of day and also 'clear' 'moonlit light' etc. default should probably be a clear day (noon). Just trying to make sure we are on the same page and going with the proposals and not regressing our nice sun effects."
 - On a rainbow: "Also: if possible add a rainbow effect based on lighting, multicolored shimmering arcs like a real rainbow? no figures/sprites unless prop or figure by the families, in that case it is used and emanates."
@@ -2091,6 +2099,11 @@ What follows from it (plans 2, 4, 5, 6 and 8 of the batch at revision 2):
 Built (2026-12-26, plan [light-rig](docs/plans/m5-lights-stage-2-light-rig.md)): the first three points, the key
 light as the sun, the default clear day at noon and one sun per scene (the probe and the pack test). The rainbow
 comes with plan 5.
+
+Built (2026-12-27, plan [weather-renderers](docs/plans/m5-lights-stage-5-weather-renderers.md)): the rainbow made of
+light, a soft shimmer opposite the key with the fainter second bow and the darker sky between, a bloom and glints when
+it appears, by itself at 0.6 after rain under a low sun, a drawn rainbow glowing in its place; no sprite, no crayon,
+built before the show. The owner's look on a phone and a tablet is open (`TASKS.md`).
 
 Open for the owner (neither blocks): whether the rainbow may appear by itself after rain (plan 5, Decision 11), and
 whether stories that stored the weather `neutral` by default should be migrated to `clear` (plan 2, Decision 13).
@@ -2451,6 +2464,11 @@ for teens: the word lists get a third level `slur`, which stays blocked for teen
 the instruction). The store texts say "Kids (the default)" and "Kinder (voreingestellt)" without "For"/"Für": the
 store check treats "for kids" as making children the main audience (Apple 2.3.8); the app and the website use the
 full names. Open for the owner: the choice names on the store screenshots show "For kids" too.
+
+**Two follow-ups, decided by the owner 2026-12-27 ("1. ok 2. ok"):** a show without a story (a stage set's
+play-through, "Try on stage", the built-in sample show) follows the family's setting "Who are the stories for?":
+with "For the little ones" chosen it plays the soft stage. And crude sexual words get their own word level,
+`sexual`, which stays blocked for big kids and teens like the slurs; everyday swear words stay allowed for them.
 **Newer texts, a craft study and a blind critic (owner, 2026-12-27):** old classics such as ancient fables are poor
 models for modern stories; the references and the craft notes use newer texts wherever they are free and good
 ("ideally use also more of the newer texts, stories, fairytales from 1950 etc. wherever you get copyright free
@@ -2553,6 +2571,11 @@ Notes for the spike:
 - It would be a guided way next to the three ways in "Create a story" (batch "One-tap story").
 - It steps through the scan chain's use cases one question at a time.
 - It turns the answers into the story prompt.
+### Roadmap order before the beta (owner, 2026-12-28): **DECIDED**
+- The new demo and developer test stories come after plan B "Effect pieces and props", the figure parts spike and the basic figure animation, "so that we can have the animation in" (owner, 2026-12-28). They are the first task of "Story quality" plan 11; the improvement round follows.
+- `.story` export and import come before the beta (owner, 2026-12-28: "the story export import should come before the beta so that people can share some stories"). They follow the extensibility spike, which shapes them, and they carry the image check on export if the owner decides for one after the image check spike.
+- Moving mouths already exist (plan mouths, batch "One-tap story", PR #157); the basic figure animation adds movement of the figures' parts.
+
 ### Captions in the look: the owner's feedback (2026-12-26): **PLANNED, questions answered**
 - The owner, verbatim: "the subtitles in the theater should not hide too much of the scene and also ideally be in the
   style of the ui theme. the speech bubble style and font should fit the theme and bottom subtitles too. Both should

@@ -200,20 +200,11 @@ void main() {
         'darkRoom',
         'pitchBlack',
       ]);
-      // The seven new times wait for plan 8's live check (Decision 9).
+      // Every time is offered since plan writer-lights (the seven new ones and pitch black).
       expect([
         for (final d in catalog.definitions(DefinitionAxis.time))
           if (!d.offered) d.id
-      ], [
-        'dawn',
-        'morning',
-        'noon',
-        'afternoon',
-        'goldenHour',
-        'blueHour',
-        'dusk',
-        'pitchBlack',
-      ]);
+      ], isEmpty);
       expect([
         for (final t in catalog.timesOfDay) t.id
       ], [

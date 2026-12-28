@@ -23,7 +23,8 @@ final class AudiencePrefs implements AudienceSetting {
       return AudienceRules(AiAudience(store.getString(_audience) ?? 'child'),
           extraRules: store.getString(_extraRules));
     } on Object {
-      return AudienceRules.child;
+      // The rules for kids, marked as not read (the stage plays soft for a show without a story).
+      return AudienceRules.unread;
     }
   }
 

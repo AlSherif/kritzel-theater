@@ -20,18 +20,23 @@ export 'stage/domain/theater_clips.dart' show TheaterClips;
 export 'stage/domain/theater_images.dart'
     show
         FigureImage,
+        LayerCloud,
         LayerLight,
         LightWords,
+        PlateCloud,
         PlateLight,
         SpriteBox,
         SpriteOrientation,
         SpriteView,
+        StageCloud,
         StageLightSource,
         TheaterImages;
 export 'stage/presentation/scene_start_view.dart' show SceneStartView;
 export 'stage/presentation/stage_settings_screen.dart' show StageSettingsScreen;
 export 'stage/presentation/figure_component.dart' show TalkMotion;
 export 'stage/presentation/theater_game.dart' show StageActivity;
+export 'stage/presentation/show_audience.dart'
+    show ShowAudience, showAudienceProvider;
 export 'stage/presentation/theater_screen.dart'
     show TheaterProbe, TheaterScreen;
 export 'performance/presentation/stage_theater_images.dart'

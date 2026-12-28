@@ -19,10 +19,12 @@ import '../../effects/effects.dart'
         EffectMood,
         EffectStyle,
         ParticleBudget,
+        StageEffects,
         StageGrade,
         StageLook,
         lightKindOf;
 import '../../looks/looks.dart' show LookCatalog;
+import '../domain/stage_cloud.dart';
 import '../domain/stage_light_source.dart';
 import 'contour_glows.dart';
 import 'figure_lighting.dart';
@@ -49,6 +51,7 @@ final class StageLighting {
     required Map<RoleId, LitSprite> Function() figures,
     required FigureRef Function(RoleId role) figureOf,
     required ({StageLook look, SceneLook scene}) Function() lookOf,
+    StageEffects? effects,
   }) {
     lights = StageLights(
       grade: grade,
@@ -67,6 +70,7 @@ final class StageLighting {
       sprite: sprite,
       palette: palette,
       mood: mood,
+      effects: effects,
     );
     bool castsNone(RoleId role) => castsNoShadow(_lightWords[figureOf(role)]);
     shadows = StageShadows(
@@ -135,6 +139,9 @@ final class StageLighting {
   final Map<DrawingRef, List<StageLightSource>> _sceneLights = {};
   final Map<FigureRef, LightWords?> _lightWords = {};
 
+  /// The drawn clouds of each scene drawing (plan drawn-clouds), read once before the show.
+  final Map<DrawingRef, List<StageCloud>> _sceneClouds = {};
+
   /// Plays the lights and the steps with [catalog]'s definitions (glow colours, presets).
   void use(LookCatalog catalog) {
     lights.use(catalog);
@@ -155,10 +162,11 @@ final class StageLighting {
   }
 
   /// Reads the light sources of every drawing [scenes] stand on (their travel tiles' included)
-  /// from [images], each once; a failing read gives none. Returns the figures their light
-  /// layers show, whose sprites the stage loads.
-  Future<Set<FigureRef>> load(
-      Iterable<Scene> scenes, StageLightReader images) async {
+  /// from [images], each once, and their drawn clouds from [clouds] (plan drawn-clouds); a
+  /// failing read gives none. Returns the figures their light and cloud layers show, whose
+  /// sprites the stage loads.
+  Future<Set<FigureRef>> load(Iterable<Scene> scenes, StageLightReader images,
+      {StageCloudReader? clouds}) async {
     final drawings = {
       for (final scene in scenes)
         for (final backdrop in [
@@ -171,13 +179,26 @@ final class StageLighting {
       for (final drawing in drawings)
         images.lights(drawing).then((lights) => _sceneLights[drawing] = lights,
             onError: (Object _) => _sceneLights[drawing] = const []),
+      if (clouds != null)
+        for (final drawing in drawings)
+          clouds.clouds(drawing).then((found) => _sceneClouds[drawing] = found,
+              onError: (Object _) => _sceneClouds[drawing] = const []),
     ]);
     return {
       for (final lights in _sceneLights.values)
         for (final light in lights)
           if (light case LayerLight(:final figure)) figure,
+      for (final found in _sceneClouds.values)
+        for (final cloud in found)
+          if (cloud case LayerCloud(:final figure)) figure,
     };
   }
+
+  /// The drawn clouds of [backdrop] (a drawing's clouds on its plate and cut as figures).
+  List<StageCloud> cloudsOf(Backdrop backdrop) => switch (backdrop) {
+        ImageBackdrop(:final drawing) => _sceneClouds[drawing] ?? const [],
+        _ => const [],
+      };
 
   /// Notes the light words [figure]'s image reported (null: it doesn't glow by itself).
   void noteFigure(FigureRef figure, LightWords? light) =>
