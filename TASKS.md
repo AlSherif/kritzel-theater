@@ -393,7 +393,20 @@ Features that work without OpenRouter, bundled in one batch once stories can be 
   - tags: kind (dialogue, sound effect, music), what it sounds like, mood (funny, scary, serious), what it fits (weather, mood, scene);
   - metadata: the text;
   - how the writer calls sounds by tag;
-  - default sounds for the theater's effects (thunder, magic sparkle, giggle, …; own or CC0), replaceable and extendable.
+  - default sounds for the theater's effects (thunder, magic sparkle, giggle, …; own or CC0), replaceable and extendable;
+  - **the owner's sound wishes of 2026-12-28** (FIRST_DRAFT.md, "Sound effects, sound-only moments and musical cues"):
+    sounds for the existing effects where they fit (rain, thunder, wind, fire crackling, sparks, a smoke puff, a dust
+    thud, impacts, magic sparkle, a confetti pop); sound-only moments, or a sound with a small move from the basic
+    figure animation (laughing, giggling, a hiccup, a sneeze, whistling, humming, snoring, a yawn; the stories already
+    write them as spoken words); music noises (a generic sing-song, a little tune, a drum roll); short musical cues the
+    writer picks like the looks (a bright tone to open or close, a calm one for a bedtime ending, a discordant one for
+    an ending that goes wrong). The spike settles: where the sounds come from (CC0 libraries, own recordings, tones
+    generated in code, AI sound generators only where their terms allow shipping in an open-source app; packs that
+    forbid passing the files on are out, the repository being public), how the writer chooses (few words with choices,
+    as with the effects), how loud beside the voices and whether a sound plays under a line or between lines, and the
+    size (a few hundred KB compressed). The spike runs before the beta as decided; the sound pack itself where it fits,
+    not needed for the beta (the owner: "If it fits well before the beta we can do it otherwise later is okay too, it's
+    not critical i would say").
 
   It runs alongside the extensibility spike and shapes the sound lines below: audio items with metadata, sound effects as steps, background music, audio snippets, the import, and speaker cues from a sound's metadata.
 - [ ] **The theater's own pieces as library items (owner, 2026-12-20, same section):** the weather and particle sprites and drawings, shown as figures in a "System" tab (or similar), and the default sounds as sounds. Families can add their own (a drawn lightning bolt, clouds), mark them as a weather or effect piece the writer and the stage can choose, and replace or add to the defaults (ADR-0026). The extensibility spike and the audio spike shape it; it builds on the open look and particle definitions of "Lighting & looks".

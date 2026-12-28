@@ -2579,6 +2579,19 @@ Notes for the spike:
   delivered: at least 30 a second on the low-end tablet for every case of "Measure all"; no extra thinning of fog or
   shadow areas is needed before plan B.
 
+### Sound effects, sound-only moments and musical cues (owner, 2026-12-28): **DECIDED, folded into the audio spike**
+- The owner, verbatim: "One more thing: sound effects. we should have sound effects, for all the existing effects
+  (where applicable) we should find or generate some. for other things like laughing or giggling, hickup, whistling we
+  maybe want to add some extra sound only effects, or sound with some mild animation. This can be after the beta but i
+  see the stories already having those things in them. Some generalized singing or music noises might be useful too.
+  even some bright tones for opening or closing or calm tones or discordant tones for certain endings may be great.
+  let's put that down as an idea, maybe a spike. If it fits well before the beta we can do it otherwise later is okay
+  too, it's not critical i would say."; on the proposal: "ok, fold it into the audio spike as proposed".
+- Folded into the audio spike before the beta (`TASKS.md`): sounds for the existing effects, sound-only moments or a
+  sound with a small move (the basic figure animation), music noises, and short musical cues the writer picks; the
+  spike settles the sources and their licences, the writer's words, the loudness beside the voices and the size. The
+  sound pack itself is built where it fits, before or after the beta.
+
 ### Fire, impacts, dust and trails (owner, 2026-12-28): **DECIDED, built in plan B, with a writer check of up to 1.00 USD**
 - The owner asked: "Do we have a burning fire effect? when something burns? … flames that move and burn and produce
   some spark and smoke optionally? maybe even directed fire? a fireburst as second option?"; on the proposal: "yes, add
