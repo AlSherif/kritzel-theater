@@ -703,4 +703,27 @@ with the batch.
   with plan B's pieces and props, the figure animation and the moving mouths in the coverage; round 2 waits for the
   owner's device test. Decision 17 here, `TASKS.md`, FIRST_DRAFT.md and `docs/log.md` follow. `CLAUDE.md` is the
   coordinator's. Pushed to `origin/feat/new-cards` with this note.
-
+- The owner's added step before T4 (2026-12-28: "yes" to "Do you want the DeepSeek comparison, up to 0.40 USD,
+  before plan 7 continues?"), done, 0.3342 of 0.40 USD by the key's count: the pipeline's live check (the app's
+  `WriteStory`, the 16 cells of set M, the shipped cards, Muse Ember staging) with `deepseek/deepseek-v4.1-flash` and
+  `deepseek/deepseek-v4-pro` in the slot `writer`, against plan 6's Gemini run of 16 on the shipped state. Results:
+  `docs/evaluations/story-quality.md`, "DeepSeek as playwright": neither is clearly as good; Gemini 3.8 Flash stays
+  recommended; `assets/ai_access/models.json` is not changed (the owner's decision after the pairs).
+  Code: `test/eval/story_quality/deepseek_check_test.dart` (the live run by `KRITZEL_WRITER_MODEL` and
+  `KRITZEL_WRITER_EFFORT`; by hand the critic's selection and the owner's page), `pipeline_check.dart` now records
+  the gateway's word retries, `budget.json` has the line `deepseek-check` (0.40 USD, moved from what round 1 left
+  of its cap; the batch's cap stays 21.00).
+  Decisions: (1) a probe first (both models answer under deny, in German, as plain text); (2) two stories per
+  model before the 16: at the shipped writer's effort `low` both models spend the answer on thinking (three of
+  four stories lost, 0.085 USD), so both arms ran at `none`, which the app's model list already takes: the model
+  and its effort are one entry there; (3) the Gemini arm is reused, not written again (complete, 16 valid, on the
+  shipped state; its word retries were not recorded then); (4) the critic was the executing session, reading the
+  shuffled file before opening the key; the pairs' list shows which play of a cell stands in two pairs, so
+  Gemini's plays could have been told apart (said on the page); (5) the owner's twelve pairs are V4 Pro against
+  Gemini: it won more pairs with the critic (8 of 16 against 5 of 14), and V4.1 Flash has only two valid teens'
+  stories; (6) the Flash arm's ledger row was corrected by hand (read before the key's count had settled).
+  The owner's page: a local file handed to the coordinator (twelve pairs of the made-up set, code prefix `KT-ds-`),
+  its key and the critic's picks in `build/eval/story-quality/deepseek-check/` (local). Open: the owner's code;
+  then the owner's decision on the slot `writer`. Checks: `flutter test test/eval/story_quality` and
+  `test/eval/pipeline_dry_run_test.dart`, format, analyze, SPDX and the docs validator (below).
+- Intent (2026-12-28): push the DeepSeek comparison to `origin/feat/new-cards` (no PR). T4 follows.

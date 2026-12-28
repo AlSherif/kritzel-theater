@@ -310,9 +310,10 @@ The batch's cap is 21.00 USD on the eval key (20.00 from the owner on 2026-12-26
 | --- | ---: |
 | quality-harness (this page's harness) | 0.00 |
 | round-0-baseline | 3.15 |
-| round-1-variants | 7.65 |
+| round-1-variants (7.65 at first; 0.40 of the 0.86 it left went to the DeepSeek comparison) | 7.25 |
 | writer-pipeline (live check) | 0.50 |
 | new-cards (the deck check, round 1b) | 1.00 |
+| new-cards, the DeepSeek comparison (`deepseek-check`; the owner, 2026-12-28) | 0.40 |
 | final-round | 8.70 |
 
 Held back on the key: 7.00 USD for a dearer final run (released by the owner's word after round 1) and 2.00 USD for
@@ -354,6 +355,11 @@ Every paid run of the batch, appended by the harness.
 | 2026-12-28 | writer-pipeline | p6 | 0.3616 | 0.0308 | 19.2416 | the live check, 3 stories |
 | 2026-12-28 | writer-pipeline | p6 | 0.3308 | 0.1322 | 19.1094 | the live check, 16 stories |
 | 2026-12-28 | writer-pipeline | p6 | 0.1986 | 0.0487 | 19.0607 | the live check, 5 stories |
+| 2026-12-28 | deepseek-check | ds | 0.4000 | 0.0194 | 19.0399 | the writer deepseek/deepseek-v4.1-flash, 2 stories |
+| 2026-12-28 | deepseek-check | ds | 0.3806 | 0.0659 | 18.9741 | the writer deepseek/deepseek-v4-pro, 2 stories |
+| 2026-12-28 | deepseek-check | ds | 0.3147 | 0.0086 | 18.9668 | the probes by hand (10 small requests: under deny, in German, the reasoning efforts), by the key's count |
+| 2026-12-28 | deepseek-check | ds | 0.3061 | 0.0706 | 18.8962 | the writer deepseek/deepseek-v4.1-flash at effort none, 16 stories; corrected by hand: the row was read as 0.0495 before the key's count had settled (0.0706 is the sends' own sum, and the key's usage after the check less the other rows) |
+| 2026-12-28 | deepseek-check | ds | 0.2355 | 0.1697 | 18.7265 | the writer deepseek/deepseek-v4-pro at effort none, 16 stories (the cap as it stands with the row above corrected; the run started with 0.2566) |
 
 ## A first free look: the 39 committed stories
 
@@ -1359,6 +1365,115 @@ stories to see the rig work, the 16, three written again after the reader's fix,
 and five written again to see what the repairs ask for). The key held 19.06 USD afterwards. What each repair was
 asked for is in the check's output from the last run on (`repairs`); for the second run's four stager repairs it
 was not recorded yet.
+
+## DeepSeek as playwright
+
+Plan [new-cards](../plans/m5-story-quality-7-new-cards.md), the owner's added step of 2026-12-28 ("yes" to "the
+DeepSeek comparison, up to 0.40 USD, before plan 7 continues"). The question: can `deepseek/deepseek-v4.1-flash` or
+`deepseek/deepseek-v4-pro` write plan and play as well as `google/gemini-3.8-flash`, for less? **No: neither is
+clearly as good, and neither is recommended for the slot `writer` as the app stands. V4 Pro is no cheaper than
+Gemini 3.8 Flash; V4.1 Flash costs about half but lost 2 of 16 stories and needed a repair in 13.** The owner's
+twelve pairs are out; the model list is not changed.
+
+### What was run
+
+The pipeline's live check again (`pipeline_check.dart`: the app's `WriteStory`, its gateway, preambles, word check
+and one repair per step, the same 16 cells of set M, the shipped cards, `meta/muse-ember-1.1` staging), with the
+model of the slot `writer` changed and nothing else (`deepseek_check_test.dart`). The Gemini arm is plan
+writer-pipeline's run of 16 on the shipped state (the table above), not written again.
+
+- **The probe** (10 small requests by hand, 0.0086 USD): both models answer under `data_collection: "deny"` with
+  `require_parameters`, in plain text and in German. Both think before they write whatever effort is asked, except
+  at `none`.
+- **At the shipped writer's reasoning effort (`low`) neither can be used.** Two stories each: V4.1 Flash wrote one
+  (the writer's send took 44 s and 8,068 output tokens for a play of 73 words) and lost the full-length one, cut
+  off at the request's 10,000 output tokens twice; V4 Pro lost both the same way, each send about 100 s, 0.033 USD
+  a lost story. At `minimal` V4 Pro still spends a whole small answer on thinking. So both arms ran at the effort
+  `none` (a value the app's model list already takes).
+- **What a request cost depends on the provider that answered** under deny: V4 Pro's sends were billed at up to
+  about twice its listed output price. The costs below are what was billed.
+
+### The numbers
+
+| | Gemini 3.8 Flash (`low`) | DeepSeek V4.1 Flash (`none`) | DeepSeek V4 Pro (`none`) |
+| --- | ---: | ---: | ---: |
+| Valid stories | 16 of 16 | 14 of 16 | 16 of 16 |
+| Stories with a changed spoken word | 0 | 0 | 0 |
+| Line references still wrong after the stager's repair | 0 | 0 | 0 |
+| Stories whose play was asked again (the playwright's repair) | 1 | 13 | 12 |
+| Stories whose staging was asked again (the stager's repair) | 4 | 5 | 3 |
+| Stories with a problem left in the play after its repair | 0 | 6 | 2 |
+| Stories whose stored spoken lines carry stage business in brackets | 0 | 2 of 14 | 10 of 16 |
+| The language check's word retries: little / child / teen (four stories each; none runs for grown-ups) | not recorded | 0 / 0 / 0 | 0 / 0 / 0 |
+| Median wait, short | 19.5 s | 24.1 s | 30.8 s |
+| Median wait, full length | 36.0 s | 33.6 s (3 stories) | 33.4 s (longest 60.1 s) |
+| Wait of a short story without a repair | 19.0 s (median of 11) | 12.6 s (1 story) | 22.8 s (1 story) |
+| USD per story asked | 0.0083 | 0.0044 | 0.0106 |
+| of it the playwright / the stager | 0.0063 / 0.0019 | 0.0019 / 0.0025 | 0.0089 / 0.0017 |
+| USD of a short story without a repair | 0.0066 (median of 11) | 0.0027 (1 story) | 0.0075 (1 story) |
+
+- **V4.1 Flash's two lost stories** are both teens': the full-length one was still too long after the stager's
+  repair, and one play could not be read after the playwright's repair.
+- **Why the plays were asked again.** V4.1 Flash: in 8 stories no play could be read at first (the plan without the
+  line `=== PLAY ===` or a play out of form), in 5 the play was over its length band. V4 Pro: over its length band
+  in 10, no play in 1, a family's line changed in 1. Gemini's one was not recorded.
+- **No word of either model was flagged** by the language check, for any audience it runs for.
+- Every valid story was stored under its audience.
+
+### The blind critic
+
+The critic read all 46 valid plays with their stage business, numbered in a shuffled order, with audience and
+language and nothing else, scored the seven heads and picked in 30 pairs: per cell the shipped writer's play
+against each DeepSeek model's (`critic_brief.dart`; the critique stays local). The executing session read them
+itself this time, before opening the key. A limit: the pairs' list shows which play of a cell stands in two pairs,
+so the shipped writer's plays could have been told apart from it; which DeepSeek model wrote a play could not. The
+scores were set play by play before the pairs.
+
+| | Gemini 3.8 Flash | DeepSeek V4.1 Flash | DeepSeek V4 Pro |
+| --- | ---: | ---: | ---: |
+| Plays read | 16 | 14 | 16 |
+| Mean sum of the seven heads (7 to 35) | 22.6 | 21.4 | 20.4 |
+| The same over the 14 cells all three wrote | 21.9 | 21.4 | 20.1 |
+| Mean rank of 46 (1 is best) | 20.3 | 24.3 | 26.1 |
+| Plays among the best 12 / the weakest 12 | 5 / 4 | 5 / 4 | 2 / 4 |
+| Pairs won against Gemini | | 5 of 14 | 8 of 16 |
+| of them little / child / teen / adult | | 0 of 4 / 1 of 4 / 1 of 2 / 3 of 4 | 2 of 4 / 2 of 4 / 2 of 4 / 2 of 4 |
+
+- **V4.1 Flash is uneven by audience.** It wrote the play the critic ranks first of all 46 (the children's
+  full-length detective) and won three of four grown-ups' pairs, and it lost all four of the little ones': too many
+  words, a turn that cannot be seen.
+- **V4 Pro draws level in pairs and is last in scores.** Its weak plays are weaker, and in 9 of its 16 plays the
+  critic found stage business written inside spoken lines (2 of V4.1 Flash's, none of Gemini's), which the code
+  count above confirms: a voice would read the brackets out.
+- **Gemini's weakness is another one:** three of the five plays in which a narrator tells alone are its own.
+- The critic's three most frequent weaknesses over all 46: stage business inside a spoken line (11), an action or
+  a turn that cannot be followed (9), a narrator who tells alone (5).
+
+### The owner's twelve pairs
+
+Twelve pairs, three for each audience, V4 Pro against Gemini 3.8 Flash for the same request, the three of each
+audience closest in length (all within 25 %), the other writer on the left in six. V4 Pro stands for DeepSeek
+because it won more pairs with the critic and because V4.1 Flash has only two teens' pairs. The page is a local
+file handed to the coordinator, with the key and the critic's picks beside it (local); the code's prefix is
+`KT-ds-`. The critic prefers V4 Pro in 4 of these 12.
+
+### Verdict
+
+- **V4 Pro: no.** It costs more than Gemini 3.8 Flash a story (0.0106 against 0.0083 USD), waits longer, needs a
+  repair in three of four stories and writes stage business into the spoken lines.
+- **V4.1 Flash: not as it stands.** It is the only one that is cheaper, 0.0044 USD a story asked (0.0050 a valid
+  one), and it would fit Kritzel AI's 0.0072 USD a story where Gemini does not. But it loses one story in eight,
+  nearly every play needs its repair, and its plays for the little ones are the weakest of the three.
+- **What could change that:** its repairs are about form (the play's marker, the length band), not about the
+  story. Its two stories without a repair cost 0.0019 and 0.0027 USD and waited 24 and 13 s (one full length,
+  one short): that is what a play card and a reader fitted to it could reach. That is a follow-up of its own
+  (about 0.05 USD for the 16 cells again), not a reason to change the slot now.
+- **Recommended: Gemini 3.8 Flash stays in the slot `writer`.** If the owner's pairs go to DeepSeek, the follow-up
+  above comes first, and V4.1 Flash, not V4 Pro, is the one to fit; either needs the effort `none` in the model
+  list.
+
+Spent: 0.3342 of 0.40 USD by the key's count (the probes 0.0086, four stories at the effort `low` 0.0853, the two
+arms 0.0706 and 0.1697). The key held 18.73 USD afterwards; no reserve was touched.
 
 ## Round 2: the final round
 
