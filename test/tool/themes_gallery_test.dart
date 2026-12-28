@@ -3,7 +3,7 @@
 import 'dart:async';
 
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/themes/themes.dart';
 
@@ -13,7 +13,9 @@ import '../../tool/themes_gallery/board.dart';
 import '../../tool/themes_gallery/gallery_pages.dart';
 import '../../tool/themes_gallery/sample_icons.dart';
 import '../../tool/themes_gallery_main.dart';
+import '../../tool/themes_gallery/component_demos.dart';
 import '../support/golden.dart';
+import '../support/look.dart';
 import '../support/media.dart';
 
 /// Plan media-painter, T5: the developer gallery and the bench's numbers.
@@ -138,8 +140,8 @@ void main() {
         (tester) async {
       final media = await loadTestMedia(tester);
       setGoldenView(tester, size);
-      await tester.pumpWidget(
-          GalleryApp(source: _Source(testCatalog), resources: media));
+      await tester.pumpWidget(GalleryApp(
+          source: _Source(testCatalog), resources: media, icons: testIcons));
       await tester.pumpAndSettle();
       expect(find.text('Look gallery'), findsOneWidget);
       for (final look in galleryLooks(testCatalog)) {
@@ -185,6 +187,90 @@ void main() {
     });
   }
 
+  // A page may hold something that never rests (a running step): a second of frames.
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  // plan theme-components, T6: a page per component with the look's switches
+  for (final size in [
+    goldenSizes['phone portrait']!,
+    goldenSizes['tablet landscape']!
+  ]) {
+    testWidgets(
+        'every component has its page, in every preset and at text scale 2.0, '
+        'at ${size.width.round()} wide', (tester) async {
+      final media = await loadTestMedia(tester);
+      await tester.runAsync(loadThemeFonts);
+      setGoldenView(tester, size);
+      await tester.pumpWidget(GalleryApp(
+          source: _Source(testCatalog), resources: media, icons: testIcons));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('components')));
+      await settle(tester);
+      final ids = [
+        for (final demo in componentDemos(null)) demo.id,
+        'captions',
+      ];
+      for (final id in ids) {
+        final entry = find.byKey(ValueKey('component-$id'));
+        await tester.scrollUntilVisible(entry, 200,
+            scrollable: find.byType(Scrollable).first);
+        await tester.tap(entry);
+        await settle(tester);
+        for (final preset in testPresets) {
+          await tester.tap(find.byKey(ValueKey('preset-$preset')));
+          await settle(tester);
+          expect(tester.takeException(), isNull, reason: '$id in $preset');
+        }
+        await tester.tap(find.byKey(const ValueKey('text-2.0')));
+        await settle(tester);
+        expect(tester.takeException(), isNull, reason: '$id at text scale 2.0');
+        await tester.tap(find.byKey(const ValueKey('text-1.0')));
+        await settle(tester);
+        await tester.pageBack();
+        await settle(tester);
+      }
+      // every id has a drawing: the list says so
+      await tester.scrollUntilVisible(
+          find.byKey(const ValueKey('undrawn-icons')), 200,
+          scrollable: find.byType(Scrollable).first);
+      expect(find.textContaining(' 0 without any drawing'), findsOneWidget);
+    });
+  }
+
+  testWidgets('a component page draws its component in, first and later',
+      (tester) async {
+    final media = await loadTestMedia(tester);
+    setGoldenView(tester, goldenSizes['phone portrait']!);
+    await tester.pumpWidget(GalleryApp(
+        source: _Source(testCatalog), resources: media, icons: testIcons));
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('components')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('component-button')));
+    await settle(tester);
+    for (final pace in ['first', 'later']) {
+      await tester.tap(find.byKey(ValueKey('pace-$pace')));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(SchedulerBinding.instance.transientCallbackCount, greaterThan(0),
+          reason: pace);
+      // a button can be tapped while it draws in
+      await tester.tap(find.byKey(const ValueKey('demoPrimary')));
+      var seconds = 0.0;
+      while (
+          SchedulerBinding.instance.transientCallbackCount > 0 && seconds < 8) {
+        await tester.pump(const Duration(milliseconds: 16));
+        seconds += 0.016;
+      }
+      expect(seconds, lessThanOrEqualTo(5.1), reason: pace);
+      expect(tester.takeException(), isNull, reason: pace);
+    }
+  });
+
   testWidgets('the bench runs every look three times and reports each case',
       (tester) async {
     final media = await loadTestMedia(tester);
@@ -192,7 +278,10 @@ void main() {
     final lines = <String>[];
     await runZoned(() async {
       await tester.pumpWidget(GalleryApp(
-          bench: true, source: _Source(testCatalog), resources: media));
+          bench: true,
+          source: _Source(testCatalog),
+          resources: media,
+          icons: testIcons));
       for (var i = 0;
           i < 4000 && lines.where((l) => l.contains('done')).isEmpty;
           i++) {
