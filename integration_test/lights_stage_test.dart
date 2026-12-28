@@ -346,90 +346,118 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
   });
 
-  testWidgets(
-      'a drawn cloud cut out as a fixed figure plays as a layer: as drawn in '
-      'fair weather, darker and drifting in a storm (plan drawn-clouds)',
-      (tester) async {
-    await binding.convertFlutterSurfaceToImage();
-    final show = await _sampleShow(tester, 'sample-story-street-en', _cloudShow,
-        before: (stageSets) => stageSets.save(_cloudSet()));
-    TheaterProbe? probe;
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: show.container,
-      child: MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        // CI's emulators start with animations off (reduced motion keeps the clouds still);
-        // this test is about their drift.
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(disableAnimations: false),
-          child: child!,
+  // A cloud cut out and placed back as a fixed figure is a layer: it drifts. The boats sample's
+  // cloud is a cut-out its chosen plate kept painted: it darkens in place.
+  for (final (origin, storyId, build, own) in [
+    (
+      'layer',
+      'sample-story-street-en',
+      (StoryScript s) =>
+          _cloudShow(s, ScreenBackdrop(screenRefOf(_cloudSetId, _cloudScreen))),
+      true
+    ),
+    (
+      'plate',
+      'sample-story-boats-en',
+      (StoryScript s) => _cloudShow(s, s.scenes.first.backdrop),
+      false
+    ),
+  ]) {
+    testWidgets(
+        'a drawn cloud ($origin) is as drawn in fair weather and darker in a '
+        'storm; a layer drifts, a plate cloud stays (plan drawn-clouds)',
+        (tester) async {
+      await binding.convertFlutterSurfaceToImage();
+      final show = await _sampleShow(tester, storyId, build,
+          before: own ? (stageSets) => stageSets.save(_cloudSet()) : null);
+      TheaterProbe? probe;
+      await tester.pumpWidget(UncontrolledProviderScope(
+        container: show.container,
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          // CI's emulators start with animations off (reduced motion keeps the clouds still);
+          // this test is about their drift.
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: false),
+            child: child!,
+          ),
+          home: TheaterScreen(
+              script: show.script,
+              language: 'en-US',
+              images: show.images,
+              audience: StoryAudience.adult,
+              onProbe: (p) => probe = p),
         ),
-        home: TheaterScreen(
-            script: show.script,
-            language: 'en-US',
-            images: show.images,
-            audience: StoryAudience.adult,
-            onProbe: (p) => probe = p),
-      ),
-    ));
-    // CI's emulators draw the graded stage at a few frames a second: wait by time and read
-    // latched values (the darkest the cloud was, how far it moved).
-    Future<void> until(String what, bool Function() found,
-        {Duration limit = const Duration(seconds: 90)}) async {
-      final clock = Stopwatch()..start();
-      while (!found()) {
-        if (clock.elapsed > limit) fail('$what: not within $limit');
-        await tester.pump(const Duration(milliseconds: 16));
+      ));
+      // CI's emulators draw the graded stage at a few frames a second: wait by time and read
+      // latched values (the darkest the cloud was, how far it moved).
+      Future<void> until(String what, bool Function() found,
+          {Duration limit = const Duration(seconds: 90)}) async {
+        final clock = Stopwatch()..start();
+        while (!found()) {
+          if (clock.elapsed > limit) fail('$what: not within $limit');
+          await tester.pump(const Duration(milliseconds: 16));
+        }
       }
-    }
 
-    await until('stage loaded', () => probe != null);
-    final stage = probe!;
-    Future<void> shoot(String name, bool Function(TheaterProbe) condition,
-        {Duration limit = const Duration(seconds: 60)}) async {
-      final paused = stage.pauseWhen(condition);
-      final clock = Stopwatch()..start();
-      var done = false;
-      unawaited(paused.then((_) => done = true));
-      while (!done) {
-        if (clock.elapsed > limit) fail('$name: not within $limit');
-        await tester.pump(const Duration(milliseconds: 16));
+      await until('stage loaded', () => probe != null);
+      final stage = probe!;
+      Future<void> shoot(String name, bool Function(TheaterProbe) condition,
+          {Duration limit = const Duration(seconds: 60)}) async {
+        final paused = stage.pauseWhen(condition);
+        final clock = Stopwatch()..start();
+        var done = false;
+        unawaited(paused.then((_) => done = true));
+        while (!done) {
+          if (clock.elapsed > limit) fail('$name: not within $limit');
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        await takeFreshScreenshot(binding, tester, name);
+        stage.resume();
       }
-      await takeFreshScreenshot(binding, tester, name);
-      stage.resume();
-    }
 
-    ({String origin, Rect box, double dark, double maxDark, double moved})?
-        layer() => stage.clouds.where((c) => c.origin == 'layer').firstOrNull;
+      ({String origin, Rect box, double dark, double maxDark, double moved})?
+          layer() => stage.clouds.where((c) => c.origin == origin).firstOrNull;
 
-    // 1. Fair weather: the cloud layer at its place, as drawn.
-    await shoot(
-        'drawn-cloud-fair',
-        (p) =>
-            p.sceneIndex == 0 &&
-            p.activity == StageActivity.idle &&
-            p.clouds.any((c) => c.origin == 'layer'));
-    final fair = layer()!;
-    report('drawn cloud: fair $fair');
-    expect((fair.maxDark, fair.moved), (0.0, 0.0));
-    // 2. The storm: darker and moving (latched over the slow frames).
-    await until('the storm darkens and moves the cloud', () {
-      final l = layer();
-      return stage.sceneIndex == 1 &&
-          l != null &&
-          l.maxDark > 0.5 &&
-          l.moved > 40;
+      // 1. Fair weather: the cloud layer at its place, as drawn.
+      await shoot(
+          'drawn-cloud-$origin-fair',
+          (p) =>
+              p.sceneIndex == 0 &&
+              p.activity == StageActivity.idle &&
+              p.clouds.any((c) => c.origin == origin));
+      final fair = layer()!;
+      report('drawn cloud ($origin): fair $fair');
+      expect((fair.maxDark, fair.moved), (0.0, 0.0));
+      // 2. The storm: darker and moving (latched over the slow frames).
+      await until('the storm darkens and moves the cloud', () {
+        final l = layer();
+        return stage.sceneIndex == 1 &&
+            l != null &&
+            l.maxDark > 0.5 &&
+            (origin == 'plate' || l.moved > 40);
+      });
+      await shoot(
+          'drawn-cloud-$origin-storm',
+          (p) =>
+              p.sceneIndex == 1 &&
+              (origin == 'plate'
+                  ? (layer()?.dark ?? 0) > 0.6
+                  : (layer()?.moved ?? 0) > 60));
+      final storm = layer()!;
+      report('drawn cloud ($origin): storm $storm');
+      expect(storm.maxDark, greaterThan(0.5));
+      if (origin == 'plate') {
+        expect(storm.moved, 0);
+        expect(storm.box, fair.box, reason: 'a plate cloud stays');
+      } else {
+        expect(storm.moved, greaterThan(40));
+      }
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(milliseconds: 300));
     });
-    await shoot('drawn-cloud-storm',
-        (p) => p.sceneIndex == 1 && (layer()?.moved ?? 0) > 60);
-    final storm = layer()!;
-    report('drawn cloud: storm $storm');
-    expect(storm.maxDark, greaterThan(0.5));
-    expect(storm.moved, greaterThan(40));
-    await tester.pumpWidget(const SizedBox());
-    await tester.pump(const Duration(milliseconds: 300));
-  });
+  }
 
   testWidgets(
       'pitch black: the figures glow, a drawn lamp lights its place, a torch '
@@ -623,13 +651,13 @@ StageSet _cloudSet() {
 const _cloudSetId = StageSetId('test-set-cloud');
 const _cloudScreen = ScreenId('cloud-screen');
 
-/// Two scenes on [sample]'s cast and the cloud stage set: a fair afternoon and a storm.
-StoryScript _cloudShow(StoryScript sample) {
+/// Two scenes on [sample]'s cast and [backdrop]: a fair afternoon and a storm.
+StoryScript _cloudShow(StoryScript sample, Backdrop backdrop) {
   final first = sample.scenes.first;
   Scene scene(String id, SceneLook look, List<TimelineStep> steps) => Scene(
         id: id,
         look: look,
-        backdrop: ScreenBackdrop(screenRefOf(_cloudSetId, _cloudScreen)),
+        backdrop: backdrop,
         onStage: first.onStage,
         timeline: steps,
       );
