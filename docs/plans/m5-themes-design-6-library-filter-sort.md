@@ -212,8 +212,9 @@ format change, no new dependency, no new module dependency (`architecture-rules.
   owner, the tab state per tab, the bar on the five tabs, the shell's tab order (Stories, Pictures, Figures, Stage
   sets, Sounds; Stories first, the last tab kept for the app run), `LibraryView*` and the two focus providers removed.
   Decisions and deviations:
-  - The row types are `FigureListing`, `PictureListing`, `StageSetListing`, `StoryListing`, `SoundListing` (an item with what finding it
-    reads), not `…Facts`: `stories/writing` already has a `FigureFacts`.
+  - The row types are `FigureListing`, `PictureListing`, `StageSetListing`, `StoryListing`, `SoundListing` (an item
+    with what finding it reads), not `…Facts` or `…Row`: `stories/writing` already has a `FigureFacts`, and drift
+    generates `FigureRow`, `StageSetRow` and `StoryRow` (guarded by `stories_tables_test.dart`).
   - `figure_fields.dart` sits in `drawings/library/domain`, not `library_tabs/domain`: the choosers in the editor and
     in `stories` use it, and `library` is the part they may use.
   - `themes` got a composite `FindBar` with `FindValues` and `NothingFound`, and `FilterBar` an optional filter
@@ -231,6 +232,41 @@ format change, no new dependency, no new module dependency (`architecture-rules.
     filter, and it shows as a mark the family can remove.
   - A trip into the library has its own tab (it starts on Figures) and its own queries: a nested `ProviderScope`
     in `visitLibrary`.
+- 2026-12-29, resumed after the Fable limit: the work in progress committed, the branch rebased onto `origin/main`
+  `a5425480` (#269 the first start's audience, #270 the part `weather`, #271, #272; no conflict in this plan's files).
+- T3 finished (`test: the look's scope …`, `feat(themes): a compact pick bar …`): the tabs' widget tests moved to the
+  find bar (`test/support/finding.dart`, `lookOverrides`/`withLook` in `test/support/look_app.dart`), unit tests of
+  the five fields files, `find_bar_test.dart` (the announced texts among them). Decisions:
+  - `PickBar` shrinks "All", "None" and "Done", then its actions, to their icons where one line has no room: with
+    words it was 280 px tall on a phone in portrait and covered the list. A component change in `themes`, kept small.
+  - `choicesOf` keeps a chosen option that no item carries (count 0), so its mark and its chip stay removable.
+  - Grouping "by story" is always offered (the old tab hid the view while no story used a figure): one rule for
+    every grouping, and the empty case shows one group "Not in a story".
+  - A picture's "Existing figures" / "Existing stage sets" is the removable filter "From picture"; a picture nothing
+    was made from shows "Nothing fits" with "Show all" instead of the old note.
+  - The Pictures tab keeps its big scan tile and has the bar's door too (the tile is the empty library's way in).
+  - More pictures than a stage set takes can be picked (to delete them); "Make a stage set" is then off with a note.
+  - The library opens on Stories, so `app_test.dart` and the device tests that went straight to a figure tap the
+    Figures tab first; the trip starts on Figures (its first step is picking figures).
+- T4 done (`test: pick mode on every tab …`): pick mode on the five tabs and through them on the trip, tags for
+  several figures, stage sets and sounds, one gate per delete of several. Decisions and deviations:
+  - Stories: pick mode offers delete only (stories have no family tags and no tag editor yet); the gate says how many
+    other stories were made from the picked ones (`deleteStoriesBasedOn`). Follow-up in `TASKS.md`.
+  - Sounds: deleting several does not go ahead while the users are unknown (as on the other tabs); deleting one
+    keeps its old behaviour (an unknown answer names nobody), which this plan does not change.
+  - `DrawingFigureChooser` got no search field: it is one picture with its cut-outs' outlines, not a list. The
+    maker's two choosers, the screen chooser and the editor's figure chooser have search and sort.
+  - "The three hand-made search buttons" the plan's Decision 9 names are "Show where" buttons of other screens,
+    not searches; left as they are.
+- T5: `library_views_test.dart` on groupings, `sample_stories_test.dart` on the filter "Samples",
+  `look_motion_test.dart` taps the Figures tab, new `library_find_test.dart`; the module pages, the design system,
+  ADR-0032 ("As built"), the glossary, `TASKS.md` (the owner's checks and three follow-ups), `docs/log.md`.
+  `groupByDrawing`, `groupByTag` and `groupByStory` of `drawings` removed with their tests (dead after
+  `applyQuery`), and thirteen unused strings.
+  The level-1 diagram gained the edge `editor → resources` (allowed by `architecture-rules.json` since the editor
+  exists, first used now: the figure chooser holds a `ResourceQuery`); the rules file is unchanged.
+  Size marks: `lib/features/stories/writing` is past its mark as before (9,124 of 9,000 lines, untouched by this
+  plan); no other marked path is past its mark.
 
 ## Review
 Revision 1 (2026-12-25): written from usability round 5 and the owner's answers of the same day; self-review and

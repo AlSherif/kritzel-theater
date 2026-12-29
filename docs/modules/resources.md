@@ -1,7 +1,7 @@
 ---
 type: Module
 title: resources
-description: The vocabulary the modules share about the things the family keeps - ResourceRef, ResourceKind and the family's tag rules - as pure Dart without data, Flutter or dependencies (ADR-0020).
+description: The vocabulary the modules share about the things the family keeps - ResourceRef, ResourceKind, the family's tag rules and the one query shape for finding things (ADR-0032) - as pure Dart without data, Flutter or dependencies (ADR-0020).
 tags: [module, shared-kernel, tags, resources]
 status: draft
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T06:00:00Z }
@@ -65,19 +65,37 @@ vocabulary, not a store ([ADR-0020](../architecture/adr/0020-resources-share-a-v
   recordings. `usesOfAll(usage, refs, {kinds})` collects the users of several resources, each once, in order (a
   failing answer names nobody), optionally only of some kinds; used by `drawings`, `stories` and `audio` (review C9,
   plan [record-in-place](../plans/m4-story-writing-8-record-in-place.md)).
-- Later, with their first users: `ResourceInfo` and the port `ResourceSearch` (per owner).
+- Finding things (`resource_query.dart`, plan [library-filter-sort](../plans/m5-themes-design-6-library-filter-sort.md), [ADR-0032](../architecture/adr/0032-one-query-shape-for-the-library.md)): what a
+  family typed and chose in a library tab and the one rule that applies it, identical for five kinds:
+  - `ResourceQuery`: `text`, `targets` (the search targets switched on; empty = all), `chosen` (per filter group the
+    chosen options), `sort` with `descending` (null = the key's own first direction) and `group`; `isNarrowing`,
+    `groupsInUse` and copy helpers (`withText`, `withTargets`, `toggled`, `withChosen`, `withSort`, `withGroup`,
+    `cleared`). Kept in memory for the app run by its owner's notifier; never stored or sent.
+  - `ResourceFields<T>`: what one kind offers and how an item is read: `SearchTarget`s, `FilterGroup`s (with fixed
+    options, or open ones taken from the items), `SortKey`s (`descendingFirst`) and `Grouping`s (with an order of
+    their own); `searchAndSort()` gives a chooser's smaller fields.
+  - `applyQuery(items, fields, query)`: every word of the text in at least one switched-on target (`matchesText`,
+    compared like tags through `foldText`), choices of one group add up, groups narrow each other, then the sort, then
+    the groups (an item under each of its group keys, those without one last); an id the fields don't know is ignored
+    (ADR-0026).
+  - `optionCounts` (per option how many items remain when it is chosen too), `choicesOf` with `QueryChoices` (what a
+    bar shows: targets, groups with counts, sort keys, groupings; a chosen option nobody carries stays listed with 0)
+    and `dropsThatHelp` (which single drop, the text or one group, brings results back; for the empty result).
+  Each owner describes its own fields (`figureFields`, `pictureFields` in `drawings`; `stageSetFields`, `storyFields`
+  in `stories`; `soundFields` in `audio`); a port `ResourceSearch` is not needed while every list is filtered in
+  memory.
+- Later, with its first user: `ResourceInfo`.
 
 **Depends on:** nothing (no module, no package).
-**Used by:** `drawings` (figure and saved backdrop tags, the AI scan's `TagSet`s, the tag editor, the library's tag counts, "Used in" and
-"By story"), `stories` (stage set tags and their AI descriptions' `TagSet`s, the editor's tag suggestions, a story's origin, the story store's uses and its
-`ResourceUsage`, the light words through `LightTags`, the cloud figures through `SkyTags`); `theater` (a figure's and a
-screen's light words through `LightTags`, a figure's sky kind through `SkyTags`); `audio` (references).
+**Used by:** `drawings` (figure and saved backdrop tags, the AI scan's `TagSet`s, the tag editor, the library's tag counts, "Used in",
+the fields and queries of the Figures and Pictures tabs), `stories` (stage set tags and their AI descriptions' `TagSet`s, the editor's tag suggestions, a story's origin, the story store's uses and its
+`ResourceUsage`, the light words through `LightTags`, the cloud figures through `SkyTags`, the fields and queries of the
+Stories and Stage sets tabs and the choosers); `theater` (a figure's and a
+screen's light words through `LightTags`, a figure's sky kind through `SkyTags`); `audio` (references, the Sounds tab's fields and query); `editor` (the figure chooser's query).
 **Invariants:** the admission rule: only what is identical for at least two kinds; no kind-specific field, no storage,
 no Flutter, no dependencies. Shared widgets for these rules go to `lib/core`, parameterised, never here. Stored tags
 are text normalized by these rules; changing a rule that changes stored tags needs a migration in every owner.
 **Internal layout:** `domain/resource_ref.dart` (`ResourceKind`, `ResourceRef`), `domain/resource_usage.dart`
-(`ResourceUse`, `ResourceUsage`, `NoResourceUsage`), `domain/tags.dart` (the tag rules;
-moved from `drawings/library/domain/tags.dart`, which keeps the library views' grouping, and replacing the copy
-`stories` had). Tests: `test/features/resources/`.
+(`ResourceUse`, `ResourceUsage`, `NoResourceUsage`), `domain/tags.dart` (the tag rules), `domain/resource_query.dart` (finding things). Tests: `test/features/resources/`.
 
 Level 1 and the dependency rules: [architecture §5](../architecture/architecture.md#5-building-block-view).

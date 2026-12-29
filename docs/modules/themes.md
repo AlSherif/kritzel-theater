@@ -135,7 +135,12 @@ with the look picked at the first start and, in the settings, offers the one aft
     `sheetIsSidePanel`;
   - finding (usability round 5, ADR-0032; they know no module and no query): `FilterBar`, `SortButton`,
     `showSortDialog` (`SortChoice`), `FilterMark` and `FilterMarks`, `FilterSheet` and `showFilterSheet`
-    (`FilterGroupSpec`, `ChoiceSpec`), `PickBar`;
+    (`FilterGroupSpec`, `ChoiceSpec`), `PickBar` (its "All", "None" and "Done", then its actions, shrink to their
+    icons where one line has no room), and since plan
+    [library-filter-sort](../plans/m5-themes-design-6-library-filter-sort.md) the composite `FindBar` over
+    `FindValues` (the bar, its sheet and sort dialog, the marks, an optional quick mark `findQuick`; no filter button
+    when there is nothing to filter) and `NothingFound` (the empty result with the drops that help and "Show all");
+    `FilterBar` names what it searches in and how it is sorted for screen readers and keeps one search target on;
   - pages: `ItemPage`, `RelationRow`, `StepRow` (`StepStatus`);
   - captions for the theater (plan design-settings-theater decides size, place and tone): `CaptionPlate`,
     `SpeechBubbleFrame`, `captionTextStyleOf`, `captionSizeFactorOf`, `CaptionColours`, `CaptionFill`,
