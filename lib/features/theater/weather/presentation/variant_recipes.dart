@@ -3,15 +3,10 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import '../domain/effect_look.dart';
-import '../domain/effect_rules.dart';
+import '../../effects/effects.dart';
 import '../domain/weather_recipes.dart';
-import '../domain/toolkit.dart';
 import 'lit_particles.dart';
-import 'paper_particles.dart';
-import 'paper_shapes.dart';
 import 'stage_effects.dart';
-import 'stage_geometry.dart';
 
 // The toolkit's custom particles (plan looks-spike, item 8): parameter sets of the paper
 // particle renderer (`PaperParticles`); since plan weather-renderers its shapes `spark`,

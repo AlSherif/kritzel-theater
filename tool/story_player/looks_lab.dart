@@ -28,17 +28,17 @@ import 'package:kritzel_theater/features/theater/effects/domain/light_rig.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/light_sources.dart'
     show timeGlow;
 import 'package:kritzel_theater/features/theater/effects/domain/toolkit.dart';
-import 'package:kritzel_theater/features/theater/effects/domain/weather_recipes.dart';
+import 'package:kritzel_theater/features/theater/weather/domain/weather_recipes.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/colour_wash.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/directed_light.dart';
-import 'package:kritzel_theater/features/theater/effects/presentation/light_bow.dart';
+import 'package:kritzel_theater/features/theater/weather/presentation/light_bow.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/light_glow.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/magic_glow.dart';
-import 'package:kritzel_theater/features/theater/effects/presentation/stage_effects.dart';
+import 'package:kritzel_theater/features/theater/weather/presentation/stage_effects.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_geometry.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_grade.dart';
-import 'package:kritzel_theater/features/theater/effects/presentation/variant_recipes.dart';
-import 'package:kritzel_theater/features/theater/effects/presentation/weather_extras.dart';
+import 'package:kritzel_theater/features/theater/weather/presentation/variant_recipes.dart';
+import 'package:kritzel_theater/features/theater/weather/presentation/weather_extras.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 

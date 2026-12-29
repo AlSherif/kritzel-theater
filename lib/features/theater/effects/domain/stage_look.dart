@@ -2,7 +2,6 @@
 
 import 'effect_look.dart';
 import 'effect_variants.dart';
-import 'light_bow.dart';
 import 'light_rig.dart';
 import 'light_rules.dart';
 import 'look_grade.dart';

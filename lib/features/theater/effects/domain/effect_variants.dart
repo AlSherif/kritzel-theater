@@ -4,14 +4,17 @@ import 'dart:math' as math;
 
 import 'light_rules.dart';
 import 'look_grade.dart';
+import 'stage_detail.dart';
 
 // The effect variants of the looks spike (plan looks-spike, items 5–7; Decision 4): every
 // variant is a parameter set of one renderer (the lightning of `ThunderFlash`, the clouds' sky
 // band, the rain and snow of `LitParticles`, the stars, sun and moon (once of the corner sky, gone
-// since plan lights-quick-wins; their values are kept and unused), the magic glow; the rainbow's
-// `BowLook` lives in light_bow.dart), picked by a mood look or named by the writer by id
-// (`lightning.diagonal`, `clouds.storm` …). The values come from the draft definitions
-// (`variants.json`); these types, their ranges and the rules stay code. Pure Dart.
+// since plan lights-quick-wins; their values are kept and unused), the magic glow, the rainbow
+// of `LightBow`), picked by a mood look or named by the writer by id (`lightning.diagonal`,
+// `clouds.storm` …). The values come from the draft definitions (`variants.json`); these types,
+// their ranges and the rules stay code. Pure Dart. The renderers live in the part `weather`;
+// `BowLook` moved here from its `light_bow.dart` (review "Lights & stage" H3), since the scene
+// look (`StageLook`) and the part `looks` carry it.
 
 /// The bolt a lightning draws: [none] (sheet lightning: only the sky flashes), [zigzag] (the
 /// lighting spike's short paper bolt, now the boring look's "lame lightning"), [diagonal] (a
@@ -318,4 +321,94 @@ final class MagicGlowLook {
     if (dh < -180) dh += 360;
     return hsvArgb(h0 + dh * e, s0 + (s1 - s0) * e, v0 + (v1 - v0) * e);
   }
+}
+
+/// A rainbow variant (`variants.json`, renderer `rainbow`; looks version 2): [strength]
+/// multiplies the ramp's alphas (the main bow at most 0.30 × it); [secondary] the second bow's
+/// strength (0: none; at the full level, also at lean with [secondaryLean]); [band] the darker
+/// sky between the bows and [lift] the brighter inside (factors, full level only); [width] a
+/// factor on the bows' widths; [soft] a factor on the ramp's one blur; [pale] 0..0.9 how far
+/// the colours are mixed toward white; [shimmer] the depth of the brightness waves; [bloom]
+/// how far the strength swells when it appears; [sparkle] the glints while it appears at the
+/// full and the lean level; [glintEvery] seconds between the glints while it stands (full
+/// level; 0: none); [glowStrip] the alpha of the glow strip (screen).
+final class BowLook {
+  const BowLook({
+    this.strength = 1,
+    this.secondary = 1,
+    this.secondaryLean = false,
+    this.band = 1,
+    this.lift = 1,
+    this.width = 1,
+    this.soft = 1,
+    this.pale = 0,
+    this.shimmer = 1,
+    this.bloom = 1.5,
+    this.sparkle = (14, 8),
+    this.glintEvery = 0,
+    this.glowStrip = 0.8,
+  });
+
+  /// `rainbow.bright`, the default.
+  static const BowLook bright = BowLook();
+
+  final double strength;
+  final double secondary;
+  final bool secondaryLean;
+  final double band;
+  final double lift;
+  final double width;
+  final double soft;
+  final double pale;
+  final double shimmer;
+  final double bloom;
+  final (int, int) sparkle;
+  final double glintEvery;
+  final double glowStrip;
+
+  BowLook clamped() => BowLook(
+        strength: strength.clamp(0.1, 2.0),
+        secondary: secondary.clamp(0.0, 2.0),
+        secondaryLean: secondaryLean,
+        band: band.clamp(0.0, 2.0),
+        lift: lift.clamp(0.0, 2.0),
+        width: width.clamp(0.5, 1.5),
+        soft: soft.clamp(0.5, 2.0),
+        pale: pale.clamp(0.0, 0.9),
+        shimmer: shimmer.clamp(0.0, 2.0),
+        bloom: bloom.clamp(1.0, 2.0),
+        sparkle: (sparkle.$1.clamp(0, 24), sparkle.$2.clamp(0, 16)),
+        glintEvery: glintEvery.clamp(0.0, 30.0),
+        glowStrip: glowStrip.clamp(0.0, 1.0),
+      );
+
+  /// This look as a bow that came by itself after rain ([strength] × [factor], the main bow
+  /// only, its glints at [factor]).
+  BowLook byItself(double factor) => BowLook(
+        strength: strength * factor,
+        secondary: 0,
+        band: 0,
+        lift: lift,
+        width: width,
+        soft: soft,
+        pale: pale,
+        shimmer: shimmer,
+        bloom: bloom,
+        sparkle: sparkle,
+        glintEvery: 0,
+        glowStrip: glowStrip,
+      );
+
+  /// The glints while it appears at [level] (none at minimal).
+  int glintsAt(StageDetail level) => switch (level) {
+        StageDetail.full => sparkle.$1,
+        StageDetail.lean => sparkle.$2,
+        StageDetail.minimal => 0,
+      };
+
+  /// Whether the second bow (and, at full, the darker sky between) is drawn at [level].
+  bool secondAt(StageDetail level) =>
+      secondary > 0 &&
+      (level == StageDetail.full ||
+          (secondaryLean && level == StageDetail.lean));
 }

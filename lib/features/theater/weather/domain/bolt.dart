@@ -2,7 +2,7 @@
 
 import 'dart:math' as math;
 
-import 'light_rules.dart';
+import '../../effects/effects_model.dart';
 
 // Forked lightning (plan weather-renderers, T1 and T4; docs/evaluations/weather-renderers.md,
 // "Findings": the stepped leader branches, the return stroke carries the light, dart leaders

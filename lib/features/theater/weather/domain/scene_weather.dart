@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'effect_look.dart';
-import 'light_rules.dart';
+import '../../effects/effects_model.dart';
 
 /// The weather and light of a scene (plan lighting-spike, revision 3; the owner, 2026-12-19:
 /// "Every scene should probably have a weather: cloude turns everything a bit gray, foggy create

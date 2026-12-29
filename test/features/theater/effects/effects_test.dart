@@ -12,14 +12,14 @@ import 'package:kritzel_theater/features/theater/effects/domain/effect_palette.d
 import 'package:kritzel_theater/features/theater/effects/domain/effect_rules.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_variants.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/stage_detail.dart';
-import 'package:kritzel_theater/features/theater/effects/domain/weather_recipes.dart';
-import 'package:kritzel_theater/features/theater/effects/presentation/lit_particles.dart';
+import 'package:kritzel_theater/features/theater/weather/domain/weather_recipes.dart';
+import 'package:kritzel_theater/features/theater/weather/presentation/lit_particles.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/figure_effects.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/paper_particles.dart';
-import 'package:kritzel_theater/features/theater/effects/presentation/stage_effects.dart';
+import 'package:kritzel_theater/features/theater/weather/presentation/stage_effects.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_light.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_geometry.dart';
-import 'package:kritzel_theater/features/theater/effects/presentation/weather_atlas.dart';
+import 'package:kritzel_theater/features/theater/weather/presentation/weather_atlas.dart';
 
 const _stage =
     ui.Rect.fromLTWH(0, 0, StageGeometry.width, StageGeometry.height);

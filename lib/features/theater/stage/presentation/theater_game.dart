@@ -15,6 +15,7 @@ import '../../effects/effects.dart'
     hide ParticleSource, ParticleSpec, WashBlend, WashMotion, WashRegion;
 import '../../lighting/lighting.dart';
 import '../../looks/looks.dart' show LookCatalog;
+import '../../weather/weather.dart';
 import '../domain/sprite_turn.dart';
 import '../domain/stage_port.dart';
 import '../domain/stage_style.dart';

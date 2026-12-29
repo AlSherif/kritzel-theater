@@ -7,14 +7,16 @@ import 'package:flame/game.dart';
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_rules.dart';
-import 'package:kritzel_theater/features/theater/effects/domain/light_bow.dart';
+import 'package:kritzel_theater/features/theater/weather/domain/light_bow.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/light_rig.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/stage_detail.dart';
-import 'package:kritzel_theater/features/theater/effects/presentation/light_bow.dart';
-import 'package:kritzel_theater/features/theater/effects/presentation/weather_atlas.dart';
+import 'package:kritzel_theater/features/theater/weather/presentation/light_bow.dart';
+import 'package:kritzel_theater/features/theater/weather/presentation/weather_atlas.dart';
 
-import 'effects_test.dart' show renderOnce, run;
-import 'image_draw_recorder.dart';
+import '../effects/effects_test.dart' show renderOnce, run;
+import '../effects/image_draw_recorder.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/effect_variants.dart'
+    show BowLook;
 
 /// The rainbow of light (plan weather-renderers, T5, revision 4): where it stands, its soft
 /// ramp, when it comes by itself, its shimmer, its appearing and glints, and `LightBow`'s strips

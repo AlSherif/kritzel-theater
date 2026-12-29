@@ -5,7 +5,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import '../domain/light_bow.dart';
-import '../domain/stage_detail.dart';
+import '../../effects/effects.dart';
 
 /// A sprite of the weather atlas.
 enum WeatherSprite {

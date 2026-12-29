@@ -9,6 +9,8 @@ import 'package:kritzel_theater/features/theater/effects/effects.dart'
     hide ParticleSource, ParticleSpec, WashBlend, WashMotion, WashRegion;
 
 import 'image_draw_recorder.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/figure_light.dart'
+    show FigureLightTuning, lightMapWeights;
 
 /// A figure's light (plan lit-figures-and-shadows, T3): the light the rig gives a figure, the
 /// light map's weights by arc, its passes, the lift from blue hour on, and the map baked from

@@ -14,14 +14,14 @@ import 'package:kritzel_theater/features/theater/effects/domain/effect_rules.dar
 import 'package:kritzel_theater/features/theater/effects/domain/light_rules.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/light_rig.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/look_grade.dart';
-import 'package:kritzel_theater/features/theater/effects/domain/scene_weather.dart';
+import 'package:kritzel_theater/features/theater/weather/domain/scene_weather.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/directed_light.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/directed_particles.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/focus_marker.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/light_glow.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_grade.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_transition.dart';
-import 'package:kritzel_theater/features/theater/effects/presentation/weather_extras.dart';
+import 'package:kritzel_theater/features/theater/weather/presentation/weather_extras.dart';
 
 /// The lighting spike's rules and prototypes (plan lighting-spike, T2–T5): the pure rules, and
 /// that each component plays, draws (on the fallback paths: the tests have no shader filters)

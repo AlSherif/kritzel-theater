@@ -26,11 +26,13 @@ import 'package:kritzel_theater/features/theater/looks/data/bundled_look_source.
 import 'package:kritzel_theater/features/theater/looks/looks.dart'
     show lookCatalogProvider, lookEntries;
 import 'package:kritzel_theater/features/theater/effects/effects_model.dart'
-    show AudienceLimits, limitsFor;
+    show AudienceLimits;
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:kritzel_theater/features/themes/themes.dart'
     show SilentSounds, interfaceSoundsProvider;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/audience_limits.dart'
+    show limitsFor;
 
 // One wiring entry for the app (review D6): every port provider the composition root wires
 // resolves to a wired implementation; unwired, each fails safe.

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kritzel_theater/features/theater/effects/domain/bolt.dart';
+import 'package:kritzel_theater/features/theater/weather/domain/bolt.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/light_rules.dart';
 
 /// Forked lightning (plan weather-renderers, T1): the bolt builder and the stroke schedule,
