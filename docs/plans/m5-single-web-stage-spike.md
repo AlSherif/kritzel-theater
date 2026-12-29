@@ -11,6 +11,7 @@ batch: single
 revision: 3
 mode: detailed
 baseline: 559412e6
+approval: 'approved by the owner 2026-12-30 ("1. yes"), revision 3 with both defaults'
 ---
 # M5 · Single plan · Web stage (spike)
 
@@ -34,10 +35,12 @@ Ticket: none. `TASKS.md`, M5, the line "Web stage (spike)". Inputs, the owner:
 Mode **detailed**: a new root folder with its own package, new public entries of three modules, a new port of the
 stage and a rule in the boundary check.
 
-**Approval:** not approved yet. Revision 2 carried the owner's answers; revision 3 applies the two corrections of the
-architecture review of the module entry points (`docs/evaluations/architecture-review-module-entry-points.md`, PR #279),
-which found that revision 2 fits its target as the first step. The owner sees it before it runs. Two small
-points are left in "Questions for the owner", each with the default the plan uses.
+**Approval:** approved by the owner on 2026-12-30, revision 3 with both defaults ("1. yes"; the play button opens the
+player in a layer over the ratings page with a "new tab" link inside, and the published player stays blind: "Story A"
+to "Story E", no writer names in the published files). The same day the owner approved the review's follow-ups 1 (this
+plan's PR 1) and 2 (the single plan `module-model-entries`), with follow-up 3 (`wiring-entries`) decided after "Themes &
+design" ("2. Yes"). Revision 2 carried the owner's answers; revision 3 applies the two corrections of the architecture
+review of the module entry points (`docs/evaluations/architecture-review-module-entry-points.md`, PR #279).
 
 **When and where:** a single plan alongside, **off the critical path**, before the beta. 0 USD, no AI requests, no
 emulators or devices. Its own worktree `../kritzel-theater-web-stage`, removed after the last PR merges. **Executed
