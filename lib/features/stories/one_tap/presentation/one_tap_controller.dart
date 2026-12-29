@@ -8,9 +8,11 @@ import 'package:kritzel_theater/features/drawings/drawings.dart'
     show Drawing, FindFigures, PaperCorners, StraightenOutcome;
 
 import '../../library/library.dart' show StoryBrief;
+import '../../maker/maker.dart' show PlaybillBrief;
 import '../../playwright/playwright.dart' show WriteProgress;
 import '../../stage_sets/stage_sets.dart' show StageSetLimits;
-import '../../writing/writing.dart' show StoryMaking, maxMakerPromptLength;
+import '../../writing/writing.dart'
+    show StoryMaking, StoryRequest, maxMakerPromptLength;
 import '../domain/one_tap_session.dart';
 import '../domain/one_tap_story_use_case.dart';
 
@@ -46,16 +48,45 @@ class OneTapController extends ChangeNotifier {
         _find = findFigures,
         _language = language,
         _withLibrary = withLibrary {
-    _story.onWriteProgress = (step) {
-      _writeProgress = step;
-      _notify();
-    };
+    _story.onWriting = _onWriting;
+    _story.onWriteProgress = _onWriteProgress;
   }
 
-  /// What the writer's pipeline did last (plan writer-pipeline, Decision 4); null before its
-  /// first step. Nothing shows it yet: the playbill (plan 9) will.
-  WriteProgress? get writeProgress => _writeProgress;
-  WriteProgress? _writeProgress;
+  void _onWriting(StoryRequest request) {
+    _writeSteps = const [];
+    _playbill = PlaybillBrief.of(request);
+    _notify();
+  }
+
+  /// A step of the story being written; a step that comes while none is (an earlier write
+  /// the family stopped waiting for) is not this wait's.
+  void _onWriteProgress(WriteProgress step) {
+    if (_disposed || !writing) return;
+    _writeSteps = [..._writeSteps, step];
+    _notify();
+  }
+
+  /// The steps the writer's pipeline has done for the story being written, in the order they
+  /// came (plan writer-pipeline, Decision 4); empty before its first step. The playbill shows
+  /// them (plan playbill).
+  List<WriteProgress> get writeSteps => _writeSteps;
+  List<WriteProgress> _writeSteps = const [];
+
+  /// What the playbill says of the story being written before the writer answers: the
+  /// family's own material, once the request is read.
+  PlaybillBrief get playbill => _playbill;
+  PlaybillBrief _playbill = PlaybillBrief.none;
+
+  /// Whether the story is being written now (the run's writing step, or "Try again"'s): the
+  /// playbill shows.
+  bool get writing =>
+      _phase == OneTapPhase.running &&
+      session?.rowOf(OneTapStep.writing)?.state == OneTapState.running;
+
+  void _newWait() {
+    _writeSteps = const [];
+    _playbill = PlaybillBrief.none;
+  }
 
   final OneTapStory _story;
   final FindFigures _find;
@@ -129,6 +160,10 @@ class OneTapController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    if (_story.onWriting == _onWriting) _story.onWriting = null;
+    if (_story.onWriteProgress == _onWriteProgress) {
+      _story.onWriteProgress = null;
+    }
     unawaited(_updates?.cancel());
     super.dispose();
   }
@@ -194,6 +229,7 @@ class OneTapController extends ChangeNotifier {
   /// Runs the one-tap story on the pictures (or the idea); completes with its end.
   Future<OneTapEnd> start({bool analyze = true}) async {
     final OneTapRun run;
+    _newWait();
     if (fromIdea) {
       // The idea's brief may wait for the craft cards: the run counts as running from here
       // on, so a second tap or a way back can't slip in before it starts.
@@ -254,6 +290,7 @@ class OneTapController extends ChangeNotifier {
     }
     _end = null;
     _phase = OneTapPhase.running;
+    _newWait();
     _again =
         run?.session.withRow(OneTapStep.writing, null, OneTapState.running);
     _notify();
@@ -279,6 +316,7 @@ class OneTapController extends ChangeNotifier {
     }
     _end = null;
     _phase = OneTapPhase.running;
+    _newWait();
     _again =
         _run?.session.withRow(OneTapStep.writing, null, OneTapState.running);
     _notify();

@@ -19,6 +19,7 @@ import 'package:kritzel_theater/features/stories/library/library.dart'
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_flats.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart'
     show stageSetFlatsProvider;
+import 'package:kritzel_theater/features/stories/maker/presentation/playbill_text.dart';
 import 'package:kritzel_theater/features/stories/one_tap/one_tap.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/maker/data/create_story_choices.dart';
@@ -376,6 +377,8 @@ void main() {
     expect(find.byKey(const ValueKey('writingProblem')), findsNothing);
     expect(find.byKey(const ValueKey('oneTapToMaker')), findsNothing);
     expect(find.byKey(const ValueKey('oneTapStop')), findsNothing);
+    // The playbill covers the steps while it writes again; that wait has no "Stop".
+    expect(find.byKey(const ValueKey('writingBusy')), findsOneWidget);
     expect(
         find.descendant(
             of: find.byKey(const ValueKey('oneTapRow-writing-all')),
@@ -412,5 +415,77 @@ void main() {
     expect(stored.single.isDraft, isTrue);
     await h.tapKey(tester, 'oneTapClose');
     expect(find.byType(OneTapScreen), findsNothing);
+  });
+
+  for (final (size, label) in librarySizes) {
+    testWidgets(
+        'while the story is written the playbill lies over the steps; its '
+        '"Stop waiting" is the run\'s "Stop" ($label)', (tester) async {
+      await pumpHome(tester, size);
+      await openOneTap(tester);
+      // The play is written at once; the stage is held, so the wait stays.
+      author.hold();
+      source.next = [
+        _Photo(Uint8List.fromList([1, 2, 3]))
+      ];
+      await scrollTo(tester, 'oneTapPickPhotos');
+      await tester.tap(find.byKey(const ValueKey('oneTapPickPhotos')));
+      Finder line(String kind) => find.byKey(ValueKey('playbill-$kind'));
+      await pumpUntilRealIo(tester, () => line('title').evaluate().isNotEmpty,
+          what: 'the title on the playbill', frame: Duration.zero);
+      expect(find.byKey(const ValueKey('writingBusy')), findsOneWidget);
+      expect(find.text('Writing your story…'), findsOneWidget);
+      expect(tester.widget<PlaybillLine>(line('title')).text, 'Mimi im Garten');
+      // The figures cut out of the picture, by the names they were given.
+      expect(
+          tester
+              .widget<PlaybillLine>(find.byKey(const ValueKey('playbillNames')))
+              .text,
+          startsWith('With '));
+      await pumpUntilRealIo(
+          tester, () => line('firstLine').evaluate().isNotEmpty,
+          what: 'the first line on the playbill',
+          frame: const Duration(milliseconds: 100));
+      // One "Stop", on the playbill, in view and free; the steps stay below it.
+      final stop = find.byKey(const ValueKey('oneTapStop'));
+      expect(stop, findsOneWidget);
+      expect(stop.hitTestable(), findsOneWidget);
+      expect(tester.getRect(stop).bottom, lessThanOrEqualTo(size.height));
+      expect(tester.getRect(stop).height, greaterThanOrEqualTo(48));
+      expect(
+          find.byKey(const ValueKey('oneTapRow-writing-all')), findsOneWidget);
+      // The story is there: the playbill ends at once and the review opens.
+      author.release();
+      await h.settle(tester);
+      expect(find.byKey(const ValueKey('writingBusy')), findsNothing);
+      expect(find.byKey(const ValueKey('storyReview')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets(
+      'steps of a writer the family stopped waiting for reach no playbill',
+      (tester) async {
+    final size = librarySizes.first.$1;
+    await pumpHome(tester, size);
+    await openOneTap(tester);
+    author.hold();
+    source.next = [
+      _Photo(Uint8List.fromList([1, 2, 3]))
+    ];
+    await scrollTo(tester, 'oneTapPickPhotos');
+    await tester.tap(find.byKey(const ValueKey('oneTapPickPhotos')));
+    Finder line(String kind) => find.byKey(ValueKey('playbill-$kind'));
+    await pumpUntilRealIo(tester, () => line('title').evaluate().isNotEmpty,
+        what: 'the title on the playbill', frame: Duration.zero);
+    await tester.tap(find.byKey(const ValueKey('oneTapStop')));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('writingBusy')), findsNothing);
+    // The writer goes on and stages the story: nothing of it shows any more.
+    author.release();
+    await h.settle(tester);
+    expect(find.byKey(const ValueKey('writingBusy')), findsNothing);
+    expect(find.byKey(const ValueKey('playbill')), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 }

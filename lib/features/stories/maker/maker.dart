@@ -8,7 +8,9 @@
 /// [openStoryDraft], [makeNewStoryFrom], plan prompt-screen); the maker's trip into the library
 /// ([VisitLibrary], [LibraryTripCollector], plan story-types-b-c); "Translate this story"'s
 /// screen ([TranslateStoryScreen], [translateStoryFrom], plan versions-and-translation); the way
-/// of creating a story remembered on this device ([createStoryChoicesProvider]). Uses the parts
+/// of creating a story remembered on this device ([createStoryChoicesProvider]); the playbill,
+/// the wait while a story is written ([Playbill], [PlaybillCover], [PlaybillBrief]; plan
+/// playbill). Uses the parts
 /// `writing` (the writer, the translator and the maker session's rules), `library`,
 /// `stage_sets` and `script`.
 ///
@@ -25,6 +27,8 @@ export 'presentation/library_trip.dart'
         visitLibraryOverrides,
         visitLibraryProvider;
 export 'presentation/maker_providers.dart' show createStoryChoicesProvider;
+export 'presentation/playbill.dart' show Playbill, PlaybillCover;
+export 'presentation/playbill_controller.dart' show PlaybillBrief;
 export 'presentation/story_doors.dart'
     show makeNewStoryFrom, openStoryDraft, openStoryMaker;
 export 'presentation/story_maker_screen.dart' show StoryMakerScreen;

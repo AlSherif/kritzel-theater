@@ -133,24 +133,97 @@ void main() {
             withLibrary: withLibrary),
       );
 
-  test('with the pipeline, the writer\'s steps are reported while it writes',
+  test(
+      'with the pipeline, the writer\'s steps are kept in order while it writes',
       () async {
     final c = controller(playwright: FakePlaywright());
-    final seen = <WriteProgress?>[];
+    final seen = <List<Type>>[];
     c.addListener(() {
-      if (seen.lastOrNull != c.writeProgress) seen.add(c.writeProgress);
+      final steps = [for (final step in c.writeSteps) step.runtimeType];
+      if (steps.isNotEmpty && seen.lastOrNull?.length != steps.length) {
+        seen.add(steps);
+      }
     });
-    expect(c.writeProgress, isNull);
+    expect(c.writeSteps, isEmpty);
     expect(await c.write(), isTrue);
-    expect(seen.nonNulls.map((p) => p.runtimeType), [
+    expect(seen.last, [
       ProgressDealt,
       ProgressPlanned,
       ProgressPlayed,
       ProgressStaged,
     ]);
+    // Every step was told as it came, none skipped.
+    expect([for (final steps in seen) steps.length], [1, 2, 3, 4]);
     // Nothing is being written any more.
-    expect(c.writeProgress, isNull);
+    expect(c.writeSteps, isEmpty);
     expect(c.story!.title, 'The lost ball');
+  });
+
+  test(
+      'the playbill\'s own material: the family\'s figures by name, the tone, '
+      'the wish; never the library\'s offers', () async {
+    final c = controller(playwright: FakePlaywright(), withLibrary: true);
+    author.hold();
+    final writing = c.write();
+    await pumpEventQueue();
+    expect(c.busy, isTrue);
+    final bill = c.playbill;
+    // The rabbit stands on the family's stage set; the fox is only offered by the library.
+    expect(bill.names, ['Hoppel']);
+    expect(bill.tone?.id, 'funny');
+    expect(bill.genre, isNull);
+    expect(bill.wish, 'Hoppel sucht seinen Ball.');
+    // The play is written, the stage is held: the title and the first line with its speaker.
+    final played = c.writeSteps.whereType<ProgressPlayed>().single;
+    expect((played.firstLine, played.speaker), ('Once upon a time.', null));
+    expect(c.writeSteps.whereType<ProgressPlanned>().single.title,
+        'The lost ball');
+    author.release();
+    expect(await writing, isTrue);
+    expect(c.playbill.names, isEmpty, reason: 'nothing is being written');
+  });
+
+  test(
+      'an answer the word check refuses shows no text of it: no title, no '
+      'first line', () async {
+    final playwright = FakePlaywright()
+      ..failNext =
+          PlaywrightUnsuitableAnswer(const ['badword'], audience: 'child');
+    final c = controller(playwright: playwright);
+    final seen = <WriteProgress>{};
+    c.addListener(() => seen.addAll(c.writeSteps));
+    expect(await c.write(), isFalse);
+    expect(c.problem, isA<MakerUnsuitableAnswer>());
+    expect(seen.map((step) => step.runtimeType), [ProgressDealt]);
+  });
+
+  test(
+      'a change of the story shows its title while it is sent, a change of '
+      'the staging does not', () async {
+    final c = controller(playwright: FakePlaywright());
+    await c.write();
+    expect(c.changingStory, isFalse);
+    c.setSceneChange('s2', 'The owl finds it.');
+    author.hold();
+    final playwright = c.sendChanges();
+    await pumpEventQueue();
+    expect(c.busy, isTrue);
+    expect(c.changingStory, isTrue);
+    expect(c.writeSteps, isEmpty);
+    author.release();
+    await playwright;
+    expect(c.changingStory, isFalse);
+
+    c.setSceneChange('s2', 'Make it night.');
+    expect(
+        isStagingChange(const [ChangeRequest('s2', 'Make it night.')]), isTrue);
+    author.hold();
+    final staging = c.sendChanges();
+    await pumpEventQueue();
+    expect(c.busy, isTrue);
+    expect(c.changingStory, isFalse);
+    author.release();
+    await staging;
   });
 
   test('writing stores the story at once as a draft with its brief', () async {

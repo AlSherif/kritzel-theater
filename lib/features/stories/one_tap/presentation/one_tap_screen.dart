@@ -18,6 +18,8 @@ import '../../maker/maker.dart'
         MakerTooMuch,
         MakerUnsuitableAnswer,
         MakerUnsuitableRequest,
+        Playbill,
+        PlaybillCover,
         WritingFixes,
         WritingProblemCard,
         createStoryChoicesProvider,
@@ -294,7 +296,19 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
             Text(l10n.oneTapStraightening),
           ]),
         ),
-      OneTapPhase.running || OneTapPhase.ended => _progress(context),
+      OneTapPhase.running || OneTapPhase.ended => Stack(children: [
+          _progress(context),
+          // While the story is written, the playbill lies over the steps (plan playbill);
+          // its "Stop waiting" is the run's "Stop".
+          if (_c.writing)
+            PlaybillCover(
+                playbill: Playbill(
+                    steps: _c.writeSteps,
+                    brief: _c.playbill,
+                    message: l10n.makerWriting),
+                onStop: _c.canStop ? _c.stop : null,
+                stopKey: const ValueKey('oneTapStop')),
+        ]),
     };
     return PopScope(
       canPop: _c.phase != OneTapPhase.running,
@@ -506,7 +520,7 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
       children: [
         for (final row in rows) _row(context, row),
         const SizedBox(height: 16),
-        if (_c.canStop)
+        if (_c.canStop && !_c.writing)
           OutlinedButton.icon(
             key: const ValueKey('oneTapStop'),
             style: OutlinedButton.styleFrom(

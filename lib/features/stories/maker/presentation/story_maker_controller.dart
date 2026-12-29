@@ -11,6 +11,7 @@ import '../../playwright/playwright.dart' show WriteProgress;
 import '../../script/script.dart';
 import '../../stage_sets/stage_sets.dart';
 import '../../writing/writing.dart';
+import 'playbill_controller.dart';
 
 /// Why the session can't go on as asked (shown with a friendly message, Decision 7).
 sealed class MakerProblem {
@@ -134,11 +135,22 @@ class StoryMakerController extends ChangeNotifier {
   var _busy = false;
   bool get busy => _busy;
 
-  /// What the writer's pipeline did last while a story is being written (plan
-  /// writer-pipeline, Decision 4); null before its first step and when nothing is written.
-  /// Nothing shows it yet: the playbill (plan 9) will.
-  WriteProgress? get writeProgress => _busy ? _writeProgress : null;
-  WriteProgress? _writeProgress;
+  /// The steps the writer's pipeline has done while a story is being written, in the order
+  /// they came (plan writer-pipeline, Decision 4); empty before its first step, for a writer
+  /// without steps and when nothing is written. The playbill shows them (plan playbill).
+  List<WriteProgress> get writeSteps => _busy ? _writeSteps : const [];
+  List<WriteProgress> _writeSteps = const [];
+
+  /// What the playbill says of the story being written before the writer answers: the
+  /// family's own material, once the request is read.
+  PlaybillBrief get playbill => _busy ? _playbill : PlaybillBrief.none;
+  PlaybillBrief _playbill = PlaybillBrief.none;
+
+  /// Whether a change round that changes the story itself is being sent: its wait shows the
+  /// title the story has. One that only restages it (no spoken word changes) shows no text of
+  /// the story.
+  bool get changingStory => _busy && _changingStory;
+  var _changingStory = false;
 
   MakerProblem? _problem;
   MakerProblem? get problem => _problem;
@@ -269,14 +281,26 @@ class StoryMakerController extends ChangeNotifier {
     final generation = ++_generation;
     _problem = null;
     _busy = true;
-    _writeProgress = null;
+    _writeSteps = const [];
+    _playbill = PlaybillBrief.none;
+    _changingStory = false;
     _notify();
+    final build = Future.sync(request);
+    unawaited(build.then<void>((build) {
+      if (generation != _generation || !_busy) return;
+      if (build case StoryRequestReady(:final request)) {
+        _playbill = PlaybillBrief.of(request);
+        _notify();
+      }
+    }, onError: (Object _) {
+      // Reported by the write itself.
+    }));
     final end = await _writer.write(StoryToWrite.of(_inputs),
-        request: Future.sync(request),
+        request: build,
         waiting: () => generation == _generation,
         progress: (step) {
           if (generation != _generation || _disposed) return;
-          _writeProgress = step;
+          _writeSteps = [..._writeSteps, step];
           _notify();
         });
     return switch (end) {
@@ -315,6 +339,9 @@ class StoryMakerController extends ChangeNotifier {
   Future<bool> _keep(AuthoredStory authored) async {
     _problem = null;
     _busy = true;
+    _writeSteps = const [];
+    _playbill = PlaybillBrief.none;
+    _changingStory = false;
     _notify();
     StoryRequest? request;
     try {
@@ -441,6 +468,9 @@ class StoryMakerController extends ChangeNotifier {
     final generation = ++_generation;
     _problem = null;
     _busy = true;
+    _writeSteps = const [];
+    _playbill = PlaybillBrief.none;
+    _changingStory = !isStagingChange(changes);
     _notify();
     final end = await _writer.change(story, changes,
         request: Future.sync(request),
