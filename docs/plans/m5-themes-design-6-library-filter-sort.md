@@ -282,6 +282,11 @@ format change, no new dependency, no new module dependency (`architecture-rules.
   whether it is on screen (`ShownPage`); (6) stories grouped by stage set or picture, and the chips of open filter
   groups, came in id order: `groupsByLabel` in `resources`, open groups' chips by label, pictures that are gone as
   one group.
+- Tablet emulator: the same 16 files passed. Rebased onto `origin/main` `0d39fd7b` (#273, #274 sample pack
+  artefacts, #275 playbill; one conflict in `docs/log.md`, both sides kept); format, analyze, boundaries and SPDX
+  clean again.
+- Intent: push `feat/library-filter-sort` (with plan 5's two notes commits) and run `goldens.yml` on it: the boards
+  of the finding components changed (`PickBar`, `FilterBar`), and the Linux goldens can only be made there.
 
 ## Review
 Revision 1 (2026-12-25): written from usability round 5 and the owner's answers of the same day; self-review and
