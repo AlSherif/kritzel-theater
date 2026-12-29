@@ -340,3 +340,10 @@ PR #210 (T1 done), Q4 English names (Decision 8, T5b new). Rebased onto `main` a
   `sample-story-our-lines-de`'s own lines (main's "der orange Oktopus", "der rote Krebs") no longer name the
   figures, which are English now (Decision 8); the stories' texts and briefs stay as they are (plan non-goal), and
   changing a recipe's own lines is story work for a Fable session (listed in the PR and in `TASKS.md`).
+- Gates 2026-12-29: `dart format` (0 changed), `flutter analyze` (no issues), full `flutter test` (5775 passed, 170
+  skipped; before the two review-fix commits, whose test files ran again and pass), `check_boundaries.py` (0
+  violations; `PAST MARK lib/features/stories/writing` 9,124 of 9,000 is main's, untouched here), `check_spdx.py`,
+  `check_licenses.sh`, the OKF validator. Not run: the first-start timing and the integration tests on an own AVD and
+  simulator (disk and the instruction to start no emulator unless needed; CI's Android device jobs run the
+  integration tests; timing listed in `TASKS.md`).
+- Intent: push `feat/sample-pack-artefacts` and open the PR (not merged by this session).
