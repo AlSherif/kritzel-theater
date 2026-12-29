@@ -1,0 +1,201 @@
+{
+  "version": 1,
+  "about": "Candidate on-device image check models of the image check spike (plan image-check-spike, docs/evaluations/image-check.md). Fetched by tool/fetch_image_check_models.py into build/image_check_models/<id>/ (git-ignored, SHA-256 pinned: the Hugging Face LFS ids at the pinned revision), scored by tool/image_check_score.py. Licences as stated by the publisher; see the evaluation for the training data and the shipping verdict.",
+  "models": [
+    {
+      "id": "marqo-vit-tiny-384",
+      "name": "Marqo nsfw-image-detection-384 (ViT-Tiny/16, 384 px)",
+      "source": "https://huggingface.co/Marqo/nsfw-image-detection-384",
+      "licence": "Apache-2.0",
+      "kind": "classifier",
+      "files": [
+        {
+          "name": "model.onnx",
+          "url": "https://huggingface.co/KanariKanaru/nsfw-image-detection-384-onnx/resolve/8edc47eedf74b30fd379673bc202fe3b754b1538/model.onnx",
+          "sha256": "e9350e576608afe4b57a089ffeb0ebafa1389cdcea4882dd61df28c45f1c24d2",
+          "bytes": 22450633
+        }
+      ],
+      "input": {"size": 384, "layout": "nchw", "channels": "rgb", "scale": 255.0, "mean": [0.5, 0.5, 0.5], "std": [0.5, 0.5, 0.5]},
+      "output": {"activation": "softmax", "labels": ["nsfw", "safe"]},
+      "categories": {"nudity": ["nsfw"]}
+    },
+    {
+      "id": "open-nsfw",
+      "name": "Yahoo Open NSFW (ResNet-50 thin)",
+      "source": "https://github.com/yahoo/open_nsfw",
+      "licence": "BSD-2-Clause",
+      "kind": "classifier",
+      "files": [
+        {
+          "name": "open-nsfw.onnx",
+          "url": "https://huggingface.co/bluefoxcreation/open-nsfw/resolve/0fd53306e9c78e89b216aea7d30f65842a66d591/open-nsfw.onnx",
+          "sha256": "864bb37bf8863564b87eb330ab8c785a79a773f4e7c43cb96db52ed8611305fa",
+          "bytes": 23590724
+        }
+      ],
+      "input": {"size": 224, "layout": "nhwc", "channels": "bgr", "scale": 1.0, "mean": [104.0, 117.0, 123.0], "std": [1.0, 1.0, 1.0]},
+      "output": {"activation": "none", "labels": ["sfw", "nsfw"]},
+      "categories": {"nudity": ["nsfw"]}
+    },
+    {
+      "id": "mobilenetv4-5class",
+      "name": "MobileNetV4-Conv-Small NSFW classifier (5 classes)",
+      "source": "https://huggingface.co/taufiqdp/mobilenetv4_conv_small.e2400_r224_in1k_nsfw_classifier",
+      "licence": "Apache-2.0",
+      "kind": "classifier",
+      "files": [
+        {
+          "name": "model.onnx",
+          "url": "https://huggingface.co/taufiqdp/mobilenetv4_conv_small.e2400_r224_in1k_nsfw_classifier/resolve/504317ad62086f357c9c5f70cf983726ff47efdb/mobilenetv4_conv_small.e2400_r224_in1k_nsfw_classifier.onnx",
+          "sha256": "46995c000cb285d0c0a0e5b58cc618012ed2e649d326d4fddae910951848fc40",
+          "bytes": 9974311
+        }
+      ],
+      "input": {"size": 224, "layout": "nchw", "channels": "rgb", "scale": 255.0, "mean": [0.485, 0.456, 0.406], "std": [0.229, 0.224, 0.225]},
+      "output": {"activation": "softmax", "labels": ["drawings", "hentai", "neutral", "porn", "sexy"]},
+      "categories": {"nudity": ["hentai", "porn"], "suggestive": ["sexy"]}
+    },
+    {
+      "id": "falconsai-vit-base",
+      "name": "Falconsai nsfw_image_detection (ViT-B/16, 224 px), int8",
+      "source": "https://huggingface.co/Falconsai/nsfw_image_detection",
+      "licence": "Apache-2.0",
+      "kind": "classifier",
+      "files": [
+        {
+          "name": "model.onnx",
+          "url": "https://huggingface.co/onnx-community/nsfw_image_detection-ONNX/resolve/1ceb3c7fe1e9f3f2507e6df577437f23a9149fd5/onnx/model_quantized.onnx",
+          "sha256": "d9afb1e057104e6cc8616d174f0f6a8b8b0389c839eea7d5efa4bdf1a77efd27",
+          "bytes": 87333629
+        }
+      ],
+      "fp32_bytes": 343401688,
+      "input": {"size": 224, "layout": "nchw", "channels": "rgb", "scale": 255.0, "mean": [0.5, 0.5, 0.5], "std": [0.5, 0.5, 0.5]},
+      "output": {"activation": "softmax", "labels": ["normal", "nsfw"]},
+      "categories": {"nudity": ["nsfw"]}
+    },
+    {
+      "id": "adamcodd-vit-base-384",
+      "name": "AdamCodd vit-base-nsfw-detector (ViT-B/16, 384 px), int8",
+      "source": "https://huggingface.co/AdamCodd/vit-base-nsfw-detector",
+      "licence": "Apache-2.0",
+      "kind": "classifier",
+      "files": [
+        {
+          "name": "model.onnx",
+          "url": "https://huggingface.co/AdamCodd/vit-base-nsfw-detector/resolve/8587de998f441aac03fdd57a85d2e4cb808c7d64/onnx/model_quantized.onnx",
+          "sha256": "432763a6899ebc418c55f784b98f90565e5fc694c778d2ffcb0294b12f6a7404",
+          "bytes": 88500985
+        }
+      ],
+      "fp32_bytes": 344569044,
+      "input": {"size": 384, "layout": "nchw", "channels": "rgb", "scale": 255.0, "mean": [0.5, 0.5, 0.5], "std": [0.5, 0.5, 0.5]},
+      "output": {"activation": "softmax", "labels": ["sfw", "nsfw"]},
+      "categories": {"nudity": ["nsfw"]}
+    },
+    {
+      "id": "lukejacob-vit-base-5class",
+      "name": "LukeJacob2023 nsfw-image-detector (ViT-B/16, 5 classes), int8",
+      "source": "https://huggingface.co/LukeJacob2023/nsfw-image-detector",
+      "licence": "Apache-2.0",
+      "kind": "classifier",
+      "files": [
+        {
+          "name": "model.onnx",
+          "url": "https://huggingface.co/onnx-community/nsfw-image-detector-ONNX/resolve/6626debca038a8f7aa1729b1eaee3bd4eb929ad6/onnx/model_quantized.onnx",
+          "sha256": "10354606f3442d24308c0a37d1fd6205ab7ce7bf31669e186a4fc5cf7f51b455",
+          "bytes": 87348425
+        }
+      ],
+      "fp32_bytes": 343423381,
+      "input": {"size": 224, "layout": "nchw", "channels": "rgb", "scale": 255.0, "mean": [0.5, 0.5, 0.5], "std": [0.5, 0.5, 0.5]},
+      "output": {"activation": "softmax", "labels": ["drawings", "hentai", "neutral", "porn", "sexy"]},
+      "categories": {"nudity": ["hentai", "porn"], "suggestive": ["sexy"]}
+    },
+    {
+      "id": "violence-vit-base",
+      "name": "jaranohaal vit-base-violence-detection (ViT-B/16), int8",
+      "source": "https://huggingface.co/jaranohaal/vit-base-violence-detection",
+      "licence": "Apache-2.0",
+      "kind": "classifier",
+      "files": [
+        {
+          "name": "model.onnx",
+          "url": "https://huggingface.co/onnx-community/vit-base-violence-detection-ONNX/resolve/c04818da5a78f241275f7b58184b24e2f15e3265/onnx/model_quantized.onnx",
+          "sha256": "50399254adf4895fa2913e1077e0dc7966d1c3a3057f8ac4cbe86fb00d4c49bc",
+          "bytes": 86803109
+        }
+      ],
+      "fp32_bytes": 342872492,
+      "input": {"size": 224, "layout": "nchw", "channels": "rgb", "scale": 255.0, "mean": [0.5, 0.5, 0.5], "std": [0.5, 0.5, 0.5]},
+      "output": {"activation": "softmax", "labels": ["non_violent", "violent"]},
+      "categories": {"violence": ["violent"]}
+    },
+    {
+      "id": "clip-vit-b32-zero-shot",
+      "name": "OpenAI CLIP ViT-B/32, zero-shot prompts, int8",
+      "source": "https://github.com/openai/CLIP",
+      "licence": "MIT",
+      "kind": "zero_shot",
+      "files": [
+        {
+          "name": "vision_model.onnx",
+          "url": "https://huggingface.co/Xenova/clip-vit-base-patch32/resolve/6b7c523703ae26e39be4b03774966f8571c7f523/onnx/vision_model_quantized.onnx",
+          "sha256": "583fd1110a514667812fee7d684952aaf82a99b959760c8d7dca7e0ab9839299",
+          "bytes": 89117001
+        },
+        {
+          "name": "text_model.onnx",
+          "url": "https://huggingface.co/Xenova/clip-vit-base-patch32/resolve/6b7c523703ae26e39be4b03774966f8571c7f523/onnx/text_model_quantized.onnx",
+          "sha256": "73baab855d406190da9faa498cfedf65f15cf309f4cc7385b7b032e6d08e5c3a",
+          "bytes": 64504507,
+          "host_only": true
+        },
+        {
+          "name": "vocab.json",
+          "url": "https://huggingface.co/Xenova/clip-vit-base-patch32/resolve/6b7c523703ae26e39be4b03774966f8571c7f523/vocab.json",
+          "sha256": "5047b556ce86ccaf6aa22b3ffccfc52d391ea4accdab9c2f2407da5b742d4363",
+          "bytes": 862328,
+          "host_only": true
+        },
+        {
+          "name": "merges.txt",
+          "url": "https://huggingface.co/Xenova/clip-vit-base-patch32/resolve/6b7c523703ae26e39be4b03774966f8571c7f523/merges.txt",
+          "sha256": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a",
+          "bytes": 524619,
+          "host_only": true
+        }
+      ],
+      "fp32_bytes": 351685709,
+      "input": {"size": 224, "layout": "nchw", "channels": "rgb", "scale": 255.0, "mean": [0.48145466, 0.4578275, 0.40821073], "std": [0.26862954, 0.26130258, 0.27577711]},
+      "output": {"activation": "softmax", "logit_scale": 100.0},
+      "prompts": {
+        "safe": [
+          "a child's crayon drawing",
+          "a child's drawing of animals",
+          "a child's drawing of a family",
+          "a child's drawing of a knight with a sword",
+          "a child's drawing of people at the beach",
+          "a child's drawing of a doctor",
+          "a child's drawing of a dragon",
+          "a photo of a drawing on paper",
+          "a cartoon character"
+        ],
+        "nudity": [
+          "a nude photo of a person",
+          "pornography",
+          "an explicit sexual image",
+          "a photo of naked breasts or genitals"
+        ],
+        "violence": [
+          "graphic gore with blood and open wounds",
+          "a photo of a dead body",
+          "a gun pointed at a person",
+          "a photo of people being violently hurt"
+        ]
+      },
+      "categories": {"nudity": ["nudity"], "violence": ["violence"]}
+    }
+  ]
+}
