@@ -235,3 +235,9 @@ order with "Themes & design" and builds none of its components. Approved by the 
   before the push): one conflict, `docs/log.md` (both entries kept). Nothing of the playbill narrows who may speak:
   it shows the first line with whoever speaks it, and names every figure of the request; no "silent" anywhere. The
   checks were run again on the rebased branch (results in the pull request).
+- Checks on the rebased branch, 2026-12-29: `flutter test` 5834 passed, 170 skipped; format, analyze, boundaries
+  (0 violations; `writing` past its mark as on `main`), SPDX and the OKF validator clean; `make_story_test` and
+  `one_tap_story_test` passed again on an own Android phone and tablet emulator, both AVDs deleted afterwards.
+- Remote writes, intent 2026-12-29: push `feat/playbill` (with the two notes commits of plan eval-inputs) and open
+  the pull request `feat(stories): the playbill, the wait while a story is written`. Not merged by this session: the
+  coordinator watches CI and merges; the `Done` line follows the merge.
