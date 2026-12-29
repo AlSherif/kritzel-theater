@@ -147,3 +147,19 @@ a writer, a review that plays a draft, and a story editor that edits lines and r
 - **Unchanged outside:** `theater.dart`, `stage.dart` and `TheaterImages` export the same names (`theater_images.dart`
   re-exports the light source values and `effects`' `SpriteBox` and `SpriteView`, which moved to
   `effects/domain/sprite_geometry.dart`; `StageTween` moved to `effects/presentation/`). No behaviour changed.
+
+## Amendment: the part `weather` (2026-12-29, review "Lights & stage" H3)
+- **Why:** `effects` had grown to 12,345 lines (43 % of `theater`) and its entries to 181 and 108 names; the owner set
+  its mark at about 13,000 lines with the part `weather` as the named cut, before plan B "Effect pieces and props"
+  adds renderers (2026-12-28).
+- **The part:** `theater` has six enforced parts: `effects`; `weather → effects`; `looks → effects`;
+  `lighting → effects, looks, weather`; `stage → lighting, effects, looks, weather`;
+  `performance → stage, lighting, effects, looks` (`parts.theater`). `weather` holds the weather renderers and their
+  recipes (`weather_recipes.dart`, `bolt.dart`, `light_bow.dart`, `scene_weather.dart` in `domain/`; `WeatherAtlas`,
+  `LitParticles`, `LightBow`, `ThunderFlash` and `GoldenShimmer` in `presentation/`) and, since they play the weather,
+  `StageEffects` and the toolkit's custom particles (`variant_recipes.dart`). `effects` keeps the light model, the
+  figure effects, the paper particles, the grade and the stage geometry; the rainbow's `BowLook` moved to its
+  `effect_variants.dart`, beside the other variant looks, since `StageLook` and the part `looks` carry it.
+- **Entries:** `effects.dart` and `effects_model.dart` show only what the other parts use, `weather.dart` too (guard
+  `test/architecture/theater_entries_test.dart`); tests, tools and labs reach anything else through the parts' files.
+  `theater.dart` and the other parts' entries are unchanged. No behaviour changed.
