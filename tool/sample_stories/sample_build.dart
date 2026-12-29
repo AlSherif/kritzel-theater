@@ -42,6 +42,8 @@ import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart'
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/writing/data/story_material.dart';
 import 'package:kritzel_theater/features/stories/writing/domain/script_author.dart';
+import 'package:kritzel_theater/features/stories/writing/domain/story_making.dart'
+    show StoryMaking;
 import 'package:kritzel_theater/features/stories/writing/domain/story_request.dart';
 
 import '../../test/eval/ai_wishes_report.dart' show askedJson;
@@ -67,8 +69,8 @@ import '../../test/features/stories/playwright/craft_deck_fixture.dart';
 //    stage sets made as "make a stage set" makes them (the scan's draft hints);
 // 3. stories written by the app's writer from each recipe's brief (paid; the answers kept
 //    outside the repository), or read back from those answers;
-// 4. each story polished with the editor's edit operations, stored with the `sample` mark and
-//    origin demo (the store checks it), then the pack written with its manifest.
+// 4. each story polished with the editor's edit operations, stored with the `sample` mark, the
+//    mark of the maker's picks (`made-from-picks`) and origin demo (the store checks it), then the pack written with its manifest.
 
 /// The temporary libraries the build stores into, as the app does on a device.
 final class SampleLibraries {
@@ -596,7 +598,8 @@ Future<List<Story>> buildStories(SampleLibraries libs, Directory answers,
         language: written.language,
         createdAt: sampleDate,
         updatedAt: sampleDate,
-        marks: const [SystemMark.sample],
+        // The maker's picks made it (chosen stage sets and a brief), as `draftOf` marks it.
+        marks: [SystemMark.sample, StoryMaking.picks.mark],
         sources: sources,
         origin: ResourceOrigin.demo,
         brief: brief,

@@ -31,6 +31,8 @@ import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set
 import 'package:kritzel_theater/features/stories/stage_sets/data/pack_sample_stage_sets.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/stories/writing/domain/story_making.dart'
+    show StoryMaking;
 
 import '../../tool/sample_stories/sample_build.dart';
 import '../../tool/sample_stories/sample_recipe.dart';
@@ -141,7 +143,8 @@ void main() {
       final stories = await buildStories(libs, answers, recipes: [story]);
       expect([for (final s in stories) s.id.value],
           ['sample-story-test-de', 'sample-story-test-en']);
-      expect(stories.first.marks, [SystemMark.sample]);
+      expect(stories.first.marks,
+          unorderedEquals([SystemMark.sample, StoryMaking.picks.mark]));
       expect(stories.first.origin, ResourceOrigin.demo);
       expect(stories.first.sources, [const DrawingId('sample-dog')]);
 

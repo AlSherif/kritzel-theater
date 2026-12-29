@@ -309,3 +309,8 @@ PR #210 (T1 done), Q4 English names (Decision 8, T5b new). Rebased onto `main` a
   `SampleStories.paintFlats`. `installSamples` starts it after `memory.remember` for this run's stage sets, unawaited
   and with its errors swallowed; a new `waitForFlats` (default false) lets tests await it. Without `flats` (the
   existing tests) it paints nothing (first use paints them, as before).
+- T5 done: every sample story carries `made-from-picks` beside `sample` (stored sorted: `made-from-picks`, `sample`).
+  The check sits in `test/app/sample_pack_test.dart` (the shipped pack's stories) and the build's dry run, not in
+  `test/features/stories/library/sample_stories_test.dart` (that one tests the installer on the synthetic test pack).
+  Offline rebuild: only the 22 story JSONs and the manifest changed; the drawing JSONs came out identical to T3's paid
+  build (the recorded parts answers replay exactly).

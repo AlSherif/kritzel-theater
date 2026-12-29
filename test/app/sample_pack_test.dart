@@ -36,6 +36,8 @@ import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_fla
 import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart'
     show PictureArea, StageSetFlats, screenRefOf;
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/stories/writing/domain/story_making.dart'
+    show StoryMaking;
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
 import '../support/test_photos.dart' show committedPhotosDir;
@@ -161,7 +163,11 @@ void main() {
       final story = decodeStory(
           jsonDecode(utf8.decode(await read('stories/$id.story.json'))));
       expect(story.id.value, id);
-      expect(story.marks, [SystemMark.sample], reason: id);
+      // A sample, made from the maker's picks (plan sample-pack-artefacts, T5).
+      expect(
+          story.marks, containsAll([SystemMark.sample, StoryMaking.picks.mark]),
+          reason: id);
+      expect(story.marks, hasLength(2), reason: id);
       expect(story.origin, ResourceOrigin.demo, reason: id);
       expect(story.language, anyOf('de', 'en'), reason: id);
       final script = (story.content as ScriptedStory).script;
