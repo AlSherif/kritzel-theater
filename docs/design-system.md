@@ -190,7 +190,7 @@ All live in `themes`; a screen takes them from the module's entry and passes its
 | `CutOutFrame` | a figure with the theme's shadow or sticker edge | library grids, choosers, home decoration |
 | `showPaperSheet`, `PaperDialog` | the theme's sheet and dialog surfaces with their actions in one row or one column, never mixed | every sheet and dialog |
 | `DrawnTabs` | the library's tabs as paper tabs, book tabs or neon words | the library |
-| `ThemedRoute` | the theme's screen change, honouring reduced motion | navigation in the app shell and the modules |
+| `themedRoute` | the theme's screen change, honouring reduced motion; the Material theme gives every page route the same change, `themedRoute` also names where a page turn starts | navigation in the app shell and the modules |
 | `VisitPace` | says whether a screen is on its first visit, and gives the grown-ups' graphite variant for it | every screen, through `ScreenHeading` |
 | `FilterBar` | one search field that reads several things at once, a small button at its end for the search targets, the filter button with the number of filter groups in use, the sort button, the tab's door | every library tab, the library trip, the choosers |
 | `FilterSheet` | the filter groups with counts and "Group by"; a bottom sheet in phone portrait, a side panel in phone landscape and on tablets | every library tab |
@@ -204,8 +204,8 @@ All live in `themes`; a screen takes them from the module's entry and passes its
 | `CaptionPlate`, `SpeechBubbleFrame` | the theater's subtitle plate and speech bubble in the preset's medium, in a day and a night tone, with a see-through fill under an opaque outline; `captionTextStyleOf` gives the caption text style | the theater's captions (plan 13, revision 3) |
 
 **As built** (plan [theme-components](plans/m5-themes-design-3-theme-components.md), 2026-12-29; module page
-[themes](modules/themes.md)): every row above exists except `ThemedRoute` and `VisitPace`, which are plan 4's (until
-then a component is simply there, finished; the developer gallery shows the drawing in). What was
+[themes](modules/themes.md)): every row above exists; `themedRoute` and `VisitPace` since plan
+[motion-and-sound](plans/m5-themes-design-4-motion-and-sound.md) (sections 6 and 7, "As built"). What was
 settled while building:
 
 - **Sizes.** Components are drawn for a phone and grow with the screen's shorter side, up to 1.7 times
