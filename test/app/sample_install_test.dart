@@ -25,9 +25,28 @@ import 'package:kritzel_theater/features/stories/library/data/story_storage_code
 import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/pack_sample_stage_sets.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_flats.dart'
+    show FlatPainter, FlatRecipe, PictureArea, StageSetFlats;
 import 'package:kritzel_theater/features/stories/stories.dart';
 
 import '../fixtures/samples/test_pack.dart';
+
+/// A flat painter whose painting always fails, counting the paintings asked for.
+final class _FailingPainter implements FlatPainter {
+  int asked = 0;
+
+  @override
+  Future<Uint8List> paint(FlatRecipe recipe) async {
+    asked++;
+    throw StateError('no paint');
+  }
+
+  @override
+  Future<String> stamp(FlatRecipe recipe) async => '';
+
+  @override
+  Future<PictureArea?> pictureArea(FlatRecipe recipe) async => null;
+}
 
 final class _Memory implements SampleMemory {
   final ids = <String>{};
@@ -173,6 +192,30 @@ void main() {
     final pending = (await drawings.pendingMeasuring()).single;
     expect(pending.measureDrawing, isFalse);
     expect([for (final f in pending.figures) f.id.value], [testSun]);
+  });
+
+  test(
+      'paints the stage sets\' flat images after the install; a failure '
+      'leaves the stories installed', () async {
+    final painter = _FailingPainter();
+    final done = await installSamples(
+        SampleManifest.fromJson(
+            jsonDecode(utf8.decode(testPack()['manifest.json']!))),
+        files: (path) async => testPack()[path]!,
+        drawings: PackSampleDrawings(
+            drawings, BackgroundPlates(drawings, const OpenCvActorRemover())),
+        stories: PackSampleStories(
+            PackSampleStageSets(stageSets,
+                flats: StageSetFlats(stageSets, painter)),
+            stories,
+            stageSetLibrary: stageSets,
+            figures: drawings),
+        memory: memory,
+        waitForFlats: true);
+    expect(done, {testDrawing, testStageSet, testStory});
+    expect(painter.asked, 1); // the one screen; its way has no tile
+    expect(await stories.story(const StoryId(testStory)), isNotNull);
+    expect(memory.ids, done);
   });
 
   test('installs each sample once, without overwriting the family\'s changes',

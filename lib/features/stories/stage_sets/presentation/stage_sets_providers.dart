@@ -54,9 +54,11 @@ final stageSetLibraryProvider = Provider<StageSetLibrary>((ref) {
   return library;
 });
 
-/// Installs the sample pack's stage sets (plan sample-stories) into the stage set store.
-final sampleStageSetsProvider = Provider<SampleStageSets>(
-    (ref) => PackSampleStageSets(ref.watch(stageSetLibraryProvider)));
+/// Installs the sample pack's stage sets (plan sample-stories) into the stage set store and
+/// paints their flat images after the install (plan sample-pack-artefacts).
+final sampleStageSetsProvider = Provider<SampleStageSets>((ref) =>
+    PackSampleStageSets(ref.watch(stageSetLibraryProvider),
+        flats: ref.watch(stageSetFlatsProvider)));
 
 /// The light words of figures and the light sources of plates, read from `drawings`' figure
 /// catalog (plan lights-and-toolkit); the writer lists a place's lights with it (plan

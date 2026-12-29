@@ -10,4 +10,10 @@ abstract interface class SampleStageSets {
   /// `<id>.stage_set.json` each). One already stored is left as it is, never overwritten.
   /// Returns the ids of [ids] that are stored now; one that failed is left out.
   Future<Set<String>> install(SampleFiles files, Iterable<String> ids);
+
+  /// Paints the flat images of every screen of the stored stage sets [ids] (and of their ways'
+  /// tiles), as saving a stage set made from pictures paints them, so the first play shows
+  /// them at once (plan sample-pack-artefacts, Decision 5). Never throws: a flat that fails, or
+  /// a stage set that is gone, is left for the first use, which paints it.
+  Future<void> paintFlats(Iterable<String> ids);
 }

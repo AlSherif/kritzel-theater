@@ -31,8 +31,10 @@ import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set
 import 'package:kritzel_theater/features/stories/stage_sets/data/pack_sample_stage_sets.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/sample_stage_set_codec.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_flats.dart'
+    show FlatPainter, FlatRecipe;
 import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart'
-    show screenRefOf;
+    show PictureArea, StageSetFlats, screenRefOf;
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
@@ -60,6 +62,32 @@ final class _CheckingRemover implements ActorRemover {
     drawings.add(actors.length);
     return drawingJpeg;
   }
+}
+
+/// Paints every flat image as one small JPEG and counts the recipes it painted.
+final class _CountingPainter implements FlatPainter {
+  final painted = <FlatRecipe>[];
+  late final _jpeg = () {
+    final mat =
+        cv.Mat.fromScalar(9, 16, cv.MatType.CV_8UC3, cv.Scalar.all(200));
+    try {
+      return cv.imencode('.jpg', mat).$2;
+    } finally {
+      mat.dispose();
+    }
+  }();
+
+  @override
+  Future<Uint8List> paint(FlatRecipe recipe) async {
+    painted.add(recipe);
+    return _jpeg;
+  }
+
+  @override
+  Future<String> stamp(FlatRecipe recipe) async => '';
+
+  @override
+  Future<PictureArea?> pictureArea(FlatRecipe recipe) async => null;
 }
 
 final class _Memory implements SampleMemory {
@@ -153,15 +181,31 @@ void main() {
         closeDatabase: false);
     final stories = DriftStoryLibrary(db);
     final remover = _CheckingRemover();
+    final painter = _CountingPainter();
+    final flats = StageSetFlats(stageSets, painter);
     try {
       final done = await installSamples(manifest,
           files: read,
           drawings:
               PackSampleDrawings(drawings, BackgroundPlates(drawings, remover)),
-          stories: PackSampleStories(PackSampleStageSets(stageSets), stories,
+          stories: PackSampleStories(
+              PackSampleStageSets(stageSets, flats: flats), stories,
               stageSetLibrary: stageSets, figures: drawings),
-          memory: _Memory());
+          memory: _Memory(),
+          waitForFlats: true);
       expect(done, manifest.ids);
+      // Every screen's flat image (and its way's tile) painted right after the install, as a
+      // save paints them (plan sample-pack-artefacts, T4): the first play paints none.
+      final painted = painter.painted.length;
+      expect(painted, greaterThanOrEqualTo(manifest.stageSets.length));
+      for (final set in await stageSets.stageSets()) {
+        for (final screen in set.screens) {
+          expect(await flats.flatOf(set.id, screen), isNotNull,
+              reason: screen.id.value);
+          await flats.tileFlatOf(set.id, screen);
+        }
+      }
+      expect(painter.painted, hasLength(painted));
 
       final all = await drawings.figures(withPlates: true);
       final figures = {for (final f in all) f.id.value};

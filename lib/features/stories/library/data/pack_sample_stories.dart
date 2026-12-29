@@ -63,6 +63,10 @@ final class PackSampleStories implements SampleStories {
   }
 
   @override
+  Future<void> paintFlats(Iterable<String> stageSets) =>
+      _stageSets.paintFlats(stageSets);
+
+  @override
   Future<({int stories, int stageSets})> removeMarked(SystemMark mark,
       {required String stageSetIdPrefix}) async {
     if (SystemMark.known.contains(mark)) {

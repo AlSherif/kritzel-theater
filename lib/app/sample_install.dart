@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -123,7 +124,10 @@ final class PreferencesSampleMemory implements SampleMemory {
 /// each owner from its own folder of [files]. `stories`' part waits while a sample drawing of
 /// this run failed (its stage sets and stories would show without its figures): all of it is
 /// tried again at the next start. Remembers every id that is in the libraries now (installed,
-/// or already there); one that failed is tried again at the next start. Returns the ids
+/// or already there); one that failed is tried again at the next start. Then the flat images
+/// of this run's stage sets are painted ([SampleStories.paintFlats], plan
+/// sample-pack-artefacts, Decision 5): in the background, so the stories never wait for them,
+/// unless [waitForFlats] (tests); a failure there is left for the first use. Returns the ids
 /// installed by this run.
 Future<Set<String>> installSamples(
   SampleManifest manifest, {
@@ -131,6 +135,7 @@ Future<Set<String>> installSamples(
   required SampleDrawings drawings,
   required SampleStories stories,
   required SampleMemory memory,
+  bool waitForFlats = false,
 }) async {
   final installed = await memory.installed();
   final open = manifest.ids.difference(installed);
@@ -154,6 +159,18 @@ Future<Set<String>> installSamples(
         stories: pending(manifest.stories)));
   }
   await memory.remember(manifest.pack, done);
+  final stageSets = [
+    for (final id in manifest.stageSets)
+      if (done.contains(id)) id
+  ];
+  if (stageSets.isNotEmpty) {
+    final painting = stories.paintFlats(stageSets).catchError((Object _) {});
+    if (waitForFlats) {
+      await painting;
+    } else {
+      unawaited(painting);
+    }
+  }
   return done;
 }
 

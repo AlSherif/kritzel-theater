@@ -304,3 +304,8 @@ PR #210 (T1 done), Q4 English names (Decision 8, T5b new). Rebased onto `main` a
   ahead without that whole-run check, kept to the approved 0.05 USD by `forActors`' own guard (a request is sent only
   while the answers so far plus its bound fit) and a stop on any actor left out; the realistic range said before the
   run was 0.0014–0.0924 USD and the spend was 0.0049 USD. Reason: the approval caps the spend, which the guard keeps.
+- T4 done: `SampleStageSets.paintFlats` (stage set part; `PackSampleStageSets` gets `flats:`, wired to
+  `stageSetFlatsProvider`; screen by screen, `flatOf` then `tileFlatOf`, as `StageSetFromPictures.save`), exposed as
+  `SampleStories.paintFlats`. `installSamples` starts it after `memory.remember` for this run's stage sets, unawaited
+  and with its errors swallowed; a new `waitForFlats` (default false) lets tests await it. Without `flats` (the
+  existing tests) it paints nothing (first use paints them, as before).
