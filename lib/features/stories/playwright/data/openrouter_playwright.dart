@@ -18,7 +18,7 @@ import 'prompts/play_prompts.dart';
 /// instructions, checks every outgoing and incoming word and sends with
 /// `data_collection: deny`; only text is sent. Each step passes its check and its repair
 /// request to the gateway's one loop: an answer no play can be read from blocks; a lost own
-/// line, a play too long or a silent figure that speaks is asked again once and kept when the
+/// line, a play too long or a thing that speaks is asked again once and kept when the
 /// second answer is no better (never dropped). The prompts come from the craft [deck].
 final class OpenRouterPlaywright implements Playwright {
   OpenRouterPlaywright(this._gateway,

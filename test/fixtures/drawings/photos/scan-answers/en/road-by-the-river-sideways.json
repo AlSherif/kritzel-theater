@@ -1,0 +1,1030 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "road-by-the-river-sideways",
+  "latencyMs": 4858,
+  "costUsd": 0.000726586,
+  "answeredBy": "meta/muse-ember-1.1",
+  "finishReason": "stop",
+  "inputTokens": 4080,
+  "outputTokens": 1755,
+  "reasoningTokens": 58,
+  "failure": null,
+  "error": null,
+  "provider": "Meta",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "yellow sun",
+        "box": [
+          0.88,
+          0.0,
+          1.0,
+          0.21
+        ],
+        "name": "the sun",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "A yellow sun scribbled in the top right corner with short rays around it.",
+        "tags": {
+          "kind": [
+            "sun"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "cheerful",
+            "bright"
+          ],
+          "character": [],
+          "pose": [],
+          "light": [
+            "sun"
+          ],
+          "glow": [
+            "golden"
+          ]
+        }
+      },
+      {
+        "what": "white cloud",
+        "box": [
+          0.005,
+          0.05,
+          0.215,
+          0.18
+        ],
+        "name": "the cloud",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "white",
+          "black"
+        ],
+        "summary": "A white cloud outlined in black in the top left.",
+        "tags": {
+          "kind": [
+            "cloud"
+          ],
+          "form": [
+            "oval"
+          ],
+          "mood": [
+            "calm"
+          ],
+          "character": [],
+          "pose": [],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "flying stork bird",
+        "box": [
+          0.225,
+          0.025,
+          0.485,
+          0.15
+        ],
+        "name": "Storky",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side_left",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "white",
+          "black",
+          "orange"
+        ],
+        "summary": "A bird flying to the left with an orange beak, a round head and one wing up.",
+        "tags": {
+          "kind": [
+            "animal",
+            "bird",
+            "stork"
+          ],
+          "form": [
+            "oval",
+            "curved"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "character": [
+            "curious"
+          ],
+          "pose": [
+            "flying"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "spotted cow",
+        "box": [
+          0.065,
+          0.32,
+          0.335,
+          0.53
+        ],
+        "name": "the cow",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "white",
+          "black"
+        ],
+        "summary": "A big white animal with black patches, long legs and small horns, facing front on the left.",
+        "tags": {
+          "kind": [
+            "animal",
+            "cow"
+          ],
+          "form": [
+            "oval",
+            "wide"
+          ],
+          "mood": [
+            "calm"
+          ],
+          "character": [
+            "gentle"
+          ],
+          "pose": [
+            "standing"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "white sheep",
+        "box": [
+          0.4,
+          0.395,
+          0.542,
+          0.53
+        ],
+        "name": "Wolli the sheep",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side_left",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "white",
+          "black"
+        ],
+        "summary": "A small fluffy white sheep in profile facing left in the middle of the field.",
+        "tags": {
+          "kind": [
+            "animal",
+            "sheep"
+          ],
+          "form": [
+            "round",
+            "oval"
+          ],
+          "mood": [
+            "calm",
+            "cute"
+          ],
+          "character": [
+            "gentle",
+            "shy"
+          ],
+          "pose": [
+            "standing"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "green tree",
+        "box": [
+          0.595,
+          0.11,
+          0.795,
+          0.505
+        ],
+        "name": "the big tree",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "green",
+          "brown"
+        ],
+        "summary": "A tree with a big green scribbled canopy and a brown trunk.",
+        "tags": {
+          "kind": [
+            "plant",
+            "tree"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "calm"
+          ],
+          "character": [],
+          "pose": [
+            "growing"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "green tractor",
+        "box": [
+          0.225,
+          0.505,
+          0.41,
+          0.715
+        ],
+        "name": "the green tractor",
+        "role": "movable",
+        "makesSounds": true,
+        "view": "side_left",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "green",
+          "black"
+        ],
+        "summary": "A green tractor on the road with a big back wheel and a small front wheel.",
+        "tags": {
+          "kind": [
+            "vehicle",
+            "tractor"
+          ],
+          "form": [
+            "rectangular",
+            "angular"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "character": [],
+          "pose": [],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "red truck with tree",
+        "box": [
+          0.65,
+          0.49,
+          0.905,
+          0.7
+        ],
+        "name": "the red lorry",
+        "role": "movable",
+        "makesSounds": true,
+        "view": "side_right",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "red",
+          "blue"
+        ],
+        "summary": "A red vehicle with a blue cab and three wheels on the road. A tree trunk stands just behind it.",
+        "tags": {
+          "kind": [
+            "vehicle",
+            "truck"
+          ],
+          "form": [
+            "rectangular",
+            "wide"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "character": [],
+          "pose": [],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "boy standing",
+        "box": [
+          0.925,
+          0.585,
+          0.975,
+          0.78
+        ],
+        "name": "the boy",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "brown",
+          "blue",
+          "white"
+        ],
+        "summary": "A small smiling boy standing at the right edge by the road, wearing a striped top and blue trousers.",
+        "tags": {
+          "kind": [
+            "person",
+            "boy"
+          ],
+          "form": [
+            "thin"
+          ],
+          "mood": [
+            "cheerful",
+            "cute"
+          ],
+          "character": [
+            "friendly"
+          ],
+          "pose": [
+            "standing"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "person paddling boat left",
+        "box": [
+          0.272,
+          0.8,
+          0.33,
+          0.935
+        ],
+        "name": "",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "white",
+          "green",
+          "black"
+        ],
+        "summary": "A smiling person in the boat holding a paddle, drawn with a round head.",
+        "tags": {
+          "kind": [
+            "person"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "cheerful",
+            "cute"
+          ],
+          "character": [
+            "friendly"
+          ],
+          "pose": [
+            "sitting"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "person paddling boat right",
+        "box": [
+          0.385,
+          0.805,
+          0.44,
+          0.93
+        ],
+        "name": "",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "purple",
+          "white",
+          "black"
+        ],
+        "summary": "A smiling person in a purple striped top paddling in the orange boat.",
+        "tags": {
+          "kind": [
+            "person"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "cheerful",
+            "cute"
+          ],
+          "character": [
+            "friendly"
+          ],
+          "pose": [
+            "sitting"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "orange boat",
+        "box": [
+          0.195,
+          0.9,
+          0.53,
+          0.985
+        ],
+        "name": "the orange boat",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "side_left",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "orange"
+        ],
+        "summary": "A long orange boat on the water carrying two paddlers.",
+        "tags": {
+          "kind": [
+            "vehicle",
+            "boat"
+          ],
+          "form": [
+            "long",
+            "oval"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "character": [],
+          "pose": [],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "brown duck",
+        "box": [
+          0.605,
+          0.865,
+          0.745,
+          0.97
+        ],
+        "name": "the duck",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side_left",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "brown",
+          "orange"
+        ],
+        "summary": "A brown duck swimming to the left with an orange beak on the water.",
+        "tags": {
+          "kind": [
+            "animal",
+            "duck"
+          ],
+          "form": [
+            "oval"
+          ],
+          "mood": [
+            "cheerful",
+            "cute"
+          ],
+          "character": [
+            "friendly"
+          ],
+          "pose": [
+            "swimming"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "yellow duckling",
+        "box": [
+          0.73,
+          0.91,
+          0.868,
+          0.98
+        ],
+        "name": "the duckling",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side_left",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "yellow",
+          "orange"
+        ],
+        "summary": "A small yellow duckling swimming behind the bigger duck.",
+        "tags": {
+          "kind": [
+            "animal",
+            "duckling"
+          ],
+          "form": [
+            "oval",
+            "round"
+          ],
+          "mood": [
+            "cute",
+            "cheerful"
+          ],
+          "character": [
+            "curious"
+          ],
+          "pose": [
+            "swimming"
+          ],
+          "light": [],
+          "glow": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "On the Farm and on the Lake",
+      "summary": "A colourful drawing shows a farm field with a cow, a sheep, a stork, a tree and two vehicles on a road. Below, two people paddle an orange boat while a duck and duckling swim by.",
+      "tags": {
+        "theme": [
+          "nature",
+          "animals",
+          "farm"
+        ],
+        "setting": [
+          "farm",
+          "lake"
+        ],
+        "style": [
+          "cute",
+          "colourful",
+          "simple"
+        ],
+        "mood": [
+          "cheerful",
+          "calm"
+        ],
+        "technique": [
+          "coloured_pencil",
+          "felt_pen"
+        ]
+      },
+      "stageSetTitle": "A Day on the Farm and Lake",
+      "setting": "a sunny farm field, a road, and a lake below"
+    }
+  },
+  "parsed": {
+    "formatVersion": 3,
+    "model": "meta/muse-ember-1.1",
+    "costUsd": 0.000726586,
+    "language": "en",
+    "drawing": {
+      "title": "On the Farm and on the Lake",
+      "summary": "A colourful drawing shows a farm field with a cow, a sheep, a stork, a tree and two vehicles on a road. Below, two people paddle an orange boat while a duck and duckling swim by.",
+      "tags": [
+        "style:cute",
+        "style:colourful",
+        "style:simple",
+        "mood:cheerful",
+        "mood:calm",
+        "theme:nature",
+        "theme:animals",
+        "theme:farm",
+        "setting:farm",
+        "setting:lake",
+        "technique:coloured_pencil",
+        "technique:felt_pen"
+      ],
+      "stageSetTitle": "A Day on the Farm and Lake",
+      "setting": "a sunny farm field, a road, and a lake below"
+    },
+    "figures": [
+      {
+        "box": [
+          0.88,
+          0.0,
+          1.0,
+          0.21
+        ],
+        "what": "yellow sun",
+        "name": "the sun",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "A yellow sun scribbled in the top right corner with short rays around it.",
+        "tags": [
+          "kind:sun",
+          "form:round",
+          "mood:cheerful",
+          "mood:bright",
+          "lightsource:sun",
+          "glow:golden"
+        ]
+      },
+      {
+        "box": [
+          0.005,
+          0.05,
+          0.215,
+          0.18
+        ],
+        "what": "white cloud",
+        "name": "the cloud",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "white",
+          "black"
+        ],
+        "summary": "A white cloud outlined in black in the top left.",
+        "tags": [
+          "kind:cloud",
+          "form:oval",
+          "mood:calm"
+        ]
+      },
+      {
+        "box": [
+          0.225,
+          0.025,
+          0.485,
+          0.15
+        ],
+        "what": "flying stork bird",
+        "name": "Storky",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "medium",
+        "colours": [
+          "white",
+          "black",
+          "orange"
+        ],
+        "summary": "A bird flying to the left with an orange beak, a round head and one wing up.",
+        "tags": [
+          "kind:animal",
+          "kind:bird",
+          "kind:stork",
+          "form:oval",
+          "form:curved",
+          "mood:cheerful",
+          "character:curious",
+          "pose:flying"
+        ]
+      },
+      {
+        "box": [
+          0.065,
+          0.32,
+          0.335,
+          0.53
+        ],
+        "what": "spotted cow",
+        "name": "the cow",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "white",
+          "black"
+        ],
+        "summary": "A big white animal with black patches, long legs and small horns, facing front on the left.",
+        "tags": [
+          "kind:animal",
+          "kind:cow",
+          "form:oval",
+          "form:wide",
+          "mood:calm",
+          "character:gentle",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.4,
+          0.395,
+          0.542,
+          0.53
+        ],
+        "what": "white sheep",
+        "name": "Wolli the sheep",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "medium",
+        "colours": [
+          "white",
+          "black"
+        ],
+        "summary": "A small fluffy white sheep in profile facing left in the middle of the field.",
+        "tags": [
+          "kind:animal",
+          "kind:sheep",
+          "form:round",
+          "form:oval",
+          "mood:calm",
+          "mood:cute",
+          "character:gentle",
+          "character:shy",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.595,
+          0.11,
+          0.795,
+          0.505
+        ],
+        "what": "green tree",
+        "name": "the big tree",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "green",
+          "brown"
+        ],
+        "summary": "A tree with a big green scribbled canopy and a brown trunk.",
+        "tags": [
+          "kind:plant",
+          "kind:tree",
+          "form:round",
+          "mood:calm",
+          "pose:growing"
+        ]
+      },
+      {
+        "box": [
+          0.225,
+          0.505,
+          0.41,
+          0.715
+        ],
+        "what": "green tractor",
+        "name": "the green tractor",
+        "role": "movable",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "large",
+        "colours": [
+          "green",
+          "black"
+        ],
+        "summary": "A green tractor on the road with a big back wheel and a small front wheel.",
+        "tags": [
+          "kind:vehicle",
+          "kind:tractor",
+          "form:rectangular",
+          "form:angular",
+          "mood:cheerful"
+        ]
+      },
+      {
+        "box": [
+          0.65,
+          0.49,
+          0.905,
+          0.7
+        ],
+        "what": "red truck with tree",
+        "name": "the red lorry",
+        "role": "movable",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "red",
+          "blue"
+        ],
+        "summary": "A red vehicle with a blue cab and three wheels on the road. A tree trunk stands just behind it.",
+        "tags": [
+          "kind:vehicle",
+          "kind:truck",
+          "form:rectangular",
+          "form:wide",
+          "mood:cheerful"
+        ]
+      },
+      {
+        "box": [
+          0.925,
+          0.585,
+          0.975,
+          0.78
+        ],
+        "what": "boy standing",
+        "name": "the boy",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "brown",
+          "blue",
+          "white"
+        ],
+        "summary": "A small smiling boy standing at the right edge by the road, wearing a striped top and blue trousers.",
+        "tags": [
+          "kind:person",
+          "kind:boy",
+          "form:thin",
+          "mood:cheerful",
+          "mood:cute",
+          "character:friendly",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.272,
+          0.8,
+          0.33,
+          0.935
+        ],
+        "what": "person paddling boat left",
+        "name": null,
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "white",
+          "green",
+          "black"
+        ],
+        "summary": "A smiling person in the boat holding a paddle, drawn with a round head.",
+        "tags": [
+          "kind:person",
+          "form:round",
+          "mood:cheerful",
+          "mood:cute",
+          "character:friendly",
+          "pose:sitting"
+        ]
+      },
+      {
+        "box": [
+          0.385,
+          0.805,
+          0.44,
+          0.93
+        ],
+        "what": "person paddling boat right",
+        "name": null,
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "purple",
+          "white",
+          "black"
+        ],
+        "summary": "A smiling person in a purple striped top paddling in the orange boat.",
+        "tags": [
+          "kind:person",
+          "form:round",
+          "mood:cheerful",
+          "mood:cute",
+          "character:friendly",
+          "pose:sitting"
+        ]
+      },
+      {
+        "box": [
+          0.195,
+          0.9,
+          0.53,
+          0.985
+        ],
+        "what": "orange boat",
+        "name": "the orange boat",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "medium",
+        "colours": [
+          "orange"
+        ],
+        "summary": "A long orange boat on the water carrying two paddlers.",
+        "tags": [
+          "kind:vehicle",
+          "kind:boat",
+          "form:long",
+          "form:oval",
+          "mood:cheerful"
+        ]
+      },
+      {
+        "box": [
+          0.605,
+          0.865,
+          0.745,
+          0.97
+        ],
+        "what": "brown duck",
+        "name": "the duck",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "small",
+        "colours": [
+          "brown",
+          "orange"
+        ],
+        "summary": "A brown duck swimming to the left with an orange beak on the water.",
+        "tags": [
+          "kind:animal",
+          "kind:duck",
+          "form:oval",
+          "mood:cheerful",
+          "mood:cute",
+          "character:friendly",
+          "pose:swimming"
+        ]
+      },
+      {
+        "box": [
+          0.73,
+          0.91,
+          0.868,
+          0.98
+        ],
+        "what": "yellow duckling",
+        "name": "the duckling",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "tiny",
+        "colours": [
+          "yellow",
+          "orange"
+        ],
+        "summary": "A small yellow duckling swimming behind the bigger duck.",
+        "tags": [
+          "kind:animal",
+          "kind:duckling",
+          "form:oval",
+          "form:round",
+          "mood:cute",
+          "mood:cheerful",
+          "character:curious",
+          "pose:swimming"
+        ]
+      }
+    ]
+  }
+}

@@ -129,7 +129,7 @@ const againCells = 5;
 /// idea cell first, so the three drawings cover all ideas; then the matrix's order).
 List<Round0Job> round0Jobs(Matrix matrix,
     {List<String>? setM, List<String> setR = const []}) {
-  final made = setM ?? matrix.setMDefault;
+  final made = setM ?? matrix.setMBefore;
   final jobs = <Round0Job>[];
   for (final cell in matrix.cells) {
     for (var k = 0; k < 2; k++) {

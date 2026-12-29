@@ -1,0 +1,924 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "night-camp-with-moon",
+  "latencyMs": 3504,
+  "costUsd": 0.000659036,
+  "answeredBy": "meta/muse-ember-1.1",
+  "finishReason": "stop",
+  "inputTokens": 3805,
+  "outputTokens": 1617,
+  "reasoningTokens": 139,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "drawing": {
+      "setting": "a grassy campsite at night",
+      "stageSetTitle": "A Night at the Campfire",
+      "summary": "Two children camp under a starry night sky with a yellow tent behind them. One holds a lantern, the other holds a stick over a campfire, and an orange cat sits beside them on the grass.",
+      "tags": {
+        "mood": [
+          "calm",
+          "cosy",
+          "cheerful"
+        ],
+        "setting": [
+          "campsite",
+          "meadow",
+          "night"
+        ],
+        "style": [
+          "simple",
+          "colourful",
+          "scribbly"
+        ],
+        "technique": [
+          "felt_pen",
+          "crayon"
+        ],
+        "theme": [
+          "camping",
+          "friendship",
+          "night"
+        ]
+      },
+      "title": "Camping Under the Stars"
+    },
+    "figures": [
+      {
+        "box": [
+          0.145,
+          0.385,
+          0.33,
+          0.815
+        ],
+        "colours": [
+          "red",
+          "black",
+          "white"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "the girl in red",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "A smiling girl with long hair in a red dress, standing and holding a small yellow lantern.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "kind"
+          ],
+          "form": [
+            "triangular"
+          ],
+          "glow": [],
+          "kind": [
+            "person",
+            "child"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "calm"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "girl in a red dress"
+      },
+      {
+        "box": [
+          0.615,
+          0.425,
+          0.795,
+          0.805
+        ],
+        "colours": [
+          "blue",
+          "black",
+          "white"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "the boy in blue",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "A boy with spiky hair in a blue outfit, standing and holding a long stick toward the campfire.",
+        "tags": {
+          "character": [
+            "curious",
+            "cheerful"
+          ],
+          "form": [
+            "rectangular"
+          ],
+          "glow": [],
+          "kind": [
+            "person",
+            "child"
+          ],
+          "light": [],
+          "mood": [
+            "curious",
+            "calm"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "boy in blue holding a stick"
+      },
+      {
+        "box": [
+          0.825,
+          0.585,
+          0.975,
+          0.805
+        ],
+        "colours": [
+          "orange",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "orange cat",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "An orange cat with pointy ears sitting on the grass, its tail curved up beside it.",
+        "tags": {
+          "character": [
+            "calm",
+            "gentle"
+          ],
+          "form": [
+            "triangular"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "cat"
+          ],
+          "light": [],
+          "mood": [
+            "calm",
+            "cute"
+          ],
+          "pose": [
+            "sitting"
+          ]
+        },
+        "view": "front",
+        "what": "orange cat sitting"
+      },
+      {
+        "box": [
+          0.305,
+          0.255,
+          0.535,
+          0.53
+        ],
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "yellow tent",
+        "role": "fixed",
+        "sizeClass": "large",
+        "summary": "A tall triangular yellow tent with a small dark opening in the middle.",
+        "tags": {
+          "character": [],
+          "form": [
+            "triangular"
+          ],
+          "glow": [],
+          "kind": [
+            "building",
+            "tent"
+          ],
+          "light": [],
+          "mood": [
+            "cosy",
+            "calm"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "yellow tent"
+      },
+      {
+        "box": [
+          0.415,
+          0.595,
+          0.545,
+          0.805
+        ],
+        "colours": [
+          "orange",
+          "red",
+          "brown"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "campfire",
+        "role": "fixed",
+        "sizeClass": "small",
+        "summary": "Orange and red flames rising over crossed brown logs on the ground.",
+        "tags": {
+          "character": [],
+          "form": [
+            "jagged",
+            "triangular"
+          ],
+          "glow": [
+            "warm",
+            "red"
+          ],
+          "kind": [
+            "fire",
+            "campfire"
+          ],
+          "light": [
+            "fire"
+          ],
+          "mood": [
+            "cosy",
+            "bright"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "campfire with flames"
+      },
+      {
+        "box": [
+          0.275,
+          0.545,
+          0.325,
+          0.64
+        ],
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "lantern",
+        "role": "movable",
+        "sizeClass": "tiny",
+        "summary": "A small yellow lantern held in the girl's hand, with little rays showing it shines.",
+        "tags": {
+          "character": [],
+          "form": [
+            "rectangular"
+          ],
+          "glow": [
+            "warm",
+            "golden"
+          ],
+          "kind": [
+            "lamp",
+            "lantern"
+          ],
+          "light": [
+            "lamp"
+          ],
+          "mood": [
+            "cosy",
+            "bright"
+          ],
+          "pose": [
+            "held"
+          ]
+        },
+        "view": "front",
+        "what": "small yellow lantern"
+      },
+      {
+        "box": [
+          0.06,
+          0.055,
+          0.145,
+          0.235
+        ],
+        "colours": [
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "crescent moon",
+        "role": "fixed",
+        "sizeClass": "huge",
+        "summary": "A yellow crescent moon in the top left of the night sky.",
+        "tags": {
+          "character": [],
+          "form": [
+            "curved"
+          ],
+          "glow": [
+            "golden",
+            "white"
+          ],
+          "kind": [
+            "moon"
+          ],
+          "light": [
+            "moon"
+          ],
+          "mood": [
+            "calm",
+            "dreamy"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "yellow crescent moon"
+      },
+      {
+        "box": [
+          0.575,
+          0.035,
+          0.645,
+          0.13
+        ],
+        "colours": [
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "star",
+        "role": "fixed",
+        "sizeClass": "huge",
+        "summary": "A yellow five-pointed star near the top centre of the sky.",
+        "tags": {
+          "character": [],
+          "form": [
+            "star_shaped"
+          ],
+          "glow": [
+            "golden",
+            "white"
+          ],
+          "kind": [
+            "star"
+          ],
+          "light": [
+            "star"
+          ],
+          "mood": [
+            "bright",
+            "magical"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "yellow star"
+      },
+      {
+        "box": [
+          0.88,
+          0.035,
+          0.935,
+          0.125
+        ],
+        "colours": [
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "star",
+        "role": "fixed",
+        "sizeClass": "huge",
+        "summary": "A yellow five-pointed star near the top right of the sky.",
+        "tags": {
+          "character": [],
+          "form": [
+            "star_shaped"
+          ],
+          "glow": [
+            "golden",
+            "white"
+          ],
+          "kind": [
+            "star"
+          ],
+          "light": [
+            "star"
+          ],
+          "mood": [
+            "bright",
+            "magical"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "yellow star"
+      },
+      {
+        "box": [
+          0.265,
+          0.06,
+          0.325,
+          0.145
+        ],
+        "colours": [
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "star",
+        "role": "fixed",
+        "sizeClass": "huge",
+        "summary": "A small yellow star near the top left of the sky.",
+        "tags": {
+          "character": [],
+          "form": [
+            "star_shaped"
+          ],
+          "glow": [
+            "golden",
+            "white"
+          ],
+          "kind": [
+            "star"
+          ],
+          "light": [
+            "star"
+          ],
+          "mood": [
+            "bright",
+            "magical"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "yellow star"
+      },
+      {
+        "box": [
+          0.465,
+          0.12,
+          0.515,
+          0.19
+        ],
+        "colours": [
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "star",
+        "role": "fixed",
+        "sizeClass": "huge",
+        "summary": "A small yellow star in the sky above the tent.",
+        "tags": {
+          "character": [],
+          "form": [
+            "star_shaped"
+          ],
+          "glow": [
+            "golden",
+            "white"
+          ],
+          "kind": [
+            "star"
+          ],
+          "light": [
+            "star"
+          ],
+          "mood": [
+            "bright",
+            "magical"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "yellow star"
+      },
+      {
+        "box": [
+          0.767,
+          0.15,
+          0.808,
+          0.225
+        ],
+        "colours": [
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "star",
+        "role": "fixed",
+        "sizeClass": "huge",
+        "summary": "A yellow five-pointed star on the right side of the sky.",
+        "tags": {
+          "character": [],
+          "form": [
+            "star_shaped"
+          ],
+          "glow": [
+            "golden",
+            "white"
+          ],
+          "kind": [
+            "star"
+          ],
+          "light": [
+            "star"
+          ],
+          "mood": [
+            "bright",
+            "magical"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "yellow star"
+      }
+    ]
+  },
+  "parsed": {
+    "formatVersion": 3,
+    "model": "meta/muse-ember-1.1",
+    "costUsd": 0.000659036,
+    "language": "en",
+    "drawing": {
+      "title": "Camping Under the Stars",
+      "summary": "Two children camp under a starry night sky with a yellow tent behind them. One holds a lantern, the other holds a stick over a campfire, and an orange cat sits beside them on the grass.",
+      "tags": [
+        "style:simple",
+        "style:colourful",
+        "style:scribbly",
+        "mood:calm",
+        "mood:cosy",
+        "mood:cheerful",
+        "theme:camping",
+        "theme:friendship",
+        "theme:night",
+        "setting:campsite",
+        "setting:meadow",
+        "setting:night",
+        "technique:felt_pen",
+        "technique:crayon"
+      ],
+      "stageSetTitle": "A Night at the Campfire",
+      "setting": "a grassy campsite at night"
+    },
+    "figures": [
+      {
+        "box": [
+          0.145,
+          0.385,
+          0.33,
+          0.815
+        ],
+        "what": "girl in a red dress",
+        "name": "the girl in red",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "black",
+          "white"
+        ],
+        "summary": "A smiling girl with long hair in a red dress, standing and holding a small yellow lantern.",
+        "tags": [
+          "kind:person",
+          "kind:child",
+          "form:triangular",
+          "mood:cheerful",
+          "mood:calm",
+          "character:cheerful",
+          "character:kind",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.615,
+          0.425,
+          0.795,
+          0.805
+        ],
+        "what": "boy in blue holding a stick",
+        "name": "the boy in blue",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "blue",
+          "black",
+          "white"
+        ],
+        "summary": "A boy with spiky hair in a blue outfit, standing and holding a long stick toward the campfire.",
+        "tags": [
+          "kind:person",
+          "kind:child",
+          "form:rectangular",
+          "mood:curious",
+          "mood:calm",
+          "character:curious",
+          "character:cheerful",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.825,
+          0.585,
+          0.975,
+          0.805
+        ],
+        "what": "orange cat sitting",
+        "name": "orange cat",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "orange",
+          "black"
+        ],
+        "summary": "An orange cat with pointy ears sitting on the grass, its tail curved up beside it.",
+        "tags": [
+          "kind:animal",
+          "kind:cat",
+          "form:triangular",
+          "mood:calm",
+          "mood:cute",
+          "character:calm",
+          "character:gentle",
+          "pose:sitting"
+        ]
+      },
+      {
+        "box": [
+          0.305,
+          0.255,
+          0.535,
+          0.53
+        ],
+        "what": "yellow tent",
+        "name": "yellow tent",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "summary": "A tall triangular yellow tent with a small dark opening in the middle.",
+        "tags": [
+          "kind:building",
+          "kind:tent",
+          "form:triangular",
+          "mood:cosy",
+          "mood:calm"
+        ]
+      },
+      {
+        "box": [
+          0.415,
+          0.595,
+          0.545,
+          0.805
+        ],
+        "what": "campfire with flames",
+        "name": "campfire",
+        "role": "fixed",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "orange",
+          "red",
+          "brown"
+        ],
+        "summary": "Orange and red flames rising over crossed brown logs on the ground.",
+        "tags": [
+          "kind:fire",
+          "kind:campfire",
+          "form:jagged",
+          "form:triangular",
+          "mood:cosy",
+          "mood:bright",
+          "lightsource:fire",
+          "glow:warm",
+          "glow:red"
+        ]
+      },
+      {
+        "box": [
+          0.275,
+          0.545,
+          0.325,
+          0.64
+        ],
+        "what": "small yellow lantern",
+        "name": "lantern",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "summary": "A small yellow lantern held in the girl's hand, with little rays showing it shines.",
+        "tags": [
+          "kind:lamp",
+          "kind:lantern",
+          "form:rectangular",
+          "mood:cosy",
+          "mood:bright",
+          "pose:held",
+          "lightsource:lamp",
+          "glow:warm",
+          "glow:golden"
+        ]
+      },
+      {
+        "box": [
+          0.06,
+          0.055,
+          0.145,
+          0.235
+        ],
+        "what": "yellow crescent moon",
+        "name": "crescent moon",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "A yellow crescent moon in the top left of the night sky.",
+        "tags": [
+          "kind:moon",
+          "form:curved",
+          "mood:calm",
+          "mood:dreamy",
+          "lightsource:moon",
+          "glow:golden",
+          "glow:white"
+        ]
+      },
+      {
+        "box": [
+          0.575,
+          0.035,
+          0.645,
+          0.13
+        ],
+        "what": "yellow star",
+        "name": "star",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "A yellow five-pointed star near the top centre of the sky.",
+        "tags": [
+          "kind:star",
+          "form:star_shaped",
+          "mood:bright",
+          "mood:magical",
+          "lightsource:star",
+          "glow:golden",
+          "glow:white"
+        ]
+      },
+      {
+        "box": [
+          0.88,
+          0.035,
+          0.935,
+          0.125
+        ],
+        "what": "yellow star",
+        "name": "star",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "A yellow five-pointed star near the top right of the sky.",
+        "tags": [
+          "kind:star",
+          "form:star_shaped",
+          "mood:bright",
+          "mood:magical",
+          "lightsource:star",
+          "glow:golden",
+          "glow:white"
+        ]
+      },
+      {
+        "box": [
+          0.265,
+          0.06,
+          0.325,
+          0.145
+        ],
+        "what": "yellow star",
+        "name": "star",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "A small yellow star near the top left of the sky.",
+        "tags": [
+          "kind:star",
+          "form:star_shaped",
+          "mood:bright",
+          "mood:magical",
+          "lightsource:star",
+          "glow:golden",
+          "glow:white"
+        ]
+      },
+      {
+        "box": [
+          0.465,
+          0.12,
+          0.515,
+          0.19
+        ],
+        "what": "yellow star",
+        "name": "star",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "A small yellow star in the sky above the tent.",
+        "tags": [
+          "kind:star",
+          "form:star_shaped",
+          "mood:bright",
+          "mood:magical",
+          "lightsource:star",
+          "glow:golden",
+          "glow:white"
+        ]
+      },
+      {
+        "box": [
+          0.767,
+          0.15,
+          0.808,
+          0.225
+        ],
+        "what": "yellow star",
+        "name": "star",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "A yellow five-pointed star on the right side of the sky.",
+        "tags": [
+          "kind:star",
+          "form:star_shaped",
+          "mood:bright",
+          "mood:magical",
+          "lightsource:star",
+          "glow:golden",
+          "glow:white"
+        ]
+      }
+    ]
+  }
+}

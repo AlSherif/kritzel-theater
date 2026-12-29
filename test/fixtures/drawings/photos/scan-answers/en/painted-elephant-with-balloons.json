@@ -1,0 +1,488 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "painted-elephant-with-balloons",
+  "latencyMs": 2667,
+  "costUsd": 0.000467936,
+  "answeredBy": "meta/muse-ember-1.1",
+  "finishReason": "stop",
+  "inputTokens": 4115,
+  "outputTokens": 1009,
+  "reasoningTokens": 179,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "drawing": {
+      "setting": "outdoors on a sunny day",
+      "stageSetTitle": "Elephant with Balloons",
+      "summary": "A big blue elephant stands on brown ground holding a red balloon with its trunk. Yellow and blue balloons float nearby under a yellow sun, with green grass at its feet.",
+      "tags": {
+        "mood": [
+          "cheerful",
+          "bright",
+          "cute"
+        ],
+        "setting": [
+          "outdoors",
+          "meadow"
+        ],
+        "style": [
+          "simple",
+          "cute",
+          "colourful"
+        ],
+        "technique": [
+          "felt_pen",
+          "pencil"
+        ],
+        "theme": [
+          "animals",
+          "friendship",
+          "celebration"
+        ]
+      },
+      "title": "Elephant with Balloons"
+    },
+    "figures": [
+      {
+        "box": [
+          0.155,
+          0.255,
+          0.93,
+          0.87
+        ],
+        "colours": [
+          "blue",
+          "grey",
+          "red"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "the elephant",
+        "role": "actor",
+        "sizeClass": "large",
+        "summary": "A big blue-grey elephant in side view, with a round body, thin legs, a small tail and wispy lines on its back. Its trunk is raised high holding a red balloon, and it has a small eye and a red smile.",
+        "tags": {
+          "character": [
+            "friendly",
+            "gentle",
+            "cheerful"
+          ],
+          "form": [
+            "oval",
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "elephant"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "cute"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "side_right",
+        "what": "elephant holding a balloon"
+      },
+      {
+        "box": [
+          0.745,
+          0.03,
+          0.945,
+          0.245
+        ],
+        "colours": [
+          "red"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "red balloon",
+        "role": "movable",
+        "sizeClass": "medium",
+        "summary": "A large red oval balloon at the top right, held by the elephant's trunk.",
+        "tags": {
+          "character": [],
+          "form": [
+            "oval"
+          ],
+          "glow": [],
+          "kind": [
+            "toy",
+            "balloon"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "bright"
+          ],
+          "pose": [
+            "floating"
+          ]
+        },
+        "view": "none",
+        "what": "red balloon"
+      },
+      {
+        "box": [
+          0.36,
+          0.008,
+          0.497,
+          0.275
+        ],
+        "colours": [
+          "blue",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "blue balloon",
+        "role": "movable",
+        "sizeClass": "medium",
+        "summary": "A blue oval balloon in the top middle with a thin wavy black string hanging below it.",
+        "tags": {
+          "character": [],
+          "form": [
+            "oval"
+          ],
+          "glow": [],
+          "kind": [
+            "toy",
+            "balloon"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "bright"
+          ],
+          "pose": [
+            "floating"
+          ]
+        },
+        "view": "none",
+        "what": "blue balloon"
+      },
+      {
+        "box": [
+          0.112,
+          0.102,
+          0.27,
+          0.488
+        ],
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "yellow balloon",
+        "role": "movable",
+        "sizeClass": "medium",
+        "summary": "A yellow oval balloon on the top left with a long wavy black string hanging below it.",
+        "tags": {
+          "character": [],
+          "form": [
+            "oval"
+          ],
+          "glow": [],
+          "kind": [
+            "toy",
+            "balloon"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "bright"
+          ],
+          "pose": [
+            "floating"
+          ]
+        },
+        "view": "none",
+        "what": "yellow balloon"
+      },
+      {
+        "box": [
+          0.566,
+          0.0,
+          0.862,
+          0.107
+        ],
+        "colours": [
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the sun",
+        "role": "fixed",
+        "sizeClass": "huge",
+        "summary": "A yellow sun at the very top, partly cut off, with short rays around it.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round"
+          ],
+          "glow": [
+            "golden"
+          ],
+          "kind": [
+            "sky",
+            "sun"
+          ],
+          "light": [
+            "sun"
+          ],
+          "mood": [
+            "bright",
+            "cheerful"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "yellow sun"
+      },
+      {
+        "box": [
+          0.088,
+          0.688,
+          0.235,
+          0.887
+        ],
+        "colours": [
+          "green"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "grass",
+        "role": "fixed",
+        "sizeClass": "small",
+        "summary": "A small tuft of green grass blades at the bottom left, beside the elephant's feet.",
+        "tags": {
+          "character": [],
+          "form": [
+            "thin",
+            "wavy"
+          ],
+          "glow": [],
+          "kind": [
+            "plant",
+            "grass"
+          ],
+          "light": [],
+          "mood": [
+            "bright",
+            "calm"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "tuft of grass"
+      }
+    ]
+  },
+  "parsed": {
+    "formatVersion": 3,
+    "model": "meta/muse-ember-1.1",
+    "costUsd": 0.000467936,
+    "language": "en",
+    "drawing": {
+      "title": "Elephant with Balloons",
+      "summary": "A big blue elephant stands on brown ground holding a red balloon with its trunk. Yellow and blue balloons float nearby under a yellow sun, with green grass at its feet.",
+      "tags": [
+        "style:simple",
+        "style:cute",
+        "style:colourful",
+        "mood:cheerful",
+        "mood:bright",
+        "mood:cute",
+        "theme:animals",
+        "theme:friendship",
+        "theme:celebration",
+        "setting:outdoors",
+        "setting:meadow",
+        "technique:felt_pen",
+        "technique:pencil"
+      ],
+      "stageSetTitle": "Elephant with Balloons",
+      "setting": "outdoors on a sunny day"
+    },
+    "figures": [
+      {
+        "box": [
+          0.155,
+          0.255,
+          0.93,
+          0.87
+        ],
+        "what": "elephant holding a balloon",
+        "name": "the elephant",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "blue",
+          "grey",
+          "red"
+        ],
+        "summary": "A big blue-grey elephant in side view, with a round body, thin legs, a small tail and wispy lines on its back. Its trunk is raised high holding a red balloon, and it has a small eye and a red smile.",
+        "tags": [
+          "kind:animal",
+          "kind:elephant",
+          "form:oval",
+          "form:round",
+          "mood:cheerful",
+          "mood:cute",
+          "character:friendly",
+          "character:gentle",
+          "character:cheerful",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.745,
+          0.03,
+          0.945,
+          0.245
+        ],
+        "what": "red balloon",
+        "name": "red balloon",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "red"
+        ],
+        "summary": "A large red oval balloon at the top right, held by the elephant's trunk.",
+        "tags": [
+          "kind:toy",
+          "kind:balloon",
+          "form:oval",
+          "mood:cheerful",
+          "mood:bright",
+          "pose:floating"
+        ]
+      },
+      {
+        "box": [
+          0.36,
+          0.008,
+          0.497,
+          0.275
+        ],
+        "what": "blue balloon",
+        "name": "blue balloon",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "blue",
+          "black"
+        ],
+        "summary": "A blue oval balloon in the top middle with a thin wavy black string hanging below it.",
+        "tags": [
+          "kind:toy",
+          "kind:balloon",
+          "form:oval",
+          "mood:cheerful",
+          "mood:bright",
+          "pose:floating"
+        ]
+      },
+      {
+        "box": [
+          0.112,
+          0.102,
+          0.27,
+          0.488
+        ],
+        "what": "yellow balloon",
+        "name": "yellow balloon",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "summary": "A yellow oval balloon on the top left with a long wavy black string hanging below it.",
+        "tags": [
+          "kind:toy",
+          "kind:balloon",
+          "form:oval",
+          "mood:cheerful",
+          "mood:bright",
+          "pose:floating"
+        ]
+      },
+      {
+        "box": [
+          0.566,
+          0.0,
+          0.862,
+          0.107
+        ],
+        "what": "yellow sun",
+        "name": "the sun",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "A yellow sun at the very top, partly cut off, with short rays around it.",
+        "tags": [
+          "kind:sky",
+          "kind:sun",
+          "form:round",
+          "mood:bright",
+          "mood:cheerful",
+          "lightsource:sun",
+          "glow:golden"
+        ]
+      },
+      {
+        "box": [
+          0.088,
+          0.688,
+          0.235,
+          0.887
+        ],
+        "what": "tuft of grass",
+        "name": "grass",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "green"
+        ],
+        "summary": "A small tuft of green grass blades at the bottom left, beside the elephant's feet.",
+        "tags": [
+          "kind:plant",
+          "kind:grass",
+          "form:thin",
+          "form:wavy",
+          "mood:bright",
+          "mood:calm"
+        ]
+      }
+    ]
+  }
+}

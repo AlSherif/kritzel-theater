@@ -276,4 +276,60 @@ void main() {
     expect(judged.stageText, contains('[Hund bounces]'));
     expect(judged.words, 6);
   });
+
+  group('per drawing (plan eval-inputs)', () {
+    test('a play where only the narrator speaks is counted, a mute one not',
+        () {
+      expect(narratorOnly(_story([_tell('Es war einmal.'), _tell('Ende.')])),
+          isTrue);
+      expect(
+          narratorOnly(_story([_tell('Es war einmal.'), _say('hund', 'Wau')])),
+          isFalse);
+      expect(narratorOnly(_story(const [BounceStep(RoleId('hund'))])), isFalse);
+      // A line inside a group counts.
+      expect(
+          narratorOnly(_story([
+            _tell('Es war einmal.'),
+            TogetherStep(
+                [_say('katze', 'Miau'), const BounceStep(RoleId('hund'))]),
+          ])),
+          isFalse);
+    });
+
+    test('a thing with lines is named by its role, an actor is not', () {
+      final story = _story([
+        _say('hund', 'Wau'),
+        _say('feuer', 'Knister, ich bin das Feuer.'),
+        _tell('Die Katze schweigt.'),
+      ], cast: const [
+        ..._cast,
+        CastMember(
+            id: RoleId('feuer'), name: 'Flämmchen', figure: FigureRef('f3')),
+        CastMember(id: RoleId('uhr'), name: 'Uhr', figure: FigureRef('f4')),
+      ]);
+      // f3 and f4 are things; only the one with a line is named.
+      expect(thingsWithLines(story, {'f3', 'f4'}), ['Flämmchen']);
+      expect(thingsWithLines(story, const {}), isEmpty);
+    });
+
+    test('sameness: the three plot words most plays share', () {
+      final same = samenessOf([
+        'The dog hides under the table and steals the candles.',
+        'Under the table the dog waits. The candles go out.',
+        'The dog sits under the table. Candle wax drips.',
+        'The dog flies to the moon in a rocket.',
+      ], given: [
+        'the dog',
+        'a birthday party'
+      ]);
+      expect(same.stories, 4);
+      // "dog" is the order's own word and no mark; "candle" and "candles" are one.
+      expect([for (final m in same.marks) m.$1], isNot(contains('dog')));
+      expect(same.marks.first.$2, 3);
+      expect({for (final m in same.marks.take(2)) m.$1}, {'candle', 'table'});
+      expect(same.withAllMarks, lessThanOrEqualTo(3));
+      // Fewer than three plays: no sameness to speak of.
+      expect(samenessOf(['one two', 'one two']).share, 0);
+    });
+  });
 }

@@ -1,0 +1,547 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "beach-day",
+  "latencyMs": 2850,
+  "costUsd": 0.000554946,
+  "answeredBy": "meta/muse-ember-1.1",
+  "finishReason": "stop",
+  "inputTokens": 3373,
+  "outputTokens": 1406,
+  "reasoningTokens": 216,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "drawing": {
+      "setting": "the sea on a sunny day",
+      "stageSetTitle": "A Sunny Day at the Sea",
+      "summary": "A red sailboat and a dolphin jump over blue waves. A smiling swimmer waves at the bottom, under a yellow sun and a white cloud.",
+      "tags": {
+        "mood": [
+          "cheerful",
+          "bright"
+        ],
+        "setting": [
+          "sea",
+          "ocean"
+        ],
+        "style": [
+          "colourful",
+          "simple"
+        ],
+        "technique": [
+          "coloured_pencil",
+          "felt_pen"
+        ],
+        "theme": [
+          "sea",
+          "animals",
+          "summer"
+        ]
+      },
+      "title": "Sailing and Swimming"
+    },
+    "figures": [
+      {
+        "box": [
+          0.0,
+          0.38,
+          0.2,
+          0.92
+        ],
+        "colours": [
+          "red",
+          "yellow",
+          "white"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the little sailboat",
+        "role": "movable",
+        "sizeClass": "large",
+        "summary": "A red boat with a yellow sail and a white sail on blue water.",
+        "tags": {
+          "character": [],
+          "form": [
+            "triangular"
+          ],
+          "glow": [],
+          "kind": [
+            "vehicle",
+            "boat"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful"
+          ],
+          "pose": [
+            "floating"
+          ]
+        },
+        "view": "side_right",
+        "what": "sailboat with two sails"
+      },
+      {
+        "box": [
+          0.33,
+          0.5,
+          0.59,
+          0.93
+        ],
+        "colours": [
+          "grey"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "the dolphin",
+        "role": "actor",
+        "sizeClass": "large",
+        "summary": "A grey dolphin arches up out of the sea, smiling as it dives down.",
+        "tags": {
+          "character": [
+            "playful",
+            "cheerful"
+          ],
+          "form": [
+            "curved"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "dolphin"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "bright"
+          ],
+          "pose": [
+            "jumping"
+          ]
+        },
+        "view": "side_right",
+        "what": "jumping dolphin"
+      },
+      {
+        "box": [
+          0.67,
+          0.8,
+          0.84,
+          1.0
+        ],
+        "colours": [
+          "yellow",
+          "black",
+          "brown"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "the swimmer",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "A smiling face in the water with both arms raised up high.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "friendly"
+          ],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "person",
+            "swimmer"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "bright"
+          ],
+          "pose": [
+            "waving"
+          ]
+        },
+        "view": "front",
+        "what": "swimmer with raised arms"
+      },
+      {
+        "box": [
+          0.79,
+          0.0,
+          1.0,
+          0.4
+        ],
+        "colours": [
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the sun",
+        "role": "fixed",
+        "sizeClass": "huge",
+        "summary": "A bright yellow sun with short rays shining in the blue sky.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round",
+            "rayed"
+          ],
+          "glow": [
+            "golden"
+          ],
+          "kind": [
+            "sun"
+          ],
+          "light": [
+            "sun"
+          ],
+          "mood": [
+            "bright",
+            "cheerful"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "sun with rays"
+      },
+      {
+        "box": [
+          0.015,
+          0.11,
+          0.245,
+          0.29
+        ],
+        "colours": [
+          "white"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the cloud",
+        "role": "fixed",
+        "sizeClass": "huge",
+        "summary": "A soft white cloud floating in the light blue sky.",
+        "tags": {
+          "character": [],
+          "form": [
+            "oval"
+          ],
+          "glow": [],
+          "kind": [
+            "cloud"
+          ],
+          "light": [],
+          "mood": [
+            "calm"
+          ],
+          "pose": [
+            "floating"
+          ]
+        },
+        "view": "none",
+        "what": "white cloud"
+      },
+      {
+        "box": [
+          0.305,
+          0.16,
+          0.413,
+          0.24
+        ],
+        "colours": [
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "a bird",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "A simple black wiggly line for a bird flying in the sky.",
+        "tags": {
+          "character": [
+            "playful"
+          ],
+          "form": [
+            "wavy"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "bird"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful"
+          ],
+          "pose": [
+            "flying"
+          ]
+        },
+        "view": "front",
+        "what": "bird in the sky"
+      },
+      {
+        "box": [
+          0.63,
+          0.25,
+          0.735,
+          0.33
+        ],
+        "colours": [
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "a bird",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "A simple black wiggly line for a bird flying in the sky.",
+        "tags": {
+          "character": [
+            "playful"
+          ],
+          "form": [
+            "wavy"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "bird"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful"
+          ],
+          "pose": [
+            "flying"
+          ]
+        },
+        "view": "front",
+        "what": "bird in the sky"
+      }
+    ]
+  },
+  "parsed": {
+    "formatVersion": 3,
+    "model": "meta/muse-ember-1.1",
+    "costUsd": 0.000554946,
+    "language": "en",
+    "drawing": {
+      "title": "Sailing and Swimming",
+      "summary": "A red sailboat and a dolphin jump over blue waves. A smiling swimmer waves at the bottom, under a yellow sun and a white cloud.",
+      "tags": [
+        "style:colourful",
+        "style:simple",
+        "mood:cheerful",
+        "mood:bright",
+        "theme:sea",
+        "theme:animals",
+        "theme:summer",
+        "setting:sea",
+        "setting:ocean",
+        "technique:coloured_pencil",
+        "technique:felt_pen"
+      ],
+      "stageSetTitle": "A Sunny Day at the Sea",
+      "setting": "the sea on a sunny day"
+    },
+    "figures": [
+      {
+        "box": [
+          0.0,
+          0.38,
+          0.2,
+          0.92
+        ],
+        "what": "sailboat with two sails",
+        "name": "the little sailboat",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "red",
+          "yellow",
+          "white"
+        ],
+        "summary": "A red boat with a yellow sail and a white sail on blue water.",
+        "tags": [
+          "kind:vehicle",
+          "kind:boat",
+          "form:triangular",
+          "mood:cheerful",
+          "pose:floating"
+        ]
+      },
+      {
+        "box": [
+          0.33,
+          0.5,
+          0.59,
+          0.93
+        ],
+        "what": "jumping dolphin",
+        "name": "the dolphin",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "grey"
+        ],
+        "summary": "A grey dolphin arches up out of the sea, smiling as it dives down.",
+        "tags": [
+          "kind:animal",
+          "kind:dolphin",
+          "form:curved",
+          "mood:cheerful",
+          "mood:bright",
+          "character:playful",
+          "character:cheerful",
+          "pose:jumping"
+        ]
+      },
+      {
+        "box": [
+          0.67,
+          0.8,
+          0.84,
+          1.0
+        ],
+        "what": "swimmer with raised arms",
+        "name": "the swimmer",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "yellow",
+          "black",
+          "brown"
+        ],
+        "summary": "A smiling face in the water with both arms raised up high.",
+        "tags": [
+          "kind:person",
+          "kind:swimmer",
+          "form:round",
+          "mood:cheerful",
+          "mood:bright",
+          "character:cheerful",
+          "character:friendly",
+          "pose:waving"
+        ]
+      },
+      {
+        "box": [
+          0.79,
+          0.0,
+          1.0,
+          0.4
+        ],
+        "what": "sun with rays",
+        "name": "the sun",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "A bright yellow sun with short rays shining in the blue sky.",
+        "tags": [
+          "kind:sun",
+          "form:round",
+          "form:rayed",
+          "mood:bright",
+          "mood:cheerful",
+          "lightsource:sun",
+          "glow:golden"
+        ]
+      },
+      {
+        "box": [
+          0.015,
+          0.11,
+          0.245,
+          0.29
+        ],
+        "what": "white cloud",
+        "name": "the cloud",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "white"
+        ],
+        "summary": "A soft white cloud floating in the light blue sky.",
+        "tags": [
+          "kind:cloud",
+          "form:oval",
+          "mood:calm",
+          "pose:floating"
+        ]
+      },
+      {
+        "box": [
+          0.305,
+          0.16,
+          0.413,
+          0.24
+        ],
+        "what": "bird in the sky",
+        "name": "a bird",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "black"
+        ],
+        "summary": "A simple black wiggly line for a bird flying in the sky.",
+        "tags": [
+          "kind:animal",
+          "kind:bird",
+          "form:wavy",
+          "mood:cheerful",
+          "character:playful",
+          "pose:flying"
+        ]
+      },
+      {
+        "box": [
+          0.63,
+          0.25,
+          0.735,
+          0.33
+        ],
+        "what": "bird in the sky",
+        "name": "a bird",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "black"
+        ],
+        "summary": "A simple black wiggly line for a bird flying in the sky.",
+        "tags": [
+          "kind:animal",
+          "kind:bird",
+          "form:wavy",
+          "mood:cheerful",
+          "character:playful",
+          "pose:flying"
+        ]
+      }
+    ]
+  }
+}

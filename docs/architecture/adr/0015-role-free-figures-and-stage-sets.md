@@ -113,6 +113,28 @@ its flat images (`save`). `makeStageSetFromImages`, the from-image screen and th
 keep the per-picture chooser, the editor, the plate tidying and the notes. The pure query "which stage sets show this
 picture" is `stageSetsShowing` (`domain/picture_stage_sets.dart`). The decisions above are unchanged.
 
+## Amendment: who is given lines (plan eval-inputs, 2026-12-29)
+The writer read "makes sounds" as "can speak": a character the scan heard no sound from (six sea animals) was listed
+as silent and its story told by the narrator alone, while a campfire, a car or a lamp that "makes sounds" was given
+lines. The input check of 2026-12-29 found it; the owner approved the fix the same day, and it was measured before it
+was kept (32 stories on the same inputs: stories in which a thing speaks 10 of 16 → 0 of 16, valid stories 16 → 16,
+the blind critic picked the play after the fix in 12 of 16 pairs).
+
+- **A character speaks.** The playwright may give lines to every figure whose role is `actor`, by the drawing's facts
+  or on a stage set, whatever its "makes sounds" says.
+- **A thing has no lines.** A `movable` or `fixed` figure acts, and the narrator says what it does. Its "makes
+  sounds" means **a noise of its own** (a honking car, a crackling fire): stage business, never words.
+- **Unless the family gives it a voice:** a thing speaks when the family names it as the speaker of an own line, or
+  when its name stands in the wish.
+
+`CommissionFigure.speaks` carries the rule (filled by `commissionOf` in `stories/writing`); the cast sheet, the play
+step card, the play check and the scan's question for `makesSounds` say the same. Nothing stored changes: the field,
+its name, the scan format (3) and the stage set format stay, and so does the theater (a placed figure with "makes
+sounds" still says hello in a stage set's show, and a fixed one stays a live layer). **Open (owner):** the stage set
+editor's switch still reads "Speaks / makes sounds"; a family that switches it on for a tree to make the tree talk
+gets a tree that rustles, unless its wish names the tree. Whether the switch is split, renamed, or gives a voice
+again is the owner's to decide.
+
 ## Amendment: a flat image's picture (plan lighting-part, 2026-12-26)
 A plate screen's flat image is 16:9 (2048 × 1152) with the plate contained and centred on paper, so the theater
 needs to know where the plate lies to make it the stage opening (the owner's option (a) of 2026-12-26). That

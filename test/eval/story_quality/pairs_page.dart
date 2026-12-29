@@ -73,6 +73,19 @@ final class PairInput {
           ('Ordered', a.ordered!),
       ]);
 
+  /// The input of a job of the clean runs (plan eval-inputs): the drawing, the order as the
+  /// judges are told it ([order], line by line: the audience, the language, the length, the
+  /// wish or idea, the tone, the genre, the own lines with their speakers, the picture and
+  /// who may speak).
+  factory PairInput.ofOrder(String drawing, String order) => PairInput([
+        ('Drawing', drawing),
+        for (final line in order.split('\n'))
+          if (line.indexOf(': ') case final at when at > 0)
+            (line.substring(0, at), line.substring(at + 2))
+          else
+            ('Order', line),
+      ]);
+
   final List<(String label, String value)> rows;
 }
 

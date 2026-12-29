@@ -44,7 +44,14 @@ final class CriticStory {
     this.arm,
     this.narrated = false,
     this.picture,
+    this.order,
   });
+
+  /// The whole order the play was written to (plan eval-inputs, `orderOf`): the family's wish
+  /// or idea, its own lines with their speakers, the picture and who may speak. The audience
+  /// and the language are told either way. Null: not told (the readings before the input
+  /// check).
+  final String? order;
 
   /// What the picture shows the play was written from, in a sentence (made-up drawings only);
   /// the critic reads it where a head asks about the picture ([buildCriticBrief]'s
@@ -146,6 +153,8 @@ CriticBrief buildCriticBrief(
           '${s.narrated ? ' Form: a narrated play.' : ''}'
           '${s.picture == null ? '' : ' The picture it was written from: '
               '${s.picture}'}')
+      ..writeln(
+          s.order == null ? '' : '\nThe order it was written to:\n${s.order}')
       ..writeln()
       ..writeln(s.text.trim())
       ..writeln();
@@ -182,7 +191,19 @@ CriticBrief buildCriticBrief(
         'shows the story, whether the trouble, the stakes and the turn can '
         'be seen, and whether the narrator stays a step behind what the '
         'audience sees.')
-    ..writeln()
+    ..writeln();
+  if (stories.any((s) => s.order != null)) {
+    brief
+      ..writeln('Each play has its order above it: who it was written for, '
+          'what the family asked, the picture and who may speak. Judge the '
+          'play as an answer to that order. Lines the family wrote itself '
+          'had to be kept word for word and said by their speaker: do not '
+          'count their wording against the writer. A figure the writer was '
+          'told never speaks could not be given lines; say so where it '
+          'costs the play, and do not blame the writer for it.')
+      ..writeln();
+  }
+  brief
     ..writeln('Write two files.')
     ..writeln()
     ..writeln('1. $critiquePath, in English:')
@@ -374,6 +395,7 @@ final class Critique {
           arm: s['arm'] as String?,
           narrated: s['narrated'] as bool? ?? false,
           picture: s['picture'] as String?,
+          order: s['order'] as String?,
           text: File(s['file']! as String).readAsStringSync(),
         ),
     ],

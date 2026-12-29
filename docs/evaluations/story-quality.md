@@ -334,11 +334,12 @@ The batch's cap is 21.00 USD on the eval key (20.00 from the owner on 2026-12-26
 | new-cards, the DeepSeek comparison (`deepseek-check`; the owner, 2026-12-28) | 0.40 |
 | new-cards, the second DeepSeek test (`deepseek-check-2`; the owner, 2026-12-28) | 0.70 |
 | new-cards, the names check (`names-check`; the owner, 2026-12-28: "the bigger version is okay") | 0.60 |
+| eval-inputs, the input fixes and the re-runs on corrected inputs (`eval-inputs`; the owner, 2026-12-29: "Yes go ahead") | 1.60 |
 | final-round | 8.70 |
 
 Held back on the key: 7.00 USD for a dearer final run (released by the owner's word after round 1) and 2.00 USD for
 the other batches' approved checks. The owner moved 0.70 USD of the first to the second DeepSeek test and 0.60 USD
-to the names check (both 2026-12-28): the cap is 22.30 USD and 5.70 USD are held for the dearer final run. `ledger.dart` enforces it: a paid run reads the key's usage before it starts,
+to the names check (both 2026-12-28), and 1.60 USD to plan eval-inputs (2026-12-29): the cap is 23.90 USD and 4.10 USD are held for the dearer final run. `ledger.dart` enforces it: a paid run reads the key's usage before it starts,
 does not start when its estimate is above its cap, when the batch's cap would be passed or when it would reach into
 a reserve, holds a rough cost before every send and stops at its cap, reads the usage again at the end and appends
 one row below. A plan that runs in parts has only what its earlier rows left of its cap, and a run whose key can't be
@@ -399,6 +400,14 @@ Every paid run of the batch, appended by the harness.
 | 2026-12-28 | names-check | names | 0.1797 | 0.0579 | 17.6109 | the arm ab, 2 samples of 7 cells |
 | 2026-12-28 | names-check | names | 0.1218 | 0.0603 | 17.5506 | the arm a, 2 samples of 7 cells |
 | 2026-12-28 | names-check | names | 0.0615 | 0.0493 | 17.5013 | the arm ab2, 1 samples of 6 cells |
+| 2026-12-29 | eval-inputs | scan | 1.6000 | 0.0118 | 17.4895 | English scan answers for the 17 made-up drawings (the app's scan request in English, `meta/muse-ember-1.1` at effort minimal), entered by hand: the scan harness has its own budget; the sends' own sum |
+| 2026-12-29 | eval-inputs | silent-before | 1.5882 | 0.0804 | 17.4091 | silent-before (the app before the "silent" fix), 16 jobs, 1 sample; the sends' own sum: 0.0804 |
+| 2026-12-29 | eval-inputs | silent-before | 1.5078 | 0.0866 | 17.3225 | silent-before (the app before the "silent" fix), the eight stories the first run's own cap had left out; the sends' own sum: 0.0866 (the key's count lagged at 0.0611 when the row was written; corrected by hand from the key's next read) |
+| 2026-12-29 | eval-inputs | silent-after | 1.4212 | 0.1469 | 17.1755 | silent-after (the app after the "silent" fix), 16 jobs, 1 sample; the sends' own sum: 0.1469 |
+| 2026-12-29 | eval-inputs | writers-G | 1.2742 | 0.2073 | 16.9682 | writers-G, stopped by hand: plan fact-cards merged while it ran, and it changes what the playwright is sent; 22 stories and those in flight, all discarded (the run starts again on the merged writer); by the key's count, entered by hand |
+| 2026-12-29 | eval-inputs | writers-G | 1.0670 | 0.4375 | 16.5307 | writers-G (the shipped writer), 24 jobs, 2 samples |
+| 2026-12-29 | eval-inputs | writers-A | 0.6295 | 0.4341 | 16.0966 | writers-A (DeepSeek V4 Pro at effort none with the cards fitted to it), 24 jobs, 2 samples |
+| 2026-12-29 | eval-inputs | lines | 0.1954 | 0.0770 | 16.0196 | lines (own lines with speakers, the shipped writer), 5 jobs, 2 samples |
 
 ## A first free look: the 39 committed stories
 
@@ -447,6 +456,8 @@ What it says:
 - **Nothing unknown.** Every effect and look is in the shipped vocabulary.
 
 ## Round 0: where today's stories stand
+
+> **Read with [the input check](#the-input-check-2026-12-29-and-its-re-runs-plan-eval-inputs).** Its inputs had faults (German scan answers under English stories, language tied to the drawing, own lines without speakers, judges not told the audience): the absolute scores and the tables by language and by drawing do not hold as they stand. The numbers below are kept as the record.
 
 Run on 2026-12-26 (plan [round-0-baseline](../plans/m5-story-quality-2-round-0-baseline.md);
 `test/eval/story_quality/round_0.dart`, live through `round_0_test.dart`, in the dry run on fake answers in every
@@ -1207,6 +1218,8 @@ wording under test (which the rule counts) and against today's.
 
 ### The little ones' plays
 
+> **Read with [the input check](#the-input-check-2026-12-29-and-its-re-runs-plan-eval-inputs):** four of the seven cells ran on drawings where no or one figure could speak.
+
 | | R (6) | N (7) |
 | --- | ---: | ---: |
 | Median play time, seconds | 63.3 | 49.3 |
@@ -1354,6 +1367,8 @@ touched. The critic's readings cost nothing on the key.
 
 ## The pipeline in the app: the live check
 
+> **Read with [the input check](#the-input-check-2026-12-29-and-its-re-runs-plan-eval-inputs):** its sea-animal stories were narrator-only by the app's own "silent" rule, since fixed; the numbers on crossed languages are there.
+
 Plan [writer-pipeline](../plans/m5-story-quality-6-writer-pipeline.md), 2026-12-28. Round 1's confirmed pipeline
 (C: plan and play as one text, then the stager) is now the app's writer. The check ran the app's own `WriteStory`
 with the app's playwright, stager, gateway (its preambles, its word check, its one repair per step) and models
@@ -1406,6 +1421,8 @@ asked for is in the check's output from the last run on (`repairs`); for the sec
 was not recorded yet.
 
 ## DeepSeek as playwright
+
+> **Read with [the input check](#the-input-check-2026-12-29-and-its-re-runs-plan-eval-inputs):** its sea-animal pairs do not hold; the re-run on clean inputs confirms the verdict.
 
 Plan [new-cards](../plans/m5-story-quality-7-new-cards.md), the owner's added step of 2026-12-28 ("yes" to "the
 DeepSeek comparison, up to 0.40 USD, before plan 7 continues"). The question: can `deepseek/deepseek-v4.1-flash` or
@@ -1522,6 +1539,8 @@ Spent: 0.3342 of 0.40 USD by the key's count (the probes 0.0086, four stories at
 arms 0.0706 and 0.1697). The key held 18.73 USD afterwards; no reserve was touched.
 
 ## DeepSeek, second test
+
+> **Run again on clean inputs, all four audiences** ([the input check](#the-input-check-2026-12-29-and-its-re-runs-plan-eval-inputs)): the critic picks Gemini in 44 of 48 pairs. This test's sea-animal pairs compared obedience to the "silent" rule, not writing.
 
 Plan [new-cards](../plans/m5-story-quality-7-new-cards.md), the owner's second added step of 2026-12-28 ("yes, run
 the second DeepSeek test", up to 0.70 USD from the reserve), after the owner's questions on the first test: give the
@@ -1845,6 +1864,163 @@ one thing at the picture's edge; it is in `TASKS.md` for the improvement round.
 
 Spent: 0.5878 of 0.60 USD by the key's count (the four arms 0.5385, of it 0.07 on plays whose staging the first
 pass's cap stopped; the second wording's six stories 0.0493). The key held 17.50 USD afterwards.
+
+## The input check (2026-12-29) and its re-runs (plan eval-inputs)
+
+After the birthday drawing's finding the owner asked whether the other inputs had faults too. They had: the check
+read every input of every round (the scan answers, the casts, the cells, the own lines, what the judges were told)
+and found ten faults. The owner, 2026-12-29: "it's quite terrible that we have been evaluating techniques and models
+on bad input. make sure to always check input for any test or evaluation cases properly, otherwise the results may
+be totally wrong." Plan [eval-inputs](../plans/m5-single-eval-inputs.md) repaired the inputs, fixed the one fault
+that was the app's, and ran again what rested on them (1.48 of 1.60 USD).
+
+### What was wrong
+
+| # | Fault | Whose | Repaired by |
+| --- | --- | --- | --- |
+| 1 | "Makes sounds" was read as "can speak": six sea animals were listed as silent, a campfire, a car and a lamp were given lines | the app's sheet | the app: a character speaks, a thing has no lines (below) |
+| 2 | Own lines without a speaker: every one went to the narrator | test input | own lines name speakers of the drawing (`{1}: …`); the app's form follows in plan [own-lines-speakers](../plans/m5-single-own-lines-speakers.md) |
+| 3 | German scan answers under English stories (half of all stories) | test input | English scan answers for the 17 made-up drawings; a story gets the answer in its language |
+| 4 | Language tied to the drawing, one drawing per cell | test design | the crossing rule: every drawing in both languages, checked by a failing test |
+| 5 | Four drawings, each with a story it pulls to | input and writer | six standard drawings; the birthday table and the sea animals are named hard cases, reported apart |
+| 6 | The judges were told neither the audience nor the order | judge input | every judge and the critic get the whole order; the pair and screen prompts name the audience |
+| 7 | Cells on drawings that cannot carry them (a dialogue on one actor) | test design | `needs` and `avoid` on cells and ideas |
+| 8 | Set R: two of three pictures have one actor | test design | left for the final round, which labels one-actor pictures |
+| 9 | The sample and test-pack recipes said rug, lake and names the drawings do not show | recipes | corrected; they take effect when the packs are built next |
+| 10 | Stage words in the judges' text, a particle step's raw name | judge input | plain words |
+
+### The standing rule and the checklist
+
+**No paid send before its inputs are read.** The session that runs a test prints the run's inputs
+(`INPUTS_PRINT=<run>`, `eval_inputs_test.dart`, or the same for its own rig), reads them, and says in its notes and on
+this page what it checked.
+
+1. **Read the request, not the recipe:** one whole request per drawing and kind of cell, as the writer gets it.
+2. **Language:** names, title and setting are in the story's language.
+3. **Cast:** per drawing and language, how many characters, who may speak, which things make a noise. A cell that
+   needs dialogue runs only where two figures may speak.
+4. **Names:** given names, descriptions, same-name figures, empty names; both kinds in every run.
+5. **Own lines:** "Name: words" with names of that drawing; no line without a speaker.
+6. **The wish fits or is labelled:** a wish that names what the picture lacks, or that is the picture's obvious
+   story, is its own labelled cell.
+7. **Crossed, not tied:** every drawing in both languages, every audience in both, no factor that always comes with
+   another; the table drawing × language × audience is written and looked at (`Crossing`).
+8. **Enough drawings:** six or more; hard cases named and reported apart.
+9. **The same inputs on both sides of a pair,** the same number of samples, shown above the pair; what differs is
+   said in a sentence.
+10. **The judge knows the order:** audience, wish, idea, tone, genre, own lines, the picture, who may speak.
+11. **After the run, before the scores:** per drawing, narrator-only plays, things with lines, names left in
+    another language, own lines by speaker, the commonest plot words (`INPUTS_COUNTS`).
+12. **Say whose fault:** input, the app's sheet, or the writer.
+13. **A change of the app under a run starts the run again:** the jobs' requests are hashed (`INPUTS_HASH`); stories
+    written to another request are not mixed in.
+
+### The "silent" fix, measured
+
+The same 16 jobs before and after (sea animals, night camp, street, kite; four kinds of cells; each drawing and each
+cell twice in German and twice in English; the shipped writer; one sample).
+
+| | Before | After |
+| --- | ---: | ---: |
+| Valid stories | 16 of 16 | 16 of 16 |
+| Stories in which a thing speaks (a car, a bus, a plane, a lamp, the campfire) | 10 | 0 |
+| Narrator-only plays | 0 | 0 |
+| Median speaking roles (sea animals alone) | 2 (1) | 3 (2.5) |
+| Narrator's share of the lines | 0.24 | 0.21 |
+| Play repairs | 3 | 2 |
+| The blind critic's pick, 16 pairs | 4 | 12 |
+| The critic's mean rank of 32 (lower is better) | 19.0 | 14.0 |
+
+Before the fix no sea-animal play was narrator-only, because the lamp spoke in the animals' place. The critic's
+commonest weakness before, "figures who could speak stand silent while a thing or the narrator carries the talk", is
+in 9 plays before and none after. It picked "after" on three of four pairs of every drawing. The fix is kept
+([ADR-0015](../architecture/adr/0015-role-free-figures-and-stage-sets.md), amendment of 2026-12-29). The critic read
+both plays as answers to the family's order, in which the characters speak; that is the question the fix answers.
+After the measurement the card's sentence was shortened to fit the request's size limit ("A thing has no lines: it
+acts, and its noise is stage business, never words."); the writers' run below, on that wording, has no thing with a
+line in 48 plays of the shipped writer.
+
+### DeepSeek V4 Pro against Gemini 3.8 Flash, all four audiences, on clean inputs
+
+24 cells (six for each audience: the 16 of the pipeline check and the second DeepSeek test's eight) on the six
+standard drawings, every drawing in both languages and with every audience, every audience three cells German and
+three English, two samples a side: 96 stories. The same jobs on both sides; what differs is the playwright's model
+and the step cards fitted to it. The rig's requests carry no fact deck, so no fact was dealt on either side.
+
+| | Gemini 3.8 Flash (shipped) | DeepSeek V4 Pro (fitted cards, effort none) |
+| --- | ---: | ---: |
+| Valid stories | 48 of 48 | 48 of 48 |
+| USD a story | 0.0091 | 0.0090 |
+| Median wait | 23.2 s | 31.2 s |
+| Play repairs | 8 | 16 |
+| Stories in which a thing speaks | 0 | 4 |
+| Narrator-only plays | 0 | 0 |
+| Narrator's share of the lines | 0.22 | 0.18 |
+| English stories with a German role name | 0 | 0 |
+| Own lines said by their speaker (2 stories, 6 lines) | 6 of 6 | 6 of 6 |
+
+The blind critic, one fresh reader for each audience (24 plays and 12 pairs each, the order above every play):
+
+| Audience | Gemini picked | V4 Pro picked | Mean score, Gemini | Mean score, V4 Pro |
+| --- | ---: | ---: | ---: | ---: |
+| The little ones | 11 | 1 | 3.15 | 2.46 |
+| Children | 11 | 1 | 3.40 | 2.60 |
+| Teens | 11 | 1 | 3.38 | 2.71 |
+| Grown-ups | 11 | 1 | 3.56 | 2.71 |
+| **All** | **44** | **4** | | |
+
+In German Gemini is picked in 20 of 24 pairs, in English in 24 of 24. No cell goes to V4 Pro in both samples.
+What the critics hold against V4 Pro's plays: for the little ones wording too oblique for a three-year-old (7 of its
+12 plays, 1 of Gemini's) and orders not answered (4 against 1); for children nothing at risk (6 against 1) and a
+narrator who explains (6 against 2); for teens a decisive moment that is not shown (8 against 5) and a trouble that
+cannot be followed (6 against 2). **Verdict: Gemini 3.8 Flash stays the one writer, for every audience.** The second
+DeepSeek test's 20 of 24 was no artefact of its inputs; on clean ones the margin is wider. The owner's 24 pairs
+(one for each cell, 12 from each sample, V4 Pro left in 12) are written and wait for the owner; the plan for V4 Pro
+as the teens' writer has nothing to stand on unless they say otherwise.
+
+### Own lines with speakers
+
+Five own-lines cells (two or three lines; two with a narrator's line) on the knights and the kitchen, each drawing
+in both languages, two samples: 10 stories, the shipped writer. **Every line was kept word for word and said by its
+speaker: 24 of 24 lines, 10 of 10 stories, no repair.** With the two own-lines stories of each writer above: 36 of
+36. The earlier own-lines results measured nothing but the narrator reading the family's lines.
+
+### The little ones
+
+"The little ones are the weak spot" (round 1b) rested on seven cells of which four ran on drawings where no or one
+figure could speak. On the six standard drawings, in the writers' run, the shipped writer's plays for the little
+ones have two speaking roles in the median (three for the others) and the lowest mean score of the four readings
+(3.15 against 3.40, 3.38 and 3.56; four readers, so the gap is a hint and no measurement). The claim is weaker than
+it looked and not gone. The run of round 1b's seven kinds of cells in both languages (14 stories, about 0.13 USD) is
+built (`KRITZEL_INPUTS_RUN=little`) and **was not run**: 0.12 USD of the plan's 1.60 were left.
+
+### The app's pipeline, live, on crossed languages (in place of a run of its own)
+
+Read from the shipped writer's 48 stories: 48 of 48 valid, 0.0091 USD a story, a median wait of 23.2 s (German 24
+stories, English 24), 8 play repairs, no narrator-only play, no thing with a line, no German role name in an English
+story.
+
+### What still holds and what does not
+
+**Holds:** the pipeline beats the one-call writer (round 1, C against A, ahead on every drawing); the variants inside
+the pipeline (same inputs on both sides); the names fix; validity, cost, time and safety; round 1b's deck choice as a
+whole; **Gemini over V4 Pro, now on clean inputs and for every audience**.
+
+**Does not hold as it stands:** round 0's absolute scores and its tables by language and by drawing; every own-lines
+result before this plan; C against D in round 1; the per-audience readings of the screen and the panel for teens
+and grown-ups (the judges were not told the audience); "set M against set R"; both DeepSeek tests' sea-animal
+pairs. These sections keep their numbers as a record; the final round replaces them on `cleanJobs`.
+
+**Still open:** the known-groups check with the judges told the order (the panel alone is about 0.56 USD; nothing
+was left for it: it is the final round's first step); the little ones' run above; set R with the scan answer in the
+story's language.
+
+### Cost
+
+1.4817 of 1.60 USD by the key's count: the English scans 0.0118; the "silent" measurement 0.3140 (of it about 0.02
+on eight stories a run's own cap cut after their play was written); a first writers' run 0.2073, stopped and
+discarded when plan fact-cards merged under it and changed the playwright's request; the writers' run 0.8716; own
+lines 0.0770. The key held 16.02 USD afterwards.
 
 ## Round 2: the final round
 

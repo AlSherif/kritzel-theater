@@ -1,0 +1,557 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "tadpole-family",
+  "latencyMs": 2787,
+  "costUsd": 0.000558586,
+  "answeredBy": "meta/muse-ember-1.1",
+  "finishReason": "stop",
+  "inputTokens": 4105,
+  "outputTokens": 1270,
+  "reasoningTokens": 320,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "drawing": {
+      "setting": "outside under the sun and rain",
+      "stageSetTitle": "A sunny rainy day with friends",
+      "summary": "Four smiling stick figures stand together with arms out, holding hands. A brown dog is at the bottom left, a yellow sun shines at the top right, and small blue dashes look like rain.",
+      "tags": {
+        "mood": [
+          "cheerful",
+          "friendly",
+          "bright"
+        ],
+        "setting": [
+          "outside"
+        ],
+        "style": [
+          "simple",
+          "scribbly",
+          "playful"
+        ],
+        "technique": [
+          "felt_pen"
+        ],
+        "theme": [
+          "friendship",
+          "family",
+          "outside"
+        ]
+      },
+      "title": "Happy friends in sun and rain"
+    },
+    "figures": [
+      {
+        "box": [
+          0,
+          0.16,
+          0.595,
+          0.646
+        ],
+        "colours": [
+          "blue",
+          "brown"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "the blue friend",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "A tall blue stick figure with a big round head, brown zigzag hair, a smiling face, and arms stretched out wide.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "friendly"
+          ],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "person"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "friendly"
+          ],
+          "pose": [
+            "arms_out",
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "blue person with brown hair"
+      },
+      {
+        "box": [
+          0.44,
+          0.135,
+          0.987,
+          0.534
+        ],
+        "colours": [
+          "red",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "the red friend",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "A red stick figure with a round head, black spiky lines on top, wide eyes, an open round mouth, and arms stretched out.",
+        "tags": {
+          "character": [
+            "lively",
+            "cheerful"
+          ],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "person"
+          ],
+          "light": [],
+          "mood": [
+            "surprised",
+            "cheerful"
+          ],
+          "pose": [
+            "arms_out",
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "red person with spiky hair"
+      },
+      {
+        "box": [
+          0.334,
+          0.581,
+          0.762,
+          0.858
+        ],
+        "colours": [
+          "green"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "the green friend",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "A small green stick figure with a smiling face and star-shaped hands, standing with arms outstretched.",
+        "tags": {
+          "character": [
+            "kind",
+            "cheerful"
+          ],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "person"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "friendly"
+          ],
+          "pose": [
+            "arms_out",
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "small green person"
+      },
+      {
+        "box": [
+          0.673,
+          0.562,
+          1,
+          0.814
+        ],
+        "colours": [
+          "purple",
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "the purple friend",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "A small purple stick figure with yellow zigzag hair and a smiling face, standing with arms out to the sides.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "friendly"
+          ],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "person"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "friendly"
+          ],
+          "pose": [
+            "arms_out",
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "small purple person"
+      },
+      {
+        "box": [
+          0,
+          0.753,
+          0.386,
+          0.972
+        ],
+        "colours": [
+          "brown"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "the brown dog",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "A brown dog in side view with a round body, a small round head with two dot eyes, four legs, and a curved tail.",
+        "tags": {
+          "character": [
+            "friendly",
+            "loyal"
+          ],
+          "form": [
+            "oval",
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "dog"
+          ],
+          "light": [],
+          "mood": [
+            "calm",
+            "friendly"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "side_left",
+        "what": "brown dog"
+      },
+      {
+        "box": [
+          0.781,
+          0,
+          1,
+          0.155
+        ],
+        "colours": [
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the sun",
+        "role": "fixed",
+        "sizeClass": "huge",
+        "summary": "A yellow sun in the top right corner, partly cut off, with short rays around it.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round"
+          ],
+          "glow": [
+            "golden"
+          ],
+          "kind": [
+            "sun"
+          ],
+          "light": [
+            "sun"
+          ],
+          "mood": [
+            "bright",
+            "cheerful"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "yellow sun"
+      },
+      {
+        "box": [
+          0.585,
+          0.859,
+          0.795,
+          0.974
+        ],
+        "colours": [
+          "orange"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the orange scribble",
+        "role": "movable",
+        "sizeClass": "small",
+        "summary": "A tangled orange scribble near the bottom, below the small figures.",
+        "tags": {
+          "character": [],
+          "form": [
+            "irregular"
+          ],
+          "glow": [],
+          "kind": [
+            "toy"
+          ],
+          "light": [],
+          "mood": [
+            "neutral"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "orange scribble"
+      }
+    ]
+  },
+  "parsed": {
+    "formatVersion": 3,
+    "model": "meta/muse-ember-1.1",
+    "costUsd": 0.000558586,
+    "language": "en",
+    "drawing": {
+      "title": "Happy friends in sun and rain",
+      "summary": "Four smiling stick figures stand together with arms out, holding hands. A brown dog is at the bottom left, a yellow sun shines at the top right, and small blue dashes look like rain.",
+      "tags": [
+        "style:simple",
+        "style:scribbly",
+        "style:playful",
+        "mood:cheerful",
+        "mood:friendly",
+        "mood:bright",
+        "theme:friendship",
+        "theme:family",
+        "theme:outside",
+        "setting:outside",
+        "technique:felt_pen"
+      ],
+      "stageSetTitle": "A sunny rainy day with friends",
+      "setting": "outside under the sun and rain"
+    },
+    "figures": [
+      {
+        "box": [
+          0.0,
+          0.16,
+          0.595,
+          0.646
+        ],
+        "what": "blue person with brown hair",
+        "name": "the blue friend",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "blue",
+          "brown"
+        ],
+        "summary": "A tall blue stick figure with a big round head, brown zigzag hair, a smiling face, and arms stretched out wide.",
+        "tags": [
+          "kind:person",
+          "form:round",
+          "mood:cheerful",
+          "mood:friendly",
+          "character:cheerful",
+          "character:friendly",
+          "pose:arms_out",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.44,
+          0.135,
+          0.987,
+          0.534
+        ],
+        "what": "red person with spiky hair",
+        "name": "the red friend",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "black"
+        ],
+        "summary": "A red stick figure with a round head, black spiky lines on top, wide eyes, an open round mouth, and arms stretched out.",
+        "tags": [
+          "kind:person",
+          "form:round",
+          "mood:surprised",
+          "mood:cheerful",
+          "character:lively",
+          "character:cheerful",
+          "pose:arms_out",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.334,
+          0.581,
+          0.762,
+          0.858
+        ],
+        "what": "small green person",
+        "name": "the green friend",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "green"
+        ],
+        "summary": "A small green stick figure with a smiling face and star-shaped hands, standing with arms outstretched.",
+        "tags": [
+          "kind:person",
+          "form:round",
+          "mood:cheerful",
+          "mood:friendly",
+          "character:kind",
+          "character:cheerful",
+          "pose:arms_out",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.673,
+          0.562,
+          1.0,
+          0.814
+        ],
+        "what": "small purple person",
+        "name": "the purple friend",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "purple",
+          "yellow"
+        ],
+        "summary": "A small purple stick figure with yellow zigzag hair and a smiling face, standing with arms out to the sides.",
+        "tags": [
+          "kind:person",
+          "form:round",
+          "mood:cheerful",
+          "mood:friendly",
+          "character:cheerful",
+          "character:friendly",
+          "pose:arms_out",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.0,
+          0.753,
+          0.386,
+          0.972
+        ],
+        "what": "brown dog",
+        "name": "the brown dog",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "medium",
+        "colours": [
+          "brown"
+        ],
+        "summary": "A brown dog in side view with a round body, a small round head with two dot eyes, four legs, and a curved tail.",
+        "tags": [
+          "kind:animal",
+          "kind:dog",
+          "form:oval",
+          "form:round",
+          "mood:calm",
+          "mood:friendly",
+          "character:friendly",
+          "character:loyal",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.781,
+          0.0,
+          1.0,
+          0.155
+        ],
+        "what": "yellow sun",
+        "name": "the sun",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "A yellow sun in the top right corner, partly cut off, with short rays around it.",
+        "tags": [
+          "kind:sun",
+          "form:round",
+          "mood:bright",
+          "mood:cheerful",
+          "lightsource:sun",
+          "glow:golden"
+        ]
+      },
+      {
+        "box": [
+          0.585,
+          0.859,
+          0.795,
+          0.974
+        ],
+        "what": "orange scribble",
+        "name": "the orange scribble",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "orange"
+        ],
+        "summary": "A tangled orange scribble near the bottom, below the small figures.",
+        "tags": [
+          "kind:toy",
+          "form:irregular",
+          "mood:neutral"
+        ]
+      }
+    ]
+  }
+}
