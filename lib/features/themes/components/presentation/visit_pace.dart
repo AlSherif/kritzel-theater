@@ -36,9 +36,14 @@ final class VisitLog extends ChangeNotifier {
       {bool pictures = false}) {
     final shown = _routes[route];
     if (shown == null) {
-      return (_routes[route] =
-              _Shown(screenId, _visits.enter(screenId), pictures))
-          .visit;
+      final entered =
+          _routes[route] = _Shown(screenId, _visits.enter(screenId), pictures);
+      // what was built on the route before its heading (a body above the heading in the
+      // build order) joins the visit in the next frame, not at some later rebuild
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (!_disposed) notifyListeners();
+      });
+      return entered.visit;
     }
     if (shown.pictures != pictures) {
       shown
@@ -61,11 +66,21 @@ final class VisitLog extends ChangeNotifier {
     _tell();
   }
 
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
   void _tell() {
     // told outside a build: an observer may be called while the navigator builds
     if (SchedulerBinding.instance.schedulerPhase ==
         SchedulerPhase.persistentCallbacks) {
-      SchedulerBinding.instance.addPostFrameCallback((_) => notifyListeners());
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (!_disposed) notifyListeners();
+      });
       SchedulerBinding.instance.ensureVisualUpdate();
     } else {
       notifyListeners();

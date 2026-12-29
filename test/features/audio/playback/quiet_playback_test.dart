@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/audio/playback/data/audio_player_quiet_playback.dart';
@@ -51,6 +50,22 @@ void main() {
     expect(args['usageType'], 13, reason: 'USAGE_ASSISTANCE_SONIFICATION');
     expect(args['contentType'], 4, reason: 'CONTENT_TYPE_SONIFICATION');
     expect(calls.map((c) => c.method), contains('setPlayerMode'));
+    // a stop that comes while a sound is being started: the sound is not started after it
+    // (the look is quiet at once when somebody claims the sound focus)
+    calls.clear();
+    final late =
+        playback.playQuietly('assets/themes/sounds/rip.m4a', gain: 0.5);
+    await playback.stop();
+    await late.timeout(const Duration(seconds: 5), onTimeout: () {});
+    expect(calls.map((c) => c.method),
+        isNot(anyOf(contains('setSourceUrl'), contains('resume'))));
+    // two plays that meet while the player is made share one player
+    calls.clear();
+    await Future.wait([
+      playback.playQuietly('assets/themes/sounds/dab.m4a', gain: 0.5),
+      playback.playQuietly('assets/themes/sounds/dab.m4a', gain: 0.5),
+    ]).timeout(const Duration(seconds: 5), onTimeout: () => []);
+    expect(calls.where((c) => c.method == 'create'), hasLength(1));
     await playback.stop();
     await playback.dispose();
     // disposed: silent

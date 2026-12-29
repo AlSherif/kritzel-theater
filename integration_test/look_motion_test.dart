@@ -44,6 +44,28 @@ void main() {
       of: find.byType(LibraryHomeScreen),
       matching: find.byType(FractionalTranslation));
 
+  bool shows(Finder finder) => finder.evaluate().isNotEmpty;
+
+  /// Pumps frames until [done] holds (bounded by real time). Not `pumpAndSettle`: with the
+  /// device's animations on, a screen may never be still (a progress ring, a blinking cursor).
+  Future<void> until(
+      WidgetTester tester, String what, bool Function() done) async {
+    final clock = Stopwatch()..start();
+    while (!done()) {
+      if (clock.elapsed > const Duration(seconds: 30)) {
+        fail('Waited 30 s for $what.');
+      }
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+  }
+
+  /// A moment for what just changed to finish (longer than any screen change).
+  Future<void> calm(WidgetTester tester) async {
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
   for (final animations in [true, false]) {
     testWidgets(
         'home, library, a figure and back, '
@@ -90,9 +112,9 @@ void main() {
         // the kids' preset, whatever this device chose before
         initialLookChoiceProvider.overrideWithValue(LookChoice.defaults),
       ]);
-      await tester.pumpAndSettle();
       final home = find.byKey(const ValueKey('library'));
-      expect(home, findsOneWidget);
+      await until(tester, 'the home', () => shows(home.hitTestable()));
+      await calm(tester);
       expect(
           KritzelThemeScope.of(tester.element(home)).preset.id, PresetId.kids);
       expect(MediaQuery.disableAnimationsOf(tester.element(home)), !animations);
@@ -103,39 +125,39 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
       expect(find.byType(LibraryHomeScreen), findsOneWidget);
       expect(changing(), animations ? findsOneWidget : findsNothing);
-      await tester.pumpAndSettle();
-      expect(changing(), findsNothing);
+      await until(tester, 'the library alone', () => !shows(changing()));
       expect(tester.getTopLeft(find.byType(LibraryHomeScreen)), Offset.zero);
 
       // library → a figure (its sheet) → back: the library is still there, in reach
       final figure = find.byKey(ValueKey('figure-${fox.id.value}'));
-      await tester.pumpAndSettle(const Duration(milliseconds: 100));
-      expect(figure, findsOneWidget);
+      await until(tester, 'the figure', () => shows(figure.hitTestable()));
       await tester.tap(figure);
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('figureSheet')), findsOneWidget);
+      final sheet = find.byKey(const ValueKey('figureSheet'));
+      await until(tester, 'the figure\'s sheet', () => shows(sheet));
+      await calm(tester);
       await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('figureSheet')), findsNothing);
+      await until(tester, 'the sheet closed', () => !shows(sheet));
       expect(find.byType(LibraryHomeScreen), findsOneWidget);
 
       // a tab still answers
       await tester.tap(find.byKey(const ValueKey('libraryTab-images')));
-      await tester.pumpAndSettle();
-      expect(find.byType(ImagesTab), findsOneWidget);
+      await until(
+          tester, 'the Images tab', () => shows(find.byType(ImagesTab)));
+      await calm(tester);
 
       // back → home: torn off, then gone
       await tester.binding.handlePopRoute();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
       expect(changing(), animations ? findsOneWidget : findsNothing);
-      await tester.pumpAndSettle();
-      expect(find.byType(LibraryHomeScreen), findsNothing);
+      await until(tester, 'the library gone',
+          () => !shows(find.byType(LibraryHomeScreen)));
       expect(home, findsOneWidget);
       // home is in reach again: the library opens once more
+      await calm(tester);
       await tester.tap(home);
-      await tester.pumpAndSettle();
-      expect(find.byType(LibraryHomeScreen), findsOneWidget);
+      await until(tester, 'the library again',
+          () => shows(find.byType(LibraryHomeScreen)) && !shows(changing()));
     });
   }
 }

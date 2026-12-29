@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/themes/themes.dart';
@@ -258,6 +257,10 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 16));
         expect(wrappers(), findsNothing);
+        // a cut in this direction too: the left screen is gone at once
+        expect(find.byKey(const ValueKey('second')), findsNothing);
+        expect(
+            find.byKey(const ValueKey('next')).hitTestable(), findsOneWidget);
         await tester.pumpAndSettle();
         expect(find.byKey(const ValueKey('second')), findsNothing);
         // no rip and no page turn: nothing to hear either
@@ -360,6 +363,83 @@ void main() {
     expect(await uncoveredAt(top, origin: const Offset(40, 10)), isTrue);
     expect(await uncoveredAt(corner, origin: const Offset(40, 10)), isFalse);
   });
+
+  // review of plan motion-and-sound: a back gesture let go leaves from where the finger was
+  testWidgets(
+      'the sheet leaves from where an edge swipe let go, without a jump',
+      (tester) async {
+    final size = sizes['phone']!;
+    await setSize(tester, size);
+    await tester.pumpWidget(scopedLookApp(home: home(ValueNotifier(0))));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('next')));
+    await tester.pumpAndSettle();
+    final gesture = await tester.startGesture(Offset(6, size.height / 2));
+    await gesture.moveBy(const Offset(30, 0));
+    await gesture.moveBy(Offset(size.width * 0.6, 0));
+    await tester.pump();
+    final held = tester.getTopLeft(find.byKey(const ValueKey('second'))).dy;
+    expect(held, lessThan(-size.height * 0.4));
+    await gesture.up();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    final let = tester.getTopLeft(find.byKey(const ValueKey('second'))).dy;
+    expect(let, lessThanOrEqualTo(held + 1), reason: 'it goes on upwards');
+    expect(let, greaterThan(held - size.height * 0.2), reason: 'no leap');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('second')), findsNothing);
+    // the gesture is over: the next screen opens with its own, eased change
+    await tester.tap(find.byKey(const ValueKey('next')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('second')), findsOneWidget);
+    expect(wrappers(), findsNothing);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets(
+      'the sheet leaves from where a predictive back let go, without a jump',
+      (tester) async {
+    final size = sizes['phone']!;
+    await setSize(tester, size);
+    await tester.pumpWidget(scopedLookApp(home: home(ValueNotifier(0))));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('next')));
+    await tester.pumpAndSettle();
+    await sendBack('startBackGesture', backEvent(0));
+    await sendBack('updateBackGestureProgress', backEvent(0.6));
+    await tester.pump();
+    final held = tester.getTopLeft(find.byKey(const ValueKey('second'))).dy;
+    expect(held, lessThan(-size.height * 0.4));
+    await sendBack('commitBackGesture');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    final let = tester.getTopLeft(find.byKey(const ValueKey('second'))).dy;
+    expect(let, lessThanOrEqualTo(held + 1), reason: 'it goes on upwards');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('second')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('next')));
+    await tester.pumpAndSettle();
+    expect(wrappers(), findsNothing);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+  testWidgets(
+      'where no swipe back is possible the edge keeps the screen\'s own drags',
+      (tester) async {
+    final size = sizes['phone']!;
+    await setSize(tester, size);
+    var dragged = 0.0;
+    await tester.pumpWidget(scopedLookApp(
+        home: Scaffold(
+            body: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onHorizontalDragUpdate: (d) => dragged += d.primaryDelta!,
+      child: const SizedBox.expand(),
+    ))));
+    await tester.pump();
+    // the first screen: nothing to go back to
+    await tester.dragFrom(Offset(6, size.height / 2), const Offset(120, 0));
+    await tester.pump();
+    expect(dragged, greaterThan(60));
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('a theme word of a later version is a short fade',
       (tester) async {

@@ -3,6 +3,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+import 'package:flutter/gestures.dart' show HorizontalDragGestureRecognizer;
 import 'package:flutter/services.dart' show PredictiveBackEvent;
 import 'package:material_ui/material_ui.dart';
 
@@ -176,6 +177,11 @@ class _ScreenChangeState extends State<_ScreenChange> {
     }
   }
 
+  /// A back gesture holds the screen (not yet let go to leave it).
+  bool get _heldByFinger =>
+      widget.route.popGestureInProgress &&
+      !_BackGesturesState.leaving(widget.route);
+
   void _sound() {
     // no rip and no page turn with reduced motion: nothing to hear either
     if (_still) return;
@@ -192,15 +198,22 @@ class _ScreenChangeState extends State<_ScreenChange> {
       child: _BackGestures(
           route: route, child: RepaintBoundary(child: widget.child)),
     );
-    if (_still) return body;
-    // moved by a finger: as the finger moves, without easing
-    final linear = route.popGestureInProgress;
     return AnimatedBuilder(
       animation: widget.animation,
       child: body,
       builder: (context, child) {
         final v = widget.animation.value;
         if (v >= 1) return child!;
+        // moved by a finger, and left from where the finger let go: as the finger moved,
+        // without easing (the gesture lasts until the change it began has ended)
+        final linear = route.popGestureInProgress;
+        if (_still) {
+          // a cut in both directions: there while it opens or a finger holds it, gone as
+          // soon as it is left (the route still takes the change's time to go)
+          final left = widget.animation.status == AnimationStatus.reverse &&
+              !_heldByFinger;
+          return Offstage(offstage: left, child: child);
+        }
         return switch (widget.change) {
           ScreenChanges.tearOrLay =>
             _laidSheet(linear ? v : Curves.easeOutCubic.transform(v), child!),
@@ -430,6 +443,7 @@ class _BackGesturesState extends State<_BackGestures>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _swipe.dispose();
     super.dispose();
   }
 
@@ -438,7 +452,10 @@ class _BackGesturesState extends State<_BackGestures>
   @override
   bool handleStartBackGesture(PredictiveBackEvent backEvent) {
     if (backEvent.isButtonEvent || !_enabled) return false;
-    widget.route.handleStartBackGesture(progress: 1 - backEvent.progress);
+    // from the full screen (the gesture is counted from then on), then where the finger is
+    widget.route.handleStartBackGesture(progress: 1);
+    widget.route
+        .handleUpdateBackGestureProgress(progress: 1 - backEvent.progress);
     return true;
   }
 
@@ -451,7 +468,39 @@ class _BackGesturesState extends State<_BackGestures>
   void handleCancelBackGesture() => widget.route.handleCancelBackGesture();
 
   @override
-  void handleCommitBackGesture() => widget.route.handleCommitBackGesture();
+  void handleCommitBackGesture() => _leave();
+
+  static final Expando<bool> _leaving = Expando<bool>();
+
+  /// Whether [route] was let go by a back gesture and is on its way out.
+  static bool leaving(Route<dynamic> route) => _leaving[route] ?? false;
+
+  /// Leaves from where the finger let go. (The route's own commit handler starts the change
+  /// over from the full screen, which Material's builder hides and the look's changes, a
+  /// function of the animation alone, would show as a jump.) The gesture counts as going on
+  /// until the change has ended, so the screen keeps moving the way the finger moved it.
+  void _leave() {
+    final route = widget.route;
+    final navigator = route.navigator;
+    if (navigator == null) return;
+    if (!route.isCurrent) {
+      navigator.didStopUserGesture();
+      return;
+    }
+    _leaving[route] = true;
+    navigator.pop();
+    final animation = route.animation;
+    if (animation != null && animation.isAnimating) {
+      late final AnimationStatusListener ended;
+      ended = (status) {
+        animation.removeStatusListener(ended);
+        navigator.didStopUserGesture();
+      };
+      animation.addStatusListener(ended);
+    } else {
+      navigator.didStopUserGesture();
+    }
+  }
 
   // iOS: a swipe from the leading edge.
 
@@ -478,24 +527,36 @@ class _BackGesturesState extends State<_BackGestures>
         ? velocity > 0
         : (width > 0 && dragged / width > 0.5);
     if (leave && route.isCurrent) {
-      // left from where the finger let go (the route's own commit would start the change
-      // over from the full screen)
-      final navigator = route.navigator;
-      navigator?.pop();
-      navigator?.didStopUserGesture();
+      _leave();
     } else {
       route.handleCancelBackGesture();
     }
   }
 
+  /// Takes a touch on the edge only where a swipe back is possible now, so the first screen
+  /// and a screen that may not be left keep their own horizontal drags there.
+  void _down(PointerDownEvent event) {
+    if (_enabled) _swipe.addPointer(event);
+  }
+
+  late final HorizontalDragGestureRecognizer _swipe =
+      HorizontalDragGestureRecognizer(debugOwner: this)
+        ..onStart = _start
+        ..onUpdate = ((d) => _update(d, _width, _rtl))
+        ..onEnd = ((d) =>
+            _end((_rtl ? -1.0 : 1.0) * (d.primaryVelocity ?? 0), _width))
+        ..onCancel = (() => _end(0, _width));
+  double _width = 0;
+  bool _rtl = false;
+
   @override
   Widget build(BuildContext context) {
     if (defaultTargetPlatform != TargetPlatform.iOS) return widget.child;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final rtl = _rtl = Directionality.of(context) == TextDirection.rtl;
     final padding = MediaQuery.paddingOf(context);
     final inset = rtl ? padding.right : padding.left;
     return LayoutBuilder(builder: (context, box) {
-      final width = box.maxWidth;
+      _width = box.maxWidth;
       return Stack(fit: StackFit.passthrough, children: [
         widget.child,
         PositionedDirectional(
@@ -503,14 +564,8 @@ class _BackGesturesState extends State<_BackGestures>
           top: 0,
           bottom: 0,
           width: math.max(_edge, inset),
-          child: GestureDetector(
-            behavior: HitTestBehavior.translucent,
-            onHorizontalDragStart: _start,
-            onHorizontalDragUpdate: (d) => _update(d, width, rtl),
-            onHorizontalDragEnd: (d) =>
-                _end((rtl ? -1 : 1) * (d.primaryVelocity ?? 0), width),
-            onHorizontalDragCancel: () => _end(0, width),
-          ),
+          child: Listener(
+              behavior: HitTestBehavior.translucent, onPointerDown: _down),
         ),
       ]);
     });

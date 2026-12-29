@@ -22,8 +22,11 @@ class AudioPlayerQuietPlayback implements QuietPlayback {
   AudioPlayerQuietPlayback({TargetPlatform? platform}) : _platform = platform;
 
   final TargetPlatform? _platform;
-  final Map<String, AudioPlayer> _players = {};
+  final Map<String, Future<AudioPlayer>> _players = {};
   bool _disposed = false;
+
+  /// Counts the stops: a sound asked for before a stop is not started after it.
+  int _stops = 0;
 
   /// Whether this device plays quiet sounds at all.
   bool get supported =>
@@ -35,8 +38,12 @@ class AudioPlayerQuietPlayback implements QuietPlayback {
   Future<void> playQuietly(String asset, {required double gain}) async {
     if (!supported || _disposed) return;
     try {
-      final player = _players[asset] ??= await _create();
+      final stops = _stops;
+      // one player per sound, also when two plays meet while it is made
+      final player = await (_players[asset] ??= _create());
+      if (_disposed || stops != _stops) return;
       await player.stop();
+      if (_disposed || stops != _stops) return;
       // `AssetSource` adds the bundle's `assets/` itself
       final path = asset.startsWith(_assetsPrefix)
           ? asset.substring(_assetsPrefix.length)
@@ -63,9 +70,10 @@ class AudioPlayerQuietPlayback implements QuietPlayback {
 
   @override
   Future<void> stop() async {
-    for (final player in _players.values.toList()) {
+    _stops++;
+    for (final made in _players.values.toList()) {
       try {
-        await player.stop();
+        await (await made).stop();
       } on Object {
         // nothing playing: ended either way
       }
@@ -77,9 +85,9 @@ class AudioPlayerQuietPlayback implements QuietPlayback {
     _disposed = true;
     final players = _players.values.toList();
     _players.clear();
-    for (final player in players) {
+    for (final made in players) {
       try {
-        await player.dispose();
+        await (await made).dispose();
       } on Object {
         // already gone
       }

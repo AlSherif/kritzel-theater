@@ -94,6 +94,22 @@ void main() {
     expect(paceOfScreen(tester, 'Bibliothek'), DrawIn.first);
   });
 
+  testWidgets(
+      'what is built before the heading joins the visit in the next frame',
+      (tester) async {
+    // the body above the heading in the build order (as a Scaffold builds its body before
+    // its app bar)
+    await tester.pumpWidget(scopedLookApp(
+        home: const Scaffold(
+            body: Column(children: [
+      DrawnIcon(KIcons.library, key: ValueKey('icon Bibliothek')),
+      ScreenHeading('Bibliothek'),
+    ]))));
+    await tester.pump();
+    expect(paceOfScreen(tester, 'Bibliothek'), DrawIn.first);
+    expect(visitOfScreen(tester, 'Bibliothek'), isNotNull);
+  });
+
   testWidgets('a closed dialog is no coming back', (tester) async {
     await tester.pumpWidget(scopedLookApp(home: screen('Bibliothek')));
     await tester.pump();
