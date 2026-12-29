@@ -196,6 +196,8 @@ Blocking questions: none (batch question 2, two settings: answered yes by the ow
   `test/architecture/themes_use_guard_test.dart` pass.
 - Device test: `integration_test/look_setting_test.dart` passes on a local Android phone emulator (API 34, Pixel 7
   profile, animations off, `--flavor play`, the suite binary as CI builds it).
+- Intent (remote write): push `feat/look-setting` to `origin` (no pull request yet, so no CI run), then run
+  `goldens.yml` on the branch for the four new golden files.
 
 ## Review
 Revision 1: self-review and the `isaqb-software-architect` check in planning mode (2026-12-24, T3: the look and the
