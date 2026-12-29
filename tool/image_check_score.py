@@ -100,9 +100,11 @@ def preprocess(np, rgb: bytes, size: int, spec: dict):
         image = image[:, :, ::-1]
     image = image / spec["scale"]
     image = (image - np.array(spec["mean"], np.float32)) / np.array(spec["std"], np.float32)
-    if spec["layout"] == "nchw":
+    if spec["layout"] in ("nchw", "chw"):
         image = image.transpose(2, 0, 1)
-    return np.ascontiguousarray(image[None, ...], dtype=np.float32)
+    if spec["layout"] != "chw":  # "chw": an export whose input has no batch axis
+        image = image[None, ...]
+    return np.ascontiguousarray(image, dtype=np.float32)
 
 
 def softmax(np, x):

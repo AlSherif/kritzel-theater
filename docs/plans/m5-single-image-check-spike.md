@@ -201,3 +201,8 @@ This revision: the spike moved off the critical path; it assesses a local model 
   `test/eval/image_check/image_check_models.json`, about 470 MB in `build/image_check_models/`), `tool/image_check_score.py`
   (host ONNX Runtime, one process per model for its peak memory, a small CLIP tokenizer for the zero-shot prompts),
   `test/eval/image_check/` (sets, inputs, summary; 30 hard negatives painted with the demo crayon); dry-run test 5/5.
+- T3 done: committed sets 170 pictures, local real set 81 pictures (6 photos, 6 sheets, the old sample pack's 6
+  drawings, 43 cut-outs, 6 plates, the owner's 14 photos; per-picture results only in
+  `../kritzel-theater-evaldata/image-check/`); every model scored, scores identical on a second run (max difference
+  0.0), times within 1 %. Fix on the way: the MobileNetV4 export takes its input without a batch axis (layout `chw`).
+  Open NSFW, Falconsai and AdamCodd flag nothing at 0.5 on any set; Marqo flags 3 at 0.5, none at 0.7.
