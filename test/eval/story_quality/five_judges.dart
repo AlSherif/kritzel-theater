@@ -235,10 +235,12 @@ FiveVerdict parseVerdict(
       for (final MapEntry(:key, :value) in u.entries)
         if (value is num) '$key': value,
   };
-  final cost = anthropicCost(
-      message['model'] is String ? message['model'] as String : judgeModel,
-      usage,
-      batch: batch);
+  // Priced at the model the answer names, or (an id without a price: a dated or aliased name)
+  // at the model asked for; never counted as free.
+  final cost = (message['model'] is String
+          ? anthropicCost(message['model'] as String, usage, batch: batch)
+          : null) ??
+      anthropicCost(judgeModel, usage, batch: batch);
   final stop = message['stop_reason'] as String?;
   if (stop == 'refusal') {
     final details = message['stop_details'];

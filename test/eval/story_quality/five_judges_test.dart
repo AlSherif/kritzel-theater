@@ -6,6 +6,8 @@ import 'dart:io';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_test/flutter_test.dart';
 
+import '../anthropic_provider.dart' show anthropicBatchShare, anthropicPrices;
+import 'claude_direct_test.dart' show hardCaps, setSpent, spentSoFar;
 import 'clean_inputs.dart';
 import 'eval_inputs_test.dart' show Written, runs, usedDrawings, writtenOf;
 import 'five_judges.dart';
@@ -27,7 +29,12 @@ import 'story_text.dart';
 ///         -d @<dir>/batch-<shuffles>.json
 ///     (poll …/batches/<id> until `processing_status` is `ended`, then fetch its
 ///     `results_url` into <dir>/results-<shuffles>.jsonl)
-///     FIVE_OUT=<dir> flutter test … --plain-name "by hand: the judges' numbers"
+///     FIVE_NUMBERS=1 FIVE_TRIO_KEY=<trio-inputs.key.json> FIVE_OUT=<dir> flutter test … \
+///         --plain-name "by hand: the judges' numbers"
+///
+/// The batch builder checks the batch's worst case (every reading at [judgeMaxTokens]) against
+/// what plan claude-judges' hard cap has left (`spent.json`: the writer runs and the judge), and
+/// "the judges' numbers" sets the judge's spend there from the answers.
 ///
 /// The batch, its key and the answers hold story texts and stay local (below `build/` or the
 /// owner's evaldata folder); only numbers are committed. The five-way page:
@@ -387,7 +394,28 @@ void main() {
         if (only.isEmpty || only.contains(s.input)) s,
     ];
     final batch = judgeBatch(chosen);
-    final name = shuffles.join();
+    // Worst case at batch prices: the request's characters as tokens (3 a token, high) and
+    // every reading at its full output limit.
+    final price = anthropicPrices[judgeModel]!;
+    final worst = [
+      for (final r in batch.batch['requests']! as List)
+        (jsonEncode((r as Map)['params']).length / 3 * price.input +
+                judgeMaxTokens * price.output) /
+            1e6 *
+            anthropicBatchShare,
+    ].fold<double>(0, (a, b) => a + b);
+    final left = hardCaps['claude-judges']! - spentSoFar('claude-judges');
+    stdout.writeln('Worst case ${worst.toStringAsFixed(2)} USD; the hard cap '
+        'has ${left.toStringAsFixed(2)} USD left');
+    if (worst > left) {
+      fail('the batch could cost ${worst.toStringAsFixed(2)} USD, the hard cap '
+          'has ${left.toStringAsFixed(2)} left: send fewer readings');
+    }
+    // A subset of the inputs gets its own files: a retry never overwrites the full batch's key.
+    final sorted = only.toList()..sort();
+    final name = only.isEmpty
+        ? shuffles.join()
+        : '${shuffles.join()}-only${only.length}-${sorted.first}';
     File('${out.path}/batch-$name.json')
         .writeAsStringSync(jsonEncode(batch.batch));
     File('${out.path}/batch-$name.key.json')
@@ -405,10 +433,13 @@ void main() {
 
   test('by hand: the judges\' numbers', () {
     final dir = env['FIVE_OUT']!;
+    final trioKey = env['FIVE_TRIO_KEY'] ??
+        (throw ArgumentError('FIVE_TRIO_KEY: the samples of A and G shown'));
     final read = readVerdicts(dir);
     final numbers = FiveNumbers(read.verdicts, fiveWriters,
         audienceOf: read.audienceOf, languageOf: read.languageOf);
-    final costs = storyCosts(env['FIVE_TRIO_KEY']);
+    setSpent('claude-judges', 'judges', numbers.costUsd);
+    final costs = storyCosts(trioKey);
     final json = fiveNumbersJson(numbers, read.key, costs);
     File('$dir/numbers.json')
         .writeAsStringSync(const JsonEncoder.withIndent(' ').convert(json));
@@ -486,13 +517,22 @@ void main() {
           'language, the length and the order are the same for all five.',
       reveal: reveal,
     );
-    File('${out.path}/five-inputs.html').writeAsStringSync(page.html);
-    File('${out.path}/five-inputs.key.json')
-        .writeAsStringSync(const JsonEncoder.withIndent('  ').convert({
+    final keyText = const JsonEncoder.withIndent('  ').convert({
       ...page.key.toJson(),
       'code': '$fiveCodePrefix-${page.key.round}-<picks>-<check>',
       'writers': fiveAbout,
-    }));
+    });
+    // A key already handed out is never written over with other stories (a code the owner
+    // sent would be read against the wrong ones), unless FIVE_REPLACE says it never was.
+    final keyFile = File('${out.path}/five-inputs.key.json');
+    if (keyFile.existsSync() &&
+        keyFile.readAsStringSync() != keyText &&
+        env['FIVE_REPLACE'] == null) {
+      fail('${keyFile.path} holds another page\'s key: write to another '
+          'folder, or set FIVE_REPLACE if that page was never handed out');
+    }
+    File('${out.path}/five-inputs.html').writeAsStringSync(page.html);
+    keyFile.writeAsStringSync(keyText);
     stdout.writeln('${out.path}/five-inputs.html (${showings.length} inputs)');
   },
       skip: env['FIVE_TRIO_KEY'] == null || env['FIVE_PAGE'] == null
@@ -620,7 +660,11 @@ List<FiveShowing> fiveShowings(String trioKey, Set<int> shuffles,
     final rows = html == null
         ? PairInput.ofOrder(job.input, order).rows
         : trioRows(html, i);
-    if (rows.isEmpty || rows.first != ('Drawing', job.input)) {
+    // The page's rows, their number checked against the order's (a row the reader missed
+    // would leave the judge without it).
+    if (rows.isEmpty ||
+        rows.first != ('Drawing', job.input) ||
+        rows.length != PairInput.ofOrder(job.input, order).rows.length) {
       throw StateError(
           '${job.id}: the trio page\'s input $i is not this job\'s');
     }
@@ -682,7 +726,7 @@ List<(String, String)> trioRows(String html, int index) {
       .replaceAll('&#39;', "'")
       .replaceAll('&amp;', '&');
   return [
-    for (final m in RegExp(r'<dd><b>(.*?):</b> (.*?)</dd>')
+    for (final m in RegExp(r'<dd><b>(.*?):</b> (.*?)</dd>', dotAll: true)
         .allMatches(html.substring(at, end)))
       (unescape(m[1]!), unescape(m[2]!)),
   ];
@@ -720,11 +764,13 @@ Map<String, StoryCosts> storyCosts(String? trioKey) {
       w: () {
         final byStory = {
           for (final x in writtenOf(w, spec))
+            // A story without a recorded cost is left out of the mean, never counted free.
             if (x.story != null &&
+                x.record['costUsd'] is num &&
                 (w == 'writers-A' || w == 'writers-G'
                     ? shown.contains(x.story!.id)
                     : x.sample == 1))
-              x.story!.id: (x.record['costUsd'] as num?)?.toDouble() ?? 0,
+              x.story!.id: (x.record['costUsd']! as num).toDouble(),
         };
         final costs = byStory.values;
         return (
@@ -808,7 +854,12 @@ Map<String, Object?> fiveNumbersJson(FiveNumbers numbers,
     },
     'storyUsd': {
       for (final e in costs.entries)
-        e.key: {'mean': (e.value.mean * 10000).round() / 10000, 'n': e.value.n},
+        e.key: {
+          'mean': e.value.mean.isFinite
+              ? (e.value.mean * 10000).round() / 10000
+              : null,
+          'n': e.value.n,
+        },
     },
     'qualityPerUsd': {
       for (final w in numbers.writers)

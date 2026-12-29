@@ -287,6 +287,21 @@ void addSpent(String plan, String run, double usd) {
   }));
 }
 
+/// Sets [run]'s spend under [plan] to [usd], the total with it: for a sum that is read again in
+/// full each time (the judge's batches, `five_judges_test.dart`), so it is never counted twice.
+void setSpent(String plan, String run, double usd) {
+  final file = File('$_root/$plan/spent.json')
+    ..parent.createSync(recursive: true);
+  final json = file.existsSync()
+      ? jsonDecode(file.readAsStringSync()) as Map<String, Object?>
+      : <String, Object?>{'total': 0.0, 'runs': <String, Object?>{}};
+  final runs = Map<String, Object?>.from(json['runs']! as Map)..[run] = usd;
+  file.writeAsStringSync(const JsonEncoder.withIndent(' ').convert({
+    'total': runs.values.fold<double>(0, (a, v) => a + (v! as num)),
+    'runs': runs,
+  }));
+}
+
 void main() {
   final env = Platform.environment;
   final token = env['ANTHROPIC_ACCESS_TOKEN'];
