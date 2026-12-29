@@ -348,3 +348,8 @@ PR #210 (T1 done), Q4 English names (Decision 8, T5b new). Rebased onto `main` a
   integration tests; timing listed in `TASKS.md`).
 - Intent: push `feat/sample-pack-artefacts` and open the PR (not merged by this session).
 - Pushed 581ca1cc; PR #274 opened (https://github.com/AlSherif/kritzel-theater/pull/274); CI run 52604036203, Platform run 52604036424, CLA 52604036213. Not merged here: the orchestrator watches CI and merges.
+- Remote writes, result: PR #274 (https://github.com/AlSherif/kritzel-theater/pull/274), CI green after a merge of
+  `main` (head `6c4d7a5c`; the first run's tablet 3/3 lost its emulator); merged by the coordinator on 2026-12-29 as
+  `0d39fd7b`.
+- Done: the sample pack's artefacts are built and merged (PR #274, 2026-12-29); the first-start timing and the owner's
+  low-end tablet check are listed in `TASKS.md`. Not to be resumed.
