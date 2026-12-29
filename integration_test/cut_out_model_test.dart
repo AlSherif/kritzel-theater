@@ -40,6 +40,13 @@ import 'fixtures/photo_truth.dart';
 /// smaller copies differ from the full-size photos the eval measures, so the device's count is
 /// reported), and the painted elephant's figure holds none of the
 /// balloons. Times per photo and the peak memory go into the job summary.
+///
+/// The model has [_deviceModelTimeout] per drawing here, not the app's
+/// `CutAssistRules.modelTimeout` (30 s): CI's emulators stall for seconds now and then, and when
+/// the 30 s ran out the cut assist cut those figures with their boxes instead, so the test judged
+/// the fallback's cuts as the model's (`whole >= 11` failed with figures' tops cut off, or the
+/// model had cut nothing). It judges the model's cuts; how long the model takes is reported, not
+/// checked (fix flaky-device-tests).
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -87,7 +94,8 @@ void main() {
               library: library,
               segmenter: const OpenCvSegmenter(),
               cutter: const OpenCvFigureCutter(),
-              model: model);
+              model: model,
+              modelTimeout: _deviceModelTimeout);
           model.boxes.clear();
           final watch = Stopwatch()..start();
           await controller.load();
@@ -152,7 +160,12 @@ void main() {
   }, timeout: const Timeout(Duration(minutes: 15)));
 }
 
-/// The real model, keeping the boxes it cut.
+/// How long the model has per drawing in this test: the normal run takes a few seconds per
+/// photo; this leaves room for an emulator's stalls and stays well inside the runner's 600 s per
+/// file, so a model that never answers still fails here, with its call in the reason.
+const _deviceModelTimeout = Duration(seconds: 150);
+
+/// The real model, keeping the boxes it cut (only of runs whose masks the cut assist took).
 final class _SpyModel implements FigureModel {
   _SpyModel(this._model);
 
@@ -160,7 +173,7 @@ final class _SpyModel implements FigureModel {
   final boxes = <NormRect>[];
 
   /// The last call: how long it took and how it ended (`ok`, or the error's type: the cut assist
-  /// swallows it and cuts the boxes without the model, e.g. after its 30 s limit). No drawing
+  /// swallows it and cuts the boxes without the model, e.g. after its time limit). No drawing
   /// details.
   String lastCall = 'not called';
 
@@ -171,11 +184,17 @@ final class _SpyModel implements FigureModel {
   Future<List<Mask?>> cutBoxes(ReviewImage image, List<NormRect> boxes,
       {bool Function()? cancelled}) async {
     final watch = Stopwatch()..start();
-    lastCall = 'still running (the cut assist waits 30 s at most)';
+    lastCall = 'still running (the cut assist waits '
+        '${_deviceModelTimeout.inSeconds} s at most)';
     try {
       final masks = await _model.cutBoxes(image, boxes, cancelled: cancelled);
-      lastCall = 'ok, ${boxes.length} boxes in ${watch.elapsedMilliseconds} ms';
-      this.boxes.addAll(boxes);
+      // A run that ends after the cut assist's time limit (told to stop, it may still finish)
+      // came too late: the boxes were cut without it, so its boxes don't count as the model's.
+      if (!(cancelled?.call() ?? false)) {
+        lastCall =
+            'ok, ${boxes.length} boxes in ${watch.elapsedMilliseconds} ms';
+        this.boxes.addAll(boxes);
+      }
       return masks;
     } catch (error) {
       lastCall = '${error.runtimeType} after ${watch.elapsedMilliseconds} ms';

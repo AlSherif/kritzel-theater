@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../library/library.dart';
+import '../domain/cut_assist.dart' show CutAssistRules;
 import '../domain/figure_proposals_use_case.dart';
 import '../domain/mask.dart';
 import '../domain/mask_ops.dart';
@@ -80,6 +81,7 @@ class ReviewController extends ChangeNotifier {
     required Segmenter segmenter,
     required FigureCutter cutter,
     FigureModel model = noFigureModel,
+    Duration modelTimeout = CutAssistRules.modelTimeout,
     this.mode = ReviewMode.edit,
     this.aiFoundOnly = false,
     BackgroundPlates? plates,
@@ -90,6 +92,7 @@ class ReviewController extends ChangeNotifier {
             segmenter: segmenter,
             cutter: cutter,
             model: model,
+            modelTimeout: modelTimeout,
             plates: plates);
 
   final Drawing drawing;

@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/library/library_model.dart';
 import 'package:kritzel_theater/features/drawings/review/data/imaging/opencv_segmenter.dart'
     show segmentSync;
+import 'package:kritzel_theater/features/drawings/review/domain/cut_assist.dart'
+    show CutAssistRules;
 import 'package:kritzel_theater/features/drawings/review/domain/figure_proposals_use_case.dart';
 import 'package:kritzel_theater/features/drawings/review/domain/mask.dart';
 import 'package:kritzel_theater/features/drawings/review/domain/review.dart';
@@ -131,13 +133,19 @@ class _Library implements DrawingLibrary {
 
 /// Serves the box itself as each finding's mask, or fails.
 final class _BoxModel implements FigureModel {
-  _BoxModel({this.fail = false, this.onRun});
+  _BoxModel({this.fail = false, this.onRun, this.delay = Duration.zero});
 
   final bool fail;
 
   /// Called as the model starts its run.
   final void Function()? onRun;
+
+  /// How long a run takes.
+  final Duration delay;
   final cancelledSeen = <bool>[];
+
+  /// The last run's stop signal, asked again after the run.
+  bool Function()? lastCancelled;
 
   @override
   Future<bool> available() async => true;
@@ -147,6 +155,8 @@ final class _BoxModel implements FigureModel {
       {bool Function()? cancelled}) async {
     onRun?.call();
     cancelledSeen.add(cancelled?.call() ?? false);
+    lastCancelled = cancelled;
+    if (delay > Duration.zero) await Future<void>.delayed(delay);
     if (fail) throw StateError('model failed');
     return [
       for (final b in boxes)
@@ -174,12 +184,15 @@ void main() {
   group('with fakes', () {
     late _Library library;
     late _Segmenter segmenter;
-    FigureProposals useCase({FigureModel model = noFigureModel}) =>
+    FigureProposals useCase(
+            {FigureModel model = noFigureModel,
+            Duration modelTimeout = CutAssistRules.modelTimeout}) =>
         FigureProposals(
             library: library,
             segmenter: segmenter,
             cutter: _Cutter(),
-            model: model);
+            model: model,
+            modelTimeout: modelTimeout);
 
     setUp(() {
       library = _Library(bytes: _jpeg);
@@ -262,6 +275,28 @@ void main() {
       final figures = await u.proposeFigures(_drawing(), prepared);
       expect(model.cancelledSeen, [false]);
       expect(figures!.firstWhere((f) => f.ai != null).name, 'Cat');
+    });
+
+    test('proposals: the model has the time per drawing it is given', () async {
+      library.record = _record([
+        FigureFinding(
+            box: NormRect(0.05, 0.05, 0.3, 0.3),
+            name: 'Cat',
+            role: DefaultRole.actor),
+      ]);
+      final hurried = _BoxModel(delay: const Duration(milliseconds: 200));
+      final u = useCase(
+          model: hurried, modelTimeout: const Duration(milliseconds: 20));
+      final prepared = await u.prepare(_drawing());
+      final cut = await u.proposeFigures(_drawing(), prepared);
+      // Out of time: told to stop, and the boxes are cut without it.
+      expect(hurried.lastCancelled!(), isTrue);
+      expect(cut!.firstWhere((f) => f.ai != null).name, 'Cat');
+
+      final given = _BoxModel(delay: const Duration(milliseconds: 200));
+      await useCase(model: given, modelTimeout: const Duration(seconds: 30))
+          .proposeFigures(_drawing(), prepared);
+      expect(given.lastCancelled!(), isFalse);
     });
 
     test('proposals: aiFoundOnly keeps only the figures with a finding',
