@@ -39,6 +39,7 @@ export 'domain/play_of_script.dart'
     show isStagingRequest, playOf, saidIn, spokenLinesKept;
 export 'domain/play_commission.dart'
     show
+        CastPart,
         CommissionFigure,
         CommissionLine,
         CommissionText,

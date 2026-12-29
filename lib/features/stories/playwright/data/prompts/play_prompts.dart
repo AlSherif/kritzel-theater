@@ -29,13 +29,11 @@ final class MissingCard implements Exception {
   String toString() => 'MissingCard: the craft deck has no $what';
 }
 
-/// How the cast sheet says whether [figure] is given lines: a character speaks; a thing has
-/// none, and its noise, where it has one, is stage business (ADR-0015 as amended 2026-12-29).
-String _voice(CommissionFigure figure) => figure.speaks
-    ? 'speaks'
-    : figure.makesSounds
-        ? 'a thing: no lines, makes a noise'
-        : 'a thing: no lines';
+/// How the cast sheet says what [figure] is: its part in the picture and, where it is marked
+/// so, that it makes a noise of its own. Hints for the craft: any figure may be given lines
+/// (ADR-0015 as amended 2026-12-29, the reversal; the play step's card says when).
+String _part(CommissionFigure figure) =>
+    '${figure.part.name}${figure.makesSounds ? ', makes a noise' : ''}';
 
 String languageName(String language) => language == 'de' ? 'German' : 'English';
 
@@ -101,14 +99,14 @@ final class PlayPrompts {
       out.add('No figures: the narrator tells the story alone.');
     } else {
       String line(CommissionFigure f) => '- ${f.name}: ${f.kind ?? '?'}; '
-          '${_voice(f)}; ${f.size ?? '?'}; '
+          '${_part(f)}; ${f.size ?? '?'}; '
           '${f.summary ?? ''}'
           '${f.tags.isEmpty ? '' : '; ${f.tags.join(', ')}'}';
       final own = commission.figures.where((f) => !f.optional);
       final optional = commission.figures.where((f) => f.optional);
       out.add([
-        'The figures (name: what it is; whether it speaks; size; what the '
-            'drawing shows; tags):',
+        'The figures (name: what it is; its part; size; what the drawing '
+            'shows; tags):',
         ...own.map(line),
         if (optional.isNotEmpty) ...[
           'More figures from the family\'s library (cast only those that fit '

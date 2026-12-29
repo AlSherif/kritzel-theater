@@ -4,6 +4,7 @@ import 'dart:math';
 
 import '../../playwright/playwright_model.dart'
     show
+        CastPart,
         CommissionFigure,
         DealtCards,
         PlayCommission,
@@ -66,13 +67,22 @@ PlayCommission commissionOf(StoryRequest request,
     for (final p in placed)
       if (p.makesSounds) p.figure,
   };
-  // Who may be given lines (ADR-0015 as amended 2026-12-29): every character (an actor by
-  // the drawing's facts or by its role on a stage set), and a thing the family gave a voice:
-  // the speaker of an own line, or named in the wish.
-  final actors = {
-    for (final p in placed)
-      if (p.role == StageRole.actor) p.figure,
-  };
+  // What each figure is (ADR-0015 as amended 2026-12-29, the reversal): a hint for the
+  // playwright, who may give any of them lines. The most active role counts, of the drawing's
+  // facts and of the figure's places on the stage sets.
+  final placedAs = <FigureRef, Set<StageRole>>{};
+  for (final p in placed) {
+    placedAs.putIfAbsent(p.figure, () => {}).add(p.role);
+  }
+  CastPart partOf(FigureRef ref, StageRole known) {
+    final roles = {known, ...?placedAs[ref]};
+    return roles.contains(StageRole.actor)
+        ? CastPart.character
+        : roles.contains(StageRole.movable)
+            ? CastPart.thing
+            : CastPart.scenery;
+  }
+
   final prompt = request.brief.prompt?.trim() ?? '';
   final sets = {for (final place in request.places) place.stageSet};
   final figures = [
@@ -83,9 +93,7 @@ PlayCommission commissionOf(StoryRequest request,
           kind: known.what,
           summary: known.summary,
           size: known.sizeClass,
-          speaks: known.role == StageRole.actor ||
-              actors.contains(figure.ref) ||
-              request.givenVoice(names[figure.alias]),
+          part: partOf(figure.ref, known.role),
           makesSounds: known.makesSounds || sounding.contains(figure.ref),
           optional: figure.optional,
           tags: known.tags,

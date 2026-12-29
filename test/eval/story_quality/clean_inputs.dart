@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:kritzel_theater/features/stories/playwright/playwright_model.dart'
-    show CommissionFigure, PlayLength;
+    show CastPart, PlayLength;
 import 'package:kritzel_theater/features/stories/stories.dart' show StageRole;
 import 'package:kritzel_theater/features/stories/writing/domain/play_commission_source.dart'
     show commissionOf, speakerNames;
@@ -19,15 +19,12 @@ import 'pipeline_check.dart' show CheckJob;
 // Clean test inputs (plan eval-inputs, after the input check of 2026-12-29). A story test built
 // here gets: the scan answer in the story's language; every drawing in both languages and every
 // audience in both languages; cells only on drawings that can carry them; own lines whose
-// speakers are figures of that drawing that may speak. And it can say, for a judge and for the
-// page, what was ordered: the audience, the wish, the idea, the own lines, the picture and who
-// may speak.
+// speakers are characters of that drawing. And it can say, for a judge and for the page, what
+// was ordered: the audience, the wish, the idea, the own lines and the picture. Every figure
+// may be given lines (owner, 2026-12-29), so no sheet names who may speak.
 
 /// The languages a run writes in.
 const cleanLanguages = ['de', 'en'];
-
-/// Whether the app lets [figure] speak: what the playwright's sheet says of it.
-bool maySpeak(CommissionFigure figure) => figure.speaks;
 
 /// One figure of a drawing as the writer is told of it.
 typedef CastFigure = ({
@@ -35,8 +32,8 @@ typedef CastFigure = ({
   String? kind,
   StageRole role,
 
-  /// The app's sheet lets it speak.
-  bool speaks,
+  /// What the playwright's sheet calls it.
+  CastPart part,
 
   /// It is marked as making sounds.
   bool sounds,
@@ -57,24 +54,9 @@ final class DrawingCast {
           if (f.role == StageRole.actor) f
       ];
 
-  /// The actors the sheet lets speak, by name, in the drawing's order: an own line's `{1}`
-  /// and `{2}`.
-  List<String> get speakers => [
-        for (final f in actors)
-          if (f.speaks) f.name
-      ];
-
-  /// The actors the sheet keeps silent.
-  List<String> get silentActors => [
-        for (final f in actors)
-          if (!f.speaks) f.name
-      ];
-
-  /// Things (no actors) the sheet lets speak.
-  List<String> get speakingThings => [
-        for (final f in figures)
-          if (f.role != StageRole.actor && f.speaks) f.name,
-      ];
+  /// The actors by name, in the drawing's order: an own line's `{1}` and `{2}` (the tests
+  /// give the family's lines to characters; a thing may speak too, by the writer's choice).
+  List<String> get speakers => [for (final f in actors) f.name];
 
   /// Things marked as making sounds.
   List<String> get soundingThings => [
@@ -82,8 +64,8 @@ final class DrawingCast {
           if (f.role != StageRole.actor && f.sounds) f.name,
       ];
 
-  /// The picture as a judge is told it: the title, the setting, the figures by name and
-  /// kind, and who may speak.
+  /// The picture as a judge is told it: the title, the setting and the figures by name and
+  /// kind.
   String get described {
     String named(CastFigure f) =>
         f.kind == null || f.kind!.isEmpty ? f.name : '${f.name} (${f.kind})';
@@ -95,17 +77,7 @@ final class DrawingCast {
       '"${title ?? 'a drawing'}"${setting == null || setting!.isEmpty ? '' : ', $setting'}.',
       'Its characters: ${actors.isEmpty ? 'none' : actors.map(named).join('; ')}.',
       if (things.isNotEmpty) 'Things in it: ${things.join('; ')}.',
-      'The writer was told these may speak: '
-          '${[
-        ...speakers,
-        ...speakingThings
-      ].isEmpty ? 'nobody but the narrator' : [
-              ...speakers,
-              ...speakingThings
-            ].join('; ')}.',
-      if (silentActors.isNotEmpty)
-        'The writer was told these act and never speak: '
-            '${silentActors.join('; ')}.',
+      'The writer was told that any of them may speak.',
     ].join(' ');
   }
 }
@@ -124,7 +96,7 @@ DrawingCast castOf(StoryInput input, String language) {
           name: names[figure.alias]!,
           kind: facts.what,
           role: facts.role,
-          speaks: maySpeak(sheet[names[figure.alias]]!),
+          part: sheet[names[figure.alias]]!.part,
           sounds: facts.makesSounds,
         ),
   ]);
@@ -171,20 +143,18 @@ final class CleanInputs {
       .map((l) => cast(drawing, l).speakers.length)
       .reduce((a, b) => a < b ? a : b);
 
-  /// The cast table of the page: per drawing and language the actors, who may speak, the
-  /// silent actors, the things that speak or sound, and the names.
+  /// The cast table of the page: per drawing and language the actors, the things marked as
+  /// making a noise, and the names.
   String castTable() {
     final out = StringBuffer()
-      ..writeln('| Drawing | Language | Actors | May speak | Silent actors | '
-          'Things that speak | Names |')
-      ..writeln('| --- | --- | ---: | ---: | --- | --- | --- |');
+      ..writeln('| Drawing | Language | Actors | Things that make a noise | '
+          'Names |')
+      ..writeln('| --- | --- | ---: | --- | --- |');
     for (final name in names) {
       for (final language in cleanLanguages) {
         final c = cast(name, language);
         out.writeln('| `$name` | $language | ${c.actors.length} | '
-            '${c.speakers.length} | '
-            '${c.silentActors.isEmpty ? 'none' : c.silentActors.join(', ')} | '
-            '${c.speakingThings.isEmpty ? 'none' : c.speakingThings.join(', ')} | '
+            '${c.soundingThings.isEmpty ? 'none' : c.soundingThings.join(', ')} | '
             '${c.actors.map((f) => f.name).join(', ')} |');
       }
     }

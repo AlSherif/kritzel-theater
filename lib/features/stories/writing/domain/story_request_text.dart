@@ -27,15 +27,10 @@ Iterable<FigureFacts> _drawingFacts(StoryRequest request) {
   ];
 }
 
-/// How the stager's sheet says a figure's voice: a character speaks, and so does a thing the
-/// family gave a voice ([voiced]); another thing makes a noise of its own or is silent (who
-/// has lines is the play's; ADR-0015 as amended 2026-12-29).
-String _voiceOf(StageRole role, bool makesSounds, {bool voiced = false}) =>
-    role == StageRole.actor || voiced
-        ? 'speaks'
-        : makesSounds
-            ? 'makes a noise'
-            : 'silent';
+/// How the stager's sheet says a figure's noise: marked as making one of its own, or nothing.
+/// Who has lines is the play's, and any figure may have some (ADR-0015 as amended
+/// 2026-12-29, the reversal): the sheet calls no figure silent.
+String _noiseOf(bool makesSounds) => makesSounds ? ', makes a noise' : '';
 
 String _num(double v) => v.toStringAsFixed(2);
 String _quote(String? s) => s == null || s.isEmpty ? '(none)' : '"$s"';
@@ -82,8 +77,7 @@ RequestSections _sections(
           'size ${_num(p.scale)}';
     }
     return '${aliasOf(p.figure)} ${_quote(name)} '
-        '(${p.role.name}, '
-        '${_voiceOf(p.role, p.makesSounds, voiced: request.givenVoice(name))}'
+        '(${p.role.name}${_noiseOf(p.makesSounds)}'
         '${stage || p.description == null ? '' : ', ${_quote(p.description)}'}'
         '${stage || p.tags.isEmpty ? '' : ', tags ${p.tags.join(', ')}'}) '
         'at x ${_num(p.x)}, y ${_num(p.y)}, size ${_num(p.scale)}';
@@ -136,8 +130,8 @@ RequestSections _sections(
             '"start" near their place): ${live.map(placedText).join('; ')}.');
       }
       if (painted.isNotEmpty) {
-        out.writeln('  Painted into the picture (never move or speak unless '
-            'cast): ${painted.map(placedText).join('; ')}.');
+        out.writeln('  Painted into the picture (cast one only when the play '
+            'gives it lines or moves it): ${painted.map(placedText).join('; ')}.');
       }
     }
   }
@@ -146,9 +140,8 @@ RequestSections _sections(
     out.writeln('No figures: the narrator tells the story alone.');
   } else {
     out.writeln('${only == null ? 'Figures' : 'Figures (those the story uses)'}'
-        ' (id: name; what it is; default role; speaks, makes a noise or '
-        'silent; size in its '
-        'world; drawn looking; description${stage ? '' : '; tags'}):');
+        ' (id: name; what it is; default role, and whether it makes a noise; '
+        'size in its world; drawn looking; description${stage ? '' : '; tags'}):');
     var optionalHeading = false;
     for (final figure in request.figures) {
       if (only != null && !only.figures.contains(figure.alias)) continue;
@@ -163,8 +156,7 @@ RequestSections _sections(
         continue;
       }
       out.writeln('- ${figure.alias}: ${_quote(d.name)}; ${d.what ?? '?'}; '
-          '${d.role.name}; '
-          '${_voiceOf(d.role, d.makesSounds, voiced: request.givenVoice(d.name))}; '
+          '${d.role.name}${_noiseOf(d.makesSounds)}; '
           '${d.sizeClass ?? '?'}; looks ${d.looks ?? '?'}'
           '${brief.contains(figure.alias) ? '' : '; ${d.summary ?? ''}'}'
           '${stage ? '' : '; ${d.tags.join(', ')}'}'
