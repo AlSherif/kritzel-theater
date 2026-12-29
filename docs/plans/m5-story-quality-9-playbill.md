@@ -218,3 +218,20 @@ order with "Themes & design" and builds none of its components. Approved by the 
   the playbill adds no screen. OKF validator: conformant, the 5 known warnings. `check_boundaries.py`: 0 violations;
   `lib/features/stories/writing` is PAST MARK at 9,124 lines (mark 9,000) as on `main`: this plan adds no line to
   it (the named cut, the part `translation`, is `TASKS.md`'s open follow-up).
+- Local gates and device runs, 2026-12-29, before the rebase: `flutter test` 5809 passed, 167 skipped; format,
+  analyze, SPDX, licences, website and store texts clean (`check_release_texts.py`: the 5 known placeholders;
+  `fetch_assets.py --check` not passing here: this worktree holds no voices or cut-out model, CI fetches them);
+  `make_story_test` and `one_tap_story_test` passed on an own Android phone and tablet emulator (`--flavor play`,
+  cold boot, animations off, `android_settle.sh`). Two findings of the runs: on Android the first screenshot after a
+  row of frames was the frame of the capture before it, so both tests take the playbill's screenshot twice; and the
+  German names line read "Mit der Hund" for a figure named with its article, so it is now "Mit dabei: {names}"
+  ("… und andere"), which takes any name.
+- Code review (`/code-review`, medium effort), 2026-12-29: one finding, confirmed and fixed. `OneTapStory` is one
+  object for the app with one slot per callback, so the steps of a writer the family stopped waiting for could reach
+  the next run's playbill (its title, or its `staged` ending the new one). Now the use case passes on only the newest
+  write's steps, the controller takes steps only while its story is written and frees the slots when it is disposed;
+  a widget test stops the wait and lets the writer finish.
+- Rebased onto `origin/main` at `a5425480` on 2026-12-29 (after #268 to #271; the limit had stopped the session
+  before the push): one conflict, `docs/log.md` (both entries kept). Nothing of the playbill narrows who may speak:
+  it shows the first line with whoever speaks it, and names every figure of the request; no "silent" anywhere. The
+  checks were run again on the rebased branch (results in the pull request).
