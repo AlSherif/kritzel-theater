@@ -866,7 +866,10 @@ the script part's documentation of `Backdrop`, `SceneTransition` and `Travel` (p
   placements arrive with the backdrop; the runner plays the `during` steps meanwhile.
   Only the strip views in sight plus the next one are built and mounted; a view that has scrolled out is unmounted.
 - Every Future completes when its visual ends, on the game clock (`StageTween`). `activity`, `activityProgress` and
-  `sceneIndex` tell tests where the stage is; `pauseWhen` freezes the engine at a moment for screenshots. Tests outside
+  `sceneIndex` tell tests where the stage is; `pauseWhen` freezes the engine at a moment for screenshots. A pause can
+  come between two frames (the timeline begins a scene or a travel from its own await), where what a frame updates
+  (`openingMask`'s openings, views added or removed) still shows the frame before: a test steps the paused engine one
+  frame of no time (`stepEngine(stepTime: 0)`) before it reads them (fix flaky-device-tests). Tests outside
   the module reach them only through `TheaterProbe`; Flame unit tests in `test/features/theater/` use the game directly.
 
 ```mermaid

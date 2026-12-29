@@ -535,7 +535,9 @@ repository (plan [replace-real-drawings](../plans/m5-single-replace-real-drawing
 
 **The cut-out model** (plan [cut-out-fix](../plans/m4-single-cut-out-fix.md), [ADR-0025](../architecture/adr/0025-cut-assist-on-device-model.md)):
 when the build carries EfficientSAM-S (`FigureModel.available()`), `assistCut` cuts the open findings with a box with
-the model instead (one encoder run per drawing, one decoder run per box, within `CutAssistRules.modelTimeout`, 30 s):
+the model instead (one encoder run per drawing, one decoder run per box, within `CutAssistRules.modelTimeout`, 30 s;
+`FigureProposals` and `ReviewController` take another limit as `modelTimeout`, which only the device test
+`cut_out_model_test` uses, 150 s on CI's stalling emulators):
 each mask grows with the ink pieces it touches (`FigureCutter.growWithInk`), a pixel two findings claim goes to the one
 whose box alone holds it, else to the smaller box (`arbitrateFindings`, `cut_repair.dart`; a heart inside the owl's box
 is the heart's), an empty mask is cut in its box as above, a mask that is a saved figure is left out; the local
