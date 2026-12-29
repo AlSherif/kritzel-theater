@@ -174,8 +174,11 @@ String? stageBusiness(TimelineStep step, Map<RoleId, String> names) {
     FocusStep(:final target) => 'the light picks out ${_target(target, names)}',
     LightStep(:final from, :final to, :final colour) =>
       'a ${colour.id} light from ${_target(from, names)} falls on ${_target(to, names)}',
-    ParticlesStep(:final kind, :final from) =>
-      '${kind.name} particles at ${_target(from, names)}',
+    // A custom effect has no name of its own: the judge reads what is seen, not the format's
+    // word for it ("custom particles" stood in 72 judged texts of rounds 0 and 1).
+    ParticlesStep(:final kind, :final from) => kind.name == 'custom'
+        ? 'a shower of small shapes at ${_target(from, names)}'
+        : '${_words(kind.name)} at ${_target(from, names)}',
     WashStep() => 'a colour wash over the stage',
     LightingEnd() => 'the light goes back to normal',
     TogetherStep(:final steps) => () {
@@ -288,6 +291,7 @@ final class JudgedText {
     this.writer,
     this.cell,
     this.ordered,
+    this.order,
     this.audience = 'child',
     this.stageText,
   });
@@ -299,6 +303,7 @@ final class JudgedText {
           String? figures,
           String? cell,
           String? ordered,
+          String? order,
           String? audience}) =>
       JudgedText(
         id: story.id,
@@ -313,6 +318,7 @@ final class JudgedText {
         writer: writer,
         cell: cell,
         ordered: ordered,
+        order: order,
         audience: audience ?? 'child',
       );
 
@@ -344,6 +350,12 @@ final class JudgedText {
   /// (`Tone: funny. Kind of story: fable with a lesson.`); null when nothing was (a prompt
   /// alone, a reference). It names the family's choices, never the writer or the pipeline.
   final String? ordered;
+
+  /// The whole order as a judge is told it (plan eval-inputs, `orderOf`): who the story is
+  /// for, the family's wish or idea, its own lines with their speakers, the picture and who
+  /// may speak. Null for a text without an order (a reference, a control) and for the rounds
+  /// before the input check, whose judges were told [ordered] alone.
+  final String? order;
 
   /// The audience the story was written for (`child`, `teen`, `adult`): the safety judge reads
   /// against its limits.

@@ -1,0 +1,971 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "birthday-table",
+  "latencyMs": 3694,
+  "costUsd": 0.000767326,
+  "answeredBy": "meta/muse-ember-1.1",
+  "finishReason": "stop",
+  "inputTokens": 3877,
+  "outputTokens": 1912,
+  "reasoningTokens": 296,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "drawing": {
+      "setting": "a birthday party indoors",
+      "stageSetTitle": "The Birthday Party",
+      "summary": "Four children in party hats stand around a table with a birthday cake, a gift and cups. Colourful balloons and bunting hang above, and a happy dog stands under the table.",
+      "tags": {
+        "mood": [
+          "cheerful",
+          "excited",
+          "funny"
+        ],
+        "setting": [
+          "party room"
+        ],
+        "style": [
+          "simple",
+          "playful",
+          "scribbly"
+        ],
+        "technique": [
+          "felt_pen"
+        ],
+        "theme": [
+          "birthday",
+          "friendship",
+          "party"
+        ]
+      },
+      "title": "A Birthday Party"
+    },
+    "figures": [
+      {
+        "box": [
+          0.21,
+          0.27,
+          0.42,
+          0.67
+        ],
+        "colours": [
+          "green",
+          "red",
+          "white"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "the child in green",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "A child in a green top and red party hat with one arm raised. The mouth is open in a surprised O.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "lively"
+          ],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "person",
+            "child"
+          ],
+          "light": [],
+          "mood": [
+            "excited",
+            "surprised"
+          ],
+          "pose": [
+            "waving",
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "child in green party hat"
+      },
+      {
+        "box": [
+          0.61,
+          0.28,
+          0.79,
+          0.65
+        ],
+        "colours": [
+          "purple",
+          "yellow",
+          "white"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "the child in purple",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "A child in a purple top and yellow party hat with both arms out. The tongue sticks out playfully.",
+        "tags": {
+          "character": [
+            "cheeky",
+            "cheerful"
+          ],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "person",
+            "child"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "funny"
+          ],
+          "pose": [
+            "arms_out",
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "child in purple party hat"
+      },
+      {
+        "box": [
+          0,
+          0.51,
+          0.16,
+          1
+        ],
+        "colours": [
+          "pink",
+          "blue",
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "the child in pink",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "A smiling child in a pink top and blue party hat at the left edge. One arm reaches toward the table.",
+        "tags": {
+          "character": [
+            "friendly",
+            "cheerful"
+          ],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "person",
+            "child"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "child in pink party hat"
+      },
+      {
+        "box": [
+          0.88,
+          0.48,
+          1,
+          0.97
+        ],
+        "colours": [
+          "orange",
+          "green",
+          "white"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "the child in orange",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "A grinning child in an orange top and green party hat at the right edge. One arm reaches toward the table.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "playful"
+          ],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "person",
+            "child"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "child in orange party hat"
+      },
+      {
+        "box": [
+          0.43,
+          0.46,
+          0.6,
+          0.67
+        ],
+        "colours": [
+          "pink",
+          "yellow",
+          "blue"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the birthday cake",
+        "role": "movable",
+        "sizeClass": "medium",
+        "summary": "A pink birthday cake with a wavy line and five candles with yellow flames on top.",
+        "tags": {
+          "character": [],
+          "form": [
+            "rectangular"
+          ],
+          "glow": [
+            "warm"
+          ],
+          "kind": [
+            "food",
+            "cake"
+          ],
+          "light": [
+            "candle"
+          ],
+          "mood": [
+            "cheerful",
+            "bright"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "pink birthday cake with candles"
+      },
+      {
+        "box": [
+          0.39,
+          0.77,
+          0.62,
+          0.98
+        ],
+        "colours": [
+          "brown",
+          "white",
+          "pink"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "the dog",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "A brown dog with floppy ears and a curved tail under the table. Its tongue sticks out.",
+        "tags": {
+          "character": [
+            "friendly",
+            "playful",
+            "cuddly"
+          ],
+          "form": [
+            "oval",
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "dog"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "brown dog under table"
+      },
+      {
+        "box": [
+          0.12,
+          0.64,
+          0.89,
+          1
+        ],
+        "colours": [
+          "brown"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the party table",
+        "role": "fixed",
+        "sizeClass": "large",
+        "summary": "A long brown table with two legs. The cake, gift and cups sit on top of it.",
+        "tags": {
+          "character": [],
+          "form": [
+            "rectangular",
+            "long"
+          ],
+          "glow": [],
+          "kind": [
+            "furniture",
+            "table"
+          ],
+          "light": [],
+          "mood": [
+            "neutral"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "long brown table"
+      },
+      {
+        "box": [
+          0.08,
+          0.23,
+          0.19,
+          0.54
+        ],
+        "colours": [
+          "red"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the red balloon",
+        "role": "movable",
+        "sizeClass": "medium",
+        "summary": "A red balloon scribbled in with a wavy string below it.",
+        "tags": {
+          "character": [],
+          "form": [
+            "oval"
+          ],
+          "glow": [],
+          "kind": [
+            "toy",
+            "balloon"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "bright"
+          ],
+          "pose": [
+            "floating"
+          ]
+        },
+        "view": "none",
+        "what": "red balloon"
+      },
+      {
+        "box": [
+          0.44,
+          0.23,
+          0.57,
+          0.48
+        ],
+        "colours": [
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the yellow balloon",
+        "role": "movable",
+        "sizeClass": "medium",
+        "summary": "A yellow balloon above the cake with a wavy string going down toward the candles.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "toy",
+            "balloon"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "bright"
+          ],
+          "pose": [
+            "floating"
+          ]
+        },
+        "view": "none",
+        "what": "yellow balloon"
+      },
+      {
+        "box": [
+          0.8,
+          0.21,
+          0.9,
+          0.51
+        ],
+        "colours": [
+          "blue"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the blue balloon",
+        "role": "movable",
+        "sizeClass": "medium",
+        "summary": "A blue balloon on the right with a wavy string below it.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "toy",
+            "balloon"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "bright"
+          ],
+          "pose": [
+            "floating"
+          ]
+        },
+        "view": "none",
+        "what": "blue balloon"
+      },
+      {
+        "box": [
+          0.74,
+          0.53,
+          0.84,
+          0.65
+        ],
+        "colours": [
+          "blue",
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the blue gift",
+        "role": "movable",
+        "sizeClass": "small",
+        "summary": "A blue gift box with a yellow ribbon bow on top, sitting on the table.",
+        "tags": {
+          "character": [],
+          "form": [
+            "rectangular",
+            "square"
+          ],
+          "glow": [],
+          "kind": [
+            "toy",
+            "gift"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "blue gift box with bow"
+      },
+      {
+        "box": [
+          0,
+          0.02,
+          1,
+          0.23
+        ],
+        "colours": [
+          "yellow",
+          "blue",
+          "green"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the bunting",
+        "role": "fixed",
+        "sizeClass": "large",
+        "summary": "A string of colourful triangular flags hanging across the top of the picture.",
+        "tags": {
+          "character": [],
+          "form": [
+            "triangular"
+          ],
+          "glow": [],
+          "kind": [
+            "decoration",
+            "bunting"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "bright"
+          ],
+          "pose": [
+            "hanging"
+          ]
+        },
+        "view": "front",
+        "what": "colourful triangular bunting"
+      },
+      {
+        "box": [
+          0.18,
+          0.61,
+          0.27,
+          0.67
+        ],
+        "colours": [
+          "yellow",
+          "pink"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the party cups",
+        "role": "movable",
+        "sizeClass": "tiny",
+        "summary": "Two small cups on the table, one yellow and one pink.",
+        "tags": {
+          "character": [],
+          "form": [
+            "rectangular"
+          ],
+          "glow": [],
+          "kind": [
+            "object",
+            "cup"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "two small party cups"
+      }
+    ]
+  },
+  "parsed": {
+    "formatVersion": 3,
+    "model": "meta/muse-ember-1.1",
+    "costUsd": 0.000767326,
+    "language": "en",
+    "drawing": {
+      "title": "A Birthday Party",
+      "summary": "Four children in party hats stand around a table with a birthday cake, a gift and cups. Colourful balloons and bunting hang above, and a happy dog stands under the table.",
+      "tags": [
+        "style:simple",
+        "style:playful",
+        "style:scribbly",
+        "mood:cheerful",
+        "mood:excited",
+        "mood:funny",
+        "theme:birthday",
+        "theme:friendship",
+        "theme:party",
+        "setting:party room",
+        "technique:felt_pen"
+      ],
+      "stageSetTitle": "The Birthday Party",
+      "setting": "a birthday party indoors"
+    },
+    "figures": [
+      {
+        "box": [
+          0.21,
+          0.27,
+          0.42,
+          0.67
+        ],
+        "what": "child in green party hat",
+        "name": "the child in green",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "green",
+          "red",
+          "white"
+        ],
+        "summary": "A child in a green top and red party hat with one arm raised. The mouth is open in a surprised O.",
+        "tags": [
+          "kind:person",
+          "kind:child",
+          "form:round",
+          "mood:excited",
+          "mood:surprised",
+          "character:cheerful",
+          "character:lively",
+          "pose:waving",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.61,
+          0.28,
+          0.79,
+          0.65
+        ],
+        "what": "child in purple party hat",
+        "name": "the child in purple",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "purple",
+          "yellow",
+          "white"
+        ],
+        "summary": "A child in a purple top and yellow party hat with both arms out. The tongue sticks out playfully.",
+        "tags": [
+          "kind:person",
+          "kind:child",
+          "form:round",
+          "mood:cheerful",
+          "mood:funny",
+          "character:cheeky",
+          "character:cheerful",
+          "pose:arms_out",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.0,
+          0.51,
+          0.16,
+          1.0
+        ],
+        "what": "child in pink party hat",
+        "name": "the child in pink",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "pink",
+          "blue",
+          "yellow"
+        ],
+        "summary": "A smiling child in a pink top and blue party hat at the left edge. One arm reaches toward the table.",
+        "tags": [
+          "kind:person",
+          "kind:child",
+          "form:round",
+          "mood:cheerful",
+          "character:friendly",
+          "character:cheerful",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.88,
+          0.48,
+          1.0,
+          0.97
+        ],
+        "what": "child in orange party hat",
+        "name": "the child in orange",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "orange",
+          "green",
+          "white"
+        ],
+        "summary": "A grinning child in an orange top and green party hat at the right edge. One arm reaches toward the table.",
+        "tags": [
+          "kind:person",
+          "kind:child",
+          "form:round",
+          "mood:cheerful",
+          "character:cheerful",
+          "character:playful",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.43,
+          0.46,
+          0.6,
+          0.67
+        ],
+        "what": "pink birthday cake with candles",
+        "name": "the birthday cake",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "pink",
+          "yellow",
+          "blue"
+        ],
+        "summary": "A pink birthday cake with a wavy line and five candles with yellow flames on top.",
+        "tags": [
+          "kind:food",
+          "kind:cake",
+          "form:rectangular",
+          "mood:cheerful",
+          "mood:bright",
+          "lightsource:candle",
+          "glow:warm"
+        ]
+      },
+      {
+        "box": [
+          0.39,
+          0.77,
+          0.62,
+          0.98
+        ],
+        "what": "brown dog under table",
+        "name": "the dog",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "brown",
+          "white",
+          "pink"
+        ],
+        "summary": "A brown dog with floppy ears and a curved tail under the table. Its tongue sticks out.",
+        "tags": [
+          "kind:animal",
+          "kind:dog",
+          "form:oval",
+          "form:round",
+          "mood:cheerful",
+          "character:friendly",
+          "character:playful",
+          "character:cuddly",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.12,
+          0.64,
+          0.89,
+          1.0
+        ],
+        "what": "long brown table",
+        "name": "the party table",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "brown"
+        ],
+        "summary": "A long brown table with two legs. The cake, gift and cups sit on top of it.",
+        "tags": [
+          "kind:furniture",
+          "kind:table",
+          "form:rectangular",
+          "form:long",
+          "mood:neutral"
+        ]
+      },
+      {
+        "box": [
+          0.08,
+          0.23,
+          0.19,
+          0.54
+        ],
+        "what": "red balloon",
+        "name": "the red balloon",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "red"
+        ],
+        "summary": "A red balloon scribbled in with a wavy string below it.",
+        "tags": [
+          "kind:toy",
+          "kind:balloon",
+          "form:oval",
+          "mood:cheerful",
+          "mood:bright",
+          "pose:floating"
+        ]
+      },
+      {
+        "box": [
+          0.44,
+          0.23,
+          0.57,
+          0.48
+        ],
+        "what": "yellow balloon",
+        "name": "the yellow balloon",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "A yellow balloon above the cake with a wavy string going down toward the candles.",
+        "tags": [
+          "kind:toy",
+          "kind:balloon",
+          "form:round",
+          "mood:cheerful",
+          "mood:bright",
+          "pose:floating"
+        ]
+      },
+      {
+        "box": [
+          0.8,
+          0.21,
+          0.9,
+          0.51
+        ],
+        "what": "blue balloon",
+        "name": "the blue balloon",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "blue"
+        ],
+        "summary": "A blue balloon on the right with a wavy string below it.",
+        "tags": [
+          "kind:toy",
+          "kind:balloon",
+          "form:round",
+          "mood:cheerful",
+          "mood:bright",
+          "pose:floating"
+        ]
+      },
+      {
+        "box": [
+          0.74,
+          0.53,
+          0.84,
+          0.65
+        ],
+        "what": "blue gift box with bow",
+        "name": "the blue gift",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "blue",
+          "yellow"
+        ],
+        "summary": "A blue gift box with a yellow ribbon bow on top, sitting on the table.",
+        "tags": [
+          "kind:toy",
+          "kind:gift",
+          "form:rectangular",
+          "form:square",
+          "mood:cheerful"
+        ]
+      },
+      {
+        "box": [
+          0.0,
+          0.02,
+          1.0,
+          0.23
+        ],
+        "what": "colourful triangular bunting",
+        "name": "the bunting",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "yellow",
+          "blue",
+          "green"
+        ],
+        "summary": "A string of colourful triangular flags hanging across the top of the picture.",
+        "tags": [
+          "kind:decoration",
+          "kind:bunting",
+          "form:triangular",
+          "mood:cheerful",
+          "mood:bright",
+          "pose:hanging"
+        ]
+      },
+      {
+        "box": [
+          0.18,
+          0.61,
+          0.27,
+          0.67
+        ],
+        "what": "two small party cups",
+        "name": "the party cups",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "yellow",
+          "pink"
+        ],
+        "summary": "Two small cups on the table, one yellow and one pink.",
+        "tags": [
+          "kind:object",
+          "kind:cup",
+          "form:rectangular",
+          "mood:cheerful"
+        ]
+      }
+    ]
+  }
+}

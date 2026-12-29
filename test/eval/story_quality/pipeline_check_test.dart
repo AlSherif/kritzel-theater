@@ -63,7 +63,7 @@ void main() {
       final results = await runPipelineCheck(
         apiKey: key,
         jobs: jobs,
-        inputs: setMInputs(matrix.setMDefault),
+        inputs: setMInputs(matrix.setMBefore),
         http: http.Client.new,
         models: models,
         capUsd: budget.capUsd,

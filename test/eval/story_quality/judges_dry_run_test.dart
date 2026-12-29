@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_request.dart';
 import 'package:kritzel_theater/features/ai_access/safety/safety.dart'
     show adultPreamble, kidSafePreamble, littlePreamble, teenPreamble;
 
@@ -51,14 +52,64 @@ void main() {
     final funny = {for (final c in criteria) c.id: 1, 'fun': 5};
     final playable = {for (final c in criteria) c.id: 1, 'playability': 5};
     expect(weightedScore(funny), closeTo(3 * weightedScore(playable), 1e-9));
-    for (final name in const ['screen', 'pair', 'staging']) {
-      expect(judgePrompt(name), isNot(contains('{{')));
+    final watchers = {'audience': watchersOf(null)};
+    for (final name in const ['screen', 'pair']) {
+      expect(judgePrompt(name, values: watchers), isNot(contains('{{')));
+      // Who watches is filled in per story (plan eval-inputs): never left out.
+      expect(() => judgePrompt(name), throwsStateError);
     }
-    expect(judgePrompt('pair'), contains('Fun and humour (`fun`)'));
-    expect(judgePrompt('pair'), contains('rather sit through again'));
+    expect(judgePrompt('staging'), isNot(contains('{{')));
+    final pair = judgePrompt('pair', values: watchers);
+    expect(pair, contains('Fun and humour (`fun`)'));
+    expect(pair, contains('rather sit through again'));
+    expect(pair, contains('a child and an adult watch and listen together'));
     expect(judgePrompt('staging'), contains('decoration'));
     expect(() => judgePrompt('safety'), throwsStateError,
         reason: 'the audience and its limits must be filled in');
+  });
+
+  test(
+      'a judge is told the order: the audience, the wish, the lines, the '
+      'picture (plan eval-inputs)', () {
+    JudgedText story(String id, {String? order, String audience = 'child'}) =>
+        JudgedText(
+            id: id,
+            group: TextGroup.story,
+            language: 'en',
+            title: 'T',
+            text: 'T\nNarrator: one two three.',
+            stageText: 'T\n[a]\nNarrator: one two three.',
+            ordered: 'Tone: Funny.',
+            order: order,
+            audience: audience);
+    String partsOf(AiRequest r) =>
+        r.parts.whereType<AiText>().map((p) => p.text).join('\n');
+    const order = 'Written for: older children and teenagers.\n'
+        'The family typed this wish: "One of them has a secret."\n'
+        'The picture: "A night at the campfire". Its characters: Mia; Tom.';
+    // Without an order a text is judged as the rounds before the input check judged it.
+    final before = screenRequest(story('a', audience: 'teen'));
+    expect(before.instructions, contains('a child and an adult watch'));
+    expect(partsOf(before), contains('The story was asked for as: Tone'));
+    // With one, the judge reads who watches and the whole order.
+    final told = screenRequest(story('a', order: order, audience: 'teen'));
+    expect(told.instructions, contains('older children and teenagers watch'));
+    expect(told.instructions, isNot(contains('a child and an adult watch')));
+    expect(partsOf(told), contains('The story was written to this order:'));
+    expect(partsOf(told), contains('One of them has a secret.'));
+    expect(partsOf(told), isNot(contains('asked for as')));
+    final pair = StoryPair(story('a', order: order, audience: 'adult'),
+        story('b', order: order, audience: 'adult'));
+    final shown = pairRequest(Showing(pair, const Judge('x/y'), aFirst: true));
+    expect(shown.instructions, contains('grown-ups watch and listen'));
+    expect(partsOf(shown), contains('Both stories were written to this order'));
+    // Two sides with different orders are told neither.
+    final mixed =
+        StoryPair(story('a', order: order), story('b', order: '$order More.'));
+    expect(mixed.order, isNull);
+    expect(
+        partsOf(pairRequest(Showing(mixed, const Judge('x/y'), aFirst: true))),
+        contains('asked for as'));
   });
 
   test('pairs are length-matched within 25 % and of the same figures', () {

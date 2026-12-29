@@ -40,9 +40,9 @@ void main() {
   });
   tearDown(() => dir.deleteSync(recursive: true));
 
-  test('the committed budget: 22.30 USD in the paid rounds, 7.70 USD held back',
+  test('the committed budget: 23.90 USD in the paid rounds, 6.10 USD held back',
       () {
-    expect(budget.batchCapUsd, 22.30);
+    expect(budget.batchCapUsd, 23.90);
     // Plan new-cards, Decision 9: 1.00 USD moved from the other batches' reserve.
     expect(budget.rounds['new-cards'], 1.00);
     // The DeepSeek comparison (the owner, 2026-12-28): 0.40 USD moved from what round 1 left.
@@ -53,11 +53,14 @@ void main() {
     // The names check (the owner, 2026-12-28: "the bigger version is okay"): 0.60 USD moved
     // from the same reserve.
     expect(budget.rounds['names-check'], 0.60);
+    // Plan eval-inputs (the owner, 2026-12-29: "Yes go ahead"): 1.60 USD moved from the same
+    // reserve.
+    expect(budget.rounds['eval-inputs'], 1.60);
     expect(budget.rounds['round-1-variants'], 7.25);
     expect(budget.rounds['quality-harness'], 0);
     expect(budget.rounds.values.fold<double>(0, (a, b) => a + b),
         closeTo(budget.batchCapUsd, 1e-9));
-    expect(budget.reserveHeld(), 7.70);
+    expect(budget.reserveHeld(), closeTo(6.10, 1e-9));
     expect(budget.reserveHeld(released: {'dearer-final-run'}), 2.00);
     expect(budget.batchCapUsd + budget.reserveHeld(), budget.keyCreditUsd);
   });
@@ -121,15 +124,15 @@ void main() {
             plan: 'round-1-variants',
             round: 'r1',
             capUsd: 7.65,
-            spentUsd: 19.60,
-            balanceLeftUsd: 10.40),
+            spentUsd: 21.20,
+            balanceLeftUsd: 8.80),
         file: ledger);
-    expect(ledgerSpent(file: ledger), 19.60);
+    expect(ledgerSpent(file: ledger), 21.20);
     await expectLater(
         startPlanRun(
             plan: 'round-0-baseline',
             round: 'r0',
-            keyStatus: key([19.60]),
+            keyStatus: key([21.20]),
             budget: marked(),
             file: ledger),
         throwsA(isA<RunRefused>()
@@ -137,12 +140,12 @@ void main() {
   });
 
   test('a run that would reach into the reserve is refused', () async {
-    // The key holds 10.80 USD: 3.15 more would leave 7.65, under the 7.70 USD held back.
+    // The key holds 9.20 USD: 3.15 more would leave 6.05, under the 6.10 USD held back.
     await expectLater(
         startPlanRun(
             plan: 'round-0-baseline',
             round: 'r0',
-            keyStatus: key([19.20]),
+            keyStatus: key([20.80]),
             budget: marked(),
             file: ledger),
         throwsA(isA<RunRefused>()

@@ -60,7 +60,7 @@ void main() {
       expect({for (final j in mine) j.job.language}, {'de', 'en'});
       expect({for (final j in mine) j.input}, hasLength(2));
     }
-    expect({for (final j in made) j.input}, matrix.setMDefault.toSet());
+    expect({for (final j in made) j.input}, matrix.setMBefore.toSet());
     // A second answer is the same request as the first one.
     for (final again in jobs.where((j) => j.again)) {
       final first =
@@ -104,7 +104,7 @@ void main() {
   test('every job on set M gives a request the writer takes', () {
     final jobs = round0Jobs(matrix);
     final inputs = {
-      for (final input in setMInputs(matrix.setMDefault)) input.id: input,
+      for (final input in setMInputs(matrix.setMBefore)) input.id: input,
     };
     for (final job in jobs) {
       expect(

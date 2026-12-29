@@ -419,8 +419,9 @@ first: plain text with a title, spoken lines under their speakers, stage busines
 between scenes, none of the stage grammar.
 
 - **`PlayCommission`** is what the playwright is asked: the language, the audience id, the family's wish and own
-  lines, the dealt cards, the figures as the play names them (name, what it is, summary, size, tags, "makes
-  sounds", optional), the places in plain words with their lights, the length (`PlayLength`: `short`, 60 to 90
+  lines, the dealt cards, the figures as the play names them (name, what it is, summary, size, tags, `speaks`:
+  a character, or a thing the family gave a voice in an own line or the wish; "makes sounds": a noise of its own,
+  stage business and never words, ADR-0015 as amended 2026-12-29; optional), the places in plain words with their lights, the length (`PlayLength`: `short`, 60 to 90
   seconds, the default; `full`, two to three minutes; `little`, 45 to 60 seconds, every play for the little ones
   whatever was asked), and the texts the language check names when it flags the request. No id, position or stage
   vocabulary: those are the stager's.
@@ -435,7 +436,7 @@ between scenes, none of the stage grammar.
   stage business, never a spoken line.
 - **The checks** (`playProblems`, pure): an own line of the family's missing or changed, more words than the
   length band's most plus 15 %, fewer than half its fewest (not for a play around the family's own lines), a
-  silent figure that speaks, more than six speakers or scenes, a figure speaking when the commission has none.
+  thing without a voice that speaks, more than six speakers or scenes, a figure speaking when the commission has none.
   None blocks: the play is asked again once with the problems named and kept when the second answer is no better.
   A kept play beyond the stage's limits is brought within them before it is staged (`stageable`, every word
   kept): the scenes after the sixth join the sixth, and the lines of the figures beyond six speakers (those with

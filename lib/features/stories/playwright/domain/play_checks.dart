@@ -96,7 +96,7 @@ List<String> speakersOf(Play play) => {
 /// asked again once, and kept when the second answer is no better.
 /// - an own line of the family's is missing or changed;
 /// - the play is longer than its length band allows, or far shorter;
-/// - who speaks: a silent figure speaks, more than [maxSpeakers] speak, or a figure speaks
+/// - who speaks: a thing without a voice speaks, more than [maxSpeakers] speak, or a figure speaks
 ///   although the commission has none. A speaker the commission doesn't list by name is not a
 ///   problem: a figure's name that is a word of another language is said in the story's
 ///   language ("Igel" plays "Hedgehog").
@@ -128,13 +128,14 @@ List<String> playProblems(Play play, PlayCommission commission) {
   if (speakers.length > maxSpeakers) {
     problems.add('${speakers.length} figures speak: at most $maxSpeakers');
   }
-  final silent = {
+  final things = {
     for (final figure in commission.figures)
-      if (!figure.makesSounds) figure.name.toLowerCase(),
+      if (!figure.speaks) figure.name.toLowerCase(),
   };
   for (final speaker in speakers) {
-    if (silent.contains(speaker.toLowerCase())) {
-      problems.add('"$speaker" is silent: it acts and never speaks');
+    if (things.contains(speaker.toLowerCase())) {
+      problems.add('"$speaker" is a thing and has no lines: it acts, and the '
+          'narrator says what it does');
     }
   }
   return problems;

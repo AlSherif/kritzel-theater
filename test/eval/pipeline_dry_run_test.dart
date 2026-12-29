@@ -224,7 +224,7 @@ void main() {
     final results = await runPipelineCheck(
       apiKey: _fakeKey,
       jobs: const [job],
-      inputs: setMInputs(matrix.setMDefault),
+      inputs: setMInputs(matrix.setMBefore),
       http: client,
       models: models,
       capUsd: 0.05,
@@ -296,7 +296,7 @@ void main() {
     final results = await runPipelineCheck(
       apiKey: _fakeKey,
       jobs: pipelineCheckJobs(matrix).take(3).toList(),
-      inputs: setMInputs(matrix.setMDefault),
+      inputs: setMInputs(matrix.setMBefore),
       http: client,
       models: models,
       capUsd: 0.05,

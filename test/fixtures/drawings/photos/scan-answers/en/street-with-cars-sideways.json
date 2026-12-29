@@ -1,0 +1,907 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "street-with-cars-sideways",
+  "latencyMs": 3170,
+  "costUsd": 0.000640836,
+  "answeredBy": "meta/muse-ember-1.1",
+  "finishReason": "stop",
+  "inputTokens": 4015,
+  "outputTokens": 1523,
+  "reasoningTokens": 73,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "drawing": {
+      "setting": "a city street with houses, a road, trees and vehicles",
+      "stageSetTitle": "A Busy Day on Our Street",
+      "summary": "A colourful street scene with a house, a tall purple building, a tree and a street lamp. A red car and a yellow bus drive on the road, a person rides a bicycle, and a girl stands below. The sun shines in the sky.",
+      "tags": {
+        "mood": [
+          "cheerful",
+          "bright",
+          "friendly"
+        ],
+        "setting": [
+          "city",
+          "street"
+        ],
+        "style": [
+          "simple",
+          "colourful",
+          "playful"
+        ],
+        "technique": [
+          "felt_pen",
+          "crayon"
+        ],
+        "theme": [
+          "city",
+          "street",
+          "vehicles",
+          "family"
+        ]
+      },
+      "title": "Busy City Street"
+    },
+    "figures": [
+      {
+        "box": [
+          0.78,
+          0.0,
+          0.95,
+          0.26
+        ],
+        "colours": [
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the sun",
+        "role": "fixed",
+        "sizeClass": "huge",
+        "summary": "A yellow sun with rays in the top right corner.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round"
+          ],
+          "glow": [
+            "golden"
+          ],
+          "kind": [
+            "sun"
+          ],
+          "light": [
+            "sun"
+          ],
+          "mood": [
+            "bright",
+            "cheerful"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "sun"
+      },
+      {
+        "box": [
+          0.028,
+          0.009,
+          0.266,
+          0.154
+        ],
+        "colours": [
+          "blue",
+          "white"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the cloud",
+        "role": "fixed",
+        "sizeClass": "huge",
+        "summary": "A white cloud outlined in blue in the top left.",
+        "tags": {
+          "character": [],
+          "form": [
+            "wavy",
+            "irregular"
+          ],
+          "glow": [],
+          "kind": [
+            "cloud",
+            "weather"
+          ],
+          "light": [],
+          "mood": [
+            "calm",
+            "gentle"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "cloud"
+      },
+      {
+        "box": [
+          0.012,
+          0.2,
+          0.236,
+          0.59
+        ],
+        "colours": [
+          "red",
+          "yellow",
+          "brown"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the little house",
+        "role": "fixed",
+        "sizeClass": "huge",
+        "summary": "A house with a red triangular roof, yellow walls, two windows and a brown door.",
+        "tags": {
+          "character": [],
+          "form": [
+            "angular",
+            "triangular"
+          ],
+          "glow": [
+            "optional",
+            "warm"
+          ],
+          "kind": [
+            "building",
+            "house"
+          ],
+          "light": [
+            "window"
+          ],
+          "mood": [
+            "cosy",
+            "cheerful"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "house with red roof"
+      },
+      {
+        "box": [
+          0.262,
+          0.16,
+          0.461,
+          0.612
+        ],
+        "colours": [
+          "purple",
+          "black",
+          "white"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the tall purple building",
+        "role": "fixed",
+        "sizeClass": "huge",
+        "summary": "A tall purple building with twelve square windows.",
+        "tags": {
+          "character": [],
+          "form": [
+            "rectangular"
+          ],
+          "glow": [
+            "optional",
+            "white"
+          ],
+          "kind": [
+            "building"
+          ],
+          "light": [
+            "window"
+          ],
+          "mood": [
+            "neutral"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "tall purple building"
+      },
+      {
+        "box": [
+          0.464,
+          0.21,
+          0.65,
+          0.645
+        ],
+        "colours": [
+          "green",
+          "brown"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the big tree",
+        "role": "fixed",
+        "sizeClass": "large",
+        "summary": "A tree with a big round green top and a brown trunk.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "plant",
+            "tree"
+          ],
+          "light": [],
+          "mood": [
+            "calm",
+            "cheerful"
+          ],
+          "pose": [
+            "growing"
+          ]
+        },
+        "view": "none",
+        "what": "green tree"
+      },
+      {
+        "box": [
+          0.666,
+          0.3,
+          0.756,
+          0.65
+        ],
+        "colours": [
+          "black",
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the street lamp",
+        "role": "fixed",
+        "sizeClass": "large",
+        "summary": "A tall street lamp with a small yellow lamp head.",
+        "tags": {
+          "character": [],
+          "form": [
+            "long",
+            "thin"
+          ],
+          "glow": [
+            "optional",
+            "warm"
+          ],
+          "kind": [
+            "lamp",
+            "street_furniture"
+          ],
+          "light": [
+            "lamp"
+          ],
+          "mood": [
+            "neutral"
+          ],
+          "pose": []
+        },
+        "view": "side_right",
+        "what": "street lamp"
+      },
+      {
+        "box": [
+          0.07,
+          0.617,
+          0.31,
+          0.81
+        ],
+        "colours": [
+          "red",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "the red car",
+        "role": "movable",
+        "sizeClass": "large",
+        "summary": "A small red car with black wheels on the left side of the road.",
+        "tags": {
+          "character": [],
+          "form": [
+            "rectangular",
+            "angular"
+          ],
+          "glow": [],
+          "kind": [
+            "vehicle",
+            "car"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "side_right",
+        "what": "red car"
+      },
+      {
+        "box": [
+          0.408,
+          0.634,
+          0.768,
+          0.9
+        ],
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "the yellow bus",
+        "role": "movable",
+        "sizeClass": "large",
+        "summary": "A long yellow bus with square windows, two of them with smiling faces, and black wheels.",
+        "tags": {
+          "character": [
+            "friendly",
+            "cheerful"
+          ],
+          "form": [
+            "rectangular"
+          ],
+          "glow": [],
+          "kind": [
+            "vehicle",
+            "bus"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "friendly"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "side_right",
+        "what": "yellow bus"
+      },
+      {
+        "box": [
+          0.825,
+          0.685,
+          1.0,
+          0.998
+        ],
+        "colours": [
+          "orange",
+          "blue",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the cyclist",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "A smiling person in an orange top riding a blue bicycle on the right.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "friendly"
+          ],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "person"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "friendly"
+          ],
+          "pose": [
+            "sitting"
+          ]
+        },
+        "view": "side_left",
+        "what": "person on bicycle"
+      },
+      {
+        "box": [
+          0.809,
+          0.683,
+          1.0,
+          0.998
+        ],
+        "colours": [
+          "blue",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the blue bicycle",
+        "role": "movable",
+        "sizeClass": "medium",
+        "summary": "A blue bicycle with two big black-rimmed wheels.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "vehicle",
+            "bicycle"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "side_left",
+        "what": "blue bicycle"
+      },
+      {
+        "box": [
+          0.326,
+          0.824,
+          0.46,
+          0.998
+        ],
+        "colours": [
+          "purple",
+          "brown"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the girl in purple",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "A girl with brown hair and a smile, wearing a purple striped dress, standing at the bottom.",
+        "tags": {
+          "character": [
+            "friendly",
+            "cheerful"
+          ],
+          "form": [
+            "long"
+          ],
+          "glow": [],
+          "kind": [
+            "person",
+            "girl"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "friendly"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "girl in purple dress"
+      },
+      {
+        "box": [
+          0.469,
+          0.964,
+          0.515,
+          1.0
+        ],
+        "colours": [
+          "brown"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "The top of a small round head just visible at the very bottom edge.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "person"
+          ],
+          "light": [],
+          "mood": [
+            "neutral"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "top of a head"
+      }
+    ]
+  },
+  "parsed": {
+    "formatVersion": 3,
+    "model": "meta/muse-ember-1.1",
+    "costUsd": 0.000640836,
+    "language": "en",
+    "drawing": {
+      "title": "Busy City Street",
+      "summary": "A colourful street scene with a house, a tall purple building, a tree and a street lamp. A red car and a yellow bus drive on the road, a person rides a bicycle, and a girl stands below. The sun shines in the sky.",
+      "tags": [
+        "style:simple",
+        "style:colourful",
+        "style:playful",
+        "mood:cheerful",
+        "mood:bright",
+        "mood:friendly",
+        "theme:city",
+        "theme:street",
+        "theme:vehicles",
+        "theme:family",
+        "setting:city",
+        "setting:street",
+        "technique:felt_pen",
+        "technique:crayon"
+      ],
+      "stageSetTitle": "A Busy Day on Our Street",
+      "setting": "a city street with houses, a road, trees and vehicles"
+    },
+    "figures": [
+      {
+        "box": [
+          0.78,
+          0.0,
+          0.95,
+          0.26
+        ],
+        "what": "sun",
+        "name": "the sun",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "A yellow sun with rays in the top right corner.",
+        "tags": [
+          "kind:sun",
+          "form:round",
+          "mood:bright",
+          "mood:cheerful",
+          "lightsource:sun",
+          "glow:golden"
+        ]
+      },
+      {
+        "box": [
+          0.028,
+          0.009,
+          0.266,
+          0.154
+        ],
+        "what": "cloud",
+        "name": "the cloud",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "blue",
+          "white"
+        ],
+        "summary": "A white cloud outlined in blue in the top left.",
+        "tags": [
+          "kind:cloud",
+          "kind:weather",
+          "form:wavy",
+          "form:irregular",
+          "mood:calm",
+          "mood:gentle"
+        ]
+      },
+      {
+        "box": [
+          0.012,
+          0.2,
+          0.236,
+          0.59
+        ],
+        "what": "house with red roof",
+        "name": "the little house",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "red",
+          "yellow",
+          "brown"
+        ],
+        "summary": "A house with a red triangular roof, yellow walls, two windows and a brown door.",
+        "tags": [
+          "kind:building",
+          "kind:house",
+          "form:angular",
+          "form:triangular",
+          "mood:cosy",
+          "mood:cheerful",
+          "lightsource:window",
+          "glow:optional",
+          "glow:warm"
+        ]
+      },
+      {
+        "box": [
+          0.262,
+          0.16,
+          0.461,
+          0.612
+        ],
+        "what": "tall purple building",
+        "name": "the tall purple building",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "purple",
+          "black",
+          "white"
+        ],
+        "summary": "A tall purple building with twelve square windows.",
+        "tags": [
+          "kind:building",
+          "form:rectangular",
+          "mood:neutral",
+          "lightsource:window",
+          "glow:optional",
+          "glow:white"
+        ]
+      },
+      {
+        "box": [
+          0.464,
+          0.21,
+          0.65,
+          0.645
+        ],
+        "what": "green tree",
+        "name": "the big tree",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "green",
+          "brown"
+        ],
+        "summary": "A tree with a big round green top and a brown trunk.",
+        "tags": [
+          "kind:plant",
+          "kind:tree",
+          "form:round",
+          "mood:calm",
+          "mood:cheerful",
+          "pose:growing"
+        ]
+      },
+      {
+        "box": [
+          0.666,
+          0.3,
+          0.756,
+          0.65
+        ],
+        "what": "street lamp",
+        "name": "the street lamp",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "black",
+          "yellow"
+        ],
+        "summary": "A tall street lamp with a small yellow lamp head.",
+        "tags": [
+          "kind:lamp",
+          "kind:street_furniture",
+          "form:long",
+          "form:thin",
+          "mood:neutral",
+          "lightsource:lamp",
+          "glow:optional",
+          "glow:warm"
+        ]
+      },
+      {
+        "box": [
+          0.07,
+          0.617,
+          0.31,
+          0.81
+        ],
+        "what": "red car",
+        "name": "the red car",
+        "role": "movable",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "red",
+          "black"
+        ],
+        "summary": "A small red car with black wheels on the left side of the road.",
+        "tags": [
+          "kind:vehicle",
+          "kind:car",
+          "form:rectangular",
+          "form:angular",
+          "mood:cheerful",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.408,
+          0.634,
+          0.768,
+          0.9
+        ],
+        "what": "yellow bus",
+        "name": "the yellow bus",
+        "role": "movable",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "summary": "A long yellow bus with square windows, two of them with smiling faces, and black wheels.",
+        "tags": [
+          "kind:vehicle",
+          "kind:bus",
+          "form:rectangular",
+          "mood:cheerful",
+          "mood:friendly",
+          "character:friendly",
+          "character:cheerful",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.825,
+          0.685,
+          1.0,
+          0.998
+        ],
+        "what": "person on bicycle",
+        "name": "the cyclist",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "medium",
+        "colours": [
+          "orange",
+          "blue",
+          "black"
+        ],
+        "summary": "A smiling person in an orange top riding a blue bicycle on the right.",
+        "tags": [
+          "kind:person",
+          "form:round",
+          "mood:cheerful",
+          "mood:friendly",
+          "character:cheerful",
+          "character:friendly",
+          "pose:sitting"
+        ]
+      },
+      {
+        "box": [
+          0.809,
+          0.683,
+          1.0,
+          0.998
+        ],
+        "what": "blue bicycle",
+        "name": "the blue bicycle",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "medium",
+        "colours": [
+          "blue",
+          "black"
+        ],
+        "summary": "A blue bicycle with two big black-rimmed wheels.",
+        "tags": [
+          "kind:vehicle",
+          "kind:bicycle",
+          "form:round",
+          "mood:cheerful",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.326,
+          0.824,
+          0.46,
+          0.998
+        ],
+        "what": "girl in purple dress",
+        "name": "the girl in purple",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "purple",
+          "brown"
+        ],
+        "summary": "A girl with brown hair and a smile, wearing a purple striped dress, standing at the bottom.",
+        "tags": [
+          "kind:person",
+          "kind:girl",
+          "form:long",
+          "mood:cheerful",
+          "mood:friendly",
+          "character:friendly",
+          "character:cheerful",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.469,
+          0.964,
+          0.515,
+          1.0
+        ],
+        "what": "top of a head",
+        "name": null,
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "brown"
+        ],
+        "summary": "The top of a small round head just visible at the very bottom edge.",
+        "tags": [
+          "kind:person",
+          "form:round",
+          "mood:neutral",
+          "pose:standing"
+        ]
+      }
+    ]
+  }
+}

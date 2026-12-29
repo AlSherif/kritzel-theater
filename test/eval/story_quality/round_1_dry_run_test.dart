@@ -44,7 +44,7 @@ void main() {
     final made = jobs.where((j) => !j.real).toList();
     final onReal = jobs.where((j) => j.real).toList();
     expect(made, hasLength(26));
-    expect({for (final j in made) j.input}, matrix.setMDefault.toSet());
+    expect({for (final j in made) j.input}, matrix.setMBefore.toSet());
     expect({for (final j in onReal) j.input}, real.toSet());
     expect(onReal.every((j) => isRealId(j.id)), isTrue);
     expect(made.any((j) => isRealId(j.id)), isFalse);

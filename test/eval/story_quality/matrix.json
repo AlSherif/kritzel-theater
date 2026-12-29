@@ -1,5 +1,5 @@
 {
-  "description": "The story-quality matrix (plan quality-harness, T4): 60 cells, each written once per drawing of a run. 9 tones alone (with 'sarcastic', the app's since plan 7 of the batch; notInAppYet is empty since then, and the app's eighth genre, 'narrated', has no cell here yet: plan final-round gives it cells), 7 genres alone, 14 tone x genre pairs (every genre in two, every tone in at least one, so with its own cell every tone is covered twice or more), 12 idea cells without a prompt (cell slot s on drawing k takes idea (s + 12 k) mod 25, so three drawings cover all 25), 8 prompt-only cells with plain family prompts, 4 own-lines cells, 6 audience cells (sarcastic for a child, a teen and an adult; three more tones for a teen or an adult; every other cell is written for a child). Cell c on drawing k is German when c + k is even, else English. round1 is the 24-cell subset the other writers run in round 1. setM names the made-up drawings with a recorded scan answer; a run takes 3 to 6 of them (setMDefault) and three real pictures as text only (set R, local).",
+  "description": "The story-quality matrix (plan quality-harness, T4): 60 cells, each written once per drawing of a run. 9 tones alone (with 'sarcastic', the app's since plan 7 of the batch; notInAppYet is empty since then, and the app's eighth genre, 'narrated', has no cell here yet: plan final-round gives it cells), 7 genres alone, 14 tone x genre pairs (every genre in two, every tone in at least one, so with its own cell every tone is covered twice or more), 12 idea cells without a prompt (cell slot s on drawing k takes idea (s + 12 k) mod 25, so three drawings cover all 25), 8 prompt-only cells with plain family prompts, 4 own-lines cells (each line with its speaker: {1} and {2} are the drawing's first and second figure that may speak, filled in by the job; a fifth, which opens with the narrator, stands in `added`: cells added after the rounds, outside the 60, so that the rounds' counts and the cells' places stay), 6 audience cells (sarcastic for a child, a teen and an adult; three more tones for a teen or an adult; every other cell is written for a child). Cell c on drawing k is German when c + k is even, else English. round1 is the 24-cell subset the other writers run in round 1. setM names the made-up drawings with a recorded scan answer; a run takes 3 to 6 of them (setMDefault) and three real pictures as text only (set R, local). Plan eval-inputs (2026-12-29, after the input check): a cell may say what its drawing must carry (needs: twoSpeakers = two figures that may speak) and which drawings it avoids (avoid); an idea has the same in ideaNeeds, ideaAvoid and ideaOnly (the only drawings it runs on); a job that lands on a drawing that cannot carry it is moved by cleanJobs (clean_inputs.dart) and fails the matrix test when no drawing fits. setMDefault is now the six standard drawings (two or more actors in both languages' scan answers), setMHard the two named hard cases, run and reported apart (birthday-table: four children nobody can tell apart and one obvious plot; sea-animals-in-tanks: six animals named by description, none marked as making sounds); setMBefore is the four drawings the rounds before plan eval-inputs ran on, kept so their records can be read. New runs take the language apart from the drawing (cleanJobs), not by \"c + k is even\".",
   "notInAppYet": [],
   "tones": [
     "funny",
@@ -303,7 +303,10 @@
       "prompt": {
         "de": "Einer von ihnen hat ein Geheimnis.",
         "en": "One of them has a secret."
-      }
+      },
+      "needs": [
+        "twoSpeakers"
+      ]
     },
     {
       "id": "prompt-05",
@@ -327,7 +330,11 @@
       "prompt": {
         "de": "Jemand hat den Kuchen gegessen. Wer war es?",
         "en": "Somebody ate the cake. Who was it?"
-      }
+      },
+      "avoid": [
+        "birthday-table",
+        "boy-in-the-kitchen"
+      ]
     },
     {
       "id": "prompt-08",
@@ -335,65 +342,80 @@
       "prompt": {
         "de": "Der Kleinste will heute der Chef sein.",
         "en": "The smallest one wants to be the boss today."
-      }
+      },
+      "needs": [
+        "twoSpeakers"
+      ]
     },
     {
       "id": "lines-01",
       "kind": "ownLines",
       "ownLines": {
         "de": [
-          "Heute ist der Boden Lava.",
-          "Wer runterfällt, muss ein Lied singen."
+          "{1}: Heute ist der Boden Lava.",
+          "{2}: Wer runterfällt, muss ein Lied singen."
         ],
         "en": [
-          "Today the floor is lava.",
-          "Whoever falls off has to sing a song."
+          "{1}: Today the floor is lava.",
+          "{2}: Whoever falls off has to sing a song."
         ]
-      }
+      },
+      "needs": [
+        "twoSpeakers"
+      ]
     },
     {
       "id": "lines-02",
       "kind": "ownLines",
       "ownLines": {
         "de": [
-          "Ich habe Hunger!",
-          "Du hast immer Hunger.",
-          "Diesmal ist es aber ernst."
+          "{1}: Ich habe Hunger!",
+          "{2}: Du hast immer Hunger.",
+          "{1}: Diesmal ist es aber ernst."
         ],
         "en": [
-          "I am hungry!",
-          "You are always hungry.",
-          "But this time it is serious."
+          "{1}: I am hungry!",
+          "{2}: You are always hungry.",
+          "{1}: But this time it is serious."
         ]
-      }
+      },
+      "needs": [
+        "twoSpeakers"
+      ]
     },
     {
       "id": "lines-03",
       "kind": "ownLines",
       "ownLines": {
         "de": [
-          "Psst, nicht so laut, Oma schläft.",
-          "Am Ende gibt es Pfannkuchen für alle."
+          "{1}: Psst, nicht so laut, Oma schläft.",
+          "Erzähler: Am Ende gibt es Pfannkuchen für alle."
         ],
         "en": [
-          "Shh, not so loud, Grandma is asleep.",
-          "In the end there are pancakes for everyone."
+          "{1}: Shh, not so loud, Grandma is asleep.",
+          "Narrator: In the end there are pancakes for everyone."
         ]
-      }
+      },
+      "needs": [
+        "twoSpeakers"
+      ]
     },
     {
       "id": "lines-04",
       "kind": "ownLines",
       "ownLines": {
         "de": [
-          "Das war ich nicht!",
-          "Und warum hast du dann Schokolade im Gesicht?"
+          "{1}: Das war ich nicht!",
+          "{2}: Und warum hast du dann Schokolade im Gesicht?"
         ],
         "en": [
-          "It was not me!",
-          "Then why is there chocolate on your face?"
+          "{1}: It was not me!",
+          "{2}: Then why is there chocolate on your face?"
         ]
-      }
+      },
+      "needs": [
+        "twoSpeakers"
+      ]
     },
     {
       "id": "audience-sarcastic-child",
@@ -430,6 +452,27 @@
       "kind": "audience",
       "tone": "sadHopeful",
       "audience": "adult"
+    }
+  ],
+  "added": [
+    {
+      "id": "lines-05",
+      "kind": "ownLines",
+      "needs": [
+        "twoSpeakers"
+      ],
+      "ownLines": {
+        "de": [
+          "Erzähler: Es war einmal ein Tag, an dem nichts klappte.",
+          "{1}: Und dann hat es Pfannkuchen geregnet.",
+          "{2}: Das glaubt uns keiner."
+        ],
+        "en": [
+          "Narrator: Once there was a day when nothing worked.",
+          "{1}: And then it rained pancakes.",
+          "{2}: Nobody will believe us."
+        ]
+      }
     }
   ],
   "round1": [
@@ -479,8 +522,48 @@
   ],
   "setMDefault": [
     "knights-and-dragon-sideways",
+    "night-camp-with-moon",
+    "pony-under-a-rainbow",
+    "boy-in-the-kitchen",
+    "beach-day",
+    "tadpole-family"
+  ],
+  "setMHard": [
+    "birthday-table",
+    "sea-animals-in-tanks"
+  ],
+  "setMBefore": [
+    "knights-and-dragon-sideways",
     "sea-animals-in-tanks",
     "night-camp-with-moon",
     "birthday-table"
-  ]
+  ],
+  "ideaNeeds": {
+    "newFriend": [
+      "twoSpeakers"
+    ],
+    "thatsMine": [
+      "twoSpeakers"
+    ],
+    "sharing": [
+      "twoSpeakers"
+    ],
+    "race": [
+      "twoSpeakers"
+    ],
+    "swapped": [
+      "twoSpeakers"
+    ]
+  },
+  "ideaAvoid": {
+    "birthdaySurprise": [
+      "birthday-table",
+      "boy-in-the-kitchen"
+    ]
+  },
+  "ideaOnly": {
+    "fightTheDragon": [
+      "knights-and-dragon-sideways"
+    ]
+  }
 }
