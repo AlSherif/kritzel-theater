@@ -11,6 +11,7 @@ import '../domain/interface_sounds.dart';
 import '../domain/look_catalog.dart';
 import '../domain/look_choice.dart';
 import '../domain/look_definitions.dart';
+import '../domain/look_memory.dart';
 import '../domain/look_source.dart';
 
 /// The app's own source of the definitions: the bundled files of the app's asset bundle.
@@ -76,6 +77,62 @@ class LookChoiceNotifier extends Notifier<LookChoice> {
 
 final lookChoiceProvider =
     NotifierProvider<LookChoiceNotifier, LookChoice>(LookChoiceNotifier.new);
+
+/// Where the app keeps what it remembers about choosing the look (tests override it).
+final lookMemoryStoreProvider =
+    Provider<LookMemoryStore>((ref) => PreferencesLookChoiceStore());
+
+/// What was remembered when the app started, read by the shell before the first frame like
+/// the choice. Null where nobody read it (a test, a lab): then nothing is asked and nothing is
+/// offered, because nobody knows what was asked before.
+final initialLookMemoryProvider = Provider<LookMemory?>((ref) => null);
+
+/// What the app remembers about choosing the look (plan look-setting); null: not read, so no
+/// question and no offer. Changes show at once and are saved one after another; a failed save
+/// keeps the change for this app run and passes the error on.
+class LookMemoryNotifier extends Notifier<LookMemory?> {
+  @override
+  LookMemory? build() => ref.watch(initialLookMemoryProvider);
+
+  Future<void> _saving = Future.value();
+
+  Future<void> _change(LookMemory Function(LookMemory) change) async {
+    final before = state;
+    if (before == null) return;
+    final next = change(before);
+    if (next == before) return;
+    state = next;
+    final store = ref.read(lookMemoryStoreProvider);
+    final previous = _saving;
+    final done = Completer<void>();
+    _saving = done.future;
+    try {
+      await previous;
+      await store.writeMemory(next);
+    } finally {
+      done.complete();
+    }
+  }
+
+  /// The question is put in front of this install: it stays due until it is answered.
+  Future<void> askFirstStart() =>
+      _change((m) => m.copyWith(firstStartAsked: true));
+
+  /// The question is behind this install (answered, "Later", or an install that needs none).
+  Future<void> finishFirstStart() =>
+      _change((m) => m.copyWith(firstStartDone: true));
+
+  /// The matching look was offered for the story audience [audienceId].
+  Future<void> rememberLookOffer(String audienceId) => _change(
+      (m) => m.copyWith(offeredLookFor: {...m.offeredLookFor, audienceId}));
+
+  /// The matching story audience was offered for the look [presetId].
+  Future<void> rememberAudienceOffer(String presetId) => _change((m) =>
+      m.copyWith(offeredAudienceFor: {...m.offeredAudienceFor, presetId}));
+}
+
+final lookMemoryProvider =
+    NotifierProvider<LookMemoryNotifier, LookMemory?>(LookMemoryNotifier.new);
 
 /// The preset to show: the chosen one, or the default (`kids`) for an unknown id or while the
 /// definitions load ([builtInKidsPreset]).

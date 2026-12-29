@@ -4,14 +4,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../domain/look_choice.dart';
 import '../domain/look_definitions.dart';
+import '../domain/look_memory.dart';
 
 /// The family's look choice on this device (`shared_preferences`, keys prefixed `themes.`;
 /// ADR-0031): `themes.preset` (the preset id, kept as stored even when unknown),
 /// `themes.graphite` (a [GraphiteUse] name), `themes.lessMotion` and `themes.sounds`.
 ///
+/// Beside it what the app remembers about choosing ([LookMemory], plan look-setting):
+/// `themes.firstStartDone`, `themes.firstStartAsked`, `themes.offeredFor` (the story audiences
+/// the matching look was offered for) and `themes.offeredAudienceFor` (the looks the matching
+/// story audience was offered for).
+///
 /// Reads never fail: a missing or unreadable value, or an unavailable store, gives its default
-/// ([LookChoice.defaults]). Writes throw when the store is unavailable.
-final class PreferencesLookChoiceStore implements LookChoiceStore {
+/// ([LookChoice.defaults], [LookMemory.fresh]). Writes throw when the store is unavailable.
+final class PreferencesLookChoiceStore
+    implements LookChoiceStore, LookMemoryStore {
   PreferencesLookChoiceStore([Future<SharedPreferences> Function()? store])
       : _store = store ?? SharedPreferences.getInstance;
 
@@ -21,6 +28,10 @@ final class PreferencesLookChoiceStore implements LookChoiceStore {
   static const graphiteKey = 'themes.graphite';
   static const lessMotionKey = 'themes.lessMotion';
   static const soundsKey = 'themes.sounds';
+  static const firstStartDoneKey = 'themes.firstStartDone';
+  static const firstStartAskedKey = 'themes.firstStartAsked';
+  static const offeredLookForKey = 'themes.offeredFor';
+  static const offeredAudienceForKey = 'themes.offeredAudienceFor';
 
   @override
   Future<LookChoice> read() async {
@@ -59,5 +70,49 @@ final class PreferencesLookChoiceStore implements LookChoiceStore {
     await store.setString(graphiteKey, choice.graphite.name);
     await store.setBool(lessMotionKey, choice.lessMotion);
     await store.setBool(soundsKey, choice.sounds);
+  }
+
+  @override
+  Future<LookMemory> readMemory() async {
+    final SharedPreferences store;
+    try {
+      store = await _store();
+    } on Object {
+      return LookMemory.fresh;
+    }
+    bool flag(String key) {
+      try {
+        return store.get(key) == true;
+      } on Object {
+        return false;
+      }
+    }
+
+    Set<String> ids(String key) {
+      try {
+        final v = store.get(key);
+        return v is List ? {...v.whereType<String>()} : const {};
+      } on Object {
+        return const {};
+      }
+    }
+
+    return LookMemory(
+      firstStartDone: flag(firstStartDoneKey),
+      firstStartAsked: flag(firstStartAskedKey),
+      offeredLookFor: ids(offeredLookForKey),
+      offeredAudienceFor: ids(offeredAudienceForKey),
+    );
+  }
+
+  @override
+  Future<void> writeMemory(LookMemory memory) async {
+    final store = await _store();
+    await store.setBool(firstStartDoneKey, memory.firstStartDone);
+    await store.setBool(firstStartAskedKey, memory.firstStartAsked);
+    await store.setStringList(
+        offeredLookForKey, memory.offeredLookFor.toList()..sort());
+    await store.setStringList(
+        offeredAudienceForKey, memory.offeredAudienceFor.toList()..sort());
   }
 }

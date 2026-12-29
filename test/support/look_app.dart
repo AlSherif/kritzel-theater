@@ -27,17 +27,41 @@ final class HeardSounds implements InterfaceSounds {
   void play(SoundId id) => played.add(id);
 }
 
-final class _MemoryStore implements LookChoiceStore {
-  @override
-  Future<LookChoice> read() async => LookChoice.defaults;
+/// A store in memory for the family's choice and what the app remembers about choosing it;
+/// it keeps what was written.
+final class MemoryLookStore implements LookChoiceStore, LookMemoryStore {
+  MemoryLookStore(
+      {this.choice = LookChoice.defaults, this.memory = LookMemory.fresh});
+
+  LookChoice choice;
+  LookMemory memory;
+  final List<LookChoice> choices = [];
+  final List<LookMemory> memories = [];
 
   @override
-  Future<void> write(LookChoice choice) async {}
+  Future<LookChoice> read() async => choice;
+
+  @override
+  Future<void> write(LookChoice choice) async {
+    this.choice = choice;
+    choices.add(choice);
+  }
+
+  @override
+  Future<LookMemory> readMemory() async => memory;
+
+  @override
+  Future<void> writeMemory(LookMemory memory) async {
+    this.memory = memory;
+    memories.add(memory);
+  }
 }
 
 /// The app with the look's scope as the shell builds it, showing [home]. [preset] is the
 /// family's choice; [sounds] hears the look's sounds; [visits] counts the visits (a seeded
-/// log); [media] gives the painter its resources, so things really draw in.
+/// log); [media] gives the painter its resources, so things really draw in. [memory] is what
+/// the app remembers about choosing the look (none: nothing is asked or offered); [store]
+/// keeps what is saved.
 Widget scopedLookApp({
   required Widget home,
   String preset = 'kids',
@@ -46,6 +70,10 @@ Widget scopedLookApp({
   VisitLog? visits,
   MediaResources? media,
   bool disableAnimations = false,
+  LookMemory? memory,
+  MemoryLookStore? store,
+  Locale? locale,
+  double textScale = 1,
   Key? key,
 }) =>
     ProviderScope(
@@ -53,7 +81,9 @@ Widget scopedLookApp({
       overrides: [
         initialLookChoiceProvider
             .overrideWithValue(choice ?? LookChoice(preset: PresetId(preset))),
-        lookChoiceStoreProvider.overrideWithValue(_MemoryStore()),
+        initialLookMemoryProvider.overrideWithValue(memory),
+        lookChoiceStoreProvider.overrideWithValue(store ??= MemoryLookStore()),
+        lookMemoryStoreProvider.overrideWithValue(store),
         lookCatalogProvider.overrideWith((ref) => testCatalog),
         iconLibraryProvider.overrideWith((ref) => testIcons),
         soundMapProvider.overrideWith((ref) => testSounds),
@@ -67,12 +97,15 @@ Widget scopedLookApp({
             return MaterialApp(
               debugShowCheckedModeBanner: false,
               theme: KritzelThemeScope.of(context).material,
+              themeAnimationDuration: Duration.zero,
+              locale: locale,
               navigatorObservers: [kritzelRouteObserver(context)],
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               builder: (context, app) => MediaQuery(
-                data: MediaQuery.of(context)
-                    .copyWith(disableAnimations: disableAnimations),
+                data: MediaQuery.of(context).copyWith(
+                    disableAnimations: disableAnimations,
+                    textScaler: TextScaler.linear(textScale)),
                 child: app!,
               ),
               home: home,
