@@ -570,9 +570,10 @@ Built on 2026-12-29 (plan fact-cards, T3; [stories](../modules/stories.md#fact-c
 
 - A fact names **subject ids**; the words to match are in the file's `subjects` section (`en`, `de`, and `tags`
   such as `kind:cat`). A figure names a subject by a whole word (or a run of words, "polar bear") of its name or of
-  what it is, in the story's language, by a tag the table lists, by the word of its `kind:` tag or by a tag of the
-  family's own. The same German word can belong to two subjects ("Eis" is ice and ice cream, "Fliegen" flies and
-  flying): two facts are never dealt through one matched word, and never two on one subject.
+  what it is, in the story's language, by a tag the table lists (a figure's light word counts as its `lightsource:`
+  tag), by the word of its `kind:` tag (read in English in every story) or by a tag of the family's own. The
+  table's 12 `setting:` tags match nothing yet: the match reads figures, not places. The same German word can belong to two subjects ("Eis" is ice and ice cream, "Fliegen" flies and
+  flying): two facts never share a matched word or tag, and never a subject.
 - `audiences` lists the audiences a fact suits; a story for an audience the reader does not know is dealt the
   `child` facts.
 - `fits` lists the tone and genre card ids a fact suits best (two to four). It is a preference, not a filter: among
@@ -581,8 +582,9 @@ Built on 2026-12-29 (plan fact-cards, T3; [stories](../modules/stories.md#fact-c
 - `hook` is one English line on how a play could use the fact. The playwright gets it with the fact as "an idea for
   it, yours to ignore"; it is not a fact, was not checked against the sources and is never shown or spoken as one.
 - A story is dealt at most two facts and told to let at most one matter, or none, adding and changing nothing; the
-  step card `play` says that nobody states a fact about the real world as true unless it was given (none from
-  memory). A change round is commissioned without facts.
+  step card `play` says that, apart from the family's own words, nobody states a fact about the real world as true
+  unless it was given (none from memory). A change round is commissioned without facts and told to keep the
+  meaning of a fact that stands in the play; the edit step, where it runs, is given the facts' texts.
 - `group` and the top-level `groups` are for the people who keep the list; the deal does not read them, and neither
   does it read the sources and the check date (the guard test and this record do).
 - A test holds that no fact's text or hook has a word the language check blocks for an audience the fact suits

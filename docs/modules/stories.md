@@ -364,13 +364,14 @@ the chips stand where they stood. The SHA-256 of the single-call writer's whole 
 a few combinations (`test/fixtures/stories/playwright/request_goldens.json`) is written again by a plan that changes
 the texts on purpose (`KRITZEL_UPDATE_REQUEST_GOLDENS=1`; plan new-cards did). `request_size_test.dart` holds the
 play step's request for the largest deal of every audience under 9,000 characters, and with the two longest facts
-under 9,700 (the German deals pass 9,000 by the facts' room; the little ones' largest is 9,587).
+under 9,700 (the German deals pass 9,000 by the facts' room; the little ones' largest is about 9,600).
 
 ### Fact cards (plan fact-cards)
 Plan [fact-cards](../plans/m5-story-quality-8-fact-cards.md) (2026-12-29); the checking record is
 [Fact cards](../evaluations/fact-cards.md). A story may be given up to two **checked true facts** about what is in
-its drawing; the app never asks a model for a fact, and the step card `play` tells the playwright that nobody
-states a fact about the real world as true unless it stands under "True facts you may use" (none from memory).
+its drawing; the app never asks a model for a fact, and the step card `play` tells the playwright that, apart from
+the family's own words, nobody states a fact about the real world as true unless it stands under "True facts you
+may use" (none from memory).
 
 - **The file:** `assets/stories/playwright/facts.json` (format `kritzel-theater.story-facts`, version 1, schema
   `data/schema/story-facts.v1.schema.json`): 180 facts and a synonym table of 230 subjects. A fact has an id, the
@@ -388,20 +389,23 @@ states a fact about the real world as true unless it stands under "True facts yo
   checked.
 - **The match** (`matchFacts(figures, language:, deck:, random:, audience:, fits:)`, pure): a fact matches when a
   figure names one of its subjects, by a whole word or run of words of its name or of what it is, in the story's
-  language, or by a tag (a tag the table names, the word of its `kind:` tag, or a tag of the family's own; a
-  colour, style or setting tag's word names nothing). Words are compared whole, the longest run first ("Starfish"
+  language, or by a tag (a tag the table names, the word of its `kind:` tag, read in English in every story, or a
+  tag of the family's own; a colour, style or setting tag's word names nothing; a figure's light word counts as
+  its `lightsource:` tag). The table's `setting:` tags match nothing yet: the match reads figures, not places. Words are compared whole, the longest run first ("Starfish"
   and "sea star" are the starfish, never also the star). The family's own figures are read; the library's
   candidates only when there are no others. Only facts that suit the story's audience are dealt (an audience this
   version doesn't know reads as `child`); among the matching ones a fact whose `fits` names the story's tone or
   genre comes first, and a seeded random picks among equals. At most two (`mostFacts`), never two on one subject,
-  never two through one matched word (the German "Eis" is ice and ice cream); with no match, none.
+  never two that share a matched word or tag (the German "Eis" is ice and ice cream); with no match, none.
 - **The deal and the commission:** `DealtCards.facts` (and `PlayCommission.facts`) hold a story's facts; their ids
   are what a story records of them (plan story-keeps-its-making stores them). `writing` deals them when it builds
   the commission ([Writing](#writing-part), "The commission").
 - **The prompt** (`prompts/play_prompts.dart`): the wish sheet lists them after the cards under "True facts you may
   use (each was checked; let at most one matter, or none; add nothing to it and change nothing in it):", each in
   the story's language with its hook as "an idea for it, yours to ignore". The craft core's rule 11 says how a fact
-  is used (once, in passing, never as a lesson). A fact is the list's text, not the family's: it is not among the
+  is used (once, in passing, never as a lesson). The edit step, where it runs, is given the facts' texts so that a
+  rewrite keeps a checked fact's meaning, and a change round's task says the same of a fact that stands in the
+  play. A fact is the list's text, not the family's: it is not among the
   texts the language check labels, and a test holds that no fact has a word the check blocks for an audience it
   suits.
 - **Loading:** `factDeckProvider` reads the shipped file once per app run (`loadBundledFactDeck`);
