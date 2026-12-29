@@ -143,9 +143,14 @@ void main() {
       ));
       await until('stage loaded', () => probe != null);
       final stage = probe!;
+      // A frame plays at most a quarter of a second of the show (`StageClock.maxFrameStep`):
+      // CI's emulators stall for seconds now and then, longer than the moments checked here
+      // (`shadow:none` on the cake shows for under two seconds), and a slow frame plays in slow
+      // motion instead of stepping over one (fix lights-stage-device-tests).
       final game = tester
           .widget<GameWidget<TheaterGame>>(find.byType(GameWidget<TheaterGame>))
-          .game!;
+          .game!
+        ..maxFrameStep = 0.25;
 
       // The show waits while the device turns: an iPad may keep its orientation, and the ten
       // seconds the leg waits for it would otherwise let the first scene play past unchecked

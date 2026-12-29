@@ -25,6 +25,7 @@ import 'placeholder_sprite.dart';
 import 'scene_change.dart';
 import 'scene_drawings.dart';
 import 'speaker_head_writer.dart';
+import 'stage_clock.dart';
 import 'stage_image_loading.dart';
 import 'script_twins.dart';
 import 'stage_effect_player.dart';
@@ -58,8 +59,9 @@ enum StageActivity { idle, opening, change, closing, pan, travel }
 /// Images (see docs/modules/theater.md, "Image lifecycle"): the cast sprites are decoded before
 /// the show and kept until the stage goes away. The scenery images (backdrop drawings, canvas item
 /// figures outside the cast) are held per scene in [SceneDrawings]: the current scene's and the
-/// next one's (after the last scene: the first, for a replay).
-class TheaterGame extends FlameGame implements StagePort {
+/// next one's (after the last scene: the first, for a replay). Device tests may cap a frame's
+/// time ([StageClock]).
+class TheaterGame extends FlameGame with StageClock implements StagePort {
   /// [scenes] tells the stage which scenery images to decode ahead of each scene.
   TheaterGame({
     required List<CastMember> cast,
