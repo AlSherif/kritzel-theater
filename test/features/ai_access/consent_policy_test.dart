@@ -320,9 +320,10 @@ void main() {
     test('the kid-safe preamble keeps its rules', () {
       for (final rule in [
         'describe only what is drawn',
-        'friendly, simple words',
-        'a little suspense, as in a fairy tale, is fine',
-        'nothing gory, cruel or truly frightening, and no mockery',
+        'Write for a child and the grown-up beside them',
+        'What stays out: gore, cruelty shown in detail, danger that is not '
+            'resolved by the end, lasting terror, and a character humiliated '
+            'for what they are',
         'Never include personal data',
         'Never guess or say who a real person is',
         'answer only in the requested format',

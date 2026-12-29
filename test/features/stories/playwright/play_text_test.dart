@@ -59,6 +59,63 @@ void main() {
       expect(planProblems(plan), isEmpty);
     });
 
+    test(
+        'a name alone, what the figure does, then its words: the words are '
+        'spoken, the business stays before them', () {
+      final play = readPlay('TITLE: Five\n'
+          '[Afternoon; candles]\n'
+          'Mika:\n'
+          '[Mika, the child in green ("Kind in Grün"), puffs out his cheeks]\n'
+          'Nicht wackeln! Ich puste alle aus.\n'
+          'Ganz allein!\n'
+          '[the dog sneezes]\n'
+          'Bello: Hatschi!\n'
+          'Lasse:\n'
+          '[Lasse points]\n')!;
+      expect([
+        for (final line in play.lines) (line.speaker, line.text),
+      ], [
+        ('Mika', 'Nicht wackeln! Ich puste alle aus.'),
+        ('Mika', 'Ganz allein!'),
+        ('Bello', 'Hatschi!'),
+      ]);
+      expect(
+          play.text.split('\n'),
+          containsAllInOrder([
+            '[Mika, the child in green ("Kind in Grün"), puffs out his cheeks]',
+            'Mika: Nicht wackeln! Ich puste alle aus.',
+            'Mika: Ganz allein!',
+            '[the dog sneezes]',
+            'Bello: Hatschi!',
+            // A name that no line follows is kept as written, after its business.
+            '[Lasse points]',
+            '[Lasse:]',
+          ]));
+    });
+
+    test(
+        'the plan step\'s labels since plan new-cards (STAKES, QUESTION, PLANT, '
+        'CHANGE) are kept beside the known ones', () {
+      final plan = readPlan('WANT: the cake\n'
+          'STAKES: the candles burn down\n'
+          'QUESTION: who took the knife?\n'
+          'PLANT: the dog\'s bib, a joke in scene one\n'
+          'CHANGE: she shares\n'
+          'RUNNING ELEMENT: the counting\n'
+          'VOICES:\nMila: short, bossy\n'
+          'BEATS:\n- One.\n- BUT two.\nTITLE: Five');
+      expect(plan.want, 'the cake');
+      expect(plan.extras, {
+        'STAKES': 'the candles burn down',
+        'QUESTION': 'who took the knife?',
+        'PLANT': 'the dog\'s bib, a joke in scene one',
+        'CHANGE': 'she shares',
+      });
+      expect(plan.runningElement, 'the counting');
+      expect(plan.voices, {'Mila': 'short, bossy'});
+      expect(planProblems(plan), isEmpty);
+    });
+
     test('a name in capitals among the voices is a voice, not a label', () {
       final plan = readPlan('VOICES:\nMIMI: quick, sly\nBEATS:\n1. One.');
       expect(plan.voices, {'MIMI': 'quick, sly'});

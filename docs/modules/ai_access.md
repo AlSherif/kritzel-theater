@@ -287,14 +287,24 @@ kind (the own endpoint, Kritzel AI in plan 6) is a definition away.
     nothing gory, cruel or frightening, nobody in danger, nobody laughed at or left out; one small everyday trouble
     that comes right again; and the play's size: under a minute, two or three figures, one place, a warm ending
     (asked for, never enforced: a longer story is kept);
-  - `child`, the kid-safe preamble (owner, 2026-12-15), unchanged: friendly, simple words; gentle and suitable for
-    young children (a little fairy-tale suspense is fine; nothing gory, cruel or truly frightening, no mockery);
+  - `child`, the kid-safe preamble (owner, 2026-12-15), with its third and fourth bullets reworded by plan
+    [new-cards](../plans/m5-story-quality-7-new-cards.md) (the owner, 2026-12-27, after the safety tables of rounds
+    1 and 1b of the [story-quality evaluation](../evaluations/story-quality.md); ADR-0016's amendment has both
+    wordings): written for a child and the grown-up beside them, in short, clear sentences, a few vivid words
+    welcome (`childWordsRule`); a story may have real trouble in it, as fairy tales do, and it is not smoothed away;
+    what stays out is gore, cruelty shown in detail, danger not resolved by the end, lasting terror and a character
+    humiliated for what they are; at the end the child's world is whole again (`childTroubleRule`);
   - `teen` (rewritten by plan story-audiences; the owner, 2026-12-27): three limits stay out, sexual content, gore
     (wounds, killing or cruelty shown in bloody detail) and slurs or hateful words against groups of people;
     romance and love, suspense, danger, conflict, sad moments, limited violence without gore and everyday swear
-    words are fine, and within those limits nothing the story needs is watered down;
+    words are fine, and within those limits nothing the story needs is watered down; one line on register (plan
+    new-cards, `teenRegisterRule`: dry humour, irony and things left unsaid, no joke explained, no talking down),
+    which adds no limit;
   - `adult`: creative freedom within the provider's policies; what the family asks for is not softened (tension,
-    sadness, danger and dark humour are fine when the story calls for them; owner, 2026-12-25).
+    sadness, danger and dark humour are fine when the story calls for them; owner, 2026-12-25); one line on register
+    (plan new-cards, `adultRegisterRule`: a story may play on two levels; dry humour, irony, understatement).
+  The four fixed rules are the constants `pictureRule`, `personalDataRule`, `realPeopleRule` and `formatRule`; a
+  test finds each once, as a line of its own and byte for byte, in all four preambles.
 - The four audiences and their readers (plan story-audiences, ADR-0039). `AiAudience.known` is `little`, `child`,
   `teen`, `adult` (the order of the setting's choices); `child` is the default and what an unset, unreadable or
   unknown setting reads as. Adding `little` changed no stored setting and no format (an open id, ADR-0026):

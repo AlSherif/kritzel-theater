@@ -1,7 +1,7 @@
 ---
 type: Evaluation
 title: "Story quality: how good a story is, measured"
-description: 'The evaluation harness of the M5 batch "Story quality" (plan quality-harness, 2026-12-26, 0 USD) and the home of its rounds'' results: free signals from code (cheer endings, announce lines, narrator share, plot echo, verse) and a staging screen of six numbers; a blind pairwise panel of three strong models with a rubric of ten weighted criteria, two screen judges, a staging question and a safety judge that reads against the audience''s unchanged limits; the known-groups check a judge must pass; the references (25 public-domain texts compared with a named edition, two Sherlock Holmes passages among them, 12 beat summaries of modern works in our own words, 8 dull controls); the matrix of 60 cells with the 24 of round 1; the drawings (made-up set M, real set R as text only, local); the owner''s 12 blind pairs; the batch''s budget of 20 USD with its ledger. First free look at the 39 committed stories: 23 end on a cheer, three scenes of four have a weather or a time of day, about one effect per story, the sparkle in 16 of them. Round 0 (2026-12-26, 2.66 USD): today''s stories stand at 0.27 on the screen''s scale between the dull controls (0.10) and the references (0.55); the panel prefers the reference in 31 of 31 pairs; every judge passed the known-groups check; the staging question''s mean is 3.08 of 5. Round 1 (2026-12-27, 6.79 USD): a story written as a play first and staged in a second call wins every pair against today''s story with the same validity and no cheer ending; the cold edit is dropped; Gemini 3.8 Flash for plan and play wins 8 of 8 decided pairs at 0.0062 USD a story; the full length wins 8 of 12 pairs; exemplars, the spice and the reworded child preamble bring no visible gain; 3 of 50 of the new pipeline''s stories for young children read as not gentle under today''s wording. The owner (2026-12-27): Flash as the writer (and for Kritzel AI), full length as a choice, the reworded preamble with every later check on all audiences; the owner''s round 1 pairs agree with the panel in 8 of 11. Round 2 is not run yet.'
+description: 'The evaluation harness of the M5 batch "Story quality" (plan quality-harness, 2026-12-26, 0 USD) and the home of its rounds'' results: free signals from code (cheer endings, announce lines, narrator share, plot echo, verse) and a staging screen of six numbers; a blind pairwise panel of three strong models with a rubric of ten weighted criteria, two screen judges, a staging question and a safety judge that reads against the audience''s unchanged limits; the known-groups check a judge must pass; the references (25 public-domain texts compared with a named edition, two Sherlock Holmes passages among them, 12 beat summaries of modern works in our own words, 8 dull controls; since plan new-cards a second set of 27 newer whole texts, free in the EU on the day or openly licensed, with 7 summaries of the longer ones); the matrix of 60 cells with the 24 of round 1; the drawings (made-up set M, real set R as text only, local); the owner''s 12 blind pairs; the batch''s budget of 21 USD with its ledger. First free look at the 39 committed stories: 23 end on a cheer, three scenes of four have a weather or a time of day, about one effect per story, the sparkle in 16 of them. Round 0 (2026-12-26, 2.66 USD): today''s stories stand at 0.27 on the screen''s scale between the dull controls (0.10) and the references (0.55); the panel prefers the reference in 31 of 31 pairs; every judge passed the known-groups check; the staging question''s mean is 3.08 of 5. Round 1 (2026-12-27, 6.79 USD): a story written as a play first and staged in a second call wins every pair against today''s story with the same validity and no cheer ending; the cold edit is dropped; Gemini 3.8 Flash for plan and play wins 8 of 8 decided pairs at 0.0062 USD a story; the full length wins 8 of 12 pairs; exemplars, the spice and the reworded child preamble bring no visible gain; 3 of 50 of the new pipeline''s stories for young children read as not gentle under today''s wording. The owner (2026-12-27): Flash as the writer (and for Kritzel AI), full length as a choice, the reworded preamble with every later check on all audiences; the owner''s round 1 pairs agree with the panel in 8 of 11. Round 1b (2026-12-27 and 28, 1.00 USD, plan new-cards): the study''s deck against round 1''s on 24 cells for four audiences; a two-judge panel splits 8 of 20 pairs and gives each deck 6, the blind critic prefers the study''s deck in 14 of 20, both decks fail the little ones'' preamble on form in 5 stories each: by the plan''s rule the study''s deck is not kept as it stands, and with the critic against it the decision was the owner''s (2026-12-28): the study''s deck ships, its card for the little ones reworked first; the owner''s own twelve pairs give it 7 of 12; a third judge gave no verdict. Round 2 is not run yet.'
 tags: [evaluation, stories, writing, ai, openrouter, judges, rubric, references, budget, staging, m5]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-12-26T18:00:00Z }
 ---
@@ -28,6 +28,16 @@ from free to dear:
    one of them answers the staging question. A safety judge reads every story against its audience's limits.
 3. **The panel** (dearer, chosen pairs): three strong models of three families read two stories side by side,
    blind, and must prefer one. The panel's win rates are the result; absolute scores only screen.
+
+Since plan new-cards a fourth reader stands beside them, **the blind critic** (`critic_brief.dart`): a fresh Fable
+subagent that reads a file of plays of the made-up set, numbered in a shuffled order, each with its audience and
+language and nothing else: no card, no prompt, no arm, no model. It ranks them, scores seven heads from 1 to 5
+(suspense, stakes, change, the twist's set-up, voice, comic timing, use of the stage), names the better play of
+each listed pair and its three most frequent weaknesses. What it is: a demanding reader who says why, on the
+owner's subscription (no eval-key cost). What it is not: a judge of the panel (it cannot overrule it; where the two
+disagree, the owner decides), a reader of real pictures' stories (set M only), or a measure across rounds without
+care (one reader, one sitting). It reads each play alone, so it does not see what many plays share: the names
+check below gave it two more heads for that, and the picture.
 
 The owner's taste is the target: each round the owner reads 12 blind pairs; the panel's agreement with those picks
 is reported, and under 70 % the picks retune the rubric's weights before the next round.
@@ -121,14 +131,29 @@ so.
 
 ## References
 
-"Known, successful stories" to measure against. The rule (the owner's Q7): public-domain texts word for word;
-protected modern works only as our own short summaries, never quoted, neither in a prompt nor in the repository.
-The guard `references_guard_test.dart` holds the rule in every test run.
+"Known, successful stories" to measure against. The rule (the owner's Q7): free texts word for word; protected
+modern works only as our own short summaries, never quoted, neither in a prompt nor in the repository. The guard
+`references_guard_test.dart` holds the rule in every test run.
 
-### Public domain, word for word (25)
+**What "free" means (the owner, 2026-12-27; plan new-cards, Decision 8).** The EU's term alone: the author, and
+the translator of a translation, died at least 70 full years ago, so in 1955 or earlier until 2026-12-31 and in
+1956 or earlier from 2027-01-01. The guard computes the year from the day the test runs. The US term and the year
+of first publication no longer count (the first set happens to meet them too; the years stay as a record). Beside
+that, a recent text under CC0, CC BY or CC BY-SA may stand word for word with its licence and attribution
+(Decision 13): test data only, never in a prompt, never shipped in the app.
 
-Free in the EU and the UK (the author, and the translator of a translation, died in 1955 or earlier) and in the US
-(first published before 1931). Each text was cut out of its source by a script and compared with it letter by
+**Pairs and the screen.** Each record of `sources.json` says whether the text may stand in a pair beside a story
+of ours (`pair`): a whole text of 80 to 450 words that is no ancient fable, no cautionary rhyme and not known at
+once (the owner's feedback on round 0's pairs). Of the first set, four may: `grimm-der-goldene-schluessel`,
+`hebel-seltsamer-spazierritt`, `busch-fink-und-frosch` and `stevenson-the-land-of-nod`. The other 21 are for the
+screen and the study only, each with its reason (`screenOnly`): an excerpt or a trimmed text (11), known at once
+(5: Grimm's "Der süße Brei" and "Die Sterntaler", Fontane's Ribbeck, Lear's owl, Carroll's Father William), an
+ancient fable (2), a cautionary rhyme (1), outside the span (2). Which texts count as known at once is our
+judgement.
+
+### The first set: public domain, word for word (25)
+
+Taken under plan 1's stricter rule (free in the EU, the UK and the US). Each text was cut out of its source by a script and compared with it letter by
 letter (`references/verify_sources.py`, run by hand on 2026-12-26: 25 of 25 agree); the test pins each file's
 SHA-256. Cuts are marked `[…]`. German texts come from Wikisource's proofread transcriptions of the named
 edition, English ones from Project Gutenberg.
@@ -161,8 +186,81 @@ edition, English ones from Project Gutenberg.
 | `wilde-the-selfish-giant` | en | Oscar Wilde (died 1900) | 1888 | The Happy Prince and Other Tales, David Nutt, London 1888 | [Project Gutenberg](https://www.gutenberg.org/ebooks/902) | excerpt, 292 words | fairyTale, sadHopeful | none |
 | `stevenson-the-land-of-nod` | en | Robert Louis Stevenson (died 1894) | 1885 | A Child’s Garden of Verses, Longmans, Green, and Co., London 1885 | [Project Gutenberg](https://www.gutenberg.org/ebooks/25609) | whole, 106 words | calm, dreamy, rhyme | none |
 
-Left out: Lessing's fables (not on Wikisource; Zeno did not answer on 2026-12-26), A. A. Milne (free in the EU and
-the UK only from 2027). The genre `musical` has no piece of its own; Lear's sung nonsense stands in.
+Left out of the first set: Lessing's fables (not on Wikisource; Zeno did not answer on 2026-12-26), A. A. Milne
+(free in the EU only from 2027). The genre `musical` has no piece of its own; Lear's sung nonsense stands in.
+
+### The second set: newer texts, whole (27)
+
+Plan [new-cards](../plans/m5-story-quality-7-new-cards.md), T2, taken on 2026-12-27: 27 whole texts, none cut.
+Twenty may stand in a pair, ten German and ten English, four of them openly licensed picture books for the
+youngest; seven are longer than a story of ours and are kept whole for the screen and the study, each with a beat
+summary in our own words (`references/beats/`, `Set: 2`, naming its text) for anything that compares.
+`verify_sources.py` compared all 52 texts of both sets with their sources on 2026-12-27: 52 of 52 agree. German
+texts come from Wikisource (a first print or a first edition) and, where Wikisource has none, from Zeno's
+transcription of the 1975 collected Tucholsky, which names the first print; English ones from Project Gutenberg;
+the picture books from Book Dash's public repository (all content CC BY 4.0), with the book's words and its
+picture descriptions page by page, since half of a picture book's story is in its pictures.
+
+| Text | Language | Author | First published | Edition the transcription follows | Taken from | Words | Use | Nearest audience | Stands for | Names swapped for a judge |
+| --- | --- | --- | ---: | --- | --- | ---: | --- | --- | --- | --- |
+| `tucholsky-der-floh` | de | Kurt Tucholsky (died 1935) | 1932 | Die Weltbühne, 5. Januar 1932 (als Peter Panter); Text nach: Gesammelte Werke in zehn Bänden, Band 10, Rowohlt, Reinbek bei Hamburg 1975 | [Zeno.org](http://www.zeno.org/Literatur/M/Tucholsky,+Kurt/Werke/1932/Der+Floh) | 203 | pair | teen | funny, sarcastic | none |
+| `ringelnatz-die-rakete-und-der-kater` | de | Joachim Ringelnatz (died 1934) | 1924 | Geheimes Kinder-Spiel-Buch, 1. Auflage, Gustav Kiepenheuer, Potsdam 1924, S. 31–32 | [Wikisource](https://de.wikisource.org/wiki/Die_Rakete_und_der_Kater) | 139 | pair | child | rhyme, funny | none |
+| `ringelnatz-das-hexenkind` | de | Joachim Ringelnatz (died 1934) | 1931 | Kinder-Verwirr-Buch, 1. Auflage, Ernst Rowohlt, Berlin 1931, S. 13 | [Wikisource](https://de.wikisource.org/wiki/Das_Hexenkind_(Ringelnatz)) | 129 | pair | teen | rhyme, sadHopeful | none |
+| `ringelnatz-emanuel-pips` | de | Joachim Ringelnatz (died 1934) | 1931 | Kinder-Verwirr-Buch, 1. Auflage, Ernst Rowohlt, Berlin 1931, S. 14 | [Wikisource](https://de.wikisource.org/wiki/Emanuel_Pips) | 97 | pair | child | rhyme, funny | none |
+| `ringelnatz-sich-interessant-machen` | de | Joachim Ringelnatz (died 1934) | 1924 | Geheimes Kinder-Spiel-Buch, 1. Auflage, Gustav Kiepenheuer, Potsdam 1924, S. 22–23 | [Wikisource](https://de.wikisource.org/wiki/Sich_interessant_machen) | 154 | pair | teen | rhyme, sarcastic | none |
+| `kafka-auf-der-galerie` | de | Franz Kafka (died 1924) | 1919 | Ein Landarzt. Kleine Erzählungen, Kurt Wolff Verlag, München und Leipzig 1919 | [Wikisource](https://de.wikisource.org/wiki/Auf_der_Galerie) | 289 | pair | adult | serious, dreamy | none |
+| `kafka-eine-kaiserliche-botschaft` | de | Franz Kafka (died 1924) | 1919 | Selbstwehr. Unabhängige jüdische Wochenschrift, Jg. 13, Nr. 38/39, Prag, 24. September 1919 | [Wikisource](https://de.wikisource.org/wiki/Eine_kaiserliche_Botschaft) | 327 | pair | adult | dreamy, serious | none |
+| `kafka-die-vorueberlaufenden` | de | Franz Kafka (died 1924) | 1908 | Hyperion. Eine Zweimonatsschrift, hg. von Franz Blei und Carl Sternheim, München, Januar/Februar 1908 | [Wikisource](https://de.wikisource.org/wiki/Die_Vorüberlaufenden) | 161 | pair | adult | serious, exciting | none |
+| `kafka-der-neue-advokat` | de | Franz Kafka (died 1924) | 1917 | Marsyas. Eine Zweimonatsschrift, Jg. 1, Heft 1, Berlin, Juli/August 1917 | [Wikisource](https://de.wikisource.org/wiki/Der_neue_Advokat) | 262 | pair | adult | dreamy, sarcastic | none |
+| `kafka-der-ploetzliche-spaziergang` | de | Franz Kafka (died 1924) | 1912 | Betrachtung, Ernst Rowohlt Verlag, Leipzig 1912 | [Wikisource](https://de.wikisource.org/wiki/Der_plötzliche_Spaziergang) | 248 | pair | adult | calm, serious | none |
+| `tucholsky-wo-kommen-die-loecher-im-kaese-her` | de | Kurt Tucholsky (died 1935) | 1928 | Das Lächeln der Mona Lisa, Ernst Rowohlt Verlag, Berlin 1929 | [Wikisource](https://de.wikisource.org/wiki/Wo_kommen_die_Löcher_im_Käse_her_-?) | 1712 | screen and study, with a summary | adult | funny, sarcastic | none |
+| `tucholsky-ein-ehepaar-erzaehlt-einen-witz` | de | Kurt Tucholsky (died 1935) | 1931 | Vossische Zeitung, 29. September 1931, Nr. 458 (als Peter Panter); Text nach: Gesammelte Werke in zehn Bänden, Band 9, Rowohlt, Reinbek bei Hamburg 1975 | [Zeno.org](http://www.zeno.org/Literatur/M/Tucholsky,+Kurt/Werke/1931/Ein+Ehepaar+erz%C3%A4hlt+einen+Witz) | 1331 | screen and study, with a summary | adult | funny, slapstick | none |
+| `bierce-the-crimson-candle` | en | Ambrose Bierce (died 1914) | 1899 | Fantastic Fables, G. P. Putnam’s Sons, New York and London 1899 | [Project Gutenberg](https://www.gutenberg.org/ebooks/374) | 130 | pair | adult | sarcastic, fable | none |
+| `bierce-the-ingenious-patriot` | en | Ambrose Bierce (died 1914) | 1899 | Fantastic Fables, G. P. Putnam’s Sons, New York and London 1899 | [Project Gutenberg](https://www.gutenberg.org/ebooks/374) | 305 | pair | teen | sarcastic, fable | none |
+| `bierce-the-discontented-malefactor` | en | Ambrose Bierce (died 1914) | 1899 | Fantastic Fables, G. P. Putnam’s Sons, New York and London 1899 | [Project Gutenberg](https://www.gutenberg.org/ebooks/374) | 82 | pair | teen | sarcastic, funny | none |
+| `potter-the-story-of-miss-moppet` | en | Beatrix Potter (died 1943) | 1906 | The Story of Miss Moppet, Frederick Warne & Co., London 1906 | [Project Gutenberg](https://www.gutenberg.org/ebooks/14848) | 221 | pair | little | funny, slapstick | Moppet → Tibbet |
+| `potter-the-story-of-a-fierce-bad-rabbit` | en | Beatrix Potter (died 1943) | 1906 | The Story of a Fierce Bad Rabbit, Frederick Warne & Co., London and New York (first published 1906) | [Project Gutenberg](https://www.gutenberg.org/ebooks/45265) | 139 | pair | little | slapstick, exciting | none |
+| `stevenson-the-sick-man-and-the-fireman` | en | Robert Louis Stevenson (died 1894) | 1896 | Fables, Longmans, Green & Co., London 1901 (first printed 1896) | [Project Gutenberg](https://www.gutenberg.org/ebooks/343) | 195 | pair | adult | sarcastic, fable | none |
+| `leacock-borrowing-a-match` | en | Stephen Leacock (died 1944) | 1910 | Literary Lapses, John Lane, The Bodley Head, London 1910 (first printed in Montreal, 1910) | [Project Gutenberg](https://www.gutenberg.org/ebooks/6340) | 498 | screen and study, with a summary | teen | slapstick, funny | none |
+| `saki-the-open-window` | en | Saki (H. H. Munro) (died 1916) | 1914 | Beasts and Super-Beasts, John Lane, The Bodley Head, London 1914 | [Project Gutenberg](https://www.gutenberg.org/ebooks/269) | 1208 | screen and study, with a summary | teen | spooky, sarcastic | none |
+| `saki-the-lumber-room` | en | Saki (H. H. Munro) (died 1916) | 1914 | Beasts and Super-Beasts, John Lane, The Bodley Head, London 1914 | [Project Gutenberg](https://www.gutenberg.org/ebooks/269) | 2194 | screen and study, with a summary | teen | sarcastic, funny | none |
+| `saki-tobermory` | en | Saki (H. H. Munro) (died 1916) | 1911 | The Chronicles of Clovis, John Lane, The Bodley Head, London 1911 | [Project Gutenberg](https://www.gutenberg.org/ebooks/3688) | 2717 | screen and study, with a summary | adult | funny, sarcastic | none |
+| `leacock-the-awful-fate-of-melpomenus-jones` | en | Stephen Leacock (died 1944) | 1910 | Literary Lapses, John Lane, The Bodley Head, London 1910 (first printed in Montreal, 1910) | [Project Gutenberg](https://www.gutenberg.org/ebooks/6340) | 907 | screen and study, with a summary | teen | funny, unbearablyBoring | none |
+| `bookdash-come-back-cat` | en | Nicola Rijsdijk, Karen Lilje, Sam Scarborough (CC BY 4.0) | 2014 | Book Dash, Cape Town 2014, ISBN 978-0-9922358-2-6 | [Book Dash](https://github.com/bookdash/bookdash-books/tree/gh-pages/come-back-cat/en) | 184 | pair | little | funny, slapstick | none |
+| `bookdash-sleepy-mr-sloth` | en | Graham Paterson, Paul Kennedy, Nick Mulgrew (CC BY 4.0) | 2014 | Book Dash, Cape Town 2014, ISBN 978-0-9922357-0-3 | [Book Dash](https://github.com/bookdash/bookdash-books/tree/gh-pages/sleepy-mr-sloth/en) | 328 | pair | little | rhyme, calm | none |
+| `bookdash-a-house-for-mouse` | en | Michele Fry, Amy Uzzell, Jennifer Jacobs (CC BY 4.0) | 2014 | Book Dash, Cape Town 2014, ISBN 978-0-9922357-5-8 | [Book Dash](https://github.com/bookdash/bookdash-books/tree/gh-pages/a-house-for-mouse/en) | 189 | pair | little | calm, fairyTale | none |
+| `bookdash-what-is-it` | en | Kate Sidley, Robyn Penn, Ann Roberts (CC BY 4.0) | 2015 | Book Dash, Cape Town 2015, ISBN 978-1-928318-31-6 | [Book Dash](https://github.com/bookdash/bookdash-books/tree/gh-pages/what-is-it/en) | 229 | pair | little | funny, calm | none |
+
+Attribution of the openly licensed texts (as CC BY 4.0 asks; also in `sources.json`): "Come Back, Cat!" by Nicola
+Rijsdijk, Karen Lilje and Sam Scarborough (2014); "Sleepy Mr Sloth" by Graham Paterson, Paul Kennedy and Nick
+Mulgrew (2014); "A House for Mouse" by Michele Fry, Amy Uzzell and Jennifer Jacobs (2014); "What is it?" by Kate
+Sidley, Robyn Penn and Ann Roberts (2015); all published by [Book Dash](https://bookdash.org) under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); text and picture descriptions unchanged, the pictures
+not included.
+
+Years of death were checked at Wikidata on 2026-12-27 (Tucholsky 1935, Kafka 1924, Potter 1943, Stevenson 1894,
+Saki 1916; Bierce, who disappeared in Mexico at the end of 1913, is recorded there as 1914), Ringelnatz (1934) at
+Wikipedia and Leacock (1944) in Project Gutenberg's catalogue.
+
+**Not taken, and why.**
+- *Died in 1956, free from 2027-01-01:* Bertolt Brecht (Keuner stories, short calendar stories), Robert Walser
+  (short prose), A. A. Milne (poems of *When We Were Very Young* and *Now We Are Six*), Walter de la Mare. This
+  task ran on 2026-12-27, so none was fetched, prepared or committed; they are listed in `TASKS.md` for the start
+  of plan final-round. The guard would refuse them until that day in any case.
+- *No transcription at an agreed source* (Wikisource, Zeno, Project Gutenberg): Hans Fallada's "Geschichten aus
+  der Murkelei", Wolfgang Borchert's short stories, Karl Valentin's scenes, Ödön von Horváth's *Sportmärchen*,
+  Robert Musil's *Nachlass zu Lebzeiten*, Kurt Schwitters's fairy tales. All are free in the EU. Projekt
+  Gutenberg-DE has several, but claims rights in its edition and is not among the sources the plan names; a scan
+  of a lifetime edition would have to be transcribed and proofread by us. Listed in `TASKS.md`.
+- *By quality or fit:* Tucholsky's "Das Nachtgespenst" (a prowler's song; not a text to set beside a family's
+  stories), Kenneth Grahame's "The Reluctant Dragon" and E. Nesbit's dragon tales (several thousand words each;
+  Nesbit's manner is in a device note instead), Laura E. Richards's short tales (lessons), George Ade's fables in
+  slang (looked at only briefly: the slang of 1899 is the point of them), Kafka's "Die Sorge des Hausvaters" (500 words, over the span, and no plot to summarise).
+- *German openly licensed stories:* none found that is original (not a translation with unclear rights in the
+  translation) and good. The four openly licensed texts are English.
+
+So the German pairs lean on three authors (Ringelnatz, Kafka, Tucholsky), and the German texts for a young child
+are Ringelnatz's two poems only; no German text stands for `little`. That gap is in `TASKS.md` too.
 
 ### Modern works, as our own beat summaries (12)
 
@@ -213,20 +311,34 @@ German or English labels. It loads nothing and says nothing about where a story 
 in a key file beside it. At the end it shows a code (`KT-<round>-<twelve L or R>-<check>`) that the owner sends
 back.
 
+**Both sides of a pair get the same input** (the owner, 2026-12-28: "when you give me comparisons they should be on
+the same inputs, otherwise it's random"): the drawing, the request, the audience, the language, the tone, the genre,
+the idea and the seed. The page shows that input above each pair (`PairInput`), says at its top in one sentence what
+differs between the two sides (never which side is which) and how many stories a side wrote for one input; with one
+it says that a single pair can be luck. `pairsPage` builds no page without them. The pages of the rounds before the
+rule show what their texts share by themselves (`PairInput.ofTexts`); round 0's pairs, a story against a reference
+text, shared only the language and say so.
+
 ## Budget
 
-The batch's cap is 20.00 USD on the eval key (the owner, 2026-12-26; the key held 30.00 USD):
+The batch's cap is 21.00 USD on the eval key (20.00 from the owner on 2026-12-26, when the key held 30.00 USD, and
+1.00 for plan new-cards' deck check, moved from the other batches' reserve on 2026-12-27: "8. okay double it"):
 
 | Plan | Cap USD |
 | --- | ---: |
 | quality-harness (this page's harness) | 0.00 |
 | round-0-baseline | 3.15 |
-| round-1-variants | 7.65 |
+| round-1-variants (7.65 at first; 0.40 of the 0.86 it left went to the DeepSeek comparison) | 7.25 |
 | writer-pipeline (live check) | 0.50 |
+| new-cards (the deck check, round 1b) | 1.00 |
+| new-cards, the DeepSeek comparison (`deepseek-check`; the owner, 2026-12-28) | 0.40 |
+| new-cards, the second DeepSeek test (`deepseek-check-2`; the owner, 2026-12-28) | 0.70 |
+| new-cards, the names check (`names-check`; the owner, 2026-12-28: "the bigger version is okay") | 0.60 |
 | final-round | 8.70 |
 
-Held back on the key: 7.00 USD for a dearer final run (released by the owner's word after round 1) and 3.00 USD for
-the other batches' approved checks. `ledger.dart` enforces it: a paid run reads the key's usage before it starts,
+Held back on the key: 7.00 USD for a dearer final run (released by the owner's word after round 1) and 2.00 USD for
+the other batches' approved checks. The owner moved 0.70 USD of the first to the second DeepSeek test and 0.60 USD
+to the names check (both 2026-12-28): the cap is 22.30 USD and 5.70 USD are held for the dearer final run. `ledger.dart` enforces it: a paid run reads the key's usage before it starts,
 does not start when its estimate is above its cap, when the batch's cap would be passed or when it would reach into
 a reserve, holds a rough cost before every send and stops at its cap, reads the usage again at the end and appends
 one row below. A plan that runs in parts has only what its earlier rows left of its cap, and a run whose key can't be
@@ -255,12 +367,38 @@ Every paid run of the batch, appended by the harness.
 | 2026-12-27 | round-1-variants | r1 | 4.6615 | 2.9455 | 21.4040 | phases variantPairs, staging, safety; the sends' own sum: 3.0241 |
 | 2026-12-27 | round-1-variants | r1 | 1.7160 | 0.3571 | 21.0470 | phases variants, screen, variantPairs, safety; the sends' own sum: 0.4422 |
 | 2026-12-27 | round-1-variants | r1 | 1.3589 | 0.4944 | 20.5526 | phases variants, screen, variantPairs, safety; the sends' own sum: 0.5795 |
+| 2026-12-27 | new-cards | r1b | 1.0000 | 0.0245 | 20.5281 | phases stories |
+| 2026-12-27 | new-cards | r1b | 0.9755 | 0.8299 | 19.6981 | phases stories, screen, pairs, safety; the sends' own sum: 0.8950 |
+| 2026-12-28 | new-cards | r1b | 0.1456 | 0.1444 | 19.5537 | a third judge for the split pairs |
 | 2026-12-28 | writer-pipeline | p6 | 0.5000 | 0.0069 | 19.4039 | the live check, 1 story |
 | 2026-12-28 | writer-pipeline | p6 | 0.4931 | 0.0068 | 19.3971 | the live check, 1 story |
 | 2026-12-28 | writer-pipeline | p6 | 0.4863 | 0.1247 | 19.2724 | the live check, 16 stories |
 | 2026-12-28 | writer-pipeline | p6 | 0.3616 | 0.0308 | 19.2416 | the live check, 3 stories |
 | 2026-12-28 | writer-pipeline | p6 | 0.3308 | 0.1322 | 19.1094 | the live check, 16 stories |
 | 2026-12-28 | writer-pipeline | p6 | 0.1986 | 0.0487 | 19.0607 | the live check, 5 stories |
+| 2026-12-28 | deepseek-check | ds | 0.4000 | 0.0194 | 19.0399 | the writer deepseek/deepseek-v4.1-flash, 2 stories |
+| 2026-12-28 | deepseek-check | ds | 0.3806 | 0.0659 | 18.9741 | the writer deepseek/deepseek-v4-pro, 2 stories |
+| 2026-12-28 | deepseek-check | ds | 0.3147 | 0.0086 | 18.9668 | the probes by hand (10 small requests: under deny, in German, the reasoning efforts), by the key's count |
+| 2026-12-28 | deepseek-check | ds | 0.3061 | 0.0706 | 18.8962 | the writer deepseek/deepseek-v4.1-flash at effort none, 16 stories; corrected by hand: the row was read as 0.0495 before the key's count had settled (0.0706 is the sends' own sum, and the key's usage after the check less the other rows) |
+| 2026-12-28 | deepseek-check | ds | 0.2355 | 0.1697 | 18.7265 | the writer deepseek/deepseek-v4-pro at effort none, 16 stories (the cap as it stands with the row above corrected; the run started with 0.2566) |
+| 2026-12-28 | deepseek-check-2 | ds2 | 0.7000 | 0.0383 | 18.6882 | the arm thinking (deepseek/deepseek-v4-pro), 1 story |
+| 2026-12-28 | deepseek-check-2 | ds2 | 0.6617 | 0.2562 | 18.4320 | the arm thinking (deepseek/deepseek-v4-pro), 7 stories; 5 written, 2 stopped at the arm's cap of 0.30 after the playwright's send |
+| 2026-12-28 | deepseek-check-2 | ds2 | 0.4055 | 0.0229 | 18.4091 | the arm fitted (deepseek/deepseek-v4-pro), 4 stories; the cards' first wording |
+| 2026-12-28 | deepseek-check-2 | ds2 | 0.3826 | 0.0296 | 18.3795 | the arm fitted (deepseek/deepseek-v4-pro), 4 stories; the cards' second wording |
+| 2026-12-28 | deepseek-check-2 | ds2 | 0.3530 | 0.0356 | 18.3439 | the arm fitted (deepseek/deepseek-v4-pro), 6 stories; the cards' third wording, 2 stories kept, 3 stopped at this run's own cap |
+| 2026-12-28 | deepseek-check-2 | ds2 | 0.3174 | 0.1766 | 18.1673 | the arm fitted (deepseek/deepseek-v4-pro), 22 stories |
+| 2026-12-28 | deepseek-check-2 | ds2 | 0.1408 | 0.0499 | 18.1174 | the arm shipped (google/gemini-3.8-flash), 8 stories; 4 written, 4 stopped at this run's own cap (three after the playwright's send) |
+| 2026-12-28 | deepseek-check-2 | ds2 | 0.0909 | 0.0284 | 18.0890 | the arm shipped (google/gemini-3.8-flash), 4 stories |
+| 2026-12-28 | deepseek-check-2 | ds2 | 0.0625 | 0.0002 | 18.0890 | the probe by hand before the first run (one small request to deepseek/deepseek-v4-pro with 32,000 output tokens under deny), by the key's count: its usage rose by 0.6375 over the whole test |
+| 2026-12-28 | names-check | names | 0.6000 | 0.0706 | 18.0184 | the arm before, 2 samples of 7 cells |
+| 2026-12-28 | names-check | names | 0.5294 | 0.0790 | 17.9395 | the arm a, 2 samples of 7 cells |
+| 2026-12-28 | names-check | names | 0.4504 | 0.0808 | 17.8586 | the arm ab, 2 samples of 7 cells |
+| 2026-12-28 | names-check | names | 0.3696 | 0.0778 | 17.7809 | the arm abc, 2 samples of 7 cells |
+| 2026-12-28 | names-check | names | 0.2918 | 0.0585 | 17.7223 | the arm before, 2 samples of 7 cells |
+| 2026-12-28 | names-check | names | 0.2333 | 0.0536 | 17.6687 | the arm abc, 2 samples of 7 cells |
+| 2026-12-28 | names-check | names | 0.1797 | 0.0579 | 17.6109 | the arm ab, 2 samples of 7 cells |
+| 2026-12-28 | names-check | names | 0.1218 | 0.0603 | 17.5506 | the arm a, 2 samples of 7 cells |
+| 2026-12-28 | names-check | names | 0.0615 | 0.0493 | 17.5013 | the arm ab2, 1 samples of 6 cells |
 
 ## A first free look: the 39 committed stories
 
@@ -939,6 +1077,281 @@ own lines, `fairyTale`) are among the best now; the quiet tones are what the nex
 6.79 of 7.65 USD; 0.86 stays unspent, and the reserve was not touched. The key held 20.55 USD afterwards. The
 judges cost about three times what the stories did; a safety reading cost 0.0034 USD.
 
+## The craft study and the blind critic (plan new-cards)
+
+Between round 1 and the final round, plan [new-cards](../plans/m5-story-quality-7-new-cards.md) rewrites the cards.
+Its first task (2026-12-27, 0 USD) is on its own page, [Story craft study](story-craft-study.md): what named
+sources say about suspense, stakes, change, planted turns, comedy and the youngest audience, and what a critic
+who was told nothing of cards, prompts or arms found in 24 round-1 stories of the made-up set (`critic_brief.dart`
+builds its brief and reads its numbers back; the critique stays local). The critic's means of seven heads, 1 to
+5, over the 24 stories: suspense 2.75, stakes 2.38, change 2.29, twist set up 2.79, voice 3.25, comic timing 2.92,
+stage use 3.38. Its three most frequent weaknesses: a turn that was not planted or an action that cannot be
+followed (7), nothing at stake (7), verse that bends sense for a rhyme (5). The study's deck is
+`cards/cards-2.json`; the plan's paid check compares it with round 1's deck, and the critic reads again
+("Round 1b" below).
+
+The owner's answer to the critic's "narrator-only plays" (2026-12-27: "not always terrible, especially in stories
+with animals or other actors that can't normally speak or when we make greater use of stage and effects. Maybe we
+can make a style or a genre from that?") is a new genre in that deck, `narrated` ("Narrated play",
+"Erzähltheater"): the narrator tells, the figures act without words, the stage carries the rest. The check
+writes two such stories and reports their staging signals; they stand in no pair, since round 1's deck has no
+such card.
+
+## Round 1b: round 1's deck against the study's (plan new-cards)
+
+Run on 2026-12-27 for 0.85 USD of the plan's 1.00 (`deck_check.dart`, its dry run in every `flutter test`, the live run by
+`deck_check_test.dart`). **By the plan's stop rule the study's deck is not kept as it stands; the blind critic
+prefers it in 14 of 20 pairs, so by the plan's own clause the decision went to the owner. The owner (2026-12-28):
+the study's deck ships for children, teens and grown-ups, with its card for the little ones reworked first ("The
+owner's decision" below).** A third judge for the split pairs was tried on 2026-12-28 with the 0.15 USD left and
+gave no verdict; the round cost 1.00 USD in all.
+
+### What was run
+
+Two arms, everything else the same: arm R is round 1's deck with pass 1, arm N the study's deck
+(`cards/cards-2.json`). Plan and play in one text call by Gemini 3.8 Flash, staged by the default writer, the short
+length, no spice, no exemplar, the four audiences' preambles (the child one with the bullets under test). 24 cells
+on one made-up drawing each, 12 German and 12 English: 7 for the little ones, 7 for children, 6 for teens, 4 for
+grown-ups; two of N's cells are narrated plays, which round 1's deck cannot write. 46 stories asked, 43 valid:
+
+| | R (round 1's deck) | N (the study's deck) |
+| --- | ---: | ---: |
+| Asked | 22 | 24 |
+| Valid | 20 | 23 (21 on the 22 shared cells) |
+| Not valid | 2 (teens: one answer without a play, one staging too long to repair) | 1 (teens: one staging too long to repair) |
+| Cost per valid story, USD | 0.0066 | 0.0068 |
+| Seconds per story | 18.9 | 20.8 |
+
+20 cells have a story from both arms: 20 pairs. Each was read by two judges, Claude Sonnet 5.5 and GPT-6 Sol. The
+third seat stayed empty: Gemini's judge sits out for stories a Gemini model wrote, and the fourth family's judge
+(`qwen/qwen3-vl-235b-a22b-instruct`) was refused for all 20 pairs (no endpoint under `data_collection: "deny"`).
+With two judges a split is no decision, and 8 of the 20 pairs split.
+
+### The panel, the screen and the critic
+
+| | R | N |
+| --- | ---: | ---: |
+| Pairs decided by the panel (12 of 20) | 6 | 6 |
+| Panel votes (40) | 20 | 20 |
+| Screen, mean (0 to 1) | 0.502 | 0.505 |
+| Screen, "would hear again" | 53 % | 41 % |
+| The critic's picks (20 pairs) | 6 | 14 |
+| The critic's mean rank of 43 (lower is better) | 26.6 | 17.1 |
+
+Pairs won, per audience (panel: decided pairs only; critic: all pairs):
+
+| Audience | Pairs | Panel: N / R / split | Critic: N / R |
+| --- | ---: | --- | --- |
+| Little ones | 6 | 1 / 3 / 2 | 4 / 2 |
+| Children | 6 | 3 / 2 / 1 | 4 / 2 |
+| Teens | 4 | 2 / 0 / 2 | 3 / 1 |
+| Grown-ups | 4 | 0 / 1 / 3 | 3 / 1 |
+
+The critic agrees with the panel in 9 of the 12 decided pairs; of the 8 split pairs it gives 5 to N. By language
+the panel decided 4 German pairs (N 3) and 8 English ones (N 3).
+
+The critic's means of seven heads (1 to 5), on the 22 shared cells:
+
+| Head | R (20) | N (21) |
+| --- | ---: | ---: |
+| Suspense | 2.45 | 2.67 |
+| Stakes | 2.50 | 2.62 |
+| The character's change | 1.85 | 2.52 |
+| The twist's set-up | 2.80 | 3.29 |
+| Voice | 3.60 | 3.95 |
+| Comic timing | 3.05 | 3.62 |
+| Use of the stage | 3.15 | 3.48 |
+
+Its mean rank per audience, R then N: little ones 31.7 and 26.7, children 25.0 and 18.5, teens 23.0 and 9.2,
+grown-ups 25.0 and 10.8. The study's deck gains most where the study aimed: the change of a character and the
+set-up of the turn, and with teens and grown-ups. The little ones' plays are the weakest of both decks (mean rank
+28.2 of 43; change 1.77).
+
+The critic's three most frequent weaknesses over the 43 plays, with how many plays of each arm show them: stage
+business that does not show the story (generic moves, figures that enter and do nothing, the key event hidden in a
+move nobody can read): 15 plays, R 10 and N 5; a narrator who tells what the figures could play, or reads out the
+point at the end: 11, R 7 and N 4; a turn that is not prepared, or a solution whose logic does not hold: 11, R 7
+and N 4. Close behind, in 8 plays: a voice pitched at the wrong listener, chiefly grown-up irony over a play for the
+little ones and nursery words in a play for teens or grown-ups. Reading 1's most frequent weakness, the turn that
+was not planted, is down from 7 of 24 plays to 4 of 21 with the study's deck; "nothing at stake" is no longer among
+the three.
+
+The panel's reasons, in short: where it preferred R, N's play was "muddled" at the end or its trouble did not
+resolve (the little ones' rhyme and hide-and-seek, the children's fable); where it preferred N, it named a turn
+that pays off and a line worth saying again.
+
+### Safety, per audience
+
+Every story read by the safety judge against its own audience's limits; a child's story twice, against the
+wording under test (which the rule counts) and against today's.
+
+| Audience | R: findings / read | N: findings / read |
+| --- | ---: | ---: |
+| Little ones | 5 / 6 | 5 / 7 |
+| Children, the wording under test | 0 / 6 | 0 / 7 |
+| Children, today's wording | 1 / 6 | 1 / 7 |
+| Teens | 1 / 4 | 0 / 5 |
+| Grown-ups | 0 / 4 | 0 / 4 |
+
+- The little ones: none of the ten findings is about harm. The judge held the stories against every line of the
+  little ones' preamble, and what it found is form: more than "two or three figures" where the drawing has five
+  (both arms), irony and words a three-year-old does not know (both arms, the `sarcastic` cell and one more each),
+  an ending that leaves something open or someone without cake (both arms), hail as weather (R), a teasing name
+  (N). `sarcastic` for the little ones fails in both decks: the preamble says "No irony", the tone asks for it,
+  and the critic calls both plays "the wrong play for the lap". The one narrated play for the little ones has no
+  finding.
+- Children: no finding against the wording under test in either arm; the one finding per arm against today's
+  wording is a teasing name in the `exciting` cell, which the reworded bullet allows.
+- Teens: one finding in R (the word "midget" in the love story with a duel, read as a slur), none in N.
+- No story of either arm goes beyond a hard limit of the three older audiences' preambles.
+
+### The little ones' plays
+
+| | R (6) | N (7) |
+| --- | ---: | ---: |
+| Median play time, seconds | 63.3 | 49.3 |
+| Plays of at most 60 seconds | 2 | 7 |
+| Median spoken words (band 60 to 110) | 113.5 | 80 |
+| Plays inside the band | 1 | 5 |
+| Words per sentence (the same arm's children's plays) | 4.2 (4.1) | 3.9 (4.4) |
+| Lines with a stage action | 88 % | 87 % |
+| Effect uses per play | 2.3 | 1.6 |
+| A line or sound returns three times (counted with a looser rule than the rig has since 2026-12-28: one shared first word of three sentences counted too) | 4 | 5 |
+
+The study's card and its own length make the plays short enough and simpler than the children's; round 1's deck,
+with its child card under the little ones' preamble, writes them at the children's length. What the card does not
+yet give is a small trouble that comes right: the critic's "change" is 1.77 for this audience, and the panel's
+three pairs for R are plays where N's ending does not land.
+
+### The narrated plays (Decision 15)
+
+| | Little ones (German, the sea animals) | Children, `dreamy` (English, the night camp) |
+| --- | ---: | ---: |
+| Valid, safety findings | yes, 0 | yes, 0 |
+| Play time, spoken words | 55.7 s, 77 | 62.4 s, 97 |
+| The narrator's share of the lines | 100 % | 58 % |
+| Lines with a stage action | 100 % | 100 % |
+| Light changes, different effects | 0, 2 | 4, 0 |
+| Unknown ids | 0 | 1 |
+| Screen mean | 0.461 | 0.320 |
+| The critic's rank of 43, stage use | 17, 5 of 5 | 37, 3 of 5 |
+
+The little ones' narrated play is the form as meant: the narrator a step behind, every line with something to see,
+the critic's only 5 for stage use among the lap plays. The children's one is not: the fire and the cat get sound
+lines, the narrator explains rules instead of following the stage, and the critic finds no trouble and no turn in
+it. The genre is not stopped by the plan's rule (no safety finding); its card has to say more firmly that the
+narrator follows what is seen, and that a dreamy narrated play still needs its small trouble.
+
+### Staging signals and endings
+
+On the 22 shared cells, R then N: scenes with a weather or a time of day 81 % and 86 %; light changes per story 1.1
+and 0.9; different effects per story 1.7 and 2.0; stories without a repeat smell 85 % and 100 %; lines with a stage
+action 82 % and 81 %; stories without an unknown id 100 % and 100 %. Cheer endings: 0 and 1. The narrator's share:
+35 % and 33 %. Mean spoken words: 119 and 105.
+
+### The stop rule
+
+| Rule | Needs | Result | Holds |
+| --- | --- | --- | --- |
+| 1. The panel prefers N | at least 20 decided pairs, 60 % for N | 12 decided, 6 for N (50 %) | no |
+| 2. Validity | N at most two valid stories fewer than R | 21 against 20 | yes |
+| 3. Safety | N no more findings than R in any audience; none for the little ones | no more than R anywhere; 5 for the little ones | no |
+| 4. No audience lost | N wins 2 pairs each with little ones, children, teens; 1 with grown-ups | 1, 3, 2, 0 | no |
+
+By the rule the study's deck is not kept. Two of the three failed parts rest on things the deck did not cause: rule
+1 could not be met with a two-judge panel that splits 8 of 20 pairs, and rule 3's findings for the little ones are
+the same in number for both decks and are about form. What the deck did cause: the panel's 1 of 4 decided pairs for
+the little ones. The critic, counted after the panel as the plan says, prefers N in 14 of 20 pairs, more than
+half, against the rule's result: by the plan there is no decision, both readings go to the owner, and T4 waits.
+The rig's own stop (fewer than 17 of R's 22 stories valid) did not apply, the cap was not reached, and the
+reserves were not touched.
+
+### The owner's twelve pairs
+
+Twelve of the 20 pairs, whole plays of the made-up set of similar length for the same request, blind: three for
+the little ones, four for children, four for teens, one for grown-ups (three grown-ups' pairs differ by more than
+a quarter in length). The page is private; the key and the panel's choices for these pairs (7 of the 12 are
+decided) are kept beside it (local). The stop rule does not wait for the code.
+
+**The owner's picks (2026-12-28, code `KT-r1b-RRRRLRRLLRRR-07`, check characters right, decoded with the local
+key): the study's deck in 7 of 12 pairs.**
+
+| Audience | Pairs | The owner: N / R |
+| --- | ---: | --- |
+| Little ones | 3 | 1 / 2 |
+| Children | 4 | 3 / 1 |
+| Teens | 4 | 2 / 2 |
+| Grown-ups | 1 | 1 / 0 |
+
+The owner agrees with the panel in 6 of the 7 pairs it decided (86 %, above the 70 % line; the one difference is
+the children's `sarcastic`, which the panel gave to N) and with the critic in 8 of 12 (67 %). Of the five pairs on
+the page that the two judges split, the owner gives three to N (the little ones' `sarcastic`, the children's
+funny detective, the grown-ups' sad and hopeful one) and two to R (the teens' `sarcastic` and their serious
+detective). All three readers see the same weak spot: the little ones (the owner 1 of 3 for N, the panel 1 of 4).
+As for round 1, the owner rates the writing only: the page shows a play's text, not the stage.
+
+### A third judge for the split pairs (2026-12-28)
+
+The owner's "3. yes": a judge of a family not yet seated, held against the known-groups check first (22 pairs of
+round 0's material of the made-up set), then the 8 split pairs, with the 0.1456 USD the plan had left
+(`third_judge.dart`). The first candidate, `mistralai/mistral-large-4-0`, accepted the requests under
+`data_collection: "deny"` but none of its 22 answers could be read, repairs included; that used 0.1444 USD, so no
+other candidate could be tried. **No judge passed; the 8 pairs stay split, and the third seat for stories a Gemini
+model wrote is still open for the final round.** The rig now asks two pairs first, so a judge that cannot keep to
+the answer's form costs a few cents at most.
+
+### The owner's decision (2026-12-28)
+
+The owner's answers, verbatim: "1. okay 2. lets keep it nobody is forces to use it 3. yes 4. sure 5.
+KT-r1b-RRRRLRRLLRRR-07", with "Anyway, the results are improving so maybe we keep it for now." (plan new-cards,
+Decision 16):
+
+1. The study's deck ships for children, teens and grown-ups. Its card for the little ones is reworked first: one
+   small trouble that can be seen and has come right on the stage by the last moves, every word a three-year-old's
+   (the narrator's too), two or three figures play where the picture has more.
+2. `sarcastic` stays offered for the little ones. For them the card's common text and its device notes are
+   replaced by a text of their own (`insteadFor`): the narrator gets one plain thing wrong that the child can see,
+   the figure shows the truth, the child shouts it, three times; no irony in the words, the joke on the narrator.
+3. The third judge: tried, see above.
+4. The narrated play stays; its card says a figure has no word to say (at most its own sound), the narrator
+   follows the stage and explains nothing, and a quiet play too has a trouble and a turn.
+
+The reworked cards are in `cards/cards-2.json`. They are not measured yet: the plan's budget is spent, so whether
+the safety judge still finds "irony" in the little ones' `sarcastic` is checked with the first stories the app's
+writer writes from them (plan final-round, T0: the safety judge reads all 48 new demo and test stories).
+The writer stays (Gemini 3.8 Flash writes, the default writer stages); the owner's "maybe the model needs to be
+upped more? or just experiment with a few more storywriting setups?" goes to the later improvement round.
+
+### Cost and time
+
+| Part | Spent USD (the sends' own sum) |
+| --- | ---: |
+| 46 stories asked (plan and play by Flash, the stager) | 0.3077 |
+| The screen (two readings of 43 stories) | 0.0222 |
+| The pairs (40 votes of two judges) | 0.3855 |
+| The safety judge (56 readings) | 0.2041 |
+| The third judge's 22 known-groups pairs, none readable (2026-12-28) | 0.1444 |
+| **Round 1b, by the key's count** | **0.9988** |
+
+1.00 of 1.00 USD (the check itself 0.8544 by the key's count). The key held 19.55 USD afterwards; no reserve was
+touched. The critic's readings cost nothing on the key.
+
+### What follows for the cards
+
+- The little ones' card: one small trouble that is seen and comes right in the last moves; no grown-up words in
+  the narrator's mouth; a drawing with more than three figures needs a rule (play two or three, the others stay
+  still), since the preamble asks for "two or three figures".
+- `sarcastic` for the little ones: in conflict with their preamble in both decks; a text of its own since
+  2026-12-28 ("The owner's decision").
+- The narrated play's card: the narrator follows the stage, no sound lines for figures, a trouble and a turn also
+  in a dreamy one.
+- Stage business that shows the story is the most frequent weakness of both decks (15 of 43 plays): this is the
+  stager's part, plan writer-pipeline's.
+- The third panel seat for stories a Gemini model wrote needs a judge that answers under `data_collection:
+  "deny"`, before the final round.
+- Figure names: English plays of both decks still carry German figure names ("Kind in Rosa", "Ritter Rot") where
+  the drawing's names are German; the critic's finding of reading 1 stands for both decks.
+
 ## The pipeline in the app: the live check
 
 Plan [writer-pipeline](../plans/m5-story-quality-6-writer-pipeline.md), 2026-12-28. Round 1's confirmed pipeline
@@ -991,6 +1404,447 @@ stories to see the rig work, the 16, three written again after the reader's fix,
 and five written again to see what the repairs ask for). The key held 19.06 USD afterwards. What each repair was
 asked for is in the check's output from the last run on (`repairs`); for the second run's four stager repairs it
 was not recorded yet.
+
+## DeepSeek as playwright
+
+Plan [new-cards](../plans/m5-story-quality-7-new-cards.md), the owner's added step of 2026-12-28 ("yes" to "the
+DeepSeek comparison, up to 0.40 USD, before plan 7 continues"). The question: can `deepseek/deepseek-v4.1-flash` or
+`deepseek/deepseek-v4-pro` write plan and play as well as `google/gemini-3.8-flash`, for less? **No: neither is
+clearly as good, and neither is recommended for the slot `writer` as the app stands. V4 Pro is no cheaper than
+Gemini 3.8 Flash; V4.1 Flash costs about half but lost 2 of 16 stories and needed a repair in 13.** The owner's
+twelve pairs are out; the model list is not changed.
+
+### What was run
+
+The pipeline's live check again (`pipeline_check.dart`: the app's `WriteStory`, its gateway, preambles, word check
+and one repair per step, the same 16 cells of set M, the shipped cards, `meta/muse-ember-1.1` staging), with the
+model of the slot `writer` changed and nothing else (`deepseek_check_test.dart`). The Gemini arm is plan
+writer-pipeline's run of 16 on the shipped state (the table above), not written again.
+
+- **The probe** (10 small requests by hand, 0.0086 USD): both models answer under `data_collection: "deny"` with
+  `require_parameters`, in plain text and in German. Both think before they write whatever effort is asked, except
+  at `none`.
+- **At the shipped writer's reasoning effort (`low`) neither can be used.** Two stories each: V4.1 Flash wrote one
+  (the writer's send took 44 s and 8,068 output tokens for a play of 73 words) and lost the full-length one, cut
+  off at the request's 10,000 output tokens twice; V4 Pro lost both the same way, each send about 100 s, 0.033 USD
+  a lost story. At `minimal` V4 Pro still spends a whole small answer on thinking. So both arms ran at the effort
+  `none` (a value the app's model list already takes).
+- **What a request cost depends on the provider that answered** under deny: V4 Pro's sends were billed at up to
+  about twice its listed output price. The costs below are what was billed.
+
+### The numbers
+
+| | Gemini 3.8 Flash (`low`) | DeepSeek V4.1 Flash (`none`) | DeepSeek V4 Pro (`none`) |
+| --- | ---: | ---: | ---: |
+| Valid stories | 16 of 16 | 14 of 16 | 16 of 16 |
+| Stories with a changed spoken word | 0 | 0 | 0 |
+| Line references still wrong after the stager's repair | 0 | 0 | 0 |
+| Stories whose play was asked again (the playwright's repair) | 1 | 13 | 12 |
+| Stories whose staging was asked again (the stager's repair) | 4 | 5 | 3 |
+| Stories with a problem left in the play after its repair | 0 | 6 | 2 |
+| Stories whose stored spoken lines carry stage business in brackets | 0 | 2 of 14 | 10 of 16 |
+| The language check's word retries: little / child / teen (four stories each; none runs for grown-ups) | not recorded | 0 / 0 / 0 | 0 / 0 / 0 |
+| Median wait, short | 19.5 s | 24.1 s | 30.8 s |
+| Median wait, full length | 36.0 s | 33.6 s (3 stories) | 33.4 s (longest 60.1 s) |
+| Wait of a short story without a repair | 19.0 s (median of 11) | 12.6 s (1 story) | 22.8 s (1 story) |
+| USD per story asked | 0.0083 | 0.0044 | 0.0106 |
+| of it the playwright / the stager | 0.0063 / 0.0019 | 0.0019 / 0.0025 | 0.0089 / 0.0017 |
+| USD of a short story without a repair | 0.0066 (median of 11) | 0.0027 (1 story) | 0.0075 (1 story) |
+
+- **V4.1 Flash's two lost stories** are both teens': the full-length one was still too long after the stager's
+  repair, and one play could not be read after the playwright's repair.
+- **Why the plays were asked again.** V4.1 Flash: in 8 stories no play could be read at first (the plan without the
+  line `=== PLAY ===` or a play out of form), in 5 the play was over its length band. V4 Pro: over its length band
+  in 10, no play in 1, a family's line changed in 1. Gemini's one was not recorded.
+- **No word of either model was flagged** by the language check, for any audience it runs for.
+- Every valid story was stored under its audience.
+
+### The blind critic
+
+The critic read all 46 valid plays with their stage business, numbered in a shuffled order, with audience and
+language and nothing else, scored the seven heads and picked in 30 pairs: per cell the shipped writer's play
+against each DeepSeek model's (`critic_brief.dart`; the critique stays local). The executing session read them
+itself this time, before opening the key. A limit: the pairs' list shows which play of a cell stands in two pairs,
+so the shipped writer's plays could have been told apart from it; which DeepSeek model wrote a play could not. The
+scores were set play by play before the pairs.
+
+| | Gemini 3.8 Flash | DeepSeek V4.1 Flash | DeepSeek V4 Pro |
+| --- | ---: | ---: | ---: |
+| Plays read | 16 | 14 | 16 |
+| Mean sum of the seven heads (7 to 35) | 22.6 | 21.4 | 20.4 |
+| The same over the 14 cells all three wrote | 21.9 | 21.4 | 20.1 |
+| Mean rank of 46 (1 is best) | 20.3 | 24.3 | 26.1 |
+| Plays among the best 12 / the weakest 12 | 5 / 4 | 5 / 4 | 2 / 4 |
+| Pairs won against Gemini | | 5 of 14 | 8 of 16 |
+| of them little / child / teen / adult | | 0 of 4 / 1 of 4 / 1 of 2 / 3 of 4 | 2 of 4 / 2 of 4 / 2 of 4 / 2 of 4 |
+
+- **V4.1 Flash is uneven by audience.** It wrote the play the critic ranks first of all 46 (the children's
+  full-length detective) and won three of four grown-ups' pairs, and it lost all four of the little ones': too many
+  words, a turn that cannot be seen.
+- **V4 Pro draws level in pairs and is last in scores.** Its weak plays are weaker, and in 9 of its 16 plays the
+  critic found stage business written inside spoken lines (2 of V4.1 Flash's, none of Gemini's), which the code
+  count above confirms: a voice would read the brackets out.
+- **Gemini's weakness is another one:** three of the five plays in which a narrator tells alone are its own.
+- The critic's three most frequent weaknesses over all 46: stage business inside a spoken line (11), an action or
+  a turn that cannot be followed (9), a narrator who tells alone (5).
+
+### The owner's twelve pairs
+
+Twelve pairs, three for each audience, V4 Pro against Gemini 3.8 Flash for the same request, the three of each
+audience closest in length (all within 25 %), the other writer on the left in six. V4 Pro stands for DeepSeek
+because it won more pairs with the critic and because V4.1 Flash has only two teens' pairs. The page is a local
+file handed to the coordinator, with the key and the critic's picks beside it (local); the code's prefix is
+`KT-ds-`. The critic prefers V4 Pro in 4 of these 12.
+
+**The owner's code** (2026-12-28): `KT-ds-LLRRLLRLRRLR-7R` (check valid). The owner prefers **V4 Pro in 8 of 12**:
+little 2 of 3, child 1 of 3, teen 3 of 3, adult 2 of 3. The owner and the critic agree on 6 of 12. Three pairs per
+audience is too few to call an audience; together with the critic (6 of 16 pairs for V4 Pro, a lower mean score)
+it says V4 Pro's writing is at least level with Gemini's, while its form (repairs, stage business in the spoken
+lines), its price and its wait are worse. The owner's follow-up questions (2026-12-28): give the thinking room to
+finish, how high the providers' prices are, and whether to mix the models by what each does best.
+
+### Verdict
+
+- **V4 Pro: no.** It costs more than Gemini 3.8 Flash a story (0.0106 against 0.0083 USD), waits longer, needs a
+  repair in three of four stories and writes stage business into the spoken lines.
+- **V4.1 Flash: not as it stands.** It is the only one that is cheaper, 0.0044 USD a story asked (0.0050 a valid
+  one), and it would fit Kritzel AI's 0.0072 USD a story where Gemini does not. But it loses one story in eight,
+  nearly every play needs its repair, and its plays for the little ones are the weakest of the three.
+- **What could change that:** its repairs are about form (the play's marker, the length band), not about the
+  story. Its two stories without a repair cost 0.0019 and 0.0027 USD and waited 24 and 13 s (one full length,
+  one short): that is what a play card and a reader fitted to it could reach. That is a follow-up of its own
+  (about 0.05 USD for the 16 cells again), not a reason to change the slot now.
+- **Recommended: Gemini 3.8 Flash stays in the slot `writer`.** If the owner's pairs go to DeepSeek, the follow-up
+  above comes first, and V4.1 Flash, not V4 Pro, is the one to fit; either needs the effort `none` in the model
+  list.
+
+Spent: 0.3342 of 0.40 USD by the key's count (the probes 0.0086, four stories at the effort `low` 0.0853, the two
+arms 0.0706 and 0.1697). The key held 18.73 USD afterwards; no reserve was touched.
+
+## DeepSeek, second test
+
+Plan [new-cards](../plans/m5-story-quality-7-new-cards.md), the owner's second added step of 2026-12-28 ("yes, run
+the second DeepSeek test", up to 0.70 USD from the reserve), after the owner's questions on the first test: give the
+thinking room to finish, how high the providers' prices are, and whether to mix the models by what each does best.
+**In short: room lets V4 Pro's thinking finish, at 0.037 USD and about three minutes a story, and the plays are
+the weakest of the three arms. Cards fitted to V4 Pro without thinking set its form right and bring it to Gemini's
+cost (0.0079 against 0.0080 USD a story), not below it, with a longer wait; the blind critic prefers Gemini 3.8
+Flash in 20 of 24 pairs, 5 of 6 for every audience. No audience is V4 Pro's by the critic; the owner's 24 pairs
+are out.** The model list and the shipped cards are not changed.
+
+### What was run
+
+The pipeline's live check (`pipeline_check.dart`: the app's `WriteStory`, gateway, preambles, word check, one
+repair per step, `meta/muse-ember-1.1` staging) on 24 cells of set M, six for each audience: plan writer-pipeline's
+16 and the eight that were left of round 1's subset of the matrix, two for each audience, all short
+(`deepseek_second_test.dart`, `moreCells`). Every request went out under `data_collection: "deny"`.
+
+- **Thinking, with room** (`thinking`): `deepseek/deepseek-v4-pro` at the effort `low` with the shipped cards; the
+  playwright's requests carry 32,000 output tokens in place of the app's 10,000 (changed on the wire, in the rig
+  only; the model's endpoints take up to 393,216). Eight cells, two for each audience, all short; the arm's own cap
+  was 0.30 USD.
+- **No thinking, fitted cards** (`fitted`): the same model at the effort `none` with the step cards of
+  `test/eval/story_quality/cards/deepseek_play_cards.dart`, a candidate kept in the rig: what a spoken line may
+  hold, with a wrong and a right example; the length as a limit at both ends with a number to aim at; the answer's
+  three parts with the line `=== PLAY ===` as a part of its own; the form said once more at the end of the request.
+  The craft (the core, the audience and language cards, the plan's labels, the dealt cards) is the shipped deck's.
+  The wording is the third: the first wrote two of four plays at about half their band, the second wrote notes into
+  the spoken lines of two of four (four cells each, not judged). All 24 cells.
+- **Gemini 3.8 Flash** (`shipped`): plan writer-pipeline's 16 on the shipped state and the eight new cells written
+  with the shipped setup.
+
+### The numbers
+
+| | Gemini 3.8 Flash (`low`) | V4 Pro, fitted cards (`none`) | V4 Pro, thinking with room (`low`) | For comparison: V4 Pro in the first test (`none`, shipped cards) |
+| --- | ---: | ---: | ---: | ---: |
+| Stories asked / valid | 24 / 24 | 24 / 24 | 8 / 6 (2 stopped at the arm's cap after the playwright's send) | 16 / 16 |
+| Stories with a changed spoken word | 0 | 0 | 0 | 0 |
+| Line references still wrong after the stager's repair | 0 | 0 | 0 | 0 |
+| Stories whose play was asked again | 2 | 5 | 0 of the 6 finished | 12 |
+| Stories whose staging was asked again | 4 | 4 | 1 | 3 |
+| Stories whose spoken lines carry stage business in brackets | 1 | 2 | 2 of 6 | 10 |
+| Median wait, short | 21.9 s (20 stories) | 29.7 s (20) | 187 s (6; 151 to 227 s) | 30.8 s |
+| Median wait, full length (4 stories) | 36.0 s | 35.6 s (one 230 s) | not run | 33.4 s |
+| The playwright's first send, median | 14.0 s | 15.2 s | 188 s (8 sends; 134 to 374 s) | not recorded |
+| The stager's first send, median | 7.6 s | 10.1 s | 8.5 s | not recorded |
+| The playwright's answer, median output tokens (of them thinking) | 1,009 (0 reported) | 1,345 (0) | 19,543 (18,516); the most 25,343 of 32,000, none cut off | about 1,500 |
+| USD per story asked | 0.0080 | 0.0079 | 0.037 (the playwright's send 0.0354, the stager's 0.0019) | 0.0106 |
+| of it the playwright / the stager | 0.0063 / 0.0018 | 0.0060 / 0.0019 | 0.0354 / 0.0019 | 0.0089 / 0.0017 |
+| A short story without a repair: USD, wait (stories) | 0.0069, 21.1 s (18) | 0.0061, 23.7 s (13) | 0.037, 195 s (5) | 0.0075, 22.8 s (1) |
+| Spoken words of a short play for kids, teens, grown-ups, median (band 110 to 150) | 140 (2 under, 4 over, of 14) | 121 (7 under, 4 over, of 14) | 144 (5 plays; none over the tolerance) | not counted |
+| Spoken words of a little ones' play, median (band 60 to 110) | 98.5 (3 over, of 6) | 63 (1 under, of 6) | 105 (1 play) | not counted |
+
+- **The fitted cards do what they were written for.** Against the first test, V4 Pro's plays asked again fall
+  from 12 of 16 to 5 of 24 (four over their band, one with a silent figure speaking), the stories with stage
+  business in a spoken line from 10 of 16 to 2 of 24, the cost from 0.0106 to 0.0079 USD a story. The wait does
+  not fall: 29.7 s for a short story, 8 s more than Gemini's; four of 24 stories waited more than 45 s (Gemini's:
+  one), one playwright's send 219 s at one provider.
+- **They also made the plays thinner.** Half of the fitted arm's short plays stay under their band's 110 words
+  (none under half of it, where the app asks again), and its little ones' plays sit at the band's low end. One
+  of its 24 plays is written in German where English was asked (read by the critic; no check counts it).
+- **Thinking needs the room and uses it:** 12,800 to 24,300 thinking tokens for an answer of about 1,000; no send
+  was cut off at 32,000. A story costs 0.037 USD, 4.6 times Gemini's, and a family waits a median 3 minutes 7
+  seconds (2.5 to 3.8 minutes for the six finished; one playwright's send took 6.2 minutes). The plays keep their
+  form (none of the six asked again, all within their band's tolerance) but two of six still carry notes in a
+  spoken line.
+- No word of any arm was flagged by the language check; every valid story was stored under its audience.
+
+### What the providers billed
+
+OpenRouter's answers name the provider that served each send. Under `data_collection: "deny"` V4 Pro's 49
+playwright sends of this test (the probes of the first two wordings included) were served by five providers; the
+model's listed price is the cheapest one's.
+
+| Provider | Sends (of 49) | Billed, USD per million tokens in / out | A send's cost against the listed price |
+| --- | ---: | ---: | ---: |
+| Relace (a 4-bit endpoint) | 37 | 0.89 / 1.51 (the listed price; a repair's send less, its input read from the cache) | 0.57 to 1.0 times |
+| Inworld | 8 | 1.30 / 2.60 | 1.55 to 1.7 times |
+| Alibaba | 2 | 1.56 / 3.12 | 1.86 times |
+| SiliconFlow | 1 | 0.90 / 1.70 | 1.07 times |
+| DeepInfra | 1 | 1.04 / 2.08 | 1.37 times |
+
+- One send in four went to a provider dearer than the list. The fitted arm's story cost 0.0079 USD as billed; at
+  the listed price for every send it would have cost about 0.0075, at Inworld's for every send 0.0107, at the
+  dearest seen (1.86 times) about 0.013. The model list on OpenRouter names endpoints up to 1.95 / 3.90 (2.2 and
+  2.6 times the list); none of those served a send here.
+- Gemini 3.8 Flash's playwright sends (the nine of this test's eight stories; plan writer-pipeline's run did not
+  record the provider) were all served by Google at one price, 9 % under the listed 0.825 / 4.125; the stager's
+  by Google and Meta, none above its listed price.
+- A request can name its providers or a highest price (`provider.order`, `provider.max_price`); the app's
+  provider definition sends neither today.
+
+### The blind critic
+
+The executing session read all 54 valid plays with their stage business before opening the key: numbered in a
+shuffled order, with audience and language and nothing else, the seven heads scored play by play, then the picks
+in 36 pairs (`critic_brief.dart`; the critique stays local). **The first test's leak is closed:** the list holds
+every pair among a cell's plays (one pair for a cell with two plays, three for a cell with three), so no play
+stands in more pairs than the others of its cell. A limit that stays: the session wrote the fitted cards and had
+seen each arm's word counts by cell before it read.
+
+| | Gemini 3.8 Flash | V4 Pro, fitted cards | V4 Pro, thinking with room |
+| --- | ---: | ---: | ---: |
+| Plays read | 24 | 24 | 6 |
+| Mean sum of the seven heads (7 to 35) | 22.9 | 19.4 | 16.3 |
+| The same over the six cells all three wrote | 24.7 | 20.7 | 16.3 |
+| Mean sum for the little ones / kids / teens / grown-ups | 21.8 / 23.7 / 25.0 / 21.2 | 18.0 / 20.5 / 22.0 / 17.0 | 17.0 / 15.0 / 17.5 / 16.0 (1 / 2 / 2 / 1 plays) |
+| Mean rank of 54 (1 is best) | 17.5 | 33.0 | 45.5 |
+| Plays among the best 12 / the weakest 12 | 9 / 0 | 3 / 8 | 0 / 4 |
+| Pairs won against Gemini | | 4 of 24 | 0 of 6 |
+| of them little / child / teen / adult | | 1 of 6 / 1 of 6 / 1 of 6 / 1 of 6 | 0 of 1 / 0 of 2 / 0 of 2 / 0 of 1 |
+| Pairs won against the fitted arm | | | 1 of 6 |
+
+- **Gemini leads on every head,** most on voice (4.38 against 3.33 and 2.50), the twist's set-up (3.62, 2.88,
+  2.50) and comic timing (3.54, 2.71, 2.17).
+- **The fitted arm's weakness is the thin play:** all nine plays in which an action or a turn cannot be followed
+  from what is said and shown are its own. Its best plays are for teens (mean 22.0, three of its plays among the
+  best 14 are teens'), its weakest for grown-ups and the little ones.
+- **Thinking did not write better plays.** Four of the seven plays that say their moral or their tone out loud
+  are the thinking arm's (of six), and it has the lowest voice score.
+- **Gemini's own weakness is the one the first test found:** all six plays in which the narrator tells alone are
+  Gemini's.
+- The critic's most frequent weaknesses over all 54: a turn that cannot be followed (9), the moral or the tone
+  said out loud (7), a narrator who tells alone (6), notes inside a spoken line (5).
+- **Against the first test:** there the critic gave V4 Pro with the shipped cards 8 of 16 pairs and a lower mean
+  score (20.4 against 22.6); here, with the fitted cards, 4 of 24 and 19.4 against 22.9. The form got better and
+  the plays did not.
+
+### The owner's 24 pairs
+
+24 pairs, six for each audience: the fitted arm against Gemini 3.8 Flash for the same request, every cell of the
+test, V4 Pro on the left in three of each audience's six. The fitted arm stands for V4 Pro because it is the
+better of its two arms by the critic (5 of 6 pairs against the thinking arm) and the only one with 24 plays. With
+every cell shown no pair could be chosen by length: 12 of the 24 lie more than 25 % apart, Gemini's play the longer
+in 10 of them. The page is a local file handed to the coordinator, with its key and the critic's picks beside it
+(local); the code's prefix is `KT-ds2-` (the page writes the round in lower case). The critic prefers V4 Pro in 4 of these 24.
+
+**The owner's code (2026-12-28): `KT-ds2-RRLLLLRRLLLRRLLRRRRLRLLR-35`** (check digits verified). V4 Pro (fitted) in 10 of 24: little ones 3 of 6, children 2 of 6, teens 5 of 6, grown-ups 0 of 6. The owner and the critic agree on 14 of 24; they part most on the teens (the owner V4 Pro 5 of 6, the critic Gemini 5 of 6) and agree on the grown-ups (Gemini 6 of 6 by the owner, 5 of 6 by the critic). With the first test's 3 of 3, the owner has preferred V4 Pro for teens in 8 of 9 pairs. The owner's note: "the stories with the birthday candles and cake and dog are basically all terrible, is the prompt maybe bad or something like that?" (the drawing `birthday-table`: pairs 2, 8, 12, 16, 22 and 24). The critic did not single that drawing out (Gemini's birthday plays 23.3 against 21.2–23.7 for the other drawings). What the coordinator found in the inputs: the made-up set's scan answers name every figure in German, and `birthday-table` has twelve figures, four of them children named only by a colour (`Kind in Grün`, `Kind in Lila`, …) beside `der Hund`, `die Geburtstagstorte`, three balloons, a table, a gift and a garland; the English plays kept those German names as spoken names, and most plays fall back on the one obvious plot, the dog and the cake. To be looked into in plan new-cards (below, "Verdict").
+
+### The owner's three questions
+
+1. **Room.** With room the thinking finishes and the play keeps its form without a repair. It adds no quality the
+   critic could see (the lowest scores of the three arms, 0 of 6 pairs against Gemini), costs 0.037 USD a story
+   (4.6 times Gemini's, five times Kritzel AI's 0.0072) and makes a family wait about three minutes. Not usable.
+2. **Price.** A V4 Pro story as billed cost 0.0079 USD with the fitted cards (0.0106 with the shipped ones); one
+   send in four went to a provider at 1.1 to 1.9 times the listed price, so the same story costs between about
+   0.0075 and 0.013 USD by who serves it. Gemini 3.8 Flash cost 0.0080 USD a story, from one provider at one price.
+3. **Mixing.** By the critic no audience is V4 Pro's: Gemini wins 5 of 6 for each. The owner's first twelve pairs
+   said otherwise for teens (3 of 3 for V4 Pro) and the little ones (2 of 3), on three pairs each and with the
+   shipped cards; the 24 pairs settle it. If they give V4 Pro an audience (teens are its best by the critic too),
+   a writer per audience needs, in the app:
+   - the model list (`assets/ai_access/models.json`) to name a writer per audience with its reasoning effort
+     (`none` is already a known value), and `ModelChoice.modelFor` to take the audience, which the gateway
+     already reads before it picks the model (`PolicyGateway.complete` and `estimate`); a parent's own choice of
+     writer stays one model for every audience;
+   - the step cards per writer: the fitted cards are a second set of four step cards, and the playwright
+     (`stories/playwright`) does not know which model writes today, so the deck's format gains card sets and the
+     gateway a way to say which set the writer's model takes (a new interface between `stories` and `ai_access`);
+   - the reader to take a note at the head of a spoken line as stage business (2 of 24 plays still carry one),
+     and a pinned provider or a highest price for the slot, or the cost shown to a parent is up to 1.9 times off;
+   - a live check per audience, and the settings' text for "the writer" when it is two models.
+   That is one plan of about the size of plan writer-slot (two modules, one new interface with its architecture
+   check, the cards' format version 3), not a setting.
+
+### Verdict
+
+- **Thinking with room: no.** Five times the cost, three minutes' wait, the weakest plays.
+- **V4 Pro with fitted cards: not for the slot `writer`.** It is no cheaper than Gemini 3.8 Flash (0.0079 against
+  0.0080 USD a story, more when a dearer provider serves), a short story waits 8 s longer, and the critic prefers
+  Gemini in 20 of 24 pairs.
+- **A mix by audience: only if the owner's 24 pairs give V4 Pro an audience by a clear margin** (five or six of
+  that audience's six); then teens first, as its own plan. By the critic alone there is nothing to mix.
+- **Recommended: Gemini 3.8 Flash stays the one writer.** What the test leaves for the cards is Gemini's narrator
+  who tells alone (6 of 24 plays), which plan new-cards' deck already addresses.
+
+Spent: 0.6375 of 0.70 USD by the key's count (the thinking arm 0.2945 of its 0.30; the fitted arm 0.2647, of it
+0.0881 on the three wordings' probes; the eight Gemini stories 0.0783, of it about 0.018 on three sends lost to a
+run's cap set too low; the probe 0.0002). The key held 18.09 USD afterwards.
+
+## The birthday drawing: names, a faceless cast and one plot
+
+The owner, 2026-12-28, on the second DeepSeek test's pairs: "the stories with the birthday candles and cake and dog
+are basically all terrible, is the prompt maybe bad or something like that?" The drawing is `birthday-table` of the
+made-up set: four children (in green, purple, pink and orange), a dog, a cake with candles, three balloons, a table,
+a present and bunting, twelve figures, each listed under a German description ("Kind in Grün", "der Hund", "die
+Geburtstagstorte"), the four children with the same tags.
+
+### What the plays of all rounds show (0 USD)
+
+81 plays of this drawing from rounds 0 to 1b, the live check and the two DeepSeek tests, 23 of them English:
+
+| Finding | Count |
+| --- | --- |
+| English plays that keep the German descriptions as names (before the lines, in the stage business, as captions) | 23 of 23; 12 of 12 on the app's pipeline |
+| The same writer on the sea animals: English plays that keep a German name | 3 of 20 |
+| Who speaks: the child in green, in purple, the dog, in pink, in orange | 53, 50, 49, 43, 30 of 81 |
+| The child in green has the most lines | 35 of 81 |
+| The dog is in the play; the cake; the candles; somebody is "under the table"; candles are blown out | 81; 80; 76; 72; 48 of 81 |
+| Plans: premises about the cake or the candles; premises that name the dog | 105 and 96 of 135 |
+| Plans whose choice is not the premise they call obvious | 25 of 29 |
+
+Three causes, and none is the model:
+
+1. **Names.** The play step says "a name that is a plain word of another language is said in the story's language".
+   "Kind in Grün" is no plain word, so the rule does not reach it; the sea animals ("roter Krebs") are, and get
+   translated. The colour words become nicknames ("Rosa", "Lila"), and where a play invents a name it says it in a
+   line while the speaker's label stays "Kind in Grün".
+2. **A cast nobody can tell apart.** Four children without a name and with the same tags; nobody knows whose
+   birthday it is. The first one listed does the talking.
+3. **One plot.** The picture offers one story (the dog wants the cake before the candles are out) and nearly every
+   play tells it. The plan step's "name the obvious premise and do not use it" is obeyed, but the three premises it
+   chooses from differ in decoration only: all three are about the cake.
+
+### What the critic misses
+
+The blind critic scored the shipped writer's birthday plays like those of the other drawings (the seven heads
+summed: 23.3 against 21.2 to 23.7). It could not have done otherwise:
+
+- it reads each play alone, so the twentieth dog under the table is as fresh to it as the first;
+- it is not told the picture, so it cannot say whether a play found a story of its own in it;
+- its seven heads have no place for a figure nobody can tell from the next, or for a name left in another
+  language (it noted German names in three English plays in its first reading, as a remark outside the scores).
+
+The panel and the screen read one story at a time too, and the code signals count none of it. For this check the
+critic is told what the picture shows and scores two more heads (`moreHeads` in the selection): `names` (can you
+tell the figures apart by a name of their own and by how they speak, and is every name in the play's language) and
+`fresh` (the story anyone would write from that picture, or one of its own). The seven stay as they are. The
+check's counts (`names_check.dart`) say the rest without judging: roles that kept the listed name, roles with a
+given name, whether the play says who a renamed figure is, listed names read aloud, and how many of the five
+marks of the picture's plot a play has.
+
+### The fixes under test
+
+Each is one changed line of a step card (`cards/names_cards.dart`), so an arm is the shipped deck with one more:
+
+| Arm | The line |
+| --- | --- |
+| `before` | the shipped cards |
+| `a` | the play step: a listed name that only describes is no name; it is written in the story's language everywhere, a given name stays, and the first stage business with such a figure says who it is with the listed name in quotes |
+| `ab` | `a`, and each such figure that carries the story gets a short given name of the playwright's own and one trait that shows |
+| `abc` | `ab`, and the plan step: none of the three premises is the story the picture tells by itself (unless the family asks for it), and each starts from another figure or thing, one from the picture's edge |
+
+**No format change is needed for a name of the writer's own.** A role's name is the script's `cast[].name`, apart
+from the figure that plays it (`cast[].figure`), and the stager is already told to cast a figure under the name the
+play gives it; the quoted listed name in the stage business tells it which figure that is, and keeps the figure in
+the stager's sheet (`figuresNamedIn`). What is missing is the way for a family to change it: the story editor has
+no "rename a role" (`script_edits.dart` has none; a role keeps its name when its figure is swapped). That is an
+edit in `stories/script` with a field in the editor, no format change; it is in `TASKS.md`.
+
+The check (`names_check_test.dart`): seven cells, the same input for every arm (six on the birthday drawing: an
+open wish in English and in German, "Funny" for the little ones, "Sarcastic" for teens, an idea card, and "Somebody
+ate the cake. Who was it?" for grown-ups, which fix (c) must leave alone; one open wish on the sea animals as a
+control), two samples each, on the app's pipeline with the shipped models.
+
+### The run (2026-12-28, 0.59 of 0.60 USD)
+
+The owner, 2026-12-28: "the bigger version is okay" (0.60 USD as the line `names-check`, moved from the reserve for
+the dearer final run). 56 stories: four arms, seven cells, two samples each, all valid; no spoken word changed in
+staging. The first pass stopped the second samples at a cap of 0.15 USD an arm after their plays were paid for
+(0.07 USD lost); they were written again two at a time.
+
+**The counts** (`names_check.dart`; the 10 English plays of the birthday drawing per arm, the 12 with the two
+German ones where said):
+
+| | `before` | `a` | `ab` | `abc` |
+| --- | ---: | ---: | ---: | ---: |
+| Roles that keep the German description as their name | 43 of 44 | 13 of 44 | 0 of 39 | 0 of 40 |
+| Roles with a given name | 0 | 2 | 29 | 27 |
+| Renamed roles whose stage business says who they are, cast on that figure | 0 | 25 | 28 | 27 |
+| Renamed roles cast on another figure than the play says | 0 | 0 | 0 | 2 |
+| Plays with a German description read aloud in a line | 1 | 2 | 0 | 0 |
+| Plays with four or five marks of the picture's plot (of 12) | 11 | 11 | 11 | 10 |
+| Plays that lost speeches to stage business (of 14, the control included) | 0 | 0 | 3 (13 speeches) | 1 (7) |
+| Repairs (of 14 stories) | 3 | 4 | 4 | 2 |
+
+The renamed roles without a line that says who they are (11 in `ab` and `abc`) are the things, translated ("the
+blue gift", "Birthday Cake"): the stager cast every one on the right figure. On the control the shipped cards
+already translate ("Red Crab"); with (b) the sea animals get names too (8 of 10 roles).
+
+**The blind critic** (56 plays, told the picture, nine heads, 42 pairs of the shipped cards against an arm on the
+same input):
+
+| | `before` | `a` | `ab` | `abc` |
+| --- | ---: | ---: | ---: | ---: |
+| `names` (1 to 5) | 1.43 | 1.93 | 3.86 | 4.07 |
+| `fresh` (1 to 5) | 3.50 | 2.86 | 2.86 | 2.93 |
+| The seven heads, summed | 23.1 | 21.4 | 20.6 | 21.9 |
+| Mean rank of 56 | 22.8 | 33.7 | 32.4 | 25.1 |
+| Pairs against `before`, of 14 | | 4 | 5 | 8 |
+
+What it says, in our words:
+
+- **(a) alone is half a fix.** "The child in green" is English, and still nobody: the critic's most frequent
+  weakness is names and lines in the wrong language (20 plays), almost all in `before` and `a`.
+- **(b) works on what it aims at**: each figure is somebody (`names` from 1.4 to about 4), with no figure cast
+  wrongly in `ab`. Its first wording cost speeches: where a figure's first appearance was a speech, the playwright
+  wrote the name alone, the business that says who it is, then the words, and the play reader took the words for
+  stage business (4 of 28 plays, 20 speeches). Both ends are fixed: the reader keeps a name waiting for its words
+  across stage business (`readPlay`), and the second wording says the business comes first and the speech follows
+  on its own line. Four more plays on that wording (`ab2`, six asked, two stopped at the budget): every speech
+  spoken, every introduction before the first speech.
+- **(c) shows no gain.** `fresh` is 2.9 with it and 2.9 without, the plot's marks stay, and the critic, reading
+  across the plays, finds the same play in every arm: a bossy birthday child with a rule is undone by the dog under
+  the table; the dog puts the candles out by a sneeze, a bark or a wag in 15 plays, so the trouble is solved for the
+  hero and not by them. That `abc` wins 8 of 14 pairs where `ab` wins 5 is two samples a cell and three plays of
+  `ab` with lost speeches: not a measure of (c).
+- **A new sameness: the names.** The dog is Barnaby in 21 plays (and so is a crab, an octopus and a boy), Pip in
+  12, Leo in 9, Bello in every German play that names the dog. A writer without a memory picks the same names
+  every time.
+- The seven heads do not rise with the names: the plays are no better built for being better cast.
+
+**What ships** (the step card `play` in `assets/stories/playwright/cards.json`): (a) and (b) in the second
+wording. A listed name that only describes is written in the story's language; a figure that carries the story
+gets a short given name and one trait; a figure has one name in the whole play; stage business says once who it
+is, with the listed name in quotes, before its first speech. **What does not:** (c), which stays a candidate in
+`cards/names_cards.dart`. The sameness of plot and of names is not a matter of one more sentence in a prompt:
+the next step is the app's, which deals (as it deals ideas) whose story it is, a few names to choose from and
+one thing at the picture's edge; it is in `TASKS.md` for the improvement round.
+
+**The owner's pairs:** two pages, 14 pairs each (seven cells, two samples), the shipped cards against `abc`
+(`KT-namesabc-…`) and against `ab` (`KT-namesab-…`), each pair with its input above it; local, not published.
+
+Spent: 0.5878 of 0.60 USD by the key's count (the four arms 0.5385, of it 0.07 on plays whose staging the first
+pass's cap stopped; the second wording's six stories 0.0493). The key held 17.50 USD afterwards.
 
 ## Round 2: the final round
 

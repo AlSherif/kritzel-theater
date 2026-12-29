@@ -78,6 +78,8 @@ flutter:
     - assets/theater/looks/
     # The writer's craft cards: tones, genres and story ideas (plan craft-cards, ADR-0038).
     - assets/stories/playwright/
+    # The cards' device notes, our own words on a device (plan new-cards, Decision 11).
+    - assets/stories/playwright/devices/
     # The look's definitions, the pen fonts' stroke data and the fonts' credits and licence texts (plan themes-module,
     # ADR-0031). The font files themselves are declared under `fonts:` below.
     - assets/themes/themes.json

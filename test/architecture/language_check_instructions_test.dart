@@ -73,10 +73,23 @@ void main() {
   test('every craft card\'s labels and text pass', () {
     // The cards the family picks and the playwright's prompt cards (the craft core, the
     // audience, language and step cards).
-    expect(shippedCraftDeck.cards, hasLength(53));
+    // With what a card says to one audience and the device notes it names (plan new-cards).
+    expect(shippedCraftDeck.cards, hasLength(56));
     for (final card in shippedCraftDeck.cards) {
-      passes('${card.kind} ${card.id}',
-          '${card.label('en')}\n${card.label('de')}\n${card.text}');
+      passes(
+          '${card.kind} ${card.id}',
+          [
+            card.label('en'),
+            card.label('de'),
+            card.text,
+            ...card.textByAudience.values,
+            ...card.insteadFor.values,
+          ].join('\n'));
+    }
+    expect(shippedCraftDeck.deviceNotes, hasLength(9));
+    for (final MapEntry(key: id, value: note)
+        in shippedCraftDeck.deviceNotes.entries) {
+      passes('device note $id', note);
     }
   });
 

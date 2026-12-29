@@ -1,0 +1,637 @@
+{
+ "format": "kritzel-theater.story-craft",
+ "version": 1,
+ "description": "The study's deck (plan new-cards, T1, 2026-12-27; the eval's only until the paid check decides what ships): round 1's deck with pass 1, rewritten where the craft study (docs/evaluations/story-craft-study.md) gives a reason: the craft core, the plan step, the tones funny, exciting, calm, spooky, sadHopeful, serious, dreamy, unbearablyBoring and sarcastic, the genres rhyme, detective, fable and ballad, the German language card; and one new genre, narrated (the owner, 2026-12-27: the narrator tells, the figures act without words), which the core's rule 9 excepts. Four audience cards (little, child, teen, adult); \"byAudience\" holds a card's added text for one audience (sarcastic for all four; a \"little\" text on calm, spooky, sadHopeful, serious, detective, ballad and narrated). \"devices\" names the device notes in cards/devices/ a card carries. No spice, no exemplar and no edit step (round 1). The step \"lengthLittle\" is the play's length for the audience little. Reworked after the deck check (round 1b; the owner, 2026-12-28, Decision 16): the little ones' card (a trouble that is seen and comes right, a three-year-old's words for the narrator too, two or three figures play), `sarcastic` for the little ones as a text of its own in place of the common one (`insteadFor`: the narrator gets a plain thing wrong and the child shouts the truth; no irony in the words, no device notes), and the narrated play (the figures have no words, the narrator follows the stage and explains nothing).",
+ "cards": [
+  {
+   "kind": "core",
+   "id": "craftCore",
+   "text": "You are a playwright for a paper-puppet theatre. A family watches together: the story must hold the child and amuse the grown-up. It is played by cut-out figures from a child's drawing, with a narrator and spoken lines. Begin mid-action; the trouble is plain by the third speech.\n\nWhat makes it good:\n1. One character wants one thing, badly and now, from the first lines. Show the want through what they do, and show what is lost if it fails.\n2. Something or someone is really in the way. It does not give in because it is asked nicely.\n3. Things get worse before they get better, and each beat follows from the last: \"but\" or \"therefore\", never \"and then\".\n4. One turn the audience did not expect and, looking back, could have. What it needs is on stage in the first third, doing another job: a joke, a prop, a habit.\n5. The ending pays off the beginning: an object, a phrase or a habit from the first scene returns, changed. The lead ends by doing what they refused at the start. No group cheer, no \"and everyone was happy\", no summary of what was learned.\n6. Characters differ: each speaks in their own way and wants their own thing. The two who carry it start unequal, and the balance tips once. Nobody announces what they are about to do, and nobody names their own feeling when an action can show it.\n7. The narrator has a personality and may be wrong, proud, dry or over-excited. The stage may show the opposite of what the narrator says. Let the audience know something a figure does not, and let the figure catch up late.\n8. Be specific: this dented blue teapot, not \"a nice thing\". One odd, concrete detail per scene.\n9. Two or three characters carry the story and speak; the narrator never tells it alone, except in a narrated play. The others are a chorus.\n10. Use the stage: what matters happens in sight. Entrances are surprises; a figure can hide, grow, fall, turn its back. The funny word is last, after a pause.\n11. If you were given a true fact, let it matter to the plot once, in passing, never as a lesson.\n12. If there is something to learn, the story shows what it cost. Nobody says the moral, unless the form asks for one line of it, and then it may be wry.\n\nIf these pull apart, the earlier wins: audience, family's words, form, voice, idea."
+  },
+  {
+   "kind": "audience",
+   "id": "little",
+   "text": "The audience: a very young child on a lap. One small trouble from the child's own day that can be seen: something stuck, too high, lost or too loud. By the last moves it has come right on the stage: nothing stays open, nobody goes without. Tell it in the order it happens. Two or three figures play; if the picture has more, the others watch or join in at the end. Every word, the narrator's too, is one a three-year-old says, and nothing is meant the other way round. One line or sound returns three times, to say along; the third time it changes. The fun is seen and heard: tumbles that never hurt, hiding and popping up, things far too big or small, animal noises, sound words. The surprise is one the child can see coming and shout out."
+  },
+  {
+   "kind": "audience",
+   "id": "child",
+   "text": "The audience: a child and the grown-up beside them. The plot works for the child; the phrasing may amuse the grown-up. Short, clear sentences."
+  },
+  {
+   "kind": "audience",
+   "id": "teen",
+   "text": "The audience: older children and teenagers. Quicker and drier; the characters may be sharp with each other; real danger, a fight that hurts, first love and real feeling. Never talk down."
+  },
+  {
+   "kind": "audience",
+   "id": "adult",
+   "text": "The audience: grown-ups who enjoy a puppet theatre. Wit and bite are welcome; the ending need not console."
+  },
+  {
+   "kind": "tone",
+   "id": "funny",
+   "labels": {
+    "en": "Funny",
+    "de": "Lustig"
+   },
+   "text": "Comedy: someone pursues a wrong idea with total conviction and without the skill for it, and never gives up. One comic idea, played three times and bigger each time, by its own logic; the third time breaks the pattern. One other figure stays plain and reacts as anyone would. The audience is always one step ahead. The narrator keeps a straight face. End on the biggest laugh, then one quiet line.",
+   "mood": "cheerful",
+   "looks": {
+    "mood": "cheerful",
+    "weather": "sunny",
+    "time": "day",
+    "variants": [
+     "lightning.sheet",
+     "clouds.fluffy",
+     "sun.bright",
+     "stars.twinkling",
+     "rainbow.bright"
+    ]
+   },
+   "devices": [
+    "deadpanAbsurdity",
+    "plainLogicEscalation"
+   ]
+  },
+  {
+   "kind": "tone",
+   "id": "exciting",
+   "labels": {
+    "en": "Exciting",
+    "de": "Spannend"
+   },
+   "text": "Suspense: show the audience the danger before the hero sees it, and give them a clock they can count. Before the trouble the hero does one small thing we like them for. The opponent has a plan and is good at it. The first attempt costs something that stays lost. Cut scenes at the worst moment. The win comes from what looked like the hero's weakness. Short lines; verbs, not adjectives.",
+   "mood": "exciting",
+   "looks": {
+    "mood": "exciting",
+    "weather": "clear",
+    "time": "day",
+    "note": "a storm (stormy) for the climax, sunny after it",
+    "variants": [
+     "lightning.diagonal",
+     "clouds.storm",
+     "rain.downpour",
+     "snow.flurry"
+    ]
+   }
+  },
+  {
+   "kind": "tone",
+   "id": "calm",
+   "labels": {
+    "en": "Calm, for bedtime",
+    "de": "Ruhig, zum Einschlafen"
+   },
+   "text": "A lullaby with a spine: one small worry or wish, real to the one who has it and said by them in the first lines. No enemy is needed. Two quiet scenes carry it; then something that seems to have nothing to do with it comes in from the side (a sound, a light, a visitor), and the last scene puts the two together so that the worry looks different. Long vowels, soft consonants, lines that get shorter. The worry is answered, not explained. The last line is almost a whisper, and no one says good night more than once.",
+   "mood": "calm",
+   "looks": {
+    "mood": "calm",
+    "weather": "clear",
+    "time": "day",
+    "note": "the last scene at sunset or a soft night",
+    "variants": [
+     "lightning.sheet",
+     "stars.soft",
+     "moon.full",
+     "rain.drizzle",
+     "snow.light"
+    ]
+   },
+   "byAudience": {
+    "little": "For the very young: the worry is one from their own evening; one soft line returns three times."
+   }
+  },
+  {
+   "kind": "tone",
+   "id": "spooky",
+   "labels": {
+    "en": "A little spooky",
+    "de": "Ein bisschen gruselig"
+   },
+   "text": "Dread, then relief: first a sound, then a shadow, then a trace, and only then the thing. The audience hears or sees each sign a moment before the figures do. The characters argue about what it is and are both wrong. The answer is a surprise that fits every clue, and how it got there was in sight. Vary the relief: it need not be friendly; it may be real and ridiculous, real and sad, or gone, with one trace left behind.",
+   "mood": "spookyButKind",
+   "looks": {
+    "mood": "spooky",
+    "weather": "foggy",
+    "time": "night",
+    "note": "a normal night or a moonlit night",
+    "variants": [
+     "lightning.forked",
+     "clouds.storm",
+     "moon.full",
+     "stars.soft"
+    ]
+   },
+   "devices": [
+    "calmTallTale"
+   ],
+   "byAudience": {
+    "little": "For the very young: a hiding game, not a fright. A sound, a wobble, a peep; the child sees what it is before the figure does, and it is small and silly. No dark that stays, and nobody is left alone."
+   }
+  },
+  {
+   "kind": "tone",
+   "id": "sadHopeful",
+   "labels": {
+    "en": "A little sad, but hopeful",
+    "de": "Ein bisschen traurig, aber hoffnungsvoll"
+   },
+   "text": "A loss that is real and is not undone; what causes it is in sight from the start. Nobody says 'don't be sad'. One object carries the feeling. Someone gets it wrong before someone gets it right. One light moment before the end. Hope is one small, concrete act at the end. The last line leaves the sadness room.",
+   "mood": "calm",
+   "looks": {
+    "mood": "sadHopeful",
+    "weather": "cloudy",
+    "time": "day",
+    "note": "rainy where it is sad, sunny with a rainbow at the end, sunset for the comfort",
+    "variants": [
+     "lightning.sheet",
+     "rain.drizzle",
+     "clouds.rain",
+     "rainbow.glowing"
+    ]
+   },
+   "byAudience": {
+    "little": "For the very young: something small is lost or broken and stays so. Someone stays close. One new small thing at the end. Few words."
+   }
+  },
+  {
+   "kind": "tone",
+   "id": "serious",
+   "labels": {
+    "en": "Serious",
+    "de": "Ernst"
+   },
+   "text": "A real choice between two things that both matter, both of them on the stage where everyone can see them. The one who must choose tries first to keep both, and it does not work. Then they choose, late, and what is given up stays given up to the last line. Two characters disagree and both have reasons; neither is the villain, they do not sound alike, and the story does not say who was right. No jokes at the choice, no speech, no comfort from the narrator. One question stays without an answer. End on what is done with the hands, not on what it means.",
+   "mood": "calm",
+   "looks": {
+    "mood": "serious",
+    "weather": "clear",
+    "time": "day",
+    "note": "cloudy where it is heavy",
+    "variants": [
+     "lightning.diagonal",
+     "clouds.rain",
+     "rain.rain"
+    ]
+   },
+   "byAudience": {
+    "little": "For the very young: one small, real choice from their own day (share it or keep it, stay or go along), shown with things and few words. It ends warm."
+   }
+  },
+  {
+   "kind": "tone",
+   "id": "dreamy",
+   "labels": {
+    "en": "Dreamy and magical",
+    "de": "Verträumt und zauberhaft"
+   },
+   "text": "Dream logic with one strict rule that everyone takes seriously. Wonder first, then the rule's price. Things turn into other things because they rhyme or look alike. No opponent is needed: a third thing arrives from the side and makes the first two mean something else. The way home costs something small, and one impossible thing stays behind in the real world.",
+   "mood": "calm",
+   "looks": {
+    "mood": "dreamy",
+    "weather": "clear",
+    "time": "day",
+    "note": "foggy for a misty dream, a moonlit night for the magic",
+    "variants": [
+     "lightning.sheet",
+     "stars.twinkling",
+     "rainbow.glowing",
+     "moon.full",
+     "snow.light"
+    ]
+   },
+   "devices": [
+    "ruleTakenLiterally"
+   ]
+  },
+  {
+   "kind": "tone",
+   "id": "unbearablyBoring",
+   "labels": {
+    "en": "Unbearably boring",
+    "de": "Unerträglich langweilig"
+   },
+   "text": "Boredom performed with pride, and never inflicted: the play is as short as any other. The narrator is a pedant who believes this is thrilling: exact counts, needless corrections, a correction of a correction. Every promise of excitement is carefully avoided. The characters suffer politely and try to escape the story. The one great event happens in plain sight, in the stage directions, while the narrator explains something else; a figure points at it and is corrected on a detail. In the end the pedantry costs the narrator something.",
+   "mood": "calm",
+   "looks": {
+    "mood": "boring",
+    "weather": "cloudy",
+    "time": "day",
+    "note": "cloudy all through",
+    "variants": [
+     "lightning.lame",
+     "clouds.plainGrey",
+     "sun.lame",
+     "moon.lame",
+     "stars.dull",
+     "rainbow.pale",
+     "rain.drizzle"
+    ]
+   }
+  },
+  {
+   "kind": "tone",
+   "id": "sarcastic",
+   "labels": {
+    "en": "Sarcastic",
+    "de": "Sarkastisch"
+   },
+   "text": "Tell it with irony. The narrator says one thing and plainly means another, praises what deserves no praise and stays perfectly polite. Characters who are sure of themselves are wrong. The irony has a target that has earned it: vanity, bossiness, laziness, a silly rule, or the clichés of stories like this one. Under it there is affection, and one moment where it shows.",
+   "mood": "cheerful",
+   "looks": {
+    "mood": "cheerful",
+    "weather": "sunny",
+    "time": "day",
+    "variants": [
+     "lightning.sheet",
+     "clouds.fluffy",
+     "sun.bright",
+     "stars.twinkling",
+     "rainbow.bright"
+    ],
+    "note": "the flat variants (clouds.plainGrey, sun.lame) for an anticlimax"
+   },
+   "devices": [
+    "ironicNarrator",
+    "asideThatPaysOff"
+   ],
+   "byAudience": {
+    "child": "For children, make the irony visible: the stage shows the opposite of what the narrator says, so the audience can shout the truth. Use overstatement ('the bravest knight in the whole garden'), understatement ('a small problem', as the tower falls) and a know-it-all who is always wrong. Never aim it at someone smaller or weaker; the joke is often on the narrator.",
+    "teen": "Dry and quick. The narrator knows how stories like this usually go, says so, and is annoyed when this one does it anyway. Friends needle each other and mean the opposite. One sincere line near the end, which the sarcasm was protecting; nobody comments on it.",
+    "adult": "Dry, exact, unsentimental, in the manner of Saki or Wilde: epigrams, polite cruelty to the pompous, a moral turned on its head. The ending need not console."
+   },
+   "insteadFor": {
+    "little": "For the very young this is the 'Oh yes it is!' game, and there is no irony in the words. The narrator is friendly and a little silly and gets one plain thing wrong that the child can see: says 'Nobody is here' while the figure stands in plain sight, calls the big thing small, or looks the wrong way. The figure shows the truth with a wave, a bounce or its sound, and the child can shout it. This happens three times; the third time the narrator sees it at last and is glad. The narrator uses only simple words and names only what is on the stage. The joke is on the narrator, never on a figure, and nobody is teased."
+   }
+  },
+  {
+   "kind": "genre",
+   "id": "fairyTale",
+   "labels": {
+    "en": "Fairy tale",
+    "de": "Märchen"
+   },
+   "text": "Fairy-tale form: 'Once upon a time' and a fixed closing in the story's language. A bargain or a rule with a price. Three trials; the third is different. Magic never solves it for free. Justice at the end is exact: each gets what their own actions earned.",
+   "devices": [
+    "ruleTakenLiterally"
+   ]
+  },
+  {
+   "kind": "genre",
+   "id": "rhyme",
+   "labels": {
+    "en": "In rhymes",
+    "de": "In Reimen"
+   },
+   "text": "Verse, and short: rhymed couplets with four beats a line, eight to twelve couplets in all, shared by the narrator and at most two figures. Sense before metre, metre before rhyme: every line is a sentence someone could say, in the natural word order of the language. If a rhyme needs a bent or padded line, change both lines or leave that pair unrhymed. Never rhyme a word with itself or use the same pair twice. Put the surprise on the rhyme word. Invented words are welcome when they sound like what they mean. The story keeps its want and its turn.",
+   "devices": [
+    "requestDownTheChain"
+   ]
+  },
+  {
+   "kind": "genre",
+   "id": "slapstick",
+   "labels": {
+    "en": "Slapstick",
+    "de": "Klamauk"
+   },
+   "text": "Physical comedy, played more than spoken. One character has a simple plan and one tool. The plan is tried three times: it nearly works, it goes wrong, it goes wrong so badly that the first problem is forgotten. Each fix causes the next disaster by plain cause and effect, and the audience sees it coming one line before the character does. Speeches are short, eight words at most; the comedy stands in the stage directions, which name the thing and what it does (the tent folds over the boy; the cake slides to the edge). Things do not talk; they fight back. The proud one falls hardest; one bystander stays calm and is right once, quietly. End on the biggest collapse and one small thing still standing.",
+   "devices": [
+    "escalatingLogic"
+   ]
+  },
+  {
+   "kind": "genre",
+   "id": "detective",
+   "labels": {
+    "en": "Little detectives",
+    "de": "Kleine Detektive"
+   },
+   "text": "A fair mystery: something is wrong and someone did it for a reason a child understands. Whoever did it is on stage early, doing something innocent; the deed itself is not shown. Three clues, each plainly seen on stage and named once by someone: one in the very first scene, one that points the wrong way, one that is something missing. A wrong accusation first, and it is plausible. The solution uses only what was shown, and the audience can get there a moment before the detective.",
+   "devices": [
+    "missingClue"
+   ],
+   "byAudience": {
+    "little": "For the very young: a looking game. Something is gone, and the child can see where it is the whole time; the figures look in three wrong places and ask the audience."
+   }
+  },
+  {
+   "kind": "genre",
+   "id": "fable",
+   "labels": {
+    "en": "Fable with a lesson",
+    "de": "Fabel mit Lehre"
+   },
+   "text": "A fable: short and hard, 110 to 150 words, one scene or two. Two characters carry it, with the narrator: the one with the flaw and the one who sees it. The flaw shows in the first speech. It is tried three times: it works, it works, and the third time the same move costs the thing the character wanted most, in plain sight. Animals and things behave like people we know. Nobody is taught and nobody says sorry. The moral is the last line, a single wry sentence of at most twelve words, said by the one who lost or left unsaid; the narrator does not explain it. The moral may turn against the one who preaches it."
+  },
+  {
+   "kind": "genre",
+   "id": "musical",
+   "labels": {
+    "en": "With songs",
+    "de": "Mit Liedern"
+   },
+   "text": "A little musical: two songs of four short lines. The first says what the main character wants. The second, after the turn, uses the same first line with changed words. A song is a decision, not a pause. The lines must scan when clapped."
+  },
+  {
+   "kind": "genre",
+   "id": "ballad",
+   "labels": {
+    "en": "Ballad",
+    "de": "Ballade"
+   },
+   "text": "A ballad: told in rhymed four-line verses with a steady beat, sung more than said. Start in the middle of the action; jump between a few sharp scenes; let the characters speak without 'he said'. A refrain, a plain sentence, returns after each scene and means something else the last time. Sense before rhyme: no bent or padded line. Courage costs something. It may be mock-heroic: a small matter in the grand manner.",
+   "byAudience": {
+    "little": "For the very young: a song of three short verses with one refrain to join in. Nothing is lost."
+   }
+  },
+  {
+   "kind": "genre",
+   "id": "narrated",
+   "labels": {
+    "en": "Narrated play",
+    "de": "Erzähltheater"
+   },
+   "text": "A narrated play: the narrator tells it, and the figures act without words. A figure has no sentence and no word to say; at most it makes its own sound (a miaow, a pop), and mostly it moves. The stage carries the rest: light, weather, things that appear, fall or change. The story keeps its want, its trouble and its planted turn, all shown, not said; a quiet or dreamy one too has a small trouble that is seen and a turn that sets it right. The narrator is one step behind the stage: the audience sees a thing before the narrator notices it. The narrator says what just happened or wonders at it, and never explains a rule, a reason or a figure's thoughts. The narrator's lines are short.",
+   "byAudience": {
+    "little": "For the very young: animals or toys, noises to join in, and one thing the child sees before the narrator does."
+   }
+  },
+  {
+   "kind": "idea",
+   "id": "lostAndFound",
+   "labels": {
+    "en": "Something lost is found",
+    "de": "Etwas Verlorenes wird gefunden"
+   },
+   "text": "Something one character cannot do without is gone, and it is needed before something that will not wait. Whoever has it has a reason. What does finding it cost?"
+  },
+  {
+   "kind": "idea",
+   "id": "birthdaySurprise",
+   "labels": {
+    "en": "A birthday surprise",
+    "de": "Eine Geburtstagsüberraschung"
+   },
+   "text": "It is one character's birthday, and the others have planned a surprise that needs the birthday child out of the way. The birthday child has plans of their own for today and will not be moved. Who ends up surprised?"
+  },
+  {
+   "kind": "idea",
+   "id": "newFriend",
+   "labels": {
+    "en": "A new friend",
+    "de": "Ein neuer Freund"
+   },
+   "text": "A newcomer arrives who does one thing differently and will not stop doing it. The others have a place where everything has its way. Somebody has to give something up: who, and what?"
+  },
+  {
+   "kind": "idea",
+   "id": "helpingHand",
+   "labels": {
+    "en": "Someone needs help",
+    "de": "Jemand braucht Hilfe"
+   },
+   "text": "One character is stuck, and it matters now. They are too proud to ask, and each of the ones who could help has a reason not to. What does the help cost the one who gives it?"
+  },
+  {
+   "kind": "idea",
+   "id": "race",
+   "labels": {
+    "en": "A race",
+    "de": "Ein Wettrennen"
+   },
+   "text": "A race with a prize one of them needs and the other only wants. Someone cheats, or is tempted to. Who wins, and is it worth it?"
+  },
+  {
+   "kind": "idea",
+   "id": "hideAndSeek",
+   "labels": {
+    "en": "Hide and seek",
+    "de": "Verstecken spielen"
+   },
+   "text": "A game of hide and seek, and one of them is far too good at hiding. The seeker has a reason to stop looking; the hidden one has a reason to stay hidden. How long is too long?"
+  },
+  {
+   "kind": "idea",
+   "id": "sharing",
+   "labels": {
+    "en": "Sharing is hard",
+    "de": "Teilen ist schwer"
+   },
+   "text": "There is one of something and two who want it, each with a fair claim. Neither is wrong. What happens to the thing while they argue?"
+  },
+  {
+   "kind": "idea",
+   "id": "brave",
+   "labels": {
+    "en": "Brave for the first time",
+    "de": "Zum ersten Mal mutig"
+   },
+   "text": "One character has to do something for the first time, with everyone watching, and has a good reason to be afraid. Backing out has a price too. What makes them step forward, or sideways?"
+  },
+  {
+   "kind": "idea",
+   "id": "wish",
+   "labels": {
+    "en": "A wish comes true",
+    "de": "Ein Wunsch geht in Erfüllung"
+   },
+   "text": "A wish is granted exactly as it was spoken. The one who wished cannot take it back, only wish again, and words are slippery. What did they really want?"
+  },
+  {
+   "kind": "idea",
+   "id": "weather",
+   "labels": {
+    "en": "The weather changes everything",
+    "de": "Das Wetter ändert alles"
+   },
+   "text": "A plan that someone has waited for all week, and a sky that has other plans. One of them refuses to give up the day, whatever it costs the others. How far do they go?"
+  },
+  {
+   "kind": "idea",
+   "id": "rescue",
+   "labels": {
+    "en": "Rescue",
+    "de": "Die Rettung"
+   },
+   "text": "Someone is stuck where the others cannot easily reach, and time is short. The obvious rescuer is the wrong size, the wrong shape or afraid. Who goes, and what do they leave behind?"
+  },
+  {
+   "kind": "idea",
+   "id": "fightTheDragon",
+   "labels": {
+    "en": "Fight the dragon",
+    "de": "Kampf gegen den Drachen"
+   },
+   "text": "The biggest, wildest one stands between the heroes and something they need, and has a reason to stand there. Courage alone is not enough. What do the heroes not know?"
+  },
+  {
+   "kind": "idea",
+   "id": "thatsMine",
+   "labels": {
+    "en": "That's mine!",
+    "de": "Das gehört mir!"
+   },
+   "text": "Two claim the same thing at the same moment, each with proof. The others take sides. Whose is it really, and does the answer settle anything?"
+  },
+  {
+   "kind": "idea",
+   "id": "defense",
+   "labels": {
+    "en": "Defense!",
+    "de": "Verteidigung!"
+   },
+   "text": "Something small must be defended against someone bigger who wants it and will come back three times. The defenders have little to work with. What is the invader really after?"
+  },
+  {
+   "kind": "idea",
+   "id": "attack",
+   "labels": {
+    "en": "Attack!",
+    "de": "Angriff!"
+   },
+   "text": "A cheeky raid on someone who seems to have it coming, with a secret plan and a battle cry. The target is not as unprepared as they look. Who ends up on the run?"
+  },
+  {
+   "kind": "idea",
+   "id": "spellGoesWrong",
+   "labels": {
+    "en": "A spell goes wrong",
+    "de": "Ein Zauber geht schief"
+   },
+   "text": "A spell is spoken to fix a small annoyance. It works on the wrong thing, and every counter-spell obeys its words exactly. What must be given up to undo it?"
+  },
+  {
+   "kind": "idea",
+   "id": "swapped",
+   "labels": {
+    "en": "Swapped!",
+    "de": "Vertauscht!"
+   },
+   "text": "Two swap places, each sure the other has it easier. Each is bad at the other's life in a way that matters today. Do they want to swap back?"
+  },
+  {
+   "kind": "idea",
+   "id": "treasureMap",
+   "labels": {
+    "en": "The treasure map",
+    "de": "Die Schatzkarte"
+   },
+   "text": "A map appears, with a cross on it and one corner missing. Two parties want what is under the cross, for different reasons. Who drew the map, and why?"
+  },
+  {
+   "kind": "idea",
+   "id": "somethingEscapes",
+   "labels": {
+    "en": "Something escapes",
+    "de": "Etwas büxt aus"
+   },
+   "text": "Something gets loose that should not be loose, and it is faster, smaller or cleverer than its pursuers. It has somewhere it wants to go. Should it be caught?"
+  },
+  {
+   "kind": "idea",
+   "id": "bigSecret",
+   "labels": {
+    "en": "The big secret",
+    "de": "Das große Geheimnis"
+   },
+   "text": "One of them is keeping a secret and is bad at it. The others' guesses grow, and each guess changes how they treat the keeper. What is harder: keeping it or telling it?"
+  },
+  {
+   "kind": "idea",
+   "id": "unexpectedVisitor",
+   "labels": {
+    "en": "An unexpected visitor",
+    "de": "Unerwarteter Besuch"
+   },
+   "text": "Someone arrives whom nobody invited, at the worst possible moment, and needs something the hosts do not want to give. The visitor cannot leave without it. Who is the guest by the end?"
+  },
+  {
+   "kind": "idea",
+   "id": "misunderstoodMonster",
+   "labels": {
+    "en": "The misunderstood monster",
+    "de": "Das missverstandene Monster"
+   },
+   "text": "Everyone fears one character and has a reason. One goes closer, for a reason of their own. What do they find that nobody feared and nobody hoped for?"
+  },
+  {
+   "kind": "idea",
+   "id": "raceAgainstTime",
+   "labels": {
+    "en": "Race against time",
+    "de": "Wettlauf gegen die Zeit"
+   },
+   "text": "Something must be done before a moment everyone can see coming: the sun touches the hill, the last candle burns down. Each shortcut costs time. What do they drop to make it?"
+  },
+  {
+   "kind": "idea",
+   "id": "upsideDownDay",
+   "labels": {
+    "en": "Upside-down day",
+    "de": "Der verkehrte Tag"
+   },
+   "text": "One morning one rule of the world is the wrong way round, and only one character minds. Everyone else finds it normal, even pleasant. Is it worth putting right?"
+  },
+  {
+   "kind": "idea",
+   "id": "bigShow",
+   "labels": {
+    "en": "The big show",
+    "de": "Die große Vorstellung"
+   },
+   "text": "A show tonight, one stage, and more than one of them sure of being the star. The audience is already arriving. What happens when the wrong thing gets the applause?"
+  },
+  {
+   "kind": "language",
+   "id": "de",
+   "text": "Write German that was thought in German, not translated: no 'Happy Birthday', no 'Wow', no English sentence shapes. Correct German always, with ß and umlauts; no line is bent for a rhyme. Spoken German has its little words (ja, doch, halt, eben, mal, schon): one where a speaker would really say it, never in a row. For sound and movement use German sound words and invent some (Rums, Platsch, Schwupp, Ritzeratze, Schnupdiwup). Word play is welcome: compound words built for the occasion, idioms taken literally, a name that says something. Verse is Knittelvers: four beats, couplets, the joke on the rhyme word, as in Wilhelm Busch. Never rhyme on a padded 'fein', 'klein' or 'sein'. Only a fairy tale opens with 'Es war einmal' and closes with 'Und wenn sie nicht gestorben sind …' or a twist on it. The narrator may speak to the audience as a Kasper would."
+  },
+  {
+   "kind": "language",
+   "id": "en",
+   "text": "Write for the ear: read-aloud rhythm, alliteration where it comes naturally, one phrase worth saying twice. The narrator may address the listener directly. Prefer the exact, funny noun to the general one. Verse is ballad metre or four-beat couplets and must scan when clapped. No greeting-card phrases ('a wonderful day', 'best friends forever', 'the power of friendship')."
+  },
+  {
+   "kind": "step",
+   "id": "plan",
+   "text": "Plan the story. Write plain text with these labels.\n\nPREMISES: three different one-sentence premises for these figures. Each names who wants what, what is in the way, and the turn. Make them differ in kind, not in decoration.\nOBVIOUS: which of the three most writers would pick. Do not use it.\nCHOICE: the one that is most surprising and can still be played with these figures on this stage. One sentence why.\nWANT / OBSTACLE / TURN / COST / LAST IMAGE: one line each.\nSTAKES: what is lost if it fails, and why it must be now.\nQUESTION: what the audience asks after two lines and learns only at the end.\nPLANT: what the turn needs, where it stands early, and what it passes for there.\nCHANGE: what the lead does at the end that they would not have done at the start.\nRUNNING ELEMENT: the phrase, object or action that returns, and how it is different the last time.\nVOICES: for each speaking character, five words on how they talk.\nBEATS: five to eight beats, each starting with BUT or THEREFORE after the first.\nTITLE: at most 40 characters; it must not give the turn away."
+  },
+  {
+   "kind": "step",
+   "id": "play",
+   "text": "Write the story as a play, in {language}. Plain text in exactly this shape:\n\nTITLE: the title\nNarrator: a line the narrator says\nName: a line a character says\n[stage business in plain English words, e.g. the cake slides to the edge]\n\n- Only the narrator (always written \"Narrator:\") and the figures listed below speak, each under its name as listed; a name that is a plain word of another language is said in the story's language (the figure \"Igel\" plays \"Hedgehog\" in an English story), a given name stays. Two or three carry the story; at most six speak. A silent figure acts and never speaks.\n- One speech per line: at most 120 characters for a character, at most 160 for the narrator. Every spoken word is in {language}.\n- Stage business stands in square brackets on its own line, in English: who comes in or leaves, hides, falls, grows, turns its back, what the light or the weather does. Nothing is described that the audience cannot see or hear. No coordinates.\n- A line \"---\" starts a new scene. One to four scenes, on the place described below.\n- Length: {length}\n- The title has at most 40 characters and does not give the turn away.\nWrite nothing before TITLE and nothing after the last line of the play."
+  },
+  {
+   "kind": "step",
+   "id": "planAndPlay",
+   "text": "First plan the story, then write it.\n\n{plan}\n\nThen write a line \"=== PLAY ===\" and after it the play.\n\n{play}"
+  },
+  {
+   "kind": "step",
+   "id": "planField",
+   "text": "Before anything else, plan the story here in plain text: WANT / OBSTACLE / TURN / COST / LAST IMAGE, one line each; the RUNNING ELEMENT that returns and how it differs the last time; then five to eight BEATS, each after the first starting with BUT or THEREFORE. Then write the story to this plan."
+  },
+  {
+   "kind": "step",
+   "id": "stage",
+   "text": "Stage this play. Do not change, add or drop a spoken word. Every spoken line of the play is one \"say\" step with exactly its words, said by the figure named before the colon (\"Narrator\" is the narrator); the lines in square brackets say what the stage shows: turn them into steps, looks, lights and effects. A line \"---\" starts a new scene. The play's title is the story's title."
+  },
+  {
+   "kind": "step",
+   "id": "lengthShort",
+   "text": "60 to 90 seconds when played: 110 to 150 spoken words in 10 to 18 spoken lines."
+  },
+  {
+   "kind": "step",
+   "id": "lengthLittle",
+   "text": "45 to 60 seconds when played: 60 to 110 spoken words in 6 to 12 spoken lines."
+  },
+  {
+   "kind": "step",
+   "id": "lengthFull",
+   "text": "two to three minutes when played: 250 to 400 spoken words in 25 to 40 spoken lines."
+  }
+ ]
+}

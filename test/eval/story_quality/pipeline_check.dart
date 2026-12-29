@@ -125,12 +125,17 @@ const pipelineCheckCells = <String, List<(String cell, bool full)>>{
 
 /// The check's jobs: story i plays on drawing i mod 4 of set M's default drawings, in German
 /// when i is even, else in English.
-List<CheckJob> pipelineCheckJobs(Matrix matrix) {
+///
+/// With [more], these cells follow the check's own, counted on from them.
+List<CheckJob> pipelineCheckJobs(Matrix matrix,
+    {Map<String, List<(String cell, bool full)>> more = const {}}) {
   final byId = {for (final cell in matrix.cells) cell.id: cell};
   final tones = {for (final card in shippedCraftDeck.tones) card.id};
   final jobs = <CheckJob>[];
-  for (final MapEntry(key: audience, value: cells)
-      in pipelineCheckCells.entries) {
+  for (final MapEntry(key: audience, value: cells) in [
+    ...pipelineCheckCells.entries,
+    ...more.entries,
+  ]) {
     for (final (id, full) in cells) {
       final i = jobs.length;
       final language = i.isEven ? 'de' : 'en';
@@ -169,6 +174,8 @@ typedef CheckSend = ({
   int inputTokens,
   int outputTokens,
   String? failure,
+  String? provider,
+  int? reasoningTokens,
 });
 
 /// How one story of the check ended.
@@ -181,6 +188,10 @@ final class CheckResult {
 
   /// What each repair was asked to set right (the problems its request lists), by slot.
   final repairs = <({String slot, List<String> problems})>[];
+
+  /// The gateway's word retries (the language check found a word in an answer and asked once
+  /// more): the slot and how many words it named.
+  final wordRetries = <({String slot, int words})>[];
 
   /// How long the family waited for the story, from the tap to the stored draft.
   int waitMs = 0;
@@ -230,6 +241,9 @@ final class CheckResult {
         'repairs': [
           for (final r in repairs) {'slot': r.slot, 'problems': r.problems},
         ],
+        'wordRetries': [
+          for (final r in wordRetries) {'slot': r.slot, 'words': r.words},
+        ],
         'storedAudience': storedAudience,
         'scenes': scenes,
         'lines': lines,
@@ -247,10 +261,18 @@ final class CheckResult {
               'inputTokens': s.inputTokens,
               'outputTokens': s.outputTokens,
               if (s.failure != null) 'failure': s.failure,
+              if (s.provider != null) 'provider': s.provider,
+              if (s.reasoningTokens != null)
+                'reasoningTokens': s.reasoningTokens,
             },
         ],
       };
 }
+
+/// The gateway's word retry (`PolicyGateway.wordRetryOf`): its last part names the words.
+final _wordRetry = RegExp(
+    r'Your previous answer used words not suitable for [^:]+: (.*)\. Write it again',
+    dotAll: true);
 
 final class _Consent implements ConsentCheck {
   const _Consent();
@@ -344,7 +366,10 @@ final class _KeepingPlaywright implements Playwright {
 /// Writes [jobs] through the app's `WriteStory`, [lanes] at a time, and returns how each
 /// ended. A send that [capUsd] no longer covers is not made: its story and every later one is
 /// `skipped`. [words] are the word lists of the gateway's language check (the bundled ones in
-/// the live run). Each story's script, play and numbers are written below [out].
+/// the live run). Each story's script, play and numbers are written below [out]. A check of
+/// another playwright may bring its own craft [deck] (the shipped one otherwise), hold
+/// [reserveOutputTokens] for a send (a model that thinks at length) and wait
+/// [completionTimeout] for an answer.
 Future<List<CheckResult>> runPipelineCheck({
   required String apiKey,
   required List<CheckJob> jobs,
@@ -355,6 +380,9 @@ Future<List<CheckResult>> runPipelineCheck({
   WordLists? words,
   String out = pipelineCheckOut,
   int lanes = 4,
+  CraftDeck? deck,
+  int reserveOutputTokens = 6000,
+  Duration completionTimeout = const Duration(seconds: 240),
   void Function(double usd)? onSpend,
   void Function(String line)? say,
 }) async {
@@ -392,7 +420,7 @@ Future<List<CheckResult>> runPipelineCheck({
       provider: SendHooks(
         OpenAiCompatibleProvider(
             http: client,
-            completionTimeout: const Duration(seconds: 240),
+            completionTimeout: completionTimeout,
             reasoningEffort: models.effort),
         before: (request) {
           final price = prices[models.of(request.slot)]!;
@@ -401,7 +429,7 @@ Future<List<CheckResult>> runPipelineCheck({
                   .whereType<AiText>()
                   .fold<int>(0, (n, p) => n + p.text.length);
           final reserve = text / 3 * price.promptUsdPerToken +
-              6000 * price.completionUsdPerToken;
+              reserveOutputTokens * price.completionUsdPerToken;
           if (stopped || spent + reserved + reserve > capUsd) {
             stopped = true;
             result.skipped = true;
@@ -410,6 +438,13 @@ Future<List<CheckResult>> runPipelineCheck({
           reserved += reserve;
           held[request] = (reserve: reserve, watch: Stopwatch()..start());
           final asked = request.parts.whereType<AiText>().map((p) => p.text);
+          final retry = _wordRetry.firstMatch(asked.join('\n'));
+          if (retry != null) {
+            result.wordRetries.add((
+              slot: request.slot.name,
+              words: '"'.allMatches(retry.group(1)!).length ~/ 2,
+            ));
+          }
           final at = asked.join('\n').lastIndexOf('\nProblems:\n');
           if (at >= 0) {
             result.repairs.add((
@@ -446,12 +481,14 @@ Future<List<CheckResult>> runPipelineCheck({
             inputTokens: record.inputTokens,
             outputTokens: record.outputTokens,
             failure: failure?.runtimeType.toString(),
+            provider: record.provider,
+            reasoningTokens: record.reasoningTokens,
           ));
         },
       ),
     );
-    final playwright = _KeepingPlaywright(
-        OpenRouterPlaywright(gateway, deck: () async => shippedCraftDeck));
+    final playwright = _KeepingPlaywright(OpenRouterPlaywright(gateway,
+        deck: () async => deck ?? shippedCraftDeck));
     final writer = WriteStory(
       material: const _NoMaterial(),
       author: OpenRouterScriptAuthor(gateway),
@@ -601,6 +638,7 @@ Map<String, Object?> pipelineCheckReport(List<CheckResult> results) {
       'playRepairs': list
           .where((r) => r.sends.any((s) => s.slot == 'writer' && s.repair))
           .length,
+      'wordRetries': list.where((r) => r.wordRetries.isNotEmpty).length,
       'medianWaitShortSeconds': seconds(valid.where((r) => !r.job.full)),
       'medianWaitFullSeconds': seconds(valid.where((r) => r.job.full)),
       'longestWaitSeconds': valid.isEmpty

@@ -163,7 +163,12 @@ void main() {
     expect(commission.language, 'de');
     expect(commission.askedLength, PlayLength.short);
     expect(commission.wish, 'Hoppel sucht seinen Ball.');
-    expect(commission.cards.tone, shippedCraftDeck.tones.first);
+    // The tone as the story's audience reads it (plan new-cards).
+    expect(commission.cards.tone!.id, shippedCraftDeck.tones.first.id);
+    expect(
+        commission.cards.tone!.text,
+        shippedCraftDeck.textFor(
+            shippedCraftDeck.tones.first, commission.audience));
     expect(commission.figures.map((f) => f.name), contains('Hoppel'));
     expect(commission.places.single, contains('Die Wiese'));
     expect(commission.places.single, contains('eine Wiese im Sommer'));
