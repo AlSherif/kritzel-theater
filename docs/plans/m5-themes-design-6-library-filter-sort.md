@@ -198,6 +198,39 @@ format change, no new dependency, no new module dependency (`architecture-rules.
 (0 USD). VCS writes as the batch pipeline describes. Blocking questions: none.
 
 ## Execution notes (nonbinding)
+- 2026-12-29, start: branch `feat/library-filter-sort` on `origin/main` `2fac779e` (plans 1–5 merged as #254, #260,
+  #262, #266, #267), with plan 5's two unpushed notes commits; the working tree was clean, nothing of the owner's
+  in it.
+- T1 done (`feat(resources): one query shape …`): `resource_query.dart` with its tests (48 pass), boundary check 0
+  violations. Decisions: `ResourceQuery.descending` is `bool?` (null = the sort key's own first direction,
+  `SortKey.descendingFirst`; ADR-0032 sketched `false`), because "Newest" starts downwards and "Name" upwards and the
+  sort dialog has one Ascending/Descending switch, so sort keys are named by value ("Date", "Last changed") and
+  "oldest" is the direction, not a key. Added beyond the plan's interface, all pure: `choicesOf`/`QueryChoices` (what
+  a bar offers, with counts), `dropsThatHelp` (which one drop brings results back, for the empty result),
+  `ResourceFields.searchAndSort()` (a chooser's fields), the query's copy helpers, and `foldText` made public.
+- T2 and T3 code done (`feat(app): one bar to search, filter, sort and pick on every library tab`): the fields per
+  owner, the tab state per tab, the bar on the five tabs, the shell's tab order (Stories, Pictures, Figures, Stage
+  sets, Sounds; Stories first, the last tab kept for the app run), `LibraryView*` and the two focus providers removed.
+  Decisions and deviations:
+  - The row types are `FigureRow`, `PictureRow`, `StageSetRow`, `StoryRow`, `SoundRow` (an item with what finding it
+    reads), not `…Facts`: `stories/writing` already has a `FigureFacts`.
+  - `figure_fields.dart` sits in `drawings/library/domain`, not `library_tabs/domain`: the choosers in the editor and
+    in `stories` use it, and `library` is the part they may use.
+  - `themes` got a composite `FindBar` with `FindValues` and `NothingFound`, and `FilterBar` an optional filter
+    button, a door width, the targets' mark and spoken texts; more than "small component fixes", but it keeps the
+    owners' adapters to labels and keeps `themes` free of `resources`.
+  - The adapter (`LibraryFindBar`, `FindLabels`, `findProvider`) is written once in `drawings/library/presentation`
+    and `stories` uses it through `drawings.dart` (it already uses drawings' library widgets); `audio` may not use
+    `drawings`, so the Sounds tab has its own small one.
+  - Pictures: "sample or own" left out (a drawing doesn't record it; no data change in this plan); their tags are
+    the described words (pictures have no family tags); "Nothing made yet" is the group `made`.
+  - Stories: the fields that need the whole story (lines, roles, stage sets, figures, own voices, length) are read in
+    the background after the cards show; "made how" comes from the brief; the version chains share one card while
+    nothing is searched or filtered, otherwise every story is listed, with the filter "Newest version only".
+  - Figures filtered "from picture" replaces the focus a picture set: `showFiguresOf` and `showStageSetsOf` set that
+    filter, and it shows as a mark the family can remove.
+  - A trip into the library has its own tab (it starts on Figures) and its own queries: a nested `ProviderScope`
+    in `visitLibrary`.
 
 ## Review
 Revision 1 (2026-12-25): written from usability round 5 and the owner's answers of the same day; self-review and
