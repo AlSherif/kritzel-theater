@@ -73,7 +73,7 @@
       0.755,
       0.902
      ],
-     "name": "das fröhliche Kind",
+     "name": "the happy child",
      "role": "actor",
      "makesSounds": true,
      "orientation": {
@@ -118,7 +118,7 @@
       0.947,
       0.89
      ],
-     "name": "die orange Katze",
+     "name": "the orange cat",
      "role": "actor",
      "makesSounds": true,
      "orientation": {
@@ -162,7 +162,7 @@
       0.4,
       0.728
      ],
-     "name": "der Geburtstagskuchen",
+     "name": "the birthday cake",
      "role": "movable",
      "makesSounds": false,
      "orientation": {
@@ -206,7 +206,7 @@
       0.462,
       0.902
      ],
-     "name": "der kleine Tisch",
+     "name": "the little table",
      "role": "fixed",
      "makesSounds": false,
      "orientation": {
@@ -242,7 +242,7 @@
       0.183,
       0.9
      ],
-     "name": "der Kühlschrank",
+     "name": "the fridge",
      "role": "fixed",
      "makesSounds": false,
      "orientation": {
@@ -278,7 +278,7 @@
       1.0,
       0.887
      ],
-     "name": "der Herd",
+     "name": "the stove",
      "role": "fixed",
      "makesSounds": false,
      "orientation": {
@@ -314,7 +314,7 @@
       0.527,
       0.145
      ],
-     "name": "die Lampe",
+     "name": "the lamp",
      "role": "fixed",
      "makesSounds": false,
      "orientation": {
@@ -357,7 +357,7 @@
       0.309,
       0.297
      ],
-     "name": "das Fenster",
+     "name": "the window",
      "role": "fixed",
      "makesSounds": false,
      "orientation": {
@@ -401,7 +401,7 @@
       0.269,
       0.187
      ],
-     "name": "der Mond",
+     "name": "the moon",
      "role": "fixed",
      "makesSounds": false,
      "orientation": {
@@ -443,7 +443,7 @@
       0.63,
       0.242
      ],
-     "name": "die Uhr",
+     "name": "the clock",
      "role": "movable",
      "makesSounds": true,
      "orientation": {
@@ -478,7 +478,7 @@
       0.998,
       0.275
      ],
-     "name": "das Regal mit Tassen",
+     "name": "the shelf with cups",
      "role": "fixed",
      "makesSounds": false,
      "orientation": {
@@ -515,7 +515,7 @@
       0.836,
       0.891
      ],
-     "name": "der Stuhl",
+     "name": "the chair",
      "role": "fixed",
      "makesSounds": false,
      "orientation": {
@@ -550,7 +550,7 @@
       0.868,
       0.956
      ],
-     "name": "die Schüssel",
+     "name": "the bowl",
      "role": "movable",
      "makesSounds": false,
      "orientation": {

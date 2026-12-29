@@ -71,7 +71,7 @@
       0.98,
       0.26
      ],
-     "name": "die Sonne",
+     "name": "the sun",
      "role": "fixed",
      "makesSounds": false,
      "orientation": {
@@ -113,7 +113,7 @@
       0.24,
       0.15
      ],
-     "name": "die Wolke",
+     "name": "the cloud",
      "role": "fixed",
      "makesSounds": false,
      "orientation": {
@@ -186,7 +186,7 @@
       0.215,
       0.588
      ],
-     "name": "das Haus mit rotem Dach",
+     "name": "the house with the red roof",
      "role": "fixed",
      "makesSounds": false,
      "orientation": {
@@ -228,7 +228,7 @@
       0.435,
       0.618
      ],
-     "name": "das hohe Haus",
+     "name": "the tall house",
      "role": "fixed",
      "makesSounds": false,
      "orientation": {
@@ -268,7 +268,7 @@
       0.628,
       0.652
      ],
-     "name": "der Baum",
+     "name": "the tree",
      "role": "fixed",
      "makesSounds": false,
      "orientation": {
@@ -308,7 +308,7 @@
       0.733,
       0.655
      ],
-     "name": "die Straßenlaterne",
+     "name": "the street lamp",
      "role": "fixed",
      "makesSounds": false,
      "orientation": {
@@ -352,7 +352,7 @@
       0.29,
       0.81
      ],
-     "name": "das rote Auto",
+     "name": "the red car",
      "role": "movable",
      "makesSounds": true,
      "orientation": {
@@ -388,7 +388,7 @@
       0.748,
       0.905
      ],
-     "name": "der gelbe Bus",
+     "name": "the yellow bus",
      "role": "movable",
      "makesSounds": true,
      "orientation": {
@@ -1005,7 +1005,7 @@
     365
    ],
    "defaultRole": "movable",
-   "name": "das Kind auf dem Rad",
+   "name": "the child on the bike",
    "makesSounds": false,
    "view": "side",
    "headingDeg": 0,
@@ -1158,7 +1158,7 @@
     200
    ],
    "defaultRole": "movable",
-   "name": "das Mädchen am Weg",
+   "name": "the girl by the path",
    "makesSounds": false,
    "view": "side",
    "headingDeg": 0,

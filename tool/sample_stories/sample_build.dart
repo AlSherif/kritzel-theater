@@ -12,6 +12,8 @@ import 'package:kritzel_theater/features/drawings/ai_scan/domain/find_parts_use_
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawings_database.dart';
+import 'package:kritzel_theater/features/drawings/library/data/analysis_codec.dart'
+    show decodeAnalysis, encodeAnalysis;
 import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
 import 'package:kritzel_theater/features/drawings/library/data/imaging/opencv_actor_remover.dart';
 import 'package:kritzel_theater/features/drawings/library/data/imaging/opencv_metadata.dart'
@@ -54,13 +56,15 @@ import '../../test/features/stories/writing/look_vocabulary_fixture.dart'
 import '../../test/support/test_photos.dart';
 import 'sample_balance.dart';
 import 'sample_polish.dart';
+import 'sample_names_en.dart';
 import 'sample_recipe.dart';
 import '../../test/features/stories/playwright/craft_deck_fixture.dart';
 
 // The sample pack's build (plan sample-stories, Decision 1), with the app's own code:
 // 1. drawings: each made-up photo straightened as the scan does, its recorded AI scan answer of the
 //    default model, the cut assist with the cut-out model's recorded masks and the review's
-//    drafts (`draftOf`, with the cuts' measured looks); its automatic plate and the plates its
+//    drafts (`draftOf`, with the cuts' measured looks), every sample figure named in English
+//    (`sampleNamesEn`, Decision 8: the scan record's names); its automatic plate and the plates its
 //    stage sets stand on painted with the app's fill, so the device paints none at first start;
 //    the drawing and its plates measured as adding and storing them measures them;
 // 2. the drawings installed through `drawings`' sample port into libraries in a temporary
@@ -146,13 +150,14 @@ Future<List<SampleDrawing>> buildSampleDrawings(
       if (cut == null) continue;
       final finding = figure.ai!.finding;
       var draft = draftOf(figure, cut);
-      if (recipe.familyNames[finding] case final name?) {
+      if (recipe.familyNames[finding] case final familyName?) {
+        // The family's name, in English like every sample figure's (Decision 8).
         draft = FigureDraft(
           spritePng: draft.spritePng,
           maskPng: draft.maskPng,
           box: draft.box,
           defaultRole: draft.defaultRole,
-          name: name,
+          name: englishName(recipe.figure(finding), recorded: familyName),
           makesSounds: draft.makesSounds,
           orientation: draft.orientation,
           familyEdited: {...draft.familyEdited, FigureField.name},
@@ -217,7 +222,12 @@ Future<List<SampleDrawing>> buildSampleDrawings(
       id: DrawingId(recipe.id),
       jpeg: run.drawing,
       measured: measured.drawing,
-      analysis: analysis,
+      // The family's names are the drafts' (above); the scan record names the others.
+      analysis: withEnglishNames(analysis, {
+        for (final c in cutOuts)
+          if (!recipe.familyNames.containsKey(c.finding))
+            c.finding!: c.id.value,
+      }),
       analysedAt: sampleDate,
       cutOuts: cutOuts,
       plates: [
@@ -232,6 +242,35 @@ Future<List<SampleDrawing>> buildSampleDrawings(
     ));
   }
   return drawings;
+}
+
+/// The English name of the sample figure [figure] (Decision 8, [sampleNamesEn]); null where the
+/// scan named it none ([recorded] null). Throws for a figure without an entry, and for an entry
+/// that names a figure the scan left unnamed or leaves a named one without a name.
+String? englishName(String figure, {required String? recorded}) {
+  if (!sampleNamesEn.containsKey(figure)) {
+    throw StateError('No English name for the sample figure $figure');
+  }
+  final name = sampleNamesEn[figure];
+  if ((name == null) != (recorded == null)) {
+    throw StateError('$figure: the English name "$name" for "$recorded"');
+  }
+  return name;
+}
+
+/// [analysis] with the English name ([englishName]) of every finding a sample figure shows
+/// ([figures]: its id by finding), as the pack's scan record (applied at install, so the
+/// figures and the stage sets' screens carry it); the other findings and every other text stay
+/// as recorded (German). Rewritten in the record's own JSON, so nothing else changes.
+DrawingAnalysis withEnglishNames(
+    DrawingAnalysis analysis, Map<int, String> figures) {
+  final json = jsonDecode(encodeAnalysis(analysis)) as Map<String, Object?>;
+  final findings = json['figures']! as List<Object?>;
+  for (final MapEntry(key: finding, value: figure) in figures.entries) {
+    final f = findings[finding]! as Map<String, Object?>;
+    f['name'] = englishName(figure, recorded: f['name'] as String?);
+  }
+  return decodeAnalysis(jsonEncode(json));
 }
 
 /// The pack's drawings' part: files by path in the pack.

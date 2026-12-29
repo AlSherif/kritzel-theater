@@ -23,7 +23,7 @@
      "facing": "right",
      "role": "movable",
      "makesSounds": true,
-     "name": "der gelbe Bus",
+     "name": "the yellow bus",
      "description": null,
      "tags": []
     },
@@ -36,7 +36,7 @@
      "facing": "right",
      "role": "actor",
      "makesSounds": false,
-     "name": "das Kind auf dem Rad",
+     "name": "the child on the bike",
      "description": null,
      "tags": []
     },
@@ -49,7 +49,7 @@
      "facing": "right",
      "role": "movable",
      "makesSounds": true,
-     "name": "das rote Auto",
+     "name": "the red car",
      "description": null,
      "tags": []
     },
@@ -62,7 +62,7 @@
      "facing": "right",
      "role": "actor",
      "makesSounds": true,
-     "name": "das Mädchen am Weg",
+     "name": "the girl by the path",
      "description": null,
      "tags": []
     }

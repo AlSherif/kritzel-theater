@@ -79,7 +79,7 @@
       0.325,
       0.635
      ],
-     "name": "das Segelboot",
+     "name": "the sailboat",
      "role": "movable",
      "makesSounds": false,
      "orientation": {
@@ -120,7 +120,7 @@
       0.93,
       0.545
      ],
-     "name": "das große Schiff",
+     "name": "the big ship",
      "role": "movable",
      "makesSounds": true,
      "orientation": {
@@ -161,7 +161,7 @@
       0.67,
       0.895
      ],
-     "name": "das Ruderboot",
+     "name": "the rowing boat",
      "role": "movable",
      "makesSounds": false,
      "orientation": {
@@ -201,7 +201,7 @@
       0.565,
       0.76
      ],
-     "name": "der Ruderer",
+     "name": "the rower",
      "role": "actor",
      "makesSounds": false,
      "orientation": {
@@ -245,7 +245,7 @@
       0.375,
       0.905
      ],
-     "name": "die Ente",
+     "name": "the duck",
      "role": "actor",
      "makesSounds": true,
      "orientation": {
@@ -291,7 +291,7 @@
       0.86,
       0.815
      ],
-     "name": "der Fisch",
+     "name": "the fish",
      "role": "actor",
      "makesSounds": false,
      "orientation": {
@@ -384,7 +384,7 @@
       0.995,
       0.21
      ],
-     "name": "die Sonne",
+     "name": "the sun",
      "role": "fixed",
      "makesSounds": false,
      "orientation": {
@@ -428,7 +428,7 @@
       0.28,
       0.18
      ],
-     "name": "die Wolke",
+     "name": "the cloud",
      "role": "fixed",
      "makesSounds": false,
      "orientation": {
@@ -469,7 +469,7 @@
       0.535,
       0.155
      ],
-     "name": "die Möwe",
+     "name": "the seagull",
      "role": "actor",
      "makesSounds": true,
      "orientation": {
@@ -515,7 +515,7 @@
       0.415,
       0.745
      ],
-     "name": "die Boje",
+     "name": "the buoy",
      "role": "fixed",
      "makesSounds": false,
      "orientation": {

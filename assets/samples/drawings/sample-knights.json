@@ -74,7 +74,7 @@
       0.305,
       0.83
      ],
-     "name": "Ritter Rot",
+     "name": "Red Knight",
      "role": "actor",
      "makesSounds": true,
      "orientation": {
@@ -121,7 +121,7 @@
       0.495,
       0.8
      ],
-     "name": "Ritter Gelb",
+     "name": "Yellow Knight",
      "role": "actor",
      "makesSounds": true,
      "orientation": {
@@ -168,7 +168,7 @@
       0.665,
       0.795
      ],
-     "name": "kleiner Ritter",
+     "name": "little knight",
      "role": "actor",
      "makesSounds": true,
      "orientation": {
@@ -215,7 +215,7 @@
       1.0,
       0.825
      ],
-     "name": "grüner Drache",
+     "name": "green dragon",
      "role": "actor",
      "makesSounds": true,
      "orientation": {
@@ -260,7 +260,7 @@
       0.105,
       0.875
      ],
-     "name": "die Burg",
+     "name": "the castle",
      "role": "fixed",
      "makesSounds": false,
      "orientation": {
@@ -296,7 +296,7 @@
       1.0,
       0.215
      ],
-     "name": "die Sonne",
+     "name": "the sun",
      "role": "fixed",
      "makesSounds": false,
      "orientation": {

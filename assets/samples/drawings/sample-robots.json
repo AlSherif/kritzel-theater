@@ -76,7 +76,7 @@
       0.295,
       0.8
      ],
-     "name": "Roboter",
+     "name": "Robot",
      "role": "actor",
      "makesSounds": true,
      "orientation": {
@@ -118,7 +118,7 @@
       0.49,
       0.8
      ],
-     "name": "Alien mit Fühlern",
+     "name": "alien with antennae",
      "role": "actor",
      "makesSounds": false,
      "orientation": {
@@ -162,7 +162,7 @@
       0.685,
       0.795
      ],
-     "name": "Alien mit drei Augen",
+     "name": "alien with three eyes",
      "role": "actor",
      "makesSounds": false,
      "orientation": {
@@ -207,7 +207,7 @@
       0.85,
       0.795
      ],
-     "name": "Roboter-Hund",
+     "name": "robot dog",
      "role": "actor",
      "makesSounds": true,
      "orientation": {
@@ -251,7 +251,7 @@
       1.0,
       0.715
      ],
-     "name": "Rakete",
+     "name": "rocket",
      "role": "movable",
      "makesSounds": false,
      "orientation": {
@@ -297,7 +297,7 @@
       0.495,
       0.18
      ],
-     "name": "Planet mit Ring",
+     "name": "planet with a ring",
      "role": "fixed",
      "makesSounds": false,
      "orientation": {
@@ -478,7 +478,7 @@
       0.285,
       0.8
      ],
-     "name": "Kleine Flagge",
+     "name": "Little flag",
      "role": "movable",
      "makesSounds": false,
      "orientation": {

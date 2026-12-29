@@ -74,7 +74,7 @@
       0.245,
       0.92
      ],
-     "name": "der orange Oktopus",
+     "name": "the orange octopus",
      "role": "actor",
      "makesSounds": false,
      "orientation": {
@@ -119,7 +119,7 @@
       0.525,
       0.605
      ],
-     "name": "der gelbe Streifenfisch",
+     "name": "the yellow striped fish",
      "role": "actor",
      "makesSounds": false,
      "orientation": {
@@ -164,7 +164,7 @@
       0.405,
       0.835
      ],
-     "name": "der kleine Seestern",
+     "name": "the little starfish",
      "role": "actor",
      "makesSounds": false,
      "orientation": {
@@ -207,7 +207,7 @@
       0.665,
       0.945
      ],
-     "name": "der rote Krebs",
+     "name": "the red crab",
      "role": "actor",
      "makesSounds": false,
      "orientation": {
@@ -252,7 +252,7 @@
       0.41,
       0.985
      ],
-     "name": "der graue Stein",
+     "name": "the grey stone",
      "role": "fixed",
      "makesSounds": false,
      "orientation": {
@@ -287,7 +287,7 @@
       0.505,
       0.975
      ],
-     "name": "die grünen Algen",
+     "name": "the green seaweed",
      "role": "fixed",
      "makesSounds": false,
      "orientation": {
@@ -328,7 +328,7 @@
       0.385,
       0.335
      ],
-     "name": "die Lampe",
+     "name": "the lamp",
      "role": "fixed",
      "makesSounds": false,
      "orientation": {
@@ -375,7 +375,7 @@
       0.84,
       0.69
      ],
-     "name": "der blaue Fisch",
+     "name": "the blue fish",
      "role": "actor",
      "makesSounds": false,
      "orientation": {
@@ -419,7 +419,7 @@
       0.985,
       0.835
      ],
-     "name": "der grüne Fisch",
+     "name": "the green fish",
      "role": "actor",
      "makesSounds": false,
      "orientation": {
@@ -463,7 +463,7 @@
       0.905,
       0.96
      ],
-     "name": "die Lila-Burg",
+     "name": "the purple castle",
      "role": "fixed",
      "makesSounds": false,
      "orientation": {

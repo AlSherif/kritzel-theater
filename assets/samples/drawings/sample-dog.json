@@ -69,7 +69,7 @@
       0.75,
       0.7
      ],
-     "name": "der Hund",
+     "name": "the dog",
      "role": "actor",
      "makesSounds": true,
      "orientation": {
@@ -116,7 +116,7 @@
       0.185,
       0.33
      ],
-     "name": "der Knochen",
+     "name": "the bone",
      "role": "movable",
      "makesSounds": false,
      "orientation": {
@@ -152,7 +152,7 @@
       0.985,
       0.72
      ],
-     "name": "der Ball",
+     "name": "the ball",
      "role": "movable",
      "makesSounds": false,
      "orientation": {
@@ -188,7 +188,7 @@
       0.895,
       0.94
      ],
-     "name": "der Napf",
+     "name": "the bowl",
      "role": "movable",
      "makesSounds": false,
      "orientation": {

@@ -73,7 +73,7 @@
       0.93,
       0.87
      ],
-     "name": "der blaue Elefant",
+     "name": "the blue elephant",
      "role": "actor",
      "makesSounds": true,
      "orientation": {
@@ -122,7 +122,7 @@
       0.94,
       0.24
      ],
-     "name": "roter Ballon",
+     "name": "red balloon",
      "role": "movable",
      "makesSounds": false,
      "orientation": {
@@ -161,7 +161,7 @@
       0.27,
       0.485
      ],
-     "name": "gelber Ballon",
+     "name": "yellow balloon",
      "role": "movable",
      "makesSounds": false,
      "orientation": {
@@ -201,7 +201,7 @@
       0.5,
       0.275
      ],
-     "name": "blauer Ballon",
+     "name": "blue balloon",
      "role": "movable",
      "makesSounds": false,
      "orientation": {
@@ -241,7 +241,7 @@
       0.87,
       0.105
      ],
-     "name": "die Sonne",
+     "name": "the sun",
      "role": "fixed",
      "makesSounds": false,
      "orientation": {
@@ -287,7 +287,7 @@
       0.235,
       0.885
      ],
-     "name": "das Gras",
+     "name": "the grass",
      "role": "fixed",
      "makesSounds": false,
      "orientation": {

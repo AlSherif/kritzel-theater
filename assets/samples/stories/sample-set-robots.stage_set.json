@@ -23,7 +23,7 @@
      "facing": "right",
      "role": "actor",
      "makesSounds": true,
-     "name": "Roboter",
+     "name": "Robot",
      "description": null,
      "tags": []
     },
@@ -36,7 +36,7 @@
      "facing": "right",
      "role": "actor",
      "makesSounds": false,
-     "name": "Alien mit drei Augen",
+     "name": "alien with three eyes",
      "description": null,
      "tags": []
     },
@@ -49,7 +49,7 @@
      "facing": "right",
      "role": "actor",
      "makesSounds": false,
-     "name": "Alien mit Fühlern",
+     "name": "alien with antennae",
      "description": null,
      "tags": []
     },
@@ -62,7 +62,7 @@
      "facing": "right",
      "role": "movable",
      "makesSounds": false,
-     "name": "Rakete",
+     "name": "rocket",
      "description": null,
      "tags": []
     },
@@ -75,7 +75,7 @@
      "facing": "right",
      "role": "actor",
      "makesSounds": true,
-     "name": "Roboter-Hund",
+     "name": "robot dog",
      "description": null,
      "tags": []
     },
@@ -88,7 +88,7 @@
      "facing": "right",
      "role": "movable",
      "makesSounds": false,
-     "name": "Kleine Flagge",
+     "name": "Little flag",
      "description": null,
      "tags": []
     }

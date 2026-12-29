@@ -35,6 +35,7 @@ import 'package:kritzel_theater/features/stories/writing/domain/story_making.dar
     show StoryMaking;
 
 import '../../tool/sample_stories/sample_build.dart';
+import '../../tool/sample_stories/sample_names_en.dart';
 import '../../tool/sample_stories/sample_recipe.dart';
 import '../features/drawings/ai_scan/fake_analyzer.dart';
 import '../features/stories/writing/fake_script_author.dart';
@@ -66,6 +67,28 @@ final _parts = FigureParts(
 void main() {
   setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
 
+  test('every sample figure in the shipped pack carries its English name', () {
+    var figures = 0;
+    for (final file in Directory('assets/samples/drawings')
+        .listSync()
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.json'))) {
+      final json = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+      final findings = ((json['analysis']! as Map)['result']!
+          as Map)['figures']! as List<Object?>;
+      for (final c in (json['cutOuts']! as List).cast<Map<String, Object?>>()) {
+        final id = c['id']! as String;
+        // The family's name is the cut-out's own; the scan record names the others.
+        final name = c['name'] ??
+            (findings[c['finding']! as int]! as Map<String, Object?>)['name'];
+        expect(sampleNamesEn.containsKey(id), isTrue, reason: id);
+        expect(name, sampleNamesEn[id], reason: id);
+        figures++;
+      }
+    }
+    expect(figures, sampleNamesEn.length);
+  });
+
   test('builds a pack from a test photo that the app installs', () async {
     final temp = await Directory.systemTemp.createTemp('sample_pack_build');
     final libs = await SampleLibraries.open(Directory('${temp.path}/build'));
@@ -90,9 +113,10 @@ void main() {
       expect(drawing.plates.single.id.value, 'sample-dog-plate');
 
       await installDrawings(libs, drawings);
-      // Named by the recorded scan when installed, as the review names them.
+      // Named by the scan record when installed, as the review names them: in English
+      // (Decision 8; the recorded answer says "der Hund").
       expect((await libs.drawings.figure(const FigureId('sample-dog-0')))?.name,
-          'der Hund');
+          'the dog');
 
       // The parts of the actors: asked once (a fake analyzer: nothing leaves the machine) and
       // recorded, then applied from the record without a request.

@@ -23,7 +23,7 @@
      "facing": "right",
      "role": "actor",
      "makesSounds": true,
-     "name": "der blaue Elefant",
+     "name": "the blue elephant",
      "description": null,
      "tags": []
     },
@@ -36,7 +36,7 @@
      "facing": "right",
      "role": "movable",
      "makesSounds": false,
-     "name": "gelber Ballon",
+     "name": "yellow balloon",
      "description": null,
      "tags": []
     },
@@ -49,7 +49,7 @@
      "facing": "right",
      "role": "movable",
      "makesSounds": false,
-     "name": "blauer Ballon",
+     "name": "blue balloon",
      "description": null,
      "tags": []
     },
@@ -62,7 +62,7 @@
      "facing": "right",
      "role": "movable",
      "makesSounds": false,
-     "name": "roter Ballon",
+     "name": "red balloon",
      "description": null,
      "tags": []
     }

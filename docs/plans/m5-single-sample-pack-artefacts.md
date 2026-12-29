@@ -314,3 +314,14 @@ PR #210 (T1 done), Q4 English names (Decision 8, T5b new). Rebased onto `main` a
   `test/features/stories/library/sample_stories_test.dart` (that one tests the installer on the synthetic test pack).
   Offline rebuild: only the 22 story JSONs and the manifest changed; the drawing JSONs came out identical to T3's paid
   build (the recorded parts answers replay exactly).
+- T4 follow-up: `PackSampleStageSets` takes `flats` as `StageSetFlats Function()` (the provider reads
+  `stageSetFlatsProvider` only when painting). Reason: watching it eagerly built the drawing store behind the flat
+  painter for every `sampleStoriesProvider` read (the home's cast check), which broke `sample_home_test.dart`.
+- T5b done: `tool/sample_stories/sample_names_en.dart` (one entry per sample figure id, 73; null for the 4 figures the
+  scan left unnamed: three stars, a bird). The builder writes them into the pack's scan record (the record's own
+  JSON, so nothing else changes; `applyTo` names the figures from it) and into the street's two family names (the
+  drafts, still marked as the family's); the stage sets' screens take them from the figures. A figure without an
+  entry, or an entry that names an unnamed one, fails the build. The recorded scan answers stay as recorded.
+  Decision: the stage sets' titles and settings stay German (like the drawings' descriptions and summaries, which
+  the plan keeps German; main just corrected two of them in German). Rebuild: drawing and stage set JSONs and the
+  manifest only, names only; no image and no story changed.
