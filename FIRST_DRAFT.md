@@ -2516,6 +2516,8 @@ that one line and then merge the audiences plan (PR #236)?": "yes".
 - **Look and story audience stay two settings** (ADR-0031: a parent may want the grown-up look with children's
   stories). Picking a look offers the matching story audience ("Make the stories for the little ones too?"); the
   story audience stays behind the parent gate. Built by plan look-setting of "Themes & design" (its revision 3).
+  Changed on 2026-12-29 for the first start, which sets both ("The first start sets the look and the story
+  audience" below); in the settings it stays as written here.
 - **Existing stories and settings:** nothing is migrated; `child`, `teen` and `adult` keep their ids and every
   story loads. How old stories play is not kept (no release yet): a `child` story now plays on the normal stage.
 
@@ -2763,12 +2765,13 @@ Decided by the executing session under the batch pipeline (the owner's approvals
 2026-12-26; plan story-audiences, 2026-12-27); none changes a hard rule.
 - **Wordings.** The first-start question: "Who is the app for?" / "Für wen ist die App?", with "Pick a look. You can
   change it any time in the settings." / "Wählt ein Aussehen. Das lässt sich jederzeit in den Einstellungen ändern."
-  and "Later" / "Später". The setting is called "Look" / "Aussehen". The pencil choices: "Lines only" / "Nur Linien",
+  (replaced on 2026-12-29, see the next section) and "Later" / "Später". The setting is called "Look" / "Aussehen". The pencil choices: "Lines only" / "Nur Linien",
   "Shaded" / "Schattiert", "Depending on the screen" / "Je nach Bildschirm", "Now one, now the other" / "Mal so, mal
   so". The offers: "Make the stories for the little ones too?" / "Auch die Geschichten für die Kleinsten schreiben?"
   (and the same for kids, big kids and teens, grown-ups) with "Yes" / "Ja" and "Keep" / "Behalten"; "Also change the
   look?" / "Auch das Aussehen ändern?" with "Change" / "Ändern" and "Keep" / "Behalten". The parent gate before the
-  story audience changes asks "Change who the stories are for?" / "Ändern, für wen die Geschichten sind?".
+  story audience changes asks "Change who the stories are for?" / "Ändern, für wen die Geschichten sind?" (gone
+  since 2026-12-29: the first start's gate asks the audience's own question, next section).
 - **A card's second line** names theme and medium; the grown-ups' card says "Bleistift" / "Graphite" for both pencil
   variants.
 - **When an offer shows.** Never in the middle of the screen where the change was made: after the first start on the
@@ -2778,6 +2781,57 @@ Decided by the executing session under the batch pipeline (the owner's approvals
   the app was closed on the question and the samples have arrived since. An install with a drawing or a story (an
   update) is never asked and keeps the kids' look.
 - **A picked look is there at once**: no fade between two looks' colours and fonts.
+
+### The first start sets the look and the story audience (owner, 2026-12-29): **DECIDED, built**
+- The owner, verbatim: "it's okay to have two settings, but we can hide that in the settings screen. at the start the
+  choice chooses looks and audience. in the settings you can separately change the looks and/or the audience".
+- **The first start:** a tap on a card sets the look and the story audience that goes with it (the little ones,
+  kids, big kids and teens, grown-ups). No sheet asks afterwards. "Later" keeps the kids' look and the kids' stories.
+- **The parent gate** (the coordinator's decision, told to the owner): "For big kids and teens" and "For grown-ups"
+  open content, so their story audience is set only after the maths question; the little ones' and the kids' are
+  set directly. The question reads "Make the stories for big kids and teens too?" / "Auch die Geschichten für Große
+  schreiben?" (and the same for grown-ups), with the sentence on whom those stories are for.
+- **A gate that is left** (decided while building, the owner may change it): the look stays as it was tapped, the
+  stories stay as they were (for kids on a new install), and one line says so: "Only the look has changed. Who the
+  stories are written for stays as it was; a parent can change it in the settings under “AI”." / "Nur das Aussehen
+  wurde geändert. Für wen die Geschichten geschrieben werden, bleibt wie es war; Eltern können das in den
+  Einstellungen unter „KI“ ändern." Reason: the look is harmless and anyone may pick it; taking it back would look
+  like a broken tap, and the family would have to answer the question again.
+- **Wording of the hint**, replacing "Pick a look. You can change it any time in the settings.": "Your choice sets the
+  look and who the stories are written for. You can change each of them later in the settings." / "Eure Wahl
+  bestimmt das Aussehen und für wen die Geschichten geschrieben werden. Beides lässt sich später in den
+  Einstellungen einzeln ändern."
+- **The settings stay two settings:** the look under Settings → Look, the audience under Settings → AI. The one-time
+  offer of the partner after a change there stays as built (the owner was told; it stays unless they object).
+
+### The look's sounds are off by default, and one spike collects all sounds (owner, 2026-12-29): **DECIDED**
+- The owner on the seven generated interface sounds: "all terrible". The look's sounds are **off by default**; the
+  switch "Sounds" under Settings → Look stays, and the generated sounds are placeholders until better ones exist. A
+  switch stored as on before this change is not kept (it was stored with every look change, not only when a family
+  touched it; nobody has used it yet).
+- The owner, verbatim: "we want realistic sounds that are clear but soft in the playback. we don't want annoying
+  sounds for the ui stuff" and "we can do our own recordings as the final option when the others don't offer good
+  enough options - for that you have to prepare a setup for what to record with which micro (we have ipads,
+  iphones, macbook pro, ipad pro and headsets) for what length of time and the tap is not dropped it just becomes a
+  very soft pleasant sound played quietly in the background and i also want sounds for our common effects. so the
+  spike can come later to collect all sounds at once."
+- **One later spike collects all sounds at once** (the audio spike before the beta, `TASKS.md`): the interface
+  sounds of every look (screen changes, tabs, filters, headings being written) and the effect sounds already listed
+  there. Realistic, clear but soft, never annoying. The tap stays, as a very soft, pleasant sound played quietly in
+  the background.
+- **Sources, in this order:** free libraries whose licence allows passing the files on in the public repository
+  (Freesound CC0, or CC-BY with credit lines); own recordings only as the final option, when the libraries don't
+  offer good enough sounds. For those the spike prepares a recording guide: which of the owner's devices or
+  microphones (iPhones, iPads, an iPad Pro, a MacBook Pro, headsets), the room, the distance, the length of a take,
+  the number of takes and the format.
+- **The owner picks by ear** on a listening page before anything ships.
+
+### Plans are written on Fable, technical plans run on Opus (owner, 2026-12-29): **DECIDED**
+- The owner, to "does it make sense to have fable write all the plans and opus execute them?": "yes let's do it like
+  that". Every plan, technical ones included, is written by a session on Fable; technical plans (data and
+  migrations, CI, the key service, structure changes, test fixes) are executed on Opus, the default model; design
+  and story plans keep executing on Fable; a mixed plan executes on Opus and hands its design or writer tasks to a
+  Fable subagent. Recorded in `CLAUDE.md`, "How we work".
 
 ### Captions in the look: the owner's feedback (2026-12-26): **PLANNED, questions answered**
 - The owner, verbatim: "the subtitles in the theater should not hide too much of the scene and also ideally be in the

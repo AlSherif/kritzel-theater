@@ -1,7 +1,7 @@
 ---
 type: Decision
 title: "ADR-0031: The look lives in a module `themes`"
-description: "Accepted - a new top-level module themes owns the app's look: themes, drawing media, audience presets, icon forms, logos, pen fonts and interface sounds as definition files (ADR-0026), the family's chosen look, the painter that draws them and the components screens are built from. It uses no other module; every module with screens may use it from its presentation code only. It plays its sounds through a port the app shell wires to audio. The look and the AI audience are two settings: the look never changes what the AI may write. The older Crayon toolkit stays in lib/core for the stage."
+description: "Accepted - a new top-level module themes owns the app's look: themes, drawing media, audience presets, icon forms, logos, pen fonts and interface sounds as definition files (ADR-0026), the family's chosen look, the painter that draws them and the components screens are built from. It uses no other module; every module with screens may use it from its presentation code only. It plays its sounds through a port the app shell wires to audio. The look and the AI audience are two settings: in the settings the look never changes what the AI may write; the first start sets both with one choice, the older audiences after the parent gate (amendment of 2026-12-29). The older Crayon toolkit stays in lib/core for the stage."
 tags: [adr, themes, design, modules, presets, media, definitions, extensibility, accepted]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-12-24T20:00:00Z }
 ---
@@ -124,4 +124,22 @@ offer in both directions comes with plan look-setting, which builds the look set
 
 Finding T3 stands: one setting for both, or a write without the parent gate, would let a look change what the AI
 may write. `themes` and `ai_access` still do not know each other.
+
+## Amendment: the first start sets the look and the story audience (2026-12-29, owner)
+The owner, 2026-12-29: "it's okay to have two settings, but we can hide that in the settings screen. at the start the
+choice chooses looks and audience. in the settings you can separately change the looks and/or the audience". It
+changes one point of the amendment above and leaves the rest:
+- **At the first start** one choice sets both: the app shell writes the story audience that goes with the picked
+  look (`setAudienceForFirstLook` in `lib/app/look_offer.dart`), without an offer. The first start is open to anyone
+  holding the device, so finding T3 is kept this way: `little` and `child` (the default, and the one below it) are
+  written directly; `teen` and `adult`, which open content, only after the parent gate. A gate that was left keeps
+  the picked look and leaves the story audience as it was. "Later" writes nothing.
+- **In the settings** nothing changes: two settings (the look under "Look", the audience under "AI"), the shell
+  offers the partner of the one that was changed, once each, and choosing a look there never changes the story
+  audience by itself.
+- `themes` and `ai_access` still do not know each other; the table and both rules live in the app shell.
+
+Also on 2026-12-29 the owner switched the look's sounds off by default (the generated sounds are placeholders until
+the audio spike's): the choice's key is `themes.soundsOn`; the first key, `themes.sounds`, is no longer read.
+
 
