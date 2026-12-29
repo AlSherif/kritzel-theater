@@ -418,6 +418,10 @@ eval key: these rows never count against the batch's cap above. Every paid run o
 API check (`test/eval/story_quality/claude_direct_test.dart`; the owner 2026-12-29: "yes, run
 the measurements"; hard cap 2.00 USD), appended by the harness; spent is the sum of the
 responses' own `usage` at the owner's prices (the API reports no balance to this sign-in).
+Plan claude-judges (the owner 2026-12-29: "yes, run both tests now. you know what you can also
+do? have fable judges judge all of them per the api"; hard cap 12.00 USD): its writers' rows are
+appended by the harness, its judge's rows (Message Batches, billed at half the list price) are
+summed from the batches' answers.
 
 | Date | Plan | Round | Cap USD | Spent USD | Key balance left USD | Note |
 | --- | --- | --- | ---: | ---: | ---: | --- |
@@ -427,6 +431,14 @@ responses' own `usage` at the owner's prices (the API reports no balance to this
 | 2026-12-29 | claude-direct | haiku-8 | 0.1200 | 0.0617 | unknown | Anthropic credit, not the OpenRouter key; haiku-8 (Haiku 5.5 writes and stages), 20 sends; request hashes 8/8 match the run's code; 8 playwright sends checked intact |
 | 2026-12-29 | claude-direct | scan-sonnet | 0.3000 | 0.1578 | unknown | Anthropic credit, not the OpenRouter key; scan-sonnet (the scan on Sonnet 5.6), 5 photos (the hard cap), 5 sends; 5 of 5 scans valid |
 | 2026-12-29 | claude-direct | sonnet-8 | 0.4000 | 0.3474 | unknown | Anthropic credit, not the OpenRouter key; sonnet-8 (Sonnet 5.6 writes and stages), 3 of 4 asked stories written, the fourth left out by the cap, 6 sends; request hashes 4/4 match the run's code; 3 playwright sends checked intact; all runs together 1.9182 of the hard cap of 2.00 |
+| 2026-12-29 | claude-judges | writers-S | 0.1500 | 0.0246 | unknown | Anthropic credit, not the OpenRouter key; writers-S (Sonnet 5.5 writes, Haiku 5.5 stages), the probe: 1 story, 2 sends; request hashes 1/1 match the run's code; 1 playwright sends checked intact |
+| 2026-12-29 | claude-judges | writers-S | 1.6000 | 0.6302 | unknown | Anthropic credit, not the OpenRouter key; writers-S (Sonnet 5.5 writes, Haiku 5.5 stages), the other 23 stories, 47 sends; request hashes 24/24 match the run's code; 23 playwright sends checked intact |
+| 2026-12-29 | claude-judges | writers-H | 0.6000 | 0.2823 | unknown | Anthropic credit, not the OpenRouter key; writers-H (Haiku 5.5 writes and stages at effort high), 51 sends; 1 of 24 stories valid (the thinking filled the app's max_tokens); request hashes 24/24 match the run's code; 24 playwright sends checked intact |
+| 2026-12-29 | claude-judges | writers-H2 | 1.2000 | 0.5389 | unknown | Anthropic credit, not the OpenRouter key; writers-H2 (Haiku 5.5 writes and stages at effort high, max_tokens 32,000), 53 sends; request hashes 24/24 match the run's code; 24 playwright sends checked intact |
+| 2026-12-29 | claude-judges | writers-H2 | 0.1200 | 0.0328 | unknown | Anthropic credit, not the OpenRouter key; writers-H2 (Haiku 5.5 writes and stages at effort high, max_tokens 32,000), the one failed story once more (failed again), 2 sends; request hashes 1/1 match the run's code; 1 playwright sends checked intact |
+| 2026-12-29 | claude-judges | judges-r1 | 8.4000 | 1.5290 | unknown | Anthropic credit, not the OpenRouter key; Claude Fable 5.2 (effort high) ranks five writers blind, reading 1 (24 inputs), one Message Batches job at half price, 24 of 24 answered; worst case 24 x 16,000 output tokens set the cap |
+| 2026-12-29 | claude-judges | judges-r2 | 8.4000 | 1.5599 | unknown | Anthropic credit, not the OpenRouter key; Claude Fable 5.2 (effort high), reading 2 (the 24 inputs, the stories in reverse order), Message Batches, 24 of 24 answered; the same first place as reading 1 in 20 of 24 |
+| 2026-12-29 | claude-judges | judges-r3 | 1.4000 | 0.2514 | unknown | Anthropic credit, not the OpenRouter key; Claude Fable 5.2 (effort high), reading 3 on the 4 inputs whose readings 1 and 2 put different writers first, Message Batches, 4 of 4 answered; plan claude-judges together 4.8491 of the hard cap of 12.00 |
 
 ## A first free look: the 39 committed stories
 
@@ -2139,3 +2151,106 @@ rest of what a send takes.
 | Scan, Sonnet 5.6 | 0.0316 | about 3,200 |
 | A Haiku scan and a combination story | 0.0576 | about 1,700 |
 
+
+## Two more Anthropic writers, and Fable as the judge of five (2026-12-29, plan claude-judges)
+
+The owner (2026-12-29): "yes, run both tests now. you know what you can also do? have fable
+judges judge all of them per the api". Hard cap 12.00 USD of the Anthropic credit, 4.8491 spent
+(ledger above). Stories, the judge's answers and the five-way page stay local; the numbers come
+from `test/eval/story_quality/claude_direct_test.dart` and `five_judges_test.dart`.
+
+**Same inputs.** Every writer run below ran on the code `writers-C` ran on (commit 27560b4d)
+with the same check: 24 of 24 playwright requests hash as on that code, and every playwright
+request sent was that request, unchanged after the gateway's preamble (24 of 24 in each run).
+What differs from `writers-C` is the models, the effort and, for `writers-H2`, `max_tokens`.
+
+- `writers-S`: Sonnet 5.5 writes at the app's effort (low), Haiku 5.5 stages (low).
+- `writers-H`: Haiku 5.5 writes and stages at effort high, with the app's own requests.
+- `writers-H2`: as `writers-H`, with `max_tokens` raised to 32,000 for both steps.
+
+### Per send (median / maximum)
+
+| Run | Step | Sends | Repairs | Tokens in | Tokens out (with thinking) | Cut at max_tokens | Wait s | USD per send (median) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| writers-S | playwright, Sonnet 5.5 | 24 | 0 | 3,948 / 4,546 | 1,565 / 2,099 | 0 | 13.6 | 0.0237 |
+| writers-S | stager, Haiku 5.5 | 25 | 1 | 10,258 / 11,142 | 4,643 / 8,482 | 0 | 18.2 | 0.0033 |
+| writers-H | playwright, Haiku 5.5 high | 48 | 24 | 3,993 / 5,690 | 10,000 / 10,000 | 46 | 50.3 | 0.0054 |
+| writers-H | stager, Haiku 5.5 high | 3 | 1 | 10,485 / 10,485 | 16,000 / 16,000 | 2 | 65.5 | 0.0090 |
+| writers-H2 | playwright, Haiku 5.5 high | 28 | 4 | 4,019 / 5,698 | 22,198 / 32,000 | 4 | 98.0 | 0.0115 |
+| writers-H2 | stager, Haiku 5.5 high | 25 | 2 | 10,502 / 11,726 | 15,342 / 24,834 | 0 | 60.0 | 0.0087 |
+
+For comparison, `writers-C`'s playwright (Sonnet 5.6, low) answered with 3,980 / 8,753 tokens
+out in 30.0 s at 0.0472 a send.
+
+### Per story
+
+| Run | Valid | USD per story (mean / max) | Plays repaired | Stagings repaired | Wait s (median / max) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| writers-S (Sonnet 5.5 writes, Haiku stages) | 24 / 24 | 0.0273 / 0.0343 (short 0.0261, full 0.0331) | 0 | 1 | 31.5 / 47.7 |
+| writers-H (Haiku high, the app's limits) | 1 / 24 | 0.0118 an attempt | 24 | 1 | 152.6 (the one) |
+| writers-H2 (Haiku high, 32,000 tokens) | 23 / 24 | 0.0220 / 0.0400 (short 0.0216, full 0.0239) | 4 | 2 | 167.5 / 316.8 |
+| writers-C (Sonnet 5.6 writes, Haiku stages; above) | 24 / 24 | 0.0554 / 0.1010 | 0 | 2 | 51.8 / 90.3 |
+
+- **Sonnet 5.5 thinks less than 5.6:** on the same requests at the same effort its play answer
+  is 1,565 tokens (median) against 3,980. A story costs half as much (0.0273 against 0.0554) and
+  takes 31.5 s against 51.8 s, with no play repaired in either.
+- **Haiku at effort high breaks at the app's limits:** in all 24 stories the first playwright
+  answer was cut off at the app's `max_tokens` of 10,000 before any text, and in 22 the repair
+  was cut off too. Of the two plays that came back, one staging was cut off at 16,000 tokens
+  twice. So 1 story of 24 is valid: effort high does not remove the format repairs of Haiku at
+  low (4 of 8), it makes every play need one.
+- **With room it writes, slowly:** with 32,000 tokens Haiku's play answer is 22,198 tokens
+  (median; 10,959 at the tenth percentile, 32,000 at the ninetieth) and its staging 15,342
+  (8,399 to 20,378). One story (a German rhyme for teens) filled 32,000 tokens on both sends,
+  and once more on a second try: no story. To use Haiku at effort high the app would need
+  limits about three times today's, and a story would take almost three minutes.
+
+### Fable 5.2 ranks five writers blind
+
+The five writers per input: `writers-A` (DeepSeek V4 Pro), `writers-G` (Gemini 3.8 Flash, the
+shipped writer), `writers-C`, `writers-S` and `writers-H2` (standing in for `writers-H`). A and
+G show the sample the trio page shows, the others their one sample. Claude Fable 5.2 (effort
+high, thinking always on, no sampling field, the answer as structured output) read, per input,
+the order exactly as the trio page shows it (its rows read from the page) and the stories
+numbered in a shuffled order, with no writer named. It ranked them best first with a reason per
+story and the panel's rubric scores. Its brief is the blind panel's (`prompts/pair.md`), changed
+only from two stories to a ranking of five (`prompts/rank5.md`). Every input was read twice, the
+second time in reverse order. Where the two disagreed on the first place, a third order was
+read (4 inputs). The one input without an H2 story was read with four stories, and H2 stands
+last there. The requests went out as Message Batches jobs (half price): 52 readings, all
+answered, no refusal, 3.3403 USD (5,100 tokens in and 2,190 out per reading, on average).
+
+| Writer | Mean rank (1 best) | First places (48 readings) | USD per story | Quality per dollar |
+| --- | ---: | ---: | ---: | ---: |
+| Sonnet 5.6 + Haiku 5.5 (C) | 1.60 | 34 | 0.0554 | 15 |
+| Haiku 5.5, high effort, raised token cap (H2) | 2.60 | 10 | 0.0220 | 27 |
+| Gemini 3.8 Flash (G, shipped) | 2.83 | 3 | 0.0089 | 61 |
+| Sonnet 5.5 + Haiku 5.5 (S) | 3.56 | 1 | 0.0273 | 13 |
+| DeepSeek V4 Pro (A) | 4.40 | 0 | 0.0092 | 16 |
+
+Mean rank: per input the mean of its readings, then over the 24 inputs. Quality per dollar:
+(5 − mean rank) / 4 (1 always first, 0 always last) divided by the USD of a story. A's and G's
+costs are OpenRouter's, the others the Anthropic API's list prices.
+
+| Mean rank | A | G | C | S | H2 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| The little ones | 3.97 | 3.33 | 2.17 | 3.69 | **1.83** |
+| Children | 4.67 | 2.39 | **1.81** | 3.33 | 2.81 |
+| Teens | 4.42 | 2.50 | **1.00** | 3.67 | 3.42 |
+| Grown-ups | 4.56 | 3.08 | **1.44** | 3.56 | 2.36 |
+| German | 4.47 | 2.75 | **1.47** | 3.26 | 3.04 |
+| English | 4.33 | 2.90 | **1.74** | 3.86 | 2.17 |
+
+Head to head (share of the 48 readings in which the first stands above the second): C over A
+0.94, C over G 0.81, C over S 0.88, C over H2 0.75; H2 over G 0.54, H2 over S 0.67, H2 over A
+0.94; G over S 0.73, G over A 0.81; S over A 0.73.
+
+**Position bias:** the two readings put the same writer first in 20 of 24 inputs, the same
+whole ranking in 8, and a writer moved 0.52 places between them on average. The story shown
+first won 13 % of the readings with all five stories, the one shown last 24 % (20 % without a
+bias): a slight lean to the last, not the first. The four inputs whose first place split went
+to C twice and to G twice in the third reading.
+
+**Tells:** every story goes through the same text renderer, so the format is the same. Two
+stories of one input share a title (S and H2, "Die Fahne ganz oben"). Haiku staging at effort
+low (C and S) writes fewer stage lines, 8 and 10 a story, against 13 to 16 for the others.

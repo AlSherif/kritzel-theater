@@ -366,4 +366,144 @@ void main() {
           throwsFormatException);
     });
   });
+
+  group('the five-way page', () {
+    TrioPage five() {
+      final texts = [
+        for (final w in ['w1', 'w2', 'w3', 'w4', 'w5'])
+          fakeTexts(TextGroup.story, 2, writer: w, words: 40),
+      ];
+      return fivePage(
+        round: 'inputs5',
+        sets: [
+          for (var i = 0; i < 2; i++)
+            (input: 'job-$i', texts: [for (final t in texts) t[i]]),
+        ],
+        inputs: [
+          for (var i = 0; i < 2; i++) PairInput([('Drawing', 'd$i')]),
+        ],
+        differs: 'the writer',
+      );
+    }
+
+    test('five stories per input as A to E, the input once, blind', () {
+      final page = five();
+      expect('<section class="pair"'.allMatches(page.html), hasLength(2));
+      expect('class="pick"'.allMatches(page.html), hasLength(10));
+      for (final letter in fiveLetters) {
+        expect(page.html, contains('data-side="$letter"'));
+      }
+      for (final writer in ['w1', 'w2', 'w3', 'w4', 'w5']) {
+        expect(page.html, isNot(contains(writer)));
+      }
+      for (final text in [
+        'Five stories inputs5',
+        'five stories for each. Read all five,',
+        "same: 'All five were given the same:'",
+        "blind: 'A, B, C, D and E",
+        'je fünf Geschichten. Lies alle fünf',
+        "same: 'Alle fünf bekamen dasselbe:'",
+        "blind: 'A, B, C, D und E",
+        "var store = 'fives-' + ROUND;",
+        "PREFIX = 'KT-five'",
+        'repeat(auto-fit, minmax(300px, 1fr))',
+      ]) {
+        expect(page.html, contains(text), reason: text);
+      }
+      for (final text in ['three', 'drei', 'Story trios']) {
+        expect(page.html, isNot(contains(text)), reason: text);
+      }
+      expect((page.key.toJson()['trios']! as List).first,
+          containsPair('E', page.key.trios.first.texts[4]));
+      expect(page.html, isNot(contains('http')));
+    });
+
+    test('the reveal: writers and the judge\'s readings per input, hidden', () {
+      final texts = [
+        for (final w in ['w1', 'w2', 'w3', 'w4', 'w5'])
+          fakeTexts(TextGroup.story, 2, writer: w, words: 40),
+      ];
+      final page = fivePage(
+        round: 'inputs5',
+        sets: [
+          for (var i = 0; i < 2; i++)
+            (input: 'job-$i', texts: [for (final t in texts) t[i]]),
+        ],
+        inputs: [
+          for (var i = 0; i < 2; i++) PairInput([('Drawing', 'd$i')]),
+        ],
+        differs: 'the writer',
+        reveal: FiveReveal(
+          writers: [
+            for (var i = 0; i < 2; i++)
+              [
+                for (var k = 0; k < 5; k++)
+                  (name: 'Writer <$k>', cost: '0.00$k USD'),
+              ],
+          ],
+          readings: [
+            [
+              (
+                shuffle: 1,
+                ranking: ['B', 'A', 'C', 'D', 'E'],
+                reasons: {'B': 'A turn <here>.'}
+              ),
+              (
+                shuffle: 2,
+                ranking: ['A', 'B', 'C', 'D', 'E'],
+                reasons: const {}
+              ),
+            ],
+            [],
+          ],
+          overall: [
+            (
+              writer: 'Writer <0>',
+              meanRank: '2.1',
+              firstPlaces: '9',
+              usdPerStory: '0.0091',
+              qualityPerUsd: '79'
+            ),
+          ],
+        ),
+      );
+      final html = page.html;
+      expect('class="reveal"'.allMatches(html), hasLength(4));
+      expect(html, contains('data-r="w"'));
+      expect(html,
+          contains('<span class="wn"> · Writer &lt;1&gt; · 0.001 USD</span>'));
+      expect(
+          html,
+          contains('<li><b>B</b><span class="wn"> (Writer &lt;1&gt;)</span>: '
+              'A turn &lt;here&gt;.</li>'));
+      expect('data-t="disagree"'.allMatches(html), hasLength(1));
+      expect(html, contains('data-t="noRanking"'));
+      expect(html, contains('<div id="overallTable" hidden>'));
+      expect(html, contains('.wn, .rank { display: none; }'));
+      for (final text in [
+        "showWriters: 'Show writers'",
+        "showWriters: 'Schreiber zeigen'",
+        "showRanking: 'Fables Rangfolge zeigen'",
+        "showOverall: 'Show the overall result'",
+        "localStorage.setItem(store + '-revealed'",
+      ]) {
+        expect(html, contains(text), reason: text);
+      }
+      expect(html, isNot(contains('{{')));
+      expect(five().html, isNot(contains('class="reveal"')));
+      expect(five().html, isNot(contains('{{')));
+    });
+
+    test('the code round-trips with its own prefix', () {
+      final page = five();
+      final code = encodeFivePicks('inputs5', 'EB');
+      expect(code, 'KT-five-inputs5-EB-${checkOf('inputs5-EB')}');
+      expect(decodeFivePicks(code, page.key).map((p) => p.picked),
+          [page.key.trios[0].texts[4], page.key.trios[1].texts[1]]);
+      expect(() => decodeFivePicks(encodeFivePicks('inputs5', 'EF'), page.key),
+          throwsFormatException);
+      expect(() => decodeFivePicks(encodeTrioPicks('inputs5', 'AB'), page.key),
+          throwsFormatException);
+    });
+  });
 }

@@ -58,10 +58,30 @@ const anthropicPrices = <String, AnthropicPrice>{
     cacheRead: 0.20,
     cacheWrite: 2.5
   ),
+  // Sonnet 5.5: the same prices as 5.6, its cache reads at 0.10.
+  'claude-sonnet-5-5': (
+    input: 2.0,
+    output: 10.0,
+    cacheRead: 0.10,
+    cacheWrite: 2.5
+  ),
+  // Fable 5.2, the judge (plan claude-judges): cache reads at 0.025 times the input price.
+  'claude-fable-5-2': (
+    input: 8.0,
+    output: 40.0,
+    cacheRead: 0.20,
+    cacheWrite: 10.0
+  ),
 };
 
-/// What [usage] (a response's `usage`) cost on [model]; null for a model without a price.
-double? anthropicCost(String model, Map<String, Object?> usage) {
+/// The share of the list price a Message Batches request is billed at (50 % off every
+/// token, cache reads and writes included).
+const anthropicBatchShare = 0.5;
+
+/// What [usage] (a response's `usage`) cost on [model]; null for a model without a price. A
+/// [batch] request is billed at [anthropicBatchShare] of it.
+double? anthropicCost(String model, Map<String, Object?> usage,
+    {bool batch = false}) {
   final price = anthropicPrices[model];
   if (price == null) return null;
   int n(String key) => (usage[key] as num?)?.toInt() ?? 0;
@@ -69,7 +89,8 @@ double? anthropicCost(String model, Map<String, Object?> usage) {
           n('output_tokens') * price.output +
           n('cache_read_input_tokens') * price.cacheRead +
           n('cache_creation_input_tokens') * price.cacheWrite) /
-      1e6;
+      1e6 *
+      (batch ? anthropicBatchShare : 1);
 }
 
 /// The app's reasoning effort (OpenRouter's words) as the Messages API's `output_config.effort`:
@@ -116,7 +137,13 @@ final class AnthropicProvider implements RecordingProvider {
     this.effort,
     this.onSend,
     this.completionTimeout = const Duration(seconds: 300),
+    this.minOutputTokens,
   }) : _http = http;
+
+  /// The least `max_tokens` a send asks for (null: the request's own). A variant of the
+  /// app's request for a model whose thinking fills the app's limit (plan claude-judges,
+  /// `writers-H2`); nothing else of the request changes.
+  final int? minOutputTokens;
 
   /// Called with every request just before it goes out (the caller's check of what is sent).
   final void Function(String model, AiRequest request)? onSend;
@@ -143,10 +170,14 @@ final class AnthropicProvider implements RecordingProvider {
   /// The Messages API body for [request] on [model] in [mode] with [effort].
   static Map<String, Object?> messagesBody(String model, AiRequest request,
           {required String effort,
-          AiOutputMode mode = AiOutputMode.strictSchema}) =>
+          AiOutputMode mode = AiOutputMode.strictSchema,
+          int? minOutputTokens}) =>
       {
         'model': model,
-        'max_tokens': request.maxOutputTokens,
+        'max_tokens':
+            minOutputTokens != null && minOutputTokens > request.maxOutputTokens
+                ? minOutputTokens
+                : request.maxOutputTokens,
         'system': request.instructions,
         'messages': [
           {
@@ -201,8 +232,8 @@ final class AnthropicProvider implements RecordingProvider {
       response = await _http
           .post(anthropicMessagesUrl,
               headers: _headers(apiKey),
-              body: jsonEncode(
-                  messagesBody(model, request, effort: asked, mode: mode)))
+              body: jsonEncode(messagesBody(model, request,
+                  effort: asked, mode: mode, minOutputTokens: minOutputTokens)))
           .timeout(completionTimeout);
     } on TimeoutException {
       throw const AiProviderUnavailable();

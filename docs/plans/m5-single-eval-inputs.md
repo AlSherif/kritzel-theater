@@ -317,3 +317,5 @@ untouched (Decision 8); the changed meaning of "makes sounds" for the writer is 
   was past on `main` since fact-cards, 9,097; this plan adds about 50; the next cut is the owner's to name);
   `check_spdx.py` 0; drift code current.
 - Delivery intent: push `feat/eval-inputs` and open the pull request against `main`; no merge by this session.
+- Delivery result (2026-12-29): pushed `feat/eval-inputs` at 0a420d62; pull request #263 opened against `main` (https://github.com/AlSherif/kritzel-theater/pull/263); CI run 52435370599, Platform run 52435370592. Not merged and CI not awaited by this session (the coordinator watches and merges).
+- Done: merged as PR #263 (merge commit 77dab415, 2026-12-29; 1.4817 of 1.60 USD spent; the owner's 24 pairs, V4 Pro against Gemini on clean inputs, are on a private page, their code pending). Not to be resumed.

@@ -154,3 +154,90 @@ Revision 1: self-review (2026-12-26): the states, the timing and the seam are se
 order with "Themes & design" and builds none of its components. Approved by the owner 2026-12-26 with the batch.
 
 ## Execution notes (nonbinding)
+
+- 2026-12-29, start: branch `feat/playbill` on `origin/main` 2fac779e (with plan eval-inputs' two unpushed notes
+  commits); the working tree was clean. Adapted to what has landed since the plan was written, each recorded here:
+  - **"Themes & design" plans 1–5 are merged**, so Decision 2's first branch applies: the title is the look's
+    `WrittenText` (heading size, with the pen), no Material-only version ships and no sub-line for "Themes & design"
+    plan 12 is needed. `WrittenText` draws in only on a screen that counts its visits (a `ScreenHeading`, which the
+    maker's screens don't have yet), so `PlaybillLine` gives it its own look through the merged `LookScope`
+    (`drawIn: first`, itself as the visit). No theme code is touched; `stories` is the first module to import `themes`
+    (allowed since ADR-0031, from `presentation/` only).
+  - **The title's pace is the theme's** (220 px/s, at most 5 s for a heading; design system section 6), not 12
+    characters a second: `WrittenText` has one pace and a second written-text effect is what Decision 2 rules out.
+    The timing counts a title as `characters / 12` s, at most 5 s. The first line and the other texts are reading
+    text (a written heading takes two or three lines and shrinks; a 160-character line can't be one), revealed at 12
+    characters a second.
+  - **The shipped pipeline answers with the plan and the play at once and has no edit step**
+    (`WriterSteps.pipeline`), so the title and the first line arrive together after the long wait. Two consequences:
+    the extra texts also fill the wait before the title (the plan's diagram has it: "no events for 8 s"), with one
+    rule, "quiet for 8 s, then one more"; and "Now the stage is being set …" follows the written play (`played`),
+    not `edited`, which the shipped pipeline never reports.
+  - **The speaking fix (#268):** every figure may be given lines, so the names line lists every named figure the
+    family gave the story, whatever its role, and nothing on the playbill calls a figure silent.
+  - **Outside the Authority paths, one file:** `lib/features/stories/playwright/domain/write_play_use_case.dart`,
+    `ProgressPlayed` gets an optional `speaker` (outcome 4 shows the first line "with its speaker"; the step carried
+    only the text). Additive, three lines.
+- T1 done 2026-12-29: `maker/presentation/playbill_controller.dart` (`PlaybillController`, `PlaybillBrief`,
+  `PlaybillEntry`) with 18 unit tests. Decisions: the controller is its own file (pure Dart) beside `playbill.dart`;
+  it is given the time by its caller instead of holding a clock (every state is a function of the steps and when
+  they came); a step stamped at the moment a text is due never moves that text (no flicker); a title that comes
+  after the first line doesn't move the line.
+- T2 done 2026-12-29: `playbill_text.dart` (`PlaybillLine`, the seam), `playbill.dart` (`Playbill`, the texts, and
+  `PlaybillCover`, the cover with "Stop waiting"), 6 strings in both languages; 35 widget tests. Decisions:
+  - `Playbill` takes the steps so far as a list, not a `Stream`: the controllers are `ChangeNotifier`s, and a step
+    sent before the widget listens would be lost;
+  - the tone and genre show as soon as the request is read (the same moment as `dealt`), from the request, so the
+    fallback writer shows them too;
+  - a small spinner stays beside the message: it shows that something is happening during the silent 20–30 s, and
+    the device tests' "wait while a spinner shows" keeps working;
+  - one live region whose label is the text completed last: each text is said once and the lines themselves are
+    hidden from the screen reader (so an earlier text can't be read again by touch; the title is on the review);
+  - strings: `playbillNamesAnd` added (a list needs its "and"); `playbillChanging` not added, `reviewChanging`
+    ("Changing your story…") already says it; the English texts end in "…" without a space, as the others do.
+- T3 done 2026-12-29: "Make a story" and the review's change round show `PlaybillCover`; both one-tap ways show it
+  over their steps while the writing step runs. `StoryMakerController` and `OneTapController` keep `writeSteps`
+  (every step in order, where they kept only the last) and the `PlaybillBrief`; `OneTapStory.onWriting` tells the
+  request. Decisions: the one-tap screen uses the same cover as the maker (not an inline box under the steps: on a
+  phone with several pictures it would sit below the fold, and "Stop" must stay in view), its "Stop waiting" is the
+  run's "Stop" with the key `oneTapStop`, and the list's own "Stop" is hidden meanwhile; "Try again" has no "Stop",
+  as before; a change round has no steps (`WriteStory.change` reports none), so it shows only the title.
+  Checks: `flutter test test/features/stories/maker test/features/stories/one_tap` green (the screens' new tests at
+  the four sizes: the own material, the title, the first line, the change round with and without a title, the idea
+  way's wish; an answer the word check refuses reports no title and no line).
+- T4 written 2026-12-29 (its check is CI's and the local emulator runs, below): `make_story_test` and
+  `one_tap_story_test` see the playbill before the review (the family's figure, the title, the first line, "Stop"
+  free to tap) and take the screenshots `make-story-playbill` and `one-tap-playbill-<locale>`. Adjustment: the fake
+  gateway holds the staging answer until the test has seen both texts, instead of answering with small delays; CI's
+  emulators have frames of seconds, and a delay could be stepped over (the lesson of `look_motion_test`).
+- T5 done 2026-12-29: `docs/modules/stories.md` ("The playbill" under "Maker (part)" with the state diagram as
+  built; the maker's file list, the writer's progress line, the one-tap part, the size note), `TASKS.md` (the line
+  ticked, the owner's device check, a follow-up under "Themes & design" plan 12, the `writing` cut's line),
+  `docs/log.md`; `document-with-okf` impact check: three more targeted updates (`docs/modules/themes.md` "Used by",
+  ADR-0038's "Not yet built", the maker's files). "Path of screens" needed nothing: it is the stage sets' path, and
+  the playbill adds no screen. OKF validator: conformant, the 5 known warnings. `check_boundaries.py`: 0 violations;
+  `lib/features/stories/writing` is PAST MARK at 9,124 lines (mark 9,000) as on `main`: this plan adds no line to
+  it (the named cut, the part `translation`, is `TASKS.md`'s open follow-up).
+- Local gates and device runs, 2026-12-29, before the rebase: `flutter test` 5809 passed, 167 skipped; format,
+  analyze, SPDX, licences, website and store texts clean (`check_release_texts.py`: the 5 known placeholders;
+  `fetch_assets.py --check` not passing here: this worktree holds no voices or cut-out model, CI fetches them);
+  `make_story_test` and `one_tap_story_test` passed on an own Android phone and tablet emulator (`--flavor play`,
+  cold boot, animations off, `android_settle.sh`). Two findings of the runs: on Android the first screenshot after a
+  row of frames was the frame of the capture before it, so both tests take the playbill's screenshot twice; and the
+  German names line read "Mit der Hund" for a figure named with its article, so it is now "Mit dabei: {names}"
+  ("… und andere"), which takes any name.
+- Code review (`/code-review`, medium effort), 2026-12-29: one finding, confirmed and fixed. `OneTapStory` is one
+  object for the app with one slot per callback, so the steps of a writer the family stopped waiting for could reach
+  the next run's playbill (its title, or its `staged` ending the new one). Now the use case passes on only the newest
+  write's steps, the controller takes steps only while its story is written and frees the slots when it is disposed;
+  a widget test stops the wait and lets the writer finish.
+- Rebased onto `origin/main` at `a5425480` on 2026-12-29 (after #268 to #271; the limit had stopped the session
+  before the push): one conflict, `docs/log.md` (both entries kept). Nothing of the playbill narrows who may speak:
+  it shows the first line with whoever speaks it, and names every figure of the request; no "silent" anywhere. The
+  checks were run again on the rebased branch (results in the pull request).
+- Checks on the rebased branch, 2026-12-29: `flutter test` 5834 passed, 170 skipped; format, analyze, boundaries
+  (0 violations; `writing` past its mark as on `main`), SPDX and the OKF validator clean; `make_story_test` and
+  `one_tap_story_test` passed again on an own Android phone and tablet emulator, both AVDs deleted afterwards.
+- Remote writes, intent 2026-12-29: push `feat/playbill` (with the two notes commits of plan eval-inputs) and open
+  the pull request `feat(stories): the playbill, the wait while a story is written`. Not merged by this session: the
+  coordinator watches CI and merges; the `Done` line follows the merge.

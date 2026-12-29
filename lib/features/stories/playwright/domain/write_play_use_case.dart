@@ -27,11 +27,13 @@ final class ProgressPlanned extends WriteProgress {
   final String? title;
 }
 
-/// The play is written; [firstLine] is its first spoken line.
+/// The play is written; [firstLine] is its first spoken line and [speaker] who says it (null:
+/// the narrator, or a play without a line).
 final class ProgressPlayed extends WriteProgress {
-  const ProgressPlayed(this.firstLine);
+  const ProgressPlayed(this.firstLine, {this.speaker});
 
   final String? firstLine;
+  final String? speaker;
 }
 
 /// The play is edited.
@@ -97,7 +99,8 @@ Future<PlayRun> writePlay(
     played = await playwright.write(commission, plan);
     took(played.receipt);
   }
-  progress?.call(ProgressPlayed(played.play.firstLine?.text));
+  final first = played.play.firstLine;
+  progress?.call(ProgressPlayed(first?.text, speaker: first?.speaker));
   if (steps.edit && !stopped()) {
     played = await playwright.edit(commission, plan, played.play);
     took(played.receipt);

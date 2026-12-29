@@ -15,6 +15,7 @@ import 'package:kritzel_theater/features/audio/audio.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/maker/maker.dart';
+import 'package:kritzel_theater/features/stories/maker/presentation/playbill_text.dart';
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -324,6 +325,84 @@ void main() {
           'The ball rolls into the pond.');
       final send = find.byKey(const ValueKey('reviewSendChanges'));
       expect(tester.widget<FilledButton>(send).onPressed, isNotNull);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+        'the playbill while the story is written: the own material, the title, '
+        'the first line; then the review ($label)', (tester) async {
+      await pumpMaker(tester, size);
+      await tester.enterText(
+          find.byKey(const ValueKey('makerPrompt')), 'Mia looks for her ball.');
+      await tester.pump();
+      await h.tapKey(tester, 'maker-tone-funny');
+      // The play is written at once; the stage is held, so the wait stays.
+      author.hold();
+      final write = find.byKey(const ValueKey('makerWrite'));
+      await tester.ensureVisible(write);
+      await tester.pumpAndSettle();
+      await tester.tap(write);
+      Finder line(String kind) => find.byKey(ValueKey('playbill-$kind'));
+      await pumpUntilRealIo(tester, () => line('title').evaluate().isNotEmpty,
+          what: 'the title on the playbill');
+      expect(find.text('Writing your story…'), findsOneWidget);
+      // Every figure the family gave the story, the prop too: each may be given lines.
+      final names = tester
+          .widget<PlaybillLine>(find.byKey(const ValueKey('playbillNames')))
+          .text;
+      expect(names, anyOf('With Mia and Ball', 'With Ball and Mia'));
+      expect(
+          tester
+              .widget<PlaybillLine>(find.byKey(const ValueKey('playbillCards')))
+              .text,
+          isNotEmpty);
+      expect(tester.widget<PlaybillLine>(line('title')).text, 'The lost ball');
+      await pumpUntilRealIo(
+          tester, () => line('firstLine').evaluate().isNotEmpty,
+          what: 'the first line on the playbill');
+      expect(tester.widget<PlaybillLine>(line('firstLine')).text,
+          'Once upon a time.');
+      // "Stop waiting" is in view and free.
+      final stop = find.byKey(const ValueKey('writingStop'));
+      expect(stop.hitTestable(), findsOneWidget);
+      expect(tester.getRect(stop).bottom, lessThanOrEqualTo(size.height));
+      // The story is there: the playbill ends at once.
+      author.release();
+      await h.settle(tester);
+      expect(find.byKey(const ValueKey('writingBusy')), findsNothing);
+      expect(find.byKey(const ValueKey('storyReview')), findsOneWidget);
+
+      // A change of the story: the title it has; a change of the staging: the message only.
+      for (final (change, title) in [
+        ('The ball rolls into the pond.', true),
+        ('Make it night.', false),
+      ]) {
+        final s2 = find.byKey(const ValueKey('reviewSceneChange-s2'));
+        await tester.ensureVisible(s2);
+        await tester.enterText(s2, change);
+        await tester.pump();
+        author.hold();
+        final send = find.byKey(const ValueKey('reviewSendChanges'));
+        await tester.ensureVisible(send);
+        await tester.pumpAndSettle();
+        await tester.tap(send);
+        await pumpUntilRealIo(
+            tester,
+            () =>
+                find.byKey(const ValueKey('writingBusy')).evaluate().isNotEmpty,
+            what: 'the change round to start');
+        expect(find.text('Changing your story…'), findsOneWidget);
+        expect(line('title'), title ? findsOneWidget : findsNothing);
+        if (title) {
+          expect(
+              tester.widget<PlaybillLine>(line('title')).text, 'The lost ball');
+        }
+        expect(find.byKey(const ValueKey('writingStop')).hitTestable(),
+            findsOneWidget);
+        author.release();
+        await h.settle(tester);
+        expect(find.byKey(const ValueKey('writingBusy')), findsNothing);
+      }
       expect(tester.takeException(), isNull);
     });
 

@@ -151,7 +151,8 @@ them ([story-quality](../../evaluations/story-quality.md), "Round 1" and "The pi
   to the stager only, each section of the stager's request with a size budget and a worst-case test.
 - **The length:** `short` (the default), `full` (a choice; `ScriptLimits.maxLength` is 200 s for it) and `little`
   (every play for the little ones, [ADR-0039](0039-four-story-audiences.md)).
-- **Not yet built:** nothing shows the progress (plan playbill) or offers the full length; the plan is not stored
+- **Not yet built:** nothing offers the full length (the progress is shown since plan playbill: the title and the
+  first line on the wait, [stories](../../modules/stories.md#the-playbill)); the plan is not stored
   with the story (plan story-keeps-its-making, format v8), so a change round revises the play without it; a play
   the language check flags can't be shown "anyway" (the stager's request would carry its words; a follow-up in
   `TASKS.md`).
