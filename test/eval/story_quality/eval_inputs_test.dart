@@ -56,7 +56,7 @@ import 'story_text.dart';
 /// - `writers-G`, `writers-A`: the second DeepSeek test's 24 cells, six for each audience, on
 ///   the six standard drawings, by the shipped writer and by DeepSeek V4 Pro with the cards
 ///   fitted to it, two samples each;
-/// - `lines`: five own-lines cells on two drawings in both languages;
+/// - `lines`: five own-lines cells on two drawings, each drawing in both languages;
 /// - `little`: round 1b's seven kinds of cells for the little ones, each in both languages
 ///   (the children's, teens' and grown-ups' plays they are held against are the writers'
 ///   run's).
@@ -212,8 +212,7 @@ Map<String, InputsRun> runs(Matrix matrix, CleanInputs inputs) {
                 if (c.kind == CellKind.ownLines) (c.id, false),
             ],
           },
-          drawings: linesDrawings,
-          fixed: true),
+          drawings: linesDrawings),
       samples: 1,
       deepSeek: false,
       about: 'own lines with speakers, the shipped writer'
@@ -638,10 +637,16 @@ void main() {
           isEmpty);
     });
 
-    test('the own-lines run: 20 jobs, every line with a speaker', () {
+    test('the own-lines run: 10 jobs, every line with a speaker', () {
       final jobs = all['lines']!.jobs;
-      expect(jobs, hasLength(20));
-      expect(Crossing(jobs).problems(mostShare: 1), isEmpty);
+      expect(jobs, hasLength(10));
+      final crossing = Crossing(jobs);
+      for (final drawing in linesDrawings) {
+        expect(
+            crossing.count(drawing: drawing, language: 'de'), greaterThan(0));
+        expect(
+            crossing.count(drawing: drawing, language: 'en'), greaterThan(0));
+      }
       for (final job in jobs) {
         expect(job.ownLines, isNotEmpty);
         expect(job.ownLines.every((l) => l.contains(': ')), isTrue);
