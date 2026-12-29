@@ -25,7 +25,7 @@ import 'package:kritzel_theater/features/stories/writing/writing.dart';
 
 import '../../features/stories/playwright/craft_deck_fixture.dart'
     show shippedCraftDeck;
-import '../ai_scan_eval.dart' show RecordingClient;
+import '../ai_scan_eval.dart' show RecordingClient, RecordingProvider;
 import '../send_hooks.dart';
 import '../story_eval.dart'
     show BudgetReached, WriterPrompt, inputsById, requestOf;
@@ -370,7 +370,10 @@ final class _KeepingPlaywright implements Playwright {
 /// another playwright may bring its own craft [deck] (the shipped one otherwise), hold
 /// [reserveOutputTokens] for a send (a model that thinks at length) and wait
 /// [completionTimeout] for an answer. With [inputOf] a story's input is the one it names (the
-/// input in the story's language), not the one of [inputs] with the drawing's name.
+/// input in the story's language), not the one of [inputs] with the drawing's name. With
+/// [provider] the sends go to another API than OpenRouter (an evaluation's adapter, e.g. the
+/// Anthropic API's): its model list gives the prices, a new one per story sends and records,
+/// and [apiKey] is what that API takes.
 Future<List<CheckResult>> runPipelineCheck({
   required String apiKey,
   required List<CheckJob> jobs,
@@ -387,18 +390,25 @@ Future<List<CheckResult>> runPipelineCheck({
   void Function(double usd)? onSpend,
   void Function(String line)? say,
   StoryInput Function(CheckJob job)? inputOf,
+  RecordingProvider Function()? provider,
 }) async {
   // A run in both languages gives each story the input in its language ([inputOf], plan
   // eval-inputs); the checks before it read one set of inputs, by the drawing's name.
   final byId = inputsById(inputs);
   final prices = <String, AiModelInfo>{};
-  final listing = OpenAiCompatibleProvider(http: http());
+  final direct = provider?.call();
+  final listing = direct ?? OpenAiCompatibleProvider(http: http());
   try {
     for (final model in await listing.models()) {
       prices[model.id] = model;
     }
   } finally {
-    listing.close();
+    switch (listing) {
+      case final RecordingProvider p:
+        p.close();
+      case final OpenAiCompatibleProvider p:
+        p.close();
+    }
   }
   for (final slot in [AiModelSlot.writer, AiModelSlot.story]) {
     if (!prices.containsKey(models.of(slot))) {
@@ -413,6 +423,7 @@ Future<List<CheckResult>> runPipelineCheck({
 
   Future<void> run(CheckResult result) async {
     final job = result.job;
+    final direct = provider?.call();
     final client = RecordingClient(http(), apiKey);
     final held = <AiRequest, ({double reserve, Stopwatch watch})>{};
     final gateway = PolicyGateway(
@@ -422,10 +433,11 @@ Future<List<CheckResult>> runPipelineCheck({
       audience: FixedAudience(AudienceRules(AiAudience(job.audience))),
       words: words == null ? null : FixedWordLists(words),
       provider: SendHooks(
-        OpenAiCompatibleProvider(
-            http: client,
-            completionTimeout: completionTimeout,
-            reasoningEffort: models.effort),
+        direct ??
+            OpenAiCompatibleProvider(
+                http: client,
+                completionTimeout: completionTimeout,
+                reasoningEffort: models.effort),
         before: (request) {
           final price = prices[models.of(request.slot)]!;
           final text = request.instructions.length +
@@ -465,7 +477,7 @@ Future<List<CheckResult>> runPipelineCheck({
           final hold = held.remove(request);
           if (hold == null) return;
           hold.watch.stop();
-          final record = client.last;
+          final record = direct?.last ?? client.last;
           final price = prices[models.of(request.slot)]!;
           final cost = record.costUsd ??
               answer?.usage.costUsd ??
@@ -533,6 +545,7 @@ Future<List<CheckResult>> runPipelineCheck({
     } finally {
       watch.stop();
       client.close();
+      direct?.close();
     }
     result.waitMs = watch.elapsedMilliseconds;
     final play = playwright.play;
