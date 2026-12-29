@@ -592,6 +592,44 @@ class CutOutDemo extends StatelessWidget {
   }
 }
 
+/// The theme's screen change (plan motion-and-sound): a small navigator of its own inside the
+/// look, so the change is the chosen preset's; the gallery is silent.
+class ScreenChangeDemo extends StatelessWidget {
+  const ScreenChangeDemo({super.key});
+
+  static Widget _page(BuildContext context, {required bool second}) =>
+      PaperGround(
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              WrittenText(second ? 'Bibliothek' : 'Start'),
+              const SizedBox(height: 12),
+              KritzelButton(
+                  key: ValueKey(second ? 'demoChangeBack' : 'demoChangeOpen'),
+                  label: second ? 'Zurück' : 'Öffnen',
+                  icon: second ? KIcons.back : KIcons.library,
+                  onPressed: () => second
+                      ? Navigator.of(context).pop()
+                      : Navigator.of(context).push(themedRoute<void>(
+                          (context) => _page(context, second: true)))),
+            ],
+          ),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        height: 420,
+        child: ClipRect(
+          child: Navigator(
+            onGenerateRoute: (_) =>
+                themedRoute<void>((context) => _page(context, second: false)),
+          ),
+        ),
+      );
+}
+
 /// The gallery's component pages, in the design system's order.
 List<ComponentDemo> componentDemos(ImageProvider? figure) => [
       ComponentDemo(
@@ -625,6 +663,8 @@ List<ComponentDemo> componentDemos(ImageProvider? figure) => [
       ComponentDemo('item-page', 'ItemPage, RelationRow',
           (_) => const SizedBox(height: 520, child: ItemPageDemo())),
       ComponentDemo('steps', 'StepRow', (_) => const StepsDemo()),
+      ComponentDemo('screen-change', 'Screen change (themedRoute)',
+          (_) => const ScreenChangeDemo()),
       ComponentDemo('form', 'Material controls in the preset\'s theme',
           (_) => const FormDemo()),
     ];

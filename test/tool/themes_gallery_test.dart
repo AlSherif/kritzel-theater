@@ -194,6 +194,43 @@ void main() {
     }
   }
 
+  // plan motion-and-sound: the themes' screen changes can be seen in the gallery
+  testWidgets('the screen change page changes screens in every preset',
+      (tester) async {
+    final media = await loadTestMedia(tester);
+    await tester.runAsync(loadThemeFonts);
+    setGoldenView(tester, goldenSizes['phone portrait']!);
+    await tester.pumpWidget(GalleryApp(
+        source: _Source(testCatalog), resources: media, icons: testIcons));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('components')));
+    await settle(tester);
+    final entry = find.byKey(const ValueKey('component-screen-change'));
+    await tester.scrollUntilVisible(entry, 200,
+        scrollable: find.byType(Scrollable).first);
+    await tester.tap(entry);
+    await settle(tester);
+    for (final preset in testPresets) {
+      await tester.tap(find.byKey(ValueKey('preset-$preset')));
+      await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('demoChangeOpen')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      // in the middle of the change both screens are there
+      expect(find.byKey(const ValueKey('demoChangeBack')), findsOneWidget);
+      await tester.pump(ScreenChanges.longest);
+      await settle(tester);
+      expect(find.byKey(const ValueKey('demoChangeOpen')), findsNothing,
+          reason: preset);
+      await tester.tap(find.byKey(const ValueKey('demoChangeBack')));
+      await tester.pump();
+      await tester.pump(ScreenChanges.longest);
+      await settle(tester);
+      expect(find.byKey(const ValueKey('demoChangeOpen')), findsOneWidget);
+      expect(tester.takeException(), isNull, reason: preset);
+    }
+  });
+
   // plan theme-components, T6: a page per component with the look's switches
   for (final size in [
     goldenSizes['phone portrait']!,

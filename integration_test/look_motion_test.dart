@@ -1,0 +1,141 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:kritzel_theater/app/demo/demo_art.dart';
+import 'package:kritzel_theater/app/demo/demo_images.dart';
+import 'package:kritzel_theater/app/library_home_screen.dart';
+import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
+import 'package:kritzel_theater/features/drawings/library/data/drawings_database.dart';
+import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
+import 'package:kritzel_theater/features/drawings/library/presentation/library_providers.dart';
+import 'package:kritzel_theater/features/stories/library/data/drift_story_library.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_sets_providers.dart'
+    show stageSetLibraryProvider;
+import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../test/fixtures/drawings/synthetic.dart';
+import 'support/quiet_hints.dart';
+import 'support/start_app.dart';
+
+/// The look's motion on a real device (plan motion-and-sound, Acceptance): home → library → a
+/// figure → back → back with the kids' preset, once with animations on (whatever the device's
+/// setting: the test sets the flag itself, so it also runs with them on a CI emulator whose
+/// animations are off) and once with reduced motion. With animations the library is laid on
+/// as a sheet and torn off again (Zeichenblock); with reduced motion each change is a cut.
+/// The look's sounds are wired as in the app and play on the device's quiet player.
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  quietHints();
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+
+  /// The wrapping a running change puts around the library's screen.
+  Finder changing() => find.ancestor(
+      of: find.byType(LibraryHomeScreen),
+      matching: find.byType(FractionalTranslation));
+
+  for (final animations in [true, false]) {
+    testWidgets(
+        'home, library, a figure and back, '
+        '${animations ? 'with animations' : 'with reduced motion'}',
+        (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          FakeAccessibilityFeatures(disableAnimations: !animations);
+      addTearDown(
+          tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      final root = await Directory.systemTemp.createTemp('look_motion');
+      addTearDown(() => root.delete(recursive: true));
+      final library = DriftDrawingLibrary(
+          DrawingsDatabase(NativeDatabase.memory()),
+          DrawingFiles(() async => root));
+      addTearDown(library.close);
+      final stageSets = DriftStageSetLibrary(
+          StoriesDatabase(NativeDatabase.memory()),
+          () async => Directory('${root.path}/stories'));
+      addTearDown(stageSets.close);
+      final stories =
+          DriftStoryLibrary(StoriesDatabase(NativeDatabase.memory()));
+      addTearDown(stories.close);
+      // one drawing (a synthetic sheet) with a demo figure
+      final fox = (await tester.runAsync(() async {
+        final sheets = await separateSheets(width: 1000, height: 714);
+        final png = await renderPng(paintFox, const ui.Size(200, 200));
+        final drawing = await library.addDrawing(sheets[0].jpeg);
+        final [fox] = await library.saveFigures(drawing.id, [
+          FigureDraft(
+            spritePng: png,
+            maskPng: png,
+            box: PixelBox(x: 50, y: 100, width: 200, height: 200),
+            defaultRole: DefaultRole.actor,
+            name: 'Fox',
+          ),
+        ]);
+        return fox;
+      }))!;
+
+      await pumpKritzelApp(tester, key: ValueKey(animations), overrides: [
+        drawingLibraryProvider.overrideWithValue(library),
+        stageSetLibraryProvider.overrideWithValue(stageSets),
+        storyLibraryProvider.overrideWithValue(stories),
+        // the kids' preset, whatever this device chose before
+        initialLookChoiceProvider.overrideWithValue(LookChoice.defaults),
+      ]);
+      await tester.pumpAndSettle();
+      final home = find.byKey(const ValueKey('library'));
+      expect(home, findsOneWidget);
+      expect(
+          KritzelThemeScope.of(tester.element(home)).preset.id, PresetId.kids);
+      expect(MediaQuery.disableAnimationsOf(tester.element(home)), !animations);
+
+      // home → library: the theme's change, then the screen alone
+      await tester.tap(home);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(find.byType(LibraryHomeScreen), findsOneWidget);
+      expect(changing(), animations ? findsOneWidget : findsNothing);
+      await tester.pumpAndSettle();
+      expect(changing(), findsNothing);
+      expect(tester.getTopLeft(find.byType(LibraryHomeScreen)), Offset.zero);
+
+      // library → a figure (its sheet) → back: the library is still there, in reach
+      final figure = find.byKey(ValueKey('figure-${fox.id.value}'));
+      await tester.pumpAndSettle(const Duration(milliseconds: 100));
+      expect(figure, findsOneWidget);
+      await tester.tap(figure);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('figureSheet')), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('figureSheet')), findsNothing);
+      expect(find.byType(LibraryHomeScreen), findsOneWidget);
+
+      // a tab still answers
+      await tester.tap(find.byKey(const ValueKey('libraryTab-images')));
+      await tester.pumpAndSettle();
+      expect(find.byType(ImagesTab), findsOneWidget);
+
+      // back → home: torn off, then gone
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(changing(), animations ? findsOneWidget : findsNothing);
+      await tester.pumpAndSettle();
+      expect(find.byType(LibraryHomeScreen), findsNothing);
+      expect(home, findsOneWidget);
+      // home is in reach again: the library opens once more
+      await tester.tap(home);
+      await tester.pumpAndSettle();
+      expect(find.byType(LibraryHomeScreen), findsOneWidget);
+    });
+  }
+}
