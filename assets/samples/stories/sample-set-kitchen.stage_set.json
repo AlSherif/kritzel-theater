@@ -23,7 +23,7 @@
      "facing": "right",
      "role": "actor",
      "makesSounds": true,
-     "name": "das fröhliche Kind",
+     "name": "the happy child",
      "description": null,
      "tags": []
     },
@@ -36,7 +36,7 @@
      "facing": "right",
      "role": "actor",
      "makesSounds": true,
-     "name": "die orange Katze",
+     "name": "the orange cat",
      "description": null,
      "tags": []
     },
@@ -49,7 +49,7 @@
      "facing": "right",
      "role": "movable",
      "makesSounds": false,
-     "name": "der Geburtstagskuchen",
+     "name": "the birthday cake",
      "description": null,
      "tags": []
     },
@@ -62,7 +62,7 @@
      "facing": "right",
      "role": "movable",
      "makesSounds": true,
-     "name": "die Uhr",
+     "name": "the clock",
      "description": null,
      "tags": []
     },
@@ -75,7 +75,7 @@
      "facing": "right",
      "role": "movable",
      "makesSounds": false,
-     "name": "die Schüssel",
+     "name": "the bowl",
      "description": null,
      "tags": []
     }

@@ -1,6 +1,31 @@
 {
- "format": 1,
+ "format": 2,
  "id": "sample-robots",
+ "measured": {
+  "version": 1,
+  "look": {
+   "colours": [
+    {
+     "argb": 4291414215,
+     "share": 0.4698907144450227,
+     "word": "grey"
+    },
+    {
+     "argb": 4289572011,
+     "share": 0.3748048472232548,
+     "word": "grey"
+    },
+    {
+     "argb": 4287466636,
+     "share": 0.15530443833172256,
+     "word": "grey"
+    }
+   ],
+   "brightness": 89.11209164215235,
+   "paperArgb": 4293124832,
+   "inkShare": 0.03283935546875
+  }
+ },
  "analysis": {
   "analysedAt": "2026-12-23T00:00:00.000Z",
   "result": {
@@ -51,7 +76,7 @@
       0.295,
       0.8
      ],
-     "name": "Roboter",
+     "name": "Robot",
      "role": "actor",
      "makesSounds": true,
      "orientation": {
@@ -93,7 +118,7 @@
       0.49,
       0.8
      ],
-     "name": "Alien mit Fühlern",
+     "name": "alien with antennae",
      "role": "actor",
      "makesSounds": false,
      "orientation": {
@@ -137,7 +162,7 @@
       0.685,
       0.795
      ],
-     "name": "Alien mit drei Augen",
+     "name": "alien with three eyes",
      "role": "actor",
      "makesSounds": false,
      "orientation": {
@@ -182,7 +207,7 @@
       0.85,
       0.795
      ],
-     "name": "Roboter-Hund",
+     "name": "robot dog",
      "role": "actor",
      "makesSounds": true,
      "orientation": {
@@ -226,7 +251,7 @@
       1.0,
       0.715
      ],
-     "name": "Rakete",
+     "name": "rocket",
      "role": "movable",
      "makesSounds": false,
      "orientation": {
@@ -272,7 +297,7 @@
       0.495,
       0.18
      ],
-     "name": "Planet mit Ring",
+     "name": "planet with a ring",
      "role": "fixed",
      "makesSounds": false,
      "orientation": {
@@ -453,7 +478,7 @@
       0.285,
       0.8
      ],
-     "name": "Kleine Flagge",
+     "name": "Little flag",
      "role": "movable",
      "makesSounds": false,
      "orientation": {
@@ -504,7 +529,173 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 0
+   "finding": 0,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4289966512,
+       "share": 0.6245277535600117,
+       "word": "grey"
+      },
+      {
+       "argb": 4287400585,
+       "share": 0.3754722464399884,
+       "word": "grey"
+      }
+     ],
+     "brightness": 85.2038468668463,
+     "areaShare": 0.09467858450680781,
+     "heightShare": 0.6924664602683178
+    }
+   },
+   "parts": {
+    "analysedAt": "2026-12-23T00:00:00.000Z",
+    "result": {
+     "version": 2,
+     "formatVersion": 2,
+     "model": "meta/muse-ember-1.1",
+     "costUsd": 0.00016819479999999998,
+     "language": "de",
+     "parts": [
+      {
+       "label": "Kopf",
+       "summary": "Quadratischer Kopf mit zwei Augen und lächelndem Mund",
+       "box": [
+        0.13209003215434081,
+        0.12087928464977646,
+        0.6982636655948551,
+        0.3403845007451566
+       ],
+       "attach": [
+        0.42315112540192923,
+        0.11510283159463487
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "Fühler",
+       "summary": "Dünne Linie mit kleinem Kreis oben",
+       "box": [
+        0.39125401929260445,
+        0.0,
+        0.48694533762057873,
+        0.12376751117734726
+       ],
+       "attach": [
+        0.4311254019292604,
+        0.12232339791356185
+       ],
+       "attachedTo": 0,
+       "link": "fixed",
+       "extras": {
+        "box": [
+         0.107,
+         0.103,
+         0.131,
+         0.192
+        ]
+       }
+      },
+      {
+       "label": "rechter Arm",
+       "summary": "Zickzackförmiger Arm zur Seite",
+       "box": [
+        0.7461093247588423,
+        0.38515201192250376,
+        1.0,
+        0.5151222056631893
+       ],
+       "attach": [
+        0.7461093247588423,
+        0.3808196721311476
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {
+        "box": [
+         0.196,
+         0.373,
+         0.299,
+         0.463
+        ]
+       }
+      },
+      {
+       "label": "linker Arm",
+       "summary": "Zickzackförmiger Arm am linken Bildrand",
+       "box": [
+        0.0,
+        0.3808196721311476,
+        0.17196141479099675,
+        0.47179880774962746
+       ],
+       "attach": [
+        0.0,
+        0.3808196721311476
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {
+        "box": [
+         0.0,
+         0.37,
+         0.052,
+         0.433
+        ],
+        "attach": [
+         0.0,
+         0.37
+        ]
+       }
+      },
+      {
+       "label": "linkes Bein",
+       "summary": "Gerades Bein unten am Körper",
+       "box": [
+        0.10019292604501606,
+        0.7172980625931445,
+        0.2995498392282958,
+        0.9122533532041729
+       ],
+       "attach": [
+        0.14405144694533759,
+        0.7172980625931445
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "rechtes Bein",
+       "summary": "Gerades Bein unten am Körper",
+       "box": [
+        0.4909324758842443,
+        0.7201862891207154,
+        0.6464308681672025,
+        0.9122533532041729
+       ],
+       "attach": [
+        0.5467524115755625,
+        0.7172980625931445
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      }
+     ],
+     "mouth": [
+      0.2995498392282958,
+      0.2364083457526081,
+      0.5268167202572346,
+      0.2811758569299553
+     ],
+     "extras": {}
+    }
+   }
   },
   {
    "id": "sample-robots-1",
@@ -521,7 +712,193 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 1
+   "finding": 1,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4290032306,
+       "share": 0.6523326572008113,
+       "word": "grey"
+      },
+      {
+       "argb": 4287795344,
+       "share": 0.34766734279918865,
+       "word": "grey"
+      }
+     ],
+     "brightness": 86.36119531434575,
+     "areaShare": 0.049953393921235725,
+     "heightShare": 0.5531475748194015
+    }
+   },
+   "parts": {
+    "analysedAt": "2026-12-23T00:00:00.000Z",
+    "result": {
+     "version": 2,
+     "formatVersion": 2,
+     "model": "meta/muse-ember-1.1",
+     "costUsd": 0.00016819479999999998,
+     "language": "de",
+     "parts": [
+      {
+       "label": "Kopf",
+       "summary": "Runder Kopf mit zwei Augen",
+       "box": [
+        0.24154440154440154,
+        0.0817611940298507,
+        0.725096525096525,
+        0.3059328358208955
+       ],
+       "attach": [
+        0.4809266409266409,
+        0.3041249999999999
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "linker Fühler",
+       "summary": "Dünne Linie mit Punkt oben",
+       "box": [
+        0.23196911196911196,
+        0.0,
+        0.36602316602316587,
+        0.10707089552238803
+       ],
+       "attach": [
+        0.31814671814671824,
+        0.09803171641791042
+       ],
+       "attachedTo": 0,
+       "link": "joint",
+       "extras": {
+        "box": [
+         0.317,
+         0.242,
+         0.345,
+         0.31
+        ]
+       }
+      },
+      {
+       "label": "rechter Fühler",
+       "summary": "Dünne Linie mit Punkt oben",
+       "box": [
+        0.547953667953668,
+        0.0,
+        0.6724324324324323,
+        0.10526305970149251
+       ],
+       "attach": [
+        0.6341312741312742,
+        0.10164738805970146
+       ],
+       "attachedTo": 0,
+       "link": "joint",
+       "extras": {
+        "box": [
+         0.383,
+         0.243,
+         0.409,
+         0.309
+        ]
+       }
+      },
+      {
+       "label": "linker Arm",
+       "summary": "Dünner Arm, leicht nach unten geneigt",
+       "box": [
+        0.0,
+        0.34208955223880594,
+        0.2606949806949807,
+        0.504794776119403
+       ],
+       "attach": [
+        0.25590733590733594,
+        0.35112873134328354
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {
+        "box": [
+         0.246,
+         0.44,
+         0.323,
+         0.53
+        ]
+       }
+      },
+      {
+       "label": "rechter Arm",
+       "summary": "Dünner Arm, ausgestreckt zur Seite",
+       "box": [
+        0.6580694980694982,
+        0.2878544776119402,
+        1.0,
+        0.41259514925373125
+       ],
+       "attach": [
+        0.6724324324324323,
+        0.34208955223880594
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {
+        "box": [
+         0.406,
+         0.41,
+         0.482,
+         0.479
+        ]
+       }
+      },
+      {
+       "label": "linkes Bein",
+       "summary": "Dünnes Bein mit ovalem Fuß",
+       "box": [
+        0.19366795366795364,
+        0.7163115671641791,
+        0.3325096525096526,
+        0.9495223880597015
+       ],
+       "attach": [
+        0.30857142857142866,
+        0.7163115671641791
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "rechtes Bein",
+       "summary": "Dünnes Bein mit ovalem Fuß",
+       "box": [
+        0.5527413127413128,
+        0.7181194029850746,
+        0.6580694980694982,
+        0.9368675373134329
+       ],
+       "attach": [
+        0.5862548262548263,
+        0.7181194029850746
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      }
+     ],
+     "mouth": [
+      0.37559845559845545,
+      0.23000373134328356,
+      0.524015444015444,
+      0.26073694029850747
+     ],
+     "extras": {}
+    }
+   }
   },
   {
    "id": "sample-robots-2",
@@ -538,7 +915,176 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 2
+   "finding": 2,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4290098100,
+       "share": 0.6691817967460505,
+       "word": "grey"
+      },
+      {
+       "argb": 4287992723,
+       "share": 0.33081820325394956,
+       "word": "grey"
+      }
+     ],
+     "brightness": 88.89124646849153,
+     "areaShare": 0.0544542095276141,
+     "heightShare": 0.5696594427244582
+    }
+   },
+   "parts": {
+    "analysedAt": "2026-12-23T00:00:00.000Z",
+    "result": {
+     "version": 2,
+     "formatVersion": 2,
+     "model": "meta/muse-ember-1.1",
+     "costUsd": 0.00016819479999999998,
+     "language": "de",
+     "parts": [
+      {
+       "label": "Kopf",
+       "summary": "Großer runder Kopf mit drei Augen, getrennt von Fühler und Hut",
+       "box": [
+        0.07128404669260706,
+        0.0,
+        0.9494163424124519,
+        0.47203260869565217
+       ],
+       "attach": [
+        0.5151750972762645,
+        0.46676630434782607
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {
+        "box": [
+         0.493,
+         0.229,
+         0.675,
+         0.498
+        ]
+       }
+      },
+      {
+       "label": "Fühler",
+       "summary": "Geschwungene Linie mit kleinem Kreis oben",
+       "box": [
+        0.23533073929961112,
+        0.0,
+        0.3607782101167319,
+        0.20520652173913037
+       ],
+       "attach": [
+        0.2739299610894944,
+        0.1858967391304348
+       ],
+       "attachedTo": 0,
+       "link": "joint",
+       "extras": {
+        "box": [
+         0.527,
+         0.229,
+         0.553,
+         0.346
+        ]
+       }
+      },
+      {
+       "label": "Hut auf Kopf",
+       "summary": "Eckige Mütze schräg auf dem Kopf",
+       "box": [
+        0.35595330739299647,
+        0.026152173913043454,
+        0.7708949416342415,
+        0.20696195652173907
+       ],
+       "attach": [
+        0.6068482490272374,
+        0.19467391304347828
+       ],
+       "attachedTo": 0,
+       "link": "worn",
+       "extras": {}
+      },
+      {
+       "label": "linker Arm",
+       "summary": "Dünner Arm mit zwei kleinen Fingern",
+       "box": [
+        0.0,
+        0.5246956521739131,
+        0.20155642023346323,
+        0.6581086956521739
+       ],
+       "attach": [
+        0.03750972762645916,
+        0.5475163043478262
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {
+        "box": [
+         0.474,
+         0.528,
+         0.52,
+         0.604
+        ]
+       }
+      },
+      {
+       "label": "rechter Arm",
+       "summary": "Dünner Arm, ausgestreckt zur Seite",
+       "box": [
+        0.6647470817120624,
+        0.49309782608695657,
+        1.0,
+        0.6686413043478261
+       ],
+       "attach": [
+        0.6792217898832686,
+        0.5176739130434783
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {
+        "box": [
+         0.616,
+         0.51,
+         0.688,
+         0.61
+        ]
+       }
+      },
+      {
+       "label": "Beine",
+       "summary": "Mehrere wellenförmige dünne Beine unten",
+       "box": [
+        0.23533073929961112,
+        0.7300815217391304,
+        0.7129961089494166,
+        0.9951521739130436
+       ],
+       "attach": [
+        0.4138521400778209,
+        0.738858695652174
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      }
+     ],
+     "mouth": [
+      0.3318287937743194,
+      0.35968478260869563,
+      0.7612451361867707,
+      0.4193695652173913
+     ],
+     "extras": {}
+    }
+   }
   },
   {
    "id": "sample-robots-3",
@@ -555,7 +1101,155 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 3
+   "finding": 3,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4289571755,
+       "share": 1.0,
+       "word": "grey"
+      }
+     ],
+     "brightness": 91.96999467055534,
+     "areaShare": 0.018572522387562834,
+     "heightShare": 0.24458204334365324
+    }
+   },
+   "parts": {
+    "analysedAt": "2026-12-23T00:00:00.000Z",
+    "result": {
+     "version": 2,
+     "formatVersion": 2,
+     "model": "meta/muse-ember-1.1",
+     "costUsd": 0.00016819479999999998,
+     "language": "de",
+     "parts": [
+      {
+       "label": "Kopf",
+       "summary": "Quadratischer Kopf mit zwei kleinen Punkten und einem Ohr",
+       "box": [
+        0.6823715415019764,
+        0.08499578059071711,
+        0.9862450592885373,
+        0.4161729957805909
+       ],
+       "attach": [
+        0.7509881422924903,
+        0.3262236286919832
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "Ohr",
+       "summary": "Kleines Dreieck oben am Kopf",
+       "box": [
+        0.6921739130434784,
+        0.0032236286919832924,
+        0.7950988142292492,
+        0.15859071729957797
+       ],
+       "attach": [
+        0.7264822134387353,
+        0.15041350210970453
+       ],
+       "attachedTo": 0,
+       "link": "fixed",
+       "extras": {}
+      },
+      {
+       "label": "Schwanz",
+       "summary": "Kleiner zickzackförmiger Schwanz links",
+       "box": [
+        0.05011857707509914,
+        0.28124894514767934,
+        0.24126482213438724,
+        0.4652362869198315
+       ],
+       "attach": [
+        0.2167588932806323,
+        0.4488818565400846
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "linkes Hinterbein",
+       "summary": "Kurzes dünnes Bein unter dem Körper",
+       "box": [
+        0.29027667984189715,
+        0.7350843881856541,
+        0.34418972332015807,
+        0.9722236286919835
+       ],
+       "attach": [
+        0.3049802371541501,
+        0.7350843881856541
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "linkes Vorderbein",
+       "summary": "Kurzes dünnes Bein unter dem Körper",
+       "box": [
+        0.45691699604743086,
+        0.7309957805907173,
+        0.5059288537549408,
+        0.9722236286919835
+       ],
+       "attach": [
+        0.46671936758893284,
+        0.7350843881856541
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "rechtes Hinterbein",
+       "summary": "Kurzes dünnes Bein unter dem Körper",
+       "box": [
+        0.5990513833992096,
+        0.7309957805907173,
+        0.6676679841897235,
+        0.9722236286919835
+       ],
+       "attach": [
+        0.6382608695652175,
+        0.7350843881856541
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "rechtes Vorderbein",
+       "summary": "Kurzes dünnes Bein unter dem Körper",
+       "box": [
+        0.7117786561264824,
+        0.7350843881856541,
+        0.7803952569169963,
+        0.9722236286919835
+       ],
+       "attach": [
+        0.7362845849802373,
+        0.7309957805907173
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      }
+     ],
+     "mouth": null,
+     "extras": {}
+    }
+   }
   },
   {
    "id": "sample-robots-4",
@@ -572,7 +1266,92 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 4
+   "finding": 4,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4290163893,
+       "share": 0.6304953892343984,
+       "word": "grey"
+      },
+      {
+       "argb": 4288124566,
+       "share": 0.3013081707055544,
+       "word": "grey"
+      }
+     ],
+     "brightness": 88.87825333168836,
+     "areaShare": 0.03684959552581644,
+     "heightShare": 0.5211558307533539
+    }
+   },
+   "parts": {
+    "analysedAt": "2026-12-23T00:00:00.000Z",
+    "result": {
+     "version": 2,
+     "formatVersion": 2,
+     "model": "meta/muse-ember-1.1",
+     "costUsd": 0.00016819479999999998,
+     "language": "de",
+     "parts": [
+      {
+       "label": "linke Flosse",
+       "summary": "Dreieckige Flosse unten links an der Rakete",
+       "box": [
+        0.0024581005586594424,
+        0.6942138613861388,
+        0.30726256983240263,
+        0.8745821782178219
+       ],
+       "attach": [
+        0.2864804469273747,
+        0.7824792079207922
+       ],
+       "attachedTo": null,
+       "link": "fixed",
+       "extras": {}
+      },
+      {
+       "label": "rechte Flosse",
+       "summary": "Dreieckige Flosse unten rechts an der Rakete",
+       "box": [
+        0.8337430167597765,
+        0.6980514851485148,
+        1.0,
+        0.861150495049505
+       ],
+       "attach": [
+        0.8475977653631284,
+        0.7863168316831683
+       ],
+       "attachedTo": null,
+       "link": "fixed",
+       "extras": {}
+      },
+      {
+       "label": "Flammen",
+       "summary": "Mehrere gerade Striche als Flammen unten",
+       "box": [
+        0.30726256983240263,
+        0.7498594059405941,
+        0.7575418994413406,
+        0.9820356435643566
+       ],
+       "attach": [
+        0.542793296089386,
+        0.8534752475247526
+       ],
+       "attachedTo": null,
+       "link": "fixed",
+       "extras": {}
+      }
+     ],
+     "mouth": null,
+     "extras": {}
+    }
+   }
   },
   {
    "id": "sample-robots-5",
@@ -589,7 +1368,28 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 5
+   "finding": 5,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4290098355,
+       "share": 0.7136792452830188,
+       "word": "grey"
+      },
+      {
+       "argb": 4288124565,
+       "share": 0.28632075471698115,
+       "word": "grey"
+      }
+     ],
+     "brightness": 83.01560796885141,
+     "areaShare": 0.011480908152734778,
+     "heightShare": 0.1217750257997936
+    }
+   },
+   "parts": null
   },
   {
    "id": "sample-robots-6",
@@ -606,7 +1406,28 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 6
+   "finding": 6,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4289572011,
+       "share": 0.7552910052910053,
+       "word": "grey"
+      },
+      {
+       "argb": 4286413948,
+       "share": 0.2447089947089947,
+       "word": "grey"
+      }
+     ],
+     "brightness": 78.50951767644692,
+     "areaShare": 0.001528845833749459,
+     "heightShare": 0.07017543859649122
+    }
+   },
+   "parts": null
   },
   {
    "id": "sample-robots-7",
@@ -623,7 +1444,23 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 7
+   "finding": 7,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4289111461,
+       "share": 1.0,
+       "word": "grey"
+      }
+     ],
+     "brightness": 82.50787588049329,
+     "areaShare": 0.0011068943706514865,
+     "heightShare": 0.0608875128998968
+    }
+   },
+   "parts": null
   },
   {
    "id": "sample-robots-8",
@@ -640,7 +1477,28 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 8
+   "finding": 8,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4290098097,
+       "share": 0.6502347417840375,
+       "word": "grey"
+      },
+      {
+       "argb": 4287795086,
+       "share": 0.34976525821596244,
+       "word": "grey"
+      }
+     ],
+     "brightness": 76.49823249066505,
+     "areaShare": 0.0018758946702619927,
+     "heightShare": 0.09081527347781218
+    }
+   },
+   "parts": null
   },
   {
    "id": "sample-robots-9",
@@ -657,7 +1515,23 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 9
+   "finding": 9,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4290098355,
+       "share": 1.0,
+       "word": "grey"
+      }
+     ],
+     "brightness": 84.56715244269029,
+     "areaShare": 0.0012125902992776057,
+     "heightShare": 0.11661506707946337
+    }
+   },
+   "parts": null
   }
  ],
  "plates": [
@@ -670,7 +1544,27 @@
     "sample-robots-3",
     "sample-robots-4",
     "sample-robots-9"
-   ]
+   ],
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4290558649,
+       "share": 0.7046247818499127,
+       "word": "grey"
+      },
+      {
+       "argb": 4289045667,
+       "share": 0.22774869109947643,
+       "word": "grey"
+      }
+     ],
+     "brightness": 89.70184947897219,
+     "areaShare": 1.0,
+     "heightShare": 1.0
+    }
+   }
   },
   {
    "id": "sample-robots-plate",
@@ -685,7 +1579,27 @@
     "sample-robots-7",
     "sample-robots-8",
     "sample-robots-9"
-   ]
+   ],
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4290558649,
+       "share": 0.8609703113685735,
+       "word": "grey"
+      },
+      {
+       "argb": 4288519324,
+       "share": 0.1390296886314265,
+       "word": "grey"
+      }
+     ],
+     "brightness": 89.76442670725281,
+     "areaShare": 1.0,
+     "heightShare": 1.0
+    }
+   }
   }
  ]
 }

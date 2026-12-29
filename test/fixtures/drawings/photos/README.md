@@ -26,6 +26,7 @@ Kinds follow the app: **actor**, **prop**, **background element** (`scenery` in 
   `mouths.json` keeps only the actors the app asks parts for (see "Mouths").
 - `scan-answers/<name>.json`: the default model's recorded scan answer per photo (see "Recorded answers").
 - `model-masks/<name>/<finding>.png` with `manifest.json`: the cut-out model's recorded masks (see "Recorded answers").
+- `parts-answers/<name>.json`: the sample pack's recorded parts answers for its eight photos (see "Recorded answers").
 - `zones.json`: figure size classes and stage zones for all photos (see "Size classes and stage zones").
 - `LICENSE-images.md`, `sources.json`: the images' licence (CC0 1.0) and the record that no third-party pixels are in them.
 - `contact-sheet.jpg`: all photos on one sheet.
@@ -285,6 +286,12 @@ beak, a snout's mouth); `null` where it can't be told (not counted). The mouths'
   the bundled model files, onnxruntime 1.32.0; `manifest.json` holds their hashes and the timings), made with
   `scripts/cut_out_sam.py --findings` at the working size. `RecordedFigureModel` serves them to the cut-out quality
   check, so `flutter test` needs no model run.
+- `parts-answers/<name>.json`: the parts and mouths of the sample pack's actors (`tool/sample_stories`, plan
+  `sample-pack-artefacts`, Decision 3) for the pack's eight photos: per finding of the recorded scan answer, the parsed
+  answer as the parts record stores it. Asked once on 2026-12-29 as the one-tap chain asks them (one request per
+  drawing, `meta/muse-ember-1.1`, effort `minimal`, German, the app's gateway with the word check and
+  `data_collection: deny`): 29 actors, 8 requests, 0.0049 USD; the raw responses are kept outside the repository. The
+  pack's build applies them offline.
 - A new answer replaces the old one; the numbers below are then measured again.
 
 ## Results

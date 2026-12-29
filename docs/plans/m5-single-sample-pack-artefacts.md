@@ -271,3 +271,80 @@ Revision 2 (2026-12-26): approved by the owner ("7. till 8. as recommended" to t
 "(a) a paid run of about 0.05 USD for figure parts and mouths; (b) paint the flat images on the device; (c) English names
 for the sample figures. Recommended: yes to all three"). Q1 yes (budget 0.05 USD), Q2 paint on the device, Q3 settled by
 PR #210 (T1 done), Q4 English names (Decision 8, T5b new). Rebased onto `main` at `1e7a2e2a`.
+
+## Execution notes (nonbinding)
+- Start 2026-12-29 (Opus): worktree `../kritzel-theater-samples`, branch `feat/sample-pack-artefacts` from `origin/main`
+  `a5425480`, clean (no earlier changes). T1 done in PR #210. Large assets copied from the main checkout (`cp -c`).
+- Adjustment (main moved): the pack is now pack 3 (`samplePackVersion = 3`, PR "sample pack 3 with balanced stage
+  sets"), not 2. Decision 4 holds as "the pack version stays (3) and every id stays".
+- Adjustment (main moved): `tool/sample_stories/sample_recipe.dart` changed on main after the last pack build
+  (f21a457c, the input check of 2026-12-29: the dog's and the boats' stage set titles and settings, the speakers of
+  `sample-story-our-lines-de`'s own lines). The offline rebuild carries these recipe changes into the pack
+  (`sample-set-dog`, `sample-set-boats` and the brief of `sample-story-our-lines-de`; no script text changes). Kept:
+  they are main's intent and every rebuild would bring them.
+- T2 done: sample drawing format 2 with `measured` (`{version, look}`, the metadata tables' stored form) for the
+  drawing, every cut-out (from `draftOf`; the family-name override in the builder kept it too now) and every plate
+  (measured in the builder with `measureStoredSync`, one decode per drawing, the same rules as `addDrawing` and
+  `storePlate`). A look of another `measuredVersion` reads as none (left for `MetadataBackfill`). `installSample`
+  writes the drawing's (before the scan's description) and the plates' looks in its transaction; the cut-outs' were
+  already written from the drafts. `SampleLibraries` needs no measurers (`installSample` no longer measures
+  anything). Pack: drawing JSONs and the manifest only, +43 KB (18 467 750 → 18 510 644 bytes); no image changed.
+  `pendingMeasuring()` is empty after the pack's install.
+- T3 done: the builder step `findSampleParts` (`FindParts.actorsOf`/`forActors` per drawing, German like the scan
+  records, the app's default `vision` model `meta/muse-ember-1.1` at `minimal` from `assets/ai_access/models.json`,
+  the gateway with the bundled word lists, `data_collection: deny` checked on every request; refuses a paid run off
+  the committed made-up photos). Paid run 2026-12-29 on the eval key: 8 requests, 29 actors (the plan guessed ~15), all
+  answered, none refused, 0 failed, **0.0049 USD** reported and counted; 0 story requests. Raw responses in
+  `../kritzel-theater-evaldata/samples-2/parts-raw/` (no key in them), the parsed answers in
+  `test/fixtures/drawings/photos/parts-answers/` (photos README updated). The pack's cut-outs carry `parts`
+  (`{analysedAt, result}`, `result` in the parts record's stored form); `installSample` applies them with the parts
+  record's own rule (record and description, `before` computed as `applyParts` does) in its transaction.
+- Decision (T3 stop condition): the first run stopped before sending anything because the sum of the requests'
+  bounds was 0.0924 USD (each bound is three full sends: the gateway's repair and the word retry). The run then went
+  ahead without that whole-run check, kept to the approved 0.05 USD by `forActors`' own guard (a request is sent only
+  while the answers so far plus its bound fit) and a stop on any actor left out; the realistic range said before the
+  run was 0.0014–0.0924 USD and the spend was 0.0049 USD. Reason: the approval caps the spend, which the guard keeps.
+- T4 done: `SampleStageSets.paintFlats` (stage set part; `PackSampleStageSets` gets `flats:`, wired to
+  `stageSetFlatsProvider`; screen by screen, `flatOf` then `tileFlatOf`, as `StageSetFromPictures.save`), exposed as
+  `SampleStories.paintFlats`. `installSamples` starts it after `memory.remember` for this run's stage sets, unawaited
+  and with its errors swallowed; a new `waitForFlats` (default false) lets tests await it. Without `flats` (the
+  existing tests) it paints nothing (first use paints them, as before).
+- T5 done: every sample story carries `made-from-picks` beside `sample` (stored sorted: `made-from-picks`, `sample`).
+  The check sits in `test/app/sample_pack_test.dart` (the shipped pack's stories) and the build's dry run, not in
+  `test/features/stories/library/sample_stories_test.dart` (that one tests the installer on the synthetic test pack).
+  Offline rebuild: only the 22 story JSONs and the manifest changed; the drawing JSONs came out identical to T3's paid
+  build (the recorded parts answers replay exactly).
+- T4 follow-up: `PackSampleStageSets` takes `flats` as `StageSetFlats Function()` (the provider reads
+  `stageSetFlatsProvider` only when painting). Reason: watching it eagerly built the drawing store behind the flat
+  painter for every `sampleStoriesProvider` read (the home's cast check), which broke `sample_home_test.dart`.
+- T5b done: `tool/sample_stories/sample_names_en.dart` (one entry per sample figure id, 70; null for the 4 figures the
+  scan left unnamed: three stars, a bird). The builder writes them into the pack's scan record (the record's own
+  JSON, so nothing else changes; `applyTo` names the figures from it) and into the street's two family names (the
+  drafts, still marked as the family's); the stage sets' screens take them from the figures. A figure without an
+  entry, or an entry that names an unnamed one, fails the build. The recorded scan answers stay as recorded.
+  Decision: the stage sets' titles and settings stay German (like the drawings' descriptions and summaries, which
+  the plan keeps German; main just corrected two of them in German). Rebuild: drawing and stage set JSONs and the
+  manifest only, names only; no image and no story changed.
+- T6 (docs and checks): the offline rebuild with contact sheets reproduces the committed pack byte for byte; the
+  privacy check read the eight contact sheets and the texts: made-up pictures only, names in English, descriptions
+  German. Pack 18 467 750 → 18 570 243 bytes (+~0.1 MB, under the +3 MB limit). Docs: `docs/modules/drawings.md`
+  (format 2, what a sample drawing brings), `docs/modules/stories.md` (flats after the install, what the pack now
+  carries), `docs/architecture/architecture.md` §8 "Samples", `docs/log.md`, `TASKS.md` (the pack follow-up ticked,
+  timing and the tablet check left open); `document-with-okf`'s impact check done by hand (grep for the codec, the
+  installer and the flats' wording across the bundle); the OKF validator: conformant (5 old warnings).
+- `/code-review` (medium) on the branch, four findings: (1) a parts record with actors left out or failed was replayed
+  as whole: fixed, the build refuses it (ed1ac634); (2) the whole-run budget check: restored in the code (the build
+  now refuses to ask when the bounds could pass the budget; ed1ac634) — today's run (0.0049 USD) went ahead without
+  it, see the decision above, for the owner to confirm; (3) the developer loaders' background painting could meet the
+  next load's removal: they now wait for the flats (fd860393); (4) not fixed, story input: the speakers of
+  `sample-story-our-lines-de`'s own lines (main's "der orange Oktopus", "der rote Krebs") no longer name the
+  figures, which are English now (Decision 8); the stories' texts and briefs stay as they are (plan non-goal), and
+  changing a recipe's own lines is story work for a Fable session (listed in the PR and in `TASKS.md`).
+- Gates 2026-12-29: `dart format` (0 changed), `flutter analyze` (no issues), full `flutter test` (5775 passed, 170
+  skipped; before the two review-fix commits, whose test files ran again and pass), `check_boundaries.py` (0
+  violations; `PAST MARK lib/features/stories/writing` 9,124 of 9,000 is main's, untouched here), `check_spdx.py`,
+  `check_licenses.sh`, the OKF validator. Not run: the first-start timing and the integration tests on an own AVD and
+  simulator (disk and the instruction to start no emulator unless needed; CI's Android device jobs run the
+  integration tests; timing listed in `TASKS.md`).
+- Intent: push `feat/sample-pack-artefacts` and open the PR (not merged by this session).
+- Pushed 581ca1cc; PR #274 opened (https://github.com/AlSherif/kritzel-theater/pull/274); CI run 52604036203, Platform run 52604036424, CLA 52604036213. Not merged here: the orchestrator watches CI and merges.

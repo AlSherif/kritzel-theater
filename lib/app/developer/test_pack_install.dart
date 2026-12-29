@@ -190,7 +190,10 @@ Future<TestPackResult> installTestPack({
           files: ownFiles,
           drawings: drawings,
           stories: stories,
-          memory: memory);
+          memory: memory,
+          // Painted before the load returns, so the next load's removal never meets a
+          // painting still running.
+          waitForFlats: true);
     }
     final done = await installSamples(manifest,
         files: (path) async =>
@@ -198,7 +201,8 @@ Future<TestPackResult> installTestPack({
             (throw FileSystemException('not in the pack', path)),
         drawings: drawings,
         stories: stories,
-        memory: memory);
+        memory: memory,
+        waitForFlats: true);
     final loaded = [
       for (final id in manifest.stories)
         if (done.contains(id)) id
@@ -276,7 +280,8 @@ Future<TestPackResult> installDemoPack({
             (throw FileSystemException('not in the pack', path)),
         drawings: drawings,
         stories: stories,
-        memory: const _ForgetfulMemory());
+        memory: const _ForgetfulMemory(),
+        waitForFlats: true);
     final there = <String>[];
     for (final id in manifest.stories) {
       if (await library.story(StoryId(id)) != null) there.add(id);

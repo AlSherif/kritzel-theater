@@ -16,7 +16,13 @@
 // KRITZEL_SAMPLES_SPENT (spent in earlier runs), KRITZEL_SAMPLES_MODEL (default the app's story
 // model, meta/muse-ember-1.1 at low effort), KRITZEL_SAMPLES_ONLY (comma-separated story ids
 // to write), KRITZEL_SAMPLES_SHEETS (a folder for the privacy check's contact sheets and
-// texts).
+// texts), KRITZEL_SAMPLES_PARTS_BUDGET_USD (default 0.05: the parts and mouths of the actors
+// of the photos without a recorded answer in test/fixtures/drawings/photos/parts-answers/,
+// asked with the app's default vision model; every raw response under parts-raw/ beside the
+// story answers).
+//
+// With the key, the stories that already have an answer are not written again, so a run that
+// only asks for missing parts writes no story.
 
 import 'dart:convert';
 import 'dart:io';
@@ -27,8 +33,13 @@ import 'package:kritzel_theater/features/ai_access/gateway/data/open_ai_compatib
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_ports.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/ai_request.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/domain/policy_gateway.dart';
+import 'package:kritzel_theater/features/ai_access/safety/domain/word_check.dart';
+import 'package:kritzel_theater/features/ai_access/safety/domain/word_ports.dart';
+import 'package:kritzel_theater/features/drawings/ai_scan/data/ai/openrouter_drawing_analyzer.dart';
+import 'package:kritzel_theater/features/drawings/ai_scan/domain/drawing_analyzer.dart';
 import 'package:kritzel_theater/features/stories/writing/data/openrouter_script_author.dart';
 
+import '../../test/support/test_photos.dart' show onCommittedPhotos;
 import 'sample_build.dart';
 import 'sample_recipe.dart';
 import 'sample_sheet.dart';
@@ -46,10 +57,33 @@ void main() {
     final temp = await Directory.systemTemp.createTemp('sample_pack');
     final libs = await SampleLibraries.open(temp);
     try {
-      final drawings = await buildSampleDrawings(say: stdout.writeln);
-      await installDrawings(libs, drawings);
+      final built = await buildSampleDrawings(say: stdout.writeln);
+      await installDrawings(libs, built);
+      final withKey = key != null && key.isNotEmpty;
+      // Only the made-up drawings ever go out (CLAUDE.md, "No real drawings").
+      if (withKey && !onCommittedPhotos) {
+        fail('A paid run uses the committed made-up photos only');
+      }
+      final partsKeeper = withKey
+          ? RawKeeper(
+              http.Client(), key, Directory('${answers.path}/parts-raw'))
+          : null;
+      final parts = await findSampleParts(libs, built,
+          analyzer:
+              partsKeeper == null ? null : _visionAnalyzer(partsKeeper, key!),
+          budgetUsd:
+              double.parse(env['KRITZEL_SAMPLES_PARTS_BUDGET_USD'] ?? '0.05'),
+          say: stdout.writeln);
+      if (partsKeeper != null) {
+        stdout.writeln('Parts: ${partsKeeper.calls} requests, '
+            '\$${partsKeeper.costUsd.toStringAsFixed(4)} reported '
+            '(\$${parts.spentUsd.toStringAsFixed(4)} counted); privacy violations: '
+            '${partsKeeper.privacyViolations}');
+        expect(partsKeeper.privacyViolations, 0);
+      }
+      final drawings = parts.drawings;
       final sets = await makeStageSets(libs);
-      if (key != null && key.isNotEmpty) {
+      if (withKey) {
         final keeper =
             RawKeeper(http.Client(), key, Directory('${answers.path}/raw'));
         final only = env['KRITZEL_SAMPLES_ONLY']?.split(',').toSet();
@@ -108,6 +142,33 @@ void main() {
   },
       skip: run ? false : 'Set KRITZEL_SAMPLES=1 (builds the sample pack)',
       timeout: Timeout.none);
+}
+
+/// The app's AI scan on the app's gateway with the app's default vision model and its reasoning
+/// effort (`assets/ai_access/models.json`), the word check's bundled lists and [client] (which
+/// keeps the raw responses); the key only from the environment.
+DrawingAnalyzer _visionAnalyzer(http.Client client, String key) {
+  final defaults =
+      jsonDecode(File('assets/ai_access/models.json').readAsStringSync())
+          as Map<String, Object?>;
+  final model = defaults['vision']! as String;
+  final effort =
+      ((defaults['reasoning']! as Map)['vision'] as Map)[model] as String?;
+  String list(String name) =>
+      File('assets/ai_access/word_lists/$name.txt').readAsStringSync();
+  return OpenRouterDrawingAnalyzer(PolicyGateway(
+    consent: const _Consent(),
+    keys: _Key(key),
+    models: _Model(model),
+    words: FixedWordLists(WordLists(
+      lists: [
+        for (final l in ['de', 'en']) parseWordList(l, list(l))
+      ],
+      allow: parseAllowList(list('allow')),
+    )),
+    provider: OpenAiCompatibleProvider(
+        http: client, reasoningEffort: (_, __) async => effort),
+  ));
 }
 
 /// An HTTP client that keeps every chat completion's raw response body in [dir] (never cut or

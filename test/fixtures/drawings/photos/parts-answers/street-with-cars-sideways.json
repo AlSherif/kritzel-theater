@@ -1,0 +1,311 @@
+{
+ "version": 1,
+ "description": "The parts answers of the sample pack's actors of this made-up photo (plan sample-pack-artefacts, Decision 3): per finding index of the recorded scan, the parsed answer as the parts record stores it; failed and skipped actors listed too.",
+ "photo": "street-with-cars-sideways",
+ "language": "de",
+ "asking": "perDrawing",
+ "actors": [
+  7,
+  8,
+  9,
+  10
+ ],
+ "spentUsd": 0.000540184,
+ "figures": {
+  "7": {
+   "version": 2,
+   "formatVersion": 2,
+   "model": "meta/muse-ember-1.1",
+   "costUsd": 0.000135046,
+   "language": "de",
+   "parts": [
+    {
+     "label": "vorderes Rad",
+     "summary": "Schwarzes Rad mit Strichen",
+     "box": [
+      0.6512658959537571,
+      0.6088151658767773,
+      0.8674393063583815,
+      1.0
+     ],
+     "attach": [
+      0.7311560693641618,
+      0.6252369668246446
+     ],
+     "attachedTo": null,
+     "link": "fixed",
+     "extras": {
+      "box": [
+       0.213,
+       0.732,
+       0.259,
+       0.804
+      ]
+     }
+    },
+    {
+     "label": "hinteres Rad",
+     "summary": "Schwarzes Rad mit Strichen",
+     "box": [
+      0.12963005780346815,
+      0.5157582938388625,
+      0.37399999999999994,
+      0.8879857819905216
+     ],
+     "attach": [
+      0.24711560693641615,
+      0.543127962085308
+     ],
+     "attachedTo": null,
+     "link": "fixed",
+     "extras": {}
+    }
+   ],
+   "mouth": null,
+   "extras": {}
+  },
+  "8": {
+   "version": 2,
+   "formatVersion": 2,
+   "model": "meta/muse-ember-1.1",
+   "costUsd": 0.000135046,
+   "language": "de",
+   "parts": [
+    {
+     "label": "hinteres Rad",
+     "summary": "Schwarzes Rad mit Strichen",
+     "box": [
+      0.6521694290976059,
+      0.6546523178807949,
+      0.816865561694291,
+      1.0
+     ],
+     "attach": [
+      0.7360147329650092,
+      0.6661258278145694
+     ],
+     "attachedTo": null,
+     "link": "fixed",
+     "extras": {
+      "box": [
+       0.628,
+       0.811,
+       0.683,
+       0.902
+      ]
+     }
+    },
+    {
+     "label": "vorderes Rad",
+     "summary": "Schwarzes Rad mit Strichen",
+     "box": [
+      0.12514180478821368,
+      0.5590397350993379,
+      0.2928324125230203,
+      0.9108940397350994
+     ],
+     "attach": [
+      0.2089871086556169,
+      0.574337748344371
+     ],
+     "attachedTo": null,
+     "link": "fixed",
+     "extras": {}
+    }
+   ],
+   "mouth": null,
+   "extras": {}
+  },
+  "9": {
+   "version": 2,
+   "formatVersion": 2,
+   "model": "meta/muse-ember-1.1",
+   "costUsd": 0.000135046,
+   "language": "de",
+   "parts": [
+    {
+     "label": "Kopf",
+     "summary": "Runder Kopf mit lächelndem Gesicht",
+     "box": [
+      0.24994193548387078,
+      0.0063835616438356535,
+      0.5541612903225808,
+      0.2658630136986301
+     ],
+     "attach": [
+      0.3968064516129032,
+      0.2595342465753424
+     ],
+     "attachedTo": null,
+     "link": "joint",
+     "extras": {}
+    },
+    {
+     "label": "hinteres Fahrradrad",
+     "summary": "Großes blaues Rad",
+     "box": [
+      0.0,
+      0.613945205479452,
+      0.4649935483870968,
+      0.9873424657534247
+     ],
+     "attach": [
+      0.22896129032258042,
+      0.6234383561643835
+     ],
+     "attachedTo": null,
+     "link": "fixed",
+     "extras": {
+      "box": [
+       0.809,
+       0.878,
+       0.898,
+       0.996
+      ]
+     }
+    },
+    {
+     "label": "vorderes Fahrradrad",
+     "summary": "Großes blaues Rad, angeschnitten",
+     "box": [
+      0.6695548387096777,
+      0.6645753424657534,
+      1.0,
+      1.0
+     ],
+     "attach": [
+      0.8111741935483869,
+      0.6772328767123288
+     ],
+     "attachedTo": null,
+     "link": "fixed",
+     "extras": {}
+    },
+    {
+     "label": "Arm",
+     "summary": "Dünner grauer Arm zum Lenker",
+     "box": [
+      0.475483870967742,
+      0.32282191780821917,
+      0.7482322580645159,
+      0.5031917808219176
+     ],
+     "attach": [
+      0.5122000000000001,
+      0.34180821917808224
+     ],
+     "attachedTo": null,
+     "link": "joint",
+     "extras": {}
+    },
+    {
+     "label": "Bein",
+     "summary": "Schwarzes Bein am Fahrrad",
+     "box": [
+      0.3391096774193547,
+      0.575972602739726,
+      0.6380838709677421,
+      0.791150684931507
+     ],
+     "attach": [
+      0.43876774193548385,
+      0.5886301369863013
+     ],
+     "attachedTo": null,
+     "link": "joint",
+     "extras": {}
+    }
+   ],
+   "mouth": [
+    0.3443548387096773,
+    0.16776712328767107,
+    0.4912193548387097,
+    0.2500410958904109
+   ],
+   "extras": {}
+  },
+  "10": {
+   "version": 2,
+   "formatVersion": 2,
+   "model": "meta/muse-ember-1.1",
+   "costUsd": 0.000135046,
+   "language": "de",
+   "parts": [
+    {
+     "label": "Kopf",
+     "summary": "Runder Kopf mit braunem Haar und Gesicht",
+     "box": [
+      0.01636538461538442,
+      0.006699999999999877,
+      0.954442307692308,
+      0.4340500000000002
+     ],
+     "attach": [
+      0.5010384615384612,
+      0.4225000000000002
+     ],
+     "attachedTo": null,
+     "link": "joint",
+     "extras": {}
+    },
+    {
+     "label": "rechter Arm",
+     "summary": "Dünner grauer Arm, leicht ausgestreckt",
+     "box": [
+      0.7511923076923077,
+      0.4687000000000002,
+      1.0,
+      0.8556249999999999
+     ],
+     "attach": [
+      0.8293653846153847,
+      0.49180000000000024
+     ],
+     "attachedTo": null,
+     "link": "joint",
+     "extras": {
+      "box": [
+       0.374,
+       0.908,
+       0.411,
+       0.975
+      ]
+     }
+    },
+    {
+     "label": "linker Arm",
+     "summary": "Kleiner grauer Arm",
+     "box": [
+      0.0,
+      0.47447500000000026,
+      0.3759615384615379,
+      0.6881499999999997
+     ],
+     "attach": [
+      0.3446923076923071,
+      0.49180000000000024
+     ],
+     "attachedTo": null,
+     "link": "joint",
+     "extras": {
+      "box": [
+       0.325,
+       0.909,
+       0.35,
+       0.946
+      ]
+     }
+    }
+   ],
+   "mouth": [
+    0.3603269230769225,
+    0.28967500000000007,
+    0.6730192307692306,
+    0.3878500000000002
+   ],
+   "extras": {}
+  }
+ },
+ "failed": {},
+ "skipped": 0
+}

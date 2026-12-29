@@ -31,10 +31,16 @@ import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set
 import 'package:kritzel_theater/features/stories/stage_sets/data/pack_sample_stage_sets.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/sample_stage_set_codec.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_flats.dart'
+    show FlatPainter, FlatRecipe;
 import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart'
-    show screenRefOf;
+    show PictureArea, StageSetFlats, screenRefOf;
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/stories/writing/domain/story_making.dart'
+    show StoryMaking;
 import 'package:opencv_dart/opencv_dart.dart' as cv;
+
+import '../support/test_photos.dart' show committedPhotosDir;
 
 /// Checks what [OpenCvActorRemover] reads (the drawing decodes; every mask decodes, has its
 /// box's size and lies inside the drawing: [actorMask] throws otherwise) and returns the drawing
@@ -58,6 +64,32 @@ final class _CheckingRemover implements ActorRemover {
     drawings.add(actors.length);
     return drawingJpeg;
   }
+}
+
+/// Paints every flat image as one small JPEG and counts the recipes it painted.
+final class _CountingPainter implements FlatPainter {
+  final painted = <FlatRecipe>[];
+  late final _jpeg = () {
+    final mat =
+        cv.Mat.fromScalar(9, 16, cv.MatType.CV_8UC3, cv.Scalar.all(200));
+    try {
+      return cv.imencode('.jpg', mat).$2;
+    } finally {
+      mat.dispose();
+    }
+  }();
+
+  @override
+  Future<Uint8List> paint(FlatRecipe recipe) async {
+    painted.add(recipe);
+    return _jpeg;
+  }
+
+  @override
+  Future<String> stamp(FlatRecipe recipe) async => '';
+
+  @override
+  Future<PictureArea?> pictureArea(FlatRecipe recipe) async => null;
 }
 
 final class _Memory implements SampleMemory {
@@ -131,7 +163,11 @@ void main() {
       final story = decodeStory(
           jsonDecode(utf8.decode(await read('stories/$id.story.json'))));
       expect(story.id.value, id);
-      expect(story.marks, [SystemMark.sample], reason: id);
+      // A sample, made from the maker's picks (plan sample-pack-artefacts, T5).
+      expect(
+          story.marks, containsAll([SystemMark.sample, StoryMaking.picks.mark]),
+          reason: id);
+      expect(story.marks, hasLength(2), reason: id);
       expect(story.origin, ResourceOrigin.demo, reason: id);
       expect(story.language, anyOf('de', 'en'), reason: id);
       final script = (story.content as ScriptedStory).script;
@@ -151,15 +187,31 @@ void main() {
         closeDatabase: false);
     final stories = DriftStoryLibrary(db);
     final remover = _CheckingRemover();
+    final painter = _CountingPainter();
+    final flats = StageSetFlats(stageSets, painter);
     try {
       final done = await installSamples(manifest,
           files: read,
           drawings:
               PackSampleDrawings(drawings, BackgroundPlates(drawings, remover)),
-          stories: PackSampleStories(PackSampleStageSets(stageSets), stories,
+          stories: PackSampleStories(
+              PackSampleStageSets(stageSets, flats: () => flats), stories,
               stageSetLibrary: stageSets, figures: drawings),
-          memory: _Memory());
+          memory: _Memory(),
+          waitForFlats: true);
       expect(done, manifest.ids);
+      // Every screen's flat image (and its way's tile) painted right after the install, as a
+      // save paints them (plan sample-pack-artefacts, T4): the first play paints none.
+      final painted = painter.painted.length;
+      expect(painted, greaterThanOrEqualTo(manifest.stageSets.length));
+      for (final set in await stageSets.stageSets()) {
+        for (final screen in set.screens) {
+          expect(await flats.flatOf(set.id, screen), isNotNull,
+              reason: screen.id.value);
+          await flats.tileFlatOf(set.id, screen);
+        }
+      }
+      expect(painter.painted, hasLength(painted));
 
       final all = await drawings.figures(withPlates: true);
       final figures = {for (final f in all) f.id.value};
@@ -172,6 +224,36 @@ void main() {
             reason: id);
       }
       expect(remover.drawings, isEmpty);
+      // The pack brings every measured look (the drawings', cut-outs', plates'): the first
+      // start measures nothing in the background.
+      expect(await drawings.pendingMeasuring(), isEmpty);
+      // Every actor with a recorded parts answer (plan sample-pack-artefacts, T3) has its parts
+      // record and its parts and mouth in its description, as `applyParts` leaves them.
+      var withParts = 0;
+      for (final id in manifest.drawings) {
+        final sample = await readSampleDrawing((p) => read('drawings/$p'), id);
+        for (final c in sample.cutOuts) {
+          final record = await drawings.partsRecord(c.id);
+          expect(record?.result.mouth, c.parts?.result.mouth,
+              reason: c.id.value);
+          if (c.parts == null) continue;
+          withParts++;
+          final description =
+              (await drawings.figureMetadata(c.id))?.description;
+          expect(description?.mouth, c.parts!.result.mouth, reason: c.id.value);
+          expect(description?.parts, hasLength(c.parts!.result.parts.length),
+              reason: c.id.value);
+        }
+      }
+      var recorded = 0;
+      for (final file in Directory('$committedPhotosDir/parts-answers')
+          .listSync()
+          .whereType<File>()) {
+        recorded +=
+            ((jsonDecode(file.readAsStringSync()) as Map)['figures'] as Map)
+                .length;
+      }
+      expect(withParts, recorded);
       final screens = {
         for (final set in await stageSets.stageSets())
           for (final screen in set.screens) screenRefOf(set.id, screen.id).id,

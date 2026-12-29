@@ -1,6 +1,31 @@
 {
- "format": 1,
+ "format": 2,
  "id": "sample-elephant",
+ "measured": {
+  "version": 1,
+  "look": {
+   "colours": [
+    {
+     "argb": 4286878894,
+     "share": 0.6107531852194262,
+     "word": "grey"
+    },
+    {
+     "argb": 4288958784,
+     "share": 0.21356137867275302,
+     "word": "brown"
+    },
+    {
+     "argb": 4291212867,
+     "share": 0.17568543610782075,
+     "word": "yellow"
+    }
+   ],
+   "brightness": 82.83221652966925,
+   "paperArgb": 4293453540,
+   "inkShare": 0.20839434340320592
+  }
+ },
  "analysis": {
   "analysedAt": "2026-12-23T00:00:00.000Z",
   "result": {
@@ -48,7 +73,7 @@
       0.93,
       0.87
      ],
-     "name": "der blaue Elefant",
+     "name": "the blue elephant",
      "role": "actor",
      "makesSounds": true,
      "orientation": {
@@ -97,7 +122,7 @@
       0.94,
       0.24
      ],
-     "name": "roter Ballon",
+     "name": "red balloon",
      "role": "movable",
      "makesSounds": false,
      "orientation": {
@@ -136,7 +161,7 @@
       0.27,
       0.485
      ],
-     "name": "gelber Ballon",
+     "name": "yellow balloon",
      "role": "movable",
      "makesSounds": false,
      "orientation": {
@@ -176,7 +201,7 @@
       0.5,
       0.275
      ],
-     "name": "blauer Ballon",
+     "name": "blue balloon",
      "role": "movable",
      "makesSounds": false,
      "orientation": {
@@ -216,7 +241,7 @@
       0.87,
       0.105
      ],
-     "name": "die Sonne",
+     "name": "the sun",
      "role": "fixed",
      "makesSounds": false,
      "orientation": {
@@ -262,7 +287,7 @@
       0.235,
       0.885
      ],
-     "name": "das Gras",
+     "name": "the grass",
      "role": "fixed",
      "makesSounds": false,
      "orientation": {
@@ -315,7 +340,182 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 0
+   "finding": 0,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4287733685,
+       "share": 0.8993679203955192,
+       "word": "grey"
+      },
+      {
+       "argb": 4286207291,
+       "share": 0.08176356467864071,
+       "word": "brown"
+      }
+     ],
+     "brightness": 67.03064734918588,
+     "areaShare": 0.24949892305851382,
+     "heightShare": 0.7031630170316302
+    }
+   },
+   "parts": {
+    "analysedAt": "2026-12-23T00:00:00.000Z",
+    "result": {
+     "version": 2,
+     "formatVersion": 2,
+     "model": "meta/muse-ember-1.1",
+     "costUsd": 0.0001137835,
+     "language": "de",
+     "parts": [
+      {
+       "label": "hinteres Bein links",
+       "summary": "Langes blaues Bein unter dem Körper.",
+       "box": [
+        0.1593077873918418,
+        0.6925490196078431,
+        0.22324845488257106,
+        0.9627566320645905
+       ],
+       "attach": [
+        0.17740420271940668,
+        0.7209919261822375
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "hinteres Bein rechts",
+       "summary": "Langes blaues Bein unter dem Körper.",
+       "box": [
+        0.28598269468479603,
+        0.6641061130334487,
+        0.3475105067985167,
+        0.9414244521337946
+       ],
+       "attach": [
+        0.3101112484548825,
+        0.6925490196078431
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "vorderes Bein links",
+       "summary": "Langes blaues Bein unter dem Körper.",
+       "box": [
+        0.5127911001236094,
+        0.6285524798154556,
+        0.5815574783683559,
+        0.9272029988465974
+       ],
+       "attach": [
+        0.5453646477132261,
+        0.6498846597462514
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "vorderes Bein rechts",
+       "summary": "Langes blaues Bein unter dem Körper.",
+       "box": [
+        0.6382595797280594,
+        0.6285524798154556,
+        0.7046131025957972,
+        0.9129815455594001
+       ],
+       "attach": [
+        0.6720395550061805,
+        0.6498846597462514
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "Kopf",
+       "summary": "Runder blauer Kopf mit schwarzem Auge.",
+       "box": [
+        0.5574289245982694,
+        0.17346597462514418,
+        0.8771322620519159,
+        0.44367358708189153
+       ],
+       "attach": [
+        0.5694932014833126,
+        0.3441234140715109
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "Rüssel",
+       "summary": "Langer Rüssel nach oben gebogen, hält den roten Ballon.",
+       "box": [
+        0.8288751545117429,
+        0.002808535178777409,
+        0.9760593325092707,
+        0.33701268742791235
+       ],
+       "attach": [
+        0.8711001236093943,
+        0.3227912341407151
+       ],
+       "attachedTo": 4,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "Ohr",
+       "summary": "Mehrere dünne Striche hinter dem Kopf.",
+       "box": [
+        0.3704326328800989,
+        0.11658016147635528,
+        0.5755253399258343,
+        0.3441234140715109
+       ],
+       "attach": [
+        0.5574289245982694,
+        0.31568050749711646
+       ],
+       "attachedTo": 4,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "Schwanz",
+       "summary": "Dünner geschwungener Schwanz am Hinterteil.",
+       "box": [
+        0.03866501854140915,
+        0.48633794694348326,
+        0.12673423980222498,
+        0.6285524798154556
+       ],
+       "attach": [
+        0.11105067985166872,
+        0.5147808535178777
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      }
+     ],
+     "mouth": [
+      0.7504573547589616,
+      0.36545559400230687,
+      0.8385265760197774,
+      0.39674279123414063
+     ],
+     "extras": {}
+    }
+   }
   },
   {
    "id": "sample-elephant-1",
@@ -332,7 +532,40 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 1
+   "finding": 1,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4291315260,
+       "share": 0.6634137990070194,
+       "word": "red"
+      },
+      {
+       "argb": 4290136127,
+       "share": 0.27817154596815613,
+       "word": "red"
+      }
+     ],
+     "brightness": 48.17754356355036,
+     "areaShare": 0.024268577240636593,
+     "heightShare": 0.20113544201135442
+    }
+   },
+   "parts": {
+    "analysedAt": "2026-12-23T00:00:00.000Z",
+    "result": {
+     "version": 2,
+     "formatVersion": 2,
+     "model": "meta/muse-ember-1.1",
+     "costUsd": 0.0001137835,
+     "language": "de",
+     "parts": [],
+     "mouth": null,
+     "extras": {}
+    }
+   }
   },
   {
    "id": "sample-elephant-2",
@@ -349,7 +582,35 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 2
+   "finding": 2,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4293310773,
+       "share": 0.8564753004005341,
+       "word": "yellow"
+      }
+     ],
+     "brightness": 76.22481242101168,
+     "areaShare": 0.022895809235105632,
+     "heightShare": 0.3819951338199513
+    }
+   },
+   "parts": {
+    "analysedAt": "2026-12-23T00:00:00.000Z",
+    "result": {
+     "version": 2,
+     "formatVersion": 2,
+     "model": "meta/muse-ember-1.1",
+     "costUsd": 0.0001137835,
+     "language": "de",
+     "parts": [],
+     "mouth": null,
+     "extras": {}
+    }
+   }
   },
   {
    "id": "sample-elephant-3",
@@ -366,7 +627,35 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 3
+   "finding": 3,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4282740667,
+       "share": 0.9093028074173832,
+       "word": "blue"
+      }
+     ],
+     "brightness": 48.25625341439023,
+     "areaShare": 0.016213121401885314,
+     "heightShare": 0.26277372262773724
+    }
+   },
+   "parts": {
+    "analysedAt": "2026-12-23T00:00:00.000Z",
+    "result": {
+     "version": 2,
+     "formatVersion": 2,
+     "model": "meta/muse-ember-1.1",
+     "costUsd": 0.0001137835,
+     "language": "de",
+     "parts": [],
+     "mouth": null,
+     "extras": {}
+    }
+   }
   },
   {
    "id": "sample-elephant-4",
@@ -383,7 +672,33 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 4
+   "finding": 4,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4293839402,
+       "share": 0.6846321089369493,
+       "word": "yellow"
+      },
+      {
+       "argb": 4292854607,
+       "share": 0.19636113971850327,
+       "word": "yellow"
+      },
+      {
+       "argb": 4293844386,
+       "share": 0.11900675134454743,
+       "word": "orange"
+      }
+     ],
+     "brightness": 82.36916279671794,
+     "areaShare": 0.007285974499089253,
+     "heightShare": 0.10056772100567721
+    }
+   },
+   "parts": null
   },
   {
    "id": "sample-elephant-5",
@@ -400,7 +715,33 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 5
+   "finding": 5,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4283603285,
+       "share": 0.6535204991087344,
+       "word": "green"
+      },
+      {
+       "argb": 4285768564,
+       "share": 0.19466726084373143,
+       "word": "green"
+      },
+      {
+       "argb": 4289514412,
+       "share": 0.15181224004753416,
+       "word": "grey"
+      }
+     ],
+     "brightness": 63.08849001559325,
+     "areaShare": 0.011764920957813145,
+     "heightShare": 0.19870235198702352
+    }
+   },
+   "parts": null
   }
  ],
  "plates": [
@@ -411,7 +752,32 @@
     "sample-elephant-1",
     "sample-elephant-2",
     "sample-elephant-3"
-   ]
+   ],
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4289506965,
+       "share": 0.37376887721602103,
+       "word": "grey"
+      },
+      {
+       "argb": 4284128348,
+       "share": 0.3670387393302692,
+       "word": "green"
+      },
+      {
+       "argb": 4293577014,
+       "share": 0.25919238345370976,
+       "word": "yellow"
+      }
+     ],
+     "brightness": 91.33757041361989,
+     "areaShare": 1.0,
+     "heightShare": 1.0
+    }
+   }
   },
   {
    "id": "sample-elephant-plate",
@@ -422,7 +788,32 @@
     "sample-elephant-3",
     "sample-elephant-4",
     "sample-elephant-5"
-   ]
+   ],
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4289767588,
+       "share": 0.4101969872537659,
+       "word": "grey"
+      },
+      {
+       "argb": 4286734147,
+       "share": 0.36616454229432216,
+       "word": "brown"
+      },
+      {
+       "argb": 4283386441,
+       "share": 0.22363847045191193,
+       "word": "grey"
+      }
+     ],
+     "brightness": 91.85458954775108,
+     "areaShare": 1.0,
+     "heightShare": 1.0
+    }
+   }
   }
  ]
 }

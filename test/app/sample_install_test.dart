@@ -25,9 +25,28 @@ import 'package:kritzel_theater/features/stories/library/data/story_storage_code
 import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/pack_sample_stage_sets.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_flats.dart'
+    show FlatPainter, FlatRecipe, PictureArea, StageSetFlats;
 import 'package:kritzel_theater/features/stories/stories.dart';
 
 import '../fixtures/samples/test_pack.dart';
+
+/// A flat painter whose painting always fails, counting the paintings asked for.
+final class _FailingPainter implements FlatPainter {
+  int asked = 0;
+
+  @override
+  Future<Uint8List> paint(FlatRecipe recipe) async {
+    asked++;
+    throw StateError('no paint');
+  }
+
+  @override
+  Future<String> stamp(FlatRecipe recipe) async => '';
+
+  @override
+  Future<PictureArea?> pictureArea(FlatRecipe recipe) async => null;
+}
 
 final class _Memory implements SampleMemory {
   final ids = <String>{};
@@ -143,6 +162,60 @@ void main() {
     final automatic = plates.where((f) => f.isAutomaticPlate).toList();
     expect([for (final p in automatic) p.id.value], [testPlate]);
     expect(plates.where((f) => f.isPlate), hasLength(1));
+  });
+
+  test(
+      'stores the measured looks and parts it brings; a missing look is measured later',
+      () async {
+    await install(testPack(automaticPlate: true));
+    const drawing = DrawingId(testDrawing);
+    expect(
+        (await drawings.drawingMetadata(drawing))?.measured, testDrawingLook);
+    expect((await drawings.figureMetadata(const FigureId(testFox)))?.measured,
+        testFoxLook);
+    expect((await drawings.figureMetadata(const FigureId(testPlate)))?.measured,
+        testPlateLook);
+    // The scan's descriptions stay beside the looks.
+    expect((await drawings.drawingMetadata(drawing))?.description?.title,
+        'Die Wiese');
+    // The fox's parts answer stored and applied as `applyParts` does; the sun has none.
+    final record = (await drawings.partsRecord(const FigureId(testFox)))!;
+    expect(record.analysedAt, testFoxPartsAt);
+    expect(record.result.parts.single.label, 'der Schwanz');
+    final fox =
+        (await drawings.figureMetadata(const FigureId(testFox)))!.description!;
+    expect(fox.mouth, testFoxParts.mouth);
+    expect([for (final p in fox.parts) p.label], ['der Schwanz']);
+    expect(fox.what, 'ein roter Fuchs');
+    expect(await drawings.partsRecord(const FigureId(testSun)), isNull);
+    // Only the sun, which brought no look, is left for the background measuring.
+    final pending = (await drawings.pendingMeasuring()).single;
+    expect(pending.measureDrawing, isFalse);
+    expect([for (final f in pending.figures) f.id.value], [testSun]);
+  });
+
+  test(
+      'paints the stage sets\' flat images after the install; a failure '
+      'leaves the stories installed', () async {
+    final painter = _FailingPainter();
+    final done = await installSamples(
+        SampleManifest.fromJson(
+            jsonDecode(utf8.decode(testPack()['manifest.json']!))),
+        files: (path) async => testPack()[path]!,
+        drawings: PackSampleDrawings(
+            drawings, BackgroundPlates(drawings, const OpenCvActorRemover())),
+        stories: PackSampleStories(
+            PackSampleStageSets(stageSets,
+                flats: () => StageSetFlats(stageSets, painter)),
+            stories,
+            stageSetLibrary: stageSets,
+            figures: drawings),
+        memory: memory,
+        waitForFlats: true);
+    expect(done, {testDrawing, testStageSet, testStory});
+    expect(painter.asked, 1); // the one screen; its way has no tile
+    expect(await stories.story(const StoryId(testStory)), isNotNull);
+    expect(memory.ids, done);
   });
 
   test('installs each sample once, without overwriting the family\'s changes',

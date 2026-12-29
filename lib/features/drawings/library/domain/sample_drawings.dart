@@ -8,28 +8,47 @@ import 'package:kritzel_theater/features/resources/resources.dart'
 import 'drawing_analysis.dart';
 import 'figure.dart';
 import 'ids.dart';
+import 'metadata.dart' show MeasuredDrawing, MeasuredLook;
 
 /// A cut-out of a sample drawing: its fixed [id], the [draft] the review saves for it (the
-/// values before the AI's, the family's marks; `draftOf`) and the finding of the drawing's scan
-/// record it shows ([finding]; null for none), which the library applies after the save as the
-/// review does.
-typedef SampleCutOut = ({FigureId id, FigureDraft draft, int? finding});
+/// values before the AI's, the family's marks, the cut's measured look; `draftOf`), the
+/// finding of the drawing's scan record it shows ([finding]; null for none), which the library
+/// applies after the save as the review does, and the AI's answer about its [parts] and mouth
+/// (null: never asked), which the library applies after that as `applyParts` does.
+typedef SampleCutOut = ({
+  FigureId id,
+  FigureDraft draft,
+  int? finding,
+  SampleParts? parts,
+});
+
+/// The AI's answer about a sample cut-out's parts and mouth ([result]), as it came at
+/// [analysedAt].
+typedef SampleParts = ({FigureParts result, DateTime analysedAt});
 
 /// A background plate of a sample drawing: its fixed [id], the opaque [jpeg] of the drawing's
 /// size and the cut-outs it paints out ([removed]); one that paints out every cut-out is the
 /// drawing's automatic plate (`AllCutOutsRemoved`), the others are made on request
-/// (`ChosenRemoved`).
-typedef SamplePlate = ({FigureId id, Uint8List jpeg, Set<FigureId> removed});
+/// (`ChosenRemoved`). [measured] is the plate's look as a save measures it (null: measured in
+/// the background).
+typedef SamplePlate = ({
+  FigureId id,
+  Uint8List jpeg,
+  Set<FigureId> removed,
+  MeasuredLook? measured,
+});
 
 /// One sample drawing of the app's sample pack (plan sample-stories): a scanned drawing with a
-/// fixed [id], its image ([jpeg], as captured), the AI scan's record ([analysis], made at
-/// [analysedAt]; null: never analysed), its [cutOuts] in save order and the [plates] its sample
-/// stage sets stand on. Without an automatic plate among them the library paints one, as for
-/// every scanned drawing without one.
+/// fixed [id], its image ([jpeg], as captured), its [measured] look as adding it measures it
+/// (null: measured in the background), the AI scan's record ([analysis], made at [analysedAt];
+/// null: never analysed), its [cutOuts] in save order and the [plates]: its automatic plate and
+/// the ones its sample stage sets stand on. Without an automatic plate among them the library
+/// paints one, as for every scanned drawing without one.
 final class SampleDrawing {
   SampleDrawing({
     required this.id,
     required this.jpeg,
+    this.measured,
     this.analysis,
     this.analysedAt,
     List<SampleCutOut> cutOuts = const [],
@@ -68,6 +87,7 @@ final class SampleDrawing {
 
   final DrawingId id;
   final Uint8List jpeg;
+  final MeasuredDrawing? measured;
   final DrawingAnalysis? analysis;
   final DateTime? analysedAt;
   final List<SampleCutOut> cutOuts;

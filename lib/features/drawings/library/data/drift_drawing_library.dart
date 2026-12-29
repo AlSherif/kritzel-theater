@@ -640,8 +640,10 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
   /// drawing: the drawing (scanned, created now) with its thumbnail, its scan record applied
   /// ([applyAnalysis]: the drawing's description), its cut-outs saved from their drafts and
   /// each matched to its finding ([applyAnalysisTo]: names, roles, views and descriptions by
-  /// the AI, never over the family's marks), and its plates made on request. Measured looks are
-  /// left for the background measuring; the automatic plate for the plate backfill or
+  /// the AI, never over the family's marks), the AI's parts answers of its cut-outs stored and
+  /// applied ([applyParts]), and its plates (the automatic one and those made on request). The measured looks it brings (the drawing's, the cut-outs', the plates') are
+  /// written as [addDrawing], the save and [storePlate] write theirs; one it lacks is left for
+  /// the background measuring, a missing automatic plate for the plate backfill or
   /// [BackgroundPlates.refresh]. One transaction; files first, so a failure leaves nothing of
   /// it. Returns false, writing nothing, when a drawing with its id is already there (it is
   /// never overwritten). Throws an [ArgumentError] for an image that is not a JPEG, a plate not
@@ -686,6 +688,9 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
           widthPx: inspected.width,
           heightPx: inspected.height,
         ));
+        if (sample.measured case final measured?) {
+          await _metadata.insertMeasuredDrawing(sample.id, measured, now);
+        }
         if (sample.analysis case final analysis?) {
           await _scan.apply((await _rows.drawingRow(sample.id))!, analysis,
               sample.analysedAt!.toUtc(),
@@ -703,6 +708,12 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
               },
               now: now);
         }
+        for (final c in sample.cutOuts) {
+          if (c.parts case (:final result, :final analysedAt)) {
+            await _parts.apply(c.id, result,
+                analysedAt: analysedAt.toUtc(), now: now);
+          }
+        }
         for (final plate in sample.plates) {
           // A plate is written as an upsert: never over another figure.
           if (await _rows.readFigure(plate.id) != null) {
@@ -716,6 +727,9 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
               newId: plate.id,
               box: whole,
               now: now);
+          if (plate.measured case final measured?) {
+            await _metadata.setMeasuredLook(plate.id, measured, now);
+          }
         }
         return true;
       });

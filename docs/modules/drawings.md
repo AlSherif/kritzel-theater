@@ -114,14 +114,19 @@ sets it to the new role's default (as in the stage set editor); ids are 128-bit 
 ([ADR-0015](../architecture/adr/0015-role-free-figures-and-stage-sets.md)).
 
 **Samples** (plan [sample-stories](../plans/m4-story-writing-11-sample-stories.md)): the `SampleDrawings` port (part
-`library`; `PackSampleDrawings` over `DriftDrawingLibrary.installSample`, codec `sample_drawing_codec.dart`, format 1)
-installs the sample pack's drawings for the shell's sample install. A `SampleDrawing` is what the scan and the review
-would have stored, under fixed ids: the drawing JPEG, its AI scan record (applied as the review applies it), its
-cut-outs as the review's drafts with the finding each shows (matched with `applyTo`, so the AI's names and roles show
-where the family changed nothing) and its plates (one that paints out every cut-out is the automatic plate; the
-automatic plate is painted at once if the pack brings none). Files: `<id>.json`, `<id>.jpg`, `<figure>.png`,
-`<figure>.mask.png`, `<plate>.jpg`. One transaction per drawing, the files staged first; a drawing whose id is there
-counts as installed and is never replaced. Sample drawings carry no `ResourceOrigin` yet (drawings get theirs with
+`library`; `PackSampleDrawings` over `DriftDrawingLibrary.installSample`, codec `sample_drawing_codec.dart`, format 2
+since plan [sample-pack-artefacts](../plans/m5-single-sample-pack-artefacts.md))
+installs the sample pack's drawings for the shell's sample install. A `SampleDrawing` is what a scan, the review and
+the one-tap chain would have stored, under fixed ids: the drawing JPEG with its measured look, its AI scan record
+(applied as the review applies it), its cut-outs as the review's drafts (with their cuts' measured looks) and the
+finding each shows (matched with `applyTo`, so the AI's names and roles show where the family changed nothing), each
+actor's parts answer (stored and applied with the parts record's rule, as `applyParts`: the parts and the mouth the
+stage moves) and its plates with their measured looks (one that paints out every cut-out is the automatic plate,
+which the pack brings for every drawing; it is painted at once only if a pack brings none). So the first start
+paints and measures nothing; a measured look of other rules is left for the background measuring. Files: `<id>.json`
+(a measured look as `{version, look}`, a parts answer as `{analysedAt, result}` in the stored forms), `<id>.jpg`,
+`<figure>.png`, `<figure>.mask.png`, `<plate>.jpg`. One transaction per drawing, the files staged first; a drawing
+whose id is there counts as installed and is never replaced. Sample drawings carry no `ResourceOrigin` yet (drawings get theirs with
 their import); they are known by their `sample-…` ids.
 
 ### Background plates (ADR-0015)

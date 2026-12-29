@@ -1,6 +1,31 @@
 {
- "format": 1,
+ "format": 2,
  "id": "sample-knights",
+ "measured": {
+  "version": 1,
+  "look": {
+   "colours": [
+    {
+     "argb": 4288457664,
+     "share": 0.4595042586831234,
+     "word": "grey"
+    },
+    {
+     "argb": 4289312913,
+     "share": 0.35489876064670783,
+     "word": "grey"
+    },
+    {
+     "argb": 4286018157,
+     "share": 0.1855969806701688,
+     "word": "grey"
+    }
+   ],
+   "brightness": 87.63768924162287,
+   "paperArgb": 4293388261,
+   "inkShare": 0.10833075495049505
+  }
+ },
  "analysis": {
   "analysedAt": "2026-12-23T00:00:00.000Z",
   "result": {
@@ -49,7 +74,7 @@
       0.305,
       0.83
      ],
-     "name": "Ritter Rot",
+     "name": "Red Knight",
      "role": "actor",
      "makesSounds": true,
      "orientation": {
@@ -96,7 +121,7 @@
       0.495,
       0.8
      ],
-     "name": "Ritter Gelb",
+     "name": "Yellow Knight",
      "role": "actor",
      "makesSounds": true,
      "orientation": {
@@ -143,7 +168,7 @@
       0.665,
       0.795
      ],
-     "name": "kleiner Ritter",
+     "name": "little knight",
      "role": "actor",
      "makesSounds": true,
      "orientation": {
@@ -190,7 +215,7 @@
       1.0,
       0.825
      ],
-     "name": "grüner Drache",
+     "name": "green dragon",
      "role": "actor",
      "makesSounds": true,
      "orientation": {
@@ -235,7 +260,7 @@
       0.105,
       0.875
      ],
-     "name": "die Burg",
+     "name": "the castle",
      "role": "fixed",
      "makesSounds": false,
      "orientation": {
@@ -271,7 +296,7 @@
       1.0,
       0.215
      ],
-     "name": "die Sonne",
+     "name": "the sun",
      "role": "fixed",
      "makesSounds": false,
      "orientation": {
@@ -326,7 +351,184 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 0
+   "finding": 0,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4290621874,
+       "share": 0.4150510031750321,
+       "word": "grey"
+      },
+      {
+       "argb": 4287593339,
+       "share": 0.35898128757684256,
+       "word": "grey"
+      },
+      {
+       "argb": 4283452751,
+       "share": 0.22596770924812537,
+       "word": "grey"
+      }
+     ],
+     "brightness": 86.36532887425848,
+     "areaShare": 0.042512099749580215,
+     "heightShare": 0.5467889908256881
+    }
+   },
+   "parts": {
+    "analysedAt": "2026-12-23T00:00:00.000Z",
+    "result": {
+     "version": 2,
+     "formatVersion": 2,
+     "model": "meta/muse-ember-1.1",
+     "costUsd": 0.000218015,
+     "language": "de",
+     "parts": [
+      {
+       "label": "Kopf",
+       "summary": "Runder Kopf mit Helm-Bogen und rotem Zickzack darauf",
+       "box": [
+        0.25328065395095367,
+        0.11951342281879195,
+        0.7523651226158038,
+        0.4450503355704699
+       ],
+       "attach": [
+        0.507125340599455,
+        0.43956375838926187
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "linker Arm",
+       "summary": "Dünner Arm an der linken Seite",
+       "box": [
+        0.2274659400544959,
+        0.4359060402684565,
+        0.32211989100817434,
+        0.6096476510067115
+       ],
+       "attach": [
+        0.3135149863760219,
+        0.4450503355704699
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "rechter Arm",
+       "summary": "Dünner Arm, erhoben nach rechts",
+       "box": [
+        0.7351553133514986,
+        0.39018456375838934,
+        0.9803950953678473,
+        0.48162751677852367
+       ],
+       "attach": [
+        0.7437602179836512,
+        0.4450503355704699
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "Schild",
+       "summary": "Schild mit roter Schraffur",
+       "box": [
+        0.0,
+        0.5145469798657718,
+        0.2704904632152589,
+        0.7431543624161074
+       ],
+       "attach": [
+        0.2704904632152589,
+        0.5456375838926175
+       ],
+       "attachedTo": 1,
+       "link": "held",
+       "extras": {
+        "box": [
+         0.065,
+         0.563,
+         0.13,
+         0.688
+        ]
+       }
+      },
+      {
+       "label": "Schwert",
+       "summary": "Dünne gerade Klinge in der rechten Hand",
+       "box": [
+        0.9029509536784742,
+        0.14877516778523492,
+        1.0,
+        0.42676174496644304
+       ],
+       "attach": [
+        0.945975476839237,
+        0.3956711409395974
+       ],
+       "attachedTo": 2,
+       "link": "held",
+       "extras": {
+        "box": [
+         0.277,
+         0.363,
+         0.302,
+         0.515
+        ]
+       }
+      },
+      {
+       "label": "linkes Bein",
+       "summary": "Dünnes Bein mit ovalem Fuß",
+       "box": [
+        0.3780517711171662,
+        0.7468120805369128,
+        0.45119346049046316,
+        0.9991946308724832
+       ],
+       "attach": [
+        0.4210762942779292,
+        0.7559563758389262
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "rechtes Bein",
+       "summary": "Dünnes Bein mit ovalem Fuß",
+       "box": [
+        0.5974768392370572,
+        0.7468120805369128,
+        0.7351553133514986,
+        0.9991946308724832
+       ],
+       "attach": [
+        0.6232915531335149,
+        0.7559563758389262
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      }
+     ],
+     "mouth": [
+      0.4081689373297003,
+      0.3298322147651008,
+      0.6060817438692098,
+      0.37738255033557055
+     ],
+     "extras": {}
+    }
+   }
   },
   {
    "id": "sample-knights-1",
@@ -343,7 +545,177 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 1
+   "finding": 1,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4289373095,
+       "share": 0.4066116898148148,
+       "word": "grey"
+      },
+      {
+       "argb": 4284570464,
+       "share": 0.3587239583333333,
+       "word": "grey"
+      },
+      {
+       "argb": 4293184646,
+       "share": 0.23466435185185186,
+       "word": "orange"
+      }
+     ],
+     "brightness": 87.22458984952495,
+     "areaShare": 0.034633463288226786,
+     "heightShare": 0.47339449541284406
+    }
+   },
+   "parts": {
+    "analysedAt": "2026-12-23T00:00:00.000Z",
+    "result": {
+     "version": 2,
+     "formatVersion": 2,
+     "model": "meta/muse-ember-1.1",
+     "costUsd": 0.000218015,
+     "language": "de",
+     "parts": [
+      {
+       "label": "Kopf",
+       "summary": "Runder Kopf mit Bogen und lila Zickzack darauf",
+       "box": [
+        0.24791373801916952,
+        0.11684108527131787,
+        0.742297124600639,
+        0.4379263565891474
+       ],
+       "attach": [
+        0.5001501597444091,
+        0.4315891472868218
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "linker Arm",
+       "summary": "Dünner Arm an der linken Seite",
+       "box": [
+        0.21764536741214072,
+        0.44215116279069777,
+        0.30845047923322677,
+        0.6217054263565892
+       ],
+       "attach": [
+        0.26809265175718844,
+        0.4484883720930234
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "rechter Arm",
+       "summary": "Dünner Arm, erhoben nach rechts",
+       "box": [
+        0.7120287539936103,
+        0.36821705426356593,
+        0.9642651757188498,
+        0.4738372093023257
+       ],
+       "attach": [
+        0.7221182108626198,
+        0.44215116279069777
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "Schild",
+       "summary": "Schild mit gelber Schraffur",
+       "box": [
+        0.0007220447284344599,
+        0.501298449612403,
+        0.26809265175718844,
+        0.7421124031007753
+       ],
+       "attach": [
+        0.2580031948881788,
+        0.5541085271317829
+       ],
+       "attachedTo": 1,
+       "link": "held",
+       "extras": {}
+      },
+      {
+       "label": "Schwert",
+       "summary": "Dünne gerade Klinge in der rechten Hand",
+       "box": [
+        0.8885942492012779,
+        0.1421899224806202,
+        1.0,
+        0.4062403100775195
+       ],
+       "attach": [
+        0.9239073482428115,
+        0.3787790697674419
+       ],
+       "attachedTo": 2,
+       "link": "held",
+       "extras": {
+        "box": [
+         0.47,
+         0.393,
+         0.495,
+         0.518
+        ]
+       }
+      },
+      {
+       "label": "linkes Bein",
+       "summary": "Dünnes Bein mit ovalem Fuß",
+       "box": [
+        0.35889776357827474,
+        0.7526744186046513,
+        0.4497028753993611,
+        0.9977131782945738
+       ],
+       "attach": [
+        0.4244792332268371,
+        0.7653488372093022
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "rechtes Bein",
+       "summary": "Dünnes Bein mit ovalem Fuß",
+       "box": [
+        0.6060894568690095,
+        0.7526744186046513,
+        0.7372523961661342,
+        0.9977131782945738
+       ],
+       "attach": [
+        0.6514920127795527,
+        0.7653488372093022
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      }
+     ],
+     "mouth": [
+      0.4244792332268371,
+      0.336531007751938,
+      0.5758210862619808,
+      0.3787790697674419
+     ],
+     "extras": {}
+    }
+   }
   },
   {
    "id": "sample-knights-2",
@@ -360,7 +732,177 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 2
+   "finding": 2,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4289966256,
+       "share": 0.43214285714285716,
+       "word": "grey"
+      },
+      {
+       "argb": 4286808193,
+       "share": 0.3686813186813187,
+       "word": "grey"
+      },
+      {
+       "argb": 4283518800,
+       "share": 0.19917582417582416,
+       "word": "grey"
+      }
+     ],
+     "brightness": 86.2107662874968,
+     "areaShare": 0.020978322129323518,
+     "heightShare": 0.3522935779816514
+    }
+   },
+   "parts": {
+    "analysedAt": "2026-12-23T00:00:00.000Z",
+    "result": {
+     "version": 2,
+     "formatVersion": 2,
+     "model": "meta/muse-ember-1.1",
+     "costUsd": 0.000218015,
+     "language": "de",
+     "parts": [
+      {
+       "label": "Kopf",
+       "summary": "Runder Kopf mit Bogen und grünem Zickzack darauf",
+       "box": [
+        0.22224152542372902,
+        0.0900260416666666,
+        0.7775677966101693,
+        0.44200520833333323
+       ],
+       "attach": [
+        0.5032499999999996,
+        0.43065104166666657
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "linker Arm",
+       "summary": "Dünner Arm an der linken Seite",
+       "box": [
+        0.2021694915254239,
+        0.4363281249999999,
+        0.3359830508474579,
+        0.5924479166666667
+       ],
+       "attach": [
+        0.2824576271186443,
+        0.4448437499999999
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "rechter Arm",
+       "summary": "Dünner Arm, erhoben nach rechts",
+       "box": [
+        0.7508050847457626,
+        0.35117187499999986,
+        0.9649067796610169,
+        0.48742187499999995
+       ],
+       "attach": [
+        0.7641864406779659,
+        0.4363281249999999
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "Schild",
+       "summary": "Kleiner leerer Schild an der linken Seite",
+       "box": [
+        0.0014491525423729256,
+        0.48742187499999995,
+        0.2824576271186443,
+        0.7343749999999999
+       ],
+       "attach": [
+        0.2690762711864409,
+        0.5271614583333333
+       ],
+       "attachedTo": 1,
+       "link": "held",
+       "extras": {}
+      },
+      {
+       "label": "Schwert",
+       "summary": "Dünne gerade Klinge in der rechten Hand",
+       "box": [
+        0.9046906779661016,
+        0.11841145833333329,
+        1.0,
+        0.42213541666666654
+       ],
+       "attach": [
+        0.9381440677966101,
+        0.3596874999999998
+       ],
+       "attachedTo": 2,
+       "link": "held",
+       "extras": {
+        "box": [
+         0.633,
+         0.483,
+         0.65,
+         0.59
+        ]
+       }
+      },
+      {
+       "label": "linkes Bein",
+       "summary": "Dünnes Bein mit ovalem Fuß",
+       "box": [
+        0.3627457627118647,
+        0.7201822916666665,
+        0.45641525423728774,
+        0.998359375
+       ],
+       "attach": [
+        0.4162711864406783,
+        0.7343749999999999
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "rechtes Bein",
+       "summary": "Dünnes Bein mit ovalem Fuß",
+       "box": [
+        0.630372881355932,
+        0.7201822916666665,
+        0.7775677966101693,
+        0.998359375
+       ],
+       "attach": [
+        0.6705169491525421,
+        0.7343749999999999
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      }
+     ],
+     "mouth": [
+      0.4296525423728817,
+      0.3085937500000001,
+      0.5500847457627115,
+      0.3795572916666665
+     ],
+     "extras": {}
+    }
+   }
   },
   {
    "id": "sample-knights-3",
@@ -377,7 +919,157 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 3
+   "finding": 3,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4290168500,
+       "share": 0.5593093581322754,
+       "word": "grey"
+      },
+      {
+       "argb": 4286881922,
+       "share": 0.2744683618391104,
+       "word": "grey"
+      },
+      {
+       "argb": 4283002441,
+       "share": 0.16622228002861417,
+       "word": "green"
+      }
+     ],
+     "brightness": 82.79916917203724,
+     "areaShare": 0.06205936866324639,
+     "heightShare": 0.42477064220183486
+    }
+   },
+   "parts": {
+    "analysedAt": "2026-12-23T00:00:00.000Z",
+    "result": {
+     "version": 2,
+     "formatVersion": 2,
+     "model": "meta/muse-ember-1.1",
+     "costUsd": 0.000218015,
+     "language": "de",
+     "parts": [
+      {
+       "label": "Kopf und Hals",
+       "summary": "Grüner Kopf mit langem Hals und Zähnen",
+       "box": [
+        0.0,
+        0.0,
+        0.41107567567567577,
+        0.559719222462203
+       ],
+       "attach": [
+        0.3171891891891892,
+        0.45377969762418996
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {
+        "box": [
+         0.648,
+         0.397,
+         0.793,
+         0.635
+        ]
+       }
+      },
+      {
+       "label": "Flügel",
+       "summary": "Eckiger Flügel auf dem Rücken",
+       "box": [
+        0.564708108108108,
+        0.248963282937365,
+        0.8406774774774773,
+        0.5126349892008638
+       ],
+       "attach": [
+        0.5789333333333333,
+        0.4655507559395247
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "Schwanz",
+       "summary": "Kurze dünne Schwanzlinie rechts",
+       "box": [
+        0.8662828828828828,
+        0.6468250539956804,
+        1.0,
+        0.7221598272138228
+       ],
+       "attach": [
+        0.8719729729729728,
+        0.7009719222462201
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "linkes Bein",
+       "summary": "Kleines abgerundetes Bein unter dem Körper",
+       "box": [
+        0.36840000000000006,
+        0.8728293736501079,
+        0.5078072072072071,
+        1.0
+       ],
+       "attach": [
+        0.4736666666666665,
+        0.9010799136069114
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {
+        "box": [
+         0.778,
+         0.768,
+         0.827,
+         0.823
+        ]
+       }
+      },
+      {
+       "label": "rechtes Bein",
+       "summary": "Kleines abgerundetes Bein unter dem Körper",
+       "box": [
+        0.6585945945945946,
+        0.865766738660907,
+        0.7780864864864866,
+        0.9999568034557234
+       ],
+       "attach": [
+        0.7297207207207208,
+        0.8940172786177105
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      }
+     ],
+     "mouth": [
+      0.0,
+      0.11241900647948165,
+      0.17493693693693682,
+      0.194816414686825
+     ],
+     "extras": {
+      "mouth": [
+       0.643,
+       0.445,
+       0.71,
+       0.48
+      ]
+     }
+    }
+   }
   },
   {
    "id": "sample-knights-4",
@@ -394,7 +1086,28 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 4
+   "finding": 4,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4289703342,
+       "share": 0.5809910641754671,
+       "word": "grey"
+      },
+      {
+       "argb": 4285492334,
+       "share": 0.38976441917140536,
+       "word": "grey"
+      }
+     ],
+     "brightness": 88.84514780198593,
+     "areaShare": 0.027156892935373104,
+     "heightShare": 0.4522935779816514
+    }
+   },
+   "parts": null
   },
   {
    "id": "sample-knights-5",
@@ -411,7 +1124,33 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 5
+   "finding": 5,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4292332195,
+       "share": 0.4780900126047305,
+       "word": "orange"
+      },
+      {
+       "argb": 4291077454,
+       "share": 0.32594350114925486,
+       "word": "brown"
+      },
+      {
+       "argb": 4286946226,
+       "share": 0.19596648624601468,
+       "word": "grey"
+      }
+     ],
+     "brightness": 78.04369331058537,
+     "areaShare": 0.011489097152419078,
+     "heightShare": 0.21467889908256882
+    }
+   },
+   "parts": null
   }
  ],
  "plates": [
@@ -423,7 +1162,32 @@
     "sample-knights-2",
     "sample-knights-3",
     "sample-knights-5"
-   ]
+   ],
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4289970127,
+       "share": 0.45916176846409407,
+       "word": "grey"
+      },
+      {
+       "argb": 4289773991,
+       "share": 0.3690263225146946,
+       "word": "grey"
+      },
+      {
+       "argb": 4286156461,
+       "share": 0.17181190902121135,
+       "word": "grey"
+      }
+     ],
+     "brightness": 88.86455189413242,
+     "areaShare": 1.0,
+     "heightShare": 1.0
+    }
+   }
   },
   {
    "id": "sample-knights-plate",
@@ -434,7 +1198,32 @@
     "sample-knights-3",
     "sample-knights-4",
     "sample-knights-5"
-   ]
+   ],
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4290035920,
+       "share": 0.45219807586441924,
+       "word": "grey"
+      },
+      {
+       "argb": 4289773991,
+       "share": 0.37995124125095026,
+       "word": "grey"
+      },
+      {
+       "argb": 4286223027,
+       "share": 0.1678506828846305,
+       "word": "blue"
+      }
+     ],
+     "brightness": 89.04989748481931,
+     "areaShare": 1.0,
+     "heightShare": 1.0
+    }
+   }
   }
  ]
 }

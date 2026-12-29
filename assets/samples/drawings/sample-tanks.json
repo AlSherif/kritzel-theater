@@ -1,6 +1,31 @@
 {
- "format": 1,
+ "format": 2,
  "id": "sample-tanks",
+ "measured": {
+  "version": 1,
+  "look": {
+   "colours": [
+    {
+     "argb": 4285957533,
+     "share": 0.43995579210656427,
+     "word": "grey"
+    },
+    {
+     "argb": 4291212681,
+     "share": 0.3367361777622662,
+     "word": "orange"
+    },
+    {
+     "argb": 4290867285,
+     "share": 0.22330803013116948,
+     "word": "brown"
+    }
+   ],
+   "brightness": 87.8433443574647,
+   "paperArgb": 4293651434,
+   "inkShare": 0.13430859375
+  }
+ },
  "analysis": {
   "analysedAt": "2026-12-23T00:00:00.000Z",
   "result": {
@@ -49,7 +74,7 @@
       0.245,
       0.92
      ],
-     "name": "der orange Oktopus",
+     "name": "the orange octopus",
      "role": "actor",
      "makesSounds": false,
      "orientation": {
@@ -94,7 +119,7 @@
       0.525,
       0.605
      ],
-     "name": "der gelbe Streifenfisch",
+     "name": "the yellow striped fish",
      "role": "actor",
      "makesSounds": false,
      "orientation": {
@@ -139,7 +164,7 @@
       0.405,
       0.835
      ],
-     "name": "der kleine Seestern",
+     "name": "the little starfish",
      "role": "actor",
      "makesSounds": false,
      "orientation": {
@@ -182,7 +207,7 @@
       0.665,
       0.945
      ],
-     "name": "der rote Krebs",
+     "name": "the red crab",
      "role": "actor",
      "makesSounds": false,
      "orientation": {
@@ -227,7 +252,7 @@
       0.41,
       0.985
      ],
-     "name": "der graue Stein",
+     "name": "the grey stone",
      "role": "fixed",
      "makesSounds": false,
      "orientation": {
@@ -262,7 +287,7 @@
       0.505,
       0.975
      ],
-     "name": "die grünen Algen",
+     "name": "the green seaweed",
      "role": "fixed",
      "makesSounds": false,
      "orientation": {
@@ -303,7 +328,7 @@
       0.385,
       0.335
      ],
-     "name": "die Lampe",
+     "name": "the lamp",
      "role": "fixed",
      "makesSounds": false,
      "orientation": {
@@ -350,7 +375,7 @@
       0.84,
       0.69
      ],
-     "name": "der blaue Fisch",
+     "name": "the blue fish",
      "role": "actor",
      "makesSounds": false,
      "orientation": {
@@ -394,7 +419,7 @@
       0.985,
       0.835
      ],
-     "name": "der grüne Fisch",
+     "name": "the green fish",
      "role": "actor",
      "makesSounds": false,
      "orientation": {
@@ -438,7 +463,7 @@
       0.905,
       0.96
      ],
-     "name": "die Lila-Burg",
+     "name": "the purple castle",
      "role": "fixed",
      "makesSounds": false,
      "orientation": {
@@ -488,7 +513,153 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 0
+   "finding": 0,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4292518274,
+       "share": 0.38120841096619645,
+       "word": "orange"
+      },
+      {
+       "argb": 4291457619,
+       "share": 0.36537130689379826,
+       "word": "brown"
+      },
+      {
+       "argb": 4293051572,
+       "share": 0.25342028214000534,
+       "word": "grey"
+      }
+     ],
+     "brightness": 78.90263037091145,
+     "areaShare": 0.06821715147932056,
+     "heightShare": 0.4324009324009324
+    }
+   },
+   "parts": {
+    "analysedAt": "2026-12-23T00:00:00.000Z",
+    "result": {
+     "version": 2,
+     "formatVersion": 2,
+     "model": "meta/muse-ember-1.1",
+     "costUsd": 0.00019707133333333332,
+     "language": "de",
+     "parts": [
+      {
+       "label": "linker Arm",
+       "summary": "langer, wellenförmiger oranger Arm",
+       "box": [
+        0.010992857142857136,
+        0.40969272237196774,
+        0.2619214285714286,
+        0.9647331536388142
+       ],
+       "attach": [
+        0.13645714285714286,
+        0.4212560646900271
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "zweiter Arm von links",
+       "summary": "langer, wellenförmiger oranger Arm",
+       "box": [
+        0.20337142857142856,
+        0.4189433962264152,
+        0.4082964285714286,
+        0.9601078167115904
+       ],
+       "attach": [
+        0.2995607142857143,
+        0.42819407008086263
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "dritter Arm von links",
+       "summary": "langer, wellenförmiger oranger Arm",
+       "box": [
+        0.3748392857142857,
+        0.43975741239892197,
+        0.5546714285714286,
+        0.9739838274932616
+       ],
+       "attach": [
+        0.44593571428571427,
+        0.45132075471698124
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "vierter Arm von links",
+       "summary": "langer, wellenförmiger oranger Arm",
+       "box": [
+        0.5379428571428572,
+        0.4466954177897575,
+        0.6968642857142857,
+        0.9947978436657683
+       ],
+       "attach": [
+        0.5881285714285714,
+        0.45594609164420496
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "fünfter Arm von links",
+       "summary": "langer, wellenförmiger oranger Arm",
+       "box": [
+        0.6634071428571429,
+        0.4235687331536389,
+        0.8306928571428571,
+        0.9878598382749327
+       ],
+       "attach": [
+        0.7135928571428571,
+        0.43513207547169824
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "rechter Arm",
+       "summary": "langer, wellenförmiger oranger Arm",
+       "box": [
+        0.7888714285714286,
+        0.405067385444744,
+        0.9645214285714286,
+        0.9924851752021565
+       ],
+       "attach": [
+        0.8390571428571428,
+        0.41431805929919147
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      }
+     ],
+     "mouth": [
+      0.3204714285714286,
+      0.23855525606468994,
+      0.5964928571428572,
+      0.31718598382749325
+     ],
+     "extras": {}
+    }
+   }
   },
   {
    "id": "sample-tanks-1",
@@ -505,7 +676,99 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 1
+   "finding": 1,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4292989612,
+       "share": 0.4512504530627039,
+       "word": "orange"
+      },
+      {
+       "argb": 4291862874,
+       "share": 0.3066328379847771,
+       "word": "brown"
+      },
+      {
+       "argb": 4284308307,
+       "share": 0.24211670895251902,
+       "word": "grey"
+      }
+     ],
+     "brightness": 75.48240845266045,
+     "areaShare": 0.022915882864644608,
+     "heightShare": 0.17715617715617715
+    }
+   },
+   "parts": {
+    "analysedAt": "2026-12-23T00:00:00.000Z",
+    "result": {
+     "version": 2,
+     "formatVersion": 2,
+     "model": "meta/muse-ember-1.1",
+     "costUsd": 0.00019707133333333332,
+     "language": "de",
+     "parts": [
+      {
+       "label": "Schwanzflosse",
+       "summary": "dreieckige, leere Schwanzflosse rechts am Fisch",
+       "box": [
+        0.7558269230769232,
+        0.1613947368421055,
+        0.9990346153846155,
+        0.9065
+       ],
+       "attach": [
+        0.7603307692307694,
+        0.5226578947368423
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "Rückenflosse",
+       "summary": "kleine dreieckige Flosse oben auf dem Fisch",
+       "box": [
+        0.2784192307692307,
+        0.0,
+        0.5936884615384616,
+        0.234776315789474
+       ],
+       "attach": [
+        0.33696923076923074,
+        0.1952631578947371
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {
+        "box": [
+         0.359,
+         0.424,
+         0.429,
+         0.467
+        ]
+       }
+      }
+     ],
+     "mouth": [
+      0.0,
+      0.5170131578947371,
+      0.12078461538461542,
+      0.6524868421052635
+     ],
+     "extras": {
+      "mouth": [
+       0.296,
+       0.517,
+       0.324,
+       0.541
+      ]
+     }
+    }
+   }
   },
   {
    "id": "sample-tanks-2",
@@ -522,7 +785,28 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 2
+   "finding": 2,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4292722591,
+       "share": 0.4848687138406765,
+       "word": "orange"
+      },
+      {
+       "argb": 4291727190,
+       "share": 0.4543836226079217,
+       "word": "brown"
+      }
+     ],
+     "brightness": 74.1272565283935,
+     "areaShare": 0.005559769009811709,
+     "heightShare": 0.08857808857808858
+    }
+   },
+   "parts": null
   },
   {
    "id": "sample-tanks-3",
@@ -539,7 +823,174 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 3
+   "finding": 3,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4289809990,
+       "share": 0.4371581054036024,
+       "word": "red"
+      },
+      {
+       "argb": 4283780427,
+       "share": 0.33382254836557707,
+       "word": "grey"
+      },
+      {
+       "argb": 4290355612,
+       "share": 0.22901934623082054,
+       "word": "grey"
+      }
+     ],
+     "brightness": 51.329667989982745,
+     "areaShare": 0.0166862741585201,
+     "heightShare": 0.24242424242424243
+    }
+   },
+   "parts": {
+    "analysedAt": "2026-12-23T00:00:00.000Z",
+    "result": {
+     "version": 2,
+     "formatVersion": 2,
+     "model": "meta/muse-ember-1.1",
+     "costUsd": 0.00019707133333333332,
+     "language": "de",
+     "parts": [
+      {
+       "label": "linker Arm mit Schere",
+       "summary": "schwarzer Arm mit offener Schere links oben",
+       "box": [
+        0.0,
+        0.011903846153845973,
+        0.3376389891696752,
+        0.39965384615384586
+       ],
+       "attach": [
+        0.2995920577617329,
+        0.39552884615384587
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {
+        "box": [
+         0.423,
+         0.722,
+         0.506,
+         0.816
+        ]
+       }
+      },
+      {
+       "label": "rechter Arm mit Schere",
+       "summary": "schwarzer Arm mit offener Schere rechts oben",
+       "box": [
+        0.7138808664259928,
+        0.03252884615384599,
+        1.0,
+        0.40790384615384584
+       ],
+       "attach": [
+        0.7477003610108304,
+        0.3831538461538463
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {
+        "box": [
+         0.595,
+         0.727,
+         0.664,
+         0.818
+        ]
+       }
+      },
+      {
+       "label": "linkes Bein",
+       "summary": "kleines schwarzes Bein unten links",
+       "box": [
+        0.11781227436823119,
+        0.585278846153846,
+        0.2700000000000001,
+        0.9977788461538459
+       ],
+       "attach": [
+        0.2530902527075813,
+        0.622403846153846
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "rechtes Bein",
+       "summary": "kleines schwarzes Bein unten rechts",
+       "box": [
+        0.7603826714801445,
+        0.577028846153846,
+        0.9125703971119136,
+        0.9977788461538459
+       ],
+       "attach": [
+        0.781519855595668,
+        0.610028846153846
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "linker Augensiel",
+       "summary": "dünner schwarzer Stiel mit Auge oben",
+       "box": [
+        0.3291841155234658,
+        0.0,
+        0.45177978339350205,
+        0.29240384615384624
+       ],
+       "attach": [
+        0.3883682310469316,
+        0.2841538461538462
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {
+        "box": [
+         0.504,
+         0.718,
+         0.533,
+         0.79
+        ]
+       }
+      },
+      {
+       "label": "rechter Augensiel",
+       "summary": "dünner schwarzer Stiel mit Auge oben",
+       "box": [
+        0.5659205776173288,
+        0.003653846153845966,
+        0.6885162454873647,
+        0.2882788461538462
+       ],
+       "attach": [
+        0.6208772563176894,
+        0.2800288461538462
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      }
+     ],
+     "mouth": [
+      0.3291841155234658,
+      0.5192788461538459,
+      0.6462418772563177,
+      0.6801538461538461
+     ],
+     "extras": {}
+    }
+   }
   },
   {
    "id": "sample-tanks-4",
@@ -556,7 +1007,33 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 4
+   "finding": 4,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4290690491,
+       "share": 0.6069761054655315,
+       "word": "grey"
+      },
+      {
+       "argb": 4288058770,
+       "share": 0.2641215783209741,
+       "word": "grey"
+      },
+      {
+       "argb": 4283715662,
+       "share": 0.12890231621349446,
+       "word": "grey"
+      }
+     ],
+     "brightness": 77.14371469281691,
+     "areaShare": 0.02284223035717485,
+     "heightShare": 0.17832167832167833
+    }
+   },
+   "parts": null
   },
   {
    "id": "sample-tanks-5",
@@ -573,7 +1050,33 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 5
+   "finding": 5,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4284718700,
+       "share": 0.5052217855137563,
+       "word": "green"
+      },
+      {
+       "argb": 4289907378,
+       "share": 0.34969118472768107,
+       "word": "grey"
+      },
+      {
+       "argb": 4282929734,
+       "share": 0.1450870297585626,
+       "word": "grey"
+      }
+     ],
+     "brightness": 76.76778096923734,
+     "areaShare": 0.017061503824953868,
+     "heightShare": 0.39044289044289043
+    }
+   },
+   "parts": null
   },
   {
    "id": "sample-tanks-6",
@@ -590,7 +1093,33 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 6
+   "finding": 6,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4293183332,
+       "share": 0.400865284201104,
+       "word": "yellow"
+      },
+      {
+       "argb": 4284703327,
+       "share": 0.3261226316574668,
+       "word": "grey"
+      },
+      {
+       "argb": 4293384882,
+       "share": 0.2730120841414292,
+       "word": "orange"
+      }
+     ],
+     "brightness": 82.47357916112739,
+     "areaShare": 0.014023835543903861,
+     "heightShare": 0.30186480186480186
+    }
+   },
+   "parts": null
   },
   {
    "id": "sample-tanks-7",
@@ -607,7 +1136,28 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 7
+   "finding": 7,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4285236662,
+       "share": 0.5156885531667635,
+       "word": "blue"
+      },
+      {
+       "argb": 4289641941,
+       "share": 0.405287623474724,
+       "word": "grey"
+      }
+     ],
+     "brightness": 72.81785769501526,
+     "areaShare": 0.005623468475731499,
+     "heightShare": 0.07925407925407925
+    }
+   },
+   "parts": null
   },
   {
    "id": "sample-tanks-8",
@@ -624,7 +1174,28 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 8
+   "finding": 8,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4284981362,
+       "share": 0.5282308657465495,
+       "word": "green"
+      },
+      {
+       "argb": 4289973686,
+       "share": 0.4228356336260979,
+       "word": "grey"
+      }
+     ],
+     "brightness": 76.18408563094451,
+     "areaShare": 0.005241271680212756,
+     "heightShare": 0.07342657342657342
+    }
+   },
+   "parts": null
   },
   {
    "id": "sample-tanks-9",
@@ -641,7 +1212,33 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 9
+   "finding": 9,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4290885322,
+       "share": 0.558694666868107,
+       "word": "grey"
+      },
+      {
+       "argb": 4283650132,
+       "share": 0.27134008158332074,
+       "word": "grey"
+      },
+      {
+       "argb": 4287202699,
+       "share": 0.16996525154857228,
+       "word": "grey"
+      }
+     ],
+     "brightness": 72.7959717302413,
+     "areaShare": 0.011521640898242093,
+     "heightShare": 0.14102564102564102
+    }
+   },
+   "parts": null
   }
  ],
  "plates": [
@@ -654,7 +1251,32 @@
     "sample-tanks-3",
     "sample-tanks-7",
     "sample-tanks-8"
-   ]
+   ],
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4290101192,
+       "share": 0.455562259247227,
+       "word": "grey"
+      },
+      {
+       "argb": 4284643224,
+       "share": 0.28551538497238593,
+       "word": "grey"
+      },
+      {
+       "argb": 4290625429,
+       "share": 0.2589223557803871,
+       "word": "grey"
+      }
+     ],
+     "brightness": 89.90103043188263,
+     "areaShare": 1.0,
+     "heightShare": 1.0
+    }
+   }
   },
   {
    "id": "sample-tanks-plate",
@@ -669,7 +1291,32 @@
     "sample-tanks-7",
     "sample-tanks-8",
     "sample-tanks-9"
-   ]
+   ],
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4290102482,
+       "share": 0.45416806160026785,
+       "word": "grey"
+      },
+      {
+       "argb": 4284842156,
+       "share": 0.3112822229661868,
+       "word": "blue"
+      },
+      {
+       "argb": 4291674787,
+       "share": 0.23454971543354536,
+       "word": "grey"
+      }
+     ],
+     "brightness": 90.77119624345588,
+     "areaShare": 1.0,
+     "heightShare": 1.0
+    }
+   }
   }
  ]
 }

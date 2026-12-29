@@ -23,7 +23,7 @@
      "facing": "left",
      "role": "actor",
      "makesSounds": true,
-     "name": "grüner Drache",
+     "name": "green dragon",
      "description": null,
      "tags": []
     },
@@ -36,7 +36,7 @@
      "facing": "right",
      "role": "actor",
      "makesSounds": true,
-     "name": "Ritter Rot",
+     "name": "Red Knight",
      "description": null,
      "tags": []
     },
@@ -49,7 +49,7 @@
      "facing": "right",
      "role": "actor",
      "makesSounds": true,
-     "name": "Ritter Gelb",
+     "name": "Yellow Knight",
      "description": null,
      "tags": []
     },
@@ -62,7 +62,7 @@
      "facing": "right",
      "role": "actor",
      "makesSounds": true,
-     "name": "kleiner Ritter",
+     "name": "little knight",
      "description": null,
      "tags": []
     },
@@ -75,7 +75,7 @@
      "facing": "right",
      "role": "movable",
      "makesSounds": false,
-     "name": "die Sonne",
+     "name": "the sun",
      "description": null,
      "tags": []
     }

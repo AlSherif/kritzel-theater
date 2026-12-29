@@ -1,0 +1,211 @@
+{
+ "version": 1,
+ "description": "The parts answers of the sample pack's actors of this made-up photo (plan sample-pack-artefacts, Decision 3): per finding index of the recorded scan, the parsed answer as the parts record stores it; failed and skipped actors listed too.",
+ "photo": "boats-on-the-lake",
+ "language": "de",
+ "asking": "perDrawing",
+ "actors": [
+  0,
+  1,
+  2
+ ],
+ "spentUsd": 0.00050176,
+ "figures": {
+  "0": {
+   "version": 2,
+   "formatVersion": 2,
+   "model": "meta/muse-ember-1.1",
+   "costUsd": 0.0001672533333333333,
+   "language": "de",
+   "parts": [
+    {
+     "label": "gelbes Segel",
+     "summary": "Dreieckiges, gelb schraffiertes Segel",
+     "box": [
+      0.4655274261603375,
+      0.041544401544401394,
+      1.0,
+      0.67976833976834
+     ],
+     "attach": [
+      0.4856118143459915,
+      0.6696911196911198
+     ],
+     "attachedTo": null,
+     "link": "fixed",
+     "extras": {
+      "box": [
+       0.207,
+       0.348,
+       0.314,
+       0.538
+      ]
+     }
+    },
+    {
+     "label": "kleine Flagge",
+     "summary": "Kleines dunkles Dreieck oben am Mast",
+     "box": [
+      0.2948101265822784,
+      0.0,
+      0.470548523206751,
+      0.10536679536679529
+     ],
+     "attach": [
+      0.460506329113924,
+      0.04826254826254812
+     ],
+     "attachedTo": null,
+     "link": "fixed",
+     "extras": {
+      "box": [
+       0.173,
+       0.335,
+       0.208,
+       0.367
+      ]
+     }
+    },
+    {
+     "label": "Mast",
+     "summary": "Senkrechte dunkle Linie durch das Segel",
+     "box": [
+      0.43037974683544306,
+      0.0,
+      0.510717299578059,
+      0.7301544401544403
+     ],
+     "attach": [
+      0.460506329113924,
+      0.7200772200772203
+     ],
+     "attachedTo": null,
+     "link": "fixed",
+     "extras": {
+      "box": [
+       0.2,
+       0.335,
+       0.216,
+       0.553
+      ]
+     }
+    }
+   ],
+   "mouth": null,
+   "extras": {}
+  },
+  "1": {
+   "version": 2,
+   "formatVersion": 2,
+   "model": "meta/muse-ember-1.1",
+   "costUsd": 0.0001672533333333333,
+   "language": "de",
+   "parts": [
+    {
+     "label": "rechter Schornstein",
+     "summary": "Rot gestreifter Schornstein auf dem Schiff",
+     "box": [
+      0.4837724550898203,
+      0.0041361256544502675,
+      0.6227245508982033,
+      0.34575916230366494
+     ],
+     "attach": [
+      0.5514670658682636,
+      0.3366492146596859
+     ],
+     "attachedTo": null,
+     "link": "fixed",
+     "extras": {}
+    },
+    {
+     "label": "linker Schornstein",
+     "summary": "Rot gestreifter Schornstein auf dem Schiff",
+     "box": [
+      0.29137724550898186,
+      0.0,
+      0.4267664670658682,
+      0.3366492146596859
+     ],
+     "attach": [
+      0.359071856287425,
+      0.3366492146596859
+     ],
+     "attachedTo": null,
+     "link": "fixed",
+     "extras": {
+      "box": [
+       0.728,
+       0.315,
+       0.766,
+       0.39
+      ]
+     }
+    }
+   ],
+   "mouth": null,
+   "extras": {}
+  },
+  "2": {
+   "version": 2,
+   "formatVersion": 2,
+   "model": "meta/muse-ember-1.1",
+   "costUsd": 0.0001672533333333333,
+   "language": "de",
+   "parts": [
+    {
+     "label": "linkes Ruder",
+     "summary": "Dunkles Ruder mit ovalem Blatt am unteren Ende",
+     "box": [
+      0.0,
+      0.0,
+      0.38745341614906836,
+      1.0
+     ],
+     "attach": [
+      0.35049689440993786,
+      0.08893617021276586
+     ],
+     "attachedTo": null,
+     "link": "held",
+     "extras": {
+      "box": [
+       0.399,
+       0.727,
+       0.504,
+       0.892
+      ]
+     }
+    },
+    {
+     "label": "rechtes Ruder",
+     "summary": "Dunkles Ruder mit ovalem Blatt am unteren Ende",
+     "box": [
+      0.5759316770186338,
+      0.0,
+      1.0,
+      0.9897872340425532
+     ],
+     "attach": [
+      0.6054968944099377,
+      0.08893617021276586
+     ],
+     "attachedTo": null,
+     "link": "held",
+     "extras": {
+      "box": [
+       0.555,
+       0.727,
+       0.67,
+       0.888
+      ]
+     }
+    }
+   ],
+   "mouth": null,
+   "extras": {}
+  }
+ },
+ "failed": {},
+ "skipped": 0
+}

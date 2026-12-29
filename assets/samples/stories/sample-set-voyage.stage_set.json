@@ -23,7 +23,7 @@
      "facing": "right",
      "role": "movable",
      "makesSounds": true,
-     "name": "der gelbe Bus",
+     "name": "the yellow bus",
      "description": null,
      "tags": []
     },
@@ -36,7 +36,7 @@
      "facing": "right",
      "role": "actor",
      "makesSounds": false,
-     "name": "das Kind auf dem Rad",
+     "name": "the child on the bike",
      "description": null,
      "tags": []
     },
@@ -49,7 +49,7 @@
      "facing": "right",
      "role": "movable",
      "makesSounds": true,
-     "name": "das rote Auto",
+     "name": "the red car",
      "description": null,
      "tags": []
     },
@@ -62,7 +62,7 @@
      "facing": "right",
      "role": "actor",
      "makesSounds": true,
-     "name": "das Mädchen am Weg",
+     "name": "the girl by the path",
      "description": null,
      "tags": []
     }
@@ -85,7 +85,7 @@
      "facing": "right",
      "role": "movable",
      "makesSounds": true,
-     "name": "das große Schiff",
+     "name": "the big ship",
      "description": null,
      "tags": []
     },
@@ -98,7 +98,7 @@
      "facing": "right",
      "role": "movable",
      "makesSounds": false,
-     "name": "das Segelboot",
+     "name": "the sailboat",
      "description": null,
      "tags": []
     },
@@ -111,7 +111,7 @@
      "facing": "left",
      "role": "movable",
      "makesSounds": false,
-     "name": "das Ruderboot",
+     "name": "the rowing boat",
      "description": null,
      "tags": []
     },
@@ -124,7 +124,7 @@
      "facing": "left",
      "role": "actor",
      "makesSounds": true,
-     "name": "die Ente",
+     "name": "the duck",
      "description": null,
      "tags": []
     },
@@ -137,7 +137,7 @@
      "facing": "right",
      "role": "actor",
      "makesSounds": true,
-     "name": "die Möwe",
+     "name": "the seagull",
      "description": null,
      "tags": []
     },
@@ -150,7 +150,7 @@
      "facing": "right",
      "role": "actor",
      "makesSounds": false,
-     "name": "der Ruderer",
+     "name": "the rower",
      "description": null,
      "tags": []
     },
@@ -163,7 +163,7 @@
      "facing": "left",
      "role": "actor",
      "makesSounds": false,
-     "name": "der Fisch",
+     "name": "the fish",
      "description": null,
      "tags": []
     }

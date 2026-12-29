@@ -23,6 +23,11 @@ abstract interface class SampleStories {
   Future<Set<String>> install(SampleFiles files,
       {required Iterable<String> stageSets, required Iterable<String> stories});
 
+  /// Paints the flat images of the sample [stageSets] (through the stage set part), as saving a
+  /// stage set paints them (plan sample-pack-artefacts, Decision 5). Never throws; a flat that
+  /// fails is painted on first use.
+  Future<void> paintFlats(Iterable<String> stageSets);
+
   /// Deletes every stored story whose marks contain [mark] and every stored stage set whose id
   /// starts with [stageSetIdPrefix]; returns how many of each went. A delete that fails throws
   /// (what was deleted before it stays deleted), so the caller doesn't install over test

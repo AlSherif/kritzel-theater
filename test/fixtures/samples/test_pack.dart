@@ -58,13 +58,50 @@ Uint8List _jpeg(int w, int h, (double, double, double) bgr) => _encode(
           cv.Mat.fromScalar(h, w, cv.MatType.CV_8UC1, cv.Scalar.all(255))),
     );
 
-/// The test pack's sample drawing; with [automaticPlate] its plate paints out every cut-out.
-SampleDrawing testSampleDrawing({bool automaticPlate = false}) {
+/// The red fox's measured look (as its cut measured it).
+final testFoxLook = MeasuredLook(colours: [
+  ColourShare(argb: 0xFFDC0000, share: 1, word: ColourWord.red),
+], brightness: 47.5, areaShare: 0.125, heightShare: 0.5);
+
+/// The plate's measured look.
+final testPlateLook = MeasuredLook(colours: [
+  ColourShare(argb: 0xFFC8F0C8, share: 1, word: ColourWord.green),
+], brightness: 91.25, areaShare: 1, heightShare: 1);
+
+/// The fox's parts answer: a tail and a drawn mouth.
+final testFoxParts = FigureParts(
+  formatVersion: 2,
+  model: 'test/model',
+  costUsd: 0.0003,
+  language: 'de',
+  parts: [
+    PartFinding(
+        label: 'der Schwanz',
+        box: NormRect(0.7, 0.5, 1, 0.8),
+        link: PartLink.joint),
+  ],
+  mouth: NormRect(0.1, 0.2, 0.3, 0.3),
+);
+
+/// When the fox's parts answer came.
+final testFoxPartsAt = DateTime.utc(2026, 12, 20, 10);
+
+/// The drawing's measurement.
+final testDrawingLook = MeasuredDrawing(colours: [
+  ColourShare(argb: 0xFFDC0000, share: 0.75, word: ColourWord.red),
+  ColourShare(argb: 0xFFFFDC00, share: 0.25, word: ColourWord.yellow),
+], brightness: 90.5, paperArgb: 0xFFF0F0F0, inkShare: 0.1);
+
+/// The test pack's sample drawing; with [automaticPlate] its plate paints out every cut-out;
+/// with [measured] the drawing, the fox and the plate bring their measured looks (the sun none).
+SampleDrawing testSampleDrawing(
+    {bool automaticPlate = false, bool measured = true}) {
   final (foxSprite, foxMask) = _cut(60, 80, (0, 0, 220));
   final (sunSprite, sunMask) = _cut(40, 40, (0, 220, 255));
   return SampleDrawing(
     id: const DrawingId(testDrawing),
     jpeg: _jpeg(240, 160, (240, 240, 240)),
+    measured: measured ? testDrawingLook : null,
     analysis: DrawingAnalysis(
       formatVersion: 2,
       model: 'test/model',
@@ -106,8 +143,10 @@ SampleDrawing testSampleDrawing({bool automaticPlate = false}) {
             maskPng: foxMask,
             box: PixelBox(x: 20, y: 40, width: 60, height: 80),
             defaultRole: DefaultRole.movable,
-            foundByAi: true),
+            foundByAi: true,
+            measured: measured ? testFoxLook : null),
         finding: 0,
+        parts: (result: testFoxParts, analysedAt: testFoxPartsAt),
       ),
       (
         id: const FigureId(testSun),
@@ -117,6 +156,7 @@ SampleDrawing testSampleDrawing({bool automaticPlate = false}) {
             box: PixelBox(x: 170, y: 10, width: 40, height: 40),
             defaultRole: DefaultRole.movable),
         finding: 1,
+        parts: null,
       ),
     ],
     plates: [
@@ -127,6 +167,7 @@ SampleDrawing testSampleDrawing({bool automaticPlate = false}) {
           const FigureId(testFox),
           if (automaticPlate) const FigureId(testSun),
         },
+        measured: measured ? testPlateLook : null,
       ),
     ],
   );

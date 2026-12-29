@@ -1,8 +1,8 @@
 {
  "format": 1,
  "id": "sample-set-dog",
- "title": "Ein Hund und sein Knochen",
- "setting": "draußen auf einer Wiese",
+ "title": "Der Hund auf dem Teppich",
+ "setting": "drinnen auf einem Teppich",
  "tags": [],
  "createdAt": "2026-12-23T00:00:00.000Z",
  "screensVersion": 1,
@@ -23,7 +23,7 @@
      "facing": "left",
      "role": "actor",
      "makesSounds": true,
-     "name": "der Hund",
+     "name": "the dog",
      "description": null,
      "tags": []
     },
@@ -36,7 +36,7 @@
      "facing": "right",
      "role": "movable",
      "makesSounds": false,
-     "name": "der Napf",
+     "name": "the bowl",
      "description": null,
      "tags": []
     },
@@ -49,7 +49,7 @@
      "facing": "left",
      "role": "movable",
      "makesSounds": false,
-     "name": "der Knochen",
+     "name": "the bone",
      "description": null,
      "tags": []
     },
@@ -62,7 +62,7 @@
      "facing": "right",
      "role": "movable",
      "makesSounds": false,
-     "name": "der Ball",
+     "name": "the ball",
      "description": null,
      "tags": []
     }

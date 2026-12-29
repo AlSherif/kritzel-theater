@@ -2,16 +2,25 @@
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:drift/native.dart';
+import 'package:kritzel_theater/features/drawings/ai_scan/domain/drawing_analyzer.dart';
+import 'package:kritzel_theater/features/drawings/ai_scan/domain/find_parts_use_case.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawings_database.dart';
+import 'package:kritzel_theater/features/drawings/library/data/analysis_codec.dart'
+    show decodeAnalysis, encodeAnalysis;
 import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
 import 'package:kritzel_theater/features/drawings/library/data/imaging/opencv_actor_remover.dart';
+import 'package:kritzel_theater/features/drawings/library/data/imaging/opencv_metadata.dart'
+    show measureStoredSync;
 import 'package:kritzel_theater/features/drawings/library/data/pack_sample_drawings.dart';
+import 'package:kritzel_theater/features/drawings/library/data/parts_record_codec.dart'
+    show decodeFigureParts, encodeFigureParts;
 import 'package:kritzel_theater/features/drawings/library/data/sample_drawing_codec.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysis.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/figure.dart'
@@ -35,6 +44,8 @@ import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart'
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/writing/data/story_material.dart';
 import 'package:kritzel_theater/features/stories/writing/domain/script_author.dart';
+import 'package:kritzel_theater/features/stories/writing/domain/story_making.dart'
+    show StoryMaking;
 import 'package:kritzel_theater/features/stories/writing/domain/story_request.dart';
 
 import '../../test/eval/ai_wishes_report.dart' show askedJson;
@@ -45,20 +56,25 @@ import '../../test/features/stories/writing/look_vocabulary_fixture.dart'
 import '../../test/support/test_photos.dart';
 import 'sample_balance.dart';
 import 'sample_polish.dart';
+import 'sample_names_en.dart';
 import 'sample_recipe.dart';
 import '../../test/features/stories/playwright/craft_deck_fixture.dart';
 
 // The sample pack's build (plan sample-stories, Decision 1), with the app's own code:
 // 1. drawings: each made-up photo straightened as the scan does, its recorded AI scan answer of the
 //    default model, the cut assist with the cut-out model's recorded masks and the review's
-//    drafts (`draftOf`); its automatic plate and the plates its stage sets stand on painted
-//    with the app's fill, so the device paints none at first start;
+//    drafts (`draftOf`, with the cuts' measured looks), every sample figure named in English
+//    (`sampleNamesEn`, Decision 8: the scan record's names); its automatic plate and the plates its
+//    stage sets stand on painted with the app's fill, so the device paints none at first start;
+//    the drawing and its plates measured as adding and storing them measures them;
 // 2. the drawings installed through `drawings`' sample port into libraries in a temporary
-//    folder, the stage sets made as "make a stage set" makes them (the scan's draft hints);
+//    folder; the parts and mouths of their actors asked as the one-tap chain asks them (paid,
+//    once; the answers recorded in the repository) or applied from the recorded answers; the
+//    stage sets made as "make a stage set" makes them (the scan's draft hints);
 // 3. stories written by the app's writer from each recipe's brief (paid; the answers kept
 //    outside the repository), or read back from those answers;
-// 4. each story polished with the editor's edit operations, stored with the `sample` mark and
-//    origin demo (the store checks it), then the pack written with its manifest.
+// 4. each story polished with the editor's edit operations, stored with the `sample` mark, the
+//    mark of the maker's picks (`made-from-picks`) and origin demo (the store checks it), then the pack written with its manifest.
 
 /// The temporary libraries the build stores into, as the app does on a device.
 final class SampleLibraries {
@@ -134,23 +150,26 @@ Future<List<SampleDrawing>> buildSampleDrawings(
       if (cut == null) continue;
       final finding = figure.ai!.finding;
       var draft = draftOf(figure, cut);
-      if (recipe.familyNames[finding] case final name?) {
+      if (recipe.familyNames[finding] case final familyName?) {
+        // The family's name, in English like every sample figure's (Decision 8).
         draft = FigureDraft(
           spritePng: draft.spritePng,
           maskPng: draft.maskPng,
           box: draft.box,
           defaultRole: draft.defaultRole,
-          name: name,
+          name: englishName(recipe.figure(finding), recorded: familyName),
           makesSounds: draft.makesSounds,
           orientation: draft.orientation,
           familyEdited: {...draft.familyEdited, FigureField.name},
           foundByAi: draft.foundByAi,
+          measured: draft.measured,
         );
       }
       cutOuts.add((
         id: FigureId(recipe.figure(finding)),
         draft: draft,
-        finding: finding
+        finding: finding,
+        parts: null,
       ));
     }
     final cutFindings = {for (final c in cutOuts) c.finding!};
@@ -171,6 +190,7 @@ Future<List<SampleDrawing>> buildSampleDrawings(
           id: FigureId(id),
           jpeg: removeActorsSync(run.drawing, masks),
           removed: {for (final f in removed) FigureId(recipe.figure(f))},
+          measured: null,
         );
       }
     }
@@ -184,20 +204,73 @@ Future<List<SampleDrawing>> buildSampleDrawings(
           for (final c in cutOuts) (box: c.draft.box, maskPng: c.draft.maskPng),
         ]),
         removed: {for (final c in cutOuts) c.id},
+        measured: null,
       );
     }
+    // Measured as adding a drawing and storing a plate measure them (the cut-outs' looks come
+    // with their drafts), so the first start measures nothing (plan sample-pack-artefacts, G2).
+    final whole = PixelBox(
+        x: 0, y: 0, width: run.drawingWidth, height: run.drawingHeight);
+    final measured = measureStoredSync((
+      jpeg: run.drawing,
+      drawing: true,
+      sprites: [for (final p in plates.values) (whole, p.jpeg)],
+    ));
     say?.call('${recipe.id}: ${cutOuts.length} cut-outs of '
         '${analysis.figures.length} findings, ${plates.length} plates');
     drawings.add(SampleDrawing(
       id: DrawingId(recipe.id),
       jpeg: run.drawing,
-      analysis: analysis,
+      measured: measured.drawing,
+      // The family's names are the drafts' (above); the scan record names the others.
+      analysis: withEnglishNames(analysis, {
+        for (final c in cutOuts)
+          if (!recipe.familyNames.containsKey(c.finding))
+            c.finding!: c.id.value,
+      }),
       analysedAt: sampleDate,
       cutOuts: cutOuts,
-      plates: plates.values.toList(),
+      plates: [
+        for (final (i, p) in plates.values.indexed)
+          (
+            id: p.id,
+            jpeg: p.jpeg,
+            removed: p.removed,
+            measured: measured.figures[i],
+          ),
+      ],
     ));
   }
   return drawings;
+}
+
+/// The English name of the sample figure [figure] (Decision 8, [sampleNamesEn]); null where the
+/// scan named it none ([recorded] null). Throws for a figure without an entry, and for an entry
+/// that names a figure the scan left unnamed or leaves a named one without a name.
+String? englishName(String figure, {required String? recorded}) {
+  if (!sampleNamesEn.containsKey(figure)) {
+    throw StateError('No English name for the sample figure $figure');
+  }
+  final name = sampleNamesEn[figure];
+  if ((name == null) != (recorded == null)) {
+    throw StateError('$figure: the English name "$name" for "$recorded"');
+  }
+  return name;
+}
+
+/// [analysis] with the English name ([englishName]) of every finding a sample figure shows
+/// ([figures]: its id by finding), as the pack's scan record (applied at install, so the
+/// figures and the stage sets' screens carry it); the other findings and every other text stay
+/// as recorded (German). Rewritten in the record's own JSON, so nothing else changes.
+DrawingAnalysis withEnglishNames(
+    DrawingAnalysis analysis, Map<int, String> figures) {
+  final json = jsonDecode(encodeAnalysis(analysis)) as Map<String, Object?>;
+  final findings = json['figures']! as List<Object?>;
+  for (final MapEntry(key: finding, value: figure) in figures.entries) {
+    final f = findings[finding]! as Map<String, Object?>;
+    f['name'] = englishName(figure, recorded: f['name'] as String?);
+  }
+  return decodeAnalysis(jsonEncode(json));
 }
 
 /// The pack's drawings' part: files by path in the pack.
@@ -226,6 +299,166 @@ Future<void> installDrawings(
         'Installed ${there.length} of ${drawings.length} drawings');
   }
 }
+
+/// The recorded parts answers of the made-up photos (plan sample-pack-artefacts, Decision 3):
+/// `<photo>.json` each.
+final String partsAnswersDir = '$photosDir/parts-answers';
+
+/// The language the parts are asked in: the scan records' (the pack's drawings were scanned as
+/// by a German family).
+const samplePartsLanguage = 'de';
+
+/// Step 2c: the parts and mouths of the actors of [drawings] (installed into [libs]), as the
+/// one-tap chain asks them ([FindParts.actorsOf], [FindParts.forActors]; per drawing). A photo
+/// with a recorded answer in [answers] gets it applied (no request); one without is asked with
+/// [analyzer] (paid; null: left without parts) while the answers stay within [budgetUsd], and
+/// every answer (parts, a failure, an actor left out) is recorded there, never dropped. Returns
+/// [drawings] with each cut-out's parts answer and what the requests cost.
+Future<({List<SampleDrawing> drawings, double spentUsd})> findSampleParts(
+    SampleLibraries libs, List<SampleDrawing> drawings,
+    {List<PhotoRecipe> photos = photoRecipes,
+    DrawingAnalyzer? analyzer,
+    Directory? answers,
+    double budgetUsd = 0.05,
+    void Function(String)? say}) async {
+  final dir = answers ?? Directory(partsAnswersDir);
+  final pending =
+      <({PhotoRecipe recipe, Drawing drawing, List<Figure> actors})>[];
+  for (final recipe in photos) {
+    final drawing = await libs.drawings.drawing(DrawingId(recipe.id));
+    if (drawing == null) continue;
+    final file = File('${dir.path}/${recipe.photo}.json');
+    if (file.existsSync()) {
+      final recorded =
+          jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+      // A record with an actor left out or failed is not replayed as if it were whole: the
+      // pack would ship actors without parts.
+      final skipped = recorded['skipped'] as int? ?? 0;
+      final failed = recorded['failed'] as Map<String, Object?>? ?? const {};
+      if (skipped > 0 || failed.isNotEmpty) {
+        throw StateError('${file.path}: $skipped actors left out and '
+            '${failed.length} failed; ask them again (delete the record) first');
+      }
+      final figures = recorded['figures']! as Map<String, Object?>;
+      for (final MapEntry(:key, :value) in figures.entries) {
+        await libs.drawings.applyParts(FigureId(recipe.figure(int.parse(key))),
+            decodeFigureParts(jsonEncode(value)),
+            analysedAt: sampleDate);
+      }
+      say?.call('${recipe.id}: ${figures.length} recorded parts answers');
+      continue;
+    }
+    if (analyzer == null) continue;
+    final actors = await FindParts(analyzer: analyzer, library: libs.drawings)
+        .actorsOf(await libs.drawings.figures(drawing: drawing.id));
+    if (actors.isNotEmpty) {
+      pending.add((recipe: recipe, drawing: drawing, actors: actors));
+    }
+  }
+  var spent = 0.0;
+  if (analyzer == null || pending.isEmpty) {
+    return (drawings: await _withParts(libs, drawings), spentUsd: spent);
+  }
+  // What the requests can cost at most (one per drawing for up to [drawingPartsActors] actors,
+  // each bound with the gateway's repair and word retry): nothing is asked when it could pass
+  // the budget (the plan's stop condition). While asking, [FindParts.forActors] also sends a
+  // request only while the answers so far plus its bound stay within it, and an actor left
+  // out stops the build.
+  var most = 0.0, least = 0.0;
+  for (final p in pending) {
+    for (var from = 0; from < p.actors.length; from += drawingPartsActors) {
+      final cost = await analyzer.estimatePartsBound(
+          asking: PartsAsking.perDrawing,
+          language: samplePartsLanguage,
+          figures: math.min(drawingPartsActors, p.actors.length - from));
+      if (cost == null) throw StateError('No estimate for the parts requests');
+      most += cost.maxUsd;
+      least += cost.minUsd;
+    }
+  }
+  say?.call('Parts: ${pending.length} drawings, '
+      '${pending.fold(0, (n, p) => n + p.actors.length)} actors, '
+      '\$${least.toStringAsFixed(4)} to \$${most.toStringAsFixed(4)} at most '
+      '(budget \$${budgetUsd.toStringAsFixed(4)})');
+  if (most > budgetUsd) {
+    throw StateError('Budget: the parts requests could cost '
+        '\$${most.toStringAsFixed(4)}, more than \$${budgetUsd.toStringAsFixed(4)}');
+  }
+  for (final (:recipe, :drawing, :actors) in pending) {
+    int findingOf(FigureId id) =>
+        int.parse(id.value.substring(recipe.id.length + 1));
+    final file = File('${dir.path}/${recipe.photo}.json');
+    final asked = await FindParts(analyzer: analyzer, library: libs.drawings)
+        .forActors(drawing, actors,
+            language: samplePartsLanguage, budgetUsd: budgetUsd - spent);
+    spent += asked.spentUsd;
+    final found = <String, Object?>{};
+    final failed = <String, Object?>{};
+    for (final MapEntry(:key, :value) in asked.outcomes.entries) {
+      switch (value) {
+        case PartsStored(:final result):
+          found['${findingOf(key)}'] =
+              jsonDecode(encodeFigureParts(result.result));
+        case PartsFailed(:final failure):
+          failed['${findingOf(key)}'] = failure.runtimeType.toString();
+      }
+    }
+    dir.createSync(recursive: true);
+    file.writeAsStringSync('${const JsonEncoder.withIndent(' ').convert({
+          'version': 1,
+          'description': 'The parts answers of the sample pack\'s actors of this '
+              'made-up photo (plan sample-pack-artefacts, Decision 3): per finding '
+              'index of the recorded scan, the parsed answer as the parts record '
+              'stores it; failed and skipped actors listed too.',
+          'photo': recipe.photo,
+          'language': samplePartsLanguage,
+          'asking': oneTapPartsAsking.name,
+          'actors': [for (final a in actors) findingOf(a.id)],
+          'spentUsd': asked.spentUsd,
+          'figures': found,
+          'failed': failed,
+          'skipped': asked.skipped,
+        })}\n');
+    say?.call('${recipe.id}: ${found.length} of ${actors.length} actors with '
+        'parts, ${failed.length} failed, ${asked.skipped} skipped, '
+        '\$${asked.spentUsd.toStringAsFixed(4)} (total \$${spent.toStringAsFixed(4)})');
+    if (asked.skipped > 0) {
+      throw StateError('Budget: ${asked.skipped} actors of ${recipe.id} left '
+          'without parts (\$${spent.toStringAsFixed(4)} spent)');
+    }
+  }
+  return (drawings: await _withParts(libs, drawings), spentUsd: spent);
+}
+
+/// [drawings] with each cut-out's parts answer as stored in [libs].
+Future<List<SampleDrawing>> _withParts(
+        SampleLibraries libs, List<SampleDrawing> drawings) async =>
+    [
+      for (final d in drawings)
+        SampleDrawing(
+          id: d.id,
+          jpeg: d.jpeg,
+          measured: d.measured,
+          analysis: d.analysis,
+          analysedAt: d.analysedAt,
+          cutOuts: [
+            for (final c in d.cutOuts)
+              (
+                id: c.id,
+                draft: c.draft,
+                finding: c.finding,
+                parts: switch (await libs.drawings.partsRecord(c.id)) {
+                  null => null,
+                  final record => (
+                      result: record.result,
+                      analysedAt: record.analysedAt
+                    ),
+                },
+              ),
+          ],
+          plates: d.plates,
+        ),
+    ];
 
 /// Step 2b: the stage sets of [recipes], made from the installed drawings as "make a stage set"
 /// makes them, and stored.
@@ -417,7 +650,8 @@ Future<List<Story>> buildStories(SampleLibraries libs, Directory answers,
         language: written.language,
         createdAt: sampleDate,
         updatedAt: sampleDate,
-        marks: const [SystemMark.sample],
+        // The maker's picks made it (chosen stage sets and a brief), as `draftOf` marks it.
+        marks: [SystemMark.sample, StoryMaking.picks.mark],
         sources: sources,
         origin: ResourceOrigin.demo,
         brief: brief,

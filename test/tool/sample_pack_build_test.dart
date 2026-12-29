@@ -12,7 +12,13 @@ import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/app/sample_install.dart';
+import 'package:kritzel_theater/features/drawings/ai_scan/domain/drawing_analyzer.dart'
+    show AnalysisCost, drawingPartsActors;
 import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/drawings/library/domain/description_vocabulary.dart'
+    show NormRect;
+import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysis.dart'
+    show FigureParts, PartFinding;
 import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
@@ -25,9 +31,13 @@ import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set
 import 'package:kritzel_theater/features/stories/stage_sets/data/pack_sample_stage_sets.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/stories/writing/domain/story_making.dart'
+    show StoryMaking;
 
 import '../../tool/sample_stories/sample_build.dart';
+import '../../tool/sample_stories/sample_names_en.dart';
 import '../../tool/sample_stories/sample_recipe.dart';
+import '../features/drawings/ai_scan/fake_analyzer.dart';
 import '../features/stories/writing/fake_script_author.dart';
 
 final class _Memory implements SampleMemory {
@@ -44,8 +54,40 @@ final class _Memory implements SampleMemory {
       this.ids.addAll(ids);
 }
 
+/// A parts answer with a drawn mouth (what the fake analyzer answers for every actor).
+final _parts = FigureParts(
+  formatVersion: 2,
+  model: 'test/model',
+  costUsd: 0.0002,
+  language: samplePartsLanguage,
+  parts: [PartFinding(label: 'der Schwanz', box: NormRect(0.6, 0.4, 1, 0.7))],
+  mouth: NormRect(0.1, 0.3, 0.25, 0.4),
+);
+
 void main() {
   setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
+
+  test('every sample figure in the shipped pack carries its English name', () {
+    var figures = 0;
+    for (final file in Directory('assets/samples/drawings')
+        .listSync()
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.json'))) {
+      final json = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+      final findings = ((json['analysis']! as Map)['result']!
+          as Map)['figures']! as List<Object?>;
+      for (final c in (json['cutOuts']! as List).cast<Map<String, Object?>>()) {
+        final id = c['id']! as String;
+        // The family's name is the cut-out's own; the scan record names the others.
+        final name = c['name'] ??
+            (findings[c['finding']! as int]! as Map<String, Object?>)['name'];
+        expect(sampleNamesEn.containsKey(id), isTrue, reason: id);
+        expect(name, sampleNamesEn[id], reason: id);
+        figures++;
+      }
+    }
+    expect(figures, sampleNamesEn.length);
+  });
 
   test('builds a pack from a test photo that the app installs', () async {
     final temp = await Directory.systemTemp.createTemp('sample_pack_build');
@@ -71,9 +113,58 @@ void main() {
       expect(drawing.plates.single.id.value, 'sample-dog-plate');
 
       await installDrawings(libs, drawings);
-      // Named by the recorded scan when installed, as the review names them.
+      // Named by the scan record when installed, as the review names them: in English
+      // (Decision 8; the recorded answer says "der Hund").
       expect((await libs.drawings.figure(const FigureId('sample-dog-0')))?.name,
-          'der Hund');
+          'the dog');
+
+      // The parts of the actors: asked once (a fake analyzer: nothing leaves the machine) and
+      // recorded, then applied from the record without a request.
+      final analyzer = FakeAnalyzer(const [], drawingPartsAnswers: [
+        [for (var i = 0; i < drawingPartsActors; i++) _parts]
+      ]);
+      final partsDir = Directory('${temp.path}/parts-answers');
+      final asked = await findSampleParts(libs, drawings,
+          photos: [dog], analyzer: analyzer, answers: partsDir);
+      expect(analyzer.drawingPartsSent, hasLength(1));
+      final actors = analyzer.drawingPartsSent.single.actors.length;
+      expect(actors, greaterThan(0));
+      // The request's reported cost: the shares of every entry the fake answered.
+      expect(asked.spentUsd, closeTo(drawingPartsActors * 0.0002, 1e-9));
+      final record = jsonDecode(
+          File('${partsDir.path}/${dog.photo}.json').readAsStringSync()) as Map;
+      expect((record['figures'] as Map).length, actors);
+      expect([
+        for (final c in asked.drawings.single.cutOuts)
+          if (c.parts != null) c.id.value
+      ], hasLength(actors));
+      final replayed = await findSampleParts(libs, drawings,
+          photos: [dog], analyzer: analyzer, answers: partsDir);
+      expect(analyzer.drawingPartsSent, hasLength(1));
+      expect([
+        for (final c in replayed.drawings.single.cutOuts)
+          (c.id, c.parts?.result.mouth)
+      ], [
+        for (final c in asked.drawings.single.cutOuts)
+          (c.id, c.parts?.result.mouth)
+      ]);
+      final withParts = replayed.drawings;
+      // A record with an actor left out is refused, never replayed as if it were whole.
+      final recordFile = File('${partsDir.path}/${dog.photo}.json');
+      final kept = recordFile.readAsStringSync();
+      recordFile.writeAsStringSync(jsonEncode({...record, 'skipped': 1}));
+      await expectLater(
+          findSampleParts(libs, drawings, photos: [dog], answers: partsDir),
+          throwsStateError);
+      // Nothing is asked when the requests could pass the budget.
+      recordFile.deleteSync();
+      analyzer.partsBound = const AnalysisCost(minUsd: 0.01, maxUsd: 0.06);
+      await expectLater(
+          findSampleParts(libs, drawings,
+              photos: [dog], analyzer: analyzer, answers: partsDir),
+          throwsStateError);
+      expect(analyzer.drawingPartsSent, hasLength(1));
+      recordFile.writeAsStringSync(kept);
       final sets = await makeStageSets(libs, recipes: [set]);
       final screen = sets.single.screens.single;
       expect(screen.figures, hasLength(4));
@@ -92,12 +183,13 @@ void main() {
       final stories = await buildStories(libs, answers, recipes: [story]);
       expect([for (final s in stories) s.id.value],
           ['sample-story-test-de', 'sample-story-test-en']);
-      expect(stories.first.marks, [SystemMark.sample]);
+      expect(stories.first.marks,
+          unorderedEquals([SystemMark.sample, StoryMaking.picks.mark]));
       expect(stories.first.origin, ResourceOrigin.demo);
       expect(stories.first.sources, [const DrawingId('sample-dog')]);
 
       writePack(out,
-          drawings: drawings,
+          drawings: withParts,
           sets: sets,
           stories: stories,
           home: {'de': 'sample-story-test-de', 'en': 'sample-story-test-en'});
@@ -135,6 +227,17 @@ void main() {
             await drawingLibrary.figures(
                 drawing: const DrawingId('sample-dog')),
             hasLength(4));
+        // The parts answers stored and applied at install, as `applyParts` does.
+        for (final c in withParts.single.cutOuts) {
+          final stored = await drawingLibrary.partsRecord(c.id);
+          expect(stored?.result.mouth, c.parts?.result.mouth,
+              reason: c.id.value);
+          if (c.parts != null) {
+            expect(
+                (await drawingLibrary.figureMetadata(c.id))?.description?.mouth,
+                _parts.mouth);
+          }
+        }
         final installed =
             await storyLibrary.story(const StoryId('sample-story-test-en'));
         expect(installed?.title, 'Gute Nacht, Hund');
