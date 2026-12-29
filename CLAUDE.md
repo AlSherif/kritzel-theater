@@ -198,6 +198,12 @@ or a per-install Kritzel AI key.
   - the writer's part of other plans (e.g. a batch's writer vocabulary and its live check).
   
   An executing session whose plan contains such a task runs it on Fable or hands it to a Fable subagent.
+- **Who writes and who executes a plan (owner, 2026-12-29: "yes let's do it like that"):**
+  - every plan, technical ones included, is written by a session running on Fable (`plan-feature` with `model: fable`);
+  - technical plans (data and migrations, CI, the key service, structure changes, test fixes) are executed on Opus,
+    the default model;
+  - design and story plans keep executing on Fable;
+  - a mixed plan executes on Opus and hands its design or writer tasks to a Fable subagent.
 - **Documentation:** after an increment is implemented, run `document-with-okf` as an impact check on the change and apply the targeted updates it finds.
 - **Reviews:** `architecture-review` for an in-depth architecture review; Claude Code's `/code-review` for the code.
   No GitHub Copilot review (owner, 2026-12-11: free tier only).
@@ -397,8 +403,8 @@ integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/R
   `themes` has enforced parts too (`definitions`, the bottom part: the look's model and rules, the reader of
   `assets/themes/` with its schema, the family's choice in `shared_preferences` and the font licences; `media` →
   `definitions`: the painter; `components` → `media`, `definitions`: the scope, the `ThemeData` and the components;
-  `settings` → `components`, `definitions`: the first-start choice and the section "Look"; the last three only entries
-  until their plans) along `parts.themes`; see `docs/modules/themes.md`, "Structure (level 2)" (ADR-0031).
+  `settings` → `components`, `definitions`: the first-start choice and the section "Look"; all four are built) along
+  `parts.themes`; see `docs/modules/themes.md`, "Structure (level 2)" (ADR-0031).
   `audio` has enforced parts too (`playback`, the bottom part with the sound focus; `dictation` → `playback`;
   `voices` → `playback`; `recordings` → `playback`, `hints`; `hints` → `voices`, `playback`) along `parts.audio`;
   the shell's "Sound and speech" page composes the voices, dictation and hint settings; see `docs/modules/audio.md`,

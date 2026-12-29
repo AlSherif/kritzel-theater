@@ -74,7 +74,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     if (ref.read(lookChoiceProvider).preset != look && !_offering) {
       _offering = true;
       try {
-        await offerAudienceForLook(context, ref, behindParentGate: true);
+        await offerAudienceForLook(context, ref);
       } finally {
         _offering = false;
       }

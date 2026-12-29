@@ -66,7 +66,9 @@ id safely; the look must never widen what the AI may write (ADR-0031, T3); a sto
   app shell holds the table (`little` ↔ `little`, `kids` ↔ `child`, `teens` ↔ `teen`, `grown` ↔ `adult`) and
   offers in both directions: the matching look after the audience was changed, and the matching audience after a
   look was picked. It offers and never switches by itself; accepting an audience asks the parent gate unless the
-  family is already behind it.
+  family is already behind it. (Changed 2026-12-29 by the owner, ADR-0031's amendment of that day: the first start
+  sets the look and the story audience with one choice, `teen` and `adult` after the parent gate; the offers stay
+  in the settings.)
 - **Ownership.** `ai_access/safety` owns what may be written for an audience, how plain the language is and, for
   `little`, the play's size: rules that hold for every answer and every writer. `stories/playwright` owns how a
   story for an audience is built (the audience cards of ADR-0038). A length is asked for, never enforced: a longer

@@ -26,12 +26,13 @@ class _Disconnected extends AiConnectionNotifier {
   Future<AiConnectionState> build() async => const AiDisconnected();
 }
 
-/// The look and the story audience are two settings (ADR-0031 with its amendment, ADR-0039);
-/// the shell offers the partner of the one that was changed (plan look-setting, T3 and
-/// revision 3): after a look was picked the matching story audience, written only after
-/// "Yes" and, outside the settings, only after the parent gate; after the story audience was
-/// changed the matching look. Each offer once; the look never writes the story audience by
-/// itself.
+/// The look and the story audience are two settings (ADR-0031 with its amendments, ADR-0039).
+/// The first start sets both (owner, 2026-12-29): the picked look's story audience is
+/// written, for big kids and teens and for grown-ups only after the parent gate. In the
+/// settings the shell offers the partner of the one that was changed (plan look-setting, T3
+/// and revision 3): after a look was picked the matching story audience, written only after
+/// "Yes"; after the story audience was changed the matching look. Each offer once; in the
+/// settings the look never writes the story audience by itself.
 void main() {
   const audienceKey = 'ai_access.audience';
   const asked = LookMemory(firstStartAsked: true);
@@ -176,163 +177,226 @@ void main() {
       expect(find.byKey(const ValueKey('homePlayStory')), findsOneWidget);
       expect(lookNow(tester), PresetId.kids);
       expect(store.memory.firstStartDone, isTrue);
-      // "Later" picked no look: nothing is offered
+      // "Later" picked no look: nothing is asked, offered or written
       expect(offerAudience, findsNothing);
+      expect(find.byType(ParentGateDialog), findsNothing);
       expect(await storedAudience(), isNull);
     });
 
+    final gate = find.byType(ParentGateDialog);
+    final kept = find.byKey(const ValueKey('lookFirstStartAudienceKept'));
+    Finder inGate(String text) =>
+        find.descendant(of: gate, matching: find.text(text));
+
     testWidgets(
-        'the kids\' look on an install with the default audience: no '
-        'offer', (tester) async {
-      await pumpApp(tester, memory: asked);
+        'the kids\' look sets the kids\' stories: nothing to write on a new '
+        'install, written directly over another audience', (tester) async {
+      final store = await pumpApp(tester, memory: asked);
       await tester.tap(card('kids'));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('homePlayStory')), findsOneWidget);
       expect(offerAudience, findsNothing);
+      expect(gate, findsNothing);
+      // the default already
+      expect(await storedAudience(), isNull);
+      expect(store.memory.offeredAudienceFor, isEmpty);
+
+      await pumpApp(tester, memory: asked, audience: 'teen');
+      await tester.tap(card('kids'));
+      await tester.pumpAndSettle();
+      expect(offerAudience, findsNothing);
+      expect(gate, findsNothing);
+      // the default is stored as no entry
+      expect(await storedAudience(), isNull);
+      expect(lookNow(tester), PresetId.kids);
+    });
+
+    testWidgets(
+        'the little ones\' look sets their stories directly: no sheet, no '
+        'parent gate', (tester) async {
+      final store = await pumpApp(tester, memory: asked);
+      await tester.tap(card('little'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('homePlayStory')), findsOneWidget);
+      expect(lookNow(tester), PresetId.little);
+      expect(offerAudience, findsNothing);
+      expect(gate, findsNothing);
+      expect(kept, findsNothing);
+      expect(await storedAudience(), 'little');
+      // nothing was offered, so the settings' offers are all still to come
+      expect(store.memory.offeredAudienceFor, isEmpty);
+      expect(store.memory.firstStartDone, isTrue);
     });
 
     for (final (id, audience, question, hint) in [
-      (
-        'little',
-        'little',
-        l10n.lookOfferAudienceLittle,
-        l10n.audienceLittleHint
-      ),
       ('teens', 'teen', l10n.lookOfferAudienceTeen, l10n.audienceTeenHint),
       ('grown', 'adult', l10n.lookOfferAudienceAdult, l10n.audienceAdultHint),
     ]) {
       testWidgets(
-          'picking "$id" offers its story audience; "Yes" writes it '
-          'only after the parent gate', (tester) async {
-        final store = await pumpApp(tester, memory: asked);
+          'picking "$id" sets its story audience only after the parent gate, '
+          'without a sheet', (tester) async {
+        await pumpApp(tester, memory: asked);
         await tester.tap(card(id));
         await tester.pumpAndSettle();
-        // home, in the picked look, with the offer on top
+        // home, in the picked look, with the maths question on top; nothing written yet
         expect(find.byKey(const ValueKey('homePlayStory')), findsOneWidget);
         expect(lookNow(tester).id, id);
-        expect(offerAudience, findsOneWidget);
-        expect(find.bySemanticsLabel(question), findsOneWidget);
-        expect(find.text(hint), findsOneWidget);
+        expect(offerAudience, findsNothing);
+        expect(gate, findsOneWidget);
+        expect(inGate(question), findsOneWidget);
+        expect(inGate(hint), findsOneWidget);
+        expect(await storedAudience(), isNull);
+        // a wrong answer writes nothing
+        await answerParentGate(
+            tester, parentGateOf(tester).question.answer + 1);
+        await tester.pumpAndSettle();
         expect(await storedAudience(), isNull);
 
-        await tester.tap(yes);
-        await tester.pumpAndSettle();
-        expect(offerAudience, findsNothing);
-        // the maths question, and still nothing written
-        expect(find.byType(ParentGateDialog), findsOneWidget);
-        expect(find.text(l10n.lookOfferAudienceGate), findsOneWidget);
-        expect(await storedAudience(), isNull);
         await passParentGate(tester);
+        expect(gate, findsNothing);
         expect(await storedAudience(), audience);
-        expect(store.memory.offeredAudienceFor, {id});
+        expect(kept, findsNothing);
+        expect(offerAudience, findsNothing);
         // the look is what was picked
         expect(lookNow(tester).id, id);
       });
+
+      testWidgets(
+          'a parent gate left for "$id" keeps the look and the stories as '
+          'they were, and says so', (tester) async {
+        final store = await pumpApp(tester, memory: asked);
+        await tester.tap(card(id));
+        await tester.pumpAndSettle();
+        expect(gate, findsOneWidget);
+        // the way back leaves the gate
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(gate, findsNothing);
+        expect(await storedAudience(), isNull);
+        expect(lookNow(tester).id, id);
+        expect(kept, findsOneWidget);
+        expect(find.text(l10n.lookFirstStartAudienceKept), findsOneWidget);
+        expect(find.byKey(const ValueKey('homePlayStory')), findsOneWidget);
+        // the question is answered all the same: the next start asks nothing
+        expect(store.memory.firstStartDone, isTrue);
+        expect(store.memory.offeredAudienceFor, isEmpty);
+      });
     }
 
-    testWidgets('"Keep", closing the sheet and a gate left open change nothing',
-        (tester) async {
-      await pumpApp(tester, memory: asked);
-      await tester.tap(card('teens'));
-      await tester.pumpAndSettle();
-      await tester.tap(keep);
-      await tester.pumpAndSettle();
-      expect(offerAudience, findsNothing);
-      expect(find.byType(ParentGateDialog), findsNothing);
-      expect(await storedAudience(), isNull);
-      expect(lookNow(tester), PresetId.teens);
-
-      await pumpApp(tester, memory: asked);
-      await tester.tap(card('grown'));
-      await tester.pumpAndSettle();
-      expect(offerAudience, findsOneWidget);
-      // the way back closes the sheet
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-      expect(offerAudience, findsNothing);
-      expect(find.byType(ParentGateDialog), findsNothing);
-      expect(await storedAudience(), isNull);
-
-      await pumpApp(tester, memory: asked);
-      await tester.tap(card('little'));
-      await tester.pumpAndSettle();
-      await tester.tap(yes);
-      await tester.pumpAndSettle();
-      expect(find.byType(ParentGateDialog), findsOneWidget);
-      // a wrong answer writes nothing; leaving the gate neither
-      final gate = parentGateOf(tester);
-      await answerParentGate(tester, gate.question.answer + 1);
-      await tester.pumpAndSettle();
-      expect(await storedAudience(), isNull);
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-      expect(find.byType(ParentGateDialog), findsNothing);
-      expect(await storedAudience(), isNull);
-      expect(lookNow(tester), PresetId.little);
-    });
-
     testWidgets(
-        'an answer uses the offer up; a "Yes" that ended at the gate does not',
+        'after a gate that was left, a parent finds the audience in the '
+        'settings: offered there for the look, without a second gate',
         (tester) async {
-      // "Keep" is an answer
-      var store = await pumpApp(tester, memory: asked);
+      final store = await pumpApp(tester, memory: asked);
       await tester.tap(card('teens'));
-      await tester.pumpAndSettle();
-      // not yet while the sheet is open: an app closed on it offers again
-      expect(store.memory.offeredAudienceFor, isEmpty);
-      await tester.tap(keep);
-      await tester.pumpAndSettle();
-      expect(store.memory.offeredAudienceFor, {'teens'});
-
-      // a child's "Yes" that the gate stopped is none
-      store = await pumpApp(tester, memory: asked);
-      await tester.tap(card('little'));
-      await tester.pumpAndSettle();
-      await tester.tap(yes);
       await tester.pumpAndSettle();
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(find.byType(ParentGateDialog), findsNothing);
-      expect(store.memory.offeredAudienceFor, isEmpty);
-      // so the parent finds it again after picking the look in the settings
+      expect(await storedAudience(), isNull);
+      // the message is gone before the parent goes on
+      ScaffoldMessenger.of(tester.element(find.byType(Scaffold).first))
+          .removeCurrentSnackBar();
+      await tester.pumpAndSettle();
       await openSettings(tester);
       await pickLookInSettings(tester, 'kids');
+      expect(offerAudience, findsNothing);
       await tapShown(tester, find.byKey(const ValueKey('settingsLook')));
-      await tapShown(tester, find.byKey(const ValueKey('lookPreset-little')));
+      await tapShown(tester, find.byKey(const ValueKey('lookPreset-teens')));
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       expect(offerAudience, findsOneWidget);
       await tester.tap(yes);
       await tester.pumpAndSettle();
-      expect(await storedAudience(), 'little');
-      expect(store.memory.offeredAudienceFor, {'little'});
+      expect(gate, findsNothing);
+      expect(await storedAudience(), 'teen');
+      expect(store.memory.offeredAudienceFor, {'teens'});
     });
 
-    testWidgets('a look whose story audience is already chosen is not offered',
-        (tester) async {
-      await pumpApp(tester, memory: asked, audience: 'teen');
-      await tester.tap(card('teens'));
-      await tester.pumpAndSettle();
-      expect(offerAudience, findsNothing);
-      // but the kids' look is, on an install that chose another audience
-      await pumpApp(tester, memory: asked, audience: 'teen');
-      await tester.tap(card('kids'));
-      await tester.pumpAndSettle();
-      expect(
-          find.bySemanticsLabel(l10n.lookOfferAudienceChild), findsOneWidget);
-      await tester.tap(keep);
-      await tester.pumpAndSettle();
-      expect(await storedAudience(), 'teen');
+    testWidgets(
+        'a look whose story audience is already chosen asks and writes '
+        'nothing', (tester) async {
+      for (final (id, audience) in [('teens', 'teen'), ('grown', 'adult')]) {
+        await pumpApp(tester, memory: asked, audience: audience);
+        await tester.tap(card(id));
+        await tester.pumpAndSettle();
+        expect(gate, findsNothing);
+        expect(offerAudience, findsNothing);
+        expect(await storedAudience(), audience);
+      }
     });
 
     testWidgets(
         'a stored story audience this version doesn\'t know is left '
         'alone', (tester) async {
-      await pumpApp(tester, memory: asked, audience: 'elders');
+      for (final id in ['grown', 'little']) {
+        await pumpApp(tester, memory: asked, audience: 'elders');
+        await tester.tap(card(id));
+        await tester.pumpAndSettle();
+        expect(gate, findsNothing);
+        expect(offerAudience, findsNothing);
+        expect(await storedAudience(), 'elders');
+      }
+    });
+
+    testWidgets(
+        'an app closed on the maths question asks it again at the next start; '
+        'once answered or left, never again', (tester) async {
+      var store = await pumpApp(tester, memory: asked);
       await tester.tap(card('grown'));
       await tester.pumpAndSettle();
-      expect(offerAudience, findsNothing);
-      expect(await storedAudience(), 'elders');
+      expect(gate, findsOneWidget);
+      // the pick stays noted while the question is open
+      expect(store.memory.firstStartLook, 'grown');
+      expect(store.memory.firstStartDone, isTrue);
+
+      // the app is gone; the next start reads what was stored
+      store = await pumpApp(tester, memory: store.memory, choice: store.choice);
+      expect(find.byType(LookFirstStart), findsNothing);
+      expect(lookNow(tester), PresetId.grown);
+      expect(gate, findsOneWidget);
+      expect(inGate(l10n.lookOfferAudienceAdult), findsOneWidget);
+      expect(await storedAudience(), isNull);
+      await passParentGate(tester);
+      expect(await storedAudience(), 'adult');
+      expect(store.memory.firstStartLook, isNull);
+
+      // settled: the start after that asks nothing
+      store = await pumpApp(tester,
+          memory: store.memory, choice: store.choice, audience: 'adult');
+      expect(gate, findsNothing);
+      expect(kept, findsNothing);
+
+      // a gate that was left is settled too
+      store = await pumpApp(tester, memory: asked);
+      await tester.tap(card('teens'));
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(kept, findsOneWidget);
+      expect(store.memory.firstStartLook, isNull);
+      store = await pumpApp(tester, memory: store.memory, choice: store.choice);
+      expect(gate, findsNothing);
+      expect(await storedAudience(), isNull);
+    });
+
+    testWidgets('the directly set audiences and "Later" leave nothing open',
+        (tester) async {
+      for (final id in ['little', 'kids']) {
+        final store = await pumpApp(tester, memory: asked);
+        await tester.tap(card(id));
+        await tester.pumpAndSettle();
+        expect(store.memory.firstStartLook, isNull, reason: id);
+      }
+      final store = await pumpApp(tester, memory: asked);
+      await tester.tap(find.byKey(const ValueKey('lookFirstStartLater')));
+      await tester.pumpAndSettle();
+      expect(store.memory.firstStartLook, isNull);
+      expect(store.memories.where((m) => m.firstStartLook != null), isEmpty);
+    });
+
+    test('only the audiences that open content wait for the parent gate', () {
+      expect(
+          firstStartAudiencesBehindGate, {AiAudience.teen, AiAudience.adult});
     });
   });
 

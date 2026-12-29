@@ -119,8 +119,14 @@ class LookMemoryNotifier extends Notifier<LookMemory?> {
       _change((m) => m.copyWith(firstStartAsked: true));
 
   /// The question is behind this install (answered, "Later", or an install that needs none).
-  Future<void> finishFirstStart() =>
-      _change((m) => m.copyWith(firstStartDone: true));
+  /// [picked] is the look that was picked there: it stays noted until the shell has done
+  /// what follows the pick ([settleFirstStartLook]).
+  Future<void> finishFirstStart({PresetId? picked}) => _change(
+      (m) => m.copyWith(firstStartDone: true).withFirstStartLook(picked?.id));
+
+  /// What follows the first start's pick is done: nothing is left open.
+  Future<void> settleFirstStartLook() =>
+      _change((m) => m.withFirstStartLook(null));
 
   /// The matching look was offered for the story audience [audienceId].
   Future<void> rememberLookOffer(String audienceId) => _change(

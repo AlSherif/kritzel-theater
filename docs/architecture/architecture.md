@@ -619,10 +619,12 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
   unknown stored choice, show `kids`; a missing `kids` is replaced by the built-in one, so there is always a look. The
   choice lives in `shared_preferences` (`themes.*`). Only `presentation/` code and the app shell use the module;
   domain and data carry no look. The look is not the story audience: `ai_access` keeps "Who are the stories for"
-  behind the parent gate, and choosing a look never changes it by itself (ADR-0031, ADR-0039): the app shell offers
-  the matching story audience after a look was picked and the matching look after the audience was changed, each
-  once, and writes the audience only after "Yes" and the parent gate (`lib/app/look_offer.dart`). A new install
-  chooses its look at the first start, an update keeps `kids` until a parent changes it (plan look-setting). The stage is not
+  behind the parent gate (ADR-0031 with its amendments, ADR-0039). The first start sets both with one choice
+  (owner, 2026-12-29): the app shell writes the picked look's story audience, the two older ones only after the
+  parent gate. In the settings choosing a look never changes the audience by itself: the shell offers the matching
+  story audience after a look was picked and the matching look after the audience was changed, each once
+  (`lib/app/look_offer.dart`). A new install chooses its look and audience at the first start, an update keeps
+  `kids` until a parent changes it (plan look-setting). The stage is not
   themed. Fonts may be Apache-2.0 or OFL-1.1; every font and stroke file sits beside its licence and credit and is on
   the licences page (`registerThemeLicences`, guarded by a test). Since plan theme-components the look is on the
   whole app: `KritzelThemeScope` wraps `MaterialApp`, whose `ThemeData` is built from the preset (the same preset, the

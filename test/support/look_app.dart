@@ -83,8 +83,8 @@ Widget scopedLookApp({
     ProviderScope(
       key: key,
       overrides: [
-        initialLookChoiceProvider
-            .overrideWithValue(choice ?? LookChoice(preset: PresetId(preset))),
+        initialLookChoiceProvider.overrideWithValue(choice ??
+            LookChoice(preset: PresetId(preset), sounds: sounds != null)),
         initialLookMemoryProvider.overrideWithValue(memory),
         lookChoiceStoreProvider.overrideWithValue(store ??= MemoryLookStore()),
         lookMemoryStoreProvider.overrideWithValue(store),

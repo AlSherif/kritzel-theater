@@ -215,15 +215,16 @@ void main() {
     final motion = find.byKey(const ValueKey('lookLessMotion'));
     final sounds = find.byKey(const ValueKey('lookSounds'));
     expect(tester.widget<SwitchListTile>(motion).value, isFalse);
-    expect(tester.widget<SwitchListTile>(sounds).value, isTrue);
+    // off unless the family switches them on (owner, 2026-12-29)
+    expect(tester.widget<SwitchListTile>(sounds).value, isFalse);
     await tapShown(tester, motion);
     await tester.pumpAndSettle();
     expect(tester.widget<SwitchListTile>(motion).value, isTrue);
     expect(store.choice.lessMotion, isTrue);
     await tapShown(tester, sounds);
     await tester.pumpAndSettle();
-    expect(tester.widget<SwitchListTile>(sounds).value, isFalse);
-    expect(store.choice, const LookChoice(lessMotion: true, sounds: false));
+    expect(tester.widget<SwitchListTile>(sounds).value, isTrue);
+    expect(store.choice, const LookChoice(lessMotion: true, sounds: true));
   });
 
   testWidgets('a stored look nobody knows shows the kids\' look as chosen',

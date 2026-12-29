@@ -23,8 +23,9 @@ the theme says, and the look's sounds go out through the `InterfaceSounds` port,
 `audio`. Plan [look-setting](../plans/m5-themes-design-5-look-setting.md) built the part `settings`: a family
 chooses its look at the first start ("Who is the app for?") and under Settings → Look; until it chooses, the look is
 the default, `kids`.
-Knows no figure, drawing, story or AI audience: the app shell pairs a look with a story audience and offers the one
-after the other was changed (`lib/app/look_offer.dart`; see "Choosing the look" below).
+Knows no figure, drawing, story or AI audience: the app shell pairs a look with a story audience, sets the audience
+with the look picked at the first start and, in the settings, offers the one after the other was changed
+(`lib/app/look_offer.dart`; see "Choosing the look" below).
 
 **Owns data:**
 - the definitions, read-only, as versioned files in `assets/themes/`: `themes.json` (three themes), `media.json` (five
@@ -58,10 +59,13 @@ after the other was changed (`lib/app/look_offer.dart`; see "Choosing the look" 
   standard library; encoded with macOS's `afconvert`; `--check` compares the files with `made.json`);
 - in memory only, for one app run: the screens' visits (`VisitLog`);
 - the family's choice in `shared_preferences`: `themes.preset` (kept as stored, even an unknown id), `themes.graphite`,
-  `themes.lessMotion`, `themes.sounds`;
+  `themes.lessMotion`, `themes.soundsOn` (the sounds are off by default since 2026-12-29; the switch's first key,
+  `themes.sounds`, was written with every look change while the default was on, so it is no longer read and the
+  next write removes it);
 - beside it what the app remembers about choosing (`LookMemory`, the same store): `themes.firstStartDone` (the
   first-start question is behind this install), `themes.firstStartAsked` (it was put in front of this install and
-  stays due until answered), `themes.offeredFor` (the story audiences the matching look was offered for) and
+  stays due until answered), `themes.firstStartLook` (the look picked at the first start while the shell's
+  follow-up, the story audience, is still open; no entry once settled), `themes.offeredFor` (the story audiences the matching look was offered for) and
   `themes.offeredAudienceFor` (the looks the matching story audience was offered for); ids kept as stored.
 
 **Public interface:** `lib/features/themes/themes.dart`:
@@ -69,7 +73,7 @@ after the other was changed (`lib/app/look_offer.dart`; see "Choosing the look" 
   `ThemeShapes` (`paperStrips`, `bookPages`, `neonMarks`), `MediumDefinition` with the closed `MediumRenderer`
   (`fingerPaint`, `colouredPencil`, `graphite`, `neon`), `LookCatalog` (`presetOrDefault`, `presets`, `theme`,
   `medium`, `problems`), `DefinitionProblem`, `builtInKidsPreset`, the port `LookSource`;
-- the choice: `LookChoice` (`preset`, `graphite`, `lessMotion`, `sounds`; defaults `kids`, `random`, off, on),
+- the choice: `LookChoice` (`preset`, `graphite`, `lessMotion`, `sounds`; defaults `kids`, `random`, off, off),
   `GraphiteUse`, the port `LookChoiceStore`;
 - choosing (plan look-setting): `LookFirstStart(onChosen:)` and `LookSettingsSection` (the part `settings`);
   `LookMemory` (`firstStartDue`: asked and not answered) with the port `LookMemoryStore`,
@@ -243,7 +247,7 @@ frame in `run_kritzel_theater.dart`); later the `presentation/` code of `ai_acce
   - One sound per kind of event, found by medium, then theme, then the event's own; an event or a sound the map
     lacks is silent. The reader keeps events and sound ids it doesn't know, takes only a plain file name in the
     sounds folder and names what it skipped (`SoundMap.problems`; ADR-0026).
-  - Never more than one sound in 80 ms (`LookSounds.gap`); none when the family switched "Sounds" off. A plain tap
+  - Never more than one sound in 80 ms (`LookSounds.gap`); none unless the family switched "Sounds" on (off by default; owner, 2026-12-29). A plain tap
     waits 40 ms and gives way to what it set off (a screen change, a tab).
   - What sounds: a text starting to be written (`PictureCacheScope.onDrawIn`), a screen change's start in either
     direction (not under reduced motion, not while a back gesture only moves it), a tab, a filter mark set in the
@@ -304,6 +308,9 @@ amendment of 2026-12-27).
   the app changes at once, and once the choice is saved the question is marked as answered (a look that could
   not be saved falls back and leaves the question open). "Later" keeps the look as it is
   (`kids`) and answers too. Anyone holding the device may answer; afterwards the look is changed in the settings.
+  The hint under the heading says that the choice sets the look and who the stories are written for (measured at
+  the screen's width, so the cards get the room that is left); the shell sets the audience (`onChosen`, see "Look
+  and story audience").
 - **Who is asked.** The shell decides before the first frame (`lib/app/look_start.dart`, `settleLookFirstStart`): an
   install with an empty library is asked, and stays asked until it answers, also after the sample pack filled the
   library and after a start that was left without an answer (`themes.firstStartAsked`); an install that already has a
@@ -322,27 +329,41 @@ amendment of 2026-12-27).
 - **Look and story audience.** `themes` never reads or writes the story audience (guard
   `test/architecture/themes_use_guard_test.dart`: the module imports no other feature module). The shell's table
   (`lib/app/look_offer.dart`): `little` ↔ `little`, `kids` ↔ `child`, `teens` ↔ `teen`, `grown` ↔ `adult`; an id that
-  is not in it has no partner. After a look was picked and the story audience differs, one sheet offers the matching
-  audience with that audience's sentence from the AI settings; "Yes" writes it through `ai_access`'s
-  `currentAudienceProvider`, after the parent gate unless the sheet is shown in the settings; "Keep", closing the
-  sheet or leaving the gate write nothing. After a parent changed the story audience in the AI settings, one sheet
-  offers the matching look ("Change", "Keep"). Both sheets show once the parent is back on the settings hub (or, after
-  the first start, on the start screen), never in the middle of the screen where the change was made; each look and
-  each audience is offered once per install (`themes.offeredAudienceFor`, `themes.offeredFor`; noted once the sheet
-  was answered or closed, and a "Yes" that ended at the parent gate is no answer, so the parent is offered it again);
-  an audience that was tried and set back offers nothing; nothing is offered
-  when the two already match or the stored audience is one this version doesn't know.
+  is not in it has no partner.
+  - **The first start sets both** (owner, 2026-12-29; `setAudienceForFirstLook`): once the start screen is there,
+    the picked look's story audience is written through `ai_access`'s `currentAudienceProvider`, without a sheet.
+    `little` and `child` directly; `teen` and `adult` (`firstStartAudiencesBehindGate`: they open content, and the
+    first start is open to anyone holding the device) only after the parent gate, whose question names the audience
+    with that audience's sentence from the AI settings. A gate that was left keeps the look as it was tapped and
+    the story audience as it was (the kids' on a new install), and a line on the start screen says so and where a
+    parent changes it. Nothing is written when the two already match or the stored audience is one this version
+    doesn't know. "Later" writes nothing. The pick stays noted (`LookMemory.firstStartLook`, set with
+    `finishFirstStart(picked:)`) until the shell has settled it (`settleFirstStartLook`: written, the gate answered
+    or left, nothing to write); it stays open when the app is closed on the maths question or the stored audience
+    can't be read, and the next start takes it up again (`_Home` in `lib/app/app.dart`). A write that failed says
+    the same line as a gate that was left.
+  - **In the settings the partner is offered** (the two stay separate settings: the look under "Look", the audience
+    under "AI"). After a look was picked there and the story audience differs, one sheet offers the matching
+    audience with that audience's sentence; "Yes" writes it (the hub is behind the parent gate already); "Keep" or
+    closing the sheet writes nothing. After a parent changed the story audience in the AI settings, one sheet
+    offers the matching look ("Change", "Keep"). Both sheets show once the parent is back on the settings hub,
+    never in the middle of the screen where the change was made; each look and each audience is offered once per
+    install (`themes.offeredAudienceFor`, `themes.offeredFor`; noted once the sheet was answered or closed); an
+    audience that was tried and set back offers nothing; nothing is offered when the two already match or the
+    stored audience is one this version doesn't know. The first start notes no offer.
 
 **Tests of choosing the look:** `test/features/themes/look_memory_test.dart` (the store's keys, unreadable values, the
 notifier), `test/features/themes/settings/` (`look_first_start_test.dart` and `look_settings_section_test.dart`: phone
 and tablet sizes both ways round, German and English, text scale 1.0 and 2.0; the logos one after the other, reduced
 motion, a tap while drawing in, "Later"; all four looks live in one frame cycle, the pencil choices for the grown-ups
 only, the switches; `look_setting_golden_test.dart`: the question and the section in the kids' look at a phone's and a
-tablet's size), `test/app/look_start_test.dart` (who is asked), `test/app/look_offer_test.dart` (the table, both
-offers, once each, the parent gate, and that no look change writes the story audience by itself) and
-`integration_test/look_setting_test.dart` (a new install on a device with the real preferences: Teens, dark home, a
-restart, Settings → Look → Kids; the little ones, the offer, "Yes", the maths question, the AI settings; the changed
-audience's look offered on the hub).
+tablet's size), `test/app/look_start_test.dart` (who is asked), `test/app/look_offer_test.dart` (the table; the first
+start setting the audience, directly or after the parent gate, a gate that was left, no sheet; both offers in the
+settings, once each, and that no look change there writes the story audience by itself) and
+`integration_test/look_setting_test.dart` (a new install on a device with the real preferences: Teens, the maths
+question, dark home and the stories for big kids and teens, a restart, Settings → Look → Kids and its offer kept;
+the little ones set directly, the AI settings show them; the grown-ups' gate left; the changed audience's look
+offered on the hub).
 
 **Tests of motion and sound:** `test/features/themes/components/visit_pace_test.dart` (first, later, coming back, a
 new run, a closed dialog, the seeded graphite draw, "by content", an element drawn in again for another visit),

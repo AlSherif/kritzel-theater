@@ -33,6 +33,7 @@ void main() {
     const memory = LookMemory(
         firstStartDone: true,
         firstStartAsked: true,
+        firstStartLook: 'grown',
         offeredLookFor: {'teen', 'adult'},
         offeredAudienceFor: {'little'});
     await store.write(const LookChoice(preset: PresetId.teens));
@@ -44,6 +45,43 @@ void main() {
     expect(prefs.getBool('themes.firstStartAsked'), isTrue);
     expect(prefs.getStringList('themes.offeredFor'), ['adult', 'teen']);
     expect(prefs.getStringList('themes.offeredAudienceFor'), ['little']);
+    expect(prefs.getString('themes.firstStartLook'), 'grown');
+    // settled: no entry
+    await store.writeMemory(memory.withFirstStartLook(null));
+    expect(prefs.containsKey('themes.firstStartLook'), isFalse);
+    expect((await PreferencesLookChoiceStore().readMemory()).firstStartLook,
+        isNull);
+  });
+
+  test(
+      'the look picked at the first start stays noted until it is settled; '
+      '"Later" notes none', () async {
+    final c = ProviderContainer(overrides: [
+      initialLookMemoryProvider
+          .overrideWithValue(const LookMemory(firstStartAsked: true)),
+    ]);
+    addTearDown(c.dispose);
+    final notes = c.read(lookMemoryProvider.notifier);
+    await notes.finishFirstStart(picked: PresetId.teens);
+    expect(c.read(lookMemoryProvider)!.firstStartDone, isTrue);
+    expect(c.read(lookMemoryProvider)!.firstStartLook, 'teens');
+    // another note keeps it
+    await notes.rememberLookOffer('adult');
+    expect(c.read(lookMemoryProvider)!.firstStartLook, 'teens');
+    expect((await PreferencesLookChoiceStore().readMemory()).firstStartLook,
+        'teens');
+    await notes.settleFirstStartLook();
+    expect(c.read(lookMemoryProvider)!.firstStartLook, isNull);
+    expect((await PreferencesLookChoiceStore().readMemory()).firstStartLook,
+        isNull);
+
+    final later = ProviderContainer(overrides: [
+      initialLookMemoryProvider
+          .overrideWithValue(const LookMemory(firstStartAsked: true)),
+    ]);
+    addTearDown(later.dispose);
+    await later.read(lookMemoryProvider.notifier).finishFirstStart();
+    expect(later.read(lookMemoryProvider)!.firstStartLook, isNull);
   });
 
   test('unreadable values and an unavailable store read as a fresh memory',
@@ -51,6 +89,7 @@ void main() {
     SharedPreferences.setMockInitialValues({
       'themes.firstStartDone': 'yes',
       'themes.firstStartAsked': 1,
+      'themes.firstStartLook': 4,
       'themes.offeredFor': 'teen',
       'themes.offeredAudienceFor': 7,
     });

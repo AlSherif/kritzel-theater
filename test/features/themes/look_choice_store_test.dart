@@ -12,14 +12,31 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   test(
-      'nothing stored: kids, graphite at random, motion as the device, sounds on',
+      'nothing stored: kids, graphite at random, motion as the device, sounds off',
       () async {
     final choice = await PreferencesLookChoiceStore().read();
     expect(choice, LookChoice.defaults);
     expect(choice.preset, PresetId.kids);
     expect(choice.graphite, GraphiteUse.random);
     expect(choice.lessMotion, isFalse);
-    expect(choice.sounds, isTrue);
+    expect(choice.sounds, isFalse);
+  });
+
+  test(
+      'sounds are off unless switched on: the former key\'s "on" is not read, '
+      'and the next write removes it', () async {
+    // written with every look change while the default was on (owner, 2026-12-29)
+    SharedPreferences.setMockInitialValues(
+        {'themes.preset': 'teens', 'themes.sounds': true});
+    final store = PreferencesLookChoiceStore();
+    final choice = await store.read();
+    expect(choice.preset, PresetId.teens);
+    expect(choice.sounds, isFalse);
+    await store.write(choice.copyWith(sounds: true));
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.containsKey('themes.sounds'), isFalse);
+    expect(prefs.getBool('themes.soundsOn'), isTrue);
+    expect((await PreferencesLookChoiceStore().read()).sounds, isTrue);
   });
 
   test('a choice is written and read back', () async {
@@ -28,14 +45,14 @@ void main() {
         preset: PresetId.grown,
         graphite: GraphiteUse.byContent,
         lessMotion: true,
-        sounds: false);
+        sounds: true);
     await store.write(choice);
     expect(await PreferencesLookChoiceStore().read(), choice);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('themes.preset'), 'grown');
     expect(prefs.getString('themes.graphite'), 'byContent');
     expect(prefs.getBool('themes.lessMotion'), isTrue);
-    expect(prefs.getBool('themes.sounds'), isFalse);
+    expect(prefs.getBool('themes.soundsOn'), isTrue);
   });
 
   test('an unknown preset id is kept, and kids is the one to show', () async {
@@ -51,7 +68,7 @@ void main() {
         penFonts: const {'tech'});
     expect(catalog.presetOrDefault(choice.preset).id, PresetId.kids);
     // writing another setting keeps the unknown id
-    await store.write(choice.copyWith(sounds: false));
+    await store.write(choice.copyWith(sounds: true));
     expect((await SharedPreferences.getInstance()).getString('themes.preset'),
         'pirates');
   });
@@ -61,7 +78,7 @@ void main() {
       'themes.preset': '',
       'themes.graphite': 'charcoal',
       'themes.lessMotion': 'yes',
-      'themes.sounds': 3,
+      'themes.soundsOn': 3,
     });
     expect(await PreferencesLookChoiceStore().read(), LookChoice.defaults);
   });
@@ -112,7 +129,7 @@ void main() {
         overrides: [lookChoiceStoreProvider.overrideWithValue(store)]);
     addTearDown(container.dispose);
     final notifier = container.read(lookChoiceProvider.notifier);
-    const a = LookChoice(preset: PresetId.teens, sounds: false);
+    const a = LookChoice(preset: PresetId.teens, sounds: true);
     const b = LookChoice(preset: PresetId.grown, lessMotion: true);
     final first = notifier.choose(a);
     final second = notifier.choose(b);

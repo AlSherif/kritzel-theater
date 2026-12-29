@@ -15,10 +15,10 @@ final class LookChoice {
     this.preset = PresetId.fallback,
     this.graphite = GraphiteUse.random,
     this.lessMotion = false,
-    this.sounds = true,
+    this.sounds = false,
   });
 
-  /// The defaults: the kids' preset, graphite at random, motion as the device says, sounds on.
+  /// The defaults: the kids' preset, graphite at random, motion as the device says, sounds off.
   static const defaults = LookChoice();
 
   final PresetId preset;
@@ -28,7 +28,9 @@ final class LookChoice {
   /// follows the device's setting.
   final bool lessMotion;
 
-  /// The app's "Sounds" switch (design system section 7).
+  /// The app's "Sounds" switch (design system section 7). Off unless the family switched it
+  /// on (owner, 2026-12-29: the generated sounds are placeholders until the audio spike's
+  /// recorded ones).
   final bool sounds;
 
   LookChoice copyWith({

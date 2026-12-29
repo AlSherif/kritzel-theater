@@ -13,6 +13,7 @@ import '../features/themes/themes.dart'
     show
         KritzelThemeScope,
         LookFirstStart,
+        PresetId,
         kritzelRouteObserver,
         lookMemoryProvider;
 import 'app_language.dart';
@@ -39,8 +40,9 @@ import 'settings_screen.dart';
 /// theme's page transitions, the visits' observer); the screens move to the look's components
 /// in the batch "Themes & design". Before the start screen a new install is asked once "Who is
 /// the app for?" (`themes`' [LookFirstStart], plan look-setting: shown while the look's memory
-/// says the question is due, `look_start.dart`); after a look was picked there the shell
-/// offers the matching story audience, behind the parent gate (`look_offer.dart`).
+/// says the question is due, `look_start.dart`); a look picked there also sets the matching
+/// story audience, the two older ones after the parent gate (`look_offer.dart`; owner,
+/// 2026-12-29).
 /// Planned: a router
 /// (when deep links or many routes need it) and an about screen (M5).
 class KritzelTheaterApp extends ConsumerWidget {
@@ -77,22 +79,36 @@ class _Home extends ConsumerStatefulWidget {
 }
 
 class _HomeState extends ConsumerState<_Home> {
+  /// The story audience of the first start's look is being set (a maths question may be
+  /// open).
+  var _settling = false;
+
+  /// Sets the story audience that goes with the look picked at the first start, once the
+  /// start screen is there. The pick stays noted until this is done, so one that was cut
+  /// short (the app closed on the maths question) is taken up at the next start.
+  void _settleFirstLook(String presetId) {
+    if (_settling) return;
+    _settling = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      try {
+        if (mounted) {
+          await setAudienceForFirstLook(context, ref, PresetId(presetId));
+        }
+      } finally {
+        _settling = false;
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final asks = ref.watch(
         lookMemoryProvider.select((memory) => memory?.firstStartDue ?? false));
-    if (!asks) return const _StartScreen();
-    return LookFirstStart(
-      onChosen: (preset) {
-        if (preset == null) return;
-        // once the start screen is there: the story audience that goes with the look
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) {
-            offerAudienceForLook(context, ref, behindParentGate: false);
-          }
-        });
-      },
-    );
+    if (asks) return const LookFirstStart();
+    final open = ref
+        .watch(lookMemoryProvider.select((memory) => memory?.firstStartLook));
+    if (open != null) _settleFirstLook(open);
+    return const _StartScreen();
   }
 }
 
