@@ -63,6 +63,7 @@ class WrittenText extends StatelessWidget {
               drawable: fit.text,
               style: style,
               drawIn: s.look.drawIn,
+              visit: s.look.visit,
               textScale: s.textScale),
         );
       }),
@@ -97,7 +98,10 @@ class DrawnIcon extends StatelessWidget {
     final Widget picture;
     if (found != null) {
       picture = DrawnBox(
-          drawable: found.drawable, style: found.style, drawIn: look.drawIn);
+          drawable: found.drawable,
+          style: found.style,
+          drawIn: look.drawIn,
+          visit: look.visit);
     } else if (!look.iconsLoaded) {
       picture = const SizedBox.shrink();
     } else {
@@ -134,7 +138,10 @@ class DrawnLogo extends StatelessWidget {
               ? DrawnIcon(KIcons.stage, size: size)
               : const SizedBox.shrink())
           : DrawnBox(
-              drawable: logo.drawable, style: logo.style, drawIn: look.drawIn),
+              drawable: logo.drawable,
+              style: logo.style,
+              drawIn: look.drawIn,
+              visit: look.visit),
     );
     return semanticLabel == null
         ? ExcludeSemantics(child: box)

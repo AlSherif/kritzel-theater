@@ -2,6 +2,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../definitions/definitions.dart' show LookEvent;
 import '../../../media/media.dart' show hashText;
 import '../../domain/icon_id.dart';
 import '../kritzel_theme_scope.dart';
@@ -176,6 +177,7 @@ final class NeonMarks implements ShapeLanguage {
         final colour = c.colour(hashText(label) % 4);
         return Pressable(
           label: removeLabel,
+          sound: LookEvent.filterMark,
           onPressed: onRemove,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),

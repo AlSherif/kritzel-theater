@@ -10,6 +10,7 @@ import '../domain/icon_id.dart';
 import 'kritzel_theme_scope.dart';
 import 'parts.dart';
 import 'specs.dart';
+import 'visit_pace.dart';
 import 'written_text.dart';
 
 /// The theme's ground behind a screen (design system section 3): the preset's ground colour
@@ -41,26 +42,44 @@ class PaperGround extends StatelessWidget {
 /// for the screen reader, announced once. [pictures] says the screen is one where a picture
 /// is the point (home, library covers, the theater frame), for the grown-ups' graphite "by
 /// content". Without a [leading] it shows the back mark when there is a screen to go back to.
+///
+/// It also says its screen is there (plan motion-and-sound, T1): everything on the route
+/// below a `KritzelThemeScope` then draws in at the visit's pace, slowly the first time the
+/// screen [screenId] is shown since the app started, twice as fast afterwards and on coming
+/// back, and a preset with two graphite variants shows the visit's variant.
 class ScreenHeading extends StatelessWidget {
   const ScreenHeading(
     this.title, {
     super.key,
+    this.screenId,
     this.pictures = false,
     this.leading,
     this.actions = const [],
   });
 
   final String title;
+
+  /// What the screen is known by for its visits; null: the route's name, else the [title].
+  final String? screenId;
   final bool pictures;
   final Widget? leading;
   final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) {
+    // the screen's visit first: the look below is this visit's
+    final route = ModalRoute.of(context);
+    if (route != null) {
+      VisitLog.maybeOf(context)?.declare(
+          route, screenId ?? screenIdOf(route, title),
+          pictures: pictures);
+    }
     final look = KritzelThemeScope.of(context);
     final k = componentScaleOf(context);
     final canPop = Navigator.maybeOf(context)?.canPop() ?? false;
-    final variant = look.shadedMedium == null
+    // Without a visit (no scope that counts them) a preset with two graphite variants shows
+    // what the family's choice says for this kind of screen.
+    final variant = look.shadedMedium == null || look.visit != null
         ? null
         : graphiteVariantFor(look.graphite,
             picturesScreen: pictures,

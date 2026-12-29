@@ -61,8 +61,14 @@ class DrawnBox extends StatelessWidget {
     this.showPenTip = false,
     this.onDone,
     this.textScale,
+    this.visit,
     super.key,
   });
+
+  /// The screen's visit this element is drawn for (plan motion-and-sound): an element that
+  /// draws in does so again when it is given another visit (coming back to its screen). Null
+  /// where no screen counts visits.
+  final Object? visit;
 
   /// The text scale a written text is laid out with; null: the device's. A caller that measured
   /// the text's box with a limited scale gives the same one, or the text would not fit its box.
@@ -110,6 +116,7 @@ class DrawnBox extends StatelessWidget {
           drawIn: drawIn,
           showPenTip: showPenTip,
           onDone: onDone,
+          visit: visit,
           size: Size(width, height),
           textScale: drawable is DrawableText ? textScale : 1,
         );
@@ -126,9 +133,12 @@ class _Drawing extends StatefulWidget {
     required this.drawIn,
     required this.showPenTip,
     required this.onDone,
+    required this.visit,
     required this.size,
     required this.textScale,
   });
+
+  final Object? visit;
 
   final MediaHost host;
   final Drawable drawable;
@@ -148,6 +158,7 @@ class _DrawingState extends State<_Drawing> with TickerProviderStateMixin {
   PictureKey? _key;
   bool? _still;
   DrawIn? _drawIn;
+  Object? _visit;
   DrawnElement? _element;
   ui.Image? _finished;
   Ticker? _ticker;
@@ -200,7 +211,11 @@ class _DrawingState extends State<_Drawing> with TickerProviderStateMixin {
       }
       return;
     }
-    if (key == _key && widget.drawIn == _drawIn) {
+    // the same picture: only another visit of its screen draws it in again
+    if (key == _key &&
+        widget.drawIn == _drawIn &&
+        (widget.drawIn == DrawIn.finished || identical(widget.visit, _visit))) {
+      _visit = widget.visit;
       if (still == _still) return;
       _still = still;
       // motion was switched off while drawing: finish at once; switched on: nothing to redo
@@ -210,6 +225,7 @@ class _DrawingState extends State<_Drawing> with TickerProviderStateMixin {
     _key = key;
     _still = still;
     _drawIn = widget.drawIn;
+    _visit = widget.visit;
     // another picture: the one painter's layer is painted again (and only then, see
     // [_ElementPainter.shouldRepaint])
     _repaint.value++;
@@ -250,6 +266,7 @@ class _DrawingState extends State<_Drawing> with TickerProviderStateMixin {
       _limit = Duration(microseconds: (pace.maxSeconds * 1e6).round());
       _reporting = true;
       host.drawingStarted();
+      host.drawInStarted(widget.drawable);
       _ticker = createTicker(_tick)..start();
     }
   }

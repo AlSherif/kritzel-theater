@@ -88,6 +88,9 @@ flutter:
     - assets/themes/strokes/
     - assets/themes/icons/
     - assets/themes/logos.json
+    # The look's interface sounds (plan motion-and-sound): made by tool/themes/sounds/make_sounds.py.
+    - assets/themes/sounds.json
+    - assets/themes/sounds/
     - assets/themes/fonts/Chewy/LICENSE.txt
     - assets/themes/fonts/Chewy/credits.txt
     - assets/themes/fonts/Schoolbell/LICENSE.txt

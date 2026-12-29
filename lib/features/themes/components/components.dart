@@ -42,7 +42,8 @@ export 'presentation/kritzel_theme_scope.dart'
         ParentAreaScope,
         ComponentScale,
         componentScaleOf,
-        iconLibraryProvider;
+        iconLibraryProvider,
+        kritzelRouteObserver;
 export 'presentation/material_glyphs.dart'
     show materialGlyphFor, hasMaterialGlyph, unknownGlyph;
 export 'presentation/pages.dart' show ItemPage, RelationRow, StepRow;
@@ -68,4 +69,11 @@ export 'presentation/surfaces.dart'
         ActionsRowOrColumn,
         sheetIsSidePanel;
 export 'presentation/theme_data.dart' show themeDataFor, LookColours;
+export 'presentation/themed_route.dart'
+    show
+        themedRoute,
+        ThemedPageRoute,
+        ScreenChanges,
+        LookPageTransitionsBuilder;
+export 'presentation/visit_pace.dart' show VisitLog, VisitPace;
 export 'presentation/written_text.dart' show WrittenText, DrawnIcon, DrawnLogo;

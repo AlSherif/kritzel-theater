@@ -207,6 +207,7 @@ class ActionBox extends StatelessWidget {
               drawable: lay.written!.text,
               style: s.look.writing(spec.label, colour: label.colour),
               drawIn: s.look.drawIn,
+              visit: s.look.visit,
               textScale: s.textScale)
           : Text(spec.label, maxLines: 2, style: lay.readingStyle);
       return Pressable(

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../definitions/definitions.dart';
 import '../domain/contrast.dart';
+import 'themed_route.dart';
 
 /// The paper white of strips, sheets and notes (the look check's `#FFFDF6`).
 const paperWhite = 0xFFFFFDF6;
@@ -81,9 +82,12 @@ final _themes = <Object, ThemeData>{};
 /// scheme from ground, ink and palette, the reading font, and the themes of fields, chips,
 /// switches, sliders, list tiles, sheets, dialogs and snack bars. No button has an outline
 /// rule (Decision 3): the outlined button is the quiet secondary action. Text sizes stay
-/// Material's. The same preset values give the same (identical) theme.
+/// Material's. Screens change the way the theme says ([screenChange], the theme definition's
+/// word; null: the usual one of [shapes]), on every platform (plan motion-and-sound, T2). The
+/// same preset values give the same (identical) theme.
 ThemeData themeDataFor(LookPreset preset,
-    {ThemeShapes shapes = ThemeShapes.paperStrips}) {
+    {ThemeShapes shapes = ThemeShapes.paperStrips, String? screenChange}) {
+  final change = screenChange ?? ScreenChanges.usualOf(shapes);
   final key = (
     preset.id,
     preset.ground,
@@ -93,11 +97,12 @@ ThemeData themeDataFor(LookPreset preset,
     Object.hashAll(preset.readingFontFallbacks),
     preset.dark,
     shapes,
+    change,
   );
-  return _themes[key] ??= _build(preset, shapes);
+  return _themes[key] ??= _build(preset, shapes, change);
 }
 
-ThemeData _build(LookPreset preset, ThemeShapes shapes) {
+ThemeData _build(LookPreset preset, ThemeShapes shapes, String change) {
   final c = LookColours.of(preset, shapes: shapes);
   final ground = Color(c.ground), ink = Color(c.ink);
   final accent = Color(c.accent), onAccent = Color(c.onAccent);
@@ -159,6 +164,10 @@ ThemeData _build(LookPreset preset, ThemeShapes shapes) {
     fontFamilyFallback: preset.readingFontFallbacks,
     scaffoldBackgroundColor: ground,
     canvasColor: ground,
+    pageTransitionsTheme: PageTransitionsTheme(builders: {
+      for (final platform in TargetPlatform.values)
+        platform: LookPageTransitionsBuilder(change),
+    }),
     dividerColor: Color(c.divider),
     splashFactory: InkSparkle.splashFactory,
   );

@@ -3,6 +3,7 @@
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
+import '../domain/drawable.dart';
 import '../domain/slow_device_rule.dart';
 import 'media_resources.dart';
 import 'picture_cache.dart';
@@ -58,6 +59,12 @@ final class MediaHost extends ChangeNotifier {
     notifyListeners();
   }
 
+  void Function(Drawable drawable)? _onDrawIn;
+
+  /// The element [drawable] starts drawing in, stroke by stroke: told to the scope's
+  /// `onDrawIn` (the look's sound of writing).
+  void drawInStarted(Drawable drawable) => _onDrawIn?.call(drawable);
+
   /// An element started drawing in.
   void drawingStarted() {
     if (_drawing++ == 0) {
@@ -110,8 +117,13 @@ class PictureCacheScope extends StatefulWidget {
     this.look,
     this.budgetBytes = PictureCache.defaultBudgetBytes,
     this.slowDevices,
+    this.onDrawIn,
     required this.child,
   });
+
+  /// Called when an element starts drawing in (not for one that is simply there): the look's
+  /// sounds hang on it (plan motion-and-sound).
+  final void Function(Drawable drawable)? onDrawIn;
 
   /// Resources loaded elsewhere (a test, a lab); the scope then loads and disposes none.
   final MediaResources? resources;
@@ -162,6 +174,7 @@ class _PictureCacheScopeState extends State<PictureCacheScope>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _host._setLessMotion(widget.lessMotion);
+    _host._onDrawIn = widget.onDrawIn;
     if (widget.resources != null) {
       _host._setResources(widget.resources);
     } else {
@@ -191,6 +204,7 @@ class _PictureCacheScopeState extends State<PictureCacheScope>
   void didUpdateWidget(PictureCacheScope old) {
     super.didUpdateWidget(old);
     _host._setLessMotion(widget.lessMotion);
+    _host._onDrawIn = widget.onDrawIn;
     if (widget.look != old.look) _host.cache.clear();
     if (widget.resources != null) {
       _host._setResources(widget.resources);

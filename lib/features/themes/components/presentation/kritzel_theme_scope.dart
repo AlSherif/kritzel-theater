@@ -10,6 +10,8 @@ import '../../media/media.dart';
 import '../data/bundled_icons.dart';
 import '../domain/icon_library.dart';
 import 'kritzel_look.dart';
+import 'look_sounds.dart';
+import 'visit_pace.dart';
 
 IconLibrary? _bundledIcons;
 
@@ -27,9 +29,19 @@ final iconLibraryProvider = FutureProvider<IconLibrary>((ref) async {
 /// ([PictureCacheScope]) and the family's "less motion". Put it above `MaterialApp` and give
 /// the app [KritzelThemeScope.of]`(context).material` as its theme. A screen can't choose a
 /// theme; the one exception is `ParentAreaScope`.
+///
+/// It also keeps the app run's visits ([VisitLog]: a screen with a `ScreenHeading` draws in
+/// slowly the first time and faster afterwards; give `MaterialApp.navigatorObservers`
+/// [kritzelRouteObserver]) and the look's sounds (plan motion-and-sound).
 class KritzelThemeScope extends ConsumerWidget {
-  const KritzelThemeScope({super.key, required this.child});
+  const KritzelThemeScope(
+      {super.key, this.visits, this.media, required this.child});
 
+  /// The visits to count with (a test passes a seeded log); null: the scope's own.
+  final VisitLog? visits;
+
+  /// The painter's resources loaded elsewhere (a test, a lab); null: the scope loads them.
+  final MediaResources? media;
   final Widget child;
 
   /// The look of the nearest scope.
@@ -40,8 +52,13 @@ class KritzelThemeScope extends ConsumerWidget {
     return look!;
   }
 
-  static KritzelLook? maybeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_LookMarker>()?.look;
+  /// The look of the nearest scope, or null. Below a screen that counts its visits (a
+  /// `ScreenHeading` on the route) it is the look of that visit: drawing in at its pace.
+  static KritzelLook? maybeOf(BuildContext context) {
+    final marker = context.dependOnInheritedWidgetOfExactType<_LookMarker>();
+    if (marker == null) return null;
+    return marker.byVisit ? lookOfVisit(context, marker.look) : marker.look;
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -49,18 +66,29 @@ class KritzelThemeScope extends ConsumerWidget {
     final catalog = ref.watch(lookCatalogProvider).value;
     final icons = ref.watch(iconLibraryProvider);
     final choice = ref.watch(lookChoiceProvider);
-    return PictureCacheScope(
-      look: preset.id,
+    return _Looks(
+      catalog: catalog,
+      preset: preset,
+      icons: icons.value,
+      graphite: choice.graphite,
       lessMotion: choice.lessMotion,
-      child: _Looks(
-        catalog: catalog,
-        preset: preset,
-        icons: icons.value,
-        graphite: choice.graphite,
-        child: child,
-      ),
+      visits: visits,
+      media: media,
+      sounds: ref.watch(interfaceSoundsProvider),
+      soundMap: ref.watch(soundMapProvider).value ?? SoundMap.empty,
+      soundsOn: choice.sounds,
+      child: child,
     );
   }
+}
+
+/// The observer that tells the scope above [context] when a screen is come back to: for
+/// `MaterialApp.navigatorObservers`. Without it screens still know their first visit, but
+/// nothing draws in again on coming back.
+NavigatorObserver kritzelRouteObserver(BuildContext context) {
+  final log = context.getInheritedWidgetOfExactType<VisitLogScope>()?.notifier;
+  assert(log != null, 'No KritzelThemeScope above this widget.');
+  return log?.observer ?? NavigatorObserver();
 }
 
 /// Keeps the look (and with it the read icons and the Material theme) while its inputs stay
@@ -71,6 +99,12 @@ class _Looks extends StatefulWidget {
     required this.preset,
     required this.icons,
     required this.graphite,
+    required this.lessMotion,
+    required this.visits,
+    required this.media,
+    required this.sounds,
+    required this.soundMap,
+    required this.soundsOn,
     required this.child,
   });
 
@@ -78,6 +112,12 @@ class _Looks extends StatefulWidget {
   final LookPreset preset;
   final IconLibrary? icons;
   final GraphiteUse graphite;
+  final bool lessMotion;
+  final VisitLog? visits;
+  final MediaResources? media;
+  final InterfaceSounds sounds;
+  final SoundMap soundMap;
+  final bool soundsOn;
   final Widget child;
 
   @override
@@ -86,6 +126,33 @@ class _Looks extends StatefulWidget {
 
 class _LooksState extends State<_Looks> {
   late KritzelLook _look = _make();
+  late final VisitLog _ownVisits = VisitLog();
+  final LookSounds _sounds = LookSounds();
+
+  void _setSounds() => _sounds
+    ..port = widget.sounds
+    ..map = widget.soundMap
+    ..enabled = widget.soundsOn
+    ..theme = _look.theme.id
+    ..medium = _look.medium.id;
+
+  @override
+  void initState() {
+    super.initState();
+    _setSounds();
+  }
+
+  @override
+  void dispose() {
+    _sounds.dispose();
+    _ownVisits.dispose();
+    super.dispose();
+  }
+
+  /// A text starts being written: the medium's sound of writing.
+  void _onDrawIn(Drawable drawable) {
+    if (drawable is DrawableText) _sounds.play(LookEvent.writing);
+  }
 
   KritzelLook _make() => KritzelLook.of(
         widget.catalog,
@@ -108,46 +175,67 @@ class _LooksState extends State<_Looks> {
         old.graphite != widget.graphite) {
       _look = _make();
     }
+    _setSounds();
   }
 
   @override
-  Widget build(BuildContext context) =>
-      _LookMarker(look: _look, child: widget.child);
+  Widget build(BuildContext context) => PictureCacheScope(
+        look: widget.preset.id,
+        lessMotion: widget.lessMotion,
+        resources: widget.media,
+        onDrawIn: _onDrawIn,
+        child: VisitLogScope(
+          notifier: widget.visits ?? _ownVisits,
+          child: LookSoundsScope(
+            sounds: _sounds,
+            child: _LookMarker(look: _look, byVisit: true, child: widget.child),
+          ),
+        ),
+      );
 }
 
 /// An [InheritedTheme], so a popup menu opened below a [LookScope] or the parents' area draws
 /// its items in that look (menus carry the inherited themes of their button into their route).
 class _LookMarker extends InheritedTheme {
-  const _LookMarker({required this.look, required super.child});
+  const _LookMarker(
+      {required this.look, required this.byVisit, required super.child});
 
   final KritzelLook look;
 
-  @override
-  Widget wrap(BuildContext context, Widget child) =>
-      _LookMarker(look: look, child: child);
+  /// Whether a screen's visit decides how things draw in below (else the look as it is).
+  final bool byVisit;
 
   @override
-  bool updateShouldNotify(_LookMarker old) => !identical(old.look, look);
+  Widget wrap(BuildContext context, Widget child) =>
+      _LookMarker(look: look, byVisit: byVisit, child: child);
+
+  @override
+  bool updateShouldNotify(_LookMarker old) =>
+      !identical(old.look, look) || old.byVisit != byVisit;
 }
 
 /// A given [look] for the components below, without providers: for the developer gallery, the
 /// tests and `ParentAreaScope`. It needs a [PictureCacheScope] above it. With [themed] it also
-/// gives the subtree the look's Material theme.
+/// gives the subtree the look's Material theme. Its look is shown as it is; with [byVisit] a
+/// screen's visit decides how things draw in, as below `KritzelThemeScope`.
 class LookScope extends StatelessWidget {
   const LookScope({
     super.key,
     required this.look,
     this.themed = false,
+    this.byVisit = false,
     required this.child,
   });
 
   final KritzelLook look;
   final bool themed;
+  final bool byVisit;
   final Widget child;
 
   @override
   Widget build(BuildContext context) => _LookMarker(
         look: look,
+        byVisit: byVisit,
         child: themed ? Theme(data: look.material, child: child) : child,
       );
 }
@@ -174,9 +262,11 @@ class _ParentAreaScopeState extends ConsumerState<ParentAreaScope> {
     final icons = ref.watch(iconLibraryProvider).value;
     if (catalog == null || !catalog.has(PresetId.grown)) {
       // the same shape as below, so the area's state stays when the definitions arrive
-      final around = KritzelThemeScope.maybeOf(context);
+      final around =
+          context.dependOnInheritedWidgetOfExactType<_LookMarker>()?.look;
       if (around == null) return widget.child;
-      return LookScope(look: around, themed: true, child: widget.child);
+      return LookScope(
+          look: around, themed: true, byVisit: true, child: widget.child);
     }
     final from = (catalog, icons);
     if (_look == null || from != _from) {
@@ -187,7 +277,8 @@ class _ParentAreaScopeState extends ConsumerState<ParentAreaScope> {
           graphite: GraphiteUse.line,
           variant: GraphiteVariant.line);
     }
-    return LookScope(look: _look!, themed: true, child: widget.child);
+    return LookScope(
+        look: _look!, themed: true, byVisit: true, child: widget.child);
   }
 }
 

@@ -6,9 +6,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/search_field.dart';
+import '../../definitions/definitions.dart' show LookEvent;
 import '../domain/icon_id.dart';
 import 'count_badge.dart';
 import 'kritzel_theme_scope.dart';
+import 'look_sounds.dart';
 import 'parts.dart';
 import 'specs.dart';
 import 'surfaces.dart';
@@ -395,6 +397,8 @@ class _FilterSheetState extends State<FilterSheet> {
                     : '${choice.label} (${choice.count})'),
                 selected: _ticked[group.id]!.contains(choice.id),
                 onSelected: (on) {
+                  // setting or removing a filter mark: the theme's tape or tab sound
+                  playLookSound(context, LookEvent.filterMark);
                   setState(() => on
                       ? _ticked[group.id]!.add(choice.id)
                       : _ticked[group.id]!.remove(choice.id));

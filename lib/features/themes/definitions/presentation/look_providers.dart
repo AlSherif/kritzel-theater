@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/bundled_look_source.dart';
 import '../data/preferences_look_choice_store.dart';
+import '../data/sound_codec.dart';
+import '../domain/interface_sounds.dart';
 import '../domain/look_catalog.dart';
 import '../domain/look_choice.dart';
 import '../domain/look_definitions.dart';
@@ -81,4 +83,21 @@ final currentPresetProvider = Provider<LookPreset>((ref) {
   final id = ref.watch(lookChoiceProvider.select((c) => c.preset));
   final catalog = ref.watch(lookCatalogProvider).value;
   return catalog?.presetOrDefault(id) ?? builtInKidsPreset;
+});
+
+/// The port the look's sounds are played through (plan motion-and-sound; ADR-0031). Silent
+/// until the app shell wires it to `audio` (`lib/app/look_sound_wiring.dart`): tests and the
+/// developer gallery hear nothing.
+final interfaceSoundsProvider =
+    Provider<InterfaceSounds>((ref) => const SilentSounds());
+
+SoundMap? _bundledSounds;
+
+/// Which sound each kind of event makes (`assets/themes/sounds.json`), read once per app run
+/// and kept when it read without a problem (see [lookCatalogProvider]).
+final soundMapProvider = FutureProvider<SoundMap>((ref) async {
+  if (_bundledSounds case final cached?) return cached;
+  final map = await loadBundledSounds();
+  if (map.problems.isEmpty) _bundledSounds = map;
+  return map;
 });

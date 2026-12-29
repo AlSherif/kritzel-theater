@@ -1,0 +1,8 @@
+The look's interface sounds (pencil, rip, page_turn, tab_slide, marker, dab, tap)
+
+Made for Kritzel-Theater by the project's own script, tool/themes/sounds/make_sounds.py:
+filtered noise and short envelopes, computed from fixed seeds. No recording and no sound
+pack is used. The sounds are part of the app and under its licence (AGPL-3.0-or-later).
+
+A recorded sound may replace one of them later only if it is CC0 and its source and
+licence are recorded here.
