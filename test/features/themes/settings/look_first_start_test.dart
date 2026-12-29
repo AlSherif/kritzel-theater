@@ -184,6 +184,30 @@ void main() {
     expect(store.memory.firstStartDue, isFalse);
   });
 
+  testWidgets(
+      'a look that could not be saved falls back and leaves the question open',
+      (tester) async {
+    final (:store, :answers) = await pump(tester);
+    await tester.pump();
+    store.failChoiceWrites = true;
+    await tester.tap(card('teens'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isStateError);
+    expect(answers, isEmpty);
+    expect(store.memory.firstStartDone, isFalse);
+    expect(
+        KritzelThemeScope.of(tester.element(find.byType(LookFirstStart)))
+            .preset
+            .id,
+        PresetId.kids);
+    // and it can be answered once the store works again
+    store.failChoiceWrites = false;
+    await tester.tap(card('teens'));
+    await tester.pumpAndSettle();
+    expect(answers, [PresetId.teens]);
+    expect(store.memory.firstStartDone, isTrue);
+  });
+
   testWidgets('"Later" keeps the kids\' look and answers the question',
       (tester) async {
     final (:store, :answers) = await pump(tester);

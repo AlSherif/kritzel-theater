@@ -36,16 +36,24 @@ Future<List<Override>> lookStartOverrides(List<Override> wiring) async {
 /// - a library that can't be read: nothing is asked and nothing is marked, the next start
 ///   decides.
 ///
+/// The first frame waits for this, so the reading is bounded ([lookStartPatience]): a library
+/// that takes longer counts as one that can't be read.
+///
 /// The library is read through the ports the shell already uses (`FigureCatalog`, the story
 /// list). A failed save of the mark keeps the decision for this app run.
-Future<void> settleLookFirstStart(ProviderContainer container) async {
+/// How long the first frame waits for the library before it starts without a decision.
+const lookStartPatience = Duration(seconds: 5);
+
+Future<void> settleLookFirstStart(ProviderContainer container,
+    {Duration patience = lookStartPatience}) async {
   final memory = container.read(lookMemoryProvider);
   if (memory == null || memory.firstStartDone || memory.firstStartAsked) return;
   final bool used;
   try {
-    used =
+    used = await Future(() async =>
         (await container.read(figureCatalogProvider).drawings()).isNotEmpty ||
-            (await container.read(storyLibraryProvider).stories()).isNotEmpty;
+        (await container.read(storyLibraryProvider).stories())
+            .isNotEmpty).timeout(patience);
   } on Object {
     return;
   }

@@ -214,7 +214,6 @@ void main() {
         expect(find.bySemanticsLabel(question), findsOneWidget);
         expect(find.text(hint), findsOneWidget);
         expect(await storedAudience(), isNull);
-        expect(store.memory.offeredAudienceFor, {id});
 
         await tester.tap(yes);
         await tester.pumpAndSettle();
@@ -225,6 +224,7 @@ void main() {
         expect(await storedAudience(), isNull);
         await passParentGate(tester);
         expect(await storedAudience(), audience);
+        expect(store.memory.offeredAudienceFor, {id});
         // the look is what was picked
         expect(lookNow(tester).id, id);
       });
@@ -269,6 +269,43 @@ void main() {
       expect(find.byType(ParentGateDialog), findsNothing);
       expect(await storedAudience(), isNull);
       expect(lookNow(tester), PresetId.little);
+    });
+
+    testWidgets(
+        'an answer uses the offer up; a "Yes" that ended at the gate does not',
+        (tester) async {
+      // "Keep" is an answer
+      var store = await pumpApp(tester, memory: asked);
+      await tester.tap(card('teens'));
+      await tester.pumpAndSettle();
+      // not yet while the sheet is open: an app closed on it offers again
+      expect(store.memory.offeredAudienceFor, isEmpty);
+      await tester.tap(keep);
+      await tester.pumpAndSettle();
+      expect(store.memory.offeredAudienceFor, {'teens'});
+
+      // a child's "Yes" that the gate stopped is none
+      store = await pumpApp(tester, memory: asked);
+      await tester.tap(card('little'));
+      await tester.pumpAndSettle();
+      await tester.tap(yes);
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(ParentGateDialog), findsNothing);
+      expect(store.memory.offeredAudienceFor, isEmpty);
+      // so the parent finds it again after picking the look in the settings
+      await openSettings(tester);
+      await pickLookInSettings(tester, 'kids');
+      await tapShown(tester, find.byKey(const ValueKey('settingsLook')));
+      await tapShown(tester, find.byKey(const ValueKey('lookPreset-little')));
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(offerAudience, findsOneWidget);
+      await tester.tap(yes);
+      await tester.pumpAndSettle();
+      expect(await storedAudience(), 'little');
+      expect(store.memory.offeredAudienceFor, {'little'});
     });
 
     testWidgets('a look whose story audience is already chosen is not offered',
@@ -476,6 +513,20 @@ void main() {
       await tester.tap(keep);
       await tester.pumpAndSettle();
       expect(offerLook, findsNothing);
+    });
+
+    testWidgets('an audience tried and set back offers nothing',
+        (tester) async {
+      final store = await pumpApp(tester,
+          audience: 'child', choice: const LookChoice(preset: PresetId.grown));
+      await openSettings(tester);
+      await tapShown(tester, find.byKey(const ValueKey('settingsAi')));
+      await tapShown(tester, find.byKey(const ValueKey('aiAudience-teen')));
+      await tapShown(tester, find.byKey(const ValueKey('aiAudience-child')));
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(offerLook, findsNothing);
+      expect(store.memory.offeredLookFor, isEmpty);
     });
 
     testWidgets('where nobody read the memory nothing is offered either way',

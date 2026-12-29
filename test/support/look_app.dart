@@ -38,11 +38,15 @@ final class MemoryLookStore implements LookChoiceStore, LookMemoryStore {
   final List<LookChoice> choices = [];
   final List<LookMemory> memories = [];
 
+  /// The next writes of the choice fail (a full or broken store).
+  var failChoiceWrites = false;
+
   @override
   Future<LookChoice> read() async => choice;
 
   @override
   Future<void> write(LookChoice choice) async {
+    if (failChoiceWrites) throw StateError('the store is broken');
     this.choice = choice;
     choices.add(choice);
   }

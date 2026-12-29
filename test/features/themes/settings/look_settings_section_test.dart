@@ -95,6 +95,12 @@ void main() {
               findsOneWidget);
           expect(find.byKey(const ValueKey('tileSelected')), findsOneWidget);
           final preview = find.byKey(const ValueKey('lookPreview'));
+          // a picture: its button takes no focus (keyboard, switch access)
+          expect(
+              find.descendant(
+                  of: preview,
+                  matching: find.byType(ExcludeFocus, skipOffstage: false)),
+              findsWidgets);
           expect(
               lookOf(
                   tester,

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -13,16 +15,20 @@ import 'package:kritzel_theater/features/themes/themes.dart';
 import '../support/look_app.dart';
 
 class _Catalog implements FigureCatalog {
-  _Catalog(this.count, {this.broken = false});
+  _Catalog(this.count, {this.broken = false, this.never = false});
 
   final int count;
   final bool broken;
+
+  /// The library never answers (a database that hangs).
+  final bool never;
   var reads = 0;
 
   @override
   Future<List<Drawing>> drawings() async {
     reads++;
     if (broken) throw StateError('no library');
+    if (never) return Completer<List<Drawing>>().future;
     return [
       for (var i = 0; i < count; i++)
         Drawing(
@@ -138,6 +144,23 @@ void main() {
     expect(s.container.read(lookMemoryProvider), LookMemory.fresh);
     expect(s.container.read(lookMemoryProvider)!.firstStartDue, isFalse);
     expect(s.store.memories, isEmpty);
+  });
+
+  test(
+      'a library that does not answer: the first frame waits no longer than '
+      'its patience, nothing is asked, nothing is marked', () async {
+    final store = MemoryLookStore();
+    final container = ProviderContainer(overrides: [
+      initialLookMemoryProvider.overrideWithValue(LookMemory.fresh),
+      lookMemoryStoreProvider.overrideWithValue(store),
+      figureCatalogProvider.overrideWithValue(_Catalog(0, never: true)),
+      storyLibraryProvider.overrideWithValue(_Stories(0)),
+    ]);
+    addTearDown(container.dispose);
+    await settleLookFirstStart(container,
+        patience: const Duration(milliseconds: 50));
+    expect(container.read(lookMemoryProvider), LookMemory.fresh);
+    expect(store.memories, isEmpty);
   });
 
   test('where nobody read the memory nothing is asked', () async {

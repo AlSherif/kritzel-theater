@@ -41,6 +41,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   /// The story audience a parent changed to while the hub was open, until its look was
   /// offered.
   AiAudience? _changedTo;
+
+  /// What it was before the first change since the last offer.
+  AiAudience? _changedFrom;
   var _offering = false;
 
   /// Offers the look for the changed audience once the hub is the screen on top (a sheet in
@@ -48,9 +51,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Future<void> _offerLook() async {
     if (_offering || !mounted) return;
     if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
-    final audience = _changedTo;
+    final audience = _changedTo, from = _changedFrom;
     if (audience == null) return;
     _changedTo = null;
+    _changedFrom = null;
+    // tried one and went back to what it was: nothing changed, nothing to offer
+    if (audience == from) return;
     _offering = true;
     try {
       await offerLookForAudience(context, ref, audience);
@@ -85,6 +91,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     ref.listen(currentAudienceProvider, (before, now) {
       final from = before?.value?.chosen, to = now.value?.chosen;
       if (from == null || to == null || from == to) return;
+      _changedFrom ??= from;
       _changedTo = to;
       _offerLook();
     });

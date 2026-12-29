@@ -46,20 +46,31 @@ class _LookFirstStartState extends ConsumerState<LookFirstStart>
     super.dispose();
   }
 
-  void _answer(PresetId? preset) {
+  /// The app changes at once; the question counts as answered once the picked look is saved.
+  /// A look that could not be saved falls back (the notifier's rule), and the question stays.
+  Future<void> _answer(PresetId? preset) async {
     if (_answered) return;
     _answered = true;
+    final notes = ref.read(lookMemoryProvider.notifier);
+    final onChosen = widget.onChosen;
     if (preset != null) {
-      final choice = ref.read(lookChoiceProvider);
-      reportLookSave(
-          ref
-              .read(lookChoiceProvider.notifier)
-              .choose(choice.copyWith(preset: preset)),
-          'the look');
+      final looks = ref.read(lookChoiceProvider.notifier);
+      try {
+        await looks
+            .choose(ref.read(lookChoiceProvider).copyWith(preset: preset));
+      } on Object catch (error, stack) {
+        FlutterError.reportError(FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          library: 'themes',
+          context: ErrorDescription('while saving the look'),
+        ));
+        _answered = false;
+        return;
+      }
     }
-    reportLookSave(ref.read(lookMemoryProvider.notifier).finishFirstStart(),
-        'the first start');
-    widget.onChosen?.call(preset);
+    reportLookSave(notes.finishFirstStart(), 'the first start');
+    onChosen?.call(preset);
   }
 
   @override

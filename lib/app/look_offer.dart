@@ -121,16 +121,18 @@ Future<void> offerLookForAudience(
   final name = catalog
       .presetOrDefault(look)
       .nameFor(Localizations.localeOf(context).languageCode);
-  ref
-      .read(lookMemoryProvider.notifier)
-      .rememberLookOffer(audience.id)
-      .catchError((Object e, StackTrace s) => _report(e, s, 'noting an offer'));
+  final notes = ref.read(lookMemoryProvider.notifier);
   final change = await _ask(context,
       sheetKey: 'lookOfferLook',
       question: l10n.lookOfferLookTitle,
       body: l10n.lookOfferLookBody(name),
       yes: l10n.lookOfferChange,
       keep: l10n.lookOfferKeep);
+  // noted once the sheet was closed, not when it opened: an app that was closed on the
+  // sheet offers again
+  notes
+      .rememberLookOffer(audience.id)
+      .catchError((Object e, StackTrace s) => _report(e, s, 'noting an offer'));
   if (!change || !context.mounted) return;
   try {
     await ref
@@ -150,7 +152,8 @@ Future<void> offerLookForAudience(
 /// closing the sheet or failing the gate change nothing. So the look never changes the story
 /// audience by itself.
 ///
-/// Once per picked look (remembered, `themes.offeredAudienceFor`). Not shown when the audience
+/// Once per picked look (remembered once the sheet was answered or closed,
+/// `themes.offeredAudienceFor`; a "Yes" that ended at the parent gate is not an answer). Not shown when the audience
 /// already matches (so never for the kids' look on an install whose audience is still the
 /// default), for a look without an audience, while the stored audience can't be read or is one
 /// this version doesn't know, or where nobody read what was offered before.
@@ -174,8 +177,10 @@ Future<void> offerAudienceForLook(BuildContext context, WidgetRef ref,
   final l10n = AppLocalizations.of(context);
   final texts = _audienceOfferTexts(l10n, audience);
   if (texts == null) return;
-  ref
-      .read(lookMemoryProvider.notifier)
+  final notes = ref.read(lookMemoryProvider.notifier);
+  // noted once the sheet was answered or closed, not when it opened, and not when "Yes"
+  // ended at the parent gate (a child tapped it): then the parent is offered it again
+  void note() => notes
       .rememberAudienceOffer(preset.id)
       .catchError((Object e, StackTrace s) => _report(e, s, 'noting an offer'));
   final yes = await _ask(context,
@@ -184,12 +189,14 @@ Future<void> offerAudienceForLook(BuildContext context, WidgetRef ref,
       body: texts.$2,
       yes: l10n.yes,
       keep: l10n.lookOfferKeep);
-  if (!yes || !context.mounted) return;
+  if (!yes) return note();
+  if (!context.mounted) return;
   if (!behindParentGate) {
     final allowed =
         await confirmByParent(context, action: l10n.lookOfferAudienceGate);
     if (!allowed || !context.mounted) return;
   }
+  note();
   try {
     await ref.read(currentAudienceProvider.notifier).setAudience(audience);
   } on Object catch (e, s) {

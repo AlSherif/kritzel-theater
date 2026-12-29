@@ -152,8 +152,10 @@ class _Preview extends StatelessWidget {
       container: true,
       label: l10n.lookPreview,
       image: true,
+      // a picture of the look: no touch, no focus (keyboard, switch access), one label
       child: ExcludeSemantics(
-        child: IgnorePointer(
+        child: ExcludeFocus(
+            child: IgnorePointer(
           child: PresetLookScope(
             // a new look draws its preview anew
             key: ValueKey('lookPreview-${preset.id}-${graphite.name}'),
@@ -197,7 +199,7 @@ class _Preview extends StatelessWidget {
               ),
             ),
           ),
-        ),
+        )),
       ),
     );
   }
