@@ -228,7 +228,9 @@ void main() {
     Navigator.of(tester.element(find.byType(BottomSheet))).pop();
     await settle(tester);
     // By story: the fox under the story.
-    await tapKey(tester, 'libraryView-figures-story');
+    await tapKey(tester, 'filterBarFilter');
+    await tapKey(tester, 'group-story');
+    await tapKey(tester, 'filterSheetDone');
     expect(
         find.descendant(
             of: find.byKey(const ValueKey('figureSection-story-dragon-items')),
