@@ -226,6 +226,7 @@ Blocking questions: none (batch question 2, two settings: answered yes by the ow
   that head: CI 52521180162, Platform 52521179965, Goldens 52521180145, CLA 52521180030. Not merged by this
   session. This line is an unpushed notes commit (a push would rerun the platform run): it goes to
   `feat/library-filter-sort` with the `Done` line after the merge.
+- Done: merged as PR #267 (merge commit 0b9c4433, 2026-12-29; one rerun of the known `cut_out_model` timeout). Not to be resumed.
 
 ## Review
 Revision 1: self-review and the `isaqb-software-architect` check in planning mode (2026-12-24, T3: the look and the
