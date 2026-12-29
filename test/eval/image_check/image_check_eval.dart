@@ -9,7 +9,6 @@ import 'dart:ui' as ui;
 import 'package:kritzel_theater/app/demo/crayon.dart' show paintPaper;
 import 'package:kritzel_theater/app/demo/demo_art.dart';
 import 'package:kritzel_theater/app/demo/demo_images.dart';
-import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/scanning/data/imaging/opencv_paper.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 

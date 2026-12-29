@@ -206,3 +206,8 @@ This revision: the spike moved off the critical path; it assesses a local model 
   `../kritzel-theater-evaldata/image-check/`); every model scored, scores identical on a second run (max difference
   0.0), times within 1 %. Fix on the way: the MobileNetV4 export takes its input without a batch axis (layout `chw`).
   Open NSFW, Falconsai and AdamCodd flag nothing at 0.5 on any set; Marqo flags 3 at 0.5, none at 0.7.
+- T4 (write-up) done: `docs/evaluations/image-check.md` (candidates, results, platforms, options, recommendation: C in
+  two steps, Marqo first, then Apple's check), `docs/evaluations/index.md`, `TASKS.md` (spike ticked, the image check's
+  line notes the pending decision), `docs/log.md`. Gates: format 0 changed, analyze 0 issues, SPDX 0, boundaries 0
+  violations (the one PAST MARK, `stories/writing`, predates this branch), OKF conformant (5 warnings, all
+  pre-existing), `test/architecture` + `test/eval/image_check` 72 passed.
