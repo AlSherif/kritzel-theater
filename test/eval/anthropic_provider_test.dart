@@ -124,6 +124,42 @@ void main() {
         closeTo(0.60, 1e-9));
   });
 
+  test('a raised max_tokens floor changes nothing else of the request',
+      () async {
+    final provider = AnthropicProvider(
+        http: MockClient((request) async {
+          sent = request;
+          return http.Response(jsonEncode(_answer('TITLE: Play')), 200,
+              headers: {'content-type': 'application/json'});
+        }),
+        effort: (_, __) async => 'high',
+        minOutputTokens: 32000);
+    await provider.send(
+        apiKey: 't', model: 'claude-haiku-5-5', request: _text());
+    final raised = jsonDecode(sent.body) as Map<String, Object?>;
+    expect(raised['max_tokens'], 32000);
+    final plain = AnthropicProvider.messagesBody('claude-haiku-5-5', _text(),
+        effort: 'high');
+    expect(plain['max_tokens'], 10000);
+    expect({...raised}..remove('max_tokens'), {...plain}..remove('max_tokens'));
+    // A floor below the request's own limit keeps the request's.
+    expect(
+        AnthropicProvider.messagesBody('claude-haiku-5-5', _text(),
+            effort: 'high', minOutputTokens: 500)['max_tokens'],
+        10000);
+  });
+
+  test('the new models\' prices, and a batch at half of them', () {
+    const usage = {'input_tokens': 1000000, 'output_tokens': 1000000};
+    expect(anthropicCost('claude-sonnet-5-5', usage), closeTo(12.0, 1e-9));
+    expect(anthropicCost('claude-fable-5-2', usage), closeTo(48.0, 1e-9));
+    expect(anthropicCost('claude-fable-5-2', usage, batch: true),
+        closeTo(24.0, 1e-9));
+    expect(
+        anthropicCost('claude-fable-5-2', {'cache_read_input_tokens': 1000000}),
+        closeTo(0.20, 1e-9));
+  });
+
   test('a refusal is no answer; its category is kept', () async {
     final provider = providerAnswering(_answer('',
         stop: 'refusal', details: {'type': 'refusal', 'category': 'bio'}));
