@@ -12,6 +12,7 @@ import '../domain/ids.dart';
 import '../domain/metadata.dart' show measuredVersion;
 import '../domain/sample_drawings.dart';
 import 'analysis_codec.dart';
+import 'parts_record_codec.dart' show decodeFigureParts, encodeFigureParts;
 import 'metadata_codec.dart'
     show
         decodeMeasuredDrawing,
@@ -34,10 +35,13 @@ import 'row_codec.dart'
 // tables' stored form (`measured_version` and `measured_json`). Strict: unknown or missing keys,
 // unknown values and another [sampleDrawingFormat] are a [FormatException]. A measured look of
 // another [measuredVersion] reads as none: the background measuring measures it again, as for
-// any stored drawing (plan sample-pack-artefacts, Decision 2).
+// any stored drawing (plan sample-pack-artefacts, Decision 2). A cut-out's `parts` is the AI's
+// parts answer as the parts record stores it (`result_json`, parts record codec) with the time
+// it came (Decision 3).
 
 /// The version of a sample drawing's JSON this code writes and reads. Version 2 (plan
-/// sample-pack-artefacts): the measured looks of the drawing, its cut-outs and its plates.
+/// sample-pack-artefacts): the measured looks of the drawing, its cut-outs and its plates, and
+/// the cut-outs' parts answers.
 const sampleDrawingFormat = 2;
 
 const _views = {
@@ -96,6 +100,13 @@ String samplePlateImage(String plate) => '$plate.jpg';
             'foundByAi': c.draft.foundByAi,
             'finding': c.finding,
             'measured': _measuredToJson(c.draft.measured, encodeMeasuredLook),
+            'parts': switch (c.parts) {
+              null => null,
+              final parts => {
+                  'analysedAt': parts.analysedAt.toUtc().toIso8601String(),
+                  'result': jsonDecode(encodeFigureParts(parts.result)),
+                },
+            },
           },
       ],
       'plates': [
@@ -143,6 +154,7 @@ Future<SampleDrawing> readSampleDrawing(SampleFiles files, String id) async {
           'foundByAi',
           'finding',
           'measured',
+          'parts',
         },
         'cutOut');
     final figure = _string(c['id'], 'cutOut.id');
@@ -197,6 +209,17 @@ Future<SampleDrawing> readSampleDrawing(SampleFiles files, String id) async {
         measured: _measuredFromJson(c['measured'], decodeMeasuredLook),
       ),
       finding: finding as int?,
+      parts: switch (c['parts']) {
+        null => null,
+        final json => () {
+            final p = _object(json, const {'analysedAt', 'result'}, 'parts');
+            return (
+              result: decodeFigureParts(
+                  jsonEncode(_object(p['result'], _partsKeys, 'parts.result'))),
+              analysedAt: _date(p['analysedAt'], 'parts.analysedAt'),
+            );
+          }(),
+      },
     ));
   }
   final plates = <SamplePlate>[];
@@ -223,13 +246,27 @@ Future<SampleDrawing> readSampleDrawing(SampleFiles files, String id) async {
             : decodeAnalysis(jsonEncode(analysis['result'])),
         analysedAt: analysis == null
             ? null
-            : DateTime.tryParse(_string(analysis['analysedAt'], 'analysedAt'))
-                    ?.toUtc() ??
-                (throw const FormatException('analysedAt: not a date')),
+            : _date(analysis['analysedAt'], 'analysedAt'),
         cutOuts: cutOuts,
         plates: plates,
       ));
 }
+
+/// The keys of a parts answer this version writes (`encodeFigureParts`); strict like the rest.
+const _partsKeys = {
+  'version',
+  'formatVersion',
+  'model',
+  'costUsd',
+  'language',
+  'parts',
+  'mouth',
+  'extras',
+};
+
+DateTime _date(Object? json, String what) =>
+    DateTime.tryParse(_string(json, what))?.toUtc() ??
+    (throw FormatException('$what: not a date'));
 
 /// A measured look in its stored form: the rules' version and the look's JSON (null: none).
 Map<String, Object?>? _measuredToJson<T extends Object>(

@@ -168,8 +168,8 @@
   },
   {
    "path": "drawings/sample-boats.json",
-   "bytes": 19142,
-   "sha256": "c0b399343ce34009ac6e33b6ba7f029966091eafbbcf54de273f418f10b9769d"
+   "bytes": 23434,
+   "sha256": "70fd9c58296d17b6c05e11253b3ad9e9bf72818238dd5db237fc24c89af80180"
   },
   {
    "path": "drawings/sample-dog-0.mask.png",
@@ -223,8 +223,8 @@
   },
   {
    "path": "drawings/sample-dog.json",
-   "bytes": 7360,
-   "sha256": "512ecef4ced97829b9b2c755936429abec1fe262c389ee97a5664a1235f75017"
+   "bytes": 11760,
+   "sha256": "4be280a1d19a80e36dbeb3d2d574d4c0a7c6bc615ea174ce35a6901cfe009be6"
   },
   {
    "path": "drawings/sample-elephant-0.mask.png",
@@ -303,8 +303,8 @@
   },
   {
    "path": "drawings/sample-elephant.json",
-   "bytes": 11492,
-   "sha256": "dd77d402503d645c20445a4ed2ae6579cdb8e86ae64f446769c8d3743cff0cf4"
+   "bytes": 15995,
+   "sha256": "5c1ce99cb7668fdf0511adcc065d9d8c2831cf036b50976a8d2140cb27955b32"
   },
   {
    "path": "drawings/sample-kitchen-0.mask.png",
@@ -453,8 +453,8 @@
   },
   {
    "path": "drawings/sample-kitchen.json",
-   "bytes": 22040,
-   "sha256": "47247d82d7519a61f6e48964504758b7614f70eaab8ab7f175c1320d16408405"
+   "bytes": 27310,
+   "sha256": "7a2494078457db96c54c82a79c738b3f97718b82bc898cafcfd2110f63967b6f"
   },
   {
    "path": "drawings/sample-knights-0.mask.png",
@@ -533,8 +533,8 @@
   },
   {
    "path": "drawings/sample-knights.json",
-   "bytes": 12178,
-   "sha256": "5342f5f194ff3689c7de6fcefe936d26a73a4d702039342d74b317f61c0432bc"
+   "bytes": 24560,
+   "sha256": "d636f426513a16cbdcc1a05d4d467c252a57884e54651f2cea3e2adb15ee0403"
   },
   {
    "path": "drawings/sample-robots-0.mask.png",
@@ -653,8 +653,8 @@
   },
   {
    "path": "drawings/sample-robots.json",
-   "bytes": 17027,
-   "sha256": "97ec5e788e6dbd1dc1e74cf1690a84f246224e8fca9eeac2faad59127092c9da"
+   "bytes": 31426,
+   "sha256": "72731c577d8e90cbf8025ec1896dc731b6c5487cc512951760056a88102edbb3"
   },
   {
    "path": "drawings/sample-street-0.mask.png",
@@ -783,8 +783,8 @@
   },
   {
    "path": "drawings/sample-street.json",
-   "bytes": 18948,
-   "sha256": "ee2e6a83e1788631c17a23e15f71f230af57a41fc08a0235ea784265f31c9f4d"
+   "bytes": 25487,
+   "sha256": "ce1194bebbb1ee95ae83fe53431d871b6a439ee14a409db43b0df436bd7c9a7f"
   },
   {
    "path": "drawings/sample-tanks-0.mask.png",
@@ -903,8 +903,8 @@
   },
   {
    "path": "drawings/sample-tanks.json",
-   "bytes": 17976,
-   "sha256": "50e4b280473d435afc23d4a2506cf06f33ddd96ca94490a006545e8232b14373"
+   "bytes": 25387,
+   "sha256": "97d6f6fa8bf56e9748a05fb7b761758eba41d163f0b0ece050c4027696fb5149"
   },
   {
    "path": "stories/sample-set-boats.stage_set.json",

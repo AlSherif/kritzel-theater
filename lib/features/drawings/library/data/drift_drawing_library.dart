@@ -640,8 +640,8 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
   /// drawing: the drawing (scanned, created now) with its thumbnail, its scan record applied
   /// ([applyAnalysis]: the drawing's description), its cut-outs saved from their drafts and
   /// each matched to its finding ([applyAnalysisTo]: names, roles, views and descriptions by
-  /// the AI, never over the family's marks), and its plates (the automatic one and those made
-  /// on request). The measured looks it brings (the drawing's, the cut-outs', the plates') are
+  /// the AI, never over the family's marks), the AI's parts answers of its cut-outs stored and
+  /// applied ([applyParts]), and its plates (the automatic one and those made on request). The measured looks it brings (the drawing's, the cut-outs', the plates') are
   /// written as [addDrawing], the save and [storePlate] write theirs; one it lacks is left for
   /// the background measuring, a missing automatic plate for the plate backfill or
   /// [BackgroundPlates.refresh]. One transaction; files first, so a failure leaves nothing of
@@ -707,6 +707,12 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
                   if (c.finding case final finding?) c.id: finding,
               },
               now: now);
+        }
+        for (final c in sample.cutOuts) {
+          if (c.parts case (:final result, :final analysedAt)) {
+            await _parts.apply(c.id, result,
+                analysedAt: analysedAt.toUtc(), now: now);
+          }
         }
         for (final plate in sample.plates) {
           // A plate is written as an upsert: never over another figure.

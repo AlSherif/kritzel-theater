@@ -11,10 +11,20 @@ import 'ids.dart';
 import 'metadata.dart' show MeasuredDrawing, MeasuredLook;
 
 /// A cut-out of a sample drawing: its fixed [id], the [draft] the review saves for it (the
-/// values before the AI's, the family's marks, the cut's measured look; `draftOf`) and the
+/// values before the AI's, the family's marks, the cut's measured look; `draftOf`), the
 /// finding of the drawing's scan record it shows ([finding]; null for none), which the library
-/// applies after the save as the review does.
-typedef SampleCutOut = ({FigureId id, FigureDraft draft, int? finding});
+/// applies after the save as the review does, and the AI's answer about its [parts] and mouth
+/// (null: never asked), which the library applies after that as `applyParts` does.
+typedef SampleCutOut = ({
+  FigureId id,
+  FigureDraft draft,
+  int? finding,
+  SampleParts? parts,
+});
+
+/// The AI's answer about a sample cut-out's parts and mouth ([result]), as it came at
+/// [analysedAt].
+typedef SampleParts = ({FigureParts result, DateTime analysedAt});
 
 /// A background plate of a sample drawing: its fixed [id], the opaque [jpeg] of the drawing's
 /// size and the cut-outs it paints out ([removed]); one that paints out every cut-out is the

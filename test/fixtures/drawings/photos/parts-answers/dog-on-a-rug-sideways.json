@@ -1,0 +1,196 @@
+{
+ "version": 1,
+ "description": "The parts answers of the sample pack's actors of this made-up photo (plan sample-pack-artefacts, Decision 3): per finding index of the recorded scan, the parsed answer as the parts record stores it; failed and skipped actors listed too.",
+ "photo": "dog-on-a-rug-sideways",
+ "language": "de",
+ "asking": "perDrawing",
+ "actors": [
+  0,
+  1,
+  3
+ ],
+ "spentUsd": 0.0005978,
+ "figures": {
+  "0": {
+   "version": 2,
+   "formatVersion": 2,
+   "model": "meta/muse-ember-1.1",
+   "costUsd": 0.00019926666666666667,
+   "language": "de",
+   "parts": [
+    {
+     "label": "Kopf",
+     "summary": "Runder Kopf mit Schnauze links, zwei kleinen Punkten als Augen und Ohren oben.",
+     "box": [
+      0.0005034883720930464,
+      0.0,
+      0.35486046511627906,
+      0.4154875886524823
+     ],
+     "attach": [
+      0.24469767441860463,
+      0.37282801418439715
+     ],
+     "attachedTo": null,
+     "link": "joint",
+     "extras": {
+      "box": [
+       0.227,
+       0.25,
+       0.42,
+       0.445
+      ]
+     }
+    },
+    {
+     "label": "linkes Ohr",
+     "summary": "Ovales Ohr oben links auf dem Kopf, mit Schraffur.",
+     "box": [
+      0.07578139534883724,
+      0.0059556737588653,
+      0.20430465116279073,
+      0.2555141843971631
+     ],
+     "attach": [
+      0.14371511627906977,
+      0.05288120567375895
+     ],
+     "attachedTo": 0,
+     "link": "joint",
+     "extras": {}
+    },
+    {
+     "label": "rechtes Ohr",
+     "summary": "Langes ovales Ohr oben rechts auf dem Kopf.",
+     "box": [
+      0.25020581395348834,
+      0.016620567375886585,
+      0.35853255813953483,
+      0.2981737588652483
+     ],
+     "attach": [
+      0.28509069767441864,
+      0.06354609929078024
+     ],
+     "attachedTo": 0,
+     "link": "joint",
+     "extras": {}
+    },
+    {
+     "label": "Schwanz",
+     "summary": "Geschwungener Schwanz, der am hinteren Ende hochgebogen ist.",
+     "box": [
+      0.846920930232558,
+      0.17019503546099296,
+      0.9644279069767441,
+      0.47947695035460985
+     ],
+     "attach": [
+      0.8597732558139534,
+      0.4581471631205674
+     ],
+     "attachedTo": null,
+     "link": "joint",
+     "extras": {}
+    },
+    {
+     "label": "vorderes linkes Bein",
+     "summary": "Dünnes Bein mit ovaler Pfote unten.",
+     "box": [
+      0.25755,
+      0.682109929078014,
+      0.34017209302325574,
+      0.9423333333333331
+     ],
+     "attach": [
+      0.30895930232558144,
+      0.6927748226950353
+     ],
+     "attachedTo": null,
+     "link": "joint",
+     "extras": {}
+    },
+    {
+     "label": "hinteres rechtes Bein",
+     "summary": "Dünnes Bein mit ovaler Pfote unten.",
+     "box": [
+      0.7165616279069766,
+      0.7034397163120566,
+      0.7955116279069767,
+      0.9593971631205672
+     ],
+     "attach": [
+      0.7459383720930232,
+      0.7077056737588652
+     ],
+     "attachedTo": null,
+     "link": "joint",
+     "extras": {}
+    },
+    {
+     "label": "hinteres linkes Bein",
+     "summary": "Dünnes Bein mit ovaler Pfote unten.",
+     "box": [
+      0.6174151162790696,
+      0.7098386524822694,
+      0.6798406976744185,
+      0.9551312056737588
+     ],
+     "attach": [
+      0.648627906976744,
+      0.7141046099290779
+     ],
+     "attachedTo": null,
+     "link": "joint",
+     "extras": {}
+    },
+    {
+     "label": "vorderes rechtes Bein",
+     "summary": "Dünnes Bein mit Pfote unten, neben dem anderen Vorderbein.",
+     "box": [
+      0.37872906976744186,
+      0.6970407801418439,
+      0.4374825581395349,
+      0.9167375886524823
+     ],
+     "attach": [
+      0.40443372093023255,
+      0.6991737588652481
+     ],
+     "attachedTo": null,
+     "link": "joint",
+     "extras": {}
+    }
+   ],
+   "mouth": [
+    0.015191860465116263,
+    0.34083333333333327,
+    0.12535465116279068,
+    0.404822695035461
+   ],
+   "extras": {}
+  },
+  "1": {
+   "version": 2,
+   "formatVersion": 2,
+   "model": "meta/muse-ember-1.1",
+   "costUsd": 0.00019926666666666667,
+   "language": "de",
+   "parts": [],
+   "mouth": null,
+   "extras": {}
+  },
+  "3": {
+   "version": 2,
+   "formatVersion": 2,
+   "model": "meta/muse-ember-1.1",
+   "costUsd": 0.00019926666666666667,
+   "language": "de",
+   "parts": [],
+   "mouth": null,
+   "extras": {}
+  }
+ },
+ "failed": {},
+ "skipped": 0
+}

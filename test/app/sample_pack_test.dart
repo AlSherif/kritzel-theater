@@ -36,6 +36,8 @@ import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart'
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
+import '../support/test_photos.dart' show committedPhotosDir;
+
 /// Checks what [OpenCvActorRemover] reads (the drawing decodes; every mask decodes, has its
 /// box's size and lies inside the drawing: [actorMask] throws otherwise) and returns the drawing
 /// unchanged, counting the plates asked for. The pack brings every drawing's automatic plate,
@@ -175,6 +177,33 @@ void main() {
       // The pack brings every measured look (the drawings', cut-outs', plates'): the first
       // start measures nothing in the background.
       expect(await drawings.pendingMeasuring(), isEmpty);
+      // Every actor with a recorded parts answer (plan sample-pack-artefacts, T3) has its parts
+      // record and its parts and mouth in its description, as `applyParts` leaves them.
+      var withParts = 0;
+      for (final id in manifest.drawings) {
+        final sample = await readSampleDrawing((p) => read('drawings/$p'), id);
+        for (final c in sample.cutOuts) {
+          final record = await drawings.partsRecord(c.id);
+          expect(record?.result.mouth, c.parts?.result.mouth,
+              reason: c.id.value);
+          if (c.parts == null) continue;
+          withParts++;
+          final description =
+              (await drawings.figureMetadata(c.id))?.description;
+          expect(description?.mouth, c.parts!.result.mouth, reason: c.id.value);
+          expect(description?.parts, hasLength(c.parts!.result.parts.length),
+              reason: c.id.value);
+        }
+      }
+      var recorded = 0;
+      for (final file in Directory('$committedPhotosDir/parts-answers')
+          .listSync()
+          .whereType<File>()) {
+        recorded +=
+            ((jsonDecode(file.readAsStringSync()) as Map)['figures'] as Map)
+                .length;
+      }
+      expect(withParts, recorded);
       final screens = {
         for (final set in await stageSets.stageSets())
           for (final screen in set.screens) screenRefOf(set.id, screen.id).id,

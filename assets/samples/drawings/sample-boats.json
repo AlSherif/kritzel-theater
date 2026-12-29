@@ -593,6 +593,92 @@
      "areaShare": 0.025446730416304453,
      "heightShare": 0.29770114942528736
     }
+   },
+   "parts": {
+    "analysedAt": "2026-12-23T00:00:00.000Z",
+    "result": {
+     "version": 2,
+     "formatVersion": 2,
+     "model": "meta/muse-ember-1.1",
+     "costUsd": 0.0001672533333333333,
+     "language": "de",
+     "parts": [
+      {
+       "label": "gelbes Segel",
+       "summary": "Dreieckiges, gelb schraffiertes Segel",
+       "box": [
+        0.4655274261603375,
+        0.041544401544401394,
+        1.0,
+        0.67976833976834
+       ],
+       "attach": [
+        0.4856118143459915,
+        0.6696911196911198
+       ],
+       "attachedTo": null,
+       "link": "fixed",
+       "extras": {
+        "box": [
+         0.207,
+         0.348,
+         0.314,
+         0.538
+        ]
+       }
+      },
+      {
+       "label": "kleine Flagge",
+       "summary": "Kleines dunkles Dreieck oben am Mast",
+       "box": [
+        0.2948101265822784,
+        0.0,
+        0.470548523206751,
+        0.10536679536679529
+       ],
+       "attach": [
+        0.460506329113924,
+        0.04826254826254812
+       ],
+       "attachedTo": null,
+       "link": "fixed",
+       "extras": {
+        "box": [
+         0.173,
+         0.335,
+         0.208,
+         0.367
+        ]
+       }
+      },
+      {
+       "label": "Mast",
+       "summary": "Senkrechte dunkle Linie durch das Segel",
+       "box": [
+        0.43037974683544306,
+        0.0,
+        0.510717299578059,
+        0.7301544401544403
+       ],
+       "attach": [
+        0.460506329113924,
+        0.7200772200772203
+       ],
+       "attachedTo": null,
+       "link": "fixed",
+       "extras": {
+        "box": [
+         0.2,
+         0.335,
+         0.216,
+         0.553
+        ]
+       }
+      }
+     ],
+     "mouth": null,
+     "extras": {}
+    }
    }
   },
   {
@@ -634,6 +720,61 @@
      "brightness": 66.10137014658018,
      "areaShare": 0.03628996426156669,
      "heightShare": 0.21954022988505748
+    }
+   },
+   "parts": {
+    "analysedAt": "2026-12-23T00:00:00.000Z",
+    "result": {
+     "version": 2,
+     "formatVersion": 2,
+     "model": "meta/muse-ember-1.1",
+     "costUsd": 0.0001672533333333333,
+     "language": "de",
+     "parts": [
+      {
+       "label": "rechter Schornstein",
+       "summary": "Rot gestreifter Schornstein auf dem Schiff",
+       "box": [
+        0.4837724550898203,
+        0.0041361256544502675,
+        0.6227245508982033,
+        0.34575916230366494
+       ],
+       "attach": [
+        0.5514670658682636,
+        0.3366492146596859
+       ],
+       "attachedTo": null,
+       "link": "fixed",
+       "extras": {}
+      },
+      {
+       "label": "linker Schornstein",
+       "summary": "Rot gestreifter Schornstein auf dem Schiff",
+       "box": [
+        0.29137724550898186,
+        0.0,
+        0.4267664670658682,
+        0.3366492146596859
+       ],
+       "attach": [
+        0.359071856287425,
+        0.3366492146596859
+       ],
+       "attachedTo": null,
+       "link": "fixed",
+       "extras": {
+        "box": [
+         0.728,
+         0.315,
+         0.766,
+         0.39
+        ]
+       }
+      }
+     ],
+     "mouth": null,
+     "extras": {}
     }
    }
   },
@@ -677,6 +818,68 @@
      "areaShare": 0.016814449917898194,
      "heightShare": 0.16206896551724137
     }
+   },
+   "parts": {
+    "analysedAt": "2026-12-23T00:00:00.000Z",
+    "result": {
+     "version": 2,
+     "formatVersion": 2,
+     "model": "meta/muse-ember-1.1",
+     "costUsd": 0.0001672533333333333,
+     "language": "de",
+     "parts": [
+      {
+       "label": "linkes Ruder",
+       "summary": "Dunkles Ruder mit ovalem Blatt am unteren Ende",
+       "box": [
+        0.0,
+        0.0,
+        0.38745341614906836,
+        1.0
+       ],
+       "attach": [
+        0.35049689440993786,
+        0.08893617021276586
+       ],
+       "attachedTo": null,
+       "link": "held",
+       "extras": {
+        "box": [
+         0.399,
+         0.727,
+         0.504,
+         0.892
+        ]
+       }
+      },
+      {
+       "label": "rechtes Ruder",
+       "summary": "Dunkles Ruder mit ovalem Blatt am unteren Ende",
+       "box": [
+        0.5759316770186338,
+        0.0,
+        1.0,
+        0.9897872340425532
+       ],
+       "attach": [
+        0.6054968944099377,
+        0.08893617021276586
+       ],
+       "attachedTo": null,
+       "link": "held",
+       "extras": {
+        "box": [
+         0.555,
+         0.727,
+         0.67,
+         0.888
+        ]
+       }
+      }
+     ],
+     "mouth": null,
+     "extras": {}
+    }
    }
   },
   {
@@ -719,7 +922,8 @@
      "areaShare": 0.006202067033710036,
      "heightShare": 0.13333333333333333
     }
-   }
+   },
+   "parts": null
   },
   {
    "id": "sample-boats-4",
@@ -761,7 +965,8 @@
      "areaShare": 0.009622331691297208,
      "heightShare": 0.1206896551724138
     }
-   }
+   },
+   "parts": null
   },
   {
    "id": "sample-boats-5",
@@ -803,7 +1008,8 @@
      "areaShare": 0.004195885250651985,
      "heightShare": 0.07011494252873564
     }
-   }
+   },
+   "parts": null
   },
   {
    "id": "sample-boats-7",
@@ -845,7 +1051,8 @@
      "areaShare": 0.01361344537815126,
      "heightShare": 0.22298850574712645
     }
-   }
+   },
+   "parts": null
   },
   {
    "id": "sample-boats-8",
@@ -887,7 +1094,8 @@
      "areaShare": 0.018962619530570848,
      "heightShare": 0.12643678160919541
     }
-   }
+   },
+   "parts": null
   },
   {
    "id": "sample-boats-9",
@@ -924,7 +1132,8 @@
      "areaShare": 0.004212305611899932,
      "heightShare": 0.09655172413793103
     }
-   }
+   },
+   "parts": null
   },
   {
    "id": "sample-boats-10",
@@ -966,7 +1175,8 @@
      "areaShare": 0.0028928812904472135,
      "heightShare": 0.10804597701149425
     }
-   }
+   },
+   "parts": null
   }
  ],
  "plates": [

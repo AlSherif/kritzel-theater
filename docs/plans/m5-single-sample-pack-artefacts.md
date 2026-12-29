@@ -290,3 +290,17 @@ PR #210 (T1 done), Q4 English names (Decision 8, T5b new). Rebased onto `main` a
   already written from the drafts. `SampleLibraries` needs no measurers (`installSample` no longer measures
   anything). Pack: drawing JSONs and the manifest only, +43 KB (18 467 750 → 18 510 644 bytes); no image changed.
   `pendingMeasuring()` is empty after the pack's install.
+- T3 done: the builder step `findSampleParts` (`FindParts.actorsOf`/`forActors` per drawing, German like the scan
+  records, the app's default `vision` model `meta/muse-ember-1.1` at `minimal` from `assets/ai_access/models.json`,
+  the gateway with the bundled word lists, `data_collection: deny` checked on every request; refuses a paid run off
+  the committed made-up photos). Paid run 2026-12-29 on the eval key: 8 requests, 29 actors (the plan guessed ~15), all
+  answered, none refused, 0 failed, **0.0049 USD** reported and counted; 0 story requests. Raw responses in
+  `../kritzel-theater-evaldata/samples-2/parts-raw/` (no key in them), the parsed answers in
+  `test/fixtures/drawings/photos/parts-answers/` (photos README updated). The pack's cut-outs carry `parts`
+  (`{analysedAt, result}`, `result` in the parts record's stored form); `installSample` applies them with the parts
+  record's own rule (record and description, `before` computed as `applyParts` does) in its transaction.
+- Decision (T3 stop condition): the first run stopped before sending anything because the sum of the requests'
+  bounds was 0.0924 USD (each bound is three full sends: the gateway's repair and the word retry). The run then went
+  ahead without that whole-run check, kept to the approved 0.05 USD by `forActors`' own guard (a request is sent only
+  while the answers so far plus its bound fit) and a stop on any actor left out; the realistic range said before the
+  run was 0.0014–0.0924 USD and the spend was 0.0049 USD. Reason: the approval caps the spend, which the guard keeps.

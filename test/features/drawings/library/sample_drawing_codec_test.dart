@@ -11,6 +11,8 @@ import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/library/data/analysis_codec.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/metadata.dart'
     show measuredVersion;
+import 'package:kritzel_theater/features/drawings/library/data/parts_record_codec.dart'
+    show encodeFigureParts;
 import 'package:kritzel_theater/features/drawings/library/data/sample_drawing_codec.dart';
 
 import '../../../fixtures/samples/test_pack.dart';
@@ -50,6 +52,11 @@ void main() {
     expect(read.cutOuts.last.draft.measured, isNull);
     expect(read.plates.single.measured, testPlateLook);
     expect((encoded.json['measured']! as Map)['version'], measuredVersion);
+    // The fox's parts answer, as the parts record stores it; the sun was never asked.
+    final parts = read.cutOuts.first.parts!;
+    expect(parts.analysedAt, testFoxPartsAt);
+    expect(encodeFigureParts(parts.result), encodeFigureParts(testFoxParts));
+    expect(read.cutOuts.last.parts, isNull);
     expect(
         jsonEncode(encodeSampleDrawing(read).json), jsonEncode(encoded.json));
   });
@@ -86,6 +93,16 @@ void main() {
     await rejects(cutOut({'familyEdited': 'colour'}));
     await rejects(cutOut({'finding': 7}));
     await rejects(cutOut({'measured': 'bright'}));
+    final parts = ((json['cutOuts']! as List).first as Map)['parts']! as Map;
+    await rejects(cutOut({
+      'parts': {...parts, 'analysedAt': 'yesterday'}
+    }));
+    await rejects(cutOut({
+      'parts': {
+        ...parts,
+        'result': {...parts['result']! as Map, 'extra': 1}
+      }
+    }));
     await rejects(cutOut({
       'box': [0, 0, 10]
     }));

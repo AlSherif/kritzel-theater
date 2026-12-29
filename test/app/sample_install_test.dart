@@ -145,7 +145,8 @@ void main() {
     expect(plates.where((f) => f.isPlate), hasLength(1));
   });
 
-  test('stores the measured looks it brings; one it lacks is measured later',
+  test(
+      'stores the measured looks and parts it brings; a missing look is measured later',
       () async {
     await install(testPack(automaticPlate: true));
     const drawing = DrawingId(testDrawing);
@@ -158,6 +159,16 @@ void main() {
     // The scan's descriptions stay beside the looks.
     expect((await drawings.drawingMetadata(drawing))?.description?.title,
         'Die Wiese');
+    // The fox's parts answer stored and applied as `applyParts` does; the sun has none.
+    final record = (await drawings.partsRecord(const FigureId(testFox)))!;
+    expect(record.analysedAt, testFoxPartsAt);
+    expect(record.result.parts.single.label, 'der Schwanz');
+    final fox =
+        (await drawings.figureMetadata(const FigureId(testFox)))!.description!;
+    expect(fox.mouth, testFoxParts.mouth);
+    expect([for (final p in fox.parts) p.label], ['der Schwanz']);
+    expect(fox.what, 'ein roter Fuchs');
+    expect(await drawings.partsRecord(const FigureId(testSun)), isNull);
     // Only the sun, which brought no look, is left for the background measuring.
     final pending = (await drawings.pendingMeasuring()).single;
     expect(pending.measureDrawing, isFalse);

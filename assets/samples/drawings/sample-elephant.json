@@ -360,6 +360,161 @@
      "areaShare": 0.24949892305851382,
      "heightShare": 0.7031630170316302
     }
+   },
+   "parts": {
+    "analysedAt": "2026-12-23T00:00:00.000Z",
+    "result": {
+     "version": 2,
+     "formatVersion": 2,
+     "model": "meta/muse-ember-1.1",
+     "costUsd": 0.0001137835,
+     "language": "de",
+     "parts": [
+      {
+       "label": "hinteres Bein links",
+       "summary": "Langes blaues Bein unter dem Körper.",
+       "box": [
+        0.1593077873918418,
+        0.6925490196078431,
+        0.22324845488257106,
+        0.9627566320645905
+       ],
+       "attach": [
+        0.17740420271940668,
+        0.7209919261822375
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "hinteres Bein rechts",
+       "summary": "Langes blaues Bein unter dem Körper.",
+       "box": [
+        0.28598269468479603,
+        0.6641061130334487,
+        0.3475105067985167,
+        0.9414244521337946
+       ],
+       "attach": [
+        0.3101112484548825,
+        0.6925490196078431
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "vorderes Bein links",
+       "summary": "Langes blaues Bein unter dem Körper.",
+       "box": [
+        0.5127911001236094,
+        0.6285524798154556,
+        0.5815574783683559,
+        0.9272029988465974
+       ],
+       "attach": [
+        0.5453646477132261,
+        0.6498846597462514
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "vorderes Bein rechts",
+       "summary": "Langes blaues Bein unter dem Körper.",
+       "box": [
+        0.6382595797280594,
+        0.6285524798154556,
+        0.7046131025957972,
+        0.9129815455594001
+       ],
+       "attach": [
+        0.6720395550061805,
+        0.6498846597462514
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "Kopf",
+       "summary": "Runder blauer Kopf mit schwarzem Auge.",
+       "box": [
+        0.5574289245982694,
+        0.17346597462514418,
+        0.8771322620519159,
+        0.44367358708189153
+       ],
+       "attach": [
+        0.5694932014833126,
+        0.3441234140715109
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "Rüssel",
+       "summary": "Langer Rüssel nach oben gebogen, hält den roten Ballon.",
+       "box": [
+        0.8288751545117429,
+        0.002808535178777409,
+        0.9760593325092707,
+        0.33701268742791235
+       ],
+       "attach": [
+        0.8711001236093943,
+        0.3227912341407151
+       ],
+       "attachedTo": 4,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "Ohr",
+       "summary": "Mehrere dünne Striche hinter dem Kopf.",
+       "box": [
+        0.3704326328800989,
+        0.11658016147635528,
+        0.5755253399258343,
+        0.3441234140715109
+       ],
+       "attach": [
+        0.5574289245982694,
+        0.31568050749711646
+       ],
+       "attachedTo": 4,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "Schwanz",
+       "summary": "Dünner geschwungener Schwanz am Hinterteil.",
+       "box": [
+        0.03866501854140915,
+        0.48633794694348326,
+        0.12673423980222498,
+        0.6285524798154556
+       ],
+       "attach": [
+        0.11105067985166872,
+        0.5147808535178777
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      }
+     ],
+     "mouth": [
+      0.7504573547589616,
+      0.36545559400230687,
+      0.8385265760197774,
+      0.39674279123414063
+     ],
+     "extras": {}
+    }
    }
   },
   {
@@ -397,6 +552,19 @@
      "areaShare": 0.024268577240636593,
      "heightShare": 0.20113544201135442
     }
+   },
+   "parts": {
+    "analysedAt": "2026-12-23T00:00:00.000Z",
+    "result": {
+     "version": 2,
+     "formatVersion": 2,
+     "model": "meta/muse-ember-1.1",
+     "costUsd": 0.0001137835,
+     "language": "de",
+     "parts": [],
+     "mouth": null,
+     "extras": {}
+    }
    }
   },
   {
@@ -429,6 +597,19 @@
      "areaShare": 0.022895809235105632,
      "heightShare": 0.3819951338199513
     }
+   },
+   "parts": {
+    "analysedAt": "2026-12-23T00:00:00.000Z",
+    "result": {
+     "version": 2,
+     "formatVersion": 2,
+     "model": "meta/muse-ember-1.1",
+     "costUsd": 0.0001137835,
+     "language": "de",
+     "parts": [],
+     "mouth": null,
+     "extras": {}
+    }
    }
   },
   {
@@ -460,6 +641,19 @@
      "brightness": 48.25625341439023,
      "areaShare": 0.016213121401885314,
      "heightShare": 0.26277372262773724
+    }
+   },
+   "parts": {
+    "analysedAt": "2026-12-23T00:00:00.000Z",
+    "result": {
+     "version": 2,
+     "formatVersion": 2,
+     "model": "meta/muse-ember-1.1",
+     "costUsd": 0.0001137835,
+     "language": "de",
+     "parts": [],
+     "mouth": null,
+     "extras": {}
     }
    }
   },
@@ -503,7 +697,8 @@
      "areaShare": 0.007285974499089253,
      "heightShare": 0.10056772100567721
     }
-   }
+   },
+   "parts": null
   },
   {
    "id": "sample-elephant-5",
@@ -545,7 +740,8 @@
      "areaShare": 0.011764920957813145,
      "heightShare": 0.19870235198702352
     }
-   }
+   },
+   "parts": null
   }
  ],
  "plates": [

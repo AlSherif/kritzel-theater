@@ -68,6 +68,24 @@ final testPlateLook = MeasuredLook(colours: [
   ColourShare(argb: 0xFFC8F0C8, share: 1, word: ColourWord.green),
 ], brightness: 91.25, areaShare: 1, heightShare: 1);
 
+/// The fox's parts answer: a tail and a drawn mouth.
+final testFoxParts = FigureParts(
+  formatVersion: 2,
+  model: 'test/model',
+  costUsd: 0.0003,
+  language: 'de',
+  parts: [
+    PartFinding(
+        label: 'der Schwanz',
+        box: NormRect(0.7, 0.5, 1, 0.8),
+        link: PartLink.joint),
+  ],
+  mouth: NormRect(0.1, 0.2, 0.3, 0.3),
+);
+
+/// When the fox's parts answer came.
+final testFoxPartsAt = DateTime.utc(2026, 12, 20, 10);
+
 /// The drawing's measurement.
 final testDrawingLook = MeasuredDrawing(colours: [
   ColourShare(argb: 0xFFDC0000, share: 0.75, word: ColourWord.red),
@@ -128,6 +146,7 @@ SampleDrawing testSampleDrawing(
             foundByAi: true,
             measured: measured ? testFoxLook : null),
         finding: 0,
+        parts: (result: testFoxParts, analysedAt: testFoxPartsAt),
       ),
       (
         id: const FigureId(testSun),
@@ -137,6 +156,7 @@ SampleDrawing testSampleDrawing(
             box: PixelBox(x: 170, y: 10, width: 40, height: 40),
             defaultRole: DefaultRole.movable),
         finding: 1,
+        parts: null,
       ),
     ],
     plates: [

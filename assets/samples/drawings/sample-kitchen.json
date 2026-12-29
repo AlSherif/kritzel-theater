@@ -625,6 +625,124 @@
      "areaShare": 0.06026362893609389,
      "heightShare": 0.45311516677155445
     }
+   },
+   "parts": {
+    "analysedAt": "2026-12-23T00:00:00.000Z",
+    "result": {
+     "version": 2,
+     "formatVersion": 2,
+     "model": "meta/muse-ember-1.1",
+     "costUsd": 0.000156588,
+     "language": "de",
+     "parts": [
+      {
+       "label": "linker Arm erhoben",
+       "summary": "langer Arm nach oben gestreckt mit rundem Handkreis",
+       "box": [
+        0.5937159090909089,
+        0.0,
+        1.0,
+        0.3504791666666666
+       ],
+       "attach": [
+        0.6622954545454545,
+        0.3173749999999999
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {
+        "box": [
+         0.605,
+         0.446,
+         0.754,
+         0.605
+        ]
+       }
+      },
+      {
+       "label": "rechter Arm",
+       "summary": "Arm, der zum Geburtstagskuchen ausgreift",
+       "box": [
+        0.0,
+        0.3504791666666666,
+        0.3056818181818181,
+        0.4895166666666667
+       ],
+       "attach": [
+        0.29196590909090897,
+        0.3725486111111111
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {
+        "box": [
+         0.386,
+         0.605,
+         0.5,
+         0.668
+        ]
+       }
+      },
+      {
+       "label": "Kopf",
+       "summary": "runder Kopf mit Strichhaaren oben",
+       "box": [
+        0.2425886363636362,
+        0.026058333333333367,
+        0.7445909090909091,
+        0.3195819444444444
+       ],
+       "attach": [
+        0.34682954545454536,
+        0.30634027777777767
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "linkes Bein",
+       "summary": "blau ausgemaltes Bein mit ovalem Fuß",
+       "box": [
+        0.5114204545454543,
+        0.5822083333333332,
+        0.7473340909090909,
+        0.9882861111111111
+       ],
+       "attach": [
+        0.6266340909090907,
+        0.5866222222222222
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      },
+      {
+       "label": "rechtes Bein",
+       "summary": "blau ausgemaltes Bein mit ovalem Fuß",
+       "box": [
+        0.27276363636363626,
+        0.5822083333333332,
+        0.4839886363636361,
+        0.9882861111111111
+       ],
+       "attach": [
+        0.3797477272727272,
+        0.5866222222222222
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {}
+      }
+     ],
+     "mouth": [
+      0.43735454545454544,
+      0.21144166666666675,
+      0.5388522727272725,
+      0.25558055555555564
+     ],
+     "extras": {}
+    }
    }
   },
   {
@@ -661,6 +779,97 @@
      "brightness": 78.49984582728852,
      "areaShare": 0.0089445718102343,
      "heightShare": 0.14348646947765892
+    }
+   },
+   "parts": {
+    "analysedAt": "2026-12-23T00:00:00.000Z",
+    "result": {
+     "version": 2,
+     "formatVersion": 2,
+     "model": "meta/muse-ember-1.1",
+     "costUsd": 0.000156588,
+     "language": "de",
+     "parts": [
+      {
+       "label": "Kopf",
+       "summary": "orange Katze mit zwei spitzen Ohren und Punkten als Augen",
+       "box": [
+        0.0,
+        0.0,
+        0.4094306930693066,
+        0.4810482456140353
+       ],
+       "attach": [
+        0.19432178217821794,
+        0.4462017543859651
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {
+        "box": [
+         0.744,
+         0.741,
+         0.815,
+         0.811
+        ]
+       }
+      },
+      {
+       "label": "Schwanz",
+       "summary": "langer Schwanz, der nach oben schwingt",
+       "box": [
+        0.8575742574257426,
+        0.028043859649122507,
+        1.0,
+        0.5786184210526312
+       ],
+       "attach": [
+        0.8575742574257426,
+        0.5158947368421047
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {
+        "box": [
+         0.89,
+         0.746,
+         0.945,
+         0.825
+        ]
+       }
+      },
+      {
+       "label": "Beine",
+       "summary": "zwei kurze orange Beine unter dem runden Körper",
+       "box": [
+        0.2600495049504952,
+        0.7598201754385963,
+        0.8575742574257426,
+        1.0
+       ],
+       "attach": [
+        0.4094306930693066,
+        0.7876973684210524
+       ],
+       "attachedTo": null,
+       "link": "joint",
+       "extras": {
+        "box": [
+         0.79,
+         0.851,
+         0.89,
+         0.886
+        ]
+       }
+      }
+     ],
+     "mouth": [
+      0.10469306930693073,
+      0.3277236842105264,
+      0.31382673267326755,
+      0.43923245614035106
+     ],
+     "extras": {}
     }
    }
   },
@@ -704,6 +913,37 @@
      "areaShare": 0.008819436442443205,
      "heightShare": 0.14789175582127123
     }
+   },
+   "parts": {
+    "analysedAt": "2026-12-23T00:00:00.000Z",
+    "result": {
+     "version": 2,
+     "formatVersion": 2,
+     "model": "meta/muse-ember-1.1",
+     "costUsd": 0.000156588,
+     "language": "de",
+     "parts": [
+      {
+       "label": "Kerze",
+       "summary": "dünne Kerze mit orangefarbener Flamme auf dem Kuchen",
+       "box": [
+        0.2839813664596273,
+        0.00013191489361677716,
+        0.6813167701863353,
+        0.6154468085106386
+       ],
+       "attach": [
+        0.48639751552795046,
+        0.6154468085106386
+       ],
+       "attachedTo": null,
+       "link": "fixed",
+       "extras": {}
+      }
+     ],
+     "mouth": null,
+     "extras": {}
+    }
    }
   },
   {
@@ -746,7 +986,8 @@
      "areaShare": 0.008593671383053439,
      "heightShare": 0.17747010698552548
     }
-   }
+   },
+   "parts": null
   },
   {
    "id": "sample-kitchen-4",
@@ -788,7 +1029,8 @@
      "areaShare": 0.08587101776244406,
      "heightShare": 0.48646947765890497
     }
-   }
+   },
+   "parts": null
   },
   {
    "id": "sample-kitchen-5",
@@ -830,7 +1072,8 @@
      "areaShare": 0.023078611602238463,
      "heightShare": 0.2718691000629327
     }
-   }
+   },
+   "parts": null
   },
   {
    "id": "sample-kitchen-6",
@@ -872,7 +1115,8 @@
      "areaShare": 0.0107418285301339,
      "heightShare": 0.15166771554436753
     }
-   }
+   },
+   "parts": null
   },
   {
    "id": "sample-kitchen-7",
@@ -914,7 +1158,8 @@
      "areaShare": 0.04070601374507736,
      "heightShare": 0.17558212712397733
     }
-   }
+   },
+   "parts": null
   },
   {
    "id": "sample-kitchen-8",
@@ -951,7 +1196,8 @@
      "areaShare": 0.001172622675675718,
      "heightShare": 0.04971680302076778
     }
-   }
+   },
+   "parts": null
   },
   {
    "id": "sample-kitchen-9",
@@ -993,7 +1239,8 @@
      "areaShare": 0.011443629384495623,
      "heightShare": 0.11013215859030837
     }
-   }
+   },
+   "parts": null
   },
   {
    "id": "sample-kitchen-10",
@@ -1035,7 +1282,8 @@
      "areaShare": 0.046050858141854493,
      "heightShare": 0.16928886091881687
     }
-   }
+   },
+   "parts": null
   },
   {
    "id": "sample-kitchen-11",
@@ -1077,7 +1325,8 @@
      "areaShare": 0.006920507236213341,
      "heightShare": 0.21774701069855254
     }
-   }
+   },
+   "parts": null
   },
   {
    "id": "sample-kitchen-12",
@@ -1119,7 +1368,8 @@
      "areaShare": 0.0030778086502951368,
      "heightShare": 0.039647577092511016
     }
-   }
+   },
+   "parts": null
   }
  ],
  "plates": [
