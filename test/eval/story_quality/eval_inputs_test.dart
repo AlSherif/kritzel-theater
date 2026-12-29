@@ -3,6 +3,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart' show sha256;
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -764,6 +765,28 @@ void byHand() {
       ..writeAsStringSync(out.toString());
     stdout.writeln(file.path);
   }, skip: env['INPUTS_PRINT'] == null ? 'needs INPUTS_PRINT' : false);
+
+  test('by hand: every job\'s playwright request, hashed', () {
+    // To tell whether a change of the app changed what a run's jobs send (stories written
+    // before it then stand, or are written again).
+    final matrix = Matrix.load();
+    final inputs = CleanInputs.load(usedDrawings(matrix));
+    final name = env['INPUTS_HASH']!;
+    final run = runs(matrix, inputs)[name]!;
+    final out = <String, String>{};
+    for (final j in run.jobs) {
+      final m = PlayPrompts(_deckOf(run),
+              commissionOf(_requestOf(j, inputs).request, audience: j.audience))
+          .planAndPlay();
+      out[j.id] = sha256
+          .convert(utf8.encode('${m.instructions}\n----\n${m.user}\n----\n'
+              '${_requestOf(j, inputs).request.inputText}'))
+          .toString();
+    }
+    File('$_out/$name/request-hashes-${env['INPUTS_HASH_TAG'] ?? 'now'}.json')
+      ..createSync(recursive: true)
+      ..writeAsStringSync(const JsonEncoder.withIndent(' ').convert(out));
+  }, skip: env['INPUTS_HASH'] == null ? 'needs INPUTS_HASH' : false);
 
   test('by hand: the counts per drawing', () {
     final matrix = Matrix.load();
