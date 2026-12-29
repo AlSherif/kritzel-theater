@@ -10,11 +10,16 @@ import '../features/drawings/drawings.dart';
 import '../features/stories/stories.dart';
 import '../features/theater/theater.dart';
 import '../features/themes/themes.dart'
-    show KritzelThemeScope, kritzelRouteObserver;
+    show
+        KritzelThemeScope,
+        LookFirstStart,
+        kritzelRouteObserver,
+        lookMemoryProvider;
 import 'app_language.dart';
 import 'demo/demo_images.dart';
 import 'demo/sample_show.dart';
 import 'library_home_screen.dart';
+import 'look_offer.dart';
 import 'sample_install.dart';
 import 'settings_screen.dart';
 
@@ -32,7 +37,10 @@ import 'settings_screen.dart';
 /// as its Material theme (ground, ink, palette, reading font), so every screen shows it without
 /// being touched, and screens change the way the theme says (plan motion-and-sound: the
 /// theme's page transitions, the visits' observer); the screens move to the look's components
-/// in the batch "Themes & design".
+/// in the batch "Themes & design". Before the start screen a new install is asked once "Who is
+/// the app for?" (`themes`' [LookFirstStart], plan look-setting: shown while the look's memory
+/// says the question is due, `look_start.dart`); after a look was picked there the shell
+/// offers the matching story audience, behind the parent gate (`look_offer.dart`).
 /// Planned: a router
 /// (when deep links or many routes need it) and an about screen (M5).
 class KritzelTheaterApp extends ConsumerWidget {
@@ -48,11 +56,42 @@ class KritzelTheaterApp extends ConsumerWidget {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           theme: KritzelThemeScope.of(context).material,
+          // a picked look is there at once, as its components are (plan look-setting): no
+          // fade from one look's colours and fonts to the other's
+          themeAnimationDuration: Duration.zero,
           // a screen come back to draws in again, faster (plan motion-and-sound)
           navigatorObservers: [kritzelRouteObserver(context)],
-          home: const _StartScreen(),
+          home: const _Home(),
         ),
       ),
+    );
+  }
+}
+
+/// The first-start question while it is due, else the start screen (plan look-setting).
+class _Home extends ConsumerStatefulWidget {
+  const _Home();
+
+  @override
+  ConsumerState<_Home> createState() => _HomeState();
+}
+
+class _HomeState extends ConsumerState<_Home> {
+  @override
+  Widget build(BuildContext context) {
+    final asks = ref.watch(
+        lookMemoryProvider.select((memory) => memory?.firstStartDue ?? false));
+    if (!asks) return const _StartScreen();
+    return LookFirstStart(
+      onChosen: (preset) {
+        if (preset == null) return;
+        // once the start screen is there: the story audience that goes with the look
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            offerAudienceForLook(context, ref, behindParentGate: false);
+          }
+        });
+      },
     );
   }
 }
