@@ -20,22 +20,21 @@ import 'package:kritzel_theater/features/theater/effects/domain/effect_look.dart
 import 'package:kritzel_theater/features/theater/effects/domain/effect_palette.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_rules.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_variants.dart';
-import 'package:kritzel_theater/features/theater/effects/domain/light_bow.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/light_rules.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/light_rig.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/look_grade.dart';
-import 'package:kritzel_theater/features/theater/effects/domain/scene_weather.dart';
+import 'package:kritzel_theater/features/theater/weather/domain/scene_weather.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/directed_light.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/directed_particles.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/focus_marker.dart';
-import 'package:kritzel_theater/features/theater/effects/presentation/light_bow.dart';
+import 'package:kritzel_theater/features/theater/weather/presentation/light_bow.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/light_glow.dart';
-import 'package:kritzel_theater/features/theater/effects/presentation/stage_effects.dart';
+import 'package:kritzel_theater/features/theater/weather/presentation/stage_effects.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_geometry.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_grade.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_opening_mask.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_transition.dart';
-import 'package:kritzel_theater/features/theater/effects/presentation/weather_extras.dart';
+import 'package:kritzel_theater/features/theater/weather/presentation/weather_extras.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 

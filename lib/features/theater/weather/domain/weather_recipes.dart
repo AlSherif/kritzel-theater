@@ -2,10 +2,7 @@
 
 import 'dart:math' as math;
 
-import 'effect_rules.dart';
-import 'effect_variants.dart';
-import 'light_rig.dart';
-import 'stage_detail.dart';
+import '../../effects/effects_model.dart';
 
 // The weather renderers' recipes (plan weather-renderers, T1; docs/evaluations/
 // weather-renderers.md, "Recipes"): rain, hail, snow, sparks, sparkles and fog as particles of

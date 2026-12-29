@@ -6,7 +6,7 @@ import 'dart:io';
 import 'package:kritzel_theater/features/stories/library/data/story_storage_codec.dart'
     show decodeStory;
 import 'package:kritzel_theater/features/stories/stories.dart';
-import 'package:kritzel_theater/features/theater/effects/effects_model.dart'
+import 'package:kritzel_theater/features/theater/effects/domain/cast_shadow.dart'
     show
         CastLight,
         CastLightKind,

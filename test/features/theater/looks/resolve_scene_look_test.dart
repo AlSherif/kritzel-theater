@@ -8,6 +8,8 @@ import 'package:kritzel_theater/features/theater/effects/effects_model.dart';
 import 'package:kritzel_theater/features/theater/looks/data/bundled_look_source.dart';
 import 'package:kritzel_theater/features/theater/looks/data/look_codec.dart';
 import 'package:kritzel_theater/features/theater/looks/looks.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/audience_limits.dart'
+    show limitsFor;
 
 /// How a scene's look resolves (plan scene-looks, T2, Decision 5): every axis from the bundled
 /// definitions, the fallbacks, the strengths, the variants' order, the boring look, and the

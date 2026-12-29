@@ -6,13 +6,7 @@ import 'dart:ui' as ui;
 import 'package:flame/components.dart';
 
 import '../domain/bolt.dart';
-import '../domain/stage_detail.dart';
-
-import '../domain/effect_look.dart';
-import '../domain/effect_variants.dart';
-import '../domain/light_rules.dart';
-import 'stage_geometry.dart';
-import 'stage_light.dart' show Fading;
+import '../../effects/effects.dart';
 
 /// A lightning (plan weather-renderers, T4; Decisions 3 to 5): a forked bolt of light, its
 /// strokes and the stage's flash. The bolt ([buildBolt]) is built and baked once per flash into

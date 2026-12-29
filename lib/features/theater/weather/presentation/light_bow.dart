@@ -6,11 +6,8 @@ import 'dart:ui' as ui;
 
 import 'package:flame/components.dart';
 
-import '../domain/effect_rules.dart';
+import '../../effects/effects.dart';
 import '../domain/light_bow.dart';
-import '../domain/light_rig.dart';
-import '../domain/stage_detail.dart';
-import 'stage_geometry.dart';
 import 'weather_atlas.dart';
 
 /// A rainbow of light (plan weather-renderers, T5, revision 4): the bow's soft colour ramp

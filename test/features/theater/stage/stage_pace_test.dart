@@ -5,6 +5,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/theater/effects/effects_model.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/stage_pace.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/stage_detail.dart'
+    show detailWindowFrames;
 
 /// The stage's detail meter (plan lit-figures-and-shadows, T1; ADR-0037): windows of 120
 /// frames, one step down at most per window, only at a scene change or in a calm moment, never

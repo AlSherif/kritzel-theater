@@ -8,21 +8,20 @@ import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_rules.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_variants.dart';
-import 'package:kritzel_theater/features/theater/effects/domain/light_bow.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/light_rules.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/look_grade.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/look_style.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/light_rig.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/light_sources.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/toolkit.dart';
-import 'package:kritzel_theater/features/theater/effects/domain/weather_recipes.dart';
+import 'package:kritzel_theater/features/theater/weather/domain/weather_recipes.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/colour_wash.dart';
-import 'package:kritzel_theater/features/theater/effects/presentation/light_bow.dart';
+import 'package:kritzel_theater/features/theater/weather/presentation/light_bow.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/magic_glow.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_grade.dart';
-import 'package:kritzel_theater/features/theater/effects/presentation/variant_recipes.dart';
-import 'package:kritzel_theater/features/theater/effects/presentation/weather_atlas.dart';
-import 'package:kritzel_theater/features/theater/effects/presentation/weather_extras.dart';
+import 'package:kritzel_theater/features/theater/weather/presentation/variant_recipes.dart';
+import 'package:kritzel_theater/features/theater/weather/presentation/weather_atlas.dart';
+import 'package:kritzel_theater/features/theater/weather/presentation/weather_extras.dart';
 
 import 'image_draw_recorder.dart';
 

@@ -7,7 +7,7 @@ import 'package:flame/components.dart';
 import 'package:flame/game.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_look.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_palette.dart';
-import 'package:kritzel_theater/features/theater/effects/presentation/stage_effects.dart';
+import 'package:kritzel_theater/features/theater/weather/presentation/stage_effects.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_geometry.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';

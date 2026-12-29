@@ -19,7 +19,6 @@ import '../../effects/effects.dart'
         EffectMood,
         EffectStyle,
         ParticleBudget,
-        StageEffects,
         StageGrade,
         StageLook,
         builtInIndoorWords,
@@ -27,6 +26,7 @@ import '../../effects/effects.dart'
         isIndoors,
         lightKindOf;
 import '../../looks/looks.dart' show LookCatalog;
+import '../../weather/weather.dart' show StageEffects;
 import '../domain/stage_cloud.dart';
 import '../domain/stage_light_source.dart';
 import '../domain/stage_setting_reader.dart';

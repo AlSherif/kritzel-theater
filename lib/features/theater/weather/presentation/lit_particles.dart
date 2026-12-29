@@ -7,10 +7,8 @@ import 'dart:ui' as ui;
 import 'package:flame/components.dart';
 import 'package:flutter/foundation.dart';
 
-import '../domain/effect_rules.dart';
-import '../domain/stage_detail.dart';
+import '../../effects/effects.dart';
 import '../domain/weather_recipes.dart';
-import 'stage_geometry.dart';
 import 'weather_atlas.dart';
 
 /// A field of particles of light (plan weather-renderers, T2 and T3): rain as streaks that take

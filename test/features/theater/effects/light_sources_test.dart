@@ -8,10 +8,20 @@ import 'package:kritzel_theater/features/stories/stories.dart'
 import 'package:kritzel_theater/features/stories/writing/domain/effect_menu_text.dart';
 import 'package:kritzel_theater/features/theater/effects/effects_model.dart';
 import 'package:kritzel_theater/features/theater/effects/effects.dart'
-    show TintContext, lightColourOf;
+    show lightColourOf;
 import 'package:kritzel_theater/features/theater/looks/data/bundled_look_source.dart';
 import 'package:kritzel_theater/features/theater/looks/data/look_codec.dart';
 import 'package:kritzel_theater/features/theater/looks/looks.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/indoors.dart'
+    show isIndoors;
+import 'package:kritzel_theater/features/theater/effects/domain/light_rig.dart'
+    show Practical, arcOfPlace, darkFade, placeOfArc;
+import 'package:kritzel_theater/features/theater/effects/domain/light_source_look.dart'
+    show sourceWordOf;
+import 'package:kritzel_theater/features/theater/effects/domain/light_tint.dart'
+    show TintContext;
+import 'package:kritzel_theater/features/theater/effects/domain/practical_choice.dart'
+    show PracticalCandidate, choosePracticals;
 
 /// The light sources by colour temperature (plan light-sources-and-shapes, T1): the source
 /// table, the tint order, the key's arc from a drawn body, the choice of six practicals, the

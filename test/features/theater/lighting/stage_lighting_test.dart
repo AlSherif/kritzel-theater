@@ -12,7 +12,6 @@ import 'package:kritzel_theater/features/theater/effects/effects.dart'
         EffectStyle,
         ParticleBudget,
         StageDetail,
-        StageEffects,
         StageGrade,
         StageLook;
 import 'package:kritzel_theater/features/theater/looks/looks.dart'
@@ -22,6 +21,8 @@ import 'package:kritzel_theater/features/theater/stage/domain/theater_images.dar
 import 'package:kritzel_theater/features/theater/lighting/presentation/stage_lighting.dart';
 
 import '../stage/scene_looks_test.dart' show catalog;
+import 'package:kritzel_theater/features/theater/weather/weather.dart'
+    show StageEffects;
 
 /// The stage's lighting wiring (review "Lighting & looks", F6): what `StageLighting` reads
 /// before the show and what it passes on to the drawn lights and the lighting steps.

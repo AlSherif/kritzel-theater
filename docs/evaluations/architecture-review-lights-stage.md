@@ -9,7 +9,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-28T12:00:00Z }
 # Architecture review of the M5 batch "Lights & stage"
 Status: review done 2026-12-28 on `main` at 2572e98a (the batch's plans 1–8 and its close-out PR #246 merged), with
 the `isaqb-software-architect` lens. It reports findings only; which of them go into `TASKS.md` or into the plans of
-the next batches is the owner's call.
+the next batches is the owner's call. H3 was done on 2026-12-29 (its status below).
 
 Scope: `git diff f51b7e7e..2572e98a` (f51b7e7e is `main` right before PR #227, the first parent of its merge
 fe180c59) for the batch's PRs #227 [lighting-part](../plans/m5-lights-stage-1-lighting-part.md), #230
@@ -208,6 +208,12 @@ it, before plan B:
   the renderers. Cleaner naming, but it moves the part every other part imports, and `looks`' and `lighting`'s edges
   change.
 Either way the two entries are trimmed to the names other parts import (a guard like `gateway_entry_test.dart`).
+
+**Status (2026-12-29): done, option (a)** (the owner accepted the findings as recommended on 2026-12-28, with the mark
+at about 13,000): the part `weather` → `effects` (3,168 lines: the eight files named above plus `StageEffects` and
+`variant_recipes.dart`, which play the weather; the rainbow's `BowLook` stayed in `effects`, in `effect_variants.dart`);
+`effects` 12,345 → 9,070 lines; `effects.dart` 181 → 138 names, `effects_model.dart` 108 → 50, `weather.dart` 17, all
+pinned by `test/architecture/theater_entries_test.dart`; ADR-0023's amendment "The part `weather`".
 
 ### H4 (medium): lights and clouds are two pipes that already diverged
 **Evidence.**

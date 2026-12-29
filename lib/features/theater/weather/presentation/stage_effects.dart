@@ -4,16 +4,9 @@ import 'dart:ui' as ui;
 
 import 'package:flame/components.dart';
 
-import 'stage_geometry.dart';
-import '../domain/effect_look.dart';
-import '../domain/effect_variants.dart';
-import '../domain/stage_detail.dart';
-import '../domain/effect_palette.dart';
-import '../domain/effect_rules.dart';
+import '../../effects/effects.dart';
 import '../domain/weather_recipes.dart';
 import 'lit_particles.dart';
-import 'paper_particles.dart';
-import 'stage_light.dart';
 import 'weather_atlas.dart';
 
 /// Plays stage effects (plan effects-spike, Decisions 1, 5 and 6) on two layers its host mounts:
