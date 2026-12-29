@@ -1,7 +1,7 @@
 ---
 type: Module
 title: themes
-description: How the app looks, for whom, and paints it (ADR-0031) - the look's definitions (presets, themes, media) as versioned data files with a tolerant reader, the family's chosen look, the rules of pace, first visit and the grown-ups' graphite variant, the bundled reading fonts and pen fonts with their licences, and the painter (the part media) - four renderers behind one interface, typed drawables (path, text, paper), drawing in by adding only the new strokes to a kept picture, a picture cache with a byte budget, the paper's tooth in screen points and a fallback for slow devices; and the components (the part components) - the scope with a Material theme built from the preset on the whole app, three shape languages, the components screens are built from, the icon files with their fallbacks, the caption components and the cut-out frame; later the look's settings. Uses no module; used by the app shell and, from their presentation code, by every feature module.
+description: How the app looks, for whom, and paints it (ADR-0031) - the look's definitions (presets, themes, media) as versioned data files with a tolerant reader, the family's chosen look, the rules of pace, first visit and the grown-ups' graphite variant, the bundled reading fonts and pen fonts with their licences, and the painter (the part media) - four renderers behind one interface, typed drawables (path, text, paper), drawing in by adding only the new strokes to a kept picture, a picture cache with a byte budget, the paper's tooth in screen points and a fallback for slow devices; and the components (the part components) - the scope with a Material theme built from the preset on the whole app, three shape languages, the components screens are built from, the icon files with their fallbacks, the caption components and the cut-out frame; and choosing the look (the part settings) - the first-start question, the settings section Look, and what the app remembers about choosing. Uses no module; used by the app shell and, from their presentation code, by every feature module.
 tags: [module, themes, design, presets, media, painter, fonts, licences, definitions]
 status: draft
 generated: { by: claude-code/claude-fable-5-2, at: 2026-12-29T20:00:00Z }
@@ -20,9 +20,11 @@ move to the components in the design plans 10 to 13. Plan
 [motion-and-sound](../plans/m5-themes-design-4-motion-and-sound.md) made the look move and sound: a screen with a
 `ScreenHeading` counts its visits (slow the first time, faster afterwards and on coming back), screens change the way
 the theme says, and the look's sounds go out through the `InterfaceSounds` port, which the app shell wires to
-`audio`. The settings section (plan
-[look-setting](../plans/m5-themes-design-5-look-setting.md)) follows; until then the look is the default, `kids`.
-Knows no figure, drawing, story or AI audience.
+`audio`. Plan [look-setting](../plans/m5-themes-design-5-look-setting.md) built the part `settings`: a family
+chooses its look at the first start ("Who is the app for?") and under Settings → Look; until it chooses, the look is
+the default, `kids`.
+Knows no figure, drawing, story or AI audience: the app shell pairs a look with a story audience and offers the one
+after the other was changed (`lib/app/look_offer.dart`; see "Choosing the look" below).
 
 **Owns data:**
 - the definitions, read-only, as versioned files in `assets/themes/`: `themes.json` (three themes), `media.json` (five
@@ -56,7 +58,11 @@ Knows no figure, drawing, story or AI audience.
   standard library; encoded with macOS's `afconvert`; `--check` compares the files with `made.json`);
 - in memory only, for one app run: the screens' visits (`VisitLog`);
 - the family's choice in `shared_preferences`: `themes.preset` (kept as stored, even an unknown id), `themes.graphite`,
-  `themes.lessMotion`, `themes.sounds`.
+  `themes.lessMotion`, `themes.sounds`;
+- beside it what the app remembers about choosing (`LookMemory`, the same store): `themes.firstStartDone` (the
+  first-start question is behind this install), `themes.firstStartAsked` (it was put in front of this install and
+  stays due until answered), `themes.offeredFor` (the story audiences the matching look was offered for) and
+  `themes.offeredAudienceFor` (the looks the matching story audience was offered for); ids kept as stored.
 
 **Public interface:** `lib/features/themes/themes.dart`:
 - the model: `PresetId` (open id; `kids` is the fallback), `LookPreset`, `ThemeDefinition` with the closed
@@ -65,6 +71,11 @@ Knows no figure, drawing, story or AI audience.
   `medium`, `problems`), `DefinitionProblem`, `builtInKidsPreset`, the port `LookSource`;
 - the choice: `LookChoice` (`preset`, `graphite`, `lessMotion`, `sounds`; defaults `kids`, `random`, off, on),
   `GraphiteUse`, the port `LookChoiceStore`;
+- choosing (plan look-setting): `LookFirstStart(onChosen:)` and `LookSettingsSection` (the part `settings`);
+  `LookMemory` (`firstStartDue`: asked and not answered) with the port `LookMemoryStore`,
+  `lookMemoryStoreProvider`, `initialLookMemoryProvider` (null unless the shell read the store: then nothing is asked
+  and nothing is offered) and `lookMemoryProvider` (`askFirstStart`, `finishFirstStart`, `rememberLookOffer`,
+  `rememberAudienceOffer`); `PresetLookScope` (one preset's look for a subtree, for choosing only);
 - the rules: `paceFor(preset, thing, firstVisit:)` with `DrawnThing`, `Pace` and `LookTimes`; `fitWriting` and
   `writingSeconds` (a heading keeps its limit, pen lifts included); `ScreenVisits` and `ScreenVisit` (first visit in
   this run, one random draw per visit); `graphiteVariantFor(use, picturesScreen:, visit:)` with `GraphiteVariant`;
@@ -270,7 +281,10 @@ frame in `run_kritzel_theater.dart`); later the `presentation/` code of `ai_acce
   `written_text.dart` (`WrittenText`, `DrawnIcon`, `DrawnLogo`), `material_glyphs.dart`, `basics.dart`,
   `count_badge.dart`, `surfaces.dart`, `finding.dart`, `pages.dart`, `captions.dart`, `cut_out_frame.dart`; entry
   `components/components.dart`.
-- `settings/`: only its entry until plan look-setting.
+- `settings/`: `presentation/` `look_first_start.dart` (`LookFirstStart`), `look_settings_section.dart`
+  (`LookSettingsSection`), `preset_card.dart` (a look's card in its own look, the grid, the caption "theme · medium");
+  entry `settings/settings.dart`. The memory is `definitions/domain/look_memory.dart`, stored by
+  `PreferencesLookChoiceStore`; `components/presentation/preset_look_scope.dart` is `PresetLookScope`.
 - Outside `lib/`: the developer gallery `tool/themes_gallery_main.dart` with `tool/themes_gallery/` (a page per
   medium, a writing page, a home-like board per look, the frame-time bench `KRITZEL_LAB=look-bench`; the sample
   icons are the look check's own drawings), and since plan theme-components "Components": a page per component
@@ -278,6 +292,53 @@ frame in `run_kritzel_theater.dart`); later the `presentation/` code of `ai_acce
   (finished, first visit, later visit) and a list of the icon ids without a drawing; its figures are made up
   (`made_up.dart`); built as the flavour `lab` on Android. Numbers:
   [design speed](../evaluations/design-speed.md).
+
+## Choosing the look
+Built by plan [look-setting](../plans/m5-themes-design-5-look-setting.md) (design system section 2; ADR-0031 with its
+amendment of 2026-12-27).
+
+- **The first start.** `LookFirstStart` asks "Who is the app for?": the heading is written with the pen tip, the four
+  looks are cards (`DrawnTile` with a caption), each in its own look (`PresetLookScope`) with its logo, its name from
+  `presets.json` and its theme and medium by name ("Zeichenblock · Buntstift"; no age). The logos draw in one after
+  the other (320 ms apart; all at once with reduced motion); a card can be tapped from the first frame. A tap picks:
+  the app changes at once, the choice is saved and the question is marked as answered. "Later" keeps the look as it is
+  (`kids`) and answers too. Anyone holding the device may answer; afterwards the look is changed in the settings.
+- **Who is asked.** The shell decides before the first frame (`lib/app/look_start.dart`, `settleLookFirstStart`): an
+  install with an empty library is asked, and stays asked until it answers, also after the sample pack filled the
+  library and after a start that was left without an answer (`themes.firstStartAsked`); an install that already has a
+  drawing or a story is an update and is never asked; a library that can't be read asks nothing and marks nothing.
+  `KritzelTheaterApp` shows the question in place of the start screen while `LookMemory.firstStartDue` holds. Where
+  nobody read the memory (`initialLookMemoryProvider` is null: every widget test, every device test but
+  `look_setting_test.dart`, the labs) nothing is asked and nothing is offered.
+- **Settings → Look.** `LookSettingsSection` on the shell's `LookSettingsScreen` (first entry of the settings hub
+  after the language, behind the hub's parent gate): the four cards with the chosen one marked, a preview tile in the
+  chosen look (logo, the app's name as written, a primary action; not tappable, one label for the screen reader), the
+  four pencil choices only for a look with two medium variants (the grown-ups': lines only, shaded, depending on the
+  screen, now one now the other), "Less motion" (it says that the app also follows the device's setting) and "Sounds".
+  A change shows on every open screen in the same frame cycle (the Material theme does not fade:
+  `themeAnimationDuration` is zero) and is saved at once.
+- **Look and story audience.** `themes` never reads or writes the story audience (guard
+  `test/architecture/themes_use_guard_test.dart`: the module imports no other feature module). The shell's table
+  (`lib/app/look_offer.dart`): `little` ↔ `little`, `kids` ↔ `child`, `teens` ↔ `teen`, `grown` ↔ `adult`; an id that
+  is not in it has no partner. After a look was picked and the story audience differs, one sheet offers the matching
+  audience with that audience's sentence from the AI settings; "Yes" writes it through `ai_access`'s
+  `currentAudienceProvider`, after the parent gate unless the sheet is shown in the settings; "Keep", closing the
+  sheet or leaving the gate write nothing. After a parent changed the story audience in the AI settings, one sheet
+  offers the matching look ("Change", "Keep"). Both sheets show once the parent is back on the settings hub (or, after
+  the first start, on the start screen), never in the middle of the screen where the change was made; each look and
+  each audience is offered once per install (`themes.offeredAudienceFor`, `themes.offeredFor`); nothing is offered
+  when the two already match or the stored audience is one this version doesn't know.
+
+**Tests of choosing the look:** `test/features/themes/look_memory_test.dart` (the store's keys, unreadable values, the
+notifier), `test/features/themes/settings/` (`look_first_start_test.dart` and `look_settings_section_test.dart`: phone
+and tablet sizes both ways round, German and English, text scale 1.0 and 2.0; the logos one after the other, reduced
+motion, a tap while drawing in, "Later"; all four looks live in one frame cycle, the pencil choices for the grown-ups
+only, the switches; `look_setting_golden_test.dart`: the question and the section in the kids' look at a phone's and a
+tablet's size), `test/app/look_start_test.dart` (who is asked), `test/app/look_offer_test.dart` (the table, both
+offers, once each, the parent gate, and that no look change writes the story audience by itself) and
+`integration_test/look_setting_test.dart` (a new install on a device with the real preferences: Teens, dark home, a
+restart, Settings → Look → Kids; the little ones, the offer, "Yes", the maths question, the AI settings; the changed
+audience's look offered on the hub).
 
 **Tests of motion and sound:** `test/features/themes/components/visit_pace_test.dart` (first, later, coming back, a
 new run, a closed dialog, the seeded graphite draw, "by content", an element drawn in again for another visit),
@@ -320,7 +381,7 @@ flowchart LR
     definitions["definitions<br/>model, rules, reader and schema, bundled source,<br/>choice and its store, font licences,<br/>sounds port and map"]
     media["media<br/>drawables, pen fonts, four renderers, the kept picture,<br/>picture cache and scope, DrawnBox"]
     components["components<br/>scope, ThemeData, shape languages, components,<br/>icons and logos, captions, cut-out frame,<br/>visits, screen changes, sounds' dispatcher"]
-    settings["settings<br/>first start, the section Look (plan look-setting)"]
+    settings["settings<br/>the first-start question, the section Look"]
   end
   media --> definitions
   components --> media

@@ -2758,6 +2758,27 @@ Notes for the spike:
   parent gate, encoded with the platforms' own encoders (no FFmpeg: its builds are GPL or LGPL), with the image check
   on export.
 
+### Choosing the look: wordings and behaviour decided while building (2026-12-29, plan look-setting): **BUILT, the owner may change any of it**
+Decided by the executing session under the batch pipeline (the owner's approvals: batch "Themes & design" revision 2,
+2026-12-26; plan story-audiences, 2026-12-27); none changes a hard rule.
+- **Wordings.** The first-start question: "Who is the app for?" / "Für wen ist die App?", with "Pick a look. You can
+  change it any time in the settings." / "Wählt ein Aussehen. Das lässt sich jederzeit in den Einstellungen ändern."
+  and "Later" / "Später". The setting is called "Look" / "Aussehen". The pencil choices: "Lines only" / "Nur Linien",
+  "Shaded" / "Schattiert", "Depending on the screen" / "Je nach Bildschirm", "Now one, now the other" / "Mal so, mal
+  so". The offers: "Make the stories for the little ones too?" / "Auch die Geschichten für die Kleinsten schreiben?"
+  (and the same for kids, big kids and teens, grown-ups) with "Yes" / "Ja" and "Keep" / "Behalten"; "Also change the
+  look?" / "Auch das Aussehen ändern?" with "Change" / "Ändern" and "Keep" / "Behalten". The parent gate before the
+  story audience changes asks "Change who the stories are for?" / "Ändern, für wen die Geschichten sind?".
+- **A card's second line** names theme and medium; the grown-ups' card says "Bleistift" / "Graphite" for both pencil
+  variants.
+- **When an offer shows.** Never in the middle of the screen where the change was made: after the first start on the
+  start screen; in the settings once the parent is back on the settings hub. So a parent who tries several looks or
+  audiences gets one sheet, for the last one. Each look and each audience is offered once per install.
+- **Who is asked at the first start.** An install whose library is empty. It stays asked until it answers, also when
+  the app was closed on the question and the samples have arrived since. An install with a drawing or a story (an
+  update) is never asked and keeps the kids' look.
+- **A picked look is there at once**: no fade between two looks' colours and fonts.
+
 ### Captions in the look: the owner's feedback (2026-12-26): **PLANNED, questions answered**
 - The owner, verbatim: "the subtitles in the theater should not hide too much of the scene and also ideally be in the
   style of the ui theme. the speech bubble style and font should fit the theme and bottom subtitles too. Both should

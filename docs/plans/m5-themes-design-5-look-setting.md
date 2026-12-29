@@ -140,6 +140,62 @@ Repository edits in `lib/features/themes/**`, `lib/app/**`, `lib/core/l10n/*.arb
 Blocking questions: none (batch question 2, two settings: answered yes by the owner on 2026-12-25).
 
 ## Execution notes (nonbinding)
+- rev 3; the plan's baseline is 06016929, executed on `feat/look-setting` from `origin/main` 3609b266 (plans 1 to 4
+  merged: #254, #260, #262, #266) plus plan 4's unpushed `Done` commit 1aee8771, kept. No uncommitted changes at the
+  start. 2026-12-29.
+- Adjustments to what plans 1 to 4 and plan story-audiences delivered, and decisions (one line each, with the reason):
+  - `ai_access` exports `currentAudienceProvider` with four audiences, as the amendment expects: T3's stop condition
+    does not apply.
+  - Decision 6 adapted: not `appOverrides()` marks the first start as done (the real app runs through it too). The
+    look's memory is null unless the shell read the store (`initialLookMemoryProvider`), and without a memory nothing
+    is asked and nothing is offered. So every widget test and every device test skips the question and the offers
+    without touching `start_app.dart`; `look_setting_test.dart` reads the memory as `runKritzelTheater` does.
+    Reason: fails quiet for all ~44 device test files and every lab, and no existing test changes.
+  - `themes.firstStartAsked` added beside `themes.firstStartDone`: the sample pack fills the library right after the
+    first frame, so an install that closed the app on the question would look like an update at its next start.
+  - "Has drawings or stories" is decided before the first frame in `lib/app/look_start.dart` (through
+    `figureCatalogProvider` and `storyLibraryProvider`), not passed as a boolean to `LookFirstStart`: the question
+    must be there in the first frame, before the sample install starts. A library that can't be read asks nothing.
+  - The memory is its own small type and port (`LookMemory`, `LookMemoryStore`) beside `LookChoice`, in the same
+    preferences store: the choice's equality and its three test fakes stay as they were.
+  - Both offers show when the parent is back on the settings hub (or on the start screen after the first start), not
+    at the moment of the change: a sheet in the middle of the AI settings or of trying looks covers what the parent
+    is doing (and the device tests' flows). The hub listens to `currentAudienceProvider` while it is open, as the
+    plan says, and offers once it is the screen on top; a write that lands late is offered then.
+  - The audience's hint in the offer comes from the ARB keys (`audienceLittleHint` …), not from `ai_access`'s
+    `audienceTexts`: that function is not exported and `lib/features/ai_access/` is outside this plan's paths.
+    Follow-up in `TASKS.md`.
+  - A stored story audience this version doesn't know, or one that can't be read, gets no offer (the table has no
+    row for it).
+  - `components` gained what the chooser needs: `PresetLookScope` (one preset's look for a subtree, like
+    `ParentAreaScope`), `DrawnTile(caption:, selected:)`, `ScreenHeading(penTip:)` / `WrittenText(showPenTip:)`.
+    The part `settings` may not import `media` (`parts.themes`), so the draw-in is set through the scope.
+  - The logos start 320 ms apart on a clock, not one when the previous is done: a logo that is not loaded yet never
+    says it is done.
+  - The grown-ups' card says "Bleistift" / "Graphite": the bundled media are named "Bleistift, nur Linien" and
+    "Bleistift, schattiert", and `assets/themes/` is outside this plan's paths. Follow-up in `TASKS.md`.
+  - `MaterialApp.themeAnimationDuration` is zero: the default 200 ms fade between two looks' Material themes broke
+    "a change applies in the same frame cycle" (the components switch at once, the Material colours lagged).
+  - The settings screens are not yet in `ParentAreaScope` (plan 13 moves them); the Look screen changes its look
+    with the choice like every other screen, and the preview tile shows the chosen look either way.
+  - Goldens: four boards at pixel ratio 1 (`look_first_start_kids_{phone,tablet}`, `look_section_kids_{phone,tablet}`;
+    the tablet's first start at 1024 × 768), in German, with reduced motion so nothing is caught half drawn.
+  - The device test goes beyond the plan's two flows: a restart in between (the choice and the answered question
+    survive, read as the app reads them) and the audience → look offer on the hub.
+  - `CLAUDE.md` ("Project specifics": `themes`' parts) is stale but outside this plan's paths: follow-up in
+    `TASKS.md`. `story_audience_test.dart`'s follow-up is left alone (`ai_access`, outside the paths); the new offers
+    and the device test wait for the stored audience and never rely on the write being instant.
+- T1 done — `LookFirstStart`, `LookMemory` and its store keys, the gate in `lib/app/app.dart` and
+  `lib/app/look_start.dart`, ARB strings; `flutter test test/features/themes/look_memory_test.dart
+  test/features/themes/settings test/app/look_start_test.dart` pass (goldens rendered locally as previews; the files
+  come from `goldens.yml`). Commits bdced7a3, 1a1ba795.
+- T2 done — `LookSettingsSection`, `LookSettingsScreen`, the hub's entry "Look" (first after the language);
+  `look_settings_section_test.dart` passes (all four looks live in one frame cycle, pencil choices for `grown` only,
+  text scale 2.0).
+- T3 done — `lib/app/look_offer.dart`; `test/app/look_offer_test.dart` (28 tests) and the guard in
+  `test/architecture/themes_use_guard_test.dart` pass.
+- Device test: `integration_test/look_setting_test.dart` passes on a local Android phone emulator (API 34, Pixel 7
+  profile, animations off, `--flavor play`, the suite binary as CI builds it).
 
 ## Review
 Revision 1: self-review and the `isaqb-software-architect` check in planning mode (2026-12-24, T3: the look and the
