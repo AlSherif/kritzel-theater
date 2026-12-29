@@ -234,6 +234,25 @@ describes. Blocking questions: none (batch question 4, generated sounds: answere
 - Pushed 2026-12-29: head a8834330; pull request #266 (https://github.com/AlSherif/kritzel-theater/pull/266); runs
   CI 52488705676, Platform 52488705735, Goldens 52488705601, CLA 52488706145. Handed back to the coordinator, which
   watches CI and merges. (This line is an unpushed local commit: no notes-only push.)
+- CI on a8834330 (Platform run 52488705735): every job green except `android-test (tablet 3/3)`, two files:
+  - `look_motion_test.dart`, "with animations": no sheet was seen under way. The test looked one 50 ms pump after
+    the tap, and the device binding draws frames by itself, so on an emulator with frames of 0.7 to 4.2 s the 380 ms
+    change was over before the test looked. Fixed in the test: the change is stretched a hundredfold
+    (`timeDilation`) while the test looks at it, in both directions, and the route's animation status and the
+    theme's builder are checked too. Fixed in the code on the way: with reduced motion a left screen was gone one
+    frame late (at the change's first tick); it is gone with the status change now.
+  - `story_audience_test.dart` (en): the card read `child` right after the tap on `little`. Not this plan's:
+    the card shows a choice only after `shared_preferences` stored it, and the test reads it after one
+    `pumpAndSettle`; no code of this plan runs there (animations off: a cut, no sound; Material's radios; neither
+    file is touched by the branch). Not reproduced locally (tablet emulator with software rendering under full CPU
+    load, 3 runs; phone 1 run). No earlier failure of this test found in the last nine failed Platform runs. Left
+    as it is (no loosening); a follow-up line in `TASKS.md`.
+- Seen in the CI log: `OnBackInvokedCallback is not enabled for the application`: Android's predictive back does not
+  reach the app until the manifest switches it on (outside this plan's paths; a follow-up line in `TASKS.md`).
+- After the fix: `look_motion_test.dart` and `story_audience_test.dart` pass on my tablet emulator (software
+  rendering, two cores, animations off, the machine's CPUs under full load; 3 runs each) and, with `app_test.dart`,
+  on the phone emulator the same way; format, analyze and the themes and shell tests pass. Next: push the fix with
+  the notes commit and refresh the pull request's links.
 - Outside the Authority paths: `lib/features/audio/audio.dart` (the module's barrel: two export lines for
   `QuietPlayback` and `DeviceQuietPlayback`, without which the shell could not reach the port Decision 8 adds in
   `playback/`). `test/architecture/developer_build_guard_test.dart` got the two new asset
