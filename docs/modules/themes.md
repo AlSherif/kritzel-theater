@@ -4,7 +4,7 @@ title: themes
 description: How the app looks, for whom, and paints it (ADR-0031) - the look's definitions (presets, themes, media) as versioned data files with a tolerant reader, the family's chosen look, the rules of pace, first visit and the grown-ups' graphite variant, the bundled reading fonts and pen fonts with their licences, and the painter (the part media) - four renderers behind one interface, typed drawables (path, text, paper), drawing in by adding only the new strokes to a kept picture, a picture cache with a byte budget, the paper's tooth in screen points and a fallback for slow devices; and the components (the part components) - the scope with a Material theme built from the preset on the whole app, three shape languages, the components screens are built from, the icon files with their fallbacks, the caption components and the cut-out frame; later the look's settings. Uses no module; used by the app shell and, from their presentation code, by every feature module.
 tags: [module, themes, design, presets, media, painter, fonts, licences, definitions]
 status: draft
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-29T16:00:00Z }
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-29T20:00:00Z }
 ---
 
 # themes
@@ -16,7 +16,11 @@ definitions, the family's choice, the fonts and the golden test harness; plan
 [theme-components](../plans/m5-themes-design-3-theme-components.md) built the part `components` and put the family's
 look on the whole app: `KritzelThemeScope` wraps `MaterialApp`, whose theme is the preset's, so colours, the reading
 font, fields, sheets and dialogs are the look's everywhere. The screens themselves still use Material's widgets; they
-move to the components in the design plans 10 to 13. The settings section (plan
+move to the components in the design plans 10 to 13. Plan
+[motion-and-sound](../plans/m5-themes-design-4-motion-and-sound.md) made the look move and sound: a screen with a
+`ScreenHeading` counts its visits (slow the first time, faster afterwards and on coming back), screens change the way
+the theme says, and the look's sounds go out through the `InterfaceSounds` port, which the app shell wires to
+`audio`. The settings section (plan
 [look-setting](../plans/m5-themes-design-5-look-setting.md)) follows; until then the look is the default, `kids`.
 Knows no figure, drawing, story or AI audience.
 
@@ -45,6 +49,12 @@ Knows no figure, drawing, story or AI audience.
 - in memory only: finished pictures in the `PictureCache` of a `PictureCacheScope` (48 MB by default, least recently
   used out first, emptied on memory pressure and when the look changes), a cut-out's baked edge among them
   (`CutOutFrame`; the stored cut-out is never changed);
+- the look's sounds: `assets/themes/sounds.json` (format `kritzel-theater.themes.sounds`, version 1: the sound files
+  by id, and per kind of event the sound it makes by medium, then theme, then the event's own) and the seven files in
+  `assets/themes/sounds/` (AAC in `.m4a`, mono) beside `made.json` (what the script measured on each encoded file:
+  seconds, peak in dBFS, bytes, SHA-256) and `credits.txt`; made by `tool/themes/sounds/make_sounds.py` (Python's
+  standard library; encoded with macOS's `afconvert`; `--check` compares the files with `made.json`);
+- in memory only, for one app run: the screens' visits (`VisitLog`);
 - the family's choice in `shared_preferences`: `themes.preset` (kept as stored, even an unknown id), `themes.graphite`,
   `themes.lessMotion`, `themes.sounds`.
 
@@ -58,6 +68,10 @@ Knows no figure, drawing, story or AI audience.
 - the rules: `paceFor(preset, thing, firstVisit:)` with `DrawnThing`, `Pace` and `LookTimes`; `fitWriting` and
   `writingSeconds` (a heading keeps its limit, pen lifts included); `ScreenVisits` and `ScreenVisit` (first visit in
   this run, one random draw per visit); `graphiteVariantFor(use, picturesScreen:, visit:)` with `GraphiteVariant`;
+- the sounds: the port `InterfaceSounds` (`play(SoundId)`: never throws, never waits) with `SilentSounds`, the open
+  ids `SoundId` and `LookEvent` (`writing`, `screenChange`, `tab`, `filterMark`, `tap`), `SoundMap` with `EventSounds`
+  (`soundFor(event, theme:, medium:)`, `assetOf(id)`), `interfaceSoundsProvider` (silent until the shell overrides it)
+  and `soundMapProvider`;
 - the providers: `lookSourceProvider`, `lookCatalogProvider` (read once per run), `lookChoiceStoreProvider`,
   `initialLookChoiceProvider` (for the shell to override with the choice read before the first frame),
   `lookChoiceProvider` (`LookChoiceNotifier.choose`), `currentPresetProvider`;
@@ -93,6 +107,12 @@ Knows no figure, drawing, story or AI audience.
   - `KritzelLook` (the preset with its theme, medium, colours, icons, Material theme and shape language),
     `themeDataFor(preset, theme)` and `LookColours`; `ShapeLanguage` (one implementation per `ThemeShapes` value:
     paper strips, book pages, neon marks);
+  - motion (plan motion-and-sound): `kritzelRouteObserver(context)` for `MaterialApp.navigatorObservers`, `VisitLog`
+    and `VisitPace.of(context)` (the visit of the screen a widget is on); `themedRoute(builder, origin:)` →
+    `ThemedPageRoute`, `ScreenChanges` (the themes' words and durations) and `LookPageTransitionsBuilder`, which
+    `themeDataFor(preset, shapes:, screenChange:)` puts into the Material theme for every platform;
+    `ScreenHeading(title, screenId:, pictures:)` says its screen is there; `DrawnBox(visit:)` draws in again for
+    another visit; `PictureCacheScope(onDrawIn:)`; `KritzelThemeScope(visits:, media:)` and `LookScope(byVisit:)`;
   - basics: `PaperGround`, `ScreenHeading`, `WrittenText` (`WrittenSize`), `ReadingLabel`, `DrawnIcon` (by `IconId`;
     `KIcons` lists the app's ids), `DrawnLogo`, `KritzelButton` (`ActionRank`), `DrawnTile`, `DrawnTabs` (`TabSpec`;
     a side rail with a vertical axis), `CountBadge`;
@@ -112,7 +132,8 @@ Knows no figure, drawing, story or AI audience.
 
 **Depends on:** no module; `lib/core` for the l10n texts and the one `SearchField`. Packages: `flutter_riverpod`
 (`presentation/`), `shared_preferences` (`data/`).
-**Used by:** the app shell (the licences; `KritzelThemeScope` around `MaterialApp`, the look read before the first
+**Used by:** the app shell (the licences; `KritzelThemeScope` around `MaterialApp` with `kritzelRouteObserver`; the
+sounds' port wired to `audio` in `look_sound_wiring.dart`; the look read before the first
 frame in `run_kritzel_theater.dart`); later the `presentation/` code of `ai_access`, `audio`, `drawings`,
 `stories`, `theater` and `editor` (allowed by `architecture-rules.json`; `domain/` and `data/` never, guard
 `test/architecture/themes_use_guard_test.dart`).
@@ -179,7 +200,52 @@ frame in `run_kritzel_theater.dart`); later the `presentation/` code of `ai_acce
     size and edge from the picture's outline and kept in the picture cache; the picture itself is never changed.
   - The area behind the parent gate is always the grown-ups' preset with graphite as line only.
 
+- **Motion** (plan motion-and-sound; design system section 6):
+  - A screen counts its visits once a `ScreenHeading` is on its route: the heading declares the screen (its
+    `screenId`, else the route's name, else the title) to the scope's `VisitLog`, and `KritzelThemeScope.of` then
+    gives everything on that route the look of the visit: drawing in at the first pace the first time the screen is
+    shown since the app started, at the later pace afterwards. A route keeps the screen it was first given. Without
+    a heading nothing counts visits and the look is as it is (finished). What was built on the route before
+    its heading joins the visit in the next frame.
+  - Coming back (the page above was left; `kritzelRouteObserver` tells) is a new visit at the later pace, and
+    everything draws in again. Closing a sheet, a dialog or a menu is no coming back.
+  - A visit draws once for the grown-ups' graphite "at random", and every element on the screen is painted in that
+    variant; "by content" gives shaded on a screen marked `pictures`. Nothing is stored: a new app run starts over.
+  - Screens change the way the theme's `screenChange` says, on every platform, also when they are opened with a
+    plain `MaterialPageRoute`: `tearOrLay` (the sheet comes down from above and is laid on, 380 ms; torn off upwards
+    on leaving), `pageTurn` (the page is uncovered from the route's `origin` or the lower outer corner, a fold
+    running ahead, 420 ms), `flicker` (two flickers and a cut, 180 ms); a word of a later version is a short fade.
+    None is longer than 450 ms (`ScreenChanges.longest`).
+  - A change is a function of the route's animation alone, so the system's ways back move it with the finger
+    through the route's public back-gesture handlers: Android's predictive back, and on iOS a swipe from the
+    leading edge (20 points or the safe area), which takes touches only where a swipe back is possible now. A
+    gesture let go to leave goes on from where the finger was (the module pops the route itself; the route's own
+    commit handler would start the change over). A swipe across the content never changes the screen.
+  - With reduced motion (the device's setting or "Less motion") a change is a plain cut in both directions (a
+    left screen is gone at once), and nothing draws in.
+  - The finished screen is the screen alone: no layer of the change stays on it, and its state is kept while the
+    change's wrapping comes and goes (one global key per route).
+- **Sound** (plan motion-and-sound; design system section 7):
+  - The module plays nothing itself and uses no module: sounds leave through `InterfaceSounds`, silent unless the
+    shell wires it (`lib/app/look_sound_wiring.dart`: `audio`'s quiet playback, only while nobody holds the sound
+    focus, stopped when somebody claims it, at a fixed low gain).
+  - One sound per kind of event, found by medium, then theme, then the event's own; an event or a sound the map
+    lacks is silent. The reader keeps events and sound ids it doesn't know, takes only a plain file name in the
+    sounds folder and names what it skipped (`SoundMap.problems`; ADR-0026).
+  - Never more than one sound in 80 ms (`LookSounds.gap`); none when the family switched "Sounds" off. A plain tap
+    waits 40 ms and gives way to what it set off (a screen change, a tab).
+  - What sounds: a text starting to be written (`PictureCacheScope.onDrawIn`), a screen change's start in either
+    direction (not under reduced motion, not while a back gesture only moves it), a tab, a filter mark set in the
+    filter sheet or removed, and every other tappable component (`Pressable`'s `sound`).
+  - The sound files keep the limits a test checks: at most 1.5 s, 40 KB and a peak of −12 dBFS, measured by the
+    script on the encoded file and recorded with its hash.
+
 **Internal layout:**
+- `definitions/` since plan motion-and-sound also: `domain/interface_sounds.dart` (the port, the ids, the map),
+  `data/sound_codec.dart` (the tolerant reader, the bundled file).
+- `components/` since plan motion-and-sound also: `presentation/visit_pace.dart` (`VisitLog`, its observer,
+  `VisitPace`), `themed_route.dart` (the three changes, the builder, the back gestures), `look_sounds.dart` (the
+  dispatcher `LookSounds` with its gap and the tap's delay).
 - `definitions/`: `domain/` `look_definitions.dart` (the model), `look_catalog.dart` (`LookCatalog` with its fallbacks,
   the built-in kids preset), `look_source.dart`, `look_choice.dart`, `look_rules.dart`; `data/` `look_codec.dart` (the
   tolerant reader), `bundled_look_source.dart` (`BundledLookSource`, `lookCatalogOf`), `bundled_fonts.dart` (the font
@@ -213,6 +279,16 @@ frame in `run_kritzel_theater.dart`); later the `presentation/` code of `ai_acce
   (`made_up.dart`); built as the flavour `lab` on Android. Numbers:
   [design speed](../evaluations/design-speed.md).
 
+**Tests of motion and sound:** `test/features/themes/components/visit_pace_test.dart` (first, later, coming back, a
+new run, a closed dialog, the seeded graphite draw, "by content", an element drawn in again for another visit),
+`themed_route_test.dart` (per theme at phone and tablet size: done within 450 ms, the old screen out of reach, the
+system's back, Android's predictive back by its platform messages, the iOS edge swipe and no swipe across content,
+the cut with reduced motion and "Less motion", the screen's state kept, the page turn's origin, the sounds),
+`look_sounds_test.dart` (the reader, one sound per event and look, off, the 80 ms gap, the tap giving way, the
+components with a fake port), `sound_files_test.dart` (length, size, level and hash of each file);
+`test/app/look_sound_wiring_test.dart` (the focus) and `integration_test/look_motion_test.dart` (home → library → a
+figure → back on a device, with animations and with reduced motion); helpers in `test/support/look_app.dart`.
+
 **Tests:** `test/features/themes/` (reader, catalog, rules, store, font licences, the golden swatch boards per preset
 in `goldens/`), `test/features/themes/media/` (the seeds and noise, the pen fonts and text layout, the icon path
 format, the renderers and the same picture for the same seed, the time limits, new strokes only per frame, the cache,
@@ -241,9 +317,9 @@ Each part is a folder `lib/features/themes/<part>/` with its own layers and an e
 %% arch:level-2 themes
 flowchart LR
   subgraph themes_["themes (level-1 block; public entry themes.dart)"]
-    definitions["definitions<br/>model, rules, reader and schema, bundled source,<br/>choice and its store, font licences"]
+    definitions["definitions<br/>model, rules, reader and schema, bundled source,<br/>choice and its store, font licences,<br/>sounds port and map"]
     media["media<br/>drawables, pen fonts, four renderers, the kept picture,<br/>picture cache and scope, DrawnBox"]
-    components["components<br/>scope, ThemeData, shape languages, components,<br/>icons and logos, captions, cut-out frame"]
+    components["components<br/>scope, ThemeData, shape languages, components,<br/>icons and logos, captions, cut-out frame,<br/>visits, screen changes, sounds' dispatcher"]
     settings["settings<br/>first start, the section Look (plan look-setting)"]
   end
   media --> definitions

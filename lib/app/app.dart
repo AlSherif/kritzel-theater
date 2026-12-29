@@ -9,7 +9,8 @@ import '../features/audio/audio.dart' show ScreenHint;
 import '../features/drawings/drawings.dart';
 import '../features/stories/stories.dart';
 import '../features/theater/theater.dart';
-import '../features/themes/themes.dart' show KritzelThemeScope;
+import '../features/themes/themes.dart'
+    show KritzelThemeScope, kritzelRouteObserver;
 import 'app_language.dart';
 import 'demo/demo_images.dart';
 import 'demo/sample_show.dart';
@@ -29,7 +30,9 @@ import 'settings_screen.dart';
 /// which is behind the parent gate. The app's language follows [appLanguageProvider]. The look
 /// (plan theme-components): [KritzelThemeScope] wraps the app and gives it the family's preset
 /// as its Material theme (ground, ink, palette, reading font), so every screen shows it without
-/// being touched; the screens move to the look's components in the batch "Themes & design".
+/// being touched, and screens change the way the theme says (plan motion-and-sound: the
+/// theme's page transitions, the visits' observer); the screens move to the look's components
+/// in the batch "Themes & design".
 /// Planned: a router
 /// (when deep links or many routes need it) and an about screen (M5).
 class KritzelTheaterApp extends ConsumerWidget {
@@ -45,6 +48,8 @@ class KritzelTheaterApp extends ConsumerWidget {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           theme: KritzelThemeScope.of(context).material,
+          // a screen come back to draws in again, faster (plan motion-and-sound)
+          navigatorObservers: [kritzelRouteObserver(context)],
           home: const _StartScreen(),
         ),
       ),

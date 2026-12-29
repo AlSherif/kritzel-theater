@@ -28,8 +28,11 @@ final class KritzelLook {
     this.graphite = GraphiteUse.random,
     this.variant = GraphiteVariant.shaded,
     this.drawIn = DrawIn.finished,
+    this.visit,
     this.readingFontFactors = const {},
-  }) : icons = icons ?? IconLibrary.empty;
+    Map<String, DrawablePath?>? read,
+  })  : icons = icons ?? IconLibrary.empty,
+        _read = read ?? {};
 
   /// The look of [preset] from [catalog]'s definitions; a preset whose theme or medium the
   /// catalog lacks (or no catalog yet) gets the built-in Zeichenblock and coloured pencil.
@@ -76,12 +79,16 @@ final class KritzelLook {
   final GraphiteUse graphite;
 
   /// The variant shown where no screen says otherwise: `shaded` until a screen's visit decides
-  /// (plan motion-and-sound).
+  /// (`VisitLog.lookFor`).
   final GraphiteVariant variant;
 
-  /// Whether headings, icons and logos draw in. Finished until a screen's visit decides (plan
-  /// motion-and-sound); the developer gallery and tests set it.
+  /// Whether headings, icons and logos draw in. Finished until a screen's visit decides (the
+  /// screen's `ScreenHeading`, see `VisitLog`); the developer gallery and tests set it.
   final DrawIn drawIn;
+
+  /// The visit of the screen this look is shown on, or null where no screen counts visits. An
+  /// element drawn for another visit draws in again (`DrawnBox.visit`).
+  final Object? visit;
 
   /// The size factor of every bundled reading font, by family (see
   /// [LookPreset.readingFontSizeFactor]).
@@ -90,7 +97,8 @@ final class KritzelLook {
   late final LookColours colours = LookColours.of(preset, shapes: theme.shapes);
 
   /// The Material theme of the preset.
-  late final ThemeData material = themeDataFor(preset, shapes: theme.shapes);
+  late final ThemeData material = themeDataFor(preset,
+      shapes: theme.shapes, screenChange: theme.screenChange);
 
   /// The theme's shape language.
   late final ShapeLanguage shapes = switch (theme.shapes) {
@@ -116,8 +124,9 @@ final class KritzelLook {
           ? shadedMedium ?? medium
           : medium;
 
-  /// The same look with another variant, or drawing in.
-  KritzelLook copyWith({GraphiteVariant? variant, DrawIn? drawIn}) =>
+  /// The same look with another variant, or drawing in (for a screen's [visit]).
+  KritzelLook copyWith(
+          {GraphiteVariant? variant, DrawIn? drawIn, Object? visit}) =>
       KritzelLook(
         preset: preset,
         theme: theme,
@@ -128,7 +137,10 @@ final class KritzelLook {
         graphite: graphite,
         variant: variant ?? this.variant,
         drawIn: drawIn ?? this.drawIn,
+        visit: visit ?? this.visit,
         readingFontFactors: readingFontFactors,
+        // the read drawings are the same for every visit
+        read: _read,
       );
 
   /// The style of a written text in [colour] (default: the preset's colours, word by word),
@@ -163,7 +175,7 @@ final class KritzelLook {
         : [preset.ink, ...preset.palette];
   }
 
-  final Map<String, DrawablePath?> _read = {};
+  final Map<String, DrawablePath?> _read;
 
   DrawablePath? _drawable(String path, {bool logo = false}) =>
       _read.putIfAbsent('${logo ? 'L' : 'I'}$path', () {

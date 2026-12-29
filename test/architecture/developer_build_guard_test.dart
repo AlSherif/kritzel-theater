@@ -35,6 +35,8 @@ const _assets = [
   'assets/themes/strokes/',
   'assets/themes/icons/',
   'assets/themes/logos.json',
+  'assets/themes/sounds.json',
+  'assets/themes/sounds/',
   'assets/themes/fonts/Chewy/LICENSE.txt',
   'assets/themes/fonts/Chewy/credits.txt',
   'assets/themes/fonts/Schoolbell/LICENSE.txt',

@@ -302,6 +302,8 @@ pipeline describes. Blocking questions: none.
   scope's tests pass. The two other failed shards are the known flaky tests in `TASKS.md`
   (`wide_stage_sets_test.dart:297`, `lights_stage_test.dart:270`), not touched by this change. `origin/main`
   unchanged at 2d1c27ac. Intent: push.
+- Done: merged as PR #262 (merge commit 5b55803d, 2026-12-29; after main was merged in for `docs/log.md` and
+  the light test split of PR #265; reruns for emulator deaths and the known flaky tests). Not to be resumed.
 
 ## Review
 Revision 1: self-review and the `isaqb-software-architect` check in planning mode (2026-12-24, T5 and T6: typed

@@ -51,6 +51,15 @@ export 'definitions/definitions.dart'
         LookChoiceNotifier,
         lookChoiceProvider,
         currentPresetProvider,
+        // the sounds
+        SoundId,
+        InterfaceSounds,
+        SilentSounds,
+        LookEvent,
+        EventSounds,
+        SoundMap,
+        interfaceSoundsProvider,
+        soundMapProvider,
         // the licences
         registerThemeLicences;
 export 'media/media.dart'
@@ -96,6 +105,14 @@ export 'components/components.dart'
         componentScaleOf,
         iconLibraryProvider,
         themeDataFor,
+        // motion: the visits and the screen changes
+        kritzelRouteObserver,
+        VisitLog,
+        VisitPace,
+        themedRoute,
+        ThemedPageRoute,
+        ScreenChanges,
+        LookPageTransitionsBuilder,
         LookColours,
         contrastRatio,
         relativeLuminance,

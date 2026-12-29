@@ -4,6 +4,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../definitions/definitions.dart' show LookEvent;
 import '../count_badge.dart';
 import '../kritzel_theme_scope.dart';
 import '../parts.dart';
@@ -75,6 +76,7 @@ class TabBox extends StatelessWidget {
       key: spec.key,
       label: spec.label,
       selected: selected,
+      sound: LookEvent.tab,
       onPressed: onTap,
       minHeight: 56,
       child: Opacity(

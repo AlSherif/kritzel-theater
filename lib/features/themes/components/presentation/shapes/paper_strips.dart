@@ -2,6 +2,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../definitions/definitions.dart' show LookEvent;
 import '../../../media/media.dart';
 import '../../domain/icon_id.dart';
 import '../kritzel_theme_scope.dart';
@@ -238,6 +239,7 @@ final class PaperStrips implements ShapeLanguage {
         final theme = Theme.of(context);
         return Pressable(
           label: removeLabel,
+          sound: LookEvent.filterMark,
           onPressed: onRemove,
           child: tilted(
             tiltOf(label, 2),

@@ -3,6 +3,14 @@
 /// The model of part `definitions` (domain only), for other parts' domain code (ADR-0023).
 library;
 
+export 'domain/interface_sounds.dart'
+    show
+        SoundId,
+        InterfaceSounds,
+        SilentSounds,
+        LookEvent,
+        EventSounds,
+        SoundMap;
 export 'domain/look_catalog.dart'
     show
         LookCatalog,

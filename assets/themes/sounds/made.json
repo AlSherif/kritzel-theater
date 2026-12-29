@@ -1,0 +1,56 @@
+{
+  "format": "kritzel-theater.themes.sounds.made",
+  "version": 1,
+  "description": "What tool/themes/sounds/make_sounds.py made and measured on the encoded files: length in seconds, peak level in dBFS, size and SHA-256. Written by the script, never by hand.",
+  "sounds": {
+    "pencil": {
+      "file": "pencil.m4a",
+      "seconds": 0.34,
+      "peakDb": -14.09,
+      "bytes": 6079,
+      "sha256": "323131d1d2340b9b0b4169cdbffb1b3ebcf1052c71fc4dd4797d87259edad039"
+    },
+    "rip": {
+      "file": "rip.m4a",
+      "seconds": 0.46,
+      "peakDb": -16.57,
+      "bytes": 6551,
+      "sha256": "a7db749b4c93be602ae6fed84ff3c92ca04a39a1b33c462b98d07f58257558b7"
+    },
+    "pageTurn": {
+      "file": "page_turn.m4a",
+      "seconds": 0.52,
+      "peakDb": -14.48,
+      "bytes": 7589,
+      "sha256": "81c0f90f4a3c3856710d4d7f5dfad3483b12b3fefaf2736cb7d62ef6f0c11b05"
+    },
+    "tabSlide": {
+      "file": "tab_slide.m4a",
+      "seconds": 0.24,
+      "peakDb": -16.11,
+      "bytes": 5554,
+      "sha256": "95fb2d09c5f93d95e173b4d251a6ec19f40278caa86feb35d4b591468a484cd5"
+    },
+    "marker": {
+      "file": "marker.m4a",
+      "seconds": 0.3,
+      "peakDb": -15.88,
+      "bytes": 6650,
+      "sha256": "ea21933b5dabb26498e5686346ca8c1abc1a752d710d69f2082c94469d14c07a"
+    },
+    "dab": {
+      "file": "dab.m4a",
+      "seconds": 0.2,
+      "peakDb": -16.09,
+      "bytes": 5073,
+      "sha256": "7d534eb05b60a50a41dd5f2e419d6f15ec8660961440417937101c612d8f2c47"
+    },
+    "tap": {
+      "file": "tap.m4a",
+      "seconds": 0.07,
+      "peakDb": -16.04,
+      "bytes": 4550,
+      "sha256": "d6a53b24bc2c1f5907114142937489ad41b873676cf2951740b508cd023e8619"
+    }
+  }
+}

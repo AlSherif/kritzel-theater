@@ -4,9 +4,11 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../definitions/definitions.dart';
 import '../../media/media.dart';
 import 'kritzel_look.dart';
 import 'kritzel_theme_scope.dart';
+import 'look_sounds.dart';
 
 // What the components and the shape languages are put together from: the tappable area, the
 // reading-font label with the two-line rule, paper pieces and drawn lines.
@@ -18,7 +20,8 @@ double lookTextScaleOf(BuildContext context) =>
 
 /// One tappable thing: a button for the screen reader with its [label], at least
 /// [minWidth] × [minHeight] points, tappable from the first frame (also while its drawing is
-/// still drawn in), usable from a keyboard. The [child] is only looked at.
+/// still drawn in), usable from a keyboard. The [child] is only looked at. Taking it makes
+/// the look's [sound] (a plain tap; a tab and a filter mark have their own; null: none).
 class Pressable extends StatefulWidget {
   const Pressable({
     super.key,
@@ -29,7 +32,11 @@ class Pressable extends StatefulWidget {
     this.minHeight = 48,
     this.selected,
     this.hint,
+    this.sound = LookEvent.tap,
   });
+
+  /// The kind of event taking it is, for the look's sounds.
+  final LookEvent? sound;
 
   final String label;
   final VoidCallback? onPressed;
@@ -51,10 +58,17 @@ class _PressableState extends State<Pressable> {
     if (_down != down && mounted) setState(() => _down = down);
   }
 
+  void _press() {
+    final onPressed = widget.onPressed;
+    if (onPressed == null) return;
+    if (widget.sound case final sound?) playLookSound(context, sound);
+    onPressed();
+  }
+
   @override
   Widget build(BuildContext context) {
     final enabled = widget.onPressed != null;
-    final still = MediaQuery.disableAnimationsOf(context);
+    final still = reducedMotionOf(context);
     final ink = Theme.of(context).colorScheme.onSurface;
     return Semantics(
       container: true,
@@ -64,7 +78,7 @@ class _PressableState extends State<Pressable> {
       selected: widget.selected,
       label: widget.label,
       hint: widget.hint,
-      onTap: widget.onPressed,
+      onTap: enabled ? _press : null,
       child: ExcludeSemantics(
         child: FocusableActionDetector(
           enabled: enabled,
@@ -72,12 +86,12 @@ class _PressableState extends State<Pressable> {
               enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
           onShowFocusHighlight: (v) => setState(() => _focused = v),
           actions: {
-            ActivateIntent: CallbackAction<ActivateIntent>(
-                onInvoke: (_) => widget.onPressed?.call()),
+            ActivateIntent:
+                CallbackAction<ActivateIntent>(onInvoke: (_) => _press()),
           },
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: widget.onPressed,
+            onTap: enabled ? _press : null,
             onTapDown: enabled ? (_) => _set(true) : null,
             onTapUp: enabled ? (_) => _set(false) : null,
             onTapCancel: enabled ? () => _set(false) : null,
@@ -107,6 +121,12 @@ class _PressableState extends State<Pressable> {
     );
   }
 }
+
+/// Whether everything is simply there (design system section 6): the device's reduced motion
+/// or the family's "Less motion". No drawing in, no rip, no page turn, no flicker.
+bool reducedMotionOf(BuildContext context) =>
+    MediaQuery.disableAnimationsOf(context) ||
+    (PictureCacheScope.maybeOf(context)?.lessMotion ?? false);
 
 /// A label in the reading font (plan theme-components, Decision 4; usability review U6 and
 /// U14): up to [maxLines] lines at full size, wrapping at spaces; only when it needs more, or

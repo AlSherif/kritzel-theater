@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/app/app_overrides.dart';
 import 'package:kritzel_theater/app/library_home_screen.dart' show visitLibrary;
+import 'package:kritzel_theater/app/look_sound_wiring.dart'
+    show FocusedLookSounds;
 import 'package:kritzel_theater/app/store_build.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart'
     show AiAudience, AudienceRules, currentAudienceProvider;
@@ -26,6 +28,8 @@ import 'package:kritzel_theater/features/theater/looks/looks.dart'
 import 'package:kritzel_theater/features/theater/effects/effects_model.dart'
     show AudienceLimits, limitsFor;
 import 'package:kritzel_theater/features/theater/theater.dart';
+import 'package:kritzel_theater/features/themes/themes.dart'
+    show SilentSounds, interfaceSoundsProvider;
 import 'package:shared_preferences/shared_preferences.dart';
 
 // One wiring entry for the app (review D6): every port provider the composition root wires
@@ -59,6 +63,8 @@ void main() {
         throwsStateError);
     // No trip into the library: the maker shows no button for it.
     expect(container.read(visitLibraryProvider), isNull);
+    // The look has no sounds: silent, never an error.
+    expect(container.read(interfaceSoundsProvider), isA<SilentSounds>());
     for (final usage in [
       container.read(resourceUsageProvider),
       container.read(stageSetUsageProvider),
@@ -85,6 +91,7 @@ void main() {
     expect(
         container.read(lookVocabularyProvider), isA<TheaterLookVocabulary>());
     expect(container.read(visitLibraryProvider), same(visitLibrary));
+    expect(container.read(interfaceSoundsProvider), isA<FocusedLookSounds>());
     expect(container.read(resourceUsageProvider), same(answer));
     expect(container.read(stageSetUsageProvider), same(answer));
     expect(container.read(recordingUsageProvider), same(answer));

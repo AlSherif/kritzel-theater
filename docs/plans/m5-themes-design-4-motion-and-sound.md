@@ -130,6 +130,133 @@ Repository edits in `lib/features/themes/**`, `lib/app/**`, `lib/features/audio/
 describes. Blocking questions: none (batch question 4, generated sounds: answered yes by the owner on 2026-12-25).
 
 ## Execution notes (nonbinding)
+- rev 2, executed 2026-12-29 on `feat/motion-and-sound` from `origin/main` 5b55803d (plan baseline 06016929; plans
+  1 to 3 delivered as PRs #254, #260 and #262); the branch started with plan 3's `Done` commit 932fb555 and a clean
+  tree. No user changes in the planned files.
+- Adapted to what plans 1 to 3 delivered:
+  - `ScreenVisits`, `ScreenVisit` and `graphiteVariantFor` exist since plan 1 (`look_rules.dart`); `VisitLog` is the
+    per-route keeper on top of them, not a second rule.
+  - The gallery's home board already shows the first and the later pace (plans 2 and 3: its pace switch); nothing
+    was added there.
+  - The app's screens are still Material's (plans 10 to 13 rebuild them), so on the app's screens this plan shows
+    as the screen change and its sound; visits, written headings, tabs and taps act wherever the components are used
+    (the gallery, tests, later the screens).
+  - The theme definitions already carry `screenChange` (`tearOrLay`, `pageTurn`, `flicker`): the change is chosen by
+    that word (`ScreenChanges`), an unknown one is a short fade (ADR-0026), and not by a method of `ShapeLanguage`:
+    the Material theme is built from the definition's values, without a language instance.
+- T1 done: `visit_pace.dart` (`VisitLog`, `VisitPace`, the observer), `ScreenHeading(screenId:)`, `DrawnBox(visit:)`,
+  `KritzelThemeScope(visits:, media:)`, `LookScope(byVisit:)`, `lib/app/app.dart` adds `kritzelRouteObserver`.
+  Decisions:
+  - Components get the visit through the look: `KritzelThemeScope.of` returns the look of the route's visit
+    (`drawIn`, the graphite variant, the visit as a token), so `WrittenText`, `DrawnIcon`, `DrawnLogo`,
+    `KritzelButton` and `DrawnTile` needed no pace code of their own and "the same for everything on the screen"
+    holds by construction. `VisitPace.of` stays for a caller that wants the visit itself.
+  - A screen counts visits once a `ScreenHeading` is on its route (the plan's "a screen built with `ScreenHeading`
+    knows its visit"); what was built before the heading in the route's first frame joins the visit in the next
+    frame (code review).
+  - Closing a sheet, a dialog or a menu is no coming back (only a left page is): the screen was visible all along,
+    and rewriting its heading after every dialog would be restless.
+  - `kritzelRouteObserver` is a function of the context (the log lives in the scope's state), not a global.
+  - A given look (`LookScope`: the gallery, golden tests) is shown as it is; visits apply only below
+    `KritzelThemeScope` and `ParentAreaScope`, so no golden changed.
+- T2 done: `themed_route.dart` (`themedRoute`, `ThemedPageRoute`, `LookPageTransitionsBuilder`, the three changes,
+  the back gestures), `themeDataFor(screenChange:)` with the builder for every platform. Decisions:
+  - Zeichenblock's sheet comes down from above and is torn off upwards: one movement in both directions, so a back
+    gesture can move it with the finger without a jump (a different picture for leaving would need a switch of
+    pictures in the middle of a given-up gesture).
+  - The system's ways back go through the route's public back-gesture handlers (`handleStartBackGesture` …):
+    Android's predictive back from the platform's messages, and on iOS an own edge swipe (20 points or the safe
+    area), because Cupertino's detector comes only with Cupertino's transition. The stop condition did not occur:
+    both work in every theme (tests by platform messages and by drags).
+  - A back gesture let go to leave (the edge swipe and Android's predictive back) goes on from where the finger
+    was: the module pops the route itself and ends the user gesture when the change has ended; the route's own
+    commit handler starts the change over from the full screen, which the look's changes would show as a jump
+    (code review).
+  - Reduced motion is the device's setting or "Less motion"; the slow-device fallback of the painter does not cut
+    the screen changes (it is about drawing in). With reduced motion a screen change makes no sound.
+  - A page turn is a clip that uncovers the page from the origin with a shaded fold, no shader and no 3D: cheap on
+    the slow tablets of the speed check.
+- T3 done: `interface_sounds.dart`, `sound_codec.dart`, `assets/themes/sounds.json`, `look_sounds.dart`,
+  `tool/themes/sounds/make_sounds.py` with the seven files, `made.json` and `credits.txt`, `audio`'s `QuietPlayback`
+  and `SoundFocus.isFree` (Decision 8 was needed), `lib/app/look_sound_wiring.dart`. Decisions and deviations:
+  - **iOS plays no look sounds yet (needs the owner; `TASKS.md`).** `audioplayers` has one audio session for the
+    whole app on iOS, which the app keeps in the `playback` category so shows and hints are heard with the silent
+    switch on. A look sound in that session would ignore the silent switch and stop the family's music; switching
+    the session to `ambient` for a sound would silence a hint or show that starts right after a tap. Both are worse
+    than silence, and the fix (an ambient player of our own in `ios/Runner`) is native code outside this plan's
+    paths. Android plays them as interface sounds (`assistanceSonification`, no audio focus), which follow the
+    ringer mode. The plan's "by ear on the iPhone simulator" check has nothing to hear.
+  - `playQuietly` is its own small port `QuietPlayback` beside `AudioPlayback`, not a method on it: every show's
+    player and five test fakes implement `AudioPlayback` and would have had to grow a method they never use.
+  - Python's standard library only (no `numpy`: it is not installed here, and the sounds need none); encoded with
+    macOS's `afconvert`; the script decodes each encoded file again and records its length, peak, size and SHA-256
+    in `made.json`, which the Dart test checks against the limits and the committed files (a Dart test can't decode
+    AAC). Masters peak at −16 dBFS because the encoder overshoots by up to 2 dB; the files peak at −14.1 dBFS or
+    lower, 0.07 to 0.52 s, 4.6 to 7.6 KB.
+  - Level (Decision 6): the files' −14 dBFS or lower, played at half (−6 dB): about 18 to 20 dB under a voice at
+    full level.
+  - The map is by medium, then theme, then the event: writing is the medium's (pencil, dab, marker), the screen
+    change the theme's (rip, page turn, marker). The filter mark's "tape or tab sound": `rip` for Zeichenblock's
+    tape, `tabSlide` for Bilderbuch's ribbon, `marker` for Nachtmarker; no new file.
+  - A plain tap waits 40 ms and gives way to what it set off; otherwise every button that opens a screen would be
+    a tap and never the rip (the 80 ms rule lets only the first sound through).
+  - Only a written text's start sounds (the design system's "a pencil stroke while a heading is written"), not
+    every icon.
+  - The gallery stays silent (the plan: "without the wiring (tests, the gallery) the port is silent").
+- T4 done: `docs/modules/themes.md`, `docs/modules/audio.md`, `docs/architecture/architecture.md` (the shell's
+  wiring in section 5, a runtime sequence in section 6, the look's rule in section 8), `docs/design-system.md`
+  (sections 6, 7 and 9, "As built"), `docs/log.md`, `TASKS.md` (the line ticked, the iOS follow-up, the owner's
+  checks); the `document-with-okf` impact check found one stale table row (fixed); the validator is conformant with
+  its 5 known warnings. No new ADR: ADR-0031 already decides the port.
+- Added beyond the plan's list: `integration_test/look_motion_test.dart` (the acceptance's device walk: home →
+  library → a figure → back, once with animations and once with reduced motion; it sets the flag itself, so both run
+  on CI's emulators whose animations are off) and a "Screen change" page in the developer gallery, where the page
+  turn and the flicker can be seen before plan look-setting brings the chooser.
+- Device check (my own emulators, API 34, Pixel 7 and Pixel Tablet profiles, created for this and deleted
+  afterwards; `--flavor play`): `look_motion_test.dart`, `app_test.dart` and `story_trip_test.dart` pass on the
+  phone and the tablet, each with the device's animations on and off (12 runs). The first run found a real fault:
+  `audioplayers`' default position updater asks for a frame as long as a sound counts as playing, and a low-latency
+  player never reports its end, so after the first rip the app drew frames for ever (and `pumpAndSettle` never
+  returned with animations on); the quiet players now have no position updater, with a test. Nobody has heard the
+  sounds: the emulators ran without audio, and the by-ear check is the owner's (`TASKS.md`).
+- Code review (`/code-review`, medium): 7 findings, all confirmed and fixed with tests: a sound could start after a
+  claim of the sound focus (a stop counter in the quiet player); two plays could make two players (one future per
+  sound); the iOS edge strip took horizontal drags where no swipe back was possible (it takes a touch only when one
+  is); a back gesture let go jumped on iOS (easing switched on) and on Android (the route's commit handler starts
+  over): both now leave from where the finger was; what was built before the heading joined the visit late (now in
+  the next frame); with reduced motion a left screen stayed for the change's time (now gone at once).
+- No golden was added or changed; `goldens.yml` was not needed. Size marks: `stories/writing` is past its mark as
+  before this plan (not touched).
+- Local gates on the final state: format, analyze (no issues), `flutter test` (5,662 passed, 163 skipped),
+  boundaries (0 violations), SPDX, licences, website and store texts, `make_sounds.py --check`, the docs validator.
+- Next (remote writes): push `feat/motion-and-sound` (with plan 3's `Done` commit 932fb555) and open the pull
+  request `feat(themes): motion and sound`; not merged by this session (the coordinator watches CI and merges).
+- Pushed 2026-12-29: head a8834330; pull request #266 (https://github.com/AlSherif/kritzel-theater/pull/266); runs
+  CI 52488705676, Platform 52488705735, Goldens 52488705601, CLA 52488706145. Handed back to the coordinator, which
+  watches CI and merges. (This line is an unpushed local commit: no notes-only push.)
+- CI on a8834330 (Platform run 52488705735): every job green except `android-test (tablet 3/3)`, two files:
+  - `look_motion_test.dart`, "with animations": no sheet was seen under way. The test looked one 50 ms pump after
+    the tap, and the device binding draws frames by itself, so on an emulator with frames of 0.7 to 4.2 s the 380 ms
+    change was over before the test looked. Fixed in the test: the change is stretched a hundredfold
+    (`timeDilation`) while the test looks at it, in both directions, and the route's animation status and the
+    theme's builder are checked too. Fixed in the code on the way: with reduced motion a left screen was gone one
+    frame late (at the change's first tick); it is gone with the status change now.
+  - `story_audience_test.dart` (en): the card read `child` right after the tap on `little`. Not this plan's:
+    the card shows a choice only after `shared_preferences` stored it, and the test reads it after one
+    `pumpAndSettle`; no code of this plan runs there (animations off: a cut, no sound; Material's radios; neither
+    file is touched by the branch). Not reproduced locally (tablet emulator with software rendering under full CPU
+    load, 3 runs; phone 1 run). No earlier failure of this test found in the last nine failed Platform runs. Left
+    as it is (no loosening); a follow-up line in `TASKS.md`.
+- Seen in the CI log: `OnBackInvokedCallback is not enabled for the application`: Android's predictive back does not
+  reach the app until the manifest switches it on (outside this plan's paths; a follow-up line in `TASKS.md`).
+- After the fix: `look_motion_test.dart` and `story_audience_test.dart` pass on my tablet emulator (software
+  rendering, two cores, animations off, the machine's CPUs under full load; 3 runs each) and, with `app_test.dart`,
+  on the phone emulator the same way; format, analyze and the themes and shell tests pass. Next: push the fix with
+  the notes commit and refresh the pull request's links.
+- Outside the Authority paths: `lib/features/audio/audio.dart` (the module's barrel: two export lines for
+  `QuietPlayback` and `DeviceQuietPlayback`, without which the shell could not reach the port Decision 8 adds in
+  `playback/`). `test/architecture/developer_build_guard_test.dart` got the two new asset
+  entries (its list wants a deliberate edit for a new asset folder; `test/**` is in the paths).
 
 ## Review
 Revision 1: self-review and the `isaqb-software-architect` check in planning mode (2026-12-24, T2: sounds through

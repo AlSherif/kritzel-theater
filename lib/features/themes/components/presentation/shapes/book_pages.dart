@@ -2,6 +2,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../definitions/definitions.dart' show LookEvent;
 import '../../../media/media.dart';
 import '../../domain/contrast.dart';
 import '../../domain/icon_id.dart';
@@ -180,6 +181,7 @@ final class BookPages implements ShapeLanguage {
         final ink = c.on(ribbon, colour: c.ink, ratio: 4.5);
         return Pressable(
           label: removeLabel,
+          sound: LookEvent.filterMark,
           onPressed: onRemove,
           child: CustomPaint(
             painter: _RibbonPainter(Color(ribbon)),
