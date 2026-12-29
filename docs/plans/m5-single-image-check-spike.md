@@ -219,3 +219,7 @@ This revision: the spike moved off the critical path; it assesses a local model 
   still not fit). Both sets measured again; every other model's scores unchanged (difference 0.0).
 - Intent: push `spike/image-check` to `origin` and open the PR (docs and eval files only); the coordinator watches CI
   and merges.
+- Pushed `spike/image-check` (head 7cb6cb07) and opened PR #277
+  (https://github.com/AlSherif/kritzel-theater/pull/277); runs CI 52629526821, Platform 52629526781, CLA 52629526766.
+  This note is a local, unpushed notes-only commit (no CI rerun); the merge is the coordinator's. After the merge:
+  remove the worktree (the git-ignored model cache, venv and native build go with it).
