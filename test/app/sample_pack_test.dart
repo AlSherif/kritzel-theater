@@ -195,7 +195,7 @@ void main() {
           drawings:
               PackSampleDrawings(drawings, BackgroundPlates(drawings, remover)),
           stories: PackSampleStories(
-              PackSampleStageSets(stageSets, flats: flats), stories,
+              PackSampleStageSets(stageSets, flats: () => flats), stories,
               stageSetLibrary: stageSets, figures: drawings),
           memory: _Memory(),
           waitForFlats: true);

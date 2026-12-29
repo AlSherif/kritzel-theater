@@ -206,7 +206,7 @@ void main() {
             drawings, BackgroundPlates(drawings, const OpenCvActorRemover())),
         stories: PackSampleStories(
             PackSampleStageSets(stageSets,
-                flats: StageSetFlats(stageSets, painter)),
+                flats: () => StageSetFlats(stageSets, painter)),
             stories,
             stageSetLibrary: stageSets,
             figures: drawings),

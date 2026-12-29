@@ -13,19 +13,26 @@ import 'sample_stage_set_codec.dart';
 
 /// [SampleStageSets] on the stage set store: each sample stage set read from the pack
 /// ([decodeSampleStageSet]) and saved under its id unless one is stored. Its flat images are
-/// painted with [StageSetFlats] after the install ([paintFlats]); without [flats] (tests) and
-/// for one that fails they are painted on first use, like those of a stage set whose painting
-/// failed at save.
+/// painted with the [StageSetFlats] that [flats] gives (asked for only then, so installing
+/// and the other uses build no painter) after the install ([paintFlats]); without [flats]
+/// (tests) and for one that fails they are painted on first use, like those of a stage set
+/// whose painting failed at save.
 final class PackSampleStageSets implements SampleStageSets {
-  PackSampleStageSets(this._library, {StageSetFlats? flats}) : _flats = flats;
+  PackSampleStageSets(this._library, {StageSetFlats Function()? flats})
+      : _flats = flats;
 
   final StageSetLibrary _library;
-  final StageSetFlats? _flats;
+  final StageSetFlats Function()? _flats;
 
   @override
   Future<void> paintFlats(Iterable<String> ids) async {
-    final flats = _flats;
-    if (flats == null) return;
+    if (_flats == null) return;
+    final StageSetFlats flats;
+    try {
+      flats = _flats();
+    } on Object {
+      return; // Painted on first use.
+    }
     for (final id in ids) {
       try {
         final set = await _library.stageSet(StageSetId(id));
