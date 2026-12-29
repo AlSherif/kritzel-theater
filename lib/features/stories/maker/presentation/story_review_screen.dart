@@ -14,6 +14,7 @@ import '../../library/library.dart';
 import '../../script/script.dart';
 import '../../stage_sets/stage_sets.dart';
 import '../../writing/writing.dart';
+import 'playbill.dart';
 import 'story_maker_controller.dart';
 import 'story_maker_screen.dart';
 import 'translate_story_screen.dart';
@@ -506,7 +507,13 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
             ],
           ),
           if (_c.busy)
-            WritingBusy(message: l10n.reviewChanging, onStop: _c.cancel),
+            // A change of the story shows the title it has; one of the staging only the
+            // message, as before.
+            PlaybillCover(
+                playbill: Playbill.changing(
+                    title: _c.changingStory ? story.title : null,
+                    message: l10n.reviewChanging),
+                onStop: _c.cancel),
         ]),
       ),
     );

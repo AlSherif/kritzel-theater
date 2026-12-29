@@ -203,6 +203,10 @@ final class OneTapStory {
   /// writer-pipeline, Decision 4): the screen's controller sets it.
   void Function(WriteProgress step)? onWriteProgress;
 
+  /// Hears the request a story is about to be written from (plan playbill: the family's own
+  /// material for the wait): the screen's controller sets it.
+  void Function(StoryRequest request)? onWriting;
+
   final FindFigures _find;
   final FigureCatalog _figures;
   final StageSetFromPictures _stageSets;
@@ -545,6 +549,7 @@ final class OneTapStory {
   /// ended for the run on [stageSet].
   Future<OneTapEnd> _write(
       StoryToWrite story, StoryRequestBuild build, StageSet? stageSet) async {
+    if (build case StoryRequestReady(:final request)) onWriting?.call(request);
     final end = await _writer.write(story,
         request: Future.value(build),
         progress: (step) => onWriteProgress?.call(step));

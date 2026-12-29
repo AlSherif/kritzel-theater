@@ -20,6 +20,7 @@ import '../../stage_sets/stage_sets.dart';
 import '../../writing/writing.dart';
 import 'library_trip.dart';
 import 'maker_providers.dart';
+import 'playbill.dart';
 import 'story_maker_controller.dart';
 import 'story_review_screen.dart';
 import 'unsuitable_places.dart';
@@ -393,7 +394,12 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
             ],
           ),
           if (_c.busy)
-            WritingBusy(message: l10n.makerWriting, onStop: _c.cancel),
+            PlaybillCover(
+                playbill: Playbill(
+                    steps: _c.writeSteps,
+                    brief: _c.playbill,
+                    message: l10n.makerWriting),
+                onStop: _c.cancel),
         ]),
       ),
     );
