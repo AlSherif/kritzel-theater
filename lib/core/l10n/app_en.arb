@@ -2319,10 +2319,12 @@
   "@lookStepOpen": {"description": "A step of a chain the family has to do."},
   "lookFirstStartTitle": "Who is the app for?",
   "@lookFirstStartTitle": {"description": "First start: the heading of the question that chooses the app's look."},
-  "lookFirstStartHint": "Pick a look. You can change it any time in the settings.",
-  "@lookFirstStartHint": {"description": "First start: one line under the heading."},
+  "lookFirstStartHint": "Your choice sets the look and who the stories are written for. You can change each of them later in the settings.",
+  "@lookFirstStartHint": {"description": "First start: the hint under the heading. The choice sets the app's look and the story audience; both are separate settings afterwards."},
+  "lookFirstStartAudienceKept": "Only the look has changed. Who the stories are written for stays as it was; a parent can change it in the settings under “AI”.",
+  "@lookFirstStartAudienceKept": {"description": "First start: the message after the parent gate was left without an answer for big kids and teens or grown-ups. The look was changed, the story audience was not."},
   "lookFirstStartLater": "Later",
-  "@lookFirstStartLater": {"description": "First start: skips the question and keeps the kids' look."},
+  "@lookFirstStartLater": {"description": "First start: skips the question and keeps the kids' look and the stories for kids."},
   "settingsLook": "Look",
   "@settingsLook": {"description": "Settings hub: the entry that opens the look's settings, and that screen's title."},
   "settingsLookHint": "Who the app is for, less motion, sounds",
@@ -2368,9 +2370,7 @@
   "lookOfferAudienceChild": "Make the stories for kids too?",
   "@lookOfferAudienceChild": {"description": "The sheet after the kids' look was picked: offers the matching story audience."},
   "lookOfferAudienceTeen": "Make the stories for big kids and teens too?",
-  "@lookOfferAudienceTeen": {"description": "The sheet after the look for big kids and teens was picked: offers the matching story audience."},
+  "@lookOfferAudienceTeen": {"description": "The sheet after the look for big kids and teens was picked in the settings: offers the matching story audience. Also the parent gate's question after it was picked at the first start."},
   "lookOfferAudienceAdult": "Make the stories for grown-ups too?",
-  "@lookOfferAudienceAdult": {"description": "The sheet after the grown-ups' look was picked: offers the matching story audience."},
-  "lookOfferAudienceGate": "Change who the stories are for?",
-  "@lookOfferAudienceGate": {"description": "Parent gate question before the story audience is changed from the look's offer."}
+  "@lookOfferAudienceAdult": {"description": "The sheet after the grown-ups' look was picked in the settings: offers the matching story audience. Also the parent gate's question after it was picked at the first start."}
 }

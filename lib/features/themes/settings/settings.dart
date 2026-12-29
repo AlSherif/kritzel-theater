@@ -4,7 +4,8 @@
 /// The first-start question "Who is the app for?" ([LookFirstStart]) and the settings section
 /// "Look" ([LookSettingsSection]: the four looks, a preview, the grown-ups' pencil choices,
 /// "Less motion" and "Sounds"). Uses `components` and `definitions`; knows no story audience
-/// (the app shell offers the matching one, `lib/app/look_offer.dart`).
+/// (the app shell sets the matching one after the first start and offers it after a change in
+/// the settings, `lib/app/look_offer.dart`).
 library;
 
 export 'presentation/look_first_start.dart' show LookFirstStart;

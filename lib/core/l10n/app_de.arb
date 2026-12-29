@@ -1158,7 +1158,8 @@
   "lookStepFailed": "Hat nicht geklappt",
   "lookStepOpen": "Noch offen",
   "lookFirstStartTitle": "Für wen ist die App?",
-  "lookFirstStartHint": "Wählt ein Aussehen. Das lässt sich jederzeit in den Einstellungen ändern.",
+  "lookFirstStartHint": "Eure Wahl bestimmt das Aussehen und für wen die Geschichten geschrieben werden. Beides lässt sich später in den Einstellungen einzeln ändern.",
+  "lookFirstStartAudienceKept": "Nur das Aussehen wurde geändert. Für wen die Geschichten geschrieben werden, bleibt wie es war; Eltern können das in den Einstellungen unter „KI“ ändern.",
   "lookFirstStartLater": "Später",
   "settingsLook": "Aussehen",
   "settingsLookHint": "Für wen die App ist, weniger Bewegung, Töne",
@@ -1183,6 +1184,5 @@
   "lookOfferAudienceLittle": "Auch die Geschichten für die Kleinsten schreiben?",
   "lookOfferAudienceChild": "Auch die Geschichten für Kinder schreiben?",
   "lookOfferAudienceTeen": "Auch die Geschichten für Große schreiben?",
-  "lookOfferAudienceAdult": "Auch die Geschichten für Erwachsene schreiben?",
-  "lookOfferAudienceGate": "Ändern, für wen die Geschichten sind?"
+  "lookOfferAudienceAdult": "Auch die Geschichten für Erwachsene schreiben?"
 }

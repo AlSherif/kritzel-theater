@@ -11,6 +11,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:kritzel_theater/app/look_settings_screen.dart';
 import 'package:kritzel_theater/app/look_start.dart';
 import 'package:kritzel_theater/app/settings_screen.dart';
+import 'package:kritzel_theater/core/widgets/parent_gate.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:kritzel_theater/features/ai_access/gateway/data/audience_prefs.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
@@ -37,14 +38,18 @@ import 'support/start_app.dart';
 /// empty library (`lib/app/look_start.dart`); every other test starts without a memory, so it
 /// is never asked and never offered anything.
 ///
-/// - First start → "Who is the app for?" → Teens → home is dark, the matching story audience
-///   is offered → "Keep" → the app started again: no question, still dark → Settings (parent
-///   gate) → Look → Kids → home is paper. Screenshots `look-first-start`, `look-home-teens`,
-///   `look-settings` and `look-home-kids`.
-/// - First start → "For the little ones" → the offer → "Yes" → the maths question → the AI
-///   settings show "For the little ones"; then the other way round: the story audience
-///   changed to big kids and teens → back on the settings hub the matching look is offered →
-///   "Change" → the app is dark. Screenshot `look-offer-audience`.
+/// - First start → "Who is the app for?" → Teens → home is dark, and the maths question
+///   asks for their stories (owner, 2026-12-29: the first start sets the look and the story
+///   audience) → answered: the stories are for big kids and teens, no sheet → the app started
+///   again: no question, still dark → Settings (parent gate) → Look → Kids → back on the hub
+///   the kids' stories are offered → "Keep" → home is paper. Screenshots `look-first-start`,
+///   `look-first-start-gate`, `look-home-teens`, `look-settings` and `look-home-kids`.
+/// - First start → "For the little ones": their stories are set at once, without a question
+///   → the AI settings show "For the little ones"; then the other way round: the story
+///   audience changed to big kids and teens → back on the settings hub the matching look is
+///   offered → "Change" → the app is dark.
+/// - First start → "For grown-ups" → the maths question left: the look stays, the stories
+///   stay for kids, and one line says so. Screenshot `look-first-start-kept`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   quietHints();
@@ -203,12 +208,22 @@ void main() {
     expect(question, findsNothing);
     expect(lookAt(tester, home), PresetId.teens);
     expect(brightnessAt(tester, home), Brightness.dark);
-    // the story audience that goes with the look is offered, and kept as it is
-    await tapWhenThere(tester, find.byKey(const ValueKey('lookOfferKeep')),
-        'the offer\'s "Keep"');
-    await until(tester, 'the offer closed', () => !shows(offerAudience));
+    // the first start sets the story audience too: for big kids and teens after the maths
+    // question, and nothing is written before it
+    final gate = find.byType(ParentGateDialog);
+    await until(tester, 'the maths question', () => shows(gate));
     await calm(tester);
+    expect(offerAudience, findsNothing);
     expect((await AudiencePrefs().rules()).audience, AiAudience.child);
+    await binding.takeScreenshot('look-first-start-gate');
+    await passParentGate(tester);
+    await until(tester, 'the maths question closed', () => !shows(gate));
+    await untilStored(tester, 'the story audience is stored',
+        () async => (await AudiencePrefs().rules()).audience, AiAudience.teen);
+    await calm(tester);
+    // no sheet after the first start
+    expect(offerAudience, findsNothing);
+    expect(lookAt(tester, home), PresetId.teens);
     await binding.takeScreenshot('look-home-teens');
     final prefs = await SharedPreferences.getInstance();
     await untilStored(tester, 'the look is stored',
@@ -240,8 +255,13 @@ void main() {
         () => lookAt(tester, look) == PresetId.kids);
     expect(brightnessAt(tester, look), Brightness.light);
     await back(tester, look, 'the look settings');
-    // kids' stories with the kids' look: nothing to offer
-    expect(offerAudience, findsNothing);
+    // in the settings the two stay apart: the kids' stories are offered, and kept as they
+    // are
+    await tapWhenThere(tester, find.byKey(const ValueKey('lookOfferKeep')),
+        'the offer\'s "Keep"');
+    await until(tester, 'the offer closed', () => !shows(offerAudience));
+    await calm(tester);
+    expect((await AudiencePrefs().rules()).audience, AiAudience.teen);
     await back(tester, find.byType(SettingsScreen), 'the settings');
     await until(tester, 'the home', () => shows(home.hitTestable()));
     expect(lookAt(tester, home), PresetId.kids);
@@ -254,32 +274,24 @@ void main() {
   });
 
   testWidgets(
-      'first start: the little ones, the offer, Yes, the maths question: the '
-      'AI settings show them; a changed story audience offers its look',
+      'first start: the little ones, their stories set at once: the AI '
+      'settings show them; a changed story audience offers its look',
       (tester) async {
     final library = await newInstall(tester);
     final audience = AudiencePrefs();
-    await binding.convertFlutterSurfaceToImage();
     await startApp(tester, library);
 
     await tapWhenThere(tester, find.byKey(const ValueKey('lookPreset-little')),
         'the little ones\' card');
     await until(tester, 'the home', () => shows(home));
     expect(lookAt(tester, home), PresetId.little);
-    await until(tester, 'the offer',
-        () => shows(find.byKey(const ValueKey('lookOfferYes')).hitTestable()));
-    expect(offerAudience, findsOneWidget);
-    await calm(tester);
-    await binding.takeScreenshot('look-offer-audience');
-    // nothing is written before "Yes" and the parent gate
-    expect((await audience.rules()).audience, AiAudience.child);
-    await tapWhenThere(tester, find.byKey(const ValueKey('lookOfferYes')),
-        'the offer\'s "Yes"');
-    await until(tester, 'the offer closed', () => !shows(offerAudience));
-    expect((await audience.rules()).audience, AiAudience.child);
-    await passParentGate(tester);
+    // written through a platform channel: wait for the stored value, then for the screen
     await untilStored(tester, 'the story audience is stored',
         () async => (await audience.rules()).audience, AiAudience.little);
+    await calm(tester);
+    // no sheet and no maths question on the way
+    expect(offerAudience, findsNothing);
+    expect(find.byType(ParentGateDialog), findsNothing);
 
     // Settings → AI: "For the little ones" is the chosen one
     await openSettings(tester);
@@ -316,5 +328,38 @@ void main() {
     // the look changed nothing about the stories
     expect((await audience.rules()).audience, AiAudience.teen);
     expect(offerAudience, findsNothing);
+  });
+
+  testWidgets(
+      'first start: grown-ups, the maths question left: the look stays, the '
+      'stories stay for kids, one line says so', (tester) async {
+    final library = await newInstall(tester);
+    final audience = AudiencePrefs();
+    await binding.convertFlutterSurfaceToImage();
+    await startApp(tester, library);
+
+    await tapWhenThere(tester, find.byKey(const ValueKey('lookPreset-grown')),
+        'the grown-ups\' card');
+    await until(tester, 'the home', () => shows(home));
+    final gate = find.byType(ParentGateDialog);
+    await until(tester, 'the maths question', () => shows(gate));
+    await calm(tester);
+    await tester.binding.handlePopRoute();
+    await until(tester, 'the maths question closed', () => !shows(gate));
+    final kept = find.byKey(const ValueKey('lookFirstStartAudienceKept'));
+    await until(tester, 'the line that says so', () => shows(kept));
+    await calm(tester);
+    await binding.takeScreenshot('look-first-start-kept');
+    expect(lookAt(tester, home), PresetId.grown);
+    expect(offerAudience, findsNothing);
+    expect((await audience.rules()).audience, AiAudience.child);
+    final prefs = await SharedPreferences.getInstance();
+    await untilStored(tester, 'the look is stored',
+        () async => prefs.getString('themes.preset'), 'grown');
+    await untilStored(tester, 'the question is answered',
+        () async => prefs.getBool('themes.firstStartDone'), true);
+    // nothing arrives late either
+    await calm(tester);
+    expect((await audience.rules()).audience, AiAudience.child);
   });
 }

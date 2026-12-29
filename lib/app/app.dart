@@ -39,8 +39,9 @@ import 'settings_screen.dart';
 /// theme's page transitions, the visits' observer); the screens move to the look's components
 /// in the batch "Themes & design". Before the start screen a new install is asked once "Who is
 /// the app for?" (`themes`' [LookFirstStart], plan look-setting: shown while the look's memory
-/// says the question is due, `look_start.dart`); after a look was picked there the shell
-/// offers the matching story audience, behind the parent gate (`look_offer.dart`).
+/// says the question is due, `look_start.dart`); a look picked there also sets the matching
+/// story audience, the two older ones after the parent gate (`look_offer.dart`; owner,
+/// 2026-12-29).
 /// Planned: a router
 /// (when deep links or many routes need it) and an about screen (M5).
 class KritzelTheaterApp extends ConsumerWidget {
@@ -85,11 +86,10 @@ class _HomeState extends ConsumerState<_Home> {
     return LookFirstStart(
       onChosen: (preset) {
         if (preset == null) return;
-        // once the start screen is there: the story audience that goes with the look
+        // once the start screen is there: the story audience that goes with the look,
+        // for big kids and teens and for grown-ups after the parent gate
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) {
-            offerAudienceForLook(context, ref, behindParentGate: false);
-          }
+          if (mounted) setAudienceForFirstLook(context, ref, preset);
         });
       },
     );

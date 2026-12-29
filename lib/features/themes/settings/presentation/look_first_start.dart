@@ -12,14 +12,16 @@ import 'preset_card.dart';
 
 /// The first-start question "Who is the app for?" (plan look-setting, T1; design system
 /// section 2): the heading written with the pen tip, the four looks as cards, each in its own
-/// look with its logo drawn in one after the other, and "Later", which keeps the look as it
-/// is (the kids'). A tap picks: the whole app changes at once, the choice is saved and the
+/// look with its logo drawn in one after the other, the hint that the choice sets the look
+/// and who the stories are written for, and "Later", which keeps the look as it is (the
+/// kids'). A tap picks: the whole app changes at once, the choice is saved and the
 /// question is marked as answered ([LookMemoryNotifier.finishFirstStart]), so it is never
 /// shown again. Anyone holding the device may answer (Decision 2: the first start is a
 /// parent's moment); afterwards the look is changed in the settings.
 ///
 /// The shell decides whether it is shown ([LookMemory.firstStartDue]) and what comes after
-/// it ([onChosen]).
+/// it ([onChosen]): it sets the story audience that goes with the picked look (owner,
+/// 2026-12-29; `themes` knows no audience).
 class LookFirstStart extends ConsumerStatefulWidget {
   const LookFirstStart({super.key, this.onChosen});
 
@@ -108,9 +110,16 @@ class _LookFirstStartState extends ConsumerState<LookFirstStart>
                     final hintStyle = theme.textTheme.bodyLarge!;
                     final width =
                         math.min(box.maxWidth, (wide ? 1040 : 560) * k);
-                    // the hint's height is not known before layout: leave it two lines
-                    final hintRoom =
-                        (hintStyle.fontSize ?? 16) * textScale * 1.5 * 2 + 12;
+                    // what the hint takes at this width
+                    final hint = TextPainter(
+                      text: TextSpan(
+                          text: l10n.lookFirstStartHint, style: hintStyle),
+                      textAlign: TextAlign.center,
+                      textDirection: Directionality.of(context),
+                      textScaler: MediaQuery.textScalerOf(context),
+                    )..layout(maxWidth: width);
+                    final hintRoom = hint.height + 12;
+                    hint.dispose();
                     final fits = (box.maxHeight -
                             hintRoom -
                             PresetGrid.gap * (rows - 1)) /

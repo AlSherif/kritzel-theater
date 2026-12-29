@@ -143,22 +143,20 @@ Future<void> offerLookForAudience(
   }
 }
 
-/// Look → story audience (plan look-setting, revision 3; ADR-0031's amendment): after a look
-/// was picked (at the first start or under Settings → Look) and the story audience does not
+/// Look → story audience, in the settings (plan look-setting, revision 3; ADR-0031's
+/// amendment): after a look was picked under Settings → Look and the story audience does not
 /// match, one sheet offers the matching one ("Make the stories for the little ones too?",
-/// with the sentence on whom that audience is for) with "Yes" and "Keep". "Yes" asks the
-/// parent gate unless the sheet is shown behind it ([behindParentGate]: the settings), and
-/// only then writes the audience, through `ai_access`'s [currentAudienceProvider]; "Keep",
-/// closing the sheet or failing the gate change nothing. So the look never changes the story
-/// audience by itself.
+/// with the sentence on whom that audience is for) with "Yes" and "Keep". "Yes" writes the
+/// audience, through `ai_access`'s [currentAudienceProvider]; "Keep" or closing the sheet
+/// changes nothing. The sheet is shown behind the settings' parent gate, so it asks none of
+/// its own. In the settings the look never changes the story audience by itself; only the
+/// first start sets both ([setAudienceForFirstLook]).
 ///
 /// Once per picked look (remembered once the sheet was answered or closed,
-/// `themes.offeredAudienceFor`; a "Yes" that ended at the parent gate is not an answer). Not shown when the audience
-/// already matches (so never for the kids' look on an install whose audience is still the
-/// default), for a look without an audience, while the stored audience can't be read or is one
-/// this version doesn't know, or where nobody read what was offered before.
-Future<void> offerAudienceForLook(BuildContext context, WidgetRef ref,
-    {required bool behindParentGate}) async {
+/// `themes.offeredAudienceFor`). Not shown when the audience already matches, for a look
+/// without an audience, while the stored audience can't be read or is one this version
+/// doesn't know, or where nobody read what was offered before.
+Future<void> offerAudienceForLook(BuildContext context, WidgetRef ref) async {
   final memory = ref.read(lookMemoryProvider);
   final preset = ref.read(lookChoiceProvider).preset;
   final audience = audienceForLook(preset);
@@ -178,27 +176,78 @@ Future<void> offerAudienceForLook(BuildContext context, WidgetRef ref,
   final texts = _audienceOfferTexts(l10n, audience);
   if (texts == null) return;
   final notes = ref.read(lookMemoryProvider.notifier);
-  // noted once the sheet was answered or closed, not when it opened, and not when "Yes"
-  // ended at the parent gate (a child tapped it): then the parent is offered it again
-  void note() => notes
-      .rememberAudienceOffer(preset.id)
-      .catchError((Object e, StackTrace s) => _report(e, s, 'noting an offer'));
   final yes = await _ask(context,
       sheetKey: 'lookOfferAudience',
       question: texts.$1,
       body: texts.$2,
       yes: l10n.yes,
       keep: l10n.lookOfferKeep);
-  if (!yes) return note();
-  if (!context.mounted) return;
-  if (!behindParentGate) {
-    final allowed =
-        await confirmByParent(context, action: l10n.lookOfferAudienceGate);
-    if (!allowed || !context.mounted) return;
-  }
-  note();
+  // noted once the sheet was answered or closed, not when it opened: an app that was closed
+  // on the sheet offers again
+  notes
+      .rememberAudienceOffer(preset.id)
+      .catchError((Object e, StackTrace s) => _report(e, s, 'noting an offer'));
+  if (!yes) return;
   try {
     await ref.read(currentAudienceProvider.notifier).setAudience(audience);
+  } on Object catch (e, s) {
+    _report(e, s, 'saving the story audience');
+  }
+}
+
+/// The story audiences the first start writes only after the parent gate: the ones that open
+/// content beyond the default (suspense and conflict, or no limits of the app's own). The
+/// little ones' and the kids' are written directly.
+const firstStartAudiencesBehindGate = {AiAudience.teen, AiAudience.adult};
+
+/// The first start sets the look and the story audience (owner, 2026-12-29: "at the start the
+/// choice chooses looks and audience"): once the family picked the look [preset] on "Who is
+/// the app for?", the matching story audience is written, through `ai_access`'s
+/// [currentAudienceProvider]. No sheet asks; the question's hint says that the choice sets
+/// both.
+///
+/// - The little ones' and the kids' audience are written directly.
+/// - Big kids and teens' and the grown-ups' ([firstStartAudiencesBehindGate]) ask the parent
+///   gate first (its question names the audience, with the sentence on whom it is for): the
+///   first start is open to anyone holding the device, and these open content. A gate that
+///   was left keeps the look as it was tapped and the story audience as it was (the kids' on
+///   a new install), and one line says so and where a parent changes it.
+/// - Nothing is written when the audience already matches, for a look without an audience,
+///   or while the stored audience can't be read or is one this version doesn't know.
+///
+/// "Later" picks no look and never gets here. Afterwards the two are changed separately in
+/// the settings (the look under "Look", the audience under "AI").
+Future<void> setAudienceForFirstLook(
+    BuildContext context, WidgetRef ref, PresetId preset) async {
+  final audience = audienceForLook(preset);
+  if (audience == null) return;
+  final audiences = ref.read(currentAudienceProvider.notifier);
+  final AudienceRules rules;
+  try {
+    rules = await ref.read(currentAudienceProvider.future);
+  } on Object {
+    return;
+  }
+  if (!rules.chosen.isKnown || rules.chosen == audience) return;
+  if (firstStartAudiencesBehindGate.contains(audience)) {
+    if (!context.mounted) return;
+    final l10n = AppLocalizations.of(context);
+    final texts = _audienceOfferTexts(l10n, audience);
+    if (texts == null) return;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final allowed =
+        await confirmByParent(context, action: texts.$1, detail: texts.$2);
+    if (!allowed) {
+      messenger?.showSnackBar(SnackBar(
+          key: const ValueKey('lookFirstStartAudienceKept'),
+          // two sentences: longer than a short note stays
+          duration: const Duration(seconds: 8),
+          content: Text(l10n.lookFirstStartAudienceKept)));
+      return;
+    }
+  }
+  try {
+    await audiences.setAudience(audience);
   } on Object catch (e, s) {
     _report(e, s, 'saving the story audience');
   }
