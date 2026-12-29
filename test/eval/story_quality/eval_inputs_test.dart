@@ -75,7 +75,8 @@ import 'story_text.dart';
 ///   one whole playwright request per drawing and kind of cell, into
 ///   `<out>/<run>/inputs.md`, to be read before anything is sent;
 /// - `INPUTS_COUNTS=<run>[,<run>]`: the counts per drawing after a run;
-/// - `INPUTS_CRITIC=<run>,<run>`: the blind critic's selection for two runs, pair by pair;
+/// - `INPUTS_CRITIC=<run>,<run>`: the blind critic's selection for two runs, pair by pair
+///   (`INPUTS_CRITIC_AUDIENCE`: one audience's stories only);
 /// - `INPUTS_OWNER=<dir>`: the owner's pairs page for `writers-A` against `writers-G`.
 const plan = 'eval-inputs';
 const _out = 'build/eval/story-quality/eval-inputs';
@@ -813,10 +814,17 @@ void byHand() {
     final all = runs(matrix, inputs);
     final names = env['INPUTS_CRITIC']!.split(',');
     expect(names, hasLength(2));
-    final dir = '$_out/critic-${names.join('-vs-')}';
+    // One audience at a time keeps a reading short enough to be read with care.
+    final audience = env['INPUTS_CRITIC_AUDIENCE'];
+    final dir = '$_out/critic-${names.join('-vs-')}'
+        '${audience == null ? '' : '-$audience'}';
     final texts = Directory('$dir/texts')..createSync(recursive: true);
     final written = {
-      for (final name in names) name: writtenOf(name, all[name]!),
+      for (final name in names)
+        name: [
+          for (final w in writtenOf(name, all[name]!))
+            if (audience == null || w.job.audience == audience) w,
+        ],
     };
     String fileOf(Written w) =>
         '${texts.path}/${w.story!.id.replaceAll('~', '-')}.txt';
