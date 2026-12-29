@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
+import 'package:flutter/scheduler.dart' show timeDilation;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:kritzel_theater/app/demo/demo_art.dart';
@@ -45,6 +46,11 @@ void main() {
       matching: find.byType(FractionalTranslation));
 
   bool shows(Finder finder) => finder.evaluate().isNotEmpty;
+
+  /// The animation of the library's screen change.
+  Animation<double> changeOf(WidgetTester tester) => ModalRoute.of(
+          tester.element(find.byType(LibraryHomeScreen, skipOffstage: false)))!
+      .animation!;
 
   /// Pumps frames until [done] holds (bounded by real time). Not `pumpAndSettle`: with the
   /// device's animations on, a screen may never be still (a progress ring, a blinking cursor).
@@ -120,11 +126,26 @@ void main() {
       expect(MediaQuery.disableAnimationsOf(tester.element(home)), !animations);
 
       // home → library: the theme's change, then the screen alone
+      // The change is stretched a hundred times while the test looks at it (38 s instead of
+      // 380 ms), so even an emulator that stalls for seconds between two frames shows it
+      // under way; then it runs at its own speed again.
+      timeDilation = 100;
       await tester.tap(home);
+      await until(
+          tester, 'the library', () => shows(find.byType(LibraryHomeScreen)));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 50));
-      expect(find.byType(LibraryHomeScreen), findsOneWidget);
+      expect(changeOf(tester).status, AnimationStatus.forward);
       expect(changing(), animations ? findsOneWidget : findsNothing);
+      // with reduced motion the screen is simply there, in its place
+      if (!animations) {
+        expect(tester.getTopLeft(find.byType(LibraryHomeScreen)), Offset.zero);
+      }
+      expect(
+          Theme.of(tester.element(find.byType(LibraryHomeScreen)))
+              .pageTransitionsTheme
+              .builders[TargetPlatform.android],
+          const LookPageTransitionsBuilder(ScreenChanges.tearOrLay));
+      timeDilation = 1;
       await until(tester, 'the library alone', () => !shows(changing()));
       expect(tester.getTopLeft(find.byType(LibraryHomeScreen)), Offset.zero);
 
@@ -146,10 +167,21 @@ void main() {
       await calm(tester);
 
       // back → home: torn off, then gone
+      // Stretched again: with animations the sheet is seen on its way off; with reduced
+      // motion the screen is gone long before the stretched change could have ended.
+      final leaving = changeOf(tester);
+      timeDilation = 100;
       await tester.binding.handlePopRoute();
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 50));
-      expect(changing(), animations ? findsOneWidget : findsNothing);
+      await until(
+          tester,
+          animations ? 'the sheet on its way' : 'the cut',
+          () => animations
+              ? shows(changing())
+              : !shows(find.byType(LibraryHomeScreen)));
+      expect(leaving.status, AnimationStatus.reverse);
+      expect(find.byType(LibraryHomeScreen),
+          animations ? findsOneWidget : findsNothing);
+      timeDilation = 1;
       await until(tester, 'the library gone',
           () => !shows(find.byType(LibraryHomeScreen)));
       expect(home, findsOneWidget);

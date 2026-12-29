@@ -170,6 +170,8 @@ class _ScreenChangeState extends State<_ScreenChange> {
     // a change begins: forward when the screen opens, reverse when it is left (also at the
     // end of a back gesture); a back gesture given up runs forward again and is no change
     if (!mounted) return;
+    // with reduced motion the cut is made now, not at the change's first tick
+    if (_still) setState(() {});
     if (status == AnimationStatus.reverse ||
         (status == AnimationStatus.forward &&
             !widget.route.popGestureInProgress)) {
@@ -203,17 +205,17 @@ class _ScreenChangeState extends State<_ScreenChange> {
       child: body,
       builder: (context, child) {
         final v = widget.animation.value;
-        if (v >= 1) return child!;
-        // moved by a finger, and left from where the finger let go: as the finger moved,
-        // without easing (the gesture lasts until the change it began has ended)
-        final linear = route.popGestureInProgress;
         if (_still) {
           // a cut in both directions: there while it opens or a finger holds it, gone as
           // soon as it is left (the route still takes the change's time to go)
           final left = widget.animation.status == AnimationStatus.reverse &&
               !_heldByFinger;
-          return Offstage(offstage: left, child: child);
+          return left ? Offstage(child: child) : child!;
         }
+        if (v >= 1) return child!;
+        // moved by a finger, and left from where the finger let go: as the finger moved,
+        // without easing (the gesture lasts until the change it began has ended)
+        final linear = route.popGestureInProgress;
         return switch (widget.change) {
           ScreenChanges.tearOrLay =>
             _laidSheet(linear ? v : Curves.easeOutCubic.transform(v), child!),

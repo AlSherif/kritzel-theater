@@ -255,9 +255,10 @@ void main() {
         await tester.pumpAndSettle();
         await tester.binding.handlePopRoute();
         await tester.pump();
+        // a cut in this direction too: the left screen is gone in the very next frame
+        expect(find.byKey(const ValueKey('second')), findsNothing);
         await tester.pump(const Duration(milliseconds: 16));
         expect(wrappers(), findsNothing);
-        // a cut in this direction too: the left screen is gone at once
         expect(find.byKey(const ValueKey('second')), findsNothing);
         expect(
             find.byKey(const ValueKey('next')).hitTestable(), findsOneWidget);
