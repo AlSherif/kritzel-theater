@@ -20,12 +20,14 @@ import 'package:kritzel_theater/features/stories/library/library.dart'
 import 'package:kritzel_theater/features/stories/one_tap/one_tap.dart';
 import 'package:kritzel_theater/features/stories/maker/data/create_story_choices.dart';
 import 'package:kritzel_theater/features/stories/maker/maker.dart';
+import 'package:kritzel_theater/features/stories/maker/presentation/playbill_text.dart';
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../drawings/ai_scan/fake_analyzer.dart' show aiTestConsent;
 import '../../drawings/library_tabs/library_tab_harness.dart';
+import '../../../support/real_io.dart';
 import '../writing/fake_find_figures.dart';
 import '../writing/fake_script_author.dart';
 import 'package:kritzel_theater/features/stories/playwright/playwright.dart'
@@ -215,6 +217,48 @@ void main() {
       expect(find.byKey(ValueKey('makerNewFigure-${owl.id.value}')),
           findsOneWidget);
       expect(find.text(l10n.makerNew), findsWidgets);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final (size, label) in librarySizes) {
+    testWidgets(
+        'one idea, one tap: the playbill while the story is written, with the '
+        'family\'s idea when it takes longer ($label)', (tester) async {
+      await h.fill(tester);
+      await pumpHome(tester, size);
+      await h.tapKey(tester, 'openCreate');
+      await h.tapKey(tester, 'createFromIdea');
+      await tester.enterText(
+          find.byKey(const ValueKey('oneTapPrompt')), 'Mia und der Ball');
+      await tester.pump();
+      // The play is written at once; the stage is held, so the wait stays.
+      author.hold();
+      final go = find.byKey(const ValueKey('oneTapGo'));
+      await tester.ensureVisible(go);
+      await tester.pumpAndSettle();
+      await tester.tap(go);
+      Finder line(String kind) => find.byKey(ValueKey('playbill-$kind'));
+      await pumpUntilRealIo(tester, () => line('title').evaluate().isNotEmpty,
+          what: 'the title on the playbill');
+      expect(
+          tester.widget<PlaybillLine>(line('title')).text, 'Der dunkle Ritter');
+      // The library only offers its figures: none is the family's pick, none is named.
+      expect(find.byKey(const ValueKey('playbillNames')), findsNothing);
+      expect(find.byKey(const ValueKey('playbillCards')), findsNothing);
+      expect(line('wish'), findsNothing);
+      for (var i = 0; i < 24 && line('wish').evaluate().isEmpty; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+      expect(tester.widget<PlaybillLine>(line('wish')).text,
+          'You asked for: Mia und der Ball');
+      final stop = find.byKey(const ValueKey('oneTapStop'));
+      expect(stop.hitTestable(), findsOneWidget);
+      expect(tester.getRect(stop).bottom, lessThanOrEqualTo(size.height));
+      author.release();
+      await h.settle(tester);
+      expect(find.byKey(const ValueKey('writingBusy')), findsNothing);
+      expect(find.byKey(const ValueKey('storyReview')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

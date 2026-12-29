@@ -154,3 +154,54 @@ Revision 1: self-review (2026-12-26): the states, the timing and the seam are se
 order with "Themes & design" and builds none of its components. Approved by the owner 2026-12-26 with the batch.
 
 ## Execution notes (nonbinding)
+
+- 2026-12-29, start: branch `feat/playbill` on `origin/main` 2fac779e (with plan eval-inputs' two unpushed notes
+  commits); the working tree was clean. Adapted to what has landed since the plan was written, each recorded here:
+  - **"Themes & design" plans 1–5 are merged**, so Decision 2's first branch applies: the title is the look's
+    `WrittenText` (heading size, with the pen), no Material-only version ships and no sub-line for "Themes & design"
+    plan 12 is needed. `WrittenText` draws in only on a screen that counts its visits (a `ScreenHeading`, which the
+    maker's screens don't have yet), so `PlaybillLine` gives it its own look through the merged `LookScope`
+    (`drawIn: first`, itself as the visit). No theme code is touched; `stories` is the first module to import `themes`
+    (allowed since ADR-0031, from `presentation/` only).
+  - **The title's pace is the theme's** (220 px/s, at most 5 s for a heading; design system section 6), not 12
+    characters a second: `WrittenText` has one pace and a second written-text effect is what Decision 2 rules out.
+    The timing counts a title as `characters / 12` s, at most 5 s. The first line and the other texts are reading
+    text (a written heading takes two or three lines and shrinks; a 160-character line can't be one), revealed at 12
+    characters a second.
+  - **The shipped pipeline answers with the plan and the play at once and has no edit step**
+    (`WriterSteps.pipeline`), so the title and the first line arrive together after the long wait. Two consequences:
+    the extra texts also fill the wait before the title (the plan's diagram has it: "no events for 8 s"), with one
+    rule, "quiet for 8 s, then one more"; and "Now the stage is being set …" follows the written play (`played`),
+    not `edited`, which the shipped pipeline never reports.
+  - **The speaking fix (#268):** every figure may be given lines, so the names line lists every named figure the
+    family gave the story, whatever its role, and nothing on the playbill calls a figure silent.
+  - **Outside the Authority paths, one file:** `lib/features/stories/playwright/domain/write_play_use_case.dart`,
+    `ProgressPlayed` gets an optional `speaker` (outcome 4 shows the first line "with its speaker"; the step carried
+    only the text). Additive, three lines.
+- T1 done 2026-12-29: `maker/presentation/playbill_controller.dart` (`PlaybillController`, `PlaybillBrief`,
+  `PlaybillEntry`) with 18 unit tests. Decisions: the controller is its own file (pure Dart) beside `playbill.dart`;
+  it is given the time by its caller instead of holding a clock (every state is a function of the steps and when
+  they came); a step stamped at the moment a text is due never moves that text (no flicker); a title that comes
+  after the first line doesn't move the line.
+- T2 done 2026-12-29: `playbill_text.dart` (`PlaybillLine`, the seam), `playbill.dart` (`Playbill`, the texts, and
+  `PlaybillCover`, the cover with "Stop waiting"), 6 strings in both languages; 35 widget tests. Decisions:
+  - `Playbill` takes the steps so far as a list, not a `Stream`: the controllers are `ChangeNotifier`s, and a step
+    sent before the widget listens would be lost;
+  - the tone and genre show as soon as the request is read (the same moment as `dealt`), from the request, so the
+    fallback writer shows them too;
+  - a small spinner stays beside the message: it shows that something is happening during the silent 20–30 s, and
+    the device tests' "wait while a spinner shows" keeps working;
+  - one live region whose label is the text completed last: each text is said once and the lines themselves are
+    hidden from the screen reader (so an earlier text can't be read again by touch; the title is on the review);
+  - strings: `playbillNamesAnd` added (a list needs its "and"); `playbillChanging` not added, `reviewChanging`
+    ("Changing your story…") already says it; the English texts end in "…" without a space, as the others do.
+- T3 done 2026-12-29: "Make a story" and the review's change round show `PlaybillCover`; both one-tap ways show it
+  over their steps while the writing step runs. `StoryMakerController` and `OneTapController` keep `writeSteps`
+  (every step in order, where they kept only the last) and the `PlaybillBrief`; `OneTapStory.onWriting` tells the
+  request. Decisions: the one-tap screen uses the same cover as the maker (not an inline box under the steps: on a
+  phone with several pictures it would sit below the fold, and "Stop" must stay in view), its "Stop waiting" is the
+  run's "Stop" with the key `oneTapStop`, and the list's own "Stop" is hidden meanwhile; "Try again" has no "Stop",
+  as before; a change round has no steps (`WriteStory.change` reports none), so it shows only the title.
+  Checks: `flutter test test/features/stories/maker test/features/stories/one_tap` green (the screens' new tests at
+  the four sizes: the own material, the title, the first line, the change round with and without a title, the idea
+  way's wish; an answer the word check refuses reports no title and no line).
