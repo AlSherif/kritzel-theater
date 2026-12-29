@@ -112,17 +112,21 @@ final class InputPhoto {
 
 /// Loads the photos' recorded answers ([storyPhotoNames]; on another `KRITZEL_PHOTOS_DIR` every
 /// photo there; with [names], those photos of the folder) and the straightened sheets' sizes.
-List<InputPhoto> loadInputPhotos({Set<String>? names}) => [
+/// The answers are the ones recorded in [language] ([scanAnswersDirOf]): a story's inputs are
+/// in the story's language (plan eval-inputs; the older evals' German default stays).
+List<InputPhoto> loadInputPhotos(
+        {Set<String>? names, String language = 'de'}) =>
+    [
       for (final truth in loadTruth().where((t) => names != null
           ? names.contains(t.name)
           : !onCommittedPhotos || storyPhotoNames.contains(t.name)))
         () {
-          final file = File('$scanAnswersDir/${truth.name}.json');
+          final file = File('${scanAnswersDirOf(language)}/${truth.name}.json');
           final json =
               jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
           final analysis = parseScan(json['raw']! as Map<String, Object?>,
               model: (json['answeredBy'] ?? json['model'])! as String,
-              language: 'de');
+              language: language);
           final sheet = cv.imdecode(truth.straightened(), cv.IMREAD_COLOR);
           try {
             return InputPhoto(truth.name, analysis, sheet.cols, sheet.rows);
@@ -408,7 +412,7 @@ const storyPrompts = [
         (at: 'last', request: 'End with the lamp going dark.'),
       ]),
   StoryPrompt('tanks-party', 'sea-animals-in-tanks', 'de',
-      'Die Meerestiere feiern ein Fest, aber Flitzi kommt zu spät. Alle Tiere sollen etwas sagen.',
+      'Die Meerestiere feiern ein Fest, aber der gelbe Streifenfisch kommt zu spät. Alle Tiere sollen etwas sagen.',
       tests: [
         'five actors (cast cap)',
         'plot'
@@ -418,7 +422,7 @@ const storyPrompts = [
         (at: 'last', request: 'Am Ende schwimmen alle vor Freude im Kreis.'),
       ]),
   StoryPrompt('tanks-lines', 'sea-animals-in-tanks', 'en',
-      'The octopus says: "Who wants to play hide and seek?" Then Flitzi says: "Me! I will count to three!" The others hide.',
+      'The octopus says: "Who wants to play hide and seek?" Then the yellow striped fish says: "Me! I will count to three!" The others hide.',
       tests: ['exact lines', 'a German name in an English story']),
   StoryPrompt('dog-ball', 'dog-on-a-rug-sideways', 'de',
       'Der kleine Hund verliert seinen Ball und sucht ihn überall.',
@@ -434,7 +438,7 @@ const storyPrompts = [
       'The dog is sleepy; the ball and the bone float up into the sky one by one.',
       tests: ['vertical motion', 'mood']),
   StoryPrompt('knights-storm', 'knights-and-dragon-sideways', 'de',
-      'Ein Picknick der Ritter auf dem Hügel, dann zieht ein Gewitter auf, und danach kommt die Sonne wieder.',
+      'Ein Picknick der Ritter auf der Wiese vor der Burg, dann zieht ein Gewitter auf, und danach kommt die Sonne wieder.',
       tests: [
         'weather and background change',
         'unnamed figures',
@@ -486,7 +490,7 @@ const storyPrompts = [
       'The red car and the yellow bus drive through the town, and the child on the bike wants to race them.',
       tests: ['movement on a road', 'unnamed figures']),
   StoryPrompt('way-invite', 'way-three-screens', 'de',
-      'Der Hund reist von seinem Teppich zum Elefanten und dann zu den Rittern, um alle zu seinem Fest einzuladen.',
+      'Der Hund reist von seiner Wiese zum Elefanten und dann zu den Rittern, um alle zu seinem Fest einzuladen.',
       tests: [
         'several screens',
         'journey (scrolling)'
@@ -515,7 +519,7 @@ const storyPrompts = [
       'Make a story about friendship in winter.',
       tests: ['prompt only', 'a setting no background has (winter)']),
   StoryPrompt('scan-home', 'photos-without-stage-set', 'de',
-      'Der kleine Ritter kommt vom Hügel nach Hause in die Küche und erzählt, was er erlebt hat.',
+      'Der kleine Ritter kommt von der Burg nach Hause in die Küche und erzählt, was er erlebt hat.',
       tests: [
         'photos without a stage set',
         'same being across photos'
@@ -523,7 +527,7 @@ const storyPrompts = [
       changes: [
         (
           at: 'first',
-          request: 'Auf dem Hügel soll er sich von den anderen verabschieden.'
+          request: 'Vor der Burg soll er sich von den anderen verabschieden.'
         ),
         (at: 'last', request: 'In der Küche soll er den Kuchen finden.'),
       ]),

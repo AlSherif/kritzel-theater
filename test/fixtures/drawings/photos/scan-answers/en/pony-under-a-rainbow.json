@@ -1,0 +1,797 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "pony-under-a-rainbow",
+  "latencyMs": 4834,
+  "costUsd": 0.00083811,
+  "answeredBy": "meta/muse-ember-1.1",
+  "finishReason": "stop",
+  "inputTokens": 4113,
+  "outputTokens": 1572,
+  "reasoningTokens": 281,
+  "failure": null,
+  "error": null,
+  "provider": "Meta",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "smiling sun",
+        "box": [
+          0.76,
+          0.0,
+          1.0,
+          0.19
+        ],
+        "name": "the sun",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow",
+          "orange"
+        ],
+        "summary": "A round yellow sun with a smiling face and rays around it in the top corner.",
+        "tags": {
+          "kind": [
+            "star",
+            "sun"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "cheerful",
+            "bright",
+            "friendly"
+          ],
+          "character": [],
+          "pose": [],
+          "light": [
+            "sun"
+          ],
+          "glow": [
+            "warm",
+            "golden"
+          ]
+        }
+      },
+      {
+        "what": "rainbow arch",
+        "box": [
+          0.0,
+          0.505,
+          0.865,
+          0.865
+        ],
+        "name": "the rainbow",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "red",
+          "orange",
+          "yellow",
+          "green",
+          "blue",
+          "purple"
+        ],
+        "summary": "A big arch made of red, orange, yellow, green, blue and purple stripes over the grass.",
+        "tags": {
+          "kind": [
+            "rainbow"
+          ],
+          "form": [
+            "curved"
+          ],
+          "mood": [
+            "cheerful",
+            "bright",
+            "magical"
+          ],
+          "character": [],
+          "pose": [],
+          "light": [
+            "rainbow"
+          ],
+          "glow": [
+            "changing"
+          ]
+        }
+      },
+      {
+        "what": "horse under rainbow",
+        "box": [
+          0.277,
+          0.58,
+          0.612,
+          0.838
+        ],
+        "name": "the horse",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side_left",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "brown"
+        ],
+        "summary": "A brown horse standing under the rainbow, facing left, with a yellow mane and tail.",
+        "tags": {
+          "kind": [
+            "animal",
+            "horse"
+          ],
+          "form": [
+            "long"
+          ],
+          "mood": [
+            "calm",
+            "gentle",
+            "friendly"
+          ],
+          "character": [
+            "gentle",
+            "calm",
+            "friendly"
+          ],
+          "pose": [
+            "standing"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "girl holding a ball",
+        "box": [
+          0.802,
+          0.605,
+          0.995,
+          0.872
+        ],
+        "name": "the girl",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "purple",
+          "black"
+        ],
+        "summary": "A smiling girl with long hair and a purple dress, holding a small red ball in one hand.",
+        "tags": {
+          "kind": [
+            "person",
+            "girl"
+          ],
+          "form": [],
+          "mood": [
+            "cheerful",
+            "friendly",
+            "cute"
+          ],
+          "character": [
+            "cheerful",
+            "friendly",
+            "playful"
+          ],
+          "pose": [
+            "standing"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "small bird on rainbow",
+        "box": [
+          0.358,
+          0.44,
+          0.522,
+          0.513
+        ],
+        "name": "the little bird",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side_left",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "blue",
+          "white",
+          "orange"
+        ],
+        "summary": "A small blue and white striped bird with an orange beak, standing on top of the rainbow.",
+        "tags": {
+          "kind": [
+            "animal",
+            "bird"
+          ],
+          "form": [
+            "round",
+            "oval"
+          ],
+          "mood": [
+            "cheerful",
+            "cute",
+            "curious"
+          ],
+          "character": [
+            "curious",
+            "cheerful",
+            "friendly"
+          ],
+          "pose": [
+            "standing"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "red ball",
+        "box": [
+          0.802,
+          0.665,
+          0.843,
+          0.697
+        ],
+        "name": "the little ball",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "A tiny round red ball held in the girl's hand.",
+        "tags": {
+          "kind": [
+            "toy",
+            "ball"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "cheerful",
+            "bright"
+          ],
+          "character": [],
+          "pose": [
+            "held"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "blue cloud",
+        "box": [
+          0.07,
+          0.168,
+          0.358,
+          0.262
+        ],
+        "name": "a cloud",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "blue",
+          "white"
+        ],
+        "summary": "A flat blue and white cloud on the left side of the sky.",
+        "tags": {
+          "kind": [
+            "cloud",
+            "sky"
+          ],
+          "form": [
+            "wide",
+            "oval"
+          ],
+          "mood": [
+            "calm",
+            "gentle"
+          ],
+          "character": [],
+          "pose": [],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "blue cloud",
+        "box": [
+          0.498,
+          0.082,
+          0.742,
+          0.172
+        ],
+        "name": "another cloud",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "blue",
+          "white"
+        ],
+        "summary": "A flat blue and white cloud near the sun in the top middle of the sky.",
+        "tags": {
+          "kind": [
+            "cloud",
+            "sky"
+          ],
+          "form": [
+            "wide",
+            "oval"
+          ],
+          "mood": [
+            "calm",
+            "gentle"
+          ],
+          "character": [],
+          "pose": [],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "pink flower in grass",
+        "box": [
+          0.27,
+          0.853,
+          0.318,
+          0.927
+        ],
+        "name": "a pink flower",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "pink",
+          "green"
+        ],
+        "summary": "A tiny pink flower growing in the green grass near the horse's feet.",
+        "tags": {
+          "kind": [
+            "plant",
+            "flower"
+          ],
+          "form": [
+            "round",
+            "pointed"
+          ],
+          "mood": [
+            "cute",
+            "cheerful"
+          ],
+          "character": [],
+          "pose": [
+            "growing"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "blue flower in grass",
+        "box": [
+          0.643,
+          0.883,
+          0.697,
+          0.948
+        ],
+        "name": "a blue flower",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "blue",
+          "green"
+        ],
+        "summary": "A tiny blue flower growing in the green grass under the rainbow.",
+        "tags": {
+          "kind": [
+            "plant",
+            "flower"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "cute",
+            "cheerful"
+          ],
+          "character": [],
+          "pose": [
+            "growing"
+          ],
+          "light": [],
+          "glow": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Under the Rainbow",
+      "summary": "A smiling sun and blue clouds shine above a big rainbow. A horse stands under the rainbow, a little bird sits on top, and a girl holds a ball beside it, all on green grass with two tiny flowers.",
+      "tags": {
+        "theme": [
+          "rainbow",
+          "friendship",
+          "animals",
+          "nature"
+        ],
+        "setting": [
+          "meadow",
+          "field"
+        ],
+        "style": [
+          "simple",
+          "cute",
+          "colourful",
+          "playful"
+        ],
+        "mood": [
+          "cheerful",
+          "bright",
+          "friendly",
+          "magical"
+        ],
+        "technique": [
+          "coloured_pencil",
+          "felt_pen"
+        ]
+      },
+      "stageSetTitle": "A Day Under the Rainbow",
+      "setting": "a sunny meadow under a big rainbow"
+    }
+  },
+  "parsed": {
+    "formatVersion": 3,
+    "model": "meta/muse-ember-1.1",
+    "costUsd": 0.00083811,
+    "language": "en",
+    "drawing": {
+      "title": "Under the Rainbow",
+      "summary": "A smiling sun and blue clouds shine above a big rainbow. A horse stands under the rainbow, a little bird sits on top, and a girl holds a ball beside it, all on green grass with two tiny flowers.",
+      "tags": [
+        "style:simple",
+        "style:cute",
+        "style:colourful",
+        "style:playful",
+        "mood:cheerful",
+        "mood:bright",
+        "mood:friendly",
+        "mood:magical",
+        "theme:rainbow",
+        "theme:friendship",
+        "theme:animals",
+        "theme:nature",
+        "setting:meadow",
+        "setting:field",
+        "technique:coloured_pencil",
+        "technique:felt_pen"
+      ],
+      "stageSetTitle": "A Day Under the Rainbow",
+      "setting": "a sunny meadow under a big rainbow"
+    },
+    "figures": [
+      {
+        "box": [
+          0.76,
+          0.0,
+          1.0,
+          0.19
+        ],
+        "what": "smiling sun",
+        "name": "the sun",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow",
+          "orange"
+        ],
+        "summary": "A round yellow sun with a smiling face and rays around it in the top corner.",
+        "tags": [
+          "kind:star",
+          "kind:sun",
+          "form:round",
+          "mood:cheerful",
+          "mood:bright",
+          "mood:friendly",
+          "lightsource:sun",
+          "glow:warm",
+          "glow:golden"
+        ]
+      },
+      {
+        "box": [
+          0.0,
+          0.505,
+          0.865,
+          0.865
+        ],
+        "what": "rainbow arch",
+        "name": "the rainbow",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "red",
+          "orange",
+          "yellow",
+          "green",
+          "blue",
+          "purple"
+        ],
+        "summary": "A big arch made of red, orange, yellow, green, blue and purple stripes over the grass.",
+        "tags": [
+          "kind:rainbow",
+          "form:curved",
+          "mood:cheerful",
+          "mood:bright",
+          "mood:magical",
+          "lightsource:rainbow",
+          "glow:changing"
+        ]
+      },
+      {
+        "box": [
+          0.277,
+          0.58,
+          0.612,
+          0.838
+        ],
+        "what": "horse under rainbow",
+        "name": "the horse",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "large",
+        "colours": [
+          "brown"
+        ],
+        "summary": "A brown horse standing under the rainbow, facing left, with a yellow mane and tail.",
+        "tags": [
+          "kind:animal",
+          "kind:horse",
+          "form:long",
+          "mood:calm",
+          "mood:gentle",
+          "mood:friendly",
+          "character:gentle",
+          "character:calm",
+          "character:friendly",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.802,
+          0.605,
+          0.995,
+          0.872
+        ],
+        "what": "girl holding a ball",
+        "name": "the girl",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "purple",
+          "black"
+        ],
+        "summary": "A smiling girl with long hair and a purple dress, holding a small red ball in one hand.",
+        "tags": [
+          "kind:person",
+          "kind:girl",
+          "mood:cheerful",
+          "mood:friendly",
+          "mood:cute",
+          "character:cheerful",
+          "character:friendly",
+          "character:playful",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.358,
+          0.44,
+          0.522,
+          0.513
+        ],
+        "what": "small bird on rainbow",
+        "name": "the little bird",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "small",
+        "colours": [
+          "blue",
+          "white",
+          "orange"
+        ],
+        "summary": "A small blue and white striped bird with an orange beak, standing on top of the rainbow.",
+        "tags": [
+          "kind:animal",
+          "kind:bird",
+          "form:round",
+          "form:oval",
+          "mood:cheerful",
+          "mood:cute",
+          "mood:curious",
+          "character:curious",
+          "character:cheerful",
+          "character:friendly",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.802,
+          0.665,
+          0.843,
+          0.697
+        ],
+        "what": "red ball",
+        "name": "the little ball",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "red"
+        ],
+        "summary": "A tiny round red ball held in the girl's hand.",
+        "tags": [
+          "kind:toy",
+          "kind:ball",
+          "form:round",
+          "mood:cheerful",
+          "mood:bright",
+          "pose:held"
+        ]
+      },
+      {
+        "box": [
+          0.07,
+          0.168,
+          0.358,
+          0.262
+        ],
+        "what": "blue cloud",
+        "name": "a cloud",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "blue",
+          "white"
+        ],
+        "summary": "A flat blue and white cloud on the left side of the sky.",
+        "tags": [
+          "kind:cloud",
+          "kind:sky",
+          "form:wide",
+          "form:oval",
+          "mood:calm",
+          "mood:gentle"
+        ]
+      },
+      {
+        "box": [
+          0.498,
+          0.082,
+          0.742,
+          0.172
+        ],
+        "what": "blue cloud",
+        "name": "another cloud",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "blue",
+          "white"
+        ],
+        "summary": "A flat blue and white cloud near the sun in the top middle of the sky.",
+        "tags": [
+          "kind:cloud",
+          "kind:sky",
+          "form:wide",
+          "form:oval",
+          "mood:calm",
+          "mood:gentle"
+        ]
+      },
+      {
+        "box": [
+          0.27,
+          0.853,
+          0.318,
+          0.927
+        ],
+        "what": "pink flower in grass",
+        "name": "a pink flower",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "pink",
+          "green"
+        ],
+        "summary": "A tiny pink flower growing in the green grass near the horse's feet.",
+        "tags": [
+          "kind:plant",
+          "kind:flower",
+          "form:round",
+          "form:pointed",
+          "mood:cute",
+          "mood:cheerful",
+          "pose:growing"
+        ]
+      },
+      {
+        "box": [
+          0.643,
+          0.883,
+          0.697,
+          0.948
+        ],
+        "what": "blue flower in grass",
+        "name": "a blue flower",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "blue",
+          "green"
+        ],
+        "summary": "A tiny blue flower growing in the green grass under the rainbow.",
+        "tags": [
+          "kind:plant",
+          "kind:flower",
+          "form:round",
+          "mood:cute",
+          "mood:cheerful",
+          "pose:growing"
+        ]
+      }
+    ]
+  }
+}

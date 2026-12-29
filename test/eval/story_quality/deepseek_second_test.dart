@@ -135,7 +135,7 @@ void main() {
       final results = await runPipelineCheck(
         apiKey: key,
         jobs: jobs,
-        inputs: setMInputs(matrix.setMDefault),
+        inputs: setMInputs(matrix.setMBefore),
         http: arm == 'thinking'
             ? () => _Room(http.Client(), deepSeek, roomTokens)
             : http.Client.new,

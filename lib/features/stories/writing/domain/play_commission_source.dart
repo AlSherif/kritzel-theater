@@ -11,6 +11,7 @@ import '../../playwright/playwright_model.dart'
         matchFacts,
         playName;
 import '../../script/script.dart' show FigureRef;
+import '../../stage_sets/stage_sets.dart' show StageRole;
 import 'sent_texts.dart';
 import 'story_request.dart';
 
@@ -58,13 +59,22 @@ PlayCommission commissionOf(StoryRequest request,
     Iterable<SentText> more = const [],
     bool facts = true}) {
   final names = speakerNames(request);
+  final placed = [
+    for (final place in request.places) ...place.screen.figures,
+  ];
   final sounding = {
-    for (final place in request.places)
-      for (final p in place.screen.figures)
-        if (p.makesSounds) p.figure,
+    for (final p in placed)
+      if (p.makesSounds) p.figure,
   };
-  final sets = {for (final place in request.places) place.stageSet};
+  // Who may be given lines (ADR-0015 as amended 2026-12-29): every character (an actor by
+  // the drawing's facts or by its role on a stage set), and a thing the family gave a voice:
+  // the speaker of an own line, or named in the wish.
+  final actors = {
+    for (final p in placed)
+      if (p.role == StageRole.actor) p.figure,
+  };
   final prompt = request.brief.prompt?.trim() ?? '';
+  final sets = {for (final place in request.places) place.stageSet};
   final figures = [
     for (final figure in request.figures)
       if (figure.facts case final known?)
@@ -73,6 +83,9 @@ PlayCommission commissionOf(StoryRequest request,
           kind: known.what,
           summary: known.summary,
           size: known.sizeClass,
+          speaks: known.role == StageRole.actor ||
+              actors.contains(figure.ref) ||
+              request.givenVoice(names[figure.alias]),
           makesSounds: known.makesSounds || sounding.contains(figure.ref),
           optional: figure.optional,
           tags: known.tags,

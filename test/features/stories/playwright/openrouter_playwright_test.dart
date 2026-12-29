@@ -56,7 +56,8 @@ PlayCommission _commission(
             summary: 'a girl in a red coat',
             size: 'small',
             tags: const ['kind:person']),
-        CommissionFigure(name: 'Kite', kind: 'kite', makesSounds: false),
+        CommissionFigure(
+            name: 'Kite', kind: 'kite', speaks: false, makesSounds: false),
         CommissionFigure(name: 'Bello', kind: 'dog', optional: true),
       ],
       places: const ['"The meadow", a windy hill. Its lights: sun.'],
@@ -169,8 +170,8 @@ void main() {
       expect(
           user,
           contains(
-              '- Mimi: girl; can speak; small; a girl in a red coat; kind:person'));
-      expect(user, contains('- Kite: kite; silent;'));
+              '- Mimi: girl; speaks; small; a girl in a red coat; kind:person'));
+      expect(user, contains('- Kite: kite; a thing: no lines;'));
       expect(user, contains('More figures from the family\'s library'));
       expect(user, contains('The family asks for: A story about a kite.'));
       expect(user, contains('Tone (how the story is told): Funny.'));
@@ -363,7 +364,10 @@ void main() {
           repair,
           contains(
               'Your answer:\n"""\nTITLE: T\nNarrator: Windy.\nKite: Whoosh!'));
-      expect(repair, contains('- "Kite" is silent: it acts and never speaks'));
+      expect(
+          repair,
+          contains('- "Kite" is a thing and has no lines: it acts, and the '
+              'narrator says what it does'));
     });
 
     test(

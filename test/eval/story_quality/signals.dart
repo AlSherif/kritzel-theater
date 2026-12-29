@@ -423,3 +423,97 @@ double _mean(Iterable<double> values) {
   final list = values.toList();
   return list.isEmpty ? 0 : list.reduce((a, b) => a + b) / list.length;
 }
+
+// ---------------------------------------------------------------------------------------------
+// Per drawing (plan eval-inputs, after the input check of 2026-12-29): what a judge who reads
+// one play at a time cannot see. A count that is the same in every arm of a run points at the
+// input, not at the writer.
+
+/// Whether only the narrator speaks in [story] (a story without any line is none).
+bool narratorOnly(StoryFile story) {
+  final lines = spokenLines(story.script, language: story.language);
+  return lines.isNotEmpty && lines.every((l) => l.narrator);
+}
+
+/// The roles of [story] that speak although their figure is a thing: a cast member with a line
+/// whose figure id is in [things] (the drawing's figures that are no actors), by role name.
+List<String> thingsWithLines(StoryFile story, Set<String> things) {
+  final speaking = <RoleId>{};
+  void walk(List<TimelineStep> steps) {
+    for (final step in steps) {
+      switch (step) {
+        case SayStep(speaker: RoleSpeaker(:final role)):
+          speaking.add(role);
+        case TogetherStep(:final steps):
+          walk(steps);
+        default:
+      }
+    }
+  }
+
+  for (final scene in story.script.scenes) {
+    walk(scene.travel?.during ?? const []);
+    walk(scene.timeline);
+  }
+  return [
+    for (final member in story.script.cast)
+      if (speaking.contains(member.id) &&
+          things.contains(member.figure.toString()))
+        member.name,
+  ];
+}
+
+/// How alike the plays of one drawing in one language are: the three plot words most of them
+/// share, and the share of plays that have all three.
+final class Sameness {
+  const Sameness(this.stories, this.marks, this.withAllMarks);
+
+  final int stories;
+
+  /// The three commonest plot words with the number of plays each stands in.
+  final List<(String word, int plays)> marks;
+
+  /// The plays that have all of [marks].
+  final int withAllMarks;
+
+  /// [withAllMarks] of [stories]; 0 for fewer than three plays (no sameness to speak of).
+  double get share => stories < 3 ? 0 : withAllMarks / stories;
+}
+
+/// The sameness of [texts] (the plays of one drawing in one language, spoken lines and stage
+/// business). [given] are words the order itself brings (the figures' names and kinds, the
+/// title, the setting, a typed wish): they are in every play by right and are no mark. A word
+/// counts as its first six letters, so "candle" and "candles", "Kerze" and "Kerzen" are one.
+Sameness samenessOf(Iterable<String> texts,
+    {Iterable<String> given = const []}) {
+  String stem(String word) => word.length > 6 ? word.substring(0, 6) : word;
+  final skip = {
+    for (final text in given) ...contentWords(text).map(stem),
+  };
+  final plays = [
+    for (final text in texts)
+      {
+        for (final word in contentWords(text))
+          if (word.length > 3 && !skip.contains(stem(word))) stem(word),
+      },
+  ];
+  final counts = <String, int>{};
+  for (final play in plays) {
+    for (final word in play) {
+      counts[word] = (counts[word] ?? 0) + 1;
+    }
+  }
+  final top = counts.entries.toList()
+    ..sort((a, b) => b.value != a.value
+        ? b.value.compareTo(a.value)
+        : a.key.compareTo(b.key));
+  final marks = [for (final e in top.take(3)) (e.key, e.value)];
+  return Sameness(
+      plays.length,
+      marks,
+      marks.length < 3
+          ? 0
+          : plays
+              .where((play) => marks.every((m) => play.contains(m.$1)))
+              .length);
+}

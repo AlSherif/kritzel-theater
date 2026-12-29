@@ -1,0 +1,525 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "finger-paint-caterpillar-sideways",
+  "latencyMs": 2821,
+  "costUsd": 0.000495586,
+  "answeredBy": "meta/muse-ember-1.1",
+  "finishReason": "stop",
+  "inputTokens": 4060,
+  "outputTokens": 1099,
+  "reasoningTokens": 239,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "drawing": {
+      "setting": "meadow under sun and cloud",
+      "stageSetTitle": "The Caterpillar's Meadow Walk",
+      "summary": "A smiling red-headed caterpillar with green and yellow segments walks across green grass. A ladybird flies above, with a yellow sun, blue cloud, and two bright flowers nearby.",
+      "tags": {
+        "mood": [
+          "cheerful",
+          "cute",
+          "bright"
+        ],
+        "setting": [
+          "meadow",
+          "garden"
+        ],
+        "style": [
+          "cute",
+          "colourful",
+          "playful"
+        ],
+        "technique": [
+          "felt_pen",
+          "finger_paint"
+        ],
+        "theme": [
+          "animals",
+          "nature",
+          "friendship"
+        ]
+      },
+      "title": "Caterpillar in the Meadow"
+    },
+    "figures": [
+      {
+        "box": [
+          0.02,
+          0.38,
+          0.742,
+          0.75
+        ],
+        "colours": [
+          "red",
+          "green",
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "the caterpillar",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "A smiling caterpillar with a round red head, two black antennae, and green and yellow body segments on little legs.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "friendly",
+            "gentle",
+            "curious"
+          ],
+          "form": [
+            "round",
+            "oval"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "caterpillar",
+            "insect"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "cute",
+            "friendly"
+          ],
+          "pose": [
+            "walking"
+          ]
+        },
+        "view": "side_right",
+        "what": "smiling caterpillar with antennae"
+      },
+      {
+        "box": [
+          0.778,
+          0.21,
+          0.897,
+          0.355
+        ],
+        "colours": [
+          "red",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the ladybird",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "A round red ladybird with black spots and a small black head, drawn flying in the air.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "lively",
+            "gentle"
+          ],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "ladybird",
+            "insect"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "cute",
+            "curious"
+          ],
+          "pose": [
+            "flying"
+          ]
+        },
+        "view": "side_right",
+        "what": "red ladybird with black spots"
+      },
+      {
+        "box": [
+          0,
+          0,
+          0.19,
+          0.305
+        ],
+        "colours": [
+          "yellow",
+          "orange"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the sun",
+        "role": "fixed",
+        "sizeClass": "huge",
+        "summary": "A bright yellow sun in the top corner with short orange rays.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round",
+            "rayed"
+          ],
+          "glow": [
+            "golden",
+            "warm"
+          ],
+          "kind": [
+            "sun"
+          ],
+          "light": [
+            "sun"
+          ],
+          "mood": [
+            "bright",
+            "cheerful"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "yellow sun with rays"
+      },
+      {
+        "box": [
+          0.38,
+          0.028,
+          0.612,
+          0.205
+        ],
+        "colours": [
+          "blue"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the blue cloud",
+        "role": "fixed",
+        "sizeClass": "large",
+        "summary": "A puffy blue cloud made of overlapping round shapes in the sky.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round",
+            "wavy"
+          ],
+          "glow": [],
+          "kind": [
+            "cloud",
+            "sky"
+          ],
+          "light": [],
+          "mood": [
+            "calm",
+            "cute",
+            "dreamy"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "puffy blue cloud"
+      },
+      {
+        "box": [
+          0.75,
+          0.53,
+          0.848,
+          0.905
+        ],
+        "colours": [
+          "pink",
+          "yellow",
+          "green"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the pink flower",
+        "role": "fixed",
+        "sizeClass": "medium",
+        "summary": "A pink flower with five petals and a yellow centre on a long green stem.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round",
+            "oval"
+          ],
+          "glow": [],
+          "kind": [
+            "plant",
+            "flower"
+          ],
+          "light": [],
+          "mood": [
+            "bright",
+            "cheerful",
+            "cute"
+          ],
+          "pose": [
+            "growing"
+          ]
+        },
+        "view": "front",
+        "what": "pink flower on green stem"
+      },
+      {
+        "box": [
+          0.89,
+          0.585,
+          1,
+          0.93
+        ],
+        "colours": [
+          "blue",
+          "yellow",
+          "green"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the blue flower",
+        "role": "fixed",
+        "sizeClass": "medium",
+        "summary": "A blue flower with five petals and a yellow centre on a long green stem at the edge.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round",
+            "oval"
+          ],
+          "glow": [],
+          "kind": [
+            "plant",
+            "flower"
+          ],
+          "light": [],
+          "mood": [
+            "bright",
+            "cheerful",
+            "cute"
+          ],
+          "pose": [
+            "growing"
+          ]
+        },
+        "view": "front",
+        "what": "blue flower on green stem"
+      }
+    ]
+  },
+  "parsed": {
+    "formatVersion": 3,
+    "model": "meta/muse-ember-1.1",
+    "costUsd": 0.000495586,
+    "language": "en",
+    "drawing": {
+      "title": "Caterpillar in the Meadow",
+      "summary": "A smiling red-headed caterpillar with green and yellow segments walks across green grass. A ladybird flies above, with a yellow sun, blue cloud, and two bright flowers nearby.",
+      "tags": [
+        "style:cute",
+        "style:colourful",
+        "style:playful",
+        "mood:cheerful",
+        "mood:cute",
+        "mood:bright",
+        "theme:animals",
+        "theme:nature",
+        "theme:friendship",
+        "setting:meadow",
+        "setting:garden",
+        "technique:felt_pen",
+        "technique:finger_paint"
+      ],
+      "stageSetTitle": "The Caterpillar's Meadow Walk",
+      "setting": "meadow under sun and cloud"
+    },
+    "figures": [
+      {
+        "box": [
+          0.02,
+          0.38,
+          0.742,
+          0.75
+        ],
+        "what": "smiling caterpillar with antennae",
+        "name": "the caterpillar",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "green",
+          "yellow"
+        ],
+        "summary": "A smiling caterpillar with a round red head, two black antennae, and green and yellow body segments on little legs.",
+        "tags": [
+          "kind:animal",
+          "kind:caterpillar",
+          "kind:insect",
+          "form:round",
+          "form:oval",
+          "mood:cheerful",
+          "mood:cute",
+          "mood:friendly",
+          "character:cheerful",
+          "character:friendly",
+          "character:gentle",
+          "character:curious",
+          "pose:walking"
+        ]
+      },
+      {
+        "box": [
+          0.778,
+          0.21,
+          0.897,
+          0.355
+        ],
+        "what": "red ladybird with black spots",
+        "name": "the ladybird",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "black"
+        ],
+        "summary": "A round red ladybird with black spots and a small black head, drawn flying in the air.",
+        "tags": [
+          "kind:animal",
+          "kind:ladybird",
+          "kind:insect",
+          "form:round",
+          "mood:cheerful",
+          "mood:cute",
+          "mood:curious",
+          "character:cheerful",
+          "character:lively",
+          "character:gentle",
+          "pose:flying"
+        ]
+      },
+      {
+        "box": [
+          0.0,
+          0.0,
+          0.19,
+          0.305
+        ],
+        "what": "yellow sun with rays",
+        "name": "the sun",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow",
+          "orange"
+        ],
+        "summary": "A bright yellow sun in the top corner with short orange rays.",
+        "tags": [
+          "kind:sun",
+          "form:round",
+          "form:rayed",
+          "mood:bright",
+          "mood:cheerful",
+          "lightsource:sun",
+          "glow:golden",
+          "glow:warm"
+        ]
+      },
+      {
+        "box": [
+          0.38,
+          0.028,
+          0.612,
+          0.205
+        ],
+        "what": "puffy blue cloud",
+        "name": "the blue cloud",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "blue"
+        ],
+        "summary": "A puffy blue cloud made of overlapping round shapes in the sky.",
+        "tags": [
+          "kind:cloud",
+          "kind:sky",
+          "form:round",
+          "form:wavy",
+          "mood:calm",
+          "mood:cute",
+          "mood:dreamy"
+        ]
+      },
+      {
+        "box": [
+          0.75,
+          0.53,
+          0.848,
+          0.905
+        ],
+        "what": "pink flower on green stem",
+        "name": "the pink flower",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "pink",
+          "yellow",
+          "green"
+        ],
+        "summary": "A pink flower with five petals and a yellow centre on a long green stem.",
+        "tags": [
+          "kind:plant",
+          "kind:flower",
+          "form:round",
+          "form:oval",
+          "mood:bright",
+          "mood:cheerful",
+          "mood:cute",
+          "pose:growing"
+        ]
+      },
+      {
+        "box": [
+          0.89,
+          0.585,
+          1.0,
+          0.93
+        ],
+        "what": "blue flower on green stem",
+        "name": "the blue flower",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "blue",
+          "yellow",
+          "green"
+        ],
+        "summary": "A blue flower with five petals and a yellow centre on a long green stem at the edge.",
+        "tags": [
+          "kind:plant",
+          "kind:flower",
+          "form:round",
+          "form:oval",
+          "mood:bright",
+          "mood:cheerful",
+          "mood:cute",
+          "pose:growing"
+        ]
+      }
+    ]
+  }
+}

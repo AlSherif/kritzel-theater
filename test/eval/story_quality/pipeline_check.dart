@@ -140,7 +140,7 @@ List<CheckJob> pipelineCheckJobs(Matrix matrix,
       final i = jobs.length;
       final language = i.isEven ? 'de' : 'en';
       final job = matrix.jobIn(byId[id]!, 0, language);
-      final input = matrix.setMDefault[i % matrix.setMDefault.length];
+      final input = matrix.setMBefore[i % matrix.setMBefore.length];
       // A tone the app doesn't offer yet is typed, as a family would today.
       final known = job.tone == null || tones.contains(job.tone);
       jobs.add(CheckJob(
@@ -369,7 +369,8 @@ final class _KeepingPlaywright implements Playwright {
 /// the live run). Each story's script, play and numbers are written below [out]. A check of
 /// another playwright may bring its own craft [deck] (the shipped one otherwise), hold
 /// [reserveOutputTokens] for a send (a model that thinks at length) and wait
-/// [completionTimeout] for an answer.
+/// [completionTimeout] for an answer. With [inputOf] a story's input is the one it names (the
+/// input in the story's language), not the one of [inputs] with the drawing's name.
 Future<List<CheckResult>> runPipelineCheck({
   required String apiKey,
   required List<CheckJob> jobs,
@@ -385,7 +386,10 @@ Future<List<CheckResult>> runPipelineCheck({
   Duration completionTimeout = const Duration(seconds: 240),
   void Function(double usd)? onSpend,
   void Function(String line)? say,
+  StoryInput Function(CheckJob job)? inputOf,
 }) async {
+  // A run in both languages gives each story the input in its language ([inputOf], plan
+  // eval-inputs); the checks before it read one set of inputs, by the drawing's name.
   final byId = inputsById(inputs);
   final prices = <String, AiModelInfo>{};
   final listing = OpenAiCompatibleProvider(http: http());
@@ -502,7 +506,7 @@ Future<List<CheckResult>> runPipelineCheck({
         tone: job.tone,
         genre: job.genre,
         seed: job.idea);
-    final build = requestOf(byId[job.input]!, prompt);
+    final build = requestOf(inputOf?.call(job) ?? byId[job.input]!, prompt);
     final brief = StoryBrief(
       prompt: job.prompt.isEmpty ? null : job.prompt,
       ownLines: job.ownLines,

@@ -31,6 +31,17 @@ bool get onCommittedPhotos => photosDir == committedPhotosDir;
 /// photo in the eval harness's raw answer format.
 final String scanAnswersDir = '$photosDir/scan-answers';
 
+/// The recorded scan answers whose names, title and setting are in [language] (`de` or `en`):
+/// the German ones are [scanAnswersDir] itself (the cut-out, mouths and one-tap tests read
+/// their boxes there), the English ones its folder `en/` (plan eval-inputs: the same sheets
+/// scanned with the app's request in English). A story test reads the answer in the story's
+/// language, as a family's scan and story share the app's language.
+String scanAnswersDirOf(String language) => switch (language) {
+      'de' => scanAnswersDir,
+      'en' => '$scanAnswersDir/en',
+      _ => throw ArgumentError.value(language, 'language', 'must be de or en'),
+    };
+
 /// Where an eval harness writes (and reads back) its records: [committed] (a folder under
 /// `docs/evaluations/`) on the committed set; on another [photosDir] the same path under
 /// `build/eval/photos-dir/`, so nothing made from those photos lands in the repository.

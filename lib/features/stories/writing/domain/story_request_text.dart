@@ -27,6 +27,16 @@ Iterable<FigureFacts> _drawingFacts(StoryRequest request) {
   ];
 }
 
+/// How the stager's sheet says a figure's voice: a character speaks, and so does a thing the
+/// family gave a voice ([voiced]); another thing makes a noise of its own or is silent (who
+/// has lines is the play's; ADR-0015 as amended 2026-12-29).
+String _voiceOf(StageRole role, bool makesSounds, {bool voiced = false}) =>
+    role == StageRole.actor || voiced
+        ? 'speaks'
+        : makesSounds
+            ? 'makes a noise'
+            : 'silent';
+
 String _num(double v) => v.toStringAsFixed(2);
 String _quote(String? s) => s == null || s.isEmpty ? '(none)' : '"$s"';
 
@@ -72,7 +82,8 @@ RequestSections _sections(
           'size ${_num(p.scale)}';
     }
     return '${aliasOf(p.figure)} ${_quote(name)} '
-        '(${p.role.name}, ${p.makesSounds ? 'speaks' : 'silent'}'
+        '(${p.role.name}, '
+        '${_voiceOf(p.role, p.makesSounds, voiced: request.givenVoice(name))}'
         '${stage || p.description == null ? '' : ', ${_quote(p.description)}'}'
         '${stage || p.tags.isEmpty ? '' : ', tags ${p.tags.join(', ')}'}) '
         'at x ${_num(p.x)}, y ${_num(p.y)}, size ${_num(p.scale)}';
@@ -135,7 +146,8 @@ RequestSections _sections(
     out.writeln('No figures: the narrator tells the story alone.');
   } else {
     out.writeln('${only == null ? 'Figures' : 'Figures (those the story uses)'}'
-        ' (id: name; what it is; default role; speaks or silent; size in its '
+        ' (id: name; what it is; default role; speaks, makes a noise or '
+        'silent; size in its '
         'world; drawn looking; description${stage ? '' : '; tags'}):');
     var optionalHeading = false;
     for (final figure in request.figures) {
@@ -151,7 +163,8 @@ RequestSections _sections(
         continue;
       }
       out.writeln('- ${figure.alias}: ${_quote(d.name)}; ${d.what ?? '?'}; '
-          '${d.role.name}; ${d.makesSounds ? 'speaks' : 'silent'}; '
+          '${d.role.name}; '
+          '${_voiceOf(d.role, d.makesSounds, voiced: request.givenVoice(d.name))}; '
           '${d.sizeClass ?? '?'}; looks ${d.looks ?? '?'}'
           '${brief.contains(figure.alias) ? '' : '; ${d.summary ?? ''}'}'
           '${stage ? '' : '; ${d.tags.join(', ')}'}'

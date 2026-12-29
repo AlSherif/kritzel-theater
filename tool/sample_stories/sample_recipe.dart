@@ -69,7 +69,10 @@ const stageSetRecipes = [
   StageSetRecipe('sample-set-knights', [
     (drawing: 'sample-knights', alsoOut: {5}),
   ]),
-  StageSetRecipe('sample-set-dog', [(drawing: 'sample-dog', alsoOut: {})]),
+  // The scan read the rug as a meadow ("draußen auf einer Wiese"); the story's wish says "on the
+  // rug" (the input check of 2026-12-29, finding 9): the set says what the drawing shows.
+  StageSetRecipe('sample-set-dog', [(drawing: 'sample-dog', alsoOut: {})],
+      title: 'Der Hund auf dem Teppich', setting: 'drinnen auf einem Teppich'),
   StageSetRecipe(
       'sample-set-elephant', [(drawing: 'sample-elephant', alsoOut: {})]),
   StageSetRecipe(
@@ -77,7 +80,10 @@ const stageSetRecipes = [
   StageSetRecipe('sample-set-tanks', [(drawing: 'sample-tanks', alsoOut: {})]),
   StageSetRecipe(
       'sample-set-kitchen', [(drawing: 'sample-kitchen', alsoOut: {})]),
-  StageSetRecipe('sample-set-boats', [(drawing: 'sample-boats', alsoOut: {})]),
+  // The scan read the lake as the sea; the stories' wishes say "lake" (finding 9).
+  StageSetRecipe('sample-set-boats', [(drawing: 'sample-boats', alsoOut: {})],
+      title: 'Ein Tag auf dem See',
+      setting: 'am See mit Booten, Ente und Fisch'),
   StageSetRecipe(
       'sample-set-street', [(drawing: 'sample-street', alsoOut: {})]),
   // A voyage over two screens: through the street, then out on the lake.
@@ -311,9 +317,11 @@ const storyRecipes = [
       tone: 'unbearablyBoring',
       ownLines: {
         'de': [
-          'Krake: Ich habe meinen Stein verloren.',
-          'Krebs: Ich helfe dir suchen.',
-          'Krake: Da ist er ja, neben der Burg!',
+          // The speakers by the names the drawing lists (finding 9: "Krake" was no
+          // figure's name).
+          'der orange Oktopus: Ich habe meinen Stein verloren.',
+          'der rote Krebs: Ich helfe dir suchen.',
+          'der orange Oktopus: Da ist er ja, neben der Burg!',
         ],
         'en': [
           'Octopus: I have lost my stone.',

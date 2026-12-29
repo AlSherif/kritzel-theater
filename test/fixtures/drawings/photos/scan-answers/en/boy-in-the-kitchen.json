@@ -1,0 +1,875 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "boy-in-the-kitchen",
+  "latencyMs": 3134,
+  "costUsd": 0.000651336,
+  "answeredBy": "meta/muse-ember-1.1",
+  "finishReason": "stop",
+  "inputTokens": 4185,
+  "outputTokens": 1519,
+  "reasoningTokens": 70,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "drawing": {
+      "setting": "kitchen",
+      "stageSetTitle": "A Birthday in the Kitchen",
+      "summary": "A person stands waving next to a birthday cake with one candle on a table. A small orange cat is nearby in a kitchen with a fridge, stove, chair, window, clock, lamp and shelves of cups.",
+      "tags": {
+        "mood": [
+          "cheerful",
+          "bright",
+          "cosy"
+        ],
+        "setting": [
+          "kitchen",
+          "home"
+        ],
+        "style": [
+          "simple",
+          "playful",
+          "line_drawing"
+        ],
+        "technique": [
+          "felt_pen",
+          "coloured_pencil"
+        ],
+        "theme": [
+          "birthday",
+          "family",
+          "home"
+        ]
+      },
+      "title": "Birthday Cake in the Kitchen"
+    },
+    "figures": [
+      {
+        "box": [
+          0.05,
+          0.115,
+          0.31,
+          0.295
+        ],
+        "colours": [
+          "blue",
+          "yellow",
+          "white"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the night window",
+        "role": "fixed",
+        "sizeClass": "large",
+        "summary": "A square window divided into four parts. Two parts are shaded blue, and a yellow crescent moon is in the top right part.",
+        "tags": {
+          "character": [],
+          "form": [
+            "square"
+          ],
+          "glow": [
+            "white"
+          ],
+          "kind": [
+            "building",
+            "window"
+          ],
+          "light": [
+            "moon",
+            "window"
+          ],
+          "mood": [
+            "calm"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "window with moon"
+      },
+      {
+        "box": [
+          0.39,
+          0.0,
+          0.54,
+          0.145
+        ],
+        "colours": [
+          "black",
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the kitchen lamp",
+        "role": "fixed",
+        "sizeClass": "medium",
+        "summary": "A lamp shade at the top with yellow rays shining down from it.",
+        "tags": {
+          "character": [],
+          "form": [
+            "triangular"
+          ],
+          "glow": [
+            "warm"
+          ],
+          "kind": [
+            "furniture",
+            "lamp"
+          ],
+          "light": [
+            "lamp"
+          ],
+          "mood": [
+            "bright"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "hanging lamp shining"
+      },
+      {
+        "box": [
+          0.485,
+          0.13,
+          0.63,
+          0.245
+        ],
+        "colours": [
+          "black",
+          "white"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "the kitchen clock",
+        "role": "fixed",
+        "sizeClass": "medium",
+        "summary": "A round clock on the wall showing the time with two hands.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "furniture",
+            "clock"
+          ],
+          "light": [],
+          "mood": [
+            "calm"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "wall clock"
+      },
+      {
+        "box": [
+          0.705,
+          0.105,
+          0.998,
+          0.27
+        ],
+        "colours": [
+          "red",
+          "blue",
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the cup shelf",
+        "role": "fixed",
+        "sizeClass": "large",
+        "summary": "A shelf on the wall holding five coloured cups, three on the top shelf and two below.",
+        "tags": {
+          "character": [],
+          "form": [
+            "rectangular"
+          ],
+          "glow": [],
+          "kind": [
+            "furniture",
+            "shelf"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "shelf with cups"
+      },
+      {
+        "box": [
+          0.0,
+          0.41,
+          0.182,
+          0.905
+        ],
+        "colours": [
+          "blue",
+          "white",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the fridge",
+        "role": "fixed",
+        "sizeClass": "huge",
+        "summary": "A tall, light blue fridge on the left side of the kitchen.",
+        "tags": {
+          "character": [],
+          "form": [
+            "rectangular"
+          ],
+          "glow": [],
+          "kind": [
+            "furniture",
+            "fridge"
+          ],
+          "light": [],
+          "mood": [
+            "neutral"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "tall fridge"
+      },
+      {
+        "box": [
+          0.2,
+          0.715,
+          0.465,
+          0.905
+        ],
+        "colours": [
+          "brown",
+          "white"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the little table",
+        "role": "movable",
+        "sizeClass": "medium",
+        "summary": "A small table with a brown top holding the birthday cake.",
+        "tags": {
+          "character": [],
+          "form": [
+            "rectangular"
+          ],
+          "glow": [],
+          "kind": [
+            "furniture",
+            "table"
+          ],
+          "light": [],
+          "mood": [
+            "calm"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "table"
+      },
+      {
+        "box": [
+          0.26,
+          0.575,
+          0.4,
+          0.735
+        ],
+        "colours": [
+          "pink",
+          "orange",
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the birthday cake",
+        "role": "movable",
+        "sizeClass": "small",
+        "summary": "A pink birthday cake with a wavy line on top and one lit orange candle.",
+        "tags": {
+          "character": [],
+          "form": [
+            "rectangular"
+          ],
+          "glow": [
+            "warm"
+          ],
+          "kind": [
+            "food",
+            "cake"
+          ],
+          "light": [
+            "candle"
+          ],
+          "mood": [
+            "cheerful",
+            "excited"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "birthday cake with candle"
+      },
+      {
+        "box": [
+          0.385,
+          0.445,
+          0.755,
+          0.905
+        ],
+        "colours": [
+          "green",
+          "blue",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "the birthday person",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "A person in a green top and blue trousers, one arm raised in a wave and one arm reaching to the cake. They have spiky hair and a round smiling face.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "friendly"
+          ],
+          "form": [
+            "rectangular"
+          ],
+          "glow": [],
+          "kind": [
+            "person"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "excited"
+          ],
+          "pose": [
+            "standing",
+            "waving"
+          ]
+        },
+        "view": "front",
+        "what": "person waving"
+      },
+      {
+        "box": [
+          0.695,
+          0.665,
+          0.74,
+          0.89
+        ],
+        "colours": [
+          "black",
+          "white"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the chair",
+        "role": "movable",
+        "sizeClass": "medium",
+        "summary": "The back of a chair standing next to the cat.",
+        "tags": {
+          "character": [],
+          "form": [
+            "rectangular"
+          ],
+          "glow": [],
+          "kind": [
+            "furniture",
+            "chair"
+          ],
+          "light": [],
+          "mood": [
+            "neutral"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "chair back"
+      },
+      {
+        "box": [
+          0.74,
+          0.74,
+          0.945,
+          0.89
+        ],
+        "colours": [
+          "orange"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "the orange cat",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "A small orange cat with pointy ears, a round body and a long tail curving up.",
+        "tags": {
+          "character": [
+            "friendly",
+            "curious"
+          ],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "cat"
+          ],
+          "light": [],
+          "mood": [
+            "friendly",
+            "curious"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "orange cat"
+      },
+      {
+        "box": [
+          0.895,
+          0.53,
+          1.0,
+          0.885
+        ],
+        "colours": [
+          "black",
+          "white",
+          "grey"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "the stove",
+        "role": "fixed",
+        "sizeClass": "large",
+        "summary": "A stove on the right with a pot on top and steam rising from it.",
+        "tags": {
+          "character": [],
+          "form": [
+            "rectangular"
+          ],
+          "glow": [],
+          "kind": [
+            "furniture",
+            "stove"
+          ],
+          "light": [],
+          "mood": [
+            "cosy"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "stove with pot"
+      },
+      {
+        "box": [
+          0.765,
+          0.915,
+          0.87,
+          0.955
+        ],
+        "colours": [
+          "brown",
+          "red"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the bowl",
+        "role": "movable",
+        "sizeClass": "small",
+        "summary": "A small bowl on the floor near the bottom right.",
+        "tags": {
+          "character": [],
+          "form": [
+            "curved"
+          ],
+          "glow": [],
+          "kind": [
+            "furniture",
+            "bowl"
+          ],
+          "light": [],
+          "mood": [
+            "neutral"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "small bowl on floor"
+      }
+    ]
+  },
+  "parsed": {
+    "formatVersion": 3,
+    "model": "meta/muse-ember-1.1",
+    "costUsd": 0.000651336,
+    "language": "en",
+    "drawing": {
+      "title": "Birthday Cake in the Kitchen",
+      "summary": "A person stands waving next to a birthday cake with one candle on a table. A small orange cat is nearby in a kitchen with a fridge, stove, chair, window, clock, lamp and shelves of cups.",
+      "tags": [
+        "style:simple",
+        "style:playful",
+        "style:line_drawing",
+        "mood:cheerful",
+        "mood:bright",
+        "mood:cosy",
+        "theme:birthday",
+        "theme:family",
+        "theme:home",
+        "setting:kitchen",
+        "setting:home",
+        "technique:felt_pen",
+        "technique:coloured_pencil"
+      ],
+      "stageSetTitle": "A Birthday in the Kitchen",
+      "setting": "kitchen"
+    },
+    "figures": [
+      {
+        "box": [
+          0.05,
+          0.115,
+          0.31,
+          0.295
+        ],
+        "what": "window with moon",
+        "name": "the night window",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "blue",
+          "yellow",
+          "white"
+        ],
+        "summary": "A square window divided into four parts. Two parts are shaded blue, and a yellow crescent moon is in the top right part.",
+        "tags": [
+          "kind:building",
+          "kind:window",
+          "form:square",
+          "mood:calm",
+          "lightsource:moon",
+          "lightsource:window",
+          "glow:white"
+        ]
+      },
+      {
+        "box": [
+          0.39,
+          0.0,
+          0.54,
+          0.145
+        ],
+        "what": "hanging lamp shining",
+        "name": "the kitchen lamp",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "black",
+          "yellow"
+        ],
+        "summary": "A lamp shade at the top with yellow rays shining down from it.",
+        "tags": [
+          "kind:furniture",
+          "kind:lamp",
+          "form:triangular",
+          "mood:bright",
+          "lightsource:lamp",
+          "glow:warm"
+        ]
+      },
+      {
+        "box": [
+          0.485,
+          0.13,
+          0.63,
+          0.245
+        ],
+        "what": "wall clock",
+        "name": "the kitchen clock",
+        "role": "fixed",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "black",
+          "white"
+        ],
+        "summary": "A round clock on the wall showing the time with two hands.",
+        "tags": [
+          "kind:furniture",
+          "kind:clock",
+          "form:round",
+          "mood:calm"
+        ]
+      },
+      {
+        "box": [
+          0.705,
+          0.105,
+          0.998,
+          0.27
+        ],
+        "what": "shelf with cups",
+        "name": "the cup shelf",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "red",
+          "blue",
+          "yellow"
+        ],
+        "summary": "A shelf on the wall holding five coloured cups, three on the top shelf and two below.",
+        "tags": [
+          "kind:furniture",
+          "kind:shelf",
+          "form:rectangular",
+          "mood:cheerful"
+        ]
+      },
+      {
+        "box": [
+          0.0,
+          0.41,
+          0.182,
+          0.905
+        ],
+        "what": "tall fridge",
+        "name": "the fridge",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "blue",
+          "white",
+          "black"
+        ],
+        "summary": "A tall, light blue fridge on the left side of the kitchen.",
+        "tags": [
+          "kind:furniture",
+          "kind:fridge",
+          "form:rectangular",
+          "mood:neutral"
+        ]
+      },
+      {
+        "box": [
+          0.2,
+          0.715,
+          0.465,
+          0.905
+        ],
+        "what": "table",
+        "name": "the little table",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "brown",
+          "white"
+        ],
+        "summary": "A small table with a brown top holding the birthday cake.",
+        "tags": [
+          "kind:furniture",
+          "kind:table",
+          "form:rectangular",
+          "mood:calm"
+        ]
+      },
+      {
+        "box": [
+          0.26,
+          0.575,
+          0.4,
+          0.735
+        ],
+        "what": "birthday cake with candle",
+        "name": "the birthday cake",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "pink",
+          "orange",
+          "yellow"
+        ],
+        "summary": "A pink birthday cake with a wavy line on top and one lit orange candle.",
+        "tags": [
+          "kind:food",
+          "kind:cake",
+          "form:rectangular",
+          "mood:cheerful",
+          "mood:excited",
+          "lightsource:candle",
+          "glow:warm"
+        ]
+      },
+      {
+        "box": [
+          0.385,
+          0.445,
+          0.755,
+          0.905
+        ],
+        "what": "person waving",
+        "name": "the birthday person",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "green",
+          "blue",
+          "black"
+        ],
+        "summary": "A person in a green top and blue trousers, one arm raised in a wave and one arm reaching to the cake. They have spiky hair and a round smiling face.",
+        "tags": [
+          "kind:person",
+          "form:rectangular",
+          "mood:cheerful",
+          "mood:excited",
+          "character:cheerful",
+          "character:friendly",
+          "pose:standing",
+          "pose:waving"
+        ]
+      },
+      {
+        "box": [
+          0.695,
+          0.665,
+          0.74,
+          0.89
+        ],
+        "what": "chair back",
+        "name": "the chair",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "black",
+          "white"
+        ],
+        "summary": "The back of a chair standing next to the cat.",
+        "tags": [
+          "kind:furniture",
+          "kind:chair",
+          "form:rectangular",
+          "mood:neutral"
+        ]
+      },
+      {
+        "box": [
+          0.74,
+          0.74,
+          0.945,
+          0.89
+        ],
+        "what": "orange cat",
+        "name": "the orange cat",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "orange"
+        ],
+        "summary": "A small orange cat with pointy ears, a round body and a long tail curving up.",
+        "tags": [
+          "kind:animal",
+          "kind:cat",
+          "form:round",
+          "mood:friendly",
+          "mood:curious",
+          "character:friendly",
+          "character:curious",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.895,
+          0.53,
+          1.0,
+          0.885
+        ],
+        "what": "stove with pot",
+        "name": "the stove",
+        "role": "fixed",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "black",
+          "white",
+          "grey"
+        ],
+        "summary": "A stove on the right with a pot on top and steam rising from it.",
+        "tags": [
+          "kind:furniture",
+          "kind:stove",
+          "form:rectangular",
+          "mood:cosy"
+        ]
+      },
+      {
+        "box": [
+          0.765,
+          0.915,
+          0.87,
+          0.955
+        ],
+        "what": "small bowl on floor",
+        "name": "the bowl",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "brown",
+          "red"
+        ],
+        "summary": "A small bowl on the floor near the bottom right.",
+        "tags": [
+          "kind:furniture",
+          "kind:bowl",
+          "form:curved",
+          "mood:neutral"
+        ]
+      }
+    ]
+  }
+}

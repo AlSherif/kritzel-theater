@@ -1,0 +1,943 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "kite-over-the-meadow",
+  "latencyMs": 5336,
+  "costUsd": 0.000970816,
+  "answeredBy": "meta/muse-ember-1.1",
+  "finishReason": "stop",
+  "inputTokens": 4159,
+  "outputTokens": 2437,
+  "reasoningTokens": 353,
+  "failure": null,
+  "error": null,
+  "provider": "Meta",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "boy holding kite string",
+        "box": [
+          0.225,
+          0.675,
+          0.36,
+          0.905
+        ],
+        "name": "the kite boy",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "blue",
+          "yellow"
+        ],
+        "summary": "A smiling child with yellow hair, a red striped top and blue legs, holding a kite string.",
+        "tags": {
+          "kind": [
+            "person",
+            "child"
+          ],
+          "form": [
+            "rectangular"
+          ],
+          "mood": [
+            "cheerful",
+            "cute"
+          ],
+          "character": [
+            "cheerful",
+            "gentle"
+          ],
+          "pose": [
+            "standing"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "rainbow diamond kite",
+        "box": [
+          0.545,
+          0.165,
+          0.795,
+          0.415
+        ],
+        "name": "rainbow kite",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "purple",
+          "orange",
+          "green"
+        ],
+        "summary": "A big diamond kite coloured in purple, orange, yellow and green, with a small smiling face.",
+        "tags": {
+          "kind": [
+            "toy",
+            "kite"
+          ],
+          "form": [
+            "angular",
+            "triangular"
+          ],
+          "mood": [
+            "cheerful",
+            "bright"
+          ],
+          "character": [],
+          "pose": [
+            "flying"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "airplane",
+        "box": [
+          0.045,
+          0.045,
+          0.465,
+          0.215
+        ],
+        "name": "the plane",
+        "role": "movable",
+        "makesSounds": true,
+        "view": "side_right",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "grey",
+          "red"
+        ],
+        "summary": "A grey airplane with red wings and tail, seen from the side with round windows.",
+        "tags": {
+          "kind": [
+            "vehicle",
+            "airplane"
+          ],
+          "form": [
+            "long",
+            "oval"
+          ],
+          "mood": [
+            "bright"
+          ],
+          "character": [],
+          "pose": [
+            "flying"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "sun",
+        "box": [
+          0.765,
+          0.0,
+          0.995,
+          0.16
+        ],
+        "name": "the sun",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow",
+          "orange"
+        ],
+        "summary": "A yellow scribbled sun in the top right corner with short rays around it.",
+        "tags": {
+          "kind": [
+            "weather",
+            "sun"
+          ],
+          "form": [
+            "round",
+            "oval"
+          ],
+          "mood": [
+            "bright",
+            "cheerful"
+          ],
+          "character": [],
+          "pose": [],
+          "light": [
+            "sun"
+          ],
+          "glow": [
+            "golden"
+          ]
+        }
+      },
+      {
+        "what": "hot air balloon",
+        "box": [
+          0.015,
+          0.51,
+          0.225,
+          0.75
+        ],
+        "name": "colourful balloon",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "yellow",
+          "blue",
+          "red"
+        ],
+        "summary": "A round balloon with scribbled yellow, blue and red stripes and a small brown basket below.",
+        "tags": {
+          "kind": [
+            "vehicle",
+            "balloon"
+          ],
+          "form": [
+            "round",
+            "oval"
+          ],
+          "mood": [
+            "bright",
+            "cheerful",
+            "magical"
+          ],
+          "character": [],
+          "pose": [
+            "floating"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "blue bird in flight",
+        "box": [
+          0.735,
+          0.46,
+          0.93,
+          0.56
+        ],
+        "name": "little blue bird",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side_left",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "blue",
+          "orange"
+        ],
+        "summary": "A small blue striped bird with an orange beak and a wing lifted, flying near the kite tail.",
+        "tags": {
+          "kind": [
+            "animal",
+            "bird"
+          ],
+          "form": [
+            "oval"
+          ],
+          "mood": [
+            "cheerful",
+            "cute"
+          ],
+          "character": [
+            "cheerful",
+            "playful"
+          ],
+          "pose": [
+            "flying",
+            "wings_spread"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "rabbit sitting on grass",
+        "box": [
+          0.685,
+          0.77,
+          0.845,
+          0.915
+        ],
+        "name": "bunny",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side_left",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "brown",
+          "grey"
+        ],
+        "summary": "A light brown rabbit with long ears and a round tail, sitting on the grass and looking left.",
+        "tags": {
+          "kind": [
+            "animal",
+            "rabbit"
+          ],
+          "form": [
+            "oval",
+            "round"
+          ],
+          "mood": [
+            "calm",
+            "cute",
+            "gentle"
+          ],
+          "character": [
+            "gentle",
+            "curious"
+          ],
+          "pose": [
+            "sitting"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "cloud at top",
+        "box": [
+          0.44,
+          0.025,
+          0.69,
+          0.115
+        ],
+        "name": "top cloud",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "blue",
+          "white"
+        ],
+        "summary": "A blue outlined cloud near the top of the picture, filled with light blue scribbles.",
+        "tags": {
+          "kind": [
+            "weather",
+            "cloud"
+          ],
+          "form": [
+            "wide",
+            "curved"
+          ],
+          "mood": [
+            "calm",
+            "dreamy"
+          ],
+          "character": [],
+          "pose": [
+            "floating"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "cloud on left",
+        "box": [
+          0.0,
+          0.225,
+          0.27,
+          0.325
+        ],
+        "name": "left cloud",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "blue",
+          "white"
+        ],
+        "summary": "A blue outlined cloud on the left side, filled with light blue scribbles.",
+        "tags": {
+          "kind": [
+            "weather",
+            "cloud"
+          ],
+          "form": [
+            "wide",
+            "curved"
+          ],
+          "mood": [
+            "calm",
+            "dreamy"
+          ],
+          "character": [],
+          "pose": [
+            "floating"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "yellow butterfly",
+        "box": [
+          0.53,
+          0.735,
+          0.635,
+          0.815
+        ],
+        "name": "yellow butterfly",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "summary": "A small yellow butterfly with four rounded wings, flying above the grass.",
+        "tags": {
+          "kind": [
+            "animal",
+            "butterfly"
+          ],
+          "form": [
+            "round",
+            "curved"
+          ],
+          "mood": [
+            "cheerful",
+            "cute",
+            "bright"
+          ],
+          "character": [
+            "gentle",
+            "playful"
+          ],
+          "pose": [
+            "flying",
+            "wings_spread"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "pink butterfly",
+        "box": [
+          0.835,
+          0.685,
+          0.94,
+          0.765
+        ],
+        "name": "pink butterfly",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "pink",
+          "red"
+        ],
+        "summary": "A small pink butterfly with four rounded wings, flying on the right above the grass.",
+        "tags": {
+          "kind": [
+            "animal",
+            "butterfly"
+          ],
+          "form": [
+            "round",
+            "curved"
+          ],
+          "mood": [
+            "cheerful",
+            "cute"
+          ],
+          "character": [
+            "gentle",
+            "playful"
+          ],
+          "pose": [
+            "flying",
+            "wings_spread"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "two small squiggle birds",
+        "box": [
+          0.03,
+          0.35,
+          0.235,
+          0.445
+        ],
+        "name": "tiny birds",
+        "role": "fixed",
+        "makesSounds": true,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "tiny",
+        "colours": [
+          "black"
+        ],
+        "summary": "Two small black wavy lines showing tiny birds flying in the sky on the left.",
+        "tags": {
+          "kind": [
+            "animal",
+            "bird"
+          ],
+          "form": [
+            "wavy"
+          ],
+          "mood": [
+            "cheerful"
+          ],
+          "character": [],
+          "pose": [
+            "flying"
+          ],
+          "light": [],
+          "glow": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Flying a Rainbow Kite",
+      "summary": "A smiling boy on green grass flies a big rainbow kite under a shining sun. An airplane, clouds, a hot air balloon, a bird, butterflies and a rabbit fill the bright sky and meadow.",
+      "tags": {
+        "theme": [
+          "flying",
+          "outdoors",
+          "play"
+        ],
+        "setting": [
+          "meadow",
+          "sky"
+        ],
+        "style": [
+          "simple",
+          "cute",
+          "colourful",
+          "playful"
+        ],
+        "mood": [
+          "cheerful",
+          "bright",
+          "cute"
+        ],
+        "technique": [
+          "felt_pen",
+          "coloured_pencil"
+        ]
+      },
+      "stageSetTitle": "The Rainbow Kite Meadow",
+      "setting": "a sunny meadow under a rainbow kite and clouds"
+    }
+  },
+  "parsed": {
+    "formatVersion": 3,
+    "model": "meta/muse-ember-1.1",
+    "costUsd": 0.000970816,
+    "language": "en",
+    "drawing": {
+      "title": "Flying a Rainbow Kite",
+      "summary": "A smiling boy on green grass flies a big rainbow kite under a shining sun. An airplane, clouds, a hot air balloon, a bird, butterflies and a rabbit fill the bright sky and meadow.",
+      "tags": [
+        "style:simple",
+        "style:cute",
+        "style:colourful",
+        "style:playful",
+        "mood:cheerful",
+        "mood:bright",
+        "mood:cute",
+        "theme:flying",
+        "theme:outdoors",
+        "theme:play",
+        "setting:meadow",
+        "setting:sky",
+        "technique:felt_pen",
+        "technique:coloured_pencil"
+      ],
+      "stageSetTitle": "The Rainbow Kite Meadow",
+      "setting": "a sunny meadow under a rainbow kite and clouds"
+    },
+    "figures": [
+      {
+        "box": [
+          0.225,
+          0.675,
+          0.36,
+          0.905
+        ],
+        "what": "boy holding kite string",
+        "name": "the kite boy",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "blue",
+          "yellow"
+        ],
+        "summary": "A smiling child with yellow hair, a red striped top and blue legs, holding a kite string.",
+        "tags": [
+          "kind:person",
+          "kind:child",
+          "form:rectangular",
+          "mood:cheerful",
+          "mood:cute",
+          "character:cheerful",
+          "character:gentle",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.545,
+          0.165,
+          0.795,
+          0.415
+        ],
+        "what": "rainbow diamond kite",
+        "name": "rainbow kite",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "purple",
+          "orange",
+          "green"
+        ],
+        "summary": "A big diamond kite coloured in purple, orange, yellow and green, with a small smiling face.",
+        "tags": [
+          "kind:toy",
+          "kind:kite",
+          "form:angular",
+          "form:triangular",
+          "mood:cheerful",
+          "mood:bright",
+          "pose:flying"
+        ]
+      },
+      {
+        "box": [
+          0.045,
+          0.045,
+          0.465,
+          0.215
+        ],
+        "what": "airplane",
+        "name": "the plane",
+        "role": "movable",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "grey",
+          "red"
+        ],
+        "summary": "A grey airplane with red wings and tail, seen from the side with round windows.",
+        "tags": [
+          "kind:vehicle",
+          "kind:airplane",
+          "form:long",
+          "form:oval",
+          "mood:bright",
+          "pose:flying"
+        ]
+      },
+      {
+        "box": [
+          0.765,
+          0.0,
+          0.995,
+          0.16
+        ],
+        "what": "sun",
+        "name": "the sun",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow",
+          "orange"
+        ],
+        "summary": "A yellow scribbled sun in the top right corner with short rays around it.",
+        "tags": [
+          "kind:weather",
+          "kind:sun",
+          "form:round",
+          "form:oval",
+          "mood:bright",
+          "mood:cheerful",
+          "lightsource:sun",
+          "glow:golden"
+        ]
+      },
+      {
+        "box": [
+          0.015,
+          0.51,
+          0.225,
+          0.75
+        ],
+        "what": "hot air balloon",
+        "name": "colourful balloon",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "yellow",
+          "blue",
+          "red"
+        ],
+        "summary": "A round balloon with scribbled yellow, blue and red stripes and a small brown basket below.",
+        "tags": [
+          "kind:vehicle",
+          "kind:balloon",
+          "form:round",
+          "form:oval",
+          "mood:bright",
+          "mood:cheerful",
+          "mood:magical",
+          "pose:floating"
+        ]
+      },
+      {
+        "box": [
+          0.735,
+          0.46,
+          0.93,
+          0.56
+        ],
+        "what": "blue bird in flight",
+        "name": "little blue bird",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "small",
+        "colours": [
+          "blue",
+          "orange"
+        ],
+        "summary": "A small blue striped bird with an orange beak and a wing lifted, flying near the kite tail.",
+        "tags": [
+          "kind:animal",
+          "kind:bird",
+          "form:oval",
+          "mood:cheerful",
+          "mood:cute",
+          "character:cheerful",
+          "character:playful",
+          "pose:flying",
+          "pose:wings_spread"
+        ]
+      },
+      {
+        "box": [
+          0.685,
+          0.77,
+          0.845,
+          0.915
+        ],
+        "what": "rabbit sitting on grass",
+        "name": "bunny",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "small",
+        "colours": [
+          "brown",
+          "grey"
+        ],
+        "summary": "A light brown rabbit with long ears and a round tail, sitting on the grass and looking left.",
+        "tags": [
+          "kind:animal",
+          "kind:rabbit",
+          "form:oval",
+          "form:round",
+          "mood:calm",
+          "mood:cute",
+          "mood:gentle",
+          "character:gentle",
+          "character:curious",
+          "pose:sitting"
+        ]
+      },
+      {
+        "box": [
+          0.44,
+          0.025,
+          0.69,
+          0.115
+        ],
+        "what": "cloud at top",
+        "name": "top cloud",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "blue",
+          "white"
+        ],
+        "summary": "A blue outlined cloud near the top of the picture, filled with light blue scribbles.",
+        "tags": [
+          "kind:weather",
+          "kind:cloud",
+          "form:wide",
+          "form:curved",
+          "mood:calm",
+          "mood:dreamy",
+          "pose:floating"
+        ]
+      },
+      {
+        "box": [
+          0.0,
+          0.225,
+          0.27,
+          0.325
+        ],
+        "what": "cloud on left",
+        "name": "left cloud",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "blue",
+          "white"
+        ],
+        "summary": "A blue outlined cloud on the left side, filled with light blue scribbles.",
+        "tags": [
+          "kind:weather",
+          "kind:cloud",
+          "form:wide",
+          "form:curved",
+          "mood:calm",
+          "mood:dreamy",
+          "pose:floating"
+        ]
+      },
+      {
+        "box": [
+          0.53,
+          0.735,
+          0.635,
+          0.815
+        ],
+        "what": "yellow butterfly",
+        "name": "yellow butterfly",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "yellow",
+          "black"
+        ],
+        "summary": "A small yellow butterfly with four rounded wings, flying above the grass.",
+        "tags": [
+          "kind:animal",
+          "kind:butterfly",
+          "form:round",
+          "form:curved",
+          "mood:cheerful",
+          "mood:cute",
+          "mood:bright",
+          "character:gentle",
+          "character:playful",
+          "pose:flying",
+          "pose:wings_spread"
+        ]
+      },
+      {
+        "box": [
+          0.835,
+          0.685,
+          0.94,
+          0.765
+        ],
+        "what": "pink butterfly",
+        "name": "pink butterfly",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "pink",
+          "red"
+        ],
+        "summary": "A small pink butterfly with four rounded wings, flying on the right above the grass.",
+        "tags": [
+          "kind:animal",
+          "kind:butterfly",
+          "form:round",
+          "form:curved",
+          "mood:cheerful",
+          "mood:cute",
+          "character:gentle",
+          "character:playful",
+          "pose:flying",
+          "pose:wings_spread"
+        ]
+      },
+      {
+        "box": [
+          0.03,
+          0.35,
+          0.235,
+          0.445
+        ],
+        "what": "two small squiggle birds",
+        "name": "tiny birds",
+        "role": "fixed",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "tiny",
+        "colours": [
+          "black"
+        ],
+        "summary": "Two small black wavy lines showing tiny birds flying in the sky on the left.",
+        "tags": [
+          "kind:animal",
+          "kind:bird",
+          "form:wavy",
+          "mood:cheerful",
+          "pose:flying"
+        ]
+      }
+    ]
+  }
+}

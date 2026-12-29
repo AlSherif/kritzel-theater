@@ -33,7 +33,9 @@ final class MatrixCell {
               in (json['ownLines'] as Map? ?? const {}).entries)
             key as String: [...value as List].cast<String>(),
         },
-        audience = json['audience'] as String? ?? 'child';
+        audience = json['audience'] as String? ?? 'child',
+        needs = {...(json['needs'] as List? ?? const []).cast<String>()},
+        avoid = {...(json['avoid'] as List? ?? const []).cast<String>()};
 
   /// Its place in the matrix (0 … 59): the languages alternate by it.
   final int index;
@@ -52,7 +54,22 @@ final class MatrixCell {
 
   /// `child`, `teen` or `adult`.
   final String audience;
+
+  /// What the drawing must carry for this cell ([twoSpeakers]); plan eval-inputs.
+  final Set<String> needs;
+
+  /// The drawings this cell does not run on, by name (a wish for a cake on a drawing whose
+  /// obvious story is the cake).
+  final Set<String> avoid;
 }
+
+/// A cell's need: its drawing has two or more figures that may speak (own lines for two
+/// voices, "One of them has a secret", an idea for two).
+const twoSpeakers = 'twoSpeakers';
+
+/// `{1}`, `{2}` at the head of an own line: the drawing's first and second figure that may
+/// speak.
+final _speakerSlot = RegExp(r'^\{(\d)\}:\s*');
 
 /// One story to write: a cell on a drawing.
 final class CellJob {
@@ -89,7 +106,13 @@ final class CellJob {
 /// The matrix as committed.
 final class Matrix {
   Matrix._(this.tones, this.genres, this.ideas, this.cells, this.round1,
-      this.notInAppYet, this.setM, this.setMDefault);
+      this.notInAppYet, this.setM, this.setMDefault,
+      {required this.added,
+      required this.setMHard,
+      required this.setMBefore,
+      required this.ideaNeeds,
+      required this.ideaAvoid,
+      required this.ideaOnly});
 
   factory Matrix.load() {
     final json =
@@ -100,6 +123,11 @@ final class Matrix {
         MatrixCell._(i, (cell as Map).cast<String, Object?>()),
     ];
     final byId = {for (final cell in cells) cell.id: cell};
+    Map<String, Set<String>> sets(String key) => {
+          for (final MapEntry(key: id, :value)
+              in (json[key] as Map? ?? const {}).entries)
+            id as String: {...(value as List).cast<String>()},
+        };
     return Matrix._(
         strings('tones'),
         strings('genres'),
@@ -108,7 +136,17 @@ final class Matrix {
         [for (final id in strings('round1')) byId[id]!],
         strings('notInAppYet').toSet(),
         strings('setM'),
-        strings('setMDefault'));
+        strings('setMDefault'),
+        added: [
+          for (final (i, cell) in (json['added'] as List? ?? const []).indexed)
+            MatrixCell._(
+                cells.length + i, (cell as Map).cast<String, Object?>()),
+        ],
+        setMHard: strings('setMHard'),
+        setMBefore: strings('setMBefore'),
+        ideaNeeds: sets('ideaNeeds'),
+        ideaAvoid: sets('ideaAvoid'),
+        ideaOnly: sets('ideaOnly'));
   }
 
   final List<String> tones, genres, ideas;
@@ -120,8 +158,48 @@ final class Matrix {
   /// Ids a cell may name before the app has them (`sarcastic`, plan 7 of the batch).
   final Set<String> notInAppYet;
 
-  /// The made-up drawings with a recorded scan answer, and the ones a run takes by default.
+  /// The made-up drawings with a recorded scan answer, and the ones a run takes by default:
+  /// the standard drawings, each with two or more figures that may speak in both languages'
+  /// scan answers (plan eval-inputs).
   final List<String> setM, setMDefault;
+
+  /// Cells added after the rounds, outside the 60 (the rounds' counts and the cells' places
+  /// stay): reached by id through [cell].
+  final List<MatrixCell> added;
+
+  /// The named hard cases: run and reported apart, never mixed into a standard run.
+  final List<String> setMHard;
+
+  /// The four drawings the rounds before plan eval-inputs ran on (two of them the hard
+  /// cases): kept so those rounds' builders and records read as they ran.
+  final List<String> setMBefore;
+
+  /// What an idea needs of its drawing, the drawings it avoids, and the only drawings it runs
+  /// on, by idea id.
+  final Map<String, Set<String>> ideaNeeds, ideaAvoid, ideaOnly;
+
+  /// The cell [id], of the 60 or of [added].
+  MatrixCell cell(String id) =>
+      [...cells, ...added].firstWhere((c) => c.id == id);
+
+  /// Why [job] cannot play on the drawing [name] with [speakers] figures that may speak; null
+  /// when it can.
+  String? misfit(CellJob job, String name, int speakers) {
+    final idea = job.idea;
+    final needs = {...job.cell.needs, ...?ideaNeeds[idea]};
+    if (needs.contains(twoSpeakers) && speakers < 2) {
+      return '${job.cell.id} needs two figures that may speak; $name has '
+          '$speakers';
+    }
+    if (job.cell.avoid.contains(name) ||
+        (ideaAvoid[idea]?.contains(name) ?? false)) {
+      return '${job.cell.id}${idea == null ? '' : ' ($idea)'} avoids $name';
+    }
+    if (ideaOnly[idea] case final only? when !only.contains(name)) {
+      return '${job.cell.id} ($idea) runs only on ${only.join(', ')}';
+    }
+    return null;
+  }
 
   /// The language of [cell] on drawing [drawing]: the cells alternate, the drawings swap.
   String languageOf(MatrixCell cell, int drawing) =>
@@ -138,7 +216,27 @@ final class Matrix {
 
   /// [cell] on drawing [drawing] as a story to write in [language] (round 1 chooses the
   /// language apart from the drawing).
-  CellJob jobIn(MatrixCell cell, int drawing, String language) {
+  ///
+  /// [speakers] are the drawing's figures that may speak, by the names the request gives
+  /// them: an own line's `{1}` and `{2}` become the first and the second. Without them the
+  /// lines go out with no speaker, as the rounds before plan eval-inputs sent them (the
+  /// narrator's by the app's rule, which made every own-lines result of those rounds a test
+  /// of the input, not of the writer); only their builders call it so.
+  CellJob jobIn(MatrixCell cell, int drawing, String language,
+      {List<String>? speakers}) {
+    String line(String text) {
+      final slot = _speakerSlot.firstMatch(text);
+      if (slot == null) return text;
+      final rest = text.substring(slot.end);
+      if (speakers == null) return rest;
+      final n = int.parse(slot[1]!);
+      if (n > speakers.length) {
+        throw StateError('${cell.id}: the line "$rest" is for speaker $n, and '
+            'the drawing has ${speakers.length} that may speak');
+      }
+      return '${speakers[n - 1]}: $rest';
+    }
+
     return CellJob(
       cell: cell,
       drawing: drawing,
@@ -147,7 +245,9 @@ final class Matrix {
       genre: cell.genre,
       idea: cell.ideaSlot == null ? null : ideaOf(cell.ideaSlot!, drawing),
       prompt: cell.prompt?[language] ?? '',
-      ownLines: cell.ownLines[language] ?? const [],
+      ownLines: [
+        for (final l in cell.ownLines[language] ?? const <String>[]) line(l)
+      ],
       audience: cell.audience,
       ordered: orderedOf(tone: cell.tone, genre: cell.genre),
     );
@@ -184,9 +284,14 @@ Set<String> appIdeaIds() => {for (final s in shippedCraftDeck.ideas) s.id};
 
 /// Set M: one input per made-up drawing of [names] (a stage set of one screen from the
 /// photo's recorded scan answer), in [names]' order.
-List<StoryInput> setMInputs(List<String> names) {
+///
+/// The scan answers are the ones recorded in [language]: a run that writes in both languages
+/// builds both sets and gives each story the one in its language (plan eval-inputs; the rounds
+/// before it read the German answers for every story).
+List<StoryInput> setMInputs(List<String> names, {String language = 'de'}) {
   final inputs = {
-    for (final input in folderInputs(loadInputPhotos(names: names.toSet())))
+    for (final input in folderInputs(
+        loadInputPhotos(names: names.toSet(), language: language)))
       input.id: input,
   };
   return [for (final name in names) inputs[name]!];
