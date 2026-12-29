@@ -292,6 +292,16 @@ pipeline describes. Blocking questions: none.
 - Pull request opened (2026-12-29): PR #262 at head e5b39c0a; runs CI 52416250650, Platform 52416250718, Goldens
   52416250728. Not waited for and not merged by this session; the coordinator watches CI. This line is an unpushed
   notes commit (no notes-only push on a running head).
+- CI on e5b39c0a (2026-12-29): Platform run 52416250718 failed `android-test (phone 2/3)` in
+  `ai_scan_test.dart` ("the cut assist…"): the note "figures saved" lay over "Not a figure: back to the
+  background". Cause: the look's Material theme made snack bars floating, which are higher than Material's fixed
+  ones the screens are laid out for. Fixed: snack bars are fixed again in every look (with a test), and the AI
+  results page keeps 80 points under its last button, so a note never lies over it
+  (`lib/features/drawings/ai_scan/presentation/ai_results_pager.dart`, outside this plan's paths, at the
+  coordinator's word). `ai_scan_test.dart` passed on a Pixel 7 emulator (`--flavor play`); the drawings' and the
+  scope's tests pass. The two other failed shards are the known flaky tests in `TASKS.md`
+  (`wide_stage_sets_test.dart:297`, `lights_stage_test.dart:270`), not touched by this change. `origin/main`
+  unchanged at 2d1c27ac. Intent: push.
 
 ## Review
 Revision 1: self-review and the `isaqb-software-architect` check in planning mode (2026-12-24, T5 and T6: typed
