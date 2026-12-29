@@ -136,10 +136,17 @@ StoryBrief meadowBrief({
       figures: const [FigureRef('cat')],
     );
 
-/// The request of [brief] over the meadow set.
-StoryRequest meadowRequest({StoryBrief? brief, String language = 'de'}) =>
+/// The request of [brief] over the meadow set; its facts are dealt from [factDeck] (none
+/// without one).
+StoryRequest meadowRequest(
+        {StoryBrief? brief,
+        String language = 'de',
+        FactDeck? factDeck,
+        int factSeed = 0}) =>
     switch (buildStoryRequest(brief ?? meadowBrief(),
         deck: shippedCraftDeck,
+        factDeck: factDeck,
+        factSeed: factSeed,
         language: language,
         stageSets: [meadowSet()],
         facts: meadowFacts,

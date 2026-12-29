@@ -220,7 +220,9 @@ final class WriteStory {
       return _author.estimateCostUsd(request,
           changing: changing, changes: changes);
     }
-    final commission = await _commission(request, length);
+    // A change round's play is asked without facts (see [change]).
+    final commission =
+        await _commission(request, length, facts: changing == null);
     if (changing != null && isStagingChange(changes)) {
       // The restaging's own request: it carries the staging so far and the changes.
       return _author.estimateStageUsd(request, commission.askedLength,
@@ -249,11 +251,12 @@ final class WriteStory {
 
   Future<pw.PlayCommission> _commission(
           StoryRequest request, pw.PlayLength? length,
-          {Iterable<SentText> more = const []}) async =>
+          {Iterable<SentText> more = const [], bool facts = true}) async =>
       commissionOf(request,
           audience: await _audience?.call() ?? 'child',
           length: length,
-          more: more);
+          more: more,
+          facts: facts);
 
   /// Whether a change round on [script] reruns the pipeline's steps: it says something, and
   /// every step of it is one the stager can write again (a step this app can't show, ADR-0026,
@@ -500,7 +503,8 @@ final class WriteStory {
           title: title, play: play);
     }
     final number = {for (final (i, s) in current.scenes.indexed) s.id: i + 1};
-    final commission = await _commission(request, null, more: [
+    // Without facts: the play is written, and a fact that comes late would only be added.
+    final commission = await _commission(request, null, facts: false, more: [
       for (final c in changes)
         (kind: SentTextKind.changeRequest, ref: c.scene, text: c.text),
       (kind: SentTextKind.storyTitle, ref: null, text: title),

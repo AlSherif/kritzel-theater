@@ -102,9 +102,9 @@ const freshPremises =
 /// plan eval-inputs (2026-12-29: a character speaks, a thing has no lines). The check's arms
 /// are the decks it ran, with the old sentence; they are found in the shipped deck by the new.
 const silentNeverSpeaks = 'A silent figure acts and never speaks.';
-const thingsHaveNoLines = 'A figure listed as a thing has no lines: it acts, '
-    'and its noise, where it has one, is stage business (the kettle '
-    'whistles), never words.';
+const thingsHaveNoLines =
+    'A thing has no lines: it acts, and its noise is stage business, never '
+    'words.';
 
 /// The names line as the deck ships it today.
 final shippedNames =

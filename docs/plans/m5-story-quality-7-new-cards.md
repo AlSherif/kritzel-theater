@@ -839,3 +839,4 @@ with the batch.
   runs on that head: CI 52390670863, Platform 52390670661, CLA 52390670677. This note is committed locally and not
   pushed (a push reruns the platform run). Left: CI green, the merge, the branch's cleanup and the `Done` line
   (the coordinator's, on the next plan's branch).
+- Done: merged as PR #259 (merge commit 2d1c27ac, 2026-12-29; the names check spent 0.5878 of its 0.60 USD). Not to be resumed.
