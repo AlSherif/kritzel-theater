@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kritzel-theater.example/story-facts.v1.schema.json",
+  "title": "Kritzel-Theater fact cards, version 1",
+  "description": "The format of the checked facts the playwright may be given (ADR-0038; plan fact-cards): one file, assets/stories/playwright/facts.json. 'subjects' is the synonym table: what a subject is called in each language and, where they exist, the tag ids that mean it; the deal matches a figure's name, what it is and its tags against it. A fact names the subjects it fits, carries its text in German and English (at most 140 characters each), exactly two sources on different hosts and the date both were read, and says which audiences it suits. It may also name the tones and genres it suits best ('fits', card ids of cards.json) and carry a one-line story hook for the playwright ('hook'). ADR-0026: no additionalProperties false anywhere (an unknown key is kept and reported), audiences and groups are open ids (an audience a reader does not know reads as 'child'), a file of a newer version is read as far as understood. A broken file is refused whole. The app never asks a model for a fact.",
+  "type": "object",
+  "required": ["format", "version", "subjects", "facts"],
+  "properties": {
+    "format": { "const": "kritzel-theater.story-facts" },
+    "version": { "type": "integer", "minimum": 1 },
+    "description": { "type": "string" },
+    "groups": {
+      "type": "array",
+      "description": "The groups the list covers, for the people who keep it; the deal does not read them.",
+      "items": { "$ref": "#/$defs/word" }
+    },
+    "subjects": {
+      "type": "object",
+      "description": "The synonym table, by subject id.",
+      "propertyNames": { "$ref": "#/$defs/word" },
+      "additionalProperties": { "$ref": "#/$defs/subject" }
+    },
+    "facts": { "type": "array", "items": { "$ref": "#/$defs/fact" } }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]{0,47}$" },
+    "word": { "type": "string", "pattern": "^[a-z][a-z0-9]{0,39}$" },
+    "tagId": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,39}:[a-z][a-z0-9_ -]{0,39}$", "description": "A tag as the figures carry it: category, a colon, the word (kind:cat, lightsource:moon)." },
+    "words": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1, "maxLength": 40 }
+    },
+    "subject": {
+      "type": "object",
+      "description": "What the subject is called: whole words and their other forms, by language code; and the tags that mean it.",
+      "required": ["en", "de"],
+      "properties": {
+        "en": { "$ref": "#/$defs/words" },
+        "de": { "$ref": "#/$defs/words" },
+        "tags": { "type": "array", "items": { "$ref": "#/$defs/tagId" } }
+      },
+      "additionalProperties": true
+    },
+    "source": {
+      "type": "object",
+      "required": ["url", "title"],
+      "properties": {
+        "url": { "type": "string", "pattern": "^https?://[^\\s]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 }
+      }
+    },
+    "fact": {
+      "type": "object",
+      "required": ["id", "subjects", "text", "sources", "checked"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id", "description": "Stable: a story's commission stores it. Unique in the file." },
+        "group": { "$ref": "#/$defs/word", "description": "Open; for the people who keep the list." },
+        "audiences": {
+          "type": "array",
+          "minItems": 1,
+          "description": "The audiences the fact suits (open ids: little, child, teen, adult). Without it the fact suits every audience from 'child' up.",
+          "items": { "$ref": "#/$defs/word" }
+        },
+        "subjects": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/word" } },
+        "fits": {
+          "type": "array",
+          "description": "The tones and genres the fact suits best, by their card ids in cards.json (open ids: an id a reader does not know is kept and skipped). A preference for the deal, never a filter: without it, or with a tone and genre it does not name, the fact may still be dealt.",
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "hook": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "One line, in English like the playwright's instructions, on how a play could use the fact. A suggestion written for this list: not a fact, not checked against the sources, never shown or spoken as one."
+        },
+        "text": {
+          "type": "object",
+          "description": "The fact as the playwright is given it, by language code; written for this list, not a source's sentence.",
+          "required": ["de", "en"],
+          "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 140 }
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Two pages of different organisations that both state the fact.",
+          "items": { "$ref": "#/$defs/source" }
+        },
+        "checked": { "type": "string", "format": "date", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "The day both sources were read against this wording." }
+      }
+    }
+  }
+}

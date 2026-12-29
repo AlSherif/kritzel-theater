@@ -22,7 +22,7 @@ import 'look_choices_text.dart';
 import 'own_lines.dart';
 import 'sent_texts.dart';
 import '../../playwright/playwright_model.dart'
-    show CardPicks, CraftCard, CraftDeck, ToneLooks, dealCards;
+    show CardPicks, CraftCard, CraftDeck, FactDeck, ToneLooks, dealCards;
 
 part 'story_request_text.dart';
 
@@ -198,6 +198,8 @@ final class StoryRequest {
     required this.looks,
     required this.effects,
     required CraftDeck deck,
+    required this.factDeck,
+    required this.factSeed,
   })  : places = List.unmodifiable(places),
         figures = List.unmodifiable(figures),
         _plates = Map.unmodifiable(plates),
@@ -205,6 +207,13 @@ final class StoryRequest {
 
   /// The deck the cards were dealt from: it knows what a card says to an audience.
   final CraftDeck _deck;
+
+  /// The fact cards the story's facts are dealt from (plan fact-cards), and the seed of that
+  /// deal: one request deals the same facts every time it is asked (the cost estimate and the
+  /// write), another request for the same brief may deal others. The facts go to the
+  /// playwright only (`commissionOf`): [describe] holds none.
+  final FactDeck factDeck;
+  final int factSeed;
 
   /// This request as a story for [audience] is written: its tone, genre and idea say what
   /// they say to that audience, with their device notes ([CraftDeck.cardFor]; plan new-cards,
@@ -227,6 +236,8 @@ final class StoryRequest {
       looks: looks,
       effects: effects,
       deck: _deck,
+      factDeck: factDeck,
+      factSeed: factSeed,
     );
     return told.inputText.length <= limit ? told : this;
   }
@@ -439,7 +450,9 @@ final class StoryRequestTooMuch extends StoryRequestBuild {
 /// in path order (`p1` …); the figures (`f1` …) are the brief's chosen figures first (one
 /// without facts, gone from the library, left out), then the figures placed in the stage sets,
 /// each library figure once. Modifier ids this version doesn't
-/// know are left out of the request (the brief keeps them).
+/// know are left out of the request (the brief keeps them). The story's facts are dealt from
+/// [factDeck] with [factSeed] when its play is commissioned (plan fact-cards); without a deck,
+/// none.
 ///
 /// [storyFigures] (what a written story casts beyond the brief) count as chosen. The library's
 /// candidates follow (plan story-types-b-c, Decision 4): first the
@@ -456,6 +469,8 @@ StoryRequestBuild buildStoryRequest(
   List<StageSet> optionalStageSets = const [],
   List<FigureRef> optionalFigures = const [],
   required CraftDeck deck,
+  FactDeck? factDeck,
+  int factSeed = 0,
   LookChoices? looks,
   EffectVocabulary? effects,
   Map<ScreenRef, List<LightTags>> lights = const {},
@@ -511,6 +526,8 @@ StoryRequestBuild buildStoryRequest(
       looks: looks ?? LookChoices.none,
       effects: effects ?? EffectVocabulary.empty,
       deck: deck,
+      factDeck: factDeck ?? FactDeck.empty,
+      factSeed: factSeed,
     );
   }
 

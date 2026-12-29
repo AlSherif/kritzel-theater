@@ -89,10 +89,14 @@ void main() {
 
   WriteStory writer(
           {WriterSteps steps = WriterSteps.pipeline,
-          String audience = 'child'}) =>
+          String audience = 'child',
+          FactDeck? facts}) =>
       WriteStory(
         material: StoryMaterial(_Catalog(), _Sets(),
-            looks: shippedVocabulary, deck: shippedDeck),
+            looks: shippedVocabulary,
+            deck: shippedDeck,
+            facts: facts == null ? null : () async => facts,
+            factSeed: () => 4),
         author: author,
         playwright: playwright,
         steps: steps,
@@ -342,6 +346,37 @@ void main() {
     playwright.problems = const ['too long'];
     final end = await writer().write(onMeadow()) as Written;
     expect(end.authored.needs['a problem left in the play'], 1);
+  });
+
+  test(
+      'the story is dealt its facts: those its figures match, for its '
+      'audience; a change round is asked without them; no deck, no fact',
+      () async {
+    final w = writer(facts: shippedFactDeck);
+    final end = await w.write(onMeadow()) as Written;
+    final dealt = playwright.commissions.single.facts;
+    // The meadow's figures are in the list, in German.
+    expect(dealt.length, inInclusiveRange(1, 2));
+    for (final fact in dealt) {
+      expect(fact.suits('child'), isTrue, reason: fact.id);
+      expect(
+          fact.subjects.toSet().intersection({'rabbit', 'tree', 'owl', 'ball'}),
+          isNotEmpty,
+          reason: fact.id);
+    }
+    expect(playwright.commissions.single.cards.facts, dealt);
+    // A story change's play is written: no fact comes late.
+    await w.change(
+        end.story, const [ChangeRequest('s2', 'Die Eule findet den Ball.')],
+        request: w.request(end.story.brief!,
+            language: end.story.language,
+            script: (end.story.content as ScriptedStory).script));
+    expect(playwright.calls.last, 'revise');
+    expect(playwright.commissions.last.facts, isEmpty);
+
+    playwright.commissions.clear();
+    await writer().write(onMeadow());
+    expect(playwright.commissions.single.facts, isEmpty);
   });
 
   test('the estimate sums the steps; the single call\'s is the author\'s',

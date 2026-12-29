@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'deal.dart';
+import 'fact_card.dart';
 
 /// How long a play is asked to be (ADR-0038; round 1 of the story-quality evaluation): an open
 /// id naming the deck's length step (`length<Id>`: `lengthShort`, `lengthFull`,
@@ -68,7 +69,7 @@ typedef CommissionLine = ({String? speaker, String text});
 typedef CommissionText = ({String kind, String? ref, String text});
 
 /// What the playwright is asked (ADR-0038, decision 2): the [figures] by name, kind and tags,
-/// the [places] in plain words, the family's [wish] and [ownLines], the dealt [cards], the
+/// the [places] in plain words, the family's [wish] and [ownLines], the dealt [cards] (with the story's [facts]), the
 /// [audience]'s id, the [language] and the [length] (null: the default, short). No stage set,
 /// library id, place id or coordinate. [texts] labels every text of the family's in it.
 final class PlayCommission {
@@ -99,6 +100,10 @@ final class PlayCommission {
   final String? wish;
   final List<CommissionLine> ownLines;
   final DealtCards cards;
+
+  /// The checked true facts the story was dealt ([DealtCards.facts]): the only facts the
+  /// playwright is given, and their ids are what a story records of them.
+  List<FactCard> get facts => cards.facts;
 
   /// The audience's id as the parent chose it (`little`, `child`, `teen`, `adult`, or one a
   /// later version knows): it picks the audience card and, for `little`, the length.

@@ -415,7 +415,7 @@ void main() {
           text: 'Tell it crossly.'),
     ]);
     await pumpMaker(tester, librarySizes.first.$1,
-        cards: craftDeckOverrides(deck).single);
+        cards: craftDeckOverrides(deck).first);
     expect(chipLabels(tester, 'tone').last, 'Grumpy');
     await h.tapKey(tester, 'maker-tone-grumpy');
     await write(tester);
