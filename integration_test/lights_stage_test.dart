@@ -1,101 +1,44 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'dart:async';
-import 'dart:io';
-import 'dart:math' as math;
 import 'dart:typed_data';
-import 'dart:ui' as ui;
 
-import 'package:drift/drift.dart' show driftRuntimeOptions;
-import 'package:drift/native.dart';
 import 'package:flame/game.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:integration_test/integration_test.dart';
-import 'package:kritzel_theater/app/sample_install.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
-import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
-import 'package:kritzel_theater/features/drawings/library/data/drawings_database.dart';
-import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
-import 'package:kritzel_theater/features/drawings/library/presentation/library_providers.dart';
-import 'package:kritzel_theater/features/stories/library/data/drift_story_library.dart';
-import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
-import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
-import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart'
-    show screenRefOf;
-import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_sets_providers.dart'
-    show stageSetLibraryProvider;
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/effects/effects.dart'
-    show CastLightKind, StageDetail, bowOf;
-import 'package:kritzel_theater/features/theater/performance/presentation/stage_theater_images.dart';
+    show CastLightKind, StageDetail;
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'support/quiet_hints.dart';
+import 'support/lights_shows.dart';
 import 'support/stage_clock.dart';
 import 'support/stage_orientation.dart' show takeFreshScreenshot;
-import 'support/start_app.dart';
 
-/// The moving sun of plan light-rig on a real device: a code-built two-scene story on the
-/// sample pack's kitchen (installed from the app's assets, offline). The first scene is a
-/// `morning` and plays `transition:day-to-night`: the key light travels through the times of
-/// the day between, so the probe's key arc rises without going back from the morning's to
-/// beyond 180°, a figure's cast shadow changes its side once (from the key's left to its
-/// right) and the stage ends at the night's rig. The second scene is a night. The arcs and the
-/// sides seen go into the job summary. It plays twice, at the pinned detail levels full and lean
-/// (plan lit-figures-and-shadows): the probe reports the level and the child lit from the left
-/// in the morning, unlit at night.
+/// The stage's light rig on a real device (split from one file with `lights_weather_test.dart`,
+/// `lights_rainbow_test.dart` and `lights_samples_test.dart`, so each stays well under the
+/// runner's per-file attempt limit on a slow emulator).
+///
+/// The moving sun of plan light-rig: a code-built two-scene story on the sample pack's kitchen
+/// (installed from the app's assets, offline). The first scene is a `morning` and plays
+/// `transition:day-to-night`: the key light travels through the times of the day between, so
+/// the probe's key arc rises without going back from the morning's to beyond 180°, a figure's
+/// cast shadow changes its side once (from the key's left to its right) and the stage ends at
+/// the night's rig. The second scene is a night. The arcs and the sides seen go into the job
+/// summary. It plays twice, at the pinned detail levels full and lean (plan
+/// lit-figures-and-shadows): the probe reports the level and the child lit from the left in the
+/// morning, unlit at night. Then a light a chosen plate kept painted (review H4) and the pitch
+/// black room (plan light-sources-and-shapes).
 void main() {
-  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-  quietHints();
-  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
-  binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
-
-  final summary = <String>[];
-  void report(String line) {
-    summary.add(line);
-    binding.reportData = {...?binding.reportData, 'summary': summary};
-  }
+  final (:binding, :report) = lightsTestSetUp();
 
   testWidgets('a change of time moves the key along the arc; shadows follow',
       (tester) async {
-    final root = await Directory.systemTemp.createTemp('lights_stage');
-    addTearDown(() => root.delete(recursive: true));
-    final drawings = DriftDrawingLibrary(
-        DrawingsDatabase(NativeDatabase.memory()),
-        DrawingFiles(() async => Directory('${root.path}/drawings')));
-    addTearDown(drawings.close);
-    final db = StoriesDatabase(NativeDatabase.memory());
-    final stories = DriftStoryLibrary(db, closeDatabase: false);
-    final stageSets =
-        DriftStageSetLibrary(db, () async => Directory('${root.path}/stories'));
-    addTearDown(() async {
-      await stories.close();
-      await stageSets.close();
-    });
-    final container = kritzelAppContainer(overrides: [
-      drawingLibraryProvider.overrideWithValue(drawings),
-      stageSetLibraryProvider.overrideWithValue(stageSets),
-      storyLibraryProvider.overrideWithValue(stories),
-    ]);
-    addTearDown(container.dispose);
-
-    await tester.runAsync(() => runSampleInstall(container, memory: _Memory()));
-    final kitchen = (await tester.runAsync(
-        () => stories.story(const StoryId('sample-story-kitchen-en'))))!;
-    final playable = (await tester.runAsync(() => container
-        .read(playableStoriesProvider)
-        .of(kitchen.withContent(ScriptedStory(
-            _lightsShow((kitchen.content as ScriptedStory).script))))))!;
-    final script = switch (validateScript(playable.script)) {
-      ValidScript() && final valid => valid,
-      InvalidScript(:final issues) => throw StateError('$issues'),
-    };
-    final images = StageTheaterImages(container.read(figureCatalogProvider),
-        container.read(stageSetCatalogProvider),
-        palettes: playable.palettes);
+    final (:container, :script, :images) =
+        await sampleShow(tester, 'sample-story-kitchen-en', _lightsShow);
 
     Future<void> until(String what, bool Function() found,
         {Duration limit = const Duration(seconds: 90)}) async {
@@ -220,356 +163,6 @@ void main() {
     await show(StageDetail.lean);
   });
 
-  testWidgets(
-      'weather as light: a storm\'s rain, forked bolt and sparks; a fainter bow '
-      'by itself after rain; the glowing rainbow with its glints (plan '
-      'weather-renderers)', (tester) async {
-    await binding.convertFlutterSurfaceToImage();
-    final show =
-        await _sampleShow(tester, 'sample-story-street-en', _weatherShow);
-    TheaterProbe? probe;
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: show.container,
-      child: MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        // CI's emulators start with animations off (reduced motion: no glints, no shimmer);
-        // this test is about them.
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(disableAnimations: false),
-          child: child!,
-        ),
-        home: TheaterScreen(
-            script: show.script,
-            language: 'en-US',
-            images: show.images,
-            detail: StageDetail.full,
-            audience: StoryAudience.adult,
-            onProbe: (p) => probe = p),
-      ),
-    ));
-    // CI's emulators draw the graded stage at a few frames a second and stall for seconds: a
-    // frame plays at most [stageFrameCap] of the show, and the test waits by the show's time.
-    final clock = Stopwatch()..start();
-    while (probe == null) {
-      if (clock.elapsed > const Duration(seconds: 90)) fail('no stage');
-      await tester.pump(const Duration(milliseconds: 16));
-    }
-    final stage = probe!;
-    final game = tester
-        .widget<GameWidget<TheaterGame>>(find.byType(GameWidget<TheaterGame>))
-        .game!
-      ..maxFrameStep = stageFrameCap;
-    Future<void> until(String what, bool Function() found) =>
-        untilPlayed(tester, game, what, found);
-
-    /// Pauses the stage when [condition] holds, takes the screenshot [name] and resumes; [each]
-    /// runs after every frame of the wait.
-    Future<List<int>> shoot(String name, bool Function(TheaterProbe) condition,
-        {void Function()? each}) async {
-      var done = false;
-      unawaited(stage.pauseWhen(condition).then((_) => done = true));
-      await until(name, () {
-        each?.call();
-        return done;
-      });
-      final png = await takeFreshScreenshot(binding, tester, name);
-      stage.resume();
-      return png;
-    }
-
-    // 1. The storm: rain as light, the forked bolt lights the stage, sparks fly.
-    // The flash fades in about a tenth of a second, which CI's slow frames (300–850 ms) step
-    // over: the bolt reports the brightest flash its strokes gave, whatever the frames saw. The
-    // sparks live half a second to 1.3 s, longer than a capped frame; the latch runs from the
-    // storm's start (the rain's screenshot may come after them).
-    var most = (
-      rain: 0,
-      flash: 0.0,
-      struck: 0.0,
-      forks: false,
-      sparks: 0,
-      particles: 0
-    );
-    void latchStorm() {
-      if (stage.sceneIndex != 0) return;
-      final w = stage.weather;
-      most = (
-        rain: math.max(most.rain, w.rain),
-        flash: math.max(most.flash, w.flash),
-        struck: math.max(most.struck, w.bolt?.struck ?? 0),
-        forks: most.forks || (w.bolt?.forks ?? false),
-        sparks: math.max(most.sparks, w.sparks),
-        particles: math.max(most.particles, stage.lighting.particles),
-      );
-    }
-
-    // The rain once it falls over the whole picture: most of what its fields keep alive at the
-    // stage's detail level (a field keeps at most 85 % of its target as drops beside their
-    // splashes), not a fixed count. A frame of 0.8 s lets most drops land at once and one of
-    // several seconds empties the sky; a capped frame keeps the rain as a steady stream draws it.
-    await shoot(
-        'weather-storm-rain',
-        (p) =>
-            p.sceneIndex == 0 &&
-            p.activity == StageActivity.idle &&
-            p.weather.rainTarget > 0 &&
-            p.weather.rain >= 0.6 * p.weather.rainTarget,
-        each: latchStorm);
-    await until('the storm\'s bolt and the sparks', () {
-      latchStorm();
-      return stage.sceneIndex != 0 ||
-          (most.struck > 0.2 && most.forks && most.sparks > 0);
-    });
-    report('weather: storm $most');
-    expect(most.rain, inInclusiveRange(1, 150));
-    expect(most.struck, greaterThan(0.2), reason: 'the bolt\'s flash');
-    expect(most.forks, isTrue, reason: 'the forked bolt');
-    expect(most.sparks, greaterThan(0));
-    expect(most.particles, lessThanOrEqualTo(300));
-
-    // 2. Rain ends into a clear morning: the bow by itself, fainter, one bow.
-    await shoot(
-        'weather-bow-after-rain',
-        (p) =>
-            p.sceneIndex == 1 &&
-            p.look.rainbow &&
-            p.look.rainbowStrength > 0.55);
-    report('weather: bow by itself ${stage.look}');
-    // 0.6, with the bloom (up to 1.5 times) and the shimmer while it appears.
-    expect(stage.look.rainbowStrength, inInclusiveRange(0.55, 0.95));
-    expect(stage.look.rainbowBows, 1);
-
-    // 3. The glowing rainbow: before and after, its glints while it appears.
-    final before = await shoot('weather-before-glowing-bow',
-        (p) => p.sceneIndex == 2 && p.activity == StageActivity.idle);
-    var glints = 0;
-    await until('the glowing bow appears', () {
-      glints = math.max(glints, stage.look.rainbowGlints);
-      // The glints come and go over its first two seconds, longer than a capped frame.
-      return stage.look.rainbow &&
-          stage.look.rainbowStrength > 1.2 &&
-          glints > 0;
-    });
-    final after = await shoot('weather-glowing-bow',
-        (p) => p.look.rainbow && p.look.rainbowStrength > 1.25);
-    report('weather: glowing bow ${stage.look}; glints seen $glints');
-    expect(stage.look.rainbowBows, 2);
-    expect(glints, greaterThan(0));
-    report('weather: '
-        '${await _expectBowOnScreen(before, after, tester, game)}');
-    await tester.pumpWidget(const SizedBox());
-    await tester.pump(const Duration(milliseconds: 300));
-  });
-
-  // A cloud cut out and placed back as a fixed figure is a layer: it drifts. The boats sample's
-  // cloud is a cut-out its chosen plate kept painted: it darkens in place.
-  for (final (origin, storyId, build, own) in [
-    (
-      'layer',
-      'sample-story-street-en',
-      (StoryScript s) =>
-          _cloudShow(s, ScreenBackdrop(screenRefOf(_cloudSetId, _cloudScreen))),
-      true
-    ),
-    (
-      'plate',
-      'sample-story-boats-en',
-      (StoryScript s) => _cloudShow(s, s.scenes.first.backdrop),
-      false
-    ),
-  ]) {
-    testWidgets(
-        'a drawn cloud ($origin) is as drawn in fair weather and darker in a '
-        'storm; a layer drifts, a plate cloud stays (plan drawn-clouds)',
-        (tester) async {
-      await binding.convertFlutterSurfaceToImage();
-      final show = await _sampleShow(tester, storyId, build,
-          before: own ? (stageSets) => stageSets.save(_cloudSet()) : null);
-      TheaterProbe? probe;
-      await tester.pumpWidget(UncontrolledProviderScope(
-        container: show.container,
-        child: MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          // CI's emulators start with animations off (reduced motion keeps the clouds still);
-          // this test is about their drift.
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(disableAnimations: false),
-            child: child!,
-          ),
-          home: TheaterScreen(
-              script: show.script,
-              language: 'en-US',
-              images: show.images,
-              audience: StoryAudience.adult,
-              onProbe: (p) => probe = p),
-        ),
-      ));
-      // CI's emulators draw the graded stage at a few frames a second: wait by time and read
-      // latched values (the darkest the cloud was, how far it moved).
-      Future<void> until(String what, bool Function() found,
-          {Duration limit = const Duration(seconds: 90)}) async {
-        final clock = Stopwatch()..start();
-        while (!found()) {
-          if (clock.elapsed > limit) fail('$what: not within $limit');
-          await tester.pump(const Duration(milliseconds: 16));
-        }
-      }
-
-      await until('stage loaded', () => probe != null);
-      final stage = probe!;
-      Future<void> shoot(String name, bool Function(TheaterProbe) condition,
-          {Duration limit = const Duration(seconds: 60)}) async {
-        final paused = stage.pauseWhen(condition);
-        final clock = Stopwatch()..start();
-        var done = false;
-        unawaited(paused.then((_) => done = true));
-        while (!done) {
-          if (clock.elapsed > limit) fail('$name: not within $limit');
-          await tester.pump(const Duration(milliseconds: 16));
-        }
-        await takeFreshScreenshot(binding, tester, name);
-        stage.resume();
-      }
-
-      ({String origin, Rect box, double dark, double maxDark, double moved})?
-          layer() => stage.clouds.where((c) => c.origin == origin).firstOrNull;
-
-      // 1. Fair weather: the cloud layer at its place, as drawn.
-      await shoot(
-          'drawn-cloud-$origin-fair',
-          (p) =>
-              p.sceneIndex == 0 &&
-              p.activity == StageActivity.idle &&
-              p.clouds.any((c) => c.origin == origin));
-      final fair = layer()!;
-      report('drawn cloud ($origin): fair $fair');
-      expect((fair.maxDark, fair.moved), (0.0, 0.0));
-      // 2. The storm: darker and moving (latched over the slow frames).
-      await until('the storm darkens and moves the cloud', () {
-        final l = layer();
-        return stage.sceneIndex == 1 &&
-            l != null &&
-            l.maxDark > 0.5 &&
-            (origin == 'plate' || l.moved > 40);
-      });
-      await shoot(
-          'drawn-cloud-$origin-storm',
-          (p) =>
-              p.sceneIndex == 1 &&
-              (origin == 'plate'
-                  ? (layer()?.dark ?? 0) > 0.6
-                  : (layer()?.moved ?? 0) > 60));
-      final storm = layer()!;
-      report('drawn cloud ($origin): storm $storm');
-      expect(storm.maxDark, greaterThan(0.5));
-      if (origin == 'plate') {
-        expect(storm.moved, 0);
-        expect(storm.box, fair.box, reason: 'a plate cloud stays');
-      } else {
-        expect(storm.moved, greaterThan(40));
-      }
-      await tester.pumpWidget(const SizedBox());
-      await tester.pump(const Duration(milliseconds: 300));
-    });
-  }
-
-  // The sample pack's new light (plan writer-lights, Decision 7): the stories as shipped.
-  for (final (storyId, name, what, moment) in [
-    (
-      'sample-story-boats-en',
-      'sample-boats-rainbow',
-      'the morning shower ends with a rainbow',
-      (TheaterProbe p) =>
-          p.sceneIndex == 0 &&
-          p.transitionCovered < 0.05 &&
-          p.look.rainbow &&
-          p.look.rainbowStrength > 0.9 &&
-          p.weather.rain < 5,
-    ),
-    (
-      'sample-story-knights-en',
-      'sample-knights-golden-hour',
-      'the first scene plays at the golden hour',
-      (TheaterProbe p) =>
-          p.sceneIndex == 0 &&
-          p.transitionCovered < 0.05 &&
-          p.speakerCue != null,
-    ),
-  ]) {
-    testWidgets('the sample stories\' new light: $what (plan writer-lights)',
-        (tester) async {
-      await binding.convertFlutterSurfaceToImage();
-      final show = await _sampleShow(tester, storyId, (s) => s);
-      TheaterProbe? probe;
-      await tester.pumpWidget(UncontrolledProviderScope(
-        container: show.container,
-        child: MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: TheaterScreen(
-              script: show.script,
-              language: 'en-US',
-              images: show.images,
-              audience: StoryAudience.child,
-              onProbe: (p) => probe = p),
-        ),
-      ));
-      // CI's emulators draw the graded stage at a few frames a second and stall for seconds: a
-      // frame plays at most [stageFrameCap] of the show (a stalled frame let the boats' short
-      // shower fall and land unseen), and the test waits by the show's time; the pause is armed
-      // before the show reaches the moment.
-      final clock = Stopwatch()..start();
-      while (probe == null) {
-        if (clock.elapsed > const Duration(seconds: 90)) fail('no stage');
-        await tester.pump(const Duration(milliseconds: 16));
-      }
-      final stage = probe!;
-      final game = tester
-          .widget<GameWidget<TheaterGame>>(find.byType(GameWidget<TheaterGame>))
-          .game!
-        ..maxFrameStep = stageFrameCap;
-      var done = false;
-      unawaited(stage.pauseWhen(moment).then((_) => done = true));
-      // The rain the shower opens with (latched over the frames).
-      var rained = 0;
-      final start = game.played;
-      clock.reset();
-      while (!done) {
-        if (game.played - start > 60 ||
-            clock.elapsed > const Duration(seconds: 150)) {
-          fail(
-              '$name: not within 60 s of the show (${stage.look}, ${stage.weather})');
-        }
-        rained = math.max(rained, stage.weather.rain);
-        await tester.pump(const Duration(milliseconds: 16));
-      }
-      await takeFreshScreenshot(binding, tester, name);
-      final first = show.script.script.scenes.first.look;
-      report('$name: ${first.weather.id} ${first.time.id}, key arc '
-          '${stage.rig.key.arc.toStringAsFixed(0)}, rained $rained, ${stage.look}');
-      if (storyId.contains('boats')) {
-        expect((first.weather.id, first.time.id), ('rainy', 'morning'));
-        expect(rained, greaterThan(0), reason: 'the scene opens in the rain');
-        // The morning's key from the sun drawn at the top right, which the stage set's chosen
-        // plate keeps painted (review "Lights & stage" H4; before: the time's own place on the
-        // left, an arc under 60).
-        expect(stage.rig.key.arc, greaterThan(90));
-        expect([for (final sun in stage.suns) sun.origin], ['plate']);
-      } else {
-        expect(first.time.id, 'goldenHour');
-        // The golden hour's strong key from the right (the drawn sun gives its place on the
-        // arc, plan light-sources-and-shapes; without one it stands at 168).
-        expect(stage.rig.key.arc, greaterThan(90));
-        expect(stage.rig.key.strength, greaterThan(0.4));
-      }
-      stage.resume();
-      await tester.pumpWidget(const SizedBox());
-      await tester.pump(const Duration(milliseconds: 300));
-    });
-  }
-
   // The sample pack's street on its stage set: the chosen plate `sample-street-plate-7-8-9-10`
   // painted out only the cars and the two children, so the cut-out sun and street lamp are
   // still painted on it and play as plate lights (review "Lights & stage" H4).
@@ -577,7 +170,7 @@ void main() {
       (tester) async {
     await binding.convertFlutterSurfaceToImage();
     final show =
-        await _sampleShow(tester, 'sample-story-street-en', _keptLightsShow);
+        await sampleShow(tester, 'sample-story-street-en', _keptLightsShow);
     TheaterProbe? probe;
     await tester.pumpWidget(UncontrolledProviderScope(
       container: show.container,
@@ -717,110 +310,6 @@ void main() {
   });
 }
 
-/// The sample pack's story [storyId] (installed from the app's assets, offline) with [build]'s
-/// show on its cast and stage, made playable as the app plays a story; [before] runs on the
-/// stage set library once the pack is installed (a test's own stage set).
-Future<
-        ({
-          ProviderContainer container,
-          ValidScript script,
-          TheaterImages images
-        })>
-    _sampleShow(WidgetTester tester, String storyId,
-        StoryScript Function(StoryScript sample) build,
-        {Future<void> Function(DriftStageSetLibrary stageSets)? before}) async {
-  final root = await Directory.systemTemp.createTemp('lights_stage');
-  addTearDown(() => root.delete(recursive: true));
-  final drawings = DriftDrawingLibrary(
-      DrawingsDatabase(NativeDatabase.memory()),
-      DrawingFiles(() async => Directory('${root.path}/drawings')));
-  addTearDown(drawings.close);
-  final db = StoriesDatabase(NativeDatabase.memory());
-  final stories = DriftStoryLibrary(db, closeDatabase: false);
-  final stageSets =
-      DriftStageSetLibrary(db, () async => Directory('${root.path}/stories'));
-  addTearDown(() async {
-    await stories.close();
-    await stageSets.close();
-  });
-  final container = kritzelAppContainer(overrides: [
-    drawingLibraryProvider.overrideWithValue(drawings),
-    stageSetLibraryProvider.overrideWithValue(stageSets),
-    storyLibraryProvider.overrideWithValue(stories),
-  ]);
-  addTearDown(container.dispose);
-  await tester.runAsync(() => runSampleInstall(container, memory: _Memory()));
-  if (before != null) await tester.runAsync(() => before(stageSets));
-  final sample =
-      (await tester.runAsync(() => stories.story(StoryId(storyId))))!;
-  final playable = (await tester.runAsync(() => container
-      .read(playableStoriesProvider)
-      .of(sample.withContent(
-          ScriptedStory(build((sample.content as ScriptedStory).script))))))!;
-  final script = switch (validateScript(playable.script)) {
-    ValidScript() && final valid => valid,
-    InvalidScript(:final issues) => throw StateError([
-        for (final i in issues)
-          '${i.kind} scene ${i.scene} ${i.part} ${i.index}'
-      ].join('; ')),
-  };
-  return (
-    container: container,
-    script: script,
-    images: StageTheaterImages(container.read(figureCatalogProvider),
-        container.read(stageSetCatalogProvider),
-        palettes: playable.palettes),
-  );
-}
-
-/// Three scenes on [sample]'s cast and first stage (outdoors: a room has no sun to make a bow):
-/// a storm with the forked lightning and a spark burst at the child; a rainy morning that clears
-/// (the bow by itself); a clear morning that asks for the glowing rainbow.
-StoryScript _weatherShow(StoryScript sample) {
-  final first = sample.scenes.first;
-  Scene scene(String id, SceneLook look, List<TimelineStep> steps) => Scene(
-        id: id,
-        look: look,
-        backdrop: first.backdrop,
-        onStage: first.onStage,
-        timeline: steps,
-      );
-  return StoryScript(
-    style: sample.style,
-    cast: sample.cast,
-    scenes: [
-      scene(
-          'storm',
-          SceneLook(
-              time: const LookId('afternoon'),
-              weather: const LookId('stormy'),
-              variants: const {'lightning': LookId('lightning.forked')}),
-          [
-            const WaitStep(Duration(seconds: 4)),
-            const ParticlesStep(ParticlesKind.impact, from: RoleTarget(_child)),
-            const WaitStep(Duration(seconds: 6)),
-            const WaitStep(Duration(seconds: 6)),
-          ]),
-      scene(
-          'after-rain',
-          SceneLook(
-              time: const LookId('morning'), weather: const LookId('rainy')),
-          [
-            const WaitStep(Duration(seconds: 2)),
-            LookStep(weather: LookIds.clear),
-            const WaitStep(Duration(seconds: 7)),
-          ]),
-      scene('glowing',
-          SceneLook(time: const LookId('morning'), weather: LookIds.clear), [
-        const WaitStep(Duration(seconds: 2)),
-        StageEffectStep(EffectIds.weatherRainbow,
-            variant: const LookId('rainbow.glowing')),
-        const WaitStep(Duration(seconds: 8)),
-      ]),
-    ],
-  );
-}
-
 /// Two scenes on [sample]'s cast and first stage (the street's stage set): a clear noon, then a
 /// night that asks the drawn street lamp to glow (its glow word is `optional`).
 StoryScript _keptLightsShow(StoryScript sample) {
@@ -847,133 +336,6 @@ StoryScript _keptLightsShow(StoryScript sample) {
       ]),
     ],
   );
-}
-
-/// A made-up stage set on the sample pack's street (plan drawn-clouds): its automatic plate
-/// (every cut-out painted out, the drawn cloud too) with the cloud placed back as a fixed
-/// figure, so the flat image leaves it out and the stage plays it as a layer.
-StageSet _cloudSet() {
-  final now = DateTime.utc(2026, 12, 28);
-  return StageSet(
-    id: _cloudSetId,
-    title: 'Cloud street',
-    screens: [
-      StageScreen(
-        id: _cloudScreen,
-        base: const PlateScreenBase(FigureRef('sample-street-plate')),
-        figures: [
-          PlacedFigure(
-            figure: const FigureRef('sample-street-1'),
-            x: 0.3,
-            y: 0.32,
-            scale: 0.5,
-            role: StageRole.fixed,
-            makesSounds: false,
-          ),
-        ],
-      ),
-    ],
-    createdAt: now,
-    updatedAt: now,
-  );
-}
-
-const _cloudSetId = StageSetId('test-set-cloud');
-const _cloudScreen = ScreenId('cloud-screen');
-
-/// Two scenes on [sample]'s cast and [backdrop]: a fair afternoon and a storm.
-StoryScript _cloudShow(StoryScript sample, Backdrop backdrop) {
-  final first = sample.scenes.first;
-  Scene scene(String id, SceneLook look, List<TimelineStep> steps) => Scene(
-        id: id,
-        look: look,
-        backdrop: backdrop,
-        onStage: first.onStage,
-        timeline: steps,
-      );
-  return StoryScript(
-    style: sample.style,
-    cast: sample.cast,
-    scenes: [
-      scene('fair',
-          SceneLook(time: const LookId('afternoon'), weather: LookIds.clear), [
-        const WaitStep(Duration(seconds: 4)),
-      ]),
-      scene(
-          'storm',
-          SceneLook(
-              time: const LookId('afternoon'), weather: const LookId('stormy')),
-          [
-            const WaitStep(Duration(seconds: 8)),
-            const WaitStep(Duration(seconds: 8)),
-          ]),
-    ],
-  );
-}
-
-/// Checks on two device screenshots that the GPU draws the glowing bow (plan
-/// weather-renderers): the colour at the main bow's top and on its legs changes between [before]
-/// and [after] (the bow multiplies and screens the picture inside the grade's layer).
-Future<String> _expectBowOnScreen(List<int> before, List<int> after,
-    WidgetTester tester, TheaterGame game) async {
-  final origin = tester.getTopLeft(find.byType(GameWidget<TheaterGame>));
-  final ratio = tester.view.devicePixelRatio;
-  ui.Offset screen(double x, double y) {
-    final p = game.camera.localToGlobal(Vector2(x, y));
-    return (origin + ui.Offset(p.x, p.y)) * ratio;
-  }
-
-  Future<ByteData> decode(List<int> png) async {
-    final codec = await ui.instantiateImageCodec(Uint8List.fromList(png));
-    final image = (await codec.getNextFrame()).image;
-    final data = (await image.toByteData())!;
-    image.dispose();
-    return data;
-  }
-
-  final codec = await ui.instantiateImageCodec(Uint8List.fromList(after));
-  final frame = (await codec.getNextFrame()).image;
-  final width = frame.width, height = frame.height;
-  frame.dispose();
-  final a = await decode(before), b = await decode(after);
-  final picture = game.grade.picture;
-  final bow = bowOf(game.grade.shownRig.key.arc, (
-    left: picture.left,
-    top: picture.top,
-    width: picture.width,
-    height: picture.height
-  ));
-  // The mean change of the colour channels in a patch around (x, y) (stage units).
-  double change(double x, double y) {
-    final p = screen(x - 14, y - 6), q = screen(x + 14, y + 6);
-    var sum = 0.0;
-    var n = 0;
-    for (var py = math.max(0, p.dy.round());
-        py <= math.min(height - 1, q.dy.round());
-        py++) {
-      for (var px = math.max(0, p.dx.round());
-          px <= math.min(width - 1, q.dx.round());
-          px++) {
-        final o = (py * width + px) * 4;
-        for (var c = 0; c < 3; c++) {
-          sum += (a.getUint8(o + c) - b.getUint8(o + c)).abs();
-        }
-        n++;
-      }
-    }
-    expect(n, greaterThan(0), reason: 'the bow\'s patch is off the screenshot');
-    return sum / n;
-  }
-
-  final r = bow.radius * 0.95;
-  final top = change(bow.cx, bow.cy - r);
-  final leg = math.max(change(bow.cx - r * 0.7071, bow.cy - r * 0.7071),
-      change(bow.cx + r * 0.7071, bow.cy - r * 0.7071));
-  final numbers = 'the bow on screen: colour change at its top '
-      '${top.toStringAsFixed(1)}, on a leg ${leg.toStringAsFixed(1)}';
-  expect(math.max(top, leg), greaterThan(6),
-      reason: '$numbers: the GPU drew no bow');
-  return numbers;
 }
 
 const _fox = RoleId('fox');
@@ -1063,21 +425,4 @@ StoryScript _lightsShow(StoryScript kitchen) {
       ]),
     ],
   );
-}
-
-final class _Memory implements SampleMemory {
-  final ids = <String>{};
-  int? version;
-
-  @override
-  Future<Set<String>> installed() async => {...ids};
-
-  @override
-  Future<int?> pack() async => version;
-
-  @override
-  Future<void> remember(int pack, Set<String> ids) async {
-    this.ids.addAll(ids);
-    version = pack;
-  }
 }
