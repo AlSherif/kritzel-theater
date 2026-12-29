@@ -44,6 +44,7 @@ export 'presentation/kritzel_theme_scope.dart'
         componentScaleOf,
         iconLibraryProvider,
         kritzelRouteObserver;
+export 'presentation/preset_look_scope.dart' show PresetLookScope;
 export 'presentation/material_glyphs.dart'
     show materialGlyphFor, hasMaterialGlyph, unknownGlyph;
 export 'presentation/pages.dart' show ItemPage, RelationRow, StepRow;

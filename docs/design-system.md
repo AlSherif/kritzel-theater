@@ -16,7 +16,8 @@ and the fonts of section 13 with their licences exist since plan
 [media-painter](plans/m5-themes-design-2-media-painter.md), and the components of section 9 with the look on the whole
 app (the scope around `MaterialApp`: colours, reading font, fields, sheets and dialogs) since plan
 [theme-components](plans/m5-themes-design-3-theme-components.md) (2026-12-29); the screens move onto the components in
-plans 10 to 13, and until plan 5 the look is `kids`. The batch "Themes & design"
+plans 10 to 13; a family chooses its look since plan
+[look-setting](plans/m5-themes-design-5-look-setting.md) (2026-12-29: the first-start question and Settings → Look). The batch "Themes & design"
 builds it ([plans](plans/index.md), `m5-themes-design-*`, 15 plans, approved by the owner on 2026-12-25); the module
 that owns it is `themes` ([ADR-0031](architecture/adr/0031-themes-module.md), accepted). When a plan changes a value here, it updates this page.
 
@@ -70,6 +71,17 @@ Rules (owner, 2026-12-22):
   shaded where a picture is the point: home, library covers, the theater frame) and alternating at random (one draw
   per visit to a screen, the same for everything on it). **Default: random** (owner, 2026-12-23: "I prefer random").
 - No two presets share a font (owner, round 4).
+- **Choosing a preset** (plan [look-setting](plans/m5-themes-design-5-look-setting.md), as built): a new install is
+  asked once, before home, "Who is the app for?" / "Für wen ist die App?": four cards, each in its own look with its
+  logo, its name and a second line with theme and medium ("Zeichenblock · Buntstift"; the grown-ups' card says
+  "Bleistift" for both pencil variants), and "Later" / "Später", which keeps the kids' look. No ages. An install that
+  already has drawings or stories is not asked. Afterwards: Settings → Look / Aussehen, with the same cards, a preview
+  tile in the chosen look, the pencil choices for the grown-ups only ("Lines only", "Shaded", "Depending on the
+  screen", "Now one, now the other"), "Less motion" and "Sounds". A change is there at once, without a fade.
+- **The matching story audience is offered, never set**: after a look was picked, one sheet asks "Make the stories
+  for the little ones too?" with "Yes" and "Keep" (behind the parent gate outside the settings); after the story
+  audience was changed, one sheet asks "Also change the look?" with "Change" and "Keep". Each once, and only once the
+  parent has left the screen where the change was made.
 - Build order: kids, teens, little ones, grown-ups. Every component is finished for the kids' preset first.
 
 ## 3. Themes

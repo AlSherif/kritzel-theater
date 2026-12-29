@@ -23,7 +23,12 @@ class WrittenText extends StatelessWidget {
     this.colour,
     this.align = WritingAlign.start,
     this.variant,
+    this.showPenTip = false,
   });
+
+  /// Show the pen while the text is written (only where drawing is the event: the first
+  /// heading after the first start, design system section 6).
+  final bool showPenTip;
 
   final String text;
   final WrittenSize size;
@@ -64,6 +69,7 @@ class WrittenText extends StatelessWidget {
               style: style,
               drawIn: s.look.drawIn,
               visit: s.look.visit,
+              showPenTip: showPenTip,
               textScale: s.textScale),
         );
       }),

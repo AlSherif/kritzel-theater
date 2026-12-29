@@ -55,7 +55,12 @@ class ScreenHeading extends StatelessWidget {
     this.pictures = false,
     this.leading,
     this.actions = const [],
+    this.penTip = false,
   });
+
+  /// Show the pen while the title is written: only for the first heading after the first
+  /// start (design system section 6).
+  final bool penTip;
 
   final String title;
 
@@ -107,7 +112,9 @@ class ScreenHeading extends StatelessWidget {
               label: title,
               excludeSemantics: true,
               child: WrittenText(title,
-                  size: WrittenSize.heading, variant: variant),
+                  size: WrittenSize.heading,
+                  variant: variant,
+                  showPenTip: penTip),
             ),
           ),
           ...actions,
@@ -155,17 +162,25 @@ Widget actionOf(BuildContext context, ActionSpec spec) {
 }
 
 /// An icon or a picture with a label, for grids and choosers (design system section 9). It
-/// fills the place its grid gives it; where none is set it is a square of 132 points.
+/// fills the place its grid gives it; where none is set it is a square of 132 points. A
+/// [caption] is a second, smaller line under the label; a chooser says which tile is
+/// [selected] (the chosen one carries the look's done mark and is announced as chosen).
 class DrawnTile extends StatelessWidget {
   const DrawnTile({
     super.key,
     required this.label,
+    this.caption,
     this.icon,
     this.picture,
     this.onTap,
+    this.selected,
   });
 
   final String label;
+  final String? caption;
+
+  /// For a chooser: whether this tile is the chosen one; null where nothing is chosen.
+  final bool? selected;
   final IconId? icon;
   final Widget? picture;
   final VoidCallback? onTap;
@@ -203,14 +218,36 @@ class DrawnTile extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: theme.textTheme.titleSmall!
                       .copyWith(fontSize: 15 * math.min(k, 1.4), height: 1.1)),
+              if (caption != null)
+                ReadingLabel(caption!,
+                    maxLines: 1,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodySmall!.copyWith(
+                        fontSize: 12 * math.min(k, 1.4), height: 1.2)),
             ],
           ),
         ),
       );
+      final said = caption == null ? label : '$label, $caption';
+      final shown = selected != true
+          ? tile
+          : Stack(children: [
+              tile,
+              PositionedDirectional(
+                  top: 6,
+                  end: 6,
+                  child: DrawnIcon(KIcons.doneCircle,
+                      key: const ValueKey('tileSelected'),
+                      size: 26 * math.min(k, 1.4))),
+            ]);
       if (onTap == null) {
-        return Semantics(label: label, child: ExcludeSemantics(child: tile));
+        return Semantics(
+            label: said,
+            selected: selected,
+            child: ExcludeSemantics(child: shown));
       }
-      return Pressable(label: label, onPressed: onTap, child: tile);
+      return Pressable(
+          label: said, selected: selected, onPressed: onTap, child: shown);
     });
   }
 }

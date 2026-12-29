@@ -6,7 +6,8 @@
 /// shape, an icon, a written text or a paper piece in a medium, finished or drawing in, and the
 /// components (`components`): the scope at the app's root with the Material theme built from
 /// the preset, the themes' shape languages and what screens are built from (design system
-/// section 9). The settings (`settings`) follow in the batch "Themes & design".
+/// section 9), and choosing the look (`settings`, plan look-setting): the first-start question
+/// and the settings section "Look".
 ///
 /// Only `presentation/` code and the app shell import this module: a module's `domain/` and
 /// `data/` never do (guard `test/architecture/themes_use_guard_test.dart`). See
@@ -30,6 +31,8 @@ export 'definitions/definitions.dart'
         GraphiteUse,
         LookChoice,
         LookChoiceStore,
+        LookMemory,
+        LookMemoryStore,
         // the rules
         DrawnThing,
         Pace,
@@ -51,6 +54,10 @@ export 'definitions/definitions.dart'
         LookChoiceNotifier,
         lookChoiceProvider,
         currentPresetProvider,
+        lookMemoryStoreProvider,
+        initialLookMemoryProvider,
+        LookMemoryNotifier,
+        lookMemoryProvider,
         // the sounds
         SoundId,
         InterfaceSounds,
@@ -101,6 +108,7 @@ export 'components/components.dart'
         KritzelLook,
         LookScope,
         ParentAreaScope,
+        PresetLookScope,
         ComponentScale,
         componentScaleOf,
         iconLibraryProvider,
@@ -175,3 +183,4 @@ export 'components/components.dart'
         captionTextStyleOf,
         captionSizeFactorOf,
         captionOutlineShare;
+export 'settings/settings.dart' show LookFirstStart, LookSettingsSection;

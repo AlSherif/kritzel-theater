@@ -257,6 +257,8 @@ describes. Blocking questions: none (batch question 4, generated sounds: answere
   `QuietPlayback` and `DeviceQuietPlayback`, without which the shell could not reach the port Decision 8 adds in
   `playback/`). `test/architecture/developer_build_guard_test.dart` got the two new asset
   entries (its list wants a deliberate edit for a new asset folder; `test/**` is in the paths).
+- Done: merged as PR #266 (merge commit 3609b266, 2026-12-29; after the first CI run the device test's look at
+  the change was made robust to slow frames; one rerun of the known flaky `wide_stage_sets` test). Not to be resumed.
 
 ## Review
 Revision 1: self-review and the `isaqb-software-architect` check in planning mode (2026-12-24, T2: sounds through

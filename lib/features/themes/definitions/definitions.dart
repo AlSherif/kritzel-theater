@@ -15,6 +15,10 @@ export 'presentation/look_providers.dart'
         LookChoiceNotifier,
         lookChoiceProvider,
         currentPresetProvider,
+        lookMemoryStoreProvider,
+        initialLookMemoryProvider,
+        LookMemoryNotifier,
+        lookMemoryProvider,
         interfaceSoundsProvider,
         soundMapProvider;
 export 'presentation/theme_licences.dart' show registerThemeLicences;
