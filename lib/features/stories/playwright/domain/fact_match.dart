@@ -24,7 +24,7 @@ const mostFacts = 2;
 /// A fact matches when one of its subjects is named by a figure: by a whole word (or a run
 /// of words, "polar bear") of its name or of what it is, in the story's language, as the
 /// synonym table lists it, or by one of its tags (a tag the table names, the word of its
-/// `kind:` tag, or a tag of the family's own). Words are compared whole and the longest run
+/// `kind:` tag, read in English in every story, or a tag of the family's own). Words are compared whole and the longest run
 /// first: "Starfish" and "sea star" are the starfish, never also the star. The figures the
 /// family chose are read; the library's candidates ([CommissionFigure.optional]) only when
 /// there are no others.
@@ -32,7 +32,7 @@ const mostFacts = 2;
 /// Only facts that suit [audience] are dealt. Among the matching ones a fact whose
 /// [FactCard.fits] names one of [fits] (the story's tone and genre ids) comes first; where
 /// several are equal, [random] picks (seeded in tests). Never two facts on the same subject,
-/// and never two through one matched word (the German "Eis" is ice and ice cream).
+/// and never two that share a matched word or tag (the German "Eis" is ice and ice cream).
 List<FactCard> matchFacts(
   Iterable<CommissionFigure> figures, {
   required String language,
@@ -51,20 +51,24 @@ List<FactCard> matchFacts(
       named.putIfAbsent(subject, () => {}).add(by);
 
   final byTag = <String, List<String>>{};
+  // The subjects by their words in the story's language, and in English (the tags' own).
   final byWords = <String, List<String>>{};
+  final byTagWords = <String, List<String>>{};
   var longest = 1;
   for (final subject in deck.subjects.values) {
     for (final tag in subject.tags) {
       byTag.putIfAbsent(tag.toLowerCase(), () => []).add(subject.id);
     }
-    for (final word in subject.words[language] ?? const <String>[]) {
-      final words = _wordsOf(word);
-      if (words.isEmpty) continue;
-      if (words.length > longest) longest = words.length;
-      byWords.putIfAbsent(words.join(' '), () => []).add(subject.id);
+    for (final (table, code) in [(byWords, language), (byTagWords, 'en')]) {
+      for (final word in subject.words[code] ?? const <String>[]) {
+        final words = _wordsOf(word);
+        if (words.isEmpty) continue;
+        if (words.length > longest) longest = words.length;
+        table.putIfAbsent(words.join(' '), () => []).add(subject.id);
+      }
     }
   }
-  void read(String? text) {
+  void read(String? text, [Map<String, List<String>>? table]) {
     if (text == null) return;
     final words = _wordsOf(text);
     var at = 0;
@@ -72,7 +76,7 @@ List<FactCard> matchFacts(
       var taken = 1;
       for (var n = min(longest, words.length - at); n >= 1; n--) {
         final run = words.sublist(at, at + n).join(' ');
-        final subjects = byWords[run];
+        final subjects = (table ?? byWords)[run];
         if (subjects == null) continue;
         for (final subject in subjects) {
           found(subject, run);
@@ -94,11 +98,12 @@ List<FactCard> matchFacts(
       }
       final colon = id.indexOf(':');
       // A category's word is a word of the figure only for what it is (`kind:`): a colour,
-      // a style or a setting names no subject ("orange" is no fruit there).
+      // a style or a setting names no subject ("orange" is no fruit there). A tag's word is
+      // English in every story (`kind:wand` is no German "Wand", a wall).
       if (colon < 0) {
         read(id);
       } else if (id.startsWith('kind:')) {
-        read(id.substring(colon + 1));
+        read(id.substring(colon + 1), byTagWords);
       }
     }
   }
@@ -122,7 +127,7 @@ List<FactCard> matchFacts(
         if (dealt.every((d) =>
             !identical(d.$1, fact) &&
             !d.$1.subjects.any(fact.subjects.contains) &&
-            by.difference(d.$2).isNotEmpty))
+            by.intersection(d.$2).isEmpty))
           (fact, by),
     ];
     if (free.isEmpty) break;

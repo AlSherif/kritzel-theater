@@ -78,6 +78,21 @@ PlayCommission commissionOf(StoryRequest request,
           tags: known.tags,
         ),
   ];
+  // For the match a figure's light word counts as the tag it was (`lightsource:moon`): the
+  // request keeps it in a field of its own, and the fact list names subjects by that tag.
+  final matched = [
+    for (final figure in request.figures)
+      if (figure.facts case final known?)
+        CommissionFigure(
+          name: names[figure.alias]!,
+          kind: known.what,
+          optional: figure.optional,
+          tags: [
+            ...known.tags,
+            if (known.light case final light?) 'lightsource:$light',
+          ],
+        ),
+  ];
   return PlayCommission(
     figures: figures,
     places: [
@@ -106,7 +121,7 @@ PlayCommission commissionOf(StoryRequest request,
         genre: request.genre,
         idea: request.seed,
         facts: facts
-            ? matchFacts(figures,
+            ? matchFacts(matched,
                 language: request.language,
                 deck: request.factDeck,
                 random: Random(request.factSeed),

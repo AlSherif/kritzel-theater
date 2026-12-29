@@ -10,8 +10,6 @@ import 'package:kritzel_theater/features/ai_access/safety/data/asset_word_lists.
 import 'package:kritzel_theater/features/ai_access/safety/safety.dart';
 import 'package:kritzel_theater/features/stories/playwright/data/bundled_fact_deck.dart';
 import 'package:kritzel_theater/features/stories/playwright/data/fact_deck_codec.dart';
-import 'package:kritzel_theater/features/stories/playwright/playwright.dart'
-    show factDeckProvider;
 
 import 'craft_deck_fixture.dart';
 

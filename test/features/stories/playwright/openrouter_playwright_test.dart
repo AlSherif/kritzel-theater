@@ -8,6 +8,8 @@ import 'package:kritzel_theater/features/ai_access/safety/safety.dart'
     show AudienceRules, FixedAudience, FixedWordLists, WordLists, parseWordList;
 import 'package:kritzel_theater/features/stories/playwright/data/craft_deck_codec.dart';
 import 'package:kritzel_theater/features/stories/playwright/data/openrouter_playwright.dart';
+import 'package:kritzel_theater/features/stories/playwright/data/play_text.dart'
+    show readPlay;
 import 'package:kritzel_theater/features/stories/playwright/data/prompts/play_prompts.dart';
 import 'package:kritzel_theater/features/stories/playwright/playwright_model.dart';
 
@@ -222,8 +224,11 @@ void main() {
             greaterThan(user.indexOf('Genre (the story\'s form)')));
         expect(
             user.indexOf(factsHeading), lessThan(user.indexOf('Language (')));
-        expect(request.instructions,
-            contains('unless it stands below under "True facts you may use"'));
+        expect(
+            request.instructions,
+            contains('apart from the family\'s own words, nobody states a fact '
+                'about the real world as true, unless it stands below under '
+                '"True facts you may use"'));
         // A fact is the list's own text, not the family's: the word check's labels stay.
         expect(request.outgoingText.map((t) => '${t.origin}'),
             ['prompt', 'figureName:f1']);
@@ -235,6 +240,20 @@ void main() {
           isNot(contains('True facts you may use')));
       // The rule stands for every play: no fact from memory.
       expect(request.instructions, contains('None from memory.'));
+
+      // The cold edit is told the facts, so a rewrite keeps a checked fact's meaning; a change
+      // round's task says the same of a fact that stands in the play.
+      final prompts = PlayPrompts(deck, _withFacts(_commission(), facts));
+      final play = readPlay(_play)!;
+      expect(
+          prompts.edit(play).user,
+          contains('Checked facts the play may state (where one stands in the '
+              'play, keep its meaning exactly; add none):\n'
+              '- ${facts.first.text('en')}\n- ${facts.last.text('en')}'));
+      expect(prompts.edit(play).user, isNot(contains(facts.first.hook!)));
+      expect(PlayPrompts(deck, _commission()).edit(play).user,
+          isNot(contains('Checked facts')));
+      expect(reviseTask, contains('its meaning stays exactly'));
     });
 
     test(

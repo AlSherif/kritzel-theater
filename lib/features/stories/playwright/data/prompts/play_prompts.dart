@@ -35,7 +35,9 @@ String languageName(String language) => language == 'de' ? 'German' : 'English';
 const reviseTask = 'The family watched the play below and asks for the '
     'changes listed after it. Change what the requests need and keep the '
     'rest: every line they do not touch stays word for word and in its order. '
-    'Keep the family\'s own lines word for word. Answer with the whole play '
+    'Keep the family\'s own lines word for word. A fact about the real world '
+    'that the play states was given and checked: where it stays, its meaning '
+    'stays exactly. Answer with the whole play '
     'again, nothing before its TITLE line, in this shape:';
 
 /// How a repair asks again.
@@ -181,14 +183,21 @@ final class PlayPrompts {
         user: '$_material\n\nThe plan:\n"""\n${plan.text}\n"""',
       );
 
-  /// The cold edit of [play]: the editor sees the play and the family's own lines, not the
-  /// plan or the cards (it reads as the audience would).
+  /// The cold edit of [play]: the editor sees the play, the family's own lines and the facts
+  /// the story was dealt (a rewrite must not bend a checked fact), not the plan or the cards
+  /// (it reads as the audience would).
   StepMessages edit(Play play) => (
         instructions: _instructions(_step(StepIds.edit), core: false),
         user: [
           if (commission.ownLines.isNotEmpty)
             'The family\'s own lines (keep each word for word):\n${[
               for (final line in commission.ownLines) '- ${line.text}'
+            ].join('\n')}',
+          if (commission.facts.isNotEmpty)
+            'Checked facts the play may state (where one stands in the play, '
+                'keep its meaning exactly; add none):\n${[
+              for (final fact in commission.facts)
+                '- ${fact.text(commission.language)}'
             ].join('\n')}',
           'The play:\n"""\n${play.text}\n"""',
         ].join('\n\n'),

@@ -2,6 +2,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/stories/writing/domain/play_commission_source.dart';
+import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
 
 import '../playwright/craft_deck_fixture.dart';
@@ -65,6 +66,52 @@ void main() {
       expect(first.fits.any({'spooky', 'detective'}.contains), isTrue,
           reason: 'seed $seed: ${first.id}');
     }
+  });
+
+  test('a figure\'s light word counts as its light tag', () {
+    // The request keeps a figure's light in its own field; the list names the moon by
+    // `lightsource:moon`.
+    final moon = FactDeck([
+      FactCard(id: 'moonFact', subjects: const [
+        'moon'
+      ], texts: const {
+        'de': 'Mond.',
+        'en': 'Moon.',
+      }, audiences: const [
+        'child'
+      ]),
+    ], subjects: {
+      'moon': FactSubject('moon', words: const {
+        'de': ['Mond'],
+        'en': ['moon'],
+      }, tags: const [
+        'lightsource:moon'
+      ]),
+    });
+    StoryRequest withLight(String? light) =>
+        switch (buildStoryRequest(meadowBrief(),
+            deck: shippedCraftDeck,
+            factDeck: moon,
+            language: 'de',
+            stageSets: [
+              meadowSet()
+            ],
+            facts: {
+              ...meadowFacts,
+              const FigureRef('cat'):
+                  FigureFacts(name: 'Mimi', what: 'gelber Kreis', light: light),
+            })) {
+          StoryRequestReady(:final request) => request,
+          StoryRequestTooMuch() => throw StateError('too much'),
+        };
+    expect(factsOf(withLight('moon')), ['moonFact']);
+    expect(factsOf(withLight(null)), isEmpty);
+    // The playwright's cast sheet is as before: the light word is no tag there.
+    expect(
+        commissionOf(withLight('moon'), audience: 'child')
+            .figures
+            .expand((f) => f.tags),
+        isNot(contains('lightsource:moon')));
   });
 
   test('the facts are not in the stager\'s or the single call\'s request', () {

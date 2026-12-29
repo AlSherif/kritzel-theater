@@ -227,6 +227,60 @@ void main() {
     expect(cats.containsAll(only), isTrue);
   });
 
+  test('a kind tag\'s word is English in every story; a name is the story\'s',
+      () {
+    // "Wand" is a wall in German and a magic wand in English.
+    final small = FactDeck([
+      FactCard(id: 'wall', subjects: const ['wall'], texts: const {'en': 'W.'}),
+      FactCard(id: 'wand', subjects: const ['wand'], texts: const {'en': 'M.'}),
+    ], subjects: {
+      'wall': FactSubject('wall', words: const {
+        'en': ['wall'],
+        'de': ['Wand', 'Mauer'],
+      }),
+      'wand': FactSubject('wand', words: const {
+        'en': ['wand'],
+        'de': ['Zauberstab'],
+      }),
+    });
+    final tagged = [
+      figure('Ding', tags: ['kind:wand'])
+    ];
+    expect(deal(tagged, language: 'de', from: small), ['wand']);
+    expect(deal(tagged, language: 'en', from: small), ['wand']);
+    expect(deal([figure('Wand')], language: 'de', from: small), ['wall']);
+    expect(deal([figure('Wand')], language: 'en', from: small), ['wand']);
+  });
+
+  test('two facts never share a matched word or tag, whichever comes first',
+      () {
+    final small = FactDeck([
+      FactCard(id: 'ice', subjects: const ['ice'], texts: const {'en': 'I.'}),
+      FactCard(
+          id: 'cream', subjects: const ['icecream'], texts: const {'en': 'C.'}),
+    ], subjects: {
+      'ice': FactSubject('ice', words: const {
+        'de': ['Eis'],
+        'en': ['ice'],
+      }),
+      'icecream': FactSubject('icecream', words: const {
+        'de': ['Eis'],
+        'en': ['ice cream'],
+      }, tags: const [
+        'kind:ice cream'
+      ]),
+    });
+    final seen = <String>{};
+    for (var seed = 0; seed < 60; seed++) {
+      final dealt = deal([
+        figure('Eis', tags: ['kind:ice cream'])
+      ], language: 'de', seed: seed, from: small);
+      expect(dealt, hasLength(1), reason: 'seed $seed: $dealt');
+      seen.addAll(dealt);
+    }
+    expect(seen, {'ice', 'cream'});
+  });
+
   test('a subject the table does not hold never matches', () {
     final small = FactDeck([
       FactCard(id: 'a', subjects: const ['ghost'], texts: const {'en': 'A.'}),
