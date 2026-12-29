@@ -18,6 +18,7 @@ export 'domain/look_catalog.dart'
         builtInZeichenblock,
         builtInColouredPencil;
 export 'domain/look_choice.dart' show GraphiteUse, LookChoice, LookChoiceStore;
+export 'domain/look_memory.dart' show LookMemory, LookMemoryStore;
 export 'domain/look_definitions.dart'
     show
         PresetId,
