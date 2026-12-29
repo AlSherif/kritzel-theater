@@ -1,309 +1,373 @@
 ---
 type: Plan
 title: "M5 · Single plan · Web stage (spike)"
-description: "A 0 USD spike off the critical path (owner, 2026-12-29: 'can you build a webbased demo player that can play these stories? ... it can be checked into the repo as webplayer/webstage'): does a Flutter web build play a stored story on the real stage (lights, weather, looks, captions, figure motion) entirely in the browser? A second composition root in its own Flutter package webplayer/webstage that uses the app's modules through their barrels; the native-only adapters (OpenCV, ONNX, drift's native database) kept out of the web build by conditional imports at the adapters, never by forking the stage; the browser's own speech for the voices; a host-built bundle of the 24 eval test inputs' stories (made-up drawings only, built locally, never committed); measured in Chrome and Safari; a static page with a play button per story, handed to the coordinator for a private artifact. Result docs/evaluations/web-stage.md and ADR-0040."
-tags: [plan, spike, web, theater, stage, flutter-web, canvaskit, speech, demo, m5]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-30T09:00:00Z }
+description: "A 0 USD spike off the critical path (owner, 2026-12-29: 'can you build a webbased demo player that can play these stories? ... it can be checked into the repo as webplayer/webstage'): does a Flutter web build play a stored story on the real stage (lights, weather, looks, captions, figure motion) entirely in the browser? Revision 2 after the owner's answers of 2026-12-30: ports first. The stage reaches other modules only through pure model entries and its own ports (sound, images), the adapters are wired in the composition roots, and the web player in webplayer/webstage is a second composition root that supplies its own implementations (pictures from a bundle, the operating system's voices through the browser). A player page with a searchable story list that opens a story from the address, and a play button per story on the owner's ratings page; real drawings selectable in local runs only, never committed or published. Result docs/evaluations/web-stage.md and ADR-0040."
+tags: [plan, spike, web, theater, stage, ports, flutter-web, canvaskit, speech, demo, m5]
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-30T14:00:00Z }
 contract_version: 3
 plan_id: web-stage-spike
 milestone: M5
 batch: single
-revision: 1
+revision: 2
 mode: detailed
-baseline: 0d39fd7b
+baseline: 559412e6
 ---
 # M5 · Single plan · Web stage (spike)
 
-Ticket: none. `TASKS.md`, M5, the line "Web stage (spike)". Inputs, the owner, 2026-12-29:
-- "can you build a webbased demo player that can play these stories? or can flutter do that? I feel like some of the
-  stories might be good if you have half decent stage play for them."
-- "yes have Fable write the web demo player spike now. it can be checked into the repo as webplayer/webstage. if it
-  runs in the browser entirely maybe we can even put it on the web pages with the 6 best demo stories later".
+Ticket: none. `TASKS.md`, M5, the line "Web stage (spike)". Inputs, the owner:
+- 2026-12-29: "can you build a webbased demo player that can play these stories? or can flutter do that? I feel like
+  some of the stories might be good if you have half decent stage play for them."
+- 2026-12-29: "yes have Fable write the web demo player spike now. it can be checked into the repo as
+  webplayer/webstage. if it runs in the browser entirely maybe we can even put it on the web pages with the 6 best
+  demo stories later".
+- 2026-12-30, on revision 1's five questions:
+  1. "the stage should access other modules via their external interfaces/ports - if that holds then all we have to
+     do is replace their implementation in the webplayer. It should otherwise use the app code. The stubs can also be
+     maintained in the app code but not used. We want to have a solid decoupled easily maintainable structure."
+  2. "I want my ratings page with a play button per story that opens the play page (new tab?). The player page itself
+     can just have a player with a searcheable dropdown for stories, for the local runs our real drawings do not „need
+     to be protected". They can also be selected."
+  3. "Not necessary, if we add it to the website and the website is deployed then this can come"
+  4. "Ok, can the browser call on the os voices, they might be good?"
+  5. "What report?" (the spike's evaluation page `docs/evaluations/web-stage.md`; the coordinator explains it).
 
-Mode **detailed**: a new root folder with its own package, a rule for how native adapters are wired, and a change to
-shipped provider files.
+Mode **detailed**: a new root folder with its own package, new public entries of three modules, a new port of the
+stage and a rule in the boundary check.
 
-**Approval:** not approved yet. The owner's questions with a recommendation each are in "Questions for the owner";
-the plan is written with the recommended answers, so "as recommended" approves revision 1 as it stands.
+**Approval:** not approved yet. Revision 2 carries the owner's answers; the owner sees it before it runs. Two small
+points are left in "Questions for the owner", each with the default the plan uses.
 
 **When and where:** a single plan alongside, **off the critical path**, before the beta. 0 USD, no AI requests, no
-emulators or devices. Its own worktree `../kritzel-theater-web-stage`, branch `spike/web-stage` from `origin/main`,
-removed after its PR merges. **Executed on Opus** (a technical plan); any question about the look of the page or
-about stage direction goes to a Fable subagent, with its answer recorded in the execution notes.
+emulators or devices. Its own worktree `../kritzel-theater-web-stage`, removed after the last PR merges. **Executed
+on Opus** (a technical plan); any question about a page's look or about stage direction goes to a Fable subagent,
+its answer recorded in the execution notes.
 
-**Why a spike:** nobody has compiled the stage for the web yet. The static check done while planning (Decision 3)
-says a plain web build cannot compile today, and shows where to cut. Whether the stage then looks right and runs
-fast enough in a browser is only known once it plays.
+**Two pull requests, one plan** (the decoupling is not split into a plan of its own: it is mechanical and measured,
+see "Size of the decoupling"):
+1. `refactor/stage-ports`: the stage decoupled, the guard, ADR-0040. Useful by itself, also if the web stage fails.
+2. `spike/web-stage`, from `main` after PR 1 merged: the web package, the bundle builder, the pages, the evaluation.
 
 ## Outcome and scope
-- **Outcome 1, the answers** in `docs/evaluations/web-stage.md` (type Evaluation):
+- **Outcome 1, a decoupled stage** (PR 1): the theater's stage parts (`stage`, `lighting`, `effects`, `looks`,
+  `weather`) import other modules only through pure model entries; what the stage needs from the device comes
+  through its own ports, wired by the composition root. Nothing the app does changes.
+- **Outcome 2, the player** (PR 2): `python3 scripts/build_web_stage.py` builds `webplayer/webstage` into a static
+  folder with two pages:
+  - **the player page:** one stage and a searchable list of all stories, grouped by input; it opens the story named
+    in the address (`#story-<id>`);
+  - **the ratings page:** the owner's page "Five writers: clean inputs" with a play button per story, which opens
+    the player on that story without saying who wrote it.
+- **Outcome 3, the answers** in `docs/evaluations/web-stage.md` (type Evaluation):
   - does a stored story play on the real stage in the browser, and what differs from a device: one line each for
     figure motion, captions and speaker cues, lights and shadows, weather, scene looks, the three fragment shaders
-    (`shaders/stage_grade.frag`, `stage_transition.frag`, `filter_probe.frag`), scene transitions, travel, mouths;
-  - what blocked the web build (each library and file) and how each was kept out;
-  - the voices: the browser's speech in German and English per browser, and the cheap check of the own ONNX voices;
-  - the numbers (Decision 9): load size, time to first frame, frame times of three stories, in Chrome and Safari;
+    (`shaders/stage_grade.frag`, `stage_transition.frag`, `filter_probe.frag`), transitions, travel, mouths;
+  - what kept the web build from compiling before PR 1, and what the decoupling cost;
+  - the voices each browser offers on this Mac (Decision 7) and the desk check of the own ONNX voices;
+  - load size, time to first frame and frame times of three stories in Chrome and Safari (Decision 10);
   - **"What does not work on the web"**, a plain list;
-  - the page on a private artifact: loads or not, and why (filled in after the coordinator's publish);
-  - what the public website would need later (Decision 11), and a recommendation for the owner: keep and extend,
-    keep as a developer tool, or drop in favour of screen recordings.
-- **Outcome 2, the player:** `webplayer/webstage/` builds with `python3 scripts/build_web_stage.py` into
-  `build/web_stage/site/`: a static folder that lists the stories and plays one on `TheaterScreen` at a tap, with
-  no request to any other server.
+  - the artifact: loads or not, the play button, sound (filled in after the coordinator's publish);
+  - what the public website would need later (Decision 12) and a recommendation: keep and extend, keep as a
+    developer tool, or drop in favour of screen recordings;
+  - up to six small screenshots of the web stage, made-up drawings only, in `docs/evaluations/web-stage/`.
 - **Acceptance:**
-  1. `flutter build web` of `webplayer/webstage` succeeds, and the app's own gates stay green (`flutter analyze`,
-     `flutter test`, the boundary check, SPDX, licences, the Android device jobs of the PR).
-  2. In Chrome and in Safari on this Mac, served from a sub-path of a local static server, the list shows every
-     bundled story and at least three stories (Decision 9) play from the first scene to the end with figures,
-     captions, the scene's look, weather and lights. A part that fails is listed under "What does not work",
-     with a screenshot; a stage that does not draw at all is a finding, not a reason to fork (stop condition S2).
-  3. The page's resource list (Decision 9) holds only its own origin: no CDN, no font download, no network voice.
-  4. The numbers of Decision 9 are in the evaluation, reproducible with the commands written beside them.
-  5. `build/web_stage/site/` and `build/web_stage/publish.json` are handed to the coordinator (T7).
+  1. PR 1: every gate of the app green (`flutter analyze`, `flutter test`, the boundary check with its self-test,
+     SPDX, licences, the Android device jobs); `test/architecture/stage_closure_guard_test.dart` passes.
+  2. PR 2: `flutter build web` of `webplayer/webstage` succeeds with no change to `lib/` beyond PR 1.
+  3. In Chrome and in Safari on this Mac, served from a sub-path of the local server: the player lists every bundled
+     story, the search narrows the list, `#story-<id>` opens that story, and at least three stories (Decision 10)
+     play from the first scene to the end with figures, captions, the scene's look, weather, lights and a voice. A
+     part that fails is listed under "What does not work"; a stage that does not draw at all is a finding (S2).
+  4. A play button on the ratings page opens the player on that story; neither the button, the address nor the
+     player names the writer in the published build.
+  5. The published site's resource list (Decision 10) holds only its own origin: no CDN, no font download, no
+     network voice. The publish build contains nothing from a real drawing, and the test of Decision 9 proves the
+     builder refuses one.
+  6. The numbers are in the evaluation with the commands that reproduce them.
+  7. `build/web_stage/publish/site/` and `build/web_stage/publish/publish.json` are handed to the coordinator (T8).
 - **Non-goals:**
-  - no change to what the shipped app does: the provider files change only where an adapter is made (Decision 3);
-  - no web version of the app: no scan, no library, no writer, no editor, no settings, no saving;
-  - no forked or simplified stage, no second renderer;
-  - nothing on the public website (Decision 11), no deploy, no CI job that builds the web (Question 3);
-  - no story, sprite, plate or other data in git (Decision 7);
-  - the artifact itself: the coordinator creates it.
+  - no web version of the app: no scan, library, writer, editor, settings or saving;
+  - no forked or simplified stage, no second renderer, no stubs of native adapters;
+  - nothing on the public website, no deploy, **no CI job that builds the web** (owner, answer 3: it comes when the
+    web stage is on a deployed website);
+  - no story, sprite, plate or built file in git (Decision 9);
+  - creating or publishing the artifact: the coordinator's.
 
 ## Repository and architecture
-What the code says today (baseline `0d39fd7b`, Flutter 3.50.2, no `web/` folder anywhere):
-- `TheaterScreen` (`lib/features/theater/stage/presentation/theater_screen.dart`) takes everything a show needs as
-  parameters: `script` (`ValidScript`), `language`, `images` (the port `TheaterImages`), `voice` (the port
-  `VoiceSource`), `clips`, and `cueStyle`, `captionStyle`, `effectsLook`, `weatherLooks`, `looks`, `audience`,
-  `detail`. With all of them given it reads only `soundFocusProvider` and, for `looks == null`,
-  `lookCatalogProvider` (assets `assets/theater/looks/` through `rootBundle`). The developer story player
-  (`tool/story_player_main.dart`, `tool/story_player/bundle.dart`) already plays a folder of stories this way, with a
-  `TheaterImages` that reads files with `dart:io`.
-- No file in `theater`, `themes`, `resources` or `stories/script` imports `dart:io`, `dart:ffi` or `dart:isolate`.
-- But the stage's files import the barrels `stories.dart`, `drawings.dart` and `audio.dart`, and those export the
-  provider files. So the import closure of `theater_screen.dart` is 672 files and reaches **19 files that import a
-  library the web cannot compile**: `package:opencv_dart` (15 files in `drawings/**/data/imaging/`),
-  `package:flutter_onnxruntime` (2: `audio/voices/data/neural/onnx_voice.dart`,
-  `drawings/review/data/model/efficient_sam_figure_model.dart`; its `lib/src/onnxruntime.dart` imports `dart:io`,
-  to be checked whether that alone blocks), `package:drift/native.dart` (3) and `dart:ffi` itself
-  (`drawings/library/data/imaging/opencv_memory.dart`). All 19 are in `data/`. They are reached from 14 provider
-  files and two data entries: `audio` (`recording_providers.dart`, `voice_providers.dart`,
-  `voice_settings_section.dart`), `drawings` (`ai_scan_providers.dart`, `library_providers.dart`,
-  `rendering_providers.dart`, `review_providers.dart`, `scanning_providers.dart`, `library/library_data.dart`),
-  `stories` (`story_providers.dart`, `maker_providers.dart`, `stage_sets_providers.dart`, `writing_providers.dart`,
-  `stage_sets/stage_sets_data.dart`) and `theater` (`look_providers.dart`, `theater_screen.dart`'s
-  `stage_preferences.dart`; these two reach only `dart:io`-free code and are likely no cut).
-- `dart:io` imports compile for the web (they fail only when called); `dart:ffi` imports do not (expected for both
-  dart2js and dart2wasm; T1 confirms it with a real build before anything is changed).
-- `decodeStory` (`lib/features/stories/library/data/story_storage_codec.dart`, pure Dart, migrates old versions) is
-  not exported by the barrel; `validateScript` and `ValidScript` are.
-- The plugins `flutter_tts` 4.2.5 and `flutter_onnxruntime` 1.10.0 both declare a web platform in their pubspecs.
-- Root checks: `flutter analyze` at the root would also analyze a nested package's files; CI formats only `lib`,
-  `test`, `integration_test`, `test_driver`; `scripts/check_spdx.py` covers every `.dart` and `.py` file;
-  `scripts/check_licenses.sh` and `scripts/check_boundaries.py` look at the root package only.
-- Inputs: the clean-inputs runs in `../kritzel-theater-evaldata/` (not in git): `claude-judges-2026-12-29/runs/`
-  (`writers-S/s1`, `writers-H2/s1`) and `claude-direct-2026-12-29/runs/` (`writers-C`, …), the five-writer key
-  `claude-judges-2026-12-29/five-inputs.key.json` (writers G, A, S, H2 and C on the same 24 inputs) and the judges'
-  rankings in `claude-judges-2026-12-29/judges/`. A run file holds the story in the storage format (version 6,
-  `story.story.content.script`), its `input` (a made-up drawing's name, e.g. `night-camp-with-moon`), figures as
-  `night-camp-with-moon/7` and backdrops as stage set screens `night-camp-with-moon/s1`. The made-up drawings are
-  committed in `test/fixtures/drawings/photos/` (17 photos with `truth.json` and masks). The same folder also holds
-  stories from **real** drawings (`story-quality/real`, `test-pack/real-archive`, `samples*`): never read here.
+What the code says (baseline `559412e6`, Flutter 3.50.2, no `web/` folder anywhere), from a static import walk:
+- **Why a web build cannot compile today.** `theater_screen.dart` imports the barrels `stories.dart` and
+  `audio.dart`. A Dart import takes a barrel's whole closure, whatever names are used, and the barrels export the
+  provider files. So the closure is 672 files and reaches 19 adapter files the web cannot compile:
+  `package:opencv_dart` (15), `package:flutter_onnxruntime` (2), `package:drift/native.dart` (3), `dart:ffi` (1 of
+  them), all in `data/`, through 14 provider files. T1 confirms this with one real build before anything changes.
+- **What the stage really uses from other modules** (the five stage parts, 117 files, 43 of them import a barrel):
 
-The slice (new parts green, changed parts yellow); the browser part never touches the files on the left:
+  | From | Names used | Where they are defined | Files |
+  | --- | --- | --- | --- |
+  | `stories` | 99 | all in `domain/`: the part `script` (98) and `library/domain/story_audience.dart` (`StoryAudience`) | 43 |
+  | `audio` | 10 | `domain/`: `VoiceSource`, `SpokenLine` and its speakers, `AudioPlayback`, `Clip`, `SoundFocus`, `SoundClaim`, `SoundUse` | 3 |
+  | `audio` | 3 | `presentation/`: `deviceVoiceProvider`, `soundFocusProvider`, `DevicePlayback`, **all in `theater_screen.dart`**, as defaults when the caller passes none | 1 |
+  | `resources` | 2 | `domain/` (the barrel `resources.dart` is pure) | 4 |
+  | `drawings`, `themes`, `ai_access` | 0 | | 0 |
+
+  So the stage is already written against ports (`TheaterImages`, `VoiceSource`, `AudioPlayback`, `SoundFocus`) and
+  the script model. Only its import lines and three defaults tie it to the adapters.
+- The stage parts import no `dart:io`, `dart:ffi` or `dart:isolate`; their packages are `flutter`, `flame`,
+  `flutter_riverpod`, `material_ui` and `shared_preferences` (`stage/data/stage_preferences.dart`); from `lib/core`
+  they use `l10n/app_localizations.dart`, `crayon.dart` and `widgets/tile_label.dart`.
+- `theater.dart` also exports the part `performance`, which loads a show from the family's library through
+  `figureCatalogProvider`, `stageSetCatalogProvider`, `recordingCatalogProvider` and other modules' widgets. That
+  part belongs to the app, not to the web player.
+- Precedents: the shell already wires a stage port, `showAudienceProvider`, in `lib/app/stage_wiring.dart`
+  (`stageOverrides()`, part of `appOverrides()`); part model entries `<part>/<part>_model.dart` exist and are checked
+  by `scripts/check_boundaries.py` (`partModelEntry`; ADR-0023); `stories/script/script.dart` exports `domain/` only.
+- `decodeStory` (`stories/library/data/story_storage_codec.dart` with its `story_format_*` files) is pure Dart:
+  it imports only `dart:convert` and the module's domain. It is not exported by any entry today.
+- `TheaterScreen(...)` is built in 2 files of `performance`, 1 of `lib/app`, 2 of `tool/`, 9 test files under
+  `test/` and 9 under `integration_test/` (those start the app through `appOverrides()`).
+- The ratings page: generator `test/eval/story_quality/pairs_page.dart` (the five-way page: per input a section
+  `data-n`, the stories at the letters A to E, picks kept in `localStorage`), its key
+  `../kritzel-theater-evaldata/claude-judges-2026-12-29/five-inputs.key.json` (letter → `writers-X.sN~<input>`).
+- Inputs: the clean-inputs runs in `../kritzel-theater-evaldata/` (not in git): `claude-judges-2026-12-29/runs/` and
+  `claude-direct-2026-12-29/runs/`. A run file holds the story in the storage format (version 6), its `input` (a
+  made-up drawing's name), figures as `night-camp-with-moon/7`, backdrops as stage set screens
+  `night-camp-with-moon/s1`. The made-up drawings are committed in `test/fixtures/drawings/photos/` (17). The same
+  evaldata folder holds stories from **real** drawings (`story-quality/real`, `test-pack/real-archive`, `samples*`).
+- The artifact host (its guide, read while planning): a multi-file artifact may load its own files by relative path;
+  scripts must be inline, its own files or a few named CDNs; requests to other hosts are blocked; **only a plain
+  `#name` (letters, digits, hyphens) passes into the page's address, no query string and no `#key=value`**;
+  `window.open` fails for most viewers; service workers are refused; `localStorage` may throw; audio only after a
+  click. Whether WebAssembly compiles under its policy and whether `speechSynthesis` speaks in its frame is not
+  stated: T8 finds out.
+
+The slice after both PRs (new green, changed yellow). Read it left to right: two composition roots, one stage.
 
 ```mermaid
 flowchart LR
-  subgraph host ["On this Mac, VM, local only"]
-    eval[("evaldata: five writers' stories on 24 inputs")] --> builder["web_stage_bundle_test.dart (new, test/eval)"]
-    fixtures[("made-up drawings, test/fixtures")] --> builder
-    builder --> bundle[("build/web_stage/site/data (never committed)")]
+  subgraph approot ["App: lib/main.dart, lib/app"]
+    wiring["stage_wiring.dart (changed: wires stageSoundProvider)"]
+    perf["theater/performance (unchanged)"]
   end
-  subgraph browser ["In the browser"]
-    main["webplayer/webstage: main, story list (new)"] --> images["FetchedBundleImages implements TheaterImages (new)"]
-    main --> voice["BrowserVoice implements VoiceSource (new)"]
-    main --> screen["TheaterScreen (unchanged)"]
-    images --> screen
-    voice --> screen
-    screen --> barrels["barrels: stories, drawings, audio"]
-    barrels --> providers["provider files (changed: adapters behind conditional imports)"]
-    providers -.->|"web: stub"| stubs["*_web.dart stubs (new)"]
-    providers -.->|"devices: as today"| native["OpenCV, ONNX, drift native adapters (unchanged)"]
+  subgraph webroot ["Web: webplayer/webstage (new package)"]
+    wmain["main, player page (new)"]
+    wimg["FetchedBundleImages implements TheaterImages (new)"]
+    wvoice["BrowserVoice implements VoiceSource (new)"]
   end
-  bundle -->|"HTTP, same origin"| images
+  subgraph stage ["theater: stage, lighting, effects, looks, weather"]
+    entry["theater_stage.dart (new entry)"]
+    screen["TheaterScreen (changed: sound through its port)"]
+    port["StageSound, stageSoundProvider (new port)"]
+  end
+  smodel["stories_model.dart (new: script model, StoryAudience, decodeStory)"]
+  amodel["audio_model.dart (new: VoiceSource, AudioPlayback, SoundFocus)"]
+  adapters["audio, drawings, stories adapters: OpenCV, ONNX, drift (unchanged)"]
+  bundle[("bundle built on the host, never committed")]
+  wiring --> port
+  wiring --> adapters
+  perf --> entry
+  perf --> adapters
+  wmain --> entry
+  wmain --> smodel
+  wimg --> entry
+  wvoice --> amodel
+  wmain --> port
+  entry --> screen
+  screen --> port
+  screen --> smodel
+  screen --> amodel
+  bundle -->|"HTTP, same origin"| wimg
   classDef new fill:#d4f8d4,stroke:#2e7d32
   classDef changed fill:#fff4c2,stroke:#b58900
-  class builder,bundle,main,images,voice,stubs new
-  class providers changed
+  class wmain,wimg,wvoice,entry,port,smodel,amodel,bundle new
+  class wiring,screen changed
 ```
 
-The level-1 building block view (`docs/architecture/architecture.md`, §5) does not change: no module is added and
-no module dependency changes. The web stage is a second composition root beside `lib/main.dart` and `lib/app/`.
+The level-1 building block view (`docs/architecture/architecture.md`, §5) keeps its blocks and arrows: `theater`
+still depends on `stories`, `audio` and `resources`, now through their model entries; no module is added.
 
 ## Decisions
 | # | Decision | Choice | Why / alternative rejected | Source |
 | --- | --- | --- | --- | --- |
-| 1 | Where it lives | `webplayer/webstage/` at the repository root | The owner's words; covers the "new top-level folder" stop for this folder only | owner 2026-12-29 |
-| 2 | How it relates to `lib/` | Its **own Flutter package** `kritzel_web_stage` (`webplayer/webstage/pubspec.yaml`, `web/`, `lib/`), depending on `kritzel_theater` by path (`../..`). It is a **composition root**: it wires the stage's ports and owns no business rule. It imports the app only through module barrels (`features/<module>/<module>.dart`) and `core/l10n/app_localizations.dart`. The app never imports it | Keeps the app's `pubspec.yaml`, lockfile, licence check and F-Droid build untouched, and the root does not become a web project. Rejected: a web entry in the root package (`tool/` plus a root `web/`): no asset copying, but the root gains a `web/` folder, `flutter build web` would default to `lib/main.dart`, and every app asset would be in the web build. **Fallback** if T2 shows the own package cannot load the looks, shaders or fonts under the app's asset keys: build the same sources as the root package (entry `webplayer/webstage/lib/main.dart`, the `web/` scaffold copied to the root by the build script and git-ignored there), recorded in the notes and ADR-0040 | isaqb check, Question 1 |
-| 3 | Keeping native code out | **Conditional imports at the adapters**, as low as possible: a file that imports a blocked library (the 19 named above) is reached only through `import 'x.dart' if (dart.library.js_interop) 'x_web.dart';`. `x_web.dart` sits in the same `data/` folder, offers the same names and throws `UnsupportedError('not on the web')` when used (a factory function pair is preferred; where a provider needs the concrete class, a stub class with `noSuchMethod`). The default branch is today's file, so the VM tests and device builds compile exactly what they compile now. Where only an opener is native (drift's `NativeDatabase`), only the opener is cut. No barrel, port, domain file or stage file changes | The coordinator's rule: conditional imports or ports, never a fork. Rejected: stub packages through `dependency_overrides` (OpenCV's surface is large); web-only barrels (a second public entry per module, an ADR-0002 change) | isaqb check |
-| 4 | Limit of that change | At most 20 changed files in `lib/` (stubs not counted), all in `data/` or `presentation/*_providers.dart` (plus `voice_settings_section.dart` and the two data entries). More, or any change in `domain/`, a barrel's exports or a widget's behaviour: stop (S1) | "nothing in the shipped app changes unless the spike needs a conditional import" | coordinator |
-| 5 | Reading a story | `decodeStory` is exported through `stories/library/library.dart` and `stories.dart` (`show decodeStory`), a compatible addition; the web stage decodes, then `validateScript`, and plays only a `ValidScript` | The composition root reads a stored story through the public entry instead of importing `data/`; the later `sharing` part gets its own import use case and may take this over | isaqb check |
-| 6 | Voices | `BrowserVoice implements VoiceSource` in the web stage, on the browser's `speechSynthesis` through `package:web` (already in the lockfile, BSD-3-Clause): voice by the story's language, pitch and speed from the line; **only voices with `localService == true`** (a network voice would send story text to the browser's maker); no fitting local voice: captions only, at the runner's reading pace. A sound switch on the page. The own ONNX voices: a desk check only (does `flutter_onnxruntime`'s web side load, what would the two voice models of about 60 MB each cost to load), no build | The owner agreed to browser voices; privacy rule "speech on the device". `flutter_tts`'s web side is not needed for two calls and is tried only if `package:web` fails | owner 2026-12-29, Question 4 |
-| 7 | What is committed | Code, the build script, the guard test, docs. **Nothing from evaldata and no built data**: stories, sprites, plates, flats and the built site stay in `build/` (git-ignored). The asset folders the build script copies into the package (`webplayer/webstage/assets/`, `shaders/`, `fonts/`) are git-ignored there. No build output (`*.wasm`, `main.dart.js`) is ever committed (F-Droid's source scanner; repository size) | Owner rule on real drawings; the made-up set's stories could be committed, but the six website stories come from story-quality plan 11's T0 stories, not from this run | coordinator, hard rules |
-| 8 | Which stories | All valid stories of the five writers on the 24 inputs (about 119), grouped by input, the Fable judges' first place on top and marked; the list shows title, drawing, language, audience and writer. Stories are small JSON; the pictures are shared per drawing | The owner wants to see which stories carry on a stage; the same inputs side by side (owner rule on comparisons) | Question 2 |
-| 9 | Measuring | The page measures itself (`?bench=<story id>`): time to first frame (`performance.now()` from navigation start to Flutter's first frame), frame intervals over the whole story (mean, 90th and 99th percentile, share of frames over 33 ms), the page's resource list (`performance.getEntriesByType('resource')`: URLs and transferred bytes). It posts the result to `scripts/serve_web_stage.py` (a local static server with one `POST /result`, writing `build/web_stage/results/*.json`). Three stories: the lightest, a middle one, and the heaviest by lights, weather and figures. Browsers opened with `open -a "Google Chrome"` and `open -a Safari`. The default build (dart2js with CanvasKit) is the measured one; `--wasm` once, time-boxed to an hour, if it compiles | No browser automation to install; frame rate where the user sees it | judgement |
-| 10 | Fit for an artifact | `flutter build web --release --no-web-resources-cdn --pwa-strategy=none`; the base address made relative after the build so the folder works at any path; default font bundled (no Roboto or fallback font download); data packed so the whole site stays **under 200 files, each under 32 MiB, under 60 MiB in all** (one data pack per drawing, the format the executor's choice); the app package's own assets pruned from the output (`assets/packages/kritzel_theater/`: sample pack, voices, cut-out model) | The publish tool takes 256 files, 32 MiB a file and 64 MiB a call | coordinator |
-| 11 | The door to the website | Kept open, not built: the site folder is static and self-contained; the evaluation lists what `website/` would have to allow (scripts and WebAssembly, a Content-Security-Policy with `script-src 'self' 'wasm-unsafe-eval'`, new budgets in `scripts/check_website.py`, a build step in `scripts/build_website.py` and `pages.yml`) and what it costs in size. Today the website is "plain HTML and CSS, no scripts": changing that is the owner's decision, after this spike | owner: "maybe ... later" | owner 2026-12-29 |
-| 12 | The guard | `test/architecture/web_stage_guard_test.dart` (runs in the existing `flutter test`): (a) files under `webplayer/webstage/lib/` import the app only through barrels and `core/l10n`; (b) walking the imports from the web entry, taking the web branch of every conditional import, reaches none of `dart:ffi`, `package:opencv_dart`, `package:dartcv4`, `package:flutter_onnxruntime`, `package:drift/native.dart`, `package:sqlite3`, `package:in_app_purchase*`; (c) every `*_web.dart` stub has its native twin. No CI job builds the web (Question 3) | A cheap check that keeps later plans from breaking the web build unnoticed, without a new CI job | isaqb check |
-| 13 | ADR | **ADR-0040 "The stage also runs in a browser"**: the second composition root (Decision 2), the conditional-import rule for native adapters (Decision 3), the guard (Decision 12), no web version of the app. Written in T6 with the spike's numbers; accepted with the PR's merge (Question 1) | A structure rule later plans must follow | isaqb check |
-| 14 | Budget and disk | 0 USD. Before every build and test run `df -g .`: below 10.5 GB free, clean `build/` of this worktree first; still below: stop (S4). The OpenCV host build may be cloned from the main checkout (`cp -c -R ../kritzel-theater/.dart_tool/hooks_runner .dart_tool/`, an APFS clone) instead of built again | 14 GB free while planning | coordinator |
+| 1 | Where it lives | `webplayer/webstage/` at the repository root, its **own Flutter package** `kritzel_web_stage` depending on `kritzel_theater` by path. A **second composition root**: it wires the stage's ports and owns no business rule. The app never imports it | The owner's folder; the app's `pubspec.yaml`, lockfile, licence check and F-Droid build stay untouched and the root does not become a web project. Fallback if the package cannot load the looks, shaders or fonts under the app's asset keys: the same sources built as the root package with the `web/` scaffold copied in by the build script; recorded in the notes and the ADR | owner 2026-12-29, isaqb |
+| 2 | Ports first | The stage parts import other modules **only through a module's model entry**: `lib/features/stories/stories_model.dart`, `lib/features/audio/audio_model.dart` (new) and `resources.dart` (pure already). A model entry exports only files whose whole import closure is pure Dart (the `domainForbidden` rule): `domain/` files, through part model entries or domain-only part entries (new `stories/library/library_model.dart`, `audio/<part>/<part>_model.dart` as needed; `show` on a barrel does not narrow a closure, so never through a part's widget entry). The barrels keep exporting every name they export today | The owner's answer 1. Rejected: conditional imports with stubs at the adapters (revision 1: it hides the coupling instead of removing it, and leaves dead twins to maintain); splitting each barrel into two files that every importer must choose between (an incompatible change for all modules) | owner 2026-12-30, isaqb |
+| 3 | The stage's sound port | `StageSound` with `stageSoundProvider` in `theater/stage/presentation/stage_sound.dart`: `VoiceSource Function() voice`, `SoundFocus focus`, `AudioPlayback Function() playback` (with what `TheaterScreen` needs to release the player it made). The provider throws `StateError` when not wired. `TheaterScreen` reads it where it reads `deviceVoiceProvider`, `soundFocusProvider` and `DevicePlayback` today; its constructor and its `voice`/`playback` parameters stay as they are. Wired in `lib/app/stage_wiring.dart` (`stageOverrides()`) from `audio`'s providers, in the developer player (`tool/story_player_main.dart`), in a shared test helper, and in the web root | Same pattern as `showAudienceProvider`; Riverpod's own mechanism for a port a root fills. Rejected: required constructor parameters (every caller, the editor included, would carry audio wiring) | isaqb |
+| 4 | The stage's public entry | `lib/features/theater/theater_stage.dart`: the stage for a composition root (`TheaterScreen`, `TheaterProbe`, `TheaterImages` and its value types, `TheaterClips`, `StageSound`, `stageSoundProvider`, the styles a caller may pass, `StageDetail`), exported from the five stage parts only. `theater.dart` keeps all its exports (it may re-export this file). Only code outside `lib/features` may import `theater_stage.dart`; modules keep using `theater.dart` | The web root must not pull in `performance`. One more named entry, checked, instead of a deep import | isaqb |
+| 5 | Reading a story | `stories_model.dart` also exports `decodeStory`: the storage format's reader is pure and is the public way to turn a stored story into the model (ADR-0003: the formats are serializers of the central contract). The checker accepts it because the rule is purity of the closure, and names this one `data/` file in `architecture-rules.json`. The web root decodes, runs `validateScript`, and plays only a `ValidScript`. The later `sharing` part may take the reading over | The web player must use the app's reader, not a copy. If the codec's closure turns out not to be pure: stop (S1) | isaqb |
+| 6 | Where the web implementations live | In the web package: `FetchedBundleImages implements TheaterImages`, `BrowserVoice implements VoiceSource`, a silent `AudioPlayback` and a simple `SoundFocus` (or `audio`'s own pure one if the model entry offers it). Not in `lib/` | The owner allows them in the app code "but not used"; in the web root they need no dead code in the app and no `package:web` dependency there. A second root's adapters belong to that root | owner 2026-12-30, isaqb |
+| 7 | Voices: the operating system's | Yes: the browser's `speechSynthesis.getVoices()` lists the operating system's installed voices (macOS and iOS: the system voices with the downloaded "Enhanced" and "Premium" ones; Windows: its own) with `localService == true`. They speak on the computer, no text leaves it. `BrowserVoice` (through `package:web`, already in the lockfile, BSD-3-Clause) uses **only** those; network voices (Chrome's "Google …", `localService == false`) are never offered. Per language it prefers Premium, then Enhanced, then the default; the page has a voice picker and a sound switch; no local voice for the language: captions only at the runner's reading pace. Pitch and speed come from the line. The evaluation lists the voices Chrome and Safari offer on this Mac, notes how they compare with the app's own voices (the owner listens), and notes that Siri's voices are not offered to web pages. The own ONNX voices: a desk check only (does `flutter_onnxruntime`'s web side load, what would two models of about 60 MB cost), no build | The owner's answer 4; the privacy rule "speech on the device" | owner 2026-12-30 |
+| 8 | The two pages | **Player** (`player/index.html`, the Flutter build): a stage, a searchable list grouped by input, a play button (sound needs a click inside the page), the voice picker. It opens the story in `location.hash`, written as a plain name `#story-<id>` (letters, digits, hyphens: the only form the artifact host passes), and follows `hashchange`. **Ratings page** (`index.html`): `pairs_page.dart`'s five-way page gets an optional play button per story (`data-play="<id>"`); a click opens the player **in a layer over the page** (an `<iframe src="player/index.html#story-<id>">` of the artifact's own file, with a close button), so the picks and the scroll place stay; the layer also shows a plain link "open in its own tab" (`target="_blank"`), which works locally and on a host that allows it. **Blind:** in the published build a story's id is `<input>-<letter>` in lower case, as on the ratings page; the published index holds no writer name, and the player shows "Story A" to "Story E". The local build may show the writers (`--writers`) | The owner's answer 2. A new tab cannot be relied on in the artifact's frame (`window.open` fails for most viewers), so the layer is the default and the tab link the extra. One multi-file artifact, because a link between two artifacts cannot carry the story | owner 2026-12-30, the artifact guide |
+| 9 | Two builds, one hard line | `scripts/build_web_stage.py --publish` → `build/web_stage/publish/`: **made-up drawings only**. The bundle builder takes a story only if its run file is named in `five-inputs.key.json`, its `input` is a folder of `test/fixtures/drawings/photos/`, it is valid, decodes and validates, and every figure and screen resolves to that drawing; anything else makes the build fail. `publish.json` is written only there. `--local` → `build/web_stage/local/`: the same plus, when `KRITZEL_REAL_DRAWINGS` names the owner's local folder, the stories from real drawings found in evaldata (`story-quality/real`, `test-pack/real-archive`, `samples*`), as far as their pictures resolve, listed under their own heading; for `localhost` on the owner's Mac only. **Nothing from evaldata, nothing from a real drawing and no built file is committed**; nothing from a real drawing is published or put on the website. A test (`test/eval/web_stage/publish_refusal_test.dart`, in `flutter test`) gives the builder a story on a drawing outside the made-up set in publish mode and expects the refusal; the build script checks the publish index once more against the made-up names | The owner's answer 2 ("for the local runs our real drawings do not need to be protected") and the hard rule on real drawings | owner 2026-12-30, hard rules |
+| 10 | Measuring | The player measures itself when the address is `#bench-<id>`: time to first frame, frame intervals over the whole story (mean, 90th and 99th percentile, share over 33 ms), the page's resource list (URLs and transferred bytes). It posts the result to `scripts/serve_web_stage.py` (a local static server with one `POST /result`, writing `build/web_stage/results/*.json`). Three stories: the lightest, a middle one, the heaviest by lights, weather and figures; each twice, in Chrome and Safari (`open -a`). The default build (dart2js with CanvasKit) is measured; `--wasm` once, time-boxed to an hour | No browser automation to install | judgement |
+| 11 | Fit for an artifact | `flutter build web --release --no-web-resources-cdn --pwa-strategy=none`, output under `player/`; the base address made relative; a bundled default font (no Roboto or fallback font download); no `localStorage` needed (styles passed to `TheaterScreen` explicitly); data as one pack per drawing; the app package's own assets pruned from the output (`assets/packages/kritzel_theater/`); the whole site **under 200 files, each under 32 MiB, under 60 MiB in all**; `index.html` carries the `<meta name="claude:search">` line the host asks for | The publish tool's limits (256 files, 32 MiB a file, 64 MiB a call) and the host's rules | the artifact guide |
+| 12 | The door to the website | Kept open, not built. The evaluation lists what `website/` would have to allow (scripts and WebAssembly, a Content-Security-Policy with `script-src 'self' 'wasm-unsafe-eval'`, budgets in `scripts/check_website.py`, a build step in `scripts/build_website.py` and `pages.yml`, **and then the CI job that builds the web stage**), with the six best demo stories from story-quality plan 11's T0 stories only | owner: "maybe ... later"; answer 3 | owner |
+| 13 | The guards | (a) `scripts/check_boundaries.py` and `architecture-rules.json`: a module model entry (`moduleModelEntry: "{module}_model.dart"`, pure closure, importable by other modules instead of the barrel) and the stage entry (importable only from outside `lib/features`), each with self-test cases. (b) `test/architecture/stage_closure_guard_test.dart`: the import closure of `theater_stage.dart` holds no file of another module outside its model entry's closure, no `data/` of another module but the one named reader, none of `dart:io`, `dart:ffi`, `dart:isolate`, `dart:html`, and only the packages `flutter`, `flame`, `flutter_riverpod`, `material_ui`, `shared_preferences`, `intl`, `collection`, `meta`. (c) In PR 2, the same test: files under `webplayer/webstage/lib/` import the app only through `theater_stage.dart`, the model entries, `resources.dart` and `core/l10n` | A failing check instead of a web build job | isaqb, answer 3 |
+| 14 | ADR | **ADR-0040 "The stage is wired through ports and also runs in a browser"**, in PR 1: the model entries (an amendment to ADR-0002 and ADR-0023's entries), the stage's sound port, the stage entry, the two composition roots, the guards, no web version of the app. PR 2 adds the measured result | A rule later plans must follow | isaqb |
+| 15 | Budget and disk | 0 USD. Before every build and test run `df -g .`: below 10.5 GB free, clean this worktree's `build/` first; still below: stop (S4). The OpenCV host build may be cloned from the main checkout (`cp -c -R ../kritzel-theater/.dart_tool/hooks_runner .dart_tool/`, an APFS clone) | 14 GB free while planning | coordinator |
 
-### Inputs are read before they are trusted (owner rule)
-The bundle builder takes a story only if all of this holds, and fails loudly otherwise:
-- its run file is under `claude-judges-2026-12-29/runs/` or `claude-direct-2026-12-29/runs/` and is named in
-  `five-inputs.key.json`; its `input` is one of the folder names in `test/fixtures/drawings/photos/`;
-- it is `valid`, decodes with `decodeStory` and passes `validateScript`;
-- every figure and screen it names resolves to that made-up drawing.
-
-T3 reads the 24 inputs first (cast, names, language, audience, wish) and writes the table of what is bundled into
-the evaluation. Nothing under `samples*`, `story-quality/real` or `test-pack/real-archive` is opened.
+### Size of the decoupling (PR 1), stated plainly
+- 43 stage files change **one or two import lines** each (barrel → model entry), nothing else.
+- New files: `stories_model.dart`, `audio_model.dart`, `stories/library/library_model.dart`, up to four part model
+  entries in `audio`, `theater_stage.dart`, `stage/presentation/stage_sound.dart`.
+- Changed code: `theater_screen.dart` (three reads), `lib/app/stage_wiring.dart`, `tool/story_player_main.dart`,
+  `theater.dart` (re-export), a test helper and the tests that build a `TheaterScreen` without sound (up to 9 files
+  under `test/`), `scripts/check_boundaries.py`, `architecture-rules.json`.
+- **Limit:** at most 60 files in `lib/` with import-only changes and 10 with other changes. No change to a
+  `domain/` file, to what a barrel exports, to `TheaterScreen`'s constructor or to anything in `performance`,
+  `drawings` or the editor. Beyond that: S1.
 
 ### Stop conditions
-- **S1** The cut needs more than Decision 4 allows. Report the list; no partial seams are pushed.
-- **S2** The stage compiles but cannot be made to draw without changing stage code. Record what fails, deliver the
-  evaluation with the fallback (screen recordings from the simulator's story player) as the recommendation.
-- **S3** A new dependency outside the licence allowlist, or any package not already in the root lockfile other than
-  `web` and `flutter_web_plugins`: the owner decides.
+- **S1** The decoupling needs more than the limit above, a new module, moved data ownership, a new dependency
+  between modules, or an incompatible change to a public interface (a barrel losing a name, `TheaterScreen`'s
+  constructor, a port's shape); or a stage file turns out to need a name that is not pure. Report the list; push
+  nothing partial.
+- **S2** The stage compiles but cannot be made to draw without changing stage code beyond PR 1. Record what fails;
+  deliver the evaluation with screen recordings from the simulator's story player as the recommendation.
+- **S3** A new dependency outside the licence allowlist, or a package not already in the root lockfile other than
+  `web` and `flutter_web_plugins`.
 - **S4** Disk below 10 GB free after cleaning.
-- **S5** Anything that would send story text, pictures or any request to another server.
+- **S5** Anything that would send story text, pictures or a request to another server, or that would put anything
+  from a real drawing into git or into `build/web_stage/publish/`.
 
 ## Tasks
-Each task ends with a line in "Execution notes" and a commit on the branch (Conventional Commits; scope `webstage`
-for the new folder, the module's scope for a seam, `docs` for docs; no `Co-Authored-By`, no `Claude-Session`).
+Each task ends with a line in "Execution notes" and a commit (Conventional Commits; scope `theater`, `stories`,
+`audio` or `app` for PR 1, `webstage` for the new folder, `docs` for docs; no `Co-Authored-By`, no `Claude-Session`).
 
-### T1 — Prove the blocker (no change to `lib/`)
-- Worktree and branch; `flutter pub get`; scaffold `webplayer/webstage/` (`flutter create --platforms web
-  --project-name kritzel_web_stage .`, then pared down: `pubspec.yaml` with the path dependency, `web/index.html`,
-  `lib/main.dart` showing a `TheaterScreen` with an empty `TheaterImages`; SPDX headers; `analysis_options.yaml`).
-- Root `analysis_options.yaml`: exclude `webplayer/**` (the package is analyzed by its own `flutter analyze`).
-- `flutter build web` in the package: record every error (library, file, import path) in the notes, for dart2js and
-  once with `--wasm`. Note whether the OpenCV build hook runs for a web build.
-- Check: the error list matches or corrects the 19 files of "Repository and architecture"; root `flutter analyze`
-  clean.
+### PR 1 — branch `refactor/stage-ports`
+**T1 — Prove the blocker and the cut** (no change to `lib/`)
+- In a scratch folder outside the repository: a minimal Flutter web app with a path dependency on the app that shows
+  a `TheaterScreen`; `flutter build web`, dart2js and once `--wasm`. Record every error (library, file) in the notes.
+  Note whether the OpenCV build hook runs for a web build.
+- Rerun the static walk (names used per stage file, defining file) and compare with the table above.
+- Check: the notes hold the error list and a per-file list of the imports to change. A name that is not pure: S1.
 
-### T2 — The seams and the guard
-- The conditional imports of Decision 3 within Decision 4's limit, part by part, lowest cut first; a stub
-  `*_web.dart` per cut; `decodeStory` through the barrel (Decision 5).
-- `test/architecture/web_stage_guard_test.dart` (Decision 12).
-- Assets under the app's own keys: `scripts/build_web_stage.py` copies `assets/theater/looks/`, the three shaders
-  and the fonts the stage and captions use into the package (git-ignored), declared in its `pubspec.yaml`.
-- Check, repository root: `dart format --output=none --set-exit-if-changed lib test`, `flutter analyze`,
-  `flutter test`, `python3 scripts/check_boundaries.py`, `python3 scripts/check_spdx.py`, all as before the change;
-  in `webplayer/webstage`: `flutter analyze` and `flutter build web` succeed.
-- Stop: S1, S3.
+**T2 — Model entries and the checker**
+- `stories_model.dart`, `audio_model.dart` and the part model entries they need; `decodeStory` exported (Decision 5).
+- `scripts/check_boundaries.py`, `architecture-rules.json` (Decision 13a) with self-test cases: a model entry with an
+  impure export fails; a module importing another module's model entry passes; a module importing
+  `theater_stage.dart` fails.
+- Check: `python3 scripts/check_boundaries.py` and its self-test.
 
-### T3 — The bundle, built on the host
-- `test/eval/web_stage/web_stage_bundle_test.dart` (opt-in like the other evals: `KRITZEL_WEB_STAGE_BUNDLE=1`,
-  `KRITZEL_EVALDATA=<path>`; a dry-run test on a committed test story runs in `flutter test`). It applies the input
-  rules above, builds the made-up drawings' libraries the way the clean-inputs harness does
-  (`test/eval/story_quality/clean_inputs.dart`, `test/eval/story_inputs.dart`, `tool/sample_stories/sample_build.dart`'s
-  `SampleLibraries`), and asks the app's own `TheaterImages` (`theaterImagesProvider`'s implementation in
-  `lib/features/theater/performance/presentation/stage_theater_images.dart`) for everything each story's stage will
-  ask: `figure`, `drawing`, `palette`, `lights`, `clouds`, `picture`, `setting`. It writes the answers as data packs
-  and `index.json` (per story: id, input, writer, judges' place, title, language, audience, file) into
-  `build/web_stage/site/data/`.
-- Check: the dry run in `flutter test`; the real run lists every bundled and every refused story with the reason;
-  the table of inputs in the evaluation's draft.
+**T3 — The stage on ports**
+- The 43 import changes; `stage_sound.dart`, `theater_screen.dart`, `theater_stage.dart`, `theater.dart`;
+  `lib/app/stage_wiring.dart`; `tool/story_player_main.dart`; the test helper and the tests.
+- `test/architecture/stage_closure_guard_test.dart` (Decision 13b).
+- Check, repository root: `dart format --output=none --set-exit-if-changed lib test integration_test test_driver`,
+  `flutter analyze`, `flutter test`, the boundary check, `python3 scripts/check_spdx.py`; the scratch app of T1 now
+  builds for the web.
+- Stop: S1.
 
-### T4 — The player
-- `webplayer/webstage/lib/`: `FetchedBundleImages implements TheaterImages` (same-origin `fetch`, relative URLs),
-  `BrowserVoice` (Decision 6), the story list (grouped by input, a play button each, sound switch, German and
-  English through `AppLocalizations` where a string exists, otherwise plain English: a developer page), the bench
-  mode (Decision 9). `TheaterScreen` gets `cueStyle`, `captionStyle`, `effectsLook`, `weatherLooks`, `audience`
-  and `detail` explicitly, so no preferences are read (a sandboxed frame may refuse `localStorage`).
-- `scripts/build_web_stage.py` (`--check` runs its self-test): copy assets, build with Decision 10's flags, make
-  the base address relative, prune the app package's assets, check the file and size limits, write
-  `build/web_stage/publish.json` (`[{"as": "<served path>", "path": "<absolute path>"}]`).
-  `scripts/serve_web_stage.py`: the local server of Decision 9, serving the site under `/s/webstage/`.
-- Tests in the package (`flutter test` there, VM): the list from a fake index, a refused story's message,
-  `FetchedBundleImages` against a fake fetch.
-- Check: acceptance 2 by hand in Chrome and Safari; screenshots into `build/web_stage/shots/`. Up to six small
-  ones may be committed under `docs/evaluations/web-stage/` (Question 5: they show made-up drawings and eval stories
-  only); the rest stay local.
-- Stop: S2, S5.
+**T4 — ADR, docs, deliver PR 1**
+- `docs/architecture/adr/0040-the-stage-is-wired-through-ports.md` and the ADR index; `docs/architecture/architecture.md`
+  (§5: the model entries and the stage entry in the module table, §8 or §9 as the document places such rules);
+  `docs/modules/theater.md`, `stories.md`, `audio.md` (the new entries; the theater's level-2 diagram if the stage
+  port shows there); `CLAUDE.md` ("Project specifics": the model entries, the stage entry, the stage's sound port).
+  `document-with-okf` as the impact check; the OKF validator.
+- Push, PR (`pr-summary`), `/code-review` at medium effort with confirmed findings fixed, CI green (the Android
+  device jobs run), merge with a merge commit, delete the branch, pull `main`.
 
-### T5 — Measure
-- Decision 9 in both browsers, each story twice; load size (site total, and transferred bytes of the first load from
-  the resource list); acceptance 3 from the same list. The desk check of the ONNX voices (Decision 6).
-- Check: the result files exist and a second run is within 15 % on the mean frame interval.
+### PR 2 — branch `spike/web-stage`, from `main` after PR 1
+**T5 — The package and the bundle**
+- `webplayer/webstage/`: `pubspec.yaml` (path dependency; assets, shaders and fonts under the app's keys, copied in
+  by the build script and git-ignored), `web/index.html`, `lib/` with SPDX headers, `analysis_options.yaml`; the root
+  `analysis_options.yaml` excludes `webplayer/**`.
+- `test/eval/web_stage/web_stage_bundle_test.dart` (opt-in: `KRITZEL_WEB_STAGE_BUNDLE=publish|local`,
+  `KRITZEL_EVALDATA`, `KRITZEL_REAL_DRAWINGS`; a dry run on a committed test story and the refusal test of Decision 9
+  run in `flutter test`). It builds the drawings' libraries the way the clean-inputs harness does
+  (`test/eval/story_quality/clean_inputs.dart`, `test/eval/story_inputs.dart`, `SampleLibraries` in
+  `tool/sample_stories/sample_build.dart`) and asks the app's own `TheaterImages`
+  (`theater/performance/presentation/stage_theater_images.dart`) for everything each story's stage will ask
+  (`figure`, `drawing`, `palette`, `lights`, `clouds`, `picture`, `setting`); it writes the answers as one pack per
+  drawing and an `index.json` (per story: id, input, letter, title, language, audience; the writer only in the local
+  build with `--writers`).
+- **Read the inputs first** (owner rule): the 24 inputs' casts, names, languages, audiences and wishes; the table of
+  what is bundled and what was refused, with the reason, goes into the evaluation's draft.
+- Check: the dry run and the refusal test in `flutter test`; a publish and a local bundle built.
 
-### T6 — Write up
-- `docs/evaluations/web-stage.md`, `docs/evaluations/index.md`; `docs/architecture/adr/0040-the-stage-also-runs-in-a-browser.md`
-  and the ADR index; `docs/architecture/architecture.md` (§4 or §5 "outside the modules", §9: the web stage as a
-  second composition root; §7 if it has a deployment view); the module pages whose provider files changed, one line
-  each on the web twin; `CLAUDE.md` ("Outside the modules", "Build & test": the two scripts, the commit scope
-  `webstage`); `TASKS.md` (this line ticked with the links; follow-ups under M5: the website decision of Decision 11,
-  a CI build job if the owner wants one); `docs/log.md`. `document-with-okf` as the impact check.
-- Check: the OKF validator (`.venv/bin/python .claude/skills/validate/scripts/okf_validate.py docs`), the boundary
-  check.
+**T6 — The player and the ratings page**
+- `webplayer/webstage/lib/`: the web root (`ProviderScope` with `stageSoundProvider`), `FetchedBundleImages`,
+  `BrowserVoice` (Decision 7), the player page (Decision 8), the bench mode (Decision 10). Strings: a developer page
+  in plain English, the stage's own texts through `AppLocalizations`.
+- `test/eval/story_quality/pairs_page.dart`: the optional play button and the layer (Decision 8), with its tests in
+  `pairs_page_test.dart`; the page without the option is byte-for-byte what it is today.
+- `scripts/build_web_stage.py` (`--publish`, `--local`, `--check` for its self-test): copy the assets, build, make
+  the base address relative, prune, write the ratings page as `index.html` from the five-way page's inputs, check
+  Decision 9 and Decision 11, write `publish.json` (`[{"as": "<served path>", "path": "<absolute path>"}]`).
+  `scripts/serve_web_stage.py`: serves either build under `/s/webstage/` on `127.0.0.1`.
+- Tests in the package (`flutter test` there): the list and its search from a fake index, opening a story from the
+  hash, an unknown id's message, `FetchedBundleImages` against a fake fetch, `BrowserVoice`'s choice among fake
+  voices (Premium before Enhanced before default, never a network voice).
+- The guard's part (c) (Decision 13).
+- Check: acceptance 3 and 4 by hand in Chrome and Safari, on the publish build and on the local build; screenshots
+  into `build/web_stage/shots/`.
+- Stop: S2, S3, S5.
 
-### T7 — Deliver
-- Local gates of T2 once more; in `webplayer/webstage`: `flutter analyze`, `flutter test`,
-  `very_good packages check licenses` with the allowlist of `scripts/check_licenses.sh`.
-- Push, a PR (description from `pr-summary`: delivered, decisions, deviations, checks, the numbers, what is pending),
-  `/code-review` at medium effort with confirmed findings fixed, CI green (the PR touches `lib/`, so the Android
-  device jobs run).
-- **Hand back to the coordinator before the merge** with: the PR, the path of `build/web_stage/site/`,
-  `publish.json`, the file count and sizes. The coordinator publishes the private artifact and returns whether it
-  loads (console errors included); the executor adds that to the evaluation in the same push as any review fix, then
-  merges with a merge commit, deletes the branch, removes the worktree and writes the `Done` line.
-- If the artifact refuses scripts or WebAssembly: recorded as the finding; the owner gets the local page
-  (`python3 scripts/serve_web_stage.py`) and the recommendation of S2's fallback for sharing.
+**T7 — Measure and write up**
+- Decision 10; the voices of Decision 7; load size (site total and the first load's transferred bytes).
+- `docs/evaluations/web-stage.md` with up to six screenshots (made-up drawings only) and `docs/evaluations/index.md`;
+  ADR-0040's result paragraph; `docs/architecture/architecture.md` (the second composition root, §7 if it has a
+  deployment view); `CLAUDE.md` ("Outside the modules", "Build & test": the two scripts; the commit scope
+  `webstage`); `TASKS.md` (this line ticked with the links; follow-ups: the website decision, with it the CI build
+  job); `docs/log.md`.
+- Check: a second bench run within 15 % on the mean frame interval; the OKF validator; the boundary check.
+
+**T8 — Deliver PR 2**
+- The gates of T3; in `webplayer/webstage`: `flutter analyze`, `flutter test`, `very_good packages check licenses`
+  with the allowlist of `scripts/check_licenses.sh`.
+- Push, PR, `/code-review` at medium effort, CI green.
+- **Hand back to the coordinator before the merge** with the PR, `build/web_stage/publish/site/`, `publish.json`,
+  the file count and sizes, and what to check on the artifact: does the player load (WebAssembly under the host's
+  policy), does a play button open the layer on the right story, does the tab link work, does a voice speak after a
+  click, is any request refused. The coordinator publishes one multi-file artifact (the ratings page as `index.html`,
+  the player under `player/`) and returns the answers; the executor adds them to the evaluation with any review fix,
+  merges with a merge commit, removes branch and worktree and writes the `Done` line.
+- If the host refuses WebAssembly or the frame: recorded as the finding; the owner uses the local pages
+  (`python3 scripts/serve_web_stage.py`), and the evaluation recommends S2's fallback for sharing.
 
 ## Verification
 | Acceptance | Check |
 | --- | --- |
-| 1 builds, app unchanged | T2's gates; the PR's `checks` and `platform` |
-| 2 plays in Chrome and Safari | by hand on this Mac (T4), listed per stage part in the evaluation |
-| 3 no outside request | the resource list of the bench result (T5) |
-| 4 numbers | `build/web_stage/results/*.json`, quoted in the evaluation with the commands |
-| 5 hand-over | `publish.json` within Decision 10's limits (`build_web_stage.py` fails otherwise) |
+| 1 stage decoupled, app unchanged | T3's gates, the guard test, PR 1's `checks` and `platform` |
+| 2 web build | `scripts/build_web_stage.py --publish` |
+| 3 plays, lists, opens by address | by hand in Chrome and Safari (T6), per stage part in the evaluation; the package's widget tests |
+| 4 play button, blind | `pairs_page_test.dart`; the publish index searched for writer names by the build script |
+| 5 own origin only, no real drawing | the bench result's resource list; `publish_refusal_test.dart`; the build script's check |
+| 6 numbers | `build/web_stage/results/*.json`, quoted with the commands |
+| 7 hand-over | `publish.json` within Decision 11's limits |
 
-Not covered: no CI job builds the web stage (the guard test covers its import rule only); no device or emulator; the
-artifact check is the coordinator's.
+Not covered: no CI job builds the web stage (the guards cover its import rules); no device or emulator; the artifact
+check is the coordinator's; how the voices sound is the owner's ear.
 
 ## Authority
-- **Edits:** `webplayer/webstage/**` (new); `lib/features/**/data/**` and the provider files named above, within
-  Decision 4; `lib/features/stories/library/library.dart`, `lib/features/stories/stories.dart` (one export);
-  `test/architecture/web_stage_guard_test.dart`, `test/eval/web_stage/**`; `scripts/build_web_stage.py`,
-  `scripts/serve_web_stage.py`; `analysis_options.yaml`, `.gitignore`; the docs of T6; adjacent tests and generated
-  files.
-- **Reads outside the repository:** `../kritzel-theater-evaldata/claude-judges-2026-12-29/` and
-  `claude-direct-2026-12-29/` only; `../kritzel-theater/.dart_tool/hooks_runner` (clone).
-- **Local runs:** the builds and tests named in the tasks; a local server on `127.0.0.1`; Chrome and Safari opened
-  on local addresses. `flutter pub get` in the new package (downloads only packages the lockfile already pins,
-  S3 otherwise).
-- **VCS:** worktree, branch `spike/web-stage`, commits, push, PR, merge commit after green CI and the coordinator's
-  artifact answer; branch and worktree removed.
-- **Not allowed:** AI requests, any spend, emulators or devices, a deploy, publishing the artifact, changes to
-  `website/`, repository settings, committing built or eval data.
-- **Blocking questions:** none for the executor once the owner has answered or said "as recommended".
+- **Edits, PR 1:** the import lines of the stage parts under `lib/features/theater/`; the new entries and files named
+  in "Size of the decoupling"; `lib/app/stage_wiring.dart`; `tool/story_player_main.dart`; `scripts/check_boundaries.py`,
+  `architecture-rules.json`; tests; the docs of T4.
+- **Edits, PR 2:** `webplayer/webstage/**`; `test/eval/web_stage/**`; `test/eval/story_quality/pairs_page.dart` and
+  its test; `scripts/build_web_stage.py`, `scripts/serve_web_stage.py`; `analysis_options.yaml`, `.gitignore`; the
+  docs of T7; adjacent tests and generated files.
+- **Reads outside the repository:** `../kritzel-theater-evaldata/` (the two clean-inputs runs for the publish build;
+  the real-drawing folders for the local build only); the folder `KRITZEL_REAL_DRAWINGS` names (the local build
+  only); `../kritzel-theater/.dart_tool/hooks_runner` (clone).
+- **Local runs:** the builds and tests named in the tasks; a scratch app outside the repository; a server on
+  `127.0.0.1`; Chrome and Safari on local addresses; `flutter pub get` in the new package (S3).
+- **VCS:** the worktree; the two branches, commits, pushes, PRs and merge commits after green CI (PR 2 also after the
+  coordinator's artifact answer); branches and worktree removed.
+- **Not allowed:** AI requests, any spend, emulators or devices, a deploy, publishing an artifact, changes to
+  `website/`, repository settings, committing built or eval data, anything from a real drawing outside
+  `build/web_stage/local/`.
+- **Blocking questions:** none for the executor once the owner has approved revision 2.
 
 ## Questions for the owner
-1. **Its own small package, and the adapter change merged to `main`?** The player becomes its own Flutter package in
-   `webplayer/webstage/` that uses the app's code; about 15 of the app's wiring files get a "native here, stub on the
-   web" switch, which changes nothing on phones and tablets and is covered by all tests. *Recommended: yes, merge once
-   green (ADR-0040).* The alternative, keeping it on a branch until you have seen the page, lets it go stale within
-   days at the current pace.
-2. **Which stories on the page?** *Recommended: all five writers' stories on the 24 inputs, grouped by input, the
-   judges' favourite on top.* Alternative: only the 24 favourites (a shorter list, no comparing).
-3. **A CI job that builds the web player on every pull request?** *Recommended: not yet.* A guard test in the
-   existing test run keeps the import rule; a build job (a few minutes on Linux) follows only if the player goes on
-   the website.
-4. **Voices:** *Recommended: the browser's own voice, only voices that speak on the computer itself, with a sound
-   switch; captions only where the browser has no such voice.* They will sound different in Chrome and Safari and
-   worse than the app's own voices.
-5. **Pictures in the report:** may up to six small screenshots of the web stage (made-up drawings, eval stories) be
-   committed under `docs/evaluations/web-stage/`? *Recommended: yes*; the stories and sprites themselves stay local.
+1. **Play button: a layer over the ratings page, with a "new tab" link inside it.** The artifact's frame usually
+   refuses new tabs, so the plan opens the player on top of the ratings page (your picks stay) and offers the tab
+   link as an extra; locally the tab link always works. *Default: as described.*
+2. **Blind on the player too.** In the published build the player says "Story A" to "Story E" and holds no writer
+   names, so playing a story cannot give the writer away; the ratings page unveils as before. In local runs the
+   writers can be shown. *Default: as described.* Say so if the published player should carry the names behind an
+   "unveil" button too.
 
 ## Execution notes (nonbinding)
-- 2026-12-30: plan written (revision 1), static import check done while planning; isaqb check: see Decisions 2, 3, 5,
-  12 and 13. Not approved yet.
+- 2026-12-30: plan written (revision 1); static import check while planning.
+- 2026-12-30: revision 2 after the owner's answers: ports first instead of conditional imports (Decisions 2 to 6),
+  two pages and the local build with real drawings (Decisions 8 and 9), the operating system's voices (Decision 7),
+  no CI build job until a deployed website (Decision 12), two PRs. Rebased onto `559412e6`; the numbers re-measured
+  there. isaqb check on the changed structure: Decisions 1 to 6, 13 and 14; the level-1 view keeps its blocks and
+  arrows. Not approved yet.
