@@ -110,7 +110,6 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(little);
       await tester.pumpAndSettle();
-      expect(selected(), 'little');
       // Stored at once: the gateway reads it for the next request.
       final clock = Stopwatch()..start();
       while ((await prefs.rules()).audience != AiAudience.little &&
@@ -118,6 +117,15 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
       expect((await prefs.rules()).audience, AiAudience.little);
+      // The card shows a choice once it is stored (`CurrentAudienceNotifier.setAudience`
+      // awaits the write, then sets its state), so it is waited for like the store: on a
+      // stalled emulator the write can come back after the tap's ripple has settled.
+      final shown = Stopwatch()..start();
+      while (selected() != 'little' &&
+          shown.elapsed < const Duration(seconds: 10)) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(selected(), 'little');
       await tester.ensureVisible(card);
       await tester.pumpAndSettle();
       await binding.takeScreenshot('story-audience-${locale.languageCode}');
