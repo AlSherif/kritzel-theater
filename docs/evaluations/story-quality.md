@@ -408,6 +408,8 @@ Every paid run of the batch, appended by the harness.
 | 2026-12-29 | eval-inputs | writers-G | 1.0670 | 0.4375 | 16.5307 | writers-G (the shipped writer), 24 jobs, 2 samples |
 | 2026-12-29 | eval-inputs | writers-A | 0.6295 | 0.4341 | 16.0966 | writers-A (DeepSeek V4 Pro at effort none with the cards fitted to it), 24 jobs, 2 samples |
 | 2026-12-29 | eval-inputs | lines | 0.1954 | 0.0770 | 16.0196 | lines (own lines with speakers, the shipped writer), 5 jobs, 2 samples |
+| 2026-12-29 | eval-inputs | silent-after | 0.1184 | 0.0187 | 16.0009 | fix things-may-speak, the sanity check (run under the name silent-after on the app after the reversal: every figure may be given lines); 8 jobs, 1 sample; four plays written, none staged: the run's cap of 0.10 could not hold four sends' reserves at once |
+| 2026-12-29 | eval-inputs | silent-after | 0.0997 | 0.0564 | 15.9445 | fix things-may-speak, the sanity check again, one story at a time (cap 0.08): six of the eight stories written and staged, one left out by the cap, one not asked |
 
 ## A first free look: the 39 committed stories
 
@@ -1878,7 +1880,7 @@ that was the app's, and ran again what rested on them (1.48 of 1.60 USD).
 
 | # | Fault | Whose | Repaired by |
 | --- | --- | --- | --- |
-| 1 | "Makes sounds" was read as "can speak": six sea animals were listed as silent, a campfire, a car and a lamp were given lines | the app's sheet | the app: a character speaks, a thing has no lines (below) |
+| 1 | "Makes sounds" was read as "can speak": six sea animals were listed as silent, a campfire, a car and a lamp were given lines | the app's sheet | the app: a character always may speak, "makes sounds" is a noise mark (below); the second half of the first repair, "a thing has no lines", was reversed by the owner the same day: every figure may be given lines |
 | 2 | Own lines without a speaker: every one went to the narrator | test input | own lines name speakers of the drawing (`{1}: …`); the app's form follows in plan [own-lines-speakers](../plans/m5-single-own-lines-speakers.md) |
 | 3 | German scan answers under English stories (half of all stories) | test input | English scan answers for the 17 made-up drawings; a story gets the answer in its language |
 | 4 | Language tied to the drawing, one drawing per cell | test design | the crossing rule: every drawing in both languages, checked by a failing test |
@@ -1897,8 +1899,9 @@ this page what it checked.
 
 1. **Read the request, not the recipe:** one whole request per drawing and kind of cell, as the writer gets it.
 2. **Language:** names, title and setting are in the story's language.
-3. **Cast:** per drawing and language, how many characters, who may speak, which things make a noise. A cell that
-   needs dialogue runs only where two figures may speak.
+3. **Cast:** per drawing and language, how many characters and which things are marked as making a noise. Every
+   figure may be given lines (owner, 2026-12-29), so no sheet may call a figure silent or without lines; a cell that
+   needs dialogue runs only where the drawing has two characters.
 4. **Names:** given names, descriptions, same-name figures, empty names; both kinds in every run.
 5. **Own lines:** "Name: words" with names of that drawing; no line without a speaker.
 6. **The wish fits or is labelled:** a wish that names what the picture lacks, or that is the picture's obvious
@@ -1908,14 +1911,39 @@ this page what it checked.
 8. **Enough drawings:** six or more; hard cases named and reported apart.
 9. **The same inputs on both sides of a pair,** the same number of samples, shown above the pair; what differs is
    said in a sentence.
-10. **The judge knows the order:** audience, wish, idea, tone, genre, own lines, the picture, who may speak.
-11. **After the run, before the scores:** per drawing, narrator-only plays, things with lines, names left in
-    another language, own lines by speaker, the commonest plot words (`INPUTS_COUNTS`).
+10. **The judge knows the order:** audience, wish, idea, tone, genre, own lines, the picture, and that any figure
+    could be given lines.
+11. **After the run, before the scores:** per drawing, narrator-only plays, things with lines (the writer's
+    choice, counted and read, not a fault), names left in another language, own lines by speaker, the commonest plot words (`INPUTS_COUNTS`).
 12. **Say whose fault:** input, the app's sheet, or the writer.
 13. **A change of the app under a run starts the run again:** the jobs' requests are hashed (`INPUTS_HASH`); stories
     written to another request are not mixed in.
 
 ### The "silent" fix, measured
+
+**Reversed in part (owner, 2026-12-29):** the half of this fix that took lines from things was taken out again the
+same day by fix things-may-speak: "i don't see a purpose in forbidding the story writer from letting objects speak
+… by default all is possible so that the writer can build the best possible story." The half that stays is the one
+the critic's commonest weakness pointed at: no character is listed as silent. The numbers below are those of the fix
+as it was measured, with both halves; the wording that ships now ("A thing or scenery may speak when the story needs
+its voice; its noise is stage business.", the cast sheet's `character`, `thing`, `scenery`) has
+not been measured against the wording before it. How often things then speak, and whether they take the characters'
+place, is for the roles plan's check (`TASKS.md`).
+
+**A sanity check of the shipped wording (fix things-may-speak, 2026-12-29; 0.0751 of up to 0.10 USD, from what plan
+eval-inputs had left).** Eight of the 16 jobs above (the two `child` kinds of cell, "tell a story with these figures"
+and the detective genre, on the four drawings, each drawing once in German and once in English; set M only; the
+shipped writer; one sample). Inputs read first (`INPUTS_PRINT`): the names and the cast sheets are in the story's
+language, every sheet names each figure's part (`character`, `thing`, `scenery`) and no sheet or card says "no
+lines", "silent" or "never speaks"; these cells have no own lines. Six stories were written and staged, all valid (one
+job was left out by the run's cap, one was not asked); no narrator-only play; median speaking roles 2.5; the narrator's
+share 0.21; one play repair. A thing speaks in two of the six: on the street the yellow bus is one of the play's two
+leads (it wants to break a record, a girl on the crossing will not move), and at the aquarium the lamp has two lines
+that are only its noise ("BZZZZT.", "Click-clack!") beside two fish who carry the play. In the other four (the night
+camp twice, the kite, the aquarium's detective play) the campfire, the lantern, the kite and the plane act in the
+stage business and the characters speak. Too few stories to compare with the table above; what it shows is that
+nothing breaks, that things do not chatter at random, and one thing to watch: a noise written as a spoken line, which
+a voice then reads aloud.
 
 The same 16 jobs before and after (sea animals, night camp, street, kite; four kinds of cells; each drawing and each
 cell twice in German and twice in English; the shipped writer; one sample).

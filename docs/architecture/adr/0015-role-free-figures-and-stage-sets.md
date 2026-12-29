@@ -113,7 +113,11 @@ its flat images (`save`). `makeStageSetFromImages`, the from-image screen and th
 keep the per-picture chooser, the editor, the plate tidying and the notes. The pure query "which stage sets show this
 picture" is `stageSetsShowing` (`domain/picture_stage_sets.dart`). The decisions above are unchanged.
 
-## Amendment: who is given lines (plan eval-inputs, 2026-12-29)
+## Amendment: who is given lines (plan eval-inputs, 2026-12-29; its limit on things reversed the same day)
+**Reversed in part by the owner on 2026-12-29, see the next amendment:** "a thing has no lines" and "unless the
+family gives it a voice" no longer hold. What stays of this amendment: a character is never listed as silent, and
+"makes sounds" is a noise, not the right to speak. The text below is kept as the record.
+
 The writer read "makes sounds" as "can speak": a character the scan heard no sound from (six sea animals) was listed
 as silent and its story told by the narrator alone, while a campfire, a car or a lamp that "makes sounds" was given
 lines. The input check of 2026-12-29 found it; the owner approved the fix the same day, and it was measured before it
@@ -133,7 +137,41 @@ its name, the scan format (3) and the stage set format stay, and so does the the
 sounds" still says hello in a stage set's show, and a fixed one stays a live layer). **Open (owner):** the stage set
 editor's switch still reads "Speaks / makes sounds"; a family that switches it on for a tree to make the tree talk
 gets a tree that rustles, unless its wish names the tree. Whether the switch is split, renamed, or gives a voice
-again is the owner's to decide.
+again is the owner's to decide. (Decided 2026-12-29: see the next amendment.)
+
+## Amendment: every figure may be given lines (fix things-may-speak, 2026-12-29)
+The owner rejected the limit on things the day it merged (PR #263): "i don't see a purpose in forbidding the story
+writer from letting objects speak, you twisted the meaning of my setting. … by default all is possible so that the
+writer can build the best possible story." And: "if the writer thinks the house on the hill should speak, he can make
+it a scene figure. so that roles can follow the story if sensible". On a figure painted into a screen's picture: "if
+it's a figure then it is already cut out. if it stays marked 'fixed' it may be painted in the background by the
+player, but only then do we know right?"
+
+- **Every figure may be given lines and may make a noise,** a thing and the scenery too. Whether a talking house
+  serves the story is the writer's craft, not a rule of the sheet: the play step's card says "A thing or scenery may
+  speak when the story needs its voice; its noise is stage business."
+- **The sheets describe, they forbid nothing.** The playwright's cast sheet names what a figure is (`character`,
+  `thing` or `scenery`: `CommissionFigure.part`, a `CastPart`, from the most active role among the drawing's facts
+  and the figure's places on the stage sets) and adds "makes a noise" where the family or the scan marked it. The
+  stager's sheet gives the default role and the same mark; neither calls a figure silent. `CommissionFigure.speaks`,
+  `StoryRequest.givenVoice` and the play check that turned a speaking thing down are gone.
+- **What stays from plan eval-inputs:** a character is never silent, "makes sounds" is only a noise mark, own lines
+  stay with their speakers, the scan's question for `makesSounds` is unchanged.
+- **A painted figure that speaks is the player's matter, never a limit on the writer.** A placed figure that is
+  `fixed` with "makes sounds" off is painted into its screen's flat image; its cut-out stays in the library. When the
+  play gives it lines, the stager casts it: the script names the figure, validation accepts it, and the theater plays
+  the role as a layer of its own with its voice, caption and speaker cue. No line is dropped: a line whose speaker
+  the stager did not cast is said by the narrator, and the stager is asked once to cast the figure
+  (`LineNeeds.noRole`). What is not right yet: until the family answers the review's question "take it out of the
+  background?" (which makes the placed figure an `actor` in the stage set), the screen's flat image still shows the
+  figure too, under its live layer.
+
+Nothing stored changes: no story, stage set, scan or database format, and the switch "Speaks / makes sounds" keeps
+its two effects (a fixed figure with it stays a live layer; a placed figure with it says hello in a stage set's
+show). **Next (its own plan, owner 2026-12-29):** three roles, scenery (painted into the background), scene figure
+(its own piece that stays in its scene, moves a little, speaks and makes noise) and main actor (the cast); abilities
+on by default with the opt-out tags "can't speak" and "can't make any noise" in place of the switch; and the story
+may raise a figure's role (scenery to scene figure), played live on a background painted without it.
 
 ## Amendment: a flat image's picture (plan lighting-part, 2026-12-26)
 A plate screen's flat image is 16:9 (2048 × 1152) with the plate contained and centred on paper, so the theater
