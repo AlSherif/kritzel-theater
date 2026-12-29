@@ -184,10 +184,14 @@ void main() {
     expect(checked, isNotEmpty, reason: 'the story never started a scene');
     await closeShow(tester);
 
-    // The Stories tab lists the samples under "Samples".
+    // The Stories tab lists the samples under the filter "Samples".
     await tapKey(tester, 'library');
     await tapKey(tester, 'libraryTab-stories');
-    await tapKey(tester, 'storiesFilter-samples');
+    await tapKey(tester, 'filterBarFilter');
+    await tapKey(tester, 'filter-state-sample');
+    await tapKey(tester, 'filterSheetDone');
+    expect(
+        find.byKey(const ValueKey('filterMark-state-sample')), findsOneWidget);
     // The tab's own vertical list (on a phone the last scrollable is a row of chips).
     final list = find
         .descendant(

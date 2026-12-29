@@ -64,6 +64,15 @@ void main() {
     await settle(tester);
   }
 
+  /// Groups the open tab in its filter sheet.
+  Future<void> groupBy(WidgetTester tester, String id) async {
+    await tapKey(tester, 'filterBarFilter');
+    await tapKey(tester, 'group-$id');
+    await binding.takeScreenshot(
+        'library-filter-sheet-$id-${Localizations.localeOf(tester.element(find.byKey(const ValueKey('filterSheetDone')))).languageCode}');
+    await tapKey(tester, 'filterSheetDone');
+  }
+
   Future<void> closeSheet(WidgetTester tester) async {
     Navigator.of(tester.element(find.byType(BottomSheet))).pop();
     await settle(tester);
@@ -159,16 +168,17 @@ void main() {
       ]);
       await tester.pumpAndSettle();
       await tapKey(tester, 'library');
-      // The library opens on Figures; each tab once (screenshots `library-tabs-<locale>` on
-      // Figures and `library-tab-<tab>-<locale>`).
-      expect(find.byType(FiguresTab), findsOneWidget);
-      await binding.takeScreenshot('library-tabs-$locale');
-      for (final tab in ['stories', 'stageSets', 'images', 'sounds']) {
+      // The library opens on Stories (plan library-filter-sort); each tab once (screenshots
+      // `library-tabs-<locale>` on Figures and `library-tab-<tab>-<locale>`).
+      expect(find.byType(StoriesTab), findsOneWidget);
+      for (final tab in ['stories', 'images', 'stageSets', 'sounds']) {
         await tapKey(tester, 'libraryTab-$tab');
         await binding.takeScreenshot('library-tab-$tab-$locale');
       }
       expect(find.byType(SoundsTab), findsOneWidget);
       await tapKey(tester, 'libraryTab-figures');
+      expect(find.byType(FiguresTab), findsOneWidget);
+      await binding.takeScreenshot('library-tabs-$locale');
 
       // The fox gets a tag in its sheet, the owl the same tag from the suggestions.
       await tapKey(tester, 'figure-${fox.id.value}');
@@ -197,13 +207,13 @@ void main() {
 
       // By drawing.
       await scrollToTop(tester, 'libraryFigures');
-      await tapKey(tester, 'libraryView-figures-drawing');
+      await groupBy(tester, 'picture');
       expect(find.byKey(ValueKey('figureSection-${second.id.value}')),
           findsOneWidget);
       await binding.takeScreenshot('library-by-drawing-$locale');
 
       // By tag: the fox and the owl under the tag.
-      await tapKey(tester, 'libraryView-figures-tag');
+      await groupBy(tester, 'tag');
       expect(find.byKey(ValueKey('figureSection-tag-$tag')), findsOneWidget);
       final tagged = find.byKey(ValueKey('figureSection-tag-$tag-items'));
       expect(
@@ -226,7 +236,7 @@ void main() {
       await closeSheet(tester);
       expect((await stageSets.stageSet(meadow.id))!.tags, [summer]);
       await scrollToTop(tester, 'libraryStageSets');
-      await tapKey(tester, 'libraryView-stageSets-tag');
+      await groupBy(tester, 'tag');
       expect(
           find.descendant(
               of: find.byKey(ValueKey('stageSetSection-tag-$summer-items')),
