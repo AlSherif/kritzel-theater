@@ -268,6 +268,22 @@ pipeline describes. Blocking questions: none.
   - The common icons `more`, `play` and `stop` are fills with a line, so they also show in the line-only media.
   - Open for later plans: `ThemedRoute` and `VisitPace` (plan 4), so components are shown finished in the app
     until then; the own forms of the remaining icons (plan 14).
+- Code review (`/code-review`, medium effort, 2026-12-29): six findings, all confirmed and fixed with a test each:
+  written text was laid out at the device's text scale while its box was measured with at most 2.0 (`DrawnBox`
+  takes the text scale now); `FilterSheet` failed when built again with a new group and never followed its owner;
+  `FilterBar` could take typed letters back on a rebuild; a popup menu below another look drew its icons in the
+  app's look (the look is an `InheritedTheme` now); `ParentAreaScope` rebuilt its subtree when the definitions
+  arrived; the Material theme's enabled and focused borders overrode a field's own outline (only a state-aware
+  `border` is themed now). None left open.
+- Checks (2026-12-29, on the branch with `origin/main` at 2d1c27ac merged, no conflict): format, `flutter analyze`
+  (no issues), `flutter test` (all pass on macOS except "every board has its golden file", which waits for the
+  Linux goldens), `check_boundaries.py` with its self-test (0 violations), `check_spdx.py`, `check_licenses.sh`,
+  the website, store and release text checks, the docs validator (conformant); `app_test.dart` and
+  `library_views_test.dart` on a Pixel 7 emulator (`--flavor play`), both passed with the look on the app. The
+  component boards were looked at as macOS previews (`KRITZEL_GOLDEN_PREVIEW`), all 90. No iOS run: no native
+  change.
+- Intent (2026-12-29): push `feat/theme-components`, run `goldens.yml` on it, look at the Linux goldens and commit
+  them, open the pull request.
 
 ## Review
 Revision 1: self-review and the `isaqb-software-architect` check in planning mode (2026-12-24, T5 and T6: typed
