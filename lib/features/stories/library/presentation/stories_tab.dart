@@ -326,7 +326,7 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
         .length;
     if (await confirmByParent(context,
         action: l10n.deleteStoriesQuestion(picked.length),
-        detail: basedOn == 0 ? null : l10n.deleteStoryBasedOn(basedOn))) {
+        detail: basedOn == 0 ? null : l10n.deleteStoriesBasedOn(basedOn))) {
       for (final id in picked) {
         await _library.delete(id);
       }

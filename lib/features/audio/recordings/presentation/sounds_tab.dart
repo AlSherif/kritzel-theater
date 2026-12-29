@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/parent_gate.dart';
+import '../../../../core/widgets/usage_unknown.dart';
 import '../../../../core/widgets/used_in.dart';
 import '../../playback/playback.dart';
 import '../domain/recording.dart';
@@ -285,17 +286,23 @@ class _SoundsTabState extends ConsumerState<SoundsTab>
   }
 
   /// Deletes every picked recording: one question to the parent, which names the stories that
-  /// use any of them once.
+  /// use any of them once; not at all while their users are unknown (review D6).
   Future<void> _deletePicked() async {
     final l10n = AppLocalizations.of(context);
     final picked = [...?_picked];
-    List<ResourceUse> uses;
+    final List<ResourceUse> uses;
     try {
-      uses = await usesOfAll(_usage, [
-        for (final id in picked) ResourceRef(ResourceKind.recording, id.value),
-      ]);
-    } catch (_) {
-      uses = const [];
+      uses = await usesOfAll(
+          _usage,
+          [
+            for (final id in picked)
+              ResourceRef(ResourceKind.recording, id.value),
+          ],
+          failOnUnknown: true);
+    } on UsageUnknown {
+      // Several at once: not while nobody can say which stories speak with them.
+      if (mounted) showUsageUnknown(context);
+      return;
     }
     if (!mounted) return;
     final used = usedInText(l10n, _names(l10n, uses));

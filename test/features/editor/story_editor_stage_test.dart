@@ -33,6 +33,7 @@ import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/fake_usage.dart';
+import '../../support/finding.dart';
 import '../../support/real_io.dart';
 import '../../support/sync_cutter.dart';
 import '../audio/recordings/recording_fakes.dart';
@@ -256,6 +257,15 @@ void main() {
       await tap(tester, 'editorSwapWhole');
       expect(key('editorFigureChooser'), findsOneWidget);
       final wolf = figures['Wolf']!, cub = figures['Cub']!;
+      // The chooser's bar narrows the pictures to those with a fitting figure (plan
+      // library-filter-sort).
+      await searchFor(tester, 'wolf', settle: settle);
+      expect(key('editorFigureDrawing-${wolf.drawing.value}'), findsOneWidget);
+      expect(key('editorFigureDrawing-${cub.drawing.value}'), findsNothing);
+      await searchFor(tester, 'giraffe', settle: settle);
+      expect(key('nothingFound'), findsOneWidget);
+      await tap(tester, 'nothingFoundClear');
+      expect(key('editorFigureDrawing-${cub.drawing.value}'), findsOneWidget);
       await tap(tester, 'editorFigureDrawing-${wolf.drawing.value}');
       await tap(tester, 'chooserFigure-${wolf.id.value}');
       expect(key('editorFigureChooser'), findsNothing);
@@ -280,6 +290,14 @@ void main() {
       // The background: the garden's scene.
       await tap(tester, 'editorSwapBackdrop');
       expect(key('screenChoicePaper'), findsOneWidget);
+      // The chooser's bar searches the stage sets.
+      final choice = 'screenChoice-garden-${set.screens.single.id.value}';
+      await searchFor(tester, 'castle', settle: settle);
+      expect(key(choice), findsNothing);
+      expect(key('screenChoicePaper'), findsOneWidget,
+          reason: 'the plain paper is no stage set: it stays');
+      await searchFor(tester, 'gard', settle: settle);
+      expect(key(choice), findsOneWidget);
       await tap(tester, 'screenChoice-garden-${set.screens.single.id.value}');
       // The stage shows paper until the screen is resolved (real I/O, no spinner): wait for it.
       await pumpUntilRealIo(

@@ -817,6 +817,7 @@
   "storiesFilterSamples": "Beispiele",
   "storiesNoneInFilter": "Hier ist noch nichts.",
   "deleteStoryBasedOn": "{count, plural, =1{1 Geschichte wurde aus dieser gemacht; sie wird mit der Geschichte davor verbunden.} other{{count} Geschichten wurden aus dieser gemacht; sie werden mit der Geschichte davor verbunden.}}",
+  "deleteStoriesBasedOn": "{count, plural, =1{1 weitere Geschichte wurde aus diesen gemacht; sie wird mit der Geschichte davor verbunden.} other{{count} weitere Geschichten wurden aus diesen gemacht; sie werden mit der Geschichte davor verbunden.}}",
   "drawingGroupLook": "Ansehen",
   "drawingGroupCut": "Ausschneiden",
   "drawingGroupAi": "KI",

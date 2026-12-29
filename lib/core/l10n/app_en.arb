@@ -1637,6 +1637,8 @@
   "@storiesNoneInFilter": { "description": "Stories tab: a filter without stories." },
   "deleteStoryBasedOn": "{count, plural, =1{1 story was made from this one; it will be linked to the story before it.} other{{count} stories were made from this one; they will be linked to the story before it.}}",
   "@deleteStoryBasedOn": { "description": "Delete dialog of a story: how many stories were based on it.", "placeholders": { "count": { "type": "int" } } },
+  "deleteStoriesBasedOn": "{count, plural, =1{1 other story was made from these; it will be linked to the story before.} other{{count} other stories were made from these; they will be linked to the story before.}}",
+  "@deleteStoriesBasedOn": { "description": "Delete dialog of several picked stories: how many stories that stay were based on one of them.", "placeholders": { "count": { "type": "int" } } },
   "drawingGroupLook": "Look",
   "@drawingGroupLook": { "description": "Image actions: heading of what was made from it." },
   "drawingGroupCut": "Cut out",

@@ -2,9 +2,11 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_set_editor_screen.dart';
+import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../support/fake_usage.dart';
 import '../../../support/finding.dart';
 import '../../drawings/library_tabs/library_tab_harness.dart';
 
@@ -178,5 +180,87 @@ void main() {
     final copy = sets.firstWhere((s) => s.title == 'Garden 2');
     expect(copy.id, isNot(const StageSetId('a')));
     expect(copy.screens.single.figures.single.role, StageRole.actor);
+  });
+
+  // Pick mode (plan library-filter-sort, Decision 6).
+  for (final (size, label) in librarySizes) {
+    testWidgets(
+        'pick mode: a long press picks, tags for all picked, one delete that '
+        'names the stories once ($label)', (tester) async {
+      await h.fill(tester);
+      await saveSet(tester, 'a', title: 'Garden', tags: ['trees']);
+      await saveSet(tester, 'b', title: 'Park');
+      await saveSet(tester, 'c', title: 'Castle');
+      const story =
+          ResourceUse(ResourceRef(ResourceKind.story, 's1'), 'Dragon trip');
+      final usage = FakeUsage({
+        const ResourceRef(ResourceKind.stageSet, 'a'): [story],
+        const ResourceRef(ResourceKind.stageSet, 'b'): [story],
+      });
+      await h.pump(tester, size, const StageSetsTab(),
+          locale: 'en', stageSetUsage: usage);
+      Future<void> tapSet(String id, {bool long = false}) async {
+        final tile = find.byKey(ValueKey('stageSet-$id'));
+        await tester.scrollUntilVisible(tile, 100,
+            scrollable: h.scrollableOf('libraryStageSets'));
+        await tester.ensureVisible(tile);
+        await tester.pump();
+        long ? await tester.longPress(tile) : await tester.tap(tile);
+        await h.settle(tester);
+      }
+
+      await tapSet('a', long: true);
+      expect(find.byKey(const ValueKey('stageSetsPickBar')), findsOneWidget);
+      expect(find.byKey(const ValueKey('stageSetPicked-a')), findsOneWidget);
+      await tapSet('b');
+      expect(find.byKey(const ValueKey('stageSetSheetClose')), findsNothing,
+          reason: 'a tap picks instead of opening the sheet');
+      expect(actionLabel(tester, 'stageSetsPickDelete'), 'Delete (2)');
+
+      await h.tapKey(tester, 'stageSetsPickTag');
+      await tester.enterText(
+          find.byKey(const ValueKey('tagsToAddField')), 'Summer');
+      await tester.pump();
+      await h.tapKey(tester, 'tagsToAddOk');
+      Future<List<String>> tagsOf(String id) async =>
+          (await tester.runAsync(() => h.stageSets.stageSet(StageSetId(id))))!
+              .tags;
+      expect(await tagsOf('a'), ['Summer', 'trees']);
+      expect(await tagsOf('b'), ['Summer']);
+      expect(await tagsOf('c'), isEmpty);
+      expect(find.byKey(const ValueKey('stageSetsPickBar')), findsNothing);
+
+      await h.scrollToTop(tester, 'libraryStageSets');
+      await h.tapKey(tester, 'stageSetsPick');
+      await tapSet('a');
+      await tapSet('b');
+      await h.tapKey(tester, 'stageSetsPickDelete');
+      expect(find.text('Delete these 2 stage sets?'), findsOneWidget);
+      final detail = tester
+          .widget<Text>(find.byKey(const ValueKey('parentGateDetail')))
+          .data!;
+      expect('Dragon trip'.allMatches(detail), hasLength(1));
+      await h.answerGate(tester);
+      expect([
+        for (final set in (await tester.runAsync(h.stageSets.stageSets))!)
+          set.id.value
+      ], [
+        'c'
+      ]);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('several are not deleted while nobody knows who uses them',
+      (tester) async {
+    await h.fill(tester);
+    await saveSet(tester, 'a', title: 'Garden');
+    await h.pump(tester, const Size(390, 844), const StageSetsTab(),
+        locale: 'en', stageSetUsage: const UnwiredResourceUsage());
+    await h.tapKey(tester, 'stageSetsPick');
+    await h.tapKey(tester, 'pickBarAll');
+    await h.tapKey(tester, 'stageSetsPickDelete');
+    expect(find.byKey(const ValueKey('parentGate')), findsNothing);
+    expect(await tester.runAsync(h.stageSets.stageSets), hasLength(1));
   });
 }

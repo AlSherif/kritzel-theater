@@ -73,3 +73,10 @@ bool actionEnabled(WidgetTester tester, String key) =>
 /// still says it).
 String actionLabel(WidgetTester tester, String key) =>
     tester.widget<Pressable>(find.byKey(ValueKey(key))).label;
+
+/// Scrolls [finder] (already built) into the middle of its list: clear of a pick bar pinned at
+/// the list's top.
+Future<void> showInMiddle(WidgetTester tester, Finder finder) async {
+  await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
+  await tester.pump();
+}

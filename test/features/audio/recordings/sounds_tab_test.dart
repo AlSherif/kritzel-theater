@@ -8,6 +8,7 @@ import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../support/fake_usage.dart';
+import '../../../support/finding.dart';
 import 'recording_fakes.dart';
 import '../../../support/parent_gate.dart';
 import '../../../support/look_app.dart';
@@ -150,5 +151,157 @@ void main() {
     await holdGate(tester);
     expect(library.recordingsById, isEmpty);
     expect(key('soundsEmpty'), findsOneWidget);
+  });
+
+  // Finding and picking (plan library-filter-sort).
+  for (final (size, label) in sizes) {
+    testWidgets(
+        'the bar finds by word, "Not used yet", the name\'s order and the '
+        'stories ($label)', (tester) async {
+      library
+        ..seed('roar', name: 'Roar', tags: ['dragon'])
+        ..seed('hello', name: 'Hello Grandma')
+        ..seed('bye', name: 'Bye', duration: const Duration(seconds: 30));
+      usage.uses = {
+        const ResourceRef(ResourceKind.recording, 'hello'): [story],
+      };
+      await pump(tester, size: size);
+      // A word in a tag.
+      await searchFor(tester, 'dragon');
+      expect(key('sound-roar'), findsOneWidget);
+      expect(key('sound-hello'), findsNothing);
+      // Nothing with that word: it says so and offers the way back.
+      await searchFor(tester, 'unicorn');
+      expect(key('nothingFound'), findsOneWidget);
+      await tap(tester, 'nothingFoundClear');
+      expect(key('sound-hello'), findsOneWidget);
+
+      // The quick mark, then back.
+      await tap(tester, 'findQuick');
+      expect(key('sound-hello'), findsNothing);
+      expect(key('sound-roar'), findsOneWidget);
+      await tap(tester, 'filterMark-used-no');
+      expect(key('sound-hello'), findsOneWidget);
+
+      // By name, upwards.
+      await sortBy(tester, 'name');
+      final tops = [
+        for (final id in ['bye', 'hello', 'roar'])
+          tester.getTopLeft(key('sound-$id')).dy,
+      ];
+      expect([...tops]..sort(), tops);
+
+      // By story: the story's group, then those in none.
+      await groupBy(tester, 'story');
+      expect(key('soundSection-s1'), findsOneWidget);
+      expect(find.text('Fox story'), findsWidgets);
+      await tester.scrollUntilVisible(key('soundSection-none'), 100,
+          scrollable: find
+              .descendant(
+                  of: key('librarySounds'), matching: find.byType(Scrollable))
+              .first);
+      expect(key('soundSection-none'), findsOneWidget);
+      // Long recordings through the sheet.
+      await tester.drag(key('librarySounds'), const Offset(0, 2000));
+      await tester.pumpAndSettle();
+      await inFilterSheet(tester, ['group-none', 'filter-length-long']);
+      expect(key('sound-bye'), findsOneWidget);
+      expect(key('sound-roar'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final (i, (size, label)) in sizes.indexed) {
+    final locale = i.isEven ? 'en' : 'de';
+    testWidgets(
+        'pick mode: a long press picks, tags for all picked, one delete that '
+        'names the stories once ($label, $locale)', (tester) async {
+      // The newest is listed first.
+      library
+        ..seed('c', name: 'Third')
+        ..seed('b', name: 'Second')
+        ..seed('a', name: 'First', tags: ['fox']);
+      Future<void> tapName(String id) async {
+        await tester.scrollUntilVisible(key('soundName-$id'), 60,
+            scrollable: find
+                .descendant(
+                    of: key('librarySounds'), matching: find.byType(Scrollable))
+                .first);
+        await tester.pumpAndSettle();
+        await tester.tap(key('soundName-$id'));
+        await tester.pumpAndSettle();
+      }
+
+      usage.uses = {
+        const ResourceRef(ResourceKind.recording, 'a'): [story],
+        const ResourceRef(ResourceKind.recording, 'b'): [story],
+      };
+      await pump(tester, size: size, locale: locale);
+      expect(key('soundsPickBar'), findsNothing);
+      await tester.longPress(key('soundName-a'));
+      await tester.pumpAndSettle();
+      expect(key('soundsPickBar'), findsOneWidget);
+      expect(key('soundPicked-a'), findsOneWidget);
+      // While picking a card has no actions of its own; play stays.
+      expect(key('soundDelete-a'), findsNothing);
+      expect(key('soundPlay-a'), findsOneWidget);
+      await tapName('b');
+      expect(actionLabel(tester, 'soundsPickDelete'), contains('(2)'));
+
+      await tap(tester, 'soundsPickTag');
+      await tester.enterText(key('soundTagField'), 'Forest');
+      await tap(tester, 'soundTagsSave');
+      expect(library.recordingsById[const RecordingId('a')]!.tags,
+          ['Forest', 'fox']);
+      expect(library.recordingsById[const RecordingId('b')]!.tags, ['Forest']);
+      expect(library.recordingsById[const RecordingId('c')]!.tags, isEmpty);
+      expect(key('soundsPickBar'), findsNothing);
+
+      // "Pick", "All", then delete: one gate, the story named once.
+      await tap(tester, 'soundsPick');
+      await tap(tester, 'pickBarAll');
+      expect(actionLabel(tester, 'soundsPickDelete'), contains('(3)'));
+      await tap(tester, 'pickBarNone');
+      expect(actionEnabled(tester, 'soundsPickDelete'), isFalse);
+      await tapName('a');
+      await tapName('b');
+      await tap(tester, 'soundsPickDelete');
+      final l10n = lookupAppLocalizations(Locale(locale));
+      expect(find.text(l10n.deleteSoundsQuestion(2)), findsOneWidget);
+      final detail = tester.widget<Text>(key('parentGateDetail')).data!;
+      expect('Fox story'.allMatches(detail), hasLength(1));
+      await holdGate(tester);
+      expect(library.recordingsById.keys, [const RecordingId('c')]);
+      expect(key('soundsPickBar'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('several are not deleted while nobody knows who uses them',
+      (tester) async {
+    library
+      ..seed('a')
+      ..seed('b');
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        ...lookOverrides(),
+        ...recordingOverrides(library, playback: playback),
+        recordingUsageProvider.overrideWithValue(const UnwiredResourceUsage()),
+      ],
+      child: withLook(MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(body: SoundsTab()),
+      )),
+    ));
+    await tester.pumpAndSettle();
+    await tap(tester, 'soundsPick');
+    await tap(tester, 'pickBarAll');
+    await tap(tester, 'soundsPickDelete');
+    expect(key('parentGate'), findsNothing);
+    expect(library.recordingsById, hasLength(2));
   });
 }
