@@ -177,3 +177,45 @@ setting; none on Kritzel AI keys); the parent gate as a maths question in words;
 stories a month"; Q1–Q8 as recommended (Q3 replaced by the image answer). The image check left the batch (it runs
 only on export or upload, planned after its spike), so the batch has 8 plans and the privacy plan is now plan 8.
 This revision: the spike moved off the critical path; it assesses a local model and the platforms' own checks (iOS SensitiveContentAnalysis, Android ContentSafetyManager, SafetyCore, the F-Droid fit) and ends in options for the owner's decision; the later image check runs on export and upload, in `drawings`, not in the gateway; first platform findings recorded (Decision 7).
+
+## Execution notes (nonbinding)
+- Start 2026-12-29 (Opus, worktree `../kritzel-theater-image-check`, branch `spike/image-check` from `origin/main`
+  0d39fd7b; plan baseline e2b967d, the newer commits change nothing the plan relies on except that the six real photos
+  left the repository on 2026-12-23: the real set is read from the local `samples/` through `KRITZEL_PHOTOS_DIR` and
+  `KRITZEL_IMAGE_CHECK_PACK`/`_EXTRA`, the committed runs use the made-up set). No pre-existing changes in the worktree.
+- Decision (licence gate, one line): a candidate is measured when its code and weights are under the allowlist as the
+  publisher states; training data that is only "proprietary"/undisclosed is recorded as a provenance risk for the
+  owner (the precedent: inpainting-models, Places accepted by the owner), not a reason to skip; non-commercial or
+  research-only weights are out.
+- Decision (environment): `onnxruntime` 1.32 in a venv in the git-ignored `build/image_check_venv` instead of the
+  main checkout's `.venv` (work only in this worktree); the images are decoded and resized in Dart (OpenCV, as the
+  app would), so the venv needs nothing but `onnxruntime` and its `numpy`.
+- Decision (devices): no simulator or emulator runs (coordinator: don't start emulators; the disk holds about 10–19 GB
+  free, an iOS build needs more); speed and memory measured on the host (default threads and one thread) and set
+  against the cut-out spike's host/simulator/emulator ratios; device runs listed as pending.
+- T1 done: candidates found on Hugging Face (8 measured, the others recorded with the reason), licences and cards read.
+- T1b done: Apple's documentation (SensitiveContentAnalysis article, entitlement, testing article, `detectedTypes`
+  iOS 27) and Android's reference pages (ContentSafetyManager, ClassifiableContent, ContentClassificationResult, AOSP
+  Android 17 QPR2 notes) read; facts marked in the evaluation.
+- T2 done: `tool/fetch_image_check_models.py` (8 candidates pinned by revision and SHA-256 in
+  `test/eval/image_check/image_check_models.json`, about 470 MB in `build/image_check_models/`), `tool/image_check_score.py`
+  (host ONNX Runtime, one process per model for its peak memory, a small CLIP tokenizer for the zero-shot prompts),
+  `test/eval/image_check/` (sets, inputs, summary; 30 hard negatives painted with the demo crayon); dry-run test 5/5.
+- T3 done: committed sets 170 pictures, local real set 81 pictures (6 photos, 6 sheets, the old sample pack's 6
+  drawings, 43 cut-outs, 6 plates, the owner's 14 photos; per-picture results only in
+  `../kritzel-theater-evaldata/image-check/`); every model scored, scores identical on a second run (max difference
+  0.0), times within 1 %. Fix on the way: the MobileNetV4 export takes its input without a batch axis (layout `chw`).
+  Open NSFW, Falconsai and AdamCodd flag nothing at 0.5 on any set; Marqo flags 3 at 0.5, none at 0.7.
+- T4 (write-up) done: `docs/evaluations/image-check.md` (candidates, results, platforms, options, recommendation: C in
+  two steps, Marqo first, then Apple's check), `docs/evaluations/index.md`, `TASKS.md` (spike ticked, the image check's
+  line notes the pending decision), `docs/log.md`. Gates: format 0 changed, analyze 0 issues, SPDX 0, boundaries 0
+  violations (the one PAST MARK, `stories/writing`, predates this branch), OKF conformant (5 warnings, all
+  pre-existing), `test/architecture` + `test/eval/image_check` 72 passed.
+- Gates on the whole tree: `flutter test` 5856 passed, 174 skipped (local evals).
+- `/code-review` (medium) on the branch: 2 findings, both confirmed and fixed: (1) CLIP's peak memory was taken after
+  the text model had raised the process's high-water mark (now the prompt embeddings come from a child process; the
+  vision model's peak is 138 MB, not 62 MB); (2) the MobileNetV4 export normalizes inside its graph, so the harness
+  normalized twice (now it feeds RGB in [0, 1]; the model still flags skin figures, a plate and 10 of 81 real pictures,
+  still not fit). Both sets measured again; every other model's scores unchanged (difference 0.0).
+- Intent: push `spike/image-check` to `origin` and open the PR (docs and eval files only); the coordinator watches CI
+  and merges.
