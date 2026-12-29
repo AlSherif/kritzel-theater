@@ -27,7 +27,7 @@ String tagKey(String tag) => tag.toLowerCase();
 /// Orders tags alphabetically: case-insensitively, a letter with a diacritic next to its base
 /// letter (Ä with A, ß as ss), ties by their exact spelling, so the order is stable.
 int compareTags(String a, String b) {
-  final folded = _sortKey(a).compareTo(_sortKey(b));
+  final folded = foldText(a).compareTo(foldText(b));
   if (folded != 0) return folded;
   final byKey = tagKey(a).compareTo(tagKey(b));
   return byKey != 0 ? byKey : a.compareTo(b);
@@ -41,8 +41,9 @@ const _folds = {
   'û': 'u', 'ý': 'y', 'ÿ': 'y',
 };
 
-/// [tag] lowercased with common Latin diacritics folded to their base letters, for sorting.
-String _sortKey(String tag) {
+/// [tag] lowercased with common Latin diacritics folded to their base letters (ä as a, ß as
+/// ss): how tags are ordered and how a search compares text (`matchesText`).
+String foldText(String tag) {
   final lower = tagKey(tag);
   final buffer = StringBuffer();
   for (final rune in lower.runes) {
