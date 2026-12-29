@@ -145,6 +145,25 @@ void main() {
     expect(plates.where((f) => f.isPlate), hasLength(1));
   });
 
+  test('stores the measured looks it brings; one it lacks is measured later',
+      () async {
+    await install(testPack(automaticPlate: true));
+    const drawing = DrawingId(testDrawing);
+    expect(
+        (await drawings.drawingMetadata(drawing))?.measured, testDrawingLook);
+    expect((await drawings.figureMetadata(const FigureId(testFox)))?.measured,
+        testFoxLook);
+    expect((await drawings.figureMetadata(const FigureId(testPlate)))?.measured,
+        testPlateLook);
+    // The scan's descriptions stay beside the looks.
+    expect((await drawings.drawingMetadata(drawing))?.description?.title,
+        'Die Wiese');
+    // Only the sun, which brought no look, is left for the background measuring.
+    final pending = (await drawings.pendingMeasuring()).single;
+    expect(pending.measureDrawing, isFalse);
+    expect([for (final f in pending.figures) f.id.value], [testSun]);
+  });
+
   test('installs each sample once, without overwriting the family\'s changes',
       () async {
     await install(testPack());

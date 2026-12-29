@@ -1,6 +1,31 @@
 {
- "format": 1,
+ "format": 2,
  "id": "sample-kitchen",
+ "measured": {
+  "version": 1,
+  "look": {
+   "colours": [
+    {
+     "argb": 4283847768,
+     "share": 0.40630539377057484,
+     "word": "grey"
+    },
+    {
+     "argb": 4288190620,
+     "share": 0.3217903266649785,
+     "word": "grey"
+    },
+    {
+     "argb": 4290224244,
+     "share": 0.2719042795644467,
+     "word": "brown"
+    }
+   ],
+   "brightness": 85.5872357962268,
+   "paperArgb": 4293519076,
+   "inkShare": 0.11896238351542417
+  }
+ },
  "analysis": {
   "analysedAt": "2026-12-23T00:00:00.000Z",
   "result": {
@@ -575,7 +600,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 0
+   "finding": 0,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4283389022,
+       "share": 0.41108833514829285,
+       "word": "grey"
+      },
+      {
+       "argb": 4288587707,
+       "share": 0.34763948497854075,
+       "word": "grey"
+      },
+      {
+       "argb": 4287542676,
+       "share": 0.24127217987316635,
+       "word": "grey"
+      }
+     ],
+     "brightness": 71.10207919487837,
+     "areaShare": 0.06026362893609389,
+     "heightShare": 0.45311516677155445
+    }
+   }
   },
   {
    "id": "sample-kitchen-1",
@@ -592,7 +642,27 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 1
+   "finding": 1,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4292788644,
+       "share": 0.47558699282837213,
+       "word": "orange"
+      },
+      {
+       "argb": 4291858522,
+       "share": 0.44699872286079184,
+       "word": "brown"
+      }
+     ],
+     "brightness": 78.49984582728852,
+     "areaShare": 0.0089445718102343,
+     "heightShare": 0.14348646947765892
+    }
+   }
   },
   {
    "id": "sample-kitchen-2",
@@ -609,7 +679,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 2
+   "finding": 2,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4291603383,
+       "share": 0.5117950452354781,
+       "word": "grey"
+      },
+      {
+       "argb": 4284370003,
+       "share": 0.34996195146698234,
+       "word": "grey"
+      },
+      {
+       "argb": 4292915814,
+       "share": 0.13824300329753952,
+       "word": "orange"
+      }
+     ],
+     "brightness": 68.61569306709382,
+     "areaShare": 0.008819436442443205,
+     "heightShare": 0.14789175582127123
+    }
+   }
   },
   {
    "id": "sample-kitchen-3",
@@ -626,7 +721,32 @@
    "headingDeg": null,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 3
+   "finding": 3,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4283781196,
+       "share": 0.4792046144505161,
+       "word": "grey"
+      },
+      {
+       "argb": 4290227363,
+       "share": 0.29918032786885246,
+       "word": "grey"
+      },
+      {
+       "argb": 4287790185,
+       "share": 0.22161505768063144,
+       "word": "grey"
+      }
+     ],
+     "brightness": 56.89732062553355,
+     "areaShare": 0.008593671383053439,
+     "heightShare": 0.17747010698552548
+    }
+   }
   },
   {
    "id": "sample-kitchen-4",
@@ -643,7 +763,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 4
+   "finding": 4,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4290035651,
+       "share": 0.7159476745716317,
+       "word": "grey"
+      },
+      {
+       "argb": 4283585364,
+       "share": 0.19219329876556207,
+       "word": "grey"
+      },
+      {
+       "argb": 4287007115,
+       "share": 0.0918590266628063,
+       "word": "grey"
+      }
+     ],
+     "brightness": 81.06948302299169,
+     "areaShare": 0.08587101776244406,
+     "heightShare": 0.48646947765890497
+    }
+   }
   },
   {
    "id": "sample-kitchen-5",
@@ -660,7 +805,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 5
+   "finding": 5,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4284111193,
+       "share": 0.628847935756203,
+       "word": "grey"
+      },
+      {
+       "argb": 4289374118,
+       "share": 0.28724389992793165,
+       "word": "grey"
+      },
+      {
+       "argb": 4291991652,
+       "share": 0.08390816431586534,
+       "word": "brown"
+      }
+     ],
+     "brightness": 81.93598296283501,
+     "areaShare": 0.023078611602238463,
+     "heightShare": 0.2718691000629327
+    }
+   }
   },
   {
    "id": "sample-kitchen-6",
@@ -677,7 +847,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 6
+   "finding": 6,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4294103136,
+       "share": 0.4438405797101449,
+       "word": "yellow"
+      },
+      {
+       "argb": 4286281074,
+       "share": 0.28555253623188404,
+       "word": "grey"
+      },
+      {
+       "argb": 4294567604,
+       "share": 0.270606884057971,
+       "word": "orange"
+      }
+     ],
+     "brightness": 87.82457991349358,
+     "areaShare": 0.0107418285301339,
+     "heightShare": 0.15166771554436753
+    }
+   }
   },
   {
    "id": "sample-kitchen-7",
@@ -694,7 +889,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 7
+   "finding": 7,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4289572281,
+       "share": 0.48751042187760546,
+       "word": "grey"
+      },
+      {
+       "argb": 4284374110,
+       "share": 0.3081207270301818,
+       "word": "grey"
+      },
+      {
+       "argb": 4284244362,
+       "share": 0.20436885109221278,
+       "word": "grey"
+      }
+     ],
+     "brightness": 76.20557756090528,
+     "areaShare": 0.04070601374507736,
+     "heightShare": 0.17558212712397733
+    }
+   }
   },
   {
    "id": "sample-kitchen-8",
@@ -711,7 +931,27 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 8
+   "finding": 8,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4292985689,
+       "share": 0.6146964856230032,
+       "word": "yellow"
+      },
+      {
+       "argb": 4293712035,
+       "share": 0.3853035143769968,
+       "word": "orange"
+      }
+     ],
+     "brightness": 85.15520338096415,
+     "areaShare": 0.001172622675675718,
+     "heightShare": 0.04971680302076778
+    }
+   }
   },
   {
    "id": "sample-kitchen-9",
@@ -728,7 +968,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 9
+   "finding": 9,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4283978579,
+       "share": 0.49495374264087466,
+       "word": "grey"
+      },
+      {
+       "argb": 4286215283,
+       "share": 0.31476030277544154,
+       "word": "grey"
+      },
+      {
+       "argb": 4289636519,
+       "share": 0.19028595458368378,
+       "word": "grey"
+      }
+     ],
+     "brightness": 85.85089245158971,
+     "areaShare": 0.011443629384495623,
+     "heightShare": 0.11013215859030837
+    }
+   }
   },
   {
    "id": "sample-kitchen-10",
@@ -745,7 +1010,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 10
+   "finding": 10,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4284438359,
+       "share": 0.5314609580881556,
+       "word": "grey"
+      },
+      {
+       "argb": 4289897899,
+       "share": 0.33312876791451573,
+       "word": "grey"
+      },
+      {
+       "argb": 4291152536,
+       "share": 0.1354102739973286,
+       "word": "orange"
+      }
+     ],
+     "brightness": 83.34760849092828,
+     "areaShare": 0.046050858141854493,
+     "heightShare": 0.16928886091881687
+    }
+   }
   },
   {
    "id": "sample-kitchen-11",
@@ -762,7 +1052,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 11
+   "finding": 11,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4284308571,
+       "share": 0.584108483693825,
+       "word": "grey"
+      },
+      {
+       "argb": 4289242530,
+       "share": 0.27345063319511376,
+       "word": "grey"
+      },
+      {
+       "argb": 4291989852,
+       "share": 0.1424408831110613,
+       "word": "brown"
+      }
+     ],
+     "brightness": 63.707798603342646,
+     "areaShare": 0.006920507236213341,
+     "heightShare": 0.21774701069855254
+    }
+   }
   },
   {
    "id": "sample-kitchen-12",
@@ -779,7 +1094,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 12
+   "finding": 12,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4290817182,
+       "share": 0.46001494768310913,
+       "word": "grey"
+      },
+      {
+       "argb": 4283910983,
+       "share": 0.3310911808669656,
+       "word": "grey"
+      },
+      {
+       "argb": 4289362785,
+       "share": 0.20889387144992527,
+       "word": "brown"
+      }
+     ],
+     "brightness": 58.145316395888614,
+     "areaShare": 0.0030778086502951368,
+     "heightShare": 0.039647577092511016
+    }
+   }
   }
  ],
  "plates": [
@@ -791,7 +1131,32 @@
     "sample-kitchen-12",
     "sample-kitchen-2",
     "sample-kitchen-9"
-   ]
+   ],
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4290097581,
+       "share": 0.6330693434017866,
+       "word": "grey"
+      },
+      {
+       "argb": 4284308061,
+       "share": 0.21097706971175983,
+       "word": "grey"
+      },
+      {
+       "argb": 4290289528,
+       "share": 0.15595358688645364,
+       "word": "brown"
+      }
+     ],
+     "brightness": 87.14288199045039,
+     "areaShare": 1.0,
+     "heightShare": 1.0
+    }
+   }
   },
   {
    "id": "sample-kitchen-plate",
@@ -809,7 +1174,27 @@
     "sample-kitchen-7",
     "sample-kitchen-8",
     "sample-kitchen-9"
-   ]
+   ],
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4290360236,
+       "share": 0.7111549851924975,
+       "word": "grey"
+      },
+      {
+       "argb": 4289172347,
+       "share": 0.2518854886475814,
+       "word": "grey"
+      }
+     ],
+     "brightness": 90.05224968633718,
+     "areaShare": 1.0,
+     "heightShare": 1.0
+    }
+   }
   }
  ]
 }

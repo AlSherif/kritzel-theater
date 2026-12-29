@@ -1,6 +1,31 @@
 {
- "format": 1,
+ "format": 2,
  "id": "sample-dog",
+ "measured": {
+  "version": 1,
+  "look": {
+   "colours": [
+    {
+     "argb": 4288848031,
+     "share": 0.42615172082407354,
+     "word": "grey"
+    },
+    {
+     "argb": 4291216321,
+     "share": 0.3947984863955793,
+     "word": "grey"
+    },
+    {
+     "argb": 4286282105,
+     "share": 0.17904979278034716,
+     "word": "grey"
+    }
+   ],
+   "brightness": 87.10648511956373,
+   "paperArgb": 4292598231,
+   "inkShare": 0.02084460136217949
+  }
+ },
  "analysis": {
   "analysedAt": "2026-12-23T00:00:00.000Z",
   "result": {
@@ -212,7 +237,27 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 0
+   "finding": 0,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4289176739,
+       "share": 0.6539580555218815,
+       "word": "grey"
+      },
+      {
+       "argb": 4286150518,
+       "share": 0.3206449266577767,
+       "word": "grey"
+      }
+     ],
+     "brightness": 88.29108216577116,
+     "areaShare": 0.11084701166652716,
+     "heightShare": 0.4688279301745636
+    }
+   }
   },
   {
    "id": "sample-dog-1",
@@ -229,7 +274,27 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 1
+   "finding": 1,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4289505960,
+       "share": 0.6904761904761905,
+       "word": "grey"
+      },
+      {
+       "argb": 4287268742,
+       "share": 0.30952380952380953,
+       "word": "grey"
+      }
+     ],
+     "brightness": 80.92075020370733,
+     "areaShare": 0.0049964807213547305,
+     "heightShare": 0.0656691604322527
+    }
+   }
   },
   {
    "id": "sample-dog-2",
@@ -246,7 +311,27 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 2
+   "finding": 2,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4289440425,
+       "share": 0.6946039035591275,
+       "word": "grey"
+      },
+      {
+       "argb": 4287269257,
+       "share": 0.30539609644087257,
+       "word": "grey"
+      }
+     ],
+     "brightness": 75.54072448331067,
+     "areaShare": 0.006735851947079736,
+     "heightShare": 0.10723192019950124
+    }
+   }
   },
   {
    "id": "sample-dog-3",
@@ -263,7 +348,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 3
+   "finding": 3,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4289309097,
+       "share": 0.44013683010262256,
+       "word": "grey"
+      },
+      {
+       "argb": 4287203721,
+       "share": 0.34948688711516535,
+       "word": "grey"
+      },
+      {
+       "argb": 4284900711,
+       "share": 0.2103762827822121,
+       "word": "grey"
+      }
+     ],
+     "brightness": 79.65025512084169,
+     "areaShare": 0.009722895631935572,
+     "heightShare": 0.09891936824605153
+    }
+   }
   }
  ],
  "plates": [
@@ -274,7 +384,27 @@
     "sample-dog-1",
     "sample-dog-2",
     "sample-dog-3"
-   ]
+   ],
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4294901497,
+       "share": 0.7025666110375784,
+       "word": "white"
+      },
+      {
+       "argb": 4289966509,
+       "share": 0.27395407722852044,
+       "word": "grey"
+      }
+     ],
+     "brightness": 87.38515357166305,
+     "areaShare": 1.0,
+     "heightShare": 1.0
+    }
+   }
   }
  ]
 }

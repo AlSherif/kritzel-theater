@@ -1,6 +1,31 @@
 {
- "format": 1,
+ "format": 2,
  "id": "sample-street",
+ "measured": {
+  "version": 1,
+  "look": {
+   "colours": [
+    {
+     "argb": 4288323989,
+     "share": 0.4401227352425482,
+     "word": "grey"
+    },
+    {
+     "argb": 4284108106,
+     "share": 0.31347165400350674,
+     "word": "grey"
+    },
+    {
+     "argb": 4291205456,
+     "share": 0.24640561075394507,
+     "word": "brown"
+    }
+   ],
+   "brightness": 79.47823481224619,
+   "paperArgb": 4293256162,
+   "inkShare": 0.27580166781292986
+  }
+ },
  "analysis": {
   "analysedAt": "2026-12-23T00:00:00.000Z",
   "result": {
@@ -501,7 +526,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 0
+   "finding": 0,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4291669310,
+       "share": 0.6269515201314708,
+       "word": "yellow"
+      },
+      {
+       "argb": 4291738219,
+       "share": 0.2056861133935908,
+       "word": "orange"
+      },
+      {
+       "argb": 4292529829,
+       "share": 0.16736236647493838,
+       "word": "orange"
+      }
+     ],
+     "brightness": 75.96375989691289,
+     "areaShare": 0.018372443464694386,
+     "heightShare": 0.2571428571428571
+    }
+   }
   },
   {
    "id": "sample-street-1",
@@ -518,7 +568,27 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 1
+   "finding": 1,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4286163673,
+       "share": 0.6703208125100758,
+       "word": "blue"
+      },
+      {
+       "argb": 4289973736,
+       "share": 0.32967918748992425,
+       "word": "blue"
+      }
+     ],
+     "brightness": 92.24926076912111,
+     "areaShare": 0.02024461803059589,
+     "heightShare": 0.14025974025974025
+    }
+   }
   },
   {
    "id": "sample-street-2",
@@ -535,7 +605,27 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 2
+   "finding": 2,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4284571231,
+       "share": 0.6911337209302325,
+       "word": "grey"
+      },
+      {
+       "argb": 4288847776,
+       "share": 0.30886627906976744,
+       "word": "grey"
+      }
+     ],
+     "brightness": 56.56770383045789,
+     "areaShare": 0.0009302300815215945,
+     "heightShare": 0.04069264069264069
+    }
+   }
   },
   {
    "id": "sample-street-3",
@@ -552,7 +642,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 3
+   "finding": 3,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4293119917,
+       "share": 0.5687494925987064,
+       "word": "orange"
+      },
+      {
+       "argb": 4285158472,
+       "share": 0.22937244608015586,
+       "word": "grey"
+      },
+      {
+       "argb": 4292304983,
+       "share": 0.20187806132113767,
+       "word": "red"
+      }
+     ],
+     "brightness": 74.09609228765238,
+     "areaShare": 0.0527068257695564,
+     "heightShare": 0.36883116883116884
+    }
+   }
   },
   {
    "id": "sample-street-4",
@@ -569,7 +684,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 4
+   "finding": 4,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4291804630,
+       "share": 0.6445762711864407,
+       "word": "grey"
+      },
+      {
+       "argb": 4284043866,
+       "share": 0.2551864406779661,
+       "word": "grey"
+      },
+      {
+       "argb": 4288122266,
+       "share": 0.10023728813559322,
+       "word": "grey"
+      }
+     ],
+     "brightness": 74.87209163231023,
+     "areaShare": 0.07246263371724626,
+     "heightShare": 0.45021645021645024
+    }
+   }
   },
   {
    "id": "sample-street-5",
@@ -586,7 +726,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 5
+   "finding": 5,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4284520802,
+       "share": 0.6290617352786296,
+       "word": "green"
+      },
+      {
+       "argb": 4289447336,
+       "share": 0.21763776600687668,
+       "word": "grey"
+      },
+      {
+       "argb": 4285619531,
+       "share": 0.1533004987144937,
+       "word": "grey"
+      }
+     ],
+     "brightness": 66.68983224967212,
+     "areaShare": 0.04399184251582776,
+     "heightShare": 0.42424242424242425
+    }
+   }
   },
   {
    "id": "sample-street-6",
@@ -603,7 +768,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 6
+   "finding": 6,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4283913555,
+       "share": 0.6516923842707815,
+       "word": "grey"
+      },
+      {
+       "argb": 4288716442,
+       "share": 0.18018914883026382,
+       "word": "grey"
+      },
+      {
+       "argb": 4291869547,
+       "share": 0.1681184668989547,
+       "word": "orange"
+      }
+     ],
+     "brightness": 51.58549994598608,
+     "areaShare": 0.004690553399040484,
+     "heightShare": 0.3471861471861472
+    }
+   }
   },
   {
    "id": "sample-street-7",
@@ -620,7 +810,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 7
+   "finding": 7,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4290335563,
+       "share": 0.418469097740739,
+       "word": "red"
+      },
+      {
+       "argb": 4283185207,
+       "share": 0.37468086131316536,
+       "word": "grey"
+      },
+      {
+       "argb": 4290419351,
+       "share": 0.20685004094609566,
+       "word": "grey"
+      }
+     ],
+     "brightness": 46.275802476132206,
+     "areaShare": 0.023461819033774752,
+     "heightShare": 0.18268398268398267
+    }
+   }
   },
   {
    "id": "sample-street-8",
@@ -637,7 +852,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 8
+   "finding": 8,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4290551872,
+       "share": 0.4685804016639577,
+       "word": "yellow"
+      },
+      {
+       "argb": 4283188527,
+       "share": 0.3036998264414998,
+       "word": "grey"
+      },
+      {
+       "argb": 4289438605,
+       "share": 0.22771977189454254,
+       "word": "grey"
+      }
+     ],
+     "brightness": 56.56367097604599,
+     "areaShare": 0.060278589798885,
+     "heightShare": 0.26147186147186147
+    }
+   }
   },
   {
    "id": "sample-street-9",
@@ -654,7 +894,32 @@
    "headingDeg": 0,
    "familyEdited": "name",
    "foundByAi": true,
-   "finding": 9
+   "finding": 9,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4288912274,
+       "share": 0.5929354445797808,
+       "word": "grey"
+      },
+      {
+       "argb": 4283057731,
+       "share": 0.2939829476248477,
+       "word": "grey"
+      },
+      {
+       "argb": 4283458959,
+       "share": 0.11308160779537149,
+       "word": "grey"
+      }
+     ],
+     "brightness": 60.048295828967476,
+     "areaShare": 0.02911029110291103,
+     "heightShare": 0.31601731601731603
+    }
+   }
   },
   {
    "id": "sample-street-10",
@@ -671,7 +936,32 @@
    "headingDeg": 0,
    "familyEdited": "name",
    "foundByAi": true,
-   "finding": 10
+   "finding": 10,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4283385930,
+       "share": 0.4780428629195309,
+       "word": "grey"
+      },
+      {
+       "argb": 4289241511,
+       "share": 0.3179943388596846,
+       "word": "grey"
+      },
+      {
+       "argb": 4288445105,
+       "share": 0.20396279822078447,
+       "word": "purple"
+      }
+     ],
+     "brightness": 53.98298735848895,
+     "areaShare": 0.007796467575065361,
+     "heightShare": 0.17316017316017315
+    }
+   }
   }
  ],
  "plates": [
@@ -682,7 +972,32 @@
     "sample-street-7",
     "sample-street-8",
     "sample-street-9"
-   ]
+   ],
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4289965746,
+       "share": 0.6519409994863139,
+       "word": "grey"
+      },
+      {
+       "argb": 4289245812,
+       "share": 0.1752036398326851,
+       "word": "orange"
+      },
+      {
+       "argb": 4285487446,
+       "share": 0.17285536068100096,
+       "word": "grey"
+      }
+     ],
+     "brightness": 81.84429244220884,
+     "areaShare": 1.0,
+     "heightShare": 1.0
+    }
+   }
   },
   {
    "id": "sample-street-plate",
@@ -698,7 +1013,27 @@
     "sample-street-7",
     "sample-street-8",
     "sample-street-9"
-   ]
+   ],
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4289572012,
+       "share": 0.8833530705464389,
+       "word": "grey"
+      },
+      {
+       "argb": 4284637281,
+       "share": 0.10002537641684994,
+       "word": "grey"
+      }
+     ],
+     "brightness": 86.02570546953588,
+     "areaShare": 1.0,
+     "heightShare": 1.0
+    }
+   }
   }
  ]
 }

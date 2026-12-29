@@ -1,6 +1,31 @@
 {
- "format": 1,
+ "format": 2,
  "id": "sample-knights",
+ "measured": {
+  "version": 1,
+  "look": {
+   "colours": [
+    {
+     "argb": 4288457664,
+     "share": 0.4595042586831234,
+     "word": "grey"
+    },
+    {
+     "argb": 4289312913,
+     "share": 0.35489876064670783,
+     "word": "grey"
+    },
+    {
+     "argb": 4286018157,
+     "share": 0.1855969806701688,
+     "word": "grey"
+    }
+   ],
+   "brightness": 87.63768924162287,
+   "paperArgb": 4293388261,
+   "inkShare": 0.10833075495049505
+  }
+ },
  "analysis": {
   "analysedAt": "2026-12-23T00:00:00.000Z",
   "result": {
@@ -326,7 +351,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 0
+   "finding": 0,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4290621874,
+       "share": 0.4150510031750321,
+       "word": "grey"
+      },
+      {
+       "argb": 4287593339,
+       "share": 0.35898128757684256,
+       "word": "grey"
+      },
+      {
+       "argb": 4283452751,
+       "share": 0.22596770924812537,
+       "word": "grey"
+      }
+     ],
+     "brightness": 86.36532887425848,
+     "areaShare": 0.042512099749580215,
+     "heightShare": 0.5467889908256881
+    }
+   }
   },
   {
    "id": "sample-knights-1",
@@ -343,7 +393,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 1
+   "finding": 1,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4289373095,
+       "share": 0.4066116898148148,
+       "word": "grey"
+      },
+      {
+       "argb": 4284570464,
+       "share": 0.3587239583333333,
+       "word": "grey"
+      },
+      {
+       "argb": 4293184646,
+       "share": 0.23466435185185186,
+       "word": "orange"
+      }
+     ],
+     "brightness": 87.22458984952495,
+     "areaShare": 0.034633463288226786,
+     "heightShare": 0.47339449541284406
+    }
+   }
   },
   {
    "id": "sample-knights-2",
@@ -360,7 +435,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 2
+   "finding": 2,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4289966256,
+       "share": 0.43214285714285716,
+       "word": "grey"
+      },
+      {
+       "argb": 4286808193,
+       "share": 0.3686813186813187,
+       "word": "grey"
+      },
+      {
+       "argb": 4283518800,
+       "share": 0.19917582417582416,
+       "word": "grey"
+      }
+     ],
+     "brightness": 86.2107662874968,
+     "areaShare": 0.020978322129323518,
+     "heightShare": 0.3522935779816514
+    }
+   }
   },
   {
    "id": "sample-knights-3",
@@ -377,7 +477,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 3
+   "finding": 3,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4290168500,
+       "share": 0.5593093581322754,
+       "word": "grey"
+      },
+      {
+       "argb": 4286881922,
+       "share": 0.2744683618391104,
+       "word": "grey"
+      },
+      {
+       "argb": 4283002441,
+       "share": 0.16622228002861417,
+       "word": "green"
+      }
+     ],
+     "brightness": 82.79916917203724,
+     "areaShare": 0.06205936866324639,
+     "heightShare": 0.42477064220183486
+    }
+   }
   },
   {
    "id": "sample-knights-4",
@@ -394,7 +519,27 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 4
+   "finding": 4,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4289703342,
+       "share": 0.5809910641754671,
+       "word": "grey"
+      },
+      {
+       "argb": 4285492334,
+       "share": 0.38976441917140536,
+       "word": "grey"
+      }
+     ],
+     "brightness": 88.84514780198593,
+     "areaShare": 0.027156892935373104,
+     "heightShare": 0.4522935779816514
+    }
+   }
   },
   {
    "id": "sample-knights-5",
@@ -411,7 +556,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 5
+   "finding": 5,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4292332195,
+       "share": 0.4780900126047305,
+       "word": "orange"
+      },
+      {
+       "argb": 4291077454,
+       "share": 0.32594350114925486,
+       "word": "brown"
+      },
+      {
+       "argb": 4286946226,
+       "share": 0.19596648624601468,
+       "word": "grey"
+      }
+     ],
+     "brightness": 78.04369331058537,
+     "areaShare": 0.011489097152419078,
+     "heightShare": 0.21467889908256882
+    }
+   }
   }
  ],
  "plates": [
@@ -423,7 +593,32 @@
     "sample-knights-2",
     "sample-knights-3",
     "sample-knights-5"
-   ]
+   ],
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4289970127,
+       "share": 0.45916176846409407,
+       "word": "grey"
+      },
+      {
+       "argb": 4289773991,
+       "share": 0.3690263225146946,
+       "word": "grey"
+      },
+      {
+       "argb": 4286156461,
+       "share": 0.17181190902121135,
+       "word": "grey"
+      }
+     ],
+     "brightness": 88.86455189413242,
+     "areaShare": 1.0,
+     "heightShare": 1.0
+    }
+   }
   },
   {
    "id": "sample-knights-plate",
@@ -434,7 +629,32 @@
     "sample-knights-3",
     "sample-knights-4",
     "sample-knights-5"
-   ]
+   ],
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4290035920,
+       "share": 0.45219807586441924,
+       "word": "grey"
+      },
+      {
+       "argb": 4289773991,
+       "share": 0.37995124125095026,
+       "word": "grey"
+      },
+      {
+       "argb": 4286223027,
+       "share": 0.1678506828846305,
+       "word": "blue"
+      }
+     ],
+     "brightness": 89.04989748481931,
+     "areaShare": 1.0,
+     "heightShare": 1.0
+    }
+   }
   }
  ]
 }

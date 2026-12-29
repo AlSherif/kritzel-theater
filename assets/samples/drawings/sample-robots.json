@@ -1,6 +1,31 @@
 {
- "format": 1,
+ "format": 2,
  "id": "sample-robots",
+ "measured": {
+  "version": 1,
+  "look": {
+   "colours": [
+    {
+     "argb": 4291414215,
+     "share": 0.4698907144450227,
+     "word": "grey"
+    },
+    {
+     "argb": 4289572011,
+     "share": 0.3748048472232548,
+     "word": "grey"
+    },
+    {
+     "argb": 4287466636,
+     "share": 0.15530443833172256,
+     "word": "grey"
+    }
+   ],
+   "brightness": 89.11209164215235,
+   "paperArgb": 4293124832,
+   "inkShare": 0.03283935546875
+  }
+ },
  "analysis": {
   "analysedAt": "2026-12-23T00:00:00.000Z",
   "result": {
@@ -504,7 +529,27 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 0
+   "finding": 0,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4289966512,
+       "share": 0.6245277535600117,
+       "word": "grey"
+      },
+      {
+       "argb": 4287400585,
+       "share": 0.3754722464399884,
+       "word": "grey"
+      }
+     ],
+     "brightness": 85.2038468668463,
+     "areaShare": 0.09467858450680781,
+     "heightShare": 0.6924664602683178
+    }
+   }
   },
   {
    "id": "sample-robots-1",
@@ -521,7 +566,27 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 1
+   "finding": 1,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4290032306,
+       "share": 0.6523326572008113,
+       "word": "grey"
+      },
+      {
+       "argb": 4287795344,
+       "share": 0.34766734279918865,
+       "word": "grey"
+      }
+     ],
+     "brightness": 86.36119531434575,
+     "areaShare": 0.049953393921235725,
+     "heightShare": 0.5531475748194015
+    }
+   }
   },
   {
    "id": "sample-robots-2",
@@ -538,7 +603,27 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 2
+   "finding": 2,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4290098100,
+       "share": 0.6691817967460505,
+       "word": "grey"
+      },
+      {
+       "argb": 4287992723,
+       "share": 0.33081820325394956,
+       "word": "grey"
+      }
+     ],
+     "brightness": 88.89124646849153,
+     "areaShare": 0.0544542095276141,
+     "heightShare": 0.5696594427244582
+    }
+   }
   },
   {
    "id": "sample-robots-3",
@@ -555,7 +640,22 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 3
+   "finding": 3,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4289571755,
+       "share": 1.0,
+       "word": "grey"
+      }
+     ],
+     "brightness": 91.96999467055534,
+     "areaShare": 0.018572522387562834,
+     "heightShare": 0.24458204334365324
+    }
+   }
   },
   {
    "id": "sample-robots-4",
@@ -572,7 +672,27 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 4
+   "finding": 4,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4290163893,
+       "share": 0.6304953892343984,
+       "word": "grey"
+      },
+      {
+       "argb": 4288124566,
+       "share": 0.3013081707055544,
+       "word": "grey"
+      }
+     ],
+     "brightness": 88.87825333168836,
+     "areaShare": 0.03684959552581644,
+     "heightShare": 0.5211558307533539
+    }
+   }
   },
   {
    "id": "sample-robots-5",
@@ -589,7 +709,27 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 5
+   "finding": 5,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4290098355,
+       "share": 0.7136792452830188,
+       "word": "grey"
+      },
+      {
+       "argb": 4288124565,
+       "share": 0.28632075471698115,
+       "word": "grey"
+      }
+     ],
+     "brightness": 83.01560796885141,
+     "areaShare": 0.011480908152734778,
+     "heightShare": 0.1217750257997936
+    }
+   }
   },
   {
    "id": "sample-robots-6",
@@ -606,7 +746,27 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 6
+   "finding": 6,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4289572011,
+       "share": 0.7552910052910053,
+       "word": "grey"
+      },
+      {
+       "argb": 4286413948,
+       "share": 0.2447089947089947,
+       "word": "grey"
+      }
+     ],
+     "brightness": 78.50951767644692,
+     "areaShare": 0.001528845833749459,
+     "heightShare": 0.07017543859649122
+    }
+   }
   },
   {
    "id": "sample-robots-7",
@@ -623,7 +783,22 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 7
+   "finding": 7,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4289111461,
+       "share": 1.0,
+       "word": "grey"
+      }
+     ],
+     "brightness": 82.50787588049329,
+     "areaShare": 0.0011068943706514865,
+     "heightShare": 0.0608875128998968
+    }
+   }
   },
   {
    "id": "sample-robots-8",
@@ -640,7 +815,27 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 8
+   "finding": 8,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4290098097,
+       "share": 0.6502347417840375,
+       "word": "grey"
+      },
+      {
+       "argb": 4287795086,
+       "share": 0.34976525821596244,
+       "word": "grey"
+      }
+     ],
+     "brightness": 76.49823249066505,
+     "areaShare": 0.0018758946702619927,
+     "heightShare": 0.09081527347781218
+    }
+   }
   },
   {
    "id": "sample-robots-9",
@@ -657,7 +852,22 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 9
+   "finding": 9,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4290098355,
+       "share": 1.0,
+       "word": "grey"
+      }
+     ],
+     "brightness": 84.56715244269029,
+     "areaShare": 0.0012125902992776057,
+     "heightShare": 0.11661506707946337
+    }
+   }
   }
  ],
  "plates": [
@@ -670,7 +880,27 @@
     "sample-robots-3",
     "sample-robots-4",
     "sample-robots-9"
-   ]
+   ],
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4290558649,
+       "share": 0.7046247818499127,
+       "word": "grey"
+      },
+      {
+       "argb": 4289045667,
+       "share": 0.22774869109947643,
+       "word": "grey"
+      }
+     ],
+     "brightness": 89.70184947897219,
+     "areaShare": 1.0,
+     "heightShare": 1.0
+    }
+   }
   },
   {
    "id": "sample-robots-plate",
@@ -685,7 +915,27 @@
     "sample-robots-7",
     "sample-robots-8",
     "sample-robots-9"
-   ]
+   ],
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4290558649,
+       "share": 0.8609703113685735,
+       "word": "grey"
+      },
+      {
+       "argb": 4288519324,
+       "share": 0.1390296886314265,
+       "word": "grey"
+      }
+     ],
+     "brightness": 89.76442670725281,
+     "areaShare": 1.0,
+     "heightShare": 1.0
+    }
+   }
   }
  ]
 }

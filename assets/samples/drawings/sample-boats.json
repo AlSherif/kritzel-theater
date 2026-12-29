@@ -1,6 +1,31 @@
 {
- "format": 1,
+ "format": 2,
  "id": "sample-boats",
+ "measured": {
+  "version": 1,
+  "look": {
+   "colours": [
+    {
+     "argb": 4286944163,
+     "share": 0.6549863682020376,
+     "word": "grey"
+    },
+    {
+     "argb": 4292390524,
+     "share": 0.2318840579710145,
+     "word": "orange"
+    },
+    {
+     "argb": 4287543435,
+     "share": 0.11312957382694791,
+     "word": "grey"
+    }
+   ],
+   "brightness": 87.93053748894103,
+   "paperArgb": 4293651177,
+   "inkShare": 0.13629240028371162
+  }
+ },
  "analysis": {
   "analysedAt": "2026-12-23T00:00:00.000Z",
   "result": {
@@ -543,7 +568,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 0
+   "finding": 0,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4292647830,
+       "share": 0.41564057901375456,
+       "word": "pink"
+      },
+      {
+       "argb": 4285556321,
+       "share": 0.3167157186617815,
+       "word": "grey"
+      },
+      {
+       "argb": 4293844653,
+       "share": 0.26764370232446394,
+       "word": "orange"
+      }
+     ],
+     "brightness": 76.94803329937675,
+     "areaShare": 0.025446730416304453,
+     "heightShare": 0.29770114942528736
+    }
+   }
   },
   {
    "id": "sample-boats-1",
@@ -560,7 +610,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 1
+   "finding": 1,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4289703100,
+       "share": 0.4300656275635767,
+       "word": "grey"
+      },
+      {
+       "argb": 4283852179,
+       "share": 0.28732567678424936,
+       "word": "grey"
+      },
+      {
+       "argb": 4283320399,
+       "share": 0.2826086956521739,
+       "word": "grey"
+      }
+     ],
+     "brightness": 66.10137014658018,
+     "areaShare": 0.03628996426156669,
+     "heightShare": 0.21954022988505748
+    }
+   }
   },
   {
    "id": "sample-boats-2",
@@ -577,7 +652,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 2
+   "finding": 2,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4290950311,
+       "share": 0.410484751743258,
+       "word": "grey"
+      },
+      {
+       "argb": 4287856494,
+       "share": 0.2979080903973788,
+       "word": "grey"
+      },
+      {
+       "argb": 4283583558,
+       "share": 0.2916071578593632,
+       "word": "grey"
+      }
+     ],
+     "brightness": 66.55535574184205,
+     "areaShare": 0.016814449917898194,
+     "heightShare": 0.16206896551724137
+    }
+   }
   },
   {
    "id": "sample-boats-3",
@@ -594,7 +694,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 3
+   "finding": 3,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4282533955,
+       "share": 0.4070480081716037,
+       "word": "grey"
+      },
+      {
+       "argb": 4288660132,
+       "share": 0.38534218590398367,
+       "word": "grey"
+      },
+      {
+       "argb": 4287599247,
+       "share": 0.20760980592441267,
+       "word": "grey"
+      }
+     ],
+     "brightness": 68.8965577181185,
+     "areaShare": 0.006202067033710036,
+     "heightShare": 0.13333333333333333
+    }
+   }
   },
   {
    "id": "sample-boats-4",
@@ -611,7 +736,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 4
+   "finding": 4,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4285294683,
+       "share": 0.35719471467983155,
+       "word": "grey"
+      },
+      {
+       "argb": 4292465851,
+       "share": 0.32888049949179615,
+       "word": "grey"
+      },
+      {
+       "argb": 4293252486,
+       "share": 0.3139247858283723,
+       "word": "yellow"
+      }
+     ],
+     "brightness": 77.11539725999582,
+     "areaShare": 0.009622331691297208,
+     "heightShare": 0.1206896551724138
+    }
+   }
   },
   {
    "id": "sample-boats-5",
@@ -628,7 +778,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 5
+   "finding": 5,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4292460965,
+       "share": 0.39727195225916456,
+       "word": "orange"
+      },
+      {
+       "argb": 4284765768,
+       "share": 0.34612105711849955,
+       "word": "grey"
+      },
+      {
+       "argb": 4292320859,
+       "share": 0.2566069906223359,
+       "word": "brown"
+      }
+     ],
+     "brightness": 67.54531816613283,
+     "areaShare": 0.004195885250651985,
+     "heightShare": 0.07011494252873564
+    }
+   }
   },
   {
    "id": "sample-boats-7",
@@ -645,7 +820,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 7
+   "finding": 7,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4292919924,
+       "share": 0.383857774810116,
+       "word": "orange"
+      },
+      {
+       "argb": 4293844659,
+       "share": 0.3528920791252817,
+       "word": "orange"
+      },
+      {
+       "argb": 4292457533,
+       "share": 0.2632501460646023,
+       "word": "yellow"
+      }
+     ],
+     "brightness": 83.22860910917902,
+     "areaShare": 0.01361344537815126,
+     "heightShare": 0.22298850574712645
+    }
+   }
   },
   {
    "id": "sample-boats-8",
@@ -662,7 +862,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 8
+   "finding": 8,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4286423240,
+       "share": 0.5083262771662433,
+       "word": "blue"
+      },
+      {
+       "argb": 4290235105,
+       "share": 0.2918430708439176,
+       "word": "grey"
+      },
+      {
+       "argb": 4291741061,
+       "share": 0.19983065198983913,
+       "word": "orange"
+      }
+     ],
+     "brightness": 91.40831127935584,
+     "areaShare": 0.018962619530570848,
+     "heightShare": 0.12643678160919541
+    }
+   }
   },
   {
    "id": "sample-boats-9",
@@ -679,7 +904,27 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 9
+   "finding": 9,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4284637023,
+       "share": 0.5623547637490317,
+       "word": "grey"
+      },
+      {
+       "argb": 4289242532,
+       "share": 0.36638264910921764,
+       "word": "grey"
+      }
+     ],
+     "brightness": 69.55394341591493,
+     "areaShare": 0.004212305611899932,
+     "heightShare": 0.09655172413793103
+    }
+   }
   },
   {
    "id": "sample-boats-10",
@@ -696,7 +941,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 10
+   "finding": 10,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4284369994,
+       "share": 0.41170378042465045,
+       "word": "grey"
+      },
+      {
+       "argb": 4292321434,
+       "share": 0.30450543759709997,
+       "word": "pink"
+      },
+      {
+       "argb": 4288847003,
+       "share": 0.2837907819782496,
+       "word": "grey"
+      }
+     ],
+     "brightness": 67.5119149328066,
+     "areaShare": 0.0028928812904472135,
+     "heightShare": 0.10804597701149425
+    }
+   }
   }
  ],
  "plates": [
@@ -710,7 +980,32 @@
     "sample-boats-4",
     "sample-boats-5",
     "sample-boats-9"
-   ]
+   ],
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4289116617,
+       "share": 0.6571854259785995,
+       "word": "grey"
+      },
+      {
+       "argb": 4290302124,
+       "share": 0.24972910740891235,
+       "word": "grey"
+      },
+      {
+       "argb": 4292588396,
+       "share": 0.09308546661248815,
+       "word": "orange"
+      }
+     ],
+     "brightness": 90.23626283512388,
+     "areaShare": 1.0,
+     "heightShare": 1.0
+    }
+   }
   },
   {
    "id": "sample-boats-plate",
@@ -725,7 +1020,32 @@
     "sample-boats-7",
     "sample-boats-8",
     "sample-boats-9"
-   ]
+   ],
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4289379532,
+       "share": 0.6949718501261891,
+       "word": "grey"
+      },
+      {
+       "argb": 4291418808,
+       "share": 0.2104445738691516,
+       "word": "grey"
+      },
+      {
+       "argb": 4285763436,
+       "share": 0.09458357600465929,
+       "word": "grey"
+      }
+     ],
+     "brightness": 90.55202331793883,
+     "areaShare": 1.0,
+     "heightShare": 1.0
+    }
+   }
   }
  ]
 }

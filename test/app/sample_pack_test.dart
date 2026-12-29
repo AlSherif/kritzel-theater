@@ -172,6 +172,9 @@ void main() {
             reason: id);
       }
       expect(remover.drawings, isEmpty);
+      // The pack brings every measured look (the drawings', cut-outs', plates'): the first
+      // start measures nothing in the background.
+      expect(await drawings.pendingMeasuring(), isEmpty);
       final screens = {
         for (final set in await stageSets.stageSets())
           for (final screen in set.screens) screenRefOf(set.id, screen.id).id,

@@ -1,6 +1,31 @@
 {
- "format": 1,
+ "format": 2,
  "id": "sample-tanks",
+ "measured": {
+  "version": 1,
+  "look": {
+   "colours": [
+    {
+     "argb": 4285957533,
+     "share": 0.43995579210656427,
+     "word": "grey"
+    },
+    {
+     "argb": 4291212681,
+     "share": 0.3367361777622662,
+     "word": "orange"
+    },
+    {
+     "argb": 4290867285,
+     "share": 0.22330803013116948,
+     "word": "brown"
+    }
+   ],
+   "brightness": 87.8433443574647,
+   "paperArgb": 4293651434,
+   "inkShare": 0.13430859375
+  }
+ },
  "analysis": {
   "analysedAt": "2026-12-23T00:00:00.000Z",
   "result": {
@@ -488,7 +513,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 0
+   "finding": 0,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4292518274,
+       "share": 0.38120841096619645,
+       "word": "orange"
+      },
+      {
+       "argb": 4291457619,
+       "share": 0.36537130689379826,
+       "word": "brown"
+      },
+      {
+       "argb": 4293051572,
+       "share": 0.25342028214000534,
+       "word": "grey"
+      }
+     ],
+     "brightness": 78.90263037091145,
+     "areaShare": 0.06821715147932056,
+     "heightShare": 0.4324009324009324
+    }
+   }
   },
   {
    "id": "sample-tanks-1",
@@ -505,7 +555,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 1
+   "finding": 1,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4292989612,
+       "share": 0.4512504530627039,
+       "word": "orange"
+      },
+      {
+       "argb": 4291862874,
+       "share": 0.3066328379847771,
+       "word": "brown"
+      },
+      {
+       "argb": 4284308307,
+       "share": 0.24211670895251902,
+       "word": "grey"
+      }
+     ],
+     "brightness": 75.48240845266045,
+     "areaShare": 0.022915882864644608,
+     "heightShare": 0.17715617715617715
+    }
+   }
   },
   {
    "id": "sample-tanks-2",
@@ -522,7 +597,27 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 2
+   "finding": 2,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4292722591,
+       "share": 0.4848687138406765,
+       "word": "orange"
+      },
+      {
+       "argb": 4291727190,
+       "share": 0.4543836226079217,
+       "word": "brown"
+      }
+     ],
+     "brightness": 74.1272565283935,
+     "areaShare": 0.005559769009811709,
+     "heightShare": 0.08857808857808858
+    }
+   }
   },
   {
    "id": "sample-tanks-3",
@@ -539,7 +634,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 3
+   "finding": 3,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4289809990,
+       "share": 0.4371581054036024,
+       "word": "red"
+      },
+      {
+       "argb": 4283780427,
+       "share": 0.33382254836557707,
+       "word": "grey"
+      },
+      {
+       "argb": 4290355612,
+       "share": 0.22901934623082054,
+       "word": "grey"
+      }
+     ],
+     "brightness": 51.329667989982745,
+     "areaShare": 0.0166862741585201,
+     "heightShare": 0.24242424242424243
+    }
+   }
   },
   {
    "id": "sample-tanks-4",
@@ -556,7 +676,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 4
+   "finding": 4,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4290690491,
+       "share": 0.6069761054655315,
+       "word": "grey"
+      },
+      {
+       "argb": 4288058770,
+       "share": 0.2641215783209741,
+       "word": "grey"
+      },
+      {
+       "argb": 4283715662,
+       "share": 0.12890231621349446,
+       "word": "grey"
+      }
+     ],
+     "brightness": 77.14371469281691,
+     "areaShare": 0.02284223035717485,
+     "heightShare": 0.17832167832167833
+    }
+   }
   },
   {
    "id": "sample-tanks-5",
@@ -573,7 +718,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 5
+   "finding": 5,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4284718700,
+       "share": 0.5052217855137563,
+       "word": "green"
+      },
+      {
+       "argb": 4289907378,
+       "share": 0.34969118472768107,
+       "word": "grey"
+      },
+      {
+       "argb": 4282929734,
+       "share": 0.1450870297585626,
+       "word": "grey"
+      }
+     ],
+     "brightness": 76.76778096923734,
+     "areaShare": 0.017061503824953868,
+     "heightShare": 0.39044289044289043
+    }
+   }
   },
   {
    "id": "sample-tanks-6",
@@ -590,7 +760,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 6
+   "finding": 6,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4293183332,
+       "share": 0.400865284201104,
+       "word": "yellow"
+      },
+      {
+       "argb": 4284703327,
+       "share": 0.3261226316574668,
+       "word": "grey"
+      },
+      {
+       "argb": 4293384882,
+       "share": 0.2730120841414292,
+       "word": "orange"
+      }
+     ],
+     "brightness": 82.47357916112739,
+     "areaShare": 0.014023835543903861,
+     "heightShare": 0.30186480186480186
+    }
+   }
   },
   {
    "id": "sample-tanks-7",
@@ -607,7 +802,27 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 7
+   "finding": 7,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4285236662,
+       "share": 0.5156885531667635,
+       "word": "blue"
+      },
+      {
+       "argb": 4289641941,
+       "share": 0.405287623474724,
+       "word": "grey"
+      }
+     ],
+     "brightness": 72.81785769501526,
+     "areaShare": 0.005623468475731499,
+     "heightShare": 0.07925407925407925
+    }
+   }
   },
   {
    "id": "sample-tanks-8",
@@ -624,7 +839,27 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 8
+   "finding": 8,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4284981362,
+       "share": 0.5282308657465495,
+       "word": "green"
+      },
+      {
+       "argb": 4289973686,
+       "share": 0.4228356336260979,
+       "word": "grey"
+      }
+     ],
+     "brightness": 76.18408563094451,
+     "areaShare": 0.005241271680212756,
+     "heightShare": 0.07342657342657342
+    }
+   }
   },
   {
    "id": "sample-tanks-9",
@@ -641,7 +876,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 9
+   "finding": 9,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4290885322,
+       "share": 0.558694666868107,
+       "word": "grey"
+      },
+      {
+       "argb": 4283650132,
+       "share": 0.27134008158332074,
+       "word": "grey"
+      },
+      {
+       "argb": 4287202699,
+       "share": 0.16996525154857228,
+       "word": "grey"
+      }
+     ],
+     "brightness": 72.7959717302413,
+     "areaShare": 0.011521640898242093,
+     "heightShare": 0.14102564102564102
+    }
+   }
   }
  ],
  "plates": [
@@ -654,7 +914,32 @@
     "sample-tanks-3",
     "sample-tanks-7",
     "sample-tanks-8"
-   ]
+   ],
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4290101192,
+       "share": 0.455562259247227,
+       "word": "grey"
+      },
+      {
+       "argb": 4284643224,
+       "share": 0.28551538497238593,
+       "word": "grey"
+      },
+      {
+       "argb": 4290625429,
+       "share": 0.2589223557803871,
+       "word": "grey"
+      }
+     ],
+     "brightness": 89.90103043188263,
+     "areaShare": 1.0,
+     "heightShare": 1.0
+    }
+   }
   },
   {
    "id": "sample-tanks-plate",
@@ -669,7 +954,32 @@
     "sample-tanks-7",
     "sample-tanks-8",
     "sample-tanks-9"
-   ]
+   ],
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4290102482,
+       "share": 0.45416806160026785,
+       "word": "grey"
+      },
+      {
+       "argb": 4284842156,
+       "share": 0.3112822229661868,
+       "word": "blue"
+      },
+      {
+       "argb": 4291674787,
+       "share": 0.23454971543354536,
+       "word": "grey"
+      }
+     ],
+     "brightness": 90.77119624345588,
+     "areaShare": 1.0,
+     "heightShare": 1.0
+    }
+   }
   }
  ]
 }

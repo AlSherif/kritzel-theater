@@ -271,3 +271,22 @@ Revision 2 (2026-12-26): approved by the owner ("7. till 8. as recommended" to t
 "(a) a paid run of about 0.05 USD for figure parts and mouths; (b) paint the flat images on the device; (c) English names
 for the sample figures. Recommended: yes to all three"). Q1 yes (budget 0.05 USD), Q2 paint on the device, Q3 settled by
 PR #210 (T1 done), Q4 English names (Decision 8, T5b new). Rebased onto `main` at `1e7a2e2a`.
+
+## Execution notes (nonbinding)
+- Start 2026-12-29 (Opus): worktree `../kritzel-theater-samples`, branch `feat/sample-pack-artefacts` from `origin/main`
+  `a5425480`, clean (no earlier changes). T1 done in PR #210. Large assets copied from the main checkout (`cp -c`).
+- Adjustment (main moved): the pack is now pack 3 (`samplePackVersion = 3`, PR "sample pack 3 with balanced stage
+  sets"), not 2. Decision 4 holds as "the pack version stays (3) and every id stays".
+- Adjustment (main moved): `tool/sample_stories/sample_recipe.dart` changed on main after the last pack build
+  (f21a457c, the input check of 2026-12-29: the dog's and the boats' stage set titles and settings, the speakers of
+  `sample-story-our-lines-de`'s own lines). The offline rebuild carries these recipe changes into the pack
+  (`sample-set-dog`, `sample-set-boats` and the brief of `sample-story-our-lines-de`; no script text changes). Kept:
+  they are main's intent and every rebuild would bring them.
+- T2 done: sample drawing format 2 with `measured` (`{version, look}`, the metadata tables' stored form) for the
+  drawing, every cut-out (from `draftOf`; the family-name override in the builder kept it too now) and every plate
+  (measured in the builder with `measureStoredSync`, one decode per drawing, the same rules as `addDrawing` and
+  `storePlate`). A look of another `measuredVersion` reads as none (left for `MetadataBackfill`). `installSample`
+  writes the drawing's (before the scan's description) and the plates' looks in its transaction; the cut-outs' were
+  already written from the drafts. `SampleLibraries` needs no measurers (`installSample` no longer measures
+  anything). Pack: drawing JSONs and the manifest only, +43 KB (18 467 750 → 18 510 644 bytes); no image changed.
+  `pendingMeasuring()` is empty after the pack's install.

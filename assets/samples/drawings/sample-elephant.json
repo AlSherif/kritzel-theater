@@ -1,6 +1,31 @@
 {
- "format": 1,
+ "format": 2,
  "id": "sample-elephant",
+ "measured": {
+  "version": 1,
+  "look": {
+   "colours": [
+    {
+     "argb": 4286878894,
+     "share": 0.6107531852194262,
+     "word": "grey"
+    },
+    {
+     "argb": 4288958784,
+     "share": 0.21356137867275302,
+     "word": "brown"
+    },
+    {
+     "argb": 4291212867,
+     "share": 0.17568543610782075,
+     "word": "yellow"
+    }
+   ],
+   "brightness": 82.83221652966925,
+   "paperArgb": 4293453540,
+   "inkShare": 0.20839434340320592
+  }
+ },
  "analysis": {
   "analysedAt": "2026-12-23T00:00:00.000Z",
   "result": {
@@ -315,7 +340,27 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 0
+   "finding": 0,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4287733685,
+       "share": 0.8993679203955192,
+       "word": "grey"
+      },
+      {
+       "argb": 4286207291,
+       "share": 0.08176356467864071,
+       "word": "brown"
+      }
+     ],
+     "brightness": 67.03064734918588,
+     "areaShare": 0.24949892305851382,
+     "heightShare": 0.7031630170316302
+    }
+   }
   },
   {
    "id": "sample-elephant-1",
@@ -332,7 +377,27 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 1
+   "finding": 1,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4291315260,
+       "share": 0.6634137990070194,
+       "word": "red"
+      },
+      {
+       "argb": 4290136127,
+       "share": 0.27817154596815613,
+       "word": "red"
+      }
+     ],
+     "brightness": 48.17754356355036,
+     "areaShare": 0.024268577240636593,
+     "heightShare": 0.20113544201135442
+    }
+   }
   },
   {
    "id": "sample-elephant-2",
@@ -349,7 +414,22 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 2
+   "finding": 2,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4293310773,
+       "share": 0.8564753004005341,
+       "word": "yellow"
+      }
+     ],
+     "brightness": 76.22481242101168,
+     "areaShare": 0.022895809235105632,
+     "heightShare": 0.3819951338199513
+    }
+   }
   },
   {
    "id": "sample-elephant-3",
@@ -366,7 +446,22 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 3
+   "finding": 3,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4282740667,
+       "share": 0.9093028074173832,
+       "word": "blue"
+      }
+     ],
+     "brightness": 48.25625341439023,
+     "areaShare": 0.016213121401885314,
+     "heightShare": 0.26277372262773724
+    }
+   }
   },
   {
    "id": "sample-elephant-4",
@@ -383,7 +478,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 4
+   "finding": 4,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4293839402,
+       "share": 0.6846321089369493,
+       "word": "yellow"
+      },
+      {
+       "argb": 4292854607,
+       "share": 0.19636113971850327,
+       "word": "yellow"
+      },
+      {
+       "argb": 4293844386,
+       "share": 0.11900675134454743,
+       "word": "orange"
+      }
+     ],
+     "brightness": 82.36916279671794,
+     "areaShare": 0.007285974499089253,
+     "heightShare": 0.10056772100567721
+    }
+   }
   },
   {
    "id": "sample-elephant-5",
@@ -400,7 +520,32 @@
    "headingDeg": 0,
    "familyEdited": "",
    "foundByAi": true,
-   "finding": 5
+   "finding": 5,
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4283603285,
+       "share": 0.6535204991087344,
+       "word": "green"
+      },
+      {
+       "argb": 4285768564,
+       "share": 0.19466726084373143,
+       "word": "green"
+      },
+      {
+       "argb": 4289514412,
+       "share": 0.15181224004753416,
+       "word": "grey"
+      }
+     ],
+     "brightness": 63.08849001559325,
+     "areaShare": 0.011764920957813145,
+     "heightShare": 0.19870235198702352
+    }
+   }
   }
  ],
  "plates": [
@@ -411,7 +556,32 @@
     "sample-elephant-1",
     "sample-elephant-2",
     "sample-elephant-3"
-   ]
+   ],
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4289506965,
+       "share": 0.37376887721602103,
+       "word": "grey"
+      },
+      {
+       "argb": 4284128348,
+       "share": 0.3670387393302692,
+       "word": "green"
+      },
+      {
+       "argb": 4293577014,
+       "share": 0.25919238345370976,
+       "word": "yellow"
+      }
+     ],
+     "brightness": 91.33757041361989,
+     "areaShare": 1.0,
+     "heightShare": 1.0
+    }
+   }
   },
   {
    "id": "sample-elephant-plate",
@@ -422,7 +592,32 @@
     "sample-elephant-3",
     "sample-elephant-4",
     "sample-elephant-5"
-   ]
+   ],
+   "measured": {
+    "version": 1,
+    "look": {
+     "colours": [
+      {
+       "argb": 4289767588,
+       "share": 0.4101969872537659,
+       "word": "grey"
+      },
+      {
+       "argb": 4286734147,
+       "share": 0.36616454229432216,
+       "word": "brown"
+      },
+      {
+       "argb": 4283386441,
+       "share": 0.22363847045191193,
+       "word": "grey"
+      }
+     ],
+     "brightness": 91.85458954775108,
+     "areaShare": 1.0,
+     "heightShare": 1.0
+    }
+   }
   }
  ]
 }

@@ -11,6 +11,8 @@ import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dar
 import 'package:kritzel_theater/features/drawings/library/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
 import 'package:kritzel_theater/features/drawings/library/data/imaging/opencv_actor_remover.dart';
+import 'package:kritzel_theater/features/drawings/library/data/imaging/opencv_metadata.dart'
+    show measureStoredSync;
 import 'package:kritzel_theater/features/drawings/library/data/pack_sample_drawings.dart';
 import 'package:kritzel_theater/features/drawings/library/data/sample_drawing_codec.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysis.dart';
@@ -51,8 +53,9 @@ import '../../test/features/stories/playwright/craft_deck_fixture.dart';
 // The sample pack's build (plan sample-stories, Decision 1), with the app's own code:
 // 1. drawings: each made-up photo straightened as the scan does, its recorded AI scan answer of the
 //    default model, the cut assist with the cut-out model's recorded masks and the review's
-//    drafts (`draftOf`); its automatic plate and the plates its stage sets stand on painted
-//    with the app's fill, so the device paints none at first start;
+//    drafts (`draftOf`, with the cuts' measured looks); its automatic plate and the plates its
+//    stage sets stand on painted with the app's fill, so the device paints none at first start;
+//    the drawing and its plates measured as adding and storing them measures them;
 // 2. the drawings installed through `drawings`' sample port into libraries in a temporary
 //    folder, the stage sets made as "make a stage set" makes them (the scan's draft hints);
 // 3. stories written by the app's writer from each recipe's brief (paid; the answers kept
@@ -145,6 +148,7 @@ Future<List<SampleDrawing>> buildSampleDrawings(
           orientation: draft.orientation,
           familyEdited: {...draft.familyEdited, FigureField.name},
           foundByAi: draft.foundByAi,
+          measured: draft.measured,
         );
       }
       cutOuts.add((
@@ -171,6 +175,7 @@ Future<List<SampleDrawing>> buildSampleDrawings(
           id: FigureId(id),
           jpeg: removeActorsSync(run.drawing, masks),
           removed: {for (final f in removed) FigureId(recipe.figure(f))},
+          measured: null,
         );
       }
     }
@@ -184,17 +189,36 @@ Future<List<SampleDrawing>> buildSampleDrawings(
           for (final c in cutOuts) (box: c.draft.box, maskPng: c.draft.maskPng),
         ]),
         removed: {for (final c in cutOuts) c.id},
+        measured: null,
       );
     }
+    // Measured as adding a drawing and storing a plate measure them (the cut-outs' looks come
+    // with their drafts), so the first start measures nothing (plan sample-pack-artefacts, G2).
+    final whole = PixelBox(
+        x: 0, y: 0, width: run.drawingWidth, height: run.drawingHeight);
+    final measured = measureStoredSync((
+      jpeg: run.drawing,
+      drawing: true,
+      sprites: [for (final p in plates.values) (whole, p.jpeg)],
+    ));
     say?.call('${recipe.id}: ${cutOuts.length} cut-outs of '
         '${analysis.figures.length} findings, ${plates.length} plates');
     drawings.add(SampleDrawing(
       id: DrawingId(recipe.id),
       jpeg: run.drawing,
+      measured: measured.drawing,
       analysis: analysis,
       analysedAt: sampleDate,
       cutOuts: cutOuts,
-      plates: plates.values.toList(),
+      plates: [
+        for (final (i, p) in plates.values.indexed)
+          (
+            id: p.id,
+            jpeg: p.jpeg,
+            removed: p.removed,
+            measured: measured.figures[i],
+          ),
+      ],
     ));
   }
   return drawings;
