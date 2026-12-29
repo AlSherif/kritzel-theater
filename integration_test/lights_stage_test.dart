@@ -516,22 +516,31 @@ void main() {
               onProbe: (p) => probe = p),
         ),
       ));
-      // CI's emulators draw the graded stage at a few frames a second: wait by time; the
-      // pause is armed before the show reaches the moment.
+      // CI's emulators draw the graded stage at a few frames a second and stall for seconds: a
+      // frame plays at most [stageFrameCap] of the show (a stalled frame let the boats' short
+      // shower fall and land unseen), and the test waits by the show's time; the pause is armed
+      // before the show reaches the moment.
       final clock = Stopwatch()..start();
       while (probe == null) {
         if (clock.elapsed > const Duration(seconds: 90)) fail('no stage');
         await tester.pump(const Duration(milliseconds: 16));
       }
       final stage = probe!;
+      final game = tester
+          .widget<GameWidget<TheaterGame>>(find.byType(GameWidget<TheaterGame>))
+          .game!
+        ..maxFrameStep = stageFrameCap;
       var done = false;
       unawaited(stage.pauseWhen(moment).then((_) => done = true));
-      // The rain the shower opens with (latched over the slow frames).
+      // The rain the shower opens with (latched over the frames).
       var rained = 0;
+      final start = game.played;
       clock.reset();
       while (!done) {
-        if (clock.elapsed > const Duration(seconds: 120)) {
-          fail('$name: not within 2 min (${stage.look}, ${stage.weather})');
+        if (game.played - start > 60 ||
+            clock.elapsed > const Duration(seconds: 150)) {
+          fail(
+              '$name: not within 60 s of the show (${stage.look}, ${stage.weather})');
         }
         rained = math.max(rained, stage.weather.rain);
         await tester.pump(const Duration(milliseconds: 16));
