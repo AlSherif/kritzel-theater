@@ -2576,5 +2576,7 @@
   "lookOfferAudienceTeen": "Make the stories for big kids and teens too?",
   "@lookOfferAudienceTeen": {"description": "The sheet after the look for big kids and teens was picked in the settings: offers the matching story audience. Also the parent gate's question after it was picked at the first start."},
   "lookOfferAudienceAdult": "Make the stories for grown-ups too?",
-  "@lookOfferAudienceAdult": {"description": "The sheet after the grown-ups' look was picked in the settings: offers the matching story audience. Also the parent gate's question after it was picked at the first start."}
+  "@lookOfferAudienceAdult": {"description": "The sheet after the grown-ups' look was picked in the settings: offers the matching story audience. Also the parent gate's question after it was picked at the first start."},
+  "findTagsNoRoom": "{count, plural, =1{One of them already carries {max} tags: not every tag was added to it.} other{{count} of them already carry {max} tags: not every tag was added to them.}}",
+  "@findTagsNoRoom": { "description": "Shown after adding tags to several picked things when some had no room for all of them.", "placeholders": { "count": { "type": "int" }, "max": { "type": "int" } } }
 }

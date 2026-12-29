@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/usage_unknown.dart';
 import '../../../../core/widgets/parent_gate.dart';
+import '../../../../core/widgets/pick_back.dart';
 import '../../../../core/widgets/used_in.dart';
 import '../../library/library.dart';
 import '../domain/picture_fields.dart';
@@ -205,16 +206,24 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
     final selection = _selection;
     final selecting = selection != null;
     final local = MaterialLocalizations.of(context);
-    final labels = pictureFindLabels(l10n, days: {
+    final words = pictureWordLabels(l10n, contents.pictures);
+    final labels = pictureFindLabels(l10n, words: words);
+    // A group's heading: its day, or its word (never the name of a grouping).
+    final days = {
       for (final p in contents.pictures)
         dayKey(p.drawing.createdAt):
             local.formatMediumDate(p.drawing.createdAt.toLocal()),
-    });
+    };
     final groups = applyQuery(contents.pictures, pictureFields, query);
     final shown = [for (final g in groups) ...g.items];
     final grouping = pictureFields.groupingOf(query)?.id;
-    // The big scan tile leads the whole library only: not a search's result or a group.
-    final scanTile = selecting || query.isNarrowing || grouping != null ? 0 : 1;
+    // The big scan tile leads the whole library only: not a search's result or a group. An
+    // empty library always shows it, whatever the query kept from before says (code review).
+    final scanTile = scanned.isEmpty
+        ? 1
+        : selecting || query.isNarrowing || grouping != null
+            ? 0
+            : 1;
     Widget tile(PictureListing facts) {
       final drawing = facts.drawing;
       final order = selection?.indexOf(drawing.id) ?? -1;
@@ -285,7 +294,7 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
               child: nothingFoundOf(
                   context, contents.pictures, pictureFields, query, labels,
                   onQuery: setQuery))
-        else if (grouping == null)
+        else if (grouping == null || scanned.isEmpty)
           SliverPadding(
             padding: const EdgeInsets.all(12),
             sliver: SliverGrid.builder(
@@ -307,7 +316,11 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
                         : key == null
                             ? Icons.label_off
                             : Icons.sell,
-                    key == null ? l10n.libraryNoTag : labels.grouping(key)),
+                    key == null
+                        ? l10n.libraryNoTag
+                        : grouping == PictureFind.byDay
+                            ? days[key] ?? key
+                            : words[key] ?? key),
                 [for (final p in items) tile(p)],
                 libraryGridOf(context)),
         if (scanned.isEmpty)
@@ -317,13 +330,10 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
           ),
       ],
     );
-    if (!selecting) return scroll;
     // Back leaves the picking, not the library.
-    return PopScope(
-        canPop: false,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) setState(() => _selection = null);
-        },
+    return PickBack(
+        picking: selecting,
+        onLeave: () => setState(() => _selection = null),
         child: scroll);
   }
 

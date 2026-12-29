@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/l10n/app_localizations.dart';
+import '../core/widgets/pick_back.dart';
 import '../features/audio/audio.dart'
     show
         HintLine,
@@ -211,29 +212,36 @@ class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen>
             controller: _controller,
             children: [
               for (final tab in LibraryTab.values)
-                switch (tab) {
-                  LibraryTab.stories => StoriesTab(
-                      onMakeStory: doors.createStory,
-                      onOpenDraft: doors.openDraft,
-                      onMakeNewFrom: doors.makeNewFrom,
-                      onTranslate: doors.translate),
-                  LibraryTab.figures => FiguresTab(
-                      onMakeStory: doors.withFigures,
-                      addToStory: doors.addToStory),
-                  LibraryTab.stageSets => StageSetsTab(
-                      onTry: widget.onTryStageSet,
-                      onMakeStory: doors.onStageSet,
-                      addToStory: doors.addToStory),
-                  LibraryTab.images => ImagesTab(
-                      onMakeStory: doors.withPictures,
-                      onTryOnStage: widget.onTryOnStage,
-                      onMakeStageSet: widget.onMakeStageSet,
-                      onMakeStageSetDrafts: widget.onMakeStageSetDrafts,
-                      maxImagesPerStageSet: StageSetLimits.maxScreens,
-                      onShowFigures: _showFigures,
-                      onShowStageSets: _showStageSets),
-                  LibraryTab.sounds => const SoundsTab(),
-                },
+                // Each body knows whether it is the tab on screen (`ShownPage`): the others
+                // are kept alive beside it and must not hold the system's back.
+                ListenableBuilder(
+                  listenable: _controller,
+                  builder: (context, child) => ShownPage(
+                      shown: _controller.index == tab.index, child: child!),
+                  child: switch (tab) {
+                    LibraryTab.stories => StoriesTab(
+                        onMakeStory: doors.createStory,
+                        onOpenDraft: doors.openDraft,
+                        onMakeNewFrom: doors.makeNewFrom,
+                        onTranslate: doors.translate),
+                    LibraryTab.figures => FiguresTab(
+                        onMakeStory: doors.withFigures,
+                        addToStory: doors.addToStory),
+                    LibraryTab.stageSets => StageSetsTab(
+                        onTry: widget.onTryStageSet,
+                        onMakeStory: doors.onStageSet,
+                        addToStory: doors.addToStory),
+                    LibraryTab.images => ImagesTab(
+                        onMakeStory: doors.withPictures,
+                        onTryOnStage: widget.onTryOnStage,
+                        onMakeStageSet: widget.onMakeStageSet,
+                        onMakeStageSetDrafts: widget.onMakeStageSetDrafts,
+                        maxImagesPerStageSet: StageSetLimits.maxScreens,
+                        onShowFigures: _showFigures,
+                        onShowStageSets: _showStageSets),
+                    LibraryTab.sounds => const SoundsTab(),
+                  },
+                ),
             ],
           )),
         ]),

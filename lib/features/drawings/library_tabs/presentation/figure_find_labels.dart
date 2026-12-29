@@ -124,10 +124,24 @@ FindLabels figureFindLabels(AppLocalizations l10n,
   );
 }
 
-/// The labels of the Pictures tab's fields ([pictureFields]); a day by [days] (its key to how
-/// the family reads it).
+/// The described words of [pictures] as the family reads them, by their key: a word of a fixed
+/// list in the app's language, any other as the AI spelled it.
+Map<String, String> pictureWordLabels(
+        AppLocalizations l10n, Iterable<PictureListing> pictures) =>
+    {
+      for (final p in pictures)
+        for (final MapEntry(key: category, value: words)
+            in (p.description?.tags.words ??
+                    const <TagCategory, List<String>>{})
+                .entries)
+          for (final word in words)
+            tagKey(word): tagWordLabel(l10n, category, word),
+    };
+
+/// The labels of the Pictures tab's fields ([pictureFields]); a described word by [words]
+/// ([pictureWordLabels]).
 FindLabels pictureFindLabels(AppLocalizations l10n,
-        {Map<String, String> days = const {}}) =>
+        {Map<String, String> words = const {}}) =>
     FindLabels(
       target: (id) => switch (id) {
         PictureFind.title => l10n.findTitle,
@@ -155,6 +169,7 @@ FindLabels pictureFindLabels(AppLocalizations l10n,
         PictureFind.story =>
           _yesNo(l10n, id, l10n.findHasStoryYes, l10n.findHasStoryNo),
         PictureFind.made => l10n.findNothingMade,
+        PictureFind.tags => words[id] ?? id,
         _ => id,
       },
       sort: (id) => switch (id) {
@@ -166,7 +181,7 @@ FindLabels pictureFindLabels(AppLocalizations l10n,
       grouping: (id) => switch (id) {
         PictureFind.byDay => l10n.findGroupDay,
         PictureFind.byTag => l10n.findGroupTag,
-        _ => days[id] ?? id,
+        _ => id,
       },
       namedInMarks: {PictureFind.tags},
       quick: (group: PictureFind.made, choice: PictureFind.nothing),

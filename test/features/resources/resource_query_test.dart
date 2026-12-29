@@ -293,4 +293,35 @@ void main() {
       expect(c.sorts, hasLength(2));
     });
   });
+
+  group('groupsByLabel', () {
+    const List<ResourceGroup<String>> groups = [
+      (key: 'id-1', items: ['a']),
+      (key: 'id-2', items: ['b', 'c']),
+      (key: 'id-3', items: ['c', 'd']),
+      (key: 'id-4', items: ['e']),
+      (key: null, items: ['f']),
+    ];
+
+    test('orders by label, then the unnamed, then the group without a key', () {
+      final ordered = groupsByLabel(
+          groups, {'id-1': 'Zoo', 'id-2': 'beach', 'id-4': 'Äpfel'});
+      expect([for (final g in ordered) g.key],
+          ['id-4', 'id-2', 'id-1', 'id-3', null]);
+    });
+
+    test('makes one group of the unknown ones, each item once', () {
+      final ordered = groupsByLabel(groups, {'id-1': 'Zoo'}, unknownAs: 'gone');
+      expect([for (final g in ordered) g.key], ['id-1', 'gone', null]);
+      expect(ordered[1].items, ['b', 'c', 'd', 'e']);
+      // Nothing unknown: no such group.
+      expect([
+        for (final g in groupsByLabel(groups.sublist(0, 1), {'id-1': 'Zoo'},
+            unknownAs: 'gone'))
+          g.key
+      ], [
+        'id-1'
+      ]);
+    });
+  });
 }

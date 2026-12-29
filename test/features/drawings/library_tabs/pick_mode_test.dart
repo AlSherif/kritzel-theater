@@ -85,6 +85,68 @@ void main() {
     });
   }
 
+  testWidgets('figures: starting and ending pick mode keeps the list in place',
+      (tester) async {
+    await h.fill(tester);
+    await h.pump(tester, const Size(844, 390), const FiguresTab(),
+        locale: 'en');
+    final position = tester
+        .state<ScrollableState>(h.scrollableOf('libraryFigures'))
+        .position;
+    position.jumpTo(position.maxScrollExtent);
+    await h.settle(tester);
+    final at = position.pixels;
+    expect(at, greaterThan(100));
+    final shown = find
+        .byWidgetPredicate((w) =>
+            w.key is ValueKey<String> &&
+            (w.key! as ValueKey<String>).value.startsWith('figure-'))
+        .hitTestable();
+    await tester.longPress(shown.last);
+    await h.settle(tester);
+    expect(find.byKey(const ValueKey('figuresPickBar')), findsOneWidget);
+    expect(
+        tester
+            .state<ScrollableState>(h.scrollableOf('libraryFigures'))
+            .position
+            .pixels,
+        at,
+        reason: 'the list did not jump to its start');
+    await h.tapKey(tester, 'pickBarDone');
+    expect(find.byKey(const ValueKey('figuresPickBar')), findsNothing);
+    expect(
+        tester
+            .state<ScrollableState>(h.scrollableOf('libraryFigures'))
+            .position
+            .pixels,
+        greaterThan(0));
+  });
+
+  testWidgets(
+      'figures: a figure that already carries the most tags keeps them, and '
+      'the tab says that not every tag was added', (tester) async {
+    await h.fillForViews(tester);
+    final full = [for (var i = 10; i < 30; i++) 'tag $i'];
+    await tester
+        .runAsync(() => h.library.setFigureTags(h.figures['Mia']!.id, full));
+    await h.pump(tester, const Size(390, 844), const FiguresTab(),
+        locale: 'en');
+    await h.tapKey(tester, 'figuresPick');
+    await tapFigure(tester, 'Mia');
+    await tapFigure(tester, 'Fox');
+    await h.tapKey(tester, 'figuresPickTag');
+    await tester.enterText(
+        find.byKey(const ValueKey('tagsToAddField')), 'Knights');
+    await tester.pump();
+    await h.tapKey(tester, 'tagsToAddOk');
+    expect(await tagsOf(tester, 'Fox'), ['Knights']);
+    expect(await tagsOf(tester, 'Mia'), full);
+    expect(
+        find.text('One of them already carries 20 tags: not every tag was '
+            'added to it.'),
+        findsOneWidget);
+  });
+
   testWidgets(
       'figures: deleting several asks the parent once and names every user '
       'once', (tester) async {
@@ -184,6 +246,26 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets(
+      'pictures: the last picture deleted while the tab is grouped: the scan '
+      'tile is back', (tester) async {
+    await h.fillForViews(tester);
+    await h.pump(tester, const Size(390, 844), const ImagesTab(),
+        locale: 'en', figureUsage: FakeUsage({}));
+    await groupBy(tester, 'day', settle: h.settle);
+    expect(find.byKey(const ValueKey('imagesScan')), findsNothing);
+    await h.tapKey(tester, 'imagesSelectSeveral');
+    await h.tapKey(tester, 'pickBarAll');
+    await h.tapKey(tester, 'imagesPickDelete');
+    await h.answerGate(tester);
+    expect(await tester.runAsync(h.library.drawings), isEmpty);
+    await h.settle(tester);
+    // The grouping is kept for the app run; the empty tab still offers the scan.
+    expect(find.byKey(const ValueKey('imagesScan')), findsOneWidget);
+    expect(find.byKey(const ValueKey('libraryNoImages')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('pictures: nothing is deleted while their users are unknown',
       (tester) async {

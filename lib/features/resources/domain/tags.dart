@@ -68,6 +68,19 @@ List<String> normalizeTags(Iterable<String> tags) {
   return List.unmodifiable(kept..sort(compareTags));
 }
 
+/// [existing] with [added], as stored ([normalizeTags]), and whether every one of [added] is
+/// on it: with [TagLimits.maxPerItem] tags an item takes no more, and what it has stays.
+({List<String> tags, bool allFit}) addTags(
+    Iterable<String> existing, Iterable<String> added) {
+  final tags = normalizeTags([...existing, ...added]);
+  final keys = {for (final t in tags) tagKey(t)};
+  return (
+    tags: tags,
+    allFit:
+        added.map(normalizeTag).nonNulls.every((t) => keys.contains(tagKey(t))),
+  );
+}
+
 /// A tag in use and on how many items it is.
 typedef TagCount = ({String tag, int count});
 

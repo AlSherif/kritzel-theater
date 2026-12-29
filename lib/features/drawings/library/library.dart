@@ -85,7 +85,8 @@ export 'presentation/library_find.dart'
         picturesFindProvider,
         findValuesOf,
         nothingFoundOf,
-        pickButton;
+        pickButton,
+        showTagsNoRoom;
 export 'presentation/usage_names.dart' show useName;
 export 'presentation/library_widgets.dart'
     show

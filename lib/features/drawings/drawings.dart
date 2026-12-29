@@ -143,6 +143,7 @@ export 'library/presentation/library_find.dart'
         findValuesOf,
         nothingFoundOf,
         pickButton,
+        showTagsNoRoom,
         picturesFindProvider;
 export 'library_tabs/presentation/figure_find_labels.dart'
     show figureFindLabels, pictureLabelsOf, tagSpelling;

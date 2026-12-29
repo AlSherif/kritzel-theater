@@ -430,3 +430,34 @@ QueryChoices choicesOf<T>(
     ],
   );
 }
+
+/// [groups] (as [applyQuery] gives them) in the order the family reads their headings, for a
+/// grouping whose keys are ids: the groups with a label in [labels] by that label (like
+/// tags), then the groups without one in the order they came, then the group without a key.
+/// With [unknownAs] the groups without a label become one group with that key (things that
+/// are gone), each item once.
+List<ResourceGroup<T>> groupsByLabel<T>(
+    List<ResourceGroup<T>> groups, Map<String, String> labels,
+    {String? unknownAs}) {
+  final named = [
+    for (final g in groups)
+      if (labels.containsKey(g.key)) g,
+  ]..sort((a, b) {
+      final byLabel = compareTags(labels[a.key]!, labels[b.key]!);
+      return byLabel != 0 ? byLabel : a.key!.compareTo(b.key!);
+    });
+  final others = [
+    for (final g in groups)
+      if (g.key != null && !labels.containsKey(g.key)) g,
+  ];
+  final merged = <T>{for (final g in others) ...g.items}.toList();
+  return [
+    ...named,
+    if (unknownAs != null && merged.isNotEmpty)
+      (key: unknownAs, items: merged)
+    else
+      ...others,
+    for (final g in groups)
+      if (g.key == null) g,
+  ];
+}

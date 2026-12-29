@@ -1286,5 +1286,6 @@
   "lookOfferAudienceLittle": "Auch die Geschichten für die Kleinsten schreiben?",
   "lookOfferAudienceChild": "Auch die Geschichten für Kinder schreiben?",
   "lookOfferAudienceTeen": "Auch die Geschichten für Große schreiben?",
-  "lookOfferAudienceAdult": "Auch die Geschichten für Erwachsene schreiben?"
+  "lookOfferAudienceAdult": "Auch die Geschichten für Erwachsene schreiben?",
+  "findTagsNoRoom": "{count, plural, =1{Eines davon hat schon {max} Schlagwörter: dort kamen nicht alle dazu.} other{{count} davon haben schon {max} Schlagwörter: dort kamen nicht alle dazu.}}"
 }

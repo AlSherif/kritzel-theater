@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/full_sheet.dart';
 import '../../../../core/widgets/parent_gate.dart';
+import '../../../../core/widgets/pick_back.dart';
 import '../../../../core/widgets/tile_label.dart';
 import '../../../../core/widgets/usage_unknown.dart';
 import '../../../../core/widgets/used_in.dart';
@@ -248,14 +249,9 @@ class FiguresTab extends ConsumerWidget {
         ...sections,
       ],
     );
-    if (picking == null) return scroll;
     // Back leaves the picking, not the library.
-    return PopScope(
-        canPop: false,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) pick.stop();
-        },
-        child: scroll);
+    return PickBack(
+        picking: picking != null, onLeave: pick.stop, child: scroll);
   }
 
   /// The pick bar: how many, all, none, the story door, tags, delete and "Done".
@@ -320,14 +316,17 @@ class FiguresTab extends ConsumerWidget {
         count: picked.length, suggestions: contents.tags);
     if (tags == null || tags.isEmpty) return;
     final byId = {for (final f in contents.figures) f.figure.id: f.figure};
+    var noRoom = 0;
     for (final id in picked) {
+      final next = addTags(byId[id]?.tags ?? const [], tags);
+      if (!next.allFit) noRoom++;
       try {
-        await library.setFigureTags(
-            id, normalizeTags([...?byId[id]?.tags, ...tags]));
+        await library.setFigureTags(id, next.tags);
       } on ArgumentError {
         // Deleted meanwhile: nothing to tag.
       }
     }
+    if (context.mounted) showTagsNoRoom(context, noRoom);
     pick.stop();
   }
 

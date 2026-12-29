@@ -32,6 +32,7 @@ export 'domain/resource_query.dart'
         SearchTarget,
         SortKey,
         applyQuery,
+        groupsByLabel,
         choicesOf,
         dropsThatHelp,
         matchesText,
@@ -54,6 +55,7 @@ export 'domain/tags.dart'
     show
         TagCount,
         TagLimits,
+        addTags,
         compareTags,
         countTags,
         foldText,

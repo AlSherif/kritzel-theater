@@ -153,6 +153,32 @@ void main() {
   });
 
   testWidgets(
+      'back leaves the pick mode of the tab on screen, and a pick mode left '
+      'open on another tab does not hold it (code review)', (tester) async {
+    await h.fillForViews(tester);
+    await pump(tester, const Size(390, 844));
+    await h.tapKey(tester, 'libraryTab-figures');
+    await h.tapKey(tester, 'figuresPick');
+    expect(find.byKey(const ValueKey('figuresPickBar')), findsOneWidget);
+    bool holdsBack() =>
+        ModalRoute.of(tester.element(find.byType(LibraryHomeScreen)))!
+            .popDisposition ==
+        RoutePopDisposition.doNotPop;
+    expect(holdsBack(), isTrue);
+    // On another tab the library can be left; the picking waits on its tab.
+    await h.tapKey(tester, 'libraryTab-sounds');
+    expect(holdsBack(), isFalse);
+    await h.tapKey(tester, 'libraryTab-figures');
+    expect(find.byKey(const ValueKey('figuresPickBar')), findsOneWidget);
+    expect(holdsBack(), isTrue);
+    // Back ends the picking.
+    await tester.binding.handlePopRoute();
+    await h.settle(tester);
+    expect(find.byKey(const ValueKey('figuresPickBar')), findsNothing);
+    expect(holdsBack(), isFalse);
+  });
+
+  testWidgets(
       'a tab keeps its scroll position and needs no new load when '
       'the user comes back', (tester) async {
     await h.fill(tester);

@@ -62,6 +62,12 @@ final class FindLabels {
 FindValues findValuesOf<T>(Iterable<T> items, ResourceFields<T> fields,
     ResourceQuery query, FindLabels labels) {
   final choices = choicesOf(items, fields, query);
+  // An open group's options are ids (a picture, a stage set, a tag's key): the family reads
+  // them in the order of their labels.
+  final open = {
+    for (final g in fields.filters)
+      if (g.options == null) g.id,
+  };
   return FindValues(
     text: query.text,
     targets: [
@@ -71,14 +77,17 @@ FindValues findValuesOf<T>(Iterable<T> items, ResourceFields<T> fields,
     groups: [
       for (final MapEntry(key: group, value: options) in choices.groups.entries)
         if (options.isNotEmpty)
-          FilterGroupSpec(id: group, label: labels.group(group), choices: [
-            for (final o in options)
-              ChoiceSpec(
-                  id: o.id,
-                  label: labels.choice(group, o.id),
-                  selected: o.on,
-                  count: o.count),
-          ]),
+          FilterGroupSpec(
+              id: group,
+              label: labels.group(group),
+              choices: [
+                for (final o in options)
+                  ChoiceSpec(
+                      id: o.id,
+                      label: labels.choice(group, o.id),
+                      selected: o.on,
+                      count: o.count),
+              ]..sortIf(open.contains(group))),
     ],
     groupings: [
       for (final g in choices.groupings)
@@ -93,6 +102,13 @@ FindValues findValuesOf<T>(Iterable<T> items, ResourceFields<T> fields,
     namedInMarks: labels.namedInMarks,
     quick: labels.quick,
   );
+}
+
+extension on List<ChoiceSpec> {
+  /// By label, if [open].
+  void sortIf(bool open) {
+    if (open) sort((a, b) => compareTags(a.label, b.label));
+  }
 }
 
 /// The one bar of a library tab or a chooser over [items] (design system section 9): search,
@@ -165,6 +181,15 @@ Widget pickButton(BuildContext context,
         label: AppLocalizations.of(context).lookPick,
         icon: KIcons.select,
         onPressed: onPressed));
+
+/// Says that [count] picked items had no room for every tag (nothing if 0).
+void showTagsNoRoom(BuildContext context, int count) {
+  if (count == 0) return;
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      key: const ValueKey('tagsNoRoom'),
+      content: Text(AppLocalizations.of(context)
+          .findTagsNoRoom(count, TagLimits.maxPerItem))));
+}
 
 /// Asks for the tags to add to [count] picked items (the family's tags, [suggestions] from the
 /// library); null if cancelled, else the tags typed (normalized by the caller's store).

@@ -18,6 +18,28 @@ void main() {
     });
   });
 
+  group('addTags', () {
+    test('adds what is new and says that all fit', () {
+      final added = addTags(['Wald', 'ritter'], ['Ritter', ' burg ']);
+      expect(added.tags, ['burg', 'ritter', 'Wald']);
+      expect(added.allFit, isTrue);
+    });
+
+    test('a full item keeps its tags and says that not all fit', () {
+      final full = [for (var i = 10; i < 30; i++) 'tag $i'];
+      final added = addTags(full, ['aaa', 'tag 12']);
+      expect(added.tags, normalizeTags(full));
+      expect(added.allFit, isFalse);
+      // What it already has fits.
+      expect(addTags(full, ['TAG 12', '  ']).allFit, isTrue);
+      // One free place takes the first new tag only.
+      final almost = addTags(full.sublist(1), ['new', 'newer']);
+      expect(almost.tags, contains('new'));
+      expect(almost.tags, isNot(contains('newer')));
+      expect(almost.allFit, isFalse);
+    });
+  });
+
   group('normalizeTags', () {
     test('keeps the first spelling of case-insensitive duplicates, sorted', () {
       expect(normalizeTags(['knights', 'Zoo', 'Knights', ' zoo ', 'apple']),

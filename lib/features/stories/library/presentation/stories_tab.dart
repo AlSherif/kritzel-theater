@@ -14,6 +14,7 @@ import '../../stage_sets/stage_sets.dart' show stageSetLibraryProvider;
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/full_sheet.dart';
 import '../../../../core/widgets/parent_gate.dart';
+import '../../../../core/widgets/pick_back.dart';
 import '../../../../core/widgets/tile_label.dart';
 import '../domain/story.dart';
 import '../domain/story_audience.dart';
@@ -456,9 +457,10 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
     // Stories deleted meanwhile drop out of the picking.
     _picked?.removeWhere((id) => !stories.any((s) => s.id == id));
     final picked = _picked;
-    final groups = applyQuery(items, storyFields, query);
-    final shown = [for (final g in groups) ...g.items];
     final grouping = storyFields.groupingOf(query)?.id;
+    final groups = _inHeadingOrder(
+        applyQuery(items, storyFields, query), grouping, _names);
+    final shown = [for (final g in groups) ...g.items];
     final grid = libraryGridOf(context, childAspectRatio: 0.9);
     Widget card(StoryListing facts) {
       final story = facts.summary;
@@ -562,15 +564,29 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
                 grid),
       ],
     );
-    if (picked == null) return scroll;
     // Back leaves the picking, not the library.
-    return PopScope(
-        canPop: false,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) setState(() => _picked = null);
-        },
+    return PickBack(
+        picking: picked != null,
+        onLeave: () => setState(() => _picked = null),
         child: scroll);
   }
+
+  /// [groups] of stories by stage set or by picture in the order of their headings (the keys
+  /// are ids; code review): the named ones by name, then the others (stage sets without a
+  /// title; pictures that are gone, as one group), then the stories without any.
+  static List<ResourceGroup<StoryListing>> _inHeadingOrder(
+          List<ResourceGroup<StoryListing>> groups,
+          String? grouping,
+          _Names names) =>
+      switch (grouping) {
+        StoryFind.byStageSet => groupsByLabel(groups, names.stageSets),
+        StoryFind.byPicture =>
+          groupsByLabel(groups, names.pictures, unknownAs: _goneKey),
+        _ => groups,
+      };
+
+  /// The group of the stories whose picture is gone.
+  static const _goneKey = 'gone';
 
   /// The pick bar: how many, all, none, delete and "Done".
   Widget _pickBar(

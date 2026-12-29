@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/parent_gate.dart';
+import '../../../../core/widgets/pick_back.dart';
 import '../../../../core/widgets/usage_unknown.dart';
 import '../../../../core/widgets/used_in.dart';
 import '../../playback/playback.dart';
@@ -52,6 +53,9 @@ String _groupLabel(AppLocalizations l10n, String id) => switch (id) {
 String _kindLabel(AppLocalizations l10n, String id) =>
     id == RecordingKind.sound.name ? l10n.findKindSound : l10n.findKindLine;
 
+List<ChoiceSpec> _byLabelIf(bool open, List<ChoiceSpec> choices) =>
+    open ? (choices..sort((a, b) => compareTags(a.label, b.label))) : choices;
+
 /// The plain values of the look's [FindBar] for the Sounds tab (ADR-0032, Decision 3: `audio`'s
 /// adapter from its fields and labels): what [fields] offer over [items] with what [query]
 /// chose. [tags] spells a tag by its key.
@@ -59,6 +63,11 @@ FindValues soundFindValues(AppLocalizations l10n, List<SoundListing> items,
     ResourceFields<SoundListing> fields, ResourceQuery query,
     {Map<String, String> tags = const {}}) {
   final choices = choicesOf(items, fields, query);
+  // An open group's options are ids (a tag's key): read in the order of their labels.
+  final open = {
+    for (final g in fields.filters)
+      if (g.options == null) g.id,
+  };
   String choice(String group, String id) => switch (group) {
         SoundFind.kind => _kindLabel(l10n, id),
         SoundFind.tags => tags[id] ?? id,
@@ -82,14 +91,17 @@ FindValues soundFindValues(AppLocalizations l10n, List<SoundListing> items,
     groups: [
       for (final MapEntry(key: group, value: options) in choices.groups.entries)
         if (options.isNotEmpty)
-          FilterGroupSpec(id: group, label: _groupLabel(l10n, group), choices: [
-            for (final o in options)
-              ChoiceSpec(
-                  id: o.id,
-                  label: choice(group, o.id),
-                  selected: o.on,
-                  count: o.count),
-          ]),
+          FilterGroupSpec(
+              id: group,
+              label: _groupLabel(l10n, group),
+              choices: _byLabelIf(open.contains(group), [
+                for (final o in options)
+                  ChoiceSpec(
+                      id: o.id,
+                      label: choice(group, o.id),
+                      selected: o.on,
+                      count: o.count),
+              ])),
     ],
     groupings: [
       for (final g in choices.groupings)
@@ -276,13 +288,22 @@ class _SoundsTabState extends ConsumerState<SoundsTab>
       builder: (context) => const _TagsDialog(tags: []),
     );
     if (tags == null || tags.isEmpty) return;
+    var noRoom = 0;
     await _guard(() async {
       for (final r in picked) {
-        await _library
-            .update(r.withChanges(tags: normalizeTags([...r.tags, ...tags])));
+        final next = addTags(r.tags, tags);
+        if (!next.allFit) noRoom++;
+        await _library.update(r.withChanges(tags: next.tags));
       }
     });
-    if (mounted) setState(() => _picked = null);
+    if (!mounted) return;
+    if (noRoom > 0) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          key: const ValueKey('tagsNoRoom'),
+          content: Text(AppLocalizations.of(context)
+              .findTagsNoRoom(noRoom, TagLimits.maxPerItem))));
+    }
+    setState(() => _picked = null);
   }
 
   /// Deletes every picked recording: one question to the parent, which names the stories that
@@ -467,13 +488,10 @@ class _SoundsTabState extends ConsumerState<SoundsTab>
           ],
       ],
     );
-    if (picked == null) return scroll;
     // Back leaves the picking, not the library.
-    return PopScope(
-        canPop: false,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) setState(() => _picked = null);
-        },
+    return PickBack(
+        picking: picked != null,
+        onLeave: () => setState(() => _picked = null),
         child: scroll);
   }
 

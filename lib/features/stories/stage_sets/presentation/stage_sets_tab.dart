@@ -12,6 +12,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/usage_unknown.dart';
 import '../../../../core/widgets/full_sheet.dart';
 import '../../../../core/widgets/parent_gate.dart';
+import '../../../../core/widgets/pick_back.dart';
 import '../domain/stage_set.dart';
 import '../domain/stage_set_fields.dart';
 import '../domain/stage_set_library.dart';
@@ -405,13 +406,10 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
         ...body,
       ],
     );
-    if (picked == null) return scroll;
     // Back leaves the picking, not the library.
-    return PopScope(
-        canPop: false,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) setState(() => _picked = null);
-        },
+    return PickBack(
+        picking: picked != null,
+        onLeave: () => setState(() => _picked = null),
         child: scroll);
   }
 
@@ -456,15 +454,19 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
         count: picked.length, suggestions: contents.tags);
     if (tags == null || tags.isEmpty) return;
     final byId = {for (final s in contents.stageSets) s.set.id: s.set};
+    var noRoom = 0;
     for (final id in [...picked]) {
+      final next = addTags(byId[id]?.tags ?? const [], tags);
+      if (!next.allFit) noRoom++;
       try {
-        await _stageSets.setTags(
-            id, normalizeTags([...?byId[id]?.tags, ...tags]));
+        await _stageSets.setTags(id, next.tags);
       } on ArgumentError {
         // Deleted meanwhile: nothing to tag.
       }
     }
-    if (mounted) setState(() => _picked = null);
+    if (!mounted) return;
+    showTagsNoRoom(context, noRoom);
+    setState(() => _picked = null);
   }
 
   /// Deletes every picked stage set: one question to the parent, which names the stories that
