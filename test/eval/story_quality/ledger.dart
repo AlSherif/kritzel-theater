@@ -131,9 +131,16 @@ const ledgerTableHeader =
     '| Date | Plan | Round | Cap USD | Spent USD | Key balance left USD | Note |\n'
     '| --- | --- | --- | ---: | ---: | ---: | --- |';
 
-/// Appends [row] to the table under [ledgerHeading] in [file]; the heading and the table's
-/// header must be there (a ledger that can't be written is an error, not a skipped row).
-void appendLedgerRow(LedgerRow row, {String file = ledgerFile}) {
+/// The heading of the Anthropic credit's own table: runs paid from the owner's Anthropic API
+/// credit, not from the eval key, so they never count against the batch's cap.
+const anthropicLedgerHeading = '## Anthropic credit ledger';
+
+/// Appends [row] to the table under [under] (the batch's [ledgerHeading]) in [file]; the
+/// heading and the table's header must be there (a ledger that can't be written is an error,
+/// not a skipped row).
+void appendLedgerRow(LedgerRow row,
+    {String file = ledgerFile, String under = ledgerHeading}) {
+  final ledgerHeading = under;
   final lines = File(file).readAsStringSync().split('\n');
   final heading = lines.indexWhere((l) => l.trim() == ledgerHeading);
   if (heading < 0) throw StateError('$file: no "$ledgerHeading"');

@@ -227,6 +227,14 @@ final class RecordingClient extends http.BaseClient {
   void close() => _inner.close();
 }
 
+/// A provider that keeps the record of its last send itself: an evaluation's adapter for
+/// another API than OpenRouter (`AnthropicProvider`), where [RecordingClient] can't read the
+/// answers.
+abstract interface class RecordingProvider implements AiProvider {
+  CallRecord get last;
+  void close();
+}
+
 final class _Consent implements ConsentCheck {
   const _Consent();
 
