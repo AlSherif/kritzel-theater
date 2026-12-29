@@ -287,6 +287,13 @@ format change, no new dependency, no new module dependency (`architecture-rules.
   clean again.
 - Intent: push `feat/library-filter-sort` (with plan 5's two notes commits) and run `goldens.yml` on it: the boards
   of the finding components changed (`PickBar`, `FilterBar`), and the Linux goldens can only be made there.
+- Pushed (head `28ff30ef` at that point); Goldens run 52621042417 passed: ten files changed (the nine
+  `comp_finding_*` boards and `comp_tabs_kids_landscape`), the other 103 byte-identical; committed.
+- Gates on the rebased branch: `flutter test` 5946 passed, 173 skipped; format, analyze, `build_runner` (no diff),
+  boundaries (0 violations, the known `PAST MARK lib/features/stories/writing`), SPDX, licences, website, store and
+  release texts (5 placeholders, as before), the runner's self-test and the docs validator (conformant, 5 known
+  warnings) passed. After the rebase seven files ran again on the tablet emulator and passed; both own AVDs deleted.
+- Intent: push the goldens and these notes, open the pull request (not merged here: the coordinator merges).
 
 ## Review
 Revision 1 (2026-12-25): written from usability round 5 and the owner's answers of the same day; self-review and
