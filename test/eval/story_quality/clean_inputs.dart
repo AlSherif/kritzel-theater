@@ -27,7 +27,7 @@ import 'pipeline_check.dart' show CheckJob;
 const cleanLanguages = ['de', 'en'];
 
 /// Whether the app lets [figure] speak: what the playwright's sheet says of it.
-bool maySpeak(CommissionFigure figure) => figure.makesSounds;
+bool maySpeak(CommissionFigure figure) => figure.speaks;
 
 /// One figure of a drawing as the writer is told of it.
 typedef CastFigure = ({

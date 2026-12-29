@@ -41,7 +41,7 @@ Count only the words after the colons; stage business does not count. Both ends 
 
 RULE 3: every line is one of four things: the TITLE line, a spoken line that begins with its speaker and a colon (each line of a verse or a song too), stage business in square brackets, or "---".
 
-- Only the narrator (always written "Narrator:") and the figures listed below speak, each under its name as listed; a name that is a plain word of another language is said in the story's language (the figure "Igel" plays "Hedgehog" in an English story), a given name stays. Two or three carry the story; at most six speak. A silent figure acts and never speaks.
+- Only the narrator (always written "Narrator:") and the figures listed below speak, each under its name as listed; a name that is a plain word of another language is said in the story's language (the figure "Igel" plays "Hedgehog" in an English story), a given name stays. Two or three carry the story; at most six speak. A figure listed as a thing has no lines: it acts, and its noise, where it has one, is stage business (the kettle whistles), never words.
 - One speech per line: at most 120 characters for a character, at most 160 for the narrator. Every spoken word is in {language}.
 - Stage business is written in English: who comes in or leaves, hides, falls, grows, turns its back, what the light or the weather does. Nothing is described that the audience cannot see or hear. No coordinates.
 - A line "---" starts a new scene. One to four scenes, on the place described below.

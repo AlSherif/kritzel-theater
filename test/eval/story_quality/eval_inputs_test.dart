@@ -329,6 +329,30 @@ Map<String, int> ownLinesBySpeaker(
   return counts;
 }
 
+/// Everything said in [story], line by line: what a play's sameness is counted on (stage
+/// business is written in the stage's own few English words and would be the same in every
+/// play).
+String spokenText(StoryFile story) {
+  final out = <String>[story.title];
+  void walk(List<TimelineStep> steps) {
+    for (final step in steps) {
+      switch (step) {
+        case SayStep(:final text):
+          out.add(text);
+        case TogetherStep(:final steps):
+          walk(steps);
+        default:
+      }
+    }
+  }
+
+  for (final scene in story.script.scenes) {
+    walk(scene.travel?.during ?? const []);
+    walk(scene.timeline);
+  }
+  return out.join('\n');
+}
+
 final _germanName =
     RegExp(r'^(der|die|das|ein|eine)\s|\b(Kind|Hund|Katze|Ritter|Drache|Vogel|'
         r'Mädchen|Junge|Pferd|kleine[rs]?|große[rs]?)\b');
@@ -434,9 +458,7 @@ Map<String, Object?> countsOf(List<Written> written, CleanInputs inputs) {
             ];
             final cast = inputs.cast(drawing, language);
             final same = samenessOf([
-              for (final w in plays)
-                storyText(w.story!.script,
-                    title: w.story!.title, language: language),
+              for (final w in plays) spokenText(w.story!),
             ], given: [
               cast.title ?? '',
               cast.setting ?? '',
@@ -505,6 +527,7 @@ void main() {
         if (only.isEmpty || only.contains(job.id)) job,
     ];
     expect(jobs, isNotEmpty);
+    final usedBefore = (await provider.keyStatus(key)).usageUsd;
     final budget = await startPlanRun(
         plan: plan, round: name!, keyStatus: () => provider.keyStatus(key));
     final own = double.tryParse(env['KRITZEL_INPUTS_CAP'] ?? '');
@@ -546,23 +569,20 @@ void main() {
         );
       }
     } finally {
-      // The key's own count lags behind the last sends: wait until two reads agree.
-      var last = -1.0;
+      // The key's own count lags behind the last sends: wait until it holds what was sent
+      // (three minutes at most), so the row is the key's count and not short of it.
       for (var i = 0; i < 18 && sent > 0; i++) {
         await Future<void>.delayed(const Duration(seconds: 10));
-        final double now;
         try {
-          now = (await provider.keyStatus(key)).usageUsd;
+          final now = (await provider.keyStatus(key)).usageUsd;
+          if (now - usedBefore >= sent - 0.0005) break;
         } on Object {
           break;
         }
-        if (now == last) break;
-        last = now;
       }
       final row = await budget.finish(
           note: '$name (${run.about}), ${jobs.length} jobs, $samples '
-              '${samples == 1 ? 'sample' : 'samples'}; the sends\' own sum: '
-              '${sent.toStringAsFixed(4)}');
+              '${samples == 1 ? 'sample' : 'samples'}');
       if (row.spentUsd > 0 || budget.spentUsd > 0) appendLedgerRow(row);
       stdout.writeln('Ledger: ${row.markdown}');
       provider.close();

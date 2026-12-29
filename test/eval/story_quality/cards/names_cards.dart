@@ -98,6 +98,18 @@ const freshPremises =
     'names who wants what, what is in the way, and the turn, and starts from '
     'another figure or thing, one from the picture\'s edge.';
 
+/// What the play step said of who has no lines when the check ran, and what it says since
+/// plan eval-inputs (2026-12-29: a character speaks, a thing has no lines). The check's arms
+/// are the decks it ran, with the old sentence; they are found in the shipped deck by the new.
+const silentNeverSpeaks = 'A silent figure acts and never speaks.';
+const thingsHaveNoLines = 'A figure listed as a thing has no lines: it acts, '
+    'and its noise, where it has one, is stage business (the kettle '
+    'whistles), never words.';
+
+/// The names line as the deck ships it today.
+final shippedNames =
+    namedSpeakers2.replaceFirst(silentNeverSpeaks, thingsHaveNoLines);
+
 CraftDeck _withStep(CraftDeck deck, String step, String from, String to) {
   final card = deck.card(CardKinds.step, step);
   if (card == null || !card.text.contains(from)) {
@@ -123,19 +135,19 @@ CraftDeck _withStep(CraftDeck deck, String step, String from, String to) {
 
 /// The shipped [deck] as it was before the check: the play step with [shippedSpeakers] again.
 CraftDeck beforeNames(CraftDeck deck) =>
-    _withStep(deck, StepIds.play, namedSpeakers2, shippedSpeakers);
+    _withStep(deck, StepIds.play, shippedNames, shippedSpeakers);
 
 /// The deck before the check with fix (a).
 CraftDeck translatedNames(CraftDeck deck) =>
-    _withStep(deck, StepIds.play, namedSpeakers2, translatedSpeakers);
+    _withStep(deck, StepIds.play, shippedNames, translatedSpeakers);
 
 /// The deck before the check with fixes (a) and (b).
 CraftDeck ownNames(CraftDeck deck) =>
-    _withStep(deck, StepIds.play, namedSpeakers2, namedSpeakers);
+    _withStep(deck, StepIds.play, shippedNames, namedSpeakers);
 
 /// The deck before the check with fixes (a) and (b) in the second wording: the shipped deck.
 CraftDeck ownNames2(CraftDeck deck) {
-  if (!deck.step(StepIds.play)!.contains(namedSpeakers2)) {
+  if (!deck.step(StepIds.play)!.contains(shippedNames)) {
     throw StateError('the shipped play step has not the names line');
   }
   return deck;

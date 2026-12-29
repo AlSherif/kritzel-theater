@@ -401,6 +401,9 @@ Every paid run of the batch, appended by the harness.
 | 2026-12-28 | names-check | names | 0.1218 | 0.0603 | 17.5506 | the arm a, 2 samples of 7 cells |
 | 2026-12-28 | names-check | names | 0.0615 | 0.0493 | 17.5013 | the arm ab2, 1 samples of 6 cells |
 | 2026-12-29 | eval-inputs | scan | 1.6000 | 0.0118 | 17.4895 | English scan answers for the 17 made-up drawings (the app's scan request in English, `meta/muse-ember-1.1` at effort minimal), entered by hand: the scan harness has its own budget; the sends' own sum |
+| 2026-12-29 | eval-inputs | silent-before | 1.5882 | 0.0804 | 17.4091 | silent-before (the app before the "silent" fix), 16 jobs, 1 sample; the sends' own sum: 0.0804 |
+| 2026-12-29 | eval-inputs | silent-before | 1.5078 | 0.0866 | 17.3225 | silent-before (the app before the "silent" fix), the eight stories the first run's own cap had left out; the sends' own sum: 0.0866 (the key's count lagged at 0.0611 when the row was written; corrected by hand from the key's next read) |
+| 2026-12-29 | eval-inputs | silent-after | 1.4212 | 0.1469 | 17.1755 | silent-after (the app after the "silent" fix), 16 jobs, 1 sample; the sends' own sum: 0.1469 |
 
 ## A first free look: the 39 committed stories
 

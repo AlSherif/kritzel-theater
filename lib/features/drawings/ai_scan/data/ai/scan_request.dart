@@ -126,7 +126,7 @@ final Map<String, String> _figureFieldLines = {
   'role':
       '''- role: "actor" for a character that could speak and act in a story, "movable" for a thing that is moved in a story, "fixed" for scenery that stays in its place; "unknown" if you can't tell.''',
   'makesSounds':
-      '''- makesSounds: true if it would make sounds in a story (a barking dog, a ringing clock), otherwise false.''',
+      '''- makesSounds: true if it makes a noise of its own (a barking dog, a ringing clock, a honking car), otherwise false. Whether it could talk is the role's question, not this one's.''',
   'view':
       '''- view: how it is drawn: "side_left" (from the side, facing left), "side_right" (from the side, facing right), "front", "top" (from above, like a boat or a car seen from above), "none" (no direction, like a ball or the sun); "unknown" if you can't tell.''',
   'heading':

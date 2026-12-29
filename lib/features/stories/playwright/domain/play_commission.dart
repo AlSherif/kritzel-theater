@@ -40,6 +40,7 @@ final class CommissionFigure {
     this.kind,
     this.summary,
     this.size,
+    this.speaks = true,
     this.makesSounds = true,
     this.optional = false,
     List<String> tags = const [],
@@ -53,6 +54,14 @@ final class CommissionFigure {
 
   /// How big it is in its own world (`tiny` … `huge`).
   final String? size;
+
+  /// Whether it may be given lines: a character, or a thing the family gave a voice (the
+  /// speaker of an own line, or named in the wish). A thing that doesn't speak acts, and the
+  /// narrator says what it does (ADR-0015 as amended 2026-12-29).
+  final bool speaks;
+
+  /// Whether it makes a noise of its own (a honking car, a crackling fire): stage business,
+  /// never words. Says nothing about lines: [speaks] does.
   final bool makesSounds;
 
   /// Whether it comes from the family's library as a candidate (use it only when it fits).

@@ -329,7 +329,8 @@ void main() {
     });
 
     test('who speaks', () {
-      // A translated name is no problem; a silent figure that speaks is.
+      // A translated name is no problem; a thing that speaks is. A character that makes no
+      // noise of its own speaks all the same.
       expect(
           problemsOf(
               play, commission(figures: [CommissionFigure(name: 'Igel')])),
@@ -339,9 +340,18 @@ void main() {
               play,
               commission(figures: [
                 CommissionFigure(name: 'Mimi'),
-                CommissionFigure(name: 'bello', makesSounds: false),
+                CommissionFigure(name: 'bello', speaks: false),
               ])).single,
-          '"Bello" is silent: it acts and never speaks');
+          '"Bello" is a thing and has no lines: it acts, and the narrator says '
+          'what it does');
+      expect(
+          problemsOf(
+              play,
+              commission(figures: [
+                CommissionFigure(name: 'Mimi'),
+                CommissionFigure(name: 'bello', makesSounds: false),
+              ])),
+          isEmpty);
       expect(problemsOf(play, commission(figures: [])).single,
           contains('only the narrator speaks'));
       final crowd = Play('T', [
