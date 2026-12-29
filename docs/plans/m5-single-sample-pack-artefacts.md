@@ -317,7 +317,7 @@ PR #210 (T1 done), Q4 English names (Decision 8, T5b new). Rebased onto `main` a
 - T4 follow-up: `PackSampleStageSets` takes `flats` as `StageSetFlats Function()` (the provider reads
   `stageSetFlatsProvider` only when painting). Reason: watching it eagerly built the drawing store behind the flat
   painter for every `sampleStoriesProvider` read (the home's cast check), which broke `sample_home_test.dart`.
-- T5b done: `tool/sample_stories/sample_names_en.dart` (one entry per sample figure id, 73; null for the 4 figures the
+- T5b done: `tool/sample_stories/sample_names_en.dart` (one entry per sample figure id, 70; null for the 4 figures the
   scan left unnamed: three stars, a bird). The builder writes them into the pack's scan record (the record's own
   JSON, so nothing else changes; `applyTo` names the figures from it) and into the street's two family names (the
   drafts, still marked as the family's); the stage sets' screens take them from the figures. A figure without an
@@ -325,3 +325,10 @@ PR #210 (T1 done), Q4 English names (Decision 8, T5b new). Rebased onto `main` a
   Decision: the stage sets' titles and settings stay German (like the drawings' descriptions and summaries, which
   the plan keeps German; main just corrected two of them in German). Rebuild: drawing and stage set JSONs and the
   manifest only, names only; no image and no story changed.
+- T6 (docs and checks): the offline rebuild with contact sheets reproduces the committed pack byte for byte; the
+  privacy check read the eight contact sheets and the texts: made-up pictures only, names in English, descriptions
+  German. Pack 18 467 750 → 18 570 243 bytes (+~0.1 MB, under the +3 MB limit). Docs: `docs/modules/drawings.md`
+  (format 2, what a sample drawing brings), `docs/modules/stories.md` (flats after the install, what the pack now
+  carries), `docs/architecture/architecture.md` §8 "Samples", `docs/log.md`, `TASKS.md` (the pack follow-up ticked,
+  timing and the tablet check left open); `document-with-okf`'s impact check done by hand (grep for the codec, the
+  installer and the flats' wording across the bundle); the OKF validator: conformant (5 old warnings).

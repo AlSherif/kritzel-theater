@@ -435,7 +435,10 @@ flowchart LR
   repository) and a polish recorded as code. After the first frame the shell asks each owner to install its part
   through its own port (`SampleDrawings`, `SampleStageSets`, `SampleStories`) under fixed ids; installed ids are
   remembered, so a sample the family deleted never comes back, and a newer pack adds only its new ids. Samples are
-  ordinary library items (stories with the mark `sample` and origin demo). Before a pack ships, every image is checked on
+  ordinary library items (stories with the mark `sample` and origin demo) with every artefact a scanned picture used
+  by the one-tap flow has (plan [sample-pack-artefacts](../plans/m5-single-sample-pack-artefacts.md): plates,
+  measured looks, the actors' parts and mouths, the making mark), so the first start paints and measures nothing; the
+  stage sets' flat images are painted right after the install, in the background. Before a pack ships, every image is checked on
   contact sheets and every AI-given name and text is read, and the owner confirms (Decision 4 of the plan).
 - **Developer builds** ([ADR-0029](adr/0029-ai-wishes-and-developer-only-test-material.md)): a build made with
   `--dart-define=KRITZEL_DEV=true` (`python3 scripts/dev_build.py run|apk|ios [--mode debug|profile|release] [-d

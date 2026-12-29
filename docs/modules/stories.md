@@ -1099,7 +1099,11 @@ says where they come from and offers "Make a story". The shell passes the writer
 the app's sample pack through two ports, called by the shell's sample install (`lib/app/sample_install.dart`) after
 `drawings` installed the figures. `SampleStageSets` (part `stage_sets`; `PackSampleStageSets`, codec
 `sample_stage_set_codec.dart`: `<id>.stage_set.json`, format 1, the screens in their stored JSON) saves each stage set
-under its fixed id unless one with that id is there. `SampleStories` (part `library`; `PackSampleStories`) installs the
+under its fixed id unless one with that id is there; after the install (`paintFlats`, plan
+[sample-pack-artefacts](../plans/m5-single-sample-pack-artefacts.md)) it paints their screens' flat images with
+`StageSetFlats`, screen by screen as saving a stage set made from pictures does, in the background once the shell has
+remembered the install, so the stories never wait for them (a flat that fails is painted on first use).
+`SampleStories` (part `library`; `PackSampleStories`) installs the
 stage sets first, then each story file (`<id>.story.json`, the storage format) unless the library holds that id (also
 an unreadable one); a story must carry the mark `sample`, origin demo, its own id and no `draft` mark, and goes
 through the store's checks like any other. A story that fails is left out and tried again at the next start; the
@@ -1113,6 +1117,12 @@ by `tool/sample_stories/` from eight made-up drawings (pack 2 since plan
 [replace-real-drawings](../plans/m5-single-replace-real-drawings.md): 22 stories, 11 ideas in German and English, on
 nine stage sets; pack 1 had eighteen on seven; pack 3, plan
 [figure-balancing](../plans/m5-lights-stage-7-figure-balancing.md), the same with its figures' sizes balanced once).
+Since plan [sample-pack-artefacts](../plans/m5-single-sample-pack-artefacts.md) a sample picture has the rows and files
+of a scanned picture used by the one-tap flow: the drawings bring their automatic plates, measured looks and the
+actors' parts and mouths (asked once, recorded in `test/fixtures/drawings/photos/parts-answers/`), the stage sets'
+flat images are painted after the install, every sample story carries `made-from-picks` beside `sample`, and the
+sample figures carry English names (`tool/sample_stories/sample_names_en.dart`; the drawings' descriptions and the
+stage sets' titles and settings stay German, as recorded).
 
 ## Stage sets
 A *stage set* ([ADR-0015](../architecture/adr/0015-role-free-figures-and-stage-sets.md), plan
