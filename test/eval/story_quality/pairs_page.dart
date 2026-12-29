@@ -394,12 +394,14 @@ const trioCodePrefix = 'KT-trio';
 /// The letters of a trio's places, left to right.
 const trioLetters = ['A', 'B', 'C'];
 
-/// What stays with the harness: per input, which text stands at A, B and C.
+/// What stays with the harness: per input, which text stands at A, B and C (or, on a page of
+/// more writers, at each of its [letters]).
 final class TrioKey {
-  TrioKey(this.round, this.trios);
+  TrioKey(this.round, this.trios, {this.letters = trioLetters});
 
   final String round;
   final List<({String input, List<String> texts})> trios;
+  final List<String> letters;
 
   Map<String, Object?> toJson() => {
         'round': round,
@@ -407,26 +409,33 @@ final class TrioKey {
           for (final t in trios)
             {
               'input': t.input,
-              for (final (i, id) in t.texts.indexed) trioLetters[i]: id,
+              for (final (i, id) in t.texts.indexed) letters[i]: id,
             },
         ],
       };
 }
 
 /// The code for [picks] (one of `A`, `B`, `C` per input, in the page's order) of [round].
-String encodeTrioPicks(String round, String picks) {
+String encodeTrioPicks(String round, String picks) =>
+    _encodeSetPicks(trioCodePrefix, round, picks);
+
+String _encodeSetPicks(String prefix, String round, String picks) {
   final body = '$round-$picks';
-  return '$trioCodePrefix-$body-${checkOf(body)}';
+  return '$prefix-$body-${checkOf(body)}';
 }
 
 /// The owner's picks from a trio page's [code]: per input the text picked; throws a
 /// [FormatException] that says what is wrong.
 List<({String input, String picked})> decodeTrioPicks(
-    String code, TrioKey key) {
+        String code, TrioKey key) =>
+    _decodeSetPicks(code, key, trioCodePrefix, 'trio');
+
+List<({String input, String picked})> _decodeSetPicks(
+    String code, TrioKey key, String codePrefix, String kind) {
   final text = code.trim().replaceAll(RegExp(r'\s+'), '');
-  final prefix = '$trioCodePrefix-${key.round}-';
-  if (!text.toUpperCase().startsWith('${trioCodePrefix.toUpperCase()}-')) {
-    throw const FormatException('not a result code of a trio page');
+  final prefix = '$codePrefix-${key.round}-';
+  if (!text.toUpperCase().startsWith('${codePrefix.toUpperCase()}-')) {
+    throw FormatException('not a result code of a $kind page');
   }
   if (!text.toUpperCase().startsWith(prefix.toUpperCase())) {
     throw FormatException('this code is not for round ${key.round}');
@@ -438,13 +447,13 @@ List<({String input, String picked})> decodeTrioPicks(
     throw const FormatException('the code was changed or mistyped');
   }
   if (picks.length != key.trios.length ||
-      !RegExp(r'^[ABC]+$').hasMatch(picks)) {
+      !RegExp('^[${key.letters.join()}]+\$').hasMatch(picks)) {
     throw FormatException('the code holds ${picks.length} picks, the page has '
         '${key.trios.length} inputs');
   }
   return [
     for (final (i, t) in key.trios.indexed)
-      (input: t.input, picked: t.texts[trioLetters.indexOf(picks[i])]),
+      (input: t.input, picked: t.texts[key.letters.indexOf(picks[i])]),
   ];
 }
 
@@ -461,19 +470,48 @@ final class TrioPage {
 /// were given, [differs] what differs between them (never which is which), [samples] how many
 /// stories each writer wrote for one input.
 TrioPage trioPage(
+        {required String round,
+        required List<({String input, List<JudgedText> texts})> trios,
+        required List<PairInput> inputs,
+        required String differs,
+        int samples = 1}) =>
+    _setsPage(
+        round: round,
+        sets: trios,
+        inputs: inputs,
+        differs: differs,
+        samples: samples,
+        letters: trioLetters,
+        prefix: trioCodePrefix,
+        template: _trioTemplate);
+
+/// The page of [letters].length stories per input: [trioPage]'s, for any number of writers.
+TrioPage _setsPage(
     {required String round,
-    required List<({String input, List<JudgedText> texts})> trios,
+    required List<({String input, List<JudgedText> texts})> sets,
     required List<PairInput> inputs,
     required String differs,
-    int samples = 1}) {
+    required int samples,
+    required List<String> letters,
+    required String prefix,
+    required String template,
+    FiveReveal? reveal}) {
+  final trios = sets;
+  if (reveal != null &&
+      (reveal.writers.length != sets.length ||
+          reveal.readings.length != sets.length ||
+          reveal.writers.any((w) => w.length != letters.length))) {
+    throw ArgumentError('the reveal names every story of every input');
+  }
+  final n = letters.length;
   if (!RegExp(r'^[A-Za-z0-9.]+$').hasMatch(round)) {
     throw ArgumentError.value(round, 'round', 'letters, digits and dots only');
   }
-  if (trios.any((t) => t.texts.length != 3)) {
-    throw ArgumentError('every input shows three stories');
+  if (trios.any((t) => t.texts.length != n)) {
+    throw ArgumentError('every input shows $n stories');
   }
   if (inputs.length != trios.length || inputs.any((i) => i.rows.isEmpty)) {
-    throw ArgumentError('every input shows what all three were given');
+    throw ArgumentError('every input shows what all $n were given');
   }
   if (differs.trim().isEmpty) {
     throw ArgumentError.value(differs, 'differs', 'say what differs');
@@ -490,29 +528,41 @@ TrioPage trioPage(
     ].join()}</dl>'
         '<div class="sides">');
     for (final (n, text) in trio.texts.indexed) {
-      final letter = trioLetters[n];
+      final letter = letters[n];
+      final who = reveal?.writers[i][n];
       body.writeln('<article class="side" lang="${text.language}">'
-          '<p class="letter">$letter</p>'
+          '<p class="letter">$letter${who == null ? '' : '<span class="wn"> · '
+              '${_escape.convert(who.name)} · ${_escape.convert(who.cost)}</span>'}</p>'
           '${_storyHtml(text.stageText ?? text.text)}'
           '<button type="button" class="pick" data-n="$i" data-side="$letter" '
           'aria-pressed="false"><span data-t="pick"></span> $letter</button>'
           '</article>');
     }
-    body.writeln('</div></section>');
+    body.write('</div>');
+    if (reveal != null) body.write(_revealHtml(i, reveal, letters));
+    body.writeln('</section>');
   }
-  final html = _trioTemplate
+  final html = template
       .replaceAll('{{round}}', round)
       .replaceAll('{{count}}', '$count')
-      .replaceAll('{{prefix}}', trioCodePrefix)
+      .replaceAll('{{prefix}}', prefix)
       .replaceAll('{{samples}}', '$samples')
       .replaceAll('{{differs}}', _escape.convert(differs.trim()))
-      .replaceAll('{{pairs}}', body.toString());
+      .replaceAll('{{pairs}}', body.toString())
+      .replaceAll(
+          '{{overall}}',
+          reveal == null
+              ? ''
+              : _overallHtml(reveal.overall, reveal.overallNote));
   return TrioPage(
       html,
-      TrioKey(round, [
-        for (final t in trios)
-          (input: t.input, texts: [for (final text in t.texts) text.id]),
-      ]));
+      TrioKey(
+          round,
+          [
+            for (final t in trios)
+              (input: t.input, texts: [for (final text in t.texts) text.id]),
+          ],
+          letters: letters));
 }
 
 final _trioTemplate = _template
@@ -541,3 +591,204 @@ final _trioTemplate = _template
         "left: function (n) { return n === 0 ? 'Alle Vorgaben gewählt.' : 'Noch ' + n + ' von ' + COUNT + ' Vorgaben offen.'; }")
     .replaceFirst(
         "var store = 'pairs-' + ROUND;", "var store = 'trios-' + ROUND;");
+
+// Five writers on the same input (plan claude-judges, 2026-12-29): the trio page for five, the
+// stories as A to E, one pick per input, its own code prefix.
+
+/// The first part of every result code of a five-way page.
+const fiveCodePrefix = 'KT-five';
+
+/// The letters of a five-way page's places, left to right.
+const fiveLetters = ['A', 'B', 'C', 'D', 'E'];
+
+/// The code for [picks] (one of `A` to `E` per input) of [round].
+String encodeFivePicks(String round, String picks) =>
+    _encodeSetPicks(fiveCodePrefix, round, picks);
+
+/// The owner's picks from a five-way page's [code].
+List<({String input, String picked})> decodeFivePicks(
+        String code, TrioKey key) =>
+    _decodeSetPicks(code, key, fiveCodePrefix, 'five-way');
+
+/// The page for [sets] of [round]: per input its five texts in the order they stand (A to E;
+/// the caller shuffles them per input and keeps that in the key), as [trioPage].
+TrioPage fivePage(
+        {required String round,
+        required List<({String input, List<JudgedText> texts})> sets,
+        required List<PairInput> inputs,
+        required String differs,
+        int samples = 1,
+        FiveReveal? reveal}) =>
+    _setsPage(
+        round: round,
+        sets: sets,
+        inputs: inputs,
+        differs: differs,
+        samples: samples,
+        letters: fiveLetters,
+        prefix: fiveCodePrefix,
+        template: _fiveTemplate,
+        reveal: reveal);
+
+/// One reading of a judge on one input: its places best first (by letter) and its reason per
+/// letter.
+typedef FiveReading = ({
+  int shuffle,
+  List<String> ranking,
+  Map<String, String> reasons
+});
+
+/// One row of the overall result: the writer, its mean rank, first places, cost per story and
+/// quality per dollar, as shown.
+typedef FiveOverallRow = ({
+  String writer,
+  String meanRank,
+  String firstPlaces,
+  String usdPerStory,
+  String qualityPerUsd
+});
+
+/// What a five-way page unveils on request (the owner, 2026-12-29: "a button per input to
+/// unveil the writers for that story input and another button to unveil the fable judges
+/// ranking"): per input and letter the writer's name and the story's cost, per input the
+/// judge's readings, and the overall result at the bottom. Hidden until its button is pressed;
+/// the picks stay as they are.
+final class FiveReveal {
+  FiveReveal(
+      {required this.writers,
+      required this.readings,
+      required this.overall,
+      this.overallNote = ''});
+
+  final List<List<({String name, String cost})>> writers;
+  final List<List<FiveReading>> readings;
+  final List<FiveOverallRow> overall;
+  final String overallNote;
+}
+
+String _revealHtml(int i, FiveReveal reveal, List<String> letters) {
+  final out = StringBuffer('<div class="reveals">'
+      '<button type="button" class="reveal" data-n="$i" data-r="w">'
+      '<span data-t="showWriters"></span></button> '
+      '<button type="button" class="reveal" data-n="$i" data-r="r">'
+      '<span data-t="showRanking"></span></button></div>'
+      '<div class="rank"><h4 data-t="rankTitle"></h4>');
+  final readings = reveal.readings[i];
+  if (readings.isEmpty) out.write('<p data-t="noRanking"></p>');
+  for (final reading in readings) {
+    out.write('<p><b data-t="reading${reading.shuffle}"></b></p><ol>');
+    for (final letter in reading.ranking) {
+      final who = reveal.writers[i][letters.indexOf(letter)];
+      out.write('<li><b>$letter</b><span class="wn"> '
+          '(${_escape.convert(who.name)})</span>: '
+          '${_escape.convert(reading.reasons[letter] ?? '')}</li>');
+    }
+    out.write('</ol>');
+  }
+  final firsts = {for (final r in readings) r.ranking.first};
+  if (firsts.length > 1) out.write('<p class="note" data-t="disagree"></p>');
+  out.write('</div>');
+  return out.toString();
+}
+
+String _overallHtml(List<FiveOverallRow> rows, String note) =>
+    '<section id="overall"><button type="button" id="showOverall">'
+    '<span data-t="showOverall"></span></button>'
+    '<div id="overallTable" hidden><table><thead><tr>'
+    '<th data-t="colWriter"></th><th data-t="colMean"></th>'
+    '<th data-t="colFirst"></th><th data-t="colUsd"></th>'
+    '<th data-t="colPerUsd"></th></tr></thead><tbody>'
+    '${[
+      for (final r in rows)
+        '<tr><td>${_escape.convert(r.writer)}</td>'
+            '<td>${_escape.convert(r.meanRank)}</td>'
+            '<td>${_escape.convert(r.firstPlaces)}</td>'
+            '<td>${_escape.convert(r.usdPerStory)}</td>'
+            '<td>${_escape.convert(r.qualityPerUsd)}</td></tr>',
+    ].join()}</tbody></table>'
+    '${note.isEmpty ? '' : '<p class="note">${_escape.convert(note)}</p>'}'
+    '</div></section>';
+
+final _fiveTemplate = _trioTemplate
+    .replaceFirst(
+        '<title>Story trios {{round}}</title>', '<title>Five stories {{round}}</title>')
+    .replaceFirst('max-width: 1500px;', 'max-width: 1800px;')
+    .replaceFirst('.sides { display: grid; grid-template-columns: 1fr 1fr 1fr;',
+        '.sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));')
+    .replaceFirst("three stories for each. Read all three,",
+        "five stories for each. Read all five,")
+    .replaceFirst(
+        "same: 'All three were given the same:'", "same: 'All five were given the same:'")
+    .replaceFirst("'What differs between the three stories of an input:'",
+        "'What differs between the five stories of an input:'")
+    .replaceFirst("'A, B and C are not the same writer",
+        "'A, B, C, D and E are not the same writer")
+    .replaceFirst("Vorgaben mit je drei Geschichten. Lies alle drei",
+        "Vorgaben mit je fünf Geschichten. Lies alle fünf")
+    .replaceFirst(
+        "same: 'Alle drei bekamen dasselbe:'", "same: 'Alle fünf bekamen dasselbe:'")
+    .replaceFirst("'Was die drei Geschichten einer Vorgabe unterscheidet:'",
+        "'Was die fünf Geschichten einer Vorgabe unterscheidet:'")
+    .replaceFirst("'A, B und C sind nicht bei jeder Vorgabe",
+        "'A, B, C, D und E sind nicht bei jeder Vorgabe")
+    .replaceFirst("var store = 'trios-' + ROUND;",
+        "var store = 'fives-' + ROUND;")
+    .replaceFirst(
+        '@media (max-width: 1000px)',
+        '.wn, .rank { display: none; }\n'
+            '.shown-w .wn { display: inline; font-weight: 400; font-size: .8em; }\n'
+            '.shown-r .rank { display: block; }\n'
+            '.reveals { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }\n'
+            '.reveal { min-height: 40px; padding: 6px 14px; }\n'
+            '.rank { margin-top: 10px; padding: 10px 14px; border: 2px dashed var(--line); border-radius: 10px; font-size: .92em; }\n'
+            '.note { font-style: italic; }\n'
+            '#overall { margin-top: 32px; }\n'
+            '#overall table { border-collapse: collapse; margin-top: 12px; }\n'
+            '#overall th, #overall td { border-bottom: 1px solid var(--line); padding: 6px 10px; text-align: left; }\n'
+            '@media (max-width: 1000px)')
+    .replaceFirst('<div id="done">', '{{overall}}\n<div id="done">')
+    .replaceFirst("pick: 'This one:',",
+        "pick: 'This one:', showWriters: 'Show writers', showRanking: 'Show Fable\\'s ranking', rankTitle: 'Claude Fable 5.2\\'s ranking, best first (its reasons in English)', reading1: 'Reading 1', reading2: 'Reading 2 (the stories shown in reverse order)', reading3: 'Reading 3 (a third order)', disagree: 'The readings disagree on the first place.', noRanking: 'No ranking for this input.', showOverall: 'Show the overall result', colWriter: 'Writer', colMean: 'Mean rank (1 best)', colFirst: 'First places', colUsd: 'USD per story', colPerUsd: 'Quality per dollar',")
+    .replaceFirst("pick: 'Diese:',",
+        "pick: 'Diese:', showWriters: 'Schreiber zeigen', showRanking: 'Fables Rangfolge zeigen', rankTitle: 'Die Rangfolge von Claude Fable 5.2, die beste zuerst (Begründungen auf Englisch)', reading1: 'Lesung 1', reading2: 'Lesung 2 (die Geschichten in umgekehrter Reihenfolge)', reading3: 'Lesung 3 (eine dritte Reihenfolge)', disagree: 'Die Lesungen sind sich über den ersten Platz nicht einig.', noRanking: 'Keine Rangfolge für diese Vorgabe.', showOverall: 'Gesamtergebnis zeigen', colWriter: 'Schreiber', colMean: 'Mittlerer Rang (1 am besten)', colFirst: 'Erste Plätze', colUsd: 'USD pro Geschichte', colPerUsd: 'Qualität pro Dollar',")
+    .replaceFirst("    if (el.id === 'copy') {",
+        r"""    if (el.className.indexOf('reveal') >= 0) {
+      var n = el.getAttribute('data-n'), r = el.getAttribute('data-r');
+      revealed[n] = revealed[n] || {};
+      revealed[n][r] = !revealed[n][r];
+      try { localStorage.setItem(store + '-revealed', JSON.stringify(revealed)); } catch (e) {}
+      showRevealed();
+      return;
+    }
+    if (el.id === 'showOverall') {
+      var t = document.getElementById('overallTable');
+      t.hidden = !t.hidden;
+      try { localStorage.setItem(store + '-overall', t.hidden ? '' : '1'); } catch (e) {}
+      return;
+    }
+    if (el.id === 'copy') {""").replaceFirst(
+        "  render();\n})();", r"""  var revealed = {};
+  try { revealed = JSON.parse(localStorage.getItem(store + '-revealed') || '{}') || {}; } catch (e) { revealed = {}; }
+  function showRevealed() {
+    var sections = document.querySelectorAll('section.pair');
+    for (var i = 0; i < sections.length; i++) {
+      var r = revealed[sections[i].getAttribute('data-n')] || {};
+      var c = 'pair' + (r.w ? ' shown-w' : '') + (r.r ? ' shown-r' : '');
+      sections[i].className = c;
+    }
+    var buttons = document.querySelectorAll('.reveal');
+    for (var k = 0; k < buttons.length; k++) {
+      var b = buttons[k], on = !!(revealed[b.getAttribute('data-n')] || {})[b.getAttribute('data-r')];
+      b.className = on ? 'reveal on' : 'reveal';
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+  showRevealed();
+  try {
+    if (localStorage.getItem(store + '-overall') === '1') {
+      var ot = document.getElementById('overallTable');
+      if (ot) ot.hidden = false;
+    }
+  } catch (e) {}
+  render();
+})();""");

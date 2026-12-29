@@ -41,7 +41,7 @@ import 'story_text.dart';
 /// also give me an updated version of [the pairs page] where i have three choices for each
 /// story (same inputs) the third choice being our new haiku/sonnet platform api combo"). It
 /// costs money from the owner's Anthropic credit (not the eval key), with a hard cap of
-/// [hardCapUsd] over all its runs:
+/// [hardCaps]' 2 USD over all its runs:
 ///
 ///     ANTHROPIC_ACCESS_TOKEN="$(ant auth print-credentials --access-token)" \
 ///         KRITZEL_CLAUDE_RUN=<run> flutter test test/eval/story_quality/claude_direct_test.dart
@@ -78,49 +78,117 @@ import 'story_text.dart';
 /// - `KRITZEL_CLAUDE_CAP`: this run's own cap in USD, below what the hard cap has left.
 /// - `KRITZEL_PIPELINE_CHECK_JOBS`: only these stories, by id.
 /// - `KRITZEL_CLAUDE_PHOTOS`: how many photos a scan run takes (10).
-const hardCapUsd = 2.00;
-const claudePlan = 'claude-direct';
-const _out = 'build/eval/story-quality/claude-direct';
-const sonnet = 'claude-sonnet-5-6', haiku = 'claude-haiku-5-5';
+///
+/// Plan claude-judges (2026-12-29; the owner: "yes, run both tests now. you know what you can
+/// also do? have fable judges judge all of them per the api") adds two writers on the same 24
+/// cells, on the same code and with the same request check, under its own hard cap of
+/// [hardCaps]' 12 USD (shared with the judges, `five_judges_test.dart`):
+///
+/// - `writers-S`: Sonnet 5.5 writes the play at the app's effort (low), Haiku 5.5 stages it.
+/// - `writers-H`: Haiku 5.5 writes and stages at effort high.
+/// - `writers-H2`: as `writers-H`, with `max_tokens` raised to 32,000 for both steps (in `H`
+///   the thinking filled the app's limit before any answer).
+const hardCaps = {'claude-direct': 2.00, 'claude-judges': 12.00};
+const _root = 'build/eval/story-quality';
+const sonnet = 'claude-sonnet-5-6',
+    sonnet55 = 'claude-sonnet-5-5',
+    haiku = 'claude-haiku-5-5';
 
 /// The hashes of the writers' playwright requests on the code they were written with
 /// (eval-inputs' hash tool, `INPUTS_HASH=writers-G`, run there; not in git).
 final storedHashes = Platform.environment['KRITZEL_CLAUDE_HASHES'] ??
     'build/eval/story-quality/eval-inputs/writers-G/request-hashes-run-state.json';
 
-/// One run: its kind, the models of the writer and the stager (or the scan's model).
-typedef ClaudeRun = ({String writer, String stager, bool scan, String about});
+/// One run: its plan (whose hard cap and ledger rows it counts against), its kind, the models
+/// of the writer and the stager (or the scan's model), and the effort of both steps when it is
+/// not the app's own ([effort] null: the app's).
+typedef ClaudeRun = ({
+  String plan,
+  String writer,
+  String stager,
+  bool scan,
+  String about,
+  String? effort,
+  int? maxTokens,
+});
+
+/// The runs that write the 24 cells beside eval-inputs' runs (in their layout).
+const besideEvalInputs = {'writers-C', 'writers-S', 'writers-H', 'writers-H2'};
 
 const claudeRuns = <String, ClaudeRun>{
   'writers-C': (
+    plan: 'claude-direct',
+    effort: null,
+    maxTokens: null,
     writer: sonnet,
     stager: haiku,
     scan: false,
     about: 'Sonnet 5.6 writes, Haiku 5.5 stages',
   ),
   'haiku-8': (
+    plan: 'claude-direct',
+    effort: null,
+    maxTokens: null,
     writer: haiku,
     stager: haiku,
     scan: false,
     about: 'Haiku 5.5 writes and stages',
   ),
   'sonnet-8': (
+    plan: 'claude-direct',
+    effort: null,
+    maxTokens: null,
     writer: sonnet,
     stager: sonnet,
     scan: false,
     about: 'Sonnet 5.6 writes and stages',
   ),
   'scan-haiku': (
+    plan: 'claude-direct',
+    effort: null,
+    maxTokens: null,
     writer: haiku,
     stager: haiku,
     scan: true,
     about: 'the scan on Haiku 5.5',
   ),
   'scan-sonnet': (
+    plan: 'claude-direct',
+    effort: null,
+    maxTokens: null,
     writer: sonnet,
     stager: sonnet,
     scan: true,
     about: 'the scan on Sonnet 5.6',
+  ),
+  'writers-S': (
+    plan: 'claude-judges',
+    effort: null,
+    maxTokens: null,
+    writer: sonnet55,
+    stager: haiku,
+    scan: false,
+    about: 'Sonnet 5.5 writes, Haiku 5.5 stages',
+  ),
+  'writers-H': (
+    plan: 'claude-judges',
+    effort: 'high',
+    maxTokens: null,
+    writer: haiku,
+    stager: haiku,
+    scan: false,
+    about: 'Haiku 5.5 writes and stages at effort high',
+  ),
+  // writers-H's thinking filled the app's max_tokens (10,000 for the play) in nearly every
+  // story: the same requests with only max_tokens raised.
+  'writers-H2': (
+    plan: 'claude-judges',
+    effort: 'high',
+    maxTokens: 32000,
+    writer: haiku,
+    stager: haiku,
+    scan: false,
+    about: 'Haiku 5.5 writes and stages at effort high, max_tokens 32,000',
   ),
 };
 
@@ -133,9 +201,12 @@ Map<String, String> appEfforts(Map<String, Object?> shipped) => {
     };
 
 /// The models file of a run: the app's own, with [run]'s models in the slots and the app's
-/// efforts for them.
+/// efforts for them (or the run's own).
 ShippedModels modelsOf(ClaudeRun run, Map<String, Object?> shipped) {
-  final effort = appEfforts(shipped);
+  final effort = {
+    for (final MapEntry(:key, :value) in appEfforts(shipped).entries)
+      key: run.effort ?? value,
+  };
   return ShippedModels({
     'vision': run.writer,
     'story': run.stager,
@@ -194,16 +265,17 @@ String requestHash(CheckJob job, CleanInputs inputs) {
       .toString();
 }
 
-/// What all runs of this check spent so far (their own file below [_out]).
-double spentSoFar() {
-  final file = File('$_out/spent.json');
+/// What all runs of [plan] spent so far (their own file below its folder).
+double spentSoFar(String plan) {
+  final file = File('$_root/$plan/spent.json');
   if (!file.existsSync()) return 0;
   final json = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
   return (json['total'] as num).toDouble();
 }
 
-void addSpent(String run, double usd) {
-  final file = File('$_out/spent.json')..parent.createSync(recursive: true);
+void addSpent(String plan, String run, double usd) {
+  final file = File('$_root/$plan/spent.json')
+    ..parent.createSync(recursive: true);
   final json = file.existsSync()
       ? jsonDecode(file.readAsStringSync()) as Map<String, Object?>
       : <String, Object?>{'total': 0.0, 'runs': <String, Object?>{}};
@@ -211,6 +283,21 @@ void addSpent(String run, double usd) {
   runs[run] = ((runs[run] as num?) ?? 0) + usd;
   file.writeAsStringSync(const JsonEncoder.withIndent(' ').convert({
     'total': (json['total']! as num) + usd,
+    'runs': runs,
+  }));
+}
+
+/// Sets [run]'s spend under [plan] to [usd], the total with it: for a sum that is read again in
+/// full each time (the judge's batches, `five_judges_test.dart`), so it is never counted twice.
+void setSpent(String plan, String run, double usd) {
+  final file = File('$_root/$plan/spent.json')
+    ..parent.createSync(recursive: true);
+  final json = file.existsSync()
+      ? jsonDecode(file.readAsStringSync()) as Map<String, Object?>
+      : <String, Object?>{'total': 0.0, 'runs': <String, Object?>{}};
+  final runs = Map<String, Object?>.from(json['runs']! as Map)..[run] = usd;
+  file.writeAsStringSync(const JsonEncoder.withIndent(' ').convert({
+    'total': runs.values.fold<double>(0, (a, v) => a + (v! as num)),
     'runs': runs,
   }));
 }
@@ -225,7 +312,8 @@ void main() {
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
     final run = claudeRuns[name] ??
         (throw ArgumentError.value(name, 'KRITZEL_CLAUDE_RUN'));
-    final left = hardCapUsd - spentSoFar();
+    final hardCapUsd = hardCaps[run.plan]!;
+    final left = hardCapUsd - spentSoFar(run.plan);
     final own = double.tryParse(env['KRITZEL_CLAUDE_CAP'] ?? '');
     final cap = own != null && own < left ? own : left;
     if (cap <= 0.001) fail('the hard cap of $hardCapUsd USD is spent');
@@ -233,7 +321,10 @@ void main() {
         jsonDecode(File('assets/ai_access/models.json').readAsStringSync())
             as Map<String, Object?>;
     stdout.writeln('Cap of this run: ${cap.toStringAsFixed(4)} USD; $name '
-        '(${run.about}); efforts ${appEfforts(shipped)}');
+        '(${run.about}); efforts ${{
+      for (final MapEntry(:key, :value) in appEfforts(shipped).entries)
+        key: run.effort ?? value,
+    }}');
     var sent = 0.0;
     var note = '';
     final providers = <AnthropicProvider>[];
@@ -242,7 +333,10 @@ void main() {
       final provider = AnthropicProvider(
           http: http.Client(),
           effort: modelsOf(run, shipped).effort,
-          onSend: onSend);
+          onSend: onSend,
+          minOutputTokens: run.maxTokens,
+          completionTimeout:
+              Duration(seconds: run.maxTokens == null ? 300 : 900));
       providers.add(provider);
       return provider;
     }
@@ -272,19 +366,19 @@ void main() {
       final bySends =
           sends.fold<double>(0, (a, s) => a + ((s['costUsd'] as num?) ?? 0));
       // A run resumed (or written in parts) adds its sends to the earlier ones.
-      final file = File('$_out/$name/anthropic-sends.json')
+      final file = File('$_root/${run.plan}/$name/anthropic-sends.json')
         ..createSync(recursive: true);
       final earlier = file.readAsStringSync().trim().isEmpty
           ? const <Object?>[]
           : jsonDecode(file.readAsStringSync()) as List;
       file.writeAsStringSync(
           const JsonEncoder.withIndent(' ').convert([...earlier, ...sends]));
-      addSpent(name!, bySends);
+      addSpent(run.plan, name!, bySends);
       final now = DateTime.now().toUtc();
       final row = LedgerRow(
         date: '${now.year}-${now.month.toString().padLeft(2, '0')}-'
             '${now.day.toString().padLeft(2, '0')}',
-        plan: claudePlan,
+        plan: run.plan,
         round: name,
         capUsd: cap,
         spentUsd: bySends,
@@ -357,7 +451,7 @@ void main() {
     } finally {
       provider.close();
     }
-    File('$_out/scan-image-tokens.json')
+    File('$_root/claude-direct/scan-image-tokens.json')
       ..createSync(recursive: true)
       ..writeAsStringSync(const JsonEncoder.withIndent(' ').convert(rows));
   },
@@ -491,7 +585,7 @@ Future<String> _stories(
       if (id.trim().isNotEmpty) id.trim(),
   };
   final jobs = [
-    for (final job in name == 'writers-C' ? all : eightOf(all))
+    for (final job in besideEvalInputs.contains(name) ? all : eightOf(all))
       if (only.isEmpty || only.contains(job.id)) job,
   ];
   // The same inputs: every job's playwright request as eval-inputs stored it.
@@ -531,10 +625,11 @@ Future<String> _stories(
         .add(id);
   }
 
-  // writers-C goes beside eval-inputs' runs, in their layout (the pages read it there).
-  final dir = name == 'writers-C'
-      ? 'build/eval/story-quality/eval-inputs/writers-C/s1'
-      : '$_out/$name/s1';
+  // writers-C, -S and -H go beside eval-inputs' runs, in their layout (the pages read them
+  // there).
+  final dir = besideEvalInputs.contains(name)
+      ? '$_root/eval-inputs/$name/s1'
+      : '$_root/${run.plan}/$name/s1';
   final todo = [
     for (final job in jobs)
       if (!File('$dir/${job.id}.json').existsSync() ||
@@ -561,13 +656,14 @@ Future<String> _stories(
     onSpend: onSpend,
     say: (line) => stdout.writeln(line),
   );
-  File('$_out/$name/request-check.json')
-      .writeAsStringSync(const JsonEncoder.withIndent(' ').convert({
-    'jobs': jobs.length,
-    'hashesMatchingEvalInputs': hashMatched.length,
-    'playwrightSendsIntact': sentIntact.length,
-    'playwrightSendsChanged': sentChanged.toList(),
-  }));
+  File('$_root/${run.plan}/$name/request-check.json')
+    ..parent.createSync(recursive: true)
+    ..writeAsStringSync(const JsonEncoder.withIndent(' ').convert({
+      'jobs': jobs.length,
+      'hashesMatchingEvalInputs': hashMatched.length,
+      'playwrightSendsIntact': sentIntact.length,
+      'playwrightSendsChanged': sentChanged.toList(),
+    }));
   return 'request hashes ${hashMatched.length}/${jobs.length} match '
       'the run\'s code; ${sentIntact.length} playwright sends checked intact';
 }
@@ -597,7 +693,7 @@ Future<String> _scan(
     provider: provider,
   );
   const language = 'de';
-  final out = Directory('$_out/${env['KRITZEL_CLAUDE_RUN']}')
+  final out = Directory('$_root/${run.plan}/${env['KRITZEL_CLAUDE_RUN']}')
     ..createSync(recursive: true);
   var spent = 0.0, valid = 0;
   final rows = <Map<String, Object?>>[];
