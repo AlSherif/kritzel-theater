@@ -56,8 +56,9 @@ import 'story_text.dart';
 ///   the six standard drawings, by the shipped writer and by DeepSeek V4 Pro with the cards
 ///   fitted to it, two samples each;
 /// - `lines`: five own-lines cells on two drawings in both languages;
-/// - `little`, `little-child`: seven cells for the little ones and the same seven for
-///   children, two samples each.
+/// - `little`: round 1b's seven kinds of cells for the little ones, each in both languages
+///   (the children's, teens' and grown-ups' plays they are held against are the writers'
+///   run's).
 ///
 /// Everything written goes to `build/eval/story-quality/eval-inputs/<run>/s<k>/`; each run
 /// appends its row to the ledger under `eval-inputs`.
@@ -150,21 +151,27 @@ List<CheckJob> silentJobs(Matrix matrix, CleanInputs inputs) => [
           }(),
     ];
 
-/// The little ones' seven cells for [audience] on the standard drawings, crossed like
-/// [cleanJobs] (story i on drawing i mod 6, German when `i + i ~/ 6` is even).
-List<CheckJob> littleJobs(Matrix matrix, String audience) => [
-      for (final (i, cell) in littleCells.indexed)
+/// The little ones' seven cells, each in both languages (14 jobs) on the standard drawings:
+/// cell i in German on drawing i mod 6 and in English three drawings on, so every drawing is
+/// written in both languages and no cell meets the same drawing twice.
+List<CheckJob> littleJobs(Matrix matrix) {
+  final drawings = matrix.setMDefault;
+  return [
+    for (final (i, cell) in littleCells.indexed)
+      for (final language in cleanLanguages)
         CheckJob(
-          id: '$audience-${cell.id}',
+          id: 'little-${cell.id}-$language',
           cell: cell.id,
-          input: matrix.setMDefault[i % matrix.setMDefault.length],
-          language: (i + i ~/ matrix.setMDefault.length).isEven ? 'de' : 'en',
-          audience: audience,
+          input: drawings[(i + (language == 'de' ? 0 : drawings.length ~/ 2)) %
+              drawings.length],
+          language: language,
+          audience: 'little',
           tone: cell.tone,
           genre: cell.genre,
           idea: cell.idea,
         ),
-    ];
+  ];
+}
 
 /// The runs by name.
 Map<String, InputsRun> runs(Matrix matrix, CleanInputs inputs) {
@@ -211,16 +218,11 @@ Map<String, InputsRun> runs(Matrix matrix, CleanInputs inputs) {
       about: 'own lines with speakers, the shipped writer'
     ),
     'little': (
-      jobs: littleJobs(matrix, 'little'),
-      samples: 2,
+      jobs: littleJobs(matrix),
+      samples: 1,
       deepSeek: false,
-      about: 'the little ones\' seven cells, the shipped writer'
-    ),
-    'little-child': (
-      jobs: littleJobs(matrix, 'child'),
-      samples: 2,
-      deepSeek: false,
-      about: 'the same seven cells for children, the shipped writer'
+      about:
+          'the little ones\' seven cells in both languages, the shipped writer'
     ),
   };
 }
@@ -645,17 +647,26 @@ void main() {
       }
     });
 
-    test('the little ones\' run: the same seven jobs for both audiences', () {
-      final little = all['little']!.jobs, child = all['little-child']!.jobs;
-      expect(little, hasLength(7));
-      for (final (i, job) in little.indexed) {
-        expect((child[i].cell, child[i].input, child[i].language),
-            (job.cell, job.input, job.language));
-        expect(child[i].audience, 'child');
+    test('the little ones\' run: seven cells, each in both languages', () {
+      final little = all['little']!.jobs;
+      expect(little, hasLength(14));
+      expect({for (final j in little) j.id}, hasLength(14));
+      final crossing = Crossing(little);
+      for (final drawing in matrix.setMDefault) {
+        expect(
+            crossing.count(drawing: drawing, language: 'de'), greaterThan(0));
+        expect(
+            crossing.count(drawing: drawing, language: 'en'), greaterThan(0));
+      }
+      for (final cell in littleCells) {
+        final two = little.where((j) => j.cell == cell.id).toList();
+        expect({for (final j in two) j.language}, {'de', 'en'});
+        expect({for (final j in two) j.input}, hasLength(2));
+      }
+      for (final job in little) {
         expect(job.audience, 'little');
         expect(inputs.speakers(job.input), greaterThanOrEqualTo(2));
       }
-      expect({for (final j in little) j.language}, {'de', 'en'});
     });
 
     test('the counts of a run are read from its stories', () {

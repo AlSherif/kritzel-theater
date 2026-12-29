@@ -242,3 +242,40 @@ untouched (Decision 8); the changed meaning of "makes sounds" for the writer is 
 - T1 done: the owner's decisions in `FIRST_DRAFT.md`; `TASKS.md` (this plan, own-lines-speakers before plan 10, the
   V4 Pro plan waits, the final round's note); the budget line `eval-inputs` 1.60 USD (`dearer-final-run` 5.70 → 4.10,
   the cap 23.90); `ledger_test.dart` passes.
+- T2 done: 17 English scan answers in `test/fixtures/drawings/photos/scan-answers/en/`, recorded with the app's own
+  scan request in English and the app's vision model (0.0118 USD, entered in the ledger by hand: the scan harness has
+  its own budget). Checked before sending: only the committed made-up photos (`KRITZEL_PHOTOS_DIR` unset), the app's
+  request, `data_collection: deny` on every send. Read afterwards, all 17: valid, in English; the lake still read as
+  "sea", the rug as grass (recorded as hard cases, not corrected: an answer is what the app would get).
+  `loadInputPhotos(language:)` and `scanAnswersDirOf` read them.
+- T3 done: `matrix.json` with the six standard drawings, the two hard ones (`setMHard`) and the old four
+  (`setMBefore`, which the old rounds' builders keep using, so their jobs do not change); `needs` and `avoid` on cells
+  and ideas; own lines as `{1}: …` filled from the drawing's speakers; `clean_inputs.dart` (`CleanInputs`, `cleanJobs`
+  with the crossing rule of Decision 4, `Crossing`, `orderOf`); `clean_inputs_test.dart` fails on a tied or misfit
+  matrix. Adjustment: the new own-lines cell `lines-05` sits in a list `added` beside `cells`, so the old rounds' cell
+  numbers stay.
+- T4 done: the screen and pair prompts name the audience (`{{audience}}`), the judges and the blind critic's reading
+  file get the whole order (`orderOf`: audience, language, length, wish or idea, tone, genre, own lines with their
+  speakers, the picture, who may speak); the owner's pairs page shows it above each pair (`PairInput.ofOrder`).
+- T5 done: `narratorOnly`, `thingsWithLines` and `samenessOf` in `signals.dart` with tests.
+- T6 done: the sample recipes' rug and lake (`sample-set-dog`, `sample-set-boats`), the own-lines sample's speakers by
+  the drawing's names, the test pack's "Flitzi", "Hügel" and "Teppich". The packs themselves are rebuilt by their own
+  tools at a cost and were not rebuilt here (the recipes take effect at the next build).
+- The runner `eval_inputs_test.dart` (runs `silent-before`, `silent-after`, `writers-G`, `writers-A`, `lines`,
+  `little`; by hand: the input check `INPUTS_PRINT`, the counts, the critic's selection, the owner's pairs);
+  `runPipelineCheck` takes the input per job (`inputOf`), so a story gets the scan answer in its language.
+- T7, measured (32 stories, 0.3140 USD by the key's count; the first run's own cap of 0.16 USD cut eight stories
+  after their play was written, which cost 0.02 USD twice). Checked before each run, from `inputs.md` of the run: the
+  crossing table (each drawing 2 German and 2 English, each cell 2 and 2), the casts in both languages, one whole
+  request per drawing and kind of cell, the judges' order; before the second run that both arms' jobs are the same
+  and that no sheet says "silent" or "can speak" any more. Before → after: valid 16 → 16; stories in which a thing
+  speaks 10 → 0; narrator-only 0 → 0; median speaking roles 2 → 3 (sea animals 1 → 2.5: before, the lamp was the only
+  one with lines); narrator's share 0.24 → 0.21; play repairs 3 → 2. The blind critic's pairs: pending.
+  Decision 7 as built: a figure speaks when its role is actor (by the drawing's facts or on a stage set), when the
+  family names it as the speaker of an own line, or when its name stands in the wish as a whole word. Left as they
+  were, on purpose: round 1's rig (`pipeline/prompts.dart`) and the names check's arms, which record what was sent
+  then (the names cards find their line in the shipped deck by its new sentence).
+- Adjustment (budget): the little ones' run is 14 stories on the shipped deck (round 1b's seven kinds of cells, each
+  in both languages), not 28 on two decks: round 1's deck is no deck of the app's pipeline and no longer ships, a
+  story costs about 0.009 USD and not 0.008, and the plays the little ones' are held against are the writers' run's
+  (same drawings, same pipeline).
