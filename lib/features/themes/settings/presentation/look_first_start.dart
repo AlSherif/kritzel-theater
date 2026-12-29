@@ -112,7 +112,8 @@ class _LookFirstStartState extends ConsumerState<LookFirstStart>
                         math.min(box.maxWidth, (wide ? 1040 : 560) * k);
                     // two sentences read best in lines of a hand's width, also on a
                     // tablet; what the hint takes at that width
-                    final hintWidth = math.min(width, 620.0 * k);
+                    final hintWidth = math.min(
+                        width, (hintStyle.fontSize ?? 16) * textScale * 36);
                     final hint = TextPainter(
                       text: TextSpan(
                           text: l10n.lookFirstStartHint, style: hintStyle),
