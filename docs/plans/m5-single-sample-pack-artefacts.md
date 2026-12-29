@@ -347,3 +347,4 @@ PR #210 (T1 done), Q4 English names (Decision 8, T5b new). Rebased onto `main` a
   simulator (disk and the instruction to start no emulator unless needed; CI's Android device jobs run the
   integration tests; timing listed in `TASKS.md`).
 - Intent: push `feat/sample-pack-artefacts` and open the PR (not merged by this session).
+- Pushed 581ca1cc; PR #274 opened (https://github.com/AlSherif/kritzel-theater/pull/274); CI run 52604036203, Platform run 52604036424, CLA 52604036213. Not merged here: the orchestrator watches CI and merges.
