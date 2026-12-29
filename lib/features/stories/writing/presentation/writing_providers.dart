@@ -10,7 +10,11 @@ import '../../ai_wishes/ai_wishes.dart' show aiWishLogProvider;
 import '../../stage_sets/stage_sets.dart';
 import '../../library/library.dart';
 import '../../playwright/playwright.dart'
-    show craftDeckProvider, playwrightProvider, writerStepsProvider;
+    show
+        craftDeckProvider,
+        factDeckProvider,
+        playwrightProvider,
+        writerStepsProvider;
 import '../data/openrouter_script_author.dart';
 import '../data/openrouter_story_translator.dart';
 import '../data/story_material.dart';
@@ -31,6 +35,7 @@ final storyMaterialProvider = Provider<StoryMaterial>((ref) => StoryMaterial(
       ref.watch(stageSetLibraryProvider),
       looks: ref.watch(lookVocabularyProvider),
       deck: () => ref.read(craftDeckProvider.future),
+      facts: () => ref.read(factDeckProvider.future),
       lights: ref.watch(lightLookupProvider),
       usage: ref.watch(storiesResourceUsageProvider),
       tagLabels: fixedTagLabelsIn,

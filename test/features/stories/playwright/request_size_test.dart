@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/stories/playwright/data/openrouter_playwright.dart';
 import 'package:kritzel_theater/features/stories/playwright/data/prompts/play_prompts.dart';
 import 'package:kritzel_theater/features/stories/playwright/playwright.dart'
-    show DealtCards, PlayCommission, PlayLength, StepIds, StoryPlan;
+    show PlayCommission, PlayLength, StepIds, StoryPlan;
 
 import 'craft_deck_fixture.dart';
 
@@ -14,11 +14,19 @@ import 'craft_deck_fixture.dart';
 /// notes included, and the language card) stay under 9,000 characters; the wish's cards alone
 /// take less than a third of the material the playwright may send
 /// (`OpenRouterPlaywright.maxMaterialCharacters`), so the figures, the places and the
-/// family's wish keep their room.
+/// family's wish keep their room. With plan fact-cards the same holds with two facts.
+/// The most the largest deal may take with two facts (plan fact-cards): plan new-cards'
+/// 9,000 characters and the room of the two longest facts with their hooks and their frame.
+const _mostWithFacts = 9000 + _factsRoom;
+
+/// What two facts may add to the material: two texts of at most 140 characters, two hooks of
+/// at most 120, the heading and the frame of each line.
+const _factsRoom = 700;
+
 void main() {
   final deck = shippedCraftDeck;
 
-  CraftCard longest(Iterable<CraftCard> cards, String audience) =>
+  CraftCard longest_(Iterable<CraftCard> cards, String audience) =>
       cards.reduce((a, b) =>
           deck.textFor(a, audience).length >= deck.textFor(b, audience).length
               ? a
@@ -35,9 +43,9 @@ void main() {
                 language: language,
                 length: PlayLength.full,
                 cards: DealtCards(
-                    tone: longest(deck.tones, audience),
-                    genre: longest(deck.genres, audience),
-                    idea: longest(deck.ideas, audience))));
+                    tone: longest_(deck.tones, audience),
+                    genre: longest_(deck.genres, audience),
+                    idea: longest_(deck.ideas, audience))));
         final sent = prompts.planAndPlay();
         final size = prompts.play(StoryPlan(text: '')).instructions.length +
             prompts.wishSheet.length;
@@ -51,11 +59,61 @@ void main() {
             reason: '$audience/$language: ${sent.instructions.length}');
         // The cards are in it as that audience reads them.
         expect(sent.user,
-            contains(deck.textFor(longest(deck.tones, audience), audience)));
+            contains(deck.textFor(longest_(deck.tones, audience), audience)));
       }
     }
     // The little ones read their own audience card and length, the longest instructions.
     expect(sizes.values.reduce((a, b) => a > b ? a : b), greaterThan(6000),
+        reason: '$sizes');
+  });
+
+  test('two facts fit: the largest deal with the two longest facts', () {
+    // Plan fact-cards: a story is dealt at most two facts, each with its hook.
+    final sizes = <String, int>{};
+    for (final language in ['de', 'en']) {
+      int size(FactCard fact) =>
+          fact.text(language).length + (fact.hook?.length ?? 0);
+      final longest = [...shippedFactDeck.facts]
+        ..sort((a, b) => size(b).compareTo(size(a)));
+      for (final audience in ['little', 'child', 'teen', 'adult']) {
+        DealtCards cards(List<FactCard> facts) => DealtCards(
+            tone: longest_(deck.tones, audience),
+            genre: longest_(deck.genres, audience),
+            idea: longest_(deck.ideas, audience),
+            facts: facts);
+        PlayPrompts prompts(List<FactCard> facts) => PlayPrompts(
+            deck,
+            PlayCommission(
+                audience: audience,
+                language: language,
+                length: PlayLength.full,
+                cards: cards(facts)));
+        final without = prompts(const []);
+        final withFacts = prompts(longest.take(2).toList());
+        expect(without.wishSheet, isNot(contains(factsHeading)));
+        expect(withFacts.wishSheet, contains(factsHeading));
+        final more = withFacts.wishSheet.length - without.wishSheet.length;
+        // Two facts of at most 140 characters, two hooks of at most 120, and their frame.
+        expect(more, inInclusiveRange(1, _factsRoom),
+            reason: '$audience/$language');
+        final total = withFacts.play(StoryPlan(text: '')).instructions.length +
+            withFacts.wishSheet.length;
+        sizes['$audience/$language'] = total;
+        expect(total, lessThan(_mostWithFacts),
+            reason: '$audience/$language: $total');
+        // The wish with its cards and facts: a third of the material and the facts' room.
+        expect(
+            withFacts.wishSheet.length,
+            lessThan(
+                OpenRouterPlaywright.maxMaterialCharacters ~/ 3 + _factsRoom),
+            reason: '$audience/$language');
+        expect(withFacts.planAndPlay().instructions.length, lessThan(7000),
+            reason: '$audience/$language');
+      }
+    }
+    // The German deals with two facts pass plan new-cards' 9,000 by the facts' room at
+    // most (the little ones' largest: 9,587).
+    expect(sizes.values.reduce((a, b) => a > b ? a : b), greaterThan(9000),
         reason: '$sizes');
   });
 

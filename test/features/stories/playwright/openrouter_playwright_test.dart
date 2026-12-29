@@ -8,6 +8,8 @@ import 'package:kritzel_theater/features/ai_access/safety/safety.dart'
     show AudienceRules, FixedAudience, FixedWordLists, WordLists, parseWordList;
 import 'package:kritzel_theater/features/stories/playwright/data/craft_deck_codec.dart';
 import 'package:kritzel_theater/features/stories/playwright/data/openrouter_playwright.dart';
+import 'package:kritzel_theater/features/stories/playwright/data/play_text.dart'
+    show readPlay;
 import 'package:kritzel_theater/features/stories/playwright/data/prompts/play_prompts.dart';
 import 'package:kritzel_theater/features/stories/playwright/playwright_model.dart';
 
@@ -65,6 +67,24 @@ PlayCommission _commission(
         if (wish != null) (kind: 'prompt', ref: null, text: wish),
         (kind: 'figureName', ref: 'f1', text: 'Mimi'),
       ],
+    );
+
+/// [commission] with the story's [facts] dealt.
+PlayCommission _withFacts(PlayCommission commission, List<FactCard> facts) =>
+    PlayCommission(
+      language: commission.language,
+      audience: commission.audience,
+      wish: commission.wish,
+      ownLines: commission.ownLines,
+      length: commission.length,
+      figures: commission.figures,
+      places: commission.places,
+      cards: DealtCards(
+          tone: commission.cards.tone,
+          genre: commission.cards.genre,
+          idea: commission.cards.idea,
+          facts: facts),
+      texts: commission.texts,
     );
 
 OpenRouterPlaywright _playwright(AiGateway gateway, {CraftDeck? deck}) =>
@@ -174,6 +194,66 @@ void main() {
       expect(written.problems, isEmpty);
       expect((written.receipt.sends, written.receipt.costUsd), (1, 0.002));
       expect(written.receipt.model, 'google/gemini-3.8-flash');
+    });
+
+    test(
+        'the facts a story was dealt stand in the material, each with its '
+        'hook as an idea; without facts, no such section', () async {
+      final facts = [
+        shippedFactDeck.fact('catWhiskers')!,
+        FactCard(
+            id: 'plain',
+            subjects: const ['kite'],
+            texts: const {'en': 'A kite flies on the wind.', 'de': 'Drachen.'}),
+      ];
+      for (final language in ['en', 'de']) {
+        final gateway = ScriptedGateway([_text(_play)]);
+        await _playwright(gateway)
+            .planAndWrite(_withFacts(_commission(language: language), facts));
+        final request = gateway.requests.single;
+        final user = (request.parts.single as AiText).text;
+        expect(
+            user,
+            contains('$factsHeading\n'
+                '- ${facts.first.text(language)} (An idea for it, yours to '
+                'ignore: ${facts.first.hook})\n'
+                '- ${facts.last.text(language)}\n'),
+            reason: language);
+        // After the cards, before the language card; and the play step holds the rule.
+        expect(user.indexOf(factsHeading),
+            greaterThan(user.indexOf('Genre (the story\'s form)')));
+        expect(
+            user.indexOf(factsHeading), lessThan(user.indexOf('Language (')));
+        expect(
+            request.instructions,
+            contains('apart from the family\'s own words, nobody states a fact '
+                'about the real world as true, unless it stands below under '
+                '"True facts you may use"'));
+        // A fact is the list's own text, not the family's: the word check's labels stay.
+        expect(request.outgoingText.map((t) => '${t.origin}'),
+            ['prompt', 'figureName:f1']);
+      }
+      final gateway = ScriptedGateway([_text(_play)]);
+      await _playwright(gateway).planAndWrite(_commission());
+      final request = gateway.requests.single;
+      expect((request.parts.single as AiText).text,
+          isNot(contains('True facts you may use')));
+      // The rule stands for every play: no fact from memory.
+      expect(request.instructions, contains('None from memory.'));
+
+      // The cold edit is told the facts, so a rewrite keeps a checked fact's meaning; a change
+      // round's task says the same of a fact that stands in the play.
+      final prompts = PlayPrompts(deck, _withFacts(_commission(), facts));
+      final play = readPlay(_play)!;
+      expect(
+          prompts.edit(play).user,
+          contains('Checked facts the play may state (where one stands in the '
+              'play, keep its meaning exactly; add none):\n'
+              '- ${facts.first.text('en')}\n- ${facts.last.text('en')}'));
+      expect(prompts.edit(play).user, isNot(contains(facts.first.hook!)));
+      expect(PlayPrompts(deck, _commission()).edit(play).user,
+          isNot(contains('Checked facts')));
+      expect(reviseTask, contains('its meaning stays exactly'));
     });
 
     test(

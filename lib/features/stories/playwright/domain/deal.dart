@@ -2,6 +2,7 @@
 
 import 'craft_card.dart';
 import 'craft_deck.dart';
+import 'fact_card.dart';
 
 /// What a story asks the deck for: the ids of the [tone], [genre] and [idea] its brief holds
 /// (null = none), and whether the idea is drawn at random ([surprise]: "Surprise me", another
@@ -17,16 +18,23 @@ final class CardPicks {
 
 /// The cards a story is dealt: its [tone], [genre] and [idea], each null when the story asked
 /// for none or for an id the deck doesn't hold. Such ids are in [unknown] (`kind/id`): the
-/// brief keeps them, the request leaves them out.
+/// brief keeps them, the request leaves them out. And its [facts]: the checked true facts its
+/// figures matched (`matchFacts`; at most two, often none), which the playwright may use.
 final class DealtCards {
   DealtCards(
-      {this.tone, this.genre, this.idea, List<String> unknown = const []})
-      : unknown = List.unmodifiable(unknown);
+      {this.tone,
+      this.genre,
+      this.idea,
+      List<String> unknown = const [],
+      List<FactCard> facts = const []})
+      : unknown = List.unmodifiable(unknown),
+        facts = List.unmodifiable(facts);
 
   final CraftCard? tone;
   final CraftCard? genre;
   final CraftCard? idea;
   final List<String> unknown;
+  final List<FactCard> facts;
 
   /// The dealt cards in the order the request names them: idea, tone, genre.
   List<CraftCard> get cards => [

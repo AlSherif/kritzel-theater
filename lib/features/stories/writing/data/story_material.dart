@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:math';
+
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
 
 import '../../library/library.dart' show StoryBrief;
-import '../../playwright/playwright_model.dart' show CardKinds, CraftDeck;
+import '../../playwright/playwright_model.dart'
+    show CardKinds, CraftDeck, FactDeck;
 import '../../script/script.dart';
 import '../../stage_sets/stage_sets.dart';
 import '../domain/library_candidates.dart';
@@ -29,18 +32,24 @@ import '../domain/story_request_source.dart';
 /// `LookVocabulary` port, plan writer-looks, Decision 1), read once per request; an unwired
 /// vocabulary throws, so the write fails visibly (review G5). The tone, genre and story idea
 /// are dealt from the craft cards [deck] reads (the part `playwright`'s, ADR-0038), once per
-/// request. With [lights], each place lists
+/// request; the story's checked true facts are dealt from the fact cards [facts] reads
+/// (plan fact-cards; without it no story gets a fact), by a seed of [factSeed] per request (a
+/// random one in the app). With [lights], each place lists
 /// its screen's light sources and a figure its light and glow words, so the maker and both
 /// one-tap ways stage looks through the one request (review G1).
 final class StoryMaterial implements StoryRequestSource {
   StoryMaterial(this._catalog, this._stageSets,
       {required LookVocabulary looks,
       required Future<CraftDeck> Function() deck,
+      Future<FactDeck> Function()? facts,
+      int Function()? factSeed,
       LightLookup? lights,
       ResourceUsage usage = const NoResourceUsage(),
       Map<String, String> Function(String language)? tagLabels})
       : _looks = looks,
         _deck = deck,
+        _facts = facts,
+        _factSeed = factSeed ?? _anySeed,
         _lights = lights,
         _usage = usage,
         _tagLabels = tagLabels ?? _noLabels;
@@ -49,6 +58,11 @@ final class StoryMaterial implements StoryRequestSource {
   final StageSetLibrary _stageSets;
   final LookVocabulary _looks;
   final Future<CraftDeck> Function() _deck;
+  final Future<FactDeck> Function()? _facts;
+  final int Function() _factSeed;
+
+  static final _random = Random();
+  static int _anySeed() => _random.nextInt(1 << 32);
   final LightLookup? _lights;
   final ResourceUsage _usage;
   final Map<String, String> Function(String language) _tagLabels;
@@ -71,6 +85,9 @@ final class StoryMaterial implements StoryRequestSource {
     // The craft cards the story is dealt from; a card file that can't be read fails the
     // request too.
     final deck = await _deck();
+    // The fact cards the story's facts are dealt from (plan fact-cards); a fact file that
+    // can't be read fails the request as well.
+    final factDeck = await _facts?.call();
     final setIds = <StageSetId>[...brief.stageSets];
     final figureRefs = <FigureRef>[...brief.figures];
     if (script != null) {
@@ -131,6 +148,8 @@ final class StoryMaterial implements StoryRequestSource {
         stageSets: sets,
         facts: facts,
         deck: deck,
+        factDeck: factDeck,
+        factSeed: _factSeed(),
         looks: looks,
         effects: effects,
         lights: lights,
