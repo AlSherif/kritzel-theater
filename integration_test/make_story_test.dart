@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -18,6 +19,7 @@ import 'package:kritzel_theater/features/drawings/library/presentation/library_p
 import 'package:kritzel_theater/features/stories/library/data/drift_story_library.dart';
 import 'package:kritzel_theater/features/stories/library/library.dart'
     show StoryMarks;
+import 'package:kritzel_theater/features/stories/maker/presentation/playbill_text.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
@@ -42,7 +44,9 @@ import 'support/pipeline_answers.dart';
 /// it; one without opens "stage set from an image"), a draft kept over a fresh provider scope
 /// on the same database, "Make a new story from this", and a German story made in the English
 /// app playing with German voices; the library switch is on and marks the story.
-/// Screenshots `make-story-maker`, `make-story-review`.
+/// The first walk sees the playbill while the story is written (plan playbill): the family's
+/// figure, the title and the first line, then the review.
+/// Screenshots `make-story-maker`, `make-story-playbill`, `make-story-review`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   quietHints();
@@ -226,9 +230,31 @@ void main() {
     await tapKey(tester, 'maker-tone-sarcastic');
     await tapKey(tester, 'maker-tone-funny');
     await binding.takeScreenshot('make-story-maker');
-    await tapKey(tester, 'makerWrite');
+    // The playbill (plan playbill): the play is written, its staging is held until the test
+    // has seen the title and the first line (states, not a moment of an animation).
+    gateway.holdStage = Completer<void>();
+    await tapWhenFree(tester, 'makerWrite');
+    Finder line(String kind) => find.byKey(ValueKey('playbill-$kind'));
+    await waitFor(tester, line('title'));
+    expect(tester.widget<PlaybillLine>(line('title')).text,
+        'The fox and the ball');
+    expect(
+        tester
+            .widget<PlaybillLine>(find.byKey(const ValueKey('playbillNames')))
+            .text,
+        'With Fox');
+    expect(find.byKey(const ValueKey('playbillCards')), findsOneWidget);
+    await waitFor(tester, line('firstLine'));
+    expect(tester.widget<PlaybillLine>(line('firstLine')).text,
+        'Once upon a time.');
+    expect(find.byKey(const ValueKey('writingStop')).hitTestable(),
+        findsOneWidget);
+    await binding.takeScreenshot('make-story-playbill');
+    gateway.holdStage!.complete();
+    gateway.holdStage = null;
     await waitFor(tester, find.byKey(const ValueKey('storyReview')));
     await settle(tester);
+    expect(find.byKey(const ValueKey('writingBusy')), findsNothing);
     expect(gateway.writes, 1);
     final id = await onlyStory(stories);
     expect((await stories.stories()).single.isDraft, isTrue);
@@ -354,6 +380,9 @@ class _StoryGateway implements AiGateway {
   var writes = 0, changes = 0;
   var _changed = false;
 
+  /// Holds the staging (the request after the play) until completed: the playbill shows.
+  Completer<void>? holdStage;
+
   @override
   Future<CostEstimate?> estimate(AiRequest request) async =>
       const CostEstimate(minUsd: 0.001, maxUsd: 0.004);
@@ -438,6 +467,8 @@ class _StoryGateway implements AiGateway {
       ],
     };
     if (isPlayRequest(request)) return playAnswerOf(json);
+    final stage = holdStage;
+    if (stage != null) await stage.future;
     return AiResult(
         json: json,
         model: 'fake/story',

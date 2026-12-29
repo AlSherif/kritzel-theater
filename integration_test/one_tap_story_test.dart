@@ -26,6 +26,7 @@ import 'package:kritzel_theater/features/stories/stage_sets/data/stories_databas
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_sets_providers.dart'
     show stageSetLibraryProvider;
+import 'package:kritzel_theater/features/stories/maker/presentation/playbill_text.dart';
 import 'package:kritzel_theater/features/stories/one_tap/one_tap.dart'
     show CreateStoryScreen, OneTapScreen;
 import 'package:kritzel_theater/features/theater/theater.dart';
@@ -54,7 +55,10 @@ import 'support/pipeline_answers.dart';
 /// the story is written. (d) A photo whose paper isn't found shows the crop step. (e) home →
 /// "Play a story" → the Stories tab → a story's play button plays it; the Stories tab's "Create
 /// a story" opens the same chooser, which marks the way used last time, after a restart too.
-/// Screenshots `one-tap-<locale>`, `one-tap-progress-en`, `one-tap-review-<locale>` and
+/// The main walk sees the playbill while the story is written (plan playbill): the title and
+/// the first line, then the review.
+/// Screenshots `one-tap-<locale>`, `one-tap-playbill-<locale>`, `one-tap-progress-en`,
+/// `one-tap-review-<locale>` and
 /// `create-story-chooser-en`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -199,10 +203,28 @@ void main() {
           'Der Hund heißt Bello');
       await tapKey(tester, 'oneTapLanguage-de');
       await binding.takeScreenshot('one-tap-${locale.languageCode}');
-      await pickDog(tester);
+      // The playbill (plan playbill): the play is written, its staging is held until the
+      // test has seen the title and the first line (states, not a moment of an animation).
+      gateway.holdStage = Completer<void>();
+      await pickDog(tester, settled: false);
+      Finder line(String kind) => find.byKey(ValueKey('playbill-$kind'));
+      await waitFor(tester, line('title'), limit: const Duration(seconds: 240));
+      expect(
+          tester.widget<PlaybillLine>(line('title')).text, 'Bello im Garten');
+      await waitFor(tester, line('firstLine'));
+      expect(tester.widget<PlaybillLine>(line('firstLine')).text,
+          'Es war einmal Bello.');
+      expect(find.text(l10n.makerWriting), findsOneWidget);
+      // "Stop" is on the playbill, free to take a tap.
+      expect(find.byKey(const ValueKey('oneTapStop')).hitTestable(),
+          findsOneWidget);
+      await binding.takeScreenshot('one-tap-playbill-${locale.languageCode}');
+      gateway.holdStage!.complete();
+      gateway.holdStage = null;
       await waitFor(tester, find.byKey(const ValueKey('storyReview')),
           limit: const Duration(seconds: 240));
       await settle(tester);
+      expect(find.byKey(const ValueKey('writingBusy')), findsNothing);
       await binding.takeScreenshot('one-tap-review-${locale.languageCode}');
 
       // The prompt reached the scan as its hint and the writer as the wish.
@@ -365,6 +387,9 @@ class _Gateway implements AiGateway {
   var failScans = false;
   Completer<void>? holdWrites;
 
+  /// Holds the staging (the request after the play) until completed: the playbill shows.
+  Completer<void>? holdStage;
+
   @override
   Future<CostEstimate?> estimate(AiRequest request) async =>
       const CostEstimate(minUsd: 0.001, maxUsd: 0.004);
@@ -483,6 +508,8 @@ class _Gateway implements AiGateway {
       ],
     };
     if (play) return playAnswerOf(story);
+    final stage = holdStage;
+    if (stage != null) await stage.future;
     return AiResult(
       json: story,
       model: 'fake/story',

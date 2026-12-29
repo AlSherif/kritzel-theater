@@ -6,7 +6,6 @@
 // reduced motion; one live region that says each text once. With the Material styles (no
 // look above it) and with the look's written heading.
 
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/stories/maker/presentation/playbill.dart';
@@ -464,17 +463,10 @@ void main() {
       'Now the stage is being set…',
     ]);
     // One region, and no text of the playbill beside it: nothing is read per character.
-    final regions = <SemanticsNode>[];
-    void visit(SemanticsNode node) {
-      if (node.flagsCollection.isLiveRegion) regions.add(node);
-      node.visitChildren((child) {
-        visit(child);
-        return true;
-      });
-    }
-
-    visit(tester.binding.pipelineOwner.semanticsOwner!.rootSemanticsNode!);
-    expect(regions, hasLength(1));
+    expect(
+        find.byWidgetPredicate(
+            (w) => w is Semantics && w.properties.liveRegion == true),
+        findsOneWidget);
     for (final text in ['The lost ball', 'Where is my ball', 'With Mia']) {
       expect(find.bySemanticsLabel(RegExp(text)), findsNothing);
     }
