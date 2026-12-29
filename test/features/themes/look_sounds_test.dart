@@ -288,8 +288,9 @@ void main() {
       }
       for (final (choice, still) in [
         (const LookChoice(sounds: false), false),
-        (LookChoice.defaults, true),
-        (const LookChoice(lessMotion: true), false),
+        // the sounds on, and still nothing: reduced motion writes no heading
+        (const LookChoice(sounds: true), true),
+        (const LookChoice(lessMotion: true, sounds: true), false),
       ]) {
         final port = HeardSounds();
         await tester.pumpWidget(scopedLookApp(

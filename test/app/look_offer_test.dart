@@ -338,6 +338,62 @@ void main() {
       }
     });
 
+    testWidgets(
+        'an app closed on the maths question asks it again at the next start; '
+        'once answered or left, never again', (tester) async {
+      var store = await pumpApp(tester, memory: asked);
+      await tester.tap(card('grown'));
+      await tester.pumpAndSettle();
+      expect(gate, findsOneWidget);
+      // the pick stays noted while the question is open
+      expect(store.memory.firstStartLook, 'grown');
+      expect(store.memory.firstStartDone, isTrue);
+
+      // the app is gone; the next start reads what was stored
+      store = await pumpApp(tester, memory: store.memory, choice: store.choice);
+      expect(find.byType(LookFirstStart), findsNothing);
+      expect(lookNow(tester), PresetId.grown);
+      expect(gate, findsOneWidget);
+      expect(inGate(l10n.lookOfferAudienceAdult), findsOneWidget);
+      expect(await storedAudience(), isNull);
+      await passParentGate(tester);
+      expect(await storedAudience(), 'adult');
+      expect(store.memory.firstStartLook, isNull);
+
+      // settled: the start after that asks nothing
+      store = await pumpApp(tester,
+          memory: store.memory, choice: store.choice, audience: 'adult');
+      expect(gate, findsNothing);
+      expect(kept, findsNothing);
+
+      // a gate that was left is settled too
+      store = await pumpApp(tester, memory: asked);
+      await tester.tap(card('teens'));
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(kept, findsOneWidget);
+      expect(store.memory.firstStartLook, isNull);
+      store = await pumpApp(tester, memory: store.memory, choice: store.choice);
+      expect(gate, findsNothing);
+      expect(await storedAudience(), isNull);
+    });
+
+    testWidgets('the directly set audiences and "Later" leave nothing open',
+        (tester) async {
+      for (final id in ['little', 'kids']) {
+        final store = await pumpApp(tester, memory: asked);
+        await tester.tap(card(id));
+        await tester.pumpAndSettle();
+        expect(store.memory.firstStartLook, isNull, reason: id);
+      }
+      final store = await pumpApp(tester, memory: asked);
+      await tester.tap(find.byKey(const ValueKey('lookFirstStartLater')));
+      await tester.pumpAndSettle();
+      expect(store.memory.firstStartLook, isNull);
+      expect(store.memories.where((m) => m.firstStartLook != null), isEmpty);
+    });
+
     test('only the audiences that open content wait for the parent gate', () {
       expect(
           firstStartAudiencesBehindGate, {AiAudience.teen, AiAudience.adult});

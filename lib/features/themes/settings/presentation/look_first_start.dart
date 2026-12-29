@@ -20,8 +20,8 @@ import 'preset_card.dart';
 /// parent's moment); afterwards the look is changed in the settings.
 ///
 /// The shell decides whether it is shown ([LookMemory.firstStartDue]) and what comes after
-/// it ([onChosen]): it sets the story audience that goes with the picked look (owner,
-/// 2026-12-29; `themes` knows no audience).
+/// it: the picked look stays noted ([LookMemory.firstStartLook]) until the shell has set the
+/// story audience that goes with it (owner, 2026-12-29; `themes` knows no audience).
 class LookFirstStart extends ConsumerStatefulWidget {
   const LookFirstStart({super.key, this.onChosen});
 
@@ -71,7 +71,7 @@ class _LookFirstStartState extends ConsumerState<LookFirstStart>
         return;
       }
     }
-    reportLookSave(notes.finishFirstStart(), 'the first start');
+    reportLookSave(notes.finishFirstStart(picked: preset), 'the first start');
     onChosen?.call(preset);
   }
 
@@ -110,14 +110,16 @@ class _LookFirstStartState extends ConsumerState<LookFirstStart>
                     final hintStyle = theme.textTheme.bodyLarge!;
                     final width =
                         math.min(box.maxWidth, (wide ? 1040 : 560) * k);
-                    // what the hint takes at this width
+                    // two sentences read best in lines of a hand's width, also on a
+                    // tablet; what the hint takes at that width
+                    final hintWidth = math.min(width, 620.0 * k);
                     final hint = TextPainter(
                       text: TextSpan(
                           text: l10n.lookFirstStartHint, style: hintStyle),
                       textAlign: TextAlign.center,
                       textDirection: Directionality.of(context),
                       textScaler: MediaQuery.textScalerOf(context),
-                    )..layout(maxWidth: width);
+                    )..layout(maxWidth: hintWidth);
                     final hintRoom = hint.height + 12;
                     hint.dispose();
                     final fits = (box.maxHeight -
@@ -136,9 +138,12 @@ class _LookFirstStartState extends ConsumerState<LookFirstStart>
                             children: [
                               Padding(
                                 padding: const EdgeInsets.only(bottom: 12),
-                                child: Text(l10n.lookFirstStartHint,
-                                    textAlign: TextAlign.center,
-                                    style: hintStyle),
+                                child: SizedBox(
+                                  width: hintWidth,
+                                  child: Text(l10n.lookFirstStartHint,
+                                      textAlign: TextAlign.center,
+                                      style: hintStyle),
+                                ),
                               ),
                               AnimatedBuilder(
                                 animation: _clock,

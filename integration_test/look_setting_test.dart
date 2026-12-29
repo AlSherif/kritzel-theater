@@ -48,8 +48,8 @@ import 'support/start_app.dart';
 ///   → the AI settings show "For the little ones"; then the other way round: the story
 ///   audience changed to big kids and teens → back on the settings hub the matching look is
 ///   offered → "Change" → the app is dark.
-/// - First start → "For grown-ups" → the maths question left: the look stays, the stories
-///   stay for kids, and one line says so. Screenshot `look-first-start-kept`.
+/// - First start → "For grown-ups" → the app started again on the maths question: it is
+///   asked again → left: the look stays, the stories stay for kids, and one line says so. Screenshot `look-first-start-kept`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   quietHints();
@@ -344,6 +344,16 @@ void main() {
     final gate = find.byType(ParentGateDialog);
     await until(tester, 'the maths question', () => shows(gate));
     await calm(tester);
+    // the app closed on the question: the next start asks it again (the pick stays noted)
+    final prefs = await SharedPreferences.getInstance();
+    await untilStored(tester, 'the pick is noted',
+        () async => prefs.getString('themes.firstStartLook'), 'grown');
+    await startApp(tester, library);
+    await until(tester, 'the home after a restart', () => shows(home));
+    expect(question, findsNothing);
+    await until(tester, 'the maths question again', () => shows(gate));
+    await calm(tester);
+    expect((await audience.rules()).audience, AiAudience.child);
     await tester.binding.handlePopRoute();
     await until(tester, 'the maths question closed', () => !shows(gate));
     final kept = find.byKey(const ValueKey('lookFirstStartAudienceKept'));
@@ -353,7 +363,8 @@ void main() {
     expect(lookAt(tester, home), PresetId.grown);
     expect(offerAudience, findsNothing);
     expect((await audience.rules()).audience, AiAudience.child);
-    final prefs = await SharedPreferences.getInstance();
+    await untilStored(tester, 'the pick is settled',
+        () async => prefs.getString('themes.firstStartLook'), null);
     await untilStored(tester, 'the look is stored',
         () async => prefs.getString('themes.preset'), 'grown');
     await untilStored(tester, 'the question is answered',

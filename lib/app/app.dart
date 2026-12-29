@@ -13,6 +13,7 @@ import '../features/themes/themes.dart'
     show
         KritzelThemeScope,
         LookFirstStart,
+        PresetId,
         kritzelRouteObserver,
         lookMemoryProvider;
 import 'app_language.dart';
@@ -78,21 +79,36 @@ class _Home extends ConsumerStatefulWidget {
 }
 
 class _HomeState extends ConsumerState<_Home> {
+  /// The story audience of the first start's look is being set (a maths question may be
+  /// open).
+  var _settling = false;
+
+  /// Sets the story audience that goes with the look picked at the first start, once the
+  /// start screen is there. The pick stays noted until this is done, so one that was cut
+  /// short (the app closed on the maths question) is taken up at the next start.
+  void _settleFirstLook(String presetId) {
+    if (_settling) return;
+    _settling = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      try {
+        if (mounted) {
+          await setAudienceForFirstLook(context, ref, PresetId(presetId));
+        }
+      } finally {
+        _settling = false;
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final asks = ref.watch(
         lookMemoryProvider.select((memory) => memory?.firstStartDue ?? false));
-    if (!asks) return const _StartScreen();
-    return LookFirstStart(
-      onChosen: (preset) {
-        if (preset == null) return;
-        // once the start screen is there: the story audience that goes with the look,
-        // for big kids and teens and for grown-ups after the parent gate
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) setAudienceForFirstLook(context, ref, preset);
-        });
-      },
-    );
+    if (asks) return const LookFirstStart();
+    final open = ref
+        .watch(lookMemoryProvider.select((memory) => memory?.firstStartLook));
+    if (open != null) _settleFirstLook(open);
+    return const _StartScreen();
   }
 }
 

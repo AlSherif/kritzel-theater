@@ -15,7 +15,9 @@ import '../domain/look_memory.dart';
 /// stored "on" never said that a family had touched the switch. The next write removes it.
 ///
 /// Beside it what the app remembers about choosing ([LookMemory], plan look-setting):
-/// `themes.firstStartDone`, `themes.firstStartAsked`, `themes.offeredFor` (the story audiences
+/// `themes.firstStartDone`, `themes.firstStartAsked`, `themes.firstStartLook` (the look picked
+/// at the first start while the shell's follow-up is open; no entry once settled),
+/// `themes.offeredFor` (the story audiences
 /// the matching look was offered for) and `themes.offeredAudienceFor` (the looks the matching
 /// story audience was offered for).
 ///
@@ -37,6 +39,7 @@ final class PreferencesLookChoiceStore
   static const formerSoundsKey = 'themes.sounds';
   static const firstStartDoneKey = 'themes.firstStartDone';
   static const firstStartAskedKey = 'themes.firstStartAsked';
+  static const firstStartLookKey = 'themes.firstStartLook';
   static const offeredLookForKey = 'themes.offeredFor';
   static const offeredAudienceForKey = 'themes.offeredAudienceFor';
 
@@ -105,9 +108,19 @@ final class PreferencesLookChoiceStore
       }
     }
 
+    String? id(String key) {
+      try {
+        final v = store.get(key);
+        return v is String && v.isNotEmpty ? v : null;
+      } on Object {
+        return null;
+      }
+    }
+
     return LookMemory(
       firstStartDone: flag(firstStartDoneKey),
       firstStartAsked: flag(firstStartAskedKey),
+      firstStartLook: id(firstStartLookKey),
       offeredLookFor: ids(offeredLookForKey),
       offeredAudienceFor: ids(offeredAudienceForKey),
     );
@@ -118,6 +131,12 @@ final class PreferencesLookChoiceStore
     final store = await _store();
     await store.setBool(firstStartDoneKey, memory.firstStartDone);
     await store.setBool(firstStartAskedKey, memory.firstStartAsked);
+    final look = memory.firstStartLook;
+    if (look == null) {
+      await store.remove(firstStartLookKey);
+    } else {
+      await store.setString(firstStartLookKey, look);
+    }
     await store.setStringList(
         offeredLookForKey, memory.offeredLookFor.toList()..sort());
     await store.setStringList(

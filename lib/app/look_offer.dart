@@ -213,42 +213,57 @@ const firstStartAudiencesBehindGate = {AiAudience.teen, AiAudience.adult};
 ///   was left keeps the look as it was tapped and the story audience as it was (the kids' on
 ///   a new install), and one line says so and where a parent changes it.
 /// - Nothing is written when the audience already matches, for a look without an audience,
-///   or while the stored audience can't be read or is one this version doesn't know.
+///   or when the stored audience is one this version doesn't know.
+///
+/// [preset] is the pick the look's memory still holds as open (`LookMemory.firstStartLook`).
+/// It is settled here once the audience was written, the gate was left (with the line) or
+/// there was nothing to write; a write that failed says the same line. It stays open while
+/// the stored audience can't be read and when the app is closed on the maths question: the
+/// next start takes it up again, so a family is never left with the kids' stories without a
+/// word.
 ///
 /// "Later" picks no look and never gets here. Afterwards the two are changed separately in
 /// the settings (the look under "Look", the audience under "AI").
 Future<void> setAudienceForFirstLook(
     BuildContext context, WidgetRef ref, PresetId preset) async {
-  final audience = audienceForLook(preset);
-  if (audience == null) return;
+  final notes = ref.read(lookMemoryProvider.notifier);
   final audiences = ref.read(currentAudienceProvider.notifier);
+  void settle() => notes.settleFirstStartLook().catchError(
+      (Object e, StackTrace s) => _report(e, s, 'noting the first look'));
+  final audience = audienceForLook(preset);
+  // a look without an audience, or a look that was changed since (in the settings)
+  if (audience == null || ref.read(lookChoiceProvider).preset != preset) {
+    return settle();
+  }
   final AudienceRules rules;
   try {
     rules = await ref.read(currentAudienceProvider.future);
   } on Object {
     return;
   }
-  if (!rules.chosen.isKnown || rules.chosen == audience) return;
+  if (!rules.chosen.isKnown || rules.chosen == audience) return settle();
+  if (!context.mounted) return;
+  final l10n = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  void sayKept() => messenger?.showSnackBar(SnackBar(
+      key: const ValueKey('lookFirstStartAudienceKept'),
+      // two sentences: longer than a short note stays
+      duration: const Duration(seconds: 8),
+      content: Text(l10n.lookFirstStartAudienceKept)));
   if (firstStartAudiencesBehindGate.contains(audience)) {
-    if (!context.mounted) return;
-    final l10n = AppLocalizations.of(context);
     final texts = _audienceOfferTexts(l10n, audience);
-    if (texts == null) return;
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    final allowed =
+    final allowed = texts != null &&
         await confirmByParent(context, action: texts.$1, detail: texts.$2);
     if (!allowed) {
-      messenger?.showSnackBar(SnackBar(
-          key: const ValueKey('lookFirstStartAudienceKept'),
-          // two sentences: longer than a short note stays
-          duration: const Duration(seconds: 8),
-          content: Text(l10n.lookFirstStartAudienceKept)));
-      return;
+      sayKept();
+      return settle();
     }
   }
   try {
     await audiences.setAudience(audience);
   } on Object catch (e, s) {
     _report(e, s, 'saving the story audience');
+    sayKept();
   }
+  settle();
 }
