@@ -301,12 +301,14 @@ amendment of 2026-12-27).
   looks are cards (`DrawnTile` with a caption), each in its own look (`PresetLookScope`) with its logo, its name from
   `presets.json` and its theme and medium by name ("Zeichenblock · Buntstift"; no age). The logos draw in one after
   the other (320 ms apart; all at once with reduced motion); a card can be tapped from the first frame. A tap picks:
-  the app changes at once, the choice is saved and the question is marked as answered. "Later" keeps the look as it is
+  the app changes at once, and once the choice is saved the question is marked as answered (a look that could
+  not be saved falls back and leaves the question open). "Later" keeps the look as it is
   (`kids`) and answers too. Anyone holding the device may answer; afterwards the look is changed in the settings.
 - **Who is asked.** The shell decides before the first frame (`lib/app/look_start.dart`, `settleLookFirstStart`): an
   install with an empty library is asked, and stays asked until it answers, also after the sample pack filled the
   library and after a start that was left without an answer (`themes.firstStartAsked`); an install that already has a
-  drawing or a story is an update and is never asked; a library that can't be read asks nothing and marks nothing.
+  drawing or a story is an update and is never asked; a library that can't be read, or that takes longer than 5 s (`lookStartPatience`: the first frame waits for
+  this), asks nothing and marks nothing.
   `KritzelTheaterApp` shows the question in place of the start screen while `LookMemory.firstStartDue` holds. Where
   nobody read the memory (`initialLookMemoryProvider` is null: every widget test, every device test but
   `look_setting_test.dart`, the labs) nothing is asked and nothing is offered.
@@ -326,7 +328,9 @@ amendment of 2026-12-27).
   sheet or leaving the gate write nothing. After a parent changed the story audience in the AI settings, one sheet
   offers the matching look ("Change", "Keep"). Both sheets show once the parent is back on the settings hub (or, after
   the first start, on the start screen), never in the middle of the screen where the change was made; each look and
-  each audience is offered once per install (`themes.offeredAudienceFor`, `themes.offeredFor`); nothing is offered
+  each audience is offered once per install (`themes.offeredAudienceFor`, `themes.offeredFor`; noted once the sheet
+  was answered or closed, and a "Yes" that ended at the parent gate is no answer, so the parent is offered it again);
+  an audience that was tried and set back offers nothing; nothing is offered
   when the two already match or the stored audience is one this version doesn't know.
 
 **Tests of choosing the look:** `test/features/themes/look_memory_test.dart` (the store's keys, unreadable values, the

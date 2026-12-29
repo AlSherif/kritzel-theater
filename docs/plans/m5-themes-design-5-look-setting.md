@@ -198,6 +198,30 @@ Blocking questions: none (batch question 2, two settings: answered yes by the ow
   profile, animations off, `--flavor play`, the suite binary as CI builds it).
 - Intent (remote write): push `feat/look-setting` to `origin` (no pull request yet, so no CI run), then run
   `goldens.yml` on the branch for the four new golden files.
+- Result: pushed aa9279b2; Goldens run 52515486668 green, its artifact `look-goldens` gave the four new files
+  (the 109 existing ones byte-identical), committed.
+- Local device runs (own emulators, API 34, animations off, `--flavor play`, the suite binary as CI builds it; both
+  removed afterwards): Pixel 7 profile: `look_setting_test`, `app_test`, `story_audience_test`, `look_motion_test`,
+  `ai_settings_test`, `stories_test` pass; Pixel Tablet profile: `look_setting_test`, `app_test`,
+  `story_audience_test`, `look_motion_test`, `ai_settings_test` pass. The existing files show no first-start question
+  and no offer. Three fixes to the new device test on the way: wait for the cards (the definitions load), wait for
+  the sheet's button instead of the sheet, bring the audience choice into view right before the tap (the AI settings
+  still move while they load).
+- `/code-review` (medium): six findings, all confirmed and fixed: (1) an offer is noted once its sheet was answered
+  or closed, not when it opened, and a "Yes" that ended at the parent gate is no answer; (2) an audience tried and
+  set back offers no look; (3) the first-start question counts as answered only once the picked look is saved;
+  (4) the reading of the library before the first frame is bounded (5 s, then no decision); (5) the preview takes
+  no focus; (6) the golden files (from the Goldens run). Tests for each.
+- T4 done — docs (module page, architecture §5 and §8, design system section 2, glossary, plans index, log),
+  `TASKS.md` (ticked, the owner's checks, three follow-ups), FIRST_DRAFT.md (wordings and behaviour decided here).
+  Gates: format, analyze, `flutter test`, boundaries (0 violations; `PAST MARK lib/features/stories/writing`, not
+  this plan's), SPDX, licences, website, store texts, release texts, the runner's self-test, the docs validator
+  (conformant, the 5 known warnings).
+- After the review fixes: `flutter test` passes (5744 tests, 167 skipped: the goldens off Linux and the known
+  skips); `look_setting_test` passes again on both emulators with the fixed build (phone: one attempt ended with
+  "app restarted" on the cold emulator under load, the known emulator behaviour CI retries; the next run passed).
+- Intent (remote write): push the branch and open the pull request `feat(themes): choosing the look`; no merge by
+  this session (the coordinator watches CI and merges). The `Done` line follows on `feat/library-filter-sort`.
 
 ## Review
 Revision 1: self-review and the `isaqb-software-architect` check in planning mode (2026-12-24, T3: the look and the
