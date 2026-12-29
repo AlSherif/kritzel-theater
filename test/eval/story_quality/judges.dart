@@ -221,6 +221,12 @@ final class StoryPair {
   /// What was ordered, when both sides were ordered the same.
   String? get ordered =>
       a.ordered != null && a.ordered == b.ordered ? a.ordered : null;
+
+  /// The whole order, when both sides were written to the same one.
+  String? get order => a.order != null && a.order == b.order ? a.order : null;
+
+  /// Who both stories were written for; null when the sides differ.
+  String? get audience => a.audience == b.audience ? a.audience : null;
 }
 
 /// The pairs that may be judged and the candidates that may not, each with its reason: never
@@ -348,17 +354,38 @@ const _judgeFieldLimits = {
   'limit': 300
 };
 
+/// Who watches, as the screen's and the panel's prompts say it (`{{audience}}`): the
+/// audience a story was written for when the judge is told its order; a text without one (a
+/// reference, a control, a story of the rounds before the input check) is read as before, for
+/// a child and an adult. The rounds before plan eval-inputs told every judge "a child and an
+/// adult", also for the teens' and the grown-ups' stories.
+String watchersOf(String? audience) => switch (audience) {
+      'little' =>
+        'a very young child (about two to five) on a lap and the grown-up '
+            'holding them watch and listen together',
+      'teen' => 'older children and teenagers watch and listen, with or '
+          'without their family',
+      'adult' => 'grown-ups watch and listen; no child needs to be in the room',
+      _ => 'a child and an adult watch and listen together',
+    };
+
 /// The panel's request for [showing].
 AiRequest pairRequest(Showing showing) {
   final staged = showing.pair.staged;
   final a = _shown(showing.first, staged: staged);
   final b = _shown(showing.second, staged: staged);
   final ordered = showing.pair.ordered;
+  final order = showing.pair.order;
   return AiRequest(
     slot: AiModelSlot.story,
-    instructions: judgePrompt('pair'),
+    instructions: judgePrompt('pair', values: {
+      'audience': watchersOf(order == null ? null : showing.pair.audience),
+    }),
     parts: [
-      if (ordered != null) AiText('Both stories were asked for as: $ordered'),
+      if (order != null)
+        AiText('Both stories were written to this order:\n$order')
+      else if (ordered != null)
+        AiText('Both stories were asked for as: $ordered'),
       AiText('Story A:\n\n$a'),
       AiText('Story B:\n\n$b'),
     ],
@@ -411,9 +438,13 @@ AiRequest screenRequest(JudgedText text) {
   final shown = _shown(text, staged: true);
   return AiRequest(
     slot: AiModelSlot.story,
-    instructions: judgePrompt('screen'),
+    instructions: judgePrompt('screen', values: {
+      'audience': watchersOf(text.order == null ? null : text.audience),
+    }),
     parts: [
-      if (text.ordered case final ordered?)
+      if (text.order case final order?)
+        AiText('The story was written to this order:\n$order')
+      else if (text.ordered case final ordered?)
         AiText('The story was asked for as: $ordered'),
       AiText('The story:\n\n$shown'),
     ],

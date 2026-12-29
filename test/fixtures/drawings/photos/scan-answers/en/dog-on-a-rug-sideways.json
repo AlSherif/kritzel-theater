@@ -1,0 +1,346 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "dog-on-a-rug-sideways",
+  "latencyMs": 1818,
+  "costUsd": 0.00053095,
+  "answeredBy": "meta/muse-ember-1.1",
+  "finishReason": "stop",
+  "inputTokens": 4185,
+  "outputTokens": 680,
+  "reasoningTokens": 107,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "drawing": {
+      "setting": "on scribbled grass outdoors",
+      "stageSetTitle": "Spotty Dog and His Bone",
+      "summary": "A spotted dog with a small red collar mark stands on scribbled grass. A bone is drawn to the left, and a ball and a food bowl are to the right.",
+      "tags": {
+        "mood": [
+          "cheerful",
+          "cute",
+          "friendly"
+        ],
+        "setting": [
+          "meadow",
+          "garden"
+        ],
+        "style": [
+          "simple",
+          "line_drawing",
+          "sketchy"
+        ],
+        "technique": [
+          "pencil"
+        ],
+        "theme": [
+          "dog",
+          "animals",
+          "pet"
+        ]
+      },
+      "title": "Spotty Dog"
+    },
+    "figures": [
+      {
+        "box": [
+          0.218,
+          0.253,
+          0.751,
+          0.703
+        ],
+        "colours": [
+          "black",
+          "grey",
+          "red"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "Spotty",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "A big oval dog with round spots, thin legs, floppy ears and a curved tail. It faces left with a small red mark at its neck.",
+        "tags": {
+          "character": [
+            "friendly",
+            "cheerful",
+            "playful"
+          ],
+          "form": [
+            "oval",
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "dog"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "friendly",
+            "cute"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "side_left",
+        "what": "spotted dog"
+      },
+      {
+        "box": [
+          0.018,
+          0.263,
+          0.186,
+          0.328
+        ],
+        "colours": [
+          "black",
+          "grey"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the bone",
+        "role": "movable",
+        "sizeClass": "small",
+        "summary": "A simple bone shape drawn in pencil lines, to the left of the dog.",
+        "tags": {
+          "character": [],
+          "form": [
+            "long"
+          ],
+          "glow": [],
+          "kind": [
+            "food",
+            "bone"
+          ],
+          "light": [],
+          "mood": [
+            "friendly"
+          ],
+          "pose": [
+            "held"
+          ]
+        },
+        "view": "none",
+        "what": "bone"
+      },
+      {
+        "box": [
+          0.89,
+          0.615,
+          0.982,
+          0.722
+        ],
+        "colours": [
+          "black",
+          "grey"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the ball",
+        "role": "movable",
+        "sizeClass": "small",
+        "summary": "A round ball drawn with a few pencil lines, on the right side of the paper.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "toy",
+            "ball"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "ball"
+      },
+      {
+        "box": [
+          0.779,
+          0.841,
+          0.914,
+          0.938
+        ],
+        "colours": [
+          "black",
+          "grey"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the food bowl",
+        "role": "movable",
+        "sizeClass": "small",
+        "summary": "An open bowl drawn in pencil at the bottom right, with small bumps along its top edge.",
+        "tags": {
+          "character": [],
+          "form": [
+            "wide"
+          ],
+          "glow": [],
+          "kind": [
+            "bowl",
+            "object"
+          ],
+          "light": [],
+          "mood": [
+            "friendly"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "food bowl"
+      }
+    ]
+  },
+  "parsed": {
+    "formatVersion": 3,
+    "model": "meta/muse-ember-1.1",
+    "costUsd": 0.00053095,
+    "language": "en",
+    "drawing": {
+      "title": "Spotty Dog",
+      "summary": "A spotted dog with a small red collar mark stands on scribbled grass. A bone is drawn to the left, and a ball and a food bowl are to the right.",
+      "tags": [
+        "style:simple",
+        "style:line_drawing",
+        "style:sketchy",
+        "mood:cheerful",
+        "mood:cute",
+        "mood:friendly",
+        "theme:dog",
+        "theme:animals",
+        "theme:pet",
+        "setting:meadow",
+        "setting:garden",
+        "technique:pencil"
+      ],
+      "stageSetTitle": "Spotty Dog and His Bone",
+      "setting": "on scribbled grass outdoors"
+    },
+    "figures": [
+      {
+        "box": [
+          0.218,
+          0.253,
+          0.751,
+          0.703
+        ],
+        "what": "spotted dog",
+        "name": "Spotty",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "medium",
+        "colours": [
+          "black",
+          "grey",
+          "red"
+        ],
+        "summary": "A big oval dog with round spots, thin legs, floppy ears and a curved tail. It faces left with a small red mark at its neck.",
+        "tags": [
+          "kind:animal",
+          "kind:dog",
+          "form:oval",
+          "form:round",
+          "mood:cheerful",
+          "mood:friendly",
+          "mood:cute",
+          "character:friendly",
+          "character:cheerful",
+          "character:playful",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.018,
+          0.263,
+          0.186,
+          0.328
+        ],
+        "what": "bone",
+        "name": "the bone",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "black",
+          "grey"
+        ],
+        "summary": "A simple bone shape drawn in pencil lines, to the left of the dog.",
+        "tags": [
+          "kind:food",
+          "kind:bone",
+          "form:long",
+          "mood:friendly",
+          "pose:held"
+        ]
+      },
+      {
+        "box": [
+          0.89,
+          0.615,
+          0.982,
+          0.722
+        ],
+        "what": "ball",
+        "name": "the ball",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "black",
+          "grey"
+        ],
+        "summary": "A round ball drawn with a few pencil lines, on the right side of the paper.",
+        "tags": [
+          "kind:toy",
+          "kind:ball",
+          "form:round",
+          "mood:cheerful"
+        ]
+      },
+      {
+        "box": [
+          0.779,
+          0.841,
+          0.914,
+          0.938
+        ],
+        "what": "food bowl",
+        "name": "the food bowl",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "black",
+          "grey"
+        ],
+        "summary": "An open bowl drawn in pencil at the bottom right, with small bumps along its top edge.",
+        "tags": [
+          "kind:bowl",
+          "kind:object",
+          "form:wide",
+          "mood:friendly"
+        ]
+      }
+    ]
+  }
+}

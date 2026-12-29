@@ -1,0 +1,531 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "knights-and-dragon-sideways",
+  "latencyMs": 2913,
+  "costUsd": 0.00079065,
+  "answeredBy": "meta/muse-ember-1.1",
+  "finishReason": "stop",
+  "inputTokens": 3970,
+  "outputTokens": 1465,
+  "reasoningTokens": 211,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "drawing": {
+      "setting": "a meadow in front of a castle under a sunny sky",
+      "stageSetTitle": "Three Knights Meet the Dragon",
+      "summary": "Three knights with shields and swords stand in a row on green grass, facing a large green dragon. Part of a castle tower with a flag is on the left, and a yellow sun shines in the top right corner.",
+      "tags": {
+        "mood": [
+          "cheerful",
+          "friendly",
+          "curious"
+        ],
+        "setting": [
+          "meadow",
+          "castle"
+        ],
+        "style": [
+          "simple",
+          "playful",
+          "scribbly"
+        ],
+        "technique": [
+          "pencil",
+          "coloured_pencil"
+        ],
+        "theme": [
+          "knights",
+          "dragon",
+          "friendship",
+          "castle"
+        ]
+      },
+      "title": "Three Knights and a Dragon"
+    },
+    "figures": [
+      {
+        "box": [
+          0.063,
+          0.279,
+          0.301,
+          0.828
+        ],
+        "colours": [
+          "black",
+          "red",
+          "grey"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "the tall knight",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "A tall smiling knight in a tunic with a cross, holding a red shield and a sword raised up. A red zigzag plume sits on his helmet.",
+        "tags": {
+          "character": [
+            "brave",
+            "cheerful",
+            "friendly"
+          ],
+          "form": [
+            "rectangular",
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "person",
+            "knight"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "friendly"
+          ],
+          "pose": [
+            "standing",
+            "waving"
+          ]
+        },
+        "view": "front",
+        "what": "knight with shield and sword"
+      },
+      {
+        "box": [
+          0.292,
+          0.319,
+          0.498,
+          0.802
+        ],
+        "colours": [
+          "black",
+          "yellow",
+          "purple"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "the middle knight",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "A smiling knight in a tunic with a cross, holding a yellow shield and a sword raised up. A purple zigzag plume sits on the helmet.",
+        "tags": {
+          "character": [
+            "brave",
+            "cheerful",
+            "kind"
+          ],
+          "form": [
+            "rectangular",
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "person",
+            "knight"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "friendly"
+          ],
+          "pose": [
+            "standing",
+            "waving"
+          ]
+        },
+        "view": "front",
+        "what": "knight with shield and sword"
+      },
+      {
+        "box": [
+          0.493,
+          0.418,
+          0.652,
+          0.803
+        ],
+        "colours": [
+          "black",
+          "grey",
+          "green"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "the small knight",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "A smaller knight with a surprised face, in a tunic with a cross, holding a shield and a sword raised up. A small green zigzag plume sits on the helmet.",
+        "tags": {
+          "character": [
+            "brave",
+            "curious",
+            "cheerful"
+          ],
+          "form": [
+            "rectangular",
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "person",
+            "knight"
+          ],
+          "light": [],
+          "mood": [
+            "surprised",
+            "curious"
+          ],
+          "pose": [
+            "standing",
+            "waving"
+          ]
+        },
+        "view": "front",
+        "what": "small knight with shield and sword"
+      },
+      {
+        "box": [
+          0.612,
+          0.398,
+          0.998,
+          0.822
+        ],
+        "colours": [
+          "green"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "the green dragon",
+        "role": "actor",
+        "sizeClass": "large",
+        "summary": "A large green dragon in profile facing left, with a long neck, round scribbled body, spikes, a wing and small feet. Its mouth is open near the small knight's sword.",
+        "tags": {
+          "character": [
+            "friendly",
+            "curious",
+            "gentle"
+          ],
+          "form": [
+            "round",
+            "oval",
+            "jagged"
+          ],
+          "glow": [],
+          "kind": [
+            "creature",
+            "dragon"
+          ],
+          "light": [],
+          "mood": [
+            "curious",
+            "friendly"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "side_left",
+        "what": "green dragon"
+      },
+      {
+        "box": [
+          0.0,
+          0.352,
+          0.075,
+          0.871
+        ],
+        "colours": [
+          "grey",
+          "black",
+          "red"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the castle tower",
+        "role": "fixed",
+        "sizeClass": "huge",
+        "summary": "Part of a grey castle tower on the far left, with battlements, a small window, a doorway and a red flag on top.",
+        "tags": {
+          "character": [],
+          "form": [
+            "rectangular"
+          ],
+          "glow": [],
+          "kind": [
+            "building",
+            "castle"
+          ],
+          "light": [],
+          "mood": [
+            "calm",
+            "neutral"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "castle tower with flag"
+      },
+      {
+        "box": [
+          0.86,
+          0.0,
+          1.0,
+          0.215
+        ],
+        "colours": [
+          "yellow",
+          "orange"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the sun",
+        "role": "fixed",
+        "sizeClass": "huge",
+        "summary": "A yellow sun in the top right corner, partly cut off by the edge of the paper, with short rays.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round"
+          ],
+          "glow": [
+            "golden"
+          ],
+          "kind": [
+            "sun"
+          ],
+          "light": [
+            "sun"
+          ],
+          "mood": [
+            "bright",
+            "cheerful"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "sun"
+      }
+    ]
+  },
+  "parsed": {
+    "formatVersion": 3,
+    "model": "meta/muse-ember-1.1",
+    "costUsd": 0.00079065,
+    "language": "en",
+    "drawing": {
+      "title": "Three Knights and a Dragon",
+      "summary": "Three knights with shields and swords stand in a row on green grass, facing a large green dragon. Part of a castle tower with a flag is on the left, and a yellow sun shines in the top right corner.",
+      "tags": [
+        "style:simple",
+        "style:playful",
+        "style:scribbly",
+        "mood:cheerful",
+        "mood:friendly",
+        "mood:curious",
+        "theme:knights",
+        "theme:dragon",
+        "theme:friendship",
+        "theme:castle",
+        "setting:meadow",
+        "setting:castle",
+        "technique:pencil",
+        "technique:coloured_pencil"
+      ],
+      "stageSetTitle": "Three Knights Meet the Dragon",
+      "setting": "a meadow in front of a castle under a sunny sky"
+    },
+    "figures": [
+      {
+        "box": [
+          0.063,
+          0.279,
+          0.301,
+          0.828
+        ],
+        "what": "knight with shield and sword",
+        "name": "the tall knight",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "black",
+          "red",
+          "grey"
+        ],
+        "summary": "A tall smiling knight in a tunic with a cross, holding a red shield and a sword raised up. A red zigzag plume sits on his helmet.",
+        "tags": [
+          "kind:person",
+          "kind:knight",
+          "form:rectangular",
+          "form:round",
+          "mood:cheerful",
+          "mood:friendly",
+          "character:brave",
+          "character:cheerful",
+          "character:friendly",
+          "pose:standing",
+          "pose:waving"
+        ]
+      },
+      {
+        "box": [
+          0.292,
+          0.319,
+          0.498,
+          0.802
+        ],
+        "what": "knight with shield and sword",
+        "name": "the middle knight",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "black",
+          "yellow",
+          "purple"
+        ],
+        "summary": "A smiling knight in a tunic with a cross, holding a yellow shield and a sword raised up. A purple zigzag plume sits on the helmet.",
+        "tags": [
+          "kind:person",
+          "kind:knight",
+          "form:rectangular",
+          "form:round",
+          "mood:cheerful",
+          "mood:friendly",
+          "character:brave",
+          "character:cheerful",
+          "character:kind",
+          "pose:standing",
+          "pose:waving"
+        ]
+      },
+      {
+        "box": [
+          0.493,
+          0.418,
+          0.652,
+          0.803
+        ],
+        "what": "small knight with shield and sword",
+        "name": "the small knight",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "black",
+          "grey",
+          "green"
+        ],
+        "summary": "A smaller knight with a surprised face, in a tunic with a cross, holding a shield and a sword raised up. A small green zigzag plume sits on the helmet.",
+        "tags": [
+          "kind:person",
+          "kind:knight",
+          "form:rectangular",
+          "form:round",
+          "mood:surprised",
+          "mood:curious",
+          "character:brave",
+          "character:curious",
+          "character:cheerful",
+          "pose:standing",
+          "pose:waving"
+        ]
+      },
+      {
+        "box": [
+          0.612,
+          0.398,
+          0.998,
+          0.822
+        ],
+        "what": "green dragon",
+        "name": "the green dragon",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "large",
+        "colours": [
+          "green"
+        ],
+        "summary": "A large green dragon in profile facing left, with a long neck, round scribbled body, spikes, a wing and small feet. Its mouth is open near the small knight's sword.",
+        "tags": [
+          "kind:creature",
+          "kind:dragon",
+          "form:round",
+          "form:oval",
+          "form:jagged",
+          "mood:curious",
+          "mood:friendly",
+          "character:friendly",
+          "character:curious",
+          "character:gentle",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.0,
+          0.352,
+          0.075,
+          0.871
+        ],
+        "what": "castle tower with flag",
+        "name": "the castle tower",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "grey",
+          "black",
+          "red"
+        ],
+        "summary": "Part of a grey castle tower on the far left, with battlements, a small window, a doorway and a red flag on top.",
+        "tags": [
+          "kind:building",
+          "kind:castle",
+          "form:rectangular",
+          "mood:calm",
+          "mood:neutral"
+        ]
+      },
+      {
+        "box": [
+          0.86,
+          0.0,
+          1.0,
+          0.215
+        ],
+        "what": "sun",
+        "name": "the sun",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow",
+          "orange"
+        ],
+        "summary": "A yellow sun in the top right corner, partly cut off by the edge of the paper, with short rays.",
+        "tags": [
+          "kind:sun",
+          "form:round",
+          "mood:bright",
+          "mood:cheerful",
+          "lightsource:sun",
+          "glow:golden"
+        ]
+      }
+    ]
+  }
+}

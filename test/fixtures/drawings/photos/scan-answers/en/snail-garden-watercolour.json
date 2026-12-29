@@ -1,0 +1,644 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "snail-garden-watercolour",
+  "latencyMs": 3337,
+  "costUsd": 0.000676396,
+  "answeredBy": "meta/muse-ember-1.1",
+  "finishReason": "stop",
+  "inputTokens": 3693,
+  "outputTokens": 1689,
+  "reasoningTokens": 238,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "drawing": {
+      "setting": "a sunny meadow with flowers",
+      "stageSetTitle": "The Snail in the Sunny Meadow",
+      "summary": "A big snail with a brown spiral shell crawls on green grass between tall flowers. A purple butterfly and a red ladybird are nearby, under a yellow sun and a blue cloud.",
+      "tags": {
+        "mood": [
+          "cheerful",
+          "calm",
+          "bright"
+        ],
+        "setting": [
+          "meadow",
+          "garden"
+        ],
+        "style": [
+          "cute",
+          "colourful",
+          "simple"
+        ],
+        "technique": [
+          "watercolour"
+        ],
+        "theme": [
+          "animals",
+          "nature",
+          "snail"
+        ]
+      },
+      "title": "Snail in a Flower Meadow"
+    },
+    "figures": [
+      {
+        "box": [
+          0.165,
+          0.545,
+          0.575,
+          0.95
+        ],
+        "colours": [
+          "brown",
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the big snail",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "A large snail with a pale yellow body and a big brown spiral shell. Two thin eye stalks stick up at the front, and it faces left.",
+        "tags": {
+          "character": [
+            "calm",
+            "gentle",
+            "curious"
+          ],
+          "form": [
+            "round",
+            "curved"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "snail"
+          ],
+          "light": [],
+          "mood": [
+            "calm",
+            "gentle",
+            "curious"
+          ],
+          "pose": [
+            "walking"
+          ]
+        },
+        "view": "side_left",
+        "what": "snail with spiral shell"
+      },
+      {
+        "box": [
+          0.64,
+          0.245,
+          0.842,
+          0.495
+        ],
+        "colours": [
+          "purple",
+          "pink"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the butterfly",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "A butterfly seen from above with big purple upper wings and smaller pink lower wings. Thin antennae curve up from its middle.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "playful",
+            "gentle"
+          ],
+          "form": [
+            "round",
+            "oval"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "butterfly"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "bright",
+            "gentle"
+          ],
+          "pose": [
+            "flying"
+          ]
+        },
+        "view": "top",
+        "what": "purple and pink butterfly"
+      },
+      {
+        "box": [
+          0.802,
+          0.78,
+          0.905,
+          0.895
+        ],
+        "colours": [
+          "red",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the ladybird",
+        "role": "actor",
+        "sizeClass": "tiny",
+        "summary": "A small round red ladybird with four black spots. It sits on the grass at the right, facing left.",
+        "tags": {
+          "character": [
+            "curious",
+            "gentle",
+            "cheerful"
+          ],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "ladybird"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "curious"
+          ],
+          "pose": [
+            "standing"
+          ]
+        },
+        "view": "side_left",
+        "what": "red ladybird"
+      },
+      {
+        "box": [
+          0.0,
+          0.0,
+          0.198,
+          0.34
+        ],
+        "colours": [
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the sun",
+        "role": "fixed",
+        "sizeClass": "huge",
+        "summary": "A yellow sun in the top left corner with short straight rays all around it.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round"
+          ],
+          "glow": [
+            "golden"
+          ],
+          "kind": [
+            "light",
+            "sun"
+          ],
+          "light": [
+            "sun"
+          ],
+          "mood": [
+            "bright",
+            "cheerful"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "yellow sun with rays"
+      },
+      {
+        "box": [
+          0.368,
+          0.092,
+          0.577,
+          0.267
+        ],
+        "colours": [
+          "blue"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the cloud",
+        "role": "fixed",
+        "sizeClass": "large",
+        "summary": "A soft light blue cloud in the sky, shaped like a smooth bean.",
+        "tags": {
+          "character": [],
+          "form": [
+            "curved",
+            "oval"
+          ],
+          "glow": [],
+          "kind": [
+            "cloud"
+          ],
+          "light": [],
+          "mood": [
+            "calm",
+            "gentle"
+          ],
+          "pose": []
+        },
+        "view": "none",
+        "what": "light blue cloud"
+      },
+      {
+        "box": [
+          0.043,
+          0.435,
+          0.155,
+          0.905
+        ],
+        "colours": [
+          "red",
+          "yellow",
+          "green"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the red flower",
+        "role": "fixed",
+        "sizeClass": "medium",
+        "summary": "A tall red flower with five round petals and a yellow centre on a green stem with one leaf.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "plant",
+            "flower"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "bright"
+          ],
+          "pose": [
+            "growing"
+          ]
+        },
+        "view": "front",
+        "what": "red flower"
+      },
+      {
+        "box": [
+          0.532,
+          0.535,
+          0.657,
+          0.98
+        ],
+        "colours": [
+          "yellow",
+          "brown",
+          "green"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the yellow flower",
+        "role": "fixed",
+        "sizeClass": "medium",
+        "summary": "A yellow flower with five round petals and a brown centre on a green stem with one leaf.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "plant",
+            "flower"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "bright"
+          ],
+          "pose": [
+            "growing"
+          ]
+        },
+        "view": "front",
+        "what": "yellow flower"
+      },
+      {
+        "box": [
+          0.885,
+          0.468,
+          1.0,
+          0.997
+        ],
+        "colours": [
+          "blue",
+          "yellow",
+          "green"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the blue flower",
+        "role": "fixed",
+        "sizeClass": "medium",
+        "summary": "A tall blue flower with five round petals and a yellow centre on a green stem with one leaf, at the right edge.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "plant",
+            "flower"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "bright"
+          ],
+          "pose": [
+            "growing"
+          ]
+        },
+        "view": "front",
+        "what": "blue flower"
+      }
+    ]
+  },
+  "parsed": {
+    "formatVersion": 3,
+    "model": "meta/muse-ember-1.1",
+    "costUsd": 0.000676396,
+    "language": "en",
+    "drawing": {
+      "title": "Snail in a Flower Meadow",
+      "summary": "A big snail with a brown spiral shell crawls on green grass between tall flowers. A purple butterfly and a red ladybird are nearby, under a yellow sun and a blue cloud.",
+      "tags": [
+        "style:cute",
+        "style:colourful",
+        "style:simple",
+        "mood:cheerful",
+        "mood:calm",
+        "mood:bright",
+        "theme:animals",
+        "theme:nature",
+        "theme:snail",
+        "setting:meadow",
+        "setting:garden",
+        "technique:watercolour"
+      ],
+      "stageSetTitle": "The Snail in the Sunny Meadow",
+      "setting": "a sunny meadow with flowers"
+    },
+    "figures": [
+      {
+        "box": [
+          0.165,
+          0.545,
+          0.575,
+          0.95
+        ],
+        "what": "snail with spiral shell",
+        "name": "the big snail",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "medium",
+        "colours": [
+          "brown",
+          "yellow"
+        ],
+        "summary": "A large snail with a pale yellow body and a big brown spiral shell. Two thin eye stalks stick up at the front, and it faces left.",
+        "tags": [
+          "kind:animal",
+          "kind:snail",
+          "form:round",
+          "form:curved",
+          "mood:calm",
+          "mood:gentle",
+          "mood:curious",
+          "character:calm",
+          "character:gentle",
+          "character:curious",
+          "pose:walking"
+        ]
+      },
+      {
+        "box": [
+          0.64,
+          0.245,
+          0.842,
+          0.495
+        ],
+        "what": "purple and pink butterfly",
+        "name": "the butterfly",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "top",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "purple",
+          "pink"
+        ],
+        "summary": "A butterfly seen from above with big purple upper wings and smaller pink lower wings. Thin antennae curve up from its middle.",
+        "tags": [
+          "kind:animal",
+          "kind:butterfly",
+          "form:round",
+          "form:oval",
+          "mood:cheerful",
+          "mood:bright",
+          "mood:gentle",
+          "character:cheerful",
+          "character:playful",
+          "character:gentle",
+          "pose:flying"
+        ]
+      },
+      {
+        "box": [
+          0.802,
+          0.78,
+          0.905,
+          0.895
+        ],
+        "what": "red ladybird",
+        "name": "the ladybird",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "tiny",
+        "colours": [
+          "red",
+          "black"
+        ],
+        "summary": "A small round red ladybird with four black spots. It sits on the grass at the right, facing left.",
+        "tags": [
+          "kind:animal",
+          "kind:ladybird",
+          "form:round",
+          "mood:cheerful",
+          "mood:curious",
+          "character:curious",
+          "character:gentle",
+          "character:cheerful",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.0,
+          0.0,
+          0.198,
+          0.34
+        ],
+        "what": "yellow sun with rays",
+        "name": "the sun",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow"
+        ],
+        "summary": "A yellow sun in the top left corner with short straight rays all around it.",
+        "tags": [
+          "kind:light",
+          "kind:sun",
+          "form:round",
+          "mood:bright",
+          "mood:cheerful",
+          "lightsource:sun",
+          "glow:golden"
+        ]
+      },
+      {
+        "box": [
+          0.368,
+          0.092,
+          0.577,
+          0.267
+        ],
+        "what": "light blue cloud",
+        "name": "the cloud",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "blue"
+        ],
+        "summary": "A soft light blue cloud in the sky, shaped like a smooth bean.",
+        "tags": [
+          "kind:cloud",
+          "form:curved",
+          "form:oval",
+          "mood:calm",
+          "mood:gentle"
+        ]
+      },
+      {
+        "box": [
+          0.043,
+          0.435,
+          0.155,
+          0.905
+        ],
+        "what": "red flower",
+        "name": "the red flower",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "red",
+          "yellow",
+          "green"
+        ],
+        "summary": "A tall red flower with five round petals and a yellow centre on a green stem with one leaf.",
+        "tags": [
+          "kind:plant",
+          "kind:flower",
+          "form:round",
+          "mood:cheerful",
+          "mood:bright",
+          "pose:growing"
+        ]
+      },
+      {
+        "box": [
+          0.532,
+          0.535,
+          0.657,
+          0.98
+        ],
+        "what": "yellow flower",
+        "name": "the yellow flower",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "yellow",
+          "brown",
+          "green"
+        ],
+        "summary": "A yellow flower with five round petals and a brown centre on a green stem with one leaf.",
+        "tags": [
+          "kind:plant",
+          "kind:flower",
+          "form:round",
+          "mood:cheerful",
+          "mood:bright",
+          "pose:growing"
+        ]
+      },
+      {
+        "box": [
+          0.885,
+          0.468,
+          1.0,
+          0.997
+        ],
+        "what": "blue flower",
+        "name": "the blue flower",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "blue",
+          "yellow",
+          "green"
+        ],
+        "summary": "A tall blue flower with five round petals and a yellow centre on a green stem with one leaf, at the right edge.",
+        "tags": [
+          "kind:plant",
+          "kind:flower",
+          "form:round",
+          "mood:cheerful",
+          "mood:bright",
+          "pose:growing"
+        ]
+      }
+    ]
+  }
+}

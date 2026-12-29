@@ -1,0 +1,883 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "boats-on-the-lake",
+  "latencyMs": 5503,
+  "costUsd": 0.000816326,
+  "answeredBy": "meta/muse-ember-1.1",
+  "finishReason": "stop",
+  "inputTokens": 3897,
+  "outputTokens": 2048,
+  "reasoningTokens": 73,
+  "failure": null,
+  "error": null,
+  "provider": "Meta",
+  "providerError": null,
+  "raw": {
+    "figures": [
+      {
+        "what": "lighthouse",
+        "box": [
+          0.02,
+          0.03,
+          0.115,
+          0.295
+        ],
+        "name": "the lighthouse",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "red",
+          "yellow",
+          "black"
+        ],
+        "summary": "A tall red and white lighthouse on the shore, with yellow light rays shining from its top.",
+        "tags": {
+          "kind": [
+            "building",
+            "lighthouse"
+          ],
+          "form": [
+            "long",
+            "triangular"
+          ],
+          "mood": [
+            "calm",
+            "bright"
+          ],
+          "character": [],
+          "pose": [],
+          "light": [
+            "lamp",
+            "other_light"
+          ],
+          "glow": [
+            "optional",
+            "warm"
+          ]
+        }
+      },
+      {
+        "what": "blue cloud",
+        "box": [
+          0.095,
+          0.05,
+          0.345,
+          0.18
+        ],
+        "name": "the cloud",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "blue",
+          "white"
+        ],
+        "summary": "A wide blue-outlined cloud in the sky. It is filled with light blue scribbles.",
+        "tags": {
+          "kind": [
+            "nature",
+            "cloud"
+          ],
+          "form": [
+            "wide",
+            "curved"
+          ],
+          "mood": [
+            "calm",
+            "dreamy"
+          ],
+          "character": [],
+          "pose": [
+            "floating"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "seagull flying",
+        "box": [
+          0.355,
+          0.045,
+          0.565,
+          0.155
+        ],
+        "name": "the seagull",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "top",
+        "heading": 180,
+        "sizeClass": "small",
+        "colours": [
+          "black",
+          "white",
+          "orange"
+        ],
+        "summary": "A simple seagull seen from above, with curved wings spread wide and a small orange beak.",
+        "tags": {
+          "kind": [
+            "animal",
+            "bird",
+            "seagull"
+          ],
+          "form": [
+            "curved"
+          ],
+          "mood": [
+            "cheerful",
+            "curious"
+          ],
+          "character": [
+            "curious",
+            "lively"
+          ],
+          "pose": [
+            "flying",
+            "wings_spread"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "sun",
+        "box": [
+          0.825,
+          0.0,
+          1.0,
+          0.225
+        ],
+        "name": "the sun",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow",
+          "orange"
+        ],
+        "summary": "A round yellow sun in the top corner, with straight rays shining around it.",
+        "tags": {
+          "kind": [
+            "nature",
+            "sun"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "cheerful",
+            "bright"
+          ],
+          "character": [],
+          "pose": [],
+          "light": [
+            "sun"
+          ],
+          "glow": [
+            "warm",
+            "golden"
+          ]
+        }
+      },
+      {
+        "what": "sailboat",
+        "box": [
+          0.11,
+          0.33,
+          0.325,
+          0.635
+        ],
+        "name": "the sailboat",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "side_right",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "red",
+          "yellow",
+          "black"
+        ],
+        "summary": "A boat with a red hull and a tall yellow triangular sail on the water. A small flag is at the top of its mast.",
+        "tags": {
+          "kind": [
+            "vehicle",
+            "boat",
+            "sailboat"
+          ],
+          "form": [
+            "triangular"
+          ],
+          "mood": [
+            "calm",
+            "cheerful"
+          ],
+          "character": [],
+          "pose": [
+            "floating"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "steamship with smoke",
+        "box": [
+          0.645,
+          0.18,
+          0.945,
+          0.545
+        ],
+        "name": "the big ship",
+        "role": "movable",
+        "makesSounds": true,
+        "view": "side_right",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "blue",
+          "red",
+          "white"
+        ],
+        "summary": "A large blue ship with a white cabin, four round windows and two red funnels. Grey spiral smoke curls above it.",
+        "tags": {
+          "kind": [
+            "vehicle",
+            "ship",
+            "boat"
+          ],
+          "form": [
+            "rectangular",
+            "wide"
+          ],
+          "mood": [
+            "proud",
+            "cheerful"
+          ],
+          "character": [],
+          "pose": [
+            "floating"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "buoy",
+        "box": [
+          0.345,
+          0.635,
+          0.41,
+          0.75
+        ],
+        "name": "the buoy",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "black"
+        ],
+        "summary": "A small red buoy floating on the water, with a thin stick and a round top.",
+        "tags": {
+          "kind": [
+            "object",
+            "buoy"
+          ],
+          "form": [
+            "triangular"
+          ],
+          "mood": [
+            "calm"
+          ],
+          "character": [],
+          "pose": [
+            "floating"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "boy rowing",
+        "box": [
+          0.5,
+          0.625,
+          0.57,
+          0.76
+        ],
+        "name": "the boy",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "medium",
+        "colours": [
+          "green",
+          "black"
+        ],
+        "summary": "A smiling boy with black hair sitting in a boat. He wears a green striped top and holds two oars.",
+        "tags": {
+          "kind": [
+            "person",
+            "child",
+            "boy"
+          ],
+          "form": [
+            "round"
+          ],
+          "mood": [
+            "cheerful",
+            "cheerful"
+          ],
+          "character": [
+            "cheerful",
+            "lively"
+          ],
+          "pose": [
+            "sitting",
+            "held"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "rowboat with oars",
+        "box": [
+          0.4,
+          0.75,
+          0.675,
+          0.895
+        ],
+        "name": "the rowboat",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "brown",
+          "black"
+        ],
+        "summary": "A brown rowboat under the boy, with a long oar reaching down on each side into the water.",
+        "tags": {
+          "kind": [
+            "vehicle",
+            "boat",
+            "rowboat"
+          ],
+          "form": [
+            "wide",
+            "long"
+          ],
+          "mood": [
+            "calm",
+            "cheerful"
+          ],
+          "character": [],
+          "pose": [
+            "floating"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "yellow duck",
+        "box": [
+          0.215,
+          0.79,
+          0.38,
+          0.905
+        ],
+        "name": "the duck",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side_left",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "yellow",
+          "orange",
+          "black"
+        ],
+        "summary": "A yellow duck swimming on the water, facing left with an orange beak and a curved wing.",
+        "tags": {
+          "kind": [
+            "animal",
+            "bird",
+            "duck"
+          ],
+          "form": [
+            "curved",
+            "oval"
+          ],
+          "mood": [
+            "cheerful",
+            "cute"
+          ],
+          "character": [
+            "friendly",
+            "curious"
+          ],
+          "pose": [
+            "swimming"
+          ],
+          "light": [],
+          "glow": []
+        }
+      },
+      {
+        "what": "orange fish",
+        "box": [
+          0.76,
+          0.745,
+          0.885,
+          0.825
+        ],
+        "name": "the fish",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "side_left",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "orange",
+          "black"
+        ],
+        "summary": "A small orange striped fish facing left, with a triangular tail. Short blue lines below it show splashing water.",
+        "tags": {
+          "kind": [
+            "animal",
+            "fish"
+          ],
+          "form": [
+            "oval",
+            "triangular"
+          ],
+          "mood": [
+            "cheerful",
+            "curious"
+          ],
+          "character": [
+            "curious",
+            "lively"
+          ],
+          "pose": [
+            "swimming"
+          ],
+          "light": [],
+          "glow": []
+        }
+      }
+    ],
+    "drawing": {
+      "title": "Boats on the sea",
+      "summary": "A sunny day at the sea with a lighthouse, a sailboat and a big steamship. A boy rows a boat while a duck and a fish swim nearby.",
+      "tags": {
+        "theme": [
+          "sea",
+          "boats",
+          "animals"
+        ],
+        "setting": [
+          "sea",
+          "shore"
+        ],
+        "style": [
+          "simple",
+          "colourful",
+          "playful"
+        ],
+        "mood": [
+          "cheerful",
+          "bright",
+          "calm"
+        ],
+        "technique": [
+          "coloured_pencil",
+          "felt_pen"
+        ]
+      },
+      "stageSetTitle": "A Sunny Day on the Sea",
+      "setting": "a sunny sea with boats, a duck and a lighthouse on the shore"
+    }
+  },
+  "parsed": {
+    "formatVersion": 3,
+    "model": "meta/muse-ember-1.1",
+    "costUsd": 0.000816326,
+    "language": "en",
+    "drawing": {
+      "title": "Boats on the sea",
+      "summary": "A sunny day at the sea with a lighthouse, a sailboat and a big steamship. A boy rows a boat while a duck and a fish swim nearby.",
+      "tags": [
+        "style:simple",
+        "style:colourful",
+        "style:playful",
+        "mood:cheerful",
+        "mood:bright",
+        "mood:calm",
+        "theme:sea",
+        "theme:boats",
+        "theme:animals",
+        "setting:sea",
+        "setting:shore",
+        "technique:coloured_pencil",
+        "technique:felt_pen"
+      ],
+      "stageSetTitle": "A Sunny Day on the Sea",
+      "setting": "a sunny sea with boats, a duck and a lighthouse on the shore"
+    },
+    "figures": [
+      {
+        "box": [
+          0.02,
+          0.03,
+          0.115,
+          0.295
+        ],
+        "what": "lighthouse",
+        "name": "the lighthouse",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "red",
+          "yellow",
+          "black"
+        ],
+        "summary": "A tall red and white lighthouse on the shore, with yellow light rays shining from its top.",
+        "tags": [
+          "kind:building",
+          "kind:lighthouse",
+          "form:long",
+          "form:triangular",
+          "mood:calm",
+          "mood:bright",
+          "lightsource:lamp",
+          "lightsource:other_light",
+          "glow:optional",
+          "glow:warm"
+        ]
+      },
+      {
+        "box": [
+          0.095,
+          0.05,
+          0.345,
+          0.18
+        ],
+        "what": "blue cloud",
+        "name": "the cloud",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "blue",
+          "white"
+        ],
+        "summary": "A wide blue-outlined cloud in the sky. It is filled with light blue scribbles.",
+        "tags": [
+          "kind:nature",
+          "kind:cloud",
+          "form:wide",
+          "form:curved",
+          "mood:calm",
+          "mood:dreamy",
+          "pose:floating"
+        ]
+      },
+      {
+        "box": [
+          0.355,
+          0.045,
+          0.565,
+          0.155
+        ],
+        "what": "seagull flying",
+        "name": "the seagull",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "top",
+        "heading": 180,
+        "sizeClass": "small",
+        "colours": [
+          "black",
+          "white",
+          "orange"
+        ],
+        "summary": "A simple seagull seen from above, with curved wings spread wide and a small orange beak.",
+        "tags": [
+          "kind:animal",
+          "kind:bird",
+          "kind:seagull",
+          "form:curved",
+          "mood:cheerful",
+          "mood:curious",
+          "character:curious",
+          "character:lively",
+          "pose:flying",
+          "pose:wings_spread"
+        ]
+      },
+      {
+        "box": [
+          0.825,
+          0.0,
+          1.0,
+          0.225
+        ],
+        "what": "sun",
+        "name": "the sun",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "huge",
+        "colours": [
+          "yellow",
+          "orange"
+        ],
+        "summary": "A round yellow sun in the top corner, with straight rays shining around it.",
+        "tags": [
+          "kind:nature",
+          "kind:sun",
+          "form:round",
+          "mood:cheerful",
+          "mood:bright",
+          "lightsource:sun",
+          "glow:warm",
+          "glow:golden"
+        ]
+      },
+      {
+        "box": [
+          0.11,
+          0.33,
+          0.325,
+          0.635
+        ],
+        "what": "sailboat",
+        "name": "the sailboat",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 0,
+        "sizeClass": "large",
+        "colours": [
+          "red",
+          "yellow",
+          "black"
+        ],
+        "summary": "A boat with a red hull and a tall yellow triangular sail on the water. A small flag is at the top of its mast.",
+        "tags": [
+          "kind:vehicle",
+          "kind:boat",
+          "kind:sailboat",
+          "form:triangular",
+          "mood:calm",
+          "mood:cheerful",
+          "pose:floating"
+        ]
+      },
+      {
+        "box": [
+          0.645,
+          0.18,
+          0.945,
+          0.545
+        ],
+        "what": "steamship with smoke",
+        "name": "the big ship",
+        "role": "movable",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 0,
+        "sizeClass": "huge",
+        "colours": [
+          "blue",
+          "red",
+          "white"
+        ],
+        "summary": "A large blue ship with a white cabin, four round windows and two red funnels. Grey spiral smoke curls above it.",
+        "tags": [
+          "kind:vehicle",
+          "kind:ship",
+          "kind:boat",
+          "form:rectangular",
+          "form:wide",
+          "mood:proud",
+          "mood:cheerful",
+          "pose:floating"
+        ]
+      },
+      {
+        "box": [
+          0.345,
+          0.635,
+          0.41,
+          0.75
+        ],
+        "what": "buoy",
+        "name": "the buoy",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "black"
+        ],
+        "summary": "A small red buoy floating on the water, with a thin stick and a round top.",
+        "tags": [
+          "kind:object",
+          "kind:buoy",
+          "form:triangular",
+          "mood:calm",
+          "pose:floating"
+        ]
+      },
+      {
+        "box": [
+          0.5,
+          0.625,
+          0.57,
+          0.76
+        ],
+        "what": "boy rowing",
+        "name": "the boy",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "green",
+          "black"
+        ],
+        "summary": "A smiling boy with black hair sitting in a boat. He wears a green striped top and holds two oars.",
+        "tags": [
+          "kind:person",
+          "kind:child",
+          "kind:boy",
+          "form:round",
+          "mood:cheerful",
+          "character:cheerful",
+          "character:lively",
+          "pose:sitting",
+          "pose:held"
+        ]
+      },
+      {
+        "box": [
+          0.4,
+          0.75,
+          0.675,
+          0.895
+        ],
+        "what": "rowboat with oars",
+        "name": "the rowboat",
+        "role": "movable",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "brown",
+          "black"
+        ],
+        "summary": "A brown rowboat under the boy, with a long oar reaching down on each side into the water.",
+        "tags": [
+          "kind:vehicle",
+          "kind:boat",
+          "kind:rowboat",
+          "form:wide",
+          "form:long",
+          "mood:calm",
+          "mood:cheerful",
+          "pose:floating"
+        ]
+      },
+      {
+        "box": [
+          0.215,
+          0.79,
+          0.38,
+          0.905
+        ],
+        "what": "yellow duck",
+        "name": "the duck",
+        "role": "actor",
+        "makesSounds": true,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "small",
+        "colours": [
+          "yellow",
+          "orange",
+          "black"
+        ],
+        "summary": "A yellow duck swimming on the water, facing left with an orange beak and a curved wing.",
+        "tags": [
+          "kind:animal",
+          "kind:bird",
+          "kind:duck",
+          "form:curved",
+          "form:oval",
+          "mood:cheerful",
+          "mood:cute",
+          "character:friendly",
+          "character:curious",
+          "pose:swimming"
+        ]
+      },
+      {
+        "box": [
+          0.76,
+          0.745,
+          0.885,
+          0.825
+        ],
+        "what": "orange fish",
+        "name": "the fish",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "small",
+        "colours": [
+          "orange",
+          "black"
+        ],
+        "summary": "A small orange striped fish facing left, with a triangular tail. Short blue lines below it show splashing water.",
+        "tags": [
+          "kind:animal",
+          "kind:fish",
+          "form:oval",
+          "form:triangular",
+          "mood:cheerful",
+          "mood:curious",
+          "character:curious",
+          "character:lively",
+          "pose:swimming"
+        ]
+      }
+    ]
+  }
+}

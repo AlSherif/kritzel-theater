@@ -140,7 +140,7 @@ List<CheckJob> pipelineCheckJobs(Matrix matrix,
       final i = jobs.length;
       final language = i.isEven ? 'de' : 'en';
       final job = matrix.jobIn(byId[id]!, 0, language);
-      final input = matrix.setMDefault[i % matrix.setMDefault.length];
+      final input = matrix.setMBefore[i % matrix.setMBefore.length];
       // A tone the app doesn't offer yet is typed, as a family would today.
       final known = job.tone == null || tones.contains(job.tone);
       jobs.add(CheckJob(

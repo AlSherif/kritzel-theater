@@ -87,7 +87,7 @@ List<ArmJob> round1Jobs(Matrix matrix, {List<String> setR = const []}) {
       );
   String language(int i) => (i ~/ 4).isEven ? 'de' : 'en';
   for (final (i, cell) in cells.indexed) {
-    final drawing = matrix.setMDefault[i % matrix.setMDefault.length];
+    final drawing = matrix.setMBefore[i % matrix.setMBefore.length];
     jobs.add(of(cell, 'M', drawing, matrix.jobIn(cell, 0, language(i))));
   }
   if (setR.isNotEmpty) {

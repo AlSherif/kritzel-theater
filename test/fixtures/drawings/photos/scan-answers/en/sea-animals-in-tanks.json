@@ -1,0 +1,806 @@
+{
+  "model": "meta/muse-ember-1.1@minimal",
+  "photo": "sea-animals-in-tanks",
+  "latencyMs": 3171,
+  "costUsd": 0.000658686,
+  "answeredBy": "meta/muse-ember-1.1",
+  "finishReason": "stop",
+  "inputTokens": 3805,
+  "outputTokens": 1616,
+  "reasoningTokens": 282,
+  "failure": null,
+  "error": null,
+  "provider": "Google",
+  "providerError": null,
+  "raw": {
+    "drawing": {
+      "setting": "in a room with two aquariums",
+      "stageSetTitle": "A Day at the Aquariums",
+      "summary": "A big blue aquarium holds an orange jellyfish, a yellow striped fish, a starfish on a rock, and a red crab near green seaweed. A smaller aquarium on the right has a blue fish, a green fish, and a little purple castle. A lamp hangs above and shines down on the big tank.",
+      "tags": {
+        "mood": [
+          "cheerful",
+          "cute",
+          "calm"
+        ],
+        "setting": [
+          "aquarium",
+          "room",
+          "indoors"
+        ],
+        "style": [
+          "simple",
+          "cute",
+          "colourful"
+        ],
+        "technique": [
+          "felt_pen"
+        ],
+        "theme": [
+          "sea animals",
+          "fish",
+          "aquarium",
+          "friendship"
+        ]
+      },
+      "title": "Two Aquariums"
+    },
+    "figures": [
+      {
+        "box": [
+          0.278,
+          0.015,
+          0.393,
+          0.335
+        ],
+        "colours": [
+          "black",
+          "yellow"
+        ],
+        "heading": 0,
+        "makesSounds": true,
+        "name": "the lamp",
+        "role": "fixed",
+        "sizeClass": "medium",
+        "summary": "A simple hanging lamp at the top with yellow rays shining down.",
+        "tags": {
+          "character": [],
+          "form": [
+            "rectangular"
+          ],
+          "glow": [
+            "warm"
+          ],
+          "kind": [
+            "lamp"
+          ],
+          "light": [
+            "lamp"
+          ],
+          "mood": [
+            "bright",
+            "calm"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "hanging lamp"
+      },
+      {
+        "box": [
+          0.015,
+          0.478,
+          0.24,
+          0.912
+        ],
+        "colours": [
+          "orange",
+          "red"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "Jelly",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "A smiling orange jellyfish with a round head and six long wavy tentacles.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "friendly",
+            "gentle"
+          ],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "jellyfish"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "cute",
+            "friendly"
+          ],
+          "pose": [
+            "floating",
+            "standing"
+          ]
+        },
+        "view": "front",
+        "what": "orange jellyfish"
+      },
+      {
+        "box": [
+          0.288,
+          0.39,
+          0.522,
+          0.607
+        ],
+        "colours": [
+          "yellow",
+          "red",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "Stripes",
+        "role": "actor",
+        "sizeClass": "medium",
+        "summary": "A yellow fish with red stripes, a triangular tail and fin, facing left.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "curious",
+            "lively"
+          ],
+          "form": [
+            "oval",
+            "triangular"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "fish"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "curious"
+          ],
+          "pose": [
+            "swimming"
+          ]
+        },
+        "view": "side_left",
+        "what": "yellow striped fish"
+      },
+      {
+        "box": [
+          0.238,
+          0.728,
+          0.402,
+          0.832
+        ],
+        "colours": [
+          "orange"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "Star",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "A small smiling orange starfish resting on top of a grey rock.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "gentle",
+            "friendly"
+          ],
+          "form": [
+            "star_shaped"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "starfish"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "cute",
+            "calm"
+          ],
+          "pose": [
+            "sitting"
+          ]
+        },
+        "view": "front",
+        "what": "orange starfish"
+      },
+      {
+        "box": [
+          0.233,
+          0.803,
+          0.412,
+          0.992
+        ],
+        "colours": [
+          "grey",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the big rock",
+        "role": "fixed",
+        "sizeClass": "large",
+        "summary": "A large grey dome-shaped rock at the bottom of the big aquarium, with the starfish on top.",
+        "tags": {
+          "character": [],
+          "form": [
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "rock",
+            "stone"
+          ],
+          "light": [],
+          "mood": [
+            "calm",
+            "neutral"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "grey rock"
+      },
+      {
+        "box": [
+          0.418,
+          0.708,
+          0.666,
+          0.962
+        ],
+        "colours": [
+          "red",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "Crabby",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "A smiling red crab with stalk eyes, big claws raised, and legs at the bottom of the tank.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "lively",
+            "playful"
+          ],
+          "form": [
+            "oval",
+            "round"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "crab"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "excited"
+          ],
+          "pose": [
+            "standing",
+            "arms_out"
+          ]
+        },
+        "view": "front",
+        "what": "red crab"
+      },
+      {
+        "box": [
+          0.428,
+          0.592,
+          0.508,
+          0.982
+        ],
+        "colours": [
+          "green"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the seaweed",
+        "role": "fixed",
+        "sizeClass": "medium",
+        "summary": "Three long green wavy strands of seaweed growing up near the crab.",
+        "tags": {
+          "character": [],
+          "form": [
+            "wavy",
+            "long"
+          ],
+          "glow": [],
+          "kind": [
+            "plant",
+            "seaweed"
+          ],
+          "light": [],
+          "mood": [
+            "calm",
+            "gentle"
+          ],
+          "pose": [
+            "growing"
+          ]
+        },
+        "view": "none",
+        "what": "green seaweed"
+      },
+      {
+        "box": [
+          0.722,
+          0.593,
+          0.842,
+          0.687
+        ],
+        "colours": [
+          "blue",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "Bluey",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "A small blue fish with a triangular tail, facing left in the smaller aquarium.",
+        "tags": {
+          "character": [
+            "calm",
+            "gentle",
+            "curious"
+          ],
+          "form": [
+            "oval",
+            "triangular"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "fish"
+          ],
+          "light": [],
+          "mood": [
+            "calm",
+            "curious"
+          ],
+          "pose": [
+            "swimming"
+          ]
+        },
+        "view": "side_left",
+        "what": "small blue fish"
+      },
+      {
+        "box": [
+          0.862,
+          0.748,
+          0.984,
+          0.845
+        ],
+        "colours": [
+          "green",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "Greenie",
+        "role": "actor",
+        "sizeClass": "small",
+        "summary": "A small green fish facing right, near the little castle in the smaller aquarium.",
+        "tags": {
+          "character": [
+            "cheerful",
+            "lively",
+            "curious"
+          ],
+          "form": [
+            "oval",
+            "triangular"
+          ],
+          "glow": [],
+          "kind": [
+            "animal",
+            "fish"
+          ],
+          "light": [],
+          "mood": [
+            "cheerful",
+            "curious"
+          ],
+          "pose": [
+            "swimming"
+          ]
+        },
+        "view": "side_right",
+        "what": "small green fish"
+      },
+      {
+        "box": [
+          0.805,
+          0.812,
+          0.902,
+          0.968
+        ],
+        "colours": [
+          "purple",
+          "black"
+        ],
+        "heading": 0,
+        "makesSounds": false,
+        "name": "the little castle",
+        "role": "fixed",
+        "sizeClass": "medium",
+        "summary": "A small purple castle with battlements and an arched doorway at the bottom of the smaller aquarium.",
+        "tags": {
+          "character": [],
+          "form": [
+            "rectangular",
+            "square"
+          ],
+          "glow": [],
+          "kind": [
+            "castle",
+            "building"
+          ],
+          "light": [],
+          "mood": [
+            "calm",
+            "cute"
+          ],
+          "pose": []
+        },
+        "view": "front",
+        "what": "purple castle"
+      }
+    ]
+  },
+  "parsed": {
+    "formatVersion": 3,
+    "model": "meta/muse-ember-1.1",
+    "costUsd": 0.000658686,
+    "language": "en",
+    "drawing": {
+      "title": "Two Aquariums",
+      "summary": "A big blue aquarium holds an orange jellyfish, a yellow striped fish, a starfish on a rock, and a red crab near green seaweed. A smaller aquarium on the right has a blue fish, a green fish, and a little purple castle. A lamp hangs above and shines down on the big tank.",
+      "tags": [
+        "style:simple",
+        "style:cute",
+        "style:colourful",
+        "mood:cheerful",
+        "mood:cute",
+        "mood:calm",
+        "theme:sea animals",
+        "theme:fish",
+        "theme:aquarium",
+        "theme:friendship",
+        "setting:aquarium",
+        "setting:room",
+        "setting:indoors",
+        "technique:felt_pen"
+      ],
+      "stageSetTitle": "A Day at the Aquariums",
+      "setting": "in a room with two aquariums"
+    },
+    "figures": [
+      {
+        "box": [
+          0.278,
+          0.015,
+          0.393,
+          0.335
+        ],
+        "what": "hanging lamp",
+        "name": "the lamp",
+        "role": "fixed",
+        "makesSounds": true,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "black",
+          "yellow"
+        ],
+        "summary": "A simple hanging lamp at the top with yellow rays shining down.",
+        "tags": [
+          "kind:lamp",
+          "form:rectangular",
+          "mood:bright",
+          "mood:calm",
+          "lightsource:lamp",
+          "glow:warm"
+        ]
+      },
+      {
+        "box": [
+          0.015,
+          0.478,
+          0.24,
+          0.912
+        ],
+        "what": "orange jellyfish",
+        "name": "Jelly",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "orange",
+          "red"
+        ],
+        "summary": "A smiling orange jellyfish with a round head and six long wavy tentacles.",
+        "tags": [
+          "kind:animal",
+          "kind:jellyfish",
+          "form:round",
+          "mood:cheerful",
+          "mood:cute",
+          "mood:friendly",
+          "character:cheerful",
+          "character:friendly",
+          "character:gentle",
+          "pose:floating",
+          "pose:standing"
+        ]
+      },
+      {
+        "box": [
+          0.288,
+          0.39,
+          0.522,
+          0.607
+        ],
+        "what": "yellow striped fish",
+        "name": "Stripes",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "medium",
+        "colours": [
+          "yellow",
+          "red",
+          "black"
+        ],
+        "summary": "A yellow fish with red stripes, a triangular tail and fin, facing left.",
+        "tags": [
+          "kind:animal",
+          "kind:fish",
+          "form:oval",
+          "form:triangular",
+          "mood:cheerful",
+          "mood:curious",
+          "character:cheerful",
+          "character:curious",
+          "character:lively",
+          "pose:swimming"
+        ]
+      },
+      {
+        "box": [
+          0.238,
+          0.728,
+          0.402,
+          0.832
+        ],
+        "what": "orange starfish",
+        "name": "Star",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "orange"
+        ],
+        "summary": "A small smiling orange starfish resting on top of a grey rock.",
+        "tags": [
+          "kind:animal",
+          "kind:starfish",
+          "form:star_shaped",
+          "mood:cheerful",
+          "mood:cute",
+          "mood:calm",
+          "character:cheerful",
+          "character:gentle",
+          "character:friendly",
+          "pose:sitting"
+        ]
+      },
+      {
+        "box": [
+          0.233,
+          0.803,
+          0.412,
+          0.992
+        ],
+        "what": "grey rock",
+        "name": "the big rock",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "large",
+        "colours": [
+          "grey",
+          "black"
+        ],
+        "summary": "A large grey dome-shaped rock at the bottom of the big aquarium, with the starfish on top.",
+        "tags": [
+          "kind:rock",
+          "kind:stone",
+          "form:round",
+          "mood:calm",
+          "mood:neutral"
+        ]
+      },
+      {
+        "box": [
+          0.418,
+          0.708,
+          0.666,
+          0.962
+        ],
+        "what": "red crab",
+        "name": "Crabby",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "small",
+        "colours": [
+          "red",
+          "black"
+        ],
+        "summary": "A smiling red crab with stalk eyes, big claws raised, and legs at the bottom of the tank.",
+        "tags": [
+          "kind:animal",
+          "kind:crab",
+          "form:oval",
+          "form:round",
+          "mood:cheerful",
+          "mood:excited",
+          "character:cheerful",
+          "character:lively",
+          "character:playful",
+          "pose:standing",
+          "pose:arms_out"
+        ]
+      },
+      {
+        "box": [
+          0.428,
+          0.592,
+          0.508,
+          0.982
+        ],
+        "what": "green seaweed",
+        "name": "the seaweed",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "none",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "green"
+        ],
+        "summary": "Three long green wavy strands of seaweed growing up near the crab.",
+        "tags": [
+          "kind:plant",
+          "kind:seaweed",
+          "form:wavy",
+          "form:long",
+          "mood:calm",
+          "mood:gentle",
+          "pose:growing"
+        ]
+      },
+      {
+        "box": [
+          0.722,
+          0.593,
+          0.842,
+          0.687
+        ],
+        "what": "small blue fish",
+        "name": "Bluey",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 180,
+        "sizeClass": "small",
+        "colours": [
+          "blue",
+          "black"
+        ],
+        "summary": "A small blue fish with a triangular tail, facing left in the smaller aquarium.",
+        "tags": [
+          "kind:animal",
+          "kind:fish",
+          "form:oval",
+          "form:triangular",
+          "mood:calm",
+          "mood:curious",
+          "character:calm",
+          "character:gentle",
+          "character:curious",
+          "pose:swimming"
+        ]
+      },
+      {
+        "box": [
+          0.862,
+          0.748,
+          0.984,
+          0.845
+        ],
+        "what": "small green fish",
+        "name": "Greenie",
+        "role": "actor",
+        "makesSounds": false,
+        "view": "side",
+        "heading": 0,
+        "sizeClass": "small",
+        "colours": [
+          "green",
+          "black"
+        ],
+        "summary": "A small green fish facing right, near the little castle in the smaller aquarium.",
+        "tags": [
+          "kind:animal",
+          "kind:fish",
+          "form:oval",
+          "form:triangular",
+          "mood:cheerful",
+          "mood:curious",
+          "character:cheerful",
+          "character:lively",
+          "character:curious",
+          "pose:swimming"
+        ]
+      },
+      {
+        "box": [
+          0.805,
+          0.812,
+          0.902,
+          0.968
+        ],
+        "what": "purple castle",
+        "name": "the little castle",
+        "role": "fixed",
+        "makesSounds": false,
+        "view": "front",
+        "heading": null,
+        "sizeClass": "medium",
+        "colours": [
+          "purple",
+          "black"
+        ],
+        "summary": "A small purple castle with battlements and an arched doorway at the bottom of the smaller aquarium.",
+        "tags": [
+          "kind:castle",
+          "kind:building",
+          "form:rectangular",
+          "form:square",
+          "mood:calm",
+          "mood:cute"
+        ]
+      }
+    ]
+  }
+}

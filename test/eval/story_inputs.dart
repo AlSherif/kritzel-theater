@@ -112,17 +112,21 @@ final class InputPhoto {
 
 /// Loads the photos' recorded answers ([storyPhotoNames]; on another `KRITZEL_PHOTOS_DIR` every
 /// photo there; with [names], those photos of the folder) and the straightened sheets' sizes.
-List<InputPhoto> loadInputPhotos({Set<String>? names}) => [
+/// The answers are the ones recorded in [language] ([scanAnswersDirOf]): a story's inputs are
+/// in the story's language (plan eval-inputs; the older evals' German default stays).
+List<InputPhoto> loadInputPhotos(
+        {Set<String>? names, String language = 'de'}) =>
+    [
       for (final truth in loadTruth().where((t) => names != null
           ? names.contains(t.name)
           : !onCommittedPhotos || storyPhotoNames.contains(t.name)))
         () {
-          final file = File('$scanAnswersDir/${truth.name}.json');
+          final file = File('${scanAnswersDirOf(language)}/${truth.name}.json');
           final json =
               jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
           final analysis = parseScan(json['raw']! as Map<String, Object?>,
               model: (json['answeredBy'] ?? json['model'])! as String,
-              language: 'de');
+              language: language);
           final sheet = cv.imdecode(truth.straightened(), cv.IMREAD_COLOR);
           try {
             return InputPhoto(truth.name, analysis, sheet.cols, sheet.rows);
