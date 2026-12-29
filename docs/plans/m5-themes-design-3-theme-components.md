@@ -284,6 +284,11 @@ pipeline describes. Blocking questions: none.
   change.
 - Intent (2026-12-29): push `feat/theme-components`, run `goldens.yml` on it, look at the Linux goldens and commit
   them, open the pull request.
+- Pushed (2026-12-29): `feat/theme-components` at 5a85ed7a; `goldens.yml` run 52415707712 (success) wrote the
+  goldens on Linux. All 90 component boards looked at (contact sheets per group) and committed, 10 MB with the 19
+  older ones. One older golden changed and is committed anew: `media_neon_tablet.png`, whose three written lines no
+  longer fit their box with the higher lines and are shrunk to fit (before, the dots of Ä and Ö ran into the line
+  above); the other 18 are byte for byte the same. Intent: push the goldens, open the pull request.
 
 ## Review
 Revision 1: self-review and the `isaqb-software-architect` check in planning mode (2026-12-24, T5 and T6: typed
