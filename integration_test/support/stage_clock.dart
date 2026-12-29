@@ -13,7 +13,8 @@ const stageFrameCap = 0.25;
 
 /// Pumps frames until [found] holds. Fails once [game] has played [within] seconds of its show
 /// without it (`StageClock.played`, the show's own time: a stage in slow motion is not late), or
-/// after [wall] on the clock (a stage that stands still; well under the runner's 900 s per file).
+/// after [wall] on the clock (a stage that stands still; well under the runner's per-file attempt
+/// limit, 600 s on Android).
 Future<void> untilPlayed(
     WidgetTester tester, TheaterGame game, String what, bool Function() found,
     {double within = 30,
