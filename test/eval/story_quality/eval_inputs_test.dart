@@ -56,7 +56,7 @@ import 'story_text.dart';
 /// - `writers-G`, `writers-A`: the second DeepSeek test's 24 cells, six for each audience, on
 ///   the six standard drawings, by the shipped writer and by DeepSeek V4 Pro with the cards
 ///   fitted to it, two samples each;
-/// - `lines`: five own-lines cells on two drawings, each drawing in both languages;
+/// - `lines`: five own-lines cells on two drawings, each drawing in both languages, two samples;
 /// - `little`: round 1b's seven kinds of cells for the little ones, each in both languages
 ///   (the children's, teens' and grown-ups' plays they are held against are the writers'
 ///   run's).
@@ -213,7 +213,7 @@ Map<String, InputsRun> runs(Matrix matrix, CleanInputs inputs) {
             ],
           },
           drawings: linesDrawings),
-      samples: 1,
+      samples: 2,
       deepSeek: false,
       about: 'own lines with speakers, the shipped writer'
     ),
@@ -637,9 +637,9 @@ void main() {
           isEmpty);
     });
 
-    test('the own-lines run: 10 jobs, every line with a speaker', () {
+    test('the own-lines run: five jobs, every line with a speaker', () {
       final jobs = all['lines']!.jobs;
-      expect(jobs, hasLength(10));
+      expect(jobs, hasLength(5));
       final crossing = Crossing(jobs);
       for (final drawing in linesDrawings) {
         expect(
