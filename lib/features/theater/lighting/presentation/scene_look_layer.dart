@@ -10,6 +10,7 @@ import 'package:kritzel_theater/features/stories/stories.dart'
 
 import '../../effects/effects.dart';
 import '../../looks/looks.dart';
+import '../../weather/weather.dart';
 import '../domain/stage_cloud.dart';
 
 /// One state of the grade: the scene's light rig and the season's and mood look's grade.

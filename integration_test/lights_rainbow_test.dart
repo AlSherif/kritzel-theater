@@ -10,13 +10,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/effects/effects.dart'
-    show StageDetail, bowOf;
+    show StageDetail;
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/lights_shows.dart';
 import 'support/stage_clock.dart';
+import 'package:kritzel_theater/features/theater/weather/domain/light_bow.dart'
+    show bowOf;
 
 /// The glowing rainbow on a real device (plan weather-renderers; split from
 /// `lights_stage_test.dart` with `lights_weather_test.dart`, so each file stays well under the

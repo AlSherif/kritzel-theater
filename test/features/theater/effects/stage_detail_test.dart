@@ -2,6 +2,15 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/theater/effects/effects_model.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/stage_detail.dart'
+    show
+        FigureLightDetail,
+        detailWindowFrames,
+        goodShow,
+        goodShowsAfter,
+        nextDetail,
+        p90,
+        startDetail;
 
 /// The stage's detail levels (plan lit-figures-and-shadows, T1; ADR-0037): the budget table and
 /// the meter's rule, pure.

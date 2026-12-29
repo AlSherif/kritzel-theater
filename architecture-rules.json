@@ -54,9 +54,10 @@
     },
     "theater": {
       "effects": [],
+      "weather": ["effects"],
       "looks": ["effects"],
-      "lighting": ["effects", "looks"],
-      "stage": ["lighting", "effects", "looks"],
+      "lighting": ["effects", "looks", "weather"],
+      "stage": ["lighting", "effects", "looks", "weather"],
       "performance": ["stage", "lighting", "effects", "looks"]
     },
     "themes": {

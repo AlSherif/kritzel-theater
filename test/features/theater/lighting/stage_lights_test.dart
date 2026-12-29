@@ -20,6 +20,10 @@ import 'package:kritzel_theater/features/theater/stage/presentation/theater_game
 
 import '../stage/scene_looks_test.dart' show catalog;
 import '../stage/theater_game_test.dart' show advance, pngBytes;
+import 'package:kritzel_theater/features/theater/effects/domain/light_rig.dart'
+    show DarkLook, NightStrength;
+import 'package:kritzel_theater/features/theater/weather/weather.dart'
+    show LitKind, LitParticles;
 
 /// The drawn lights on the stage (plan lights-and-toolkit, T3 and T4): light layers of a
 /// stage set screen, their glows, the sky bodies by the time of day (the stage adds none of its

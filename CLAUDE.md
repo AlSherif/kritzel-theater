@@ -388,9 +388,11 @@ integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/R
   this story"'s screen, review "Lighting & looks" F1; `one_tap` → `maker`, `writing`, `library`, `stage_sets`, `script`, `playwright`: the "Create a
   story" chooser, the one-tap ways and the library tabs' story doors, review E1; later `sharing` → `script`, `library`,
   `stage_sets`, created by its first file) along `parts.stories`; see `docs/modules/stories.md`, "Structure (level 2)" (ADR-0018, ADR-0023).
-  `theater` has enforced parts too (`effects`; `looks` → `effects`; `lighting` → `effects`, `looks`: the lights, the
-  lighting steps, the shadows and the scene look layer behind the ports `LitSprite` and `LitBackdrop`; `stage` →
-  `lighting`, `effects`, `looks`; `performance` → `stage`, `lighting`, `effects`, `looks`) along `parts.theater`; see `docs/modules/theater.md`, "Structure (level 2)" (ADR-0023).
+  `theater` has enforced parts too (`effects`; `weather` → `effects`: the weather renderers, their recipes and the
+  stage effects player, review "Lights & stage" H3; `looks` → `effects`; `lighting` → `effects`, `looks`, `weather`:
+  the lights, the lighting steps, the shadows and the scene look layer behind the ports `LitSprite` and `LitBackdrop`;
+  `stage` → `lighting`, `effects`, `looks`, `weather`; `performance` → `stage`, `lighting`, `effects`, `looks`) along
+  `parts.theater`; see `docs/modules/theater.md`, "Structure (level 2)" (ADR-0023).
   `ai_access` has enforced parts too (`safety`, the bottom part, pure domain: the audiences and their preambles;
   `gateway` → `safety`: the gateway, the provider port and its definitions, consent, cost gate, the audience setting's
   store; `settings` → `gateway`, `safety`: the AI settings screen, the model picker, the free models' switch and "Who
