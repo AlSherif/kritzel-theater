@@ -27,6 +27,7 @@ import '../test/fixtures/drawings/synthetic.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
 import 'support/parent_gate.dart';
+import 'support/typing.dart';
 
 /// The story store on a real device (plan story-store): two stories (German and English) are
 /// seeded through the store, with the fox of a drawing and a stage set's screen. The app runs in
@@ -257,11 +258,16 @@ void main() {
     expect(find.text('Overwrite (1 story plays the change)'), findsOneWidget);
     await binding.takeScreenshot('stories-stage-set-used');
     await tapKey(tester, 'stageSetSaveAsCopy');
-    await tester.enterText(
-        find.byKey(const ValueKey('layoutNameField')), 'Meadow at night');
+    // The field opens focused with the old name in it: typed the way that outlasts the
+    // platform keyboard's late sync, which puts the old name back (the copy was then saved as
+    // a second "Meadow").
+    await typeInto(tester, find.byKey(const ValueKey('layoutNameField')),
+        'Meadow at night');
     await tapKey(tester, 'layoutNameOk');
     final sets = await stageSets.stageSets();
-    expect({for (final s in sets) s.title}, {'Meadow', 'Meadow at night'});
+    // As a list: a copy that kept the old name shows as a second "Meadow".
+    expect(
+        [for (final s in sets) s.title]..sort(), ['Meadow', 'Meadow at night']);
     expect((await stageSets.stageSet(meadow.id))!.screens.single.figures,
         hasLength(1),
         reason: 'the story keeps the original');
