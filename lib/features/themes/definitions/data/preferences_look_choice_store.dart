@@ -8,7 +8,11 @@ import '../domain/look_memory.dart';
 
 /// The family's look choice on this device (`shared_preferences`, keys prefixed `themes.`;
 /// ADR-0031): `themes.preset` (the preset id, kept as stored even when unknown),
-/// `themes.graphite` (a [GraphiteUse] name), `themes.lessMotion` and `themes.sounds`.
+/// `themes.graphite` (a [GraphiteUse] name), `themes.lessMotion` and `themes.soundsOn`.
+///
+/// The sounds are off by default (owner, 2026-12-29). Their first key, `themes.sounds`, is no
+/// longer read: it was written with every change of the look while the default was on, so a
+/// stored "on" never said that a family had touched the switch. The next write removes it.
 ///
 /// Beside it what the app remembers about choosing ([LookMemory], plan look-setting):
 /// `themes.firstStartDone`, `themes.firstStartAsked`, `themes.offeredFor` (the story audiences
@@ -27,7 +31,10 @@ final class PreferencesLookChoiceStore
   static const presetKey = 'themes.preset';
   static const graphiteKey = 'themes.graphite';
   static const lessMotionKey = 'themes.lessMotion';
-  static const soundsKey = 'themes.sounds';
+  static const soundsKey = 'themes.soundsOn';
+
+  /// The switch's key while the sounds were on by default; ignored, removed by [write].
+  static const formerSoundsKey = 'themes.sounds';
   static const firstStartDoneKey = 'themes.firstStartDone';
   static const firstStartAskedKey = 'themes.firstStartAsked';
   static const offeredLookForKey = 'themes.offeredFor';
@@ -70,6 +77,7 @@ final class PreferencesLookChoiceStore
     await store.setString(graphiteKey, choice.graphite.name);
     await store.setBool(lessMotionKey, choice.lessMotion);
     await store.setBool(soundsKey, choice.sounds);
+    await store.remove(formerSoundsKey);
   }
 
   @override
