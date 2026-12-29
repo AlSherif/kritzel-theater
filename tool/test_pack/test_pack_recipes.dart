@@ -32,7 +32,7 @@ const testSetPath = StageSetRecipe(
       (drawing: 'sample-knights', alsoOut: {5}),
     ],
     title: 'Der Weg zum Fest',
-    setting: 'vom Teppich über den Elefanten bis zu den Rittern');
+    setting: 'von der Wiese des Hundes über den Elefanten bis zu den Rittern');
 
 /// One test story job: [job] (the eval's prompt id, `kitchen-blank-<tone>` for the blank tone
 /// jobs) on [stageSet], with the eval prompt's text ([prompt], null: none) and [tone].
