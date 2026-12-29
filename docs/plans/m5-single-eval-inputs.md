@@ -237,3 +237,8 @@ untouched (Decision 8); the changed meaning of "makes sounds" for the writer is 
 (Decision 12).
 
 ## Execution notes (nonbinding)
+- 2026-12-29: started on `feat/eval-inputs` from `origin/main` 2d1c27ac; the worktree was clean (no changes of the
+  owner's in it). Both plans committed (10408f02).
+- T1 done: the owner's decisions in `FIRST_DRAFT.md`; `TASKS.md` (this plan, own-lines-speakers before plan 10, the
+  V4 Pro plan waits, the final round's note); the budget line `eval-inputs` 1.60 USD (`dearer-final-run` 5.70 → 4.10,
+  the cap 23.90); `ledger_test.dart` passes.

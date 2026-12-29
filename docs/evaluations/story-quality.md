@@ -334,11 +334,12 @@ The batch's cap is 21.00 USD on the eval key (20.00 from the owner on 2026-12-26
 | new-cards, the DeepSeek comparison (`deepseek-check`; the owner, 2026-12-28) | 0.40 |
 | new-cards, the second DeepSeek test (`deepseek-check-2`; the owner, 2026-12-28) | 0.70 |
 | new-cards, the names check (`names-check`; the owner, 2026-12-28: "the bigger version is okay") | 0.60 |
+| eval-inputs, the input fixes and the re-runs on corrected inputs (`eval-inputs`; the owner, 2026-12-29: "Yes go ahead") | 1.60 |
 | final-round | 8.70 |
 
 Held back on the key: 7.00 USD for a dearer final run (released by the owner's word after round 1) and 2.00 USD for
 the other batches' approved checks. The owner moved 0.70 USD of the first to the second DeepSeek test and 0.60 USD
-to the names check (both 2026-12-28): the cap is 22.30 USD and 5.70 USD are held for the dearer final run. `ledger.dart` enforces it: a paid run reads the key's usage before it starts,
+to the names check (both 2026-12-28), and 1.60 USD to plan eval-inputs (2026-12-29): the cap is 23.90 USD and 4.10 USD are held for the dearer final run. `ledger.dart` enforces it: a paid run reads the key's usage before it starts,
 does not start when its estimate is above its cap, when the batch's cap would be passed or when it would reach into
 a reserve, holds a rough cost before every send and stops at its cap, reads the usage again at the end and appends
 one row below. A plan that runs in parts has only what its earlier rows left of its cap, and a run whose key can't be

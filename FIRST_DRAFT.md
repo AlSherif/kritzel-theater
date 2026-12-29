@@ -2291,6 +2291,41 @@ owner's requirements of the day and the answers to the round's ten questions:
 - **Order (2026-12-26):** the batch "Lights & stage" runs first, then "Themes & design", then plan B "Effect pieces
   and props"; the basic figure animation and the story-quality round come later, in an order still to be settled.
 
+### The story tests' inputs, languages, and who says an own line (owner, 2026-12-29): **DECIDED**
+- A read-only check of every story test's inputs (2026-12-29, 0 USD; its numbers are on
+  `docs/evaluations/story-quality.md`, "The input check") found six faults in the inputs and in how the tests were
+  laid out, two of which changed what was compared: figures marked "silent" may not speak although the mark only
+  says whether a thing makes a noise; the family's own lines were handed over without a speaker and went to the
+  narrator; every scan answer was German, also under English stories; language was tied to the drawing; four
+  drawings carried almost everything; the judges were not told the order.
+- **Checking inputs** (the owner): "it's quite terrible that we have been evaluating techniques and models on bad
+  input. make sure to always check input for any test or evaluation cases properly, otherwise the results may be
+  totally wrong." Every test and evaluation from now on reads its inputs before it trusts its results and states
+  which inputs were checked (the checklist on the story-quality page).
+- **Languages** (the owner): "Should we not just english everything force english stories and german everything for
+  german stories? This should be the normal usecase and should provide a clean test setup." English stories get
+  English scan answers (names, the stage set's title, the setting), German stories German ones; each drawing still
+  appears in both languages.
+- **Own lines** (the owner): "i think lines need to be set separately and always be tied to an actor or the narrator
+  or possibly a set of possible speakers. Any of, all of, only, whatever works. I dont see why adding an orphaned
+  line should be possible."
+  - The coordinator's proposal, approved: each own line is its own row; the speaker is picked first (a figure of
+    the chosen picture or stage set, the narrator, "one of these" for two or more figures, or "anyone"); the text
+    is typed or dictated and kept word for word; rows can be moved and deleted.
+  - "All together" (a chorus) is a later step: the stage and the voices cannot play one line from several figures
+    at once.
+  - The story format: carried by v8 together with story plan 10; a migration gives old nameless lines to the
+    narrator explicitly.
+  - Its own single plan, run before story plan 10 (`docs/plans/m5-single-own-lines-speakers.md`); the picker's
+    look is design work on Fable.
+- **The approval** (the owner): "Yes go ahead", to: (1) the speaker-per-line own lines as their own plan before
+  story plan 10; (2) the fix of the test inputs and of the "silent" rule, with up to 1.60 USD from the reserve
+  `dearer-final-run` (5.70 to 4.10 USD): `docs/plans/m5-single-eval-inputs.md`.
+- **Who may speak** (part of that fix, measured before it is kept): every figure with the role actor may speak; a
+  thing's "makes sounds" means a noise of its own, not words.
+- The plan "V4 Pro as the teen writer" waits for the re-run of V4 Pro against Gemini on the corrected inputs, for
+  all four audiences.
+
 ### Names for nameless figures, the teen writer, and comparisons on the same inputs (owner, 2026-12-28): **DECIDED**
 - The owner, on the second DeepSeek test's pairs (code `KT-ds2-RRLLLLRRLLLRRLLRRRRLRLLR-35`: V4 Pro in 10 of 24, teens 5
   of 6, grown-ups 0 of 6): "the stories with the birthday candles and cake and dog are basically all terrible, is the
