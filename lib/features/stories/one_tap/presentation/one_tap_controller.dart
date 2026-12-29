@@ -11,7 +11,8 @@ import '../../library/library.dart' show StoryBrief;
 import '../../maker/maker.dart' show PlaybillBrief;
 import '../../playwright/playwright.dart' show WriteProgress;
 import '../../stage_sets/stage_sets.dart' show StageSetLimits;
-import '../../writing/writing.dart' show StoryMaking, maxMakerPromptLength;
+import '../../writing/writing.dart'
+    show StoryMaking, StoryRequest, maxMakerPromptLength;
 import '../domain/one_tap_session.dart';
 import '../domain/one_tap_story_use_case.dart';
 
@@ -47,15 +48,22 @@ class OneTapController extends ChangeNotifier {
         _find = findFigures,
         _language = language,
         _withLibrary = withLibrary {
-    _story.onWriting = (request) {
-      _writeSteps = const [];
-      _playbill = PlaybillBrief.of(request);
-      _notify();
-    };
-    _story.onWriteProgress = (step) {
-      _writeSteps = [..._writeSteps, step];
-      _notify();
-    };
+    _story.onWriting = _onWriting;
+    _story.onWriteProgress = _onWriteProgress;
+  }
+
+  void _onWriting(StoryRequest request) {
+    _writeSteps = const [];
+    _playbill = PlaybillBrief.of(request);
+    _notify();
+  }
+
+  /// A step of the story being written; a step that comes while none is (an earlier write
+  /// the family stopped waiting for) is not this wait's.
+  void _onWriteProgress(WriteProgress step) {
+    if (_disposed || !writing) return;
+    _writeSteps = [..._writeSteps, step];
+    _notify();
   }
 
   /// The steps the writer's pipeline has done for the story being written, in the order they
@@ -152,6 +160,10 @@ class OneTapController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    if (_story.onWriting == _onWriting) _story.onWriting = null;
+    if (_story.onWriteProgress == _onWriteProgress) {
+      _story.onWriteProgress = null;
+    }
     unawaited(_updates?.cancel());
     super.dispose();
   }

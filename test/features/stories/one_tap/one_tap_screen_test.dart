@@ -462,4 +462,30 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets(
+      'steps of a writer the family stopped waiting for reach no playbill',
+      (tester) async {
+    final size = librarySizes.first.$1;
+    await pumpHome(tester, size);
+    await openOneTap(tester);
+    author.hold();
+    source.next = [
+      _Photo(Uint8List.fromList([1, 2, 3]))
+    ];
+    await scrollTo(tester, 'oneTapPickPhotos');
+    await tester.tap(find.byKey(const ValueKey('oneTapPickPhotos')));
+    Finder line(String kind) => find.byKey(ValueKey('playbill-$kind'));
+    await pumpUntilRealIo(tester, () => line('title').evaluate().isNotEmpty,
+        what: 'the title on the playbill', frame: Duration.zero);
+    await tester.tap(find.byKey(const ValueKey('oneTapStop')));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('writingBusy')), findsNothing);
+    // The writer goes on and stages the story: nothing of it shows any more.
+    author.release();
+    await h.settle(tester);
+    expect(find.byKey(const ValueKey('writingBusy')), findsNothing);
+    expect(find.byKey(const ValueKey('playbill')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 }
