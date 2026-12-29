@@ -1,14 +1,14 @@
 ---
 type: Plan
 title: "M5 · Single plan · Web stage (spike)"
-description: "A 0 USD spike off the critical path (owner, 2026-12-29: 'can you build a webbased demo player that can play these stories? ... it can be checked into the repo as webplayer/webstage'): does a Flutter web build play a stored story on the real stage (lights, weather, looks, captions, figure motion) entirely in the browser? Revision 2 after the owner's answers of 2026-12-30: ports first. The stage reaches other modules only through pure model entries and its own ports (sound, images), the adapters are wired in the composition roots, and the web player in webplayer/webstage is a second composition root that supplies its own implementations (pictures from a bundle, the operating system's voices through the browser). A player page with a searchable story list that opens a story from the address, and a play button per story on the owner's ratings page; real drawings selectable in local runs only, never committed or published. Result docs/evaluations/web-stage.md and ADR-0040."
+description: "A 0 USD spike off the critical path (owner, 2026-12-29: 'can you build a webbased demo player that can play these stories? ... it can be checked into the repo as webplayer/webstage'): does a Flutter web build play a stored story on the real stage (lights, weather, looks, captions, figure motion) entirely in the browser? Revision 3 (ports first after the owner's answers of 2026-12-30, corrected by the architecture review of the module entry points). The stage reaches other modules only through pure model entries and its own ports (sound, images), the adapters are wired in the composition roots, and the web player in webplayer/webstage is a second composition root that supplies its own implementations (pictures from a bundle, the operating system's voices through the browser). A player page with a searchable story list that opens a story from the address, and a play button per story on the owner's ratings page; real drawings selectable in local runs only, never committed or published. Result docs/evaluations/web-stage.md and ADR-0040."
 tags: [plan, spike, web, theater, stage, ports, flutter-web, canvaskit, speech, demo, m5]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-30T14:00:00Z }
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-30T18:00:00Z }
 contract_version: 3
 plan_id: web-stage-spike
 milestone: M5
 batch: single
-revision: 2
+revision: 3
 mode: detailed
 baseline: 559412e6
 ---
@@ -34,7 +34,9 @@ Ticket: none. `TASKS.md`, M5, the line "Web stage (spike)". Inputs, the owner:
 Mode **detailed**: a new root folder with its own package, new public entries of three modules, a new port of the
 stage and a rule in the boundary check.
 
-**Approval:** not approved yet. Revision 2 carries the owner's answers; the owner sees it before it runs. Two small
+**Approval:** not approved yet. Revision 2 carried the owner's answers; revision 3 applies the two corrections of the
+architecture review of the module entry points (`docs/evaluations/architecture-review-module-entry-points.md`, PR #279),
+which found that revision 2 fits its target as the first step. The owner sees it before it runs. Two small
 points are left in "Questions for the owner", each with the default the plan uses.
 
 **When and where:** a single plan alongside, **off the critical path**, before the beta. 0 USD, no AI requests, no
@@ -120,8 +122,14 @@ What the code says (baseline `559412e6`, Flutter 3.50.2, no `web/` folder anywhe
 - Precedents: the shell already wires a stage port, `showAudienceProvider`, in `lib/app/stage_wiring.dart`
   (`stageOverrides()`, part of `appOverrides()`); part model entries `<part>/<part>_model.dart` exist and are checked
   by `scripts/check_boundaries.py` (`partModelEntry`; ADR-0023); `stories/script/script.dart` exports `domain/` only.
-- `decodeStory` (`stories/library/data/story_storage_codec.dart` with its `story_format_*` files) is pure Dart:
-  it imports only `dart:convert` and the module's domain. It is not exported by any entry today.
+- 15 of the 43 barrel-importing stage files are `domain/` files (`stage` 7, `lighting` 3, `looks` 3, `effects` 2).
+- `decodeStory` (`stories/library/data/story_storage_codec.dart` with its `story_format_*` files) names only pure
+  things, but **compiles 375 files today, OpenCV and drift among them** (the review's measurement): 
+  `stories/library/domain/story.dart` and `stories/library/data/story_format_reader.dart` import
+  `stage_sets/stage_sets.dart show StageSetId`, and a `show` does not narrow what is compiled. It is not exported by
+  any entry today.
+- The checker's purity walk follows `show` lists, so it passes entries that are impure as compiled: the part model
+  entries `theater/effects/effects_model.dart` and `lighting_model.dart` are such cases today (the review, M2).
 - `TheaterScreen(...)` is built in 2 files of `performance`, 1 of `lib/app`, 2 of `tool/`, 9 test files under
   `test/` and 9 under `integration_test/` (those start the app through `appOverrides()`).
 - The ratings page: generator `test/eval/story_quality/pairs_page.dart` (the five-way page: per input a section
@@ -188,10 +196,10 @@ still depends on `stories`, `audio` and `resources`, now through their model ent
 | # | Decision | Choice | Why / alternative rejected | Source |
 | --- | --- | --- | --- | --- |
 | 1 | Where it lives | `webplayer/webstage/` at the repository root, its **own Flutter package** `kritzel_web_stage` depending on `kritzel_theater` by path. A **second composition root**: it wires the stage's ports and owns no business rule. The app never imports it | The owner's folder; the app's `pubspec.yaml`, lockfile, licence check and F-Droid build stay untouched and the root does not become a web project. Fallback if the package cannot load the looks, shaders or fonts under the app's asset keys: the same sources built as the root package with the `web/` scaffold copied in by the build script; recorded in the notes and the ADR | owner 2026-12-29, isaqb |
-| 2 | Ports first | The stage parts import other modules **only through a module's model entry**: `lib/features/stories/stories_model.dart`, `lib/features/audio/audio_model.dart` (new) and `resources.dart` (pure already). A model entry exports only files whose whole import closure is pure Dart (the `domainForbidden` rule): `domain/` files, through part model entries or domain-only part entries (new `stories/library/library_model.dart`, `audio/<part>/<part>_model.dart` as needed; `show` on a barrel does not narrow a closure, so never through a part's widget entry). The barrels keep exporting every name they export today | The owner's answer 1. Rejected: conditional imports with stubs at the adapters (revision 1: it hides the coupling instead of removing it, and leaves dead twins to maintain); splitting each barrel into two files that every importer must choose between (an incompatible change for all modules) | owner 2026-12-30, isaqb |
+| 2 | Ports first | The stage parts import other modules **only through a module's model entry**: `lib/features/stories/stories_model.dart`, `lib/features/audio/audio_model.dart` (new) and `resources.dart` (pure already). A model entry exports only files whose whole import closure is pure Dart (the `domainForbidden` rule): `domain/` files, through part model entries or domain-only part entries (new `stories/library/library_model.dart`, `stories/stage_sets/stage_sets_model.dart`, `audio/<part>/<part>_model.dart` as needed; `show` on a barrel does not narrow a closure, so never through a part's widget entry). The barrels keep exporting every name they export today | The owner's answer 1. Rejected: conditional imports with stubs at the adapters (revision 1: it hides the coupling instead of removing it, and leaves dead twins to maintain); splitting each barrel into two files that every importer must choose between (an incompatible change for all modules) | owner 2026-12-30, isaqb |
 | 3 | The stage's sound port | `StageSound` with `stageSoundProvider` in `theater/stage/presentation/stage_sound.dart`: `VoiceSource Function() voice`, `SoundFocus focus`, `AudioPlayback Function() playback` (with what `TheaterScreen` needs to release the player it made). The provider throws `StateError` when not wired. `TheaterScreen` reads it where it reads `deviceVoiceProvider`, `soundFocusProvider` and `DevicePlayback` today; its constructor and its `voice`/`playback` parameters stay as they are. Wired in `lib/app/stage_wiring.dart` (`stageOverrides()`) from `audio`'s providers, in the developer player (`tool/story_player_main.dart`), in a shared test helper, and in the web root | Same pattern as `showAudienceProvider`; Riverpod's own mechanism for a port a root fills. Rejected: required constructor parameters (every caller, the editor included, would carry audio wiring) | isaqb |
 | 4 | The stage's public entry | `lib/features/theater/theater_stage.dart`: the stage for a composition root (`TheaterScreen`, `TheaterProbe`, `TheaterImages` and its value types, `TheaterClips`, `StageSound`, `stageSoundProvider`, the styles a caller may pass, `StageDetail`), exported from the five stage parts only. `theater.dart` keeps all its exports (it may re-export this file). Only code outside `lib/features` may import `theater_stage.dart`; modules keep using `theater.dart` | The web root must not pull in `performance`. One more named entry, checked, instead of a deep import | isaqb |
-| 5 | Reading a story | `stories_model.dart` also exports `decodeStory`: the storage format's reader is pure and is the public way to turn a stored story into the model (ADR-0003: the formats are serializers of the central contract). The checker accepts it because the rule is purity of the closure, and names this one `data/` file in `architecture-rules.json`. The web root decodes, runs `validateScript`, and plays only a `ValidScript`. The later `sharing` part may take the reading over | The web player must use the app's reader, not a copy. If the codec's closure turns out not to be pure: stop (S1) | isaqb |
+| 5 | Reading a story | `stories_model.dart` also exports `decodeStory`: the storage format's reader is the public way to turn a stored story into the model (ADR-0003: the formats are serializers of the central contract). To make it pure as compiled, PR 1 adds the part model entry `stories/stage_sets/stage_sets_model.dart` (`StageSetId` and the stage set domain types) and points `library/domain/story.dart` and `library/data/story_format_reader.dart` at it instead of `stage_sets.dart` (import lines only). The checker accepts the export because the rule is purity of the compile closure, and names this one `data/` file in `architecture-rules.json`. The web root decodes, runs `validateScript`, and plays only a `ValidScript`. The later `sharing` part may take the reading over | The web player must use the app's reader, not a copy. If the codec's compile closure is still not pure after those two import changes: stop (S1) | isaqb |
 | 6 | Where the web implementations live | In the web package: `FetchedBundleImages implements TheaterImages`, `BrowserVoice implements VoiceSource`, a silent `AudioPlayback` and a simple `SoundFocus` (or `audio`'s own pure one if the model entry offers it). Not in `lib/` | The owner allows them in the app code "but not used"; in the web root they need no dead code in the app and no `package:web` dependency there. A second root's adapters belong to that root | owner 2026-12-30, isaqb |
 | 7 | Voices: the operating system's | Yes: the browser's `speechSynthesis.getVoices()` lists the operating system's installed voices (macOS and iOS: the system voices with the downloaded "Enhanced" and "Premium" ones; Windows: its own) with `localService == true`. They speak on the computer, no text leaves it. `BrowserVoice` (through `package:web`, already in the lockfile, BSD-3-Clause) uses **only** those; network voices (Chrome's "Google …", `localService == false`) are never offered. Per language it prefers Premium, then Enhanced, then the default; the page has a voice picker and a sound switch; no local voice for the language: captions only at the runner's reading pace. Pitch and speed come from the line. The evaluation lists the voices Chrome and Safari offer on this Mac, notes how they compare with the app's own voices (the owner listens), and notes that Siri's voices are not offered to web pages. The own ONNX voices: a desk check only (does `flutter_onnxruntime`'s web side load, what would two models of about 60 MB cost), no build | The owner's answer 4; the privacy rule "speech on the device" | owner 2026-12-30 |
 | 8 | The two pages | **Player** (`player/index.html`, the Flutter build): a stage, a searchable list grouped by input, a play button (sound needs a click inside the page), the voice picker. It opens the story in `location.hash`, written as a plain name `#story-<id>` (letters, digits, hyphens: the only form the artifact host passes), and follows `hashchange`. **Ratings page** (`index.html`): `pairs_page.dart`'s five-way page gets an optional play button per story (`data-play="<id>"`); a click opens the player **in a layer over the page** (an `<iframe src="player/index.html#story-<id>">` of the artifact's own file, with a close button), so the picks and the scroll place stay; the layer also shows a plain link "open in its own tab" (`target="_blank"`), which works locally and on a host that allows it. **Blind:** in the published build a story's id is `<input>-<letter>` in lower case, as on the ratings page; the published index holds no writer name, and the player shows "Story A" to "Story E". The local build may show the writers (`--writers`) | The owner's answer 2. A new tab cannot be relied on in the artifact's frame (`window.open` fails for most viewers), so the layer is the default and the tab link the extra. One multi-file artifact, because a link between two artifacts cannot carry the story | owner 2026-12-30, the artifact guide |
@@ -199,25 +207,29 @@ still depends on `stories`, `audio` and `resources`, now through their model ent
 | 10 | Measuring | The player measures itself when the address is `#bench-<id>`: time to first frame, frame intervals over the whole story (mean, 90th and 99th percentile, share over 33 ms), the page's resource list (URLs and transferred bytes). It posts the result to `scripts/serve_web_stage.py` (a local static server with one `POST /result`, writing `build/web_stage/results/*.json`). Three stories: the lightest, a middle one, the heaviest by lights, weather and figures; each twice, in Chrome and Safari (`open -a`). The default build (dart2js with CanvasKit) is measured; `--wasm` once, time-boxed to an hour | No browser automation to install | judgement |
 | 11 | Fit for an artifact | `flutter build web --release --no-web-resources-cdn --pwa-strategy=none`, output under `player/`; the base address made relative; a bundled default font (no Roboto or fallback font download); no `localStorage` needed (styles passed to `TheaterScreen` explicitly); data as one pack per drawing; the app package's own assets pruned from the output (`assets/packages/kritzel_theater/`); the whole site **under 200 files, each under 32 MiB, under 60 MiB in all**; `index.html` carries the `<meta name="claude:search">` line the host asks for | The publish tool's limits (256 files, 32 MiB a file, 64 MiB a call) and the host's rules | the artifact guide |
 | 12 | The door to the website | Kept open, not built. The evaluation lists what `website/` would have to allow (scripts and WebAssembly, a Content-Security-Policy with `script-src 'self' 'wasm-unsafe-eval'`, budgets in `scripts/check_website.py`, a build step in `scripts/build_website.py` and `pages.yml`, **and then the CI job that builds the web stage**), with the six best demo stories from story-quality plan 11's T0 stories only | owner: "maybe ... later"; answer 3 | owner |
-| 13 | The guards | (a) `scripts/check_boundaries.py` and `architecture-rules.json`: a module model entry (`moduleModelEntry: "{module}_model.dart"`, pure closure, importable by other modules instead of the barrel) and the stage entry (importable only from outside `lib/features`), each with self-test cases. (b) `test/architecture/stage_closure_guard_test.dart`: the import closure of `theater_stage.dart` holds no file of another module outside its model entry's closure, no `data/` of another module but the one named reader, none of `dart:io`, `dart:ffi`, `dart:isolate`, `dart:html`, and only the packages `flutter`, `flame`, `flutter_riverpod`, `material_ui`, `shared_preferences`, `intl`, `collection`, `meta`. (c) In PR 2, the same test: files under `webplayer/webstage/lib/` import the app only through `theater_stage.dart`, the model entries, `resources.dart` and `core/l10n` | A failing check instead of a web build job | isaqb, answer 3 |
-| 14 | ADR | **ADR-0040 "The stage is wired through ports and also runs in a browser"**, in PR 1: the model entries (an amendment to ADR-0002 and ADR-0023's entries), the stage's sound port, the stage entry, the two composition roots, the guards, no web version of the app. PR 2 adds the measured result | A rule later plans must follow | isaqb |
+| 13 | The guards | (a) `scripts/check_boundaries.py` and `architecture-rules.json`: a module model entry (`moduleModelEntry: "{module}_model.dart"`, importable by other modules instead of the barrel), **pure by its compile closure**: the checker walks every import and export of whole files from the entry, ignoring `show` and `hide`, and fails on any `domainForbidden` library or any `presentation/` file (and any `data/` file but the named reader). The existing `show`-aware walk and the existing part model entries stay as they are in this plan (the later plan `module-model-entries` moves them); and the stage entry (importable only from outside `lib/features`), each with self-test cases. (b) `test/architecture/stage_closure_guard_test.dart`: the import closure of `theater_stage.dart` holds no file of another module outside its model entry's closure, no `data/` of another module but the one named reader, none of `dart:io`, `dart:ffi`, `dart:isolate`, `dart:html`, and only the packages `flutter`, `flame`, `flutter_riverpod`, `material_ui`, `shared_preferences`, `intl`, `collection`, `meta`. (c) In PR 2, the same test: files under `webplayer/webstage/lib/` import the app only through `theater_stage.dart`, the model entries, `resources.dart` and `core/l10n` | A failing check instead of a web build job | isaqb, answer 3 |
+| 14 | ADR | **ADR-0040 "The stage is wired through ports and also runs in a browser"**, in PR 1: the model entries of `stories` and `audio` (an amendment to ADR-0002; it says plainly that it takes up, for these two modules, the alternative ADR-0023 rejected, a pure model entry per module, because the web compile is the trigger ADR-0023 named), purity as the compile closure for them, the stage's sound port, the stage entry, the two composition roots, the guards, no web version of the app. PR 2 adds the measured result. The module-wide rule (every module's model entry, domain purity by compile closure, wiring entries) is **ADR-0041 in the later plan `module-model-entries`**, not here | A rule later plans must follow; the review's ADR advice | isaqb, review PR #279 |
 | 15 | Budget and disk | 0 USD. Before every build and test run `df -g .`: below 10.5 GB free, clean this worktree's `build/` first; still below: stop (S4). The OpenCV host build may be cloned from the main checkout (`cp -c -R ../kritzel-theater/.dart_tool/hooks_runner .dart_tool/`, an APFS clone) | 14 GB free while planning | coordinator |
 
 ### Size of the decoupling (PR 1), stated plainly
-- 43 stage files change **one or two import lines** each (barrel → model entry), nothing else.
-- New files: `stories_model.dart`, `audio_model.dart`, `stories/library/library_model.dart`, up to four part model
-  entries in `audio`, `theater_stage.dart`, `stage/presentation/stage_sound.dart`.
+- 43 stage files change **one or two import lines** each (barrel → model entry), nothing else; 15 of them are
+  `domain/` files. Two files of `stories` (`library/domain/story.dart`, `library/data/story_format_reader.dart`)
+  change one import line each (Decision 5).
+- New files: `stories_model.dart`, `audio_model.dart`, `stories/library/library_model.dart`,
+  `stories/stage_sets/stage_sets_model.dart`, up to four part model entries in `audio`, `theater_stage.dart`,
+  `stage/presentation/stage_sound.dart`.
 - Changed code: `theater_screen.dart` (three reads), `lib/app/stage_wiring.dart`, `tool/story_player_main.dart`,
   `theater.dart` (re-export), a test helper and the tests that build a `TheaterScreen` without sound (up to 9 files
   under `test/`), `scripts/check_boundaries.py`, `architecture-rules.json`.
 - **Limit:** at most 60 files in `lib/` with import-only changes and 10 with other changes. No change to a
-  `domain/` file, to what a barrel exports, to `TheaterScreen`'s constructor or to anything in `performance`,
+  `domain/` file beyond its import lines, to what a barrel exports, to `TheaterScreen`'s constructor or to anything in `performance`,
   `drawings` or the editor. Beyond that: S1.
 
 ### Stop conditions
 - **S1** The decoupling needs more than the limit above, a new module, moved data ownership, a new dependency
   between modules, or an incompatible change to a public interface (a barrel losing a name, `TheaterScreen`'s
-  constructor, a port's shape); or a stage file turns out to need a name that is not pure. Report the list; push
+  constructor, a port's shape); or a stage file turns out to need a name that is not pure; or a model entry cannot be made pure by its compile
+  closure with import-line changes alone. Report the list; push
   nothing partial.
 - **S2** The stage compiles but cannot be made to draw without changing stage code beyond PR 1. Record what fails;
   deliver the evaluation with screen recordings from the simulator's story player as the recommendation.
@@ -240,11 +252,14 @@ Each task ends with a line in "Execution notes" and a commit (Conventional Commi
 - Check: the notes hold the error list and a per-file list of the imports to change. A name that is not pure: S1.
 
 **T2 — Model entries and the checker**
-- `stories_model.dart`, `audio_model.dart` and the part model entries they need; `decodeStory` exported (Decision 5).
+- `stories_model.dart`, `audio_model.dart` and the part model entries they need, `stage_sets_model.dart` among them;
+  the two import lines of Decision 5; `decodeStory` exported.
 - `scripts/check_boundaries.py`, `architecture-rules.json` (Decision 13a) with self-test cases: a model entry with an
-  impure export fails; a module importing another module's model entry passes; a module importing
-  `theater_stage.dart` fails.
-- Check: `python3 scripts/check_boundaries.py` and its self-test.
+  impure export fails; **a model entry whose export is pure by its `show` list but impure as compiled fails**; a
+  module importing another module's model entry passes; a module importing `theater_stage.dart` fails. The checker
+  change lands after the entries it checks, so every commit stays green.
+- Check: `python3 scripts/check_boundaries.py` and its self-test; the compile closure of `stories_model.dart` and
+  `audio_model.dart` listed in the notes (file count, no `data/` but the reader, no plugin).
 
 **T3 — The stage on ports**
 - The 43 import changes; `stage_sound.dart`, `theater_screen.dart`, `theater_stage.dart`, `theater.dart`;
@@ -337,7 +352,8 @@ Not covered: no CI job builds the web stage (the guards cover its import rules);
 check is the coordinator's; how the voices sound is the owner's ear.
 
 ## Authority
-- **Edits, PR 1:** the import lines of the stage parts under `lib/features/theater/`; the new entries and files named
+- **Edits, PR 1:** the import lines of the stage parts under `lib/features/theater/` (domain files included) and of
+  the two `stories` files of Decision 5; the new entries and files named
   in "Size of the decoupling"; `lib/app/stage_wiring.dart`; `tool/story_player_main.dart`; `scripts/check_boundaries.py`,
   `architecture-rules.json`; tests; the docs of T4.
 - **Edits, PR 2:** `webplayer/webstage/**`; `test/eval/web_stage/**`; `test/eval/story_quality/pairs_page.dart` and
@@ -353,7 +369,7 @@ check is the coordinator's; how the voices sound is the owner's ear.
 - **Not allowed:** AI requests, any spend, emulators or devices, a deploy, publishing an artifact, changes to
   `website/`, repository settings, committing built or eval data, anything from a real drawing outside
   `build/web_stage/local/`.
-- **Blocking questions:** none for the executor once the owner has approved revision 2.
+- **Blocking questions:** none for the executor once the owner has approved revision 3.
 
 ## Questions for the owner
 1. **Play button: a layer over the ratings page, with a "new tab" link inside it.** The artifact's frame usually
@@ -371,3 +387,8 @@ check is the coordinator's; how the voices sound is the owner's ear.
   no CI build job until a deployed website (Decision 12), two PRs. Rebased onto `559412e6`; the numbers re-measured
   there. isaqb check on the changed structure: Decisions 1 to 6, 13 and 14; the level-1 view keeps its blocks and
   arrows. Not approved yet.
+- 2026-12-30: revision 3 after the architecture review of the module entry points (PR #279): import-line changes
+  allowed in `domain/` files (15 of the 43), `stage_sets_model.dart` so that `decodeStory` is pure as compiled
+  (375 files today), model entry purity checked on the compile closure, ADR-0040 names ADR-0023's rejected
+  alternative as taken up for `stories` and `audio`; the module-wide rule is ADR-0041 in the later plan
+  `module-model-entries`. The owner's two open defaults are unchanged. Not approved yet.
