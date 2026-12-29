@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'bench_page.dart';
 import 'board.dart';
+import 'component_pages.dart';
 import 'sample_icons.dart';
 
 /// The gallery's list: a page per medium, the writing page, the home-like board and the bench.
@@ -12,11 +13,15 @@ class GalleryHome extends StatelessWidget {
   const GalleryHome({
     super.key,
     required this.catalog,
+    this.icons,
     required this.lessMotion,
     required this.onLessMotion,
   });
 
   final LookCatalog catalog;
+
+  /// The icon forms and logos (null: the component pages are not offered).
+  final IconLibrary? icons;
   final bool lessMotion;
   final ValueChanged<bool> onLessMotion;
 
@@ -30,6 +35,17 @@ class GalleryHome extends StatelessWidget {
       appBar: AppBar(title: const Text('Look gallery')),
       body: ListView(
         children: [
+          if (icons != null) ...[
+            ListTile(
+              key: const ValueKey('components'),
+              title: const Text('Components'),
+              subtitle: const Text(
+                  'A page per component, with preset, text scale and pace'),
+              onTap: () =>
+                  open(ComponentsHome(catalog: catalog, icons: icons!)),
+            ),
+            const Divider(),
+          ],
           for (final look in looks)
             ListTile(
               key: ValueKey('medium-${look.id}'),

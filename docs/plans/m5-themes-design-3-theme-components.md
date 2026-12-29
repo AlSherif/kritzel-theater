@@ -204,6 +204,104 @@ Repository edits in `lib/features/themes/**`, `lib/app/app.dart`, `lib/app/app_o
 pipeline describes. Blocking questions: none.
 
 ## Execution notes (nonbinding)
+- Start (2026-12-28): worktree `../kritzel-theater-next`, branch `feat/theme-components` from `origin/main` at
+  ddd44e92 (with the notes commits 1c11e90a and f1c91f7d of plan media-painter on top, kept). No uncommitted changes
+  before the first edit. Adjusted to what plans 1 and 2 delivered: goldens are Linux's (written by `goldens.yml`,
+  looked at, then committed; previews on macOS with `KRITZEL_GOLDEN_PREVIEW`); the torn and cut edges, the pen fonts,
+  the icon path format and the picture cache are plan 2's and are used, not ported again; the look check's worktree
+  was only read.
+- T1 done (2026-12-29): `KritzelThemeScope` above `MaterialApp` (`lib/app/app.dart`), `themeDataFor`, `KritzelLook`,
+  `ParentAreaScope`, `LookScope`; the choice is read before the first frame in `lib/app/run_kritzel_theater.dart`.
+  Decisions: the scope sits above `MaterialApp` (the plan: "wraps"), so the app's theme is the scope's and routes,
+  dialogs and sheets all see it; scaffolds get the ground's colour through the Material theme and `PaperGround`
+  paints the tooth per screen (a ground in `MaterialApp.builder` would lie under every opaque scaffold, unseen);
+  Material's text sizes stay unchanged (the screens' layouts are the design plans'); `LookScope` and
+  `ComponentScale` are exported for the gallery and tests.
+- T2 done: `ShapeLanguage` with `paper_strips.dart`, `book_pages.dart`, `neon_marks.dart` on the shared
+  `action_box.dart` and `tab_box.dart`. Decisions: the interface is wider than the plan's sketch (`smallAction`,
+  `filterMark`, `tab`, `actionWidth`, `drawnUnderline`), because the finding components of revision 2 need a small
+  action, a mark and a width to decide row or column; the specs (`ActionSpec`, `TabSpec`, …) are plain values in
+  `presentation/specs.dart`; Bilderbuch's labels and every tab's label are in the reading font (a written label on
+  a rounded tab read badly at phone size; tabs must stay readable at a glance).
+- T3 done: `WrittenText`, `ScreenHeading`, `DrawnIcon`, `DrawnLogo`, `KIcons` (139 ids: the round-5 page's 138 and
+  `searchTargets`), the icon reader, `assets/themes/icons/{kids,teens,little,grown,common}.json`,
+  `assets/themes/logos.json`. Decisions: the common form draws all 139 ids (the project's own line drawings, from
+  the round-5 icon page's sketches), so the Material glyph is only the last fallback; the four forms hold the look
+  check's twenty ids each (its own drawings; the rest is plan 14's); `tool/themes_gallery/sample_icons.dart` stays
+  for the painter pages of plan 2; `fitWritten` (two lines, then smaller) lives in `media/presentation` beside the
+  layout it uses; written line height became the font's own (`writingLineHeight(font) = scale + 0.2`, was 1.12 for
+  all: the dots of Ä Ö Ü ran into the line above), a change in plan 2's `media` with its tests adapted; the 3 : 1
+  rule is kept by `KritzelLook.writingPalette` (a palette colour is darkened in its own hue, on a dark ground lightened, until it
+  has 3 : 1 against the ground when a text is written word by word).
+- T4 done: `KritzelButton`, `DrawnTile`, `DrawnTabs`, `CountBadge`, `showPaperSheet`, `showPaperDialog`,
+  `PaperDialog`, `ActionsRowOrColumn`. Decisions: `ActionSpec.semanticLabel` (the filter button says its count);
+  `PaperGround` wraps its child in a transparent `Material`, so Material's list tiles and ink show on it.
+- T4b done: `FilterBar`, `SortButton`, `showSortDialog`, `FilterMark`, `FilterMarks`, `FilterSheet`,
+  `showFilterSheet`, `PickBar`, `ItemPage`, `RelationRow`, `StepRow`. Decisions: the plan's `StepState` is
+  `StepStatus` (Material's stepper owns the name, and screens import both); the count badge is a filled dot only in
+  finger paint, elsewhere a disc of the ground with a drawn ring and the number in ink (a drawn dot under a number
+  was unreadable in pencil and neon); the filter bar's search is the app's one `SearchField`
+  (`lib/core/widgets/search_field.dart`, plan library-polish's rule and its guard test), which gained optional
+  `prefixIcon`, `clearIcon`, `trailing`, `outlined` and `dense`: a file outside this plan's paths, changed instead
+  of building a second search field (CLAUDE.md, "Reuse screens and flows").
+- T4c done: `CaptionPlate`, `SpeechBubbleFrame`, `captionTextStyleOf`, `captionSizeFactorOf`, `CaptionColours`,
+  `CaptionFill`, `CaptionTone`. Decisions: the size factor is `readingFontSizeFactor` on the preset (an optional key
+  in `presets.json` and the schema, read tolerantly, no version bump: an older reader ignores it, a file without it
+  reads as 1); for "painted once while the tail moves" `DrawnBox` (plan 2) now repaints its layer only when its
+  picture changes (`shouldRepaint` was always true), with a repaint counted where the picture changes.
+- T5 done: `CutOutFrame(image, cacheKey, height)`; the edge is baked once per figure, size and edge into an image
+  kept in the `PictureCache`, which takes any key object for it (was `PictureKey` only).
+- T6, gallery and docs done: "Components" in the gallery (a page per component; switches for the preset, the text
+  scale and the pace: finished, which is what "less motion" shows, first visit, later visit; chips instead of
+  dropdowns, which overflowed on a phone); `docs/modules/themes.md`, the design system (status, sections 9 and 11
+  "As built"), the architecture (§5 table, §8 "The look", the ADR list), `TASKS.md`, `docs/log.md`.
+- Other adjustments and observations:
+  - Files outside the plan's paths: `lib/app/run_kritzel_theater.dart` (the choice before the first frame),
+    `lib/core/l10n/app_en.arb` and `app_de.arb` (24 `look…` texts of the components), `lib/core/widgets/search_field.dart`
+    (above), `test/architecture/developer_build_guard_test.dart` (the new asset folders).
+    `lib/core/widgets/tile_label.dart` needed no change: it takes the reading font from the Material theme, and its
+    rule is `ReadingLabel`'s.
+  - Golden boards: one per component group, preset and device (phone, tablet) on a plain ground at pixel ratio 1,
+    as high as their content, 90 boards; plus text scale 2.0 and landscape boards for the kids' preset.
+  - `drawn_element_test`'s heading box is 160 high (was 120): with the higher lines the text was shrunk to its
+    height and ended exactly at the 5 s limit. A text shrunk to fit can reach its limit; it then ends there.
+  - The common icons `more`, `play` and `stop` are fills with a line, so they also show in the line-only media.
+  - Open for later plans: `ThemedRoute` and `VisitPace` (plan 4), so components are shown finished in the app
+    until then; the own forms of the remaining icons (plan 14).
+- Code review (`/code-review`, medium effort, 2026-12-29): six findings, all confirmed and fixed with a test each:
+  written text was laid out at the device's text scale while its box was measured with at most 2.0 (`DrawnBox`
+  takes the text scale now); `FilterSheet` failed when built again with a new group and never followed its owner;
+  `FilterBar` could take typed letters back on a rebuild; a popup menu below another look drew its icons in the
+  app's look (the look is an `InheritedTheme` now); `ParentAreaScope` rebuilt its subtree when the definitions
+  arrived; the Material theme's enabled and focused borders overrode a field's own outline (only a state-aware
+  `border` is themed now). None left open.
+- Checks (2026-12-29, on the branch with `origin/main` at 2d1c27ac merged, no conflict): format, `flutter analyze`
+  (no issues), `flutter test` (all pass on macOS except "every board has its golden file", which waits for the
+  Linux goldens), `check_boundaries.py` with its self-test (0 violations), `check_spdx.py`, `check_licenses.sh`,
+  the website, store and release text checks, the docs validator (conformant); `app_test.dart` and
+  `library_views_test.dart` on a Pixel 7 emulator (`--flavor play`), both passed with the look on the app. The
+  component boards were looked at as macOS previews (`KRITZEL_GOLDEN_PREVIEW`), all 90. No iOS run: no native
+  change.
+- Intent (2026-12-29): push `feat/theme-components`, run `goldens.yml` on it, look at the Linux goldens and commit
+  them, open the pull request.
+- Pushed (2026-12-29): `feat/theme-components` at 5a85ed7a; `goldens.yml` run 52415707712 (success) wrote the
+  goldens on Linux. All 90 component boards looked at (contact sheets per group) and committed, 10 MB with the 19
+  older ones. One older golden changed and is committed anew: `media_neon_tablet.png`, whose three written lines no
+  longer fit their box with the higher lines and are shrunk to fit (before, the dots of Ä and Ö ran into the line
+  above); the other 18 are byte for byte the same. Intent: push the goldens, open the pull request.
+- Pull request opened (2026-12-29): PR #262 at head e5b39c0a; runs CI 52416250650, Platform 52416250718, Goldens
+  52416250728. Not waited for and not merged by this session; the coordinator watches CI. This line is an unpushed
+  notes commit (no notes-only push on a running head).
+- CI on e5b39c0a (2026-12-29): Platform run 52416250718 failed `android-test (phone 2/3)` in
+  `ai_scan_test.dart` ("the cut assist…"): the note "figures saved" lay over "Not a figure: back to the
+  background". Cause: the look's Material theme made snack bars floating, which are higher than Material's fixed
+  ones the screens are laid out for. Fixed: snack bars are fixed again in every look (with a test), and the AI
+  results page keeps 80 points under its last button, so a note never lies over it
+  (`lib/features/drawings/ai_scan/presentation/ai_results_pager.dart`, outside this plan's paths, at the
+  coordinator's word). `ai_scan_test.dart` passed on a Pixel 7 emulator (`--flavor play`); the drawings' and the
+  scope's tests pass. The two other failed shards are the known flaky tests in `TASKS.md`
+  (`wide_stage_sets_test.dart:297`, `lights_stage_test.dart:270`), not touched by this change. `origin/main`
+  unchanged at 2d1c27ac. Intent: push.
 
 ## Review
 Revision 1: self-review and the `isaqb-software-architect` check in planning mode (2026-12-24, T5 and T6: typed

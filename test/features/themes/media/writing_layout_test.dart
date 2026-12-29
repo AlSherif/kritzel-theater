@@ -141,7 +141,8 @@ void main() {
     // much too wide: below 62 % it wraps instead
     final wrapped = lay('Geschichte erstellen', 'tech', width: one.width * 0.6);
     expect(wrapped.lines, 2);
-    expect(wrapped.height, closeTo(2 * 32 * 1.12 * wrapped.scale, 1e-6));
+    // a line is the font's scale (1.42) and 0.2 of the size high: room for the dots of Ü
+    expect(wrapped.height, closeTo(2 * 32 * 1.62 * wrapped.scale, 1e-6));
     // without the fit it wraps at once
     expect(
         lay('Geschichte erstellen', 'tech', width: one.width + 4, fit: false)

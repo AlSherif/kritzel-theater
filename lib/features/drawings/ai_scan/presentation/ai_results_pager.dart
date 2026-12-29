@@ -37,6 +37,10 @@ import 'figure_parts_widgets.dart' show findPartsWithAi;
 /// stage-set-drafts): one stage set with a scene per picture, or with the switch one per
 /// picture; it starts the stories module's flow on top of the pager, which the family comes
 /// back to (plan exploration-fixes, U28).
+/// Room under a page's last button, so a note (a snack bar, e.g. "3 figures saved") that is
+/// still up never lies over it: scrolled to its end, the page shows the button above the note.
+const _roomForNote = 80.0;
+
 class AiResultsPager extends ConsumerStatefulWidget {
   const AiResultsPager(
       {super.key, required this.drawings, this.onMakeStageSet});
@@ -591,7 +595,7 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
           Expanded(
             flex: 3,
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(8, 16, 16, 24),
+              padding: const EdgeInsets.fromLTRB(8, 16, 16, _roomForNote),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [title, content],
@@ -601,7 +605,7 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
         ]);
       }
       return SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, _roomForNote),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

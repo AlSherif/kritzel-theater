@@ -43,6 +43,7 @@
         "shadedMedium": { "$ref": "#/$defs/id" },
         "readingFont": { "$ref": "#/$defs/id" },
         "readingFontFallbacks": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+        "readingFontSizeFactor": { "type": "number", "exclusiveMinimum": 0 },
         "penFont": { "$ref": "#/$defs/id" },
         "iconForm": { "$ref": "#/$defs/id" },
         "logo": { "$ref": "#/$defs/id" },

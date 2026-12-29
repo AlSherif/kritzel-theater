@@ -12,8 +12,9 @@ import 'package:kritzel_theater/features/themes/definitions/data/bundled_fonts.d
 // The golden test harness of the look (ADR-0031, plan themes-module, Decisions 9 and 10).
 //
 // Golden files are PNGs under `test/features/themes/goldens/`, at most 400 × 300 logical pixels
-// at pixel ratio 2, painted with the bundled fonts (not the test font) and fixed seeds, compared
-// with a tolerance ([goldenTolerance]).
+// at pixel ratio 2 (the swatch and painter boards) or a board as high as its content at pixel
+// ratio 1 (the component boards of plan theme-components), painted with the bundled fonts (not
+// the test font) and fixed seeds, compared with a tolerance ([goldenTolerance]).
 //
 // Linux is the reference (Decision 10): macOS and Linux rasterize the fonts differently (about
 // 9 % of a swatch board's pixels differed in PR #254's first run, far past the tolerance), so

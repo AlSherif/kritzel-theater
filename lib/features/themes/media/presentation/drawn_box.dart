@@ -60,8 +60,13 @@ class DrawnBox extends StatelessWidget {
     required this.drawIn,
     this.showPenTip = false,
     this.onDone,
+    this.textScale,
     super.key,
   });
+
+  /// The text scale a written text is laid out with; null: the device's. A caller that measured
+  /// the text's box with a limited scale gives the same one, or the text would not fit its box.
+  final double? textScale;
 
   final Drawable drawable;
   final DrawStyle style;
@@ -76,7 +81,8 @@ class DrawnBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final host = PictureCacheScope.of(context);
-    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final textScale =
+        this.textScale ?? MediaQuery.textScalerOf(context).scale(1);
     return ExcludeSemantics(
       child: LayoutBuilder(builder: (context, box) {
         final width = box.maxWidth.isFinite
@@ -204,6 +210,9 @@ class _DrawingState extends State<_Drawing> with TickerProviderStateMixin {
     _key = key;
     _still = still;
     _drawIn = widget.drawIn;
+    // another picture: the one painter's layer is painted again (and only then, see
+    // [_ElementPainter.shouldRepaint])
+    _repaint.value++;
     _stopDrawing();
     _finished?.dispose();
     _finished = null;
@@ -329,6 +338,8 @@ class _ElementPainter extends CustomPainter {
     }
   }
 
+  /// Whatever changes what is painted counts [_DrawingState._repaint] up; a rebuild with the
+  /// same picture (a parent that moves something else, a speech bubble's tail) paints nothing.
   @override
-  bool shouldRepaint(_ElementPainter old) => true;
+  bool shouldRepaint(_ElementPainter old) => old.state != state;
 }

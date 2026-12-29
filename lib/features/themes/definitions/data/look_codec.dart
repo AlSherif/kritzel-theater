@@ -92,7 +92,8 @@ DecodedDefinitions<T> _decode<T>(
 
 const _presetKeys = {
   'id', 'names', 'theme', 'medium', 'shadedMedium', 'readingFont', //
-  'readingFontFallbacks', 'penFont', 'iconForm', 'logo', 'ground', 'ink',
+  'readingFontFallbacks', 'readingFontSizeFactor', 'penFont', 'iconForm',
+  'logo', 'ground', 'ink',
   'palette',
   'penWidth', 'iconPace', 'twoPasses', 'dark',
 };
@@ -114,6 +115,9 @@ LookPreset _preset(Map<String, Object?> m) {
             : throw const _Broken(
                 '"readingFontFallbacks" holds a value that is no name'),
     ],
+    readingFontSizeFactor: m.containsKey('readingFontSizeFactor')
+        ? _positive(m, 'readingFontSizeFactor')
+        : 1,
     penFont: _string(m, 'penFont'),
     iconForm: _string(m, 'iconForm'),
     logo: _string(m, 'logo'),

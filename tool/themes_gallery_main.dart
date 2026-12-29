@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// The developer gallery of the look's painter (plan media-painter, T5; debug and profile builds):
-// a page per medium (lines, fills, icons, paper, a written word; finished or drawing in), a
+// The developer gallery of the look (plans media-painter, T5, and theme-components, T6; debug and
+// profile builds): a page per component with preset, text scale and pace switches, a page per medium (lines, fills, icons, paper, a written word; finished or drawing in), a
 // writing page with the pace switch, and the frame-time bench. It lives outside lib/, so the app
 // never imports it and no store build contains it; it adds no assets and shows no drawing: only
-// the look check's own icons (`tool/themes_gallery/sample_icons.dart`).
+// the look's own icons and pictures painted by code (`tool/themes_gallery/made_up.dart`).
 //
 // It is built as the developer lab's flavour, beside the app (see tool/story_player_main.dart):
 //
@@ -25,6 +25,7 @@
 // animations on: with them off the painter shows everything finished (reduced motion).
 
 import 'package:flutter/foundation.dart';
+import 'package:kritzel_theater/features/themes/components/data/bundled_icons.dart';
 import 'package:kritzel_theater/features/themes/definitions/data/bundled_look_source.dart';
 import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
@@ -49,7 +50,7 @@ void main() {
 
 class GalleryApp extends StatefulWidget {
   const GalleryApp(
-      {super.key, this.bench = false, this.source, this.resources});
+      {super.key, this.bench = false, this.source, this.resources, this.icons});
 
   final bool bench;
 
@@ -58,13 +59,18 @@ class GalleryApp extends StatefulWidget {
   final LookSource? source;
   final MediaResources? resources;
 
+  /// The icon forms and logos (a test passes its own; the app's bundle otherwise).
+  final IconLibrary? icons;
+
   @override
   State<GalleryApp> createState() => _GalleryAppState();
 }
 
 class _GalleryAppState extends State<GalleryApp> {
-  late final Future<LookCatalog> _catalog =
-      (widget.source ?? BundledLookSource()).load();
+  late final Future<(LookCatalog, IconLibrary)> _catalog = () async {
+    final catalog = await (widget.source ?? BundledLookSource()).load();
+    return (catalog, widget.icons ?? await loadBundledIcons());
+  }();
   bool _lessMotion = false;
 
   @override
@@ -77,10 +83,10 @@ class _GalleryAppState extends State<GalleryApp> {
         child: MaterialApp(
           title: 'Look gallery (developer)',
           debugShowCheckedModeBanner: false,
-          home: FutureBuilder<LookCatalog>(
+          home: FutureBuilder<(LookCatalog, IconLibrary)>(
             future: _catalog,
             builder: (context, snapshot) {
-              final catalog = snapshot.data;
+              final catalog = snapshot.data?.$1;
               if (catalog == null) {
                 return const Scaffold(
                     body: Center(child: CircularProgressIndicator()));
@@ -88,6 +94,7 @@ class _GalleryAppState extends State<GalleryApp> {
               if (widget.bench) return BenchPage(catalog: catalog);
               return GalleryHome(
                 catalog: catalog,
+                icons: snapshot.data?.$2,
                 lessMotion: _lessMotion,
                 onLessMotion: (v) => setState(() => _lessMotion = v),
               );

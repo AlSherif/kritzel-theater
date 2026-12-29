@@ -1,0 +1,261 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../definitions/definitions.dart';
+import '../../media/media.dart';
+import '../domain/icon_id.dart';
+import 'kritzel_theme_scope.dart';
+import 'parts.dart';
+import 'specs.dart';
+import 'written_text.dart';
+
+/// The theme's ground behind a screen (design system section 3): the preset's ground colour
+/// with the paper's tooth, none on Nachtmarker's wall.
+class PaperGround extends StatelessWidget {
+  const PaperGround({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = KritzelThemeScope.of(context);
+    final tooth = look.theme.ground == 'none'
+        ? null
+        : PictureCacheScope.maybeOf(context)?.resources?.tooth;
+    return RepaintBoundary(
+      child: CustomPaint(
+        painter:
+            GroundPainter(Color(look.preset.ground), tooth, look.preset.dark),
+        // Material's ink (a list tile's splash) is painted on the nearest Material: one on
+        // the ground, or the ground would cover it
+        child: Material(type: MaterialType.transparency, child: child),
+      ),
+    );
+  }
+}
+
+/// A screen's written title with the back mark (design system sections 5 and 8): one heading
+/// for the screen reader, announced once. [pictures] says the screen is one where a picture
+/// is the point (home, library covers, the theater frame), for the grown-ups' graphite "by
+/// content". Without a [leading] it shows the back mark when there is a screen to go back to.
+class ScreenHeading extends StatelessWidget {
+  const ScreenHeading(
+    this.title, {
+    super.key,
+    this.pictures = false,
+    this.leading,
+    this.actions = const [],
+  });
+
+  final String title;
+  final bool pictures;
+  final Widget? leading;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = KritzelThemeScope.of(context);
+    final k = componentScaleOf(context);
+    final canPop = Navigator.maybeOf(context)?.canPop() ?? false;
+    final variant = look.shadedMedium == null
+        ? null
+        : graphiteVariantFor(look.graphite,
+            picturesScreen: pictures,
+            visit: ScreenVisit('',
+                first: false,
+                shadedDraw: look.variant == GraphiteVariant.shaded));
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 8 * k, vertical: 6),
+      child: Row(
+        children: [
+          if (leading != null)
+            leading!
+          else if (canPop)
+            Pressable(
+              key: const ValueKey('screenHeadingBack'),
+              label: MaterialLocalizations.of(context).backButtonTooltip,
+              onPressed: () => Navigator.maybePop(context),
+              minWidth: 56,
+              minHeight: 56,
+              child: DrawnIcon(KIcons.back, size: 34 * k),
+            ),
+          Expanded(
+            child: Semantics(
+              header: true,
+              label: title,
+              excludeSemantics: true,
+              child: WrittenText(title,
+                  size: WrittenSize.heading, variant: variant),
+            ),
+          ),
+          ...actions,
+        ],
+      ),
+    );
+  }
+}
+
+/// The theme's action (design system section 3): a torn strip, a tab or a written neon label
+/// as the primary action, the smaller shape as the secondary one. Its label takes two lines
+/// before it shrinks; it is one button for the screen reader; it can be tapped while it is
+/// still being drawn. Without [onPressed] it is shown but can't be taken.
+class KritzelButton extends StatelessWidget {
+  const KritzelButton({
+    super.key,
+    required this.label,
+    this.icon,
+    required this.onPressed,
+    this.rank = ActionRank.primary,
+  });
+
+  final String label;
+  final IconId? icon;
+  final VoidCallback? onPressed;
+  final ActionRank rank;
+
+  @override
+  Widget build(BuildContext context) {
+    final shapes = KritzelThemeScope.of(context).shapes;
+    final spec =
+        ActionSpec(label: label, icon: icon, onPressed: onPressed, rank: rank);
+    return rank == ActionRank.primary
+        ? shapes.primaryAction(spec)
+        : shapes.secondaryAction(spec);
+  }
+}
+
+/// The action of [spec] in the theme's shape for its rank.
+Widget actionOf(BuildContext context, ActionSpec spec) {
+  final shapes = KritzelThemeScope.of(context).shapes;
+  return spec.rank == ActionRank.primary
+      ? shapes.primaryAction(spec)
+      : shapes.secondaryAction(spec);
+}
+
+/// An icon or a picture with a label, for grids and choosers (design system section 9). It
+/// fills the place its grid gives it; where none is set it is a square of 132 points.
+class DrawnTile extends StatelessWidget {
+  const DrawnTile({
+    super.key,
+    required this.label,
+    this.icon,
+    this.picture,
+    this.onTap,
+  });
+
+  final String label;
+  final IconId? icon;
+  final Widget? picture;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = KritzelThemeScope.of(context);
+    final k = componentScaleOf(context);
+    final theme = Theme.of(context);
+    return LayoutBuilder(builder: (context, box) {
+      final width = box.maxWidth.isFinite ? box.maxWidth : 132 * k;
+      final height = box.maxHeight.isFinite ? box.maxHeight : 132 * k;
+      final tile = SizedBox(
+        width: width,
+        height: height,
+        child: look.shapes.surface(
+          SurfaceKind.card,
+          Column(
+            children: [
+              Expanded(
+                child: picture ??
+                    LayoutBuilder(
+                        builder: (context, inner) => Center(
+                            child: icon == null
+                                ? null
+                                : DrawnIcon(icon!,
+                                    size: math.max(
+                                        24,
+                                        math.min(inner.maxWidth,
+                                                inner.maxHeight) *
+                                            0.9)))),
+              ),
+              const SizedBox(height: 4),
+              ReadingLabel(label,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleSmall!
+                      .copyWith(fontSize: 15 * math.min(k, 1.4), height: 1.1)),
+            ],
+          ),
+        ),
+      );
+      if (onTap == null) {
+        return Semantics(label: label, child: ExcludeSemantics(child: tile));
+      }
+      return Pressable(label: label, onPressed: onTap, child: tile);
+    });
+  }
+}
+
+/// The library's tabs as paper tabs, book tabs or neon words (design system section 9). With
+/// a vertical [axis] they are a side rail (phone landscape, Decision 11), which leaves the
+/// top row to the filter bar.
+class DrawnTabs extends StatelessWidget {
+  const DrawnTabs({
+    super.key,
+    required this.tabs,
+    required this.index,
+    required this.onChanged,
+    this.axis = Axis.horizontal,
+  });
+
+  final List<TabSpec> tabs;
+  final int index;
+  final ValueChanged<int> onChanged;
+  final Axis axis;
+
+  /// The side rail's width at scale 1.
+  static const railWidth = 96.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final shapes = KritzelThemeScope.of(context).shapes;
+    final k = componentScaleOf(context);
+    final children = [
+      for (var i = 0; i < tabs.length; i++)
+        shapes.tab(tabs[i],
+            index: i,
+            selected: i == index,
+            onTap: () => onChanged(i),
+            axis: axis),
+    ];
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      child: axis == Axis.horizontal
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                for (final tab in children)
+                  Expanded(
+                      child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 2),
+                          child: tab)),
+              ],
+            )
+          : SizedBox(
+              width: railWidth * math.min(k, 1.4),
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final tab in children)
+                      Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 3),
+                          child: tab),
+                  ],
+                ),
+              ),
+            ),
+    );
+  }
+}

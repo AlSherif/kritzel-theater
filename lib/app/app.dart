@@ -9,6 +9,7 @@ import '../features/audio/audio.dart' show ScreenHint;
 import '../features/drawings/drawings.dart';
 import '../features/stories/stories.dart';
 import '../features/theater/theater.dart';
+import '../features/themes/themes.dart' show KritzelThemeScope;
 import 'app_language.dart';
 import 'demo/demo_images.dart';
 import 'demo/sample_show.dart';
@@ -25,19 +26,28 @@ import 'settings_screen.dart';
 /// sample show (the first sample story in the app language once the sample pack is installed,
 /// else the built-in crayon show); the home's spoken hint (`audio`'s [ScreenHint], plan
 /// screen-hints) next to the settings hub (language, stage, sound and speech, AI, licences),
-/// which is behind the parent gate. The app's language follows [appLanguageProvider]. Planned: a router
+/// which is behind the parent gate. The app's language follows [appLanguageProvider]. The look
+/// (plan theme-components): [KritzelThemeScope] wraps the app and gives it the family's preset
+/// as its Material theme (ground, ink, palette, reading font), so every screen shows it without
+/// being touched; the screens move to the look's components in the batch "Themes & design".
+/// Planned: a router
 /// (when deep links or many routes need it) and an about screen (M5).
 class KritzelTheaterApp extends ConsumerWidget {
   const KritzelTheaterApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return MaterialApp(
-      locale: ref.watch(appLanguageProvider).locale,
-      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: const _StartScreen(),
+    return KritzelThemeScope(
+      child: Builder(
+        builder: (context) => MaterialApp(
+          locale: ref.watch(appLanguageProvider).locale,
+          onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: KritzelThemeScope.of(context).material,
+          home: const _StartScreen(),
+        ),
+      ),
     );
   }
 }

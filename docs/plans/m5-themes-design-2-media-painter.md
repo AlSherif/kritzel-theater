@@ -229,6 +229,9 @@ the batch pipeline describes. Blocking questions: none.
   ones (the review's fixes change no golden).
 - Intent: push this note and open the pull request `feat(themes): the media painter`; not waiting for CI, not
   merging (the coordinator watches CI and merges).
+- Result: pushed at 6506c118; pull request #260 opened (https://github.com/AlSherif/kritzel-theater/pull/260), its
+  description with head-commit links. CI started on it; handed back to the coordinator, who watches CI and merges.
+  After the merge: create `feat/theme-components` from `main`, cherry-pick this note and add the `Done` line there.
 
 ## Review
 Revision 1: self-review and the `isaqb-software-architect` check in planning mode (2026-12-24, T5: the painter's
@@ -237,3 +240,4 @@ string specs and global cache stay out of the interface). Submitted with the bat
 Revision 2 (2026-12-25). Revision 1 was **approved by the owner on 2026-12-25** with the batch (PR #200); the answers as the coordinator recorded them: question 1 (ADR-0031, the module `themes`): yes; question 2 (the look and the AI audience as two settings): yes; question 3 (Hershey Sans with its credit line): yes; question 4 (generated sounds): yes; question 5 (the parents' area always in the grown-ups' look): yes; question 6 (four forms for tier 1 icons only): yes; OFL-1.1 for fonts: yes; on the icon page of usability round 5: "it'S okay for now". Usability round 5 (2026-12-25) is folded in with the owner's answers of the same day (FIRST_DRAFT.md, "Usability round 5"); the batch has 15 plans, the four functional plans 6 to 9 run before the screen plans ("hm ok"). Changes in this plan: none.
 
 Revision 2 of the batch **approved by the owner on 2026-12-26** ("7. till 8. as recommended" to the coordinator's question "Approve 'Themes & design' revision 2 (PR #200) … format: (a) story format v7, recommended; (b) no bump; (c) don't save"): the 15 plans as written, ADR-0032 to ADR-0035 accepted, ADR-0035 with option (a), the story storage format v7 for `everyonePlays` and `leftOut`. Order: the batch runs after the batch "Lights & stage" and before plan B "Effect pieces and props"; the basic figure animation and the story-quality round come later, in an order still to be settled.
+- Done: merged as PR #260 (merge commit ddd44e92, 2026-12-28). Not to be resumed.

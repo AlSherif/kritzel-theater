@@ -138,11 +138,12 @@ void main() {
         'Die allerschönsten Geschichten', // 30
         'Ja',
       ]) {
+        // 160 high: two lines of 44 at the fonts' line height (1.62), so nothing shrinks
         final heading = DrawableText(text, penFont: look.penFont, size: 44);
         final first = element(media, heading, testStyle(preset),
-            drawIn: DrawIn.first, width: 360, height: 120);
+            drawIn: DrawIn.first, width: 360, height: 160);
         final later = element(media, heading, testStyle(preset),
-            drawIn: DrawIn.later, width: 360, height: 120);
+            drawIn: DrawIn.later, width: 360, height: 160);
         final t1 = drawIn(first), t2 = drawIn(later);
         expect(t1, lessThanOrEqualTo(5.0), reason: '$preset "$text"');
         expect(t2, lessThanOrEqualTo(2.5), reason: '$preset "$text"');
