@@ -331,6 +331,14 @@ Future<({List<SampleDrawing> drawings, double spentUsd})> findSampleParts(
     if (file.existsSync()) {
       final recorded =
           jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+      // A record with an actor left out or failed is not replayed as if it were whole: the
+      // pack would ship actors without parts.
+      final skipped = recorded['skipped'] as int? ?? 0;
+      final failed = recorded['failed'] as Map<String, Object?>? ?? const {};
+      if (skipped > 0 || failed.isNotEmpty) {
+        throw StateError('${file.path}: $skipped actors left out and '
+            '${failed.length} failed; ask them again (delete the record) first');
+      }
       final figures = recorded['figures']! as Map<String, Object?>;
       for (final MapEntry(:key, :value) in figures.entries) {
         await libs.drawings.applyParts(FigureId(recipe.figure(int.parse(key))),
@@ -352,9 +360,10 @@ Future<({List<SampleDrawing> drawings, double spentUsd})> findSampleParts(
     return (drawings: await _withParts(libs, drawings), spentUsd: spent);
   }
   // What the requests can cost at most (one per drawing for up to [drawingPartsActors] actors,
-  // each bound with the gateway's repair and word retry), said before anything is asked. The
-  // spend itself never passes the budget: [FindParts.forActors] sends a request only while the
-  // answers so far plus its bound stay within it, and an actor left out stops the build.
+  // each bound with the gateway's repair and word retry): nothing is asked when it could pass
+  // the budget (the plan's stop condition). While asking, [FindParts.forActors] also sends a
+  // request only while the answers so far plus its bound stay within it, and an actor left
+  // out stops the build.
   var most = 0.0, least = 0.0;
   for (final p in pending) {
     for (var from = 0; from < p.actors.length; from += drawingPartsActors) {
@@ -371,6 +380,10 @@ Future<({List<SampleDrawing> drawings, double spentUsd})> findSampleParts(
       '${pending.fold(0, (n, p) => n + p.actors.length)} actors, '
       '\$${least.toStringAsFixed(4)} to \$${most.toStringAsFixed(4)} at most '
       '(budget \$${budgetUsd.toStringAsFixed(4)})');
+  if (most > budgetUsd) {
+    throw StateError('Budget: the parts requests could cost '
+        '\$${most.toStringAsFixed(4)}, more than \$${budgetUsd.toStringAsFixed(4)}');
+  }
   for (final (:recipe, :drawing, :actors) in pending) {
     int findingOf(FigureId id) =>
         int.parse(id.value.substring(recipe.id.length + 1));

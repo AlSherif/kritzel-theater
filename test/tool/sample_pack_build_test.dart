@@ -13,7 +13,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/app/sample_install.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/domain/drawing_analyzer.dart'
-    show drawingPartsActors;
+    show AnalysisCost, drawingPartsActors;
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/description_vocabulary.dart'
     show NormRect;
@@ -149,6 +149,22 @@ void main() {
           (c.id, c.parts?.result.mouth)
       ]);
       final withParts = replayed.drawings;
+      // A record with an actor left out is refused, never replayed as if it were whole.
+      final recordFile = File('${partsDir.path}/${dog.photo}.json');
+      final kept = recordFile.readAsStringSync();
+      recordFile.writeAsStringSync(jsonEncode({...record, 'skipped': 1}));
+      await expectLater(
+          findSampleParts(libs, drawings, photos: [dog], answers: partsDir),
+          throwsStateError);
+      // Nothing is asked when the requests could pass the budget.
+      recordFile.deleteSync();
+      analyzer.partsBound = const AnalysisCost(minUsd: 0.01, maxUsd: 0.06);
+      await expectLater(
+          findSampleParts(libs, drawings,
+              photos: [dog], analyzer: analyzer, answers: partsDir),
+          throwsStateError);
+      expect(analyzer.drawingPartsSent, hasLength(1));
+      recordFile.writeAsStringSync(kept);
       final sets = await makeStageSets(libs, recipes: [set]);
       final screen = sets.single.screens.single;
       expect(screen.figures, hasLength(4));
