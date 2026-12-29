@@ -98,17 +98,18 @@ const freshPremises =
     'names who wants what, what is in the way, and the turn, and starts from '
     'another figure or thing, one from the picture\'s edge.';
 
-/// What the play step said of who has no lines when the check ran, and what it says since
-/// plan eval-inputs (2026-12-29: a character speaks, a thing has no lines). The check's arms
-/// are the decks it ran, with the old sentence; they are found in the shipped deck by the new.
+/// What the play step said of who has no lines when the check ran, and what it says of who
+/// speaks since the owner lifted every such limit (2026-12-29: any figure may be given lines).
+/// The check's arms are the decks it ran, with the old sentence; they are found in the shipped
+/// deck by the new.
 const silentNeverSpeaks = 'A silent figure acts and never speaks.';
-const thingsHaveNoLines =
-    'A thing has no lines: it acts, and its noise is stage business, never '
-    'words.';
+const thingsMaySpeak =
+    'A thing or scenery may speak when the story needs its voice; its noise '
+    'is stage business.';
 
 /// The names line as the deck ships it today.
 final shippedNames =
-    namedSpeakers2.replaceFirst(silentNeverSpeaks, thingsHaveNoLines);
+    namedSpeakers2.replaceFirst(silentNeverSpeaks, thingsMaySpeak);
 
 CraftDeck _withStep(CraftDeck deck, String step, String from, String to) {
   final card = deck.card(CardKinds.step, step);

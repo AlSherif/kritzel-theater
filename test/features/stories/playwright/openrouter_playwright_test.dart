@@ -56,8 +56,7 @@ PlayCommission _commission(
             summary: 'a girl in a red coat',
             size: 'small',
             tags: const ['kind:person']),
-        CommissionFigure(
-            name: 'Kite', kind: 'kite', speaks: false, makesSounds: false),
+        CommissionFigure(name: 'Kite', kind: 'kite', part: CastPart.thing),
         CommissionFigure(name: 'Bello', kind: 'dog', optional: true),
       ],
       places: const ['"The meadow", a windy hill. Its lights: sun.'],
@@ -170,8 +169,8 @@ void main() {
       expect(
           user,
           contains(
-              '- Mimi: girl; speaks; small; a girl in a red coat; kind:person'));
-      expect(user, contains('- Kite: kite; a thing: no lines;'));
+              '- Mimi: girl; character; small; a girl in a red coat; kind:person'));
+      expect(user, contains('- Kite: kite; thing; ?;'));
       expect(user, contains('More figures from the family\'s library'));
       expect(user, contains('The family asks for: A story about a kite.'));
       expect(user, contains('Tone (how the story is told): Funny.'));
@@ -350,24 +349,34 @@ void main() {
   group('the answers', () {
     test('a play with a problem is asked again once; the better one is kept',
         () async {
+      final crowd = [for (var i = 0; i < 7; i++) 'F$i: Whoosh!'].join('\n');
       final gateway = ScriptedGateway([
+        _text('TITLE: T\nNarrator: Windy.\n$crowd$_filler'),
         _text('TITLE: T\nNarrator: Windy.\nKite: Whoosh!$_filler'),
-        _text('TITLE: T\nNarrator: Windy.\n[the kite whooshes]$_filler'),
       ]);
       final written = await _playwright(gateway).planAndWrite(_commission());
       expect(written.receipt.sends, 2);
       expect(written.problems, isEmpty);
-      expect(speakersOf(written.play), isEmpty);
+      // The kite, a thing, speaks: any figure may be given lines.
+      expect(speakersOf(written.play), ['Kite']);
       final repair = (gateway.requests.last.parts.single as AiText).text;
       expect(repair, contains(repairTask));
       expect(
           repair,
           contains(
-              'Your answer:\n"""\nTITLE: T\nNarrator: Windy.\nKite: Whoosh!'));
-      expect(
-          repair,
-          contains('- "Kite" is a thing and has no lines: it acts, and the '
-              'narrator says what it does'));
+              'Your answer:\n"""\nTITLE: T\nNarrator: Windy.\nF0: Whoosh!'));
+      expect(repair, contains('- 7 figures speak: at most 6'));
+    });
+
+    test('a thing that speaks is no problem: the play is kept as written',
+        () async {
+      final gateway = ScriptedGateway([
+        _text('TITLE: T\nNarrator: Windy.\nKite: Whoosh!$_filler'),
+      ]);
+      final written = await _playwright(gateway).planAndWrite(_commission());
+      expect(written.receipt.sends, 1);
+      expect(written.problems, isEmpty);
+      expect(speakersOf(written.play), ['Kite']);
     });
 
     test(

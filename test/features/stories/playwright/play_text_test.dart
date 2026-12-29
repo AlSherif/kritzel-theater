@@ -329,29 +329,23 @@ void main() {
     });
 
     test('who speaks', () {
-      // A translated name is no problem; a thing that speaks is. A character that makes no
-      // noise of its own speaks all the same.
+      // A translated name is no problem, and neither is a thing or the scenery that speaks:
+      // any figure may be given lines (ADR-0015, the reversal of 2026-12-29).
       expect(
           problemsOf(
               play, commission(figures: [CommissionFigure(name: 'Igel')])),
           isEmpty);
-      expect(
-          problemsOf(
-              play,
-              commission(figures: [
-                CommissionFigure(name: 'Mimi'),
-                CommissionFigure(name: 'bello', speaks: false),
-              ])).single,
-          '"Bello" is a thing and has no lines: it acts, and the narrator says '
-          'what it does');
-      expect(
-          problemsOf(
-              play,
-              commission(figures: [
-                CommissionFigure(name: 'Mimi'),
-                CommissionFigure(name: 'bello', makesSounds: false),
-              ])),
-          isEmpty);
+      for (final part in CastPart.values) {
+        expect(
+            problemsOf(
+                play,
+                commission(figures: [
+                  CommissionFigure(name: 'Mimi'),
+                  CommissionFigure(name: 'bello', part: part),
+                ])),
+            isEmpty,
+            reason: part.name);
+      }
       expect(problemsOf(play, commission(figures: [])).single,
           contains('only the narrator speaks'));
       final crowd = Play('T', [

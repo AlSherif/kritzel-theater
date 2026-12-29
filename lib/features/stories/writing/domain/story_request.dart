@@ -248,22 +248,6 @@ final class StoryRequest {
   final String language;
   final List<OwnLine> ownLines;
 
-  /// Whether the family gave the figure called [name] a voice: it is the speaker of an own
-  /// line, or its name stands in the wish as a whole word (ADR-0015 as amended 2026-12-29: a
-  /// thing has no lines unless the family gives it a voice). Case aside; an empty name never.
-  bool givenVoice(String? name) {
-    final wanted = name?.trim().toLowerCase() ?? '';
-    if (wanted.isEmpty) return false;
-    if (ownLines.any((line) => line.speaker?.toLowerCase() == wanted)) {
-      return true;
-    }
-    final wish = brief.prompt?.toLowerCase() ?? '';
-    return RegExp(
-            '(?<![\\p{L}\\p{N}])${RegExp.escape(wanted)}(?![\\p{L}\\p{N}])',
-            unicode: true)
-        .hasMatch(wish);
-  }
-
   final CraftCard? tone;
   final CraftCard? genre;
   final CraftCard? seed;
