@@ -32,6 +32,7 @@ import '../test/fixtures/drawings/synthetic.dart';
 import '../test/support/synthetic_photo.dart';
 import 'fixtures/test_photos.dart';
 import 'support/quiet_hints.dart';
+import 'support/stage_clock.dart';
 import 'support/start_app.dart';
 
 /// A wide stage set on a real device with the real OpenCV (plan wide-stage-sets): a made-up
@@ -249,10 +250,19 @@ void main() {
       await tester.tap(play);
       await tester.pump();
       final clock = Stopwatch()..start();
-      while (!shows(find.byType(TheaterScreen))) {
+      while (!shows(find.byType(GameWidget<TheaterGame>))) {
         if (clock.elapsed > const Duration(minutes: 2)) fail('no theater');
         await tester.pump(const Duration(milliseconds: 100));
       }
+      final game = tester
+          .widget<GameWidget<TheaterGame>>(find.byType(GameWidget<TheaterGame>))
+          .game!
+        // A frame plays at most [stageFrameCap] of the show: CI's emulators stall for seconds
+        // now and then, and a scene waits for its images only `TheaterGame.sceneImageWait` of
+        // the show's time (1.5 s) before it plays paper for them; one stalled frame used that
+        // up at once, so the travel's tile opened as the whole stage. Capped, a stall counts a
+        // quarter of a second, and the wait spans at least six frames.
+        ..maxFrameStep = stageFrameCap;
       final script = tester
           .widget<TheaterScreen>(find.byType(TheaterScreen))
           .script
@@ -279,9 +289,30 @@ void main() {
         probe =
             TheaterScreen.probeOf(tester.element(find.byType(TheaterScreen)));
       }
-      final game = tester
-          .widget<GameWidget<TheaterGame>>(find.byType(GameWidget<TheaterGame>))
-          .game!;
+      final stage = probe;
+
+      /// Pauses the stage once [condition] holds, waiting up to [limit] of the test's time, the
+      /// show continued ([resume]) after the pause is asked for, so it can't pass unseen. A
+      /// pause can come between two frames: the timeline begins a scene and a travel from its
+      /// own awaits, and the probe is handed out before the show starts, so the pause for the
+      /// first scene can come in its `beginScene`. The black frame's openings are updated once a
+      /// frame (and views added or removed take effect in the next one), so the paused stage
+      /// still showed the frame before: the paper view of the stage's loading, whose opening is
+      /// the whole stage. One frame of no show time brings them up to date and moves nothing.
+      Future<void> pauseAt(
+          String what, Duration limit, bool Function(TheaterProbe p) condition,
+          {bool resume = false}) async {
+        var paused = false;
+        stage.pauseWhen(condition).then((_) => paused = true);
+        if (resume) stage.resume();
+        while (!paused) {
+          if (clock.elapsed > limit) fail(what);
+          await tester.pump(const Duration(milliseconds: 20));
+        }
+        game.stepEngine(stepTime: 0);
+        await tester.pump();
+      }
+
       // The stage opening of each scene is its plate's rectangle in the flat image (plan
       // lighting-part): computed from the plate's size by `drawings`' layout rule.
       Rect plateRect(Figure plate) {
@@ -303,17 +334,13 @@ void main() {
       final openings = <String>[];
 
       // The first scene: the kitchen's plate, Ben inside it.
-      var paused = false;
-      probe
-          .pauseWhen((p) =>
+      await pauseAt(
+          'no scene 1',
+          const Duration(minutes: 3),
+          (p) =>
               p.sceneIndex == 0 &&
               p.activity == StageActivity.idle &&
-              game.figures.containsKey(ben))
-          .then((_) => paused = true);
-      while (!paused) {
-        if (clock.elapsed > const Duration(minutes: 3)) fail('no scene 1');
-        await tester.pump(const Duration(milliseconds: 20));
-      }
+              game.figures.containsKey(ben));
       final first = game.openingMask.openings.single;
       openings.add('scene 1 $first');
       final kitchen = plateRect(roomPlate);
@@ -324,20 +351,12 @@ void main() {
       expect(game.figures[ben]!.position.x,
           inInclusiveRange(first.left, first.right),
           reason: 'Ben stands in the kitchen\'s plate');
-      probe.resume();
 
       // Halfway through the first pan: the screenshot.
-      paused = false;
-      probe
-          .pauseWhen((p) =>
-              p.activity == StageActivity.pan && p.activityProgress >= 0.5)
-          .then((_) => paused = true);
-      while (!paused) {
-        if (clock.elapsed > const Duration(minutes: 3)) fail('no pan');
-        await tester.pump(const Duration(milliseconds: 20));
-      }
-      expect(probe.sceneIndex, 1);
-      await tester.pump();
+      await pauseAt('no pan', const Duration(minutes: 3),
+          (p) => p.activity == StageActivity.pan && p.activityProgress >= 0.5,
+          resume: true);
+      expect(stage.sceneIndex, 1);
       // Both views' plates are open while the pan moves them.
       final [fromView, toView] = game.openingMask.openings;
       openings.add('pan $fromView $toView');
@@ -346,18 +365,11 @@ void main() {
           toView, plateRect(secondPlate), 'the sheet\'s plate in the pan');
       await binding.takeScreenshot('wide-stage-set-pan-$lang');
       // Then the travel into the third screen.
-      paused = false;
-      probe
-          .pauseWhen((p) => p.activity == StageActivity.travel)
-          .then((_) => paused = true);
-      probe.resume();
-      while (!paused) {
-        if (clock.elapsed > const Duration(minutes: 4)) fail('no travel');
-        await tester.pump(const Duration(milliseconds: 20));
-      }
-      expect(probe.sceneIndex, 2);
+      await pauseAt('no travel', const Duration(minutes: 4),
+          (p) => p.activity == StageActivity.travel,
+          resume: true);
+      expect(stage.sceneIndex, 2);
       // The travel opens on its tile: the sheet's plate; the travellers stand in it.
-      await tester.pump();
       final tile = plateRect(sheetPlate);
       final tileView = game.openingMask.openings.first;
       openings.add('travel $tileView');
@@ -371,7 +383,7 @@ void main() {
             reason: '$role\'s feet in the tile\'s plate');
       }
       openings.add('${game.figures.length} traveller(s)');
-      probe.resume();
+      stage.resume();
       while (!shows(find.byKey(const ValueKey('replay')))) {
         if (clock.elapsed > const Duration(minutes: 5)) fail('show not ended');
         await tester.pump(const Duration(milliseconds: 200));
