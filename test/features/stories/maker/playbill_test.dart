@@ -370,9 +370,10 @@ void main() {
         'With Mia, Ball, Fox and Owl');
     expect(await names(['Mia', 'Ball', 'Fox', 'Owl', 'Bee', 'Ant']),
         'With Mia, Ball, Fox, Owl and others');
-    expect(await names(['Mia', 'Ball', 'Fox'], 'de'), 'Mit Mia, Ball und Fox');
+    expect(await names(['Mia', 'Ball', 'Fox'], 'de'),
+        'Mit dabei: Mia, Ball und Fox');
     expect(await names(['Mia', 'Ball', 'Fox', 'Owl', 'Bee'], 'de'),
-        'Mit Mia, Ball, Fox, Owl und anderen');
+        'Mit dabei: Mia, Ball, Fox, Owl und andere');
   });
 
   testWidgets('German: every fixed text', (tester) async {

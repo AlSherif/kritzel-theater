@@ -249,6 +249,10 @@ void main() {
         'Once upon a time.');
     expect(find.byKey(const ValueKey('writingStop')).hitTestable(),
         findsOneWidget);
+    // Taken twice: on Android the first capture after a row of frames is the frame kept since
+    // the capture before it (the maker); the second is the screen as it is now.
+    await binding.takeScreenshot('make-story-playbill');
+    await tester.pump(const Duration(milliseconds: 200));
     await binding.takeScreenshot('make-story-playbill');
     gateway.holdStage!.complete();
     gateway.holdStage = null;

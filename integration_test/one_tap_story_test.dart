@@ -218,6 +218,10 @@ void main() {
       // "Stop" is on the playbill, free to take a tap.
       expect(find.byKey(const ValueKey('oneTapStop')).hitTestable(),
           findsOneWidget);
+      // Taken twice: on Android the first capture after a row of frames is the frame kept
+      // since the capture before it; the second is the screen as it is now.
+      await binding.takeScreenshot('one-tap-playbill-${locale.languageCode}');
+      await tester.pump(const Duration(milliseconds: 200));
       await binding.takeScreenshot('one-tap-playbill-${locale.languageCode}');
       gateway.holdStage!.complete();
       gateway.holdStage = null;
