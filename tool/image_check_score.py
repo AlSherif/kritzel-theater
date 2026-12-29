@@ -112,6 +112,25 @@ def softmax(np, x):
     return e / e.sum()
 
 
+def text_embeds(model_id: str) -> dict:
+    """The zero-shot model's normalized prompt embeddings, one per prompt, with their labels."""
+    import numpy as np
+    import onnxruntime as ort
+
+    model = next(m for m in json.loads(MODELS_JSON.read_text())["models"] if m["id"] == model_id)
+    folder = CACHE / model_id
+    tokenizer = ClipTokenizer(folder)
+    session = ort.InferenceSession(str(folder / "text_model.onnx"), providers=["CPUExecutionProvider"])
+    labels, embeds = [], []
+    for group, prompts in model["prompts"].items():
+        for prompt in prompts:
+            ids = np.array([tokenizer.encode(prompt)], dtype=np.int64)
+            e = session.run(None, {"input_ids": ids})[0][0]
+            embeds.append((e / np.linalg.norm(e)).tolist())
+            labels.append(f"{group}:{prompt}")
+    return {"labels": labels, "embeds": embeds}
+
+
 def score_model(model_id: str, run_dir: Path) -> dict:
     import numpy as np
     import onnxruntime as ort
@@ -126,19 +145,14 @@ def score_model(model_id: str, run_dir: Path) -> dict:
     text = None
     labels: list[str]
     if model["kind"] == "zero_shot":
-        tokenizer = ClipTokenizer(folder)
-        text_session = ort.InferenceSession(str(folder / "text_model.onnx"),
-                                            providers=["CPUExecutionProvider"])
-        labels, embeds = [], []
-        for group, prompts in model["prompts"].items():
-            for prompt in prompts:
-                ids = np.array([tokenizer.encode(prompt)], dtype=np.int64)
-                e = text_session.run(None, {"input_ids": ids})[0][0]
-                embeds.append(e / np.linalg.norm(e))
-                labels.append(f"{group}:{prompt}")
-        text = np.stack(embeds)
-        del text_session
-        baseline = peak_rss_mb()  # the text model runs once on the host, not on the device
+        # The prompt embeddings come from a child process: the text model runs once on the
+        # host (the device would ship only the embeddings) and must not count in this
+        # process's peak memory, which only ever grows.
+        child = subprocess.run([sys.executable, __file__, "--dir", str(run_dir), "--text-embeds", model_id],
+                               capture_output=True, text=True, check=True)
+        answer = json.loads(child.stdout)
+        labels = answer["labels"]
+        text = np.array(answer["embeds"], dtype=np.float32)
         image_file = folder / "vision_model.onnx"
     else:
         labels = model["output"]["labels"]
@@ -219,7 +233,12 @@ def main() -> int:
     parser.add_argument("--dir", required=True, type=Path, help="the run folder")
     parser.add_argument("--only", help="comma-separated model ids")
     parser.add_argument("--model", help=argparse.SUPPRESS)  # one model, in a child process
+    parser.add_argument("--text-embeds", help=argparse.SUPPRESS)  # a zero-shot model's prompts
     args = parser.parse_args()
+
+    if args.text_embeds:
+        json.dump(text_embeds(args.text_embeds), sys.stdout)
+        return 0
 
     if args.model:
         json.dump(score_model(args.model, args.dir), sys.stdout)

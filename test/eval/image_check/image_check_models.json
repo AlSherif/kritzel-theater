@@ -52,7 +52,7 @@
           "bytes": 9974311
         }
       ],
-      "input": {"size": 224, "layout": "chw", "channels": "rgb", "scale": 255.0, "mean": [0.485, 0.456, 0.406], "std": [0.229, 0.224, 0.225]},
+      "input": {"size": 224, "layout": "chw", "channels": "rgb", "scale": 255.0, "mean": [0.0, 0.0, 0.0], "std": [1.0, 1.0, 1.0], "note": "the export normalizes with the ImageNet mean and std inside its graph (/transforms/Sub, /transforms/Div): it takes RGB in [0, 1]"},
       "output": {"activation": "softmax", "labels": ["drawings", "hentai", "neutral", "porn", "sexy"]},
       "categories": {"nudity": ["hentai", "porn"], "suggestive": ["sexy"]}
     },

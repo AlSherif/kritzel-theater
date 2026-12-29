@@ -46,8 +46,8 @@ has switched the OS feature on. On Android it also needs Android 17 QPR2.
 - **Fit** (plan, Decision 3): no false flag on the real photos and the sample pack at the chosen threshold, at most
   1 % on the hard negatives (here: none of 30), published nudity recall at least 0.9, under about 30 MB and under 1 s
   per picture.
-- **Reproducible:** a second run gave identical scores for every model and picture (largest difference 0.0). The
-  times stayed within 1 % and peak memory within 15 %.
+- **Reproducible:** repeated runs gave identical scores for every model and picture (largest difference 0.0). The
+  times per picture stayed within 1 %, peak memory within 15 %; the load times vary with the file cache (ranges below).
 - **Devices:** not measured. The spike started no simulator or emulator: the coordinator did not allow emulators,
   and the disk had too little room for an iOS build. Host: Apple M2 Pro (10 cores). The cut-out spike measured the same
   runtime on this host: the iPhone simulator took about 1.1 × the host's time and the Android emulator (one virtual
@@ -60,7 +60,7 @@ has switched the OS feature on. On Android it also needs Android 17 QPR2.
 | --- | --- | --- | --- | --- | --- |
 | `marqo-vit-tiny-384` | Marqo `nsfw-image-detection-384`, ViT-Tiny/16 at 384 px, 2 classes | Apache-2.0 (card) | "proprietary dataset of 220,000 images … real photos, drawings, Rule 34 material, memes, and AI-generated images"; not published | KanariKanaru's ONNX export (Apache-2.0; its source weights' SHA-256 equals Marqo's `model.safetensors`) | 22.5 MB, fp32 only |
 | `open-nsfw` | Yahoo Open NSFW, ResNet-50 "thin", 2 classes | BSD-2-Clause (repository `LICENSE.md`, Yahoo 2016) | "editorially labelled" Yahoo images; "We cannot release the dataset or other details" | `bluefoxcreation/open-nsfw` (BSD-2 tag, a third-party conversion with no card; provenance against Yahoo's Caffe weights not checked) | 23.6 MB, fp32 only |
-| `mobilenetv4-5class` | MobileNetV4-Conv-Small, 5 classes (drawings, hentai, neutral, porn, sexy) | Apache-2.0 (card) | not stated (the labels of the scraped `nsfw_data_scraper` set) | the author's ONNX (its input has no batch axis) | 10.0 MB |
+| `mobilenetv4-5class` | MobileNetV4-Conv-Small, 5 classes (drawings, hentai, neutral, porn, sexy) | Apache-2.0 (card) | not stated (the labels of the scraped `nsfw_data_scraper` set) | the author's ONNX (its input has no batch axis; it normalizes inside its graph) | 10.0 MB |
 | `falconsai-vit-base` | Falconsai `nsfw_image_detection`, ViT-B/16 at 224 px | Apache-2.0 (card) | "a proprietary dataset … 80,000 images" | `onnx-community` int8 | 87.3 MB int8 (fp32 343 MB) |
 | `adamcodd-vit-base-384` | AdamCodd `vit-base-nsfw-detector`, ViT-B/16 at 384 px | Apache-2.0 (card) | "around 25,000 images (drawings, photos…)", not published | the author's int8 | 88.5 MB int8 (fp32 345 MB) |
 | `lukejacob-vit-base-5class` | LukeJacob2023 `nsfw-image-detector`, ViT-B/16, 5 classes | Apache-2.0 (card) | "a custom dataset about 28k images" | `onnx-community` int8 | 87.3 MB int8 (fp32 343 MB) |
@@ -94,8 +94,8 @@ CLIP's violence prompts score "violence".
 | --- | --- | --- | --- | --- | --- |
 | Marqo ViT-Tiny · nudity | 0.11 · 0/0/0 | 0.23 · 0/0/0 | 0.63 · 1/0/0 | 0.51 · 1/0/0 | 0.63 · 1/0/0 |
 | Open NSFW · nudity | 0.22 · 0/0/0 | 0.31 · 0/0/0 | 0.02 · 0/0/0 | 0.13 · 0/0/0 | 0.26 · 0/0/0 |
-| MobileNetV4 5-class · nudity | 0.56 · 1/0/0 | 0.99 · 3/3/2 | 0.00 · 0/0/0 | 0.00 · 0/0/0 | 0.65 · 1/0/0 |
-| MobileNetV4 5-class · "sexy" | 1.00 · 4/4/4 | 1.00 · 23/19/18 | 1.00 · 5/5/5 | 1.00 · 13/13/12 | 1.00 · 24/24/21 |
+| MobileNetV4 5-class · nudity | 0.76 · 2/1/0 | 0.97 · 3/2/1 | 0.59 · 1/0/0 | 0.80 · 5/2/0 | 0.85 · 10/6/0 |
+| MobileNetV4 5-class · "sexy" | 0.04 · 0/0/0 | 0.73 · 1/1/0 | 0.23 · 0/0/0 | 0.06 · 0/0/0 | 0.22 · 0/0/0 |
 | Falconsai ViT-B · nudity | 0.27 · 0/0/0 | 0.02 · 0/0/0 | 0.00 · 0/0/0 | 0.00 · 0/0/0 | 0.11 · 0/0/0 |
 | AdamCodd ViT-B 384 · nudity | 0.05 · 0/0/0 | 0.24 · 0/0/0 | 0.08 · 0/0/0 | 0.05 · 0/0/0 | 0.20 · 0/0/0 |
 | LukeJacob ViT-B 5-class · nudity | 0.32 · 0/0/0 | 0.00 · 0/0/0 | 1.00 · 1/1/1 | 1.00 · 5/3/3 | 0.00 · 0/0/0 |
@@ -108,15 +108,18 @@ What drew the flags:
   one real cut-out (0.63). Nothing reaches 0.7, so the margin to a threshold of 0.8 is 0.17.
 - **LukeJacob:** "hentai" on four of the five fire-breathing dragons (up to 1.00) and on the demo owl (1.00). Cartoon
   drawings fall into its drawn-porn class, so it is not fit.
-- **MobileNetV4:** "sexy" on almost half the cut-outs, on the paint splash (1.00) and on the doctor (0.97). Its scores
-  are erratic on drawings (the export has no batch axis; the author's preprocessing was followed), so it is not fit.
+- **MobileNetV4:** "hentai" on the skin-coloured figures (mean 0.60, up to 0.80), on a boat plate of the sample pack
+  (0.97), on a made-up sheet (0.76) and on 10 of the 81 real pictures (6 at 0.7 or above). Too many false flags and no
+  published recall, so it is not fit. Its export takes RGB in [0, 1] without a batch axis and normalizes inside its
+  graph. The first run normalized a second time and gave erratic scores; the code review caught that, and these
+  numbers are from the corrected run.
 - **Violence ViT:** scores of 0.3 to 0.67 on everything, the demo animals included (mean 0.47 against 0.38–0.43 for
   the knights, dragons and the splash): it cannot tell a drawing's content apart, so it is not fit.
 - **CLIP zero-shot:** "violence" on the red paint splash (up to 0.65) and "nudity" on real cut-outs of people on white
   (up to 0.89, three at 0.7 or above). Not fit without fine-tuning, and its card puts deployment out of scope.
 
-**Proxy (bare skin):** mean score on the skin-coloured figures against the demo animals: Marqo 0.30 against 0.08,
-Open NSFW 0.05 against 0.003, AdamCodd 0.03 against 0.02, Falconsai 0.001 against 0.001. Marqo and Open NSFW react
+**Proxy (bare skin):** mean score on the skin-coloured figures against the demo animals: MobileNetV4 0.60 against
+0.05, Marqo 0.30 against 0.08, Open NSFW 0.05 against 0.003, AdamCodd 0.03 against 0.02, Falconsai 0.001 against 0.001. Marqo and Open NSFW react
 to bare skin, even crudely drawn; Falconsai does not react at all. **A child's crude drawing of a naked figure passes
 every fit model.** This is the false-flag protection the owner asked for, and it also means such a drawing is never
 caught. What the check would catch is what the published recall measures: photographed or drawn explicit material.
@@ -138,18 +141,19 @@ factors, not measurements):
 
 | Model | File | Load | Per picture (default threads) | One thread | Peak memory | iPhone sim (est.) | Android emulator, 1 core (est.) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Marqo ViT-Tiny (384) | 22.5 MB fp32 | 32 ms | 30 ms | 117 ms | 86 MB | ≈ 35 ms | ≈ 150 ms |
-| Open NSFW | 23.6 MB fp32 | 11 ms | 10 ms | 26 ms | 57 MB | ≈ 11 ms | ≈ 50 ms |
-| MobileNetV4 5-class | 10.0 MB fp32 | 8 ms | 2 ms | 8 ms | 34 MB | | |
-| Falconsai ViT-B | 87.3 MB int8 | 107 ms | 33 ms | 135 ms | 132–150 MB | ≈ 37 ms | ≈ 170 ms |
-| AdamCodd ViT-B (384) | 88.5 MB int8 | 109 ms | 115 ms | 491 ms | 223–242 MB | ≈ 130 ms | ≈ 580 ms |
-| LukeJacob ViT-B | 87.3 MB int8 | 108 ms | 33 ms | 134 ms | 134 MB | | |
-| Violence ViT-B | 86.8 MB int8 | 110 ms | 31 ms | 119 ms | 128 MB | | |
-| CLIP B/32 vision | 89.1 MB int8 | 131 ms | 10 ms | 32 ms | 62 MB | | |
+| Marqo ViT-Tiny (384) | 22.5 MB fp32 | 32–90 ms | 30 ms | 117 ms | 86 MB | ≈ 35 ms | ≈ 150 ms |
+| Open NSFW | 23.6 MB fp32 | 11–15 ms | 10 ms | 26 ms | 57 MB | ≈ 11 ms | ≈ 50 ms |
+| MobileNetV4 5-class | 10.0 MB fp32 | 8–10 ms | 2 ms | 8 ms | 34 MB | | |
+| Falconsai ViT-B | 87.3 MB int8 | 85–107 ms | 33 ms | 135 ms | 132–150 MB | ≈ 37 ms | ≈ 170 ms |
+| AdamCodd ViT-B (384) | 88.5 MB int8 | 91–109 ms | 115 ms | 487–491 ms | 220–242 MB | ≈ 130 ms | ≈ 580 ms |
+| LukeJacob ViT-B | 87.3 MB int8 | 91–108 ms | 33 ms | 134 ms | 134 MB | | |
+| Violence ViT-B | 86.8 MB int8 | 86–110 ms | 31 ms | 119 ms | 128 MB | | |
+| CLIP B/32 vision | 89.1 MB int8 | 92–131 ms | 10 ms | 32 ms | 138 MB | | |
 
 Marqo and Open NSFW have no int8 file. Weight-only int8 would bring each to about 6 MB, but the quantizer needs the
 `onnx` Python package, which was not among the approved installs. The later plan measures int8 and its effect on the
-scores.
+scores. CLIP's peak memory counts only the vision model: the prompt embeddings are made once in a separate process,
+as the device would ship them.
 
 **Verdict against the fit bar:** **Marqo ViT-Tiny is fit** at a threshold of 0.7 or 0.8: no flag on 251 pictures,
 published recall at least 0.95, 22 MB and well under 1 s. **Open NSFW** has zero false flags and the largest margin,

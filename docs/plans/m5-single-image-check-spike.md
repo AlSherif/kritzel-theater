@@ -211,3 +211,11 @@ This revision: the spike moved off the critical path; it assesses a local model 
   line notes the pending decision), `docs/log.md`. Gates: format 0 changed, analyze 0 issues, SPDX 0, boundaries 0
   violations (the one PAST MARK, `stories/writing`, predates this branch), OKF conformant (5 warnings, all
   pre-existing), `test/architecture` + `test/eval/image_check` 72 passed.
+- Gates on the whole tree: `flutter test` 5856 passed, 174 skipped (local evals).
+- `/code-review` (medium) on the branch: 2 findings, both confirmed and fixed: (1) CLIP's peak memory was taken after
+  the text model had raised the process's high-water mark (now the prompt embeddings come from a child process; the
+  vision model's peak is 138 MB, not 62 MB); (2) the MobileNetV4 export normalizes inside its graph, so the harness
+  normalized twice (now it feeds RGB in [0, 1]; the model still flags skin figures, a plate and 10 of 81 real pictures,
+  still not fit). Both sets measured again; every other model's scores unchanged (difference 0.0).
+- Intent: push `spike/image-check` to `origin` and open the PR (docs and eval files only); the coordinator watches CI
+  and merges.
