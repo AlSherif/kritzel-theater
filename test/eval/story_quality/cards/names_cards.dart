@@ -104,8 +104,8 @@ const freshPremises =
 /// deck by the new.
 const silentNeverSpeaks = 'A silent figure acts and never speaks.';
 const thingsMaySpeak =
-    'A thing or scenery may speak when the story needs its voice; its noise '
-    'is stage business.';
+    'A thing or scenery may speak if the story needs its voice; its noise '
+    'is never a line.';
 
 /// The names line as the deck ships it today.
 final shippedNames =

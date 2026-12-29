@@ -149,7 +149,7 @@ player, but only then do we know right?"
 
 - **Every figure may be given lines and may make a noise,** a thing and the scenery too. Whether a talking house
   serves the story is the writer's craft, not a rule of the sheet: the play step's card says "A thing or scenery may
-  speak when the story needs its voice; its noise is stage business."
+  speak if the story needs its voice; its noise is never a line."
 - **The sheets describe, they forbid nothing.** The playwright's cast sheet names what a figure is (`character`,
   `thing` or `scenery`: `CommissionFigure.part`, a `CastPart`, from the most active role among the drawing's facts
   and the figure's places on the stage sets) and adds "makes a noise" where the family or the scan marked it. The

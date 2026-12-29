@@ -72,8 +72,8 @@ void main() {
     }
     expect(
         prompts.playStep,
-        contains('A thing or scenery may speak when the story needs its '
-            'voice'));
+        contains('A thing or scenery may speak if the story needs its '
+            'voice; its noise is never a line.'));
   });
 
   test('a play in which the tree and the ball speak has no problem', () {

@@ -1925,8 +1925,8 @@ this page what it checked.
 same day by fix things-may-speak: "i don't see a purpose in forbidding the story writer from letting objects speak
 … by default all is possible so that the writer can build the best possible story." The half that stays is the one
 the critic's commonest weakness pointed at: no character is listed as silent. The numbers below are those of the fix
-as it was measured, with both halves; the wording that ships now ("A thing or scenery may speak when the story needs
-its voice; its noise is stage business.", the cast sheet's `character`, `thing`, `scenery`) has
+as it was measured, with both halves; the wording that ships now ("A thing or scenery may speak if the story needs
+its voice; its noise is never a line.", the cast sheet's `character`, `thing`, `scenery`) has
 not been measured against the wording before it. How often things then speak, and whether they take the characters'
 place, is for the roles plan's check (`TASKS.md`).
 
@@ -1942,8 +1942,11 @@ leads (it wants to break a record, a girl on the crossing will not move), and at
 that are only its noise ("BZZZZT.", "Click-clack!") beside two fish who carry the play. In the other four (the night
 camp twice, the kite, the aquarium's detective play) the campfire, the lantern, the kite and the plane act in the
 stage business and the characters speak. Too few stories to compare with the table above; what it shows is that
-nothing breaks, that things do not chatter at random, and one thing to watch: a noise written as a spoken line, which
-a voice then reads aloud.
+nothing breaks, that things do not chatter at random, and one fault: a noise written as a spoken line, which a voice
+then reads aloud. The check ran on the sentence "A thing or scenery may speak when the story needs its voice; its
+noise is stage business."; after it the sentence's end became "its noise is never a line." (the code review's
+finding; the request's size limit leaves room for no more). That wording is not measured: the check's budget was
+spent. A play check for a spoken line without a word is a follow-up (`TASKS.md`).
 
 The same 16 jobs before and after (sea animals, night camp, street, kite; four kinds of cells; each drawing and each
 cell twice in German and twice in English; the shipped writer; one sample).
