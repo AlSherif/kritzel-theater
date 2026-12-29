@@ -358,6 +358,34 @@ void main() {
     });
 
     testWithGame<TheaterGame>(
+        'a capped frame plays at most its cap (device tests: slow motion, not a jump)',
+        newGame, (game) async {
+      Future<void> frame(double seconds) async {
+        game.update(seconds);
+        await Future<void>.delayed(Duration.zero);
+      }
+
+      final start = game.played;
+      game.maxFrameStep = 0.25;
+      final wait = Tracked(game.wait(const Duration(milliseconds: 600)));
+      var frames = 0;
+      while (!wait.done && frames < 10) {
+        await frame(3);
+        frames++;
+      }
+      expect(game.played - start, closeTo(frames * 0.25, 1e-9));
+      // 0.6 s at 0.25 a frame (one more while the wait joins the stage), not one 3 s frame.
+      expect(frames, inInclusiveRange(3, 4));
+      // Unset, a frame plays the time it took.
+      game.maxFrameStep = null;
+      final later = Tracked(game.wait(const Duration(seconds: 2)));
+      await frame(3);
+      await frame(3);
+      expect(game.played - start, closeTo(frames * 0.25 + 6, 1e-9));
+      expect(later.done, isTrue);
+    });
+
+    testWithGame<TheaterGame>(
         'nothing completes without the game clock', newGame, (game) async {
       final figure = await foxOnStage(game);
       final wait = Tracked(game.wait(const Duration(milliseconds: 10)));
