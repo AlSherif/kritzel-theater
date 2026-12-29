@@ -267,6 +267,21 @@ format change, no new dependency, no new module dependency (`architecture-rules.
   exists, first used now: the figure chooser holds a `ResourceQuery`); the rules file is unchanged.
   Size marks: `lib/features/stories/writing` is past its mark as before (9,124 of 9,000 lines, untouched by this
   plan); no other marked path is past its mark.
+- Local device runs (own emulators, API 34, animations off, `--flavor play`, one build): on the phone 16 files; two
+  failed on the first run and passed after their fix: `stories_test` (still tapped the removed
+  `libraryView-figures-story`) and the new `library_find_test`, whose second word never reached the search field:
+  `typeInto` did not focus a field again that the test binding had focused before (`focusedEditable` is kept after
+  an unfocus), fixed in `integration_test/support/typing.dart`; typing by hand through the same steps kept every word.
+- `/code-review` at medium effort: six findings, all confirmed and fixed with tests:
+  (1) an emptied Pictures tab with a kept grouping or filter lost its scan tile and bar: an empty library always
+  shows the tile; (2) starting or ending pick mode rebuilt the list (it jumped to its start): `PickBack` in
+  `lib/core/widgets` is always around the list; (3) tags added to a thing that already carries 20 were dropped
+  without a word: `addTags` in `resources` says so and the tab shows a note (`findTagsNoRoom`); (4) the Pictures
+  tab's word groups and word filter showed raw ids, a word "tag" even the grouping's name: `pictureWordLabels`;
+  (5) a pick mode left open on a tab kept alive held the system's back on the other tabs: the shell tells each tab
+  whether it is on screen (`ShownPage`); (6) stories grouped by stage set or picture, and the chips of open filter
+  groups, came in id order: `groupsByLabel` in `resources`, open groups' chips by label, pictures that are gone as
+  one group.
 
 ## Review
 Revision 1 (2026-12-25): written from usability round 5 and the owner's answers of the same day; self-review and

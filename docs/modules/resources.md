@@ -21,7 +21,8 @@ vocabulary, not a store ([ADR-0020](../architecture/adr/0020-resources-share-a-v
   `normalizeTags` (each normalized, empty ones and case-insensitive duplicates dropped with the first spelling kept, at
   most 20, sorted), `tagKey` (case-insensitive identity), `compareTags` (alphabetical, case-insensitive, a letter with
   a diacritic next to its base letter, ß as ss, ties by exact spelling), `countTags` with `TagCount` (tags in use and
-  how many items carry them, under the spelling that sorts first).
+  how many items carry them, under the spelling that sorts first), `addTags(existing, added)` (the stored tags with
+  the new ones and whether every new one had room: a full item keeps what it has; for tags added to several things).
 - The descriptive tags by category (`tag_set.dart`): `TagCategory` (kind, form, style, mood, character, pose, technique,
   theme, setting, and since plan [glow-tags](../plans/m4-lighting-looks-2-glow-tags.md) light and glow (`lightCategories`;
   `light` renamed `lightsource` by plan [effects-round-2](../plans/m4-single-effects-round-2.md): `byId('light')`
@@ -80,7 +81,9 @@ vocabulary, not a store ([ADR-0020](../architecture/adr/0020-resources-share-a-v
     (ADR-0026).
   - `optionCounts` (per option how many items remain when it is chosen too), `choicesOf` with `QueryChoices` (what a
     bar shows: targets, groups with counts, sort keys, groupings; a chosen option nobody carries stays listed with 0)
-    and `dropsThatHelp` (which single drop, the text or one group, brings results back; for the empty result).
+    and `dropsThatHelp` (which single drop, the text or one group, brings results back; for the empty result);
+    `groupsByLabel` puts the groups of a grouping whose keys are ids in the order of their headings (those without a
+    label after them, optionally as one group; the group without a key last).
   Each owner describes its own fields (`figureFields`, `pictureFields` in `drawings`; `stageSetFields`, `storyFields`
   in `stories`; `soundFields` in `audio`); a port `ResourceSearch` is not needed while every list is filtered in
   memory.
