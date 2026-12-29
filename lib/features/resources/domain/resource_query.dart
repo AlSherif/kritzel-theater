@@ -186,6 +186,10 @@ final class ResourceFields<T> {
   final List<SortKey<T>> sorts;
   final List<Grouping<T>> groupings;
 
+  /// These fields for a chooser: the search targets and the sort keys, no filters or groups.
+  ResourceFields<T> searchAndSort() =>
+      ResourceFields<T>(targets: targets, sorts: sorts);
+
   /// The sort key [query] names, else the first; null without sort keys.
   SortKey<T>? sortOf(ResourceQuery query) =>
       sorts.where((s) => s.id == query.sort).firstOrNull ?? sorts.firstOrNull;

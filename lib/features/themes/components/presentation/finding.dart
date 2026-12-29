@@ -21,7 +21,7 @@ import 'written_text.dart';
 /// what it reads ([targets]), the filter button with the number of filter groups in use, the
 /// sort button with the key in use, and the tab's [door]. It never overflows: the filter and
 /// sort buttons fall back to their icons before the field gets narrower than 160 points, and
-/// below that the buttons move under the field.
+/// below that the buttons move under the field. Without [onFilters] it has no filter button.
 class FilterBar extends StatefulWidget {
   const FilterBar({
     super.key,
@@ -44,7 +44,9 @@ class FilterBar extends StatefulWidget {
   final List<ChoiceSpec> targets;
   final ValueChanged<Set<String>> onTargets;
   final int filtersInUse;
-  final VoidCallback onFilters;
+
+  /// Null: no filter button (a chooser that only searches and sorts).
+  final VoidCallback? onFilters;
   final String sortLabel;
   final VoidCallback onSort;
   final Widget? door;
@@ -112,33 +114,27 @@ class _FilterBarState extends State<FilterBar> {
       onTargets: widget.onTargets,
     );
     final gap = SizedBox(width: 8 * k);
+    final filters = widget.onFilters != null;
     return LayoutBuilder(builder: (context, box) {
       final width = box.maxWidth;
       final doorWidth = widget.door == null ? 0.0 : widget.doorWidth ?? 72 * k;
-      final full = shapes.actionWidth(context, filterSpec, small: true) +
-          shapes.actionWidth(context, sortSpec, small: true);
-      final compactWidth = 2 * 52 * math.min(k, 1.25);
-      final gaps = 8 * k * (widget.door == null ? 2 : 3);
+      final full =
+          (filters ? shapes.actionWidth(context, filterSpec, small: true) : 0) +
+              shapes.actionWidth(context, sortSpec, small: true);
+      final compactWidth = (filters ? 2 : 1) * 52 * math.min(k, 1.25);
+      final gaps = 8 * k * ((filters ? 2 : 1) + (widget.door == null ? 0 : 1));
       final room = width - FilterBar.minFieldWidth - gaps - doorWidth;
+      List<Widget> buttons(bool compact) => [
+            if (filters) ...[gap, filter(compact)],
+            gap,
+            sort(compact),
+            if (widget.door != null) ...[gap, widget.door!],
+          ];
       if (room >= full) {
-        return Row(children: [
-          Expanded(child: field),
-          gap,
-          filter(false),
-          gap,
-          sort(false),
-          if (widget.door != null) ...[gap, widget.door!],
-        ]);
+        return Row(children: [Expanded(child: field), ...buttons(false)]);
       }
       if (room >= compactWidth) {
-        return Row(children: [
-          Expanded(child: field),
-          gap,
-          filter(true),
-          gap,
-          sort(true),
-          if (widget.door != null) ...[gap, widget.door!],
-        ]);
+        return Row(children: [Expanded(child: field), ...buttons(true)]);
       }
       return Column(
         mainAxisSize: MainAxisSize.min,
@@ -149,7 +145,7 @@ class _FilterBarState extends State<FilterBar> {
             alignment: WrapAlignment.end,
             spacing: 8 * k,
             children: [
-              filter(true),
+              if (filters) filter(true),
               sort(true),
               if (widget.door != null) widget.door!,
             ],

@@ -188,7 +188,10 @@ class _FindBarState extends State<FindBar> {
             targets: values.targets,
             onTargets: widget.onTargets,
             filtersInUse: values.groupsInUse,
-            onFilters: _openFilters,
+            // a chooser that only searches and sorts has no filter button
+            onFilters: values.groups.isEmpty && values.groupings.isEmpty
+                ? null
+                : _openFilters,
             sortLabel: sort?.label ?? l10n.lookSortBy,
             onSort: _openSort,
             door: door == null
