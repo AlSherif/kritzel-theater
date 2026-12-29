@@ -41,7 +41,8 @@ text's rendering in its `part` file `story_request_text.dart`, review "Easy AI a
   unchanged); `presentation/` `StoryMakerController` with the `MakerProblem`s and `makerProblemOf`
   (`story_maker_controller.dart`, the screen state only, over `WriteStory`), `StoryMakerScreen`, `StoryReviewScreen`
   with `storyReviewRoute` and `openStoryInReview`, the shared cover and problem card (`writing_widgets.dart`: `WritingProblemCard`,
-  `writingColumn`, …), the doors (`story_doors.dart`: `openStoryMaker`, `openStoryDraft`, `makeNewStoryFrom`), the
+  `writingColumn`, …), the playbill (`playbill_controller.dart`, `playbill_text.dart`, `playbill.dart`:
+  [The playbill](#the-playbill)), the doors (`story_doors.dart`: `openStoryMaker`, `openStoryDraft`, `makeNewStoryFrom`), the
   trip into the library (`library_trip.dart`: `VisitLibrary`, `LibraryTrip`, `visitLibraryProvider`, the trip's
   `LibraryTripCollector` and `LibraryTripBar`, review E6), "Translate this story"'s screen
   (`translate_story_screen.dart`: `TranslateStoryScreen`, `openTranslateStory`, `translateStoryFrom`), and
@@ -568,7 +569,8 @@ spoken word.
   always has at least about 8,500 characters of room. A full-length play the stager has no room for is written
   short instead.
 - **Progress, cost, cancel:** `write(story, progress:)` reports the `WriteProgress` steps (the maker's and the
-  one-tap controllers hold the last one; nothing shows it before plan playbill). `estimateUsd` and `maxCostUsd`
+  one-tap controllers keep them in order, `writeSteps`, for [the playbill](#the-playbill); `ProgressPlayed` carries
+  the first line and its speaker). `estimateUsd` and `maxCostUsd`
   sum the steps, each with its repair; consent and the cost gate are asked once. When the caller stops waiting
   between two steps, the next step is not sent and nothing is stored (`WrittenLate(stored: false)` with the sends
   and their cost); inside the stage step a late story is stored as a draft, as before. `WriteFailed` and
@@ -670,7 +672,8 @@ the card file of the part [`playwright`](#playwright-part): `writing` had 7,560 
 [writer-pipeline](../plans/m5-story-quality-6-writer-pipeline.md) (2026-12-28) put the play, its checks, its port,
 its adapter and the play's steps into `playwright` (2,364 lines) and the stager, the line references, the request
 budgets and the orchestration into `writing`: **8,974 lines, 26 below the mark**. The next addition to `writing`
-(plan playbill's progress, plan story-keeps-its-making's brief) needs the named cut first. The marks are data since
+(plan story-keeps-its-making's brief) needs the named cut first; plan playbill added nothing to it (the playbill
+is `maker`'s). The marks are data since
 plan [review-fixes-lights-stage](../plans/m5-single-review-fixes-lights-stage.md) (`sizeMarks` in
 `architecture-rules.json`, reported by `scripts/check_boundaries.py`): `writing` 9,000, `story_request.dart` 750 and
 `stage_sets` **about 10,500** (review H8, owner 2026-12-28; 9,509 lines on 2026-12-28), whose named next cut is the
@@ -693,8 +696,8 @@ then the drawings behind the brief's stage sets, then those of the library's can
 The part `maker` (`lib/features/stories/maker/`, entry `maker/maker.dart`; review "Lighting & looks" F1, plan
 [story-maker-part](../plans/m4-single-story-maker-part.md), 2026-12-23) holds the screens and the screen state around
 the writer: "Make a story" and its review with their controller and its problems, the shared writing widgets, the doors
-the library's tabs are given, the trip into the library, "Translate this story"'s screen and the way of creating a
-story remembered on the device. It sits above `writing`: its screens call the writer (`WriteStory`) and the translator
+the library's tabs are given, the trip into the library, "Translate this story"'s screen, the way of creating a
+story remembered on the device and [the playbill](#the-playbill), the wait while a story is written. It sits above `writing`: its screens call the writer (`WriteStory`) and the translator
 (`TranslateStory`) and use the maker session's pure rules, which stay in `writing` because `WriteStory` uses them. Two
 couplings decide the cut: the translate screen opens the review and the review opens it, so the screen sits with the
 review while the translation's port, use case, format and adapter stay in `writing`; `WritingProblemCard` takes a
@@ -729,8 +732,8 @@ completes with the saved stage set; leaving it opens nothing. The pictures becom
   genre and, without a prompt, a story idea ("Surprise me"), the story's language (the app's by default), the send
   notice (one send to the writer's estimate of three) and "Write the story". Writing asks whether the inputs fit
   (`StoryRequestTooMuch` says "pick fewer" before anything is asked), then consent and the cost gate (`ensureAiSend`,
-  slot `story`); a cover offers "Stop waiting" (a story that still arrives is stored as a draft: paid for, never
-  dropped).
+  slot `story`); while the writer works [the playbill](#the-playbill) covers the screen and offers "Stop waiting"
+  (a story that still arrives is stored as a draft: paid for, never dropped).
 - **Session** (`StoryMakerController`, a `ChangeNotifier` over `WriteStory`, `StoryLibrary` and `StageSetLibrary`;
   it keeps only the screen state: inputs, the request it estimates and sends, busy, the problem, the review's outline,
   questions and typed changes): a written story is stored at once as a draft (`draftOf`: marked `draft`, made here,
@@ -770,6 +773,65 @@ sequenceDiagram
   Family->>C: Done
   C->>Store: save(without the draft mark)
 ```
+
+### The playbill
+Plan [playbill](../plans/m5-story-quality-9-playbill.md) (2026-12-29; the owner, 2026-12-26, on a story that takes
+20 to 30 s: "write it slowly in the theme heading style, add some more text, like input or something else that fits,
+if it takes longer"). While a story is written, the wait is a small playbill, on "Make a story", the review's change
+round and both one-tap ways (`PlaybillCover` in a `Stack` over the screen; the translation keeps the plain
+`WritingBusy`):
+
+- **At once:** the message with a small spinner, "Stop waiting" with its note, and the family's own material as the
+  request holds it (`PlaybillBrief.of(StoryRequest)`): "With Mia, the red knight and the dragon" (every named figure
+  the family picked or that stands on its stage sets, whatever its role: every figure may be given lines; up to four
+  names, then "and others"; never the figures the library only offers) and the tone and genre ("Funny · A fairy
+  tale"). The idea card is never shown: it would give the story away.
+- **As the writer's steps arrive** (`WriteProgress`, kept in order by the controllers): the **title**, written out in
+  the look's heading (`planned`), and under it the **first line** with its speaker (`played`). Both come from step
+  answers the gateway's word check has passed; a refused answer reports no step.
+- **Whenever it has been quiet for 8 s** and the story still isn't there: one more fitting text, each once, in this
+  order: "You asked for: …" (the family's wish, up to 120 characters, cut at a word), "Did you know? …" (the first
+  fact the story was dealt, in the screen's language), "Now the stage is being set…" (once the play is written). The
+  shipped pipeline answers with the plan and the play in one step after the long wait, so these texts mostly fill
+  the time before the title; the writer without steps (the fallback) shows only them.
+- **When the story is there** the caller takes the playbill away at once: nothing waits for a text to finish.
+- **A change round** shows "Changing your story…" and the title the story has (simply there, not written); a round
+  that only restages (`isStagingChange`) shows the message alone. "Try again" on the one-tap screen has no "Stop".
+
+```mermaid
+stateDiagram-v2
+  [*] --> Waiting: write starts (names, tone and genre)
+  Waiting --> Title: planned(title)
+  Title --> FirstLine: played(first line)
+  FirstLine --> More: quiet for 8 s, story not there
+  More --> More: quiet for 8 s, next fitting text
+  Waiting --> More: quiet for 8 s (the long first step, the fallback writer)
+  More --> Title: planned(title)
+  Waiting --> [*]: story there or stopped
+  Title --> [*]: story there or stopped
+  FirstLine --> [*]: story there or stopped
+  More --> [*]: story there or stopped
+```
+
+Three files in `maker/presentation/`:
+
+- `playbill_controller.dart`, pure Dart: `PlaybillController` says which text is due when, from the steps and the
+  time each arrived (the widget gives it the time, a test a made-up one). Its constants are the timing (Decision 6:
+  12 characters a second, 8 s of quiet, a title at most 5 s); with reduced motion nothing takes time to write. A
+  text that is due is never moved by a step arriving at that moment, and no extra text starts while the title or the
+  first line is written. `PlaybillBrief` is the family's own material.
+- `playbill_text.dart`, the seam to the look (Decision 2): `PlaybillLine` is the one place that knows how a line
+  looks. The title is `themes`' `WrittenText` (heading size, with the pen), drawn in by the theme at its own writing
+  pace (220 px/s, at most 5 s). The maker's screens have no `ScreenHeading` yet, so nothing counts their visits and a
+  written text would simply be there: the line gives it its own look through `LookScope` (`drawIn: first`, itself as
+  the visit). Every other line is the reading text; a written-out one reveals its characters over the controller's
+  time while the layout is the whole text's from the start. Reduced motion (the device's, the family's "less motion",
+  a slow device: `playbillIsStill`) shows every text whole with a short fade. Without a look above it (a widget test)
+  the title is the Material heading style. `stories` imports `themes` here and nowhere else so far.
+- `playbill.dart`: `Playbill` (the texts; a ticker is its clock) and `PlaybillCover` (the texts in the middle,
+  scrolling with the newest in view when they are longer than the room, and under them, always in view, "Stop
+  waiting"). One live region: the screen reader hears each text once, when it is complete; the lines themselves are
+  hidden from it.
 
 ### More from the library: story types b and c
 Plan [story-types-b-c](../plans/m4-one-tap-story-4-story-types-b-c.md) (2026-12-21). The chooser has three ways in
@@ -869,7 +931,9 @@ The screen shows one row per step and picture (waiting, running, done, failed, s
 scan cuts without the AI; no figure leaves the stage set with the picture as its plate and the writer writes a
 narrator story; a writer failure keeps the figures and the stage set and offers "Try again" (writes again, asking
 again) and "Open the maker". "Stop" ends after the running step (while writing at once: a story that still arrives is
-stored as a draft); what was made stays.
+stored as a draft); what was made stays. While the writing step runs, [the playbill](#the-playbill) lies over the
+steps (both one-tap ways; `OneTapStory.onWriting` tells the controller the request, `OneTapController.writing` says
+when): its "Stop waiting" is the run's "Stop" (the list's own is hidden meanwhile).
 
 ## AI wishes (part)
 Plan [ai-wishes-and-test-stories](../plans/m4-single-ai-wishes-and-test-stories.md) (2026-12-22),

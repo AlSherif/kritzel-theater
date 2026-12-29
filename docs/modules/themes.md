@@ -149,8 +149,9 @@ with the look picked at the first start and, in the settings, offers the one aft
 (`presentation/`), `shared_preferences` (`data/`).
 **Used by:** the app shell (the licences; `KritzelThemeScope` around `MaterialApp` with `kritzelRouteObserver`; the
 sounds' port wired to `audio` in `look_sound_wiring.dart`; the look read before the first
-frame in `run_kritzel_theater.dart`); later the `presentation/` code of `ai_access`, `audio`, `drawings`,
-`stories`, `theater` and `editor` (allowed by `architecture-rules.json`; `domain/` and `data/` never, guard
+frame in `run_kritzel_theater.dart`); `stories`' playbill (`maker/presentation/playbill_text.dart`: the title as a
+`WrittenText` in its own `LookScope`, plan playbill); later the rest of the `presentation/` code of `ai_access`,
+`audio`, `drawings`, `stories`, `theater` and `editor` (allowed by `architecture-rules.json`; `domain/` and `data/` never, guard
 `test/architecture/themes_use_guard_test.dart`).
 
 **Rules (ADR-0026, ADR-0031):**

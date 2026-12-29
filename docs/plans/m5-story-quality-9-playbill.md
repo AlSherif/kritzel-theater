@@ -205,3 +205,16 @@ order with "Themes & design" and builds none of its components. Approved by the 
   Checks: `flutter test test/features/stories/maker test/features/stories/one_tap` green (the screens' new tests at
   the four sizes: the own material, the title, the first line, the change round with and without a title, the idea
   way's wish; an answer the word check refuses reports no title and no line).
+- T4 written 2026-12-29 (its check is CI's and the local emulator runs, below): `make_story_test` and
+  `one_tap_story_test` see the playbill before the review (the family's figure, the title, the first line, "Stop"
+  free to tap) and take the screenshots `make-story-playbill` and `one-tap-playbill-<locale>`. Adjustment: the fake
+  gateway holds the staging answer until the test has seen both texts, instead of answering with small delays; CI's
+  emulators have frames of seconds, and a delay could be stepped over (the lesson of `look_motion_test`).
+- T5 done 2026-12-29: `docs/modules/stories.md` ("The playbill" under "Maker (part)" with the state diagram as
+  built; the maker's file list, the writer's progress line, the one-tap part, the size note), `TASKS.md` (the line
+  ticked, the owner's device check, a follow-up under "Themes & design" plan 12, the `writing` cut's line),
+  `docs/log.md`; `document-with-okf` impact check: three more targeted updates (`docs/modules/themes.md` "Used by",
+  ADR-0038's "Not yet built", the maker's files). "Path of screens" needed nothing: it is the stage sets' path, and
+  the playbill adds no screen. OKF validator: conformant, the 5 known warnings. `check_boundaries.py`: 0 violations;
+  `lib/features/stories/writing` is PAST MARK at 9,124 lines (mark 9,000) as on `main`: this plan adds no line to
+  it (the named cut, the part `translation`, is `TASKS.md`'s open follow-up).
