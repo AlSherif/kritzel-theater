@@ -2,6 +2,7 @@
 
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
@@ -10,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:kritzel_theater/app/sample_install.dart';
+import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
@@ -23,6 +25,7 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/performance/presentation/stage_theater_images.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'quiet_hints.dart';
 import 'stage_clock.dart';
@@ -143,6 +146,55 @@ Future<List<int>> shootPlayed(
   final png = await takeFreshScreenshot(binding, tester, name);
   stage.resume();
   return png;
+}
+
+/// The sample pack's story [storyId] as shipped (plan writer-lights, Decision 7), played until
+/// [moment]: the stage pauses there and the screenshot [name] is taken. Returns the paused
+/// stage (the caller reads it, then resumes), the script and the most rain seen on the way.
+/// CI's emulators draw the graded stage at a few frames a second and stall for seconds: a frame
+/// plays at most [stageFrameCap] of the show (a stalled frame let the boats' short shower fall
+/// and land unseen), and the wait goes by the show's time; the pause is armed before the show
+/// reaches the moment.
+Future<({TheaterProbe stage, ValidScript script, int rained})> sampleLightAt(
+    IntegrationTestWidgetsFlutterBinding binding,
+    WidgetTester tester,
+    String storyId,
+    String name,
+    bool Function(TheaterProbe) moment) async {
+  await binding.convertFlutterSurfaceToImage();
+  final show = await sampleShow(tester, storyId, (s) => s);
+  TheaterProbe? probe;
+  await tester.pumpWidget(UncontrolledProviderScope(
+    container: show.container,
+    child: MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: TheaterScreen(
+          script: show.script,
+          language: 'en-US',
+          images: show.images,
+          audience: StoryAudience.child,
+          onProbe: (p) => probe = p),
+    ),
+  ));
+  final (:stage, :game) = await cappedStage(tester, () => probe);
+  var done = false;
+  unawaited(stage.pauseWhen(moment).then((_) => done = true));
+  // The rain the shower opens with (latched over the frames).
+  var rained = 0;
+  final start = game.played;
+  final clock = Stopwatch()..start();
+  while (!done) {
+    if (game.played - start > 60 ||
+        clock.elapsed > const Duration(seconds: 150)) {
+      fail(
+          '$name: not within 60 s of the show (${stage.look}, ${stage.weather})');
+    }
+    rained = math.max(rained, stage.weather.rain);
+    await tester.pump(const Duration(milliseconds: 16));
+  }
+  await takeFreshScreenshot(binding, tester, name);
+  return (stage: stage, script: show.script, rained: rained);
 }
 
 /// The sample pack's install memory, empty at the start: every test installs the pack afresh.

@@ -23,7 +23,8 @@ import 'support/stage_clock.dart';
 /// runner's per-file attempt limit on a slow emulator): a code-built show on the sample pack's
 /// street (installed from the app's assets, offline), a clear morning that asks for the glowing
 /// rainbow. Its glints show while it appears, and two screenshots, before and after, show that
-/// the GPU draws it (the colour at the bow's place changes).
+/// the GPU draws it (the colour at the bow's place changes). Then the boats sample as shipped,
+/// whose morning shower ends with a rainbow (plan writer-lights).
 void main() {
   final (:binding, :report) = lightsTestSetUp();
 
@@ -87,6 +88,37 @@ void main() {
     expect(glints, greaterThan(0));
     report('weather: '
         '${await _expectBowOnScreen(before, after, tester, game)}');
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 300));
+  });
+
+  // The sample pack's new light (plan writer-lights, Decision 7): the boats as shipped.
+  testWidgets(
+      'the sample stories\' new light: the morning shower ends with a '
+      'rainbow (plan writer-lights)', (tester) async {
+    const name = 'sample-boats-rainbow';
+    final (:stage, :script, :rained) = await sampleLightAt(
+        binding,
+        tester,
+        'sample-story-boats-en',
+        name,
+        (p) =>
+            p.sceneIndex == 0 &&
+            p.transitionCovered < 0.05 &&
+            p.look.rainbow &&
+            p.look.rainbowStrength > 0.9 &&
+            p.weather.rain < 5);
+    final first = script.script.scenes.first.look;
+    report('$name: ${first.weather.id} ${first.time.id}, key arc '
+        '${stage.rig.key.arc.toStringAsFixed(0)}, rained $rained, ${stage.look}');
+    expect((first.weather.id, first.time.id), ('rainy', 'morning'));
+    expect(rained, greaterThan(0), reason: 'the scene opens in the rain');
+    // The morning's key from the sun drawn at the top right, which the stage set's chosen plate
+    // keeps painted (review "Lights & stage" H4; before: the time's own place on the left, an
+    // arc under 60).
+    expect(stage.rig.key.arc, greaterThan(90));
+    expect([for (final sun in stage.suns) sun.origin], ['plate']);
+    stage.resume();
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 300));
   });
