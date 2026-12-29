@@ -64,7 +64,8 @@ with the look picked at the first start and, in the settings, offers the one aft
   next write removes it);
 - beside it what the app remembers about choosing (`LookMemory`, the same store): `themes.firstStartDone` (the
   first-start question is behind this install), `themes.firstStartAsked` (it was put in front of this install and
-  stays due until answered), `themes.offeredFor` (the story audiences the matching look was offered for) and
+  stays due until answered), `themes.firstStartLook` (the look picked at the first start while the shell's
+  follow-up, the story audience, is still open; no entry once settled), `themes.offeredFor` (the story audiences the matching look was offered for) and
   `themes.offeredAudienceFor` (the looks the matching story audience was offered for); ids kept as stored.
 
 **Public interface:** `lib/features/themes/themes.dart`:
@@ -336,7 +337,11 @@ amendment of 2026-12-27).
     with that audience's sentence from the AI settings. A gate that was left keeps the look as it was tapped and
     the story audience as it was (the kids' on a new install), and a line on the start screen says so and where a
     parent changes it. Nothing is written when the two already match or the stored audience is one this version
-    doesn't know or can't be read. "Later" writes nothing.
+    doesn't know. "Later" writes nothing. The pick stays noted (`LookMemory.firstStartLook`, set with
+    `finishFirstStart(picked:)`) until the shell has settled it (`settleFirstStartLook`: written, the gate answered
+    or left, nothing to write); it stays open when the app is closed on the maths question or the stored audience
+    can't be read, and the next start takes it up again (`_Home` in `lib/app/app.dart`). A write that failed says
+    the same line as a gate that was left.
   - **In the settings the partner is offered** (the two stay separate settings: the look under "Look", the audience
     under "AI"). After a look was picked there and the story audience differs, one sheet offers the matching
     audience with that audience's sentence; "Yes" writes it (the hub is behind the parent gate already); "Keep" or

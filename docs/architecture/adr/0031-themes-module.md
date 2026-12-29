@@ -133,7 +133,9 @@ changes one point of the amendment above and leaves the rest:
   look (`setAudienceForFirstLook` in `lib/app/look_offer.dart`), without an offer. The first start is open to anyone
   holding the device, so finding T3 is kept this way: `little` and `child` (the default, and the one below it) are
   written directly; `teen` and `adult`, which open content, only after the parent gate. A gate that was left keeps
-  the picked look and leaves the story audience as it was. "Later" writes nothing.
+  the picked look and leaves the story audience as it was. "Later" writes nothing. The pick stays noted in the
+  look's memory (`themes.firstStartLook`, a preset id; `themes` does not know what the shell does with it) until
+  the shell has settled it, so an app closed on the maths question asks again at its next start.
 - **In the settings** nothing changes: two settings (the look under "Look", the audience under "AI"), the shell
   offers the partner of the one that was changed, once each, and choosing a look there never changes the story
   audience by itself.

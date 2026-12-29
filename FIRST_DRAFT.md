@@ -2796,7 +2796,8 @@ Decided by the executing session under the batch pipeline (the owner's approvals
   stories are written for stays as it was; a parent can change it in the settings under “AI”." / "Nur das Aussehen
   wurde geändert. Für wen die Geschichten geschrieben werden, bleibt wie es war; Eltern können das in den
   Einstellungen unter „KI“ ändern." Reason: the look is harmless and anyone may pick it; taking it back would look
-  like a broken tap, and the family would have to answer the question again.
+  like a broken tap, and the family would have to answer the question again. An app that is closed while the maths
+  question is open asks it again at the next start; once it was answered or left, never again.
 - **Wording of the hint**, replacing "Pick a look. You can change it any time in the settings.": "Your choice sets the
   look and who the stories are written for. You can change each of them later in the settings." / "Eure Wahl
   bestimmt das Aussehen und für wen die Geschichten geschrieben werden. Beides lässt sich später in den
