@@ -161,6 +161,17 @@ void main() {
     expect(find.text('typed'), findsOneWidget);
   });
 
+  test(
+      'snack bars keep Material\'s fixed place in every look (the screens are '
+      'laid out for it; a floating one is higher and lay over a last button)',
+      () {
+    for (final preset in testPresets) {
+      expect(testLook(preset).material.snackBarTheme.behavior,
+          SnackBarBehavior.fixed,
+          reason: preset);
+    }
+  });
+
   testWidgets('Material\'s own controls take the preset\'s colours',
       (tester) async {
     final media = await loadTestMedia(tester);

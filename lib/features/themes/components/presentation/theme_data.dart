@@ -262,8 +262,9 @@ ThemeData _build(LookPreset preset, ThemeShapes shapes) {
       contentTextStyle:
           TextStyle(color: ground, fontFamily: preset.readingFont),
       actionTextColor: Color(mixArgb(c.main, c.ground, .35)),
-      behavior: SnackBarBehavior.floating,
-      shape: shape,
+      // Fixed, Material's default: the scaffold makes room for a fixed snack bar, a floating
+      // one lies over the screen's last button (the scan's "Not a figure" on a phone).
+      behavior: SnackBarBehavior.fixed,
     ),
     popupMenuTheme: PopupMenuThemeData(
         color: surface, surfaceTintColor: Colors.transparent, shape: shape),
