@@ -2323,6 +2323,25 @@ owner's requirements of the day and the answers to the round's ten questions:
   `dearer-final-run` (5.70 to 4.10 USD): `docs/plans/m5-single-eval-inputs.md`.
 - **Who may speak** (part of that fix, measured before it is kept): every figure with the role actor may speak; a
   thing's "makes sounds" means a noise of its own, not words.
+  **Reversed in part by the owner the same day,** after the fix had also taken lines from every thing: "clean
+  inputs: i don't see a purpose in forbidding the story writer from letting objects speak, you twisted the meaning of
+  my setting. I think our main choices were: background, unmovable and movable and acting no? i don't think we need
+  the extra sound setting, do we? even the nonmovable is questionable as the object probably still should be able to
+  move but maybe just stay in the scene, setting? Like an interactable scene object or character, if that makes
+  sense? compared to the active actors which are the main actors? … we can have an extra setting to mark, "can make
+  noise" and separately "can speak". I feel like they should always be on by default. so maybe make them tags:
+  "can't speak" , "can't make any noise" whcih families can use, but by default all is possible so that the writer
+  can build the best possible story." Then: "okay, do it like that. One thing I would like possible: if the writer
+  thinks the house on the hill should speak, he can make it a scene figure. so that roles can follow the story if
+  sensible". And on figures painted into a background: "if it's a figure then it is already cut out. if it stays
+  marked "fixed" it may be painted in the background by the player, but only then do we know right? during story
+  writing, if the writer get's the figure info he can still make it a scene figure, no?"
+  - **Every figure may be given lines and may make a noise** (fix things-may-speak, 2026-12-29): the writer's craft
+    decides when a talking thing serves the story; no sheet and no check forbids it.
+  - **To be planned:** three roles, scenery (painted into the background), scene figure (its own piece, stays in
+    its scene, can move a bit, speak and make noise) and main actor (the cast); abilities on by default, with the
+    opt-out tags "can't speak" and "can't make any noise" in place of the switch "Speaks / makes sounds"; the writer
+    may raise a figure's role when the story needs it (`TASKS.md`, "Figure roles follow the story").
 - The plan "V4 Pro as the teen writer" waits for the re-run of V4 Pro against Gemini on the corrected inputs, for
   all four audiences.
 

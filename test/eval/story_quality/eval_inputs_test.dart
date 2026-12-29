@@ -14,7 +14,7 @@ import 'package:kritzel_theater/features/stories/library/data/story_storage_code
     show decodeStory;
 import 'package:kritzel_theater/features/stories/playwright/data/prompts/play_prompts.dart';
 import 'package:kritzel_theater/features/stories/playwright/playwright_model.dart'
-    show CraftDeck;
+    show CastPart, CraftDeck;
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/writing/domain/own_lines.dart';
 import 'package:kritzel_theater/features/stories/writing/domain/play_commission_source.dart'
@@ -387,20 +387,23 @@ Map<String, Object?> countsOf(List<Written> written, CleanInputs inputs) {
       for (final w in list)
         if (w.story != null) w,
     ];
-    // The things of a job: the figures its own sheet gives no lines (a thing the job's wish
-    // or own lines give a voice is no thing here).
+    // The things of a job: the figures its own sheet calls a thing or scenery. That one of
+    // them speaks is counted as what the writer chose, not as a fault (owner, 2026-12-29:
+    // any figure may be given lines).
     final things = <String, Set<String>>{};
     Set<String> thingsOf(CheckJob job) => things.putIfAbsent(job.id, () {
           final request = _requestOf(job, inputs).request;
           final names = speakerNames(request);
-          final speaks = {
+          final parts = {
             for (final f
                 in commissionOf(request, audience: job.audience).figures)
-              f.name: f.speaks,
+              f.name: f.part,
           };
           return {
             for (final figure in request.figures)
-              if (speaks[names[figure.alias]] == false) figure.ref.toString(),
+              if (parts[names[figure.alias]] case final part?
+                  when part != CastPart.character)
+                figure.ref.toString(),
           };
         });
     final lines = {

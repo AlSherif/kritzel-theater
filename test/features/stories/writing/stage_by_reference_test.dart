@@ -254,6 +254,91 @@ void main() {
     });
   });
 
+  group(
+      'a figure painted into the picture is given lines (ADR-0015, the reversal)',
+      () {
+    // The tree is fixed with "makes sounds" off: painted into screen a's flat image.
+    final request = meadowRequest();
+    final tree = request.figures
+        .firstWhere((f) => f.ref == const FigureRef('tree'))
+        .alias;
+    const words = 'Ich habe ihn rollen sehen.';
+
+    // The typed answer with the tree cast, on stage in scene 1 and saying [words] there.
+    Map<String, Object?> typedWithTree() {
+      final answer = _typed();
+      (answer['cast']! as List).add(
+          {'role': 'baum', 'name': 'Baum', 'figure': tree, 'voice': 'deep'});
+      final scene = (answer['scenes']! as List).first as Map;
+      (scene['start']! as List).add({
+        'role': 'baum',
+        'figure': tree,
+        'x': 0.8,
+        'y': 0.9,
+        'size': 1,
+        'looks': 'left',
+      });
+      (scene['steps']! as List).add({
+        'action': 'say',
+        'who': 'baum',
+        'text': words,
+        'x': 0,
+        'y': 0,
+        'side': 'none',
+        'seconds': 0,
+        'amount': 0,
+        'parts': <Object?>[],
+      });
+      return answer;
+    }
+
+    final script = mapWrittenStory(readStory(typedWithTree()), request).script;
+    final play = playOf(script, title: 'Hoppel und der Ball');
+
+    Map<String, Object?> staged() {
+      final answer = typedWithTree();
+      for (final (i, say) in _says(answer).indexed) {
+        say['text'] = lineRef(i + 1);
+      }
+      return answer;
+    }
+
+    test('cast by the stager: a valid script, its line said by its role', () {
+      expect(play.lines.where((l) => l.speaker == 'Baum').single.text, words);
+      expect(validateScript(script), isA<ValidScript>());
+      final resolved = resolveLines(staged(), play);
+      expect(resolved.needs, isEmpty);
+      expect(resolved.problems, isEmpty);
+      final say = _says(resolved.answer).singleWhere((s) => s['text'] == words);
+      expect(say['who'], 'baum');
+      final again = mapWrittenStory(readStory(resolved.answer), request).script;
+      expect(validateScript(again), isA<ValidScript>());
+      expect(_said(again), [for (final line in play.lines) line.text]);
+      // The review asks the family whether the tree leaves the background.
+      expect(figuresTakenFromBackground(again, request).map((f) => f.figure),
+          [const FigureRef('tree')]);
+    });
+
+    test('not cast by the stager: the narrator says its line, none is lost',
+        () {
+      final answer = staged();
+      (answer['cast']! as List).removeLast();
+      final scene = (answer['scenes']! as List).first as Map;
+      (scene['start']! as List).removeLast();
+      _says(answer).singleWhere((s) => s['who'] == 'baum')['who'] = 'narrator';
+      final resolved = resolveLines(answer, play);
+      expect(_says(resolved.answer).map((s) => s['text']),
+          [for (final line in play.lines) line.text]);
+      final say = _says(resolved.answer).singleWhere((s) => s['text'] == words);
+      expect(say['who'], 'narrator');
+      expect(resolved.needs[LineNeeds.noRole], 1);
+      // The stager is asked to cast the figure.
+      expect(resolved.problems.single, contains('said by "Baum" in the play'));
+      final told = mapWrittenStory(readStory(resolved.answer), request).script;
+      expect(validateScript(told), isA<ValidScript>());
+    });
+  });
+
   test('a scene the stager left out: its lines are put back, none is lost', () {
     final answer = _staged();
     (answer['scenes']! as List).removeLast();

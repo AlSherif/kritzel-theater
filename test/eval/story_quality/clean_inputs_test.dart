@@ -265,7 +265,7 @@ void main() {
       expect(wish, contains('Written for: older children and teenagers.'));
       expect(wish, contains('The family typed this wish: "'));
       expect(wish, contains('The picture: "'));
-      expect(wish, contains('may speak: '));
+      expect(wish, contains('any of them may speak.'));
       final lines = orderOf(jobs[1], all.castOfJob(jobs[1]));
       expect(lines, contains('which had to be kept word for word'));
       expect(lines, contains(all.castOfJob(jobs[1]).speakers.first));

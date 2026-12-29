@@ -33,6 +33,19 @@ extension type const PlayLength(String id) {
       };
 }
 
+/// What a figure is in its picture, as the cast sheet says it: a hint for the playwright's
+/// craft, never a limit on who speaks (ADR-0015 as amended 2026-12-29, the reversal).
+enum CastPart {
+  /// Somebody: a person, an animal, a creature.
+  character,
+
+  /// Something that can be moved: a ball, a car.
+  thing,
+
+  /// Something that stays in its place: a house, a tree.
+  scenery,
+}
+
 /// A figure as the playwright reads it: no id, position or stage vocabulary (the stager gets
 /// those). [name] is how it is called in the play.
 final class CommissionFigure {
@@ -41,8 +54,8 @@ final class CommissionFigure {
     this.kind,
     this.summary,
     this.size,
-    this.speaks = true,
-    this.makesSounds = true,
+    this.part = CastPart.character,
+    this.makesSounds = false,
     this.optional = false,
     List<String> tags = const [],
   }) : tags = List.unmodifiable(tags);
@@ -56,13 +69,15 @@ final class CommissionFigure {
   /// How big it is in its own world (`tiny` … `huge`).
   final String? size;
 
-  /// Whether it may be given lines: a character, or a thing the family gave a voice (the
-  /// speaker of an own line, or named in the wish). A thing that doesn't speak acts, and the
-  /// narrator says what it does (ADR-0015 as amended 2026-12-29).
-  final bool speaks;
+  /// What it is in its picture. Every figure may be given lines and may make a noise, a thing
+  /// and the scenery too (owner, 2026-12-29: "by default all is possible so that the writer
+  /// can build the best possible story"); the part only tells the playwright what it writes
+  /// for.
+  final CastPart part;
 
-  /// Whether it makes a noise of its own (a honking car, a crackling fire): stage business,
-  /// never words. Says nothing about lines: [speaks] does.
+  /// Whether the family or the scan marked it as making a noise of its own (a honking car, a
+  /// crackling fire): a hint for the stage business. Says nothing about lines, and a figure
+  /// without the mark may make a noise all the same.
   final bool makesSounds;
 
   /// Whether it comes from the family's library as a candidate (use it only when it fits).

@@ -82,10 +82,11 @@ void main() {
     expect(text, contains('- p1: screen 1, painted from the drawing "Wiese"'));
     expect(
         text, contains('- p2: screen 2, the way in goes right from screen 1'));
-    expect(text, contains('f2 "Hoppel" (actor, speaks) at x 0.30, y 0.80'));
+    expect(
+        text, contains('f2 "Hoppel" (actor, makes a noise) at x 0.30, y 0.80'));
     expect(text, contains('Painted into the picture'));
-    expect(text, contains('f4 "Baum" (fixed, silent)'));
-    expect(text, contains('- f1: "Mimi"; Katze; actor; speaks; small'));
+    expect(text, contains('f4 "Baum" (fixed)'));
+    expect(text, contains('- f1: "Mimi"; Katze; actor, makes a noise; small'));
     expect(text, contains('kind:animal, character:cheeky'));
     expect(text, contains('The family asks for: Hoppel sucht seinen Ball.'));
     expect(text, contains('- Hoppel: Wo ist mein Ball?'));

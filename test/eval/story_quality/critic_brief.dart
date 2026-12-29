@@ -195,12 +195,12 @@ CriticBrief buildCriticBrief(
   if (stories.any((s) => s.order != null)) {
     brief
       ..writeln('Each play has its order above it: who it was written for, '
-          'what the family asked, the picture and who may speak. Judge the '
+          'what the family asked and the picture. Judge the '
           'play as an answer to that order. Lines the family wrote itself '
           'had to be kept word for word and said by their speaker: do not '
-          'count their wording against the writer. A figure the writer was '
-          'told never speaks could not be given lines; say so where it '
-          'costs the play, and do not blame the writer for it.')
+          'count their wording against the writer. Any figure could be '
+          'given lines, a thing or the scenery too: where one speaks, judge '
+          'whether its voice serves the play.')
       ..writeln();
   }
   brief
