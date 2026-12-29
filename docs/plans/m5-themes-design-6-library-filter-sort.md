@@ -294,6 +294,21 @@ format change, no new dependency, no new module dependency (`architecture-rules.
   release texts (5 placeholders, as before), the runner's self-test and the docs validator (conformant, 5 known
   warnings) passed. After the rebase seven files ran again on the tablet emulator and passed; both own AVDs deleted.
 - Intent: push the goldens and these notes, open the pull request (not merged here: the coordinator merges).
+- 2026-12-30: Platform run 52624848565 failed in `android-test (phone 1/3)`, `stories_test.dart:264`: after "Save as
+  a new copy" the stage sets' titles were the set `{Meadow}`, not `{Meadow, Meadow at night}` (the other eight device
+  jobs and `checks` passed). Cause, from the code and the job's log, not reproduced here (10 runs of the file on an
+  own cold-booted phone emulator, 4 of them under full CPU load, all passed): the name field opens focused with the
+  old name, the test typed with `tester.enterText`, and the platform keyboard, shown late on the slow emulator, put
+  the old name back (the case `typeInto` exists for), so the copy was saved as a second "Meadow", which a set of
+  titles shows as one. A read racing the save is ruled out by the code: the editor shows its progress ring from the
+  frame the name dialog closes until the save is done, and the test's settle waits for it. Fix: the test types with
+  `typeInto` and compares the titles as a list (a same-named copy shows as such); the app is unchanged. Its line was
+  not changed by this plan; the steps before it were (the filter sheet instead of a view chip).
+- After the fix, on own emulators (cold boot, animations off): phone `stories_test` twice, `library_find_test` and
+  the 14 other files of the list passed (the phone run that was missing after the rebase); tablet `stories_test`
+  twice and `library_find_test` passed. Both AVDs deleted. `origin/main` `559412e6` (#277, the image check spike)
+  merged in: one conflict in `docs/log.md`, both sides kept.
+- Intent: push the fix and the merge to `feat/library-filter-sort`.
 
 ## Review
 Revision 1 (2026-12-25): written from usability round 5 and the owner's answers of the same day; self-review and
