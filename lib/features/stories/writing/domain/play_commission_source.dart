@@ -73,19 +73,7 @@ PlayCommission commissionOf(StoryRequest request,
     for (final p in placed)
       if (p.role == StageRole.actor) p.figure,
   };
-  final lineSpeakers = {
-    for (final line in request.ownLines)
-      if (line.speaker case final speaker?) speaker.toLowerCase(),
-  };
   final prompt = request.brief.prompt?.trim() ?? '';
-  final wish = prompt.toLowerCase();
-  bool voiced(String name) =>
-      lineSpeakers.contains(name.toLowerCase()) ||
-      RegExp(
-              '(?<![\\p{L}\\p{N}])${RegExp.escape(name.toLowerCase())}'
-              '(?![\\p{L}\\p{N}])',
-              unicode: true)
-          .hasMatch(wish);
   final sets = {for (final place in request.places) place.stageSet};
   final figures = [
     for (final figure in request.figures)
@@ -97,7 +85,7 @@ PlayCommission commissionOf(StoryRequest request,
           size: known.sizeClass,
           speaks: known.role == StageRole.actor ||
               actors.contains(figure.ref) ||
-              voiced(names[figure.alias]!),
+              request.givenVoice(names[figure.alias]),
           makesSounds: known.makesSounds || sounding.contains(figure.ref),
           optional: figure.optional,
           tags: known.tags,

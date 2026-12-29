@@ -262,6 +262,13 @@ List<Written> writtenOf(String run, InputsRun spec) {
       if (!file.existsSync()) continue;
       final record =
           jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+      // A story written for another layout of the run (another drawing or language under
+      // the same id) is no story of this job.
+      if (record['input'] != job.input || record['language'] != job.language) {
+        throw StateError('${file.path} was written for ${record['input']} in '
+            '${record['language']}, the job is ${job.input} in ${job.language}: '
+            'delete the run\'s stories and write them again');
+      }
       StoryFile? story;
       if (record['valid'] == true) {
         final stored = decodeStory(record['story']);
@@ -311,7 +318,13 @@ Map<String, int> ownLinesBySpeaker(
     walk(scene.travel?.during ?? const []);
     walk(scene.timeline);
   }
-  final counts = {'right': 0, 'otherFigure': 0, 'narrator': 0, 'lost': 0};
+  final counts = {
+    'right': 0,
+    'otherFigure': 0,
+    'narrator': 0,
+    'lost': 0,
+    'unknownSpeaker': 0,
+  };
   var at = 0;
   for (final line in ownLinesOf(job.ownLines)) {
     final found = said.indexWhere((s) => s.text == line.text.trim(), at);
@@ -322,6 +335,12 @@ Map<String, int> ownLinesBySpeaker(
     at = found + 1;
     final by = said[found].figure;
     final wanted = line.narrator ? null : figureOf[line.speaker!.toLowerCase()];
+    // A speaker the drawing has no figure for is no narrator's line: counted apart, never as
+    // said right.
+    if (!line.narrator && wanted == null) {
+      counts['unknownSpeaker'] = counts['unknownSpeaker']! + 1;
+      continue;
+    }
     final key = by == wanted
         ? 'right'
         : by == null
@@ -368,18 +387,29 @@ Map<String, Object?> countsOf(List<Written> written, CleanInputs inputs) {
       for (final w in list)
         if (w.story != null) w,
     ];
+    // The things of a job: the figures its own sheet gives no lines (a thing the job's wish
+    // or own lines give a voice is no thing here).
     final things = <String, Set<String>>{};
-    Set<String> thingsOf(CheckJob job) =>
-        things.putIfAbsent('${job.input}|${job.language}', () {
+    Set<String> thingsOf(CheckJob job) => things.putIfAbsent(job.id, () {
           final request = _requestOf(job, inputs).request;
+          final names = speakerNames(request);
+          final speaks = {
+            for (final f
+                in commissionOf(request, audience: job.audience).figures)
+              f.name: f.speaks,
+          };
           return {
             for (final figure in request.figures)
-              if (figure.facts case final facts?
-                  when facts.role != StageRole.actor)
-                figure.ref.toString(),
+              if (speaks[names[figure.alias]] == false) figure.ref.toString(),
           };
         });
-    final lines = {'right': 0, 'otherFigure': 0, 'narrator': 0, 'lost': 0};
+    final lines = {
+      'right': 0,
+      'otherFigure': 0,
+      'narrator': 0,
+      'lost': 0,
+      'unknownSpeaker': 0,
+    };
     var withLines = 0, allRight = 0;
     for (final w in valid) {
       if (w.job.ownLines.isEmpty) continue;
@@ -545,10 +575,11 @@ void main() {
         final dir = '$_out/$name/s$k';
         final todo = [
           for (final job in jobs)
+            // Asked again: only what was never written or what a cap left out. A story the
+            // writer failed stays a failure of the run.
             if (!File('$dir/${job.id}.json').existsSync() ||
-                (jsonDecode(File('$dir/${job.id}.json').readAsStringSync())
-                        as Map)['valid'] !=
-                    true)
+                '${(jsonDecode(File('$dir/${job.id}.json').readAsStringSync()) as Map)['failure']}'
+                    .startsWith('skipped'))
               job,
         ];
         if (todo.isEmpty) continue;

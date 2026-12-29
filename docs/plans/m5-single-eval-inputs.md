@@ -279,3 +279,41 @@ untouched (Decision 8); the changed meaning of "makes sounds" for the writer is 
   in both languages), not 28 on two decks: round 1's deck is no deck of the app's pipeline and no longer ships, a
   story costs about 0.009 USD and not 0.008, and the plays the little ones' are held against are the writers' run's
   (same drawings, same pipeline).
+- T7 decided: the blind critic (a fresh Fable reader, the made-up set only, the order above every play) picked the
+  play after the fix in 12 of 16 pairs, three of four on every drawing; mean rank 19.0 → 14.0. By Decision 6 the fix
+  is kept; ADR-0015 amended (Decision 12), the module page updated.
+- 2026-12-29: `origin/main` with plan fact-cards (PR #261) merged in while the first writers' run was under way; it
+  changes the playwright's request, so the run was stopped and its 22 stories discarded (0.2073 USD, in the ledger).
+  Conflicts in `cards.json` and `play_commission_source.dart`, both sides kept. With the facts' sentence the largest
+  request passed its size limits by 44 characters: the card's sentence was shortened to "A thing has no lines: it
+  acts, and its noise is stage business, never words." (after the measurement; the writers' run on it has no thing
+  with a line in the shipped writer's 48 plays). The fact-cards notes commit cherry-picked, its `Done` line added,
+  the local branch `feat/fact-cards` deleted (the coordinator's steps).
+- T8 done. Checked before each run from its `inputs.md`: the crossing table (writers: every drawing two German and
+  two English and once with each audience, each audience three and three), the casts in both languages (no silent
+  character, no thing that speaks), one whole request per drawing and kind of cell, that both writers' jobs and
+  requests are the same but for the fitted cards' last word on the language card, that no fact is dealt (the rig's
+  requests carry no fact deck), the own lines' speakers by the drawing's names in the story's language.
+  Writers: 48 of 48 valid on each side, 0.4375 and 0.4341 USD; the critic (four readers, one for each audience)
+  picks the shipped writer in 44 of 48 pairs, 11 of 12 for each audience. Own lines: 10 stories (five cells, two
+  drawings, two samples; cut from 20 for the budget), 24 of 24 lines word for word by their speaker, 0.0770 USD. The
+  live check's numbers are the shipped arm's (Decision 10). The owner's pairs page: 24 pairs, local.
+  Not run, the budget ended (0.12 USD left): the little ones' run (14 stories, about 0.13 USD) and the known-groups
+  check (Decision 11); both are in `TASKS.md` for plan final-round.
+- T9 done: the page's section "The input check (2026-12-29) and its re-runs", the checklist with the standing rule
+  (13 points: the report's 12 and "a change of the app under a run starts the run again"), marks on the old
+  sections, `docs/log.md`, `TASKS.md`; the OKF validator: conformant.
+- Code review (medium) on the branch, eight findings. Fixed: an own line with a speaker the drawing has no figure
+  for was counted as said right when the narrator said it (now `unknownSpeaker`; the runs recounted: unchanged); the
+  stager's sheet called a thing "silent" that the family gave a voice (one rule now, `StoryRequest.givenVoice`); a
+  run asked failed stories again and wrote over them (only what a cap left out now); a story on disk for another
+  drawing or language under the same id was read as the job's (now refused); the things of a job are read from its
+  own sheet. Not changed, by the plan's Decision 7 and for the owner: a thing the wish only mentions may speak; the
+  stage set editor's switch "Speaks / makes sounds" no longer gives a thing lines; an own line's speaker is matched
+  by the figure's name as listed (plan own-lines-speakers makes the speaker a pick).
+- Gates (2026-12-29): `dart format` 0 changed; `flutter analyze` no issues; `flutter test` 5,521 passed, 73 skipped
+  (before the review fixes; after them `test/features/stories`, `test/eval`, `test/architecture` and `test/tool`
+  again); `check_boundaries.py` 0 violations, `PAST MARK lib/features/stories/writing` 9,1xx lines against 9,000 (it
+  was past on `main` since fact-cards, 9,097; this plan adds about 50; the next cut is the owner's to name);
+  `check_spdx.py` 0; drift code current.
+- Delivery intent: push `feat/eval-inputs` and open the pull request against `main`; no merge by this session.

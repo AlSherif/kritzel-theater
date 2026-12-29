@@ -82,4 +82,15 @@ void main() {
     expect(sheet, isNot(contains('silent')));
     expect(sheet, isNot(contains('can speak')));
   });
+
+  test('the stager\'s sheet agrees: a thing the family gave a voice speaks',
+      () {
+    String sheet(StoryBrief brief) => meadowRequest(brief: brief).inputText;
+    final plain = sheet(meadowBrief(prompt: 'Hoppel hüpft.'));
+    expect(plain, contains('movable; silent;'));
+    expect(plain, isNot(contains('movable; speaks;')));
+    final voiced =
+        sheet(meadowBrief(prompt: null, ownLines: ['Ball: Fang mich doch!']));
+    expect(voiced, contains('movable; speaks;'));
+  });
 }
