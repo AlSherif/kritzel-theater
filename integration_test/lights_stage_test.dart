@@ -34,6 +34,7 @@ import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/quiet_hints.dart';
+import 'support/stage_clock.dart';
 import 'support/stage_orientation.dart' show takeFreshScreenshot;
 import 'support/start_app.dart';
 
@@ -133,13 +134,13 @@ void main() {
       final game = tester
           .widget<GameWidget<TheaterGame>>(find.byType(GameWidget<TheaterGame>))
           .game!
-        ..maxFrameStep = _frameCap;
-      Future<void> untilPlayed(String what, bool Function() found,
+        ..maxFrameStep = stageFrameCap;
+      Future<void> waitFor(String what, bool Function() found,
               {double within = 30}) =>
-          _untilPlayed(tester, game, what, found, within: within);
+          untilPlayed(tester, game, what, found, within: within);
 
       // The morning: its key low on the left, the child's shadow to the right.
-      await untilPlayed(
+      await waitFor(
           'morning',
           () =>
               stage.sceneIndex == 0 &&
@@ -152,16 +153,16 @@ void main() {
       final lit = stage.figureLights[_child];
       report('${level.name}: the child\'s light $lit');
       expect(lit?.side, 'left');
-      await untilPlayed('the child\'s light map',
+      await waitFor('the child\'s light map',
           () => stage.figureLights[_child]?.mapped ?? false,
           within: 10);
 
       // The change of time: sample the key's arc and the child's shadow every frame. A frame
-      // plays at most [_frameCap] of the eight seconds' travel (a stalled emulator frame no
+      // plays at most [stageFrameCap] of the eight seconds' travel (a stalled emulator frame no
       // longer jumps from the shadow on the right to the night), so both sides are seen.
       final arcs = <double>[];
       final sides = <int>[];
-      await untilPlayed('night', () {
+      await waitFor('night', () {
         final arc = stage.rig.key.arc;
         if (arcs.isEmpty || arc != arcs.last) arcs.add(arc);
         final shadow = [
@@ -194,7 +195,7 @@ void main() {
           .every((s) => (((a >> s) & 0xFF) - ((b >> s) & 0xFF)).abs() <= 2);
       // The key passed 199.5° in the travel's last moments; the scene waits nine seconds more.
       final settled = game.played + 1.5;
-      await untilPlayed('the night settled', () => game.played >= settled);
+      await waitFor('the night settled', () => game.played >= settled);
       expect(stage.sceneIndex, 0);
       final night = stage.rig;
       report('${level.name}: night: $night');
@@ -203,7 +204,7 @@ void main() {
       expect(night.darkness, greaterThan(0.3));
       expect(stage.suns.length, lessThanOrEqualTo(1));
 
-      await untilPlayed('the second scene', () => stage.sceneIndex == 1);
+      await waitFor('the second scene', () => stage.sceneIndex == 1);
       await tester.pump(const Duration(milliseconds: 500));
       final second = stage.rig;
       report('${level.name}: second scene: $second');
@@ -248,7 +249,7 @@ void main() {
       ),
     ));
     // CI's emulators draw the graded stage at a few frames a second and stall for seconds: a
-    // frame plays at most [_frameCap] of the show, and the test waits by the show's time.
+    // frame plays at most [stageFrameCap] of the show, and the test waits by the show's time.
     final clock = Stopwatch()..start();
     while (probe == null) {
       if (clock.elapsed > const Duration(seconds: 90)) fail('no stage');
@@ -258,9 +259,9 @@ void main() {
     final game = tester
         .widget<GameWidget<TheaterGame>>(find.byType(GameWidget<TheaterGame>))
         .game!
-      ..maxFrameStep = _frameCap;
+      ..maxFrameStep = stageFrameCap;
     Future<void> until(String what, bool Function() found) =>
-        _untilPlayed(tester, game, what, found);
+        untilPlayed(tester, game, what, found);
 
     /// Pauses the stage when [condition] holds, takes the screenshot [name] and resumes; [each]
     /// runs after every frame of the wait.
@@ -705,31 +706,6 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 300));
   });
-}
-
-/// The most stage time one frame plays in the tests that read moments as they pass (seconds;
-/// `StageClock.maxFrameStep`). CI's software-rendered emulators stall for 0.3 to 13 s a frame,
-/// which stepped over the sparks (alive 0.5 to 1.3 s), the shadow's far side during the change
-/// of time and the rain still in the air; capped, a slow emulator plays those tests in slow
-/// motion and every such moment falls in several frames (fix lights-stage-device-tests).
-const _frameCap = 0.25;
-
-/// Pumps frames until [found] holds. Fails once [game] has played [within] seconds of its show
-/// without it (`StageClock.played`, the show's own time: a slow-motion stage is not late), or
-/// after [wall] on the clock (a stage that stands still).
-Future<void> _untilPlayed(
-    WidgetTester tester, TheaterGame game, String what, bool Function() found,
-    {double within = 30, Duration wall = const Duration(minutes: 5)}) async {
-  final start = game.played;
-  final clock = Stopwatch()..start();
-  while (!found()) {
-    final played = game.played - start;
-    if (played > within || clock.elapsed > wall) {
-      fail('$what: not within ${within}s of the show (played '
-          '${played.toStringAsFixed(1)}s in ${clock.elapsed})');
-    }
-    await tester.pump(const Duration(milliseconds: 16));
-  }
 }
 
 /// The sample pack's story [storyId] (installed from the app's assets, offline) with [build]'s
