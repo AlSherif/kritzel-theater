@@ -382,3 +382,162 @@ button { font: inherit; border-radius: 999px; border: 2px solid var(--accent); b
 </body>
 </html>
 ''';
+
+// Three writers on the same input (the owner, 2026-12-29: "three choices for each story (same
+// inputs)"): the input once above its three stories, the stories as A, B and C in an order
+// that changes from input to input, one pick per input (the best of three), and at the end a
+// code with its own prefix, checked like the pairs' code.
+
+/// The first part of every result code of a trio page.
+const trioCodePrefix = 'KT-trio';
+
+/// The letters of a trio's places, left to right.
+const trioLetters = ['A', 'B', 'C'];
+
+/// What stays with the harness: per input, which text stands at A, B and C.
+final class TrioKey {
+  TrioKey(this.round, this.trios);
+
+  final String round;
+  final List<({String input, List<String> texts})> trios;
+
+  Map<String, Object?> toJson() => {
+        'round': round,
+        'trios': [
+          for (final t in trios)
+            {
+              'input': t.input,
+              for (final (i, id) in t.texts.indexed) trioLetters[i]: id,
+            },
+        ],
+      };
+}
+
+/// The code for [picks] (one of `A`, `B`, `C` per input, in the page's order) of [round].
+String encodeTrioPicks(String round, String picks) {
+  final body = '$round-$picks';
+  return '$trioCodePrefix-$body-${checkOf(body)}';
+}
+
+/// The owner's picks from a trio page's [code]: per input the text picked; throws a
+/// [FormatException] that says what is wrong.
+List<({String input, String picked})> decodeTrioPicks(
+    String code, TrioKey key) {
+  final text = code.trim().replaceAll(RegExp(r'\s+'), '');
+  final prefix = '$trioCodePrefix-${key.round}-';
+  if (!text.toUpperCase().startsWith('${trioCodePrefix.toUpperCase()}-')) {
+    throw const FormatException('not a result code of a trio page');
+  }
+  if (!text.toUpperCase().startsWith(prefix.toUpperCase())) {
+    throw FormatException('this code is not for round ${key.round}');
+  }
+  final rest = text.substring(prefix.length).toUpperCase().split('-');
+  if (rest.length != 2) throw const FormatException('the code is incomplete');
+  final [picks, check] = rest;
+  if (checkOf('${key.round}-$picks') != check) {
+    throw const FormatException('the code was changed or mistyped');
+  }
+  if (picks.length != key.trios.length ||
+      !RegExp(r'^[ABC]+$').hasMatch(picks)) {
+    throw FormatException('the code holds ${picks.length} picks, the page has '
+        '${key.trios.length} inputs');
+  }
+  return [
+    for (final (i, t) in key.trios.indexed)
+      (input: t.input, picked: t.texts[trioLetters.indexOf(picks[i])]),
+  ];
+}
+
+/// A trio page and its key.
+final class TrioPage {
+  TrioPage(this.html, this.key);
+
+  final String html;
+  final TrioKey key;
+}
+
+/// The page for [trios] of [round]: per input its three texts in the order they stand (A, B,
+/// C; the caller shuffles them per input and keeps that in the key), [inputs] what all three
+/// were given, [differs] what differs between them (never which is which), [samples] how many
+/// stories each writer wrote for one input.
+TrioPage trioPage(
+    {required String round,
+    required List<({String input, List<JudgedText> texts})> trios,
+    required List<PairInput> inputs,
+    required String differs,
+    int samples = 1}) {
+  if (!RegExp(r'^[A-Za-z0-9.]+$').hasMatch(round)) {
+    throw ArgumentError.value(round, 'round', 'letters, digits and dots only');
+  }
+  if (trios.any((t) => t.texts.length != 3)) {
+    throw ArgumentError('every input shows three stories');
+  }
+  if (inputs.length != trios.length || inputs.any((i) => i.rows.isEmpty)) {
+    throw ArgumentError('every input shows what all three were given');
+  }
+  if (differs.trim().isEmpty) {
+    throw ArgumentError.value(differs, 'differs', 'say what differs');
+  }
+  final count = trios.length;
+  final body = StringBuffer();
+  for (final (i, trio) in trios.indexed) {
+    body.writeln('<section class="pair" data-n="$i">'
+        '<h2><span data-t="pair"></span> ${i + 1} / $count</h2>'
+        '<dl class="input"><dt data-t="same"></dt>'
+        '${[
+      for (final (label, value) in inputs[i].rows)
+        '<dd><b>${_escape.convert(label)}:</b> ${_escape.convert(value)}</dd>',
+    ].join()}</dl>'
+        '<div class="sides">');
+    for (final (n, text) in trio.texts.indexed) {
+      final letter = trioLetters[n];
+      body.writeln('<article class="side" lang="${text.language}">'
+          '<p class="letter">$letter</p>'
+          '${_storyHtml(text.stageText ?? text.text)}'
+          '<button type="button" class="pick" data-n="$i" data-side="$letter" '
+          'aria-pressed="false"><span data-t="pick"></span> $letter</button>'
+          '</article>');
+    }
+    body.writeln('</div></section>');
+  }
+  final html = _trioTemplate
+      .replaceAll('{{round}}', round)
+      .replaceAll('{{count}}', '$count')
+      .replaceAll('{{prefix}}', trioCodePrefix)
+      .replaceAll('{{samples}}', '$samples')
+      .replaceAll('{{differs}}', _escape.convert(differs.trim()))
+      .replaceAll('{{pairs}}', body.toString());
+  return TrioPage(
+      html,
+      TrioKey(round, [
+        for (final t in trios)
+          (input: t.input, texts: [for (final text in t.texts) text.id]),
+      ]));
+}
+
+final _trioTemplate = _template
+    .replaceFirst('<title>Story pairs {{round}}</title>',
+        '<title>Story trios {{round}}</title>')
+    .replaceFirst('max-width: 1100px;', 'max-width: 1500px;')
+    .replaceFirst('.sides { display: grid; grid-template-columns: 1fr 1fr;',
+        '.sides { display: grid; grid-template-columns: 1fr 1fr 1fr;')
+    .replaceFirst(
+        '@media (max-width: 700px)',
+        '.letter { font-weight: 700; font-size: 1.3rem; margin: 0 0 4px; color: var(--accent); }\n'
+            '@media (max-width: 1000px)')
+    .replaceFirst('<p data-t="luck"></p>',
+        '<p data-t="luck"></p>\n<p data-t="blind"></p>')
+    .replaceFirst(
+        "en: { title: 'Which story would you rather hear again?', intro: COUNT + ' pairs. Read both, tap the one you would rather sit through again. You can change a pick. At the end, send back the code.', pair: 'Pair', same: 'Both sides were given the same:', differs: 'What differs between the two sides of a pair:', luck: SAMPLES > 1 ? 'Each side wrote ' + SAMPLES + ' stories for every input; each pair shows one of them a side.' : 'Each side wrote one story for every input: a single pair can be luck, the count over all pairs says more.', pick: 'This one',",
+        "en: { title: 'Which story would you rather hear again?', intro: COUNT + ' inputs, three stories for each. Read all three, tap the one you would rather sit through again. You can change a pick. At the end, send back the code.', pair: 'Input', same: 'All three were given the same:', differs: 'What differs between the three stories of an input:', luck: SAMPLES > 1 ? 'Each writer wrote ' + SAMPLES + ' stories for every input; each input shows one of them a writer.' : 'Each writer wrote one story for every input: a single pick can be luck, the count over all inputs says more.', blind: 'A, B and C are not the same writer from input to input: the order changes every time, and the writers are not named.', pick: 'This one:',")
+    .replaceFirst(
+        "de: { title: 'Welche Geschichte würdest du lieber noch einmal hören?', intro: COUNT + ' Paare. Lies beide und tippe die an, die du lieber noch einmal hören würdest. Du kannst eine Wahl ändern. Am Ende schickst du den Code zurück.', pair: 'Paar', same: 'Beide Seiten bekamen dasselbe:', differs: 'Was die beiden Seiten eines Paars unterscheidet:', luck: SAMPLES > 1 ? 'Jede Seite hat zu jeder Vorgabe ' + SAMPLES + ' Geschichten geschrieben; jedes Paar zeigt je eine davon.' : 'Jede Seite hat zu jeder Vorgabe eine Geschichte geschrieben: ein einzelnes Paar kann Zufall sein, die Summe über alle Paare sagt mehr.', pick: 'Diese',",
+        "de: { title: 'Welche Geschichte würdest du lieber noch einmal hören?', intro: COUNT + ' Vorgaben mit je drei Geschichten. Lies alle drei und tippe die an, die du lieber noch einmal hören würdest. Du kannst eine Wahl ändern. Am Ende schickst du den Code zurück.', pair: 'Vorgabe', same: 'Alle drei bekamen dasselbe:', differs: 'Was die drei Geschichten einer Vorgabe unterscheidet:', luck: SAMPLES > 1 ? 'Jeder Schreiber hat zu jeder Vorgabe ' + SAMPLES + ' Geschichten geschrieben; jede Vorgabe zeigt je eine davon.' : 'Jeder Schreiber hat zu jeder Vorgabe eine Geschichte geschrieben: eine einzelne Wahl kann Zufall sein, die Summe über alle Vorgaben sagt mehr.', blind: 'A, B und C sind nicht bei jeder Vorgabe derselbe Schreiber: die Reihenfolge wechselt jedes Mal, und die Schreiber werden nicht genannt.', pick: 'Diese:',")
+    .replaceFirst(
+        "left: function (n) { return n === 0 ? 'All pairs picked.' : n + ' of ' + COUNT + ' pairs still open.'; }",
+        "left: function (n) { return n === 0 ? 'All inputs picked.' : n + ' of ' + COUNT + ' inputs still open.'; }")
+    .replaceFirst(
+        "left: function (n) { return n === 0 ? 'Alle Paare gewählt.' : 'Noch ' + n + ' von ' + COUNT + ' Paaren offen.'; }",
+        "left: function (n) { return n === 0 ? 'Alle Vorgaben gewählt.' : 'Noch ' + n + ' von ' + COUNT + ' Vorgaben offen.'; }")
+    .replaceFirst(
+        "var store = 'pairs-' + ROUND;", "var store = 'trios-' + ROUND;");

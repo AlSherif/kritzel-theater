@@ -280,4 +280,90 @@ void main() {
     expect(agreementOfPicks(picks, preferred), 0.9);
     expect(agreementOfPicks(picks, const {}), isNull);
   });
+
+  group('the trio page (three writers on the same input)', () {
+    TrioPage trio() {
+      final a = fakeTexts(TextGroup.story, 3, writer: 'w1', words: 40);
+      final b = fakeTexts(TextGroup.story, 3, writer: 'w2', words: 40);
+      final c = [
+        for (final (i, t)
+            in fakeTexts(TextGroup.story, 3, writer: 'w3', words: 40).indexed)
+          JudgedText(
+            id: 'c-$i',
+            group: t.group,
+            language: 'de',
+            title: 'C <$i>',
+            text: 'C <$i>\n\nErzähler: Hallo.\n',
+            stageText: 'C <$i>\n\nScene 1 (rain, night)\nErzähler: Hallo.\n',
+          ),
+      ];
+      return trioPage(
+        round: 'inputs3',
+        trios: [
+          for (var i = 0; i < 3; i++)
+            (input: 'job-$i', texts: [c[i], a[i], b[i]]),
+        ],
+        inputs: [
+          for (var i = 0; i < 3; i++) PairInput([('Drawing', 'd$i')]),
+        ],
+        differs: 'the writer',
+      );
+    }
+
+    test('three stories per input as A, B and C, the input once, blind', () {
+      final page = trio();
+      expect('<section class="pair"'.allMatches(page.html), hasLength(3));
+      expect('<dl class="input">'.allMatches(page.html), hasLength(3));
+      expect('class="pick"'.allMatches(page.html), hasLength(9));
+      for (final letter in trioLetters) {
+        expect(page.html, contains('data-side="$letter"'));
+      }
+      expect(page.html, contains('grid-template-columns: 1fr 1fr 1fr'));
+      expect(page.html, contains('C &lt;0&gt;'));
+      for (final writer in ['w1', 'w2', 'w3']) {
+        expect(page.html, isNot(contains(writer)));
+      }
+      // Every label of the pairs page was turned into the trio's, in both languages.
+      for (final text in [
+        'Story trios inputs3',
+        "pair: 'Input'",
+        "pair: 'Vorgabe'",
+        "blind: 'A, B and C",
+        "blind: 'A, B und C",
+        'inputs still open',
+        'Vorgaben offen',
+        "var store = 'trios-' + ROUND;",
+        "PREFIX = 'KT-trio'",
+        'max-width: 1500px',
+        '<p data-t="blind"></p>',
+      ]) {
+        expect(page.html, contains(text), reason: text);
+      }
+      expect(page.key.toJson()['trios'], [
+        for (var i = 0; i < 3; i++)
+          {
+            'input': 'job-$i',
+            'A': 'c-$i',
+            'B': page.key.trios[i].texts[1],
+            'C': page.key.trios[i].texts[2],
+          },
+      ]);
+      expect(page.html, isNot(contains('http')));
+    });
+
+    test('the code round-trips with its own prefix and the same check', () {
+      final page = trio();
+      final code = encodeTrioPicks('inputs3', 'ACB');
+      expect(code, 'KT-trio-inputs3-ACB-${checkOf('inputs3-ACB')}');
+      final picks = decodeTrioPicks(code, page.key);
+      expect(picks.map((p) => p.picked),
+          ['c-0', page.key.trios[1].texts[2], page.key.trios[2].texts[1]]);
+      expect(() => decodeTrioPicks(code.replaceFirst('ACB', 'ACA'), page.key),
+          throwsFormatException);
+      expect(() => decodeTrioPicks(encodePicks('inputs3', 'LRL'), page.key),
+          throwsFormatException);
+      expect(() => decodeTrioPicks(encodeTrioPicks('inputs3', 'AB'), page.key),
+          throwsFormatException);
+    });
+  });
 }
