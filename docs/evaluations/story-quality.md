@@ -404,6 +404,7 @@ Every paid run of the batch, appended by the harness.
 | 2026-12-29 | eval-inputs | silent-before | 1.5882 | 0.0804 | 17.4091 | silent-before (the app before the "silent" fix), 16 jobs, 1 sample; the sends' own sum: 0.0804 |
 | 2026-12-29 | eval-inputs | silent-before | 1.5078 | 0.0866 | 17.3225 | silent-before (the app before the "silent" fix), the eight stories the first run's own cap had left out; the sends' own sum: 0.0866 (the key's count lagged at 0.0611 when the row was written; corrected by hand from the key's next read) |
 | 2026-12-29 | eval-inputs | silent-after | 1.4212 | 0.1469 | 17.1755 | silent-after (the app after the "silent" fix), 16 jobs, 1 sample; the sends' own sum: 0.1469 |
+| 2026-12-29 | eval-inputs | writers-G | 1.2742 | 0.2073 | 16.9682 | writers-G, stopped by hand: plan fact-cards merged while it ran, and it changes what the playwright is sent; 22 stories and those in flight, all discarded (the run starts again on the merged writer); by the key's count, entered by hand |
 
 ## A first free look: the 39 committed stories
 
