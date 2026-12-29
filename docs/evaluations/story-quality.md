@@ -411,6 +411,23 @@ Every paid run of the batch, appended by the harness.
 | 2026-12-29 | eval-inputs | silent-after | 0.1184 | 0.0187 | 16.0009 | fix things-may-speak, the sanity check (run under the name silent-after on the app after the reversal: every figure may be given lines); 8 jobs, 1 sample; four plays written, none staged: the run's cap of 0.10 could not hold four sends' reserves at once |
 | 2026-12-29 | eval-inputs | silent-after | 0.0997 | 0.0564 | 15.9445 | fix things-may-speak, the sanity check again, one story at a time (cap 0.08): six of the eight stories written and staged, one left out by the cap, one not asked |
 
+## Anthropic credit ledger
+
+This is the owner's Anthropic API credit (the Claude Console, about 100 USD), not the OpenRouter
+eval key: these rows never count against the batch's cap above. Every paid run of the Anthropic
+API check (`test/eval/story_quality/claude_direct_test.dart`; the owner 2026-12-29: "yes, run
+the measurements"; hard cap 2.00 USD), appended by the harness; spent is the sum of the
+responses' own `usage` at the owner's prices (the API reports no balance to this sign-in).
+
+| Date | Plan | Round | Cap USD | Spent USD | Key balance left USD | Note |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| 2026-12-29 | claude-direct | writers-C | 0.1000 | 0.0499 | unknown | Anthropic credit, not the OpenRouter key; writers-C (Sonnet 5.6 writes, Haiku 5.5 stages), the probe: 1 story, 2 sends; request hash 1/1 matches the run's code (its playwright send checked offline: the check itself still lacked the play's length) |
+| 2026-12-29 | claude-direct | writers-C | 1.4000 | 1.2794 | unknown | Anthropic credit, not the OpenRouter key; writers-C (Sonnet 5.6 writes, Haiku 5.5 stages), the other 23 stories, 48 sends; request hashes 24/24 match the run's code; 23 playwright sends checked intact |
+| 2026-12-29 | claude-direct | scan-haiku | 0.1500 | 0.0220 | unknown | Anthropic credit, not the OpenRouter key; scan-haiku (the scan on Haiku 5.5), 10 sends; 10 of 10 scans valid |
+| 2026-12-29 | claude-direct | haiku-8 | 0.1200 | 0.0617 | unknown | Anthropic credit, not the OpenRouter key; haiku-8 (Haiku 5.5 writes and stages), 20 sends; request hashes 8/8 match the run's code; 8 playwright sends checked intact |
+| 2026-12-29 | claude-direct | scan-sonnet | 0.3000 | 0.1578 | unknown | Anthropic credit, not the OpenRouter key; scan-sonnet (the scan on Sonnet 5.6), 5 photos (the hard cap), 5 sends; 5 of 5 scans valid |
+| 2026-12-29 | claude-direct | sonnet-8 | 0.4000 | 0.3474 | unknown | Anthropic credit, not the OpenRouter key; sonnet-8 (Sonnet 5.6 writes and stages), 3 of 4 asked stories written, the fourth left out by the cap, 6 sends; request hashes 4/4 match the run's code; 3 playwright sends checked intact; all runs together 1.9182 of the hard cap of 2.00 |
+
 ## A first free look: the 39 committed stories
 
 Code signals and the staging screen on today's committed stories (made-up drawings only; fixture
@@ -2056,3 +2073,69 @@ lines 0.0770. The key held 16.02 USD afterwards.
 ## Round 2: the final round
 
 Not run yet (plan [final-round](../plans/m5-story-quality-11-final-round.md)).
+
+## The Anthropic API: what a story and a scan cost (2026-12-29)
+
+The owner's question of 2026-12-29: how many stories and scans the Anthropic API credit buys
+with a reasonable pair of models (the owner: "yes, run the measurements"; hard cap 2.00 USD of
+the Anthropic credit, 1.9182 spent; ledger above). The app's own requests went to the Messages
+API through an evaluation-only adapter (`test/eval/anthropic_provider.dart`; never shipped):
+the app's gateway, preamble, checks and repair, the app's `max_tokens`, adaptive thinking at the
+app's effort for its listed Claude model (low for the writer and the stager, medium for the
+scan), the answer's schema as structured output. Prices per million tokens: Haiku 5.5 0.10 in,
+0.50 out; Sonnet 5.6 2 in, 10 out. No cache was read or written; thinking is inside the output
+tokens (the API reports no share of its own). Stories and answers stay local; the numbers below
+are from `test/eval/story_quality/claude_direct_test.dart`.
+
+**Same inputs.** The combination `writers-C` wrote the 24 cells of eval-inputs' writers' run
+(the jobs of `writers-G` and `writers-A`), one sample each, on the code those two were written
+with (commit 27560b4d: the run's `inputs.md` reproduced byte for byte). All 24 playwright
+requests hash as on that code; every playwright request sent was that request, unchanged after
+the gateway's preamble. Only the models (and their API) differ from `writers-G`.
+
+### Per send (median / maximum)
+
+| Run | Step | Sends | Repairs | Tokens in | Tokens out (with thinking) | Wait s | USD per send (median) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| writers-C | playwright, Sonnet 5.6 | 24 | 0 | 3,948 / 4,546 | 3,980 / 8,753 | 30.0 | 0.0472 |
+| writers-C | stager, Haiku 5.5 | 26 | 2 | 10,382 / 11,521 | 4,871 / 9,594 | 18.9 | 0.0035 |
+| haiku-8 | playwright, Haiku 5.5 | 12 | 4 | 4,108 / 6,652 | 4,624 / 6,591 | 23.5 | 0.0028 |
+| haiku-8 | stager, Haiku 5.5 | 8 | 0 | 10,307 / 11,277 | 4,615 / 8,491 | 18.5 | 0.0033 |
+| sonnet-8 | playwright, Sonnet 5.6 | 3 | 0 | 3,687 / 3,903 | 3,320 / 3,466 | 25.0 | 0.0403 |
+| sonnet-8 | stager, Sonnet 5.6 | 3 | 0 | 10,761 / 10,909 | 5,647 / 5,674 | 31.2 | 0.0778 |
+
+### Per story
+
+| Run | Valid | USD per story (mean / max) | Plays repaired | Stagings repaired | Wait s (median / max) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| writers-C (Sonnet writes, Haiku stages) | 24 / 24 | 0.0554 / 0.1010 (short 0.0516, full 0.0743) | 0 | 2 | 51.8 / 90.3 |
+| haiku-8 (Haiku both) | 8 / 8 | 0.0077 / 0.0100 | 4 | 0 | 55.1 / 65.9 |
+| sonnet-8 (Sonnet both; 3 cells) | 3 / 3 | 0.1158 / 0.1198 | 0 | 0 | 57.1 / 57.3 |
+| writers-G (OpenRouter, for reference) | 48 / 48 | 0.0091 | 8 | 7 | 23.2 / 39.7 |
+| writers-A (OpenRouter, for reference) | 48 / 48 | 0.0090 | 16 | 10 | 31.2 / 73.6 |
+
+On the same cells, the combination cost 0.0496 per story on haiku-8's eight and 0.0455 on
+sonnet-8's three.
+
+### The scan (`scanRequest` on the app's prepared image, made-up photos, read by `parseScan`)
+
+| Model | Valid | Tokens in (median) | Image tokens (median, counter) | Tokens out (median / max) | USD per scan (mean / max) | Wait s (median) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Haiku 5.5 | 10 / 10 | 6,491 | 1,525 (1,189 to 1,611) | 3,039 / 4,579 | 0.0022 / 0.0029 | 14.0 |
+| Sonnet 5.6 | 5 / 5 | 6,768 | 1,576 | 1,646 / 2,536 | 0.0316 / 0.0389 | 9.7 |
+
+The image tokens are the free token counter's (the same on both models); the instructions and
+the image alone count about 3,400 tokens, the gateway's preamble and the answer's schema the
+rest of what a send takes.
+
+### What 100 USD of Anthropic credit buys
+
+| What | USD each (mean) | Per 100 USD |
+| --- | ---: | ---: |
+| Story, Sonnet 5.6 writes, Haiku 5.5 stages | 0.0554 | about 1,800 |
+| Story, Haiku 5.5 both | 0.0077 | about 13,000 |
+| Story, Sonnet 5.6 both (3 stories) | 0.1158 | about 860 |
+| Scan, Haiku 5.5 | 0.0022 | about 45,000 |
+| Scan, Sonnet 5.6 | 0.0316 | about 3,200 |
+| A Haiku scan and a combination story | 0.0576 | about 1,700 |
+
