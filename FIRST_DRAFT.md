@@ -2291,6 +2291,18 @@ owner's requirements of the day and the answers to the round's ten questions:
 - **Order (2026-12-26):** the batch "Lights & stage" runs first, then "Themes & design", then plan B "Effect pieces
   and props"; the basic figure animation and the story-quality round come later, in an order still to be settled.
 
+### Details the scan sees become parts, and parts may come off (owner, 2026-12-30): **DECIDED, for the figure parts work**
+- **Why:** stories used things drawn on a figure as if they were separate (the red flag on the knights' castle tower
+  taken down, or ending up stuck on a knight), but the stage moves only whole cut-outs.
+- **Decision (owner, 2026-12-30, verbatim):** "We go with „the figure parts work could cut such details out as
+  separate parts.“. Remove the „drawn details can't come off“ idea. Creativity must always be king, if the writer can
+  perceive the flag separately then it should also be addressable as a separate part. We can see here that it may be
+  necessary for parts to come off sometimes too."
+- **So:** no writer rule that a figure's drawn details stay on it. Whatever the scan names as a detail of a figure
+  (the flag on the tower, a hat, a sword) is meant to become a part the writer can address on its own; and a part may
+  come off its figure (be taken, dropped, handed over, stuck on another figure), not only move in place. The figure
+  parts spike and the M6 parts work plan for both; until then such moments are only spoken.
+
 ### The story tests' inputs, languages, and who says an own line (owner, 2026-12-29): **DECIDED**
 - A read-only check of every story test's inputs (2026-12-29, 0 USD; its numbers are on
   `docs/evaluations/story-quality.md`, "The input check") found six faults in the inputs and in how the tests were
