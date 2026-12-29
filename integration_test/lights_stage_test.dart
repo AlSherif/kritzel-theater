@@ -34,6 +34,7 @@ import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/quiet_hints.dart';
+import 'support/stage_clock.dart';
 import 'support/stage_orientation.dart' show takeFreshScreenshot;
 import 'support/start_app.dart';
 
@@ -132,10 +133,14 @@ void main() {
       final stage = probe!;
       final game = tester
           .widget<GameWidget<TheaterGame>>(find.byType(GameWidget<TheaterGame>))
-          .game!;
+          .game!
+        ..maxFrameStep = stageFrameCap;
+      Future<void> waitFor(String what, bool Function() found,
+              {double within = 30}) =>
+          untilPlayed(tester, game, what, found, within: within);
 
       // The morning: its key low on the left, the child's shadow to the right.
-      await until(
+      await waitFor(
           'morning',
           () =>
               stage.sceneIndex == 0 &&
@@ -148,14 +153,16 @@ void main() {
       final lit = stage.figureLights[_child];
       report('${level.name}: the child\'s light $lit');
       expect(lit?.side, 'left');
-      await until('the child\'s light map',
+      await waitFor('the child\'s light map',
           () => stage.figureLights[_child]?.mapped ?? false,
-          limit: const Duration(seconds: 10));
+          within: 10);
 
-      // The change of time: sample the key's arc and the child's shadow every frame.
+      // The change of time: sample the key's arc and the child's shadow every frame. A frame
+      // plays at most [stageFrameCap] of the eight seconds' travel (a stalled emulator frame no
+      // longer jumps from the shadow on the right to the night), so both sides are seen.
       final arcs = <double>[];
       final sides = <int>[];
-      await until('night', () {
+      await waitFor('night', () {
         final arc = stage.rig.key.arc;
         if (arcs.isEmpty || arc != arcs.last) arcs.add(arc);
         final shadow = [
@@ -187,10 +194,8 @@ void main() {
       bool near(int a, int b) => [16, 8, 0]
           .every((s) => (((a >> s) & 0xFF) - ((b >> s) & 0xFF)).abs() <= 2);
       // The key passed 199.5° in the travel's last moments; the scene waits nine seconds more.
-      final settle = Stopwatch()..start();
-      while (settle.elapsed < const Duration(milliseconds: 1500)) {
-        await tester.pump(const Duration(milliseconds: 50));
-      }
+      final settled = game.played + 1.5;
+      await waitFor('the night settled', () => game.played >= settled);
       expect(stage.sceneIndex, 0);
       final night = stage.rig;
       report('${level.name}: night: $night');
@@ -199,7 +204,7 @@ void main() {
       expect(night.darkness, greaterThan(0.3));
       expect(stage.suns.length, lessThanOrEqualTo(1));
 
-      await until('the second scene', () => stage.sceneIndex == 1);
+      await waitFor('the second scene', () => stage.sceneIndex == 1);
       await tester.pump(const Duration(milliseconds: 500));
       final second = stage.rig;
       report('${level.name}: second scene: $second');
@@ -243,52 +248,41 @@ void main() {
             onProbe: (p) => probe = p),
       ),
     ));
-    // CI's emulators draw the graded stage at a few frames a second: wait by time.
-    Future<void> until(String what, bool Function() found,
-        {Duration limit = const Duration(seconds: 90)}) async {
-      final clock = Stopwatch()..start();
-      while (!found()) {
-        if (clock.elapsed > limit) fail('$what: not within $limit');
-        await tester.pump(const Duration(milliseconds: 16));
-      }
+    // CI's emulators draw the graded stage at a few frames a second and stall for seconds: a
+    // frame plays at most [stageFrameCap] of the show, and the test waits by the show's time.
+    final clock = Stopwatch()..start();
+    while (probe == null) {
+      if (clock.elapsed > const Duration(seconds: 90)) fail('no stage');
+      await tester.pump(const Duration(milliseconds: 16));
     }
-
-    await until('stage loaded', () => probe != null);
     final stage = probe!;
     final game = tester
         .widget<GameWidget<TheaterGame>>(find.byType(GameWidget<TheaterGame>))
-        .game!;
+        .game!
+      ..maxFrameStep = stageFrameCap;
+    Future<void> until(String what, bool Function() found) =>
+        untilPlayed(tester, game, what, found);
 
-    /// Pauses the stage when [condition] holds, takes the screenshot [name] and resumes.
+    /// Pauses the stage when [condition] holds, takes the screenshot [name] and resumes; [each]
+    /// runs after every frame of the wait.
     Future<List<int>> shoot(String name, bool Function(TheaterProbe) condition,
-        {Duration limit = const Duration(seconds: 60)}) async {
-      final paused = stage.pauseWhen(condition);
-      final clock = Stopwatch()..start();
+        {void Function()? each}) async {
       var done = false;
-      unawaited(paused.then((_) => done = true));
-      while (!done) {
-        if (clock.elapsed > limit) fail('$name: not within $limit');
-        await tester.pump(const Duration(milliseconds: 16));
-      }
+      unawaited(stage.pauseWhen(condition).then((_) => done = true));
+      await until(name, () {
+        each?.call();
+        return done;
+      });
       final png = await takeFreshScreenshot(binding, tester, name);
       stage.resume();
       return png;
     }
 
     // 1. The storm: rain as light, the forked bolt lights the stage, sparks fly.
-    // The rain once it falls over the whole picture: most of what its fields keep alive at the
-    // stage's detail level (a field keeps at most 85 % of its target as drops beside their
-    // splashes, and on a slow emulator a splash lasts about a frame), not a fixed count, which
-    // a slow phone emulator reached only now and then.
-    await shoot(
-        'weather-storm-rain',
-        (p) =>
-            p.sceneIndex == 0 &&
-            p.activity == StageActivity.idle &&
-            p.weather.rainTarget > 0 &&
-            p.weather.rain >= 0.6 * p.weather.rainTarget);
     // The flash fades in about a tenth of a second, which CI's slow frames (300–850 ms) step
-    // over: the bolt reports the brightest flash its strokes gave, whatever the frames saw.
+    // over: the bolt reports the brightest flash its strokes gave, whatever the frames saw. The
+    // sparks live half a second to 1.3 s, longer than a capped frame; the latch runs from the
+    // storm's start (the rain's screenshot may come after them).
     var most = (
       rain: 0,
       flash: 0.0,
@@ -297,7 +291,8 @@ void main() {
       sparks: 0,
       particles: 0
     );
-    await until('the storm\'s bolt and the sparks', () {
+    void latchStorm() {
+      if (stage.sceneIndex != 0) return;
       final w = stage.weather;
       most = (
         rain: math.max(most.rain, w.rain),
@@ -307,6 +302,22 @@ void main() {
         sparks: math.max(most.sparks, w.sparks),
         particles: math.max(most.particles, stage.lighting.particles),
       );
+    }
+
+    // The rain once it falls over the whole picture: most of what its fields keep alive at the
+    // stage's detail level (a field keeps at most 85 % of its target as drops beside their
+    // splashes), not a fixed count. A frame of 0.8 s lets most drops land at once and one of
+    // several seconds empties the sky; a capped frame keeps the rain as a steady stream draws it.
+    await shoot(
+        'weather-storm-rain',
+        (p) =>
+            p.sceneIndex == 0 &&
+            p.activity == StageActivity.idle &&
+            p.weather.rainTarget > 0 &&
+            p.weather.rain >= 0.6 * p.weather.rainTarget,
+        each: latchStorm);
+    await until('the storm\'s bolt and the sparks', () {
+      latchStorm();
       return stage.sceneIndex != 0 ||
           (most.struck > 0.2 && most.forks && most.sparks > 0);
     });
@@ -335,7 +346,7 @@ void main() {
     var glints = 0;
     await until('the glowing bow appears', () {
       glints = math.max(glints, stage.look.rainbowGlints);
-      // The glints come and go over its first two seconds, longer than a slow frame.
+      // The glints come and go over its first two seconds, longer than a capped frame.
       return stage.look.rainbow &&
           stage.look.rainbowStrength > 1.2 &&
           glints > 0;
@@ -505,22 +516,31 @@ void main() {
               onProbe: (p) => probe = p),
         ),
       ));
-      // CI's emulators draw the graded stage at a few frames a second: wait by time; the
-      // pause is armed before the show reaches the moment.
+      // CI's emulators draw the graded stage at a few frames a second and stall for seconds: a
+      // frame plays at most [stageFrameCap] of the show (a stalled frame let the boats' short
+      // shower fall and land unseen), and the test waits by the show's time; the pause is armed
+      // before the show reaches the moment.
       final clock = Stopwatch()..start();
       while (probe == null) {
         if (clock.elapsed > const Duration(seconds: 90)) fail('no stage');
         await tester.pump(const Duration(milliseconds: 16));
       }
       final stage = probe!;
+      final game = tester
+          .widget<GameWidget<TheaterGame>>(find.byType(GameWidget<TheaterGame>))
+          .game!
+        ..maxFrameStep = stageFrameCap;
       var done = false;
       unawaited(stage.pauseWhen(moment).then((_) => done = true));
-      // The rain the shower opens with (latched over the slow frames).
+      // The rain the shower opens with (latched over the frames).
       var rained = 0;
+      final start = game.played;
       clock.reset();
       while (!done) {
-        if (clock.elapsed > const Duration(seconds: 120)) {
-          fail('$name: not within 2 min (${stage.look}, ${stage.weather})');
+        if (game.played - start > 60 ||
+            clock.elapsed > const Duration(seconds: 150)) {
+          fail(
+              '$name: not within 60 s of the show (${stage.look}, ${stage.weather})');
         }
         rained = math.max(rained, stage.weather.rain);
         await tester.pump(const Duration(milliseconds: 16));

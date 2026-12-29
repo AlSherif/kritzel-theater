@@ -33,6 +33,7 @@ import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/quiet_hints.dart';
+import 'support/stage_clock.dart';
 import 'support/stage_orientation.dart';
 import 'support/start_app.dart';
 
@@ -143,9 +144,14 @@ void main() {
       ));
       await until('stage loaded', () => probe != null);
       final stage = probe!;
+      // A frame plays at most [stageFrameCap] of the show: CI's emulators stall for seconds now
+      // and then, longer than some moments checked here (`shadow:none` on the cake shows for
+      // under two seconds), and a slow frame plays in slow motion instead of stepping over one;
+      // the moments are awaited by the show's time (fix lights-stage-device-tests).
       final game = tester
           .widget<GameWidget<TheaterGame>>(find.byType(GameWidget<TheaterGame>))
-          .game!;
+          .game!
+        ..maxFrameStep = stageFrameCap;
 
       // The show waits while the device turns: an iPad may keep its orientation, and the ten
       // seconds the leg waits for it would otherwise let the first scene play past unchecked
@@ -180,7 +186,8 @@ void main() {
           Future<void> Function() check) async {
         var paused = false;
         stage.pauseWhen((_) => moment()).then((_) => paused = true);
-        await until(name, () => paused);
+        await untilPlayed(tester, game, name, () => paused,
+            pump: const Duration(milliseconds: 50));
         await check();
         stage.resume();
         report('$leg: $name checked (scene ${stage.sceneIndex})');
@@ -323,7 +330,9 @@ void main() {
         }
       });
 
-      await until('the end', () => shows(find.byKey(const ValueKey('replay'))));
+      await untilPlayed(tester, game, 'the end',
+          () => shows(find.byKey(const ValueKey('replay'))),
+          pump: const Duration(milliseconds: 50));
       expect(game.shadows.looming, isEmpty);
       expect(game.shadows.passing, isEmpty);
       report('$leg: played to the end');
