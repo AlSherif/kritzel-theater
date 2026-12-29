@@ -64,5 +64,3 @@ export 'domain/stored_analysis.dart'
         StoredAnalysis,
         StoredAssessment,
         StoredParts;
-export 'domain/tags.dart' show groupByDrawing, groupByTag;
-export 'domain/usage_groups.dart' show groupByStory;

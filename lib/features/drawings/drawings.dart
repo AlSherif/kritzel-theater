@@ -92,8 +92,6 @@ export 'scanning/domain/straighten_photo_use_case.dart'
 export 'review/domain/segmenter.dart' show Segmenter, maxCandidates;
 export 'review/presentation/cut_out_model_licence.dart'
     show registerCutOutModelLicence;
-export 'library/domain/tags.dart'
-    show LibrarySection, groupByDrawing, groupByTag;
 export 'library/presentation/library_providers.dart'
     show
         backdropHandoverProvider,

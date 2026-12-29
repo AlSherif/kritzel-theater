@@ -65,8 +65,6 @@ export 'domain/stored_analysis.dart'
         StoredAnalysis,
         StoredAssessment,
         StoredParts;
-export 'domain/tags.dart' show groupByDrawing, groupByTag;
-export 'domain/usage_groups.dart' show groupByStory;
 export 'presentation/drawing_thumbnail.dart' show DrawingThumbnail;
 export 'presentation/figure_sprite.dart' show FigureSprite;
 export 'presentation/library_providers.dart'
