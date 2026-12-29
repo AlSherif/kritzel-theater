@@ -321,8 +321,9 @@ final class AnthropicProvider implements RecordingProvider {
     );
   }
 
-  /// The input tokens [request] would take on [model] (the free token counter), with its
-  /// images left out when [withImages] is false: the difference is what the images take.
+  /// The input tokens of [request]'s system and user turn on [model] (the free token counter;
+  /// it takes no thinking or output settings), with its images left out when [withImages] is
+  /// false: the difference is what the images take.
   Future<int> countTokens(String token, String model, AiRequest request,
       {bool withImages = true}) async {
     final body = messagesBody(model, request, effort: 'low');
@@ -341,16 +342,22 @@ final class AnthropicProvider implements RecordingProvider {
                     for (final block in user['content']! as List)
                       if (withImages || (block as Map)['type'] != 'image')
                         block,
+                    // A turn of only an image keeps one character without it (the counter
+                    // takes no empty turn): the difference is short by a token or two.
+                    if (!withImages &&
+                        (user['content']! as List)
+                            .every((b) => (b as Map)['type'] == 'image'))
+                      {'type': 'text', 'text': '.'},
                   ],
                 },
               ],
-              'thinking': body['thinking'],
-              'output_config': body['output_config'],
             }))
         .timeout(const Duration(seconds: 60));
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (response.statusCode != 200 || decoded is! Map) {
-      throw StateError('count_tokens answered ${response.statusCode}');
+      final error = decoded is Map ? decoded['error'] : null;
+      throw StateError('count_tokens answered ${response.statusCode}'
+          '${error is Map ? ': ${error['message']}' : ''}');
     }
     return (decoded['input_tokens'] as num).toInt();
   }

@@ -52,12 +52,17 @@ import 'story_text.dart';
 /// - `writers-C`: the 24 cells of eval-inputs' writers' run (the very jobs `writers-G` and
 ///   `writers-A` were written from), through the app's own pipeline with Sonnet 5.6 writing
 ///   the play and Haiku 5.5 staging it, the shipped cards; one sample (a cell's samples send
-///   the same request). Run on the code the two were written with (PR #263's last commit).
-///   Before any send it checks every job's playwright request against eval-inputs' stored
-///   hashes ([KRITZEL_CLAUDE_HASHES]), and while it runs, that what goes out holds that
-///   request's text unchanged.
+///   the same request). Run on the code the two were written with: commit 27560b4d of PR
+///   #263's branch, where eval-inputs' `inputs.md` of the run comes out byte for byte (the
+///   PR's last commit, 0a420d62, changed the writer's request after the runs; its stored
+///   `request-hashes-before-merge.json` is of c3187635, before the fact-cards merge). Before
+///   any send it checks every job's playwright request against the hashes of that code
+///   ([KRITZEL_CLAUDE_HASHES], eval-inputs' hash tool's scheme, which leaves the length out),
+///   and while it runs, that what goes out to the playwright is that request (at the job's
+///   length) unchanged after the gateway's preamble.
 /// - `haiku-8`, `sonnet-8`: eight of those cells, two for each audience, one model for both
-///   steps.
+///   steps (2026-12-29: `sonnet-8` on three of them, one each for the little ones, children
+///   and teens, as far as the hard cap reached).
 /// - `scan-haiku`, `scan-sonnet`: the app's scan request (`scanRequest` on the image the app
 ///   prepares) on up to ten made-up photos, read with the app's own parser; the image's tokens
 ///   from the free token counter.
@@ -78,11 +83,10 @@ const claudePlan = 'claude-direct';
 const _out = 'build/eval/story-quality/claude-direct';
 const sonnet = 'claude-sonnet-5-6', haiku = 'claude-haiku-5-5';
 
-/// eval-inputs' stored hashes of the writers' playwright requests (the run's folder, not in
-/// git).
+/// The hashes of the writers' playwright requests on the code they were written with
+/// (eval-inputs' hash tool, `INPUTS_HASH=writers-G`, run there; not in git).
 final storedHashes = Platform.environment['KRITZEL_CLAUDE_HASHES'] ??
-    '../kritzel-theater-story/build/eval/story-quality/eval-inputs/writers-G/'
-        'request-hashes-before-merge.json';
+    'build/eval/story-quality/eval-inputs/writers-G/request-hashes-run-state.json';
 
 /// One run: its kind, the models of the writer and the stager (or the scan's model).
 typedef ClaudeRun = ({String writer, String stager, bool scan, String about});
@@ -156,8 +160,10 @@ List<CheckJob> eightOf(List<CheckJob> jobs) => [
         }(),
     ];
 
-/// The playwright's messages for [job] as the app builds them with the shipped cards.
-StepMessages playwrightOf(CheckJob job, CleanInputs inputs) {
+/// The playwright's messages for [job] as the app builds them with the shipped cards, at the
+/// job's length (eval-inputs' hashes leave the length out: [withLength] false).
+StepMessages playwrightOf(CheckJob job, CleanInputs inputs,
+    {bool withLength = true}) {
   final request = requestOf(
       inputs.inputOf(job),
       WriterPrompt(job.id, job.input, job.language, job.prompt,
@@ -165,8 +171,10 @@ StepMessages playwrightOf(CheckJob job, CleanInputs inputs) {
           tone: job.tone,
           genre: job.genre,
           seed: job.idea)) as StoryRequestReady;
-  return PlayPrompts(shippedCraftDeck,
-          commissionOf(request.request, audience: job.audience))
+  return PlayPrompts(
+          shippedCraftDeck,
+          commissionOf(request.request,
+              audience: job.audience, length: withLength ? job.length : null))
       .planAndPlay();
 }
 
@@ -179,7 +187,7 @@ String requestHash(CheckJob job, CleanInputs inputs) {
           tone: job.tone,
           genre: job.genre,
           seed: job.idea)) as StoryRequestReady;
-  final m = playwrightOf(job, inputs);
+  final m = playwrightOf(job, inputs, withLength: false);
   return sha256
       .convert(utf8.encode('${m.instructions}\n----\n${m.user}\n----\n'
           '${request.request.inputText}'))
@@ -263,9 +271,14 @@ void main() {
       ];
       final bySends =
           sends.fold<double>(0, (a, s) => a + ((s['costUsd'] as num?) ?? 0));
-      File('$_out/$name/anthropic-sends.json')
-        ..createSync(recursive: true)
-        ..writeAsStringSync(const JsonEncoder.withIndent(' ').convert(sends));
+      // A run resumed (or written in parts) adds its sends to the earlier ones.
+      final file = File('$_out/$name/anthropic-sends.json')
+        ..createSync(recursive: true);
+      final earlier = file.readAsStringSync().trim().isEmpty
+          ? const <Object?>[]
+          : jsonDecode(file.readAsStringSync()) as List;
+      file.writeAsStringSync(
+          const JsonEncoder.withIndent(' ').convert([...earlier, ...sends]));
       addSpent(name!, bySends);
       final now = DateTime.now().toUtc();
       final row = LedgerRow(
@@ -316,6 +329,42 @@ void main() {
     expect(effort['writer'], 'low');
     expect(effort['story'], 'low');
   });
+
+  test('by hand: the scan image\'s tokens on both models (free)', () async {
+    HttpOverrides.global = null;
+    if (!onCommittedPhotos) fail('only the made-up photos');
+    final count = int.tryParse(env['KRITZEL_CLAUDE_PHOTOS'] ?? '') ?? 10;
+    final provider = AnthropicProvider(http: http.Client());
+    final rows = <Map<String, Object?>>[];
+    try {
+      for (final truth in loadTruth().take(count)) {
+        final photo = PreparedPhoto(truth);
+        final request = scanRequest(photo.sent, 'de');
+        for (final model in [haiku, sonnet]) {
+          final all = await provider.countTokens(token!, model, request);
+          final text = await provider.countTokens(token, model, request,
+              withImages: false);
+          rows.add({
+            'photo': truth.name,
+            'model': model,
+            'inputTokens': all,
+            'imageTokens': all - text,
+            'imageBytes': photo.sent.length,
+          });
+          stdout.writeln('${truth.name} $model: $all in, ${all - text} image');
+        }
+      }
+    } finally {
+      provider.close();
+    }
+    File('$_out/scan-image-tokens.json')
+      ..createSync(recursive: true)
+      ..writeAsStringSync(const JsonEncoder.withIndent(' ').convert(rows));
+  },
+      skip: token == null || env['CLAUDE_COUNT'] == null
+          ? 'needs ANTHROPIC_ACCESS_TOKEN and CLAUDE_COUNT'
+          : false,
+      timeout: Timeout.none);
 
   test('the trio order: every writer at every place equally often', () {
     final order = trioOrder(24);
@@ -379,9 +428,10 @@ void main() {
         round: 'inputs3',
         trios: trios,
         inputs: shown,
-        differs: 'only the writer: three writers (models with their own '
-            'settings) wrote from identical requests. The drawing and its scan '
-            'answer in the story\'s language, the cell, the audience, the '
+        differs: 'only the writer: three writers (each a model or a pair of '
+            'models with its own settings; one of them with the craft cards '
+            'fitted to its model) wrote for the same order. The drawing and its '
+            'scan answer in the story\'s language, the cell, the audience, the '
             'language, the length and the order are the same for all three.',
         samples: 1);
     final dir = Directory(env['CLAUDE_TRIO']!)..createSync(recursive: true);
@@ -452,7 +502,7 @@ Future<String> _stories(
       if (stored[job.id] == requestHash(job, inputs)) job.id,
   ];
   stdout.writeln('Request hashes: ${hashMatched.length} of ${jobs.length} '
-      'match eval-inputs\' stored ones');
+      'match the hashes of the run\'s code');
   if (hashMatched.length != jobs.length) {
     fail('the playwright requests differ from eval-inputs\': '
         '${[
@@ -519,7 +569,7 @@ Future<String> _stories(
     'playwrightSendsChanged': sentChanged.toList(),
   }));
   return 'request hashes ${hashMatched.length}/${jobs.length} match '
-      'eval-inputs\'; ${sentIntact.length} playwright sends checked intact';
+      'the run\'s code; ${sentIntact.length} playwright sends checked intact';
 }
 
 /// The scans of [run]: the app's scan request on up to ten made-up photos.
