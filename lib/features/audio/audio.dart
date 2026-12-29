@@ -35,8 +35,10 @@ export 'hints/presentation/hint_setting_card.dart' show HintSettingCard;
 export 'hints/presentation/screen_hint.dart' show ScreenHint;
 export 'playback/domain/audio_playback.dart'
     show AudioPlayback, Clip, ClipFormat, PlaybackUnavailable;
+export 'playback/domain/quiet_playback.dart' show QuietPlayback;
 export 'playback/domain/sound_focus.dart' show SoundClaim, SoundFocus, SoundUse;
-export 'playback/presentation/device_playback.dart' show DevicePlayback;
+export 'playback/presentation/device_playback.dart'
+    show DevicePlayback, DeviceQuietPlayback;
 export 'playback/presentation/sound_focus_provider.dart'
     show soundFocusProvider;
 export 'recordings/domain/recorder.dart'

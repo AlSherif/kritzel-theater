@@ -30,6 +30,10 @@ final class SoundFocus {
   /// The claim holding the focus; null = nobody.
   SoundClaim? get holder => _holder;
 
+  /// Nobody holds the focus: a quiet sound that never claims it may play (the look's sounds,
+  /// plan motion-and-sound, Decision 8).
+  bool get isFree => _holder == null;
+
   /// Every change of [holder] (the new holder, null when it was released).
   Stream<SoundClaim?> get changes => _changes.stream;
 

@@ -31,4 +31,16 @@ void main() {
     dictation.release();
     expect(seen.length, 3);
   });
+
+  test('the focus is free only while nobody holds it', () {
+    final focus = SoundFocus();
+    expect(focus.isFree, isTrue);
+    final show = focus.claim(SoundUse.show);
+    expect(focus.isFree, isFalse);
+    final hint = focus.claim(SoundUse.hint);
+    show.release();
+    expect(focus.isFree, isFalse, reason: 'the hint took it over');
+    hint.release();
+    expect(focus.isFree, isTrue);
+  });
 }
