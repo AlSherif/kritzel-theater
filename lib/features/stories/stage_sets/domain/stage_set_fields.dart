@@ -9,8 +9,8 @@ import 'stage_set.dart';
 /// figures ([figureNames]: the scene's own name for a figure, else the library's) and the
 /// stories that play it ([stories], read through `ResourceUsage` before the fields are
 /// applied).
-final class StageSetRow {
-  const StageSetRow(this.set,
+final class StageSetListing {
+  const StageSetListing(this.set,
       {this.picture, this.figureNames = const [], this.stories = const []});
 
   final StageSet set;
@@ -54,11 +54,11 @@ int _byTitle(String? a, String? b) => switch ((a, b)) {
 /// (ADR-0032; plan library-filter-sort, "What each tab offers"). [pictures] is the order of
 /// the pictures' groups (the library's: newest first); [storyTitles] orders the groups by
 /// story (by title; an untitled one last).
-ResourceFields<StageSetRow> stageSetFields(
+ResourceFields<StageSetListing> stageSetFields(
     {List<String> pictures = const [],
     Map<String, String?> storyTitles = const {}}) {
   final pictureOrder = {for (final (i, p) in pictures.indexed) p: i};
-  return ResourceFields<StageSetRow>(
+  return ResourceFields<StageSetListing>(
     targets: [
       SearchTarget(
           StageSetFind.title, (s) => [if (s.set.title case final t?) t]),

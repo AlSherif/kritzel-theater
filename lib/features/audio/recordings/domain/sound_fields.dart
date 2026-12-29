@@ -6,8 +6,8 @@ import 'recording.dart';
 
 /// A recording with what finding it reads (ADR-0032): the stories that use it ([uses], read
 /// through `ResourceUsage` before the fields are applied).
-final class SoundRow {
-  const SoundRow(this.recording, {this.uses = const []});
+final class SoundListing {
+  const SoundListing(this.recording, {this.uses = const []});
 
   final Recording recording;
   final List<ResourceUse> uses;
@@ -41,9 +41,9 @@ abstract final class SoundFind {
 /// What the Sounds tab offers for finding a recording (ADR-0032; plan library-filter-sort,
 /// "What each tab offers"). [storyTitles] orders the groups by story (by title; an untitled
 /// one last).
-ResourceFields<SoundRow> soundFields(
+ResourceFields<SoundListing> soundFields(
         {Map<String, String?> storyTitles = const {}}) =>
-    ResourceFields<SoundRow>(
+    ResourceFields<SoundListing>(
       targets: [
         SearchTarget(SoundFind.name, (s) => [s.recording.name]),
         SearchTarget(SoundFind.description,

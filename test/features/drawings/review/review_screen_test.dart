@@ -35,6 +35,7 @@ import '../../../support/whole_title.dart';
 import '../../../support/masks.dart';
 import '../../../support/real_io.dart';
 import '../ai_scan/fake_analyzer.dart' show FakeAnalyzer;
+import '../../../support/look_app.dart';
 
 /// A 1×1 transparent PNG (thumbnails).
 final _png = Uint8List.fromList(const [
@@ -274,6 +275,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(ProviderScope(
       overrides: [
+        ...lookOverrides(),
         drawingLibraryProvider.overrideWithValue(library),
         segmenterProvider.overrideWithValue(segmenter),
         figureCutterProvider.overrideWithValue(cutter),
@@ -281,7 +283,7 @@ void main() {
         actorRemoverProvider.overrideWithValue(remover),
         ...extra,
       ],
-      child: MaterialApp(
+      child: withLook(MaterialApp(
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -296,7 +298,7 @@ void main() {
             ),
           ),
         ),
-      ),
+      )),
     ));
     await tester.tap(find.text('open'));
     await settle(tester);

@@ -410,6 +410,9 @@ QueryChoices choicesOf<T>(
               on: query.chosen[group]?.contains(option) ?? false,
               count: count
             ),
+          // chosen, but on no item (any more): still shown, so it can be taken back
+          for (final option in query.chosen[group] ?? const <String>{})
+            if (!options.containsKey(option)) (id: option, on: true, count: 0),
         ],
     },
     sorts: [

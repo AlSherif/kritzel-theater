@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../support/fake_usage.dart';
 import 'recording_fakes.dart';
 import '../../../support/parent_gate.dart';
+import '../../../support/look_app.dart';
 
 const sizes = [
   (Size(390, 844), 'phone portrait'),
@@ -40,15 +41,16 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(ProviderScope(
       overrides: [
+        ...lookOverrides(),
         ...recordingOverrides(library, playback: playback),
         recordingUsageProvider.overrideWithValue(usage),
       ],
-      child: MaterialApp(
+      child: withLook(MaterialApp(
         locale: Locale(locale),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: const Scaffold(body: SoundsTab()),
-      ),
+      )),
     ));
     await tester.pumpAndSettle();
   }

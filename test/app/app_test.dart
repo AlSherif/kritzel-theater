@@ -137,7 +137,7 @@ void main() {
     (Size(1024, 1366), 'tablet portrait'),
     (Size(1366, 1024), 'tablet landscape'),
   ]) {
-    testWidgets('the library button opens the library on Figures on a $label',
+    testWidgets('the library button opens the library on Stories on a $label',
         (tester) async {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
@@ -147,8 +147,15 @@ void main() {
         DrawingFiles(() async => Directory.systemTemp),
       );
       addTearDown(library.close);
+      // The library opens on Stories.
+      final stories =
+          DriftStoryLibrary(StoriesDatabase(NativeDatabase.memory()));
+      addTearDown(stories.close);
       await tester.pumpWidget(ProviderScope(
-        overrides: [drawingLibraryProvider.overrideWithValue(library)],
+        overrides: [
+          drawingLibraryProvider.overrideWithValue(library),
+          storyLibraryProvider.overrideWithValue(stories),
+        ],
         child: const KritzelTheaterApp(),
       ));
       await tester.pumpAndSettle();
@@ -157,6 +164,9 @@ void main() {
       await tester.tap(button);
       await settleRealIo(tester, quietRounds: 10);
       expect(find.byType(LibraryHomeScreen), findsOneWidget);
+      expect(find.byType(StoriesTab), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('libraryTab-figures')));
+      await settleRealIo(tester, quietRounds: 10);
       expect(find.byType(FiguresTab), findsOneWidget);
       expect(find.byKey(const ValueKey('libraryNoFigures')), findsOneWidget);
       expect(tester.takeException(), isNull);

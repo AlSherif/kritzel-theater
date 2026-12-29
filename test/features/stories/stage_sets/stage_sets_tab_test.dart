@@ -5,6 +5,7 @@ import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_s
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../support/finding.dart';
 import '../../drawings/library_tabs/library_tab_harness.dart';
 
 void main() {
@@ -81,7 +82,7 @@ void main() {
   testWidgets('empty: invites a new stage set (German)', (tester) async {
     await h.pump(tester, const Size(390, 844), const StageSetsTab(),
         locale: 'de');
-    expect(find.text('Neue Kulisse'), findsOneWidget);
+    expect(actionLabel(tester, 'newStageSet'), 'Neue Kulisse');
     expect(find.byKey(const ValueKey('libraryNoStageSets')), findsOneWidget);
   });
 
@@ -95,15 +96,15 @@ void main() {
         base: PlateScreenBase(FigureRef(plate.id.value)));
     await saveSet(tester, 'onPaper', title: 'Paper set');
     await h.pump(tester, const Size(1024, 1366), const StageSetsTab());
-    await h.tapKey(tester, 'libraryView-stageSets-drawing');
+    await groupBy(tester, 'picture', settle: h.settle);
     expect(find.byKey(ValueKey('stageSetSection-${h.room.id.value}')),
         findsOneWidget);
     expect(find.byKey(const ValueKey('stageSetSection-paper')), findsOneWidget);
-    await h.tapKey(tester, 'libraryView-stageSets-tag');
+    await groupBy(tester, 'tag', settle: h.settle);
     expect(
         find.byKey(const ValueKey('stageSetSection-tag-home')), findsOneWidget);
     expect(find.byKey(const ValueKey('stageSetSection-noTag')), findsOneWidget);
-    await h.tapKey(tester, 'libraryView-stageSets-all');
+    await groupBy(tester, null, settle: h.settle);
   });
 
   testWidgets('rename and tags change the stage set; delete needs the gate',

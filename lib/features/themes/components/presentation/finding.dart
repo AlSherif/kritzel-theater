@@ -623,7 +623,9 @@ class _SortDialogState extends State<_SortDialog> {
 }
 
 /// The one bar of pick mode (design system section 9): how many are picked, "All", "None", the
-/// [actions] handed in and "Done". It wraps onto lines where it is narrow.
+/// [actions] handed in and "Done". Where one line has no room for every label, first "All",
+/// "None" and "Done" and then the [actions] too show as their icons alone (each still says its
+/// label); it wraps onto lines only where even those don't fit.
 class PickBar extends StatelessWidget {
   const PickBar({
     super.key,
@@ -645,42 +647,70 @@ class PickBar extends StatelessWidget {
     final shapes = look.shapes;
     final k = componentScaleOf(context);
     final l10n = AppLocalizations.of(context);
-    return shapes.surface(
-      SurfaceKind.card,
-      Wrap(
-        spacing: 8 * k,
-        runSpacing: 2,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        alignment: WrapAlignment.spaceBetween,
-        children: [
-          Semantics(
-            liveRegion: true,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
-              child: Text(l10n.lookPicked(count),
-                  style: Theme.of(context).textTheme.titleMedium),
+    final countStyle = Theme.of(context).textTheme.titleMedium;
+    final own = [
+      if (onAll != null)
+        ActionSpec(
+            key: const ValueKey('pickBarAll'),
+            label: l10n.lookPickAll,
+            icon: KIcons.selectAll,
+            onPressed: onAll),
+      if (onNone != null)
+        ActionSpec(
+            key: const ValueKey('pickBarNone'),
+            label: l10n.lookPickNone,
+            icon: KIcons.deselect,
+            onPressed: onNone),
+    ];
+    final done = ActionSpec(
+        key: const ValueKey('pickBarDone'),
+        label: l10n.lookDone,
+        icon: KIcons.done,
+        onPressed: onDone);
+    return LayoutBuilder(builder: (context, box) {
+      final counted = TextPainter(
+          text: TextSpan(text: l10n.lookPicked(count), style: countStyle),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+          maxLines: 1)
+        ..layout();
+      final countWidth = counted.width + 8;
+      counted.dispose();
+      final gap = 8 * k;
+      final icon = 52 * math.min(k, 1.25);
+      double widthOf(Iterable<ActionSpec> specs, bool compact) => specs.fold(
+          0,
+          (sum, a) =>
+              sum +
+              gap +
+              (compact ? icon : shapes.actionWidth(context, a, small: true)));
+      // the card's own padding, kept free
+      final room = box.maxWidth - 32 * k - countWidth;
+      final ownCompact = widthOf([...own, ...actions, done], false) > room;
+      final allCompact = ownCompact &&
+          widthOf([...own, done], true) + widthOf(actions, false) > room;
+      return shapes.surface(
+        SurfaceKind.card,
+        Wrap(
+          spacing: gap,
+          runSpacing: 2,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          alignment: WrapAlignment.spaceBetween,
+          children: [
+            Semantics(
+              liveRegion: true,
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
+                child: Text(l10n.lookPicked(count), style: countStyle),
+              ),
             ),
-          ),
-          if (onAll != null)
-            shapes.smallAction(ActionSpec(
-                key: const ValueKey('pickBarAll'),
-                label: l10n.lookPickAll,
-                icon: KIcons.selectAll,
-                onPressed: onAll)),
-          if (onNone != null)
-            shapes.smallAction(ActionSpec(
-                key: const ValueKey('pickBarNone'),
-                label: l10n.lookPickNone,
-                icon: KIcons.deselect,
-                onPressed: onNone)),
-          for (final a in actions) shapes.smallAction(a),
-          shapes.smallAction(ActionSpec(
-              key: const ValueKey('pickBarDone'),
-              label: l10n.lookDone,
-              icon: KIcons.done,
-              onPressed: onDone)),
-        ],
-      ),
-    );
+            for (final a in own) shapes.smallAction(a, compact: ownCompact),
+            for (final a in actions) shapes.smallAction(a, compact: allCompact),
+            shapes.smallAction(done, compact: ownCompact),
+          ],
+        ),
+      );
+    });
   }
 }

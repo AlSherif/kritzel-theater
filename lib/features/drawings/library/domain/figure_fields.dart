@@ -9,8 +9,8 @@ import 'metadata.dart';
 /// A figure (a cut-out or a background plate) with what finding it reads (ADR-0032): its
 /// [description] and [measured] look, as far as the library holds them, and who uses it
 /// ([uses], read through `ResourceUsage` before the fields are applied).
-final class FigureRow {
-  const FigureRow(this.figure,
+final class FigureListing {
+  const FigureListing(this.figure,
       {this.description, this.measured, this.uses = const []});
 
   final Figure figure;
@@ -61,11 +61,11 @@ int _byName(String? a, String? b) => switch ((a, b)) {
 /// library-filter-sort, "What each tab offers"). [pictures] is the order of the pictures'
 /// groups (the library's: newest first); a picture not in it comes after. [storyTitles] orders
 /// the groups by story (by title; an untitled one last).
-ResourceFields<FigureRow> figureFields(
+ResourceFields<FigureListing> figureFields(
     {List<DrawingId> pictures = const [],
     Map<String, String?> storyTitles = const {}}) {
   final pictureOrder = {for (final (i, p) in pictures.indexed) p.value: i};
-  return ResourceFields<FigureRow>(
+  return ResourceFields<FigureListing>(
     targets: [
       SearchTarget(
           FigureFind.name, (f) => [if (f.figure.name case final v?) v]),

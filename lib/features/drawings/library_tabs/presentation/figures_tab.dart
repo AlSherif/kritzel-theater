@@ -19,7 +19,7 @@ import 'figure_sheet.dart';
 
 typedef _Contents = ({
   List<Drawing> drawings,
-  List<FigureRow> figures,
+  List<FigureListing> figures,
   List<TagCount> tags,
 
   /// The titles of the drawings that have one (plates and pictures are named after them).
@@ -70,7 +70,7 @@ class FiguresTab extends ConsumerWidget {
           drawings: drawings,
           figures: [
             for (final f in figures)
-              FigureRow(f,
+              FigureListing(f,
                   description: metadata[f.id]?.description,
                   measured: metadata[f.id]?.measured,
                   uses: uses[f.id.value] ?? const []),
@@ -151,9 +151,9 @@ class FiguresTab extends ConsumerWidget {
     final picking = picked?.where(listed.contains).toList();
     final groups = applyQuery(contents.figures, fields, query);
     final shown = [for (final g in groups) ...g.items];
-    Widget tile(FigureRow facts) => _figureTile(
+    Widget tile(FigureListing facts) => _figureTile(
         context, ref, facts, contents, plateNames[facts.figure.id], picking);
-    List<Widget> tiles(List<FigureRow> figures) => [
+    List<Widget> tiles(List<FigureListing> figures) => [
           for (final figure in figures) tile(figure),
         ];
     final grouping = fields.groupingOf(query)?.id;
@@ -219,7 +219,7 @@ class FiguresTab extends ConsumerWidget {
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
           sliver: SliverToBoxAdapter(
-            child: LibraryFindBar<FigureRow>(
+            child: LibraryFindBar<FigureListing>(
               items: contents.figures,
               fields: fields,
               query: query,
@@ -260,7 +260,7 @@ class FiguresTab extends ConsumerWidget {
 
   /// The pick bar: how many, all, none, the story door, tags, delete and "Done".
   Widget _pickBar(BuildContext context, WidgetRef ref, List<FigureId> picked,
-      _Contents contents, List<FigureRow> shown) {
+      _Contents contents, List<FigureListing> shown) {
     final l10n = AppLocalizations.of(context);
     final pick = ref.read(_pickProvider.notifier);
     final none = picked.isEmpty;
@@ -368,7 +368,7 @@ class FiguresTab extends ConsumerWidget {
     }
   }
 
-  Widget _figureTile(BuildContext context, WidgetRef ref, FigureRow facts,
+  Widget _figureTile(BuildContext context, WidgetRef ref, FigureListing facts,
       _Contents contents, String? plateName, List<FigureId>? picking) {
     final figure = facts.figure;
     final l10n = AppLocalizations.of(context);
@@ -518,7 +518,7 @@ class FiguresTab extends ConsumerWidget {
 
   /// The figure's sheet ([openFigureSheet]).
   Future<void> _figureSheet(BuildContext context, WidgetRef ref,
-          FigureRow facts, _Contents contents) =>
+          FigureListing facts, _Contents contents) =>
       openFigureSheet(context, ref.read, facts.figure,
           suggestions: contents.tags, usedIn: facts.uses);
 }

@@ -212,7 +212,7 @@ format change, no new dependency, no new module dependency (`architecture-rules.
   owner, the tab state per tab, the bar on the five tabs, the shell's tab order (Stories, Pictures, Figures, Stage
   sets, Sounds; Stories first, the last tab kept for the app run), `LibraryView*` and the two focus providers removed.
   Decisions and deviations:
-  - The row types are `FigureRow`, `PictureRow`, `StageSetRow`, `StoryRow`, `SoundRow` (an item with what finding it
+  - The row types are `FigureListing`, `PictureListing`, `StageSetListing`, `StoryListing`, `SoundListing` (an item with what finding it
     reads), not `…Facts`: `stories/writing` already has a `FigureFacts`.
   - `figure_fields.dart` sits in `drawings/library/domain`, not `library_tabs/domain`: the choosers in the editor and
     in `stories` use it, and `library` is the part they may use.

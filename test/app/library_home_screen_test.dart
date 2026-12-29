@@ -7,12 +7,16 @@ import 'package:kritzel_theater/app/library_home_screen.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/audio/audio.dart' show SoundsTab;
 import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/resources/resources.dart'
+    show ResourceQuery;
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/drawings/library_tabs/library_tab_harness.dart';
+import '../support/finding.dart';
+import '../support/look_app.dart';
 
-const _order = ['stories', 'figures', 'stageSets', 'images', 'sounds'];
+const _order = ['stories', 'images', 'figures', 'stageSets', 'sounds'];
 
 void main() {
   final h = LibraryTabHarness.install();
@@ -27,13 +31,13 @@ void main() {
     if (container == null) addTearDown(scope.dispose);
     await tester.pumpWidget(UncontrolledProviderScope(
       container: scope,
-      child: MaterialApp(
+      child: withLook(MaterialApp(
         locale: Locale(locale),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: LibraryHomeScreen(
             onTryOnStage: (_, __) {}, onTryStageSet: (_, __) {}),
-      ),
+      )),
     ));
     await h.settle(tester);
     return scope;
@@ -44,7 +48,7 @@ void main() {
 
   for (final (size, label) in librarySizes) {
     testWidgets(
-        'five tabs in order, opening on Figures; each tab shows its body '
+        'five tabs in order, opening on Stories; each tab shows its body '
         '($label)', (tester) async {
       await h.fill(tester);
       await pump(tester, size);
@@ -57,7 +61,10 @@ void main() {
       for (final text in ['Stories', 'Figures', 'Stage sets', 'Pictures']) {
         expect(find.text(text), findsOneWidget);
       }
-      expect(tabBar(tester).controller!.index, 1);
+      expect(tabBar(tester).controller!.index, 0);
+      expect(find.byType(StoriesTab), findsOneWidget);
+      await h.tapKey(tester, 'libraryTab-figures');
+      expect(tabBar(tester).controller!.index, 2);
       expect(find.byType(FiguresTab), findsOneWidget);
       expect(find.text('Mia'), findsOneWidget);
       // The shown tab's spoken hint (plan screen-hints).
@@ -118,11 +125,13 @@ void main() {
     });
   }
 
-  testWidgets('the last tab and each tab\'s view are kept while the app runs',
+  testWidgets(
+      'the last tab and what each tab was set to are kept while the app runs',
       (tester) async {
     await h.fillForViews(tester);
     final container = await pump(tester, const Size(390, 844));
-    await h.tapKey(tester, 'libraryView-figures-drawing');
+    await h.tapKey(tester, 'libraryTab-figures');
+    await groupBy(tester, 'picture', settle: h.settle);
     expect(find.byKey(ValueKey('figureSection-${h.sheet.id.value}')),
         findsOneWidget);
     // Another tab and back: still by drawing.
@@ -133,11 +142,14 @@ void main() {
     await h.tapKey(tester, 'libraryTab-images');
     expect(container.read(libraryTabProvider), LibraryTab.images);
 
-    // Closed and opened again: on Images.
+    // Closed and opened again: on Pictures, and Figures still by picture.
     await tester.pumpWidget(const SizedBox());
     await pump(tester, const Size(390, 844), container: container);
-    expect(tabBar(tester).controller!.index, 3);
+    expect(tabBar(tester).controller!.index, 1);
     expect(find.byType(ImagesTab), findsOneWidget);
+    await h.tapKey(tester, 'libraryTab-figures');
+    expect(find.byKey(ValueKey('figureSection-${h.sheet.id.value}')),
+        findsOneWidget);
   });
 
   testWidgets(
@@ -145,6 +157,7 @@ void main() {
       'the user comes back', (tester) async {
     await h.fill(tester);
     await pump(tester, const Size(844, 390));
+    await h.tapKey(tester, 'libraryTab-figures');
     final list = h.scrollableOf('libraryFigures');
     await tester.drag(list, const Offset(0, -120));
     await tester.pumpAndSettle();
@@ -191,49 +204,54 @@ void main() {
         await h.tapKey(tester, action);
       }
 
-      double top(String key) => tester.getTopLeft(find.byKey(ValueKey(key))).dy;
-
       await imageAction('drawingShowFigures');
-      expect(tabBar(tester).controller!.index, 1);
-      expect(
-          tester
-              .widget<SegmentedButton<LibraryView>>(
-                  find.byKey(const ValueKey('libraryView-figures')))
-              .selected,
-          {LibraryView.byDrawing});
-      // The sheet's section comes first, though the room was scanned first.
-      expect(top('figureSection-$sheet'), lessThan(size.height));
-      if (find.byKey(ValueKey('figureSection-$room')).evaluate().isNotEmpty) {
-        expect(
-            top('figureSection-$sheet'), lessThan(top('figureSection-$room')));
-      }
+      expect(tabBar(tester).controller!.index, 2);
+      // Narrowed to the sheet's figures by a filter the family sees and can take back.
+      expect(find.byKey(ValueKey('filterMark-picture-$sheet')), findsOneWidget);
+      expect(find.byKey(ValueKey('figure-${h.figures['Sun']!.id.value}')),
+          findsOneWidget);
+      expect(find.byKey(ValueKey('figure-${h.figures['Tree']!.id.value}')),
+          findsNothing);
 
       await imageAction('drawingShowStageSets');
-      expect(tabBar(tester).controller!.index, 2);
-      expect(find.byKey(ValueKey('stageSetSection-$sheet')), findsOneWidget);
-      expect(top('stageSetSection-$sheet'), lessThan(size.height));
-      // The room's section follows it (built only if it fits on screen).
-      if (find.byKey(ValueKey('stageSetSection-$room')).evaluate().isNotEmpty) {
-        expect(top('stageSetSection-$sheet'),
-            lessThan(top('stageSetSection-$room')));
-      }
+      expect(tabBar(tester).controller!.index, 3);
+      expect(find.byKey(ValueKey('filterMark-picture-$sheet')), findsOneWidget);
+      expect(find.byKey(const ValueKey('stageSet-onSheet')), findsOneWidget);
+      expect(find.byKey(const ValueKey('stageSet-onRoom')), findsNothing);
+      expect(find.byKey(const ValueKey('stageSet-onPaper')), findsNothing);
+      // Taking the filter back shows them all again.
+      await h.tapKey(tester, 'filterMark-picture-$sheet');
+      expect(find.byKey(const ValueKey('stageSet-onRoom')), findsOneWidget);
+
+      // The room's figures: the other picture's filter replaces the first.
+      await h.tapKey(tester, 'libraryTab-images');
+      await h.tapKey(tester, 'openDrawing-$room');
+      await h.tapKey(tester, 'drawingShowFigures');
+      expect(find.byKey(ValueKey('filterMark-picture-$room')), findsOneWidget);
+      expect(find.byKey(ValueKey('filterMark-picture-$sheet')), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }
 
-  testWidgets('an image nothing was made from says so at the top',
-      (tester) async {
+  testWidgets(
+      'a picture no stage set was made from: nothing found, and one tap '
+      'shows all again', (tester) async {
     await h.fill(tester);
+    await tester.runAsync(() => h.stageSets.save(StageSet(
+          id: const StageSetId('onPaper'),
+          screens: [StageScreen(base: const PaperScreenBase())],
+          createdAt: DateTime.utc(2026),
+          updatedAt: DateTime.utc(2026),
+        )));
     await pump(tester, const Size(1024, 1366));
     await h.tapKey(tester, 'libraryTab-images');
     await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
     await h.tapKey(tester, 'drawingShowStageSets');
-    expect(find.text('Nothing made from this picture yet.'), findsOneWidget);
-    // The room has figures: no note there.
-    await h.tapKey(tester, 'libraryTab-images');
-    await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
-    await h.tapKey(tester, 'drawingShowFigures');
-    expect(find.byKey(const ValueKey('libraryFocusNothing')), findsNothing);
+    expect(find.byKey(const ValueKey('nothingFound')), findsOneWidget);
+    expect(find.byKey(const ValueKey('stageSet-onPaper')), findsNothing);
+    await h.tapKey(tester, 'nothingFoundClear');
+    expect(find.byKey(const ValueKey('stageSet-onPaper')), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('the tab bar scrolls when side insets leave too little room',
@@ -248,8 +266,8 @@ void main() {
     final container = await pump(tester, const Size(1366, 1024));
     await tester.fling(find.byType(TabBarView), const Offset(-600, 0), 1000);
     await h.settle(tester);
-    expect(container.read(libraryTabProvider), LibraryTab.stageSets);
-    expect(find.byType(StageSetsTab), findsOneWidget);
+    expect(container.read(libraryTabProvider), LibraryTab.images);
+    expect(find.byType(ImagesTab), findsOneWidget);
   });
 
   for (final (i, (size, label)) in librarySizes.indexed) {
@@ -273,7 +291,7 @@ void main() {
       LibraryTrip? back;
       await tester.pumpWidget(UncontrolledProviderScope(
         container: scope,
-        child: MaterialApp(
+        child: withLook(MaterialApp(
           locale: Locale(locale),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -284,7 +302,7 @@ void main() {
                     onPressed: () async => back = await visitLibrary(context),
                     child: const Text('visit'))),
           ),
-        ),
+        )),
       ));
       await h.tapKey(tester, 'visit');
       final l10n = lookupAppLocalizations(Locale(locale));
@@ -292,15 +310,17 @@ void main() {
       expect(find.text(l10n.tripBack), findsOneWidget);
 
       // Figures: "Add to my story" picks; the bar adds them and the library stays open.
-      expect(find.text(l10n.tripAddToStory), findsOneWidget);
+      expect(actionLabel(tester, 'figuresPickForStory'), l10n.tripAddToStory);
       await h.tapKey(tester, 'figuresPickForStory');
       final mia = h.figures['Mia']!.id;
       final tile = find.byKey(ValueKey('figure-${mia.value}'));
       await tester.scrollUntilVisible(tile, 100,
           scrollable: h.scrollableOf('libraryFigures'));
+      await tester.ensureVisible(tile);
+      await tester.pump();
       await tester.tapAt(tester.getTopLeft(tile) + const Offset(24, 24));
       await h.settle(tester);
-      expect(find.text(l10n.tripAddFigures(1)), findsOneWidget);
+      expect(actionLabel(tester, 'figuresMakeStory'), l10n.tripAddFigures(1));
       await h.tapKey(tester, 'figuresMakeStory');
       expect(find.byKey(const ValueKey('tripAdded')), findsOneWidget);
       expect(find.byKey(const ValueKey('tripBar')), findsOneWidget);
@@ -316,6 +336,10 @@ void main() {
       expect(find.byKey(const ValueKey('storiesMakeStory')), findsNothing);
       final stories = tester.widget<StoriesTab>(find.byType(StoriesTab));
       expect((stories.onOpenDraft, stories.onMakeNewFrom), (null, null));
+
+      // The trip has its own tab and search: the library's own are as they were.
+      expect(scope.read(libraryTabProvider), LibraryTab.stories);
+      expect(scope.read(figuresFindProvider), const ResourceQuery());
 
       await h.tapKey(tester, 'tripBack');
       expect(find.byType(LibraryHomeScreen), findsNothing);

@@ -98,14 +98,14 @@ FindLabels stageSetFindLabels(AppLocalizations l10n,
   );
 }
 
-/// [sets] with what finding them reads ([StageSetRow]): the picture of the first scene's
+/// [sets] with what finding them reads ([StageSetListing]): the picture of the first scene's
 /// plate and the placed figures' names from [figures], the stories from [uses] (by stage set
 /// id).
-List<StageSetRow> stageSetRowsOf(List<StageSet> sets,
+List<StageSetListing> stageSetListingsOf(List<StageSet> sets,
         Map<FigureId, Figure> figures, Map<String, List<ResourceUse>> uses) =>
     [
       for (final set in sets)
-        StageSetRow(set,
+        StageSetListing(set,
             picture: switch (set.screens.first.base) {
               PlateScreenBase(:final plate) =>
                 figures[FigureId(plate.id)]?.drawing.value,
@@ -125,7 +125,7 @@ List<StageSetRow> stageSetRowsOf(List<StageSet> sets,
     ];
 
 typedef _Contents = ({
-  List<StageSetRow> stageSets,
+  List<StageSetListing> stageSets,
   List<Drawing> drawings,
   Map<DrawingId, String> titles,
   Map<FigureId, Figure> figures,
@@ -231,7 +231,8 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
         }
       }
       final contents = (
-        stageSets: stageSetRowsOf(await _stageSets.stageSets(), figures, uses),
+        stageSets:
+            stageSetListingsOf(await _stageSets.stageSets(), figures, uses),
         drawings: drawings,
         titles: titles,
         figures: figures,
@@ -280,7 +281,7 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
     _picked
         ?.removeWhere((id) => !contents.stageSets.any((s) => s.set.id == id));
     final picked = _picked;
-    Widget tile(StageSetRow facts) {
+    Widget tile(StageSetListing facts) {
       final set = facts.set;
       return _StageSetTile(
         key: ValueKey('stageSet-${set.id.value}'),
@@ -375,7 +376,7 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
           sliver: SliverToBoxAdapter(
-            child: LibraryFindBar<StageSetRow>(
+            child: LibraryFindBar<StageSetListing>(
               items: contents.stageSets,
               fields: fields,
               query: query,
@@ -416,7 +417,7 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
 
   /// The pick bar: how many, all, none, tags, delete and "Done".
   Widget _pickBar(BuildContext context, List<StageSetId> picked,
-      _Contents contents, List<StageSetRow> shown) {
+      _Contents contents, List<StageSetListing> shown) {
     final l10n = AppLocalizations.of(context);
     final none = picked.isEmpty;
     return Material(

@@ -8,8 +8,8 @@ import '../../library/library_model.dart';
 /// library holds one, the figures cut out of it ([figures], no background plates) and whether
 /// a stage set or a story uses it or something made from it ([inStageSet], [inStory], read
 /// through `ResourceUsage` before the fields are applied).
-final class PictureRow {
-  const PictureRow(this.drawing,
+final class PictureListing {
+  const PictureListing(this.drawing,
       {this.description,
       this.figures = const [],
       this.inStageSet = false,
@@ -56,7 +56,8 @@ String dayKey(DateTime time) {
 /// What the Pictures tab offers for finding a picture (ADR-0032; plan library-filter-sort,
 /// "What each tab offers"). A picture carries no family tags: "tags" are the words of its
 /// description. "Oldest" is "newest" turned round (the sort's direction).
-final ResourceFields<PictureRow> pictureFields = ResourceFields<PictureRow>(
+final ResourceFields<PictureListing> pictureFields =
+    ResourceFields<PictureListing>(
   targets: [
     SearchTarget(
         PictureFind.title, (p) => [if (p.description?.title case final v?) v]),
@@ -110,7 +111,7 @@ final ResourceFields<PictureRow> pictureFields = ResourceFields<PictureRow>(
   ],
 );
 
-List<String> _words(PictureRow p) => [
+List<String> _words(PictureListing p) => [
       for (final words
           in p.description?.tags.words.values ?? const <List<String>>[])
         ...words,

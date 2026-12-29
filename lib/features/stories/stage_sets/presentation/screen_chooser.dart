@@ -14,7 +14,7 @@ import '../domain/stage_set.dart';
 import '../domain/stage_set_fields.dart';
 import 'stage_set_canvas.dart';
 import 'stage_sets_providers.dart';
-import 'stage_sets_tab.dart' show stageSetFindLabels, stageSetRowsOf;
+import 'stage_sets_tab.dart' show stageSetFindLabels, stageSetListingsOf;
 
 /// "Swap backdrop" (plan manual-adjustment, Decision 3): a sheet with plain paper and every
 /// screen of the family's stage sets, each as the stage set canvas shows it, grouped by stage
@@ -106,7 +106,7 @@ class _ScreenChooserState extends ConsumerState<_ScreenChooser> {
   List<Widget> _sets(BuildContext context, _Data data) {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
-    final rows = stageSetRowsOf(data.sets, data.figures, const {});
+    final rows = stageSetListingsOf(data.sets, data.figures, const {});
     final labels = stageSetFindLabels(l10n);
     final sets = [
       for (final group in applyQuery(rows, _fields, _query))
@@ -116,7 +116,7 @@ class _ScreenChooserState extends ConsumerState<_ScreenChooser> {
       if (data.sets.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(top: 12),
-          child: LibraryFindBar<StageSetRow>(
+          child: LibraryFindBar<StageSetListing>(
               items: rows,
               fields: _fields,
               query: _query,

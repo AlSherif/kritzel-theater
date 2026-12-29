@@ -238,19 +238,21 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
   Future<_Names> _namesOf(
       List<StorySummary> stories, Iterable<Story> whole) async {
     final facts = [
-      for (final story in whole) StoryRow(_rowOf(story), story: story)
+      for (final story in whole) StoryListing(_rowOf(story), story: story)
     ];
     final stageSets = <String, String>{};
     final figures = <String, String>{};
     final pictures = <String, String>{};
     try {
-      final catalog = ref.read(figureCatalogProvider);
+      // Read only what a story names: a library nothing asks stays closed.
       if (facts.any((f) => f.figures.isNotEmpty)) {
+        final catalog = ref.read(figureCatalogProvider);
         for (final figure in await catalog.figures()) {
           if (figure.name case final name?) figures[figure.id.value] = name;
         }
       }
       if (stories.any((s) => s.sources.isNotEmpty) && mounted) {
+        final catalog = ref.read(figureCatalogProvider);
         final drawings = scannedDrawings(await catalog.drawings());
         final titles = <DrawingId, String>{};
         for (final drawing in drawings) {
@@ -435,7 +437,7 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
     final newest = {for (final chain in chains) chain.shown.story.id};
     final facts = [
       for (final story in stories)
-        StoryRow(story,
+        StoryListing(story,
             story: _whole[story.id], newest: newest.contains(story.id)),
     ];
     // Nothing searched or filtered: one card per chain (its newest version); else each story.
@@ -458,7 +460,7 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
     final shown = [for (final g in groups) ...g.items];
     final grouping = storyFields.groupingOf(query)?.id;
     final grid = libraryGridOf(context, childAspectRatio: 0.9);
-    Widget card(StoryRow facts) {
+    Widget card(StoryListing facts) {
       final story = facts.summary;
       final chain = byChain ? chainOf[story.id] : null;
       return _StoryCard(
@@ -507,7 +509,7 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
           sliver: SliverToBoxAdapter(
-            child: LibraryFindBar<StoryRow>(
+            child: LibraryFindBar<StoryListing>(
               items: facts,
               fields: storyFields,
               query: query,
@@ -572,7 +574,7 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
 
   /// The pick bar: how many, all, none, delete and "Done".
   Widget _pickBar(
-      BuildContext context, List<StoryId> picked, List<StoryRow> shown) {
+      BuildContext context, List<StoryId> picked, List<StoryListing> shown) {
     final l10n = AppLocalizations.of(context);
     final none = picked.isEmpty;
     return Material(

@@ -18,7 +18,7 @@ import 'find_parts_screen.dart';
 import '../../review/review.dart';
 import '../../scanning/scanning.dart';
 
-typedef _Contents = ({List<Drawing> scanned, List<PictureRow> pictures});
+typedef _Contents = ({List<Drawing> scanned, List<PictureListing> pictures});
 
 /// The library's Pictures tab (a body without a Scaffold; the app shell hosts it): the scanned
 /// drawings (an analysed one carries the AI's mark), found the way every tab is (plan
@@ -106,7 +106,7 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
     // a stage set or story names a figure or plate by its id, a story a picture too
     final ofFigures = await uses(ResourceKind.figure);
     final ofDrawings = await uses(ResourceKind.drawing);
-    final pictures = <PictureRow>[];
+    final pictures = <PictureListing>[];
     for (final drawing in scanned) {
       DrawingDescription? description;
       try {
@@ -122,7 +122,7 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
         ...?ofDrawings[drawing.id.value],
         for (final f in own) ...?ofFigures[f.id.value],
       ];
-      pictures.add(PictureRow(drawing,
+      pictures.add(PictureListing(drawing,
           description: description,
           figures: [
             for (final f in own)
@@ -215,7 +215,7 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
     final grouping = pictureFields.groupingOf(query)?.id;
     // The big scan tile leads the whole library only: not a search's result or a group.
     final scanTile = selecting || query.isNarrowing || grouping != null ? 0 : 1;
-    Widget tile(PictureRow facts) {
+    Widget tile(PictureListing facts) {
       final drawing = facts.drawing;
       final order = selection?.indexOf(drawing.id) ?? -1;
       return Semantics(
@@ -252,7 +252,7 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
             sliver: SliverToBoxAdapter(
-              child: LibraryFindBar<PictureRow>(
+              child: LibraryFindBar<PictureListing>(
                 items: contents.pictures,
                 fields: pictureFields,
                 query: query,
@@ -328,8 +328,8 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
   }
 
   /// The pick bar: how many, all, none, "Make a stage set (n)", delete and "Done".
-  Widget _pickBar(
-      BuildContext context, List<DrawingId> selection, List<PictureRow> shown) {
+  Widget _pickBar(BuildContext context, List<DrawingId> selection,
+      List<PictureListing> shown) {
     final l10n = AppLocalizations.of(context);
     final none = selection.isEmpty;
     return Material(

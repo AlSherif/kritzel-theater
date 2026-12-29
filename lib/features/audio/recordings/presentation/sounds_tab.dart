@@ -54,8 +54,8 @@ String _kindLabel(AppLocalizations l10n, String id) =>
 /// The plain values of the look's [FindBar] for the Sounds tab (ADR-0032, Decision 3: `audio`'s
 /// adapter from its fields and labels): what [fields] offer over [items] with what [query]
 /// chose. [tags] spells a tag by its key.
-FindValues soundFindValues(AppLocalizations l10n, List<SoundRow> items,
-    ResourceFields<SoundRow> fields, ResourceQuery query,
+FindValues soundFindValues(AppLocalizations l10n, List<SoundListing> items,
+    ResourceFields<SoundListing> fields, ResourceQuery query,
     {Map<String, String> tags = const {}}) {
   final choices = choicesOf(items, fields, query);
   String choice(String group, String id) => switch (group) {
@@ -355,7 +355,7 @@ class _SoundsTabState extends ConsumerState<SoundsTab>
         ref.read(soundsFindProvider.notifier).set(q);
     final rows = [
       for (final r in recordings)
-        SoundRow(r, uses: _uses[r.id.value] ?? const []),
+        SoundListing(r, uses: _uses[r.id.value] ?? const []),
     ];
     final stories = <String, ResourceUse>{
       for (final row in rows)
@@ -373,7 +373,7 @@ class _SoundsTabState extends ConsumerState<SoundsTab>
     final groups = applyQuery(rows, fields, query);
     final shown = [for (final g in groups) ...g.items];
     final grouping = fields.groupingOf(query)?.id;
-    Widget card(SoundRow row) => _card(context, row, picked);
+    Widget card(SoundListing row) => _card(context, row, picked);
     final scroll = CustomScrollView(
       key: const ValueKey('librarySounds'),
       slivers: [
@@ -472,7 +472,7 @@ class _SoundsTabState extends ConsumerState<SoundsTab>
 
   /// The pick bar: how many, all, none, tags, delete and "Done".
   Widget _pickBar(BuildContext context, List<RecordingId> picked,
-      List<Recording> recordings, List<SoundRow> shown) {
+      List<Recording> recordings, List<SoundListing> shown) {
     final l10n = AppLocalizations.of(context);
     final none = picked.isEmpty;
     return Material(
@@ -505,7 +505,8 @@ class _SoundsTabState extends ConsumerState<SoundsTab>
     );
   }
 
-  Widget _card(BuildContext context, SoundRow row, List<RecordingId>? picked) {
+  Widget _card(
+      BuildContext context, SoundListing row, List<RecordingId>? picked) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final r = row.recording;

@@ -9,7 +9,7 @@ import 'package:kritzel_theater/features/drawings/drawings.dart'
         DrawingThumbnail,
         Figure,
         FigureId,
-        FigureRow,
+        FigureListing,
         LibraryFindBar,
         figureCatalogProvider,
         figureFields,
@@ -109,7 +109,7 @@ class _FigureChooserState extends ConsumerState<_FigureChooser> {
           }
           final rows = [
             for (final d in library.drawings)
-              for (final f in library.figures[d.id]!) FigureRow(f),
+              for (final f in library.figures[d.id]!) FigureListing(f),
           ];
           final labels = figureFindLabels(l10n);
           // the drawings with a figure the search leaves, in the order of their first one
@@ -136,7 +136,7 @@ class _FigureChooserState extends ConsumerState<_FigureChooser> {
               children: [
                 Text(l10n.editorChooseFigure, style: textTheme.titleLarge),
                 const SizedBox(height: 8),
-                LibraryFindBar<FigureRow>(
+                LibraryFindBar<FigureListing>(
                     items: rows,
                     fields: _fields,
                     query: _query,

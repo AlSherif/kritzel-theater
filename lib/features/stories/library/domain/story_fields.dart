@@ -11,8 +11,8 @@ import 'story_uses.dart';
 /// [story] when it could be read (the roles, the idea, the tags and the lines come from it; a
 /// story that can't be read here is found by its row only) and whether it is the [newest]
 /// version of its chain.
-final class StoryRow {
-  StoryRow(this.summary, {this.story, this.newest = true});
+final class StoryListing {
+  StoryListing(this.summary, {this.story, this.newest = true});
 
   final StorySummary summary;
   final Story? story;
@@ -100,7 +100,7 @@ abstract final class StoryFind {
 
 /// What the Stories tab offers for finding a story (ADR-0032; plan library-filter-sort, "What
 /// each tab offers").
-final ResourceFields<StoryRow> storyFields = ResourceFields<StoryRow>(
+final ResourceFields<StoryListing> storyFields = ResourceFields<StoryListing>(
   targets: [
     SearchTarget(StoryFind.title, (s) => [s.summary.title]),
     SearchTarget(StoryFind.roles, (s) => s.roleNames),

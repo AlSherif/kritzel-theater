@@ -242,4 +242,55 @@ void main() {
       expect(dropsThatHelp(_items, _fields, q), isEmpty);
     });
   });
+
+  group('choicesOf', () {
+    test('offers every target, sort and grouping, with what is on', () {
+      final c = choicesOf(_items, _fields, const ResourceQuery());
+      expect(c.targets.every((t) => t.on), isTrue,
+          reason: 'no target chosen searches them all');
+      expect([for (final s in c.sorts) (s.id, s.on)],
+          [('size', true), ('name', false)]);
+      expect(c.descending, isTrue, reason: "the first key's own direction");
+      expect(c.descendingFirst, {'size'});
+      expect(c.groupings.any((g) => g.on), isFalse);
+
+      final narrowed = choicesOf(
+          _items,
+          _fields,
+          const ResourceQuery(
+              targets: {'tags', 'gone'}, sort: 'name', group: 'kind'));
+      expect([for (final t in narrowed.targets) (t.id, t.on)],
+          [('name', false), ('tags', true)]);
+      expect(narrowed.descending, isFalse);
+      expect([for (final g in narrowed.groupings) (g.id, g.on)],
+          [('tag', false), ('kind', true)]);
+    });
+
+    test('counts each option and marks the chosen ones', () {
+      final c = choicesOf(
+          _items, _fields, const ResourceQuery().toggled('kind', 'background'));
+      expect([for (final o in c.groups['kind']!) (o.id, o.on, o.count)],
+          [('figure', false, 2), ('background', true, 2)]);
+      // The other groups count within the backgrounds.
+      expect([for (final o in c.groups['big']!) (o.id, o.count)],
+          [('yes', 2), ('no', 0)]);
+    });
+
+    test('a chosen option no item carries is still offered, to take it back',
+        () {
+      final c = choicesOf(
+          _items, _fields, const ResourceQuery().toggled('tags', 'meer'));
+      expect(c.groups['tags'], contains((id: 'meer', on: true, count: 0)));
+    });
+
+    test('a chooser\'s fields keep the targets and sorts only', () {
+      final chooser = _fields.searchAndSort();
+      expect(chooser.filters, isEmpty);
+      expect(chooser.groupings, isEmpty);
+      final c = choicesOf(_items, chooser, const ResourceQuery());
+      expect(c.groups, isEmpty);
+      expect(c.targets, hasLength(2));
+      expect(c.sorts, hasLength(2));
+    });
+  });
 }

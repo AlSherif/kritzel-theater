@@ -33,7 +33,7 @@ export 'domain/figure.dart'
         FigureLimits,
         normalizeName,
         PixelBox;
-export 'domain/figure_fields.dart' show FigureRow, FigureFind, figureFields;
+export 'domain/figure_fields.dart' show FigureListing, FigureFind, figureFields;
 export 'domain/figure_orientation.dart'
     show displayPose, DisplayPose, FigureOrientation, StageFacing;
 export 'domain/finding_match.dart'

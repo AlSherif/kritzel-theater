@@ -719,7 +719,7 @@ class _StageSetChooserState extends State<_StageSetChooser> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final figures = widget.figures;
-    final rows = stageSetRowsOf(widget.sets, figures, const {});
+    final rows = stageSetListingsOf(widget.sets, figures, const {});
     final labels = stageSetFindLabels(l10n);
     final sets = [
       for (final row in _chosenOrder(
@@ -743,7 +743,7 @@ class _StageSetChooserState extends State<_StageSetChooser> {
         else ...[
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: LibraryFindBar<StageSetRow>(
+            child: LibraryFindBar<StageSetListing>(
                 items: rows,
                 fields: _fields,
                 query: _query,
@@ -830,7 +830,7 @@ class _FigureChooserState extends State<_FigureChooser> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).colorScheme;
-    final rows = [for (final f in widget.figures) FigureRow(f)];
+    final rows = [for (final f in widget.figures) FigureListing(f)];
     final labels = figureFindLabels(l10n);
     final figures = [
       for (final row in _chosenOrder(
@@ -863,7 +863,7 @@ class _FigureChooserState extends State<_FigureChooser> {
         else ...[
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: LibraryFindBar<FigureRow>(
+            child: LibraryFindBar<FigureListing>(
                 items: rows,
                 fields: _fields,
                 query: _query,

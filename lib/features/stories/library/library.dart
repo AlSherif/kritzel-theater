@@ -24,7 +24,7 @@ export 'domain/story_library.dart'
     show StoryLibrary, StoryNotSaved, StorySummary, StoryUnreadable;
 export 'domain/story_versions.dart'
     show StoryChain, StoryVersion, rebaseAfterDelete, storyChains, versionOf;
-export 'domain/story_fields.dart' show StoryFind, StoryRow, storyFields;
+export 'domain/story_fields.dart' show StoryFind, StoryListing, storyFields;
 export 'presentation/stories_tab.dart' show StoriesTab, storiesFindProvider;
 export 'presentation/story_audience_chip.dart'
     show StoryAudienceChip, audienceLabels;

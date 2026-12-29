@@ -132,7 +132,7 @@ export 'library/presentation/library_widgets.dart'
         scannedDrawings,
         showFiguresOf;
 export 'library/domain/figure_fields.dart'
-    show FigureRow, FigureFind, figureFields;
+    show FigureListing, FigureFind, figureFields;
 export 'library/presentation/library_find.dart'
     show
         FindLabels,
