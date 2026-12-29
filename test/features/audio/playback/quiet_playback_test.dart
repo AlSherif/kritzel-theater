@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/audio/playback/data/audio_player_quiet_playback.dart';
@@ -50,6 +51,8 @@ void main() {
     expect(args['usageType'], 13, reason: 'USAGE_ASSISTANCE_SONIFICATION');
     expect(args['contentType'], 4, reason: 'CONTENT_TYPE_SONIFICATION');
     expect(calls.map((c) => c.method), contains('setPlayerMode'));
+    // a sound asks for no frames (the default position updater would, for ever)
+    expect(SchedulerBinding.instance.transientCallbackCount, 0);
     // a stop that comes while a sound is being started: the sound is not started after it
     // (the look is quiet at once when somebody claims the sound focus)
     calls.clear();

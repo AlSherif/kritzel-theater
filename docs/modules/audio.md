@@ -165,7 +165,9 @@ quiet sound never plays over a hint, a recording, dictation or a show. `AudioPla
 `audioplayers`, no native code of ours):
 - Android: one low-latency player per sound, kept loaded, as an interface sound (`assistanceSonification`,
   `sonification`), which follows the device's ringer mode, with `AndroidAudioFocus.none`, so music and the app's
-  voices play on.
+  voices play on. The players have no position updater: a low-latency player never reports its end, and the
+  default updater would ask for a frame as long as the sound counts as playing, for ever. A sound asked for before
+  a `stop` is not started after it.
 - iOS: nothing is played yet. `audioplayers` has one audio session for the whole app, kept in the `playback` category
   so shows and hints are heard with the silent switch on; a sound played there would ignore the silent switch and
   stop the family's music, and switching the category for it would silence the voices. A player of its own for

@@ -56,6 +56,10 @@ class AudioPlayerQuietPlayback implements QuietPlayback {
 
   Future<AudioPlayer> _create() async {
     final player = AudioPlayer();
+    // No position updates: nobody reads them, and the default updater asks for a frame as
+    // long as a sound counts as playing. A low-latency player never reports its end, so the
+    // app would draw frames for ever after the first sound.
+    player.positionUpdater = null;
     await player.setAudioContext(AudioContext(
       android: const AudioContextAndroid(
         contentType: AndroidContentType.sonification,

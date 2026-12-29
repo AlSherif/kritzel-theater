@@ -205,7 +205,8 @@ frame in `run_kritzel_theater.dart`); later the `presentation/` code of `ai_acce
     `screenId`, else the route's name, else the title) to the scope's `VisitLog`, and `KritzelThemeScope.of` then
     gives everything on that route the look of the visit: drawing in at the first pace the first time the screen is
     shown since the app started, at the later pace afterwards. A route keeps the screen it was first given. Without
-    a heading nothing counts visits and the look is as it is (finished).
+    a heading nothing counts visits and the look is as it is (finished). What was built on the route before
+    its heading joins the visit in the next frame.
   - Coming back (the page above was left; `kritzelRouteObserver` tells) is a new visit at the later pace, and
     everything draws in again. Closing a sheet, a dialog or a menu is no coming back.
   - A visit draws once for the grown-ups' graphite "at random", and every element on the screen is painted in that
@@ -217,8 +218,11 @@ frame in `run_kritzel_theater.dart`); later the `presentation/` code of `ai_acce
     None is longer than 450 ms (`ScreenChanges.longest`).
   - A change is a function of the route's animation alone, so the system's ways back move it with the finger
     through the route's public back-gesture handlers: Android's predictive back, and on iOS a swipe from the
-    leading edge (20 points or the safe area). A swipe across the content never changes the screen.
-  - With reduced motion (the device's setting or "Less motion") a change is a plain cut, and nothing draws in.
+    leading edge (20 points or the safe area), which takes touches only where a swipe back is possible now. A
+    gesture let go to leave goes on from where the finger was (the module pops the route itself; the route's own
+    commit handler would start the change over). A swipe across the content never changes the screen.
+  - With reduced motion (the device's setting or "Less motion") a change is a plain cut in both directions (a
+    left screen is gone at once), and nothing draws in.
   - The finished screen is the screen alone: no layer of the change stays on it, and its state is kept while the
     change's wrapping comes and goes (one global key per route).
 - **Sound** (plan motion-and-sound; design system section 7):

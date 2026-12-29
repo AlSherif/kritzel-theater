@@ -152,7 +152,8 @@ describes. Blocking questions: none (batch question 4, generated sounds: answere
     `KritzelButton` and `DrawnTile` needed no pace code of their own and "the same for everything on the screen"
     holds by construction. `VisitPace.of` stays for a caller that wants the visit itself.
   - A screen counts visits once a `ScreenHeading` is on its route (the plan's "a screen built with `ScreenHeading`
-    knows its visit"); a component built before the heading in the route's first frame is finished at once.
+    knows its visit"); what was built before the heading in the route's first frame joins the visit in the next
+    frame (code review).
   - Closing a sheet, a dialog or a menu is no coming back (only a left page is): the screen was visible all along,
     and rewriting its heading after every dialog would be restless.
   - `kritzelRouteObserver` is a function of the context (the log lives in the scope's state), not a global.
@@ -167,8 +168,10 @@ describes. Blocking questions: none (batch question 4, generated sounds: answere
     Android's predictive back from the platform's messages, and on iOS an own edge swipe (20 points or the safe
     area), because Cupertino's detector comes only with Cupertino's transition. The stop condition did not occur:
     both work in every theme (tests by platform messages and by drags).
-  - The edge swipe leaves from where the finger let go (`navigator.pop` and `didStopUserGesture`); the route's own
-    commit handler starts the change over from the full screen (Android's design).
+  - A back gesture let go to leave (the edge swipe and Android's predictive back) goes on from where the finger
+    was: the module pops the route itself and ends the user gesture when the change has ended; the route's own
+    commit handler starts the change over from the full screen, which the look's changes would show as a jump
+    (code review).
   - Reduced motion is the device's setting or "Less motion"; the slow-device fallback of the painter does not cut
     the screen changes (it is about drawing in). With reduced motion a screen change makes no sound.
   - A page turn is a clip that uncovers the page from the origin with a shaded fold, no shader and no 3D: cheap on
