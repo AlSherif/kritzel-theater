@@ -27,7 +27,10 @@ text's rendering in its `part` file `story_request_text.dart`, review "Easy AI a
   (`play_commission.dart`), `StoryPlan` (`story_plan.dart`), `Play` (`play.dart`), the checks on a play
   (`play_checks.dart`), the `Playwright` port with `WriterSteps`, `StepReceipt` and `PlaywrightProblem`
   (`playwright_port.dart`), the play's steps with `WriteProgress` (`write_play_use_case.dart`: `writePlay`), a
-  script read back as a play (`play_of_script.dart`: `playOf`, `spokenLinesKept`, `isStagingRequest`); `data/` the
+  script read back as a play (`play_of_script.dart`: `playOf`, `spokenLinesKept`, `isStagingRequest`), and since plan
+  [fact-cards](../plans/m5-story-quality-8-fact-cards.md) the fact cards: `FactCard`, `FactSubject` and `FactDeck`
+  (`fact_card.dart`) and the match (`fact_match.dart`: `matchFacts`), with `data/fact_deck_codec.dart`,
+  `data/bundled_fact_deck.dart` and `presentation/fact_deck_provider.dart` (`factDeckProvider`); `data/` the
   card file's codec (`craft_deck_codec.dart`, schemas `schema/story-craft.v1.schema.json`, `…v2…` and `…v3…`), its loader
   (`bundled_craft_deck.dart`, with the device notes of `assets/stories/playwright/devices/`), the play's and the plan's text (`play_text.dart`, `plan_text.dart`), the prompts
   (`prompts/play_prompts.dart`) and the adapter `OpenRouterPlaywright` (`openrouter_playwright.dart`);
@@ -262,7 +265,8 @@ the deal takes its own `CardPicks`, not a `StoryBrief` (the brief is `library`'s
 `PlayCommission`, not a `StoryRequest` (the request is `writing`'s, which builds the commission from it).
 
 **Entry:** `lib/features/stories/playwright/playwright.dart` (`CraftCard`, `CardKinds`, `CraftDeck`, `CardPicks`,
-`DealtCards`, `dealCards`, `surpriseIdea`, `ToneLooks`, `moodLooks`, `craftDeckProvider`; the play's types, checks
+`DealtCards`, `dealCards`, `surpriseIdea`, `ToneLooks`, `moodLooks`, `craftDeckProvider`; the fact cards' `FactCard`,
+`FactSubject`, `FactDeck`, `matchFacts`, `mostFacts` and `factDeckProvider`; the play's types, checks
 and port, `writePlay`, `WriteProgress`, `playwrightProvider`, `writerStepsProvider`); the model entry
 `playwright_model.dart` exports the same without the providers, for the other parts' `domain/`. Used by `writing` (the
 request, the pipeline), `maker` (the chips, "Surprise me", the progress) and `one_tap` (an idea without a prompt, the
@@ -336,7 +340,7 @@ everything back. A **broken file is refused whole** (`CraftDeckFormatException`:
 no card list, a card without a kind or id, a tone, genre or idea without both labels or its text, a wrong type, a
 card defined twice), unlike the looks, where a broken definition is skipped: the cards are the writer's instructions,
 and a story written from half of them would be another story. Round 1 dropped the kinds `spice` and `exemplar`
-(plan new-cards, Decisions 6 and 7); fact cards get their own file (plan fact-cards).
+(plan new-cards, Decisions 6 and 7); fact cards have their own file ([Fact cards](#fact-cards-plan-fact-cards)).
 
 **The deck and the deal** (pure): `CraftDeck` holds the cards in the file's order, unmodifiable (`tones`, `genres`,
 `ideas`, `ofKind`, `card(kind, id)`). `dealCards(picks, deck, [pick])` gives a story's `DealtCards`: today exactly
@@ -359,7 +363,54 @@ label, mood and start looks, in its order, with the new ones last, so a brief th
 the chips stand where they stood. The SHA-256 of the single-call writer's whole request text per card, language and
 a few combinations (`test/fixtures/stories/playwright/request_goldens.json`) is written again by a plan that changes
 the texts on purpose (`KRITZEL_UPDATE_REQUEST_GOLDENS=1`; plan new-cards did). `request_size_test.dart` holds the
-play step's request for the largest deal of every audience under 9,000 characters.
+play step's request for the largest deal of every audience under 9,000 characters, and with the two longest facts
+under 9,700 (the German deals pass 9,000 by the facts' room; the little ones' largest is about 9,600).
+
+### Fact cards (plan fact-cards)
+Plan [fact-cards](../plans/m5-story-quality-8-fact-cards.md) (2026-12-29); the checking record is
+[Fact cards](../evaluations/fact-cards.md). A story may be given up to two **checked true facts** about what is in
+its drawing; the app never asks a model for a fact, and the step card `play` tells the playwright that, apart from
+the family's own words, nobody states a fact about the real world as true unless it stands under "True facts you
+may use" (none from memory).
+
+- **The file:** `assets/stories/playwright/facts.json` (format `kritzel-theater.story-facts`, version 1, schema
+  `data/schema/story-facts.v1.schema.json`): 180 facts and a synonym table of 230 subjects. A fact has an id, the
+  subjects it fits, its text in German and English (at most 140 characters), the audiences it suits (`little`,
+  `child`, `teen`, `adult`; without a list: from `child` up), the tone and genre cards it suits best (`fits`), a
+  one-line `hook` (English, a suggestion on how a play could use it, never shown or spoken), two sources of
+  different organisations and the day both were read. A subject lists what it is called in each language (whole
+  words and their other forms) and the tags that mean it (`kind:cat`, `lightsource:moon`).
+- **Reading** (`decodeFactDeck`, ADR-0026): the app keeps what the deal needs (`FactCard`, `FactSubject`,
+  `FactDeck`); the sources, the date and the groups are for the people who keep the list (the guard test
+  `fact_cards_guard_test.dart` and the record read them). An unknown key, a subject a fact names that the table
+  doesn't hold, and a newer version are reported in `FactDeck.notes`; another language's words are kept; an
+  audience or a fit this version doesn't know is kept and matches nothing. A **broken file is refused whole**
+  (`FactDeckFormatException`): these are told to children as true, and half a list is not the list that was
+  checked.
+- **The match** (`matchFacts(figures, language:, deck:, random:, audience:, fits:)`, pure): a fact matches when a
+  figure names one of its subjects, by a whole word or run of words of its name or of what it is, in the story's
+  language, or by a tag (a tag the table names, the word of its `kind:` tag, read in English in every story, or a
+  tag of the family's own; a colour, style or setting tag's word names nothing; a figure's light word counts as
+  its `lightsource:` tag). The table's `setting:` tags match nothing yet: the match reads figures, not places. Words are compared whole, the longest run first ("Starfish"
+  and "sea star" are the starfish, never also the star). The family's own figures are read; the library's
+  candidates only when there are no others. Only facts that suit the story's audience are dealt (an audience this
+  version doesn't know reads as `child`); among the matching ones a fact whose `fits` names the story's tone or
+  genre comes first, and a seeded random picks among equals. At most two (`mostFacts`), never two on one subject,
+  never two that share a matched word or tag (the German "Eis" is ice and ice cream); with no match, none.
+- **The deal and the commission:** `DealtCards.facts` (and `PlayCommission.facts`) hold a story's facts; their ids
+  are what a story records of them (plan story-keeps-its-making stores them). `writing` deals them when it builds
+  the commission ([Writing](#writing-part), "The commission").
+- **The prompt** (`prompts/play_prompts.dart`): the wish sheet lists them after the cards under "True facts you may
+  use (each was checked; let at most one matter, or none; add nothing to it and change nothing in it):", each in
+  the story's language with its hook as "an idea for it, yours to ignore". The craft core's rule 11 says how a fact
+  is used (once, in passing, never as a lesson). The edit step, where it runs, is given the facts' texts so that a
+  rewrite keeps a checked fact's meaning, and a change round's task says the same of a fact that stands in the
+  play. A fact is the list's text, not the family's: it is not among the
+  texts the language check labels, and a test holds that no fact has a word the check blocks for an audience it
+  suits.
+- **Loading:** `factDeckProvider` reads the shipped file once per app run (`loadBundledFactDeck`);
+  `storyMaterialProvider` hands it to `StoryMaterial`. A file that can't be read fails the write visibly, like the
+  craft cards. Widget tests get it with `craftDeckOverrides()`.
 
 ### The play (plan writer-pipeline)
 Plan [writer-pipeline](../plans/m5-story-quality-6-writer-pipeline.md) (2026-12-28),
@@ -481,7 +532,12 @@ spoken word.
 - **The commission** (`play_commission_source.dart`: `commissionOf`) is built from the `StoryRequest`: the figures
   under the names the family gave them (never an id), the places with their lights, the wish, the own lines, the
   dealt cards, the story's audience (`currentAudienceProvider`'s effective one) and the length
-  (`StoryToWrite.length`; null is short; nothing offers the full length to a family yet).
+  (`StoryToWrite.length`; null is short; nothing offers the full length to a family yet). It also deals the
+  story's facts ([Fact cards](#fact-cards-plan-fact-cards)): `StoryMaterial` reads the fact deck and gives each
+  request a seed (`StoryRequest.factDeck`, `factSeed`; a random one in the app), and `commissionOf` matches the
+  request's figures for the audience, with the tone's and the genre's ids as the preference. One request deals
+  the same facts for the cost estimate and the write; a change round is commissioned without facts (its play is
+  written). The facts go to the playwright only: the stager's and the single-call writer's requests hold none.
 - **Lines by reference (LLM format 4):** the stager's request shows the play with its lines numbered; a `say`
   step's `text` is `L4`, and `resolveLines` (`data/llm/line_references.dart`) fills in the words. A line named
   twice is kept once, one that names no line is left out (a number too long to be one too), a missing one is put

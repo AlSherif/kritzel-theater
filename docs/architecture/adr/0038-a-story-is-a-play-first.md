@@ -158,3 +158,19 @@ them ([story-quality](../../evaluations/story-quality.md), "Round 1" and "The pi
 - **A story costs** about 0.0065 USD (short, no repair) on the shipped models, 0.0083 USD on average in the live
   check with its four full-length stories; a full-length story or one with a repair is above Kritzel AI's
   0.0072 USD. The wait is about 19 s for a short story and 31 to 36 s at full length.
+
+## As built: fact cards (plan fact-cards, 2026-12-29)
+Plan [fact-cards](../../plans/m5-story-quality-8-fact-cards.md) built decision 2's fact cards
+([stories](../../modules/stories.md#fact-cards-plan-fact-cards), the record
+[fact-cards](../../evaluations/fact-cards.md)):
+
+- **Their own file and format,** not `cards.json`: `assets/stories/playwright/facts.json`
+  (`kritzel-theater.story-facts`, version 1), 180 facts with a synonym table of subjects. Another shape, many
+  entries, and a check of its own (two sources each, a record).
+- **The match is pure and in `playwright`** (`matchFacts`, a seeded random source); **the deal happens in `writing`**
+  when the commission is built, because the story's audience and figures meet there. One request deals the same
+  facts every time; a change round gets none.
+- **Only the playwright reads them:** up to two, in the wish sheet; the step card `play` forbids facts from memory.
+  The stager and the single-call writer get none.
+- **Not yet built:** the story does not store its facts' ids (plan story-keeps-its-making, format v8), and nothing
+  shows a fact to the family (plan playbill may).

@@ -9,7 +9,8 @@
 /// `kritzel-theater.story-craft`, open kinds and ids, ADR-0026 and ADR-0028) with their labels,
 /// the text the writer is sent and, per tone, the story mood and the looks it starts from;
 /// the loaded [CraftDeck]; and the pure deal ([dealCards]: what a story is dealt from the
-/// deck); the deck also holds the craft core, the audience and language cards and the step
+/// deck; [matchFacts]: the checked true facts its figures match, from the [FactDeck] of
+/// `assets/stories/playwright/facts.json`, plan fact-cards); the deck also holds the craft core, the audience and language cards and the step
 /// cards the playwright's prompts are built from (plan writer-pipeline). Uses the part `script`
 /// only, and `ai_access`'s gateway in its adapter.
 ///
@@ -21,6 +22,8 @@ library;
 export 'domain/craft_card.dart' show CardKinds, CraftCard, StepIds;
 export 'domain/craft_deck.dart' show CraftDeck;
 export 'domain/deal.dart' show CardPicks, DealtCards, dealCards, surpriseIdea;
+export 'domain/fact_card.dart' show FactCard, FactDeck, FactSubject;
+export 'domain/fact_match.dart' show matchFacts, mostFacts;
 export 'domain/play.dart'
     show
         playName,
@@ -80,5 +83,6 @@ export 'domain/write_play_use_case.dart'
         writePlay;
 export 'domain/tone_looks.dart' show ToneLooks, moodLooks;
 export 'presentation/craft_deck_provider.dart' show craftDeckProvider;
+export 'presentation/fact_deck_provider.dart' show factDeckProvider;
 export 'presentation/playwright_provider.dart'
     show playwrightProvider, writerStepsProvider;

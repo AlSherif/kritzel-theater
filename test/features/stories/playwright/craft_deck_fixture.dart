@@ -4,7 +4,9 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:kritzel_theater/features/stories/playwright/data/bundled_craft_deck.dart';
+import 'package:kritzel_theater/features/stories/playwright/data/bundled_fact_deck.dart';
 import 'package:kritzel_theater/features/stories/playwright/data/craft_deck_codec.dart';
+import 'package:kritzel_theater/features/stories/playwright/data/fact_deck_codec.dart';
 import 'package:kritzel_theater/features/stories/playwright/playwright.dart';
 
 export 'package:kritzel_theater/features/stories/playwright/playwright.dart'
@@ -14,9 +16,14 @@ export 'package:kritzel_theater/features/stories/playwright/playwright.dart'
         CraftCard,
         CraftDeck,
         DealtCards,
+        FactCard,
+        FactDeck,
+        FactSubject,
         ToneLooks,
         craftDeckProvider,
         dealCards,
+        factDeckProvider,
+        matchFacts,
         moodLooks,
         surpriseIdea;
 
@@ -34,12 +41,16 @@ final shippedCraftDeck = () {
 /// The shipped craft cards as the writer's request source and the one-tap use case read them.
 Future<CraftDeck> shippedDeck() async => shippedCraftDeck;
 
-/// The overrides that give a widget test the shipped craft cards at once (the app reads them
+/// The overrides that give a widget test the shipped craft cards and fact cards at once (the app reads them
 /// from its asset bundle, which a widget test's fake clock doesn't wait for).
 List<Override> craftDeckOverrides([CraftDeck? deck]) => [
       craftDeckProvider.overrideWith((ref) => deck ?? shippedCraftDeck),
+      factDeckProvider.overrideWith((ref) => shippedFactDeck),
     ];
 
 /// The shipped card file as the codec reads it, without the device notes.
 CraftDeck decodeDeckFile() =>
     decodeCraftDeck(File(craftDeckAsset).readAsStringSync());
+
+/// The shipped fact cards, read from the asset file (plan fact-cards).
+final shippedFactDeck = decodeFactDeck(File(factDeckAsset).readAsStringSync());
