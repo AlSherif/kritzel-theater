@@ -400,6 +400,7 @@ Every paid run of the batch, appended by the harness.
 | 2026-12-28 | names-check | names | 0.1797 | 0.0579 | 17.6109 | the arm ab, 2 samples of 7 cells |
 | 2026-12-28 | names-check | names | 0.1218 | 0.0603 | 17.5506 | the arm a, 2 samples of 7 cells |
 | 2026-12-28 | names-check | names | 0.0615 | 0.0493 | 17.5013 | the arm ab2, 1 samples of 6 cells |
+| 2026-12-29 | eval-inputs | scan | 1.6000 | 0.0118 | 17.4895 | English scan answers for the 17 made-up drawings (the app's scan request in English, `meta/muse-ember-1.1` at effort minimal), entered by hand: the scan harness has its own budget; the sends' own sum |
 
 ## A first free look: the 39 committed stories
 
