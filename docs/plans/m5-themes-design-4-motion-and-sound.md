@@ -203,7 +203,37 @@ describes. Blocking questions: none (batch question 4, generated sounds: answere
   - Only a written text's start sounds (the design system's "a pencil stroke while a heading is written"), not
     every icon.
   - The gallery stays silent (the plan: "without the wiring (tests, the gallery) the port is silent").
-- Outside the Authority paths: none. `test/architecture/developer_build_guard_test.dart` got the two new asset
+- T4 done: `docs/modules/themes.md`, `docs/modules/audio.md`, `docs/architecture/architecture.md` (the shell's
+  wiring in section 5, a runtime sequence in section 6, the look's rule in section 8), `docs/design-system.md`
+  (sections 6, 7 and 9, "As built"), `docs/log.md`, `TASKS.md` (the line ticked, the iOS follow-up, the owner's
+  checks); the `document-with-okf` impact check found one stale table row (fixed); the validator is conformant with
+  its 5 known warnings. No new ADR: ADR-0031 already decides the port.
+- Added beyond the plan's list: `integration_test/look_motion_test.dart` (the acceptance's device walk: home →
+  library → a figure → back, once with animations and once with reduced motion; it sets the flag itself, so both run
+  on CI's emulators whose animations are off) and a "Screen change" page in the developer gallery, where the page
+  turn and the flicker can be seen before plan look-setting brings the chooser.
+- Device check (my own emulators, API 34, Pixel 7 and Pixel Tablet profiles, created for this and deleted
+  afterwards; `--flavor play`): `look_motion_test.dart`, `app_test.dart` and `story_trip_test.dart` pass on the
+  phone and the tablet, each with the device's animations on and off (12 runs). The first run found a real fault:
+  `audioplayers`' default position updater asks for a frame as long as a sound counts as playing, and a low-latency
+  player never reports its end, so after the first rip the app drew frames for ever (and `pumpAndSettle` never
+  returned with animations on); the quiet players now have no position updater, with a test. Nobody has heard the
+  sounds: the emulators ran without audio, and the by-ear check is the owner's (`TASKS.md`).
+- Code review (`/code-review`, medium): 7 findings, all confirmed and fixed with tests: a sound could start after a
+  claim of the sound focus (a stop counter in the quiet player); two plays could make two players (one future per
+  sound); the iOS edge strip took horizontal drags where no swipe back was possible (it takes a touch only when one
+  is); a back gesture let go jumped on iOS (easing switched on) and on Android (the route's commit handler starts
+  over): both now leave from where the finger was; what was built before the heading joined the visit late (now in
+  the next frame); with reduced motion a left screen stayed for the change's time (now gone at once).
+- No golden was added or changed; `goldens.yml` was not needed. Size marks: `stories/writing` is past its mark as
+  before this plan (not touched).
+- Local gates on the final state: format, analyze (no issues), `flutter test` (5,662 passed, 163 skipped),
+  boundaries (0 violations), SPDX, licences, website and store texts, `make_sounds.py --check`, the docs validator.
+- Next (remote writes): push `feat/motion-and-sound` (with plan 3's `Done` commit 932fb555) and open the pull
+  request `feat(themes): motion and sound`; not merged by this session (the coordinator watches CI and merges).
+- Outside the Authority paths: `lib/features/audio/audio.dart` (the module's barrel: two export lines for
+  `QuietPlayback` and `DeviceQuietPlayback`, without which the shell could not reach the port Decision 8 adds in
+  `playback/`). `test/architecture/developer_build_guard_test.dart` got the two new asset
   entries (its list wants a deliberate edit for a new asset folder; `test/**` is in the paths).
 
 ## Review
