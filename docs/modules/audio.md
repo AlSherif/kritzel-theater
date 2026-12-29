@@ -37,7 +37,11 @@ unpacked once into `<app support>/theater/voice-packs/<pack>-v<version>/`) and t
   without a Scaffold for the shell's "Sound and speech" page; for tests only `catalog`, `preferences`, `preview` and
   `personalVoice`; the packs come from `voicePacksProvider`), `DictationSettingCard()`, `HintSettingCard()`.
 - `ScreenHint(id:, text:, lead:)` with `HintLine` (a screen's spoken hint, part `hints`); `SoundFocus`, `SoundClaim`,
-  `SoundUse`, `soundFocusProvider` (who holds the speaker and the microphone).
+  `SoundUse`, `soundFocusProvider` (who holds the speaker and the microphone; `SoundFocus.isFree` for a caller
+  that never claims it).
+- `QuietPlayback` (port: `playQuietly(asset, gain:)`, `stop`) with `DeviceQuietPlayback`: a short sound from the
+  app's bundle, quietly, beside whatever else sounds (plan motion-and-sound, Decision 8). The app shell plays the
+  look's sounds through it; `audio` knows nothing about what the sounds are for.
 - `AudioPlayback` (port: `play(Clip)`, `stop`) with `Clip` (`path`, `ClipFormat` `wav`/`m4a`, `duration`, the trim
   points `start` and `end`, `playedLength`) and
   `PlaybackUnavailable`; `DevicePlayback` (the player of this device, one per show, `dispose` frees it).
@@ -73,8 +77,9 @@ audio; speech is recognized on the device, the device's recognition service only
 logged; a recording is at most 60 s; its file is never re-encoded (trim points are stored and honoured by playback).
 **Internal layout:** four parts ([Structure (level 2)](#structure-level-2)):
 - `playback/`: `domain/audio_playback.dart` (`AudioPlayback`, `Clip`, `ClipFormat`, `PlaybackUnavailable`),
-  `data/audio_player_playback.dart` (`AudioPlayerPlayback` over `audioplayers`), `presentation/device_playback.dart`
-  (`DevicePlayback`); entry `playback/playback.dart`.
+  `domain/quiet_playback.dart` (`QuietPlayback`), `data/audio_player_playback.dart` (`AudioPlayerPlayback` over
+  `audioplayers`), `data/audio_player_quiet_playback.dart` (`AudioPlayerQuietPlayback`),
+  `presentation/device_playback.dart` (`DevicePlayback`, `DeviceQuietPlayback`); entry `playback/playback.dart`.
 - `voices/`: `domain/` `spoken_line.dart` (`SpokenLine`, `LineSpeaker`, `VoiceShape`, `VoiceLimits`), `voice_source.dart`,
   `voice_packs.dart` (`VoicePack`, `VoicePackFiles`, `VoicePacks`), `voice_choice.dart` (`VoiceOption`, `VoiceQuality`,
   `Tempo`, `applyTempo`, `localVoicesFor`, `chooseVoice`, `chooseLineVoice`, `preferredVoiceFor`), `personal_voice.dart`
@@ -105,7 +110,7 @@ sound focus every part that speaks or listens claims.
 %% arch:level-2 audio
 flowchart LR
   subgraph audio_["audio (level-1 block; public entry audio.dart)"]
-    playback["playback<br/>AudioPlayback, Clip, DevicePlayback, SoundFocus"]
+    playback["playback<br/>AudioPlayback, Clip, DevicePlayback, QuietPlayback, SoundFocus"]
     voices["voices<br/>VoiceSource, SpokenLine, RoutingVoice, own Piper voices, packs, clip cache,<br/>system voices, Personal Voice, voice preferences, Voices section"]
     recordings["recordings<br/>Recording, RecordingCatalog, Recorder, audio.sqlite, record sheet, Sounds tab"]
     dictation["dictation<br/>Dictation, dictationRoute, channels, setting, ensureDictation, DictationButton"]
@@ -151,6 +156,20 @@ one or two sentences (ARB `hint…` keys the screen passes) in the narrator's vo
 `SoundClaim`; the last claim wins, `changes` tells the previous holder at once, `release` gives it back only while the
 claim holds it. Claimed by a hint while it speaks, by `DictationButton` from the tap until listening ends, by the record
 sheet while it records or plays a take, and by the theater's `TheaterScreen` while it is open.
+
+**Quiet playback** (`playback/domain/quiet_playback.dart`; plan
+[motion-and-sound](../plans/m5-themes-design-4-motion-and-sound.md), Decision 8): `QuietPlayback.playQuietly` plays a
+bundled sound at a given gain and never throws; it takes no audio focus and never claims the `SoundFocus`. Its user
+(the shell's `look_sound_wiring.dart`) asks `SoundFocus.isFree` first and stops it when the focus is claimed, so a
+quiet sound never plays over a hint, a recording, dictation or a show. `AudioPlayerQuietPlayback` (over
+`audioplayers`, no native code of ours):
+- Android: one low-latency player per sound, kept loaded, as an interface sound (`assistanceSonification`,
+  `sonification`), which follows the device's ringer mode, with `AndroidAudioFocus.none`, so music and the app's
+  voices play on.
+- iOS: nothing is played yet. `audioplayers` has one audio session for the whole app, kept in the `playback` category
+  so shows and hints are heard with the silent switch on; a sound played there would ignore the silent switch and
+  stop the family's music, and switching the category for it would silence the voices. A player of its own for
+  ambient sounds is a follow-up (`TASKS.md`, under the batch "Themes & design").
 
 ## Voices (part `voices`)
 **Spoken lines** ([ADR-0021](../architecture/adr/0021-spoken-lines-clips-voice-packs.md)). A voice gets a
