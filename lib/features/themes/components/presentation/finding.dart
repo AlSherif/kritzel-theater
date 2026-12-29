@@ -60,7 +60,8 @@ class _FilterBarState extends State<FilterBar> {
   @override
   void didUpdateWidget(FilterBar old) {
     super.didUpdateWidget(old);
-    if (widget.text != _text.text) {
+    // only when the owner changed it: a rebuild for another reason never takes typed letters
+    if (widget.text != old.text && widget.text != _text.text) {
       _text.value = TextEditingValue(
           text: widget.text,
           selection: TextSelection.collapsed(offset: widget.text.length));
@@ -327,15 +328,41 @@ class FilterSheet extends StatefulWidget {
 }
 
 class _FilterSheetState extends State<FilterSheet> {
-  late final Map<String, Set<String>> _ticked = {
-    for (final g in widget.groups)
-      g.id: {
-        for (final c in g.choices)
+  static Set<String> _selectedOf(FilterGroupSpec group) => {
+        for (final c in group.choices)
           if (c.selected) c.id,
-      },
+      };
+
+  static String? _groupingOf(List<ChoiceSpec> groupings) =>
+      groupings.where((g) => g.selected).firstOrNull?.id;
+
+  late final Map<String, Set<String>> _ticked = {
+    for (final g in widget.groups) g.id: _selectedOf(g),
   };
-  late String? _grouping =
-      widget.groupings.where((g) => g.selected).firstOrNull?.id;
+  late String? _grouping = _groupingOf(widget.groupings);
+
+  /// The owner's groups changed: a new group, or a selection the owner changed itself (a mark
+  /// removed elsewhere), is taken over; what the family ticked here otherwise stays.
+  @override
+  void didUpdateWidget(FilterSheet old) {
+    super.didUpdateWidget(old);
+    final before = {for (final g in old.groups) g.id: _selectedOf(g)};
+    final ids = <String>{};
+    for (final group in widget.groups) {
+      ids.add(group.id);
+      final now = _selectedOf(group);
+      final was = before[group.id];
+      if (was == null ||
+          was.length != now.length ||
+          !was.containsAll(now) ||
+          !_ticked.containsKey(group.id)) {
+        _ticked[group.id] = now;
+      }
+    }
+    _ticked.removeWhere((id, _) => !ids.contains(id));
+    final grouping = _groupingOf(widget.groupings);
+    if (grouping != _groupingOf(old.groupings)) _grouping = grouping;
+  }
 
   @override
   Widget build(BuildContext context) {

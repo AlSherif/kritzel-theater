@@ -140,6 +140,27 @@ void main() {
     expect(sheet.preset.id, PresetId.grown);
   });
 
+  testWidgets(
+      'the parents\' area keeps its state when the definitions arrive later',
+      (tester) async {
+    final media = await loadTestMedia(tester);
+    setGoldenView(tester, goldenSizes['phone portrait']!);
+    await tester.pumpWidget(app(media,
+        catalog: () => Future.delayed(
+            const Duration(milliseconds: 300), () => testCatalog),
+        home: const Scaffold(body: ParentAreaScope(child: TextField()))));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), 'typed');
+    final state = tester.state(find.byType(TextField));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+    expect(
+        KritzelThemeScope.of(tester.element(find.byType(TextField))).preset.id,
+        PresetId.grown);
+    expect(tester.state(find.byType(TextField)), same(state));
+    expect(find.text('typed'), findsOneWidget);
+  });
+
   testWidgets('Material\'s own controls take the preset\'s colours',
       (tester) async {
     final media = await loadTestMedia(tester);

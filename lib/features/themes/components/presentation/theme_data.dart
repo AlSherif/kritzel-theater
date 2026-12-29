@@ -162,26 +162,31 @@ ThemeData _build(LookPreset preset, ThemeShapes shapes) {
     dividerColor: Color(c.divider),
     splashFactory: InkSparkle.splashFactory,
   );
+  // Only `border` is themed, as one border that knows the field's state: a field that names
+  // its own `border` (an outline) keeps it in every state.
   final field = switch (shapes) {
     // the picture book's rounded field
     ThemeShapes.bookPages => InputDecorationTheme(
         filled: true,
         fillColor: surface,
-        border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(radius),
-            borderSide: BorderSide.none),
-        focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(radius),
-            borderSide: BorderSide(color: accent, width: 2)),
+        border:
+            WidgetStateInputBorder.resolveWith((states) => OutlineInputBorder(
+                borderRadius: BorderRadius.circular(radius),
+                borderSide: states.contains(WidgetState.error)
+                    ? BorderSide(color: scheme.error, width: 2)
+                    : states.contains(WidgetState.focused)
+                        ? BorderSide(color: accent, width: 2)
+                        : BorderSide.none)),
       ),
     // a line to write on: an underline, no box
     _ => InputDecorationTheme(
         filled: false,
-        border: UnderlineInputBorder(borderSide: BorderSide(color: soft)),
-        enabledBorder:
-            UnderlineInputBorder(borderSide: BorderSide(color: soft)),
-        focusedBorder: UnderlineInputBorder(
-            borderSide: BorderSide(color: accent, width: 2)),
+        border: _StateUnderline((states) => UnderlineInputBorder(
+            borderSide: states.contains(WidgetState.error)
+                ? BorderSide(color: scheme.error, width: 2)
+                : states.contains(WidgetState.focused)
+                    ? BorderSide(color: accent, width: 2)
+                    : BorderSide(color: soft))),
       ),
   };
   return base.copyWith(
@@ -271,4 +276,16 @@ ThemeData _build(LookPreset preset, ThemeShapes shapes) {
     progressIndicatorTheme: ProgressIndicatorThemeData(color: accent),
     iconTheme: IconThemeData(color: ink),
   );
+}
+
+/// An underline that knows the field's state (Material's own state border is an outline, and
+/// a field with it would be laid out as an outlined one).
+class _StateUnderline extends UnderlineInputBorder
+    implements WidgetStateInputBorder {
+  const _StateUnderline(this._resolve);
+
+  final WidgetPropertyResolver<InputBorder> _resolve;
+
+  @override
+  InputBorder resolve(Set<WidgetState> states) => _resolve(states);
 }

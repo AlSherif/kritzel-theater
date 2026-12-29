@@ -347,6 +347,60 @@ void main() {
       expect(find.text('Zuletzt geändert'), findsOneWidget);
     });
 
+    testWidgets(
+        'a rebuild for another reason never takes typed letters; the owner\'s '
+        'new text is shown', (tester) async {
+      final media = await ready(tester, goldenSizes['phone portrait']!);
+      Widget shown({required String text, required int inUse}) =>
+          lookTestApp(media,
+              child: FilterBar(
+                text: text,
+                onText: (_) {},
+                targets: const [],
+                onTargets: (_) {},
+                filtersInUse: inUse,
+                onFilters: () {},
+                sortLabel: 'Name',
+                onSort: () {},
+              ));
+      await tester.pumpWidget(shown(text: '', inUse: 0));
+      await tester.pump();
+      await tester.enterText(find.byType(TextField), 'dra');
+      // the owner has not caught up; the count changes
+      await tester.pumpWidget(shown(text: '', inUse: 1));
+      await tester.pump();
+      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text,
+          'dra');
+      // the owner sets another text (a search from elsewhere, or cleared)
+      await tester.pumpWidget(shown(text: 'owl', inUse: 1));
+      await tester.pump();
+      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text,
+          'owl');
+    });
+
+    testWidgets('the search\'s X clears it and tells the owner',
+        (tester) async {
+      final media = await ready(tester, goldenSizes['phone portrait']!);
+      final texts = <String>[];
+      await tester.pumpWidget(lookTestApp(media,
+          child: FilterBar(
+            text: 'dra',
+            onText: texts.add,
+            targets: const [],
+            onTargets: (_) {},
+            filtersInUse: 0,
+            onFilters: () {},
+            sortLabel: 'Name',
+            onSort: () {},
+          )));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('filterBarSearch-clear')));
+      await tester.pump();
+      expect(texts, ['']);
+      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text,
+          '');
+    });
+
     testWidgets('says how many filters are in use, and calls back',
         (tester) async {
       final handle = tester.ensureSemantics();
@@ -514,6 +568,38 @@ void main() {
     });
   });
 
+  testWidgets(
+      'a filter sheet built again takes a new group and a selection its '
+      'owner changed, and keeps what was ticked in it', (tester) async {
+    final media = await ready(tester, const Size(500, 900));
+    FilterGroupSpec group(String id, {bool owl = false}) =>
+        FilterGroupSpec(id: id, label: id, choices: [
+          ChoiceSpec(id: 'owl', label: '$id owl', selected: owl),
+          ChoiceSpec(id: 'fox', label: '$id fox'),
+        ]);
+    Widget shown(List<FilterGroupSpec> groups) => lookTestApp(media,
+        child: SingleChildScrollView(
+            child: FilterSheet(groups: groups, onChanged: (_, __) {})));
+    bool ticked(String key) =>
+        tester.widget<FilterChip>(find.byKey(ValueKey(key))).selected;
+
+    await tester.pumpWidget(shown([group('a', owl: true)]));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('filter-a-fox')));
+    await tester.pump();
+    expect((ticked('filter-a-owl'), ticked('filter-a-fox')), (true, true));
+    // a new group arrives: no error, and what was ticked here stays
+    await tester.pumpWidget(shown([group('a', owl: true), group('b')]));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect((ticked('filter-a-owl'), ticked('filter-a-fox')), (true, true));
+    expect(ticked('filter-b-owl'), isFalse);
+    // the owner takes a filter away itself (a mark removed): the sheet follows
+    await tester.pumpWidget(shown([group('a'), group('b')]));
+    await tester.pump();
+    expect((ticked('filter-a-owl'), ticked('filter-a-fox')), (false, false));
+  });
+
   testWidgets('the sort dialog gives the key and the direction',
       (tester) async {
     final media = await ready(tester, goldenSizes['phone portrait']!);
@@ -613,6 +699,69 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Löschen'), findsOneWidget);
     expect(find.text('Keine Figur'), findsOneWidget);
+  });
+
+  testWidgets('a menu opened below another look draws its items in that look',
+      (tester) async {
+    final media = await ready(tester, goldenSizes['phone portrait']!);
+    // the app in the kids' look, the page in the grown-ups' (the parents' area)
+    await tester.pumpWidget(lookTestApp(media,
+        fill: true,
+        child: LookScope(
+            look: testLook('grown'),
+            themed: true,
+            child: const ItemPageDemo())));
+    await tester.pump();
+    await tester.ensureVisible(find.byKey(const ValueKey('itemPageMore')));
+    await tester.tap(find.byKey(const ValueKey('itemPageMore')));
+    await tester.pumpAndSettle();
+    final item = tester.element(find.text('Löschen'));
+    expect(KritzelThemeScope.of(item).preset.id, PresetId.grown);
+  });
+
+  testWidgets(
+      'written text keeps to its box at a text size beyond the largest the '
+      'components count with', (tester) async {
+    final media = await ready(tester, goldenSizes['phone portrait']!);
+    for (final preset in testPresets) {
+      await tester.pumpWidget(lookTestApp(media,
+          preset: preset,
+          textScale: 3.1,
+          child: Column(
+              key: ValueKey(preset),
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const ScreenHeading('Meine Bibliothek'),
+                KritzelButton(label: 'Geschichte erstellen', onPressed: () {}),
+              ])));
+      await tester.pump();
+      expect(tester.takeException(), isNull, reason: preset);
+      // every written text is laid out at the scale its box was measured with
+      final written = tester
+          .widgetList<DrawnBox>(find.byType(DrawnBox))
+          .where((b) => b.drawable is DrawableText);
+      expect(written, isNotEmpty, reason: preset);
+      for (final box in written) {
+        expect(box.textScale, 2.0, reason: preset);
+      }
+    }
+  });
+
+  testWidgets(
+      'a field that names its own outline keeps it in every state; the '
+      'look\'s own line is an underline or the book\'s rounded field',
+      (tester) async {
+    for (final preset in testPresets) {
+      final theme = testLook(preset).material.inputDecorationTheme;
+      expect(theme.enabledBorder, isNull, reason: preset);
+      expect(theme.focusedBorder, isNull, reason: preset);
+      expect(theme.border, isA<WidgetStateInputBorder>(), reason: preset);
+      final book = testLook(preset).theme.shapes == ThemeShapes.bookPages;
+      expect(theme.border!.isOutline, book, reason: preset);
+      final focused = (theme.border! as WidgetStateInputBorder)
+          .resolve({WidgetState.focused});
+      expect(focused.borderSide.width, 2, reason: preset);
+    }
   });
 
   testWidgets('RelationRow: a way to all of them', (tester) async {

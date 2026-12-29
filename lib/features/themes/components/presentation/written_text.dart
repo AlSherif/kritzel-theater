@@ -59,8 +59,11 @@ class WrittenText extends StatelessWidget {
           width:
               bounded && align != WritingAlign.start ? width : fit.size.width,
           height: fit.size.height,
-          child:
-              DrawnBox(drawable: fit.text, style: style, drawIn: s.look.drawIn),
+          child: DrawnBox(
+              drawable: fit.text,
+              style: style,
+              drawIn: s.look.drawIn,
+              textScale: s.textScale),
         );
       }),
     );

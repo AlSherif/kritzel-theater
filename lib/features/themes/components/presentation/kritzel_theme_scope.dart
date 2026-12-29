@@ -115,10 +115,16 @@ class _LooksState extends State<_Looks> {
       _LookMarker(look: _look, child: widget.child);
 }
 
-class _LookMarker extends InheritedWidget {
+/// An [InheritedTheme], so a popup menu opened below a [LookScope] or the parents' area draws
+/// its items in that look (menus carry the inherited themes of their button into their route).
+class _LookMarker extends InheritedTheme {
   const _LookMarker({required this.look, required super.child});
 
   final KritzelLook look;
+
+  @override
+  Widget wrap(BuildContext context, Widget child) =>
+      _LookMarker(look: look, child: child);
 
   @override
   bool updateShouldNotify(_LookMarker old) => !identical(old.look, look);
@@ -166,7 +172,12 @@ class _ParentAreaScopeState extends ConsumerState<ParentAreaScope> {
   Widget build(BuildContext context) {
     final catalog = ref.watch(lookCatalogProvider).value;
     final icons = ref.watch(iconLibraryProvider).value;
-    if (catalog == null || !catalog.has(PresetId.grown)) return widget.child;
+    if (catalog == null || !catalog.has(PresetId.grown)) {
+      // the same shape as below, so the area's state stays when the definitions arrive
+      final around = KritzelThemeScope.maybeOf(context);
+      if (around == null) return widget.child;
+      return LookScope(look: around, themed: true, child: widget.child);
+    }
     final from = (catalog, icons);
     if (_look == null || from != _from) {
       _from = from;
