@@ -289,6 +289,9 @@ pipeline describes. Blocking questions: none.
   older ones. One older golden changed and is committed anew: `media_neon_tablet.png`, whose three written lines no
   longer fit their box with the higher lines and are shrunk to fit (before, the dots of Ä and Ö ran into the line
   above); the other 18 are byte for byte the same. Intent: push the goldens, open the pull request.
+- Pull request opened (2026-12-29): PR #262 at head e5b39c0a; runs CI 52416250650, Platform 52416250718, Goldens
+  52416250728. Not waited for and not merged by this session; the coordinator watches CI. This line is an unpushed
+  notes commit (no notes-only push on a running head).
 
 ## Review
 Revision 1: self-review and the `isaqb-software-architect` check in planning mode (2026-12-24, T5 and T6: typed
