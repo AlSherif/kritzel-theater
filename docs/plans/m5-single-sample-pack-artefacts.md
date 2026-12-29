@@ -332,3 +332,11 @@ PR #210 (T1 done), Q4 English names (Decision 8, T5b new). Rebased onto `main` a
   carries), `docs/architecture/architecture.md` §8 "Samples", `docs/log.md`, `TASKS.md` (the pack follow-up ticked,
   timing and the tablet check left open); `document-with-okf`'s impact check done by hand (grep for the codec, the
   installer and the flats' wording across the bundle); the OKF validator: conformant (5 old warnings).
+- `/code-review` (medium) on the branch, four findings: (1) a parts record with actors left out or failed was replayed
+  as whole: fixed, the build refuses it (ed1ac634); (2) the whole-run budget check: restored in the code (the build
+  now refuses to ask when the bounds could pass the budget; ed1ac634) — today's run (0.0049 USD) went ahead without
+  it, see the decision above, for the owner to confirm; (3) the developer loaders' background painting could meet the
+  next load's removal: they now wait for the flats (fd860393); (4) not fixed, story input: the speakers of
+  `sample-story-our-lines-de`'s own lines (main's "der orange Oktopus", "der rote Krebs") no longer name the
+  figures, which are English now (Decision 8); the stories' texts and briefs stay as they are (plan non-goal), and
+  changing a recipe's own lines is story work for a Fable session (listed in the PR and in `TASKS.md`).
