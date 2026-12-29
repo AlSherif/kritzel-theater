@@ -231,6 +231,9 @@ describes. Blocking questions: none (batch question 4, generated sounds: answere
   boundaries (0 violations), SPDX, licences, website and store texts, `make_sounds.py --check`, the docs validator.
 - Next (remote writes): push `feat/motion-and-sound` (with plan 3's `Done` commit 932fb555) and open the pull
   request `feat(themes): motion and sound`; not merged by this session (the coordinator watches CI and merges).
+- Pushed 2026-12-29: head a8834330; pull request #266 (https://github.com/AlSherif/kritzel-theater/pull/266); runs
+  CI 52488705676, Platform 52488705735, Goldens 52488705601, CLA 52488706145. Handed back to the coordinator, which
+  watches CI and merges. (This line is an unpushed local commit: no notes-only push.)
 - Outside the Authority paths: `lib/features/audio/audio.dart` (the module's barrel: two export lines for
   `QuietPlayback` and `DeviceQuietPlayback`, without which the shell could not reach the port Decision 8 adds in
   `playback/`). `test/architecture/developer_build_guard_test.dart` got the two new asset
