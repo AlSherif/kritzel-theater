@@ -3,6 +3,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:kritzel_theater/features/resources/resources.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -12,32 +13,34 @@ import '../../../../core/widgets/tile_label.dart';
 import '../../../../core/widgets/usage_unknown.dart';
 import '../../../../core/widgets/used_in.dart';
 import '../../library/library.dart';
+import 'figure_find_labels.dart';
 import '../../ai_scan/ai_scan.dart';
 import 'figure_sheet.dart';
 
 typedef _Contents = ({
   List<Drawing> drawings,
-  List<Figure> figures,
+  List<FigureRow> figures,
   List<TagCount> tags,
 
-  /// Who uses each used figure (stage sets and stories), by its id.
-  Map<String, List<ResourceUse>> uses,
-
-  /// The titles of the drawings with plates that have one (plates are named after them).
+  /// The titles of the drawings that have one (plates and pictures are named after them).
   Map<DrawingId, String> titles,
 });
 
 /// The library's Figures tab (a body without a Scaffold; the app shell hosts it): every
-/// cut-out and background plate (plates first in their drawing), all together, by drawing or
-/// by tag, or, once stories use figures, by story. Tapping a figure opens its sheet (name, tags,
-/// where it is used; no parent gate); deleting is behind the parent gate, which names who uses
-/// the figure, and the automatic plate goes only with its drawing (its tile says so behind an
-/// info button). A plate without a name of its own is named after its picture ("Background of
-/// Dec 18", "Background 2 of Forest"; exploration U30). "Make a story" ([onMakeStory], plan
-/// prompt-screen) turns tapping into picking: the picked figures get a tick, and a bar says
-/// "Make a story (n)"; background plates are not picked (they are a stage set's base). With
-/// [addToStory] (the library opened from the story maker, plan story-types-b-c) the same door
-/// reads "Add to my story" and adds the picked figures to that story instead.
+/// cut-out and background plate (plates first in their drawing), found the way every tab is
+/// (plan library-filter-sort, ADR-0032): one bar with the search field, its targets, the
+/// filters, the sort and the tab's door, the filters in use as marks, and the groupings "by
+/// picture", "by tag" and "by story" in the filter sheet. Tapping a figure opens its sheet
+/// (name, tags, where it is used; no parent gate); deleting is behind the parent gate, which
+/// names who uses the figure, and the automatic plate goes only with its drawing (its tile says
+/// so behind an info button). A plate without a name of its own is named after its picture
+/// ("Background of Dec 18", "Background 2 of Forest"; exploration U30).
+///
+/// Pick mode (a long press, "Pick" or the door "Make a story", [onMakeStory]): taps pick, the
+/// picked figures get a tick, and the one pick bar offers "Make a story (n)", adding tags and
+/// deleting them all behind one gate; background plates are not picked (they are a stage set's
+/// base). With [addToStory] (the library opened from the story maker, plan story-types-b-c)
+/// the door and the bar read "Add to my story" and add the picked figures to that story.
 class FiguresTab extends ConsumerWidget {
   const FiguresTab({super.key, this.onMakeStory, this.addToStory = false});
 
@@ -50,27 +53,34 @@ class FiguresTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Watched here, in build, and handed to the body.
-    final view = ref.watch(figuresViewProvider);
-    final focus = ref.watch(figuresFocusProvider);
+    final query = ref.watch(figuresFindProvider);
     final picked = ref.watch(_pickProvider);
     final usage = ref.watch(resourceUsageProvider);
     return LibraryLoader<_Contents>(
       alsoOn: usage.changes,
       load: (library) async {
         final figures = platesFirst(await library.figures(withPlates: true));
+        final drawings = await library.drawings();
+        final metadata = {
+          for (final entry in await library.figureEntries())
+            entry.figure.id: entry.metadata,
+        };
+        final uses = await _uses(usage);
         return (
-          drawings: await library.drawings(),
-          figures: figures,
-          tags: await library.allTags(),
-          uses: await _uses(usage),
-          titles: await _titles(library, {
+          drawings: drawings,
+          figures: [
             for (final f in figures)
-              if (f.isPlate) f.drawing,
-          }),
+              FigureRow(f,
+                  description: metadata[f.id]?.description,
+                  measured: metadata[f.id]?.measured,
+                  uses: uses[f.id.value] ?? const []),
+          ],
+          tags: await library.allTags(),
+          titles: await _titles(library, {for (final d in drawings) d.id}),
         );
       },
       builder: (context, contents) =>
-          _body(context, ref, view, focus, contents, picked),
+          _body(context, ref, query, contents, picked),
     );
   }
 
@@ -106,185 +116,261 @@ class FiguresTab extends ConsumerWidget {
     return titles;
   }
 
-  Widget _body(BuildContext context, WidgetRef ref, LibraryView view,
-      DrawingId? focus, _Contents contents, List<FigureId>? picked) {
+  Widget _body(BuildContext context, WidgetRef ref, ResourceQuery query,
+      _Contents contents, List<FigureId>? picked) {
     final l10n = AppLocalizations.of(context);
     if (contents.figures.isEmpty) {
       return libraryEmpty(
           context, l10n.libraryNoFigures, const ValueKey('libraryNoFigures'));
     }
+    void setQuery(ResourceQuery q) =>
+        ref.read(figuresFindProvider.notifier).set(q);
+    final scanned = scannedDrawings(contents.drawings);
+    final byDrawing = {for (final d in contents.drawings) d.id.value: d};
+    final stories = <String, ResourceUse>{
+      for (final f in contents.figures)
+        for (final s in f.stories) s.user.id: s,
+    };
+    final fields = figureFields(
+        pictures: [for (final d in scanned) d.id],
+        storyTitles: {for (final s in stories.values) s.user.id: s.title});
+    final pictureLabels = pictureLabelsOf(context, scanned, contents.titles);
+    final labels = figureFindLabels(l10n,
+        pictures: pictureLabels,
+        tags: contents.tags,
+        stories: {
+          for (final s in stories.values) s.user.id: useName(l10n, s),
+        });
     final plateNames = plateNamesOf(
-        context, contents.figures, contents.drawings, contents.titles);
+        context,
+        [for (final f in contents.figures) f.figure],
+        contents.drawings,
+        contents.titles);
     // Only figures still listed count (one may be deleted while picking).
-    final listed = {for (final f in contents.figures) f.id};
+    final listed = {for (final f in contents.figures) f.figure.id};
     final picking = picked?.where(listed.contains).toList();
-    Widget tile(Figure figure) => _figureTile(
-        context, ref, figure, contents, plateNames[figure.id], picking);
-    List<Widget> tiles(List<Figure> figures) => [
+    final groups = applyQuery(contents.figures, fields, query);
+    final shown = [for (final g in groups) ...g.items];
+    Widget tile(FigureRow facts) => _figureTile(
+        context, ref, facts, contents, plateNames[facts.figure.id], picking);
+    List<Widget> tiles(List<FigureRow> figures) => [
           for (final figure in figures) tile(figure),
         ];
-    List<ResourceUse> usersOf(Figure f) =>
-        contents.uses[f.id.value] ?? const [];
-    // "By story" once a story uses a figure; until then a chosen "By story" shows all.
-    final byStory = contents.figures
-        .any((f) => usersOf(f).any((u) => u.user.kind == ResourceKind.story));
-    final shown =
-        view == LibraryView.byStory && !byStory ? LibraryView.all : view;
-    final sections = switch (shown) {
-      LibraryView.all => [
-          SliverPadding(
-            padding: const EdgeInsets.all(12),
-            sliver: SliverGrid.builder(
-              gridDelegate: libraryGridOf(context),
-              itemCount: contents.figures.length,
-              itemBuilder: (context, index) => tile(contents.figures[index]),
-            ),
+    final grouping = fields.groupingOf(query)?.id;
+    final sections = [
+      if (shown.isEmpty)
+        SliverToBoxAdapter(
+            child: nothingFoundOf(
+                context, contents.figures, fields, query, labels,
+                onQuery: setQuery))
+      else if (grouping == null)
+        SliverPadding(
+          padding: const EdgeInsets.all(12),
+          sliver: SliverGrid.builder(
+            gridDelegate: libraryGridOf(context),
+            itemCount: shown.length,
+            itemBuilder: (context, index) => tile(shown[index]),
           ),
-        ],
-      LibraryView.byDrawing => [
-          for (final (:key, :items) in groupByDrawing(
-              scannedDrawings(contents.drawings),
-              contents.figures,
-              (f) => _drawingOf(f, contents),
-              first: focus == null
-                  ? null
-                  : contents.drawings.where((d) => d.id == focus).firstOrNull))
-            ...librarySection(
-                'figureSection-${key?.id.value ?? 'other'}',
-                key == null
-                    ? libraryLabelHeader(
-                        context, Icons.help_outline, l10n.libraryOtherDrawing)
-                    : libraryDrawingHeader(context, key),
+        )
+      else
+        for (final (:key, :items) in groups)
+          ...switch (grouping) {
+            FigureFind.byPicture => librarySection(
+                'figureSection-${key ?? 'other'}',
+                switch (byDrawing[key]) {
+                  final drawing? => libraryDrawingHeader(context, drawing),
+                  null => libraryLabelHeader(
+                      context, Icons.help_outline, l10n.libraryOtherDrawing),
+                },
                 tiles(items),
                 libraryGridOf(context)),
-        ],
-      LibraryView.byTag => [
-          for (final (:key, :items)
-              in groupByTag(contents.figures, (f) => f.tags))
-            ...librarySection(
-                key == null ? 'figureSection-noTag' : 'figureSection-tag-$key',
+            FigureFind.byTag => librarySection(
+                key == null
+                    ? 'figureSection-noTag'
+                    : 'figureSection-tag-${labels.choice(FigureFind.tags, key)}',
                 libraryLabelHeader(
                     context,
                     key == null ? Icons.label_off : Icons.sell,
-                    key ?? l10n.libraryNoTag),
+                    key == null
+                        ? l10n.libraryNoTag
+                        : labels.choice(FigureFind.tags, key)),
                 tiles(items),
                 libraryGridOf(context)),
-        ],
-      LibraryView.byStory => [
-          for (final (:key, :items) in groupByStory(contents.figures, usersOf))
-            ...librarySection(
+            _ => librarySection(
                 key == null
                     ? 'figureSection-noStory'
-                    : 'figureSection-story-${key.user.id}',
+                    : 'figureSection-story-$key',
                 libraryLabelHeader(
                     context,
                     key == null ? Icons.do_not_disturb_on : Icons.auto_stories,
-                    key == null ? l10n.libraryNotInStory : useName(l10n, key)),
+                    key == null
+                        ? l10n.libraryNotInStory
+                        : stories[key] == null
+                            ? l10n.storyUnnamed
+                            : useName(l10n, stories[key]!)),
                 tiles(items),
                 libraryGridOf(context)),
-        ],
-    };
-    final focusNothing = focus != null &&
-        shown == LibraryView.byDrawing &&
-        !contents.figures.any((f) => _drawingOf(f, contents)?.id == focus);
-    // A new focus starts at the top, where its image now is.
-    return KeyedSubtree(
-        key: ValueKey(focus),
-        child: CustomScrollView(
-          key: const ValueKey('libraryFigures'),
-          slivers: [
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-              sliver: SliverToBoxAdapter(
-                child: Wrap(
-                  spacing: 12,
-                  runSpacing: 12,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    LibraryViewChooser(
-                        tab: 'figures',
-                        provider: figuresViewProvider,
-                        byStory: byStory),
-                    if (onMakeStory != null && picking == null)
-                      OutlinedButton.icon(
-                        key: const ValueKey('figuresPickForStory'),
-                        style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(0, 48)),
-                        onPressed: () =>
-                            ref.read(_pickProvider.notifier).start(),
-                        icon: const Icon(Icons.auto_stories),
-                        label: Text(addToStory
-                            ? l10n.tripAddToStory
-                            : l10n.figuresPickForStory),
-                      ),
-                  ],
-                ),
-              ),
+          },
+    ];
+    final pick = ref.read(_pickProvider.notifier);
+    final scroll = CustomScrollView(
+      key: const ValueKey('libraryFigures'),
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+          sliver: SliverToBoxAdapter(
+            child: LibraryFindBar<FigureRow>(
+              items: contents.figures,
+              fields: fields,
+              query: query,
+              onQuery: setQuery,
+              labels: labels,
+              door: onMakeStory == null || picking != null
+                  ? null
+                  : ActionSpec(
+                      key: const ValueKey('figuresPickForStory'),
+                      label: addToStory
+                          ? l10n.tripAddToStory
+                          : l10n.figuresPickForStory,
+                      icon: KIcons.storyCreate,
+                      onPressed: pick.start),
+              extras: [
+                if (picking == null)
+                  pickButton(context,
+                      keyName: 'figuresPick', onPressed: pick.start),
+              ],
             ),
-            if (picking != null)
-              PinnedHeaderSliver(child: _pickBar(context, ref, picking)),
-            if (focusNothing) libraryFocusNothing(context),
-            ...sections,
-          ],
-        ));
+          ),
+        ),
+        if (picking != null)
+          PinnedHeaderSliver(
+              child: _pickBar(context, ref, picking, contents, shown)),
+        ...sections,
+      ],
+    );
+    if (picking == null) return scroll;
+    // Back leaves the picking, not the library.
+    return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) pick.stop();
+        },
+        child: scroll);
   }
 
-  /// The picking bar: what to do, "Make a story (n)" and leaving the picking.
-  Widget _pickBar(BuildContext context, WidgetRef ref, List<FigureId> picked) {
+  /// The pick bar: how many, all, none, the story door, tags, delete and "Done".
+  Widget _pickBar(BuildContext context, WidgetRef ref, List<FigureId> picked,
+      _Contents contents, List<FigureRow> shown) {
     final l10n = AppLocalizations.of(context);
-    final colors = Theme.of(context).colorScheme;
+    final pick = ref.read(_pickProvider.notifier);
+    final none = picked.isEmpty;
     return Material(
       key: const ValueKey('figuresPickBar'),
-      color: colors.secondaryContainer,
+      color: Theme.of(context).colorScheme.surface,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
-        child: Row(children: [
-          Expanded(
-            child: Text(l10n.figuresPickHint,
-                style: TextStyle(color: colors.onSecondaryContainer)),
-          ),
-          const SizedBox(width: 8),
-          // A longer label ("Add to my story (n)") wraps instead of overflowing a phone.
-          Flexible(
-            child: FilledButton.icon(
-              key: const ValueKey('figuresMakeStory'),
-              style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
-              onPressed: picked.isEmpty
-                  ? null
-                  : () {
-                      ref.read(_pickProvider.notifier).stop();
-                      onMakeStory?.call(context, figures: picked);
-                    },
-              icon: Icon(addToStory ? Icons.playlist_add : Icons.auto_stories),
-              label: Text(
-                  addToStory
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        child: PickBar(
+          count: picked.length,
+          onAll: () => pick.set([
+            for (final f in shown)
+              if (!f.figure.isPlate) f.figure.id,
+          ]),
+          onNone: none ? null : () => pick.set(const []),
+          onDone: pick.stop,
+          actions: [
+            if (onMakeStory != null)
+              ActionSpec(
+                  key: const ValueKey('figuresMakeStory'),
+                  label: addToStory
                       ? l10n.tripAddFigures(picked.length)
                       : l10n.figuresMakeStory(picked.length),
-                  textAlign: TextAlign.center),
-            ),
-          ),
-          IconButton(
-            key: const ValueKey('figuresPickCancel'),
-            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            tooltip: l10n.cancel,
-            icon: const Icon(Icons.close),
-            onPressed: () => ref.read(_pickProvider.notifier).stop(),
-          ),
-        ]),
+                  icon: KIcons.storyCreate,
+                  onPressed: none
+                      ? null
+                      : () {
+                          pick.stop();
+                          onMakeStory?.call(context, figures: picked);
+                        }),
+            ActionSpec(
+                key: const ValueKey('figuresPickTag'),
+                label: l10n.findPickTag,
+                icon: KIcons.tag,
+                onPressed: none
+                    ? null
+                    : () => _tagPicked(context, ref, picked, contents)),
+            ActionSpec(
+                key: const ValueKey('figuresPickDelete'),
+                label: l10n.pickDelete(picked.length),
+                icon: KIcons.delete,
+                onPressed: none
+                    ? null
+                    : () => _deletePicked(context, ref, picked, contents)),
+          ],
+        ),
       ),
     );
   }
 
-  /// The drawing a figure was cut out of, if it is listed.
-  Drawing? _drawingOf(Figure figure, _Contents contents) {
-    for (final d in contents.drawings) {
-      if (d.id == figure.drawing) return d;
+  /// Adds tags to every picked figure (no parent gate: organising).
+  Future<void> _tagPicked(BuildContext context, WidgetRef ref,
+      List<FigureId> picked, _Contents contents) async {
+    final library = ref.read(drawingLibraryProvider);
+    final pick = ref.read(_pickProvider.notifier);
+    final tags = await askTagsToAdd(context,
+        count: picked.length, suggestions: contents.tags);
+    if (tags == null || tags.isEmpty) return;
+    final byId = {for (final f in contents.figures) f.figure.id: f.figure};
+    for (final id in picked) {
+      try {
+        await library.setFigureTags(
+            id, normalizeTags([...?byId[id]?.tags, ...tags]));
+      } on ArgumentError {
+        // Deleted meanwhile: nothing to tag.
+      }
     }
-    return null;
+    pick.stop();
   }
 
-  Widget _figureTile(BuildContext context, WidgetRef ref, Figure figure,
+  /// Deletes every picked figure: one question to the parent, which names the users of all of
+  /// them once; not at all while their users are unknown (review D6).
+  Future<void> _deletePicked(BuildContext context, WidgetRef ref,
+      List<FigureId> picked, _Contents contents) async {
+    final l10n = AppLocalizations.of(context);
+    // Read before waiting: the tab may be gone once the gate is passed.
+    final deleter = ref.read(figureDeleterProvider);
+    final pick = ref.read(_pickProvider.notifier);
+    final figures = [
+      for (final f in contents.figures)
+        if (picked.contains(f.figure.id)) f.figure,
+    ];
+    final List<ResourceUse> uses;
+    try {
+      uses = await usesOfAll(
+          ref.read(resourceUsageProvider),
+          [
+            for (final f in figures)
+              ResourceRef(f.isPlate ? ResourceKind.plate : ResourceKind.figure,
+                  f.id.value),
+          ],
+          failOnUnknown: true);
+    } on UsageUnknown {
+      if (context.mounted) showUsageUnknown(context);
+      return;
+    }
+    if (!context.mounted) return;
+    if (await confirmByParent(context,
+        action: l10n.deleteFiguresQuestion(figures.length),
+        detail: usedInText(l10n, [for (final u in uses) useName(l10n, u)]))) {
+      for (final figure in figures) {
+        await deleter.delete(figure);
+      }
+      pick.stop();
+    }
+  }
+
+  Widget _figureTile(BuildContext context, WidgetRef ref, FigureRow facts,
       _Contents contents, String? plateName, List<FigureId>? picking) {
+    final figure = facts.figure;
     final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).colorScheme;
     final picked = picking?.contains(figure.id) ?? false;
@@ -298,10 +384,14 @@ class FiguresTab extends ConsumerWidget {
           : null,
       child: InkWell(
         onTap: picking == null
-            ? () => _figureSheet(context, ref, figure, contents)
+            ? () => _figureSheet(context, ref, facts, contents)
             : figure.isPlate
                 ? null
                 : () => ref.read(_pickProvider.notifier).toggle(figure.id),
+        // A long press starts picking, with this figure.
+        onLongPress: picking != null || figure.isPlate
+            ? null
+            : () => ref.read(_pickProvider.notifier).set([figure.id]),
         child: Column(
           children: [
             Expanded(
@@ -427,11 +517,10 @@ class FiguresTab extends ConsumerWidget {
   }
 
   /// The figure's sheet ([openFigureSheet]).
-  Future<void> _figureSheet(BuildContext context, WidgetRef ref, Figure figure,
-          _Contents contents) =>
-      openFigureSheet(context, ref.read, figure,
-          suggestions: contents.tags,
-          usedIn: contents.uses[figure.id.value] ?? const []);
+  Future<void> _figureSheet(BuildContext context, WidgetRef ref,
+          FigureRow facts, _Contents contents) =>
+      openFigureSheet(context, ref.read, facts.figure,
+          suggestions: contents.tags, usedIn: facts.uses);
 }
 
 /// Opens the sheet of the figure [id] (plan language-check: "Rename the figure" from the
@@ -536,6 +625,8 @@ class _PickNotifier extends Notifier<List<FigureId>?> {
   List<FigureId>? build() => null;
 
   void start() => state = const [];
+
+  void set(List<FigureId> picked) => state = picked;
 
   void stop() => state = null;
 

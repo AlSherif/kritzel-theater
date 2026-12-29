@@ -27,4 +27,4 @@ export 'presentation/recording_providers.dart'
         recordingPlaybackProvider,
         recordingTidierProvider,
         recordingUsageProvider;
-export 'presentation/sounds_tab.dart' show SoundsTab;
+export 'presentation/sounds_tab.dart' show SoundsTab, soundsFindProvider;

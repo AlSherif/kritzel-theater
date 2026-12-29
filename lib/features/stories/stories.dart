@@ -59,7 +59,8 @@ export 'library/domain/story.dart'
 export 'library/domain/story_audience.dart' show StoryAudience;
 export 'library/domain/story_library.dart'
     show StoryLibrary, StoryNotSaved, StoryUnreadable;
-export 'library/presentation/stories_tab.dart' show OpenStory, StoriesTab;
+export 'library/presentation/stories_tab.dart'
+    show OpenStory, StoriesTab, storiesFindProvider;
 export 'library/presentation/story_editing.dart'
     show
         StoryEditing,
@@ -119,7 +120,7 @@ export 'stage_sets/presentation/stage_sets_tab.dart'
         StageSetsTab,
         TryStageSet,
         showStageSetsOf,
-        stageSetsFocusProvider;
+        stageSetsFindProvider;
 export 'one_tap/presentation/create_story_screen.dart' show openCreateStory;
 export 'one_tap/presentation/library_doors.dart' show LibraryStoryDoors;
 export 'maker/presentation/library_trip.dart'

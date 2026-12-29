@@ -116,10 +116,6 @@ export 'library_tabs/presentation/figures_tab.dart' show FiguresTab, openFigure;
 export 'library_tabs/presentation/images_tab.dart' show ImagesTab;
 export 'library/presentation/library_widgets.dart'
     show
-        LibraryFocusNotifier,
-        LibraryView,
-        LibraryViewChooser,
-        LibraryViewNotifier,
         MakeStageSet,
         MakeStageSetDrafts,
         MakeStory,
@@ -130,13 +126,28 @@ export 'library/presentation/library_widgets.dart'
         drawingChipLabels,
         libraryDrawingHeader,
         libraryEmpty,
-        libraryFocusNothing,
         libraryGridOf,
         libraryLabelHeader,
         librarySection,
         scannedDrawings,
-        figuresFocusProvider,
         showFiguresOf;
+export 'library/domain/figure_fields.dart'
+    show FigureRow, FigureFind, figureFields;
+export 'library/presentation/library_find.dart'
+    show
+        FindLabels,
+        FindNotifier,
+        FindProvider,
+        LibraryFindBar,
+        askTagsToAdd,
+        figuresFindProvider,
+        findProvider,
+        findValuesOf,
+        nothingFoundOf,
+        pickButton,
+        picturesFindProvider;
+export 'library_tabs/presentation/figure_find_labels.dart'
+    show figureFindLabels, pictureLabelsOf, tagSpelling;
 export 'library/presentation/role_tiles.dart' show ChoiceTile;
 export 'library/presentation/tag_editor.dart' show TagEditor;
 export 'scanning/presentation/scan_screen.dart' show ScanScreen;

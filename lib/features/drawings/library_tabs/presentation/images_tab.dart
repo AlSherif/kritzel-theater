@@ -2,6 +2,7 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -9,20 +10,29 @@ import '../../../../core/widgets/usage_unknown.dart';
 import '../../../../core/widgets/parent_gate.dart';
 import '../../../../core/widgets/used_in.dart';
 import '../../library/library.dart';
+import '../domain/picture_fields.dart';
+import 'figure_find_labels.dart';
 import '../../ai_scan/ai_scan.dart';
 import 'analyze_drawing.dart';
 import 'find_parts_screen.dart';
 import '../../review/review.dart';
 import '../../scanning/scanning.dart';
 
-/// The library's Images tab (a body without a Scaffold; the app shell hosts it): a big "Scan a
-/// drawing" tile, then the scanned drawings (an analysed one carries the AI's mark). Tapping a
-/// drawing opens its actions, grouped under headings (exploration U24): look (what was made of
-/// it), cut out (cut more, edit the cut-outs), AI (analyze it, once analysed check the AI's
-/// results, find parts, cut what the AI found), stage (try it on stage, make a stage set from
-/// it, make a story with it), and last delete it behind the parent gate. "Several images → one stage set" switches to a selection mode: taps
-/// pick up to [maxImagesPerStageSet] images, numbered in tap order (the scenes' order), and a
-/// bottom bar makes the stage set from them (plan add-scene-dialog).
+typedef _Contents = ({List<Drawing> scanned, List<PictureRow> pictures});
+
+/// The library's Pictures tab (a body without a Scaffold; the app shell hosts it): the scanned
+/// drawings (an analysed one carries the AI's mark), found the way every tab is (plan
+/// library-filter-sort, ADR-0032): one bar with the search field, its targets, the filters,
+/// the sort and the door "Scan a drawing", the filters in use as marks, and the groupings "by
+/// day" and "by tag"; while nothing is searched or grouped a big "Scan a drawing" tile comes
+/// first. Tapping a drawing opens its actions, grouped under headings (exploration U24): look
+/// (what was made of it), cut out (cut more, edit the cut-outs), AI (analyze it, once analysed
+/// check the AI's results, find parts, cut what the AI found), stage (try it on stage, make a
+/// stage set from it, make a story with it), and last delete it behind the parent gate.
+///
+/// Pick mode (a long press or "Pick"): taps pick, numbered in tap order, and the one pick bar
+/// makes a stage set from up to [maxImagesPerStageSet] of them (the scenes' order; plan
+/// add-scene-dialog) or deletes them all behind one gate.
 class ImagesTab extends ConsumerStatefulWidget {
   const ImagesTab(
       {super.key,
@@ -44,10 +54,10 @@ class ImagesTab extends ConsumerStatefulWidget {
   /// with it, plan stage-set-drafts). Null: they don't.
   final MakeStageSetDrafts? onMakeStageSetDrafts;
 
-  /// "Existing figures": the Figures tab by image, at this one. Null: no such action.
+  /// "Existing figures": the Figures tab, narrowed to this picture. Null: no such action.
   final ShowFromDrawing? onShowFigures;
 
-  /// "Existing stage sets": the Stage sets tab by image, at this one. Null: no such action.
+  /// "Existing stage sets": the Stage sets tab, narrowed to this picture. Null: no such action.
   final ShowFromDrawing? onShowStageSets;
 
   /// "Make a story" with this picture (plan prompt-screen). Null: no such action.
@@ -61,15 +71,67 @@ class ImagesTab extends ConsumerStatefulWidget {
 }
 
 class _ImagesTabState extends ConsumerState<ImagesTab> {
-  /// Null: not selecting; else the chosen images in tap order.
+  /// Null: not picking; else the picked images in tap order.
   List<DrawingId>? _selection;
 
   @override
   Widget build(BuildContext context) {
-    return LibraryLoader<List<Drawing>>(
-      load: (library) => library.drawings(),
-      builder: (context, drawings) => _body(context, drawings),
+    final query = ref.watch(picturesFindProvider);
+    final usage = ref.watch(resourceUsageProvider);
+    return LibraryLoader<_Contents>(
+      alsoOn: usage.changes,
+      load: (library) => _load(library, usage),
+      builder: (context, contents) => _body(context, contents, query),
     );
+  }
+
+  /// The scanned pictures with what finding them reads; what can't be read (a description, the
+  /// users) is left out, the picture still shows.
+  static Future<_Contents> _load(
+      DrawingLibrary library, ResourceUsage usage) async {
+    final scanned = scannedDrawings(await library.drawings());
+    final figures = await library.figures(withPlates: true);
+    Future<Map<String, List<ResourceUse>>> uses(ResourceKind kind) async {
+      try {
+        return {
+          for (final MapEntry(:key, :value)
+              in (await usage.allUses(kind)).entries)
+            key.id: value,
+        };
+      } catch (_) {
+        return const {};
+      }
+    }
+
+    // a stage set or story names a figure or plate by its id, a story a picture too
+    final ofFigures = await uses(ResourceKind.figure);
+    final ofDrawings = await uses(ResourceKind.drawing);
+    final pictures = <PictureRow>[];
+    for (final drawing in scanned) {
+      DrawingDescription? description;
+      try {
+        description = (await library.drawingMetadata(drawing.id))?.description;
+      } on Object {
+        // Found by its date only.
+      }
+      final own = [
+        for (final f in figures)
+          if (f.drawing == drawing.id) f,
+      ];
+      final users = [
+        ...?ofDrawings[drawing.id.value],
+        for (final f in own) ...?ofFigures[f.id.value],
+      ];
+      pictures.add(PictureRow(drawing,
+          description: description,
+          figures: [
+            for (final f in own)
+              if (!f.isPlate) f,
+          ],
+          inStageSet: users.any((u) => u.user.kind == ResourceKind.stageSet),
+          inStory: users.any((u) => u.user.kind == ResourceKind.story)));
+    }
+    return (scanned: scanned, pictures: pictures);
   }
 
   void _toggle(DrawingId id) {
@@ -78,15 +140,15 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
     final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
     if (selection.contains(id)) {
       setState(() => selection.remove(id));
-    } else if (selection.length >= widget.maxImagesPerStageSet) {
-      // Floating above the bottom bar, so "Make a stage set" stays reachable.
+      return;
+    }
+    setState(() => selection.add(id));
+    if (widget.onMakeStageSet != null &&
+        selection.length == widget.maxImagesPerStageSet + 1) {
+      // Said once, when the stage set's door closes; more may still be picked to delete.
       messenger.showSnackBar(SnackBar(
-          behavior: SnackBarBehavior.floating,
-          margin: const EdgeInsets.fromLTRB(12, 0, 12, 96),
           content: Text(AppLocalizations.of(context)
               .imagesSelectLimit(widget.maxImagesPerStageSet))));
-    } else {
-      setState(() => selection.add(id));
     }
   }
 
@@ -96,73 +158,158 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
     if (chosen.isNotEmpty) widget.onMakeStageSet?.call(context, chosen);
   }
 
-  Widget _body(BuildContext context, List<Drawing> drawings) {
+  /// Deletes every picked picture with its figures and plates: one question to the parent,
+  /// which names the users of all of them once; not at all while they are unknown (review D6).
+  Future<void> _deletePicked() async {
     final l10n = AppLocalizations.of(context);
-    final scanned = scannedDrawings(drawings);
+    final library = ref.read(drawingLibraryProvider);
+    final usage = ref.read(resourceUsageProvider);
+    final picked = [...?_selection];
+    final List<ResourceUse> uses;
+    try {
+      uses = await usesOfAll(
+          usage,
+          [
+            for (final id in picked) ...[
+              ResourceRef(ResourceKind.drawing, id.value),
+              for (final f
+                  in await library.figures(drawing: id, withPlates: true))
+                ResourceRef(
+                    f.isPlate ? ResourceKind.plate : ResourceKind.figure,
+                    f.id.value),
+            ],
+          ],
+          failOnUnknown: true);
+    } on UsageUnknown {
+      if (mounted) showUsageUnknown(context);
+      return;
+    }
+    if (!mounted) return;
+    if (await confirmByParent(context,
+        action: l10n.deleteDrawingsQuestion(picked.length),
+        detail: usedInText(l10n, [for (final u in uses) useName(l10n, u)]))) {
+      for (final id in picked) {
+        await library.deleteDrawing(id);
+      }
+      if (mounted) setState(() => _selection = null);
+    }
+  }
+
+  Widget _body(BuildContext context, _Contents contents, ResourceQuery query) {
+    final l10n = AppLocalizations.of(context);
+    final scanned = contents.scanned;
+    void setQuery(ResourceQuery q) =>
+        ref.read(picturesFindProvider.notifier).set(q);
     // Images deleted meanwhile drop out of the selection.
     _selection?.removeWhere((id) => !scanned.any((d) => d.id == id));
     final selection = _selection;
     final selecting = selection != null;
-    final scanTile = selecting ? 0 : 1;
-    final grid = CustomScrollView(
+    final local = MaterialLocalizations.of(context);
+    final labels = pictureFindLabels(l10n, days: {
+      for (final p in contents.pictures)
+        dayKey(p.drawing.createdAt):
+            local.formatMediumDate(p.drawing.createdAt.toLocal()),
+    });
+    final groups = applyQuery(contents.pictures, pictureFields, query);
+    final shown = [for (final g in groups) ...g.items];
+    final grouping = pictureFields.groupingOf(query)?.id;
+    // The big scan tile leads the whole library only: not a search's result or a group.
+    final scanTile = selecting || query.isNarrowing || grouping != null ? 0 : 1;
+    Widget tile(PictureRow facts) {
+      final drawing = facts.drawing;
+      final order = selection?.indexOf(drawing.id) ?? -1;
+      return Semantics(
+        selected: selecting ? order >= 0 : null,
+        child: InkWell(
+          key: ValueKey('openDrawing-${drawing.id.value}'),
+          borderRadius: BorderRadius.circular(12),
+          onTap: selecting
+              ? () => _toggle(drawing.id)
+              : () => _drawingActions(context, drawing),
+          // A long press starts picking, with this picture.
+          onLongPress: selecting
+              ? null
+              : () => setState(() => _selection = [drawing.id]),
+          child: Stack(children: [
+            Positioned.fill(child: DrawingThumbnail(drawing: drawing)),
+            if (order >= 0)
+              Positioned(
+                top: 8,
+                right: 8,
+                child: _OrderBadge(
+                    key: ValueKey('imagesOrder-${drawing.id.value}'),
+                    number: order + 1),
+              ),
+          ]),
+        ),
+      );
+    }
+
+    final scroll = CustomScrollView(
       key: const ValueKey('libraryImages'),
       slivers: [
-        if (widget.onMakeStageSet != null && scanned.length > 1)
+        if (scanned.isNotEmpty)
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
             sliver: SliverToBoxAdapter(
-              child: selecting
-                  ? Text(l10n.imagesSelectHint,
-                      key: const ValueKey('imagesSelectHint'),
-                      style: Theme.of(context).textTheme.titleMedium)
-                  : Align(
-                      alignment: Alignment.centerLeft,
-                      child: OutlinedButton.icon(
-                        key: const ValueKey('imagesSelectSeveral'),
-                        style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(0, 56)),
-                        onPressed: () => setState(() => _selection = []),
-                        icon: const Icon(Icons.collections),
-                        label: Text(l10n.imagesSelectSeveral),
-                      ),
-                    ),
+              child: LibraryFindBar<PictureRow>(
+                items: contents.pictures,
+                fields: pictureFields,
+                query: query,
+                onQuery: setQuery,
+                labels: labels,
+                door: selecting
+                    ? null
+                    : ActionSpec(
+                        key: const ValueKey('imagesScanDoor'),
+                        label: l10n.scanDrawing,
+                        icon: KIcons.scan,
+                        onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                                builder: (_) => ScanScreen(
+                                    onMakeStageSet:
+                                        widget.onMakeStageSetDrafts)))),
+                extras: [
+                  if (!selecting)
+                    pickButton(context,
+                        keyName: 'imagesSelectSeveral',
+                        onPressed: () => setState(() => _selection = [])),
+                ],
+              ),
             ),
           ),
-        SliverPadding(
-          padding: const EdgeInsets.all(12),
-          sliver: SliverGrid.builder(
-            gridDelegate: libraryGridOf(context),
-            itemCount: scanned.length + scanTile,
-            itemBuilder: (context, index) {
-              if (index < scanTile) {
-                return _ScanTile(onMakeStageSet: widget.onMakeStageSetDrafts);
-              }
-              final drawing = scanned[index - scanTile];
-              final order = selection?.indexOf(drawing.id) ?? -1;
-              return Semantics(
-                selected: selecting ? order >= 0 : null,
-                child: InkWell(
-                  key: ValueKey('openDrawing-${drawing.id.value}'),
-                  borderRadius: BorderRadius.circular(12),
-                  onTap: selecting
-                      ? () => _toggle(drawing.id)
-                      : () => _drawingActions(context, drawing),
-                  child: Stack(children: [
-                    Positioned.fill(child: DrawingThumbnail(drawing: drawing)),
-                    if (order >= 0)
-                      Positioned(
-                        top: 8,
-                        right: 8,
-                        child: _OrderBadge(
-                            key: ValueKey('imagesOrder-${drawing.id.value}'),
-                            number: order + 1),
-                      ),
-                  ]),
-                ),
-              );
-            },
-          ),
-        ),
+        if (selecting)
+          PinnedHeaderSliver(child: _pickBar(context, selection, shown)),
+        if (scanned.isNotEmpty && shown.isEmpty)
+          SliverToBoxAdapter(
+              child: nothingFoundOf(
+                  context, contents.pictures, pictureFields, query, labels,
+                  onQuery: setQuery))
+        else if (grouping == null)
+          SliverPadding(
+            padding: const EdgeInsets.all(12),
+            sliver: SliverGrid.builder(
+              gridDelegate: libraryGridOf(context),
+              itemCount: shown.length + scanTile,
+              itemBuilder: (context, index) => index < scanTile
+                  ? _ScanTile(onMakeStageSet: widget.onMakeStageSetDrafts)
+                  : tile(shown[index - scanTile]),
+            ),
+          )
+        else
+          for (final (:key, :items) in groups)
+            ...librarySection(
+                'pictureSection-${key ?? 'none'}',
+                libraryLabelHeader(
+                    context,
+                    grouping == PictureFind.byDay
+                        ? Icons.event
+                        : key == null
+                            ? Icons.label_off
+                            : Icons.sell,
+                    key == null ? l10n.libraryNoTag : labels.grouping(key)),
+                [for (final p in items) tile(p)],
+                libraryGridOf(context)),
         if (scanned.isEmpty)
           SliverToBoxAdapter(
             child: libraryEmpty(context, l10n.libraryNoImages,
@@ -170,43 +317,54 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
           ),
       ],
     );
-    if (!selecting) return grid;
-    // Back leaves the selection, not the library.
+    if (!selecting) return scroll;
+    // Back leaves the picking, not the library.
     return PopScope(
         canPop: false,
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop) setState(() => _selection = null);
         },
-        child: Column(children: [
-          Expanded(child: grid),
-          Material(
-            elevation: 3,
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Row(children: [
-                TextButton(
-                  key: const ValueKey('imagesSelectCancel'),
-                  style: TextButton.styleFrom(minimumSize: const Size(0, 56)),
-                  onPressed: () => setState(() => _selection = null),
-                  child: Text(l10n.cancel),
-                ),
-                const Spacer(),
-                Flexible(
-                  flex: 4,
-                  child: FilledButton.icon(
-                    key: const ValueKey('imagesMakeStageSet'),
-                    style:
-                        FilledButton.styleFrom(minimumSize: const Size(0, 56)),
-                    onPressed: selection.isEmpty ? null : _make,
-                    icon: const Icon(Icons.landscape),
-                    label: Text(l10n.imagesMakeStageSet(selection.length),
-                        overflow: TextOverflow.ellipsis),
-                  ),
-                ),
-              ]),
-            ),
-          ),
-        ]));
+        child: scroll);
+  }
+
+  /// The pick bar: how many, all, none, "Make a stage set (n)", delete and "Done".
+  Widget _pickBar(
+      BuildContext context, List<DrawingId> selection, List<PictureRow> shown) {
+    final l10n = AppLocalizations.of(context);
+    final none = selection.isEmpty;
+    return Material(
+      key: const ValueKey('imagesPickBar'),
+      color: Theme.of(context).colorScheme.surface,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        child: PickBar(
+          count: selection.length,
+          onAll: () => setState(() => selection.addAll([
+                for (final p in shown)
+                  if (!selection.contains(p.drawing.id)) p.drawing.id,
+              ])),
+          onNone: none ? null : () => setState(selection.clear),
+          onDone: () => setState(() => _selection = null),
+          actions: [
+            if (widget.onMakeStageSet != null)
+              ActionSpec(
+                  key: const ValueKey('imagesMakeStageSet'),
+                  label: l10n.imagesMakeStageSet(selection.length),
+                  icon: KIcons.stageSets,
+                  // one scene per picture, as many as a stage set takes
+                  onPressed:
+                      none || selection.length > widget.maxImagesPerStageSet
+                          ? null
+                          : _make),
+            ActionSpec(
+                key: const ValueKey('imagesPickDelete'),
+                label: l10n.pickDelete(selection.length),
+                icon: KIcons.delete,
+                onPressed: none ? null : _deletePicked),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> _drawingActions(BuildContext context, Drawing drawing) async {

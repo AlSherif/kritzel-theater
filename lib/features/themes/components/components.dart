@@ -23,6 +23,7 @@ export 'presentation/captions.dart'
         captionOutlineShare;
 export 'presentation/count_badge.dart' show CountBadge;
 export 'presentation/cut_out_frame.dart' show CutOutFrame;
+export 'presentation/find_bar.dart' show FindBar, FindValues, NothingFound;
 export 'presentation/finding.dart'
     show
         FilterBar,

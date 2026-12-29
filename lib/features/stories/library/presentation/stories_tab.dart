@@ -6,13 +6,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/script/script.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../stage_sets/stage_sets.dart' show stageSetLibraryProvider;
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/full_sheet.dart';
 import '../../../../core/widgets/parent_gate.dart';
 import '../../../../core/widgets/tile_label.dart';
 import '../domain/story.dart';
+import '../domain/story_audience.dart';
+import '../domain/story_fields.dart';
 import '../domain/story_library.dart';
 import '../domain/story_versions.dart';
 import 'story_audience_chip.dart';
@@ -26,21 +31,108 @@ import 'story_stage.dart';
 /// Completes when what it opened is closed again (the tab opens one thing at a time).
 typedef OpenStory = Future<void> Function(BuildContext context, StoryId story);
 
-/// Which stories the Stories tab shows (plan prompt-screen, Decision 14): "All" groups a story's
-/// versions into one card (plan versions-and-translation), the others list stories singly.
-enum StoriesFilter { all, drafts, samples }
+/// The Stories tab's query, kept for the app run (ADR-0032).
+final storiesFindProvider = findProvider();
+
+/// The labels of the stories' fields ([storyFields]). [stageSets], [figures] and [pictures]
+/// name the open choices by their ids; [tags] spells a tag.
+FindLabels storyFindLabels(AppLocalizations l10n,
+    {Map<String, String> stageSets = const {},
+    Map<String, String> figures = const {},
+    Map<String, String> pictures = const {},
+    List<TagCount> tags = const []}) {
+  String yesNo(String id, String yes, String no) =>
+      id == StoryFind.yes ? yes : no;
+  return FindLabels(
+    target: (id) => switch (id) {
+      StoryFind.title => l10n.findTitle,
+      StoryFind.roles => l10n.findRoleNames,
+      StoryFind.idea => l10n.findIdea,
+      StoryFind.tags => l10n.findTags,
+      StoryFind.lines => l10n.findLines,
+      _ => id,
+    },
+    group: (id) => switch (id) {
+      StoryFind.state => l10n.findState,
+      StoryFind.language => l10n.findLanguage,
+      StoryFind.madeHow => l10n.findMadeHow,
+      StoryFind.audience => l10n.findAudience,
+      StoryFind.ownVoices => l10n.findOwnVoices,
+      StoryFind.stageSet => l10n.findHasStageSet,
+      StoryFind.figure => l10n.findFigure,
+      StoryFind.versions => l10n.findVersions,
+      StoryFind.tags => l10n.findTags,
+      _ => id,
+    },
+    choice: (group, id) => switch (group) {
+      StoryFind.state => switch (id) {
+          StoryFind.draft => l10n.storiesFilterDrafts,
+          StoryFind.sample => l10n.storiesFilterSamples,
+          _ => l10n.findStateFinished,
+        },
+      StoryFind.language => _languageName(l10n, id),
+      StoryFind.madeHow => switch (id) {
+          StoryFind.fromPicture => l10n.findBasePicture,
+          StoryFind.idea => l10n.findHowIdea,
+          StoryFind.ownLines => l10n.findHowOwnLines,
+          _ => l10n.findHowBuilt,
+        },
+      StoryFind.audience => audienceLabels(l10n, StoryAudience(id)).$2,
+      StoryFind.ownVoices =>
+        yesNo(id, l10n.findOwnVoicesYes, l10n.findOwnVoicesNo),
+      StoryFind.stageSet => stageSets[id] ?? l10n.stageSetUnnamed,
+      StoryFind.figure => figures[id] ?? l10n.findFigure,
+      StoryFind.versions => l10n.findNewestVersion,
+      StoryFind.tags => tagSpelling(tags, id),
+      _ => id,
+    },
+    sort: (id) => switch (id) {
+      StoryFind.changed => l10n.findSortChanged,
+      StoryFind.newest => l10n.findSortDate,
+      StoryFind.title => l10n.findTitle,
+      StoryFind.length => l10n.findLength,
+      _ => id,
+    },
+    grouping: (id) => switch (id) {
+      StoryFind.byStageSet => l10n.findHasStageSet,
+      StoryFind.byPicture => l10n.findGroupPicture,
+      StoryFind.byTag => l10n.findGroupTag,
+      _ => id,
+    },
+    namedInMarks: {
+      StoryFind.language,
+      StoryFind.audience,
+      StoryFind.stageSet,
+      StoryFind.figure,
+      StoryFind.tags,
+    },
+    quick: (group: StoryFind.state, choice: StoryFind.draft),
+  );
+}
+
+/// How the things a story names are called, by their ids: its stage sets, its figures and its
+/// pictures.
+typedef _Names = ({
+  Map<String, String> stageSets,
+  Map<String, String> figures,
+  Map<String, String> pictures,
+});
 
 /// What the family picked for a version in the versions sheet.
 enum _VersionAction { open, edit, makeNewFrom, translate, delete }
 
-/// The library's Stories tab (a body without a Scaffold; the app shell hosts it): "Create a
-/// story" ([onMakeStory]), a filter row (all, drafts, and samples once there are any), then the
-/// stored stories as cards (the first source picture, or paper, the title, the language, the
-/// marks as chips and the date), newest first. Under "All", the stories linked by "based on"
-/// (versions and translations, plan versions-and-translation) share one card: the newest version
-/// with its number ("Version 3"), a badge with the chain's languages when it has more than one,
-/// and "Versions", a sheet listing every version with its number, language, date and marks,
-/// each with the card's actions. Tapping a story or its round "Play" button
+/// The library's Stories tab (a body without a Scaffold; the app shell hosts it): the stored
+/// stories as cards (the first source picture, or paper, the title, the language, the marks as
+/// chips and the date), found the way every tab is (plan library-filter-sort, ADR-0032): one
+/// bar with the search field, its targets, the filters, the sort and the door "Create a story"
+/// ([onMakeStory]), the filters in use as marks ("Drafts" is always offered), and the
+/// groupings "by stage set", "by picture" and "by tag". While nothing is searched or
+/// filtered, the stories linked by "based on" (versions and translations, plan
+/// versions-and-translation) share one card: the newest version with its number ("Version
+/// 3"), a badge with the chain's languages when it has more than one, and "Versions", a sheet
+/// listing every version with its number, language, date and marks, each with the card's
+/// actions; a search or a filter lists every story by itself (the filter "Newest version only"
+/// keeps the others out). Tapping a story or its round "Play" button
 /// plays it in its own language (in the theater, through [StoryStage]); tapping a draft opens it in the review ([onOpenDraft]).
 /// Every card offers "Edit" (the story editor, through [StoryEditing]; plan record-in-place) and
 /// a menu with "Make a new story from this" ([onMakeNewFrom]) and "Translate into …"
@@ -48,6 +140,9 @@ enum _VersionAction { open, edit, makeNewFrom, translate, delete }
 /// parent gate, which says how many stories were made from it (they are rebased). A story of a
 /// newer app version or a damaged one shows, but doesn't play. Without stories it says where
 /// they come from. The writer's doors come from the app shell: this part doesn't use `maker` or `writing`.
+///
+/// Pick mode (a long press or "Pick"): taps pick, and the one pick bar deletes the picked
+/// stories behind one gate.
 class StoriesTab extends ConsumerStatefulWidget {
   const StoriesTab(
       {super.key,
@@ -79,10 +174,17 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
   // Only the newest load's result is shown.
   var _generation = 0;
   List<StorySummary>? _stories;
+
+  /// The whole stories that could be read, for the search and the filters, by id.
+  Map<StoryId, Story> _whole = const {};
+  _Names _names = (stageSets: const {}, figures: const {}, pictures: const {});
+  List<TagCount> _tags = const [];
+
+  /// Null: not picking; else the picked stories.
+  List<StoryId>? _picked;
   var _failed = false;
   // A play is starting or running: further taps wait for it (no second theater on a double tap).
   var _playing = false;
-  var _filter = StoriesFilter.all;
 
   @override
   bool get wantKeepAlive => true;
@@ -106,11 +208,80 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
       final stories = await _library.stories();
       if (!mounted || generation != _generation) return;
       setState(() => _stories = stories);
+      // The cards show at once; what the search reads of the whole stories follows.
+      final whole = <StoryId, Story>{};
+      for (final summary in stories) {
+        if (summary.problem != null) continue;
+        try {
+          if (await _library.story(summary.id) case final story?) {
+            whole[summary.id] = story;
+          }
+        } on Object {
+          // Found by its row only.
+        }
+        if (!mounted || generation != _generation) return;
+      }
+      final names = await _namesOf(stories, whole.values);
+      if (!mounted || generation != _generation) return;
+      setState(() {
+        _whole = whole;
+        _names = names;
+        _tags = countTags([for (final story in whole.values) story.tags]);
+      });
     } catch (_) {
       if (!mounted || generation != _generation) return;
       setState(() => _failed = true);
     }
   }
+
+  /// The names of what the stories use; what can't be read keeps its plain label.
+  Future<_Names> _namesOf(
+      List<StorySummary> stories, Iterable<Story> whole) async {
+    final facts = [
+      for (final story in whole) StoryRow(_rowOf(story), story: story)
+    ];
+    final stageSets = <String, String>{};
+    final figures = <String, String>{};
+    final pictures = <String, String>{};
+    try {
+      final catalog = ref.read(figureCatalogProvider);
+      if (facts.any((f) => f.figures.isNotEmpty)) {
+        for (final figure in await catalog.figures()) {
+          if (figure.name case final name?) figures[figure.id.value] = name;
+        }
+      }
+      if (stories.any((s) => s.sources.isNotEmpty) && mounted) {
+        final drawings = scannedDrawings(await catalog.drawings());
+        final titles = <DrawingId, String>{};
+        for (final drawing in drawings) {
+          final title = (await catalog.drawingMetadata(drawing.id))
+              ?.description
+              ?.title
+              ?.trim();
+          if (title != null && title.isNotEmpty) titles[drawing.id] = title;
+        }
+        if (mounted) {
+          pictures.addAll(pictureLabelsOf(context, drawings, titles));
+        }
+      }
+      if (mounted && facts.any((f) => f.stageSets.isNotEmpty)) {
+        for (final set in await ref.read(stageSetLibraryProvider).stageSets()) {
+          if (set.title case final title?) stageSets[set.id.value] = title;
+        }
+      }
+    } on Object {
+      // Named as far as read.
+    }
+    return (stageSets: stageSets, figures: figures, pictures: pictures);
+  }
+
+  /// A row for [story] where only its uses are read.
+  static StorySummary _rowOf(Story story) => StorySummary(
+      id: story.id,
+      title: story.title,
+      language: story.language,
+      createdAt: story.createdAt,
+      updatedAt: story.updatedAt);
 
   Future<void> _open(StorySummary story) {
     final open = widget.onOpenDraft;
@@ -143,7 +314,24 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
     }
   }
 
-  /// Does [action] for [story] (from its card or the versions sheet).
+  /// Deletes every picked story: one question to the parent, which says how many other stories
+  /// were made from them (they are rebased).
+  Future<void> _deletePicked() async {
+    final l10n = AppLocalizations.of(context);
+    final picked = {...?_picked};
+    final basedOn = (_stories ?? const <StorySummary>[])
+        .where((s) => picked.contains(s.basedOn) && !picked.contains(s.id))
+        .length;
+    if (await confirmByParent(context,
+        action: l10n.deleteStoriesQuestion(picked.length),
+        detail: basedOn == 0 ? null : l10n.deleteStoryBasedOn(basedOn))) {
+      for (final id in picked) {
+        await _library.delete(id);
+      }
+      if (mounted) setState(() => _picked = null);
+    }
+  }
+
   /// "Report this" for [story] (plan language-check): read whole, then the report's gate.
   Future<void> _report(StorySummary story) async {
     try {
@@ -232,112 +420,183 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
         ),
       );
     }
-    final samples = stories.any((s) => s.marks.contains(SystemMark.sample));
-    final filter = _filter == StoriesFilter.samples && !samples
-        ? StoriesFilter.all
-        : _filter;
+    final query = ref.watch(storiesFindProvider);
+    void setQuery(ResourceQuery q) =>
+        ref.read(storiesFindProvider.notifier).set(q);
+    final chains = storyChains(stories);
     final versions = {
-      for (final chain in storyChains(stories))
+      for (final chain in chains)
         for (final v in chain.versions) v.story.id: v,
     };
-    // "All": one card per chain (its newest version); the other filters: each story.
-    final List<({StoryVersion version, StoryChain? chain})> cards =
-        filter == StoriesFilter.all
-            ? [
-                for (final chain in storyChains(stories))
-                  (
-                    version: chain.shown,
-                    chain: chain.versions.length > 1 ? chain : null
-                  ),
-              ]
-            : [
-                for (final story in stories)
-                  if (switch (filter) {
-                    StoriesFilter.all => true,
-                    StoriesFilter.drafts => story.isDraft,
-                    StoriesFilter.samples =>
-                      story.marks.contains(SystemMark.sample),
-                  })
-                    (version: versions[story.id]!, chain: null),
-              ];
-    return CustomScrollView(
+    final chainOf = {
+      for (final chain in chains)
+        if (chain.versions.length > 1) chain.shown.story.id: chain,
+    };
+    final newest = {for (final chain in chains) chain.shown.story.id};
+    final facts = [
+      for (final story in stories)
+        StoryRow(story,
+            story: _whole[story.id], newest: newest.contains(story.id)),
+    ];
+    // Nothing searched or filtered: one card per chain (its newest version); else each story.
+    final byChain = !query.isNarrowing;
+    final items = byChain
+        ? [
+            for (final f in facts)
+              if (f.newest) f
+          ]
+        : facts;
+    final labels = storyFindLabels(l10n,
+        stageSets: _names.stageSets,
+        figures: _names.figures,
+        pictures: _names.pictures,
+        tags: _tags);
+    // Stories deleted meanwhile drop out of the picking.
+    _picked?.removeWhere((id) => !stories.any((s) => s.id == id));
+    final picked = _picked;
+    final groups = applyQuery(items, storyFields, query);
+    final shown = [for (final g in groups) ...g.items];
+    final grouping = storyFields.groupingOf(query)?.id;
+    final grid = libraryGridOf(context, childAspectRatio: 0.9);
+    Widget card(StoryRow facts) {
+      final story = facts.summary;
+      final chain = byChain ? chainOf[story.id] : null;
+      return _StoryCard(
+        story: story,
+        version: chain == null ? null : versions[story.id]!.number,
+        languages: chain == null || chain.languages.length < 2
+            ? null
+            : chain.languages,
+        onVersions: chain == null ? null : () => _versions(chain),
+        picked: picked?.contains(story.id),
+        onPick: picked == null
+            ? null
+            : () => setState(() => picked.contains(story.id)
+                ? picked.remove(story.id)
+                : picked.add(story.id)),
+        // A long press starts picking, with this story.
+        onLongPress:
+            picked != null ? null : () => setState(() => _picked = [story.id]),
+        onOpen: () => _act(story, _VersionAction.open),
+        onDelete: () => _act(story, _VersionAction.delete),
+        onEdit: story.problem == null
+            ? () => _act(story, _VersionAction.edit)
+            : null,
+        onMakeNewFrom: widget.onMakeNewFrom != null && story.problem == null
+            ? () => _act(story, _VersionAction.makeNewFrom)
+            : null,
+        onTranslate: widget.onTranslate != null && story.problem == null
+            ? () => _act(story, _VersionAction.translate)
+            : null,
+        onReport: story.problem == null ? () => _report(story) : null,
+      );
+    }
+
+    String headerOf(String? key) => switch (grouping) {
+          StoryFind.byStageSet => key == null
+              ? l10n.findNoStageSet
+              : _names.stageSets[key] ?? l10n.stageSetUnnamed,
+          StoryFind.byPicture => key == null
+              ? l10n.findNoPicture
+              : _names.pictures[key] ?? l10n.libraryOtherDrawing,
+          _ => key == null ? l10n.libraryNoTag : tagSpelling(_tags, key),
+        };
+    final scroll = CustomScrollView(
       key: const ValueKey('libraryStories'),
       slivers: [
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
           sliver: SliverToBoxAdapter(
-            child: Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                if (make != null) makeButton(),
-                Wrap(
-                  key: const ValueKey('storiesFilter'),
-                  spacing: 8,
-                  children: [
-                    for (final (value, label) in [
-                      (StoriesFilter.all, l10n.storiesFilterAll),
-                      (StoriesFilter.drafts, l10n.storiesFilterDrafts),
-                      if (samples)
-                        (StoriesFilter.samples, l10n.storiesFilterSamples),
-                    ])
-                      ChoiceChip(
-                        key: ValueKey('storiesFilter-${value.name}'),
-                        label: Text(label),
-                        selected: filter == value,
-                        materialTapTargetSize: MaterialTapTargetSize.padded,
-                        onSelected: (_) => setState(() => _filter = value),
-                      ),
-                  ],
-                ),
+            child: LibraryFindBar<StoryRow>(
+              items: facts,
+              fields: storyFields,
+              query: query,
+              onQuery: setQuery,
+              labels: labels,
+              door: make == null || picked != null
+                  ? null
+                  : ActionSpec(
+                      key: const ValueKey('storiesMakeStory'),
+                      label: l10n.createStory,
+                      icon: KIcons.storyCreate,
+                      onPressed: () => make(context)),
+              extras: [
+                if (picked == null)
+                  pickButton(context,
+                      keyName: 'storiesPick',
+                      onPressed: () => setState(() => _picked = [])),
               ],
             ),
           ),
         ),
-        if (cards.isEmpty)
+        if (picked != null)
+          PinnedHeaderSliver(child: _pickBar(context, picked, shown)),
+        if (shown.isEmpty)
           SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Text(l10n.storiesNoneInFilter,
-                  key: const ValueKey('storiesNoneInFilter'),
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleMedium),
+              child: nothingFoundOf(context, facts, storyFields, query, labels,
+                  onQuery: setQuery))
+        else if (grouping == null)
+          SliverPadding(
+            padding: const EdgeInsets.all(12),
+            sliver: SliverGrid.builder(
+              gridDelegate: grid,
+              itemCount: shown.length,
+              itemBuilder: (context, index) => card(shown[index]),
             ),
-          ),
-        SliverPadding(
-          padding: const EdgeInsets.all(12),
-          sliver: SliverGrid.builder(
-            gridDelegate: libraryGridOf(context, childAspectRatio: 0.9),
-            itemCount: cards.length,
-            itemBuilder: (context, index) {
-              final (:version, :chain) = cards[index];
-              final story = version.story;
-              return _StoryCard(
-                story: story,
-                version: chain == null ? null : version.number,
-                languages: chain == null || chain.languages.length < 2
-                    ? null
-                    : chain.languages,
-                onVersions: chain == null ? null : () => _versions(chain),
-                onOpen: () => _act(story, _VersionAction.open),
-                onDelete: () => _act(story, _VersionAction.delete),
-                onEdit: story.problem == null
-                    ? () => _act(story, _VersionAction.edit)
-                    : null,
-                onMakeNewFrom:
-                    widget.onMakeNewFrom != null && story.problem == null
-                        ? () => _act(story, _VersionAction.makeNewFrom)
-                        : null,
-                onTranslate: widget.onTranslate != null && story.problem == null
-                    ? () => _act(story, _VersionAction.translate)
-                    : null,
-                onReport: story.problem == null ? () => _report(story) : null,
-              );
-            },
-          ),
-        ),
+          )
+        else
+          for (final (:key, :items) in groups)
+            ...librarySection(
+                'storySection-${key ?? 'none'}',
+                libraryLabelHeader(
+                    context,
+                    switch (grouping) {
+                      StoryFind.byStageSet => Icons.landscape,
+                      StoryFind.byPicture => Icons.photo_library,
+                      _ => key == null ? Icons.label_off : Icons.sell,
+                    },
+                    headerOf(key)),
+                [for (final f in items) card(f)],
+                grid),
       ],
+    );
+    if (picked == null) return scroll;
+    // Back leaves the picking, not the library.
+    return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) setState(() => _picked = null);
+        },
+        child: scroll);
+  }
+
+  /// The pick bar: how many, all, none, delete and "Done".
+  Widget _pickBar(
+      BuildContext context, List<StoryId> picked, List<StoryRow> shown) {
+    final l10n = AppLocalizations.of(context);
+    final none = picked.isEmpty;
+    return Material(
+      key: const ValueKey('storiesPickBar'),
+      color: Theme.of(context).colorScheme.surface,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        child: PickBar(
+          count: picked.length,
+          onAll: () => setState(() => picked.addAll([
+                for (final f in shown)
+                  if (!picked.contains(f.summary.id)) f.summary.id,
+              ])),
+          onNone: none ? null : () => setState(picked.clear),
+          onDone: () => setState(() => _picked = null),
+          actions: [
+            ActionSpec(
+                key: const ValueKey('storiesPickDelete'),
+                label: l10n.pickDelete(picked.length),
+                icon: KIcons.delete,
+                onPressed: none ? null : _deletePicked),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -357,9 +616,17 @@ class _StoryCard extends StatelessWidget {
       this.onReport,
       this.version,
       this.languages,
-      this.onVersions});
+      this.onVersions,
+      this.picked,
+      this.onPick,
+      this.onLongPress});
 
   final StorySummary story;
+
+  /// In pick mode: whether it is picked ([onPick] toggles it); null outside pick mode.
+  final bool? picked;
+  final VoidCallback? onPick;
+  final VoidCallback? onLongPress;
 
   /// "Report this" (plan language-check).
   final VoidCallback? onReport;
@@ -392,9 +659,15 @@ class _StoryCard extends StatelessWidget {
     return Card(
       key: ValueKey('story-$id'),
       clipBehavior: Clip.antiAlias,
+      shape: picked ?? false
+          ? RoundedRectangleBorder(
+              side: BorderSide(color: theme.colorScheme.primary, width: 4),
+              borderRadius: BorderRadius.circular(12))
+          : null,
       child: InkWell(
         key: ValueKey('playStory-$id'),
-        onTap: problem == null ? onOpen : null,
+        onTap: onPick ?? (problem == null ? onOpen : null),
+        onLongPress: onLongPress,
         child: Column(
           children: [
             Expanded(
@@ -460,7 +733,16 @@ class _StoryCard extends StatelessWidget {
                       ),
                   ]),
                 ),
-                if (problem == null)
+                if (picked ?? false)
+                  Positioned(
+                    right: 8,
+                    bottom: 8,
+                    child: Icon(Icons.check_circle,
+                        key: ValueKey('storyPicked-$id'),
+                        color: theme.colorScheme.primary,
+                        size: 40),
+                  )
+                else if (problem == null && onPick == null)
                   Positioned(
                     right: 8,
                     bottom: 8,

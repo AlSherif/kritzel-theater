@@ -159,6 +159,9 @@ export 'components/components.dart'
         CutOutEdge,
         // finding and pages
         FilterBar,
+        FindBar,
+        FindValues,
+        NothingFound,
         SortButton,
         FilterSheet,
         showFilterSheet,

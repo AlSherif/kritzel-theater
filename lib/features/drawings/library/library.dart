@@ -34,6 +34,7 @@ export 'domain/figure.dart'
         normalizeName,
         PixelBox;
 export 'domain/figure_deleter.dart' show FigureDeleter;
+export 'domain/figure_fields.dart' show FigureRow, FigureFind, figureFields;
 export 'domain/figure_orientation.dart'
     show displayPose, DisplayPose, FigureOrientation, StageFacing;
 export 'domain/finding_match.dart'
@@ -74,22 +75,30 @@ export 'presentation/library_providers.dart'
         drawingLibraryProvider,
         figureDeleterProvider,
         resourceUsageProvider;
+export 'presentation/library_find.dart'
+    show
+        FindLabels,
+        FindNotifier,
+        FindProvider,
+        LibraryFindBar,
+        askTagsToAdd,
+        figuresFindProvider,
+        findProvider,
+        picturesFindProvider,
+        findValuesOf,
+        nothingFoundOf,
+        pickButton;
 export 'presentation/usage_names.dart' show useName;
 export 'presentation/library_widgets.dart'
     show
-        figuresFocusProvider,
-        figuresViewProvider,
         libraryActionTile,
         drawingDateLabels,
         libraryDrawingHeader,
         libraryEmpty,
-        libraryFocusNothing,
         libraryGridOf,
         libraryLabelHeader,
         LibraryLoader,
         librarySection,
-        LibraryView,
-        LibraryViewChooser,
         MakeStageSet,
         MakeStageSetDrafts,
         scannedDrawings,

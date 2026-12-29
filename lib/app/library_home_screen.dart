@@ -6,28 +6,42 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/l10n/app_localizations.dart';
-import '../features/audio/audio.dart' show HintLine, ScreenHint, SoundsTab;
+import '../features/audio/audio.dart'
+    show
+        HintLine,
+        ScreenHint,
+        SoundsFindNotifier,
+        SoundsTab,
+        soundsFindProvider;
 import '../features/drawings/drawings.dart';
 import '../features/stories/stories.dart';
 import '../features/theater/theater.dart'
     show ImageShow, StageSetShow, TryOnStageScreen;
 
-/// The library's tabs, in their order on screen.
-enum LibraryTab { stories, figures, stageSets, images, sounds }
+/// The library's tabs, in their order on screen (usability round 5; the owner's answer 5).
+enum LibraryTab { stories, images, figures, stageSets, sounds }
 
-/// The library's last chosen tab, kept while the app runs (starts on Figures).
+/// The library's last chosen tab, kept while the app runs: Stories at the start of the app,
+/// the tab used last afterwards (plan library-filter-sort, Decision 5).
 class LibraryTabNotifier extends Notifier<LibraryTab> {
+  LibraryTabNotifier([this._first = LibraryTab.stories]);
+
+  final LibraryTab _first;
+
   @override
-  LibraryTab build() => LibraryTab.figures;
+  LibraryTab build() => _first;
 
   void choose(LibraryTab tab) => state = tab;
 }
 
-final libraryTabProvider =
-    NotifierProvider<LibraryTabNotifier, LibraryTab>(LibraryTabNotifier.new);
+/// Scoped again for a trip into the library (`dependencies`).
+final libraryTabProvider = NotifierProvider<LibraryTabNotifier, LibraryTab>(
+    LibraryTabNotifier.new,
+    dependencies: const []);
 
 /// The family's library, opened from the home: one tab per kind of thing (stories, figures,
-/// stage sets, images, sounds), with the shown tab's spoken hint (the library's overview first,
+/// pictures, figures, stage sets, sounds), each found the same way (search, filters, sorting,
+/// grouping and one pick mode; plan library-filter-sort, ADR-0032), with the shown tab's spoken hint (the library's overview first,
 /// the first time; plan screen-hints). The modules provide the tab bodies (Sounds: `audio`'s
 /// recordings, plan record-in-place). "Create a story" on the Stories tab opens the stories
 /// module's chooser (plan one-tap-story); "Make a story" from a stage set, picked figures or a
@@ -68,11 +82,27 @@ class LibraryHomeScreen extends ConsumerStatefulWidget {
 
 /// The story maker's door into the library and back ([VisitLibrary], plan story-types-b-c):
 /// the library in its trip form; completes with what was added when the family goes back
-/// ("Back to my story" or the system back).
+/// ("Back to my story" or the system back). The trip has its own tab (it starts on Figures,
+/// what a story is most often given) and its own search, filters and sorting, so it changes
+/// nothing of what the family set in the library (plan library-filter-sort, Decision 4).
 Future<LibraryTrip> visitLibrary(BuildContext context) async {
   final trip = LibraryTripCollector();
   await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => LibraryHomeScreen(doors: LibraryStoryDoors.trip(trip))));
+      builder: (_) => ProviderScope(
+            overrides: [
+              libraryTabProvider
+                  .overrideWith(() => LibraryTabNotifier(LibraryTab.figures)),
+              for (final find in [
+                storiesFindProvider,
+                picturesFindProvider,
+                figuresFindProvider,
+                stageSetsFindProvider,
+              ])
+                find.overrideWith(FindNotifier.new),
+              soundsFindProvider.overrideWith(SoundsFindNotifier.new),
+            ],
+            child: LibraryHomeScreen(doors: LibraryStoryDoors.trip(trip)),
+          )));
   return trip.collected;
 }
 
@@ -105,7 +135,8 @@ class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen>
 
   void _remember() => _remembered.choose(LibraryTab.values[_controller.index]);
 
-  /// "Existing figures" / "Existing stage sets" on an image: that tab, by image, at [drawing].
+  /// "Existing figures" / "Existing stage sets" on a picture: that tab, narrowed to [drawing]
+  /// by the filter "From picture".
   void _showFigures(BuildContext context, DrawingId drawing) {
     showFiguresOf(ref, drawing);
     _controller.animateTo(LibraryTab.figures.index);
@@ -128,10 +159,6 @@ class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final doors = widget.doors;
-    // Keeps the tabs' focus alive while the library is open; a later visit starts afresh.
-    ref
-      ..watch(figuresFocusProvider)
-      ..watch(stageSetsFocusProvider);
     final tabs = [
       for (final tab in LibraryTab.values)
         switch (tab) {

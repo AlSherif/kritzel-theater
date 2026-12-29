@@ -23,6 +23,8 @@ export 'domain/resource_query.dart'
         DropText,
         FilterGroup,
         Grouping,
+        QueryChoice,
+        QueryChoices,
         QueryDrop,
         ResourceFields,
         ResourceGroup,
@@ -30,6 +32,7 @@ export 'domain/resource_query.dart'
         SearchTarget,
         SortKey,
         applyQuery,
+        choicesOf,
         dropsThatHelp,
         matchesText,
         optionCounts;

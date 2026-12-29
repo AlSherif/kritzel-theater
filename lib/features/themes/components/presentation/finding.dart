@@ -34,6 +34,7 @@ class FilterBar extends StatefulWidget {
     required this.sortLabel,
     required this.onSort,
     this.door,
+    this.doorWidth,
   });
 
   final String text;
@@ -47,6 +48,9 @@ class FilterBar extends StatefulWidget {
   final String sortLabel;
   final VoidCallback onSort;
   final Widget? door;
+
+  /// The width [door] takes, for the choice of the row's form; null: a round button's.
+  final double? doorWidth;
 
   /// The least the search field keeps.
   static const minFieldWidth = 160.0;
@@ -92,6 +96,8 @@ class _FilterBarState extends State<FilterBar> {
     final sortSpec = ActionSpec(
         key: const ValueKey('filterBarSort'),
         label: widget.sortLabel,
+        // "Sorted by name"
+        semanticLabel: l10n.lookSortedBy(widget.sortLabel),
         icon: KIcons.sort,
         onPressed: widget.onSort);
     Widget filter(bool compact) => shapes.smallAction(filterSpec,
@@ -108,7 +114,7 @@ class _FilterBarState extends State<FilterBar> {
     final gap = SizedBox(width: 8 * k);
     return LayoutBuilder(builder: (context, box) {
       final width = box.maxWidth;
-      final doorWidth = widget.door == null ? 0.0 : 72 * k;
+      final doorWidth = widget.door == null ? 0.0 : widget.doorWidth ?? 72 * k;
       final full = shapes.actionWidth(context, filterSpec, small: true) +
           shapes.actionWidth(context, sortSpec, small: true);
       final compactWidth = 2 * 52 * math.min(k, 1.25);
@@ -195,21 +201,42 @@ class _SearchField extends StatelessWidget {
           ? null
           : PopupMenuButton<String>(
               key: const ValueKey('filterBarTargets'),
-              tooltip: l10n.lookSearchTargets,
+              // "Searching in: name, tags"
+              tooltip: l10n.lookSearchingIn([
+                for (final t in targets)
+                  if (t.selected) t.label,
+              ].join(', ')),
               onSelected: (id) {
                 final next = {...chosen};
                 if (!next.remove(id)) next.add(id);
-                onTargets(next);
+                // at least one stays on
+                if (next.isNotEmpty) onTargets(next);
               },
               itemBuilder: (context) => [
                 for (final t in targets)
                   CheckedPopupMenuItem(
-                      value: t.id, checked: t.selected, child: Text(t.label)),
+                      key: ValueKey('filterBarTarget-${t.id}'),
+                      value: t.id,
+                      checked: t.selected,
+                      child: Text(t.label)),
               ],
               child: SizedBox.square(
                   dimension: 48,
-                  child: Center(
-                      child: DrawnIcon(KIcons.searchTargets, size: mark))),
+                  child: Stack(alignment: Alignment.center, children: [
+                    DrawnIcon(KIcons.searchTargets, size: mark),
+                    // a mark when not everything is read
+                    if (chosen.length < targets.length)
+                      Positioned(
+                          right: 8,
+                          top: 8,
+                          child: Container(
+                              key: const ValueKey('filterBarTargetsMark'),
+                              width: 10,
+                              height: 10,
+                              decoration: BoxDecoration(
+                                  color: Color(look.colours.accent),
+                                  shape: BoxShape.circle))),
+                  ])),
             ),
     );
     if (!drawn) return field;
@@ -492,25 +519,36 @@ Future<void> showFilterSheet(
 typedef SortChoice = ({String key, bool descending});
 
 /// Shows the choice of sort key and direction; null when it was closed without "Done".
+/// Choosing another key sets the direction it starts in ([descendingFirst]: downwards).
 Future<SortChoice?> showSortDialog(
   BuildContext context, {
   required List<ChoiceSpec> keys,
   required String chosen,
   required bool descending,
+  Set<String> descendingFirst = const {},
 }) =>
     showPaperDialog<SortChoice>(
       context,
-      builder: (context) =>
-          _SortDialog(keys: keys, chosen: chosen, descending: descending),
+      builder: (context) => _SortDialog(
+          keys: keys,
+          chosen: chosen,
+          descending: descending,
+          descendingFirst: descendingFirst),
     );
 
 class _SortDialog extends StatefulWidget {
   const _SortDialog(
-      {required this.keys, required this.chosen, required this.descending});
+      {required this.keys,
+      required this.chosen,
+      required this.descending,
+      required this.descendingFirst});
 
   final List<ChoiceSpec> keys;
   final String chosen;
   final bool descending;
+
+  /// The keys that start downwards (the newest, the longest first): choosing one sets it.
+  final Set<String> descendingFirst;
 
   @override
   State<_SortDialog> createState() => _SortDialogState();
@@ -550,7 +588,12 @@ class _SortDialogState extends State<_SortDialog> {
             choice(
                 key.label,
                 key.id == _key,
-                () => setState(() => _key = key.id),
+                () => setState(() {
+                      if (_key != key.id) {
+                        _descending = widget.descendingFirst.contains(key.id);
+                      }
+                      _key = key.id;
+                    }),
                 ValueKey('sort-${key.id}')),
           const Divider(),
           choice(

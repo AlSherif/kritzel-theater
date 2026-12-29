@@ -353,3 +353,73 @@ final class DropGroup extends QueryDrop {
 
   final String group;
 }
+
+/// One choice a query offers: its [id], whether it is [on] and, for a filter option, how many
+/// items would remain with it ([count]).
+typedef QueryChoice = ({String id, bool on, int? count});
+
+/// Everything a query offers over some items, with what is chosen ([choicesOf]): what an
+/// owner's presentation gives labels to.
+final class QueryChoices {
+  const QueryChoices({
+    required this.targets,
+    required this.groups,
+    required this.sorts,
+    required this.descending,
+    required this.descendingFirst,
+    required this.groupings,
+  });
+
+  final List<QueryChoice> targets;
+
+  /// Filter group id -> its options, with their counts.
+  final Map<String, List<QueryChoice>> groups;
+  final List<QueryChoice> sorts;
+  final bool descending;
+
+  /// The sort keys that start downwards.
+  final Set<String> descendingFirst;
+  final List<QueryChoice> groupings;
+}
+
+/// What [fields] offer over [items] and what [query] chose of it: the targets (all on while the
+/// query names none these fields know), the filter groups with their options' counts
+/// ([optionCounts]), the sort keys with the one in use, and the groupings.
+QueryChoices choicesOf<T>(
+    Iterable<T> items, ResourceFields<T> fields, ResourceQuery query) {
+  final known = {for (final t in fields.targets) t.id};
+  final on = query.targets.where(known.contains).toSet();
+  final sort = fields.sortOf(query);
+  final grouping = fields.groupingOf(query);
+  return QueryChoices(
+    targets: [
+      for (final t in fields.targets)
+        (id: t.id, on: on.isEmpty || on.contains(t.id), count: null),
+    ],
+    groups: {
+      for (final MapEntry(key: group, value: options)
+          in optionCounts(items, fields, query).entries)
+        group: [
+          for (final MapEntry(key: option, value: count) in options.entries)
+            (
+              id: option,
+              on: query.chosen[group]?.contains(option) ?? false,
+              count: count
+            ),
+        ],
+    },
+    sorts: [
+      for (final s in fields.sorts)
+        (id: s.id, on: s.id == sort?.id, count: null),
+    ],
+    descending: fields.descendingOf(query),
+    descendingFirst: {
+      for (final s in fields.sorts)
+        if (s.descendingFirst) s.id,
+    },
+    groupings: [
+      for (final g in fields.groupings)
+        (id: g.id, on: g.id == grouping?.id, count: null),
+    ],
+  );
+}
