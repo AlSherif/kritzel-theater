@@ -66,11 +66,13 @@ final class FigureProposals {
     required Segmenter segmenter,
     required FigureCutter cutter,
     FigureModel model = noFigureModel,
+    Duration modelTimeout = CutAssistRules.modelTimeout,
     BackgroundPlates? plates,
   })  : _library = library,
         _segmenter = segmenter,
         _cutter = cutter,
         _model = model,
+        _modelTimeout = modelTimeout,
         _plates = plates;
 
   final DrawingLibrary _library;
@@ -79,6 +81,10 @@ final class FigureProposals {
 
   /// The cut assist's on-device model (plan cut-out-fix); never available by default.
   final FigureModel _model;
+
+  /// How long the model has per drawing ([CutAssistRules.modelTimeout]; a device test on a
+  /// stalling emulator gives it longer, so it judges the model's cuts, not the fallback's).
+  final Duration _modelTimeout;
 
   /// Re-renders the drawing's automatic background plate after a save (ADR-0015); null: not
   /// done (tests).
@@ -180,6 +186,7 @@ final class FigureProposals {
           cutter: _cutter,
           others: references,
           model: _model,
+          modelTimeout: _modelTimeout,
           cancelled: cancelled);
     } on Object {
       // The assist only adds to the review: if a split or a cut fails, the figures found on
