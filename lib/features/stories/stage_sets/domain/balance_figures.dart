@@ -2,7 +2,7 @@
 
 import 'dart:math' as math;
 
-import 'package:kritzel_theater/features/drawings/drawings.dart'
+import 'package:kritzel_theater/features/drawings/drawings_model.dart'
     show StageFrame;
 
 import 'stage_set.dart';

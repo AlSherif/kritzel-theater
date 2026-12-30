@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import '../../library/library.dart' show StoryBrief;
+import '../../library/library_model.dart' show StoryBrief;
 import '../../script/script.dart' show DrawingRef, FigureRef, StoryScript;
-import '../../stage_sets/stage_sets.dart' show StageSetId;
+import '../../stage_sets/stage_sets_model.dart' show StageSetId;
 import 'story_request.dart';
 
 /// Where a use case gets the writer's request for a brief and the pictures behind stage sets

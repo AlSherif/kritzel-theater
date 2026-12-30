@@ -43,7 +43,8 @@ deleted when the editor closes (`RecordingTidier`), so an unsaved or undone reco
 **Internal layout:**
 - `domain/editor_session.dart`: `EditorSession(script)`: the script now, undo and redo (`maxHistory` 50), `unsaved`
   (compared with the script last saved, which an undo can reach again), `markSaved`, the scene shown, the recordings
-  made (`made`, `madeRecordings`). Pure Dart.
+  made (`made`, `madeRecordings`). Pure Dart: it takes the script model from `stories_model.dart`, so its whole
+  compile closure is pure (plan [module-model-entries](../plans/m5-single-module-model-entries.md)).
 - `presentation/story_editor_controller.dart`: `StoryEditorController` (`ChangeNotifier`): loads the story
   (`EditorLoad` `loading | ready | missing`: gone, newer or unreadable can't be edited), `selectScene`, `setText`,
   `attach`, `remove`, `moveRole`, `scaleRole`, `swapFigure`, `swapFigureInScene`, `swapSceneBackdrop` (on the scene

@@ -5,7 +5,7 @@ import 'dart:math';
 import 'package:kritzel_theater/features/resources/resources.dart'
     show ResourceOrigin, normalizeTags;
 
-import '../../playback/playback.dart' show ClipFormat;
+import '../../playback/playback_model.dart' show ClipFormat;
 
 /// Id of a recording in the family's sounds; a story's line refers to it by the same string
 /// (`ClipRef`, ADR-0022 note).

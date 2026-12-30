@@ -3,7 +3,7 @@
 import 'package:kritzel_theater/features/resources/resources.dart'
     show SystemMark;
 
-import '../../library/library.dart' show StoryMarks;
+import '../../library/library_model.dart' show StoryMarks;
 
 /// The way a story is being made (plan one-tap-story, Decision 14): one of the entries of
 /// "Create a story". It decides the story's mark of how it was made and is what the device

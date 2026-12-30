@@ -334,3 +334,58 @@ the third entry kind as named and undecided. Scope approved by the owner (follow
 - 2026-12-30: plan written (revision 1) on `517fafdf`; the review's counts reproduced with a walk over the
   checker's parser (59 of 235 domain files, 54 lines in 43 files, two impure model entries), the 36 remaining lines
   listed, the fix simulated (0 impure). The stage-ports PR is not merged yet.
+- 2026-12-30, executing (Opus) in `../kritzel-theater-entries`, branch `refactor/module-model-entries` from
+  `origin/main` `1c479121` (stage-ports PR #284, web stage PR #290, Themes plans 7–9, image check, writer size fix
+  merged since the plan was written); the branch carries one earlier docs commit (the web stage spike's Done line),
+  kept. Worktree clean at the start, no pending changes of others. Q1 keeps its default ("not here"; decided with
+  follow-up 3): nothing in the code forces otherwise, no domain file needs `ai_access`.
+- T1 done. A1 holds (#284 merged). A2 holds: `stories_model.dart`, `audio_model.dart`, `library_model.dart`,
+  `stage_sets_model.dart` exist and pass the module model entry walk. A3 holds: `playback_model.dart` and
+  `voices_model.dart` exist. A4 holds with differences: the stage parts' lines are moved, `effects_model.dart` and
+  `lighting_model.dart` are pure; the report finds **40 lines in 29 files** (not 36 in 27): the table's 36 plus
+  `stories/one_tap/domain/made_together_use_case.dart` (3 lines: `drawings.dart`, `library/library.dart`,
+  `stage_sets/stage_sets.dart`; Themes plan 9) and `stories/writing/domain/required_cast.dart` (1 line:
+  `stage_sets/stage_sets.dart` show `StageRole`). Impure only through those: `ai_access/gateway` `ai_connection`,
+  `ai_model`, `ai_ports`, `ai_problem`, `output_check`; `audio/recordings` `recording_tidier`, `sound_fields` (new);
+  `stories/library/story_fields` (new in the list, through `story_uses`); `playable_story`, `sample_stories`,
+  `story_library`, `story_versions`, `look_source` are already pure (the stage-ports PR). 37 files reported in all, no
+  model entry. Within the limit (45 files). A5 holds: `moduleModelEntry`, the closure walk for module model entries
+  and the key `modelEntryReaders` exist. A6 holds: ADR-0040 names ADR-0023's rejected alternative; ADR-0041 is still
+  free (ADR-0042 is the image check). A7 holds: `theater_stage.dart` exports `CaptionStyle`, `EffectsLook`,
+  `SpeakerCueStyle` (the docs fix in T7). A8: checked in T6. Checker: `model_entry_problems` now calls the shared
+  `closure_problems` (same behaviour), `closure_chain` (memoized, every named reader allowed) and
+  `--closure-report`; 6 self-test cases (barrel by `show`, model entry, part model entry impure as compiled, `data/`
+  file, named reader, `part` file). `--self-test` passes; the boundary check unchanged (0 violations).
+- T2 done. New `ai_access/safety/safety_model.dart` (the 8 names `gateway/domain` uses) and
+  `audio/recordings/recordings_model.dart` (`RecordingId`, `RecordingCatalog`); `audio_model.dart` shows both (its
+  doc comment names them). The 3 lines of `gateway/domain` and the 4 of `hints/domain` and `recordings/domain` point
+  at the part model entries (`playback_model.dart`, `voices_model.dart` existed). The report lists no file of
+  `ai_access` or `audio` (24 left); boundary check 0 violations; `flutter analyze` of both modules clean.
+- T3 done. `drawings`: new `rendering/rendering_model.dart` (`containedInFlat`), `scanning/scanning_model.dart` (the
+  12 find-figures names) and `drawings_model.dart` (28 names, all shown by `drawings.dart`); `library_model.dart`
+  extended by `ChosenRemoved`, `Scanned`, `FigureCatalog`, `SetupFigure`, `originalPlaces`. `stories`: 27 lines in
+  19 files point at model entries (the table's 23 plus `made_together_use_case.dart`'s 3 and `required_cast.dart`'s
+  1); new `writing/writing_model.dart` (16 names; the plan said 17, the import shows 16); `library_model.dart`
+  extended by `StoryListing` (`story_fields.dart`, made pure by `story_uses.dart`'s line), `stage_sets_model.dart`
+  by `stageSetsShowing`, `DraftHint`, `draftHintOf`, `PlateChoice`, `PlateNotMade`, `StageSetFromPictures`; the two
+  entries' doc comments lose their "Left out until … (plan module-model-entries)" sentences, now void.
+  `stories_model.dart` needed nothing here. The report lists no file of `drawings` or `stories` (4 left, all
+  `theater`/`editor`); boundary check 0 violations; `flutter analyze` of both modules clean.
+- T4 done (code and checks). New `theater/stage/stage_model.dart` (`TheaterClips`); the 5 lines of
+  `performance/domain` and the line of `editor/domain/editor_session.dart` point at `stories_model.dart`,
+  `audio_model.dart` and `stage_model.dart` (`stories_model.dart` already showed every name they need, so it is not
+  extended). `--closure-report` prints **0**. `git diff origin/main -- lib`: 40 files (33 existing, import or export
+  lines and the doc comments of the four extended part entries only; 7 new entries); no main entry changed;
+  extended model entries: `audio_model.dart`, `drawings/library/library_model.dart`, `stories/library/library_model.dart`,
+  `stories/stage_sets/stage_sets_model.dart` (4 of at most 6). Consequence, recorded on the module pages: with the
+  picture-reading stage set names in `stage_sets_model.dart`, `stories_model.dart`'s compile closure grows from 54
+  to 104 files (it now holds `drawings_model.dart`'s pure 53), `decodeStory`'s from 46 to 93, `audio_model.dart`'s
+  from 9 to 22 (`resources.dart` through `recording.dart`), the stage entry's from 181 to 234 (the guard's range
+  100–300 holds); all pure, no adapter, and the web build tree-shakes what it does not use. Gates: `dart format`
+  (0 changed), `flutter analyze` (no issues), `flutter test` (all passed, 175 skipped), `check_boundaries.py`
+  (0 violations, size marks unchanged: 2 past as before) and `--self-test`, `check_spdx.py`. `document-with-okf`
+  impact check done by hand: the module pages `ai_access.md`, `audio.md`, `drawings.md`, `stories.md`, `theater.md`,
+  `editor.md` name the new entries and the new closure counts; OKF validator conformant (5 old warnings).
+  `/code-review` at medium on the branch: no important findings.
+- Intent: push `refactor/module-model-entries`, open PR A (not merged by this session; the coordinator watches CI
+  and merges).

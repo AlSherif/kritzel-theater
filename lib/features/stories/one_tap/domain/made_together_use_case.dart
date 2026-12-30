@@ -2,7 +2,7 @@
 
 import 'dart:async';
 
-import 'package:kritzel_theater/features/drawings/drawings.dart'
+import 'package:kritzel_theater/features/drawings/drawings_model.dart'
     show
         Drawing,
         DrawingId,
@@ -14,7 +14,7 @@ import 'package:kritzel_theater/features/drawings/drawings.dart'
 import 'package:kritzel_theater/features/resources/resources.dart'
     show ResourceKind, ResourceRef;
 
-import '../../library/library.dart'
+import '../../library/library_model.dart'
     show
         ScriptedStory,
         Story,
@@ -24,7 +24,7 @@ import '../../library/library.dart'
         StorySummary;
 import '../../script/script.dart'
     show SayStep, StoryScript, TimelineStep, TogetherStep;
-import '../../stage_sets/stage_sets.dart'
+import '../../stage_sets/stage_sets_model.dart'
     show StageSet, StageSetLibrary, stageSetsShowing;
 
 /// The steps of the chain from a picture to a story with the family's voices, in the order

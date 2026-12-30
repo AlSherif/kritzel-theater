@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import '../../safety/safety.dart' show AiAudience;
+import '../../safety/safety_model.dart' show AiAudience;
 import 'ai_request.dart' show AiAnswerKind, textOfAnswer;
 
 /// Tokens used by one completion and its cost in USD when the provider reports it.

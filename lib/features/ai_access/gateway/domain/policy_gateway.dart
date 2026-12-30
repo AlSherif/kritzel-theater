@@ -8,7 +8,7 @@ import 'ai_ports.dart';
 import 'ai_request.dart';
 import 'ai_result.dart';
 import 'cost_gate.dart';
-import '../../safety/safety.dart'
+import '../../safety/safety_model.dart'
     show
         AiAudience,
         AudienceRules,
