@@ -11,8 +11,9 @@ import 'lit_sprite.dart';
 /// The rig's light on the figures (plan lit-figures-and-shadows): every frame each figure on
 /// stage gets the key's [FigureLight] (its lit edge and halves; none in dull weather, at night
 /// without a moon, for a sky body or a light figure glowing by itself), the detail it draws it
-/// at, and the lift from blue hour on that keeps thin pencil figures readable at night. The
-/// figure compares and redraws only what changed, so the moving sun costs two matrices.
+/// at, and the lift from blue hour on that keeps thin pencil figures readable at night, all
+/// written to the figure's [LitSprite.light]. The light compares and redraws only what changed,
+/// so the moving sun costs two matrices.
 /// Figures on the plate are part of the picture: the grade lights them.
 class FigureLighting extends Component {
   FigureLighting({
@@ -44,9 +45,9 @@ class FigureLighting extends Component {
     final lift = nightLiftOf(rig.darkness);
     figures().forEach((role, figure) {
       final none = castsNone(role);
-      figure
-        ..lightDetail = detail.figureLight
-        ..light = none ? null : light
+      figure.light
+        ..detail = detail.figureLight
+        ..key = none ? null : light
         ..nightLift = none ? 1 : lift;
     });
   }

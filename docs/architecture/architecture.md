@@ -899,6 +899,11 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
   stage effects player, read by `lighting` and `stage`; both `effects` entries trimmed to what the other parts use
   (181 → 138 and 108 → 50 names, guard `test/architecture/theater_entries_test.dart`). Measured after it: `theater`
   28,626 (`effects` 9,070, `weather` 3,168, `stage` 7,824, `lighting` 4,977, `looks` 2,116, `performance` 1,422).
+  Review H5 ("the `LitSprite` port runs both ways") was fixed on 2026-12-30 by plan
+  [figure-light-owned-by-lighting](../plans/m6-single-figure-light-owned-by-lighting.md): the port is read-only (11
+  members, the art reference `SpriteArt` and the hook `SpriteLight`), a figure's light is `lighting`'s object, which the
+  figure builds and mounts and only `lighting` writes (guard `test/architecture/sprite_light_writes_test.dart`), and
+  seven exact stage goldens guard how a figure is lit. Measured after it: `stage` 7,733, `lighting` 5,145.
 - **`ai_access` holds both ways to the AI** (ADR-0016, ADR-0027): 9,677 hand-written lines in five enforced parts
   (`gateway` 4,755, `kritzel_ai` 1,736, `settings` 1,582, `purchases` 803, `safety` 697; measured 2026-12-26), plus
   the key service client generated from `services/key_service/openapi.json` (`kritzel_ai/data/key_service_api/`, 29

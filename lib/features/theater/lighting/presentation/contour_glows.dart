@@ -9,12 +9,14 @@ import 'package:kritzel_theater/features/stories/stories_model.dart'
 import '../../effects/effects.dart'
     show ContourGlow, DetailBudget, LightRig, StageDetail, StageGeometry;
 import 'lit_sprite.dart';
+import 'sprite_light.dart';
 
 /// The figures' contour glows in the dark (plan light-sources-and-shapes, pitch black): above
 /// the grade, where the things that give light themselves are drawn, one image draw per figure
-/// whose [LitSprite.contourGlow] is set, in the rig's `dark.glowColour`. Each figure's glow is
-/// baked the first time it is drawn ([ContourGlow]; a story without pitch black never bakes
-/// one) and released with the figure.
+/// whose light's [SpriteLight.contourGlow] is set, in the rig's `dark.glowColour`. Each
+/// figure's light bakes its glow the first time it is drawn ([SpriteLight.contour]; a story
+/// without pitch black never bakes one) and releases it with the figure (plan
+/// figure-light-owned-by-lighting: this layer only draws).
 class ContourGlows extends Component {
   ContourGlows({required this.figures, required this.rig});
 
@@ -27,23 +29,11 @@ class ContourGlows extends Component {
   /// The detail level's budget: the bake's scale (a quarter at full, an eighth below).
   DetailBudget detail = DetailBudget.full;
 
-  final Map<RoleId, ({PositionComponent art, double scale, ContourGlow glow})>
-      _baked = {};
-
   /// The baked glows now, by role (tests).
-  Map<RoleId, ContourGlow> get baked =>
-      {for (final MapEntry(:key, :value) in _baked.entries) key: value.glow};
-
-  @override
-  void update(double dt) {
-    final on = figures();
-    _baked.removeWhere((role, b) {
-      final gone =
-          !on.containsKey(role) || !identical(on[role]!.artComponent, b.art);
-      if (gone) b.glow.dispose();
-      return gone;
-    });
-  }
+  Map<RoleId, ContourGlow> get baked => {
+        for (final MapEntry(:key, :value) in figures().entries)
+          if (value.light.contourBake case final glow?) key: glow,
+      };
 
   @override
   void render(ui.Canvas canvas) {
@@ -52,39 +42,22 @@ class ContourGlows extends Component {
         ? ContourGlow.fullScale
         : ContourGlow.leanScale;
     figures().forEach((role, figure) {
-      final strength = figure.contourGlow;
+      final light = figure.light;
+      final strength = light.contourGlow;
       if (strength == null || strength <= 0 || !figure.isMounted) return;
-      var b = _baked[role];
-      if (b == null || b.scale != scale) {
-        b?.glow.dispose();
-        b = (
-          art: figure.artComponent,
-          scale: scale,
-          glow: ContourGlow.ofArt(figure.artComponent, figure.artSize,
-              sigma: dark.glowWidth * StageGeometry.height, scale: scale),
-        );
-        _baked[role] = b;
-      }
+      final glow = light.contour(
+          sigma: dark.glowWidth * StageGeometry.height, scale: scale);
       // The art's corners on the stage: its turn, tilt, size and mirror (code review).
-      final art = figure.artComponent, size = figure.artSize;
+      final art = figure.art.component, size = figure.art.size;
       final o = art.absolutePositionOf(Vector2.zero());
       final x = art.absolutePositionOf(Vector2(size.x, 0)) - o;
       final y = art.absolutePositionOf(Vector2(0, size.y)) - o;
-      b.glow.draw(canvas,
+      glow.draw(canvas,
           origin: ui.Offset(o.x, o.y),
           xAxis: ui.Offset(x.x, x.y),
           yAxis: ui.Offset(y.x, y.y),
           colour: dark.glowColour,
-          strength: strength * figure.visibility);
+          strength: strength * light.visibility);
     });
-  }
-
-  @override
-  void onRemove() {
-    for (final b in _baked.values) {
-      b.glow.dispose();
-    }
-    _baked.clear();
-    super.onRemove();
   }
 }

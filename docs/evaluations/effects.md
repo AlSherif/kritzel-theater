@@ -610,6 +610,47 @@ coordinator on the owner's tablet with the owner's go (review H9). A case runs 4
   every case; this run meets it (the slowest case, every effect at once at the 300 cap, 116–120 frames in 4 s), so no
   extra thinning is needed before plan B.
 
+### The figures' light owned by `lighting` on the low-end tablet (2026-12-30)
+
+The plan [figure-light-owned-by-lighting](../plans/m6-single-figure-light-owned-by-lighting.md) measured the code
+before the change (`5672425c`) and the branch (`93b648ab`'s code) with "Measure all" on the VALE V10E (2023),
+Android 16, profile builds of the developer lab, all 118 cases.
+
+- **Order:** baseline 1, then branch 1, then, because the comparison was unclear, branch 2, then baseline 2. The
+  tablet was cooled between runs, on USB power at 77–90 % battery.
+- **Frames:** no case of the branch has fewer than 96 % of the baseline's frames (best of two runs each).
+  - The closest cases are "wash magic aura" (looks; baseline 227/221, branch 218/218) and the lighting lab's worst
+    case (186/187 against 180/181).
+  - The heaviest case, the lights lab's "every step (300 cap)", delivered 121 and 114 frames in 4 s on the baseline
+    and 115 and 119 on the branch: the same range. The baseline's own second run was the lowest.
+  - Every other case stays at 30 frames a second or more.
+- **Raster p90, the median per lab (ms):**
+
+| Lab | Baseline 1 | Branch 1 | Branch 2 | Baseline 2 |
+| --- | --- | --- | --- | --- |
+| effects | 7.90 | 7.50 | 4.20 | 4.40 |
+| effects2 (full / lean / minimal) | 14.7 / 19.0 / 19.2 | 15.2 / 18.9 / 10.4 | 13.9 / 15.4 / 15.1 | 18.7 / 18.8 / 19.0 |
+| lighting | 7.95 | 7.55 | 7.80 | 7.75 |
+| lights (full / lean / minimal) | 12.4 / 11.5 / 15.7 | 15.6 / 11.8 / 12.0 | 19.2 / 15.7 / 12.0 | 17.0 / 15.5 / 15.7 |
+| looks | 8.20 | 18.80 | 7.90 | 7.90 |
+| shadows (full / lean / minimal) | 9.9 / 11.2 / 11.3 | 10.7 / 11.0 / 19.1 | 14.9 / 10.9 / 10.0 | 10.7 / 14.8 / 19.0 |
+| sources (full / lean / minimal) | 9.6 / 9.3 / 9.5 | 14.9 / 14.9 / 9.4 | 9.4 / 9.5 / 10.6 | 9.3 / 14.9 / 15.0 |
+
+- **Reading:** a lab's median p90 jumps between about 9, 15 and 19 ms in both builds. On a 55 Hz screen, that is one
+  or two refreshes.
+  - The same baseline code differs between its own two runs by up to 7.7 ms (shadows, minimal) and 4.6 ms (lights,
+    full).
+  - The differences between the builds point both ways, even between detail levels of the same lab: lights minimal
+    is 3.7 ms faster on the branch, lights full 2.8 ms slower.
+  - The plan's raster test ("no lab's median p90 more than 1 ms above the baseline's") is therefore below this
+    device's noise. Taken strictly on the rerun, it is missed by lights (full, +2.3 ms) and shadows (full, +4.3 ms),
+    while other labs are as far ahead.
+  - The labs that light figures without that quantization, effects and lighting, are the same on both builds within
+    0.4 ms.
+- **Result:** no slowdown beyond the device's noise. Frames hold, and acceptance (a) is unchanged from the baseline.
+  The coordinator recommends merging and replacing the 1 ms raster test, for later plans, with one that compares
+  frames and the mean of two runs per build.
+
 ## How to watch the effects
 The developer player (`tool/story_player_main.dart`, debug builds, since plan tablet-effects profile builds too; outside `lib/`) has two new parts.
 Since 2026-12-25 (owner: "can you give the effects lab its own id?") it is built as the developer lab, the flavour

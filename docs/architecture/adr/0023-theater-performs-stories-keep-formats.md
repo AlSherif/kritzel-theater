@@ -145,6 +145,12 @@ a writer, a review that plays a draft, and a story editor that edits lines and r
   implement with the members they already had (one adapter getter, `view`); it reads a drawing's light sources
   through `StageLightReader`, which `TheaterImages` implements; the speaker's light takes the lights' `ShadeCue`, the
   game mapping its `SpeakerCueStyle` (`SpeakerCueStyle.shadeCue`).
+  *Note (2026-12-30, plan [figure-light-owned-by-lighting](../../plans/m6-single-figure-light-owned-by-lighting.md),
+  review "Lights & stage" H5):* `LitSprite` is read-only since that plan: 11 members, the geometry, one art reference
+  (`SpriteArt`) and the hook `light`. A figure's light (the key's light map, the glow behind the art, the contour
+  glow, the night lift and a sky body's fade) is `lighting`'s object, `SpriteLight`: the figure builds it from its art
+  and mounts its two layers in its turn layer; only `lighting` writes it (guard
+  `test/architecture/sprite_light_writes_test.dart`). No new part, arrow or contract.
 - **Unchanged outside:** `theater.dart`, `stage.dart` and `TheaterImages` export the same names (`theater_images.dart`
   re-exports the light source values and `effects`' `SpriteBox` and `SpriteView`, which moved to
   `effects/domain/sprite_geometry.dart`; `StageTween` moved to `effects/presentation/`). No behaviour changed.

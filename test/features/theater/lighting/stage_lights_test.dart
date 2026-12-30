@@ -217,14 +217,14 @@ void main() {
       final game = await stage(scenes);
       await play(game, 0, scenes[0]);
       expect(game.lights.sources.where((s) => s.glows), isEmpty);
-      expect(game.figures[wizard]!.lightGlow.glow, isNull);
+      expect(game.figures[wizard]!.light.glowLayer.glow, isNull);
       await game.effect(GlowStep(const LightSourceTarget(LookId('lamp'))));
       await game.effect(const GlowStep(RoleTarget(fox),
           colour: LookId('blue'), strength: LookStrength.strong));
       await advance(game, const Duration(milliseconds: 900));
       expect(source(game, 'lamp').glows, isTrue);
-      expect(game.figures[fox]!.lightGlow.glow?.magic, isNotNull);
-      expect(game.figures[fox]!.lightGlow.level, 1);
+      expect(game.figures[fox]!.light.glowLayer.glow?.magic, isNotNull);
+      expect(game.figures[fox]!.light.glowLayer.level, 1);
     });
 
     test('a rainbow glows; a magic wand glows in changing colours', () async {
@@ -232,12 +232,12 @@ void main() {
       final game = await stage(scenes);
       await play(game, 0, scenes[0]);
       expect(source(game, 'rainbow').glows, isTrue);
-      final wand = game.figures[wizard]!.lightGlow;
+      final wand = game.figures[wizard]!.light.glowLayer;
       expect(wand.glow?.magic?.colours.length, greaterThan(1));
       final before = wand.colourNow;
       await advance(game, const Duration(seconds: 2));
       expect(wand.colourNow, isNot(before));
-      expect(game.figures[fox]!.lightGlow.glow, isNull);
+      expect(game.figures[fox]!.light.glowLayer.glow, isNull);
       // The glow sits behind the art, under the mouth layer (One-tap plan 6).
       final turn = wand.parent!;
       expect(turn.children.first, isA<FigureLightGlow>());
@@ -752,7 +752,7 @@ void main() {
       game.update(0.1);
       expect(game.lightingSteps.wash!.reduceMotion, isTrue);
       expect(game.lightingSteps.focus!.reduceMotion, isTrue);
-      final wand = game.figures[wizard]!.lightGlow;
+      final wand = game.figures[wizard]!.light.glowLayer;
       final colour = wand.colourNow;
       await advance(game, const Duration(seconds: 2));
       expect(wand.colourNow, colour);
@@ -1105,17 +1105,17 @@ void main() {
       final black = lamp();
       // The fox stands across the stage: its glow at full strength; the wizard beside the
       // lamp is lit like the picture around it and has none.
-      expect(game.figures[fox]!.contourGlow, closeTo(0.2, 1e-9));
+      expect(game.figures[fox]!.light.contourGlow, closeTo(0.2, 1e-9));
       final w = game.figures[wizard]!.stageBounds.center;
       final level = lightLevelAt(game.grade.practicals,
           w.dx / StageGeometry.width, w.dy / StageGeometry.height,
           falloff: rig.practicalFalloff);
       expect(level, greaterThanOrEqualTo(0.6));
-      expect(game.figures[wizard]!.contourGlow, isNull);
+      expect(game.figures[wizard]!.light.contourGlow, isNull);
       // The speaker's glow is stronger.
       game.lights.speaker((role: fox, cue: null));
       game.update(0.016);
-      expect(game.figures[fox]!.contourGlow, closeTo(0.32, 1e-9));
+      expect(game.figures[fox]!.light.contourGlow, closeTo(0.32, 1e-9));
       game.lights.speaker(null);
       // The glows are drawn (baked once per figure) above the grade.
       game.render(ui.Canvas(ui.PictureRecorder()));
@@ -1126,7 +1126,7 @@ void main() {
       expect(game.grade.shownRig.practicalFalloff, 0);
       expect(black.rx, closeTo(lamp().rx * 0.7, 1e-6));
       for (final f in game.figures.values) {
-        expect(f.contourGlow, isNull);
+        expect(f.light.contourGlow, isNull);
       }
     });
 
@@ -1142,7 +1142,7 @@ void main() {
       expect(game.stageLook.nightStrength, NightStrength.strong);
       expect(game.grade.shownRig.dark, DarkLook.none);
       for (final f in game.figures.values) {
-        expect(f.contourGlow, isNull);
+        expect(f.light.contourGlow, isNull);
       }
     });
   });

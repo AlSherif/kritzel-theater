@@ -25,6 +25,11 @@ import 'package:kritzel_theater/features/themes/definitions/data/bundled_fonts.d
 // pull request that changes the look's goldens or this harness) runs
 // `flutter test --update-goldens test/features/themes` and uploads the folder as the artifact
 // `look-goldens`; commit its files. On a Linux machine the same command writes them in place.
+//
+// The stage's goldens (plan figure-light-owned-by-lighting) use the same rules with their own
+// folder and no tolerance: [expectImageGolden] compares a rendered frame's PNG exactly, so a
+// lost lit edge (about 0.2 % of a frame) can't hide under the look's 0.5 %. The workflow writes
+// them as the artifact `stage-goldens`.
 
 /// The share of pixels that may differ from the golden file (0.5 %).
 const goldenTolerance = 0.005;
@@ -124,6 +129,33 @@ Future<void> expectGolden(WidgetTester tester, String name,
           'golden_test.dart'));
   try {
     await expectLater(target, matchesGoldenFile('$name.png'));
+  } finally {
+    goldenFileComparator = previous;
+  }
+}
+
+/// Compares the PNG [png] (a frame rendered without widgets, e.g. a game's picture) with the
+/// golden file `<dir><name>.png`, allowing [tolerance] of the pixels to differ (0: exact); off
+/// Linux it skips the comparison with a note, as [expectGolden] does. [goldenPreviewDir] gets a
+/// copy on any platform.
+Future<void> expectImageGolden(Uint8List png, String name,
+    {required String dir, double tolerance = goldenTolerance}) async {
+  if (goldenPreviewDir case final preview?) {
+    File('$preview/$name.png')
+      ..createSync(recursive: true)
+      ..writeAsBytesSync(png);
+  }
+  if (!comparesGoldens) {
+    markTestSkipped('golden "$name.png" not compared: Linux is the reference '
+        '(test/support/golden.dart)');
+    return;
+  }
+  final previous = goldenFileComparator;
+  goldenFileComparator = TolerantGoldenComparator(
+      Uri.file('${Directory.current.path}/${dir}golden_test.dart'),
+      tolerance: tolerance);
+  try {
+    await expectLater(png, matchesGoldenFile('$name.png'));
   } finally {
     goldenFileComparator = previous;
   }
