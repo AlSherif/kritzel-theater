@@ -532,3 +532,13 @@ check is the coordinator's; how the voices sound is the owner's ear.
   search, `#story-` opening, Play, the stage with lights and weather, the ratings page's play button opening the
   layer on the right story (`player/index.html#story-little-tone-funny-e`), its tab link and close; Safari only for
   its voice list (71 local voices, none network). Safari playing and listening are the owner's (pending).
+- T7 done: measured in headless Chrome 160 (the screen was locked, so visible windows drew no frames): three
+  stories twice each (lightest `little-idea-01-e`, middle `little-genre-rhyme-b`, heaviest
+  `adult-pair-sadhopeful-ballad-e`), mean frame interval 16.7 to 17.1 ms, second runs within 2 %; `--wasm` once
+  (works, 10.1 to 12.4 MB first load, but the site grows to 69.7 MiB, over the artifact limit). Voices listed in
+  Safari (71 local) and Chrome (180 local, 19 network); no Premium or Enhanced voice on this Mac. Own neural voices:
+  desk check only. `docs/evaluations/web-stage.md` with six screenshots (made-up drawings only, each read before
+  committing), the evaluations index, ADR-0040's result, architecture §5 and §7, CLAUDE.md (outside the modules,
+  build and test, scope `webstage`), `TASKS.md` (ticked, two follow-ups: writers A and G again, the CI job),
+  `docs/log.md`. OKF validator conformant (5 known warnings), boundary check 0 violations (the known `PAST MARK
+  stories/writing`). Pending for the owner: Safari playing, the voices by ear.

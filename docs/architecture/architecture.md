@@ -225,6 +225,11 @@ only through its barrel file (or a model entry) too, checked since review "Light
 code (§8). The theater's **stage entry** `theater_stage.dart` (the stage alone, without `performance`, with its sound
 port `StageSound` that the composition root fills in `stage_wiring.dart`; ADR-0040) is imported only from outside
 `lib/features` (`rootEntries`); its compile closure is guarded by `test/architecture/stage_closure_guard_test.dart`.
+A **second composition root** outside `lib/` is the web stage (`webplayer/webstage/`, its own Flutter package
+`kritzel_web_stage` depending on the app by path; plan [web-stage-spike](../plans/m5-single-web-stage-spike.md)): it
+wires the stage's ports for a browser (pictures from a bundle, the operating system's voices through
+`speechSynthesis`, a silent player) and owns no business rule; it imports the app only through `theater_stage.dart`,
+the model entries and the generated strings (the same guard), and the app never imports it.
 A module may have **parts** (`drawings` since plan
 [drawings-inner-parts](../plans/m4-story-spike-1-drawings-inner-parts.md), `stories` since plan
 [stories-parts](../plans/m4-story-foundations-2-stories-parts.md), `audio` since plan
@@ -408,6 +413,7 @@ flowchart LR
 | Device | the app (Flutter); Android flavours `play` (Kritzel AI) and `fdroid` (own key, own endpoint), one iOS build | the stores, F-Droid; CI builds debug builds only |
 | Cloudflare Workers + D1 | the key service, its secrets in Cloudflare's secret store | the owner with `wrangler deploy` (never CI); CI runs its tests, spec and licence checks |
 | OpenRouter | the models; the project's organisation account with a prepaid balance and a guardrail | a vendor |
+| A browser on the owner's computer (or a private artifact page) | the web stage (`webplayer/webstage`): the stage and a story player, static files, no server logic | `scripts/build_web_stage.py`, by hand; no CI build and no deployment (plan web-stage-spike; [evaluation](../evaluations/web-stage.md)) |
 
 ## 8. Crosscutting concepts
 - **Privacy and logging:** no logging, crash reporting or analytics of images, prompts, names or story text in any module.
