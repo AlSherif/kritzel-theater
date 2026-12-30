@@ -1,25 +1,27 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /// The versioned storage format of a [Story] (ADR-0006, ADR-0022, ADR-0026): the JSON of saved
-/// stories and of the story inside a `.story` bundle. Schemas: `schema/story.v4.schema.json`
-/// (written now), `schema/story.v3.schema.json`, `v2` and `v1` (read through the migrations
-/// v1 → v2 → v3 → v4).
+/// stories and of the story inside a `.story` bundle. Schema: `schema/story.v7.schema.json`.
 ///
 /// Rules: every known key is written and required on read (nullable ones as `null`), no model
-/// defaults are filled in. From version 4 on (ADR-0026) an unknown key is kept in its object's
-/// `extras` and written back unchanged, a step of an unknown type is kept as an [OpaqueStep],
-/// system marks are open words, and an unknown mood or style plays as the default and is
-/// written back as read; documents of versions 1 to 3 are read as strictly as before (an unknown
-/// key or value is rejected). A document of a newer version is read as far as this version
-/// understands it ([Story.newerFormatVersion]): a known step that doesn't read becomes an
-/// [OpaqueStep], anything else that doesn't read rejects it as [StoryFormatProblem.newerVersion].
+/// defaults are filled in. An unknown key is kept in its object's `extras` and written back
+/// unchanged, a step of an unknown type is kept as an [OpaqueStep], system marks are open
+/// words, and an unknown mood or style plays as the default and is written back as read
+/// (ADR-0026). A document of a newer version is read as far as this version understands it
+/// ([Story.newerFormatVersion]): a known step that doesn't read becomes an [OpaqueStep],
+/// anything else that doesn't read rejects it as [StoryFormatProblem.newerVersion].
+///
+/// **No older version is read** (owner, 2026-12-30: no migrations until the public release;
+/// "Outdated stories can also just be thrown away."): a document below the current version is
+/// rejected as [StoryFormatProblem.olderVersion], which the library reports per story; it is
+/// never migrated and never misread. From the public release on, a version bump brings its
+/// migration again.
 /// Decoding checks shape and types only; script rules belong to `validateScript`, at save and
 /// at play.
 library;
 
 import '../domain/story.dart';
 import 'story_format_json.dart';
-import 'story_format_migrations.dart';
 import 'story_format_reader.dart';
 import 'story_format_writer.dart';
 
@@ -43,7 +45,8 @@ Map<String, Object?> encodeStory(Story story) => withExtras({
       'story': StoryFormatWriter().story(story, r'$.story'),
     }, story.documentExtras);
 
-/// Decodes a storage document as returned by `jsonDecode`, migrating older versions.
+/// Decodes a storage document as returned by `jsonDecode`; an older version is rejected as
+/// [StoryFormatProblem.olderVersion].
 ///
 /// Throws [StoryFormatException] at the first problem found.
 Story decodeStory(Object? json) {
@@ -67,16 +70,15 @@ Story decodeStory(Object? json) {
   if (version > storyFormatVersion) {
     // Read as far as this version understands it (ADR-0026, rule 2).
     try {
-      return StoryFormatReader(strict: false, newerVersion: version)
-          .document(json);
+      return StoryFormatReader(newerVersion: version).document(json);
     } on StoryFormatException catch (e) {
       throw StoryFormatException(StoryFormatProblem.newerVersion, e.path,
           'written by a newer app version: ${e.message}');
     }
   }
-  return StoryFormatReader(
-          strict: version < 4,
-          newerVersion: null,
-          fromVersion: version < storyFormatVersion ? version : null)
-      .document(migrateStory(json, version));
+  if (version < storyFormatVersion) {
+    throw StoryFormatException(StoryFormatProblem.olderVersion, r'$.version',
+        'version $version is older than $storyFormatVersion and is not read');
+  }
+  return StoryFormatReader(newerVersion: null).document(json);
 }

@@ -50,10 +50,20 @@ export 'domain/stage_set_from_pictures_use_case.dart'
 export 'domain/stage_set_library.dart' show FlatId, StageSetLibrary;
 export 'domain/stage_set_show.dart' show ShowFigure;
 export 'domain/start_size.dart' show placedStartScale;
+export 'presentation/item_links.dart'
+    show
+        ItemLinks,
+        ItemPreview,
+        OpenItem,
+        StoryOnStageSetInOneTap,
+        stageSetOneTapProvider,
+        storiesItemLinksProvider;
 export 'presentation/show_stage.dart'
     show ShowStage, UnwiredShowStage, showStageProvider;
 export 'presentation/stage_set_canvas.dart' show StageSetCanvas;
-export 'presentation/stage_set_editor_screen.dart' show openStageSet;
+export 'presentation/stage_set_editor_screen.dart' show editStageSetDescription;
+export 'presentation/stage_set_page.dart'
+    show StageSetDoors, StageSetPage, StageSetPreview, openStageSet;
 export 'presentation/stage_set_from_images.dart'
     show makeStageSetDrafts, makeStageSetFromImages;
 export 'presentation/stage_sets_providers.dart'

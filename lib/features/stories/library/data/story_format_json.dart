@@ -15,7 +15,7 @@ import 'package:kritzel_theater/features/stories/script/script.dart'
 const storyFormatId = 'kritzel-theater.story';
 
 /// The version `encodeStory` writes and the newest one `decodeStory` reads.
-const storyFormatVersion = 6;
+const storyFormatVersion = 7;
 
 /// Why `decodeStory` rejected a document.
 enum StoryFormatProblem {
@@ -25,6 +25,10 @@ enum StoryFormatProblem {
   /// A story from a newer app version whose known parts don't read here; the app needs an
   /// update to read it.
   newerVersion,
+
+  /// A story of an older format version: until the public release older versions are not
+  /// read (owner, 2026-12-30: no migrations; an outdated story is reported, never misread).
+  olderVersion,
 
   /// A story document with a wrong shape or type.
   invalid,
@@ -88,7 +92,7 @@ extension type const JsonObject(
 
   String at(String key) => '${_.path}.$key';
 
-  /// The keys this version doesn't know, with their values (ADR-0026; empty in a strict read).
+  /// The keys this version doesn't know, with their values (ADR-0026).
   JsonExtras get extras => JsonExtras({
         for (final MapEntry(:key, :value) in _.map.entries)
           if (!_.keys.contains(key)) key: value,
@@ -98,11 +102,6 @@ extension type const JsonObject(
 /// The reading primitives both readers share (the story's and its lighting objects'): checked
 /// objects and variants, lists, scalars, enums, points and directions, each failing at its path.
 abstract class JsonReading {
-  JsonReading({required this.strict});
-
-  /// Versions 1 to 3: unknown keys, steps, marks, moods and styles are rejected as before.
-  final bool strict;
-
   StagePoint point(Object? json, String path) {
     final o = object(json, path, const ['x', 'y']);
     return StagePoint(number(o['x'], o.at('x')), number(o['y'], o.at('y')),
@@ -111,17 +110,12 @@ abstract class JsonReading {
 
   // --- Shapes and scalars ---
 
-  /// [json] as an object with [keys]: a missing key fails at its path; an unknown key fails
-  /// at its path in a [strict] read and is kept in [JsonObject.extras] otherwise (ADR-0026).
+  /// [json] as an object with [keys]: a missing key fails at its path; an unknown key is kept
+  /// in [JsonObject.extras] (ADR-0026).
   JsonObject object(Object? json, String path, List<String> keys) {
     if (json is! Map<String, Object?>) invalidAt(path, 'expected an object');
     for (final key in keys) {
       if (!json.containsKey(key)) invalidAt('$path.$key', 'missing key');
-    }
-    if (strict) {
-      for (final key in json.keys) {
-        if (!keys.contains(key)) invalidAt(childPath(path, key), 'unknown key');
-      }
     }
     return JsonObject((map: json, path: path, keys: keys));
   }
@@ -209,7 +203,7 @@ abstract class JsonReading {
   T open<T extends Enum>(JsonObject o, String key, List<T> values, T fallback,
       Map<String, Object?> raw) {
     final json = o[key];
-    if (strict || values.any((v) => v.name == json)) {
+    if (values.any((v) => v.name == json)) {
       return enumValue(values, json, o.at(key));
     }
     raw[key] = string(json, o.at(key));

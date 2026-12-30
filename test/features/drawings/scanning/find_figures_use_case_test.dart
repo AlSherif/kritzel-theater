@@ -129,10 +129,26 @@ class _Library implements DrawingLibrary {
   @override
   Future<StoredAnalysis?> analysis(DrawingId id) async => record;
 
+  /// The drawing's saved figures, and those of them that have a parts record.
+  var saved = const <Figure>[];
+  final withParts = <FigureId>{};
+
   @override
   Future<List<Figure>> figures(
           {DrawingId? drawing, bool withPlates = false}) async =>
-      const [];
+      saved;
+
+  @override
+  Future<StoredParts?> partsRecord(FigureId id) async =>
+      withParts.contains(id) || partsApplied.containsKey(id)
+          ? StoredParts(
+              result: FigureParts(
+                  formatVersion: 1,
+                  model: 'test/model',
+                  language: 'en',
+                  parts: const []),
+              analysedAt: DateTime.utc(2026, 12, 20))
+          : null;
 
   @override
   Future<List<Figure>> addFigures(
@@ -296,6 +312,66 @@ void main() {
     final events = await run.progress.toList();
     expect(events.map((e) => e.runtimeType), [Cutting, FiguresSaved]);
     expect(analyzer.sent, isEmpty);
+  });
+
+  test('without a look the AI is not asked again; the parts step still runs',
+      () async {
+    analyzer = FakeAnalyzer([], drawingPartsAnswers: [
+      [
+        partsAnswer(['arm'])
+      ]
+    ]);
+    final run = chain(model: _BoxModel(), parts: true)
+        .run(_drawing, look: false, language: 'en');
+    final events = await run.progress.toList();
+    expect(events.map((e) => e.runtimeType),
+        [Cutting, FindingParts, PartsFound, FiguresSaved]);
+    expect(analyzer.sent, isEmpty);
+  });
+
+  group('only the parts of a saved picture (plan one-tap-from-anywhere)', () {
+    Figure saved(String id, DefaultRole role) => Figure(
+        id: FigureId(id),
+        drawing: _drawing.id,
+        name: id,
+        defaultRole: role,
+        box: PixelBox(x: 0, y: 0, width: 300, height: 400),
+        createdAt: DateTime.utc(2026, 12, 20));
+
+    test('asks for the actors that have none, and saves no figure', () async {
+      analyzer = FakeAnalyzer([], drawingPartsAnswers: [
+        [
+          partsAnswer(['arm'], costUsd: 0.0003)
+        ]
+      ]);
+      library.saved = [
+        saved('has', DefaultRole.actor),
+        saved('lacks', DefaultRole.actor),
+        saved('tree', DefaultRole.fixed),
+      ];
+      library.withParts.add(const FigureId('has'));
+      final run = chain(parts: true).findParts(_drawing, language: 'en');
+      final events = await run.progress.toList();
+      expect(events.map((e) => e.runtimeType),
+          [FindingParts, PartsFound, FiguresSaved]);
+      expect((events.first as FindingParts).actors, 1);
+      expect((events.last as FiguresSaved).figures, isEmpty);
+      expect(library.added, isEmpty);
+      expect(library.partsApplied.keys, [const FigureId('lacks')]);
+    });
+
+    test('nothing to ask: ends at once', () async {
+      library.saved = [saved('has', DefaultRole.actor)];
+      library.withParts.add(const FigureId('has'));
+      final events = await chain(parts: true)
+          .findParts(_drawing, language: 'en')
+          .progress
+          .toList();
+      expect(events.map((e) => e.runtimeType), [FiguresSaved]);
+      // Without a parts step too.
+      expect(await chain().findParts(_drawing, language: 'en').done,
+          isA<FiguresSaved>());
+    });
   });
 
   test('stopped after the scan: its answer is stored, nothing is cut',

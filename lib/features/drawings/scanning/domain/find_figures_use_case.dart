@@ -175,12 +175,22 @@ abstract interface class FindFigures {
   /// [language]), then the figures found and cut out; with [save] they are stored (in addition
   /// to the drawing's saved ones, which they leave out), and with [analyze] their actors' parts
   /// and mouths asked for while the answers cost at most [partsBudgetUsd] (null: no limit).
+  /// Without [look] the AI doesn't look again (plan one-tap-from-anywhere: the picture has its
+  /// scan record, which the cut uses); the parts step runs as with it.
   FindFiguresRun run(Drawing drawing,
       {bool analyze = true,
+      bool look = true,
       String? hint,
       required String language,
       bool save = true,
       double? partsBudgetUsd});
+
+  /// Only the parts step, on a picture that has its figures (plan one-tap-from-anywhere): the
+  /// parts and mouths of [drawing]'s saved actors that have none yet, within [partsBudgetUsd]
+  /// (null: no limit). Reports [FindingParts] and [PartsFound] (neither when no actor lacks
+  /// its parts) and ends as [FiguresSaved] with no new figure, or [FindStopped].
+  FindFiguresRun findParts(Drawing drawing,
+      {required String language, double? partsBudgetUsd});
 }
 
 /// The chain on plan 1's step use cases.
@@ -239,8 +249,34 @@ final class FindFiguresChain implements FindFigures {
   }
 
   @override
+  FindFiguresRun findParts(Drawing drawing,
+      {required String language, double? partsBudgetUsd}) {
+    final run = FindFiguresRun(drawing);
+    unawaited(() async {
+      final parts = _parts;
+      if (parts != null) {
+        final List<Figure> actors;
+        try {
+          actors = await parts.actorsWithoutParts(drawing.id);
+        } on Object {
+          // Unreadable: the figures stay without parts, the run ends as it is.
+          run.finish(FiguresSaved(const []));
+          return;
+        }
+        if (await _findParts(run, actors,
+            language: language, budgetUsd: partsBudgetUsd)) {
+          return;
+        }
+      }
+      run.finish(FiguresSaved(const []));
+    }());
+    return run;
+  }
+
+  @override
   FindFiguresRun run(Drawing drawing,
       {bool analyze = true,
+      bool look = true,
       String? hint,
       required String language,
       bool save = true,
@@ -248,6 +284,7 @@ final class FindFiguresChain implements FindFigures {
     final run = FindFiguresRun(drawing);
     unawaited(_go(run,
         analyze: analyze,
+        look: look,
         hint: _hint(hint),
         language: language,
         save: save,
@@ -257,12 +294,13 @@ final class FindFiguresChain implements FindFigures {
 
   Future<void> _go(FindFiguresRun run,
       {required bool analyze,
+      required bool look,
       required String? hint,
       required String language,
       required bool save,
       required double? partsBudgetUsd}) async {
     final drawing = run.drawing;
-    if (analyze) {
+    if (analyze && look) {
       run.report(const Analysing());
       final outcome = await _analyze.call(drawing,
           language: language,

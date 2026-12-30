@@ -1,6 +1,6 @@
 {
  "format": 1,
- "pack": 3,
+ "pack": 4,
  "drawings": [
   "sample-knights",
   "sample-dog",
@@ -953,113 +953,113 @@
   },
   {
    "path": "stories/sample-story-boats-de.story.json",
-   "bytes": 11851,
-   "sha256": "9352101d847f0147d57863c0b68e03336c12398206ff779f6b98d2ef64e581fb"
+   "bytes": 11896,
+   "sha256": "1505cf78f8ec8fe72c6807ff8113e67b42515c0f6550af4988c9579e8055d8da"
   },
   {
    "path": "stories/sample-story-boats-en.story.json",
-   "bytes": 15264,
-   "sha256": "72f178cf8fb00940589a44eddf84684fabf214664919a7edf7109f02bd1e95d1"
+   "bytes": 15309,
+   "sha256": "63ec807928f228f93d6389bdbafffd0fa674c7e02d6a1cd7d3075b8827993fbb"
   },
   {
    "path": "stories/sample-story-dog-de.story.json",
-   "bytes": 10535,
-   "sha256": "e628a0648faafe74c7270c2e1e201d00b74b29c2d08ffeb6c1f2e5166b12c97e"
+   "bytes": 10580,
+   "sha256": "83e56b0641feb31d49a6313df0c84df442d6e105d5380145908e4f3143a0ec92"
   },
   {
    "path": "stories/sample-story-dog-en.story.json",
-   "bytes": 10171,
-   "sha256": "1b079867b12b552586cba501e2dbecbd19f8da5adac62dacf69b5ed196b5bdac"
+   "bytes": 10216,
+   "sha256": "f3a6bf94288150df266a02259acee6d5a9c4050bc8e2d604a5d84257a281f5f7"
   },
   {
    "path": "stories/sample-story-elephant-de.story.json",
-   "bytes": 11315,
-   "sha256": "3a6271e4fd18f4b0907337c6c02376097cc100638f74c77f0bc7e54ee74a98b1"
+   "bytes": 11360,
+   "sha256": "ad698cfa43f10b0d83737f98362789b8a8066f2418dc925c127e1134fca9466e"
   },
   {
    "path": "stories/sample-story-elephant-en.story.json",
-   "bytes": 10876,
-   "sha256": "fccb586b1573face8fdb4e55ec3fac5a97e6ad90af59bf32bd4edaae0fd02c92"
+   "bytes": 10921,
+   "sha256": "20816d6e437e5b45bda04fd6b882ac2cedf1e3d3d43398d2ae6b16f9194c2e93"
   },
   {
    "path": "stories/sample-story-kitchen-de.story.json",
-   "bytes": 10671,
-   "sha256": "c065b7f752eca488556679425a4b98cabd8cc00c3a2c61cfba35c8811a615beb"
+   "bytes": 10716,
+   "sha256": "f0f69c2b29cf0c0b3ee1e4b2f2b21002c741b519e89f13437c27677e21f9de12"
   },
   {
    "path": "stories/sample-story-kitchen-en.story.json",
-   "bytes": 11703,
-   "sha256": "75dad463421bcb9e0b4eab8e95bc83731131c23e2acaed096ffd76551be70a07"
+   "bytes": 11748,
+   "sha256": "5b61aa9d5f27001ca813e0d33acc8cadadd57076c5d934fa26b4a09e2a576865"
   },
   {
    "path": "stories/sample-story-knights-de.story.json",
-   "bytes": 14579,
-   "sha256": "d99419feb7ac9a9dd49af5628bc4db42506f10a415e8e59613caadef3f9fbd01"
+   "bytes": 14624,
+   "sha256": "fef6bb5a8672b73372a531664780fe3a845eab075a6af30a56cfbcaf2ccafc7b"
   },
   {
    "path": "stories/sample-story-knights-en.story.json",
-   "bytes": 16063,
-   "sha256": "e83b9224990d19f4997cb5a562afa451f5c9f347df4c6ea4463a5fef9b98f304"
+   "bytes": 16108,
+   "sha256": "8dd07a61e98b908eae9c454c96c9cc0fd64dae5013d989fb0b8e6a64dd9d04c6"
   },
   {
    "path": "stories/sample-story-our-lines-de.story.json",
-   "bytes": 9058,
-   "sha256": "bd1d73149e13d2b94a7d400342b7773a6daad26fb262e23c554909c7d34d222a"
+   "bytes": 9103,
+   "sha256": "cbfdb1178bfeb3dfb7253993c83813d7c621af72d04f66196b8c7c25ff206baa"
   },
   {
    "path": "stories/sample-story-our-lines-en.story.json",
-   "bytes": 8404,
-   "sha256": "f16869037780dae9f5393c09becca946429c9deaea966a24fa67c11dd963991d"
+   "bytes": 8449,
+   "sha256": "b22ce56790d80d8791ed534ed9e79dea1bb3956d8053b62ca86cc15529922ae9"
   },
   {
    "path": "stories/sample-story-robots-de.story.json",
-   "bytes": 11684,
-   "sha256": "b1ef7ddf5f18d78a48dfe947cb71a24da5e0349ce094aefa45600bdfa13222fa"
+   "bytes": 11729,
+   "sha256": "1b74956e3c87846a0ffb7e178d48e2efdad131d18edab7911cfe83f15386f8e4"
   },
   {
    "path": "stories/sample-story-robots-en.story.json",
-   "bytes": 12100,
-   "sha256": "97c6cd09069dba487385e56177e941632ec2496ccae5453a0257e1cadf6b37ff"
+   "bytes": 12145,
+   "sha256": "08f6733390cdc4a43299657677fcc9fe13c71c4da1dc8ddcf0aa44d6c226b1a9"
   },
   {
    "path": "stories/sample-story-spell-de.story.json",
-   "bytes": 11697,
-   "sha256": "3b69225096842996b245accdffa33b3323218d0c09f778abe9c1434ee1550f98"
+   "bytes": 11742,
+   "sha256": "837a24504b59f4f1f3a390f5db2b4b820f9fb4e47635f7c255ed66863506f802"
   },
   {
    "path": "stories/sample-story-spell-en.story.json",
-   "bytes": 11526,
-   "sha256": "cf1585f1eba82e60a9a4044fff5c1daa4a27a0f277e5f606a0ba20b4cf9d6d43"
+   "bytes": 11571,
+   "sha256": "baadf4e0e845d508be6f6d78ec4e725aafa07d219a8f33b36c0019ca0a0d8ddb"
   },
   {
    "path": "stories/sample-story-street-de.story.json",
-   "bytes": 11288,
-   "sha256": "61f15c0fdb82ad9b34c8d10f14f44a19323b49cfe99008bf75c5a907f0d1b23f"
+   "bytes": 11333,
+   "sha256": "d72cdc2bff38d996074094f5af0932838718947af9b0fe79a4b251d86fd9ed47"
   },
   {
    "path": "stories/sample-story-street-en.story.json",
-   "bytes": 11156,
-   "sha256": "39622ea4d43bd60a93c6b387bd85e7e101a7b3ca77a6c1198941080d7f21b7b5"
+   "bytes": 11201,
+   "sha256": "5f649d50993bd4ee10b6696f52ad3e4d0a4f7a1ded4ba5571feb83b846a9e99b"
   },
   {
    "path": "stories/sample-story-tanks-de.story.json",
-   "bytes": 11795,
-   "sha256": "09435fd8a8dc4b928040df3894febce373bde80f38b14635e0bc1304c6f16d1e"
+   "bytes": 11840,
+   "sha256": "4b26e8e145a192d586fbc3979dca0269162444804982303bf05bb29c7959bfc4"
   },
   {
    "path": "stories/sample-story-tanks-en.story.json",
-   "bytes": 13598,
-   "sha256": "5a550cb55532987cefefe4e4ea200054676b2df928be03a743bab65ebe8f3577"
+   "bytes": 13643,
+   "sha256": "eda0885258b7c344a05359ae3727ff207032dacb451e21bec314ecaca4f20d44"
   },
   {
    "path": "stories/sample-story-voyage-de.story.json",
-   "bytes": 8937,
-   "sha256": "b99f7b93a82050eecf10cede377f58ebc86bcbeda51c9ab65fdbff9332062e70"
+   "bytes": 8982,
+   "sha256": "52d624d8f845989e2297e9641639b92470c4036a4ce64d875bf7073517850222"
   },
   {
    "path": "stories/sample-story-voyage-en.story.json",
-   "bytes": 12260,
-   "sha256": "88dbb09eaa2a1125d26f3318c964a637b5f87c4b33b5d6abedfe30c72d0ca9be"
+   "bytes": 12305,
+   "sha256": "8a8452f1bd1901bc1fd4d644cb63fdf21c2450af5995d970ed4a65f94a708788"
   }
  ]
 }

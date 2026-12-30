@@ -47,6 +47,39 @@ void main() {
     await failing.rememberWithLibrary(StoryMaking.picks, true);
   });
 
+  test(
+      '"Everyone plays": on for a story from pictures, off in the builder and '
+      'for an idea; remembered per way', () async {
+    SharedPreferences.setMockInitialValues({});
+    final choices = CreateStoryChoices();
+    expect(await choices.everyonePlays(StoryMaking.picture), isTrue);
+    expect(await choices.everyonePlays(StoryMaking.picks), isFalse);
+    expect(await choices.everyonePlays(StoryMaking.idea), isFalse);
+    await choices.rememberEveryonePlays(StoryMaking.picture, false);
+    await choices.rememberEveryonePlays(StoryMaking.picks, true);
+    expect(
+        await CreateStoryChoices().everyonePlays(StoryMaking.picture), isFalse);
+    expect(await CreateStoryChoices().everyonePlays(StoryMaking.picks), isTrue);
+    // A failing store answers with the way's default and writes quietly.
+    final failing =
+        CreateStoryChoices(() async => throw StateError('no store'));
+    expect(await failing.everyonePlays(StoryMaking.picture), isTrue);
+    expect(await failing.everyonePlays(StoryMaking.picks), isFalse);
+    await failing.rememberEveryonePlays(StoryMaking.picks, true);
+  });
+
+  test('the card used last: none at first, then its key', () async {
+    SharedPreferences.setMockInitialValues({});
+    final choices = CreateStoryChoices();
+    expect(await choices.lastWay(), isNull);
+    await choices.rememberWay('createFromStageSet');
+    expect(await CreateStoryChoices().lastWay(), 'createFromStageSet');
+    final failing =
+        CreateStoryChoices(() async => throw StateError('no store'));
+    expect(await failing.lastWay(), isNull);
+    await failing.rememberWay('createFromPicture');
+  });
+
   test('a family\'s stored choice is kept: a stored "on" stays on', () async {
     SharedPreferences.setMockInitialValues({
       CreateStoryChoices.withLibraryKey(StoryMaking.picks): true,

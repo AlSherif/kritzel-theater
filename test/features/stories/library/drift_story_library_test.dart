@@ -177,26 +177,38 @@ void main() {
     expect(loaded.brief!.stageSets, const [StageSetId('set-1')]);
   });
 
-  test('a story stored in format v2 loads migrated and is saved as v6',
+  test(
+      'a story stored in an older format shows as outdated and never loads; a '
+      'save with its id replaces it (owner, 2026-12-30: no migrations)',
       () async {
-    await insertRaw('s-full', good('full.json', version: 2));
-    final loaded = (await library.story(const StoryId('s-full')))!;
-    expect(loaded.brief, isNull);
-    await library.save(loaded);
-    final row = await (db.select(db.stories)
-          ..where((t) => t.id.equals('s-full')))
-        .getSingle();
-    expect(row.formatVersion, 6);
-    final document = jsonDecode(row.documentJson) as Map<String, Object?>;
-    expect(document['version'], 6);
-    // Only the times (the row's creation, the save) differ from the migrated fixture.
-    Map<String, Object?> timeless(Object? story) => {
-          ...story as Map<String, Object?>,
-          'createdAt': null,
-          'updatedAt': null,
-        };
-    expect(timeless(document['story']),
-        timeless((good('full.json') as Map<String, Object?>)['story']));
+    final older = {
+      ...good('full.json') as Map<String, Object?>,
+      'version': storyFormatVersion - 1,
+    };
+    await insertRaw('s-full', older, title: 'From before');
+    final [summary] = await library.stories();
+    expect(summary.title, 'From before');
+    expect(summary.problem, StoryRowProblem.outdated);
+    await expectLater(
+        library.story(const StoryId('s-full')),
+        throwsA(isA<StoryUnreadable>()
+            .having((e) => e.problem, 'problem', StoryRowProblem.outdated)));
+    // Untouched until the family deletes it or a new story takes its place.
+    final row = await db.select(db.stories).getSingle();
+    expect(jsonDecode(row.documentJson), older);
+    await library.save(decodeStory(good('full.json')));
+    final replaced = await db.select(db.stories).getSingle();
+    expect(replaced.formatVersion, storyFormatVersion);
+    expect((await library.stories()).single.problem, isNull);
+  });
+
+  test('an outdated story can be deleted', () async {
+    await insertRaw('s-old', {
+      ...good('minimal.json') as Map<String, Object?>,
+      'version': 1,
+    });
+    await library.delete(const StoryId('s-old'));
+    expect(await library.stories(), isEmpty);
   });
 
   test('a second save keeps the creation time and updates the rest', () async {
@@ -240,15 +252,6 @@ void main() {
     expect(changes, 2);
   });
 
-  test('a story stored in format v1 loads migrated', () async {
-    await insertRaw('s-minimal', good('minimal.json', version: 1));
-    final loaded = (await library.story(const StoryId('s-minimal')))!;
-    expect(loaded.title, 'Minimal');
-    expect(loaded.sources, isEmpty);
-    final [summary] = await library.stories();
-    expect(summary.problem, isNull);
-  });
-
   test(
       'a story of a newer format whose known parts don\'t read shows, never loads '
       'and is never overwritten', () async {
@@ -287,7 +290,7 @@ void main() {
     expect(summary.problem, isNull);
     expect(summary.madeByNewerVersion, isTrue);
     final loaded = (await library.story(const StoryId('s-newer')))!;
-    expect(loaded.newerFormatVersion, 7);
+    expect(loaded.newerFormatVersion, 8);
 
     final copy = await library.save(loaded.copyWith(title: 'Mine'));
     expect(copy.id, const StoryId('copy-1'));
@@ -296,10 +299,10 @@ void main() {
       for (final row in await db.select(db.stories).get()) row.id: row
     };
     expect(jsonDecode(rows['s-newer']!.documentJson), newer);
-    expect(rows['s-newer']!.formatVersion, 7);
+    expect(rows['s-newer']!.formatVersion, 8);
     // The copy keeps what this version doesn't know and the newer version; this app wrote it.
     final written = jsonDecode(rows['copy-1']!.documentJson) as Map;
-    expect(written['version'], 7);
+    expect(written['version'], 8);
     expect(written['signature'], 'abc');
     expect(rows['copy-1']!.formatVersion, storyFormatVersion);
     expect((await library.story(const StoryId('copy-1')))!.madeByNewerVersion,

@@ -421,7 +421,7 @@ void main() {
     /// and a figure still stored).
     Future<void> confirmToBackground(WidgetTester tester) async {
       final name = shownName(tester);
-      await h.tapKey(tester, 'aiResultsToBackgroundYes');
+      await h.tapKey(tester, 'notAFigureYes');
       await pumpUntilRealIo(
           tester,
           () => !allInView<TextField>(tester, 'figureName')
@@ -440,6 +440,7 @@ void main() {
           final l10n = lookupAppLocalizations(Locale(locale));
           await h.pump(tester, size, const ImagesTab(), locale: locale);
           await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
+          await h.openMore(tester);
           expect(find.text(l10n.drawingAiResults), findsOneWidget);
           await h.tapKey(tester, 'drawingAiResults');
           expect(find.text(l10n.aiResultsTitle), findsOneWidget);
@@ -502,7 +503,8 @@ void main() {
           expect(tester.takeException(), isNull);
           await h.tapKey(tester, 'aiResultsDone');
           expect(find.byKey(const ValueKey('aiResultsPages')), findsNothing);
-          expect(find.byKey(const ValueKey('libraryImages')), findsOneWidget);
+          // Back on the page it was started from (plan item-pages-and-links).
+          expect(find.byKey(const ValueKey('picturePage')), findsOneWidget);
         });
       }
     }
@@ -635,10 +637,10 @@ void main() {
         await next(tester);
         expect(shownHeading(tester), l10n.aiResultsFigure(1, 3));
         await h.tapKey(tester, 'aiResultsToBackground');
-        expect(find.text(l10n.aiResultsToBackgroundQuestion), findsOneWidget);
+        expect(find.byKey(const ValueKey('notAFigureDialog')), findsOneWidget);
         expect(find.byKey(const ValueKey('parentGate')), findsNothing,
             reason: 'a correction of the scan: no parent gate');
-        await h.tapKey(tester, 'aiResultsToBackgroundNo');
+        await h.tapKey(tester, 'notAFigureNo');
         expect(await figure('Mia'), isNotNull);
         expect(shownHeading(tester), l10n.aiResultsFigure(1, 3));
         expect(h.remover.calls, 0);
@@ -702,20 +704,22 @@ void main() {
     }
 
     testWidgets(
-        'a figure the AI didn\'t find has no "back to the background" '
-        '(code review)', (tester) async {
+        'every cut-out has "Not a figure", one the AI didn\'t find as well '
+        '(owner, 2026-12-25)', (tester) async {
       await h.fill(tester);
       await analyse(tester);
+      final l10n = lookupAppLocalizations(const Locale('en'));
       await h.pump(
           tester, librarySizes.first.$1, AiResultsPager(drawings: [h.room]));
       await next(tester);
       expect(shownName(tester), 'Mira');
       expect(allInView<Widget>(tester, 'aiResultsToBackground'), hasLength(1),
           reason: 'Mia, matched by the AI');
+      expect(find.text(l10n.notAFigure), findsWidgets);
       // The tree: the AI didn't match it.
       await next(tester);
       expect(shownName(tester), 'Tree');
-      expect(allInView<Widget>(tester, 'aiResultsToBackground'), isEmpty);
+      expect(allInView<Widget>(tester, 'aiResultsToBackground'), hasLength(1));
     });
 
     testWidgets('a failed delete keeps the page and says so', (tester) async {
@@ -727,7 +731,7 @@ void main() {
           extra: [figureDeleterProvider.overrideWithValue(_FailingDeleter())]);
       await next(tester);
       await h.tapKey(tester, 'aiResultsToBackground');
-      await h.tapKey(tester, 'aiResultsToBackgroundYes');
+      await h.tapKey(tester, 'notAFigureYes');
       expect(find.text(l10n.actionFailed), findsOneWidget);
       expect(shownHeading(tester), l10n.aiResultsFigure(1, 3));
     });
@@ -778,6 +782,24 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+
+    testWidgets(
+        'with "then", "Done" goes on to that screen in the pager\'s '
+        'place', (tester) async {
+      await h.fill(tester);
+      await analyse(tester);
+      await h.pump(
+          tester,
+          librarySizes.first.$1,
+          AiResultsPager(
+              drawings: [h.room],
+              then: (_) => const Scaffold(
+                  key: ValueKey('whatNextStandIn'), body: Text('next'))));
+      await h.tapKey(tester, 'aiResultsDone');
+      expect(find.byKey(const ValueKey('whatNextStandIn')), findsOneWidget);
+      expect(find.byKey(const ValueKey('aiResultsPages')), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('a picture\'s field: undo, redo, undo', (tester) async {
       await h.fill(tester);
@@ -859,6 +881,7 @@ void main() {
           extra: [drawingAnalyzerProvider.overrideWithValue(analyzer)]);
       // Not analysed yet: no "AI results" in its menu.
       await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
+      await h.openMore(tester);
       expect(find.byKey(const ValueKey('drawingAiResults')), findsNothing);
       await h.tapKey(tester, 'drawingAnalyze');
       await h.tapKey(tester, 'aiAnalyzeConfirm');

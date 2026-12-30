@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:kritzel_theater/features/resources/resources.dart';
 
 import 'drawing.dart';
+import 'drawing_analysis.dart' show AnalysisLimits;
 import 'drawing_clouds.dart';
 import 'drawing_lights.dart';
 import 'figure.dart';
@@ -74,7 +76,46 @@ abstract interface class FigureCatalog {
   /// order they were saved: one read for a whole library (plan story-types-b-c, Decision 5; the
   /// writer's pre-selection scores them by their text).
   Future<List<FigureEntry>> figureEntries();
+
+  /// What picture [drawing] already has (ADR-0033, decision 4; plan one-tap-from-anywhere): the
+  /// one-tap story asks, and skips the steps a picture needs no more. An unknown drawing has
+  /// nothing.
+  Future<PictureProgress> progress(DrawingId drawing);
 }
+
+/// What a picture already has of the steps that make figures from it (ADR-0033, decision 4):
+/// whether the AI looked at it, its cut-out figures and how many of its actors still lack
+/// their parts. `drawings` says what is there; the caller decides what to skip.
+final class PictureProgress {
+  PictureProgress(this.drawing,
+      {this.aiLooked = false,
+      List<FigureId> figures = const [],
+      this.actorsWithoutParts = 0})
+      : figures = List.unmodifiable(figures);
+
+  final DrawingId drawing;
+
+  /// A scan record of the picture exists (the AI looked at it).
+  final bool aiLooked;
+
+  /// Its cut-out figures in the order they were saved, without background plates.
+  final List<FigureId> figures;
+
+  /// Its figures whose parts may be asked for ([isPartsActor]) and that have no parts record.
+  final int actorsWithoutParts;
+
+  /// Whether figures were cut out of it.
+  bool get isCut => figures.isNotEmpty;
+}
+
+/// Whether [figure] is one whose parts and mouth the one-tap chain asks for: a cut-out (not a
+/// background plate) that is not fixed scenery and is at least
+/// [AnalysisLimits.minPartsLongSide] on its long side.
+bool isPartsActor(Figure figure) =>
+    !figure.isPlate &&
+    figure.defaultRole != DefaultRole.fixed &&
+    math.max(figure.box.width, figure.box.height) >=
+        AnalysisLimits.minPartsLongSide;
 
 /// A cut-out [figure] with what the library knows of it: its [metadata] and its drawing's
 /// ([drawing]); each null until something is stored. Values this version can't read stay in the

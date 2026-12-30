@@ -1,6 +1,6 @@
 {
  "format": "kritzel-theater.story",
- "version": 6,
+ "version": 7,
  "story": {
   "id": "sample-story-our-lines-en",
   "title": "A Very Boring Day in the Aquarium",
@@ -30,7 +30,9 @@
    "stageSets": [
     "sample-set-tanks"
    ],
-   "figures": []
+   "figures": [],
+   "everyonePlays": false,
+   "leftOut": []
   },
   "content": {
    "type": "scripted",

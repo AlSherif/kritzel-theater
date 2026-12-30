@@ -1,6 +1,6 @@
 {
  "format": "kritzel-theater.story",
- "version": 6,
+ "version": 7,
  "story": {
   "id": "sample-story-boats-de",
   "title": "Die Ente und das Wettrennen",
@@ -26,7 +26,9 @@
    "stageSets": [
     "sample-set-boats"
    ],
-   "figures": []
+   "figures": [],
+   "everyonePlays": false,
+   "leftOut": []
   },
   "content": {
    "type": "scripted",

@@ -304,7 +304,8 @@ void main() {
     voice.spoken.clear();
     playback.played.clear();
     await tapKey(tester, 'libraryTab-stories');
-    await tester.tap(find.byKey(const ValueKey('playStory-fox')));
+    // The round button plays; the card opens the story's page.
+    await tester.tap(find.byKey(const ValueKey('playStoryButton-fox')));
     await waitUntil(tester, () => voice.spoken.contains(_line4),
         reason: 'the show reaches the last line');
     expect(voice.spoken, contains(_line3));

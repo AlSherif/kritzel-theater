@@ -1,6 +1,6 @@
 {
  "format": "kritzel-theater.story",
- "version": 5,
+ "version": 7,
  "story": {
   "id": "test-muse-tanks-party",
   "title": "[Muse] Flitzi kommt zu spät",
@@ -26,7 +26,9 @@
    "stageSets": [
     "sample-set-tanks"
    ],
-   "figures": []
+   "figures": [],
+   "everyonePlays": false,
+   "leftOut": []
   },
   "content": {
    "type": "scripted",
@@ -326,7 +328,8 @@
         },
         "from": "right",
         "scale": 0.22644022644022643,
-        "durationMs": 2000
+        "durationMs": 2000,
+        "peek": false
        },
        {
         "type": "say",

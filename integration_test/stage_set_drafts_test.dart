@@ -37,6 +37,7 @@ import 'package:kritzel_theater/features/resources/resources.dart' show TagSet;
 
 import '../test/fixtures/drawings/synthetic.dart';
 import '../test/support/synthetic_photo.dart';
+import 'support/item_pages.dart';
 import 'support/own_ai_account.dart';
 import 'support/quiet_hints.dart';
 import 'support/typing.dart';
@@ -90,9 +91,11 @@ void main() {
   }
 
   Future<void> tapKey(WidgetTester tester, String key) async {
+    // A page's rarer actions are under "more"; a tile of the library is below the pages.
+    await reach(tester, key);
     // The library tabs and the pager's pages stay alive offscreen: the first match on screen.
     await waitFor(tester, find.byKey(ValueKey(key)));
-    await tester.ensureVisible(find.byKey(ValueKey(key)).first);
+    await bringIntoReach(tester, find.byKey(ValueKey(key)).first);
     await tester.pumpAndSettle();
     final onScreen = find.byKey(ValueKey(key)).hitTestable();
     await tester.tap(
@@ -231,12 +234,11 @@ void main() {
           clock.elapsed < const Duration(seconds: 30)) {
         await settle(tester);
       }
-      // Saved: back on the last page, with "Open" (U28).
-      await waitFor(tester, find.byKey(const ValueKey('stageSetSaved')));
-      expect(find.byKey(const ValueKey('aiResultsEnd')), findsOneWidget);
-      expect(find.text(l10n.stageSetSaved), findsOneWidget);
+      // Saved: the flow ends on the stage set's page, on top of the last page (plan
+      // item-pages-and-links, U28); its "Edit" opens the saved stage set.
+      await waitFor(tester, find.byKey(const ValueKey('stageSetPage')));
       final set = (await stageSets.stageSets()).single;
-      await tapKey(tester, 'stageSetSavedOpen');
+      await tapKey(tester, 'stageSetEdit');
       await waitFor(tester, find.byType(StageSetEditorScreen));
       expect(
           tester
@@ -323,7 +325,8 @@ void main() {
     final actor = found.values.firstWhere((a) =>
         set.screens.single.figures.any((f) => f.figure.id == a.id.value));
     while (!shows(find.byKey(const ValueKey('library')))) {
-      await tester.pageBack();
+      // The system back: it also leaves a thing's page and the scan's "What next?".
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
     }
     await tapKey(tester, 'library');

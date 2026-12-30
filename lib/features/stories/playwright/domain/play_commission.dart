@@ -57,6 +57,7 @@ final class CommissionFigure {
     this.part = CastPart.character,
     this.makesSounds = false,
     this.optional = false,
+    this.mustPlay = false,
     List<String> tags = const [],
   }) : tags = List.unmodifiable(tags);
 
@@ -82,6 +83,10 @@ final class CommissionFigure {
 
   /// Whether it comes from the family's library as a candidate (use it only when it fits).
   final bool optional;
+
+  /// "Everyone plays" (ADR-0035): the family asked that this figure is in the story at least
+  /// once (it need not speak).
+  final bool mustPlay;
   final List<String> tags;
 }
 

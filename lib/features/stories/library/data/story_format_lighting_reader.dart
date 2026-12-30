@@ -14,8 +14,6 @@ import 'story_format_json.dart';
 
 /// Reads the lighting objects of a format v5 document.
 class LightingReader extends JsonReading {
-  LightingReader({required super.strict});
-
   /// The keys of each lighting step type (beside `type`).
   static const stepTypes = {
     'look': [

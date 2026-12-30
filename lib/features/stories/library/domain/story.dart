@@ -164,10 +164,13 @@ class StoryBrief {
     this.seed,
     List<StageSetId> stageSets = const [],
     List<FigureRef> figures = const [],
+    this.everyonePlays = false,
+    List<FigureRef> leftOut = const [],
     this.extras = JsonExtras.empty,
   })  : ownLines = List.unmodifiable(ownLines),
         stageSets = List.unmodifiable(stageSets),
-        figures = List.unmodifiable(figures);
+        figures = List.unmodifiable(figures),
+        leftOut = List.unmodifiable(leftOut);
 
   /// The family's wish, typed or dictated; null = none.
   final String? prompt;
@@ -183,6 +186,15 @@ class StoryBrief {
   /// The stage sets and figures the family chose as the story's inputs, in its order.
   final List<StageSetId> stageSets;
   final List<FigureRef> figures;
+
+  /// "Everyone plays" (ADR-0035, format v7): the family asked that every figure of the story's
+  /// material that can act or move is on stage at least once (it need not speak). False: not
+  /// asked. The rule that reads it is `stories/writing`'s (`requiredCast`).
+  final bool everyonePlays;
+
+  /// The figures the family left out of "Everyone plays" by a tap, in its order; empty when
+  /// nobody was left out. Kept also while [everyonePlays] is off.
+  final List<FigureRef> leftOut;
 
   /// Unknown keys of the stored brief, written back unchanged (ADR-0026; format v4).
   final JsonExtras extras;

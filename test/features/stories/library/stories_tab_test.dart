@@ -168,7 +168,7 @@ void main() {
     await h.pump(tester, const Size(1180, 820), const StoriesTab(),
         locale: 'en',
         extra: storyStageOverrides(TheaterStoryStage(voice: voice)));
-    await tester.tap(find.byKey(const ValueKey('playStory-de')));
+    await tester.tap(find.byKey(const ValueKey('playStoryButton-de')));
     for (var i = 0;
         i < 100 && find.byType(TheaterScreen).evaluate().isEmpty;
         i++) {
@@ -264,7 +264,7 @@ void main() {
         find.byKey(const ValueKey('playStoryButton-s-newer')), findsOneWidget);
     await h.tapKey(tester, 'playStory-future');
     expect(find.byType(TheaterScreen), findsNothing);
-    await h.tapKey(tester, 'playStory-s-invalid');
+    await h.tapKey(tester, 'playStoryButton-s-invalid');
     expect(find.byType(TheaterScreen), findsNothing);
     expect(find.text('This story can\'t be played.'), findsOneWidget);
   });

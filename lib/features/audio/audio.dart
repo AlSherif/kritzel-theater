@@ -48,6 +48,8 @@ export 'recordings/domain/recording.dart'
     show Recording, RecordingId, RecordingKind, RecordingLimits;
 export 'recordings/domain/recording_catalog.dart' show RecordingCatalog;
 export 'recordings/domain/recording_tidier.dart' show RecordingTidier;
+export 'recordings/presentation/item_links.dart'
+    show ItemLinks, ItemPreview, OpenItem, soundItemLinksProvider;
 export 'recordings/presentation/record_sheet.dart'
     show
         RecordSheet,
@@ -63,6 +65,8 @@ export 'recordings/presentation/recording_providers.dart'
         recordingPlaybackProvider,
         recordingTidierProvider,
         recordingUsageProvider;
+export 'recordings/presentation/new_marks.dart' show newSoundsSinceProvider;
+export 'recordings/presentation/sound_page.dart' show SoundPage, openSound;
 export 'recordings/presentation/sounds_tab.dart'
     show SoundsFindNotifier, SoundsTab, soundsFindProvider;
 export 'voices/domain/spoken_line.dart'

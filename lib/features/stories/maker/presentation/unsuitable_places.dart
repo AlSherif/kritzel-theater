@@ -101,7 +101,7 @@ UnsuitablePlace writingPlaceOf(BuildContext context, WidgetRef ref, String kind,
             l10n.unsuitablePlaceStageSet(fixes.stageSetName?.call(id) ?? '…'),
         fixes: [
           fix(l10n.unsuitableFixStageSet,
-              () => openStageSet(context, StageSetId(id))),
+              () => editStageSetDescription(context, StageSetId(id))),
         ],
       );
     case SentTextKind.storyLine when story != null:

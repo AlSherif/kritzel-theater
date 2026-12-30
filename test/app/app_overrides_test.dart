@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/app/app_overrides.dart';
 import 'package:kritzel_theater/app/library_home_screen.dart' show visitLibrary;
+import 'package:kritzel_theater/app/one_tap_wiring.dart'
+    show pickPicturesForOneTap, pickStageSetForOneTap;
 import 'package:kritzel_theater/app/look_sound_wiring.dart'
     show FocusedLookSounds;
 import 'package:kritzel_theater/app/store_build.dart';
@@ -67,6 +69,10 @@ void main() {
     expect(container.read(visitLibraryProvider), isNull);
     // The look has no sounds: silent, never an error.
     expect(container.read(interfaceSoundsProvider), isA<SilentSounds>());
+    // No "Story in one tap" on a picture or a stage set, no library picker: no buttons.
+    expect(container.read(storyInOneTapProvider), isNull);
+    expect(container.read(stageSetOneTapProvider), isNull);
+    expect(container.read(pickForOneTapProvider), isNull);
     for (final usage in [
       container.read(resourceUsageProvider),
       container.read(stageSetUsageProvider),
@@ -94,6 +100,13 @@ void main() {
         container.read(lookVocabularyProvider), isA<TheaterLookVocabulary>());
     expect(container.read(visitLibraryProvider), same(visitLibrary));
     expect(container.read(interfaceSoundsProvider), isA<FocusedLookSounds>());
+    // "Story in one tap" from a picture, a stage set and the library's pickers.
+    expect(container.read(storyInOneTapProvider), isNotNull);
+    expect(container.read(stageSetOneTapProvider), isNotNull);
+    expect(container.read(pickForOneTapProvider)?.pictures,
+        same(pickPicturesForOneTap));
+    expect(container.read(pickForOneTapProvider)?.stageSet,
+        same(pickStageSetForOneTap));
     expect(container.read(resourceUsageProvider), same(answer));
     expect(container.read(stageSetUsageProvider), same(answer));
     expect(container.read(recordingUsageProvider), same(answer));

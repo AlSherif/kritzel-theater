@@ -33,6 +33,9 @@ class FakeFindFigures implements FindFigures {
   /// The parts step's report per picture index.
   final partsFor = <int, PartsFound>{};
 
+  /// The pictures only the parts step ran on ([findParts]).
+  final partsOnly = <DrawingId>[];
+
   /// The budget each run was given.
   final partsBudgets = <double?>[];
 
@@ -72,19 +75,38 @@ class FakeFindFigures implements FindFigures {
       parts ? partsBound : 0;
 
   @override
+  FindFiguresRun findParts(Drawing drawing,
+      {required String language, double? partsBudgetUsd}) {
+    partsOnly.add(drawing.id);
+    partsBudgets.add(partsBudgetUsd);
+    final run = FindFiguresRun(drawing);
+    unawaited(() async {
+      if (parts) {
+        run.report(const FindingParts(1));
+        run.report(partsFor[hints.length + partsOnly.length - 1] ??
+            const PartsFound(found: 1));
+        if (run.cancelled) return run.finish(const FindStopped());
+      }
+      return run.finish(FiguresSaved(const []));
+    }());
+    return run;
+  }
+
+  @override
   FindFiguresRun run(Drawing drawing,
       {bool analyze = true,
+      bool look = true,
       String? hint,
       required String language,
       bool save = true,
       double? partsBudgetUsd}) {
     final index = hints.length;
     hints.add(hint);
-    analysed.add(analyze);
+    analysed.add(analyze && look);
     partsBudgets.add(partsBudgetUsd);
     final run = FindFiguresRun(drawing);
     unawaited(() async {
-      if (analyze) {
+      if (analyze && look) {
         run.report(const Analysing());
         if (failScan.contains(index)) {
           run.report(const AnalysisFailed(AnalysisOffline()));

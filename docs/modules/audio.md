@@ -56,7 +56,7 @@ unpacked once into `<app support>/theater/voice-packs/<pack>-v<version>/`) and t
   what the theater reads, through `recordingCatalogProvider`); `Recorder` (port) with `RecorderFailure(RecorderProblem)`
   and `recorderProvider`; `showRecordSheet(context, text:, speaker:, recording:)` → `RecordingKept(id, isNew)` |
   `RecordingRemoved` | null (the record sheet: record, listen, re-record, trim, delete), `recordingNameFor`;
-  `SoundsTab` (the library's Sounds tab body); `RecordingTidier` (`deleteUnused(ids)`: what no stored story uses) with
+  `SoundsTab` (the library's Sounds tab body); the sound's page `SoundPage` with `openSound`, its doors `ItemLinks` with `soundItemLinksProvider`, and `newSoundsSinceProvider` (plan item-pages-and-links); `RecordingTidier` (`deleteUnused(ids)`: what no stored story uses) with
   `recordingTidierProvider`; `recordingUsageProvider` (`ResourceUsage` for recordings, wired by the shell to `stories`'
   answer) and `recordingPlaybackProvider` (the sheet's and the tab's player; tests override it).
 
@@ -375,6 +375,15 @@ description, transcript (null for now), kind `line`/`sound`, duration, format, `
 created) and `recording_tags` (foreign key with cascade). One file per recording, `<app documents>/audio/<id>.m4a`
 (AAC-LC, mono, 44.1 kHz, 64 kbit/s). `DriftRecordingLibrary` moves a kept take from `takes/` into place, deletes the row
 and the file together, and clears `takes/` when it first opens (takes left by a crash).
+
+**The sound's page** (plan [item-pages-and-links](../plans/m5-themes-design-7-item-pages-and-links.md),
+[ADR-0033](../architecture/adr/0033-item-pages-link-through-the-shell.md)). A tap on a sound's card opens `SoundPage`
+(`recordings/presentation/sound_page.dart`, opened only by `openSound`), built on `themes`' `ItemPage`: its name,
+length and tags; "Used in", the stories a line of which it speaks, each a link that opens the story's page through
+`audio`'s own door (`ItemLinks` in `recordings/presentation/item_links.dart`, `soundItemLinksProvider`, filled by
+the app shell; `audio` knows no stories); "Listen" first, rename and tags, delete behind the parent gate under
+"more". A sound made in this app run carries a "New" mark until opened (`recordings/presentation/new_marks.dart`,
+`audio`'s own: `newSoundsSinceProvider`, `openedSoundsProvider`; nothing stored).
 
 **Recording.** `RecordRecorder` (over the `record` package, BSD-3-Clause) is the only code that touches the microphone;
 on iOS the session plays through the speaker and allows Bluetooth. A refused permission or a missing microphone is a

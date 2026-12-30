@@ -11,6 +11,7 @@ import 'package:kritzel_theater/features/drawings/ai_scan/presentation/ai_result
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_set_editor_screen.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_set_from_images.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_set_page.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../support/real_io.dart';
@@ -116,8 +117,8 @@ void main() {
 
   for (final (size, label) in librarySizes) {
     testWidgets(
-        'saved: back where the flow started, with "Open"; discarded: back '
-        'there too (plan exploration-fixes, U28, $label)', (tester) async {
+        'saved: the flow ends on the stage set\'s page; discarded: back where '
+        'it started (U28, $label)', (tester) async {
       await h.fill(tester);
       await analyse(tester);
       await start(tester, size, [h.room.id], locale: 'de');
@@ -133,17 +134,19 @@ void main() {
       expect(find.byKey(const ValueKey('stageSetSaved')), findsNothing);
       expect(await tester.runAsync(() => h.stageSets.stageSets()), isEmpty);
 
-      // Save: the starting screen with "Kulisse gespeichert" and "Öffnen".
+      // Save: the flow ends on the stage set's page (plan item-pages-and-links), on top of
+      // the starting screen, with "Kulisse gespeichert".
       await h.tapKey(tester, 'openPage');
       await h.tapKey(tester, 'fromImageNext');
       await h.save(tester);
       expect(find.byType(StageSetEditorScreen), findsNothing);
-      expect(find.byKey(const ValueKey('openPage')), findsOneWidget);
-      expect(find.text('Kulisse gespeichert'), findsOneWidget);
-      expect(find.text('Öffnen'), findsOneWidget);
       final [saved] = (await tester.runAsync(() => h.stageSets.stageSets()))!;
-      await tester.tap(find.byKey(const ValueKey('stageSetSavedOpen')));
-      await h.settle(tester);
+      expect(find.text('Kulisse gespeichert'), findsOneWidget);
+      expect(find.byKey(const ValueKey('stageSetSavedOpen')), findsNothing);
+      expect(tester.widget<StageSetPage>(find.byType(StageSetPage)).stageSet,
+          saved.id);
+      // Its "Edit" opens the saved stage set, not the draft.
+      await h.tapKey(tester, 'stageSetEdit');
       final editor = tester
           .widget<StageSetEditorScreen>(find.byType(StageSetEditorScreen));
       expect(editor.stageSet!.id, saved.id);
@@ -153,8 +156,8 @@ void main() {
   }
 
   testWidgets(
-      'from the AI results\' last page: discard and save come back to it '
-      '(plan exploration-fixes, U28)', (tester) async {
+      'from the AI results\' last page: discard comes back to it, save opens '
+      'the stage set\'s page on top of it (U28)', (tester) async {
     await h.fill(tester);
     await analyse(tester);
     await h.pump(
@@ -188,9 +191,11 @@ void main() {
 
     await make();
     await h.save(tester);
-    expect(find.byKey(const ValueKey('aiResultsEnd')), findsOneWidget);
+    // Saved: the stage set's page, on top of the last page.
     expect(find.text('Stage set saved'), findsOneWidget);
-    expect(find.byKey(const ValueKey('stageSetSavedOpen')), findsOneWidget);
+    expect(find.byKey(const ValueKey('stageSetPage')), findsOneWidget);
+    await h.closeSheet(tester);
+    expect(find.byKey(const ValueKey('aiResultsEnd')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

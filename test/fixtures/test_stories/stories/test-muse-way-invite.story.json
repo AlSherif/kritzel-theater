@@ -1,6 +1,6 @@
 {
  "format": "kritzel-theater.story",
- "version": 5,
+ "version": 7,
  "story": {
   "id": "test-muse-way-invite",
   "title": "[Muse] Hund lädt alle zum Fest ein",
@@ -28,7 +28,9 @@
    "stageSets": [
     "test-set-way"
    ],
-   "figures": []
+   "figures": [],
+   "everyonePlays": false,
+   "leftOut": []
   },
   "content": {
    "type": "scripted",
@@ -153,7 +155,9 @@
          "x": 0.82,
          "y": 0.72
         },
-        "durationMs": 2000
+        "durationMs": 2000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "exit",

@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:kritzel_theater/features/ai_access/ai_access.dart'
+    show aiTextLanguageOf;
 import 'package:kritzel_theater/features/drawings/drawings.dart'
-    show DrawingId, FigureId, MakeStory;
+    show DrawingId, FigureId, MakeStory, StoryInOneTap;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../library/library.dart' show StoryId;
-import '../../stage_sets/stage_sets.dart' show StageSetId;
+import '../../stage_sets/stage_sets.dart'
+    show StageSetId, StageSetLimits, StoryOnStageSetInOneTap;
 import '../../maker/maker.dart'
     show
         LibraryTripCollector,
@@ -14,7 +17,10 @@ import '../../maker/maker.dart'
         openStoryDraft,
         openStoryMaker,
         translateStoryFrom;
+import '../domain/one_tap_story_use_case.dart'
+    show FromPictures, FromStageSet, OneTapStart;
 import 'create_story_screen.dart';
+import 'one_tap_screen.dart';
 
 /// The story doors of the library's tabs (plan review-fixes-one-tap-story, review E6: the
 /// trip's rules live in `stories`, not in the composition root, which only hands them to the
@@ -25,7 +31,7 @@ import 'create_story_screen.dart';
 /// collects into the trip (the library stays open, a snack bar says so), and the doors that
 /// would start or reopen another story are left out: the Stories tab's "Create a story", its
 /// drafts' review, "Make a new story from this" and "Translate", and the Images tab's "Make a
-/// story" (a draft plays instead of opening its review).
+/// story" and every "Story in one tap" (a draft plays instead of opening its review).
 final class LibraryStoryDoors {
   /// The library opened from the home.
   const LibraryStoryDoors.home() : _trip = null;
@@ -70,6 +76,17 @@ final class LibraryStoryDoors {
   /// "Make a story" from a picture; none on the trip.
   MakeStory? get withPictures => onTrip ? null : _makeStoryWith;
 
+  // "Story in one tap" (plan one-tap-from-anywhere).
+
+  /// From saved pictures: a picture's page, the Pictures tab's pick bar, the end of a scan.
+  /// None on the trip.
+  StoryInOneTap? get oneTapFromPictures =>
+      onTrip ? null : openOneTapFromPictures;
+
+  /// On a stage set: its page. None on the trip.
+  StoryOnStageSetInOneTap? get oneTapOnStageSet =>
+      onTrip ? null : openOneTapOnStageSet;
+
   static void _makeStoryWith(BuildContext context,
           {List<DrawingId> pictures = const [],
           List<FigureId> figures = const []}) =>
@@ -98,3 +115,20 @@ final class LibraryStoryDoors {
         content: Text(AppLocalizations.of(context).tripAdded)));
   }
 }
+
+/// Opens the one-tap screen on [from] (saved pictures or a stage set).
+Future<void> openOneTap(BuildContext context, OneTapStart from) =>
+    Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) =>
+            OneTapScreen(language: aiTextLanguageOf(context), from: from)));
+
+/// "Story in one tap" from the saved [pictures] (1 to [StageSetLimits.maxScreens]; more are
+/// not offered by the doors).
+void openOneTapFromPictures(BuildContext context, List<DrawingId> pictures) {
+  if (pictures.isEmpty || pictures.length > StageSetLimits.maxScreens) return;
+  openOneTap(context, FromPictures(pictures));
+}
+
+/// "Story in one tap" on [stageSet].
+void openOneTapOnStageSet(BuildContext context, StageSetId stageSet) =>
+    openOneTap(context, FromStageSet(stageSet));

@@ -52,7 +52,7 @@ python3 scripts/fdroid_prepare.py <copy>          # removes the Play-only packag
 cd <copy>
 flutter pub get
 python3 scripts/fdroid_prepare.py . --check       # the closure, and pubspec.lock without the listed packages
-python3 scripts/fetch_assets.py                   # the own voices and the cut-out model (not in git)
+python3 scripts/fetch_assets.py                   # the own voices, the cut-out and image check models (not in git)
 flutter build apk --release --flavor fdroid -t lib/main_fdroid.dart
 python3 scripts/check_fdroid_apk.py build/app/outputs/flutter-apk/app-fdroid-release.apk
 ```
@@ -60,9 +60,10 @@ python3 scripts/check_fdroid_apk.py build/app/outputs/flutter-apk/app-fdroid-rel
 ## Open before a submission
 
 - The F-Droid metadata texts come with plan privacy-and-store-texts; the submission is the owner's step after the beta.
-- ONNX Runtime (the own voices and the cut-out model) ships prebuilt native libraries, which F-Droid may not accept: a
+- ONNX Runtime (the own voices, the cut-out model and the image check's model) ships prebuilt native libraries, which F-Droid may not accept: a
   follow-up builds it from source for this flavour or leaves the features out
   ([ADR-0021](../docs/architecture/adr/0021-spoken-lines-clips-voice-packs.md),
   [ADR-0025](../docs/architecture/adr/0025-cut-assist-on-device-model.md)).
-- `scripts/fetch_assets.py` downloads the voices and the model at build time; F-Droid's recipe has to allow that or
-  bundle them another way.
+- `scripts/fetch_assets.py` downloads the voices and the two models at build time; F-Droid's recipe has to allow that
+  or bundle them another way. A build without the image check's model still shares: an export goes on with the note
+  that the pictures could not be checked, an online upload is blocked (plan image-check).

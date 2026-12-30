@@ -2,6 +2,7 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
+import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -62,19 +63,30 @@ bool aiScanFailureNeedsSettings(AnalysisFailure failure) =>
 /// "Show where" and "Show anyway" for a request or an answer of the AI scan that the language
 /// check stopped (plan language-check), keyed `<prefix>ShowWhere-<index>` and
 /// `<prefix>ShowAnyway-<index>`. The places are the family's hint and the figure's name or what it
-/// is ([figureName]); the figure is renamed on its own sheet, which the scan's screens come from,
-/// so the row names it without a fix of its own. "Show anyway" asks the parent gate, then
-/// [onShowAnyway] stores the kept answer (no new request).
+/// is ([figureName]). With [figure] (the requests about one figure: "Find parts", "Ask the AI
+/// again") the figure's row offers "Rename the figure", which opens the figure's page through
+/// `drawings`' door ([drawingsItemLinksProvider]; review "Easy AI access & content safety", G9)
+/// and runs [afterRename] when the family is back (the run reads the figure again, so "Try
+/// again" sends the new name); unwired, or without a figure, the row names it without a fix.
+/// "Show anyway" asks the parent gate, then [onShowAnyway] stores the kept answer (no new
+/// request).
 List<Widget> aiScanUnsuitableActions(
     BuildContext context, AnalysisFailure failure,
     {required String prefix,
     required int index,
     String? figureName,
+    FigureId? figure,
+    Future<void> Function()? afterRename,
     bool busy = false,
     Future<void> Function()? onShowAnyway}) {
   final l10n = AppLocalizations.of(context);
   switch (failure) {
     case AnalysisUnsuitableInput(:final findings, :final audience):
+      final open = figure == null
+          ? null
+          : ProviderScope.containerOf(context, listen: false)
+              .read(drawingsItemLinksProvider)
+              .open;
       return [
         FilledButton.tonalIcon(
           key: ValueKey('${prefix}ShowWhere-$index'),
@@ -85,12 +97,25 @@ List<Widget> aiScanUnsuitableActions(
                 for (final f in findings)
                   (kind: f.kind, ref: f.ref, words: f.words)
               ],
-              placeOf: (kind, ref) => (
-                    place: kind == ScanTextKind.hint
-                        ? l10n.unsuitablePlaceHint
-                        : l10n.unsuitablePlaceFigure(figureName ?? '…'),
-                    fixes: const <InputFix>[],
-                  )),
+              placeOf: (kind, ref) => kind == ScanTextKind.hint
+                  ? (
+                      place: l10n.unsuitablePlaceHint,
+                      fixes: const <InputFix>[],
+                    )
+                  : (
+                      place: l10n.unsuitablePlaceFigure(figureName ?? '…'),
+                      fixes: [
+                        if (open != null)
+                          InputFix(l10n.unsuitableFixFigure, () async {
+                            await open(
+                                context,
+                                ResourceRef(
+                                    ResourceKind.figure, figure!.value));
+                            // gone when the figure's page was open below
+                            if (context.mounted) await afterRename?.call();
+                          }),
+                      ],
+                    )),
           icon: const Icon(Icons.search),
           label: Text(l10n.unsuitableShowWhere),
         ),
