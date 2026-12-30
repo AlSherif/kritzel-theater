@@ -60,11 +60,19 @@ unpacked once into `<app support>/theater/voice-packs/<pack>-v<version>/`) and t
   `recordingTidierProvider`; `recordingUsageProvider` (`ResourceUsage` for recordings, wired by the shell to `stories`'
   answer) and `recordingPlaybackProvider` (the sheet's and the tab's player; tests override it).
 
+**Model entry (ADR-0040):** `lib/features/audio/audio_model.dart`, the ports a caller fills or uses to make sound,
+without a widget, provider or adapter: `VoiceSource`, `VoiceUnavailable`, `SpokenLine` with its speakers and
+`VoiceShape`, `VoiceLimits`, `VoicePacks` (through the part model entry `voices/voices_model.dart`), `AudioPlayback`,
+`Clip`, `ClipFormat`, `PlaybackUnavailable`, `QuietPlayback`, `SoundFocus`, `SoundClaim`, `SoundUse` (through
+`playback/playback_model.dart`). Pure by its compile closure (9 files), checked by `scripts/check_boundaries.py`; the
+theater's stage parts and the web stage import it; `audio.dart` keeps every name it exports.
+
 **Depends on:** `resources` (refs, tags, `ResourceUsage` and `usesOfAll` for the recordings). Packages in `data/`:
 `flutter_tts`, `flutter_onnxruntime`, `audioplayers`, `record`, `drift`, `shared_preferences`, `path_provider`, `crypto`; the iOS
 runner's channel `kritzel/audio/personal_voice` and both runners' channel `kritzel/audio/dictation` (architecture §8).
-**Used by:** `stories` (the prompt screen's `DictationButton`, plan prompt-screen), `theater` (speaks a show's lines
-with `deviceVoiceProvider` and plays recorded clips with `DevicePlayback`; its `RecordedClips` answers `TheaterClips`
+**Used by:** `stories` (the prompt screen's `DictationButton`, plan prompt-screen), `theater` (its stage parts use the ports of
+`audio_model.dart`; `lib/app/stage_wiring.dart` fills the stage's sound port with `deviceVoiceProvider`,
+`soundFocusProvider` and `DevicePlayback`, ADR-0040; its `RecordedClips` answers `TheaterClips`
 from `RecordingCatalog`), `editor` (the record sheet, the tidier), `lib/app/run_kritzel_theater.dart` (licences) and `lib/app` (the
 settings hub's "Voices", the library's Sounds tab, the usage wiring).
 **Invariants:** `audio` imports no other module but `resources` (no script, story, theater or AI type); a line is
