@@ -70,7 +70,7 @@ text's rendering in its `part` file `story_request_text.dart`, review "Easy AI a
 
 ## Structure (level 2)
 Refines the `stories` block of the level-1 view ([architecture §5](../architecture/architecture.md#5-building-block-view)).
-`stories` is one module with one database (`stories.sqlite`) and one public entry (`stories.dart`), split into
+`stories` is one module with one database (`stories.sqlite`) and one public entry (`stories.dart`; beside it the pure model entry `stories_model.dart`, ADR-0040), split into
 **parts** ([ADR-0018](../architecture/adr/0018-parts-of-stories.md) and its amendment, plan
 [stories-parts](../plans/m4-story-foundations-2-stories-parts.md), 2026-12-19), as `drawings` is. Each part is a folder
 `lib/features/stories/<part>/` with its own `domain/` (pure), `data/` (private to the part) and `presentation/` as it

@@ -27,7 +27,7 @@ no widget, provider or adapter of another module; `test/architecture/stage_closu
 
 ## Structure (level 2)
 Refines the `theater` block of the level-1 view ([architecture §5](../architecture/architecture.md#5-building-block-view)).
-`theater` is one module with one public entry (`theater.dart`), split into **parts** ([ADR-0023](../architecture/adr/0023-theater-performs-stories-keep-formats.md),
+`theater` is one module with one public entry (`theater.dart`; beside it the stage entry `theater_stage.dart` for composition roots, ADR-0040), split into **parts** ([ADR-0023](../architecture/adr/0023-theater-performs-stories-keep-formats.md),
 plan [theater-performance](../plans/m4-story-writing-2-theater-performance.md), 2026-12-19), as `stories`, `drawings`
 and `audio` are: each part is a folder `lib/features/theater/<part>/` with its own `domain/` (pure), `data/` (private)
 and `presentation/` as it needs, and an entry `<part>/<part>.dart` (exports with `show`) that the other parts use;

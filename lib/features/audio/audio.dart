@@ -7,7 +7,8 @@
 /// record sheet and the Sounds tab (part `recordings`, plan record-in-place) and speaks the
 /// screens' hints (part `hints`, plan screen-hints) under one sound focus (part `playback`).
 ///
-/// Public entry point of the module: other modules import only this file. `audio` knows no
+/// Public entry point of the module: other modules import this file, or the pure model entry
+/// `audio_model.dart` when they need only the ports (ADR-0040). `audio` knows no
 /// stories, scripts, theater or AI: a line comes as a [SpokenLine] with its own [VoiceShape].
 /// The voice packs are chosen in one place, [voicePacksProvider] (review C3). Inside, the module
 /// has enforced parts, each a folder with its own layers and an entry `<part>/<part>.dart`; see
