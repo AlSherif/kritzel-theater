@@ -202,6 +202,11 @@ describes. Blocking questions: none.
   MARK`, `stories/writing`, is not this plan's), `check_spdx.py`.
 - Intent (remote writes): push `feat/design-scan` (with the coordinator's four commits under it), run `goldens.yml`
   on the branch, commit its pictures after looking at them, push, open the pull request. No merge by this session.
+- Goldens: `goldens.yml` run 52849978996 on `40322056` wrote 192 pictures: 30 new (26 screens of this plan, the
+  four `comp_overlay_<preset>` boards) and 2 changed (`screen_find_parts_kids_phone`, `_tablet`: the chooser's mat,
+  colours and badges inside the figures, with oval masks in place of the harness's blocks); no other picture
+  changed. Looked at before the commit. Seen there: in the grown-ups' look both overlay colours are near-black
+  (noted for the owner in `TASKS.md`).
 
 ## Review
 Revision 1: self-review. Submitted with the batch for the owner's approval.
