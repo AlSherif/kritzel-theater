@@ -350,6 +350,11 @@ format, no new dependency, no AI spend. VCS writes as the batch pipeline describ
   `999931e1`; the pull request is mergeable, its description names the fixes. Runs on that head: CI 52788732719,
   Platform 52788732789, Goldens 52788732639. Handed back to the coordinator; this note is not pushed. Not merged
   by this session.
+- After the fixes, tablet 2/3 lost its emulator (infrastructure, rerun green); then PR #300 merged first and the PR
+  conflicted in `docs/log.md`: the coordinator merged `origin/main` in (both sides kept; analyze, the boundary check with
+  the new closure rule and `test/architecture` pass) and pushed. Merged by the coordinator as PR #298, merge commit
+  `71c3eb32`; branch deleted remotely and locally.
+- Done: PR #298 merged on 2026-12-30 (`71c3eb32`). Not to be resumed.
 
 ## Review
 Revision 1: self-review. Submitted with the batch for the owner's approval.
