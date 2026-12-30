@@ -32,7 +32,7 @@ export 'library/domain/drawing.dart'
 export 'library/domain/drawing_clouds.dart' show DrawingCloud;
 export 'library/domain/drawing_lights.dart' show DrawingLight;
 export 'library/domain/figure_catalog.dart'
-    show FigureCatalog, FigureEntry, PictureProgress;
+    show FigureCatalog, FigureEntry, PictureProgress, isPartsActor;
 export 'rendering/domain/contact_sheets.dart' show ContactSheets;
 export 'rendering/domain/flat_images.dart'
     show FlatArea, FlatImageItem, FlatImages, containedInFlat;

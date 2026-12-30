@@ -13,6 +13,15 @@
 /// `scripts/check_boundaries.py` enforces both). See docs/modules/stories.md, "One tap (part)".
 library;
 
+export 'domain/made_together_use_case.dart'
+    show
+        ChainAction,
+        ChainDone,
+        ChainOpen,
+        ChainRow,
+        ChainStep,
+        ChainThing,
+        MadeTogether;
 export 'domain/one_tap_session.dart'
     show OneTapPicture, OneTapRow, OneTapSession, OneTapState, OneTapStep;
 export 'domain/one_tap_story_use_case.dart'
@@ -42,6 +51,7 @@ export 'presentation/one_tap_screen.dart' show OneTapScreen;
 export 'presentation/one_tap_providers.dart'
     show
         PickForOneTap,
+        madeTogetherProvider,
         oneTapRunningProvider,
         oneTapStoryProvider,
         pickForOneTapOverrides,

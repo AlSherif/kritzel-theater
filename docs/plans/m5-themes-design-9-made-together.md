@@ -155,6 +155,32 @@ new module dependency (`architecture-rules.json` unchanged), no AI spend (0 USD)
 describes. Blocking questions: none.
 
 ## Execution notes (nonbinding)
+- 2026-12-30, start: executed on Fable (a design and one-tap plan). Baseline `06016929` → `c2c42bb8` (`origin/main`
+  `9c5ac6af` plus three notes commits of plan 8 and the image check); working tree clean, nothing of the owner's to
+  preserve. Since the plan was written main gained the model entries (ADR-0040), `drawings/image_check` (ADR-0042),
+  plan 8's `OneTapStart`, the door providers of `lib/app/one_tap_wiring.dart` and `oneTapRunningProvider`; the plan is
+  adapted to them, each adjustment below. No persisted field, so the rule "no migrations until the public release"
+  changes nothing here; the `TASKS.md` outline of the session records is written without a migration.
+- T1 done: `MadeTogether` (`stories/one_tap/domain/made_together_use_case.dart`), `madeTogetherProvider`, 19 unit
+  tests on the harness's real libraries with made-up items (`test/features/stories/one_tap/made_together_test.dart`).
+  Adjustments and decisions:
+  - **No call into `audio`:** a line's recording is in the story's script (`SayStep.recording`), so the recorded
+    lines are counted from the story itself; `audio` stays untouched.
+  - **`ChainDone` carries more than the sketch:** `made` are `ChainThing`s (ref, own name, a picture's day) so the page
+    names things without reading the libraries again; `count`/`total` (figures with parts, lines recorded); and for a
+    partly done step the `action` that does the rest. `ChainOpen.ready` is false while an earlier step comes first
+    (no parts before figures, no voices before a story): the row then offers nothing.
+  - **`drawings` exports `isPartsActor`** (existing rule, one more name in the barrel): "parts for some" needs the
+    number of a picture's actors, which `PictureProgress` doesn't give.
+  - **A picture's stage sets** are those that show it (`stageSetsShowing`, the existing rule); **its stories** those
+    that use it, something cut from it or one of those stage sets (`StoryLibrary.allUses`).
+  - **"Story in one tap" on a picture with a stage set starts on that stage set** (`FromStageSet`): a run from the
+    picture would make a second stage set.
+  - **A story's chain** leaves a row out when the story has nothing of that kind left in the library; its pictures
+    are its sources and the pictures its figures were cut from (a story from an idea shows those).
+  - **"Carry on" counts figures, stage set and story as open steps, not parts or voices:** nearly every picture lacks
+    recorded voices, so the button would never leave home otherwise. A draft wins; then the newest of the last 20
+    scanned pictures.
 
 ## Review
 Revision 1 (2026-12-25): written from usability round 5 and the owner's answers of the same day; self-review and
