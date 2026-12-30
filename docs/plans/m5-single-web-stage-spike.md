@@ -395,3 +395,38 @@ check is the coordinator's; how the voices sound is the owner's ear.
   (375 files today), model entry purity checked on the compile closure, ADR-0040 names ADR-0023's rejected
   alternative as taken up for `stories` and `audio`; the module-wide rule is ADR-0041 in the later plan
   `module-model-entries`. The owner's two open defaults are unchanged. Not approved yet.
+- 2026-12-30, execution (Opus), PR 1 only in this run (the coordinator: PR 2 in a later run after PR 1 merges; the
+  coordinator watches CI and merges, so T4's merge, branch removal and pull are not this run's). Worktree
+  `../kritzel-theater-web-stage`, branch `refactor/stage-ports` from `origin/main` 242db758 (the plan's baseline
+  559412e6 plus "Themes & design" plan 6 `library-filter-sort`, PR #276, and docs). What moved under the plan's paths:
+  `stories/library/domain/story_fields.dart`, `stories/stage_sets/domain/stage_set_fields.dart` and
+  `audio/recordings/domain/sound_fields.dart` are new; `stage_sets.dart` and `library.dart` export more names, among
+  them presentation names (`stage_sets_tab.dart`'s `stageSetListingsOf`, `stageSetsFindProvider`). Nothing the plan
+  relies on changed; the numbers grew a little (below). No uncommitted work in the worktree before the first edit.
+  OpenCV host build cloned from the main checkout (`cp -c -R`, APFS clone); 21 GB free.
+- T1 done (no change to `lib/`): scratch app `web_probe` in the session's scratchpad (path dependency on this
+  worktree, `ProviderScope` + `MaterialApp` naming `TheaterScreen` through `theater.dart`).
+  - `flutter build web --release --no-web-resources-cdn --pwa-strategy=none` (dart2js): **fails** after 49 s with
+    about 26,000 errors, all from `dart:ffi` being unavailable on the web: `package:dartcv4` (72 files, through
+    `opencv_dart`), `package:sqlite3` (5, through `drift/native.dart`), `package:ffi` (4) and one app file,
+    `drawings/library/data/imaging/opencv_memory.dart` (6 errors: `NativeFinalizer`, `sizeOf`, `Pointer`). The
+    first chain the compiler names: `theater.dart` → `looks/presentation/theater_look_vocabulary.dart` →
+    `stories.dart` → `library/domain/playable_story.dart` → `library/domain/story.dart` →
+    `stage_sets/stage_sets.dart` → `stage_sets/domain/picture_stage_sets.dart` → `drawings.dart` →
+    `drawings/library/presentation/library_providers.dart` → `drawings/library/data/drift_drawing_library.dart` →
+    `drift/native.dart` → `sqlite3` → `dart:ffi`. `flutter_tts`' web side compiles (only wasm lint warnings);
+    `flutter_onnxruntime` and `dart:io` raise no error under dart2js. No native build hook ran for the web build
+    (none in the log).
+  - `--wasm` once: `dart2wasm` and the dart2js fallback both fail in 22 s on the same libraries (166 "Dart library
+    is not available" lines).
+  - Static walk again on 242db758 (compile closure, `show` ignored): `theater_screen.dart` 682 files, 158 `data/`
+    (plan: 671); `story_storage_codec.dart` 461 files, 126 `data/` (plan: 375), all through `story.dart` and
+    `story_format_reader.dart`'s `stage_sets.dart show StageSetId`; `effects_model.dart` 585. The stage's imports of
+    other modules are the plan's table: 43 files (15 `domain/`, 1 `data/`: `looks/data/look_codec.dart show
+    EffectId`), importing `stories.dart` (43 lines, 4 of them `as script`), `audio.dart` (3: `theater_clips.dart
+    show Clip`, `timeline_runner.dart`, `theater_screen.dart`) and `resources.dart` (4, pure already). Files to
+    change: every stage file importing `stories.dart` or `audio.dart` (the list is `grep -rln
+    "features/\(stories\|audio\)/" lib/features/theater/{stage,lighting,effects,looks,weather}`, 43 files). Every
+    domain name they use is defined in `stories/script`, `stories/library/domain/story_audience.dart`,
+    `audio/playback/domain` or `audio/voices/domain`; the presentation names are the three defaults of
+    `theater_screen.dart`. No impure name: no S1.
