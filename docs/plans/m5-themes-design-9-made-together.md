@@ -254,6 +254,15 @@ describes. Blocking questions: none.
   above an open "Made together" page ended on a second page of the same picture (the run now ends through the
   shell's door from the screen below). Tests for both in `made_together_screen_test.dart` and
   `one_tap_from_screen_test.dart`.
+- Gates on the final state: `dart format` (0 changed), `flutter analyze` (no issues), `flutter test` (6,005 passed,
+  174 skipped), `check_boundaries.py` (0 violations; the two size marks above), `check_spdx.py`,
+  `check_licenses.sh`, the website, store and release text checks, the runner script's self-test, the docs validator
+  (conformant). Device tests on the own Android phone emulator (API 34, cold boot, animations off, `--flavor play`),
+  all passed: `made_together_test`, `one_tap_story_test`, `one_tap_from_library_test`, `one_tap_idea_test`,
+  `ai_wishes_test`, `app_test`, `sample_show_test`. The emulator is deleted. Tablet runs: the pull request's checks.
+  iOS: no native change, left to the nightly run.
+- Intent: push `feat/made-together` and open the pull request "feat(stories): \"Made together\" and \"Carry on\""
+  against `main`. Not merged by this session.
 
 ## Review
 Revision 1 (2026-12-25): written from usability round 5 and the owner's answers of the same day; self-review and
