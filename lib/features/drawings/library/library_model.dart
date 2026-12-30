@@ -6,10 +6,11 @@
 /// `scripts/check_boundaries.py` checks that this file exports only `domain/` files.
 library;
 
-export 'domain/background_plates.dart' show BackgroundPlates, platesFirst;
+export 'domain/background_plates.dart'
+    show BackgroundPlates, ChosenRemoved, platesFirst;
 export 'domain/colours.dart' show Lab;
 export 'domain/description_vocabulary.dart' show NormPoint, NormRect, SizeClass;
-export 'domain/drawing.dart' show Drawing;
+export 'domain/drawing.dart' show Drawing, Scanned;
 export 'domain/drawing_analysis.dart'
     show
         AnalysisLimits,
@@ -33,7 +34,8 @@ export 'domain/figure.dart'
         FigureLimits,
         normalizeName,
         PixelBox;
-export 'domain/figure_catalog.dart' show PictureProgress, isPartsActor;
+export 'domain/figure_catalog.dart'
+    show FigureCatalog, PictureProgress, isPartsActor;
 export 'domain/figure_fields.dart' show FigureListing, FigureFind, figureFields;
 export 'domain/figure_orientation.dart'
     show displayPose, DisplayPose, FigureOrientation, StageFacing;
@@ -56,7 +58,7 @@ export 'domain/drawing_clouds.dart' show DrawingCloud, plateClouds;
 export 'domain/drawing_lights.dart' show DrawingLight, plateLights;
 export 'domain/scenery_layout.dart'
     show GradientLayoutFill, LayoutFill, SolidLayoutFill;
-export 'domain/stage_layout.dart' show StageFrame;
+export 'domain/stage_layout.dart' show SetupFigure, StageFrame, originalPlaces;
 export 'domain/stored_analysis.dart'
     show
         AppliedAnalysis,
