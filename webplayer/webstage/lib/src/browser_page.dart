@@ -1,0 +1,161 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:async';
+import 'dart:js_interop';
+import 'dart:typed_data';
+
+import 'package:web/web.dart' as web;
+
+import 'page_port.dart';
+import 'voice_choice.dart';
+
+/// The page port in a browser (plan web-stage-spike): files by `fetch` from the page's own
+/// folder, the address's fragment, `speechSynthesis` and the Performance API. Imported only by
+/// `main.dart`: the tests use a fake.
+final class BrowserPage implements StagePage {
+  BrowserPage() {
+    web.window.addEventListener(
+        'hashchange',
+        ((web.Event _) {
+          _fragments.add(fragment);
+        }).toJS);
+  }
+
+  final _fragments = StreamController<String>.broadcast();
+  late final _speech = _BrowserSpeech();
+
+  @override
+  Future<Uint8List> fetch(String path) async {
+    final response = await web.window.fetch(path.toJS).toDart;
+    if (!response.ok) {
+      throw StateError('$path: ${response.status} ${response.statusText}');
+    }
+    final buffer = await response.arrayBuffer().toDart;
+    return buffer.toDart.asUint8List();
+  }
+
+  @override
+  String get fragment => web.window.location.hash;
+
+  @override
+  Stream<String> get fragmentChanges => _fragments.stream;
+
+  @override
+  void showFragment(String fragment) {
+    if (web.window.location.hash == fragment) return;
+    // replaceState: no history entry per story, and no hashchange back into the player.
+    web.window.history.replaceState(null, '', fragment);
+  }
+
+  @override
+  Future<List<BrowserVoiceInfo>> voices() async {
+    final synthesis = web.window.speechSynthesis;
+    var list = synthesis.getVoices().toDart;
+    if (list.isEmpty) {
+      // Chrome lists its voices only after `voiceschanged`.
+      final changed = Completer<void>();
+      synthesis.addEventListener(
+          'voiceschanged',
+          ((web.Event _) {
+            if (!changed.isCompleted) changed.complete();
+          }).toJS);
+      await changed.future
+          .timeout(const Duration(seconds: 3), onTimeout: () {});
+      list = synthesis.getVoices().toDart;
+    }
+    return [
+      for (final v in list)
+        BrowserVoiceInfo(
+            name: v.name,
+            uri: v.voiceURI,
+            lang: v.lang,
+            local: v.localService,
+            isDefault: v.default_),
+    ];
+  }
+
+  @override
+  SpeechEngine get speech => _speech;
+
+  @override
+  double now() => web.window.performance.now();
+
+  @override
+  List<({String url, int transferred, int encoded})> resources() => [
+        for (final entry
+            in web.window.performance.getEntriesByType('resource').toDart)
+          if (entry.isA<web.PerformanceResourceTiming>())
+            (
+              url: entry.name,
+              transferred:
+                  (entry as web.PerformanceResourceTiming).transferSize,
+              encoded: entry.encodedBodySize,
+            ),
+      ];
+
+  @override
+  String get browser {
+    final agent = web.window.navigator.userAgent;
+    if (agent.contains('Firefox/')) return 'Firefox';
+    if (agent.contains('Edg/')) return 'Edge';
+    if (agent.contains('Chrome/')) return 'Chrome';
+    if (agent.contains('Safari/')) return 'Safari';
+    return agent;
+  }
+
+  @override
+  Future<bool> postResult(String json) async {
+    try {
+      final response = await web.window
+          .fetch(
+              '/result'.toJS,
+              web.RequestInit(
+                  method: 'POST',
+                  body: json.toJS,
+                  headers: {'content-type': 'application/json'}.jsify()!
+                      as web.HeadersInit))
+          .toDart;
+      return response.ok;
+    } on Object {
+      return false;
+    }
+  }
+}
+
+/// `speechSynthesis`: one utterance at a time.
+final class _BrowserSpeech implements SpeechEngine {
+  web.SpeechSynthesis get _synthesis => web.window.speechSynthesis;
+
+  @override
+  Future<bool> speak(String text,
+      {required String lang,
+      required String voiceUri,
+      required double pitch,
+      required double rate}) {
+    final done = Completer<bool>();
+    final utterance = web.SpeechSynthesisUtterance(text)
+      ..lang = lang
+      ..pitch = pitch
+      ..rate = rate;
+    for (final voice in _synthesis.getVoices().toDart) {
+      if (voice.voiceURI == voiceUri) {
+        utterance.voice = voice;
+        break;
+      }
+    }
+    utterance.onend = ((web.Event _) {
+      if (!done.isCompleted) done.complete(true);
+    }).toJS;
+    utterance.onerror = ((web.SpeechSynthesisErrorEvent event) {
+      // Cancelled by the stage (stop, close) counts as finished.
+      final cancelled =
+          event.error == 'interrupted' || event.error == 'canceled';
+      if (!done.isCompleted) done.complete(cancelled);
+    }).toJS;
+    _synthesis.speak(utterance);
+    return done.future;
+  }
+
+  @override
+  void cancel() => _synthesis.cancel();
+}

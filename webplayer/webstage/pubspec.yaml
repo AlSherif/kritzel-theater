@@ -1,0 +1,52 @@
+name: kritzel_web_stage
+description: >-
+  The web stage (plan web-stage-spike): Kritzel-Theater's stage in a browser, playing stored stories from a bundle.
+  A second composition root beside the app (ADR-0040); a developer tool, never published to pub.dev.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.6.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^3.5.0
+  kritzel_theater:
+    path: ../..
+  material_ui: ^1.13.0
+  # The browser's speech synthesis and the page's address (BSD-3-Clause; already in the app's lockfile).
+  web: ^1.1.2
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  # The app's files the stage reads, under the app's own asset keys: copied in by scripts/build_web_stage.py
+  # (`--prepare`) and git-ignored, so the stage finds them where it finds them in the app.
+  assets:
+    - assets/theater/looks/
+    - assets/themes/fonts/PlaypenSans/LICENSE.txt
+    - assets/themes/fonts/PlaypenSans/credits.txt
+  fonts:
+    # The stage's text font: the look's reading font, bundled, so the browser downloads no font.
+    - family: PlaypenSans
+      fonts:
+        - asset: assets/themes/fonts/PlaypenSans/PlaypenSans-Variable.ttf
+  shaders:
+    - shaders/filter_probe.frag
+    - shaders/stage_grade.frag
+    - shaders/stage_transition.frag
+
+# The same native build options as the app (its pubspec.yaml): a host test run builds the app's
+# OpenCV with the modules the app uses.
+hooks:
+  user_defines:
+    dartcv4:
+      include_modules:
+        - imgproc
+        - imgcodecs
+        - photo
