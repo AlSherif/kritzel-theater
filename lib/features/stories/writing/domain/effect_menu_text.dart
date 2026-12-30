@@ -10,9 +10,11 @@ import '../../script/script.dart'
 /// 10,050 without the menu) the input stays within `maxStoryInputCharacters`, and the
 /// instructions with that input within the gateway's 22,000 characters. 1,100 until plan
 /// shadows (Decision 8), 1,250 until plan writer-lights (Decision 3: at most 150 more), whose
-/// three light sources, two shapes, four settings and seven steady states take the menu to
-/// 1,395.
-const effectMenuCap = 1400;
+/// three light sources, two shapes, four settings and seven steady states took the menu to
+/// 1,395; 1,470 since the stars' three settings (owner, 2026-12-30: `stars`, `shine`,
+/// `starlight`, 69 characters), which take it to 1,464. At these caps no hint fits: the menu is
+/// its ids and settings.
+const effectMenuCap = 1470;
 
 /// The categories as the menu names them, in this order; a category this version doesn't name
 /// follows under its own id.

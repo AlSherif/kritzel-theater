@@ -116,7 +116,8 @@ const _sourceSetting = 'source';
 ///    second-level word of exactly one category is prefixed with it; otherwise the category is
 ///    unknown (kept, not played);
 /// 3. it descends segment by segment while the next segment is a child's word or alias;
-/// 4. the remaining segments, then the other words, are read in order as a detail of the reached
+/// 4. the remaining segments, an alias phrase's words that are details of the definition it
+///    names (`starry sky`), then the other words, are read in order as a detail of the reached
 ///    definition or an ancestor, a plain word of exactly one declared setting, `name:value` of a
 ///    declared setting, `lightsource:<word>`, or a strength, place or speed word; anything else
 ///    is the unknown tail (and [EffectSettings.more]);
@@ -193,7 +194,13 @@ ResolvedEffect? resolveEffect(String words, EffectVocabulary vocabulary) {
     if (found == null) return null;
     segments = found.id.segments;
     alias = found.alias;
+    // An alias phrase's own words that are details of the definition it names still count
+    // (`starry sky`, `funkelnde Sterne`: the stars, and how they are).
+    final own = vocabulary.entry(found.id)?.details ?? const {};
     rest
+      ..addAll(tokens
+          .sublist(found.at, found.at + found.length)
+          .where(own.containsKey))
       ..addAll(tokens.take(found.at))
       ..addAll(tokens.skip(found.at + found.length));
   }
