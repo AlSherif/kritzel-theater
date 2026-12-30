@@ -8,8 +8,8 @@ contract_version: 3
 plan_id: figure-light-owned-by-lighting
 milestone: M6
 batch: "Single plan"
-revision: 1
-approval: "waiting for the owner's approval of revision 1"
+revision: 2
+approval: "approved by the owner 2026-12-30, revision 1 with all five recommended answers"
 mode: detailed
 baseline: a5425480
 ---
@@ -21,12 +21,22 @@ Ticket: none. TASKS.md, M6: "Before the basic figure animation: the figures' lig
 H5 before the figure animation"). Written on 2026-12-29 after the owner's "feel free to already write the additional
 plans for which all necessary conditions have already been met."
 
+**Approval:** approved by the owner on 2026-12-30. The answers to the five questions were "1. As recommended",
+"2. Okay", "3. Explain in more detail", "4. As recommended" and "5. Okay". After the coordinator's explanation of
+question 3, the owner answered "Yes" to "Should the figure create its own light, as recommended?". So the plan runs now,
+alongside "Themes & design". The tablet's "Measure all" runs before the merge, on the baseline and the branch the same
+day: the coordinator asks the owner to connect the tablet when the branch is ready. The figure builds its light. A sky
+body's fade and the contour glow's bake move too. The seven exact goldens stay. Revision 2 changes no task. It records
+the approval and uses the figure roles' words of 2026-12-30: scenery is still a cut-out figure, drawn as part of the
+background. It also notes the owner's rule of the same day: no migrations until the public release. This plan changes
+no format, so the rule does not affect it.
+
 Mode **detailed**: the port between two parts of `theater` changes shape, a CI workflow gains a job, and the proof
 that nothing looks different needs its own design. No new module, part or arrow, no data moving, no story, stage set,
 scan or looks format change, no new package, no user-facing string. **Size: M** (5 tasks, about a day and a tablet
 run). **Budget: 0 USD** (no AI call). **Executes on Opus** (a technical plan; no design or writer task in it).
 
-**When and where:** after the owner approves this revision; recommended at once, alongside the batch "Themes &
+**When and where:** at once (owner, 2026-12-30), alongside the batch "Themes &
 design" (question 1), in its own worktree `../kritzel-theater-h5` from `origin/main`, branch
 `feat/figure-light-owned-by-lighting`. It shares `TASKS.md`, `docs/log.md`, `docs/plans/index.md` and
 `docs/modules/theater.md` with other running work: chain the PRs (merge one, rebase the other), never in parallel.
@@ -286,7 +296,7 @@ Two plans are being written in parallel and the animation follows; none is chang
   this plan should be merged first (question 1).
 - **"Figure roles follow the story"** (scenery, scene figure, main actor): a scene figure that is its own piece and
   moves and speaks is the same case as a prop: the port and the hook fit, the key is open (a scene figure outside the
-  cast has no role). Scenery painted into the background is lit by the grade and needs no light of its own. A canvas
+  cast has no role). Scenery (still a cut-out figure, drawn as part of the background) is lit with the background by the grade and needs no light of its own; once the story casts it, it is a scene figure. A canvas
   backdrop's items (`LitBackdrop.items`) are not lit by the key today; whether scene figures are is that plan's
   decision. A painted figure the story casts is a `FigureComponent` already and keeps its light.
 - **The basic figure animation:** the art may become a component with children; `SpriteArt.paint` and the three
