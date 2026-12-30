@@ -10,15 +10,25 @@ import '../../../library/library_data.dart';
 const checkInputSize = 384;
 
 /// [bytes] (an encoded PNG or JPEG) as the image check model sees it, interleaved RGB bytes of
-/// [size] × [size]: decoded, put on white where it has alpha, grey made colour, squashed with area
+/// [size] × [size]: decoded (16 bits scaled to 8), put on white where it has alpha, grey made colour, squashed with area
 /// resampling. The same steps as the spike's `modelInput` (test/eval/image_check), so the
 /// spike's numbers hold. Null when [bytes] is not a readable picture. Runs off the UI isolate
 /// (the caller's `Isolate.run`).
 Uint8List? checkRgbSync(Uint8List bytes, {int size = checkInputSize}) {
   try {
     return withMats((mats) {
-      final decoded = mats.track(cv.imdecode(bytes, cv.IMREAD_UNCHANGED));
+      var decoded = mats.track(cv.imdecode(bytes, cv.IMREAD_UNCHANGED));
       if (decoded.isEmpty) return null;
+      // a 16-bit picture (a PNG may be one) scaled to 8 bits; any other depth is not read
+      switch (decoded.type.depth) {
+        case cv.MatType.CV_8U:
+          break;
+        case cv.MatType.CV_16U:
+          decoded = mats.track(decoded
+              .convertTo(cv.MatType.CV_8UC(decoded.channels), alpha: 1 / 257));
+        default:
+          return null;
+      }
       var bgr = decoded;
       if (decoded.channels == 4) {
         bgr = mats.track(_onWhite(decoded));

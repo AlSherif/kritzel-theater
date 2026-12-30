@@ -545,3 +545,10 @@ approval; approved on 2026-12-30 as recommended.
   as open items, the export's duty on its line); `docs/log.md`; `docs/plans/index.md`. Impact check done by hand
   against `document-with-okf`'s list (module page, architecture, ADR, index, log; no other page names the parts of
   `drawings`); OKF validator conformant (5 old warnings), boundaries 0 violations.
+- T7 local gates: format clean; `flutter analyze` no issues; `flutter test` 6027 passed, 174 skipped (local evals);
+  `check_boundaries.py` 0 violations (the `stories/writing` size mark was past at the baseline); `check_spdx.py`,
+  `check_licenses.sh` (no new package), `check_website.py`, `check_store_texts.py`, `check_release_texts.py` (5
+  Impressum placeholders, not strict), `fetch_assets.py --check` (23 files), `build_runner` (no change), OKF validator
+  conformant. `/code-review` at medium: one confirmed finding fixed (a 16-bit PNG was read byte by byte; now scaled
+  to 8 bits, other depths not checked; test added). Device tests use no text field (the `typeInto` rule n/a).
+- Intent: push `feat/image-check` and open the PR (the coordinator watches CI and merges; this session does not).

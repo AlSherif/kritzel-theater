@@ -62,6 +62,19 @@ void main() {
     expect(checkRgbSync(grey)!.every((b) => b == 100), isTrue);
   });
 
+  test('a 16-bit picture is read as its 8-bit self, not byte by byte', () {
+    // BGR (200, 100, 0) in 16 bits: each value × 257.
+    final wide = Uint16List(8 * 8 * 3);
+    for (var i = 0; i < wide.length; i += 3) {
+      wide.setAll(i, [200 * 257, 100 * 257, 0]);
+    }
+    final mat = cv.Mat.fromList(8, 8, cv.MatType.CV_16UC3, wide);
+    final png = cv.imencode('.png', mat).$2;
+    mat.dispose();
+    expect(checkRgbSync(png),
+        checkRgbSync(_png(8, 8, cv.MatType.CV_8UC3, [200, 100, 0])));
+  });
+
   test('the tensor is NCHW floats, (x / 255 − 0.5) / 0.5', () {
     // One blue-green pixel: BGR (200, 100, 0) → RGB (0, 100, 200).
     final input =
