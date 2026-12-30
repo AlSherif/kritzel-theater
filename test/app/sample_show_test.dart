@@ -14,6 +14,8 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/stage_sound.dart';
+
 /// A voice that speaks every line at once and records it.
 class InstantVoice implements VoiceSource {
   final List<String> lines = [];
@@ -132,16 +134,17 @@ void main() {
     final voice = InstantVoice();
     final script = validateScript(sampleShow('en')) as ValidScript;
     await tester.pumpWidget(ProviderScope(
+        overrides: stageSoundOverrides(),
         child: MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: TheaterScreen(
-        script: script,
-        language: 'en-US',
-        images: const DemoImages(),
-        voice: voice,
-      ),
-    )));
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: TheaterScreen(
+            script: script,
+            language: 'en-US',
+            images: const DemoImages(),
+            voice: voice,
+          ),
+        )));
     final game = tester
         .widgetList(find.byWidgetPredicate(
             (w) => w.runtimeType.toString().startsWith('GameWidget')))

@@ -14,6 +14,7 @@ import 'package:kritzel_theater/features/theater/stage/presentation/theater_game
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../test/support/stage_sound.dart';
 import 'support/lights_shows.dart';
 import 'support/stage_clock.dart';
 import 'support/stage_orientation.dart' show takeFreshScreenshot;
@@ -264,6 +265,7 @@ void main() {
     };
     TheaterProbe? probe;
     await tester.pumpWidget(ProviderScope(
+      overrides: stageSoundOverrides(),
       child: MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,

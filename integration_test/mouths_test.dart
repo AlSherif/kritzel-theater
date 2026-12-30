@@ -26,6 +26,7 @@ import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../test/fixtures/drawings/synthetic.dart';
+import '../test/support/stage_sound.dart';
 import 'support/quiet_hints.dart';
 
 /// Mouths on stage on a real device (plan mouths): a drawing's fox has a mouth stored by the
@@ -106,6 +107,7 @@ void main() {
     final voice = _HeldVoice();
     TheaterProbe? probe;
     await tester.pumpWidget(ProviderScope(
+      overrides: stageSoundOverrides(),
       child: MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
