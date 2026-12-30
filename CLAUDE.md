@@ -41,7 +41,7 @@ or a per-install Kritzel AI key.
   - **stops and waits for the owner only for:** a dependency licence outside the allowlist or any change to the hard
     rules (privacy, AGPL, F-Droid, CLA); anything that costs money or touches accounts, secrets, repo settings or app
     stores; a new top-level module or moved data ownership. Everything else (allowlisted dependencies, interfaces,
-    format version bumps with migration, ADRs) it decides and documents;
+    format version bumps (with a migration only from the public release on), ADRs) it decides and documents;
   - before merging: all local gates pass, `/code-review` at medium effort on the branch with confirmed findings fixed
     (unfixed ones listed in the PR), CI green; then merges with a merge commit, deletes the branch locally and pulls `main`.
     Once the head is green it pushes no notes-only commits (each push reruns the ~35-minute platform run): after the
@@ -246,6 +246,13 @@ or a per-install Kritzel AI key.
 - **The story model is the central contract** between LLM, player and editor (ADR-0003): Dart types in `stories` (the part
   `script` and `Story` with its sealed StoryContent; ADR-0023); JSON formats are serializers. Any change to the persisted storage
   format: bump its version, update its JSON Schema and fixtures, add a migration so old stories and `.story` files still load.
+  **Until the public release, no migrations (owner, 2026-12-30: "Dont waste work on migration etc. Outdated stories can
+  also just be thrown away."):** a change to any persisted format (stories, `.story` files, databases, stage sets, scan
+  records, sample packs) still bumps its version and updates its schema and fixtures, but carries no migration and no
+  reader for old versions. A reader meets an older version cleanly: it skips or resets that data, reports it, and never
+  crashes or misreads it. Fixtures and sample packs are rebuilt in the new format. Plans written before this rule drop
+  their migrations when they run, and record that in their execution notes. The migration rule above applies again from
+  the public release on.
 
 ## Targets
 - Android + iOS, **phones and tablets**. Check every UI change on a phone size *and* a tablet size (portrait + landscape).
