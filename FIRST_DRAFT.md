@@ -2941,6 +2941,26 @@ Decided by the executing session under the batch pipeline (the owner's approvals
   stars made of light (rendered, not crayon). The stage still adds no sun, moon or clouds.
 - **A drawn sun glows without rays:** "remove the drawn rays, the sun glow is good." The sun's glow stays, its drawn
   rays go.
+- **The stars' design** (approved the same day: "yes go ahead with the star design"; built without a plan):
+  - **By itself:** at night and in the dark part of dusk (blue hour, dusk), when the picture shows no drawn stars, a
+    few faint, small stars twinkle slowly in the upper part of the picture, behind the figures. They give no light and
+    need no story step. The weather scales them (a clear night shows more, clouds few, rain and storms none); none in
+    a room, with the scene's light sources off or its sky kept as drawn.
+  - **Drawn stars always win:** a picture with a drawn star (a plate light, a layer, a canvas item or a cast figure
+    of kind star) keeps its own, glowing as before, and gets none added.
+  - **`light:star` keeps its id** (no `night:` kind: times are scene settings) and gets three settings, each by
+    itself: `stars` few, some, many (about 12, 30 and 80), `shine` faint, twinkling, shining, and `starlight` yes or
+    no (a cold, faint light on the figures and the scene). The step's strength picks the number when none is named
+    and scales the brightness a little.
+  - **Presets as details:** `faint` (some, faint), `twinkling` (some, twinkling), `starry` (many, twinkling) and
+    `shining` (many, shining, lights the scene); German and English words name them ("Sternenhimmel", "funkelnde
+    Sterne", "starry sky", "twinkling stars").
+  - **The writer** is offered the three settings in the effect menu (69 characters; the menu's cap goes from 1,400 to
+    1,470, the evals' longest request text from 21,246 to 21,316 of 22,000). The presets are words the stage reads,
+    named in the definition's hint, which the menu shows only where its cap has room (at today's cap it shows no hint
+    of any effect).
+  - **Reduced motion:** no twinkle. **Slow devices** (the stage's detail levels): fewer stars, without halos at the
+    lowest level.
 - **Small answers the same day:** "Delete" and "Cut out more" wait while a one-tap run works on that picture ("yes
   makes sense"); the Stage sets and Stories tabs get the "from this picture" filter the Figures tab has, so a done row
   of "Made together" can open the filtered tab ("makes sense - add the filter"); the size mark of
