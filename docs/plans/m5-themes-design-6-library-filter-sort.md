@@ -198,6 +198,117 @@ format change, no new dependency, no new module dependency (`architecture-rules.
 (0 USD). VCS writes as the batch pipeline describes. Blocking questions: none.
 
 ## Execution notes (nonbinding)
+- 2026-12-29, start: branch `feat/library-filter-sort` on `origin/main` `2fac779e` (plans 1–5 merged as #254, #260,
+  #262, #266, #267), with plan 5's two unpushed notes commits; the working tree was clean, nothing of the owner's
+  in it.
+- T1 done (`feat(resources): one query shape …`): `resource_query.dart` with its tests (48 pass), boundary check 0
+  violations. Decisions: `ResourceQuery.descending` is `bool?` (null = the sort key's own first direction,
+  `SortKey.descendingFirst`; ADR-0032 sketched `false`), because "Newest" starts downwards and "Name" upwards and the
+  sort dialog has one Ascending/Descending switch, so sort keys are named by value ("Date", "Last changed") and
+  "oldest" is the direction, not a key. Added beyond the plan's interface, all pure: `choicesOf`/`QueryChoices` (what
+  a bar offers, with counts), `dropsThatHelp` (which one drop brings results back, for the empty result),
+  `ResourceFields.searchAndSort()` (a chooser's fields), the query's copy helpers, and `foldText` made public.
+- T2 and T3 code done (`feat(app): one bar to search, filter, sort and pick on every library tab`): the fields per
+  owner, the tab state per tab, the bar on the five tabs, the shell's tab order (Stories, Pictures, Figures, Stage
+  sets, Sounds; Stories first, the last tab kept for the app run), `LibraryView*` and the two focus providers removed.
+  Decisions and deviations:
+  - The row types are `FigureListing`, `PictureListing`, `StageSetListing`, `StoryListing`, `SoundListing` (an item
+    with what finding it reads), not `…Facts` or `…Row`: `stories/writing` already has a `FigureFacts`, and drift
+    generates `FigureRow`, `StageSetRow` and `StoryRow` (guarded by `stories_tables_test.dart`).
+  - `figure_fields.dart` sits in `drawings/library/domain`, not `library_tabs/domain`: the choosers in the editor and
+    in `stories` use it, and `library` is the part they may use.
+  - `themes` got a composite `FindBar` with `FindValues` and `NothingFound`, and `FilterBar` an optional filter
+    button, a door width, the targets' mark and spoken texts; more than "small component fixes", but it keeps the
+    owners' adapters to labels and keeps `themes` free of `resources`.
+  - The adapter (`LibraryFindBar`, `FindLabels`, `findProvider`) is written once in `drawings/library/presentation`
+    and `stories` uses it through `drawings.dart` (it already uses drawings' library widgets); `audio` may not use
+    `drawings`, so the Sounds tab has its own small one.
+  - Pictures: "sample or own" left out (a drawing doesn't record it; no data change in this plan); their tags are
+    the described words (pictures have no family tags); "Nothing made yet" is the group `made`.
+  - Stories: the fields that need the whole story (lines, roles, stage sets, figures, own voices, length) are read in
+    the background after the cards show; "made how" comes from the brief; the version chains share one card while
+    nothing is searched or filtered, otherwise every story is listed, with the filter "Newest version only".
+  - Figures filtered "from picture" replaces the focus a picture set: `showFiguresOf` and `showStageSetsOf` set that
+    filter, and it shows as a mark the family can remove.
+  - A trip into the library has its own tab (it starts on Figures) and its own queries: a nested `ProviderScope`
+    in `visitLibrary`.
+- 2026-12-29, resumed after the Fable limit: the work in progress committed, the branch rebased onto `origin/main`
+  `a5425480` (#269 the first start's audience, #270 the part `weather`, #271, #272; no conflict in this plan's files).
+- T3 finished (`test: the look's scope …`, `feat(themes): a compact pick bar …`): the tabs' widget tests moved to the
+  find bar (`test/support/finding.dart`, `lookOverrides`/`withLook` in `test/support/look_app.dart`), unit tests of
+  the five fields files, `find_bar_test.dart` (the announced texts among them). Decisions:
+  - `PickBar` shrinks "All", "None" and "Done", then its actions, to their icons where one line has no room: with
+    words it was 280 px tall on a phone in portrait and covered the list. A component change in `themes`, kept small.
+  - `choicesOf` keeps a chosen option that no item carries (count 0), so its mark and its chip stay removable.
+  - Grouping "by story" is always offered (the old tab hid the view while no story used a figure): one rule for
+    every grouping, and the empty case shows one group "Not in a story".
+  - A picture's "Existing figures" / "Existing stage sets" is the removable filter "From picture"; a picture nothing
+    was made from shows "Nothing fits" with "Show all" instead of the old note.
+  - The Pictures tab keeps its big scan tile and has the bar's door too (the tile is the empty library's way in).
+  - More pictures than a stage set takes can be picked (to delete them); "Make a stage set" is then off with a note.
+  - The library opens on Stories, so `app_test.dart` and the device tests that went straight to a figure tap the
+    Figures tab first; the trip starts on Figures (its first step is picking figures).
+- T4 done (`test: pick mode on every tab …`): pick mode on the five tabs and through them on the trip, tags for
+  several figures, stage sets and sounds, one gate per delete of several. Decisions and deviations:
+  - Stories: pick mode offers delete only (stories have no family tags and no tag editor yet); the gate says how many
+    other stories were made from the picked ones (`deleteStoriesBasedOn`). Follow-up in `TASKS.md`.
+  - Sounds: deleting several does not go ahead while the users are unknown (as on the other tabs); deleting one
+    keeps its old behaviour (an unknown answer names nobody), which this plan does not change.
+  - `DrawingFigureChooser` got no search field: it is one picture with its cut-outs' outlines, not a list. The
+    maker's two choosers, the screen chooser and the editor's figure chooser have search and sort.
+  - "The three hand-made search buttons" the plan's Decision 9 names are "Show where" buttons of other screens,
+    not searches; left as they are.
+- T5: `library_views_test.dart` on groupings, `sample_stories_test.dart` on the filter "Samples",
+  `look_motion_test.dart` taps the Figures tab, new `library_find_test.dart`; the module pages, the design system,
+  ADR-0032 ("As built"), the glossary, `TASKS.md` (the owner's checks and three follow-ups), `docs/log.md`.
+  `groupByDrawing`, `groupByTag` and `groupByStory` of `drawings` removed with their tests (dead after
+  `applyQuery`), and thirteen unused strings.
+  The level-1 diagram gained the edge `editor → resources` (allowed by `architecture-rules.json` since the editor
+  exists, first used now: the figure chooser holds a `ResourceQuery`); the rules file is unchanged.
+  Size marks: `lib/features/stories/writing` is past its mark as before (9,124 of 9,000 lines, untouched by this
+  plan); no other marked path is past its mark.
+- Local device runs (own emulators, API 34, animations off, `--flavor play`, one build): on the phone 16 files; two
+  failed on the first run and passed after their fix: `stories_test` (still tapped the removed
+  `libraryView-figures-story`) and the new `library_find_test`, whose second word never reached the search field:
+  `typeInto` did not focus a field again that the test binding had focused before (`focusedEditable` is kept after
+  an unfocus), fixed in `integration_test/support/typing.dart`; typing by hand through the same steps kept every word.
+- `/code-review` at medium effort: six findings, all confirmed and fixed with tests:
+  (1) an emptied Pictures tab with a kept grouping or filter lost its scan tile and bar: an empty library always
+  shows the tile; (2) starting or ending pick mode rebuilt the list (it jumped to its start): `PickBack` in
+  `lib/core/widgets` is always around the list; (3) tags added to a thing that already carries 20 were dropped
+  without a word: `addTags` in `resources` says so and the tab shows a note (`findTagsNoRoom`); (4) the Pictures
+  tab's word groups and word filter showed raw ids, a word "tag" even the grouping's name: `pictureWordLabels`;
+  (5) a pick mode left open on a tab kept alive held the system's back on the other tabs: the shell tells each tab
+  whether it is on screen (`ShownPage`); (6) stories grouped by stage set or picture, and the chips of open filter
+  groups, came in id order: `groupsByLabel` in `resources`, open groups' chips by label, pictures that are gone as
+  one group.
+- Tablet emulator: the same 16 files passed. Rebased onto `origin/main` `0d39fd7b` (#273, #274 sample pack
+  artefacts, #275 playbill; one conflict in `docs/log.md`, both sides kept); format, analyze, boundaries and SPDX
+  clean again.
+- Intent: push `feat/library-filter-sort` (with plan 5's two notes commits) and run `goldens.yml` on it: the boards
+  of the finding components changed (`PickBar`, `FilterBar`), and the Linux goldens can only be made there.
+- Pushed (head `28ff30ef` at that point); Goldens run 52621042417 passed: ten files changed (the nine
+  `comp_finding_*` boards and `comp_tabs_kids_landscape`), the other 103 byte-identical; committed.
+- Gates on the rebased branch: `flutter test` 5946 passed, 173 skipped; format, analyze, `build_runner` (no diff),
+  boundaries (0 violations, the known `PAST MARK lib/features/stories/writing`), SPDX, licences, website, store and
+  release texts (5 placeholders, as before), the runner's self-test and the docs validator (conformant, 5 known
+  warnings) passed. After the rebase seven files ran again on the tablet emulator and passed; both own AVDs deleted.
+- Intent: push the goldens and these notes, open the pull request (not merged here: the coordinator merges).
+- 2026-12-30: Platform run 52624848565 failed in `android-test (phone 1/3)`, `stories_test.dart:264`: after "Save as
+  a new copy" the stage sets' titles were the set `{Meadow}`, not `{Meadow, Meadow at night}` (the other eight device
+  jobs and `checks` passed). Cause, from the code and the job's log, not reproduced here (10 runs of the file on an
+  own cold-booted phone emulator, 4 of them under full CPU load, all passed): the name field opens focused with the
+  old name, the test typed with `tester.enterText`, and the platform keyboard, shown late on the slow emulator, put
+  the old name back (the case `typeInto` exists for), so the copy was saved as a second "Meadow", which a set of
+  titles shows as one. A read racing the save is ruled out by the code: the editor shows its progress ring from the
+  frame the name dialog closes until the save is done, and the test's settle waits for it. Fix: the test types with
+  `typeInto` and compares the titles as a list (a same-named copy shows as such); the app is unchanged. Its line was
+  not changed by this plan; the steps before it were (the filter sheet instead of a view chip).
+- After the fix, on own emulators (cold boot, animations off): phone `stories_test` twice, `library_find_test` and
+  the 14 other files of the list passed (the phone run that was missing after the rebase); tablet `stories_test`
+  twice and `library_find_test` passed. Both AVDs deleted. `origin/main` `559412e6` (#277, the image check spike)
+  merged in: one conflict in `docs/log.md`, both sides kept.
+- Intent: push the fix and the merge to `feat/library-filter-sort`.
 
 ## Review
 Revision 1 (2026-12-25): written from usability round 5 and the owner's answers of the same day; self-review and

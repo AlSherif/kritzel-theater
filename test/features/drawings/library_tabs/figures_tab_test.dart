@@ -13,6 +13,7 @@ import 'package:kritzel_theater/core/widgets/tile_label.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
+import '../../../support/finding.dart';
 import 'library_tab_harness.dart';
 
 void main() {
@@ -43,12 +44,10 @@ void main() {
         final paragraph = tester.renderObject<RenderParagraph>(shown);
         expect(paragraph.didExceedMaxLines, isFalse, reason: text);
       }
-      // The view chooser keeps its labels, without the squeezed icons.
+      // The find bar keeps the room its search field needs.
       expect(
-          find.descendant(
-              of: find.byKey(const ValueKey('libraryView-figures')),
-              matching: find.byType(Icon)),
-          findsNothing);
+          tester.getSize(find.byKey(const ValueKey('filterBarSearch'))).width,
+          greaterThanOrEqualTo(160));
       expect(tester.takeException(), isNull);
     });
   }
@@ -65,12 +64,7 @@ void main() {
                   made = figures));
       await h.tapKey(tester, 'figuresPickForStory');
       expect(find.byKey(const ValueKey('figuresPickBar')), findsOneWidget);
-      expect(
-          tester
-              .widget<FilledButton>(
-                  find.byKey(const ValueKey('figuresMakeStory')))
-              .onPressed,
-          isNull);
+      expect(actionEnabled(tester, 'figuresMakeStory'), isFalse);
       final mia = h.figures['Mia']!.id.value,
           ball = h.figures['Ball']!.id.value;
       Future<void> tap(String id) async {
@@ -90,7 +84,7 @@ void main() {
       await tap(ball);
       expect(find.byKey(ValueKey('figurePicked-$ball')), findsNothing);
       await tap(ball);
-      expect(find.text('Make a story (2)'), findsOneWidget);
+      expect(actionLabel(tester, 'figuresMakeStory'), 'Make a story (2)');
       await h.tapKey(tester, 'figuresMakeStory');
       expect(made, [h.figures['Mia']!.id, h.figures['Ball']!.id]);
       // Picking ends; tapping opens the sheet again.
@@ -359,7 +353,7 @@ void main() {
         'tag ($label, English)', (tester) async {
       await h.fillForViews(tester);
       await h.pump(tester, size, const FiguresTab(), locale: 'en');
-      expect(find.text('All'), findsOneWidget);
+      expect(find.byKey(const ValueKey('filterBarSearch')), findsOneWidget);
 
       // Mia's sheet: rename, add two tags (field, button), remove one.
       await h.tapKey(tester, 'figure-${h.figures['Mia']!.id.value}');
@@ -409,7 +403,7 @@ void main() {
 
       // By tag: Mia and the tree under "Knights", the others under "No tag".
       await h.scrollToTop(tester, 'libraryFigures');
-      await h.tapKey(tester, 'libraryView-figures-tag');
+      await groupBy(tester, 'tag', settle: h.settle);
       await h.expectIn(tester, 'libraryFigures', 'figureSection-tag-Knights',
           'figure-${h.figures['Mia']!.id.value}');
       await h.expectIn(tester, 'libraryFigures', 'figureSection-tag-Knights',
@@ -422,7 +416,7 @@ void main() {
 
       // By drawing: newest drawing first, each figure under its drawing.
       await h.scrollToTop(tester, 'libraryFigures');
-      await h.tapKey(tester, 'libraryView-figures-drawing');
+      await groupBy(tester, 'picture', settle: h.settle);
       await h.expectIn(
           tester,
           'libraryFigures',

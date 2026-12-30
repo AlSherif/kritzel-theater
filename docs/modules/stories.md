@@ -727,7 +727,8 @@ first becomes a stage set (Decision 2): one with stage sets offers them and "Mak
 "new", opens the existing "stage set from an image" flow (`makeStageSetDrafts`, pre-filled once analysed), which
 completes with the saved stage set; leaving it opens nothing. The pictures become the story's sources.
 
-- **Maker** (`StoryMakerScreen`): the picked stage sets and figures as chips (more from choosers), "My idea" (prompt,
+- **Maker** (`StoryMakerScreen`): the picked stage sets and figures as chips (more from choosers, each with the find
+  bar's search and sort; what was made on a trip comes first), "My idea" (prompt,
   typed or said through `audio`'s `DictationButton` in the story's language) or "My own lines" (`Name: text`), tone,
   genre and, without a prompt, a story idea ("Surprise me"), the story's language (the app's by default), the send
   notice (one send to the writer's estimate of three) and "Write the story". Writing asks whether the inputs fit
@@ -1142,7 +1143,15 @@ it stays the remedy when a library grows past that.
 with new ids, the original and its description stay for the stories) or Cancel. Deleting a stage set (behind the
 parent gate) or a screen (the editor's own confirmation) names the stories that play it; they play paper there.
 
-**Stories tab:** "Make a story" (also in the empty state), filter chips All, Drafts and (once there is one) Samples;
+**Stories tab** (the library's first tab): the find bar (plan [library-filter-sort](../plans/m5-themes-design-6-library-filter-sort.md); `storiesFindProvider`,
+`storyFields` in `library/domain/story_fields.dart` over `StoryListing`: targets title, role names, the idea, the
+lines; filters state (draft, finished, sample), language, made how, audience, own voices, stage set, figure, newest
+version only; sort last changed, newest, title, length; groups by stage set, picture and tag) with the door "Make a
+story" (also in the empty state), the quick mark "Drafts" and pick mode (delete for all picked behind one parent
+gate, which says how many other stories were made from them). What needs the whole story (lines, roles, stage sets,
+figures, own voices, length) is read in the background after the cards show, and names from `drawings` only when a
+story names something. While nothing is searched or filtered a chain of versions shares one card; otherwise every
+story is listed;
 cards with the first source picture (`DrawingThumbnail` of `drawings`, else paper), title, language, the marks as
 chips and the date, "Edit" (a readable story; opens the story editor through `StoryEditing`) and a menu
 (`storyMenu-<id>`) with "Make a new story from this", "Translate into …" and "Report this" (`reportStory-<id>`:
@@ -1291,8 +1300,14 @@ figure height (`StageFrame.figureHeightShare`), clamped to its role's range; wit
   backdrop in `drawings`. Idempotent (an upsert), stoppable, one at a time; a failure is retried at the next start.
 - **Library tab** (`StageSetsTab`, kept alive, loading again on changes of both libraries): "New stage set", then the
   stage sets with their first screen's live look (base and every placed figure), an "N screens" badge
-  (`ScreenCountBadge`, also in "try on stage") when there are several, and title; "All | By drawing | By tag" (*by drawing*: the drawing
-  of a screen's plate, paper sets under "Empty paper"). A tap opens the action sheet: tags, "Try on stage", "Play
+  (`ScreenCountBadge`, also in "try on stage") when there are several, and title. The tab starts with the find bar (plan [library-filter-sort](../plans/m5-themes-design-6-library-filter-sort.md),
+  [ADR-0032](../architecture/adr/0032-one-query-shape-for-the-library.md); `stageSetsFindProvider`, `stageSetFields` in
+  `stage_sets/domain/stage_set_fields.dart` over `StageSetListing`: targets title, setting, description, tags, its
+  figures' names; filters scenes (one, several), base (a picture, paper), actors, tags, used, from picture; sort last
+  changed, name, scenes; groups by picture (the drawing of a screen's plate, paper sets under "Empty paper"), tag and
+  story), with the door "New stage set" and pick mode (tags for all picked, delete behind one parent gate naming the
+  stories once; not while the users are unknown). The screen chooser (`ScreenChooser`) has the bar with search and
+  sort over the stage sets. A tap opens the action sheet: tags, "Try on stage", "Play
   through" (several screens), "Edit", "Duplicate and edit", "Rename", "Delete" (behind the parent gate).
 - **Editor** (`StageSetEditorScreen`): the path of screens (`StageSetPath`, see below) and a 16:9 canvas of the
   current screen (`StageSetCanvas`, live figures marked) with drag, pinch and tap to select; the selected figure's panel (to front, to back, remove, stage role, makes sounds, name,

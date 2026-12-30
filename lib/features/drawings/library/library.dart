@@ -34,6 +34,7 @@ export 'domain/figure.dart'
         normalizeName,
         PixelBox;
 export 'domain/figure_deleter.dart' show FigureDeleter;
+export 'domain/figure_fields.dart' show FigureListing, FigureFind, figureFields;
 export 'domain/figure_orientation.dart'
     show displayPose, DisplayPose, FigureOrientation, StageFacing;
 export 'domain/finding_match.dart'
@@ -64,8 +65,6 @@ export 'domain/stored_analysis.dart'
         StoredAnalysis,
         StoredAssessment,
         StoredParts;
-export 'domain/tags.dart' show groupByDrawing, groupByTag;
-export 'domain/usage_groups.dart' show groupByStory;
 export 'presentation/drawing_thumbnail.dart' show DrawingThumbnail;
 export 'presentation/figure_sprite.dart' show FigureSprite;
 export 'presentation/library_providers.dart'
@@ -74,22 +73,31 @@ export 'presentation/library_providers.dart'
         drawingLibraryProvider,
         figureDeleterProvider,
         resourceUsageProvider;
+export 'presentation/library_find.dart'
+    show
+        FindLabels,
+        FindNotifier,
+        FindProvider,
+        LibraryFindBar,
+        askTagsToAdd,
+        figuresFindProvider,
+        findProvider,
+        picturesFindProvider,
+        findValuesOf,
+        nothingFoundOf,
+        pickButton,
+        showTagsNoRoom;
 export 'presentation/usage_names.dart' show useName;
 export 'presentation/library_widgets.dart'
     show
-        figuresFocusProvider,
-        figuresViewProvider,
         libraryActionTile,
         drawingDateLabels,
         libraryDrawingHeader,
         libraryEmpty,
-        libraryFocusNothing,
         libraryGridOf,
         libraryLabelHeader,
         LibraryLoader,
         librarySection,
-        LibraryView,
-        LibraryViewChooser,
         MakeStageSet,
         MakeStageSetDrafts,
         scannedDrawings,

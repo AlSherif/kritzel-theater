@@ -31,6 +31,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/real_io.dart';
 import '../ai_scan/fake_analyzer.dart';
+import '../../../support/look_app.dart';
 
 /// A 1×1 transparent PNG.
 final _png = Uint8List.fromList(const [
@@ -188,6 +189,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(ProviderScope(
       overrides: [
+        ...lookOverrides(),
         drawingLibraryProvider.overrideWithValue(library),
         paperScannerProvider.overrideWithValue(scanner),
         photoSourceProvider.overrideWithValue(_FakeSource(photos)),
@@ -199,7 +201,7 @@ void main() {
         aiAccountConnectedProvider.overrideWith((ref) async => connected),
         aiNeedsSetUpProvider.overrideWith((ref) async => needsSetUp),
       ],
-      child: MaterialApp(
+      child: withLook(MaterialApp(
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -214,7 +216,7 @@ void main() {
             ),
           ),
         ),
-      ),
+      )),
     ));
     await tester.tap(find.text('open'));
     await settle(tester);

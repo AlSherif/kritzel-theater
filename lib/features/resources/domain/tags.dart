@@ -27,7 +27,7 @@ String tagKey(String tag) => tag.toLowerCase();
 /// Orders tags alphabetically: case-insensitively, a letter with a diacritic next to its base
 /// letter (Ä with A, ß as ss), ties by their exact spelling, so the order is stable.
 int compareTags(String a, String b) {
-  final folded = _sortKey(a).compareTo(_sortKey(b));
+  final folded = foldText(a).compareTo(foldText(b));
   if (folded != 0) return folded;
   final byKey = tagKey(a).compareTo(tagKey(b));
   return byKey != 0 ? byKey : a.compareTo(b);
@@ -41,8 +41,9 @@ const _folds = {
   'û': 'u', 'ý': 'y', 'ÿ': 'y',
 };
 
-/// [tag] lowercased with common Latin diacritics folded to their base letters, for sorting.
-String _sortKey(String tag) {
+/// [tag] lowercased with common Latin diacritics folded to their base letters (ä as a, ß as
+/// ss): how tags are ordered and how a search compares text (`matchesText`).
+String foldText(String tag) {
   final lower = tagKey(tag);
   final buffer = StringBuffer();
   for (final rune in lower.runes) {
@@ -65,6 +66,19 @@ List<String> normalizeTags(Iterable<String> tags) {
     kept.add(normalized);
   }
   return List.unmodifiable(kept..sort(compareTags));
+}
+
+/// [existing] with [added], as stored ([normalizeTags]), and whether every one of [added] is
+/// on it: with [TagLimits.maxPerItem] tags an item takes no more, and what it has stays.
+({List<String> tags, bool allFit}) addTags(
+    Iterable<String> existing, Iterable<String> added) {
+  final tags = normalizeTags([...existing, ...added]);
+  final keys = {for (final t in tags) tagKey(t)};
+  return (
+    tags: tags,
+    allFit:
+        added.map(normalizeTag).nonNulls.every((t) => keys.contains(tagKey(t))),
+  );
 }
 
 /// A tag in use and on how many items it is.

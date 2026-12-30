@@ -6,6 +6,7 @@ import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../support/fake_usage.dart';
+import '../../../support/finding.dart';
 import 'library_tab_harness.dart';
 
 ResourceUse story(String id, String title) =>
@@ -20,12 +21,11 @@ void main() {
       ResourceRef(ResourceKind.figure, h.figures[name]!.id.value);
 
   for (final (size, label) in librarySizes) {
-    for (final (locale, usedIn, nowhere, byStory, notInStory, line) in [
+    for (final (locale, usedIn, nowhere, notInStory, line) in [
       (
         'en',
         'Used in',
         'Not in a stage set or story yet.',
-        'By story',
         'Not in a story',
         'Used in “Meadow”, “Dragon trip” and 2 more.',
       ),
@@ -33,7 +33,6 @@ void main() {
         'de',
         'Verwendet in',
         'Noch in keiner Kulisse und keiner Geschichte.',
-        'Nach Geschichte',
         'In keiner Geschichte',
         'Verwendet in „Meadow“, „Dragon trip“ und 2 weiteren.',
       ),
@@ -88,8 +87,7 @@ void main() {
         await h.closeSheet(tester);
 
         // By story: the stories by title, then the figures in none.
-        await h.tapKey(tester, 'libraryView-figures-story');
-        expect(find.text(byStory), findsOneWidget);
+        await groupBy(tester, 'story', settle: h.settle);
         await h.expectIn(tester, 'libraryFigures', 'figureSection-story-b',
             'figure-${h.figures['Fox']!.id.value}');
         await h.expectIn(tester, 'libraryFigures', 'figureSection-story-a',
@@ -117,33 +115,25 @@ void main() {
     }
   }
 
-  testWidgets('without stories there is no "By story"; a chosen one shows all',
+  testWidgets('grouped by story, a story that goes leaves its figures listed',
       (tester) async {
     await h.fillForViews(tester);
     final usage = FakeUsage({
-      figure('Fox'): [stageSet('meadow', 'Meadow')],
+      figure('Fox'): [story('a', 'Dragon trip')],
     });
     await h.pump(tester, const Size(1024, 1366), const FiguresTab(),
         figureUsage: usage);
-    expect(
-        find.byKey(const ValueKey('libraryView-figures-story')), findsNothing);
-
-    // A story arrives: the view appears; it is chosen; the story goes again.
-    usage.change({
-      figure('Fox'): [story('a', 'Dragon trip')]
-    });
-    await h.settle(tester);
-    await h.tapKey(tester, 'libraryView-figures-story');
+    await groupBy(tester, 'story', settle: h.settle);
     expect(find.byKey(const ValueKey('figureSection-story-a-items')),
         findsOneWidget);
     usage.change({});
     await h.settle(tester);
-    expect(
-        find.byKey(const ValueKey('libraryView-figures-story')), findsNothing);
     expect(find.byKey(const ValueKey('figureSection-story-a-items')),
         findsNothing);
-    expect(find.byKey(ValueKey('figure-${h.figures['Ball']!.id.value}')),
-        findsOneWidget);
+    await h.expectIn(tester, 'libraryFigures', 'figureSection-noStory',
+        'figure-${h.figures['Fox']!.id.value}');
+    await h.expectIn(tester, 'libraryFigures', 'figureSection-noStory',
+        'figure-${h.figures['Ball']!.id.value}');
   });
 
   testWidgets('a figure nobody uses is deleted without a users line',

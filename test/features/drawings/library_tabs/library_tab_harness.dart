@@ -33,6 +33,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../audio/recordings/recording_fakes.dart';
 
+import '../../../support/look_app.dart';
 import '../../../support/real_io.dart';
 import '../../../support/parent_gate.dart';
 
@@ -255,6 +256,8 @@ class LibraryTabHarness {
         figureModelProvider.overrideWithValue(noFigureModel),
         // The Sounds tab: no recordings.
         ...recordingOverrides(FakeRecordingLibrary()),
+        // The find bar and the pick bar are the look's components.
+        ...lookOverrides(),
       ];
 
   /// Pumps [tab] (a tab body) inside a minimal Scaffold at [size]. The usage
@@ -275,12 +278,12 @@ class LibraryTabHarness {
         stageSetUsageProvider.overrideWithValue(stageSetUsage),
         ...extra,
       ],
-      child: MaterialApp(
+      child: withLook(MaterialApp(
         locale: locale == null ? null : Locale(locale),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(body: SafeArea(child: tab)),
-      ),
+      )),
     ));
     await settle(tester);
   }

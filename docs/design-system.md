@@ -218,7 +218,9 @@ All live in `themes`; a screen takes them from the module's entry and passes its
 | `FilterMark` | a filter in use, removable, in the theme's form | under the bar |
 | `SortButton` and its dialog | the sort key in use and the choice of key and direction | every library tab, the choosers |
 | `CountBadge` | a small number on a button or tile | the filter button, tabs, rows |
-| `PickBar` | the one bar of pick mode: count, all, none, done and the actions handed in | every library tab, the trip |
+| `FindBar` | the `FilterBar` with its sheet, sort dialog, marks and a quick mark, from one set of plain values (`FindValues`) | every library tab, the trip, the choosers |
+| `NothingFound` | "Nothing fits", the one thing to drop that brings results back, and "Show all" | every library tab, the choosers |
+| `PickBar` | the one bar of pick mode: count, all, none, done and the actions handed in; its buttons shrink to icons where one line has no room | every library tab, the trip |
 | `ItemPage` | one thing's page in three zones (what it is, what it belongs to, what you can do); zones under the picture when narrow, beside it when wide | the pages of a picture, figure, stage set, story and sound |
 | `RelationRow` | "Made from" or "Made into" as a row of the real things | item pages, the story review |
 | `StepRow` | one step of a chain: waiting, running, done, already there, partly, failed or open with its action | one tap, "Made together" |
@@ -360,7 +362,7 @@ From usability round 5 (2026-12-25; the owner's decisions in [FIRST_DRAFT.md](..
 
 | Finding | Solved by | Plan |
 |---|---|---|
-| R5-03, R5-10, R5-12, R5-15, R5-17, R5-18: no tab can be searched or sorted, narrowing and picking differ per tab, the tab order follows no use | one bar, one filter sheet, one sort control and one pick mode on every tab; the order Stories, Pictures, Figures, Stage sets, Sounds; everything kept for the app run | 6 |
+| R5-03, R5-10, R5-12, R5-15, R5-17, R5-18: no tab can be searched or sorted, narrowing and picking differ per tab, the tab order follows no use | one bar, one filter sheet, one sort control and one pick mode on every tab; the order Stories, Pictures, Figures, Stage sets, Sounds; everything kept for the app run (built: `FindBar`, `NothingFound`, `PickBar`) | 6 |
 | R5-04, R5-08, R5-09, R5-13, U24, U28: the picture has no page, links run one way, flows end somewhere unrelated | one page per kind of thing, "Made from" and "Made into", flows end on what they made with "What next" | 7 |
 | R5-05: removing a wrong figure has three forms and two gate rules | "Not a figure" wherever a cut-out shows, one wording, a question without the parent gate; the plates that hid it are painted again | 7 |
 | R5-01, R5-11: one tap starts only from new photos | one tap from saved pictures or a stage set, skipping what is there | 8 |

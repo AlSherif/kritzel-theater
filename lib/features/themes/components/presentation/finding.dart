@@ -21,7 +21,7 @@ import 'written_text.dart';
 /// what it reads ([targets]), the filter button with the number of filter groups in use, the
 /// sort button with the key in use, and the tab's [door]. It never overflows: the filter and
 /// sort buttons fall back to their icons before the field gets narrower than 160 points, and
-/// below that the buttons move under the field.
+/// below that the buttons move under the field. Without [onFilters] it has no filter button.
 class FilterBar extends StatefulWidget {
   const FilterBar({
     super.key,
@@ -34,6 +34,7 @@ class FilterBar extends StatefulWidget {
     required this.sortLabel,
     required this.onSort,
     this.door,
+    this.doorWidth,
   });
 
   final String text;
@@ -43,10 +44,15 @@ class FilterBar extends StatefulWidget {
   final List<ChoiceSpec> targets;
   final ValueChanged<Set<String>> onTargets;
   final int filtersInUse;
-  final VoidCallback onFilters;
+
+  /// Null: no filter button (a chooser that only searches and sorts).
+  final VoidCallback? onFilters;
   final String sortLabel;
   final VoidCallback onSort;
   final Widget? door;
+
+  /// The width [door] takes, for the choice of the row's form; null: a round button's.
+  final double? doorWidth;
 
   /// The least the search field keeps.
   static const minFieldWidth = 160.0;
@@ -92,6 +98,8 @@ class _FilterBarState extends State<FilterBar> {
     final sortSpec = ActionSpec(
         key: const ValueKey('filterBarSort'),
         label: widget.sortLabel,
+        // "Sorted by name"
+        semanticLabel: l10n.lookSortedBy(widget.sortLabel),
         icon: KIcons.sort,
         onPressed: widget.onSort);
     Widget filter(bool compact) => shapes.smallAction(filterSpec,
@@ -106,33 +114,27 @@ class _FilterBarState extends State<FilterBar> {
       onTargets: widget.onTargets,
     );
     final gap = SizedBox(width: 8 * k);
+    final filters = widget.onFilters != null;
     return LayoutBuilder(builder: (context, box) {
       final width = box.maxWidth;
-      final doorWidth = widget.door == null ? 0.0 : 72 * k;
-      final full = shapes.actionWidth(context, filterSpec, small: true) +
-          shapes.actionWidth(context, sortSpec, small: true);
-      final compactWidth = 2 * 52 * math.min(k, 1.25);
-      final gaps = 8 * k * (widget.door == null ? 2 : 3);
+      final doorWidth = widget.door == null ? 0.0 : widget.doorWidth ?? 72 * k;
+      final full =
+          (filters ? shapes.actionWidth(context, filterSpec, small: true) : 0) +
+              shapes.actionWidth(context, sortSpec, small: true);
+      final compactWidth = (filters ? 2 : 1) * 52 * math.min(k, 1.25);
+      final gaps = 8 * k * ((filters ? 2 : 1) + (widget.door == null ? 0 : 1));
       final room = width - FilterBar.minFieldWidth - gaps - doorWidth;
+      List<Widget> buttons(bool compact) => [
+            if (filters) ...[gap, filter(compact)],
+            gap,
+            sort(compact),
+            if (widget.door != null) ...[gap, widget.door!],
+          ];
       if (room >= full) {
-        return Row(children: [
-          Expanded(child: field),
-          gap,
-          filter(false),
-          gap,
-          sort(false),
-          if (widget.door != null) ...[gap, widget.door!],
-        ]);
+        return Row(children: [Expanded(child: field), ...buttons(false)]);
       }
       if (room >= compactWidth) {
-        return Row(children: [
-          Expanded(child: field),
-          gap,
-          filter(true),
-          gap,
-          sort(true),
-          if (widget.door != null) ...[gap, widget.door!],
-        ]);
+        return Row(children: [Expanded(child: field), ...buttons(true)]);
       }
       return Column(
         mainAxisSize: MainAxisSize.min,
@@ -143,7 +145,7 @@ class _FilterBarState extends State<FilterBar> {
             alignment: WrapAlignment.end,
             spacing: 8 * k,
             children: [
-              filter(true),
+              if (filters) filter(true),
               sort(true),
               if (widget.door != null) widget.door!,
             ],
@@ -195,21 +197,42 @@ class _SearchField extends StatelessWidget {
           ? null
           : PopupMenuButton<String>(
               key: const ValueKey('filterBarTargets'),
-              tooltip: l10n.lookSearchTargets,
+              // "Searching in: name, tags"
+              tooltip: l10n.lookSearchingIn([
+                for (final t in targets)
+                  if (t.selected) t.label,
+              ].join(', ')),
               onSelected: (id) {
                 final next = {...chosen};
                 if (!next.remove(id)) next.add(id);
-                onTargets(next);
+                // at least one stays on
+                if (next.isNotEmpty) onTargets(next);
               },
               itemBuilder: (context) => [
                 for (final t in targets)
                   CheckedPopupMenuItem(
-                      value: t.id, checked: t.selected, child: Text(t.label)),
+                      key: ValueKey('filterBarTarget-${t.id}'),
+                      value: t.id,
+                      checked: t.selected,
+                      child: Text(t.label)),
               ],
               child: SizedBox.square(
                   dimension: 48,
-                  child: Center(
-                      child: DrawnIcon(KIcons.searchTargets, size: mark))),
+                  child: Stack(alignment: Alignment.center, children: [
+                    DrawnIcon(KIcons.searchTargets, size: mark),
+                    // a mark when not everything is read
+                    if (chosen.length < targets.length)
+                      Positioned(
+                          right: 8,
+                          top: 8,
+                          child: Container(
+                              key: const ValueKey('filterBarTargetsMark'),
+                              width: 10,
+                              height: 10,
+                              decoration: BoxDecoration(
+                                  color: Color(look.colours.accent),
+                                  shape: BoxShape.circle))),
+                  ])),
             ),
     );
     if (!drawn) return field;
@@ -492,25 +515,36 @@ Future<void> showFilterSheet(
 typedef SortChoice = ({String key, bool descending});
 
 /// Shows the choice of sort key and direction; null when it was closed without "Done".
+/// Choosing another key sets the direction it starts in ([descendingFirst]: downwards).
 Future<SortChoice?> showSortDialog(
   BuildContext context, {
   required List<ChoiceSpec> keys,
   required String chosen,
   required bool descending,
+  Set<String> descendingFirst = const {},
 }) =>
     showPaperDialog<SortChoice>(
       context,
-      builder: (context) =>
-          _SortDialog(keys: keys, chosen: chosen, descending: descending),
+      builder: (context) => _SortDialog(
+          keys: keys,
+          chosen: chosen,
+          descending: descending,
+          descendingFirst: descendingFirst),
     );
 
 class _SortDialog extends StatefulWidget {
   const _SortDialog(
-      {required this.keys, required this.chosen, required this.descending});
+      {required this.keys,
+      required this.chosen,
+      required this.descending,
+      required this.descendingFirst});
 
   final List<ChoiceSpec> keys;
   final String chosen;
   final bool descending;
+
+  /// The keys that start downwards (the newest, the longest first): choosing one sets it.
+  final Set<String> descendingFirst;
 
   @override
   State<_SortDialog> createState() => _SortDialogState();
@@ -550,7 +584,12 @@ class _SortDialogState extends State<_SortDialog> {
             choice(
                 key.label,
                 key.id == _key,
-                () => setState(() => _key = key.id),
+                () => setState(() {
+                      if (_key != key.id) {
+                        _descending = widget.descendingFirst.contains(key.id);
+                      }
+                      _key = key.id;
+                    }),
                 ValueKey('sort-${key.id}')),
           const Divider(),
           choice(
@@ -584,7 +623,9 @@ class _SortDialogState extends State<_SortDialog> {
 }
 
 /// The one bar of pick mode (design system section 9): how many are picked, "All", "None", the
-/// [actions] handed in and "Done". It wraps onto lines where it is narrow.
+/// [actions] handed in and "Done". Where one line has no room for every label, first "All",
+/// "None" and "Done" and then the [actions] too show as their icons alone (each still says its
+/// label); it wraps onto lines only where even those don't fit.
 class PickBar extends StatelessWidget {
   const PickBar({
     super.key,
@@ -606,42 +647,70 @@ class PickBar extends StatelessWidget {
     final shapes = look.shapes;
     final k = componentScaleOf(context);
     final l10n = AppLocalizations.of(context);
-    return shapes.surface(
-      SurfaceKind.card,
-      Wrap(
-        spacing: 8 * k,
-        runSpacing: 2,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        alignment: WrapAlignment.spaceBetween,
-        children: [
-          Semantics(
-            liveRegion: true,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
-              child: Text(l10n.lookPicked(count),
-                  style: Theme.of(context).textTheme.titleMedium),
+    final countStyle = Theme.of(context).textTheme.titleMedium;
+    final own = [
+      if (onAll != null)
+        ActionSpec(
+            key: const ValueKey('pickBarAll'),
+            label: l10n.lookPickAll,
+            icon: KIcons.selectAll,
+            onPressed: onAll),
+      if (onNone != null)
+        ActionSpec(
+            key: const ValueKey('pickBarNone'),
+            label: l10n.lookPickNone,
+            icon: KIcons.deselect,
+            onPressed: onNone),
+    ];
+    final done = ActionSpec(
+        key: const ValueKey('pickBarDone'),
+        label: l10n.lookDone,
+        icon: KIcons.done,
+        onPressed: onDone);
+    return LayoutBuilder(builder: (context, box) {
+      final counted = TextPainter(
+          text: TextSpan(text: l10n.lookPicked(count), style: countStyle),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+          maxLines: 1)
+        ..layout();
+      final countWidth = counted.width + 8;
+      counted.dispose();
+      final gap = 8 * k;
+      final icon = 52 * math.min(k, 1.25);
+      double widthOf(Iterable<ActionSpec> specs, bool compact) => specs.fold(
+          0,
+          (sum, a) =>
+              sum +
+              gap +
+              (compact ? icon : shapes.actionWidth(context, a, small: true)));
+      // the card's own padding, kept free
+      final room = box.maxWidth - 32 * k - countWidth;
+      final ownCompact = widthOf([...own, ...actions, done], false) > room;
+      final allCompact = ownCompact &&
+          widthOf([...own, done], true) + widthOf(actions, false) > room;
+      return shapes.surface(
+        SurfaceKind.card,
+        Wrap(
+          spacing: gap,
+          runSpacing: 2,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          alignment: WrapAlignment.spaceBetween,
+          children: [
+            Semantics(
+              liveRegion: true,
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
+                child: Text(l10n.lookPicked(count), style: countStyle),
+              ),
             ),
-          ),
-          if (onAll != null)
-            shapes.smallAction(ActionSpec(
-                key: const ValueKey('pickBarAll'),
-                label: l10n.lookPickAll,
-                icon: KIcons.selectAll,
-                onPressed: onAll)),
-          if (onNone != null)
-            shapes.smallAction(ActionSpec(
-                key: const ValueKey('pickBarNone'),
-                label: l10n.lookPickNone,
-                icon: KIcons.deselect,
-                onPressed: onNone)),
-          for (final a in actions) shapes.smallAction(a),
-          shapes.smallAction(ActionSpec(
-              key: const ValueKey('pickBarDone'),
-              label: l10n.lookDone,
-              icon: KIcons.done,
-              onPressed: onDone)),
-        ],
-      ),
-    );
+            for (final a in own) shapes.smallAction(a, compact: ownCompact),
+            for (final a in actions) shapes.smallAction(a, compact: allCompact),
+            shapes.smallAction(done, compact: ownCompact),
+          ],
+        ),
+      );
+    });
   }
 }

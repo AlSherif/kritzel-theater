@@ -16,5 +16,7 @@ export 'presentation/ai_scan_run.dart' show AiScanRun;
 export 'presentation/ai_scan_widgets.dart'
     show aiFoundToCut, AiScanProgress, checkAiResults;
 export 'presentation/figure_assessment_widgets.dart' show askAgainWithAi;
-export 'presentation/figure_fields.dart' show FigureFields;
+export 'presentation/ai_labels.dart'
+    show sizeClassLabel, tagCategoryLabel, tagWordLabel;
+export 'presentation/figure_fields.dart' show FigureFields, colourWordLabel;
 export 'presentation/figure_parts_widgets.dart' show findPartsWithAi;

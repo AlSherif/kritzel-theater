@@ -8,6 +8,8 @@ import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:kritzel_theater/features/audio/audio.dart'
     show DictationButton, ScreenHint, dictationLanguageFor;
 import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/resources/resources.dart'
+    show ResourceFields, ResourceQuery, applyQuery;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -677,8 +679,17 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
   }
 }
 
-/// Picks one stage set (its first scene's look and its title).
-class _StageSetChooser extends StatelessWidget {
+/// [rows] as a chooser shows them: what [query] leaves of them in its order ([fields]: the
+/// search and the sort of the library's tab), those made during a trip ([isNew]) first.
+List<T> _chosenOrder<T>(List<T> rows, ResourceFields<T> fields,
+    ResourceQuery query, bool Function(T row) isNew) {
+  final left = [for (final g in applyQuery(rows, fields, query)) ...g.items];
+  return [...left.where(isNew), ...left.where((row) => !isNew(row))];
+}
+
+/// Picks one stage set (its first scene's look and its title), with the library's search
+/// field and sort button (plan library-filter-sort).
+class _StageSetChooser extends StatefulWidget {
   const _StageSetChooser(
       {required this.sets,
       required this.figures,
@@ -697,22 +708,51 @@ class _StageSetChooser extends StatelessWidget {
   final VoidCallback? onVisitLibrary;
 
   @override
+  State<_StageSetChooser> createState() => _StageSetChooserState();
+}
+
+class _StageSetChooserState extends State<_StageSetChooser> {
+  static final _fields = stageSetFields().searchAndSort();
+  var _query = const ResourceQuery();
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final figures = widget.figures;
+    final rows = stageSetListingsOf(widget.sets, figures, const {});
+    final labels = stageSetFindLabels(l10n);
+    final sets = [
+      for (final row in _chosenOrder(
+          rows, _fields, _query, (row) => widget.isNew.contains(row.set.id)))
+        row.set,
+    ];
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-          child: Text(title, style: Theme.of(context).textTheme.titleLarge),
+          child:
+              Text(widget.title, style: Theme.of(context).textTheme.titleLarge),
         ),
-        if (sets.isEmpty)
+        if (widget.sets.isEmpty)
           _EmptyChooser(
               textKey: 'makerNoStageSets',
               text: l10n.makerNoStageSets,
-              onVisitLibrary: onVisitLibrary)
-        else
+              onVisitLibrary: widget.onVisitLibrary)
+        else ...[
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: LibraryFindBar<StageSetListing>(
+                items: rows,
+                fields: _fields,
+                query: _query,
+                onQuery: (q) => setState(() => _query = q),
+                labels: labels),
+          ),
+          if (sets.isEmpty)
+            nothingFoundOf(context, rows, _fields, _query, labels,
+                onQuery: (q) => setState(() => _query = q)),
           Flexible(
             child: GridView.builder(
               shrinkWrap: true,
@@ -738,7 +778,7 @@ class _StageSetChooser extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.all(8),
                       child: Row(children: [
-                        if (isNew.contains(sets[i].id)) ...[
+                        if (widget.isNew.contains(sets[i].id)) ...[
                           _NewMark(id: 'makerNewStageSet-${sets[i].id.value}'),
                           const SizedBox(width: 6),
                         ],
@@ -753,12 +793,14 @@ class _StageSetChooser extends StatelessWidget {
               ),
             ),
           ),
+        ],
       ],
     );
   }
 }
 
-/// Picks figures (several; "Done" closes with them).
+/// Picks figures (several; "Done" closes with them), with the library's search field and sort
+/// button (plan library-filter-sort).
 class _FigureChooser extends StatefulWidget {
   const _FigureChooser(
       {required this.figures,
@@ -780,12 +822,21 @@ class _FigureChooser extends StatefulWidget {
 }
 
 class _FigureChooserState extends State<_FigureChooser> {
+  static final _fields = figureFields().searchAndSort();
   final _picked = <FigureId>[];
+  var _query = const ResourceQuery();
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).colorScheme;
+    final rows = [for (final f in widget.figures) FigureListing(f)];
+    final labels = figureFindLabels(l10n);
+    final figures = [
+      for (final row in _chosenOrder(
+          rows, _fields, _query, (row) => widget.isNew.contains(row.figure.id)))
+        row.figure,
+    ];
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -809,15 +860,27 @@ class _FigureChooserState extends State<_FigureChooser> {
               textKey: 'makerNoFigures',
               text: l10n.makerNoFigures,
               onVisitLibrary: widget.onVisitLibrary)
-        else
+        else ...[
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: LibraryFindBar<FigureListing>(
+                items: rows,
+                fields: _fields,
+                query: _query,
+                onQuery: (q) => setState(() => _query = q),
+                labels: labels),
+          ),
+          if (figures.isEmpty)
+            nothingFoundOf(context, rows, _fields, _query, labels,
+                onQuery: (q) => setState(() => _query = q)),
           Flexible(
             child: GridView.builder(
               shrinkWrap: true,
               padding: const EdgeInsets.all(12),
               gridDelegate: libraryGridOf(context),
-              itemCount: widget.figures.length,
+              itemCount: figures.length,
               itemBuilder: (context, i) {
-                final figure = widget.figures[i];
+                final figure = figures[i];
                 final on = _picked.contains(figure.id);
                 return Card(
                   key: ValueKey('makerChooseFigure-${figure.id.value}'),
@@ -866,6 +929,7 @@ class _FigureChooserState extends State<_FigureChooser> {
               },
             ),
           ),
+        ],
       ],
     );
   }

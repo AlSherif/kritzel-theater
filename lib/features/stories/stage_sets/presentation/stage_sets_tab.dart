@@ -5,13 +5,16 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/usage_unknown.dart';
 import '../../../../core/widgets/full_sheet.dart';
 import '../../../../core/widgets/parent_gate.dart';
+import '../../../../core/widgets/pick_back.dart';
 import '../domain/stage_set.dart';
+import '../domain/stage_set_fields.dart';
 import '../domain/stage_set_library.dart';
 import 'show_stage.dart';
 import 'stage_set_ai.dart';
@@ -28,25 +31,104 @@ typedef TryStageSet = void Function(BuildContext context, StageSetId stageSet);
 typedef MakeStoryOnStageSet = void Function(
     BuildContext context, StageSetId stageSet);
 
-/// The Stage sets tab's view, kept while the app runs.
-final stageSetsViewProvider =
-    NotifierProvider<LibraryViewNotifier, LibraryView>(LibraryViewNotifier.new);
+/// The Stage sets tab's query, kept for the app run (ADR-0032).
+final stageSetsFindProvider = findProvider();
 
-/// The image the Stage sets tab's by-image view starts at; gone with the library screen, which
-/// keeps it alive.
-final stageSetsFocusProvider =
-    NotifierProvider.autoDispose<LibraryFocusNotifier, DrawingId?>(
-        LibraryFocusNotifier.new);
-
-/// Opens the Stage sets tab's by-image view at [drawing] (the app switches the tab).
+/// Narrows the Stage sets tab to the stage sets made from [drawing], as the filter "From
+/// picture" (the app switches the tab; plan library-filter-sort, Decision 6): whatever was
+/// searched or filtered there before is dropped.
 void showStageSetsOf(WidgetRef ref, DrawingId drawing) {
-  ref.read(stageSetsViewProvider.notifier).choose(LibraryView.byDrawing);
-  ref.read(stageSetsFocusProvider.notifier).focus(drawing);
+  final find = ref.read(stageSetsFindProvider.notifier);
+  find.set(ref
+      .read(stageSetsFindProvider)
+      .cleared()
+      .withGroup(null)
+      .withChosen(StageSetFind.picture, {drawing.value}));
 }
 
+/// The labels of the stage sets' fields ([stageSetFields]). [pictures] and [tags] name the
+/// open choices: a picture by its label, a tag by its spelling.
+FindLabels stageSetFindLabels(AppLocalizations l10n,
+    {Map<String, String> pictures = const {}, List<TagCount> tags = const []}) {
+  String yesNo(String id, String yes, String no) =>
+      id == StageSetFind.yes ? yes : no;
+  return FindLabels(
+    target: (id) => switch (id) {
+      StageSetFind.title => l10n.findTitle,
+      StageSetFind.setting => l10n.findSetting,
+      StageSetFind.figures => l10n.findFigureNames,
+      StageSetFind.tags => l10n.findTags,
+      _ => id,
+    },
+    group: (id) => switch (id) {
+      StageSetFind.tags => l10n.findTags,
+      StageSetFind.scenes => l10n.findScenes,
+      StageSetFind.base => l10n.findBase,
+      StageSetFind.actors => l10n.findActors,
+      StageSetFind.used => l10n.findUsed,
+      StageSetFind.picture => l10n.findPicture,
+      _ => id,
+    },
+    choice: (group, id) => switch (group) {
+      StageSetFind.tags => tagSpelling(tags, id),
+      StageSetFind.scenes => id == StageSetFind.several
+          ? l10n.findScenesSeveral
+          : l10n.findScenesOne,
+      StageSetFind.base =>
+        id == StageSetFind.paper ? l10n.findBasePaper : l10n.findBasePicture,
+      StageSetFind.actors => yesNo(id, l10n.findActorsYes, l10n.findActorsNo),
+      StageSetFind.used => yesNo(id, l10n.findUsedYes, l10n.findUsedNo),
+      StageSetFind.picture => pictures[id] ?? l10n.libraryOtherDrawing,
+      _ => id,
+    },
+    sort: (id) => switch (id) {
+      StageSetFind.changed => l10n.findSortChanged,
+      StageSetFind.newest => l10n.findSortDate,
+      StageSetFind.title => l10n.findTitle,
+      StageSetFind.mostScenes => l10n.findSortScenes,
+      _ => id,
+    },
+    grouping: (id) => switch (id) {
+      StageSetFind.byPicture => l10n.findGroupPicture,
+      StageSetFind.byTag => l10n.findGroupTag,
+      StageSetFind.byStory => l10n.findHasStory,
+      _ => id,
+    },
+    namedInMarks: {StageSetFind.picture, StageSetFind.tags},
+    quick: (group: StageSetFind.used, choice: StageSetFind.no),
+  );
+}
+
+/// [sets] with what finding them reads ([StageSetListing]): the picture of the first scene's
+/// plate and the placed figures' names from [figures], the stories from [uses] (by stage set
+/// id).
+List<StageSetListing> stageSetListingsOf(List<StageSet> sets,
+        Map<FigureId, Figure> figures, Map<String, List<ResourceUse>> uses) =>
+    [
+      for (final set in sets)
+        StageSetListing(set,
+            picture: switch (set.screens.first.base) {
+              PlateScreenBase(:final plate) =>
+                figures[FigureId(plate.id)]?.drawing.value,
+              PaperScreenBase() => null,
+            },
+            figureNames: [
+              for (final screen in set.screens)
+                for (final placed in screen.figures)
+                  if (placed.name ?? figures[FigureId(placed.figure.id)]?.name
+                      case final name?)
+                    name,
+            ],
+            stories: [
+              for (final u in uses[set.id.value] ?? const <ResourceUse>[])
+                if (u.user.kind == ResourceKind.story) u,
+            ]),
+    ];
+
 typedef _Contents = ({
-  List<StageSet> stageSets,
+  List<StageSetListing> stageSets,
   List<Drawing> drawings,
+  Map<DrawingId, String> titles,
   Map<FigureId, Figure> figures,
   List<TagCount> tags,
   Map<StageSetId, DateTime> analysed,
@@ -55,14 +137,19 @@ typedef _Contents = ({
 SliverGridDelegate _grid(BuildContext context) =>
     libraryGridOf(context, extent: 280, childAspectRatio: 1.3);
 
-/// The library's stage sets (a tab body without a Scaffold; the app shell hosts it, ADR-0015):
-/// "New stage set" and the stage sets, all together, by the drawing of their background plate
-/// or by tag. A stage set with several screens shows an "N screens" badge, one the AI
+/// The library's stage sets (a tab body without a Scaffold; the app shell hosts it, ADR-0015),
+/// found the way every tab is (plan library-filter-sort, ADR-0032): one bar with the search
+/// field, its targets, the filters, the sort and the door "New stage set", the filters in use
+/// as marks, and the groupings "by picture" (the drawing of the first scene's plate), "by tag"
+/// and "by story". A stage set with several screens shows an "N screens" badge, one the AI
 /// described a small mark. A stage set's sheet edits its tags and offers try on stage, "Play
 /// through" (several screens), "Make a story" (plan prompt-screen), edit, "Let the AI describe
 /// this stage set" (plan stage-set-drafts), duplicate and edit, rename and delete (behind the
 /// parent gate). With [addToStory] (the library opened from the story maker, plan
 /// story-types-b-c) "Make a story" reads "Add to my story" and adds the stage set to that story.
+///
+/// Pick mode (a long press or "Pick"): taps pick, and the one pick bar adds tags to the picked
+/// stage sets or deletes them all behind one gate.
 class StageSetsTab extends ConsumerStatefulWidget {
   const StageSetsTab(
       {super.key, this.onTry, this.onMakeStory, this.addToStory = false});
@@ -84,6 +171,10 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
     with AutomaticKeepAliveClientMixin {
   late final StageSetLibrary _stageSets = ref.read(stageSetLibraryProvider);
   late final FigureCatalog _library = ref.read(figureCatalogProvider);
+  late final ResourceUsage _usage = ref.read(stageSetUsageProvider);
+
+  /// Null: not picking; else the picked stage sets.
+  List<StageSetId>? _picked;
   final _subscriptions = <StreamSubscription<void>>[];
   var _generation = 0;
   _Contents? _contents;
@@ -98,7 +189,8 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
     // Reloads after a change of stage sets and of figures (tiles show their sprites).
     _subscriptions
       ..add(_stageSets.changes.listen((_) => _reload()))
-      ..add(_library.changes.listen((_) => _reload()));
+      ..add(_library.changes.listen((_) => _reload()))
+      ..add(_usage.changes.listen((_) => _reload()));
     _reload();
   }
 
@@ -113,12 +205,38 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
   Future<void> _reload() async {
     final generation = ++_generation;
     try {
+      final figures = {
+        for (final f in await _library.figures(withPlates: true)) f.id: f
+      };
+      final drawings = await _library.drawings();
+      Map<String, List<ResourceUse>> uses;
+      try {
+        uses = {
+          for (final MapEntry(:key, :value)
+              in (await _usage.allUses(ResourceKind.stageSet)).entries)
+            key.id: value,
+        };
+      } catch (_) {
+        uses = const {}; // Unknown users: none shown.
+      }
+      final titles = <DrawingId, String>{};
+      for (final drawing in drawings) {
+        try {
+          final title = (await _library.drawingMetadata(drawing.id))
+              ?.description
+              ?.title
+              ?.trim();
+          if (title != null && title.isNotEmpty) titles[drawing.id] = title;
+        } on Object {
+          // Named by its date.
+        }
+      }
       final contents = (
-        stageSets: await _stageSets.stageSets(),
-        drawings: await _library.drawings(),
-        figures: {
-          for (final f in await _library.figures(withPlates: true)) f.id: f
-        },
+        stageSets:
+            stageSetListingsOf(await _stageSets.stageSets(), figures, uses),
+        drawings: drawings,
+        titles: titles,
+        figures: figures,
         tags: await _stageSets.allTags(),
         analysed: await _stageSets.analysedStageSets(),
       );
@@ -134,137 +252,253 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final view = ref.watch(stageSetsViewProvider);
-    final focus = ref.watch(stageSetsFocusProvider);
+    final query = ref.watch(stageSetsFindProvider);
     final contents = _contents;
     if (contents == null) {
       return _failed
           ? const SizedBox.shrink()
           : const Center(child: CircularProgressIndicator());
     }
-    return _body(context, view, focus, contents);
+    return _body(context, query, contents);
   }
 
-  /// The drawing of [set]'s first screen's plate; null on paper (or a plate that is gone).
-  DrawingId? _drawingOf(StageSet set, _Contents contents) =>
-      switch (set.screens.first.base) {
-        PlateScreenBase(:final plate) =>
-          contents.figures[FigureId(plate.id)]?.drawing,
-        PaperScreenBase() => null,
-      };
-
-  Widget _body(BuildContext context, LibraryView view, DrawingId? focus,
-      _Contents contents) {
+  Widget _body(BuildContext context, ResourceQuery query, _Contents contents) {
     final l10n = AppLocalizations.of(context);
-    final byId = {for (final d in contents.drawings) d.id: d};
-    Widget tile(StageSet set) => _StageSetTile(
-          key: ValueKey('stageSet-${set.id.value}'),
-          stageSet: set,
-          figures: contents.figures,
-          analysed: contents.analysed.containsKey(set.id),
-          label: set.title ?? l10n.stageSetUnnamed,
-          onTap: () => _actions(context, set, contents),
-        );
-    Widget empty() => libraryEmpty(
-        context, l10n.stageSetNone, const ValueKey('libraryNoStageSets'));
+    void setQuery(ResourceQuery q) =>
+        ref.read(stageSetsFindProvider.notifier).set(q);
+    final byId = {for (final d in contents.drawings) d.id.value: d};
+    final scanned = scannedDrawings(contents.drawings);
+    final stories = <String, ResourceUse>{
+      for (final s in contents.stageSets)
+        for (final u in s.stories) u.user.id: u,
+    };
+    final fields = stageSetFields(
+        pictures: [for (final d in scanned) d.id.value],
+        storyTitles: {for (final u in stories.values) u.user.id: u.title});
+    final labels = stageSetFindLabels(l10n,
+        pictures: pictureLabelsOf(context, scanned, contents.titles),
+        tags: contents.tags);
+    // Stage sets deleted meanwhile drop out of the picking.
+    _picked
+        ?.removeWhere((id) => !contents.stageSets.any((s) => s.set.id == id));
+    final picked = _picked;
+    Widget tile(StageSetListing facts) {
+      final set = facts.set;
+      return _StageSetTile(
+        key: ValueKey('stageSet-${set.id.value}'),
+        stageSet: set,
+        figures: contents.figures,
+        analysed: contents.analysed.containsKey(set.id),
+        label: set.title ?? l10n.stageSetUnnamed,
+        picked: picked?.contains(set.id),
+        onTap: picked == null
+            ? () => _actions(context, set, contents)
+            : () => setState(() => picked.contains(set.id)
+                ? picked.remove(set.id)
+                : picked.add(set.id)),
+        // A long press starts picking, with this stage set.
+        onLongPress:
+            picked != null ? null : () => setState(() => _picked = [set.id]),
+      );
+    }
+
+    final groups = applyQuery(contents.stageSets, fields, query);
+    final shown = [for (final g in groups) ...g.items];
+    final grouping = fields.groupingOf(query)?.id;
     final List<Widget> body;
     if (contents.stageSets.isEmpty) {
-      body = [SliverFillRemaining(hasScrollBody: false, child: empty())];
+      body = [
+        SliverFillRemaining(
+            hasScrollBody: false,
+            child: libraryEmpty(context, l10n.stageSetNone,
+                const ValueKey('libraryNoStageSets')))
+      ];
+    } else if (shown.isEmpty) {
+      body = [
+        SliverToBoxAdapter(
+            child: nothingFoundOf(
+                context, contents.stageSets, fields, query, labels,
+                onQuery: setQuery))
+      ];
+    } else if (grouping == null) {
+      body = [
+        SliverPadding(
+          padding: const EdgeInsets.all(12),
+          sliver: SliverGrid.builder(
+            gridDelegate: _grid(context),
+            itemCount: shown.length,
+            itemBuilder: (context, index) => tile(shown[index]),
+          ),
+        ),
+      ];
     } else {
-      switch (view) {
-        case LibraryView.all || LibraryView.byStory:
-          body = [
-            SliverPadding(
-              padding: const EdgeInsets.all(12),
-              sliver: SliverGrid.builder(
-                gridDelegate: _grid(context),
-                itemCount: contents.stageSets.length,
-                itemBuilder: (context, index) =>
-                    tile(contents.stageSets[index]),
-              ),
-            ),
-          ];
-        case LibraryView.byDrawing:
-          final sections = groupByDrawing<DrawingId, StageSet>(
-            [
-              for (final d in scannedDrawings(contents.drawings)) d.id,
-            ],
-            contents.stageSets,
-            (set) => _drawingOf(set, contents),
-            first: focus,
-          );
-          body = [
-            for (final (:key, :items) in sections)
-              ...librarySection(
-                  'stageSetSection-${key?.value ?? 'paper'}',
-                  key == null || byId[key] == null
-                      ? libraryLabelHeader(
-                          context, Icons.crop_landscape, l10n.libraryEmptyPaper)
-                      : libraryDrawingHeader(context, byId[key]!),
-                  [for (final set in items) tile(set)],
-                  _grid(context)),
-          ];
-        case LibraryView.byTag:
-          final sections = groupByTag(contents.stageSets, (s) => s.tags);
-          body = [
-            for (final (:key, :items) in sections)
-              ...librarySection(
-                  key == null
-                      ? 'stageSetSection-noTag'
-                      : 'stageSetSection-tag-$key',
-                  libraryLabelHeader(
-                      context,
-                      key == null ? Icons.label_off : Icons.sell,
-                      key ?? l10n.libraryNoTag),
-                  [for (final set in items) tile(set)],
-                  _grid(context)),
-          ];
-      }
+      body = [
+        for (final (:key, :items) in groups)
+          ...switch (grouping) {
+            StageSetFind.byPicture => librarySection(
+                'stageSetSection-${key ?? 'paper'}',
+                switch (byId[key]) {
+                  final drawing? => libraryDrawingHeader(context, drawing),
+                  null => libraryLabelHeader(
+                      context, Icons.crop_landscape, l10n.libraryEmptyPaper),
+                },
+                [for (final s in items) tile(s)],
+                _grid(context)),
+            StageSetFind.byTag => librarySection(
+                key == null
+                    ? 'stageSetSection-noTag'
+                    : 'stageSetSection-tag-${tagSpelling(contents.tags, key)}',
+                libraryLabelHeader(
+                    context,
+                    key == null ? Icons.label_off : Icons.sell,
+                    key == null
+                        ? l10n.libraryNoTag
+                        : tagSpelling(contents.tags, key)),
+                [for (final s in items) tile(s)],
+                _grid(context)),
+            _ => librarySection(
+                key == null
+                    ? 'stageSetSection-noStory'
+                    : 'stageSetSection-story-$key',
+                libraryLabelHeader(
+                    context,
+                    key == null ? Icons.do_not_disturb_on : Icons.auto_stories,
+                    key == null
+                        ? l10n.libraryNotInStory
+                        : stories[key]?.title ?? l10n.storyUnnamed),
+                [for (final s in items) tile(s)],
+                _grid(context)),
+          },
+      ];
     }
-    final focusNothing = focus != null &&
-        view == LibraryView.byDrawing &&
-        !contents.stageSets.any((set) => _drawingOf(set, contents) == focus);
-    // A new focus starts at the top, where its image now is.
-    return KeyedSubtree(
-        key: ValueKey(focus),
-        child: CustomScrollView(
-          key: const ValueKey('libraryStageSets'),
-          slivers: [
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-              sliver: SliverToBoxAdapter(
-                child: Wrap(
-                  spacing: 12,
-                  runSpacing: 12,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    FilledButton.icon(
+    final scroll = CustomScrollView(
+      key: const ValueKey('libraryStageSets'),
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+          sliver: SliverToBoxAdapter(
+            child: LibraryFindBar<StageSetListing>(
+              items: contents.stageSets,
+              fields: fields,
+              query: query,
+              onQuery: setQuery,
+              labels: labels,
+              door: picked != null
+                  ? null
+                  : ActionSpec(
                       key: const ValueKey('newStageSet'),
-                      style: FilledButton.styleFrom(
-                          minimumSize: const Size(0, 64)),
+                      label: l10n.stageSetNew,
+                      icon: KIcons.add,
                       onPressed: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
-                              builder: (_) => const StageSetEditorScreen())),
-                      icon: const Icon(Icons.add, size: 32),
-                      label: Text(l10n.stageSetNew),
-                    ),
-                    LibraryViewChooser(
-                        tab: 'stageSets', provider: stageSetsViewProvider),
-                  ],
-                ),
-              ),
+                              builder: (_) => const StageSetEditorScreen()))),
+              extras: [
+                if (picked == null && contents.stageSets.isNotEmpty)
+                  pickButton(context,
+                      keyName: 'stageSetsPick',
+                      onPressed: () => setState(() => _picked = [])),
+              ],
             ),
-            if (focusNothing) libraryFocusNothing(context),
-            ...body,
+          ),
+        ),
+        if (picked != null)
+          PinnedHeaderSliver(child: _pickBar(context, picked, contents, shown)),
+        ...body,
+      ],
+    );
+    // Back leaves the picking, not the library.
+    return PickBack(
+        picking: picked != null,
+        onLeave: () => setState(() => _picked = null),
+        child: scroll);
+  }
+
+  /// The pick bar: how many, all, none, tags, delete and "Done".
+  Widget _pickBar(BuildContext context, List<StageSetId> picked,
+      _Contents contents, List<StageSetListing> shown) {
+    final l10n = AppLocalizations.of(context);
+    final none = picked.isEmpty;
+    return Material(
+      key: const ValueKey('stageSetsPickBar'),
+      color: Theme.of(context).colorScheme.surface,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        child: PickBar(
+          count: picked.length,
+          onAll: () => setState(() => picked.addAll([
+                for (final s in shown)
+                  if (!picked.contains(s.set.id)) s.set.id,
+              ])),
+          onNone: none ? null : () => setState(picked.clear),
+          onDone: () => setState(() => _picked = null),
+          actions: [
+            ActionSpec(
+                key: const ValueKey('stageSetsPickTag'),
+                label: l10n.findPickTag,
+                icon: KIcons.tag,
+                onPressed: none ? null : () => _tagPicked(picked, contents)),
+            ActionSpec(
+                key: const ValueKey('stageSetsPickDelete'),
+                label: l10n.pickDelete(picked.length),
+                icon: KIcons.delete,
+                onPressed: none ? null : () => _deletePicked(picked)),
           ],
-        ));
+        ),
+      ),
+    );
+  }
+
+  /// Adds tags to every picked stage set (no parent gate: organising).
+  Future<void> _tagPicked(List<StageSetId> picked, _Contents contents) async {
+    final tags = await askTagsToAdd(context,
+        count: picked.length, suggestions: contents.tags);
+    if (tags == null || tags.isEmpty) return;
+    final byId = {for (final s in contents.stageSets) s.set.id: s.set};
+    var noRoom = 0;
+    for (final id in [...picked]) {
+      final next = addTags(byId[id]?.tags ?? const [], tags);
+      if (!next.allFit) noRoom++;
+      try {
+        await _stageSets.setTags(id, next.tags);
+      } on ArgumentError {
+        // Deleted meanwhile: nothing to tag.
+      }
+    }
+    if (!mounted) return;
+    showTagsNoRoom(context, noRoom);
+    setState(() => _picked = null);
+  }
+
+  /// Deletes every picked stage set: one question to the parent, which names the stories that
+  /// play any of them once; not at all while they are unknown (review D6).
+  Future<void> _deletePicked(List<StageSetId> picked) async {
+    final l10n = AppLocalizations.of(context);
+    final ids = [...picked];
+    final List<ResourceUse> uses;
+    try {
+      uses = await storiesUsing(_usage,
+          [for (final id in ids) ResourceRef(ResourceKind.stageSet, id.value)],
+          failOnUnknown: true);
+    } on UsageUnknown {
+      if (mounted) showUsageUnknown(context);
+      return;
+    }
+    if (!mounted) return;
+    if (await confirmByParent(context,
+        action: l10n.deleteStageSetsQuestion(ids.length),
+        detail: usedInDetail(l10n, uses))) {
+      for (final id in ids) {
+        await _stageSets.delete(id);
+      }
+      if (mounted) setState(() => _picked = null);
+    }
   }
 
   Future<void> _actions(
       BuildContext context, StageSet set, _Contents contents) async {
     final l10n = AppLocalizations.of(context);
     // Read before waiting: the tab may be gone once the sheet closes.
-    final usage = ref.read(stageSetUsageProvider);
+    final usage = _usage;
     final action = await showFullSheet<String>(
       context,
       closeKey: 'stageSetSheetClose',
@@ -387,6 +621,8 @@ class _StageSetTile extends StatelessWidget {
     this.analysed = false,
     required this.label,
     required this.onTap,
+    this.onLongPress,
+    this.picked,
   });
 
   final StageSet stageSet;
@@ -396,13 +632,24 @@ class _StageSetTile extends StatelessWidget {
   final bool analysed;
   final String label;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
+
+  /// In pick mode: whether it is picked; null outside pick mode.
+  final bool? picked;
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Card(
       clipBehavior: Clip.antiAlias,
+      shape: picked ?? false
+          ? RoundedRectangleBorder(
+              side: BorderSide(color: colors.primary, width: 4),
+              borderRadius: BorderRadius.circular(12))
+          : null,
       child: InkWell(
         onTap: onTap,
+        onLongPress: onLongPress,
         child: Column(
           children: [
             Expanded(
@@ -425,6 +672,11 @@ class _StageSetTile extends StatelessWidget {
                   const SizedBox(width: 6),
                   Expanded(child: Text(label, overflow: TextOverflow.ellipsis)),
                   if (analysed) _AnalysedMark(stageSet.id),
+                  if (picked ?? false)
+                    Icon(Icons.check_circle,
+                        key: ValueKey('stageSetPicked-${stageSet.id.value}'),
+                        color: colors.primary,
+                        size: 28),
                 ],
               ),
             ),

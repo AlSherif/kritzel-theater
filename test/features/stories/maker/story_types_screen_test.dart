@@ -26,6 +26,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../drawings/ai_scan/fake_analyzer.dart' show aiTestConsent;
+import '../../../support/finding.dart';
 import '../../drawings/library_tabs/library_tab_harness.dart';
 import '../../../support/real_io.dart';
 import '../writing/fake_find_figures.dart';
@@ -217,6 +218,15 @@ void main() {
       expect(find.byKey(ValueKey('makerNewFigure-${owl.id.value}')),
           findsOneWidget);
       expect(find.text(l10n.makerNew), findsWidgets);
+      // The chooser's bar searches the figures by name (plan library-filter-sort).
+      await searchFor(tester, 'tree', settle: h.settle);
+      expect(
+          [for (final e in cards.evaluate()) (e.widget.key! as ValueKey).value],
+          ['makerChooseFigure-${h.figures['Tree']!.id.value}']);
+      await searchFor(tester, 'giraffe', settle: h.settle);
+      expect(cards, findsNothing);
+      await h.tapKey(tester, 'nothingFoundClear');
+      expect(cards, findsWidgets);
       expect(tester.takeException(), isNull);
     });
   }

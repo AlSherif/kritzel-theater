@@ -9,7 +9,7 @@ generated: { by: claude-code/claude-fable-5-2, at: 2026-12-25T18:00:00Z }
 # ADR-0032: One query shape for finding things, fields per owner
 Status: **accepted** 2026-12-26 by the owner with revision 2 of the batch "Themes & design" ("7. till 8. as
 recommended"); proposed 2026-12-25 (usability round 5, question A1; the
-owner's answers 6 and 7 of the same day). Checked with `isaqb-software-architect` in planning mode. Built by plan
+owner's answers 6 and 7 of the same day). Checked with `isaqb-software-architect` in planning mode. Built 2026-12-29 by plan
 [library-filter-sort](../../plans/m5-themes-design-6-library-filter-sort.md). Under
 [ADR-0020](0020-resources-share-a-vocabulary.md) (its admission rule: only what is identical for two kinds of
 resources) and [ADR-0031](0031-themes-module.md) (`themes` uses no module).
@@ -65,6 +65,16 @@ components that show the bar live in `themes`, which may not know a module. `res
 - No new module dependency, no persisted field, no format change.
 
 ## Risks
+## As built (plan library-filter-sort, 2026-12-29)
+- `ResourceQuery.descending` is `bool?`: null means the sort key's own first direction (`SortKey.descendingFirst`;
+  "Newest" starts downwards, "Name" upwards), so a key is named by its value and the direction is one switch.
+- Added beside `applyQuery` and `optionCounts`, all pure: `choicesOf` (what a bar shows, with counts), `dropsThatHelp`
+  (the one drop that brings results back), `ResourceFields.searchAndSort()` (a chooser's fields) and `matchesText`.
+- `themes` got one composite, `FindBar`, so an owner's adapter only names labels. `drawings` wrote the adapter once
+  (`LibraryFindBar`); `stories` and `editor` use it through `drawings.dart`, `audio` has its own: two adapters, not three.
+- A trip into the library scopes the tab and the five queries again (`visitLibrary`), so it never changes the
+  library's own.
+
 | Risk | Level | Answer |
 | --- | --- | --- |
 | Filtering in memory gets slow with a large library | low | plan 15 measures typing in the search field over 200 figures; a slow case moves the match off the UI isolate inside the owner |

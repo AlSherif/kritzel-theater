@@ -98,6 +98,17 @@ current word.
 | Figure's light | – (not shown) | The key light on a cut-out figure: a thin lit edge on the key's side, a brighter lit half and a darker far half; from blue hour on figures are also a little brighter than the backdrop (the night lift). | `FigureLight`, `SpriteLightMap`, `FigureLighting` |
 | Detail level | – (not shown) | How much the stage draws on this device: `full`, `lean` or `minimal`, measured from its own frame times and kept per device ([ADR-0037](architecture/adr/0037-stage-detail-by-measured-speed.md)); lean bakes smaller shadows, gives ovals beyond four figures and only the lit edge, minimal ovals only and no lit edge. Never part of a story; no family setting. | `StageDetail`, `DetailBudget`, `StagePace` |
 
+## Finding things in the library (`resources`, `themes`)
+| English | German | Meaning | Code |
+|---|---|---|---|
+| Search | Suchen | The one search field at the start of every library tab and chooser. Every word typed must be found in at least one search target; compared like tags (case and accents don't matter). | `ResourceQuery.text`, `matchesText` |
+| Search target ("Searching in: …") | Suchziel („Gesucht wird in: …“) | What the search field reads (a figure's name, what it is, its description, its tags …). The small button at the field's end switches targets off and on; one always stays on, and a dot marks a narrowed search. | `SearchTarget`, `ResourceQuery.targets` |
+| Filter | Filter | A choice that narrows a tab ("Starting role: Actor"). Chosen in the filter sheet with how many things each choice leaves; choices of one group add up, groups narrow each other. A filter in use shows as a removable mark under the bar. | `FilterGroup`, `ResourceQuery.chosen`, `FilterMark` |
+| Sort by | Sortieren nach | The order of a tab, its own control beside the filter: a key (newest, name …) and a direction. | `SortKey`, `ResourceQuery.sort` |
+| Group by | Gruppieren nach | Headed sections in a tab (by picture, by tag, by story …), chosen in the filter sheet; replaces the old "All / By drawing / By tag" switch. | `Grouping`, `ResourceQuery.group` |
+| Pick, pick mode | Auswählen | Picking several things in a tab: started by a long press or "Pick", a tap picks or drops, one bar shows the count, "All", "None", the tab's actions for all picked (a story, a stage set, tags, delete) and "Done". | `PickBar` |
+| Nothing fits | Nichts passt | What a tab shows when the search and filters leave nothing, with the one thing to drop that brings results back and "Show all". | `NothingFound`, `dropsThatHelp` |
+
 ## Settings and AI (`app`, `ai_access`)
 | English | German | Meaning | Code |
 |---|---|---|---|

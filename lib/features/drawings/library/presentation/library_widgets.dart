@@ -10,8 +10,10 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../domain/drawing.dart';
 import '../domain/drawing_library.dart';
 import '../domain/figure.dart';
+import '../domain/figure_fields.dart';
 import '../domain/ids.dart';
 import 'drawing_thumbnail.dart';
+import 'library_find.dart';
 import 'library_providers.dart';
 
 // Shared pieces of the library's tab bodies (`FiguresTab`, `ImagesTab`, stories' `StageSetsTab`); the
@@ -42,59 +44,16 @@ typedef MakeStory = void Function(BuildContext context,
 typedef ShowFromDrawing = void Function(
     BuildContext context, DrawingId drawing);
 
-/// The image a tab's by-image view starts at (its section first); null keeps the usual order.
-/// Set by "Existing figures" and "Existing stage sets" in the Images tab (owner, 2026-12-14).
-class LibraryFocusNotifier extends Notifier<DrawingId?> {
-  @override
-  DrawingId? build() => null;
-
-  void focus(DrawingId? drawing) => state = drawing;
-}
-
-/// How the Figures or the Stage sets tab lists its items: all in one grid, grouped by source
-/// drawing, grouped by the family's tags, or (Figures only) grouped by the stories that use
-/// them. A view, not storage.
-enum LibraryView { all, byDrawing, byTag, byStory }
-
-/// The chosen view of one tab, kept while the app runs.
-class LibraryViewNotifier extends Notifier<LibraryView> {
-  @override
-  LibraryView build() => LibraryView.all;
-
-  void choose(LibraryView view) => state = view;
-}
-
-/// The Figures tab's view.
-final figuresViewProvider =
-    NotifierProvider<LibraryViewNotifier, LibraryView>(LibraryViewNotifier.new);
-
-/// The image the Figures tab's by-image view starts at; gone with the library screen, which
-/// keeps it alive (a later visit starts in the usual order).
-final figuresFocusProvider =
-    NotifierProvider.autoDispose<LibraryFocusNotifier, DrawingId?>(
-        LibraryFocusNotifier.new);
-
-/// The note at the top of a by-image view opened at an image nothing was made from yet, so the
-/// other images' sections below aren't taken for its own.
-Widget libraryFocusNothing(BuildContext context) => SliverPadding(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-      sliver: SliverToBoxAdapter(
-        child: Row(children: [
-          const Icon(Icons.info_outline),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(AppLocalizations.of(context).libraryFocusNothing,
-                key: const ValueKey('libraryFocusNothing'),
-                style: Theme.of(context).textTheme.titleMedium),
-          ),
-        ]),
-      ),
-    );
-
-/// Opens the Figures tab's by-image view at [drawing] (the app switches the tab).
+/// Narrows the Figures tab to the figures of [drawing], as the filter "From picture" (the app
+/// switches the tab; plan library-filter-sort, Decision 6): whatever was searched or filtered
+/// there before is dropped, so the picture's figures show.
 void showFiguresOf(WidgetRef ref, DrawingId drawing) {
-  ref.read(figuresViewProvider.notifier).choose(LibraryView.byDrawing);
-  ref.read(figuresFocusProvider.notifier).focus(drawing);
+  final find = ref.read(figuresFindProvider.notifier);
+  find.set(ref
+      .read(figuresFindProvider)
+      .cleared()
+      .withGroup(null)
+      .withChosen(FigureFind.picture, {drawing.value}));
 }
 
 /// Loads a tab's contents from the library, and again after every change of the library.
@@ -208,60 +167,6 @@ Widget libraryActionTile(
       title: Text(label, style: Theme.of(context).textTheme.titleMedium),
       onTap: () => Navigator.of(context).pop(key),
     );
-
-/// The "All | By drawing | By tag (| By story)" control of a tab (keys `libraryView-<tab>` and
-/// `libraryView-<tab>-<all|drawing|tag|story>`).
-class LibraryViewChooser extends ConsumerWidget {
-  const LibraryViewChooser(
-      {super.key,
-      required this.tab,
-      required this.provider,
-      this.byStory = false});
-
-  final String tab;
-  final NotifierProvider<LibraryViewNotifier, LibraryView> provider;
-
-  /// Offers "By story" too (key `libraryView-<tab>-story`): the Figures tab, once stories use
-  /// figures. Without it a chosen "By story" shows as "All".
-  final bool byStory;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    // With large text the labels need the room; the icons only decorate (usability review
-    // U16: they shrank at text scale 2.0).
-    final largeText = MediaQuery.textScalerOf(context).scale(1) > 1.3;
-    ButtonSegment<LibraryView> segment(
-            LibraryView view, String name, IconData icon, String label) =>
-        ButtonSegment(
-          value: view,
-          icon: largeText ? null : Icon(icon),
-          label: Text(label, key: ValueKey('libraryView-$tab-$name')),
-        );
-    return SegmentedButton<LibraryView>(
-      key: ValueKey('libraryView-$tab'),
-      style: SegmentedButton.styleFrom(minimumSize: const Size(0, 48)),
-      showSelectedIcon: false,
-      segments: [
-        segment(LibraryView.all, 'all', Icons.apps, l10n.libraryViewAll),
-        segment(LibraryView.byDrawing, 'drawing', Icons.photo_library,
-            l10n.libraryViewByDrawing),
-        segment(LibraryView.byTag, 'tag', Icons.sell, l10n.libraryViewByTag),
-        if (byStory)
-          segment(LibraryView.byStory, 'story', Icons.auto_stories,
-              l10n.libraryViewByStory),
-      ],
-      selected: {
-        switch (ref.watch(provider)) {
-          LibraryView.byStory when !byStory => LibraryView.all,
-          final view => view,
-        }
-      },
-      onSelectionChanged: (views) =>
-          ref.read(provider.notifier).choose(views.single),
-    );
-  }
-}
 
 /// Short labels for chips that filter by drawing, as the library names them ("Picture from
 /// Dec 14"); drawings from the same day are numbered in [drawings]' order (usability review

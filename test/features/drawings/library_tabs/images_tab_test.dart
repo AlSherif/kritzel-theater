@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../support/finding.dart';
 import 'library_tab_harness.dart';
 
 void main() {
@@ -18,7 +19,10 @@ void main() {
       final scan = find.byKey(const ValueKey('imagesScan'));
       expect(scan, findsOneWidget);
       expect(tester.getSize(scan).shortestSide, greaterThanOrEqualTo(96));
-      expect(find.text('Scan a picture'), findsOneWidget);
+      expect(find.descendant(of: scan, matching: find.text('Scan a picture')),
+          findsOneWidget);
+      // The bar's door scans too.
+      expect(actionLabel(tester, 'imagesScanDoor'), 'Scan a picture');
       for (final drawing in [h.room, h.sheet]) {
         expect(find.byKey(ValueKey('openDrawing-${drawing.id.value}')),
             findsOneWidget);
@@ -107,7 +111,7 @@ void main() {
 
     testWidgets(
         'several images → one stage set: numbered in tap order, a limit, '
-        'cancel ($label)', (tester) async {
+        'done ($label)', (tester) async {
       List<DrawingId>? made;
       await h.fill(tester);
       final third =
@@ -122,8 +126,8 @@ void main() {
       await h.tapKey(tester, 'imagesSelectSeveral');
       expect(find.byKey(const ValueKey('imagesScan')), findsNothing,
           reason: 'no scanning while choosing');
-      final make = find.byKey(const ValueKey('imagesMakeStageSet'));
-      expect(tester.widget<FilledButton>(make).onPressed, isNull);
+      expect(find.byKey(const ValueKey('imagesPickBar')), findsOneWidget);
+      expect(actionEnabled(tester, 'imagesMakeStageSet'), isFalse);
       // The sheet first, then the room: that is the scenes' order.
       await h.tapKey(tester, 'openDrawing-${h.sheet.id.value}');
       await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
@@ -139,9 +143,14 @@ void main() {
               of: find.byKey(ValueKey('imagesOrder-${h.room.id.value}')),
               matching: find.text('2')),
           findsOneWidget);
-      // A third is one too many; a second tap takes one back.
+      expect(actionEnabled(tester, 'imagesMakeStageSet'), isTrue);
+      // A third can be picked (to delete them), but is one too many for a stage set; a
+      // second tap takes it back.
       await h.tapKey(tester, 'openDrawing-${third.id.value}');
       expect(find.text('At most 2 pictures: one per scene.'), findsOneWidget);
+      expect(actionEnabled(tester, 'imagesMakeStageSet'), isFalse);
+      expect(actionEnabled(tester, 'imagesPickDelete'), isTrue);
+      await h.tapKey(tester, 'openDrawing-${third.id.value}');
       expect(
           find.byKey(ValueKey('imagesOrder-${third.id.value}')), findsNothing);
       await h.tapKey(tester, 'openDrawing-${h.sheet.id.value}');
@@ -151,7 +160,7 @@ void main() {
               matching: find.text('1')),
           findsOneWidget);
       await h.tapKey(tester, 'openDrawing-${h.sheet.id.value}');
-      expect(find.text('Make a stage set (2)'), findsOneWidget);
+      expect(actionLabel(tester, 'imagesMakeStageSet'), 'Make a stage set (2)');
       await h.tapKey(tester, 'imagesMakeStageSet');
       expect(made, [h.room.id, h.sheet.id]);
       // Back to normal: the scan tile returns.
@@ -159,16 +168,16 @@ void main() {
 
       await h.tapKey(tester, 'imagesSelectSeveral');
       await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
-      await h.tapKey(tester, 'imagesSelectCancel');
+      await h.tapKey(tester, 'pickBarDone');
       expect(find.byKey(const ValueKey('imagesMakeStageSet')), findsNothing);
-      expect(made, [h.room.id, h.sheet.id], reason: 'cancel makes nothing');
+      expect(made, [h.room.id, h.sheet.id], reason: '"Done" makes nothing');
       // System back leaves the selection, not the page.
       await h.tapKey(tester, 'imagesSelectSeveral');
       final popped = await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(popped, isTrue);
       expect(find.byType(ImagesTab), findsOneWidget);
-      expect(find.byKey(const ValueKey('imagesSelectCancel')), findsNothing);
+      expect(find.byKey(const ValueKey('imagesPickBar')), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }

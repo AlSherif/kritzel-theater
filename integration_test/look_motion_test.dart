@@ -150,6 +150,8 @@ void main() {
       expect(tester.getTopLeft(find.byType(LibraryHomeScreen)), Offset.zero);
 
       // library → a figure (its sheet) → back: the library is still there, in reach
+      // (the library opens on Stories, plan library-filter-sort)
+      await tester.tap(find.byKey(const ValueKey('libraryTab-figures')));
       final figure = find.byKey(ValueKey('figure-${fox.id.value}'));
       await until(tester, 'the figure', () => shows(figure.hitTestable()));
       await tester.tap(figure);

@@ -40,6 +40,15 @@ Future<void> typeInto(WidgetTester tester, Finder finder, String text,
     await tester.ensureVisible(field);
     await tester.pumpAndSettle();
     if (!found()) continue;
+    // The binding remembers the field it focused last, also after that field lost the focus,
+    // and `showKeyboard` then doesn't focus it again: the text would go nowhere (a second
+    // word typed into the library's search field stayed the first, plan library-filter-sort).
+    final editable = tester.state<EditableTextState>(find.descendant(
+        of: field, matching: find.byType(EditableText), matchRoot: true));
+    if (!editable.widget.focusNode.hasFocus &&
+        tester.binding.focusedEditable == editable) {
+      tester.binding.focusedEditable = null;
+    }
     await tester.showKeyboard(field);
     await settleKeyboard(tester);
     if (!found()) continue;

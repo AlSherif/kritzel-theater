@@ -26,6 +26,10 @@ export 'domain/stage_set.dart'
         StageSetId,
         StageSetLimits;
 export 'domain/picture_stage_sets.dart' show stageSetsShowing;
+export 'domain/stage_set_fields.dart'
+    show StageSetListing, StageSetFind, stageSetFields;
+export 'presentation/stage_sets_tab.dart'
+    show stageSetListingsOf, stageSetFindLabels, stageSetsFindProvider;
 export 'domain/sample_stage_sets.dart' show SampleStageSets;
 export 'domain/stage_set_drafts.dart' show DraftCutOut, DraftHint, draftHintOf;
 export 'domain/screen_lights.dart'

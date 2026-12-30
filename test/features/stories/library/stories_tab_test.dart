@@ -17,6 +17,7 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../support/finding.dart';
 import '../../drawings/library_tabs/library_tab_harness.dart';
 import 'story_fixtures.dart';
 
@@ -112,7 +113,7 @@ void main() {
     }
 
     testWidgets(
-        'lists the stories newest first with picture, language and date '
+        'lists the stories with picture, language and date, by date the newest first '
         '($label)', (tester) async {
       await seed(tester);
       await h.pump(tester, size, const StoriesTab(), locale: 'en');
@@ -120,7 +121,8 @@ void main() {
       final en = find.byKey(const ValueKey('story-en'));
       expect(de, findsOneWidget);
       expect(en, findsOneWidget);
-      // Newest first: the German story was made later.
+      // Sorted by date, the newest first: the German story was made later.
+      await sortBy(tester, 'newest', settle: h.settle);
       final dePos = tester.getTopLeft(de);
       final enPos = tester.getTopLeft(en);
       expect(
@@ -321,14 +323,26 @@ void main() {
       await h.tapKey(tester, 'makeNewFromStory-de');
       expect(madeFrom, ['de']);
 
-      await h.tapKey(tester, 'storiesFilter-drafts');
+      // "Drafts" is always offered as a mark; a tap sets the filter, a second takes it back.
+      await h.scrollToTop(tester, 'libraryStories');
+      await h.tapKey(tester, 'findQuick');
       expect(find.byKey(const ValueKey('story-draft')), findsOneWidget);
       expect(find.byKey(const ValueKey('story-de')), findsNothing);
-      await h.tapKey(tester, 'storiesFilter-samples');
+      await h.tapKey(tester, 'filterMark-state-draft');
+      expect(find.byKey(const ValueKey('story-de')), findsOneWidget);
+      // The samples through the filter sheet. A filter lists every version by itself.
+      await toggleFilter(tester, 'state', 'sample', settle: h.settle);
       expect(find.byKey(const ValueKey('story-sample')), findsOneWidget);
       expect(find.byKey(const ValueKey('story-draft')), findsNothing);
-      await h.tapKey(tester, 'storiesFilter-all');
+      await h.tapKey(tester, 'filterMark-state-sample');
       expect(find.byKey(const ValueKey('story-de')), findsOneWidget);
+      // While nothing narrows, a chain shows as its newest version; "Newest version only"
+      // off the sheet keeps that when something else narrows too.
+      expect(find.byKey(const ValueKey('story-en')), findsNothing);
+      await searchFor(tester, 'bedtime', settle: h.settle);
+      expect(find.byKey(const ValueKey('story-en')), findsOneWidget,
+          reason: 'a search finds an older version by itself');
+      await searchFor(tester, '', settle: h.settle);
       expect(tester.takeException(), isNull);
     });
   }
@@ -458,8 +472,8 @@ void main() {
   }
 
   testWidgets(
-      'without samples there is no samples filter; an empty filter '
-      'says so; the empty tab offers make a story', (tester) async {
+      'the empty tab offers make a story; a filter that finds nothing says so '
+      'and shows all again', (tester) async {
     var made = 0;
     await h.pump(
         tester, const Size(390, 844), StoriesTab(onMakeStory: (_) => made++),
@@ -471,9 +485,12 @@ void main() {
     await h.pump(
         tester, const Size(390, 844), StoriesTab(onMakeStory: (_) => made++),
         locale: 'en');
-    expect(find.byKey(const ValueKey('storiesFilter-samples')), findsNothing);
-    await h.tapKey(tester, 'storiesFilter-drafts');
-    expect(find.byKey(const ValueKey('storiesNoneInFilter')), findsOneWidget);
+    // No draft: the quick mark finds nothing, says so and offers the way back.
+    await h.tapKey(tester, 'findQuick');
+    expect(find.byKey(const ValueKey('nothingFound')), findsOneWidget);
+    expect(find.byKey(const ValueKey('story-de')), findsNothing);
+    await h.tapKey(tester, 'nothingFoundClear');
+    expect(find.byKey(const ValueKey('story-de')), findsOneWidget);
   });
 
   testWidgets('deleting names the stories made from it, which stay',
@@ -523,4 +540,64 @@ void main() {
     await h.tapKey(tester, 'makeNewFromStory-de');
     expect(made, 1);
   });
+
+  // Pick mode (plan library-filter-sort, Decision 6).
+  for (final (i, (size, label)) in librarySizes.indexed) {
+    final locale = i.isEven ? 'en' : 'de';
+    testWidgets(
+        'pick mode: a long press picks, a tap neither plays nor opens, one '
+        'delete for all picked ($label, $locale)', (tester) async {
+      await seedMarks(tester);
+      final stage = _Stage();
+      final opened = <String>[];
+      await h.pump(
+          tester,
+          size,
+          StoriesTab(
+              onMakeStory: (_) {},
+              onOpenDraft: (_, id) async => opened.add(id.value)),
+          locale: locale,
+          extra: storyStageOverrides(stage));
+      final l10n = lookupAppLocalizations(Locale(locale));
+      Future<void> tapStory(String id, {bool long = false}) async {
+        final title = find.byKey(ValueKey('playStory-$id'));
+        await tester.scrollUntilVisible(title, 100,
+            scrollable: h.scrollableOf('libraryStories'));
+        await showInMiddle(tester, title);
+        final at = tester.getCenter(title);
+        long ? await tester.longPressAt(at) : await tester.tapAt(at);
+        await h.settle(tester);
+      }
+
+      await tapStory('de', long: true);
+      expect(find.byKey(const ValueKey('storiesPickBar')), findsOneWidget);
+      expect(find.byKey(const ValueKey('storyPicked-de')), findsOneWidget);
+      // While picking: no door to a new story, no play button, and a tap only picks.
+      expect(find.byKey(const ValueKey('storiesMakeStory')), findsNothing);
+      expect(
+          find.byKey(const ValueKey('playStoryButton-sample')), findsNothing);
+      await tapStory('draft');
+      expect(stage.played, isEmpty);
+      expect(opened, isEmpty);
+      expect(actionLabel(tester, 'storiesPickDelete'), l10n.pickDelete(2));
+      await tapStory('draft');
+      expect(find.byKey(const ValueKey('storyPicked-draft')), findsNothing);
+
+      // "en" is the story the draft was made from: with a search it is listed by itself.
+      await h.scrollToTop(tester, 'libraryStories');
+      await searchFor(tester, 'bedtime', settle: h.settle);
+      await tapStory('en');
+      await searchFor(tester, '', settle: h.settle);
+      await h.tapKey(tester, 'storiesPickDelete');
+      expect(find.text(l10n.deleteStoriesQuestion(2)), findsOneWidget);
+      // The draft stays and was made from one of them.
+      expect(find.text(l10n.deleteStoriesBasedOn(1)), findsOneWidget);
+      await h.answerGate(tester);
+      final left = (await tester.runAsync(h.stories.stories))!;
+      expect([for (final s in left) s.id.value],
+          unorderedEquals(['draft', 'sample']));
+      expect(find.byKey(const ValueKey('storiesPickBar')), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

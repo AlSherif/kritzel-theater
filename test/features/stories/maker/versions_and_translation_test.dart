@@ -168,7 +168,8 @@ void main() {
       expect(stage.played, ['v1']);
 
       // The drafts filter lists stories singly, without version numbers.
-      await h.tapKey(tester, 'storiesFilter-drafts');
+      await h.scrollToTop(tester, 'libraryStories');
+      await h.tapKey(tester, 'findQuick');
       expect(find.byKey(const ValueKey('story-v3')), findsOneWidget);
       expect(find.byKey(const ValueKey('storyVersions-v3')), findsNothing);
       expect(tester.takeException(), isNull);

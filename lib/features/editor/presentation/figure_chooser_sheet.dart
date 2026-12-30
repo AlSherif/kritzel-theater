@@ -9,8 +9,15 @@ import 'package:kritzel_theater/features/drawings/drawings.dart'
         DrawingThumbnail,
         Figure,
         FigureId,
+        FigureListing,
+        LibraryFindBar,
         figureCatalogProvider,
+        figureFields,
+        figureFindLabels,
+        nothingFoundOf,
         scannedDrawings;
+import 'package:kritzel_theater/features/resources/resources.dart'
+    show ResourceQuery, applyQuery;
 import 'package:kritzel_theater/features/stories/stories.dart' show FigureRef;
 import 'package:material_ui/material_ui.dart';
 
@@ -19,7 +26,9 @@ import '../../../core/widgets/full_sheet.dart';
 
 /// "Swap figure" (plan manual-adjustment, Decision 3): the family's scanned drawings as a strip;
 /// the chosen one is shown with its figures outlined (`drawings`' [DrawingFigureChooser],
-/// reused) and a tap on a figure chooses it. Opens on the drawing of [current] (marked), else on
+/// reused) and a tap on a figure chooses it. The library's search field and sort button (plan
+/// library-filter-sort) narrow the strip to the drawings with a figure that fits, in the order
+/// of their first such figure. Opens on the drawing of [current] (marked), else on
 /// the newest drawing. Returns the figure chosen; null if closed.
 Future<FigureRef?> showFigureChooser(BuildContext context,
         {FigureRef? current}) =>
@@ -45,8 +54,10 @@ class _FigureChooser extends ConsumerStatefulWidget {
 }
 
 class _FigureChooserState extends ConsumerState<_FigureChooser> {
+  static final _fields = figureFields().searchAndSort();
   late final Future<_Library> _library = _load();
   DrawingId? _drawing;
+  var _query = const ResourceQuery();
 
   Future<_Library> _load() async {
     final catalog = ref.read(figureCatalogProvider);
@@ -96,8 +107,27 @@ class _FigureChooserState extends ConsumerState<_FigureChooser> {
               ),
             );
           }
-          final shown = _drawing ?? library.start!;
-          final drawing = library.drawings.firstWhere((d) => d.id == shown);
+          final rows = [
+            for (final d in library.drawings)
+              for (final f in library.figures[d.id]!) FigureListing(f),
+          ];
+          final labels = figureFindLabels(l10n);
+          // the drawings with a figure the search leaves, in the order of their first one
+          final fitting = <DrawingId>{
+            for (final group in applyQuery(rows, _fields, _query))
+              for (final row in group.items) row.figure.drawing,
+          };
+          final drawings = _query.text.trim().isEmpty && _query.sort == null
+              ? library.drawings
+              : [
+                  for (final id in fitting)
+                    library.drawings.firstWhere((d) => d.id == id),
+                ];
+          final wanted = _drawing ?? library.start!;
+          final shown =
+              fitting.contains(wanted) ? wanted : drawings.firstOrNull?.id;
+          final drawing =
+              library.drawings.where((d) => d.id == shown).firstOrNull;
           final current = widget.current;
           return Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -106,12 +136,22 @@ class _FigureChooserState extends ConsumerState<_FigureChooser> {
               children: [
                 Text(l10n.editorChooseFigure, style: textTheme.titleLarge),
                 const SizedBox(height: 8),
+                LibraryFindBar<FigureListing>(
+                    items: rows,
+                    fields: _fields,
+                    query: _query,
+                    onQuery: (q) => setState(() => _query = q),
+                    labels: labels),
+                const SizedBox(height: 8),
+                if (drawing == null)
+                  nothingFoundOf(context, rows, _fields, _query, labels,
+                      onQuery: (q) => setState(() => _query = q)),
                 SizedBox(
                   height: 104,
                   child: ListView(
                     scrollDirection: Axis.horizontal,
                     children: [
-                      for (final d in library.drawings)
+                      for (final d in drawings)
                         Padding(
                           padding: const EdgeInsets.only(right: 8),
                           child: Semantics(
@@ -142,18 +182,19 @@ class _FigureChooserState extends ConsumerState<_FigureChooser> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Expanded(
-                  child: DrawingFigureChooser(
-                    key: ValueKey('editorFigures-${shown.value}'),
-                    drawing: drawing,
-                    figures: library.figures[shown]!,
-                    marked: {
-                      if (current != null) FigureId(current.id),
-                    },
-                    onToggle: (id) =>
-                        Navigator.of(context).pop(FigureRef(id.value)),
+                if (drawing != null)
+                  Expanded(
+                    child: DrawingFigureChooser(
+                      key: ValueKey('editorFigures-${drawing.id.value}'),
+                      drawing: drawing,
+                      figures: library.figures[drawing.id]!,
+                      marked: {
+                        if (current != null) FigureId(current.id),
+                      },
+                      onToggle: (id) =>
+                          Navigator.of(context).pop(FigureRef(id.value)),
+                    ),
                   ),
-                ),
               ],
             ),
           );

@@ -10,11 +10,33 @@
 ///
 /// Public entry point of the module: other modules import only this file. **Admission rule:**
 /// only what is identical for at least two kinds of resources comes here; no kind-specific
-/// field, no storage, no Flutter, no dependencies on other modules or packages. `ResourceInfo`
-/// and `ResourceSearch` arrive with their first users. See docs/modules/resources.md.
+/// field, no storage, no Flutter, no dependencies on other modules or packages. Finding things
+/// (ADR-0032): [ResourceQuery], what a kind offers ([ResourceFields]) and the one rule
+/// ([applyQuery], [matchesText], [optionCounts]). `ResourceInfo` arrives with its first user.
+/// See docs/modules/resources.md.
 library;
 
 export 'domain/light_tags.dart' show LightTags;
+export 'domain/resource_query.dart'
+    show
+        DropGroup,
+        DropText,
+        FilterGroup,
+        Grouping,
+        QueryChoice,
+        QueryChoices,
+        QueryDrop,
+        ResourceFields,
+        ResourceGroup,
+        ResourceQuery,
+        SearchTarget,
+        SortKey,
+        applyQuery,
+        groupsByLabel,
+        choicesOf,
+        dropsThatHelp,
+        matchesText,
+        optionCounts;
 export 'domain/resource_ref.dart'
     show ResourceKind, ResourceOrigin, ResourceRef;
 export 'domain/sample_files.dart' show SampleFiles;
@@ -33,8 +55,10 @@ export 'domain/tags.dart'
     show
         TagCount,
         TagLimits,
+        addTags,
         compareTags,
         countTags,
+        foldText,
         normalizeTag,
         normalizeTags,
         tagKey;

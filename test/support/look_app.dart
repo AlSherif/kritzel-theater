@@ -3,6 +3,7 @@
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/themes/definitions/data/sound_codec.dart';
 import 'package:kritzel_theater/features/themes/themes.dart';
@@ -118,3 +119,25 @@ Widget scopedLookApp({
         ),
       ),
     );
+
+/// What a test's own `ProviderScope` or container needs so that [withLook] finds the look:
+/// the bundled catalog, icons and sounds read from the repository, the preset [preset] and a
+/// port that only writes down what it plays.
+List<Override> lookOverrides({String preset = 'kids'}) {
+  final store = MemoryLookStore();
+  return [
+    initialLookChoiceProvider
+        .overrideWithValue(LookChoice(preset: PresetId(preset))),
+    initialLookMemoryProvider.overrideWithValue(null),
+    lookChoiceStoreProvider.overrideWithValue(store),
+    lookMemoryStoreProvider.overrideWithValue(store),
+    lookCatalogProvider.overrideWith((ref) => testCatalog),
+    iconLibraryProvider.overrideWith((ref) => testIcons),
+    soundMapProvider.overrideWith((ref) => testSounds),
+    interfaceSoundsProvider.overrideWithValue(HeardSounds()),
+  ];
+}
+
+/// [app] (a test's own `MaterialApp`) below the look's scope, for a screen that uses the
+/// look's components; its `ProviderScope` carries [lookOverrides].
+Widget withLook(Widget app) => KritzelThemeScope(child: app);

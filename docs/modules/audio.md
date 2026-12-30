@@ -385,6 +385,13 @@ or null. "Delete" after "Record again" throws the new take away and shows the li
 **The Sounds tab** (`SoundsTab`, the library's fifth tab): the recordings newest first with play/stop, name, tags and
 "Used in …" (from `ResourceUsage`); rename, tags (the family's tag rules from `resources`), and delete behind the
 parent gate naming the stories that use it ("The voice speaks that line again."). An empty tab says how to make one.
+The tab starts with the find bar (plan [library-filter-sort](../plans/m5-themes-design-6-library-filter-sort.md),
+[ADR-0032](../architecture/adr/0032-one-query-shape-for-the-library.md); `soundsFindProvider`, `soundFields` in
+`recordings/domain/sound_fields.dart` over `SoundListing`: targets name, the words spoken, tags; filters used, length,
+tags, story; sort newest, name, length; groups by story and tag), with the quick mark "Not used yet" and pick mode
+(tags for all picked, delete behind one parent gate naming the stories once; several are not deleted while the users
+are unknown). `audio` may not use `drawings`, so the tab has its own small adapter to the look's `FindBar`
+(`soundFindValues`).
 
 **Tidying.** An editor session remembers the recordings it made; when it closes, `RecordingTidier` deletes those that
 no stored story uses (an unsaved change keeps nothing), after a save still in flight. Unwired,
