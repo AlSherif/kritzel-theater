@@ -10,8 +10,7 @@ import 'package:flutter/animation.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 
 import '../../effects/effects.dart';
-import '../../lighting/lighting.dart'
-    show FigureLightGlow, LitSprite, SpriteArt;
+import '../../lighting/lighting.dart' show LitSprite, SpriteArt, SpriteLight;
 import '../domain/sprite_turn.dart';
 import '../domain/stage_style.dart';
 import '../domain/theater_images.dart';
@@ -29,7 +28,9 @@ import '../domain/theater_images.dart';
 /// the figure (wiggle, spin, which keep the heading) and mirrors it (facing, flip); the turn
 /// layer also holds the cue's glow behind the art, the mouth drawn over it, and dims the art for
 /// a spotlight on another figure (`this → effect → hop → cue → talk → heading → turn → art,
-/// mouth`).
+/// mouth`). The figure's light ([light], plan figure-light-owned-by-lighting) is the part
+/// `lighting`'s: the figure builds it from its art and mounts its two layers in the turn layer,
+/// the glow under the art and the light map over the art and the mouth; it holds no light itself.
 ///
 /// While its line plays the figure talks ([startTalking]): a sprite with a [mouth] opens and
 /// closes it (the mouth's slice of the sprite stretched down from its top edge), one without
@@ -60,19 +61,22 @@ class FigureComponent extends PositionComponent implements LitSprite {
       ..size = artSize;
     _art = artComponent;
     _glow = _Glow(artComponent, artSize);
-    lightGlow = FigureLightGlow(SpriteArt(artComponent, artSize));
     _mouth = _MouthLayer.of(artComponent, artSize, mouth);
-    _lit = _LitLayer(this);
+    light = SpriteLight(
+        SpriteArt(artComponent, artSize,
+            overlays: [if (_mouth case final m?) m]),
+        mirror: () => _turn.scale.x);
     final pose = spritePose(orientation, facing);
     _mirrored = pose.mirrored;
     _turn = _TurnLayer(
+      light,
       scale: Vector2(pose.mirrored ? -1 : 1, 1),
       children: [
-        lightGlow,
+        light.behind,
         _glow,
         artComponent,
         if (_mouth case final m?) m,
-        _lit,
+        light.over,
       ],
     );
     _heading = PositionComponent(
@@ -99,7 +103,6 @@ class FigureComponent extends PositionComponent implements LitSprite {
   SpriteView get view => orientation.view;
 
   /// Size of the figure at scale 1.0 (stage units).
-  @override
   final Vector2 artSize;
 
   late final FigureEffectLayer _effect;
@@ -110,76 +113,17 @@ class FigureComponent extends PositionComponent implements LitSprite {
   late final PositionComponent _heading;
   late final _TurnLayer _turn;
   late final _Glow _glow;
-  late final _LitLayer _lit;
   late final PositionComponent _art;
 
-  /// The art drawn (a sprite or the placeholder): its silhouette is the figure's cast shadow
-  /// (plan shadows).
+  /// The art drawn (a sprite or the placeholder) with the mouth over it: its silhouette is the
+  /// figure's cast shadow (plan shadows).
   @override
-  PositionComponent get artComponent => _art;
+  SpriteArt get art => light.art;
 
-  /// The figure's light glow behind its art (plan lights-and-toolkit): driven by the stage's
-  /// light layer.
+  /// The light on the figure, the part `lighting`'s (its lit edge, glow, contour glow, night
+  /// lift and fade): built here once, written by the stage's lights.
   @override
-  late final FigureLightGlow lightGlow;
-
-  /// The rig's key on the figure (plan lit-figures-and-shadows): drawn as its light map over
-  /// the art, a lit edge on the key's side and, at full detail, a brighter and a darker half.
-  @override
-  FigureLight? light;
-
-  FigureLightDetail _lightDetail = FigureLightDetail.edgeAndHalves;
-
-  /// How much of [light] the figure draws (the stage's detail level); a change bakes the map
-  /// again at its next draw, none releases it.
-  FigureLightDetail get lightDetail => _lightDetail;
-  @override
-  set lightDetail(FigureLightDetail detail) {
-    if (detail == _lightDetail) return;
-    _lightDetail = detail;
-    _lit.release();
-  }
-
-  /// Whether the figure holds a baked light map now (tests and the probe).
-  bool get lightMapped => _lit.map != null;
-
-  double _nightLift = 1;
-
-  /// The soft glow along its contour in the dark (pitch black; the lighting part's
-  /// `ContourGlows` draws it above the grade), null: none.
-  @override
-  double? contourGlow;
-
-  /// How much brighter than the backdrop the figure is drawn (1 by day, up to 1.08 from blue
-  /// hour on): a colour scale on the art's and the mouth's paint.
-  double get nightLift => _nightLift;
-  @override
-  set nightLift(double lift) {
-    // Tiny steps are skipped, but reaching 1 always drops the filter.
-    if (lift == _nightLift ||
-        (lift != 1 && (lift - _nightLift).abs() < 0.001)) {
-      return;
-    }
-    _nightLift = lift;
-    final filter = lift == 1
-        ? null
-        : ColorFilter.matrix(<double>[
-            lift, 0, 0, 0, 0, //
-            0, lift, 0, 0, 0, //
-            0, 0, lift, 0, 0, //
-            0, 0, 0, 1, 0, //
-          ]);
-    for (final art in [_art, _mouth]) {
-      if (art is HasPaint) (art as HasPaint).paint.colorFilter = filter;
-    }
-  }
-
-  /// How much of the figure shows (1 = all; a sky body the time of day hides fades to 0; plan
-  /// lights-and-toolkit, Decision 5).
-  @override
-  double get visibility => _turn.visibility;
-  @override
-  set visibility(double value) => _turn.visibility = value.clamp(0.0, 1.0);
+  late final SpriteLight light;
 
   Facing _facing;
   bool _mirrored = false;
@@ -204,7 +148,6 @@ class FigureComponent extends PositionComponent implements LitSprite {
   /// Whether figure effects run without motion (reduced motion); talking then moves nothing.
   set reduceMotion(bool reduce) {
     _effect.reduceMotion = reduce;
-    lightGlow.reduceMotion = reduce;
     _reduceMotion = reduce;
     if (reduce) _restTalk();
   }
@@ -759,8 +702,6 @@ class FigureComponent extends PositionComponent implements LitSprite {
     _restTalk();
     _brightnessTarget = 1;
     _turn.brightness = 1;
-    // The light map goes with it (baked again if it comes back).
-    _lit.release();
     super.onRemove();
   }
 
@@ -843,53 +784,20 @@ class _MouthLayer extends SpriteComponent {
   }
 }
 
-/// The figure's light map over its art (plan lit-figures-and-shadows): baked once per detail
-/// level when the figure is first drawn with a light, drawn with the key's colour matrices,
-/// mirrored with the turn layer (the map's left and right swap).
-class _LitLayer extends Component {
-  _LitLayer(this._figure);
-
-  final FigureComponent _figure;
-
-  /// The baked map; null before the first lit draw and at no detail.
-  SpriteLightMap? map;
-
-  void release() {
-    map?.dispose();
-    map = null;
-  }
-
-  @override
-  void render(Canvas canvas) {
-    final light = _figure.light;
-    final detail = _figure._lightDetail;
-    if (light == null || detail == FigureLightDetail.none) return;
-    final size = _figure.artSize;
-    final halves = detail == FigureLightDetail.edgeAndHalves;
-    final map = this.map ??= SpriteLightMap.bake(_figure._art, size,
-        scale: halves ? 0.5 : 0.25, halves: halves);
-    map.draw(
-        canvas,
-        Rect.fromCenter(center: Offset.zero, width: size.x, height: size.y),
-        light,
-        mirrored: _figure._turn.scale.x < 0);
-  }
-}
-
 /// The turn layer; dims everything it draws while [brightness] is below 1 and fades it while
-/// [visibility] is below 1.
+/// its light's visibility is below 1.
 class _TurnLayer extends PositionComponent {
-  _TurnLayer({super.scale, super.children});
+  _TurnLayer(this._light, {super.scale, super.children});
+
+  /// The figure's light: how much of the figure shows (1 = shown; 0 = hidden).
+  final SpriteLight _light;
 
   /// 1 = normal; below 1 the art is darkened by this factor (a colour filter).
   double brightness = 1;
 
-  /// 1 = shown; 0 = hidden.
-  double visibility = 1;
-
   @override
   void renderTree(Canvas canvas) {
-    final b = brightness, v = visibility;
+    final b = brightness, v = _light.visibility;
     if (v <= 0) return;
     if (b >= 1 && v >= 1) {
       super.renderTree(canvas);

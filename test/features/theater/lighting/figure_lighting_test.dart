@@ -69,37 +69,37 @@ void main() {
     final game =
         await play(_scene('sunset', sunAt: const StagePoint(0.9, 0.6)));
     final figure = game.figures[fox]!;
-    expect(figure.light?.side, 'right');
-    expect(figure.light!.strength, closeTo(1, 1e-9));
-    expect(game.figures[sun]!.light, isNull, reason: 'a sky body');
-    expect(figure.nightLift, 1, reason: 'not dark enough yet');
+    expect(figure.light.key?.side, 'right');
+    expect(figure.light.key!.strength, closeTo(1, 1e-9));
+    expect(game.figures[sun]!.light.key, isNull, reason: 'a sky body');
+    expect(figure.light.nightLift, 1, reason: 'not dark enough yet');
   });
 
   test('cloudy weather and a night without a moon light no figure', () async {
     final cloudy =
         await play(_scene('morning', weather: const LookId('cloudy')));
-    expect(cloudy.figures[fox]!.light, isNull);
+    expect(cloudy.figures[fox]!.light.key, isNull);
     final night = await play(_scene('night'));
-    expect(night.figures[fox]!.light, isNull);
+    expect(night.figures[fox]!.light.key, isNull);
   });
 
   test('from blue hour on the figure is drawn 8 % brighter (its art paint)',
       () async {
     final game = await play(_scene('night'));
     final figure = game.figures[fox]!;
-    expect(figure.nightLift, closeTo(1.08, 1e-6));
-    final art = figure.artComponent as SpriteComponent;
+    expect(figure.light.nightLift, closeTo(1.08, 1e-6));
+    final art = figure.art.component as SpriteComponent;
     expect(art.paint.colorFilter, isNotNull);
-    expect(game.figures[sun]!.nightLift, 1, reason: 'a sky body');
+    expect(game.figures[sun]!.light.nightLift, 1, reason: 'a sky body');
     final day = await play(_scene('noon'));
     final lit = day.figures[fox]!;
-    expect(lit.nightLift, 1);
-    expect((lit.artComponent as SpriteComponent).paint.colorFilter, isNull);
+    expect(lit.light.nightLift, 1);
+    expect((lit.art.component as SpriteComponent).paint.colorFilter, isNull);
     // Easing back by steps smaller than the skip still ends without a filter.
-    figure
+    figure.light
       ..nightLift = 1.0008
       ..nightLift = 1;
-    expect(figure.nightLift, 1);
+    expect(figure.light.nightLift, 1);
     expect(art.paint.colorFilter, isNull);
   });
 
@@ -108,22 +108,22 @@ void main() {
     final game =
         await play(_scene('morning', sunAt: const StagePoint(0.1, 0.6)));
     final figure = game.figures[fox]!;
-    expect(figure.light?.side, 'left');
-    expect(figure.lightMapped, isFalse, reason: 'baked at the first draw');
+    expect(figure.light.key?.side, 'left');
+    expect(figure.light.mapped, isFalse, reason: 'baked at the first draw');
     final before = SpriteLightMap.baked;
     render(game);
     render(game);
-    expect(figure.lightMapped, isTrue);
+    expect(figure.light.mapped, isTrue);
     expect(SpriteLightMap.baked, before + 1, reason: 'not per frame');
     game.detail = StageDetail.lean;
     await advance(game, const Duration(milliseconds: 50));
-    expect(figure.lightMapped, isFalse, reason: 'a new level releases it');
+    expect(figure.light.mapped, isFalse, reason: 'a new level releases it');
     render(game);
     expect(SpriteLightMap.baked, before + 2);
     game.detail = StageDetail.minimal;
     await advance(game, const Duration(milliseconds: 50));
     render(game);
-    expect(figure.lightMapped, isFalse, reason: 'no map at minimal');
-    expect(figure.light, isNotNull, reason: 'the light is still reported');
+    expect(figure.light.mapped, isFalse, reason: 'no map at minimal');
+    expect(figure.light.key, isNotNull, reason: 'the light is still reported');
   });
 }

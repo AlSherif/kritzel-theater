@@ -636,9 +636,9 @@ class StageLights extends PositionComponent {
     }
     figures().forEach((role, figure) {
       final words = roleLight(role);
-      figure.visibility = words == null
+      figure.light.visibility = words == null
           ? 1
-          : _toward(figure.visibility, _target(words.kind), dt);
+          : _toward(figure.light.visibility, _target(words.kind), dt);
     });
   }
 
@@ -680,9 +680,10 @@ class StageLights extends PositionComponent {
         }
       }
       _castLooks[role] = glow;
-      figure.lightGlow
+      figure.light
         ..glow = glow
-        ..boost = identical(glow?.magic, rainbowGlow) ? rainbowBoost : 1;
+        ..glowBoost = identical(glow?.magic, rainbowGlow) ? rainbowBoost : 1
+        ..reduceMotion = _reduceMotion;
     });
     _castLooks.removeWhere((role, _) => !figures().containsKey(role));
   }
@@ -790,7 +791,7 @@ class StageLights extends PositionComponent {
       if (words == null ||
           lightKindOf(words.kind) != kind ||
           lightWordKind(words.kind) != LightWordKind.source ||
-          figure.visibility < 0.5) {
+          figure.light.visibility < 0.5) {
         return;
       }
       found.add(figure.stageBounds);
@@ -1089,7 +1090,7 @@ class StageLights extends PositionComponent {
     final practicals = none ? const <Practical>[] : grade.practicals;
     figures().forEach((role, figure) {
       if (none) {
-        figure.contourGlow = null;
+        figure.light.contourGlow = null;
         return;
       }
       final base = _speaker?.role == role ? dark.speakerGlow : dark.contourGlow;
@@ -1098,7 +1099,7 @@ class StageLights extends PositionComponent {
           practicals, c.dx / StageGeometry.width, c.dy / StageGeometry.height,
           falloff: rig.practicalFalloff, flash: grade.totalFlash);
       final strength = contourGlowOf(base, level);
-      figure.contourGlow = strength > 0.001 ? strength : null;
+      figure.light.contourGlow = strength > 0.001 ? strength : null;
     });
   }
 
@@ -1231,7 +1232,7 @@ class StageLights extends PositionComponent {
             lightKindOf(words.kind) != LightSourceKind.sun) {
           return;
         }
-        if (figure.visibility < 0.5) return;
+        if (figure.light.visibility < 0.5) return;
         drawn = true;
         at = figure.stageBounds.center;
       });
@@ -1278,7 +1279,7 @@ class StageLights extends PositionComponent {
       if (words == null ||
           lightKindOf(words.kind) != LightSourceKind.sun ||
           lightWordKind(words.kind) != LightWordKind.source ||
-          figure.visibility < 0.5) {
+          figure.light.visibility < 0.5) {
         return;
       }
       found.add((origin: 'figure', box: figure.stageBounds));

@@ -559,8 +559,8 @@ void main() {
         expect(source(g, 'lamp').glows, isTrue);
         expect(
             g.lights.litNames.any((n) => n.startsWith('drawn:lamp')), isTrue);
-        expect(
-            g.figures.values.where((f) => f.contourGlow != null), isNotEmpty);
+        expect(g.figures.values.where((f) => f.light.contourGlow != null),
+            isNotEmpty);
       });
     }
 

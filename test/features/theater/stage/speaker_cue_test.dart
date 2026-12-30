@@ -453,12 +453,12 @@ void main() {
     await advance(game, ms * 400);
     final speaker = game.figures[fox]!;
     expect(speaker.glowOpacity, greaterThan(0.3));
-    expect(speaker.light?.side, 'left');
-    expect(game.figures[hedgehog]!.light?.side, 'left');
+    expect(speaker.light.key?.side, 'left');
+    expect(game.figures[hedgehog]!.light.key?.side, 'left');
     final recorder = ui.PictureRecorder();
     game.render(ui.Canvas(recorder));
     recorder.endRecording().dispose();
-    expect(speaker.lightMapped, isTrue);
+    expect(speaker.light.mapped, isTrue);
     expect(speaker.glowOpacity, greaterThan(0.3));
   });
 }

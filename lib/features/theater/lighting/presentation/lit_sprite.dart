@@ -5,14 +5,15 @@ import 'dart:ui' as ui;
 import 'package:flame/components.dart';
 import 'package:kritzel_theater/features/stories/stories.dart' show RoleId;
 
-import '../../effects/effects.dart'
-    show FigureLight, FigureLightDetail, SpriteView;
-import 'figure_light_glow.dart';
+import '../../effects/effects.dart' show SpriteView;
+import 'sprite_light.dart';
 
 /// What a light needs to know about a figure standing on the stage (plan lighting-part, port
-/// `LitSprite`): the members the lights, the shadows and the lighting read today, no more. The
-/// stage's `FigureComponent` implements it; the part `lighting` never sees the component.
-/// Flame-facing (an art component, a glow component), so it lives in `presentation/`.
+/// `LitSprite`; read-only since plan figure-light-owned-by-lighting): its geometry, one
+/// reference to its art and the hook its light hangs on. The stage's `FigureComponent`
+/// implements it; the part `lighting` never sees the component and writes only to the figure's
+/// [SpriteLight], never to the figure. Flame-facing (an art component), so it lives in
+/// `presentation/`.
 abstract interface class LitSprite {
   /// The role the figure plays.
   RoleId get role;
@@ -39,33 +40,12 @@ abstract interface class LitSprite {
   /// Its horizontal mirror factor now: 1 as drawn, -1 mirrored (a looming shadow follows it).
   double get mirror;
 
-  /// Its art as drawn (a sprite or a placeholder) and the art's size at size 1: the shadows bake
-  /// their silhouettes from it and follow its transform.
-  PositionComponent get artComponent;
-  Vector2 get artSize;
+  /// Its art as drawn (a sprite or a placeholder, its size at size 1 and the mouth over it):
+  /// the shadows bake their silhouettes from it and follow its transform.
+  SpriteArt get art;
 
-  /// How much of it shows (0..1): a sky body fades by the time of day.
-  double get visibility;
-  set visibility(double value);
-
-  /// The glow drawn behind its art (a figure with a light word).
-  FigureLightGlow get lightGlow;
-
-  /// The rig's key on it (plan lit-figures-and-shadows): a lit edge on the key's side, a
-  /// brighter and a darker half; null: none (no key, dull weather, a sky body).
-  FigureLight? get light;
-  set light(FigureLight? light);
-
-  /// How much of [light] it draws at the stage's detail level (the light map's size and
-  /// passes; none: no map).
-  set lightDetail(FigureLightDetail detail);
-
-  /// How much brighter than the backdrop it is drawn (1 by day, up to 1.08 from blue hour
-  /// on): a scale on its art's paint, no extra draw.
-  set nightLift(double lift);
-
-  /// The soft glow along its contour in the dark (plan light-sources-and-shapes, pitch black):
-  /// its strength (0..1; the lighting part sets it each frame), null: none.
-  double? get contourGlow;
-  set contourGlow(double? strength);
+  /// The light on it (the hook): the key's light map, the glow behind the art, the contour
+  /// glow, the night lift and how much of it shows. The figure builds and mounts it; the part
+  /// `lighting` writes it.
+  SpriteLight get light;
 }

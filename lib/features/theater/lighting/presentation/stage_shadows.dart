@@ -196,7 +196,8 @@ class StageShadows extends PositionComponent {
     if (role == null) return null;
     if (figures()[role] case final figure? when figure.isMounted) {
       return (
-        silhouette: ShadowSilhouette.ofArt(figure.artComponent, figure.artSize),
+        silhouette:
+            ShadowSilhouette.ofArt(figure.art.component, figure.art.size),
         size: ui.Size(figure.currentWidth, figure.currentHeight),
       );
     }
@@ -494,7 +495,7 @@ class StageShadows extends PositionComponent {
   ShadowSilhouette _silhouetteOf(LitSprite figure, {required bool hard}) {
     final held = hard ? _hardOnes : _soft;
     return held[figure] ??= ShadowSilhouette.ofArt(
-        figure.artComponent, figure.artSize,
+        figure.art.component, figure.art.size,
         blurShare: hard ? ShadowTuning.blurHard : ShadowTuning.blurSoft,
         side: _bakeSide);
   }
@@ -504,7 +505,7 @@ class StageShadows extends PositionComponent {
   /// did, never past removing the key (the ambient); others black at their alpha.
   ({int? tint, double alpha}) _paintOf(
       CastShadow shadow, CastLight? light, LitSprite figure) {
-    final alpha = shadow.alpha * figure.visibility;
+    final alpha = shadow.alpha * figure.light.visibility;
     if (light?.kind != CastLightKind.key) return (tint: null, alpha: alpha);
     final (:rig, :picture) = this.rig();
     if (rig.key.shining <= 0 || picture.width <= 0 || picture.height <= 0) {
@@ -545,8 +546,8 @@ class StageShadows extends PositionComponent {
         continue;
       }
       final silhouette = _silhouetteOf(figure, hard: _hard(shadow, figure));
-      final art = figure.artComponent;
-      final w = figure.artSize.x, h = figure.artSize.y;
+      final art = figure.art.component;
+      final w = figure.art.size.x, h = figure.art.size.y;
       if (shadow.squash >= 1) {
         // A top view: the art's own placement, offset.
         final tl = art.absolutePositionOf(Vector2.zero());
