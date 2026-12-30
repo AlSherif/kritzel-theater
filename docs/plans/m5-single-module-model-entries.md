@@ -466,3 +466,7 @@ the third entry kind as named and undecided. Scope approved by the owner (follow
   module, a domain file exporting a `data/` file). `--self-test` passes; the boundary check 0 violations; pointing
   `editor_session.dart` back at `stories.dart` still fails (reverted at once; it briefly overlapped the running
   `flutter test`, harmless: both imports compile the same code).
+- T8 gates on PR B's branch (on `origin/main` `e09c8806`, unchanged since): `dart format` (0 changed), `flutter
+  analyze` (no issues), `flutter test` (all passed, 182 skipped), `check_boundaries.py` (0 violations, size marks 2
+  past as before) and `--self-test`, `check_spdx.py`, `scripts/check_licenses.sh` (exit 0), the OKF validator
+  (conformant). Intent: push `refactor/domain-purity-by-closure` and open PR B (not merged by this session).
