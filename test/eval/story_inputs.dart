@@ -8,6 +8,10 @@ import 'package:kritzel_theater/features/drawings/ai_scan/data/ai/scan_response.
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/description_vocabulary.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysis.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_from_pictures_use_case.dart'
+    show balancedParts, takenOutFigures;
+import 'package:kritzel_theater/features/stories/stage_sets/domain/start_size.dart'
+    show StartSize, startSizeOf;
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
 import '../support/test_photos.dart';
@@ -41,7 +45,8 @@ final class InputFigure {
     required this.x,
     required this.y,
     required this.scale,
-  });
+    double? drawnScale,
+  }) : drawnScale = drawnScale ?? scale;
 
   final String photo;
 
@@ -49,9 +54,16 @@ final class InputFigure {
   final int finding;
   final FigureFinding data;
 
-  /// Centre, foot line (0..1 of the stage) and size (1 = 0.35 of the stage height) at its
-  /// original place, as `originalPlace` of drawings computes it.
+  /// Centre, foot line (0..1 of the stage) and size (1 = 0.35 of the stage height) where it
+  /// stands in a stage set made from its photo: a figure taken out ([takenOut]) at its
+  /// original place, balanced as the app's "make a stage set" balances it
+  /// ([InputPhoto.figures]); one painted into the plate where it was drawn, as `originalPlace`
+  /// of drawings computes it.
   final double x, y, scale;
+
+  /// Its size as drawn (`originalPlace`'s scale), before the balancing: for reports only, no
+  /// request carries it.
+  final double drawnScale;
 
   /// The id the story request uses for it, e.g. `sea-animals-in-tanks/2`.
   String get id => '$photo/$finding';
@@ -83,10 +95,79 @@ final class InputPhoto {
   /// The straightened sheet's size in pixels.
   final int width, height;
 
-  late final List<InputFigure> figures = [
+  /// The findings as drawn ([_figure]), the taken-out ones then placed and balanced by the
+  /// app's own functions (`StageSetFromPictures.choose`: [takenOutFigures], then
+  /// [balancedParts] with the `huge` size classes), on the findings' boxes as the cut-outs'
+  /// boxes and the whole sheet as the plate. Without it the writer would get the sizes as
+  /// drawn, which the app never sends (46 of the five-writer run's 71 stories had a figure
+  /// over the balancing's height limit).
+  late final List<InputFigure> figures = _asInAStageSet([
     for (final (i, f) in analysis.figures.indexed)
       if (f.box case final box?) _figure(i, f, box),
-  ];
+  ]);
+
+  List<InputFigure> _asInAStageSet(List<InputFigure> drawn) {
+    final at = DateTime.utc(2026, 12, 30);
+    final drawing = Drawing(
+        id: DrawingId(name), createdAt: at, widthPx: width, heightPx: height);
+    final live = [
+      for (final f in drawn)
+        if (f.takenOut) f
+    ];
+    final cutOuts = [
+      for (final f in live)
+        () {
+          final box = f.data.box!;
+          final x = (box.x0 * width).round().clamp(0, width - 1);
+          final y = (box.y0 * height).round().clamp(0, height - 1);
+          return Figure(
+            id: FigureId(f.id),
+            drawing: drawing.id,
+            defaultRole: f.role,
+            makesSounds: f.makesSounds,
+            box: PixelBox(
+              x: x,
+              y: y,
+              width: ((box.x1 - box.x0) * width).round().clamp(1, width - x),
+              height: ((box.y1 - box.y0) * height).round().clamp(1, height - y),
+            ),
+            createdAt: at,
+          );
+        }(),
+    ];
+    final plate = Figure(
+      id: FigureId('plate:$name'),
+      drawing: drawing.id,
+      defaultRole: DefaultRole.fixed,
+      box: PixelBox(x: 0, y: 0, width: width, height: height),
+      createdAt: at,
+    );
+    final parts = balancedParts(
+      plate,
+      cutOuts,
+      takenOutFigures(drawing, cutOuts, {for (final f in cutOuts) f.id}),
+      huge: {
+        for (final f in live)
+          if (startSizeOf(f.data.sizeClass?.name) == StartSize.huge)
+            FigureId(f.id),
+      },
+    );
+    final placed = {for (final p in parts) p.figure.id: p};
+    return [
+      for (final f in drawn)
+        switch (placed[f.id]) {
+          final p? => InputFigure(
+              photo: f.photo,
+              finding: f.finding,
+              data: f.data,
+              x: p.x,
+              y: p.y,
+              scale: p.scale,
+              drawnScale: f.scale),
+          null => f,
+        },
+    ];
+  }
 
   InputFigure _figure(int i, FigureFinding f, NormRect box) {
     // `originalPlace` (drawings, stage_layout.dart) in normalized sheet coordinates.
