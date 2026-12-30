@@ -483,3 +483,15 @@ check is the coordinator's; how the voices sound is the owner's ear.
   61 → 35 of 239. The scratch app of T1, now on `theater_stage.dart`, **builds for the web**: dart2js in 37 s, `--wasm`
   in 23 s. Checks: `dart format` clean, `flutter analyze` no issues, `flutter test` (first full run 17 failures, all
   fixed; the affected files rerun: 146 passed), boundary check 0 violations and self-test, SPDX, licences.
+- T4: ADR-0040 and its index line; `architecture.md` §5 (dependency rules: model entries, the stage entry; the app
+  shell's `stage_wiring.dart` row) and §9; `docs/modules/theater.md` (public interface, a "Stage entry" paragraph,
+  "Lines and voices", the level-2 text), `stories.md` and `audio.md` ("Model entry" paragraphs); `CLAUDE.md` ("Project
+  specifics": model entries and the stage entry); `docs/log.md`. `document-with-okf` impact check: added an amendment
+  note to ADR-0002, a pointer in ADR-0023's rejected alternative, and the barrels' doc comments (`stories.dart`,
+  `audio.dart`: "or the pure model entry"; their exports unchanged). OKF validator: conformant (5 known warnings).
+  `/code-review` at medium on the branch: no important findings. Gates on the final state: `dart format` clean,
+  `flutter analyze` no issues, `flutter test` **5,956 passed, 174 skipped, 0 failed**, `check_boundaries.py` 0
+  violations (the pre-existing `PAST MARK stories/writing` warning) and self-test, `check_spdx.py`, `check_licenses.sh`.
+  `origin/main` moved to 5672425c meanwhile (docs only: CLAUDE.md's no-migrations rule, plan
+  `figure-light-owned-by-lighting`); the branch merges cleanly, so no merge. Intent: push `refactor/stage-ports` to
+  `origin` (GitHub AlSherif/kritzel-theater) and open a PR to `main`; the coordinator watches CI and merges.
