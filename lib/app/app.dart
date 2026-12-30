@@ -144,6 +144,8 @@ class StartScreen extends ConsumerStatefulWidget {
 }
 
 class _StartScreenState extends ConsumerState<StartScreen> {
+  final _figuresKey = GlobalKey();
+
   /// A show is starting or running: further taps wait for it (no second theater on a double
   /// tap).
   var _playing = false;
@@ -214,7 +216,10 @@ class _StartScreenState extends ConsumerState<StartScreen> {
         logo: (sideways ? 96 : 116) * k,
         // sideways the title stands beside the actions: logo above the name
         stacked: sideways);
-    final figures = HomeFigures(height: (sideways ? 72 : 88) * k);
+    // One state both ways round: turning the phone moves the figures, it doesn't read
+    // them again.
+    final figures =
+        HomeFigures(key: _figuresKey, height: (sideways ? 72 : 88) * k);
     final actions = ConstrainedBox(
       constraints: BoxConstraints(maxWidth: 360 * k),
       child: Column(
@@ -428,9 +433,9 @@ class _CarryOnState extends ConsumerState<_CarryOn> {
     final target = _target;
     if (target == null) return const SizedBox.shrink();
     // A small action with its label (plan design-home-library): the drawn mark and the
-    // word, as wide as the word needs and never wider than the bar leaves it.
-    return FittedBox(
-      fit: BoxFit.scaleDown,
+    // word, as wide as the word needs and never wider than the bar leaves it (the button
+    // fits its label itself and keeps its height).
+    return Align(
       alignment: AlignmentDirectional.centerStart,
       child: KritzelButton(
         key: const ValueKey('homeCarryOn'),

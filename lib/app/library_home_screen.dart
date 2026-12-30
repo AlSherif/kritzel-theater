@@ -118,6 +118,7 @@ Future<LibraryTrip> visitLibrary(BuildContext context) async {
 
 class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen>
     with SingleTickerProviderStateMixin {
+  final _bodiesKey = GlobalKey();
   late final LibraryTabNotifier _remembered =
       ref.read(libraryTabProvider.notifier);
   late final TabController _controller = TabController(
@@ -241,7 +242,8 @@ class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen>
           child: drawnTabs(Axis.horizontal),
         ),
       if (doors.onTrip) const LibraryTripBar(),
-      Expanded(child: bodies),
+      // One state both ways round: turning the phone keeps each tab's picks and place.
+      Expanded(child: KeyedSubtree(key: _bodiesKey, child: bodies)),
     ]);
     return Scaffold(
       body: PaperGround(

@@ -96,11 +96,14 @@ class _FigureSpriteState extends ConsumerState<FigureSprite> {
         // shadow or sticker edge, made once per sprite and size.
         final Widget image = widget.framed
             ? Center(
-                child: CutOutFrame(image: MemoryImage(bytes), cacheKey: (
-                widget.figure.value,
-                bytes.length,
-                FigureSprite._sampleOf(bytes)
-              )))
+                child: CutOutFrame(
+                    image: MemoryImage(bytes),
+                    placeholder: empty,
+                    cacheKey: (
+                    widget.figure.value,
+                    bytes.length,
+                    FigureSprite._sampleOf(bytes)
+                  )))
             : Image.memory(bytes,
                 fit: widget.fit ?? BoxFit.contain,
                 gaplessPlayback: true,

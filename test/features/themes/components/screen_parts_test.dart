@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:typed_data';
+
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/themes/components/presentation/parts.dart'
     show Pressable;
@@ -150,5 +153,69 @@ void main() {
             of: find.byKey(const ValueKey('link')),
             matching: find.byType(Pressable)),
         findsNothing);
+  });
+
+  testWidgets('a card is one stop for the screen reader', (tester) async {
+    await pump(
+        tester,
+        const Size(390, 844),
+        Center(
+            child: SizedBox(
+                width: 200,
+                height: 120,
+                child: PaperCard(
+                    key: const ValueKey('card'),
+                    onTap: () {},
+                    onLongPress: () {},
+                    child: const Center(child: Text('Mia'))))));
+    final handle = tester.ensureSemantics();
+    var taps = 0;
+    void count(SemanticsNode node) {
+      if (node.getSemanticsData().hasAction(SemanticsAction.tap)) taps++;
+      node.visitChildren((child) {
+        count(child);
+        return true;
+      });
+    }
+
+    count(tester.getSemantics(find.byKey(const ValueKey('card'))));
+    expect(taps, 1);
+    handle.dispose();
+  });
+
+  testWidgets('a drawn icon keeps its size in a place that is larger',
+      (tester) async {
+    await pump(
+        tester,
+        const Size(390, 844),
+        const Center(
+            child: SizedBox(
+                width: 48,
+                height: 48,
+                child: DrawnIcon(KIcons.search, size: 24))));
+    expect(tester.getSize(find.byType(SizedOverflowBox)), const Size(24, 24));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a cut-out whose picture can\'t be read shows its placeholder',
+      (tester) async {
+    await pump(
+        tester,
+        const Size(390, 844),
+        Center(
+            child: SizedBox(
+                width: 120,
+                height: 120,
+                child: CutOutFrame(
+                    image: MemoryImage(Uint8List.fromList(const [1, 2, 3])),
+                    cacheKey: 'broken',
+                    placeholder: const Text('gone')))));
+    for (var i = 0; i < 5 && find.text('gone').evaluate().isEmpty; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump();
+    }
+    expect(find.text('gone'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

@@ -12,6 +12,9 @@ import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/resources/resources.dart'
     show SystemMark;
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/themes/components/presentation/shapes/tab_box.dart'
+    show TabBox;
+import 'package:kritzel_theater/features/themes/themes.dart' show DrawnTabs;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../support/finding.dart';
@@ -125,11 +128,14 @@ void main() {
 
   /// The library at [size] in [preset], on [tab].
   Future<void> open(WidgetTester tester, Size size,
-      {String preset = 'kids', String tab = 'stories'}) async {
+      {String preset = 'kids',
+      String tab = 'stories',
+      Locale locale = const Locale('en')}) async {
     await fill(tester);
     await pumpScreen(tester,
         size: size,
         preset: preset,
+        locale: locale,
         home: LibraryHomeScreen(
             onTryOnStage: (_, __) {}, onTryStageSet: (_, __) {}),
         overrides: [
@@ -220,6 +226,42 @@ void main() {
       await tap(tester, 'sound-roar');
       expect(find.byKey(const ValueKey('soundPage')), findsOneWidget);
       await expectScreenGolden(tester, 'screen_sound_page_kids_$name');
+    });
+  }
+
+  // With the looks' real fonts (the other library tests measure the test font, whose letters
+  // are squares): German has the longest tab names.
+  for (final preset in presets) {
+    testWidgets(
+        'German on a phone, $preset: no tab\'s name is written smaller than four '
+        'fifths of its size', (tester) async {
+      await open(tester, screenPhone,
+          preset: preset, locale: const Locale('de'));
+      final scrolls =
+          find.byKey(const ValueKey('drawnTabsScroll')).evaluate().isNotEmpty;
+      for (final tab in const [
+        'stories',
+        'images',
+        'figures',
+        'stageSets',
+        'sounds'
+      ]) {
+        final name = tester.widget<Text>(find.descendant(
+            of: find.byKey(ValueKey('libraryTab-$tab')),
+            matching: find.byType(Text)));
+        final full = TabBox.labelStyleOf(tester.element(find.byType(DrawnTabs)))
+            .fontSize!;
+        expect(name.style!.fontSize! / full,
+            greaterThanOrEqualTo(DrawnTabs.smallestLabel * 0.97),
+            reason: tab);
+        if (!scrolls) {
+          expect(find.byKey(ValueKey('libraryTab-$tab')).hitTestable(),
+              findsOneWidget);
+        }
+      }
+      // The kids' look (the default) shows all five without scrolling.
+      if (preset == 'kids') expect(scrolls, isFalse);
+      expect(tester.takeException(), isNull);
     });
   }
 

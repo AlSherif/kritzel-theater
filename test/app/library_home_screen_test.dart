@@ -25,7 +25,9 @@ void main() {
 
   /// Pumps the library screen at [size] in [container] (a fresh one if null).
   Future<ProviderContainer> pump(WidgetTester tester, Size size,
-      {String locale = 'en', ProviderContainer? container}) async {
+      {String locale = 'en',
+      ProviderContainer? container,
+      double textScale = 1}) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -39,6 +41,10 @@ void main() {
         locale: Locale(locale),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!),
         home: LibraryHomeScreen(
             onTryOnStage: (_, __) {}, onTryStageSet: (_, __) {}),
       )),
@@ -272,6 +278,46 @@ void main() {
       expect(find.byKey(ValueKey('libraryTab-$tab')).hitTestable(),
           findsOneWidget);
     }
+    expect(tester.takeException(), isNull);
+  });
+
+  /// The size a tab's label is written at.
+  double labelSize(WidgetTester tester, String tab) => tester
+      .widget<Text>(find.descendant(
+          of: find.byKey(ValueKey('libraryTab-$tab')),
+          matching: find.byType(Text)))
+      .style!
+      .fontSize!;
+
+  testWidgets(
+      'a narrow phone in German at text scale 2.0: the tabs scroll, their '
+      'labels keep their size, and the chosen tab comes into view',
+      (tester) async {
+    await pump(tester, const Size(320, 640), locale: 'de', textScale: 2);
+    expect(find.byKey(const ValueKey('drawnTabsScroll')), findsOneWidget);
+    for (final tab in _order) {
+      expect(labelSize(tester, tab), greaterThanOrEqualTo(14 * 0.97),
+          reason: tab);
+    }
+    expect(find.byKey(const ValueKey('libraryTab-sounds')).hitTestable(),
+        findsNothing);
+    tester.widget<TabBarView>(find.byType(TabBarView)).controller!.index =
+        _order.length - 1;
+    await h.settle(tester);
+    expect(find.byKey(const ValueKey('libraryTab-sounds')).hitTestable(),
+        findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('turning the phone keeps a tab\'s state (its picks, its place)',
+      (tester) async {
+    await h.fill(tester);
+    final container = await pump(tester, const Size(390, 844));
+    await h.tapKey(tester, 'libraryTab-figures');
+    final before = tester.state(find.byType(FiguresTab));
+    await pump(tester, const Size(844, 390), container: container);
+    expect(tabBar(tester).axis, Axis.vertical);
+    expect(tester.state(find.byType(FiguresTab)), same(before));
     expect(tester.takeException(), isNull);
   });
 

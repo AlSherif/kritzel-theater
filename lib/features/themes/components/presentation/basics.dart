@@ -10,6 +10,7 @@ import '../domain/icon_id.dart';
 import 'kritzel_theme_scope.dart';
 import 'look_sounds.dart';
 import 'parts.dart';
+import 'shapes/tab_box.dart';
 import 'specs.dart';
 import 'visit_pace.dart';
 import 'written_text.dart';
@@ -404,6 +405,8 @@ class _PaperCardState extends State<PaperCard> {
         },
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
+          // The card's own node above says its actions once.
+          excludeFromSemantics: true,
           onTap: taps ? _tap : null,
           onLongPress: widget.onLongPress,
           onTapDown: (_) => _set(true),
@@ -433,7 +436,7 @@ class _PaperCardState extends State<PaperCard> {
 /// The library's tabs as paper tabs, book tabs or neon words (design system section 9). With
 /// a vertical [axis] they are a side rail (phone landscape, Decision 11), which leaves the
 /// top row to the filter bar.
-class DrawnTabs extends StatelessWidget {
+class DrawnTabs extends StatefulWidget {
   const DrawnTabs({
     super.key,
     required this.tabs,
@@ -450,34 +453,142 @@ class DrawnTabs extends StatelessWidget {
   /// The side rail's width at scale 1.
   static const railWidth = 96.0;
 
+  /// The smallest a tab's label is drawn before the row gives it more room or scrolls.
+  static const smallestLabel = 0.8;
+
+  @override
+  State<DrawnTabs> createState() => _DrawnTabsState();
+}
+
+class _DrawnTabsState extends State<DrawnTabs> {
+  final _scroll = ScrollController();
+  late List<GlobalKey> _keys = _keysFor(widget.tabs.length);
+
+  static List<GlobalKey> _keysFor(int n) =>
+      [for (var i = 0; i < n; i++) GlobalKey()];
+
+  @override
+  void didUpdateWidget(DrawnTabs old) {
+    super.didUpdateWidget(old);
+    if (old.tabs.length != widget.tabs.length) {
+      _keys = _keysFor(widget.tabs.length);
+    }
+    if (old.index != widget.index) _showChosen();
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Brings the chosen tab into view where the row scrolls.
+  void _showChosen() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || widget.index < 0 || widget.index >= _keys.length) return;
+      final tab = _keys[widget.index].currentContext;
+      if (tab == null || !_scroll.hasClients) return;
+      Scrollable.ensureVisible(tab,
+          alignment: 0.5,
+          duration: reducedMotionOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 200));
+    });
+  }
+
+  /// What each tab's label needs at [factor] of its size: its widest word (a word is never
+  /// broken) and the tab's own insets.
+  List<double> _needs(BuildContext context, double factor) {
+    final style = TabBox.labelStyleOf(context);
+    final scaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+    return [
+      for (final tab in widget.tabs)
+        () {
+          var widest = 0.0;
+          for (final word in tab.label.split(RegExp(r'\s+'))) {
+            final painter = TextPainter(
+                text: TextSpan(text: word, style: style),
+                textDirection: direction,
+                textScaler: scaler,
+                maxLines: 1)
+              ..layout();
+            widest = math.max(widest, painter.width);
+            painter.dispose();
+          }
+          return (widest * factor).ceilToDouble() + 2 * TabBox.labelInset + 6;
+        }(),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final shapes = KritzelThemeScope.of(context).shapes;
     final k = componentScaleOf(context);
+    final axis = widget.axis;
     final children = [
-      for (var i = 0; i < tabs.length; i++)
-        shapes.tab(tabs[i],
-            index: i,
-            selected: i == index,
-            onTap: () => onChanged(i),
-            axis: axis),
+      for (var i = 0; i < widget.tabs.length; i++)
+        KeyedSubtree(
+          key: _keys[i],
+          child: shapes.tab(widget.tabs[i],
+              index: i,
+              selected: i == widget.index,
+              onTap: () => widget.onChanged(i),
+              axis: axis),
+        ),
     ];
+    Widget padded(Widget tab) =>
+        Padding(padding: const EdgeInsets.symmetric(horizontal: 2), child: tab);
     return Semantics(
       container: true,
       explicitChildNodes: true,
       child: axis == Axis.horizontal
-          ? Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                for (final tab in children)
-                  Expanded(
-                      child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 2),
-                          child: tab)),
-              ],
-            )
+          // Equal shares where every label has room; else each tab as wide as its label
+          // needs, with what is left shared out; and where even the smallest readable
+          // labels have no room (a narrow phone, large text, a long word), the row scrolls.
+          ? LayoutBuilder(builder: (context, box) {
+              final n = children.length;
+              if (n == 0 || !box.maxWidth.isFinite) {
+                return Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      for (final tab in children) Expanded(child: padded(tab))
+                    ]);
+              }
+              final width = box.maxWidth;
+              final small = _needs(context, DrawnTabs.smallestLabel);
+              if (small.every((need) => need <= width / n)) {
+                return Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      for (final tab in children) Expanded(child: padded(tab))
+                    ]);
+              }
+              final full = _needs(context, 1);
+              double sum(List<double> l) => l.fold(0.0, (a, b) => a + b);
+              final needs = sum(full) <= width ? full : small;
+              final slack = (width - sum(needs)) / n;
+              if (slack >= 0) {
+                return Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      for (final (i, tab) in children.indexed)
+                        SizedBox(width: needs[i] + slack, child: padded(tab))
+                    ]);
+              }
+              return SingleChildScrollView(
+                key: const ValueKey('drawnTabsScroll'),
+                controller: _scroll,
+                scrollDirection: Axis.horizontal,
+                child:
+                    Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  for (final (i, tab) in children.indexed)
+                    SizedBox(width: full[i], child: padded(tab))
+                ]),
+              );
+            })
           : SizedBox(
-              width: railWidth * math.min(k, 1.4),
+              width: DrawnTabs.railWidth * math.min(k, 1.4),
               child: SingleChildScrollView(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,

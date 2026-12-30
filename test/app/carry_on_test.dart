@@ -180,6 +180,22 @@ void main() {
     });
   }
 
+  testWidgets(
+      'on a narrow phone in German at text scale 2.0 it keeps a finger\'s '
+      'height and its place', (tester) async {
+    await picture(tester);
+    const size = Size(320, 640);
+    await pumpApp(tester, size, locale: 'de', textScale: 2);
+    final button = tester.getRect(carryOn);
+    expect(button.height, greaterThanOrEqualTo(48));
+    expect(button.left, greaterThanOrEqualTo(0));
+    expect(
+        button.right,
+        lessThanOrEqualTo(
+            tester.getRect(find.byKey(const ValueKey('settings'))).left));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('it goes when the work is done or deleted', (tester) async {
     final draft = await story(tester, 's-draft', draft: true);
     await pumpApp(tester, const Size(390, 844));

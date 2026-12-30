@@ -96,28 +96,37 @@ class _HomeFiguresState extends ConsumerState<HomeFigures> {
   Widget build(BuildContext context) {
     // The row keeps its room without figures too: nothing on home moves when they come.
     if (_shown.isEmpty) return SizedBox(height: widget.height);
+    // Smaller on a screen too narrow for three figures side by side.
     return SizedBox(
       height: widget.height,
-      child: Row(
-        key: const ValueKey('homeFigures'),
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          for (final (i, shown) in _shown.indexed)
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: widget.height * 0.06),
-              child: _WavingFigure(
-                key: ValueKey('homeFigure-${shown.figure.id.value}'),
-                name: shown.figure.name,
-                // the middle one stands a little higher than its neighbours
-                height: widget.height * (i == 1 ? 1 : 0.86),
-                lean: const [-4.0, 0.0, 4.0][i % 3],
-                image: MemoryImage(shown.sprite),
-                cacheKey:
-                    'home-${shown.figure.id.value}-${shown.sprite.length}',
-              ),
-            ),
-        ],
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.bottomCenter,
+        child: SizedBox(
+          height: widget.height,
+          child: Row(
+            key: const ValueKey('homeFigures'),
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              for (final (i, shown) in _shown.indexed)
+                Padding(
+                  padding:
+                      EdgeInsets.symmetric(horizontal: widget.height * 0.06),
+                  child: _WavingFigure(
+                    key: ValueKey('homeFigure-${shown.figure.id.value}'),
+                    name: shown.figure.name,
+                    // the middle one stands a little higher than its neighbours
+                    height: widget.height * (i == 1 ? 1 : 0.86),
+                    lean: const [-4.0, 0.0, 4.0][i % 3],
+                    image: MemoryImage(shown.sprite),
+                    cacheKey:
+                        'home-${shown.figure.id.value}-${shown.sprite.length}',
+                  ),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }

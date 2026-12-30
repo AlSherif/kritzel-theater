@@ -2,6 +2,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/app/app.dart';
+import 'package:kritzel_theater/app/home_figures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/themes/screens/home_golden_test.dart'
@@ -26,7 +27,8 @@ void main() {
       {String preset = 'kids',
       String locale = 'en',
       double textScale = 1,
-      bool still = true}) async {
+      bool still = true,
+      bool wideFigures = false}) async {
     await pumpScreen(tester,
         size: size,
         preset: preset,
@@ -35,7 +37,9 @@ void main() {
         still: still,
         home: const StartScreen(),
         overrides: nothingToCarryOn(
-            homeFigures: MadeUpFigures(await madeUpSprite(tester))));
+            homeFigures: MadeUpFigures(wideFigures
+                ? await madeUpSprite(tester, width: 176, height: 120)
+                : await madeUpSprite(tester))));
     await settleFigures(tester);
   }
 
@@ -107,6 +111,28 @@ void main() {
         greaterThan(phoneName * 1.3));
     expect(tester.getSize(find.byKey(const ValueKey('library'))).width,
         lessThan(screenTablet.width * 0.7));
+  });
+
+  testWidgets(
+      'a narrow phone with three wide figures, German, text scale 2.0: '
+      'the figures shrink, nothing overflows', (tester) async {
+    await pumpHome(tester, const Size(320, 640),
+        locale: 'de', textScale: 2, wideFigures: true);
+    expect(find.byKey(const ValueKey('homeFigures')), findsOneWidget);
+    await checkActions(tester);
+  });
+
+  testWidgets('turning the phone keeps the figures: they are not read again',
+      (tester) async {
+    await pumpHome(tester, screenPhone);
+    final before = tester.state(find.byType(HomeFigures));
+    await tester.binding.setSurfaceSize(screenPhoneLandscape);
+    tester.view.physicalSize = screenPhoneLandscape;
+    await tester.pump();
+    await tester.pump();
+    expect(tester.state(find.byType(HomeFigures)), same(before));
+    await tester.binding.setSurfaceSize(null);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a tapped figure waves once and comes to rest', (tester) async {
