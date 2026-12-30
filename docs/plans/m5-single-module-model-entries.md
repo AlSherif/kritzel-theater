@@ -389,3 +389,7 @@ the third entry kind as named and undecided. Scope approved by the owner (follow
   `/code-review` at medium on the branch: no important findings.
 - Intent: push `refactor/module-model-entries`, open PR A (not merged by this session; the coordinator watches CI
   and merges).
+- PR A pushed at `13d81be2` and opened as #297 (https://github.com/AlSherif/kritzel-theater/pull/297); runs: CI
+  52764446927, Platform 52764447026, CLA 52764447199 (passed). Handed back for CI and the merge; this notes line is
+  a local commit only (not pushed, so CI does not rerun), to be cherry-picked onto `refactor/domain-purity-by-closure`.
+  Next: PR B (T5–T8) from `main` after #297 merges.
