@@ -1,0 +1,263 @@
+---
+type: Plan
+title: "M5 · Effect pieces and props · 1/4 · The effect looks: lit paper, fire, dust, impact and trails"
+description: "First plan of the batch: hearts, confetti and leaves become lit paper with turning frames, fireflies and rising stars become light, and the paper and crayon looks with the setting 'How do the effects look?' retire; new effects drawn as light: fire in three forms (flames, directed fire, a fire burst), dust, impact with a material and a trail behind a moving figure, each lighting the stage. Every look is compared with today's on the comparison rig and measured in 'Measure all' before it replaces it. No story format change; the new words stay hidden from the writer until plan 4."
+tags: [plan, theater, weather, effects, particles, fire, lit-paper, looks, performance, m5]
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-30T18:00:00Z }
+contract_version: 3
+plan_id: effect-looks
+milestone: M5
+batch: "Effect pieces and props"
+revision: 2
+approval: "approved by the owner 2026-12-30 with the answers to revision 1's questions (quoted in \"The owner's answers\"); the scope is revision 1's"
+mode: detailed
+baseline: 242db758
+---
+# M5 · Effect pieces and props · 1/4 · The effect looks: lit paper, fire, dust, impact and trails
+
+Ticket: none. `TASKS.md`, M5, "Plan B 'Effect pieces and props'", line 1. Inputs:
+- the owner, 2026-12-28 (FIRST_DRAFT.md, "Lit paper for the remaining effects": "yes, build lit paper in plan B as
+  recommended"; "Fire, impacts, dust and trails": "yes, add fire to plan B as proposed. Also let's try to add some
+  more practical things like an 'impact' …");
+- the owner, 2026-12-28: "30 fps is totally sufficient" (ADR-0037's acceptance: at least 30 frames a second on the
+  low-end tablet for every case of "Measure all");
+- the comparison rig: the local branch `spike/crayon-comparison`, commit `fe884a92`
+  (`test/eval/looks/crayon_comparison_test.dart`, 170 lines, one file);
+- the part `weather` of `theater` (ADR-0023's amendment "The part `weather`", 2026-12-29);
+- [ADR-0030](../architecture/adr/0030-effects-are-open-hierarchical-ids.md) (open effect ids),
+  [ADR-0036](../architecture/adr/0036-the-stages-light-is-one-rig.md) (one rig),
+  [ADR-0037](../architecture/adr/0037-stage-detail-by-measured-speed.md) (detail levels).
+
+Mode **detailed**: new renderers on the stage's frame budget, a family setting removed, a script field that stops
+having an effect.
+
+**Executes on Opus** (a technical plan), with one design task handed to a Fable subagent: T5's reading of the
+comparison frames against the owner's mock-ups (CLAUDE.md, "Who writes and who executes a plan").
+
+**When and where:** after the batch "Themes & design" is closed (its plan 13 restyles the stage settings page this
+plan removes a row from) and after the single plans [figure-roles](m5-single-figure-roles.md) and
+[figure-light-owned-by-lighting](m6-single-figure-light-owned-by-lighting.md) are merged (both approved
+2026-12-30 and running before this batch). This follows the owner's order of 2026-12-28 (plan B before the figure parts spike and the
+basic figure animation); the older note "after the extensibility spike" is superseded: that spike now runs later,
+before the beta, and this batch does not wait for it. Worktree `../kritzel-theater-next`, branch `feat/effect-looks`
+from `origin/main`.
+
+**Revision 2 (2026-12-30)** against revision 1: the owner's answers are recorded; the size mark for `weather` is
+set by this plan (answer 3); the trail and the flames follow a figure through the read-only `LitSprite` port of
+the plan figure-light-owned-by-lighting; a role may be a prop from plan 2 on, which changes nothing here; no
+migration appears in this plan (it changes no format); paths, sizes and the baseline follow `main` at
+`242db758`. No task changed otherwise.
+
+## The owner's answers to revision 1's questions (2026-12-30)
+The owner said yes to each recommendation:
+1. The session does not wait for the owner's look at the comparison page before the old looks are removed: yes.
+2. The emulator's measurement is enough to merge, the low-end tablet's run follows: yes.
+3. A size mark of 7,000 lines for the part `weather`, with the engine as the named next cut: yes. Setting a
+   mark is the owner's call; this is it.
+
+## Outcome and scope
+- **Outcome:**
+  - hearts, confetti, falling leaves and wind's leaves play as **lit paper**: shaded pieces with a lit side, a dark
+    side and a bright edge toward the key light, turning in the air on pre-drawn frames, a short glint as a piece
+    faces the light, coloured by the scene's light (darker at night, a cool moon edge; hearts with a soft glow at
+    night);
+  - fireflies and rising stars play as **light** (`LitParticles`: pulsing points with a bloom, four-point glints);
+    the magic stream between two figures and the focus marker's shimmer follow;
+  - new effects, each drawn as light and each lighting the stage where it burns or glows:
+    - **fire** in three forms: flames on a figure or a spot (small, normal, big; sparks and smoke each optional),
+      directed fire from a figure toward a direction or a figure, a fire burst;
+    - **dust**, beside smoke and sparks;
+    - **impact** with a material: dust, smoke, sparks or paper;
+    - a **trail** behind a moving figure: dust, sparks, smoke or fire;
+  - the setting "How do the effects look?" is gone; a story's `style` stays in the format and no longer changes
+    anything (a story that says `crayon` or `paper` loads and plays the new looks);
+  - every kind was compared with today's look on the same scene and measured before it replaced it; the numbers
+    are in the effects evaluation.
+- **Acceptance:**
+  - unit and golden tests: each new renderer at `full`, `lean` and `minimal`, by day and at night, with reduced
+    motion; the particle caps (150 an effect, 300 a stage) hold with fire, a trail and weather at once;
+  - `resolveEffect` reads every new id and its German and English aliases; an unknown deeper id plays its parent;
+  - a stored story with `style: crayon`, the built-in `particles` kinds `impact` and `smoke`, and a toolkit particle
+    of every shape plays (fixtures of format v6 and later);
+  - "Measure all" lists every new case; on the Android tablet emulator in a profile build no new case is slower
+    than today's slowest case of the same lab;
+  - `integration_test/` passes on Android phone and tablet in CI (the stage settings test without the removed
+    row).
+- **Pending after the merge (the owner's):** the low-end tablet's "Measure all" (at least 30 fps for every case)
+  and a look at the comparison page. A case under 30 fps is fixed first in the next plan of the batch.
+- **Non-goals:** the family's own pieces in these effects (plan 2); offering the new words to the writer (plan 4:
+  they ship with `offered: false`); sounds for fire or impacts (the audio spike); a story format change; snow cover,
+  a stage shake, glow motion (ideas in the effects catalog).
+
+## Repository and architecture
+- **Where the renderers live.** `theater/weather` holds `LitParticles`, its atlas and recipes; rain, snow, sparks,
+  sparkles and fog already play there. The new renderers join it:
+  - `weather/domain/weather_recipes.dart`: recipes `dust`, `smoke`, `flame`, `ember`, `fireflies`, `risingStars`
+    (`LitKind` gains the kinds it needs);
+  - `weather/domain/fire.dart` (new, pure): the three forms' shapes over time (a flame's tongues, a breath's cone
+    and landing point, a burst's growth and decay), their light (colour by Kelvin, radius, flicker);
+  - `weather/domain/lit_paper.dart` (new, pure): a piece's turn phase, which frame shows, its lit and dark side and
+    edge from the key light's direction, the glint's moment;
+  - `weather/presentation/lit_paper.dart` (new): the renderer, one atlas of turning frames per shape (heart, leaf,
+    scrap, star, dot; 8 frames a half turn, baked at load), `drawAtlas` as `LitParticles` does;
+  - `weather/presentation/fire.dart`, `trail.dart` (new): the fire forms and the trail emitter (it reads a
+    `LitSprite`'s position each frame, through the port's read-only geometry as the plan
+    figure-light-owned-by-lighting leaves it, and emits only while the figure moves; the figure is found by its
+    role, which from plan 2 on may be a prop);
+  - `weather/presentation/variant_recipes.dart`: the toolkit's shapes `star`, `dot`, `scrap`, `heart` and `leaf`
+    play as lit paper; `sprite` keeps its figure copies, now turned and lit like the paper pieces.
+- **What leaves `effects`.** `effects/presentation/paper_particles.dart`, `paper_shapes.dart` and the paper and
+  crayon branches of `directed_particles.dart` and `focus_marker.dart`, once nothing plays through them;
+  `EffectStyle` (`effects/domain/effect_look.dart`) and its twin in `stage/presentation/script_twins.dart`;
+  `EffectsLook` (`stage/domain/stage_style.dart`, `stage/data/stage_preferences.dart`: the stored value is no
+  longer read, its key is removed when the preferences are next written), its rows in
+  `stage/presentation/stage_settings_section.dart` and the ARB keys `effectsLook*`.
+- **The stage's light.** A flame is a practical of the rig while it burns (2000 K, radius by size, a 25 % flicker,
+  as `light:fire`); a fire burst, sparks and a spark impact flash one for their length (the hook
+  `LightingSteps` already has for a burst's light). They count against the practical cap (6 / 4 / 3 by detail
+  level); when the cap is full the nearest to the stage's centre stay. Dust and smoke give no light: the rig lights
+  them.
+- **The words** (`assets/theater/looks/effects.json`, all `offered: false` until plan 4; ADR-0030):
+
+  | Id | Plays | Settings and details | Lasting? |
+  | --- | --- | --- | --- |
+  | `fire`, `fire:flames` | flames on who, or at x and y | `size`: small, normal, big; `sparks`: off, on; `smoke`: off, on | until ended |
+  | `fire:breath` | directed fire from who | `to`: a role or left, right, up; ends in sparks where it lands | a burst (1.4 s) |
+  | `fire:burst` | a ball of flame blowing outward and dying down, with sparks and smoke | `size` | a burst (1.2 s) |
+  | `dust` | a lit cloud that puffs up and settles, at who or at x and y | `size` | a burst (1.6 s) |
+  | `smoke` | smoke rising from who or at x and y | `size` | until ended |
+  | `sparks` | hot streaks flung out, upward or along `direction` | – | a burst (1 s) |
+  | `impact`, `impact:paper` | today's paper dashes and scraps, as lit paper | `direction` | a burst (0.8 s) |
+  | `impact:dust`, `impact:smoke`, `impact:sparks` | the hit with that material | `direction` | a burst (0.8 s) |
+  | `trail:dust`, `trail:sparks`, `trail:smoke`, `trail:fire` | on a role (`on: figure`): the material behind it while it moves | – | until ended, the role leaves or the scene ends |
+
+  Six new categories (`fire`, `dust`, `smoke`, `sparks`, `impact`, `trail`), each with German and English aliases
+  (Feuer, Flammen, Feueratem, Staub, Rauch, Funken, Aufprall, Spur …). The built-in `ParticlesStep` kinds `impact`
+  and `smoke` play the same renderers as `impact:paper` and `smoke`.
+- **The script** (`stories/script/domain/timeline_step.dart`, `effect_id.dart`): the new bursts join
+  `StageEffectStep.isBurstEffect` and `stepDuration` (their lengths in `TimingDefaults`), the category names join
+  `EffectIds`. Nothing persisted changes: effect ids are open since format v6.
+- **Detail levels** (ADR-0037; the table in `effects/domain/stage_detail.dart` and in the effects catalog):
+
+  | Renderer | full | lean | minimal |
+  | --- | --- | --- | --- |
+  | Lit paper | 8 frames a half turn, glints | 4 frames, no glints | 2 frames, no glints |
+  | Flames | tongues, embers, bloom | tongues, bloom | tongues without bloom |
+  | Dust, smoke, trails | particle factor ×1 | ×0.6 | ×0.35 |
+
+- **Sizes.** `weather` has 3,168 lines and no mark; this plan adds an estimated 2,000 to 2,500 and sets its mark
+  at 7,000 (`sizeMarks` in `architecture-rules.json`; the owner's answer 3). `effects` (9,076 of 13,000) loses
+  about 900. The architecture check's finding P1 is below.
+
+```mermaid
+flowchart LR
+  defs["effects.json (changed): fire, dust, smoke, sparks, impact, trail"] --> player["stage: StageEffectPlayer (changed)"]
+  player --> fire["weather: fire, trail (new)"]
+  player --> paper["weather: lit paper (new)"]
+  fire --> lit["weather: LitParticles, recipes (changed)"]
+  paper --> rigRead["effects: LightRig, key light (read)"]
+  fire --> steps["lighting: LightingSteps, a practical while it burns (changed)"]
+  old["effects: PaperParticles, PaperShapes, EffectStyle (removed)"]
+  rigView["stage: script twins, stage settings (changed)"] --> old
+```
+
+## Architecture check (isaqb, planning mode, 2026-12-29)
+- **P1 (medium): `weather` becomes "everything drawn as lit particles".** Fire, dust and lit paper use its engine
+  on every line; a part of their own would import `LitParticles`, the atlas and the recipes and add a boundary
+  without hiding anything. Decision: they join `weather`; its module page says what it holds. The named next cut,
+  when the part passes its mark: the engine (`LitParticles`, `WeatherAtlas`, the recipe model) as a part of its own
+  under `weather` and the fire and paper renderers. The mark for `weather` is 7,000 lines (the owner's answer 3).
+- **P2 (low): the script names its bursts in code** (`isBurstEffect`), while the definitions also carry `lasting`
+  and `seconds`. Two homes for one fact, kept because the pure timeline needs a step's length without the
+  theater's catalog. This plan adds to the script's list and adds a test that every definition with
+  `lasting: false` is a burst for the script and the reverse.
+- **P3 (low): `style` is a dead field after this plan.** This plan changes no format, so the field stays here
+  and is ignored. Revision 2: plan 2's format bump removes it (no migration until the public release, so a dead
+  field need not be carried); the writer's format stops asking for it in plan 4.
+
+## Decisions
+| Decision | Choice | Why / alternative rejected | Source |
+| --- | --- | --- | --- |
+| 1. Compare, then replace | Each new look is built beside today's (a lab switch), captured on the rig and measured; only then it becomes the default and the old renderer is deleted, in the same plan | The owner: "compared side by side with today's looks before they replace them". Keeping both looks for another plan is baggage | owner 2026-12-28 |
+| 2. Who compares | The executing session and a Fable subagent against the owner's mock-ups; the page is linked in the PR; the owner's look is pending acceptance, not a stop (answer 1) | The owner already decided for lit paper on the mock-ups; the batch pipeline stops only for its listed reasons | batch pipeline |
+| 3. The words | As in the table: fire's three forms under `fire`, `dust`, `smoke` and `sparks` as their own categories, `impact` and `trail` with the material as the second word | The owner: "few words with choices rather than many effects"; plan 4 measures them with the story models and adjusts aliases | owner 2026-12-28, ADR-0030 |
+| 4. A bare `impact` | Plays `impact:paper`, today's look | Stories written before this plan keep their look | compatibility |
+| 5. A trail's end | With an `end`, when its role leaves the stage, or with the scene; it emits only while the figure moves | A forgotten trail on a standing figure shows nothing | – |
+| 6. Fire and the audiences | No form is withheld from an audience; a burst's flash follows the rule `audience_limits.dart` has for thunder's flash | The owner's rule: defaults stay permissive, a setting is never narrowed | memory, owner 2026-12-27 |
+| 7. The rig's frames | 640 × 360 parts of the 1280 × 720 stage at 12 a second, on the demo meadow (made-up drawings), by day and at night; the page with a contact sheet per kind goes to `docs/evaluations/effect-looks/` | The demo images are made up, so the frames may be committed | hard rule "no real drawings" |
+| 8. The tablet | The merge is gated by the emulator's numbers and the caps; the owner's low-end tablet run follows the merge (answer 2) | The tablet is the owner's device; a session can't run it | ADR-0037 |
+
+## Tasks
+### T1 — The rig and the baseline
+- Cherry-pick `fe884a92` from `spike/crayon-comparison` (`test/eval/looks/crayon_comparison_test.dart`). Extend it:
+  a look switch per kind (today's, new), the kinds of this plan, the output folder per look. Capture today's
+  frames for hearts, confetti, leaves, wind, fireflies, rising stars, the magic stream, impact and smoke.
+- Check: `KRITZEL_CRAYON_SHOTS=build/eval/effect-looks flutter test test/eval/looks/crayon_comparison_test.dart`
+  writes the frames; without the variable the test is skipped.
+
+### T2 — Lit paper and the kinds that become light
+- `weather/domain/lit_paper.dart`, `weather/presentation/lit_paper.dart`, the recipes `fireflies` and
+  `risingStars`; `StageEffects` and `StageEffectPlayer` play the new renderers behind the lab switch; the toolkit's
+  shapes in `variant_recipes.dart`.
+- Check: `flutter test test/features/theater/weather test/features/theater/effects`; goldens by day and night at
+  the three levels.
+
+### T3 — Fire, dust, smoke, sparks, impact and trails
+- The recipes, `fire.dart`, `trail.dart`, the practical while a fire burns (`lighting/presentation/lighting_steps.dart`),
+  the definitions in `effects.json` with aliases (`offered: false`), the script's bursts and timings, the renderer
+  names in `stage/presentation/stage_effect_player.dart` and `effect_plays.dart`.
+- Check: `flutter test test/features/theater test/features/stories/script`; the definitions' schema test; the
+  burst test of finding P2.
+
+### T4 — The labs and "Measure all"
+- `tool/story_player/effects_lab.dart` and `measure_all.dart`: a case per new renderer and the combined cap case
+  (fire, a trail, rain and confetti at once), at each detail level.
+- Check: `flutter test test/tool`; "Measure all" in a profile build on the Android tablet emulator
+  (`python3 scripts/dev_build.py run --lab --mode profile -d <emulator>`), the block pasted into
+  [effects](../evaluations/effects.md).
+
+### T5 — Compare and replace
+- Capture the new looks on the rig; build the page (`docs/evaluations/effect-looks.md` with a contact sheet per
+  kind in `docs/evaluations/effect-looks/`). A Fable subagent reads the frames against the owner's mock-ups'
+  points (lit side, dark side, bright edge, turning, glint, night colours) and names what to tune; tune once.
+- Then: the new looks become the default; delete the lab switch, `PaperParticles`, `PaperShapes`, `EffectStyle`,
+  `EffectsLook` with its setting, preference and ARB keys; `style` stays in the script and is ignored.
+- Check: `flutter analyze`; `flutter test`; `grep -rn "EffectStyle\|EffectsLook" lib` finds nothing;
+  `python3 scripts/check_boundaries.py`.
+- Stop if: a new look is slower than 30 fps on the emulator at `minimal` in the cap case (report the numbers and
+  the options; the old look stays until then).
+
+### T6 — Docs and the mark
+- `architecture-rules.json`: `"lib/features/theater/weather": 7000` in `sizeMarks`.
+- `docs/effects-catalog.md` (the new rows, the detail table, "Stage settings" without the effects look, the
+  "Wanted" rows this plan built), `docs/modules/theater.md` (`weather`, `effects`, sizes), ADR-0030's amendment
+  (the six categories, the bursts), ADR-0028's note (the effect style retired), ADR-0023's amendment (what
+  `weather` holds), `docs/log.md`, `TASKS.md`.
+- Check: `.venv/bin/python .claude/skills/validate/scripts/okf_validate.py docs`.
+
+### T7 — Delivery
+- The local gates (CLAUDE.md, "Build & test"), `/code-review` at medium effort, the PR with `pr-summary`, CI
+  green, merge, the next plan's branch as the batch pipeline says.
+
+## Verification
+| Acceptance | Check |
+| --- | --- |
+| The looks | goldens (T2, T3), the comparison page (T5) |
+| Old stories play | `flutter test test/features/stories/library` (fixtures), `sample_stories_test.dart` |
+| Speed | "Measure all" on the emulator (T4); the owner's tablet run after the merge |
+| No setting left | the stage settings widget and integration tests |
+| Boundaries and marks | `python3 scripts/check_boundaries.py` |
+
+## Authority
+- **Scope:** `lib/features/theater/**`, `lib/features/stories/script/domain/{timeline_step,effect_id}.dart` and
+  their tests, `assets/theater/looks/effects.json`, `lib/core/l10n/app_*.arb`, `tool/story_player/**`,
+  `test/**`, `integration_test/**`, `docs/**`, `TASKS.md`, `architecture-rules.json` (the one mark).
+- **VCS:** the cherry-pick of `fe884a92`; branch `feat/effect-looks`, commits, push, PR, merge commit, as the batch
+  pipeline says. No paid requests (0 USD).
+- **Stop and ask:** a persisted format change; a new dependency; anything in "Stop if".
+- Blocking questions: none (answered 2026-12-30).
+
+## Questions for the owner
+None open. Revision 1's three questions are answered in "The owner's answers".
+
+## Execution notes (nonbinding)
