@@ -577,3 +577,21 @@ check is the coordinator's; how the voices sound is the owner's ear.
   `ImageDescriptor.encoded(` in the stage entry's closure), and `webplayer/webstage/test/web_decode_test.dart`
   (`@TestOn('browser')`, run by hand with `--platform chrome`: the old decoder gives null there, the new one a
   2048-pixel sprite). Background shows (`build/web_stage/shots/c-decode-9s.png`).
+- (3) The added sun, bundle only: the builder stood the screen on the plate with only the live cut-outs painted out,
+  but placed every cut-out on it (the harness shows the fixed ones to the writer where they were drawn). The app's
+  screen rule (`stories/stage_sets/domain/screen_lights.dart`, plate lights from `LibraryLightLookup.plateLights`,
+  which keeps the lights a chosen plate didn't paint out) takes a placed figure as gone from its plate: a fixed
+  light plays as a layer, a fixed cloud too, the rest is painted back by the flat image. So the sun stood twice
+  (painted and lit as a plate light, and as the layer), as did the lamps, stars, moon and clouds: 18 pack drawings,
+  every one of the 71 stories. The app's own "make a stage set" places only what its plate painted out, so the app
+  shows one sun. Fixed: the screen stands on the plate with every cut-out painted out (one plate per drawing now);
+  the dry run checks the knights' sun is one layer and no plate light (it fails on the old builder). (2) Huge
+  figures, app (writer), not fixed here: the request shows a placed figure as `size <its scale>`
+  (`stories/writing/domain/story_request_text.dart`, `placedText`), the instructions say size 1 is the usual size,
+  and the mapping multiplies the answer's size by the usual scale (`usualScale` in `story_llm_mapping.dart`); the
+  writers copied the shown number, so a start size is the usual scale squared (story C: 1.59 → 2.52). 348 of 495
+  start placements, 62 of 71 stories; the eval inputs (`test/eval/story_inputs.dart`) also skip the app's figure
+  balancing, so 46 stories have a figure over the balancing's height limit. The app's stage (widget test on the same
+  story and pack files, `build/web_stage/shots/app-little-tone-funny-c-9s.png`) shows the same sizes. Publish site
+  rebuilt: 118 files, 54.2 MiB; story C and five more render with their backgrounds and one sun
+  (`build/web_stage/shots/c-after-9s.png`, `after-*-9s.png`).

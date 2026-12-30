@@ -11,6 +11,8 @@ import 'package:kritzel_theater/features/drawings/drawings.dart'
     show FigureId, sampleDrawingsProvider;
 import 'package:kritzel_theater/features/stories/library/data/story_storage_codec.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/theater/theater_stage.dart'
+    show LayerLight;
 
 // The pack format's one codec, shared with the player (see web_stage_bundle.dart).
 // ignore: avoid_relative_lib_imports
@@ -99,6 +101,13 @@ void main() {
     expect(await images.palette(drawing), await app.palette(drawing));
     expect((await images.lights(drawing)).length,
         (await app.lights(drawing)).length);
+    // The drawn sun stands once: as its layer (the stage hides it at night), not also painted
+    // on the plate and lit there (the owner's check of story C: a second sun in the sky).
+    final suns = [
+      for (final light in await images.lights(drawing))
+        if (light.light.kind == 'sun') light,
+    ];
+    expect(suns, [isA<LayerLight>()]);
     expect(await images.setting(drawing), await app.setting(drawing));
     final cast = script.cast.first.figure;
     final appFigure = await app.figure(FigureRef(installed.aliases[cast.id]!));

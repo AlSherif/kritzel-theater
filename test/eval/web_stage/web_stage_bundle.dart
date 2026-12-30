@@ -311,8 +311,9 @@ String _plateId(String drawing, Set<int> removed, Set<int> all) =>
         : '$drawing-plate-${(removed.toList()..sort()).join('-')}';
 
 /// Installs the made-up drawing [photo] for scan [language] into [libs] and saves the clean-inputs
-/// stage set over it (screen `s1`: the photo with its live figures taken out and placed where they
-/// were drawn), as the app would hold them after a scan and "make a stage set".
+/// stage set over it (screen `s1`: the photo with its cut-outs taken out and placed where they
+/// were drawn, the fixed ones fixed), as the app would hold them after a scan and "make a stage
+/// set".
 Future<InstalledDrawing> installMadeUp(
     BundleLibraries libs, String photo, String language,
     {void Function(String)? say}) async {
@@ -353,11 +354,12 @@ Future<InstalledDrawing> installMadeUp(
     ));
   }
   final cutFindings = {for (final c in cutOuts) c.finding!};
-  // The plate the clean-inputs screen stands on: the live (not fixed) findings painted out.
-  final live = {
-    for (final (i, f) in analysis.figures.indexed)
-      if ((f.role ?? DefaultRole.fixed) != DefaultRole.fixed) i,
-  }.intersection(cutFindings);
+  // The plate the clean-inputs screen stands on: every cut-out painted out. The screen places
+  // every cut-out (the live ones and, as the harness shows them to the writer, the fixed ones
+  // where they were drawn), and the app's screen rule takes a placed figure as gone from its
+  // plate: the flat image paints a fixed one back, and a light or a cloud plays as a layer of
+  // its own. On a plate that still showed them, a sun stood twice, once painted and lit as a
+  // plate light and once as the layer (the owner's check of story C).
   SamplePlate plateOf(Set<int> removed) => (
         id: FigureId(_plateId(drawingId, removed, cutFindings)),
         jpeg: removeActorsSync(run.drawing, [
@@ -373,7 +375,6 @@ Future<InstalledDrawing> installMadeUp(
       );
   final plates = <SamplePlate>[
     if (cutFindings.isNotEmpty) plateOf(cutFindings),
-    if (live.isNotEmpty && !live.containsAll(cutFindings)) plateOf(live),
   ];
   final whole =
       PixelBox(x: 0, y: 0, width: run.drawingWidth, height: run.drawingHeight);
@@ -411,8 +412,9 @@ Future<InstalledDrawing> installMadeUp(
   // The clean-inputs harness's stage set for this drawing, with the library's figures.
   final input = setMInputs([photo], language: language).single;
   final harness = inputMaterial(input).stageSets.single;
-  final livePlate = FigureId(
-      live.isEmpty ? drawingId : _plateId(drawingId, live, cutFindings));
+  final basePlate = FigureId(cutFindings.isEmpty
+      ? drawingId
+      : _plateId(drawingId, cutFindings, cutFindings));
   String mapped(FigureRef ref) {
     final finding = int.parse(ref.id.substring(photo.length + 1));
     return figureOf(finding);
@@ -427,7 +429,7 @@ Future<InstalledDrawing> installMadeUp(
       for (final screen in harness.screens)
         StageScreen(
           id: screen.id,
-          base: PlateScreenBase(FigureRef(livePlate.value)),
+          base: PlateScreenBase(FigureRef(basePlate.value)),
           figures: [
             for (final f in screen.figures)
               if (cut.contains(mapped(f.figure)))
