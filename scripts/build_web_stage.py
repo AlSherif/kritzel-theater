@@ -54,9 +54,10 @@ MAX_TOTAL = 60 * 1024 * 1024
 MIN_FREE_GB = 10.5
 SEARCH_META = '<meta name="claude:search" content="Kritzel-Theater web stage: five stories per input, played on the stage">'
 
-# Words that would name a writer (the five-way page is blind, Decision 8).
+# Words that would name a writer (the five-way page is blind, Decision 8). The judge (Claude Fable,
+# named in the page's own labels) is not a writer.
 WRITER_WORDS = re.compile(
-    r"writers-[A-Z]|DeepSeek|Gemini|Claude|Sonnet|Haiku|OpenRouter|Anthropic", re.IGNORECASE
+    r"writers-[A-Z]|DeepSeek|Gemini|Claude(?! Fable)|Sonnet|Haiku|OpenRouter|Anthropic", re.IGNORECASE
 )
 
 
@@ -275,6 +276,8 @@ def self_test():
         (bundle / "packs" / "other-drawing-de.json").unlink()
         (site / "index.html").write_text(with_search_meta("<html><head></head><body>writers-G</body></html>"))
         assert any("index.html: names a writer" in p for p in check_site(site, True, made_up))
+        (site / "index.html").write_text(with_search_meta("<html><head></head><body>Claude Fable 5.2's ranking</body></html>"))
+        assert check_site(site, True, made_up) == [], check_site(site, True, made_up)
         (site / "index.html").write_text("<html><head></head></html>")
         assert any("claude:search" in p for p in check_site(site, True, made_up))
         (site / "index.html").write_text(with_search_meta('<html><head><script src="https://x/y.js"></script></head></html>'))
