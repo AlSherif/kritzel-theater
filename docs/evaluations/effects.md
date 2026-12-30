@@ -650,6 +650,10 @@ Android 16, profile builds of the developer lab, all 118 cases.
 - **Result:** no slowdown beyond the device's noise. Frames hold, and acceptance (a) is unchanged from the baseline.
   The coordinator recommends merging and replacing the 1 ms raster test, for later plans, with one that compares
   frames and the mean of two runs per build.
+- **The owner's decision** (2026-12-30, "yes"): merged, and from now on a device performance check compares the
+  **frames** each lab delivers, as the **mean of two runs per build** (baseline, branch, branch, baseline), not a
+  1 ms raster p90 limit; the raster times stay in the report as context. FIRST_DRAFT.md, "The final round replaces
+  the five-writer round", records it with the day's other answers.
 
 ## How to watch the effects
 The developer player (`tool/story_player_main.dart`, debug builds, since plan tablet-effects profile builds too; outside `lib/`) has two new parts.
