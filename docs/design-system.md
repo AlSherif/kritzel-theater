@@ -316,7 +316,8 @@ converted file.
 **Home, as built:** three primary strips ("Play a story", "Create a story", "Library"), two secondary ones under
 them ("Scan a picture", "Play the sample show"); the logo beside the name; the family's three newest acting figures
 as decoration, which wave at a tap; held sideways the title stands left and the actions right, so "Library" is on
-the first screen (U13). **The library, as built:** the tabs stand as a rail at the side on a phone held sideways, so
+the first screen (U13); a tablet held sideways draws the five actions a little smaller until all stand on the
+first screen (with enlarged text they keep their sizes and scroll). **The library, as built:** the tabs stand as a rail at the side on a phone held sideways, so
 the grid keeps at least 60 % of the height (U13).
 
 **Captions and speech bubbles** (specified 2026-12-26, the owner's answers of the same day folded in; the rules, numbers and sources are in

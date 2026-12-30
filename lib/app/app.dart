@@ -268,6 +268,11 @@ class _StartScreenState extends ConsumerState<StartScreen> {
       ),
     );
     final Widget body;
+    // The actions are fitted from 1.4 times a phone's sizes on, where the smaller ones
+    // stay large enough, and only without enlarged text.
+    final fits = sideways &&
+        k >= 1.4 &&
+        MediaQuery.textScalerOf(context).scale(1) <= 1.3;
     if (sideways) {
       body = Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -282,10 +287,26 @@ class _StartScreenState extends ConsumerState<StartScreen> {
             ),
           ),
           Expanded(
-            child: SingleChildScrollView(
-              key: const ValueKey('homeActions'),
-              padding: EdgeInsets.fromLTRB(8 * k, 4, 20 * k, 12),
-              child: Center(child: actions),
+            child: LayoutBuilder(
+              builder: (context, side) => SingleChildScrollView(
+                key: const ValueKey('homeActions'),
+                padding: EdgeInsets.fromLTRB(8 * k, 4, 20 * k, 12),
+                child: Center(
+                  // A tablet held sideways shows all five actions on the first screen:
+                  // they are drawn smaller until they fit. A phone keeps its sizes and
+                  // scrolls, and so does a screen with enlarged text.
+                  child: fits
+                      ? SizedBox(
+                          height: math.max(side.maxHeight - 16, 0),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.topCenter,
+                            child: actions,
+                          ),
+                        )
+                      : actions,
+                ),
+              ),
             ),
           ),
         ],

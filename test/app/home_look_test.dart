@@ -100,6 +100,38 @@ void main() {
     expect(find.byKey(const ValueKey('library')).hitTestable(), findsOneWidget);
   });
 
+  for (final locale in ['en', 'de']) {
+    testWidgets(
+        'a tablet held sideways ($locale): all five actions on the first screen, '
+        'each at least 48 points high', (tester) async {
+      const size = Size(1280, 740);
+      await pumpHome(tester, size, locale: locale);
+      for (final key in actions) {
+        final action = find.byKey(ValueKey(key));
+        expect(tester.getRect(action).bottom, lessThanOrEqualTo(size.height),
+            reason: key);
+        expect(action.hitTestable(), findsOneWidget, reason: key);
+        // what is shown: the strip after the fitting
+        final shown = tester.getRect(find
+            .descendant(of: action, matching: find.byType(GestureDetector))
+            .first);
+        expect(shown.height, greaterThanOrEqualTo(48), reason: key);
+      }
+    });
+  }
+
+  testWidgets(
+      'a tablet held sideways with enlarged text keeps its sizes and scrolls',
+      (tester) async {
+    await pumpHome(tester, const Size(1280, 740), textScale: 2);
+    expect(
+        find.descendant(
+            of: find.byKey(const ValueKey('homeActions')),
+            matching: find.byType(FittedBox)),
+        findsNothing);
+    await checkActions(tester);
+  });
+
   testWidgets(
       'a tablet is not a stretched phone: a larger logo, strips of a '
       'strip\'s width', (tester) async {
