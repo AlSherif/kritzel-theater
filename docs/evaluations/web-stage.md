@@ -121,7 +121,7 @@ they are not a visible window's numbers. **Safari's frames are the owner's pendi
 - Commands: `python3 scripts/build_web_stage.py --publish`, `python3 scripts/serve_web_stage.py`, then
   `http://127.0.0.1:8642/s/webstage/player/#bench-<id>`; results in `build/web_stage/results/`.
 
-![A night scene: the moon, the stars, the lantern's glow and the cat, as the app plays it](web-stage/4-night-camp.jpg)
+![A night scene on its drawing: the moon, the stars, the lantern's glow and the cat, as the app plays it](web-stage/4-night-camp.jpg)
 
 ## Voices
 Listed on this Mac (German system language), by a small page on 127.0.0.1:
@@ -143,7 +143,7 @@ Listed on this Mac (German system language), by a small page on 127.0.0.1:
   models are 72 and 79 MB, over the artifact's 32 MiB per file and 64 MiB per call, and slow for a first load. Not
   worth it for sharing; on a website of our own perhaps, loaded only after a click.
 
-![A sunny scene with the rainbow, the bird lit and a caption in the reading font](web-stage/5-pony.jpg)
+![A sunny scene on its drawing: the sun's glow, the clouds, the rainbow and the bird](web-stage/5-pony.jpg)
 
 ## What works and what does not
 Checked in headless Chrome over the DevTools protocol (the screen was locked), on the publish build:
@@ -158,6 +158,20 @@ Checked in headless Chrome over the DevTools protocol (the screen was locked), o
 | Mouths | Only in German stories of the sample photos that have recorded parts answers. |
 | Recordings and sounds | Silent: the web stage plays no clips (a silent `AudioPlayback`); recorded lines play as captions. |
 | Scanning, cutting, editing, writing, the family's library | Not on the web: the web stage is a player only. |
+
+**The owner's check of story C** ("Die Fahne ganz oben", 2026-12-30) found three faults the first build had in
+every story; screenshots 4 to 6 are from the build after their fixes:
+- **No background (web only, fixed):** the stage sized a drawing through `ImageDescriptor.encoded`, whose width the
+  web engine doesn't know, and showed paper instead; it now decodes through `instantiateImageCodecWithSize`. Every
+  bundled story stands on a drawing, so all 71 played on paper.
+- **A second sun (bundle only, fixed):** the bundle's screens stood on a plate that still showed the fixed cut-outs
+  it also placed, so a drawn sun, lamp, star, moon or cloud played twice (painted and lit on the plate, and as its own
+  layer): 18 pack drawings, all 71 stories. The app's "make a stage set" places only what its plate painted out.
+- **Huge figures (the app's writer, not fixed here):** the writer's request shows a placed figure's absolute scale
+  as its size while the answer's size is relative to it, and the writers copied it, so a start size is the usual
+  scale squared (story C: 1.59 → 2.52, 88 % of the stage height); 348 of 495 start placements in 62 of the 71
+  stories. The eval inputs also skip the app's figure balancing. The app's stage plays the same story the same
+  size (checked in a widget test on the same story and pack files). Follow-ups in `TASKS.md`.
 
 The address works as the host needs it: `#story-<id>` and `#bench-<id>` are plain names, and the player keeps
 them for itself (Flutter's own URL handling is off). Nothing is stored in the browser (the stage's styles are
@@ -180,7 +194,7 @@ passed, not read from `localStorage`).
   and in the evaluation data: 1,432 in older story formats, 328 whose figures are not in a library) are skipped and
   counted in the build's report. A pack made again from the real photos with today's sample builder would fill it.
 
-![A kitchen at sunset: the lamp's light falls on the boy, the cat waits](web-stage/6-kitchen.jpg)
+![A kitchen on its drawing: the lamp's light falls on the boy, the cake's candle glows, a caption in the reading font](web-stage/6-kitchen.jpg)
 
 ## The door to the website (Decision 12)
 Not built. A page on `website/` would need: scripts and WebAssembly allowed (a Content-Security-Policy with
