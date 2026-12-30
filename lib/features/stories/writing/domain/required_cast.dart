@@ -10,7 +10,7 @@ import '../../script/script.dart'
         TimelineStep,
         TogetherStep,
         TransformStep;
-import '../../stage_sets/stage_sets.dart' show StageRole;
+import '../../stage_sets/stage_sets_model.dart' show StageRole;
 import 'story_request.dart';
 
 /// "Everyone plays" (ADR-0035; plan one-tap-from-anywhere, Decisions 5 and 6): the figures of

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'package:kritzel_theater/features/stories/stories.dart'
+import 'package:kritzel_theater/features/stories/stories_model.dart'
     show ClipRef, EditResult, Edited, StoryScript;
 
 /// One editing session of the story editor (plan record-in-place, Decision 1; ADR-0023): the

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import '../../ai_wishes/ai_wishes_model.dart' show AiWish;
-import '../../library/library.dart' show StoryAudience;
+import '../../library/library_model.dart' show StoryAudience;
 import '../../playwright/playwright_model.dart'
     show Play, PlayLength, StepReceipt, isStagingRequest;
 import '../../script/script.dart';

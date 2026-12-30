@@ -183,8 +183,15 @@ passed, not read from `localStorage`).
 - One multi-file artifact: the ratings page as `index.html`, the player under `player/`, relative addresses only,
   `<meta name="claude:search">` in both pages, 118 files under 32 MiB each, 54.7 MiB in all (limits: 256 files,
   32 MiB, 64 MiB). `publish.json` lists every file for the publish tool.
-- Whether the host lets WebAssembly (CanvasKit) and the iframe run, and whether a voice speaks there after a click,
-  is the coordinator's check on the private artifact; its answers are added here.
+- **The check on the private artifact** (2026-12-30; the coordinator made it, the owner played it): the host runs
+  WebAssembly (CanvasKit) and the player's iframe; a play button opens the right story in the layer; after Play the
+  owner's system Premium voice speaks. **"Open in its own tab" does not open a tab:** the host's sealed frame lets no
+  link open a new tab, not even to the page's own files (the host's rule, not the player's). On the website the link
+  works; for an artifact a "Full screen" button would serve instead (a task for the website's stage 2). The first
+  build showed no backgrounds, too-big figures and a doubled sun (story C, below); after the fixes the owner's page
+  was made again. The five-writer round this page belongs to was cancelled by the owner the same day (FIRST_DRAFT.md,
+  "The final round replaces the five-writer round"): the player stays, for the final round and for playing every
+  local story.
 - **The local build** (`--local --writers`) shows the writers beside the letters and, with `KRITZEL_REAL_DRAWINGS`
   naming a local sample pack of real drawings, adds the stories of those drawings under their own heading; it stays
   in the git-ignored `build/web_stage/local/` and is served on 127.0.0.1 only. Nothing of it is committed or

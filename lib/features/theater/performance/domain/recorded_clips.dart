@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'package:kritzel_theater/features/audio/audio.dart'
+import 'package:kritzel_theater/features/audio/audio_model.dart'
     show Clip, RecordingCatalog, RecordingId;
-import 'package:kritzel_theater/features/stories/stories.dart' show ClipRef;
+import 'package:kritzel_theater/features/stories/stories_model.dart'
+    show ClipRef;
 
-import '../../stage/stage.dart' show TheaterClips;
+import '../../stage/stage_model.dart' show TheaterClips;
 
 /// The theater's [TheaterClips] from `audio`'s recordings (plan record-in-place): a line's
 /// [ClipRef] is a recording's id (ADR-0022 note); the clip comes with the recording's trim

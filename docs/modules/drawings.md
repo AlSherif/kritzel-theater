@@ -33,10 +33,21 @@ part) and `presentation/` as it needs, and an entry `<part>/<part>.dart` (export
 other parts use. `library` also has a data entry, `library/library_data.dart`: the OpenCV helpers the other parts'
 adapters share (`opencv_memory`, `outline_relief`, the ink map, the measured look); only `data/` files may import it.
 It also has a model entry, `library/library_model.dart`: the same domain exports as `library.dart` without its
-widgets and providers, for the other parts' `domain/` files, whose whole import closure stays free of Flutter
-([ADR-0023](../architecture/adr/0023-theater-performs-stories-keep-formats.md)).
-`drawings.dart` exports from the parts' files directly. Parts without a user (`rendering`, `library_tabs`: only
-`drawings.dart` uses them) get an entry when another part needs them.
+widgets and providers, for the other parts' `domain/` files, whose whole compile closure stays free of Flutter,
+plugins and other `presentation/` and `data/` files, whatever `show` names
+([ADR-0041](../architecture/adr/0041-three-kinds-of-module-entry.md)).
+`drawings.dart` exports from the parts' files directly. Parts without a user (`library_tabs`: only `drawings.dart`
+uses it) get an entry when another part needs them; `rendering` has only a model entry (below).
+
+**Model entry** (plan [module-model-entries](../plans/m5-single-module-model-entries.md), the kind of
+[ADR-0040](../architecture/adr/0040-the-stage-is-wired-through-ports.md)): `lib/features/drawings/drawings_model.dart`,
+for other modules' `domain/` files (the stage sets and the one-tap story of `stories`): the drawing and figure model
+(`Drawing`, `Scanned`, `DrawingId`, `Figure`, `FigureId`, `DefaultRole`, `FigureCatalog`, `PictureProgress`,
+`isPartsActor`, `StageFacing`, `BackgroundPlates`, `ChosenRemoved`, `StageFrame`, `SetupFigure`, `originalPlaces`;
+through `library/library_model.dart`), the flat image rule `containedInFlat` (through `rendering/rendering_model.dart`)
+and the use case that finds a picture's figures, `FindFigures` with `FindFiguresRun` and its results (through
+`scanning/scanning_model.dart`). Pure by its compile closure (53 files), checked by `scripts/check_boundaries.py`
+(`moduleModelEntry`); `drawings.dart` keeps every name it exports.
 
 `python3 scripts/check_boundaries.py` enforces the parts (config `parts.drawings` in `architecture-rules.json`): a part
 imports another only through its entry and only along the arrows below, no cycles, no file outside a part; it also
