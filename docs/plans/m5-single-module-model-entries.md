@@ -393,3 +393,8 @@ the third entry kind as named and undecided. Scope approved by the owner (follow
   52764446927, Platform 52764447026, CLA 52764447199 (passed). Handed back for CI and the merge; this notes line is
   a local commit only (not pushed, so CI does not rerun), to be cherry-picked onto `refactor/domain-purity-by-closure`.
   Next: PR B (T5–T8) from `main` after #297 merges.
+- PR A merged by the coordinator as `e09c8806` (CI green after one rerun of `checks`: a timing flake in
+  `test/features/drawings/library_tabs/pick_mode_test.dart:245`, phone landscape, put into `TASKS.md`); the branch
+  deleted remotely and locally. PR B: branch `refactor/domain-purity-by-closure` from `origin/main` `e09c8806`,
+  PR A's notes commit cherry-picked. `--closure-report` on the new `main` prints 0 (figure lighting #285 added no
+  impure line).
