@@ -101,6 +101,74 @@ format, no new dependency, no AI spend (the AI scan's tests use the fake). VCS w
 describes. Blocking questions: none.
 
 ## Execution notes (nonbinding)
+- 2026-12-30, start: executed on Fable (a design plan). Baseline `06016929` → `557738ea` (`origin/main` `71c3eb32`
+  plus four notes and configuration commits of the coordinator's); working tree clean, nothing of the owner's to
+  preserve. Since the plan was written main gained plan 10 as built (`PaperScreen`, `PaperCard`, `IconAction`,
+  `showNote`, `LinkTile`, `askToLeave`, `LookChoiceTile`, the conversion steps and checks of design system section 10),
+  ADR-0041 (domain purity over the compile closure) and the image check (ADR-0042); the plan is adapted to them, each
+  adjustment below. No persisted format is touched, no domain or data code, no new dependency, no new sound, 0 USD.
+- Adjustment (T3's speed check): the bench of `tool/themes_gallery` has no review case (it lists screens for plan 15),
+  so the review's speed is measured by a case of its own, `test/features/drawings/review/review_canvas_speed_test.dart`
+  (off unless `KRITZEL_REVIEW_BENCH=1`): a brush stroke of 240 frames over six figures of 300 × 350 working pixels on
+  a tablet held upright, seven rounds, the UI thread's time per frame (build, layout, recording the paint; no raster
+  time, which only a device measures: plan 15). Before any change, three runs: median 0.322, 0.320 and 0.323 ms.
+- Adaptation to plan 10 (all tasks): the screens follow design system section 10's conversion steps: `PaperScreen`
+  with the heading's `IconAction`s, `KritzelButton`, `DrawnTile`, `PaperDialog` and `showPaperSheet`, `showNote` in
+  the snack bar's place, `themedRoute`, `askToLeave` as it was. Tests find written words by their semantics label
+  (`saying`, new in `test/support/finding.dart`, also finds a field's text; `expectWholeHeading` in
+  `test/support/whole_title.dart`); the device tests use `saying` and `goBack` of
+  `integration_test/support/look_finders.dart`. Material stays for text fields, switches, the review's popup menu
+  and the parts' check boxes in "Find parts" (step 6 of the conversion steps). No new icon id was needed, no sound.
+- Decision (overlay colours, Decision 1 of the plan): no preset gets a new colour. `OverlayColours.of(preset)` takes
+  the preset's strongest colour and the strong colour whose hue is farthest from it, each with an under-stroke (white;
+  near-black under a light colour such as the teens' neon green). Choosing the rim by the higher contrast was tried
+  and dropped: it put a dark rim under the kids' orange and blue, which sank into a colourful drawing. Figures alternate the two by their number; the selected one is
+  filled with a heavier line. Reason: ten outline colours belonged to the old Material palette, and two colours with
+  an under-stroke read on every drawing in every preset.
+- Decision (components added to `themes`, inside the plan's authority): `OverlayMark`, `OverlayColours`,
+  `StickerPiece` (`overlay_marks.dart`), `PaperNote`, `PaperScreen.note` and `PaperScreen.roomyActions` (labelled
+  buttons and undo/redo stand beside the heading from 600 points of width, else in a row under it: a phone's heading
+  has no room for "Save" beside the title). The neutral mat is `DrawingMat` in `drawings/library/presentation`
+  (the drawing's own module; exported from the part's entry), not in `themes`: it is no look.
+- T1 done (scan, paper crop, "Find figures" step, "What next"): one written title per step (new strings
+  `scanAdjustTitle` "Mark the paper", `scanFindingTitle`, `scanSavingTitle`, `scanDoneTitle`; the title of a photo's
+  step stays "Picture n of m"), the instruction as the paper note under the heading (its text unchanged), the photo
+  on the mat with half a handle of room on every side so each corner's 56-point hit area lies inside the picture
+  area, the handles as drawn rings, the up mark inside the paper (whole after "Turn"); the step's buttons under the
+  photo or beside it when wide; with text at 2.0 they take at most 42 % of the height and scroll (else the photo
+  had no height left on a phone). "What next" shows its actions as `DrawnTile`s. Checks: `scan_screen_test.dart`
+  (with the new paper-step case at text scale 1.0 and 2.0, German), the `fits` cases of
+  `test/features/themes/screens/scan_golden_test.dart`.
+- T2 done (AI results, consent, "Send to the AI" notice, the report sheet, unknown things): the pager is a
+  `PaperScreen`; its bar has "Back" as an icon action below 520 points of width and a secondary button above, the
+  page dots drawn (up to 12, else "n / m") and "Next" as the primary action; "Not a figure" is a labelled secondary
+  button with the icon `figureNotAFigure` everywhere (one wording, never the icon alone). The consent is a
+  `PaperDialog` with "Agree" primary (64 high) and "Not now" secondary (48): the safe choice stays the smaller one,
+  as plan 10's dialogs have it. Deviation: the parts overlay keeps its eight own colours (a part must be told from
+  seven others, two colours can't), now over a white under-stroke.
+- T3 done (review, figure panel, figure chooser's colours): the canvas on the mat, outlines in the overlay colours,
+  the split and AI marks as `OverlayMark`s that take no taps (U8), the tools as `DrawnTile`s in a strip (a column
+  when held sideways), "Undo", "Redo" and "Save" as roomy actions, the menu's entries with drawn icons, the "saved"
+  note through `showNote` (key `reviewSaved` kept). Tablet upright (U34): the canvas has the full width, the tools
+  are the bottom strip and the chosen figure's panel a strip of a fixed quarter of the height (fixed, so choosing a
+  figure doesn't resize the canvas under the finger). The scissors moment: 600 ms per new figure, staggered by
+  120 ms, more than six together in 320 ms, none with reduced motion, no sound (`scissorsMoment`,
+  `scissorsStagger`, `scissorsTogether`, `scissorsMostFigures`); what lifts is the figure's own pixels with the
+  look's shadow or white rim (`cutOutEdge`). With enlarged text a tool tile grows by the room its two-line label
+  needs. Speed (the case above, after): median 0.232, 0.233 and 0.237 ms, so not slower; the first conversion was
+  (0.34 ms: every stroke frame repainted the screen's look), fixed by a repaint boundary around the figures' paint.
+- T4 done (find parts, the chooser's numbers, U33): a badge sits at its figure's innermost point
+  (`MaskShape.innermost`, a 3-4 chamfer distance over the mask) when the figure has room for it, else beside the
+  figure on free room with a lead line; badges take no taps. Deviation: the chooser's smallest tap target stays 32
+  points, not 48: with 48 the targets of small neighbouring figures overlap and a tap toggles the wrong one
+  (`stage_set_from_image_test` showed it); the plan's 48 points hold for every button and handle.
+- Screens' goldens and checks (plan 10's "Checks for a converted screen"): `scan_golden_test.dart` holds the goldens
+  (scan's first step, paper step, after "Turn", the end, "What next", the AI's results' picture and figure page, the
+  consent: phone and tablet in kids; the review: phone, tablet, phone sideways, with a brush, and in the three other
+  presets; the paper step in the three other presets) and the `fits` cases (four sizes, English at 1.0 and German at
+  2.0, no overflow, targets of 48 or more). All use the made-up picture `beach-day.jpg` and made-up figures. The
+  screens are in `tool/themes_gallery/bench_screens.dart`; the new components have a demo `overlay` in the gallery,
+  so every preset gets its component golden.
 
 ## Review
 Revision 1: self-review. Submitted with the batch for the owner's approval.

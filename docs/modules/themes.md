@@ -238,6 +238,21 @@ frame in `run_kritzel_theater.dart`); `stories`' playbill (`maker/presentation/p
     more; else each tab as wide as its name needs, the rest shared out; and where even that has no room (a narrow
     phone, large text, a long word) the row scrolls and brings the chosen tab into view. A name is never broken.
   - `CutOutFrame` takes a `placeholder` for a picture that can't be read.
+- **Built for the scan and the review** (plan
+  [design-scan](../plans/m5-themes-design-11-design-scan.md); `components/presentation/overlay_marks.dart` and
+  `basics.dart`):
+  - `OverlayColours` (`OverlayColours.of(preset)`, `overlayColoursOf(context)`): the two colours of marks and
+    outlines over a picture, from the preset's own colours (its strongest colour and the strong colour whose hue is
+    farthest from it; a preset with one colour gives its ink as the second), each with its under-stroke (white;
+    near-black under a light colour), so a line reads on any drawing. No new colour in a preset.
+  - `OverlayMark` (`.icon`, `.path`, `OverlayMark.ring`): a mark drawn over a picture in the look's medium, in an
+    overlay colour over its under-stroke; no paper piece, no taps (an indicator is no button, U8); its picture is
+    made once and kept; silent for the screen reader unless it has a label.
+  - `StickerPiece`: a piece of paper cut with scissors in one of the look's colours, with a soft shadow; the piece
+    the "Cover the name" step will lay over a written name (the step itself is not built).
+  - `PaperScreen.roomyActions` (labelled buttons, undo and redo: beside the heading from 600 points of width, in a
+    row under it when narrower) and `PaperScreen.note` with `PaperNote` (a screen's instruction as a paper note
+    under the heading, in the screen's flow, never over anything; U7).
   - The shared widgets of `lib/core/widgets` draw their marks as `Glyph`s: `themes` puts a `GlyphLook` (a
     `ThemeExtension`) into its `ThemeData` that draws each `GlyphId` as a `DrawnIcon`; without it a Material glyph
     shows. `lib/core` imports no module.
