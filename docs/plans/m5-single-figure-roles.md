@@ -313,7 +313,7 @@ Each task ends with its checks green, a line in `## Execution notes (nonbinding)
   this scene" / "Scenery: drawn as part of the background; a story can still bring it to life"; German Hauptfigur /
   Szenenfigur / Hintergrundfigur, never "Kulisse", which is the stage set), the two chips, in the stage set
   editor's panel, the figure sheet and the scan review. A local page with made-up drawings only; not committed.
-- Check: the coordinator shows it to the owner with the plan's PR; his changes are recorded here.
+- Check: the coordinator shows it to the owner with the plan's PR; their changes are recorded here.
 - Stop if: the owner wants other names for the roles.
 
 ### T2 — Roles and ability tags in the domain
@@ -554,4 +554,4 @@ Revision 2 — rebased onto `main` at `517fafdf`; every path, version and size n
 (`play_prompts.dart`, `line_references.dart`, `backdrop_import.dart`, `cut_assist.dart` and `find_parts_screen.dart`
 sit elsewhere than revision 1 said; sample drawing format 2 → 3 and pack 3 → 4 after PR #274; the playbill's
 `ProgressPlayed.speaker` after PR #275); self-review (stranger test) done; the architecture check repeated for what
-changed (A11 to A16). Approved by the owner 2026-12-30 with his answers to revision 1's questions.
+changed (A11 to A16). Approved by the owner 2026-12-30 with the answers to revision 1's questions.
