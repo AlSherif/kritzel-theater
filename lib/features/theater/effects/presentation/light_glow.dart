@@ -22,9 +22,10 @@ import 'stage_light.dart' show Fading;
 ///   [mirrored] for a figure looking left). The glow owns the [mask] and disposes it when
 ///   removed, unless [ownsMask] is false (a sprite the stage holds).
 ///
-/// A smooth glow (the sun with soft paper rays) in every effect style: no crayon strokes since
-/// plan lights-quick-wins. Stars twinkle slowly (0.3 Hz), flames breathe (0.8 Hz, never a
-/// flicker), the sun's rays turn slowly, in steps of 1/12 s; nothing moves under [reduceMotion].
+/// A smooth glow in every effect style: no crayon strokes since plan lights-quick-wins, and
+/// no rays around a sun (owner, 2026-12-30: its glow alone). Stars twinkle slowly (0.3 Hz),
+/// flames breathe (0.8 Hz, never a flicker), in steps of 1/12 s; nothing moves under
+/// [reduceMotion].
 class LightGlow extends PositionComponent with Fading {
   LightGlow({
     required this.look,
@@ -120,7 +121,6 @@ class LightGlow extends PositionComponent with Fading {
     } else {
       _softGlow(canvas, colour, s);
     }
-    if (look.rays) _rays(canvas, colour, s);
     if (look.kind == LightSourceKind.star) _sparkle(canvas, colour, s);
   }
 
@@ -241,37 +241,6 @@ class LightGlow extends PositionComponent with Fading {
     layer(reach * 0.6, 0.8 * s, ui.BlendMode.srcOver);
     layer(reach * 0.25, 0.8 * s, ui.BlendMode.plus);
     if (mirrored) canvas.restore();
-  }
-
-  /// The sun's rays: soft wedges turning slowly.
-  void _rays(ui.Canvas canvas, ui.Color colour, double s) {
-    final c = box.center;
-    final r0 = sourceRadius * 0.9, r1 = outerRadius * 0.95;
-    final turn = reduceMotion ? 0.0 : _shownClock * 0.05;
-    final count = look.rayCount;
-    final droop = look.droop.clamp(0.0, 1.0);
-    for (var i = 0; i < count; i++) {
-      final a = turn + i * 2 * math.pi / count;
-      final long = i.isEven ? 1.0 : 0.75;
-      // A drooping ray sags toward the ground (the boring sun).
-      final tip = c +
-          ui.Offset(math.cos(a), math.sin(a)) * (r0 + (r1 - r0) * long) +
-          ui.Offset(0, (r1 - r0) * long * droop * 0.8);
-      final left = c + ui.Offset(math.cos(a - 0.09), math.sin(a - 0.09)) * r0;
-      final right = c + ui.Offset(math.cos(a + 0.09), math.sin(a + 0.09)) * r0;
-      final path = ui.Path()
-        ..moveTo(left.dx, left.dy)
-        ..lineTo(tip.dx, tip.dy)
-        ..lineTo(right.dx, right.dy)
-        ..close();
-      canvas.drawPath(
-          path,
-          ui.Paint()
-            ..shader = ui.Gradient.linear(c, tip, [
-              colour.withValues(alpha: 0.45 * s),
-              colour.withValues(alpha: 0),
-            ]));
-    }
   }
 
   /// A star's tight four-pointed sparkle.

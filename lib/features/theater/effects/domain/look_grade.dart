@@ -216,14 +216,13 @@ int lerpArgb(int a, int b, double t) {
 /// How the looks scale every glow (mood looks and the boring look): [strength] and [reach] are
 /// factors; [core] 0..1 moves the light into the source's centre (1: bright only in the middle,
 /// the boring look's "tiny light sources"); [colour] scales the glow colour's saturation;
-/// [rays] scales the sun's rays (0: none); [twinkle] scales the stars' and flames' motion.
+/// [twinkle] scales the stars' and flames' motion.
 final class GlowScale {
   const GlowScale({
     this.strength = 1,
     this.reach = 1,
     this.core = 0,
     this.colour = 1,
-    this.rays = 1,
     this.twinkle = 1,
   });
 
@@ -233,7 +232,6 @@ final class GlowScale {
   final double reach;
   final double core;
   final double colour;
-  final double rays;
   final double twinkle;
 
   /// Two scales after each other (the mood's and the boring look's).
@@ -242,7 +240,6 @@ final class GlowScale {
         reach: reach * other.reach,
         core: math.max(core, other.core),
         colour: colour * other.colour,
-        rays: rays * other.rays,
         twinkle: twinkle * other.twinkle,
       );
 }

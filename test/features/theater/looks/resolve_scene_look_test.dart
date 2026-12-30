@@ -149,7 +149,7 @@ void main() {
     expect(look.clouds!.speed, 5);
     expect(look.glow.core, 1);
     expect(look.glow.reach, lessThan(0.3));
-    expect(look.bodies.droop, 0.85);
+    expect(look.bodies.glowOf(sun: true), closeTo(0.36, 1e-9));
     expect(look.particles, 0.5);
     expect(look.variants['rain'], 'rain.drizzle');
     expect(look.rain!.count, 30); // the drizzle's 60, halved

@@ -135,13 +135,12 @@ void main() {
   });
 
   group('looks and variants', () {
-    test('the boring glow is tiny, pale and without rays', () {
+    test('the boring glow is tiny and pale', () {
       final sun = glowFor(LightSourceKind.sun, time: SkyTime.day);
-      final boring = scaledGlow(
-          sun, const GlowScale(reach: 0.2, core: 1, colour: 0.4, rays: 0));
+      final boring =
+          scaledGlow(sun, const GlowScale(reach: 0.2, core: 1, colour: 0.4));
       expect(boring.reach, closeTo(sun.reach * 0.2, 1e-9));
       expect(boring.core, closeTo(0.95, 1e-9));
-      expect(boring.rays, isFalse);
       final (_, sBoring, _) = argbHsv(boring.colour);
       final (_, sSun, _) = argbHsv(sun.colour);
       expect(sBoring, lessThan(sSun));
@@ -219,7 +218,7 @@ void main() {
           1);
       expect(const StreamLook(count: 900).clamped().count,
           ParticleBudget.perEffect);
-      expect(const SkyBodiesLook(droop: 3).clamped().droop, 1);
+      expect(const SkyBodiesLook(starSize: 9).clamped().starSize, 2.5);
       expect(const BowLook(pale: 1).clamped().pale, 0.9);
       expect(
           const MagicGlowLook(colours: [], cycleHz: 3).clamped().cycleHz, 0.5);

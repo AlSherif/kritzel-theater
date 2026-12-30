@@ -111,7 +111,10 @@ final class StageLighting {
     _detail = budget;
     shadows.detail = budget;
     figureLighting.detail = budget;
-    lights.maxPracticals = budget.practicals;
+    lights
+      ..maxPracticals = budget.practicals
+      ..starFactor = budget.particleFactor
+      ..starHalos = budget.blurredGlow;
     contourGlows.detail = budget;
   }
 

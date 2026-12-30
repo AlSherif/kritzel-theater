@@ -49,6 +49,9 @@ const Map<String, Set<String>> effectRenderers = {
     'radius',
     'beam',
   },
+  // The night's stars of light (`light:star`; owner, 2026-12-30): how many, how they glow,
+  // whether they light the scene, and their colour.
+  'stars': {'stars', 'shine', 'starlight', 'tint'},
   'timeChange': {},
   // The shadows (plan shadows): cast shadows forced or switched off (`off`), a looming shadow
   // on the backdrop, a shadow passing across.

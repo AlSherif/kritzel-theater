@@ -58,7 +58,7 @@ String variantFor(
 
 /// The glow of a light source under a scene's looks: [look]'s strength and reach scaled, its
 /// light pulled into the centre by [GlowScale.core] (the core grows, the reach shrinks), its
-/// colour's saturation scaled, the sun's rays kept only while [GlowScale.rays] is above a half.
+/// colour's saturation scaled.
 GlowLook scaledGlow(GlowLook look, GlowScale scale) {
   final core = look.core + (0.95 - look.core) * scale.core.clamp(0.0, 1.0);
   return GlowLook(
@@ -69,8 +69,5 @@ GlowLook scaledGlow(GlowLook look, GlowScale scale) {
     strength: (look.strength * scale.strength).clamp(0.0, 1.0),
     twinkleHz: look.twinkleHz * scale.twinkle.clamp(0.0, 3.0),
     flickerHz: (look.flickerHz * scale.twinkle.clamp(0.0, 3.0)).clamp(0.0, 1.0),
-    rays: look.rays && scale.rays > 0.5,
-    rayCount: look.rayCount,
-    droop: look.droop,
   );
 }

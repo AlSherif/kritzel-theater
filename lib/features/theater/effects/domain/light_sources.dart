@@ -76,7 +76,7 @@ SkyTime skyTimeOf(StageLook look) => look.night ? SkyTime.night : SkyTime.day;
 /// How a light source of [kind] glows under [look] by default (Decision 4; the looks spike's
 /// lab): its kind's glow ([glowFor]) at [strength] for the time of day and the mood, scaled by
 /// the scene looks' glow scale (the boring look's tiny centre-only glows), the time's factor on
-/// its kind and the weather's dimming; a sun takes the sun variant's rays, droop and glow (K5)
+/// its kind and the weather's dimming; a sun takes the sun variant's glow (K5; no rays)
 /// and the weather's own factor on a sun (K15: no sun glowing through snow and storm). A
 /// window glows only at night.
 GlowLook stageGlow(LightSourceKind kind, StageLook look,
@@ -99,9 +99,6 @@ GlowLook stageGlow(LightSourceKind kind, StageLook look,
           .clamp(0.0, 1.0),
       twinkleHz: glow.twinkleHz,
       flickerHz: glow.flickerHz,
-      rays: glow.rays && b.rays > 0,
-      rayCount: b.rays,
-      droop: b.droop,
     );
   } else if (kind == LightSourceKind.moon) {
     final b = look.bodies.clamped();
@@ -119,9 +116,6 @@ GlowLook withStrength(GlowLook look, double strength) => GlowLook(
       strength: strength.clamp(0.0, 1.0),
       twinkleHz: look.twinkleHz,
       flickerHz: look.flickerHz,
-      rays: look.rays,
-      rayCount: look.rayCount,
-      droop: look.droop,
     );
 
 /// Whether a light source glowing as [look] keeps a pool of light in the night grade (the

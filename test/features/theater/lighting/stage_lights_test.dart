@@ -1020,34 +1020,207 @@ void main() {
   });
 
   group('stars, rooms and pitch black (plan light-sources-and-shapes, T4)', () {
+    final noDrawnStars =
+        screenLights.where((l) => l.light.kind != 'star').toList();
+    Scene night([SceneLook? look]) =>
+        lightScene('night', look ?? SceneLook(time: const LookId('night')));
+
     test(
-        'a night without drawn stars has none; light:star adds them in the sky',
-        () async {
-      final scenes = [
-        lightScene('night', SceneLook(time: const LookId('night')))
-      ];
-      final game = await stage(scenes,
-          sources: screenLights.where((l) => l.light.kind != 'star').toList());
+        'a night without drawn stars gets a few faint stars by itself, in the '
+        'sky and behind the figures (owner, 2026-12-30)', () async {
+      final scenes = [night()];
+      final game = await stage(scenes, sources: noDrawnStars);
       await play(game, 0, scenes[0]);
-      expect(game.lights.starLights, isNull);
-      game.effect(StageEffectStep(const EffectId('light:star'),
-          settings: EffectSettings(const {})));
-      await advance(game, const Duration(milliseconds: 100));
       final stars = game.lights.starLights!;
-      expect(stars.count, 24);
+      expect(stars.sky.count, 12);
+      expect(stars.sky.shine, StarShine.faint);
+      expect(stars.sky.lightsScene, isFalse);
+      expect(game.lights.starlight, isNull);
       expect(stars.stars, isNotEmpty);
       final picture = game.grade.picture;
       for (final star in stars.stars) {
-        expect(picture.contains(star.at), isTrue);
-        expect(star.at.dy,
-            lessThanOrEqualTo(picture.top + picture.height * 0.4 + 1e-6));
-        for (final f in game.figures.values) {
-          expect(f.stageBounds.contains(star.at), isFalse);
-        }
+        final at = stars.stageOf(star);
+        expect(picture.contains(at), isTrue);
+        expect(at.dy,
+            lessThanOrEqualTo(picture.top + picture.height * 0.3 + 1e-6));
       }
+      // A figure in the sky covers the stars behind it.
+      expect(stars.cover(),
+          containsAll([for (final f in game.figures.values) f.stageBounds]));
+    });
+
+    test('drawn stars win: a picture or a cast with a star gets none added',
+        () async {
+      final scenes = [night()];
+      final drawn = await stage(scenes);
+      await play(drawn, 0, scenes[0]);
+      expect(drawn.lights.drawnStars, isTrue);
+      expect(drawn.lights.starLights, isNull);
+      // An optional star that doesn't glow is still a drawn star.
+      final optional = await stage(scenes, sources: [
+        ...noDrawnStars,
+        PlateLight(const SpriteBox(0.1, 0.05, 0.15, 0.1),
+            LightWords('star', glow: const ['optional'])),
+      ]);
+      await play(optional, 0, scenes[0]);
+      expect(optional.lights.starLights, isNull);
+      // A cast figure of kind star.
+      final cast = await stage(scenes,
+          sources: noDrawnStars, words: {'fig-fox': LightWords('star')});
+      await play(cast, 0, scenes[0]);
+      expect(cast.lights.drawnStars, isTrue);
+      expect(cast.lights.starLights, isNull);
+    });
+
+    test(
+        'none by day, in a room, with the light sources off or the sky as '
+        'drawn; dusk has them, dimmer', () async {
+      Future<StarLights?> starsOf(SceneLook look,
+          {List<String> setting = const []}) async {
+        final scenes = [night(look)];
+        final game =
+            await stage(scenes, sources: noDrawnStars, setting: setting);
+        await play(game, 0, scenes[0]);
+        return game.lights.starLights;
+      }
+
+      expect(await starsOf(SceneLook()), isNull);
+      for (final time in ['day', 'morning', 'sunset', 'dawn', 'darkRoom']) {
+        expect(await starsOf(SceneLook(time: LookId(time))), isNull,
+            reason: time);
+      }
+      expect(
+          await starsOf(SceneLook(time: const LookId('night')),
+              setting: const ['A cosy kitchen']),
+          isNull);
+      expect(
+          await starsOf(SceneLook(
+              time: const LookId('night'), lightSources: LightSources.off)),
+          isNull);
+      expect(
+          await starsOf(SceneLook(
+              time: const LookId('night'), skyBodies: SkyBodies.asDrawn)),
+          isNull);
+      final dusk = (await starsOf(SceneLook(time: const LookId('dusk'))))!;
+      expect(dusk.sky.level, closeTo(0.8, 1e-9));
+      expect(dusk.brightness, lessThan(1));
+    });
+
+    test('the weather scales them: more on a clear night, few under clouds',
+        () async {
+      Future<int?> countOf(String weather) async {
+        final scenes = [
+          night(
+              SceneLook(time: const LookId('night'), weather: LookId(weather)))
+        ];
+        final game = await stage(scenes, sources: noDrawnStars);
+        await play(game, 0, scenes[0]);
+        return game.lights.starLights?.sky.count;
+      }
+
+      expect(await countOf('clear'), 12);
+      expect(await countOf('sunny'), 19);
+      expect(await countOf('cloudy'), 4);
+      expect(await countOf('rainy'), isNull);
+      expect(await countOf('stormy'), isNull);
+    });
+
+    test(
+        'light:star asks for more: its presets, its settings, its light on '
+        'the scene; its end brings the night\'s own back', () async {
+      final scenes = [night()];
+      final game = await stage(scenes, sources: noDrawnStars);
+      await play(game, 0, scenes[0]);
+      game.effect(StageEffectStep(const EffectId('light:star:starry')));
+      await advance(game, const Duration(milliseconds: 100));
+      var stars = game.lights.starLights!;
+      expect(stars.sky.count, 80);
+      expect(stars.sky.shine, StarShine.twinkling);
+      expect(game.lights.starlight, isNull);
+      final picture = game.grade.picture;
+      for (final star in stars.stars) {
+        expect(stars.stageOf(star).dy,
+            lessThanOrEqualTo(picture.top + picture.height * 0.35 + 1e-6));
+      }
+      // Shining stars light the scene: a cold, faint lift of the ambient.
+      final before = game.grade.groundLift;
+      game.effect(StageEffectStep(const EffectId('light:star:shining')));
+      await advance(game, const Duration(seconds: 2));
+      stars = game.lights.starLights!;
+      expect(stars.sky.shine, StarShine.shining);
+      expect(stars.sky.lightsScene, isTrue);
+      final light = game.lights.starlight!;
+      expect(light.strength, inInclusiveRange(0.1, 0.3));
+      expect(game.grade.groundLift.b, greaterThan(before.b));
+      expect(game.grade.groundLift.b, greaterThan(game.grade.groundLift.r));
+      // The settings, each by itself.
+      game.effect(StageEffectStep(const EffectId('light:star'),
+          settings: EffectSettings(
+              const {'stars': 'few', 'shine': 'shining', 'starlight': 'yes'})));
+      await advance(game, const Duration(milliseconds: 100));
+      stars = game.lights.starLights!;
+      expect(stars.sky.count, 12);
+      expect(stars.sky.shine, StarShine.shining);
+      expect(stars.sky.lightsScene, isTrue);
+      // Without a number the strength picks it.
+      game.effect(StageEffectStep(const EffectId('light:star'), strength: 0.9));
+      await advance(game, const Duration(milliseconds: 100));
+      expect(game.lights.starLights!.sky.count, 80);
+      expect(game.lights.starLights!.sky.lightsScene, isFalse);
       await game.effect(const StageEffectEnd(category: 'light'));
+      await advance(game, const Duration(seconds: 2));
+      expect(game.lights.starLights!.sky.shine, StarShine.faint);
+      expect(game.lights.starLights!.sky.count, 12);
+      expect(game.lights.starlight, isNull);
+      expect(game.grade.groundLift, before);
+    });
+
+    test('asked-for stars play beside drawn stars and with the lights off',
+        () async {
+      final scenes = [
+        night(SceneLook(
+            time: const LookId('night'), lightSources: LightSources.off))
+      ];
+      final game = await stage(scenes);
+      await play(game, 0, scenes[0]);
+      expect(game.lights.starLights, isNull);
+      game.effect(StageEffectStep(const EffectId('light:star')));
+      await advance(game, const Duration(milliseconds: 100));
+      expect(game.lights.starLights!.sky.count, 30);
+      expect(game.lights.starLights!.sky.shine, StarShine.twinkling);
+    });
+
+    test('by day asked-for stars wait for the night', () async {
+      final scenes = [night(SceneLook(time: const LookId('noon')))];
+      final game = await stage(scenes, sources: noDrawnStars);
+      await play(game, 0, scenes[0]);
+      game.effect(StageEffectStep(const EffectId('light:star:shining')));
       await advance(game, const Duration(milliseconds: 100));
       expect(game.lights.starLights, isNull);
+      expect(game.lights.starlight, isNull);
+    });
+
+    test(
+        'reduced motion keeps them still; the least detail shows fewer, '
+        'without halos (ADR-0037)', () async {
+      final scenes = [night()];
+      final game = await stage(scenes, sources: noDrawnStars);
+      game.reduceMotion = true;
+      await play(game, 0, scenes[0]);
+      game.effect(StageEffectStep(const EffectId('light:star:starry')));
+      await advance(game, const Duration(milliseconds: 100));
+      var stars = game.lights.starLights!;
+      expect(stars.brightness, 1, reason: 'no fade');
+      final star = stars.stars.first;
+      final level = stars.levelOf(star);
+      await advance(game, const Duration(seconds: 1));
+      expect(stars.levelOf(star), level);
+      expect(level, 1);
+      game.detail = StageDetail.minimal;
+      await advance(game, const Duration(milliseconds: 100));
+      stars = game.lights.starLights!;
+      expect(stars.sky.count, 28);
+      expect(stars.halos, isFalse);
     });
 
     test(

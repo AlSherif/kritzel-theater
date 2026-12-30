@@ -56,7 +56,8 @@ void main() {
       expect(star.reach, lessThan(moon.reach));
       expect(moon.reach, lessThan(sun.reach));
       expect(star.twinkleHz, greaterThan(0));
-      expect(sun.rays, isTrue);
+      // A sun is its glow alone: no rays (owner, 2026-12-30).
+      expect(sun.twinkleHz, 0);
     });
 
     test('a drawn sun glows stronger by day, a moon and the stars by night',

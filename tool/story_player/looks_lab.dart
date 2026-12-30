@@ -385,7 +385,7 @@ class _LooksLabState extends State<LooksLab> {
   }
 
   /// The scene's sky bodies: the time's, the picked stars, sun and moon variants', the mood
-  /// look's last (the boring look's small drooping sun wins).
+  /// look's last (the boring look's small pale sun wins).
   SkyBodiesLook get _bodies => skyBodiesOf([
         _timeDef.bodies,
         if (_graded) _seasonDef.bodies,
@@ -442,8 +442,7 @@ class _LooksLabState extends State<LooksLab> {
             base,
             glowScale.then(GlowScale(
                 strength: timeGlow(time, s.kind!) * math.min(1, weatherGlow))));
-        // A drawn sun takes the sun variant's rays, droop and glow too (the lame sun's five
-        // drooping rays are the joke on a drawn sun).
+        // A drawn sun takes the sun variant's glow too (no rays: owner, 2026-12-30).
         if (s.kind == LightSourceKind.sun) look = _sunGlow(look, bodiesNow);
         final glow = LightGlow(
             look: look, box: box, reduceMotion: _reduceMotion, seed: i);
@@ -541,7 +540,7 @@ class _LooksLabState extends State<LooksLab> {
     }
   }
 
-  /// [look] with the sun variant's rays, droop and glow.
+  /// [look] with the sun variant's glow.
   static GlowLook _sunGlow(GlowLook look, SkyBodiesLook b) => GlowLook(
         kind: look.kind,
         colour: look.colour,
@@ -550,9 +549,6 @@ class _LooksLabState extends State<LooksLab> {
         strength: (look.strength * b.glowOf(sun: true)).clamp(0.0, 1.0),
         twinkleHz: look.twinkleHz,
         flickerHz: look.flickerHz,
-        rays: look.rays && b.rays > 0,
-        rayCount: b.rays,
-        droop: b.droop,
       );
 
   ColourWashSpec _resolveWash(ColourWashSpec w, int? at) {

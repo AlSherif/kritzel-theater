@@ -40,8 +40,9 @@ typedef _Lasting = ({EffectId id, EffectId written, void Function() stop});
 ///
 /// - `sparkle`, `wind`: the stage effects ([StageEffects]); `clouds`, `rain`, `snow`, `hail`,
 ///   `fog`, `thunder`, `rainbow` and `timeChange` (a change of light): the scene looks
-///   ([SceneLookLayer]); `light`, `wash` (a shadow area), `particles` and `leaves`: the
-///   lighting layer ([StageLighting]); the figure moves: the figure's [FigureEffectLayer];
+///   ([SceneLookLayer]); `light`, `stars` (the night's stars of light), `wash` (a shadow area),
+///   `particles` and `leaves`: the lighting layer ([StageLighting]); the figure moves: the
+///   figure's [FigureEffectLayer];
 /// - a new lasting part replaces the one playing under its key (one stream per weather kind,
 ///   one light effect, one change of light, a shadow area per place, at most three);
 /// - an end ends the parts of the effect it names (and of its deeper ids), of its category, or
@@ -318,6 +319,8 @@ final class StageEffectPlayer {
         keep(_changeTime(part, plan, step));
       case 'light':
         keep(_light(part, plan, step));
+      case 'stars':
+        keep(_stars(part, plan, step));
       case 'wash':
         keep(_shade(part, plan, step));
       case 'castShadow':
@@ -392,6 +395,30 @@ final class StageEffectPlayer {
     };
   }
 
+  /// The night's stars (`light:star`; owner, 2026-12-30): points of light in the picture's sky,
+  /// by the settings `stars` (few, some, many; without it the strength picks), `shine` (faint,
+  /// twinkling, shining) and `starlight` (yes: they give the scene a cold, faint light); a tint
+  /// word or the step's colour colours them. They show at night only. Returns its stop.
+  void Function() _stars(
+      EffectPart part, EffectPlan plan, StageEffectStep step) {
+    final settings = plan.settings;
+    final key = part.key;
+    final tinted = settings.word('tint') != null || step.colour != null;
+    lighting.lights.addStars(
+        key,
+        askedStarSky(
+          number: settings.word('stars'),
+          shine: settings.word('shine'),
+          starlight: settings.word('starlight'),
+          strength: part.strength,
+          colour: tinted
+              ? _lightColourOf(plan, step, const AmbientSource(LookId('sky')),
+                  catalog.lightSource(sourceWordOf(plan.preset)))
+              : null,
+        ));
+    return () => lighting.lights.endStars(key);
+  }
+
   /// A light effect (plan light-sources-and-shapes): a light of its source's colour (its
   /// Kelvin; a tint word or `kelvin` wins), in its shape, as the rig's light:
   /// - `wash` lifts the ambient (`sky`: the sky's; else the stage's);
@@ -457,17 +484,6 @@ final class StageEffectPlayer {
         );
       });
       return () => steps.endEffectWash(key);
-    }
-    if (plan.id.startsWith(const EffectId('light:star'))) {
-      // Asked-for stars: point lights in the picture's sky (Decision 4), not a practical.
-      lighting.lights.addStars(
-          key,
-          part.strength < 0.45
-              ? 12
-              : part.strength < 0.8
-                  ? 24
-                  : 48);
-      return () => lighting.lights.endStars(key);
     }
     if (plan.id.startsWith(const EffectId('light:lightning'))) {
       // By the step's strength and, like the thunder's flash, within the audience's limit.

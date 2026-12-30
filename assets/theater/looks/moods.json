@@ -108,13 +108,13 @@
       "id": "boring",
       "axis": "mood",
       "labels": { "de": "Unerträglich langweilig", "en": "Unbearably boring" },
-      "writerHint": "So boring it hurts: beige, flat, every light a tiny dot, a small drooping sun, the lame lightning and slow plain grey clouds. Never plain grey.",
+      "writerHint": "So boring it hurts: beige, flat, every light a tiny dot, a small pale sun, the lame lightning and slow plain grey clouds. Never plain grey.",
       "motion": "calm",
       "grade": { "saturation": 0.66, "contrast": 0.9, "level": 0.97, "tint": "#D8D0BC", "tintAmount": 0.22, "warm": 0.85, "green": 0.85, "cool": 0.85 },
-      "glow": { "strength": 0.75, "reach": 0.18, "core": 1, "colour": 0.35, "rays": 0, "twinkle": 0.25 },
+      "glow": { "strength": 0.75, "reach": 0.18, "core": 1, "colour": 0.35, "twinkle": 0.25 },
       "particles": 0.5,
       "pace": "slow",
-      "bodies": { "sunScale": 0.6, "moonScale": 0.6, "rays": 5, "droop": 0.85, "starCount": 0.5, "starSize": 0.6, "twinkle": 0.25, "glow": 0.6 },
+      "bodies": { "sunScale": 0.6, "moonScale": 0.6, "starCount": 0.5, "starSize": 0.6, "twinkle": 0.25, "glow": 0.6 },
       "variants": { "lightning": "lightning.lame", "clouds": "clouds.plainGrey", "rain": "rain.drizzle", "snow": "snow.light", "stars": "stars.dull", "sun": "sun.lame", "moon": "moon.lame", "rainbow": "rainbow.pale" },
       "tones": ["unbearablyBoring"]
     }

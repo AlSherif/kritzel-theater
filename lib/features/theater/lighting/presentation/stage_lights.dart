@@ -81,8 +81,9 @@ typedef _StepGlow = ({bool off, LightStrength strength, String? colour});
 /// - Sky bodies follow the time of day ([skyBodyShown]): layers, canvas items and cast figures
 ///   of kind sun fade out at night, moons and stars by day, unless the scene keeps them as
 ///   drawn.
-/// - The stage adds no sun, moon or stars of its own (plan lights-quick-wins); only drawn ones
-///   show.
+/// - The stage adds no sun, moon or clouds of its own (plan lights-quick-wins); only drawn ones
+///   show. A night whose picture shows no drawn stars gets a few faint stars of light (owner,
+///   2026-12-30; [defaultStarSky]); `light:star` asks for more ([addStars]).
 /// - The time's light (plan lights-quick-wins, Decision 2): a pool of light on the scene's
 ///   `lightOn` role while it is on stage, following it; no beam, and no pool when the scene names
 ///   no role. Its sun or moon only places the cast shadows ([castLights]).
@@ -497,9 +498,6 @@ class StageLights extends PositionComponent {
       strength: glow.strength,
       twinkleHz: glow.twinkleHz,
       flickerHz: glow.flickerHz,
-      rays: glow.rays,
-      rayCount: glow.rayCount,
-      droop: glow.droop,
     );
   }
 
@@ -904,57 +902,116 @@ class StageLights extends PositionComponent {
     }
   }
 
-  // --- Asked-for stars (plan light-sources-and-shapes, Decision 4) ---------------------------
+  // --- The night's stars (plan light-sources-and-shapes, Decision 4; owner, 2026-12-30) --------
 
-  /// The stars the light effects ask for now, by their key (12, 24 or 48).
-  final Map<String, int> _effectStars = {};
+  /// The stars the light effects ask for now, by their key.
+  final Map<String, StarSky> _effectStars = {};
   StarLights? _stars;
 
-  /// The asked-for stars shown now (null: none).
+  /// The detail level's factor on the stars' number and whether they keep their halos
+  /// (ADR-0037).
+  double starFactor = 1;
+  bool starHalos = true;
+
+  /// The stars of light shown now (null: none).
   StarLights? get starLights => _stars;
 
-  /// Plays [count] stars for the light effect [key] (`light:star`) until [endStars].
-  void addStars(String key, int count) {
-    _effectStars[key] = count;
-  }
+  /// Plays the stars [sky] for the light effect [key] (`light:star`) until [endStars].
+  void addStars(String key, StarSky sky) => _effectStars[key] = sky;
 
   /// Ends the stars of the light effect [key].
   void endStars(String key) => _effectStars.remove(key);
 
-  /// The stars of a scene's `stars` variant (the story's pick, not a default).
-  static const Map<String, int> starCounts = {
-    'stars.soft': 12,
-    'stars.twinkling': 24,
-    'stars.many': 48,
-  };
+  /// Whether the picture shows drawn stars: a plate light, a layer or a canvas item of the
+  /// attached view, or a cast figure on stage, of kind star.
+  bool get drawnStars =>
+      _sources.any((s) =>
+          !s.stepOnly &&
+          s.wordKind == LightWordKind.source &&
+          s.kind == LightSourceKind.star) ||
+      figures().keys.any((role) => switch (roleLight(role)) {
+            final words? => lightWordKind(words.kind) == LightWordKind.source &&
+                lightKindOf(words.kind) == LightSourceKind.star,
+            null => false,
+          });
 
-  /// Shows the asked-for stars at night (from blue hour on; drawn stars are the drawing's): a
-  /// light effect's or the scene's `stars` variant's, the most asked for; none otherwise.
-  void _starLights(ui.Offset offset) {
-    final picked = starCounts[_scene.variants['stars']?.id] ?? 0;
-    var count = picked;
-    for (final n in _effectStars.values) {
-      count = math.max(count, n);
+  /// The light the stars give the scene now (a `light:star` with `starlight yes`): its colour
+  /// and how much it lifts the ambient; null for none.
+  ({int colour, double strength})? get starlight {
+    final stars = _stars;
+    if (stars == null) return null;
+    final strength = stars.sky.starlight * stars.brightness;
+    return strength <= 0.005
+        ? null
+        : (colour: StarSky.starlightColour, strength: strength);
+  }
+
+  /// The stars wanted now and their weather's and time's dimming:
+  /// - asked for (a light effect's or the scene's `stars` variant's, the fullest sky): while
+  ///   stars show at the time ([skyBodyShown]), beside drawn stars too;
+  /// - else the night's own ([defaultStarSky]): a few faint ones when the picture shows no
+  ///   drawn stars, by the weather and the time.
+  ({StarSky sky, double dim})? _wantedStars() {
+    final time = _look.timeLook;
+    final asDrawn = _scene.skyBodies == SkyBodies.asDrawn;
+    var asked = variantStarSky(_scene.variants['stars']?.id);
+    for (final sky in _effectStars.values) {
+      asked = asked == null ? sky : moreStars(asked, sky);
     }
-    final night = skyBodyShown('star', _look.timeLook,
-        asDrawn: _scene.skyBodies == SkyBodies.asDrawn);
-    if (!night || count == 0) {
-      _stars?.removeFromParent();
-      _stars = null;
-      return;
+    if (asked != null) {
+      return skyBodyShown('star', time, asDrawn: asDrawn)
+          ? (
+              sky: asked,
+              dim: math.min(1.0, _look.stars) * math.min(1.0, time.stars)
+            )
+          : null;
     }
-    if (_stars case final stars? when stars.count == count) {
-      stars.dim = _look.stars;
-      return;
-    }
-    _stars?.removeFromParent();
-    _stars = StarLights(
-      count: count,
-      picture: _picture(offset),
-      avoid: [for (final f in figures().values) f.stageBounds],
-      dim: _look.stars,
+    final own = defaultStarSky(
+      time: time,
+      weather: _look.stars,
+      drawnStars: drawnStars,
+      indoors: grade.indoors,
+      lightsOff: _scene.lightSources == LightSources.off,
+      asDrawn: asDrawn,
     );
-    add(_stars!);
+    return own == null ? null : (sky: own, dim: 1.0);
+  }
+
+  /// Shows the stars wanted now ([_wantedStars]) in the picture's sky, behind the figures and
+  /// off a canvas picture's scenery; another sky fades in while the last one fades out.
+  void _starLights(ui.Offset offset) {
+    final wanted = _wantedStars();
+    final sky = wanted?.sky
+        .withCount(math.max(1, (wanted.sky.count * starFactor).round()));
+    final picture = _picture(offset);
+    if (_stars case final stars? when sky == null || stars.sky != sky) {
+      stars.stop();
+      _stars = null;
+    }
+    if (sky == null) return;
+    final bodies = _look.bodies.clamped();
+    final stars = _stars ??= () {
+      final made = StarLights(
+        sky: sky,
+        picture: picture,
+        avoid: [
+          if (_view case final view? when view.backdrop is CanvasBackdrop)
+            for (final item in view.items) _localBox(item).shift(offset),
+        ],
+        cover: () => [for (final f in figures().values) f.stageBounds],
+        starSize: bodies.starSize,
+        halos: starHalos,
+        reduceMotion: _reduceMotion,
+        snap: _snap,
+      );
+      add(made);
+      return made;
+    }();
+    stars
+      ..picture = picture
+      ..dim = wanted!.dim
+      ..twinkle = _look.glow.twinkle
+      ..reduceMotion = _reduceMotion;
   }
 
   // --- The practicals (plan light-sources-and-shapes) ---------------------------------------
