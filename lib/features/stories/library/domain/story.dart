@@ -5,7 +5,7 @@ import 'dart:math';
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/script/script.dart';
 
-import '../../stage_sets/stage_sets.dart' show StageSetId;
+import '../../stage_sets/stage_sets_model.dart' show StageSetId;
 import 'story_audience.dart';
 
 /// Id of a story in the story library.
