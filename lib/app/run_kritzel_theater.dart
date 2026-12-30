@@ -9,7 +9,10 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import '../features/ai_access/ai_access.dart' show startAiAccess;
 import '../features/audio/audio.dart';
 import '../features/drawings/drawings.dart'
-    show newSinceProvider, registerCutOutModelLicence;
+    show
+        newSinceProvider,
+        registerCutOutModelLicence,
+        registerImageCheckModelLicence;
 import '../features/themes/themes.dart' show registerThemeLicences;
 import 'app.dart';
 import 'app_language.dart';
@@ -25,7 +28,8 @@ import 'store_build.dart';
 /// used", the theater as the stage `stories`' screens play on, the story editor as the one they
 /// open, the store-only adapters for a store build); the own voices' credits go on the licences
 /// page, from the same voice packs the app speaks with ([voicePacksProvider]), and the cut-out
-/// model's ([registerCutOutModelLicence]) and the look's fonts' ([registerThemeLicences]). After the first frame the sample pack's new samples are
+/// model's ([registerCutOutModelLicence]), the image check model's
+/// ([registerImageCheckModelLicence]) and the look's fonts' ([registerThemeLicences]). After the first frame the sample pack's new samples are
 /// installed ([runSampleInstall], plan sample-stories). The rest of the wiring (router) lives in
 /// [KritzelTheaterApp].
 Future<void> runKritzelTheater(StoreBuild storeBuild,
@@ -45,6 +49,7 @@ Future<void> runKritzelTheater(StoreBuild storeBuild,
   await settleLookFirstStart(container);
   registerVoiceLicences(container.read(voicePacksProvider));
   registerCutOutModelLicence();
+  registerImageCheckModelLicence();
   registerThemeLicences();
   runApp(UncontrolledProviderScope(
     container: container,

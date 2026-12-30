@@ -32,7 +32,8 @@
       "ai_scan": ["library"],
       "review": ["library", "ai_scan"],
       "scanning": ["library", "ai_scan", "review"],
-      "library_tabs": ["library", "ai_scan", "review", "scanning"]
+      "library_tabs": ["library", "ai_scan", "review", "scanning"],
+      "image_check": ["library"]
     },
     "audio": {
       "playback": [],

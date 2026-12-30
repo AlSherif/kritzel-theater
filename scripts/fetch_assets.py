@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Fetch the app's pinned asset files: the own voices into assets/voices/<pack>/ (plan own-neural-voice, ADR-0021)
-and the cut-out model into assets/cut_out/<pack>/ (plan cut-out-fix, ADR-0025).
+"""Fetch the app's pinned asset files: the own voices into assets/voices/<pack>/ (plan own-neural-voice, ADR-0021),
+the cut-out model into assets/cut_out/<pack>/ (plan cut-out-fix, ADR-0025) and the image check's model into
+assets/image_check/<pack>/ (plan image-check).
 
-The files are not committed (about 160 MB of voices, 106 MB of model); each lock file (schema version 1, the fixed
+The files are not committed (about 160 MB of voices, 106 MB of cut-out model, 22.5 MB of image check model); each lock file (schema version 1, the fixed
 list LOCKS below) pins every file by URL (a fixed Hugging Face revision, a GitHub commit or a GitHub release asset
 that is never replaced), SHA-256 and size. This script downloads what is missing or differs and verifies every file;
 a file whose hash doesn't match its lock fails the run (and is not kept). A second run with all files in place
@@ -12,8 +13,8 @@ downloads nothing. The download happens on the developer's or CI's machine, neve
     python3 scripts/fetch_assets.py            # download what is missing, verify everything
     python3 scripts/fetch_assets.py --check    # verify only (no network): exit 1 when a file is missing or differs
 
-A build without the files still works: the app reads a voice pack as missing and speaks with the system voice, and
-the cut assist cuts without the model.
+A build without the files still works: the app reads a voice pack as missing and speaks with the system voice, the
+cut assist cuts without the model, and the image check reads as not available.
 """
 import argparse
 import hashlib
@@ -29,6 +30,7 @@ ROOT = Path(__file__).resolve().parent.parent
 LOCKS = [
     ROOT / "assets" / "voices" / "voices.lock.json",
     ROOT / "assets" / "cut_out" / "cut_out.lock.json",
+    ROOT / "assets" / "image_check" / "image_check.lock.json",
 ]
 CHUNK = 1 << 20
 
