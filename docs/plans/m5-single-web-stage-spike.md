@@ -542,3 +542,8 @@ check is the coordinator's; how the voices sound is the owner's ear.
   build and test, scope `webstage`), `TASKS.md` (ticked, two follow-ups: writers A and G again, the CI job),
   `docs/log.md`. OKF validator conformant (5 known warnings), boundary check 0 violations (the known `PAST MARK
   stories/writing`). Pending for the owner: Safari playing, the voices by ear.
+- Local build: `KRITZEL_REAL_DRAWINGS=…/samples/demo_pack python3 scripts/build_web_stage.py --local --writers`
+  builds (118 files, 54.7 MiB, writers shown) but holds no real-drawing story: the local pack is sample drawing
+  format 1 and the app reads format 2 (no migrations before the release), so it does not install; the builder now
+  counts what it skips in its report (1,760 files: 1,432 older story formats, 328 figures not in a library).
+  Recorded in the evaluation and as a `TASKS.md` follow-up (make the local pack again); not fixed here.

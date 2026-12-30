@@ -169,9 +169,14 @@ passed, not read from `localStorage`).
   32 MiB, 64 MiB). `publish.json` lists every file for the publish tool.
 - Whether the host lets WebAssembly (CanvasKit) and the iframe run, and whether a voice speaks there after a click,
   is the coordinator's check on the private artifact; its answers are added here.
-- **The local build** (`--local --writers`, with `KRITZEL_REAL_DRAWINGS` naming the owner's local sample pack of
-  real drawings) adds those stories under their own heading and shows the writers; it stays in the git-ignored
-  `build/web_stage/local/` and is served on 127.0.0.1 only. Nothing of it is committed or published.
+- **The local build** (`--local --writers`) shows the writers beside the letters and, with `KRITZEL_REAL_DRAWINGS`
+  naming a local sample pack of real drawings, adds the stories of those drawings under their own heading; it stays
+  in the git-ignored `build/web_stage/local/` and is served on 127.0.0.1 only. Nothing of it is committed or
+  published. **Tonight it holds no real-drawing story:** the owner's local pack (`samples/demo_pack`, sample drawing
+  format 1) is older than the format the app reads now (format 2, with the stored measurements; no migrations before
+  the release), so nothing of it installs, and the stories that name its figures (1,760 story files read in the pack
+  and in the evaluation data: 1,432 in older story formats, 328 whose figures are not in a library) are skipped and
+  counted in the build's report. A pack made again from the real photos with today's sample builder would fill it.
 
 ![A kitchen at sunset: the lamp's light falls on the boy, the cat waits](web-stage/6-kitchen.jpg)
 

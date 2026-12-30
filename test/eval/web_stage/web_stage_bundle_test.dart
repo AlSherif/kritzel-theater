@@ -258,6 +258,8 @@ Future<void> _addRealDrawings(Directory pack, String evaldata,
             .where((f) => f.path.endsWith('.json')),
   ];
   final seen = <String>{};
+  final skipped = <String, int>{};
+  void skip(String why) => skipped[why] = (skipped[why] ?? 0) + 1;
   for (final file in files) {
     Story story;
     try {
@@ -266,23 +268,32 @@ Future<void> _addRealDrawings(Directory pack, String evaldata,
           ? (json['script'] ?? json['story'])
           : json);
     } on Object {
+      skip('not a story of the current format');
       continue;
     }
     final content = story.content;
     if (content is! ScriptedStory ||
         validateScript(content.script) is! ValidScript) {
+      skip('breaks the script rules');
       continue;
     }
-    var resolves = true;
+    String? missing;
     for (final ref in figureRefsOf(content.script)) {
       if (await libs.drawings.figure(FigureId(ref)) == null) {
-        resolves = false;
+        missing = ref;
         break;
       }
     }
     final id = 'real-${story.id.value.toLowerCase()}'
         .replaceAll(RegExp(r'[^a-z0-9-]+'), '-');
-    if (!resolves || !seen.add(id)) continue;
+    if (missing != null) {
+      skip('a figure is not in the pack');
+      continue;
+    }
+    if (!seen.add(id)) {
+      skip('the same story twice');
+      continue;
+    }
     await writer.add((
       id: id,
       input: story.title,
@@ -294,6 +305,8 @@ Future<void> _addRealDrawings(Directory pack, String evaldata,
     ), libs);
     rows.add('$id: ${story.title}');
   }
+  rows.add('${files.length} files read; skipped: '
+      '${skipped.entries.map((e) => '${e.value} ${e.key}').join(', ')}');
 }
 
 final class _Memory implements SampleMemory {
