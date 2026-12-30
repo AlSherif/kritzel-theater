@@ -89,3 +89,10 @@ A new look (weather, season, time of day, mood look, effect variant, wash, parti
 audience is a value, not a format change: both are open ids, kept and stored as read ([ADR-0028](0028-looks-are-data.md),
 [ADR-0026](0026-robustness-and-extensibility.md)). A new step kind, a new key or a new closed value still is a version
 bump with schema, fixtures and migration ([ADR-0022](0022-story-script-format-v2.md) amendment "v5").
+
+## Note: no migrations until the public release (2026-12-30, owner; plan [one-tap-from-anywhere](../../plans/m5-themes-design-8-one-tap-from-anywhere.md))
+"Any format change is a version bump with a new schema, fixtures and a migration step" holds from the public release
+on. Until then a bump still has its version, schema and fixtures, but no migration and no reader for older versions:
+a reader meets an older document cleanly (it is reported as outdated and skipped, never misread, never a crash).
+Format v7 is the first such bump ([ADR-0022](0022-story-script-format-v2.md), amendment "v7"); the older migrations,
+schemas and fixtures are removed.

@@ -1,7 +1,7 @@
 ---
 type: Decision
 title: "ADR-0035: 'Everyone plays' and figures left out are part of what the family asked"
-description: "Accepted with story storage format v7 - a story's brief records whether every chosen figure must be on stage (everyonePlays) and which figures of the picture or stage set the family left out (leftOut), so 'Write again', a change round and a translation's source work from the same wish; the writer's request carries the rule, and the writing part checks the answer and repairs once. The owner chose story storage format v7 with the two optional keys and a v6 → v7 migration that adds nothing (2026-12-26); v7 is taken by this decision, so any later bump is v8."
+description: "Accepted with story storage format v7 - a story's brief records whether every chosen figure must be on stage (everyonePlays) and which figures of the picture or stage set the family left out (leftOut), so 'Write again', a change round and a translation's source work from the same wish; the writer's request carries the rule, and the writing part checks the answer and repairs once. The owner chose story storage format v7 with the two optional keys and a v6 → v7 migration that adds nothing (2026-12-26); v7 is taken by this decision, so any later bump is v8. Built 2026-12-30 without the migration, by the owner's rule of that day: no migrations until the public release."
 tags: [adr, stories, writing, brief, format, one-tap, accepted]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-12-25T18:00:00Z }
 ---
@@ -59,3 +59,21 @@ from it. Stored format: v6.
 - The one-tap screens and the builder share one rule and one check; the switch is remembered per way like the
   library switch.
 - A story written before shows no claim about who had to play.
+
+## Amendment: built, without a migration (2026-12-30, plan [one-tap-from-anywhere](../../plans/m5-themes-design-8-one-tap-from-anywhere.md))
+Built as decided, with one change the owner made on 2026-12-30 for every persisted format (`CLAUDE.md`, hard rules:
+"Dont waste work on migration etc. Outdated stories can also just be thrown away."): until the public release a
+format bump carries **no migration and no reader for older versions**.
+1. Story storage format **v7** has its version, the schema `story.v7.schema.json` and the fixtures
+   `test/fixtures/stories/v7/` (the "newer version" fixtures are v8). The v6 → v7 migration of Decision 3 was not
+   written; the migrations v1 → v6, the schemas v1 to v6 and their fixtures went with it.
+2. A document of an older version is not read: the codec reports `olderVersion`, the library lists the story as
+   outdated ("From an older app version. It can't be opened any more."), never opens or plays it, and lets the
+   family delete it. The sample stories, the test stories and the recorded answers were rebuilt in v7 (sample pack
+   4, so installed samples are replaced).
+3. The rule's functions are `requiredCast`, `beyondRequiredCast`, `castMissing`, `missingCast` and
+   `everyonePlaysRepair` in `stories/writing/domain/required_cast.dart`; the one repair is `WriteStory`'s, which
+   keeps the repaired story only when fewer figures are missing in it. A figure still missing is named in the review
+   with "Write again". The switch is remembered per way (`stories.createStory.everyonePlays.<way>`).
+4. From the public release on the consequence "`.story` files of older versions load through the migration" holds
+   again for every later bump.
