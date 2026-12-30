@@ -5,7 +5,7 @@ import 'dart:typed_data';
 
 import 'package:flame/game.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
-import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/stories/stories_model.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../effects/effects.dart' show AudienceLimits;

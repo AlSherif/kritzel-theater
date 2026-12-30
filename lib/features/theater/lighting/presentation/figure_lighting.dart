@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flame/components.dart';
-import 'package:kritzel_theater/features/stories/stories.dart' show RoleId;
+import 'package:kritzel_theater/features/stories/stories_model.dart'
+    show RoleId;
 
 import '../../effects/effects.dart'
     show DetailBudget, FigureLight, LightRig, figureLightOf, nightLiftOf;

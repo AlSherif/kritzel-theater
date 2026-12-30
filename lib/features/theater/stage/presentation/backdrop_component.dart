@@ -6,7 +6,7 @@ import 'dart:ui' as ui;
 import 'package:flame/components.dart';
 import 'package:flutter/painting.dart';
 import 'package:kritzel_theater/features/resources/resources.dart' show SkyKind;
-import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/stories/stories_model.dart';
 
 import '../../effects/effects.dart';
 import '../../lighting/lighting.dart'

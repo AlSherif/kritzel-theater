@@ -85,7 +85,8 @@ a writer, a review that plays a draft, and a story editor that edits lines and r
 - *A second, pure public entry per module for domain code (e.g. `stories_model.dart`):* would keep the full compile
   closure of domain code pure (and let it run under plain `dart test`), but breaks "one public entry per module" (the
   rejected second entry of the script). The checker follows `show` lists instead; revisit if domain code must run
-  under plain `dart test`.
+  under plain `dart test`. *Taken up for `stories` and `audio` by [ADR-0040](0040-the-stage-is-wired-through-ports.md)
+  (2026-12-30): the web compile of the stage was the trigger.*
 - *An editor registry now:* no second editor exists. Rejected until one does.
 
 ## Consequences

@@ -3,7 +3,8 @@
 /// stories: writes, edits, keeps and shares stories and keeps their formats (the script model,
 /// the Story model, story formats, AI writing with repair, `.story` bundles) and stage sets.
 ///
-/// Public entry point of the module: other modules import only this file. It exports the script
+/// Public entry point of the module: other modules import this file, or the pure model entry
+/// `stories_model.dart` when they need only the model (ADR-0040). It exports the script
 /// model whole (the part `script`: [StoryScript], [validateScript] → [ValidScript], the limits;
 /// ADR-0003, ADR-0023) and the Story model: a [Story] with metadata and sealed [StoryContent]
 /// ([ScriptedStory], holding a raw script). The storage format and the story store are private

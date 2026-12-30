@@ -7,7 +7,7 @@ import 'dart:ui';
 import 'package:flame/components.dart';
 import 'package:flame/effects.dart';
 import 'package:flutter/animation.dart';
-import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/stories/stories_model.dart';
 
 import '../../effects/effects.dart';
 import '../../lighting/lighting.dart' show LitSprite, SpriteArt, SpriteLight;

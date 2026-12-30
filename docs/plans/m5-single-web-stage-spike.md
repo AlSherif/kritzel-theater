@@ -395,3 +395,103 @@ check is the coordinator's; how the voices sound is the owner's ear.
   (375 files today), model entry purity checked on the compile closure, ADR-0040 names ADR-0023's rejected
   alternative as taken up for `stories` and `audio`; the module-wide rule is ADR-0041 in the later plan
   `module-model-entries`. The owner's two open defaults are unchanged. Not approved yet.
+- 2026-12-30, execution (Opus), PR 1 only in this run (the coordinator: PR 2 in a later run after PR 1 merges; the
+  coordinator watches CI and merges, so T4's merge, branch removal and pull are not this run's). Worktree
+  `../kritzel-theater-web-stage`, branch `refactor/stage-ports` from `origin/main` 242db758 (the plan's baseline
+  559412e6 plus "Themes & design" plan 6 `library-filter-sort`, PR #276, and docs). What moved under the plan's paths:
+  `stories/library/domain/story_fields.dart`, `stories/stage_sets/domain/stage_set_fields.dart` and
+  `audio/recordings/domain/sound_fields.dart` are new; `stage_sets.dart` and `library.dart` export more names, among
+  them presentation names (`stage_sets_tab.dart`'s `stageSetListingsOf`, `stageSetsFindProvider`). Nothing the plan
+  relies on changed; the numbers grew a little (below). No uncommitted work in the worktree before the first edit.
+  OpenCV host build cloned from the main checkout (`cp -c -R`, APFS clone); 21 GB free.
+- T1 done (no change to `lib/`): scratch app `web_probe` in the session's scratchpad (path dependency on this
+  worktree, `ProviderScope` + `MaterialApp` naming `TheaterScreen` through `theater.dart`).
+  - `flutter build web --release --no-web-resources-cdn --pwa-strategy=none` (dart2js): **fails** after 49 s with
+    about 26,000 errors, all from `dart:ffi` being unavailable on the web: `package:dartcv4` (72 files, through
+    `opencv_dart`), `package:sqlite3` (5, through `drift/native.dart`), `package:ffi` (4) and one app file,
+    `drawings/library/data/imaging/opencv_memory.dart` (6 errors: `NativeFinalizer`, `sizeOf`, `Pointer`). The
+    first chain the compiler names: `theater.dart` → `looks/presentation/theater_look_vocabulary.dart` →
+    `stories.dart` → `library/domain/playable_story.dart` → `library/domain/story.dart` →
+    `stage_sets/stage_sets.dart` → `stage_sets/domain/picture_stage_sets.dart` → `drawings.dart` →
+    `drawings/library/presentation/library_providers.dart` → `drawings/library/data/drift_drawing_library.dart` →
+    `drift/native.dart` → `sqlite3` → `dart:ffi`. `flutter_tts`' web side compiles (only wasm lint warnings);
+    `flutter_onnxruntime` and `dart:io` raise no error under dart2js. No native build hook ran for the web build
+    (none in the log).
+  - `--wasm` once: `dart2wasm` and the dart2js fallback both fail in 22 s on the same libraries (166 "Dart library
+    is not available" lines).
+  - Static walk again on 242db758 (compile closure, `show` ignored): `theater_screen.dart` 682 files, 158 `data/`
+    (plan: 671); `story_storage_codec.dart` 461 files, 126 `data/` (plan: 375), all through `story.dart` and
+    `story_format_reader.dart`'s `stage_sets.dart show StageSetId`; `effects_model.dart` 585. The stage's imports of
+    other modules are the plan's table: 43 files (15 `domain/`, 1 `data/`: `looks/data/look_codec.dart show
+    EffectId`), importing `stories.dart` (43 lines, 4 of them `as script`), `audio.dart` (3: `theater_clips.dart
+    show Clip`, `timeline_runner.dart`, `theater_screen.dart`) and `resources.dart` (4, pure already). Files to
+    change: every stage file importing `stories.dart` or `audio.dart` (the list is `grep -rln
+    "features/\(stories\|audio\)/" lib/features/theater/{stage,lighting,effects,looks,weather}`, 43 files). Every
+    domain name they use is defined in `stories/script`, `stories/library/domain/story_audience.dart`,
+    `audio/playback/domain` or `audio/voices/domain`; the presentation names are the three defaults of
+    `theater_screen.dart`. No impure name: no S1.
+- T2 done: `stories_model.dart` (the script entry whole, `library/library_model.dart`, `stage_sets/stage_sets_model.dart`
+  and `decodeStory` with `StoryFormatException`, `StoryFormatProblem` from `library/data/story_storage_codec.dart`),
+  `audio_model.dart` (`playback/playback_model.dart`, `voices/voices_model.dart`: two part model entries in `audio`,
+  not four; the recordings, dictation and hints domain stay for `module-model-entries`). The model entries carry the
+  pure domain names their barrels export; the part model entries leave out what is still impure as compiled
+  (`story_fields.dart`, `picture_stage_sets.dart`, `stage_set_from_pictures_use_case.dart`, `start_size.dart`, all
+  through `drawings.dart`), named in their doc comments. Decision: the barrels `stories.dart` and `audio.dart` stay
+  byte-for-byte as they are (they do not re-export the model entries, so the barrel gains no name, `decodeStory`
+  included); the review's "barrel re-exports the model entry" is left to `module-model-entries`. The two import
+  lines of Decision 5 changed (`story.dart`, `story_format_reader.dart` → `stage_sets_model.dart`). Compile closures
+  (walk with `show` ignored): `stories_model.dart` **55 files**, 7 `data/` (the reader `story_storage_codec.dart` and
+  the six `story_format_*` files beside it), no `presentation/`, only `dart:collection`, `dart:convert`, `dart:math`,
+  `dart:typed_data`; `audio_model.dart` **9 files**, `dart:async` only; `decodeStory`'s codec 461 → **46**.
+  Checker: `moduleModelEntry`, `modelEntryReaders` (the one reader), `rootEntries` (`theater_stage.dart`) in
+  `architecture-rules.json`; `model_entry_problems` walks every directive whatever `show`/`hide` says and fails on a
+  `domainForbidden` library, a `presentation/` file or an unnamed `data/` file; other modules and the code outside
+  the modules may import a model entry, the module's own parts and its public entry may not; a root entry only from
+  outside `lib/features`. 11 new self-test cases (among them "pure by its show list but impure as compiled fails",
+  "a module imports another module's root entry fails"). The existing `show`-aware domain walk and part model entries
+  are unchanged. `check_boundaries.py`: 0 violations; self-test passed. The pre-existing `PAST MARK
+  lib/features/stories/writing: 9,124 lines (mark 9,000)` is not this plan's (no file of `writing` changes).
+  Commits: the checker first (green without the entries), then the `stories` and `audio` entries.
+- T3 done: the 42 other stage files import `stories_model.dart` / `audio_model.dart` (import lines only; the formatter
+  rewrapped a few `show` lists); `stage/presentation/stage_sound.dart` (`StageSound`: `voice`, `focus`, `playback`
+  returning a `StagePlayback` record `(player, release)`; `stageSoundProvider` throws `StateError` unwired);
+  `theater_screen.dart` reads the port at its three former defaults (constructor unchanged); `theater.dart` also
+  exports `StagePlayback`, `StageSound`, `stageSoundProvider` (no name lost; it does not re-export `theater_stage.dart`,
+  since the checker forbids a module's own entries to import its root entry); `theater_stage.dart` (the stage alone:
+  `TheaterScreen`, `TheaterProbe`, `TheaterImages` and value types, `TheaterClips`, the sound port, `ShowAudience`,
+  the four styles, `LookCatalog`, `StageDetail`); `lib/app/stage_wiring.dart` `stageSoundOverrides()` (inside
+  `stageOverrides()`, so `appOverrides()` and the marionette entry have it); `tool/story_player_main.dart` uses it.
+  Decision: the "shared test helper" is `test/support/stage_sound.dart`, which re-exports the app's
+  `stageSoundOverrides()`, so tests run the stage wired as the app wires it and their own overrides of
+  `deviceVoiceProvider` / `soundFocusProvider` still apply. Deviation from the plan's count: the plan expected the 9
+  test files that build a `TheaterScreen`; the first full `flutter test` showed 17 more failures (all
+  `stageSoundProvider is not wired`) in tests that open the theater through the app or a tab without `appOverrides()`:
+  `test/app/app_test.dart`, `sample_home_test.dart`, `theater/performance/try_on_stage_screen_test.dart` and, through
+  the shared `drawings/library_tabs/library_tab_harness.dart`, `play_draft_test`, `stories_tab_test` and
+  `wide_stage_sets_test`; fixed by adding the wiring there (13 test files and the helper). The plan's premise that all 9
+  integration tests building a `TheaterScreen` start through `appOverrides()` was wrong for 3 (`mouths_test`,
+  `lights_stage_test` one of three, `story_audience_test` build a bare `ProviderScope`): wired the same way (the
+  others use `kritzelAppContainer`, which has `appOverrides()`). Not a `lib/` change, so within the plan's limit.
+  `test/architecture/stage_closure_guard_test.dart` (Decision 13b, with four self-test cases on a planted tree; a
+  reverted import in `stage_cloud.dart` makes it fail). Sizes: `lib/` 44 files with import-only changes (limit 60),
+  3 existing files with other changes (`theater_screen.dart`, `theater.dart`, `stage_wiring.dart`; limit 10), 8 new
+  entry/port files; no `domain/` change beyond import lines, no barrel loses a name, `TheaterScreen`'s constructor and
+  `performance`, `drawings`, the editor untouched. Measured on 242db758 → now (compile closure, `show` ignored):
+  `theater_screen.dart` 682 → 181 files, foreign `data/` 155 → 7 (the named reader), native/IO libraries (`dart:ffi`,
+  `dart:io`, `dart:isolate`, drift, ONNX, OpenCV) → none; `theater_stage.dart` 182; `effects_model.dart` 585 → 71,
+  `lighting_model.dart` 589 → 75, the port `theater_images.dart` 590 → 76; `domain/` files impure by compile closure
+  61 → 35 of 239. The scratch app of T1, now on `theater_stage.dart`, **builds for the web**: dart2js in 37 s, `--wasm`
+  in 23 s. Checks: `dart format` clean, `flutter analyze` no issues, `flutter test` (first full run 17 failures, all
+  fixed; the affected files rerun: 146 passed), boundary check 0 violations and self-test, SPDX, licences.
+- T4: ADR-0040 and its index line; `architecture.md` §5 (dependency rules: model entries, the stage entry; the app
+  shell's `stage_wiring.dart` row) and §9; `docs/modules/theater.md` (public interface, a "Stage entry" paragraph,
+  "Lines and voices", the level-2 text), `stories.md` and `audio.md` ("Model entry" paragraphs); `CLAUDE.md` ("Project
+  specifics": model entries and the stage entry); `docs/log.md`. `document-with-okf` impact check: added an amendment
+  note to ADR-0002, a pointer in ADR-0023's rejected alternative, and the barrels' doc comments (`stories.dart`,
+  `audio.dart`: "or the pure model entry"; their exports unchanged). OKF validator: conformant (5 known warnings).
+  `/code-review` at medium on the branch: no important findings. Gates on the final state: `dart format` clean,
+  `flutter analyze` no issues, `flutter test` **5,956 passed, 174 skipped, 0 failed**, `check_boundaries.py` 0
+  violations (the pre-existing `PAST MARK stories/writing` warning) and self-test, `check_spdx.py`, `check_licenses.sh`.
+  `origin/main` moved to 5672425c meanwhile (docs only: CLAUDE.md's no-migrations rule, plan
+  `figure-light-owned-by-lighting`); the branch merges cleanly, so no merge. Intent: push `refactor/stage-ports` to
+  `origin` (GitHub AlSherif/kritzel-theater) and open a PR to `main`; the coordinator watches CI and merges.

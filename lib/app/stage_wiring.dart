@@ -3,6 +3,8 @@
 import 'package:flutter_riverpod/misc.dart' show Override;
 
 import '../features/ai_access/ai_access.dart' show currentAudienceProvider;
+import '../features/audio/audio.dart'
+    show DevicePlayback, deviceVoiceProvider, soundFocusProvider;
 import '../features/stories/stories.dart'
     show
         StoryAudience,
@@ -10,7 +12,12 @@ import '../features/stories/stories.dart'
         lookVocabularyOverridesFrom,
         storyStageOverrides;
 import '../features/theater/theater.dart'
-    show TheaterLookVocabulary, TheaterStoryStage, showAudienceProvider;
+    show
+        StageSound,
+        TheaterLookVocabulary,
+        TheaterStoryStage,
+        showAudienceProvider,
+        stageSoundProvider;
 
 /// Wires the stage `stories`' screens open shows on (ADR-0023): the theater's Play, Play
 /// through and Try on stage ([TheaterStoryStage]) behind `stories`' `StoryStage` port, so
@@ -22,11 +29,13 @@ import '../features/theater/theater.dart'
 /// story plays for (the owner, 2026-12-27): the family's setting "Who are the stories for?" of
 /// `ai_access`, read when the show opens, with the id as it is stored, so the stage gives an id
 /// it doesn't know its soft answer; a setting that can't be read (`AudienceRules.unread`, an id
-/// no version knows, or a failed read) plays soft, too.
+/// no version knows, or a failed read) plays soft, too. And it fills the stage's sound port
+/// ([stageSoundOverrides]).
 /// Part of `appOverrides()`.
 List<Override> stageOverrides({StoryStage stage = const TheaterStoryStage()}) =>
     [
       ...storyStageOverrides(stage),
+      ...stageSoundOverrides(),
       ...lookVocabularyOverridesFrom(TheaterLookVocabulary.of),
       showAudienceProvider.overrideWith((ref) => () async {
             try {
@@ -36,4 +45,20 @@ List<Override> stageOverrides({StoryStage stage = const TheaterStoryStage()}) =>
               return StoryAudience.little;
             }
           }),
+    ];
+
+/// Fills the stage's sound port ([StageSound], ADR-0040) from `audio`: the voice of a show on
+/// this device (the app's own voice or the device's text-to-speech, as the family chose), the
+/// one sound focus and a device player per show for the recorded lines, freed when the show
+/// closes. Part of [stageOverrides]; the developer player and the tests that build a stage
+/// themselves use it alone.
+List<Override> stageSoundOverrides() => [
+      stageSoundProvider.overrideWith((ref) => StageSound(
+            voice: ref.watch(deviceVoiceProvider),
+            focus: ref.watch(soundFocusProvider),
+            playback: () {
+              final player = DevicePlayback();
+              return (player: player, release: player.dispose);
+            },
+          )),
     ];

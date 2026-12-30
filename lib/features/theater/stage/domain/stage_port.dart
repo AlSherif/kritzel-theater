@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'package:kritzel_theater/features/stories/stories.dart'
+import 'package:kritzel_theater/features/stories/stories_model.dart'
     show Change, RoleId, Scene, TimelineStep, Travel;
 
 /// The visual stage the timeline runner plays on (port; the Flame stage implements it).

@@ -15,6 +15,7 @@ import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../support/stage_sound.dart';
 import '../effects/stage_geometry_test.dart' show screens;
 import 'orientation_test.dart' show orientedGame;
 import 'theater_fakes.dart';
@@ -229,16 +230,17 @@ void main() {
         addTearDown(() => tester.binding.defaultBinaryMessenger
             .setMockMethodCallHandler(SystemChannels.platform, null));
         await tester.pumpWidget(ProviderScope(
+            overrides: stageSoundOverrides(),
             child: MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: TheaterScreen(
-            script: show(),
-            language: 'en-US',
-            images: const NoImages(),
-            voice: FakeVoice(CallLog()),
-          ),
-        )));
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: TheaterScreen(
+                script: show(),
+                language: 'en-US',
+                images: const NoImages(),
+                voice: FakeVoice(CallLog()),
+              ),
+            )));
         await tester.pump();
         final game = tester
             .widgetList(find.byWidgetPredicate(

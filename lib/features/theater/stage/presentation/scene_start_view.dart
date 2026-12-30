@@ -5,7 +5,7 @@ import 'dart:math' as math;
 
 import 'package:flame/game.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/stories/stories_model.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../effects/effects.dart';

@@ -25,6 +25,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../fixtures/samples/test_pack.dart';
 import '../support/real_io.dart';
+import '../support/stage_sound.dart';
 
 /// The app's assets, with the test pack's manifest as the sample pack's.
 final class _Bundle extends CachingAssetBundle {
@@ -113,6 +114,7 @@ void main() {
     final manifest = testPack(secondStory: true)['manifest.json']!;
     await tester.pumpWidget(ProviderScope(
       overrides: [
+        ...stageSoundOverrides(),
         storyLibraryProvider.overrideWithValue(library),
         stageSetLibraryProvider.overrideWithValue(stageSets),
         storyStageProvider.overrideWithValue(stage),

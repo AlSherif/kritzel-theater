@@ -52,6 +52,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kritzel_theater/app/stage_wiring.dart' show stageSoundOverrides;
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/stories/library/data/drift_story_library.dart';
 import 'package:kritzel_theater/features/stories/library/data/story_storage_codec.dart';
@@ -105,9 +106,10 @@ void main() {
     throw StateError(
         'tool/story_player_main.dart is for debug and profile runs only.');
   }
-  // The theater reads its voice from `audio`'s providers.
-  runApp(const ProviderScope(
-    child: MaterialApp(
+  // The theater's sound port wired as the app wires it (`audio`'s voice of a show; ADR-0040).
+  runApp(ProviderScope(
+    overrides: stageSoundOverrides(),
+    child: const MaterialApp(
       title: 'Story player (developer)',
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
