@@ -9,7 +9,10 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import '../features/ai_access/ai_access.dart' show startAiAccess;
 import '../features/audio/audio.dart';
 import '../features/drawings/drawings.dart'
-    show registerCutOutModelLicence, registerImageCheckModelLicence;
+    show
+        newSinceProvider,
+        registerCutOutModelLicence,
+        registerImageCheckModelLicence;
 import '../features/themes/themes.dart' show registerThemeLicences;
 import 'app.dart';
 import 'app_language.dart';
@@ -55,7 +58,15 @@ Future<void> runKritzelTheater(StoreBuild storeBuild,
   // The sample pack's new samples, after the first frame: never blocks the start. The managed AI
   // way's start-up too (plan subscription: store purchases the key service hasn't confirmed yet).
   WidgetsBinding.instance.addPostFrameCallback((_) {
-    unawaited(runSampleInstall(container));
+    // The "New" marks count from here (plan item-pages-and-links, Decision 8); the samples
+    // installed now are not new.
+    container
+      ..read(newSinceProvider)
+      ..read(newSoundsSinceProvider);
+    unawaited(runSampleInstall(container).whenComplete(() {
+      container.read(newSinceProvider.notifier).restart();
+      container.read(newSoundsSinceProvider.notifier).restart();
+    }));
     unawaited(startAiAccess(container));
   });
 }

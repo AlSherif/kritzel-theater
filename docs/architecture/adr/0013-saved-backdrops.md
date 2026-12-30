@@ -104,3 +104,11 @@ stage then shows the flat image with live layers on top. The model leaves room f
 - `stories` resolves saved backdrops through `BackdropFlats`; the script model and its formats are unchanged.
 - M4's story store refers to saved backdrops by id; M5's backdrop library and the next plan's tags build on the
   `backdrops` table.
+
+## Amendment: a figure that is gone shows again (ADR-0034, built 2026-12-30)
+A plate made on request stays a snapshot (it follows no new cut-out and no edited mask), with one exception
+([ADR-0034](0034-a-figure-put-back-plates-follow.md), plan
+[item-pages-and-links](../../plans/m5-themes-design-7-item-pages-and-links.md)): it never keeps a figure painted
+out that no longer exists. When a cut-out is put back into its picture ("Not a figure") or deleted, every plate
+whose recipe names it is painted again in place, under the same id, and its recipe loses the figure
+(`BackgroundPlates.forgetGone`). Stage sets that show the plate need no change.

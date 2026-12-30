@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../support/fake_usage.dart';
 import '../../../support/finding.dart';
+import '../../../support/real_io.dart';
 import '../../drawings/library_tabs/library_tab_harness.dart';
 
 void main() {
@@ -37,7 +38,7 @@ void main() {
           ))))!;
 
   for (final (size, label) in librarySizes) {
-    testWidgets('lists stage sets; the sheet offers its actions ($label)',
+    testWidgets('lists stage sets; the page offers its actions ($label)',
         (tester) async {
       await h.fill(tester);
       await saveSet(tester, 'a', title: 'Garden');
@@ -46,16 +47,32 @@ void main() {
       expect(find.byKey(const ValueKey('newStageSet')), findsOneWidget);
       expect(find.text('Garden'), findsOneWidget);
       await h.tapKey(tester, 'stageSet-a');
+      expect(find.byKey(const ValueKey('stageSetPage')), findsOneWidget);
+      // One "Play" with "Try with other figures" beside it (round 5, R5-13), then "Edit".
       for (final key in [
-        'stageSetTags',
+        'stageSetPlayThrough',
         'stageSetTry',
         'stageSetEdit',
+        'stageSetTags',
+      ]) {
+        expect(find.byKey(ValueKey(key), skipOffstage: false), findsOneWidget,
+            reason: key);
+      }
+      expect(actionLabel(tester, 'stageSetTry'), 'Try with other figures');
+      // The tags stand below the links, above the actions.
+      double top(String key) =>
+          tester.getTopLeft(find.byKey(ValueKey(key), skipOffstage: false)).dy;
+      expect(top('stageSetFigures') < top('stageSetTags'), isTrue);
+      await h.openMore(tester);
+      for (final key in [
+        'stageSetDescribe',
         'stageSetDuplicate',
         'stageSetRename',
         'stageSetDelete',
       ]) {
         expect(find.byKey(ValueKey(key)), findsOneWidget, reason: key);
       }
+      await h.closeMore(tester);
       await h.tapKey(tester, 'stageSetTry');
       expect(tried, const StageSetId('a'));
       expect(tester.takeException(), isNull);
@@ -73,7 +90,8 @@ void main() {
       await h.tapKey(tester, 'stageSet-a');
       await h.tapKey(tester, 'stageSetMakeStory');
       expect(made, const StageSetId('a'));
-      // Without its callback there is none.
+      await h.closeSheet(tester);
+      // Without its callback there is none: "Play" comes first.
       await h.pump(tester, size, const StageSetsTab());
       await h.tapKey(tester, 'stageSet-a');
       expect(find.byKey(const ValueKey('stageSetMakeStory')), findsNothing);
@@ -119,9 +137,15 @@ void main() {
     await tester.enterText(
         find.byKey(const ValueKey('layoutNameField')), 'Park');
     await h.tapKey(tester, 'layoutNameOk');
-    expect(find.text('Park'), findsOneWidget);
+    await pumpUntilRealIo(
+        tester,
+        () =>
+            tester
+                .widget<Text>(find.byKey(const ValueKey('stageSetName')))
+                .data ==
+            'Park',
+        what: 'the new name on the page');
 
-    await h.tapKey(tester, 'stageSet-a');
     await tester.enterText(
         find.descendant(
             of: find.byKey(const ValueKey('stageSetTags')),
@@ -139,6 +163,10 @@ void main() {
     await h.tapKey(tester, 'stageSetDelete');
     expect(find.byKey(const ValueKey('parentGate')), findsOneWidget);
     await h.answerGate(tester);
+    // Gone: its page closes.
+    await pumpUntilRealIo(tester,
+        () => find.byKey(const ValueKey('stageSetPage')).evaluate().isEmpty,
+        what: 'the page to close');
     expect(find.text('Park'), findsNothing);
     expect(await tester.runAsync(() => h.stageSets.stageSets()), isEmpty);
   });

@@ -10,8 +10,9 @@ generated: { by: claude-code/claude-fable-5-2, at: 2026-12-25T18:00:00Z }
 Status: **accepted** 2026-12-26 by the owner with revision 2 of the batch "Themes & design" ("7. till 8. as
 recommended"); proposed 2026-12-25 (usability round 5, questions A6 and
 A7; the owner's answer 3 of the same day: any cut-out may be put back without the parent gate, after a question that
-names where it is used; deleting keeps the gate). Checked with `isaqb-software-architect` in planning mode. Built by
-plan [item-pages-and-links](../../plans/m5-themes-design-7-item-pages-and-links.md). Amends
+names where it is used; deleting keeps the gate). Checked with `isaqb-software-architect` in planning mode. **Built** 2026-12-30 by
+plan [item-pages-and-links](../../plans/m5-themes-design-7-item-pages-and-links.md)
+(`BackgroundPlates.forgetGone`, called by `FigureDeleter`, the plate backfill and the figure review's save). Amends
 [ADR-0013](0013-saved-backdrops.md) and [ADR-0015](0015-role-free-figures-and-stage-sets.md).
 
 ## Context

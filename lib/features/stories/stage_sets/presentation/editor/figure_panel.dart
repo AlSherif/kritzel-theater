@@ -14,7 +14,12 @@ class StageSetFigurePanel extends StatefulWidget {
     required this.figure,
     required this.suggestions,
     required this.onChanged,
+    this.onNotAFigure,
   });
+
+  /// "Not a figure": puts the library figure back into its picture (the one way everywhere,
+  /// `putFigureBack`). Null: not offered (a plate, a figure that is gone).
+  final VoidCallback? onNotAFigure;
 
   final PlacedFigure figure;
   final List<TagCount> suggestions;
@@ -94,6 +99,17 @@ class _StageSetFigurePanelState extends State<StageSetFigurePanel> {
             onChanged: (text) =>
                 widget.onChanged((f) => f.withChanges(description: text)),
           ),
+          if (widget.onNotAFigure case final notAFigure?)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: OutlinedButton.icon(
+                key: const ValueKey('stageSetNotAFigure'),
+                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
+                onPressed: notAFigure,
+                icon: const Icon(Icons.wallpaper),
+                label: Text(l10n.notAFigure),
+              ),
+            ),
           TagEditor(
             key: const ValueKey('stageSetFigureTags'),
             tags: figure.tags,

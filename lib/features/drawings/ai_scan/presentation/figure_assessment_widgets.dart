@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -269,6 +270,12 @@ class FigureAssessmentProgress extends StatelessWidget {
                   prefix: 'askAgain',
                   index: index,
                   figureName: item.figure.name,
+                  figure: item.figure.id,
+                  afterRename: () => run.reread(
+                      index,
+                      ProviderScope.containerOf(context, listen: false)
+                          .read(drawingLibraryProvider)
+                          .figure),
                   busy: run.running,
                   onShowAnyway: () => run.showAnyway(index)),
               if (aiScanFailureNeedsSettings(failure))

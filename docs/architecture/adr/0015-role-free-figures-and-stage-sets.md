@@ -192,8 +192,17 @@ which of the AI scan's findings it still shows is one domain function file in `d
 plate that kept a cut-out light painted shows it as a plate light. The library's data adapter only reads the rows
 (plan [review-fixes-lights-stage](../../plans/m5-single-review-fixes-lights-stage.md)). Known limit: a chosen plate
 keeps no boxes of its own, so the rule reads its cut-outs as they are now; one deleted or put back since is no
-longer counted as painted out (its finding reads as shown though the plate has a patch there) until
-[ADR-0034](0034-a-figure-put-back-plates-follow.md)'s repaint is built, and a re-cut one counts with its new box.
+longer counted as painted out; since [ADR-0034](0034-a-figure-put-back-plates-follow.md)'s repaint is built
+(2026-12-30) the plate shows the drawing there again, so the reading and the plate agree. A re-cut one counts with
+its new box.
+
+## Amendment: a figure that is gone shows again (ADR-0034, built 2026-12-30)
+A plate made on request stays a snapshot (it follows no new cut-out and no edited mask), with one exception
+([ADR-0034](0034-a-figure-put-back-plates-follow.md), plan
+[item-pages-and-links](../../plans/m5-themes-design-7-item-pages-and-links.md)): it never keeps a figure painted
+out that no longer exists. When a cut-out is put back into its picture ("Not a figure") or deleted, every plate
+whose recipe names it is painted again in place, under the same id, and its recipe loses the figure
+(`BackgroundPlates.forgetGone`). Stage sets that show the plate need no change.
 
 ## Consequences
 - `stories` grows: stage sets next to stories. §11 of the architecture document names the seam: a `stage_sets` module

@@ -67,6 +67,8 @@ export 'domain/stored_analysis.dart'
         StoredParts;
 export 'presentation/drawing_thumbnail.dart' show DrawingThumbnail;
 export 'presentation/figure_sprite.dart' show FigureSprite;
+export 'presentation/item_links.dart'
+    show ItemLinks, ItemPreview, OpenItem, drawingsItemLinksProvider;
 export 'presentation/library_providers.dart'
     show
         backgroundPlatesProvider,
@@ -88,8 +90,13 @@ export 'presentation/library_find.dart'
         pickButton,
         showTagsNoRoom;
 export 'presentation/usage_names.dart' show useName;
+export 'presentation/picture_preview.dart' show PicturePreview;
+export 'presentation/new_marks.dart'
+    show NewMark, markOpened, newSinceProvider, openedItemsProvider;
+export 'presentation/put_figure_back.dart' show putFigureBack;
 export 'presentation/library_widgets.dart'
     show
+        askLibraryName,
         libraryActionTile,
         drawingDateLabels,
         libraryDrawingHeader,
@@ -102,11 +109,10 @@ export 'presentation/library_widgets.dart'
         MakeStageSetDrafts,
         scannedDrawings,
         MakeStory,
-        ShowFromDrawing,
         TryOnStage,
         typedNameLimit;
 export 'presentation/leave_unreviewed.dart' show askToLeaveUnreviewed;
 export 'presentation/orientation_choice.dart' show OrientationChoice;
 export 'presentation/role_tiles.dart'
     show DefaultRoleTiles, roleIcon, roleLabel;
-export 'presentation/tag_editor.dart' show TagEditor;
+export 'presentation/tag_editor.dart' show TagEditor, TagEditorState;

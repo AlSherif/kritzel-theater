@@ -65,13 +65,16 @@ class _FigureSpriteState extends ConsumerState<FigureSprite> {
       future: _bytes,
       builder: (context, snapshot) {
         final bytes = snapshot.hasError ? null : snapshot.data;
-        if (bytes == null) {
-          return Center(
-              child: Icon(Icons.image_outlined,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant));
-        }
+        final empty = Center(
+            child: Icon(Icons.image_outlined,
+                color: Theme.of(context).colorScheme.onSurfaceVariant));
+        if (bytes == null) return empty;
+        // A sprite whose file is going (the figure is being deleted or put back while it
+        // shows) reads as the empty mark, not as an error.
         final image = Image.memory(bytes,
-            fit: widget.fit ?? BoxFit.contain, gaplessPlayback: true);
+            fit: widget.fit ?? BoxFit.contain,
+            gaplessPlayback: true,
+            errorBuilder: (_, __, ___) => empty);
         final pose = widget.pose;
         if (pose == null) return image;
         Widget turned =

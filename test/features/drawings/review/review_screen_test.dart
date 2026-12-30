@@ -822,6 +822,20 @@ void main() {
     });
 
     testWidgets(
+        'with "then" the last save goes on to that screen in the review\'s '
+        'place; back leaves without it ($label)', (tester) async {
+      Widget review() => FigureReviewScreen(
+          drawings: [drawing],
+          then: (_) => const Scaffold(
+              key: ValueKey('whatNextStandIn'), body: Text('next')));
+      await pump(tester, review(), size: size);
+      await saveReview(tester);
+      expect(find.byKey(const ValueKey('whatNextStandIn')), findsOneWidget);
+      expect(find.byType(FigureReviewScreen), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
         'save goes straight to saving with the pre-sorted roles ($label)',
         (tester) async {
       await pump(tester, FigureReviewScreen(drawings: [drawing]), size: size);
@@ -1264,6 +1278,8 @@ void main() {
   testWidgets('the library opens a drawing review', (tester) async {
     await pump(tester, const Scaffold(body: ImagesTab()));
     await tester.tap(find.byKey(ValueKey('openDrawing-${drawing.id.value}')));
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('itemPageMore')));
     await settle(tester);
     await tester.tap(find.byKey(const ValueKey('drawingReview')));
     await settle(tester);

@@ -288,6 +288,7 @@ void main() {
         await h.pump(tester, size, const ImagesTab(),
             extra: [drawingAnalyzerProvider.overrideWithValue(analyzer)]);
         await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
+        await h.openMore(tester);
         expect(find.text('Let the AI analyze'), findsOneWidget);
         await h.tapKey(tester, 'drawingAnalyze');
         expect(find.byKey(const ValueKey('aiAnalyzeQuestion')), findsOneWidget);
@@ -308,6 +309,8 @@ void main() {
         final figures = (await tester.runAsync(h.library.figures))!;
         expect({for (final f in figures) f.name},
             containsAll(['Mimi', 'Oak', 'Cottage', 'Sun', 'Ball']));
+        // Back from the picture's page, the tab marks the picture.
+        await h.closeSheet(tester);
         expect(find.byKey(ValueKey('analysedMark-${h.room.id.value}')),
             findsOneWidget);
         expect(find.byKey(ValueKey('analysedMark-${h.sheet.id.value}')),
@@ -362,6 +365,7 @@ void main() {
             locale: locale,
             extra: [drawingAnalyzerProvider.overrideWithValue(analyzer)]);
         await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
+        await h.openMore(tester);
         expect(find.byKey(const ValueKey('drawingCutAiFound')), findsNothing,
             reason: 'not analysed yet');
         await h.tapKey(tester, 'drawingAnalyze');
@@ -377,7 +381,9 @@ void main() {
         await tester.binding.handlePopRoute();
         await h.settle(tester);
 
-        await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
+        // The page is still open and has followed the library: the action is there now.
+        expect(find.byKey(const ValueKey('picturePage')), findsOneWidget);
+        await h.openMore(tester);
         expect(find.text(l10n.drawingCutAiFound(2)), findsOneWidget);
         await h.tapKey(tester, 'drawingCutAiFound');
         expect(review().aiFoundOnly, isTrue);

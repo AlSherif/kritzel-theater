@@ -268,6 +268,7 @@ class LibraryTabHarness {
   /// unless a test passes its own [figureUsage] or [stageSetUsage].
   Future<void> pump(WidgetTester tester, Size size, Widget tab,
       {String? locale,
+      double textScale = 1,
       List<Override> extra = const [],
       ResourceUsage figureUsage = const NoResourceUsage(),
       ResourceUsage stageSetUsage = const NoResourceUsage()}) async {
@@ -285,6 +286,12 @@ class LibraryTabHarness {
         locale: locale == null ? null : Locale(locale),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        builder: textScale == 1
+            ? null
+            : (context, child) => MediaQuery(
+                data: MediaQuery.of(context)
+                    .copyWith(textScaler: TextScaler.linear(textScale)),
+                child: child!),
         home: Scaffold(body: SafeArea(child: tab)),
       )),
     ));
@@ -306,11 +313,30 @@ class LibraryTabHarness {
           description: 'spinner or painting'),
       quietRounds: 10);
 
+  /// Taps the widget keyed [key]. An action of a thing's page that sits under "more"
+  /// (`ItemPage`) is reached through it.
   Future<void> tapKey(WidgetTester tester, String key) async {
+    if (find.byKey(ValueKey(key)).evaluate().isEmpty) await openMore(tester);
     final finder = find.byKey(ValueKey(key)).first;
     await tester.ensureVisible(finder);
     await tester.pumpAndSettle();
     await tester.tap(finder);
+    await settle(tester);
+  }
+
+  /// Opens the "more" menu of the page on top, if it has one and it is closed.
+  Future<void> openMore(WidgetTester tester) async {
+    final more = find.byKey(const ValueKey('itemPageMore'));
+    if (more.evaluate().isEmpty) return;
+    await tester.ensureVisible(more.last);
+    await tester.pumpAndSettle();
+    await tester.tap(more.last);
+    await settle(tester);
+  }
+
+  /// Closes the "more" menu again (a tap beside it).
+  Future<void> closeMore(WidgetTester tester) async {
+    await tester.tapAt(const Offset(4, 4));
     await settle(tester);
   }
 
@@ -334,9 +360,10 @@ class LibraryTabHarness {
     await settle(tester);
   }
 
-  /// Closes the open bottom sheet (on a low screen it covers the barrier).
+  /// Closes what is on top: a thing's page (the figure's page was a sheet until plan
+  /// item-pages-and-links) or an open bottom sheet (on a low screen it covers the barrier).
   Future<void> closeSheet(WidgetTester tester) async {
-    Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
     await settle(tester);
   }
 

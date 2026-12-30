@@ -23,6 +23,7 @@ import '../test/fixtures/drawings/synthetic.dart';
 import '../test/support/synthetic_photo.dart';
 import 'fixtures/test_photos.dart';
 import 'fixtures/photo_truth.dart';
+import 'support/item_pages.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
 
@@ -280,6 +281,9 @@ void main() {
 
       // The library's Images tab opens the drawing with its saved figures (no new
       // segmentation).
+      // The scan ended on "What next?" (plan item-pages-and-links): done, back to the start.
+      expect(find.byKey(const ValueKey('scanWhatNext')), findsOneWidget);
+      await backToLibrary(tester);
       await tester.ensureVisible(find.byKey(const ValueKey('library')));
       await tester.tap(find.byKey(const ValueKey('library')));
       await settle(tester);
@@ -287,6 +291,8 @@ void main() {
       await settle(tester);
       await tester.tap(find.byKey(ValueKey('openDrawing-${drawing.id.value}')));
       await settle(tester);
+      // The picture's page: "Edit cut-outs" is under "more".
+      await openMoreFor(tester, 'drawingReview');
       await tester.tap(find.byKey(const ValueKey('drawingReview')));
       await settle(tester);
       final reopened = controllerOf(tester).session!.figures;

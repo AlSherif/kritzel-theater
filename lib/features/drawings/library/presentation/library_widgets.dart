@@ -10,10 +10,8 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../domain/drawing.dart';
 import '../domain/drawing_library.dart';
 import '../domain/figure.dart';
-import '../domain/figure_fields.dart';
 import '../domain/ids.dart';
 import 'drawing_thumbnail.dart';
-import 'library_find.dart';
 import 'library_providers.dart';
 
 // Shared pieces of the library's tab bodies (`FiguresTab`, `ImagesTab`, stories' `StageSetsTab`); the
@@ -38,23 +36,6 @@ typedef MakeStageSetDrafts = void Function(
 /// pre-filled; a picture first becomes a stage set; plan prompt-screen, Decision 1).
 typedef MakeStory = void Function(BuildContext context,
     {List<DrawingId> pictures, List<FigureId> figures});
-
-/// Shows in another library tab what was made from [drawing] (wired by the app: the Figures or
-/// the Stage sets tab in its by-image view, starting at that image).
-typedef ShowFromDrawing = void Function(
-    BuildContext context, DrawingId drawing);
-
-/// Narrows the Figures tab to the figures of [drawing], as the filter "From picture" (the app
-/// switches the tab; plan library-filter-sort, Decision 6): whatever was searched or filtered
-/// there before is dropped, so the picture's figures show.
-void showFiguresOf(WidgetRef ref, DrawingId drawing) {
-  final find = ref.read(figuresFindProvider.notifier);
-  find.set(ref
-      .read(figuresFindProvider)
-      .cleared()
-      .withGroup(null)
-      .withChosen(FigureFind.picture, {drawing.value}));
-}
 
 /// Loads a tab's contents from the library, and again after every change of the library.
 /// Shows a spinner until the first load is done (nothing if it failed); a failed reload keeps

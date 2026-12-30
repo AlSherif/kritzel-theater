@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -9,7 +12,9 @@ import '../domain/stage_set.dart';
 import '../domain/stage_set_drafts.dart';
 import '../domain/stage_set_from_pictures_use_case.dart';
 import 'stage_set_editor_screen.dart';
+import 'item_links.dart';
 import 'stage_set_from_image_screen.dart';
+import 'stage_set_page.dart';
 import 'stage_sets_providers.dart';
 
 /// "Make a stage set" from one or several images (ADR-0015, plan add-scene-dialog): runs
@@ -26,14 +31,17 @@ import 'stage_sets_providers.dart';
 /// and setting, saved at once without the editor (Decision 2); a note says how many.
 ///
 /// Everything opens on top of the screen the flow started from, and discarding returns there.
-/// Saving in the editor returns there too, with a note "Stage set saved" whose "Open" opens the
-/// saved stage set in the editor (plan exploration-fixes, U28). Completes with the stage set
+/// Saving in the editor ends on the saved stage set's page (plan item-pages-and-links, U28: a
+/// flow ends on what it made), opened on top of that screen with a note "Stage set saved";
+/// without [showPage] it returns there with the note only (the story maker, which goes on
+/// writing on the stage set). Completes with the stage set
 /// saved in the editor (the story maker writes on it, plan prompt-screen, Decision 2); null when
 /// none was (cancelled, or [onePerPhoto]).
 Future<StageSet?> makeStageSetFromImages(
     BuildContext context, List<DrawingId> images,
     {Map<DrawingId, DraftHint<FigureId>> hints = const {},
-    bool onePerPhoto = false}) async {
+    bool onePerPhoto = false,
+    bool showPage = true}) async {
   final navigator = Navigator.of(context);
   final container = ProviderScope.containerOf(context, listen: false);
   final tidier = container.read(plateTidierProvider);
@@ -114,24 +122,20 @@ Future<StageSet?> makeStageSetFromImages(
     ),
   ));
   if (saved == null || !navigator.mounted) return saved;
-  final library = container.read(stageSetLibraryProvider);
   messenger
     ?..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
-      key: const ValueKey('stageSetSaved'),
-      content: Text(l10n.stageSetSaved),
-      action: SnackBarAction(
-        key: const ValueKey('stageSetSavedOpen'),
-        label: l10n.stageSetSavedOpen,
-        onPressed: () async {
-          // As stored now (it may have changed meanwhile); gone: nothing to open.
-          final current = await library.stageSet(saved.id);
-          if (current == null || !navigator.mounted) return;
-          await navigator.push(MaterialPageRoute<void>(
-              builder: (_) => StageSetEditorScreen(stageSet: current)));
-        },
-      ),
-    ));
+        key: const ValueKey('stageSetSaved'),
+        content: Text(l10n.stageSetSaved)));
+  if (showPage) {
+    // The flow ends on what it made (U28): the stage set's page, with the app's doors when
+    // they are wired. Not awaited: the caller has its stage set while the page is open.
+    final item = ResourceRef(ResourceKind.stageSet, saved.id.value);
+    final open = container.read(storiesItemLinksProvider).open;
+    unawaited(open == null
+        ? openStageSet(navigator.context, saved.id)
+        : open(navigator.context, item));
+  }
   return saved;
 }
 
@@ -156,7 +160,7 @@ Future<List<bool>> _saveEach(
 /// on the device; no AI request. Completes as [makeStageSetFromImages] does.
 Future<StageSet?> makeStageSetDrafts(
     BuildContext context, List<DrawingId> images,
-    {required bool onePerPhoto}) async {
+    {required bool onePerPhoto, bool showPage = true}) async {
   final library = ProviderScope.containerOf(context, listen: false)
       .read(figureCatalogProvider);
   final Map<DrawingId, DraftHint<FigureId>> hints;
@@ -171,7 +175,7 @@ Future<StageSet?> makeStageSetDrafts(
   }
   if (!context.mounted) return null;
   return makeStageSetFromImages(context, images,
-      hints: hints, onePerPhoto: onePerPhoto);
+      hints: hints, onePerPhoto: onePerPhoto, showPage: showPage);
 }
 
 /// The draft hints of the analysed ones among [images] ([draftHintOf]): read from the library,

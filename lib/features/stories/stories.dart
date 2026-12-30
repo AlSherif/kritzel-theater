@@ -61,7 +61,15 @@ export 'library/domain/story_audience.dart' show StoryAudience;
 export 'library/domain/story_library.dart'
     show StoryLibrary, StoryNotSaved, StoryUnreadable;
 export 'library/presentation/stories_tab.dart'
-    show OpenStory, StoriesTab, storiesFindProvider;
+    show StoriesTab, storiesFindProvider;
+export 'library/presentation/story_page.dart'
+    show
+        OpenStory,
+        StoryDoors,
+        StoryMadeFrom,
+        StoryPage,
+        StoryPreview,
+        openStory;
 export 'library/presentation/story_editing.dart'
     show
         StoryEditing,
@@ -105,7 +113,19 @@ export 'stage_sets/domain/stage_set_catalog.dart'
 export 'stage_sets/domain/stage_set_flats.dart' show PictureArea;
 export 'stage_sets/domain/stage_set_show.dart'
     show ShowFigure, StageSetCasting, stageSetCasting;
+export 'stage_sets/presentation/item_links.dart'
+    show ItemLinks, ItemPreview, OpenItem, storiesItemLinksProvider;
 export 'stage_sets/presentation/show_stage.dart' show ShowStage;
+export 'stage_sets/presentation/stage_set_editor_screen.dart'
+    show editStageSetDescription;
+export 'stage_sets/presentation/stage_set_page.dart'
+    show
+        MakeStoryOnStageSet,
+        StageSetDoors,
+        StageSetPage,
+        StageSetPreview,
+        TryStageSet,
+        openStageSet;
 export 'stage_sets/presentation/screen_chooser.dart' show showScreenChooser;
 export 'stage_sets/presentation/stage_set_canvas.dart'
     show ScreenCountBadge, StageSetCanvas;
@@ -116,12 +136,7 @@ export 'stage_sets/presentation/stage_set_from_images.dart'
 export 'stage_sets/presentation/stage_sets_providers.dart'
     show stageSetCatalogProvider;
 export 'stage_sets/presentation/stage_sets_tab.dart'
-    show
-        MakeStoryOnStageSet,
-        StageSetsTab,
-        TryStageSet,
-        showStageSetsOf,
-        stageSetsFindProvider;
+    show StageSetsTab, stageSetsFindProvider;
 export 'one_tap/presentation/create_story_screen.dart' show openCreateStory;
 export 'one_tap/presentation/library_doors.dart' show LibraryStoryDoors;
 export 'maker/presentation/library_trip.dart'

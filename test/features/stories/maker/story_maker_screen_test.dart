@@ -12,6 +12,7 @@ import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/stories/library/library.dart'
     show StoryMarks;
 import 'package:kritzel_theater/features/audio/audio.dart';
+import 'package:kritzel_theater/features/drawings/drawings.dart' show FigureId;
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/maker/maker.dart';
@@ -631,6 +632,49 @@ void main() {
       await h.tapKey(tester, 'reviewThrowAwayYes');
       expect(await tester.runAsync(h.stories.stories), isEmpty);
       expect(find.byKey(const ValueKey('storyReview')), findsNothing);
+    });
+
+    testWidgets(
+        '"Not a figure" on a role in the cast: one question, no gate, the '
+        'draft is kept and the role is said to have no picture ($label)',
+        (tester) async {
+      await pumpMaker(tester, size);
+      await write(tester);
+      final l10n = lookupAppLocalizations(const Locale('en'));
+      Future<Story> stored() async => (await tester.runAsync(
+          () async => h.stories.story((await h.stories.stories()).single.id)))!;
+      final hero =
+          ((await stored()).content as ScriptedStory).script.cast.single;
+      final role = find.byKey(const ValueKey('reviewRole-hero'));
+      expect(
+          find.byKey(const ValueKey('reviewRoleNoPicture-hero')), findsNothing);
+      await tester.ensureVisible(role);
+      await tester.pumpAndSettle();
+      await tester.tap(role);
+      await h.settle(tester);
+      // No door is wired here: only "Not a figure".
+      expect(find.byKey(const ValueKey('reviewRoleOpen')), findsNothing);
+      await h.tapKey(tester, 'reviewRoleNotAFigure');
+      expect(find.byKey(const ValueKey('notAFigureDialog')), findsOneWidget);
+      expect(find.byKey(const ValueKey('parentGate')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('notAFigureYes')));
+      final note = find.byKey(const ValueKey('reviewRoleNoPicture-hero'));
+      await pumpUntilRealIo(tester, () => note.evaluate().isNotEmpty,
+          what: 'the note that the role has no picture');
+      await h.settle(tester);
+      expect(
+          await tester
+              .runAsync(() => h.library.figure(FigureId(hero.figure.id))),
+          isNull);
+      expect(find.text(l10n.reviewRoleNoPicture(hero.name)), findsOneWidget);
+      // The draft is the writer's answer: kept as it is.
+      expect(((await stored()).content as ScriptedStory).script.cast.single.id,
+          hero.id);
+      // The role's chip only shows now; "Write again" is offered beside the note.
+      expect(tester.widget<ActionChip>(role).onPressed, isNull);
+      await h.tapKey(tester, 'reviewRoleWriteAgain-hero');
+      expect(find.byKey(const ValueKey('storyMaker')), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('write again goes back to the maker with the inputs ($label)',
