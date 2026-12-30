@@ -24,6 +24,7 @@ import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_s
 import 'package:material_ui/material_ui.dart';
 
 import '../test/fixtures/drawings/synthetic.dart';
+import 'support/item_pages.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
 
@@ -57,6 +58,8 @@ void main() {
   }
 
   Future<void> tapKey(WidgetTester tester, String key) async {
+    // A page's rarer actions are under "more"; a tile of the library is below the pages.
+    await reach(tester, key);
     final finder = find.byKey(ValueKey(key)).first;
     await tester.ensureVisible(finder);
     await tester.pumpAndSettle();
@@ -73,8 +76,9 @@ void main() {
     await tapKey(tester, 'filterSheetDone');
   }
 
+  /// Leaves a thing's page (a figure's, a stage set's).
   Future<void> closeSheet(WidgetTester tester) async {
-    Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+    await leavePage(tester);
     await settle(tester);
   }
 
@@ -228,7 +232,7 @@ void main() {
           findsOneWidget);
       await binding.takeScreenshot('library-by-tag-$locale');
 
-      // A stage set gets a tag in its action sheet and shows under it.
+      // A stage set gets a tag on its page and shows under it.
       await tapKey(tester, 'libraryTab-stageSets');
       await tapKey(tester, 'stageSet-${meadow.id.value}');
       await tester.enterText(find.byKey(const ValueKey('tagAddField')), summer);

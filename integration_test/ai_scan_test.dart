@@ -31,6 +31,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test/fixtures/drawings/synthetic.dart';
 import '../test/support/synthetic_photo.dart';
+import 'support/item_pages.dart';
 import 'support/own_ai_account.dart';
 import 'support/quiet_hints.dart';
 import 'support/typing.dart';
@@ -82,6 +83,8 @@ void main() {
   }
 
   Future<void> tapKey(WidgetTester tester, String key) async {
+    // A page's rarer actions are under "more"; a tile of the library is below the pages.
+    await reach(tester, key);
     final finder = find.byKey(ValueKey(key));
     await tester.ensureVisible(finder);
     await tester.pumpAndSettle();
@@ -296,6 +299,9 @@ void main() {
       expect(putBack, isTrue, reason: 'a figure went back into the background');
       await tapKey(tester, 'aiResultsDone');
       expect(find.byKey(const ValueKey('aiResultsPages')), findsNothing);
+      // The scan ends on what it made (plan item-pages-and-links).
+      expect(find.byKey(const ValueKey('scanWhatNext')), findsOneWidget);
+      await takeScreenshot(tester, 'scan-what-next-${locale.languageCode}');
       final checked = {
         for (final f in await library.figures(drawing: drawings.last.id))
           f.id: f
@@ -364,6 +370,9 @@ void main() {
     await tapKey(tester, 'aiAnalyzeCheck');
     expect(find.text(l10n.aiResultsTitle), findsOneWidget);
     await tapKey(tester, 'aiResultsDone');
+    // Back on the picture's page, where the analysis was started; the tab is below it.
+    expect(find.byKey(const ValueKey('picturePage')), findsOneWidget);
+    await backToLibrary(tester);
 
     final named = await library.figures(drawing: drawing.id);
     expect(named.singleWhere((f) => f.id == family.id).name, 'Lotta');
@@ -452,6 +461,7 @@ void main() {
     expect((await library.analysis(drawing.id))!.findingsToCut(), isNotEmpty);
     await openImages(tester);
     await tapKey(tester, 'openDrawing-${drawing.id.value}');
+    await openMoreFor(tester, 'drawingCutAiFound');
     expect(find.byKey(const ValueKey('drawingCutAiFound')), findsOneWidget);
     await tapKey(tester, 'drawingCutAiFound');
     final controller = controllerOf(tester);
@@ -495,6 +505,7 @@ void main() {
     expect(record.findingsToCut(), before,
         reason: 'the rejected finding is not offered');
     await tapKey(tester, 'openDrawing-${drawing.id.value}');
+    await openMoreFor(tester, 'drawingCutAiFound');
     expect(find.byKey(const ValueKey('drawingCutAiFound')),
         before.isEmpty ? findsNothing : findsOneWidget);
   });

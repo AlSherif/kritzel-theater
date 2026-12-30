@@ -23,6 +23,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../test/fixtures/drawings/synthetic.dart';
+import 'item_pages.dart';
 import 'own_ai_account.dart';
 import 'pipeline_answers.dart';
 import 'start_app.dart';
@@ -141,6 +142,8 @@ class LibraryStoryWorld {
   /// loop never settles).
   Future<void> tapKey(WidgetTester tester, String key,
       {bool settled = true}) async {
+    // A page's rarer actions are under "more"; a tile of the library is below the pages.
+    await reach(tester, key);
     final finder = find.byKey(ValueKey(key));
     final clock = Stopwatch()..start();
     while (!shows(finder)) {

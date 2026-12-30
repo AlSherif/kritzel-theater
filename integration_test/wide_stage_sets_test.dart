@@ -31,6 +31,7 @@ import 'package:material_ui/material_ui.dart';
 import '../test/fixtures/drawings/synthetic.dart';
 import '../test/support/synthetic_photo.dart';
 import 'fixtures/test_photos.dart';
+import 'support/item_pages.dart';
 import 'support/quiet_hints.dart';
 import 'support/stage_clock.dart';
 import 'support/start_app.dart';
@@ -76,6 +77,8 @@ void main() {
   }
 
   Future<void> tapKey(WidgetTester tester, String key) async {
+    // A page's rarer actions are under "more"; a tile of the library is below the pages.
+    await reach(tester, key);
     // The library tabs stay alive offscreen: the first match is the one on screen.
     await waitFor(tester, find.byKey(ValueKey(key)));
     final finder = find.byKey(ValueKey(key)).first;
@@ -179,7 +182,8 @@ void main() {
 
       // Back to the start screen, into the library's Stage sets tab.
       while (!shows(find.byKey(const ValueKey('library')))) {
-        await tester.pageBack();
+        // The system back: it also leaves a thing's page and the scan's "What next?".
+        await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
       }
       await tapKey(tester, 'library');

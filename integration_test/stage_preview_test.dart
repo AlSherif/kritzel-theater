@@ -27,6 +27,7 @@ import 'package:material_ui/material_ui.dart';
 import '../test/fixtures/drawings/synthetic.dart';
 import '../test/support/synthetic_photo.dart';
 import 'fixtures/test_photos.dart';
+import 'support/item_pages.dart';
 import 'support/quiet_hints.dart';
 import 'support/typing.dart';
 import 'support/start_app.dart';
@@ -81,6 +82,8 @@ void main() {
   }
 
   Future<void> tapKey(WidgetTester tester, String key) async {
+    // A page's rarer actions are under "more"; a tile of the library is below the pages.
+    await reach(tester, key);
     final finder = find.byKey(ValueKey(key));
     // A tile whose list is still loading (the try-on-stage screen's backdrops on a slow
     // device; nightly iOS phone run 48589895585) appears a little later.
@@ -255,7 +258,8 @@ void main() {
 
     // Back to the start screen, into the library.
     while (!shows(find.byKey(const ValueKey('library')))) {
-      await tester.pageBack();
+      // The system back: it also leaves a thing's page and the scan's "What next?".
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
     }
     await tapKey(tester, 'library');
@@ -321,6 +325,10 @@ void main() {
     }
     await takeScreenshot(tester, 'stage-set-editor-en');
     await tapKey(tester, 'stageSetSave');
+    // Saved: back on the stage set's page, where the copy was started; the tab is below.
+    await waitFor(tester, find.byKey(const ValueKey('stageSetPage')),
+        limit: const Duration(seconds: 30));
+    await backToLibrary(tester);
     await waitFor(tester, find.byKey(const ValueKey('newStageSet')),
         limit: const Duration(seconds: 30));
     await settle(tester);
@@ -338,6 +346,10 @@ void main() {
     await tapKey(tester, 'stageSetDuplicate');
     await tapKey(tester, 'stageSetAdd-${owl.id.value}');
     await tapKey(tester, 'stageSetSave');
+    // Saved: back on the stage set's page, where the copy was started; the tab is below.
+    await waitFor(tester, find.byKey(const ValueKey('stageSetPage')),
+        limit: const Duration(seconds: 30));
+    await backToLibrary(tester);
     await waitFor(tester, find.byKey(const ValueKey('newStageSet')),
         limit: const Duration(seconds: 30));
     await settle(tester);
@@ -407,7 +419,8 @@ void main() {
     // The stage set on stage: its flat image, its live figures in place; the old tree (fixed,
     // makes sounds) says its line with the speaker cue and never moves.
     while (!shows(find.byKey(const ValueKey('library')))) {
-      await tester.pageBack();
+      // The system back: it also leaves a thing's page and the scan's "What next?".
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
     }
     await tapKey(tester, 'library');

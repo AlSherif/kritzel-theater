@@ -30,6 +30,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test/fixtures/drawings/synthetic.dart';
+import 'support/item_pages.dart';
 import 'support/own_ai_account.dart';
 import 'support/quiet_hints.dart';
 import 'support/typing.dart';
@@ -87,6 +88,8 @@ void main() {
   /// over a card's button on a phone until it goes). Fails, bounded by real time, if it never
   /// is. Doesn't wait for what the tap starts.
   Future<void> tapWhenFree(WidgetTester tester, String key) async {
+    // A page's rarer actions are under "more"; a tile of the library is below the pages.
+    await reach(tester, key);
     // The library tabs stay alive offscreen: the first match is the one on screen.
     await waitFor(tester, find.byKey(ValueKey(key)));
     final clock = Stopwatch()..start();
@@ -298,7 +301,8 @@ void main() {
     expect(find.byKey(const ValueKey('libraryStories')), findsOneWidget);
     final saved = (await stories.stories()).single;
     expect((saved.id.value, saved.isDraft), (id, false));
-    await tapWhenFree(tester, 'playStory-$id');
+    // The round button plays; the card opens the story's page.
+    await tapWhenFree(tester, 'playStoryButton-$id');
     await waitFor(tester, find.byType(TheaterScreen));
     await closeTheater(tester);
     expect(tester.takeException(), isNull);
