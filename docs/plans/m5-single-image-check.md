@@ -494,3 +494,13 @@ approval; approved on 2026-12-30 as recommended.
   at `dcbee2f0…` (a copy of Marqo's card and weights, Apache-2.0), recorded as is. `fetch_assets.py` + `--check`: 23
   files verified; `flutter test test/eval/image_check test/architecture/developer_build_guard_test.dart`: 14 passed, 1
   skipped (the local eval).
+- T2 done: `image_check/domain/` (`picture_check.dart`, `check_pictures_use_case.dart` with
+  `CheckPicturesCancelled`, `share_decision.dart`), the entry `image_check.dart`, `parts.drawings.image_check:
+  ["library"]`, the part's node and arrow in the level-2 diagram (the boundary check compares it, so it came forward
+  from T6). Refinement: `PictureChecker.check` takes an optional `onProgress` (the use case's progress needs it; the
+  shape otherwise as bound). A checker that throws leaves its pictures to the others (not checked if none). Recorded
+  scores: the spike's venv recreated in `build/image_check_venv` (onnxruntime 1.32.0), the pack's `model.onnx` cloned
+  into the spike's cache; the eval harness now also writes `committed_scores.json` on committed sets
+  (`committedScores` in `image_check_eval.dart`); 170 pictures, highest 0.627 (synthetic), none at 0.8; copied to
+  `test/fixtures/drawings/image_check/`. Tests: 18 in `test/features/drawings/image_check` green, boundary check 0
+  violations (the `stories/writing` size mark was already past at the baseline).

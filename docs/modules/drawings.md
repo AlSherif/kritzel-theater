@@ -50,6 +50,7 @@ flowchart LR
     scanning["scanning<br/>StraightenPhoto (use case)<br/>ScanScreen, ScanSession, CornerEditor<br/>PhotoSource: picker_photo_source<br/>PaperScanner: imaging/opencv_paper"]
     review["review<br/>FigureProposals (use case)<br/>Segmenter: imaging/opencv_segmenter<br/>FigureReviewScreen, ReviewController, review.dart, mask_ops, cut_assist, cut_repair<br/>FigureCutter: imaging/opencv_figure_cutter; FigureModel: model/efficient_sam_figure_model; DrawingFigureChooser"]
     ai_scan["ai_scan (ADR-0017)<br/>AnalyzeDrawing, FindParts, ReassessFigure (use cases)<br/>DrawingAnalyzer: ai/openrouter_drawing_analyzer, ai/scan_*, ai/parts_*, ai/drawing_parts_*, ai/figure_assessment_request, answer_reading<br/>imaging/opencv_ai_image<br/>AiScanRun, ai_scan_widgets, AiResultsPager, FigureFields, FigurePartsRun, FigureAssessmentRun"]
+    image_check["image_check<br/>CheckPictures (use case), decideShare, ScoreChecker<br/>PictureScorer: onnx_picture_scorer, imaging/opencv_check_input<br/>sharePicturesAfterCheck (warning, grown-ups' page)"]
     rendering["rendering<br/>FlatImages, BackdropRenderer: imaging/opencv_backdrop_renderer<br/>ContactSheets: imaging/opencv_contact_sheet"]
     library["library<br/>DrawingLibrary: drift_drawing_library, drawings_database, codecs<br/>figure, drawing, tags, metadata, vocabulary, scan, parts and assessment records, apply rules<br/>BackgroundPlates, ActorRemover: imaging/opencv_actor_remover, exemplar_fill, pale_fill<br/>BackdropHandover, backfills, OpenCV helpers (library_data.dart)<br/>DrawingThumbnail, FigureSprite, library_widgets, OrientationChoice"]
   end
@@ -64,6 +65,7 @@ flowchart LR
   review -- "findings, save figures, refresh the plate" --> library
   ai_scan -- "store the record, apply" --> library
   rendering -- "figures, sprites, plates" --> library
+  image_check -- "OpenCV helpers" --> library
   ai_scan -- "scan, parts" --> ai_access[["ai_access"]]
   stories[["stories"]] -- "through drawings.dart (FigureCatalog, plates, flat images)" --> drawings_
 ```
