@@ -2,8 +2,9 @@
 
 import 'dart:async';
 
-import '../../playback/playback.dart' show SoundClaim, SoundFocus, SoundUse;
-import '../../voices/voices.dart'
+import '../../playback/playback_model.dart'
+    show SoundClaim, SoundFocus, SoundUse;
+import '../../voices/voices_model.dart'
     show NarratorSpeaker, SpokenLine, VoiceSource, VoiceUnavailable;
 import 'hint_memory.dart';
 

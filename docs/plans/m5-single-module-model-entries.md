@@ -356,3 +356,8 @@ the third entry kind as named and undecided. Scope approved by the owner (follow
   `closure_problems` (same behaviour), `closure_chain` (memoized, every named reader allowed) and
   `--closure-report`; 6 self-test cases (barrel by `show`, model entry, part model entry impure as compiled, `data/`
   file, named reader, `part` file). `--self-test` passes; the boundary check unchanged (0 violations).
+- T2 done. New `ai_access/safety/safety_model.dart` (the 8 names `gateway/domain` uses) and
+  `audio/recordings/recordings_model.dart` (`RecordingId`, `RecordingCatalog`); `audio_model.dart` shows both (its
+  doc comment names them). The 3 lines of `gateway/domain` and the 4 of `hints/domain` and `recordings/domain` point
+  at the part model entries (`playback_model.dart`, `voices_model.dart` existed). The report lists no file of
+  `ai_access` or `audio` (24 left); boundary check 0 violations; `flutter analyze` of both modules clean.
