@@ -331,7 +331,7 @@ written title and its instruction as a paper note under the heading; the corner 
 AI mark, the numbers) have no paper piece and take no taps; the tools are `DrawnTile`s and the actions
 `KritzelButton`s (U8); "Undo", "Redo" and "Save" stand beside the heading where there is room and under it on a
 phone. Held upright on a tablet the canvas takes the full width, the tools are a strip at the bottom and the chosen
-figure's panel a quarter of the height above it (U34). A number badge in the figure chooser sits inside its own
+figure's panel a fifth of the screen's height above it (U34). A number badge in the figure chooser sits inside its own
 figure, or beside it with a lead line when the figure is smaller than the badge (U33). Figures that are new in the
 review lift once like cut paper, for at most 600 ms each, together when there are more than six, not at all with
 reduced motion; no sound. "Not a figure" is always a labelled button, never an icon alone. Material stays for the
@@ -407,7 +407,7 @@ From the [usability review](evaluations/usability-review.md) and the
 | U31 (**built**) repeated main colour labels | colour swatches drawn in the medium, one per distinct colour, the name once | 10 |
 | U32 (**built**) leave dialogs stack their buttons oddly on a phone | `PaperDialog`: actions in one row when they fit, else all in one column, the safe choice last; "Save" is the primary action, "Discard" and "Cancel" secondary ones | 10 |
 | U33 (**built**) Find parts: a number badge sits on the neighbouring figure | badges anchor inside their figure's outline, with a lead line when it is too small | 11 |
-| U34 (**built**) iPad portrait review: small canvas, large empty side panel | the review's tools become a bottom strip in portrait; the canvas takes the width; the chosen figure's panel is a strip of a quarter of the height | 11 |
+| U34 (**built**) iPad portrait review: small canvas, large empty side panel | the review's tools become a bottom strip in portrait; the canvas takes the width; the chosen figure's panel is a strip of a fifth of the screen's height | 11 |
 | U35 Android: the first system back only dismisses the full-screen hint | not a look question: checked again with the theater frame; fixed there if the frame's own back mark does not cover it | 13 |
 
 From usability round 5 (2026-12-25; the owner's decisions in [FIRST_DRAFT.md](../FIRST_DRAFT.md), "Usability round 5"):

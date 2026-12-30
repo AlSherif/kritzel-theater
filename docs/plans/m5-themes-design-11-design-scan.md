@@ -150,7 +150,7 @@ describes. Blocking questions: none.
   the split and AI marks as `OverlayMark`s that take no taps (U8), the tools as `DrawnTile`s in a strip (a column
   when held sideways), "Undo", "Redo" and "Save" as roomy actions, the menu's entries with drawn icons, the "saved"
   note through `showNote` (key `reviewSaved` kept). Tablet upright (U34): the canvas has the full width, the tools
-  are the bottom strip and the chosen figure's panel a strip of a fixed quarter of the height (fixed, so choosing a
+  are the bottom strip and the chosen figure's panel a strip of a fixed fifth of the screen's height (fixed, so choosing a
   figure doesn't resize the canvas under the finger). The scissors moment: 600 ms per new figure, staggered by
   120 ms, more than six together in 320 ms, none with reduced motion, no sound (`scissorsMoment`,
   `scissorsStagger`, `scissorsTogether`, `scissorsMostFigures`); what lifts is the figure's own pixels with the

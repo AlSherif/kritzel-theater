@@ -915,7 +915,7 @@ selection is not part of the history).
 
 **Name and look.** The review asks no role questions (plan
 [default-roles](../plans/m2.6-library-stage-sets-4-default-roles.md)): the selected figure's panel (`FigurePanel`; the
-side panel in landscape; on a tablet held upright a strip of a quarter of the height under the canvas, which keeps
+side panel in landscape; on a tablet held upright a strip of a fifth of the screen's height under the canvas, which keeps
 the full width with the tools as a bottom strip (usability finding U34); a bottom sheet from the compact figure row
 on phones in portrait, whose button "Name and look" stands beside the figure's small picture and name) holds an optional name (40 characters typed, normalized on save; a longer AI name is kept) and
 **"How is it drawn?"**: four big view tiles (from the side, from above, from the front, no direction;
