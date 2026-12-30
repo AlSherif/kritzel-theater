@@ -534,3 +534,14 @@ approval; approved on 2026-12-30 as recommended.
   `developerImageCheck` = "Picture check" (the English word check forbids "image"). Reviewed: keys, getters and
   rules kept, no sound, no new asset; 73 tests green. Note: the subagent ran `git stash`/`stash pop` once in this
   worktree; nothing of the executor's was lost (checked: committed and untracked files intact).
+- T6 done: `test/architecture/image_check_guard_test.dart` (a: nothing in `ai_access`, `ai_scan`, `scanning`,
+  `review` reaches the check; b: the part imports no `ai_access`, HTTP, `shared_preferences`, drift, `dart:io` only
+  in the model's opener; `no_logging_guard_test.dart` already covers all of `lib/`, no change);
+  [ADR-0042](../architecture/adr/0042-pictures-are-checked-on-the-device-before-sharing.md) (0041 is reserved by
+  plan module-model-entries) and the ADR index; `docs/modules/drawings.md` (seven parts, the bullet, the table row,
+  the diagram from T2); `architecture.md` (constraints, bundled models, the `drawings` row, §8 privacy, the ADR list);
+  `CLAUDE.md` (the part and the one clause in "Kids' privacy", both listed in this plan); the evaluation ("Decided",
+  "Device numbers"); `FIRST_DRAFT.md` (Q1–Q4 answers); `TASKS.md` (the line ticked, the owner's check and the bench
+  as open items, the export's duty on its line); `docs/log.md`; `docs/plans/index.md`. Impact check done by hand
+  against `document-with-okf`'s list (module page, architecture, ADR, index, log; no other page names the parts of
+  `drawings`); OKF validator conformant (5 old warnings), boundaries 0 violations.
