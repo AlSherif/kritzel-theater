@@ -58,3 +58,9 @@ typedef StoryInOneTap = void Function(
 /// end of a scan; the app shell wires it (`lib/app/app_overrides.dart`). Null: not offered
 /// (unwired, or on a trip from the story maker, which starts no other story).
 final storyInOneTapProvider = Provider<StoryInOneTap?>((ref) => null);
+
+/// The door to "Made together" (ADR-0033, decision 5; plan made-together): the chain from
+/// picture to story of [item], a picture here. The page is the stories module's; the app shell
+/// wires this door (`lib/app/made_together_wiring.dart`). Null: unwired, the pages show no
+/// such row.
+final drawingsMadeTogetherProvider = Provider<OpenItem?>((ref) => null);

@@ -12,6 +12,7 @@ import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/library_story.dart';
+import 'support/made_together.dart';
 import 'support/quiet_hints.dart';
 import 'support/typing.dart';
 
@@ -40,7 +41,9 @@ void main() {
         'The owl gives a party');
     await binding.takeScreenshot('one-tap-idea-en');
     await w.tapKey(tester, 'oneTapGo');
-    await w.waitFor(tester, find.byKey(const ValueKey('storyReview')));
+    // A run from an idea has no picture: it ends on "Made together" of its story, whose
+    // row opens the review.
+    await reviewFromChain(tester);
     await w.settle(tester);
 
     final request = w.gateway.texts.single;

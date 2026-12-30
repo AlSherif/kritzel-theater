@@ -26,6 +26,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../drawings/ai_scan/fake_analyzer.dart' show aiTestConsent;
+import '../../../support/made_together.dart';
 import '../../../support/finding.dart';
 import '../../drawings/library_tabs/library_tab_harness.dart';
 import '../../../support/real_io.dart';
@@ -72,6 +73,7 @@ void main() {
           ...lookVocabularyOverrides(shippedVocabulary),
           ...craftDeckOverrides(),
           aiAccountConnectedProvider.overrideWith((ref) async => true),
+          ...storyOpensInReview(),
           if (visit != null) ...visitLibraryOverrides(visit),
         ]);
   }
@@ -121,6 +123,8 @@ void main() {
           find.byKey(const ValueKey('oneTapPrompt')), 'Mia und der Ball');
       await h.tapKey(tester, 'oneTapGo');
       await h.settle(tester);
+      // The run ends on "Made together"; the review is one tap away.
+      await openStoryFromChain(tester, h.settle);
       expect(find.byKey(const ValueKey('storyReview')), findsOneWidget);
       final request = author.requests.single;
       expect(request.figures.first.facts!.name, anyOf('Mia', 'Ball'));
@@ -294,6 +298,8 @@ void main() {
       author.release();
       await h.settle(tester);
       expect(find.byKey(const ValueKey('writingBusy')), findsNothing);
+      // The run ends on "Made together"; the review is one tap away.
+      await openStoryFromChain(tester, h.settle);
       expect(find.byKey(const ValueKey('storyReview')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -307,6 +313,8 @@ void main() {
     await h.tapKey(tester, 'createFromIdea');
     await h.tapKey(tester, 'oneTapGo');
     await h.settle(tester);
+    // The run ends on "Made together"; the review is one tap away.
+    await openStoryFromChain(tester, h.settle);
     expect(find.byKey(const ValueKey('storyReview')), findsOneWidget);
     final brief = author.requests.single.brief;
     expect(brief.prompt, isNull);

@@ -6,10 +6,12 @@ import 'package:kritzel_theater/features/drawings/drawings.dart'
     show DrawingId, figureCatalogProvider, findFiguresProvider;
 import 'package:material_ui/material_ui.dart' show BuildContext;
 
+import '../../library/library.dart' show storyLibraryProvider;
 import '../../playwright/playwright.dart' show craftDeckProvider;
 import '../../stage_sets/stage_sets.dart'
     show StageSetId, stageSetFromPicturesProvider, stageSetLibraryProvider;
 import '../../writing/writing.dart' show writeStoryProvider;
+import '../domain/made_together_use_case.dart';
 import '../domain/one_tap_story_use_case.dart';
 
 /// "One picture, one tap" as a use case (plan one-tap-story): `drawings`' chain, the stage set
@@ -21,6 +23,14 @@ final oneTapStoryProvider = Provider<OneTapStory>((ref) => OneTapStory(
       stageSetLibrary: ref.watch(stageSetLibraryProvider),
       writer: ref.watch(writeStoryProvider),
       deck: () => ref.read(craftDeckProvider.future),
+    ));
+
+/// "Made together" as a use case (ADR-0033, decision 5): the chain of a picture or a story,
+/// read from the three libraries; home's "Carry on" asks it too.
+final madeTogetherProvider = Provider<MadeTogether>((ref) => MadeTogether(
+      figures: ref.watch(figureCatalogProvider),
+      stageSets: ref.watch(stageSetLibraryProvider),
+      stories: ref.watch(storyLibraryProvider),
     ));
 
 /// The one-tap runs that go on (their screens count them).

@@ -29,4 +29,5 @@ export 'presentation/scene_start_view.dart' show SceneStartView;
 export 'presentation/stage_settings_screen.dart' show StageSettingsScreen;
 export 'presentation/figure_component.dart' show TalkMotion;
 export 'presentation/theater_game.dart' show StageActivity;
-export 'presentation/theater_screen.dart' show TheaterProbe, TheaterScreen;
+export 'presentation/theater_screen.dart'
+    show ShowEndAction, TheaterProbe, TheaterScreen;

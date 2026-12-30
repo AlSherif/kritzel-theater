@@ -555,3 +555,12 @@ approval; approved on 2026-12-30 as recommended.
 - Pushed `feat/image-check` at `20134f94`, PR #291 (https://github.com/AlSherif/kritzel-theater/pull/291); runs CI
   52682026631, Platform 52682026675, CLA 52682026753. Handed back to the coordinator for CI and the merge (this
   commit is local only: no notes-only push).
+- Merged `origin/main` (`0d77ef3c`, PR #288 "item pages and links") into `feat/image-check` at the coordinator's
+  request; conflicts resolved by keeping both sides (`run_kritzel_theater.dart`'s `show` list, both ARB files' new
+  keys, `docs/log.md`; `docs/modules/drawings.md`: seven parts plus plan 7's `library` line). `flutter pub get`,
+  format, analyze, `flutter test` (6162 passed, 174 skipped), `check_boundaries.py` (0 violations) and the OKF
+  validator pass. Pushed merge `21ebf7ec`; runs CI 52693830763, Platform 52693830741, CLA 52693826788 (this commit is
+  local only: no notes-only push).
+- Result: CI 52693830763 and Platform 52693830741 on `21ebf7ec` green; merged by the coordinator as PR #291, merge commit
+  `567e7030`; `feat/image-check` deleted remotely and locally, worktree removed.
+- Done: PR #291 merged on 2026-12-30 (`567e7030`). Not to be resumed.

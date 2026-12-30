@@ -27,11 +27,30 @@ import 'theater_game.dart';
 
 part 'theater_probe.dart';
 
+/// One more way on at the end of a show, beside "Play again" (plan made-together): the stage
+/// knows neither the editor nor the library, so whoever opens the show hands it the ways
+/// ("Edit", "Made together"). [onPressed] gets the theater's context and leaves the theater
+/// itself.
+final class ShowEndAction {
+  const ShowEndAction(
+      {required this.id,
+      required this.label,
+      required this.icon,
+      required this.onPressed});
+
+  /// Its button's key.
+  final String id;
+  final String Function(AppLocalizations l10n) label;
+  final IconData icon;
+  final void Function(BuildContext context) onPressed;
+}
+
 /// Plays a validated story script as a paper-puppet show.
 ///
 /// The stage is the largest 16:9 box that fits the screen (the rest is letterbox, ADR-0007), with
 /// the captions on top. While the screen is open it is landscape-only and immersive. The show
-/// starts once the stage has loaded; at the end a replay button appears. The close button stops
+/// starts once the stage has loaded; at the end "Play again" appears, with the [endActions]
+/// beside it (a stored story's "Edit" and "Made together"). The close button stops
 /// the show and leaves at any time. The speaker cue and caption styles and the effects look are
 /// read from the stage settings once when the screen opens; a show doesn't change style mid-run.
 class TheaterScreen extends ConsumerStatefulWidget {
@@ -50,8 +69,13 @@ class TheaterScreen extends ConsumerStatefulWidget {
     this.looks,
     this.audience,
     this.detail,
+    this.endActions = const [],
     this.onProbe,
   });
+
+  /// The ways on at the end of the show, after "Play again"; none for a show without a
+  /// stored story.
+  final List<ShowEndAction> endActions;
 
   final ValidScript script;
 
@@ -365,14 +389,41 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
                         ),
                         if (_finished)
                           Center(
-                            child: FilledButton.icon(
-                              key: const ValueKey('replay'),
-                              onPressed: _play,
-                              icon: const Icon(Icons.replay, size: 40),
-                              label: Text(l10n.theaterReplay),
-                              style: FilledButton.styleFrom(
-                                minimumSize: const Size(220, 72),
-                                textStyle: const TextStyle(fontSize: 26),
+                            // Scrolls when the ways on don't fit a low stage at a large text
+                            // size.
+                            child: SingleChildScrollView(
+                              padding: const EdgeInsets.all(16),
+                              child: Wrap(
+                                key: const ValueKey('showEnd'),
+                                alignment: WrapAlignment.center,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: 16,
+                                runSpacing: 12,
+                                children: [
+                                  FilledButton.icon(
+                                    key: const ValueKey('replay'),
+                                    onPressed: _play,
+                                    icon: const Icon(Icons.replay, size: 40),
+                                    label: Text(l10n.theaterReplay),
+                                    style: FilledButton.styleFrom(
+                                      minimumSize: const Size(220, 72),
+                                      textStyle: const TextStyle(fontSize: 26),
+                                    ),
+                                  ),
+                                  for (final action in widget.endActions)
+                                    FilledButton.tonalIcon(
+                                      key: ValueKey(action.id),
+                                      onPressed: () =>
+                                          action.onPressed(context),
+                                      icon: Icon(action.icon, size: 32),
+                                      label: Text(action.label(l10n)),
+                                      style: FilledButton.styleFrom(
+                                        minimumSize: const Size(160, 64),
+                                        textStyle:
+                                            const TextStyle(fontSize: 22),
+                                      ),
+                                    ),
+                                ],
                               ),
                             ),
                           ),

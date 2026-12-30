@@ -34,6 +34,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test/fixtures/drawings/synthetic.dart';
 import 'fixtures/test_photos.dart';
+import 'support/made_together.dart';
 import 'support/one_tap_gateway.dart';
 import 'support/own_ai_account.dart';
 import 'support/quiet_hints.dart';
@@ -223,8 +224,17 @@ void main() {
       await binding.takeScreenshot('one-tap-playbill-${locale.languageCode}');
       gateway.holdStage!.complete();
       gateway.holdStage = null;
-      await waitFor(tester, find.byKey(const ValueKey('storyReview')),
-          limit: const Duration(seconds: 240));
+      // The run ends on "Made together" of the picture: what was made, each a row; the
+      // story's row opens the review.
+      await waitForChainStory(tester);
+      for (final step in ['picture', 'figures', 'stageSet', 'story']) {
+        expect(chainRow(step), findsOneWidget, reason: step);
+      }
+      expect(chainAction('oneTap'), findsNothing,
+          reason: 'the story is written: nothing left to make in one tap');
+      await binding
+          .takeScreenshot('one-tap-made-together-${locale.languageCode}');
+      await reviewFromChain(tester);
       await settle(tester);
       expect(find.byKey(const ValueKey('writingBusy')), findsNothing);
       await binding.takeScreenshot('one-tap-review-${locale.languageCode}');
@@ -256,8 +266,11 @@ void main() {
       await waitFor(tester, find.byType(TheaterScreen));
       await closeTheater(tester);
 
-      // Back home; the library lists the story, the figures and the stage set.
-      await tester.tap(find.byType(BackButton).first);
+      // Back home (past "Made together"); the library lists the story, the figures and
+      // the stage set.
+      tester
+          .state<NavigatorState>(find.byType(Navigator).first)
+          .popUntil((route) => route.isFirst);
       await settle(tester);
       await tapKey(tester, 'library');
       await tapKey(tester, 'libraryTab-stories');
@@ -289,7 +302,9 @@ void main() {
     // The writing row's spinner never settles: tap without pumpAndSettle.
     await tester.tap(find.byKey(const ValueKey('oneTapStop')));
     await tester.pump();
-    await waitFor(tester, find.byKey(const ValueKey('oneTapStopped')));
+    // A stopped run says so and leaves for "Made together" of its picture.
+    await waitFor(tester, find.byKey(const ValueKey('oneTapEndNote')));
+    await waitFor(tester, find.byType(MadeTogetherScreen));
     expect(await stageSets.stageSets(), hasLength(1));
     expect(await library.figures(), isNotEmpty);
     expect(await stories.stories(), isEmpty);
@@ -301,7 +316,9 @@ void main() {
       await tester.pump();
     }
     expect((await stories.stories()).single.isDraft, isTrue);
-    await tapKey(tester, 'oneTapClose');
+    // The page follows the library: the late story's row is there, one tap from its review.
+    await waitForChainStory(tester, limit: const Duration(seconds: 30));
+    expect(chainRowOpen('stageSet'), findsOneWidget);
     expect(find.byType(OneTapScreen), findsNothing);
   });
 
@@ -314,8 +331,7 @@ void main() {
       ..failParts = true;
     await openOneTap(tester);
     await pickDog(tester);
-    await waitFor(tester, find.byKey(const ValueKey('storyReview')),
-        limit: const Duration(seconds: 240));
+    await reviewFromChain(tester);
     expect(gateway.scans, 1);
     expect(gateway.writes, 1);
     expect(await library.figures(), isNotEmpty);

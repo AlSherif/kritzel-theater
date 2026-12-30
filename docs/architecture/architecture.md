@@ -554,7 +554,12 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
   mark in their tab until opened (kept for the app run only). "Story in one tap" starts from a picture's or a stage
   set's page, the Pictures tab's pick bar and the end of a scan through doors of the same kind
   (`lib/app/one_tap_wiring.dart`), and the run does only what the picture lacks (plan
-  [one-tap-from-anywhere](../plans/m5-themes-design-8-one-tap-from-anywhere.md)).
+  [one-tap-from-anywhere](../plans/m5-themes-design-8-one-tap-from-anywhere.md)). The way from a picture to its
+  stories is one page, "Made together" (`stories/one_tap`), read from the libraries and never stored: done steps
+  lead to what they made, each open step has the one action that does it. The things' pages, the end of a one-tap
+  run and the end of a stored story's show lead there through doors of the same kind
+  (`lib/app/made_together_wiring.dart`), and home's "Carry on" opens the newest draft or the newest picture with
+  an open step (plan [made-together](../plans/m5-themes-design-9-made-together.md)).
 - **Parent gate:** settings, OpenRouter connection, costs (paid AI sends over the opt-in daily limit), sharing and
   deleting sit behind the parent gate from `lib/core`; a delete's dialog names the users of what goes
   (`confirmByParent(detail:)` with `usedInText`, [ADR-0020](adr/0020-resources-share-a-vocabulary.md)).

@@ -116,11 +116,16 @@ final class LibraryStoryDoors {
   }
 }
 
-/// Opens the one-tap screen on [from] (saved pictures or a stage set).
-Future<void> openOneTap(BuildContext context, OneTapStart from) =>
+/// Opens the one-tap screen on [from] (saved pictures or a stage set). With [returnsToChain]
+/// (opened from "Made together" of what the run starts from) the run's end closes the screen
+/// and shows that page again, instead of opening a second one.
+Future<void> openOneTap(BuildContext context, OneTapStart from,
+        {bool returnsToChain = false}) =>
     Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) =>
-            OneTapScreen(language: aiTextLanguageOf(context), from: from)));
+        builder: (_) => OneTapScreen(
+            language: aiTextLanguageOf(context),
+            from: from,
+            returnsToChain: returnsToChain)));
 
 /// "Story in one tap" from the saved [pictures] (1 to [StageSetLimits.maxScreens]; more are
 /// not offered by the doors).

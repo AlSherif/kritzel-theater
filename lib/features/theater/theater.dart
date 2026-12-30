@@ -45,11 +45,13 @@ export 'stage/presentation/show_audience.dart'
 export 'stage/presentation/stage_sound.dart'
     show StagePlayback, StageSound, stageSoundProvider;
 export 'stage/presentation/theater_screen.dart'
-    show TheaterProbe, TheaterScreen;
+    show ShowEndAction, TheaterProbe, TheaterScreen;
 export 'performance/presentation/stage_theater_images.dart'
     show theaterImagesProvider;
 export 'performance/presentation/show_choice.dart'
     show ImageShow, PaperShow, ShowChoice, StageSetShow;
+export 'performance/presentation/show_end_doors.dart'
+    show ShowEndDoors, showEndDoorsProvider;
 export 'performance/presentation/theater_story_stage.dart'
     show TheaterStoryStage;
 export 'performance/presentation/try_on_stage_screen.dart'

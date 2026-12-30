@@ -67,6 +67,20 @@ used" (`ResourceUsage`).
    on a picture is new data of `drawings`; a run record (when, what it started from, each step's end, cost) is new
    data of `stories/one_tap`, in the stories database. Both are persisted schema changes and need their own decision.
 
+## As built (decisions 5 and 6)
+Plan [made-together](../../plans/m5-themes-design-9-made-together.md), 2026-12-30:
+- The use case is `MadeTogether` (`chainOf`, `carryOn`, `changes`); the page is `MadeTogetherScreen`, opened by
+  `openMadeTogether(context, ref)`. Its route is named like a thing's page, so the shell returns to one that is open.
+- **The doors are one provider per module that shows the row or the buttons**, as the one-tap doors are:
+  `drawingsMadeTogetherProvider`, `storiesMadeTogetherProvider` (in `stage_sets`, for the pages of the parts below
+  `one_tap`) and the theater's `showEndDoorsProvider` ("Edit" and "Made together" after a stored story's show), all
+  filled in `lib/app/made_together_wiring.dart` with the one `openMadeTogetherPage`.
+- **The recordings are counted from the story's script** (`SayStep.recording`), not from the recordings' usage: a
+  story the page reads already holds every line's clip, and `stories/one_tap` needs no call into `audio`.
+- A done step leads to its things' pages (tiles and the row itself), not to a library tab filtered by the picture:
+  only the Figures tab has such a view.
+- Decision 6 stands: nothing is stored; the outline of the session records is a "Later" line in `TASKS.md`.
+
 ## Consequences
 - No new module dependency, no cycle, no new persisted data, no format change.
 - `lib/app` gains `item_links.dart`; `appOverrides()` wires it with the usage ports.
