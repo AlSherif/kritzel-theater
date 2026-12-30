@@ -33,8 +33,9 @@ part) and `presentation/` as it needs, and an entry `<part>/<part>.dart` (export
 other parts use. `library` also has a data entry, `library/library_data.dart`: the OpenCV helpers the other parts'
 adapters share (`opencv_memory`, `outline_relief`, the ink map, the measured look); only `data/` files may import it.
 It also has a model entry, `library/library_model.dart`: the same domain exports as `library.dart` without its
-widgets and providers, for the other parts' `domain/` files, whose whole import closure stays free of Flutter
-([ADR-0023](../architecture/adr/0023-theater-performs-stories-keep-formats.md)).
+widgets and providers, for the other parts' `domain/` files, whose whole compile closure stays free of Flutter,
+plugins and other `presentation/` and `data/` files, whatever `show` names
+([ADR-0041](../architecture/adr/0041-three-kinds-of-module-entry.md)).
 `drawings.dart` exports from the parts' files directly. Parts without a user (`library_tabs`: only `drawings.dart`
 uses it) get an entry when another part needs them; `rendering` has only a model entry (below).
 

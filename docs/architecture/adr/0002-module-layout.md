@@ -42,13 +42,16 @@ Option 2, in Flutter's idiom:
 - Commit scopes follow the modules (`feat(theater): ...`), plus `app`, `core`, `docs`, `ci`, `deps`.
 - Adding a module or a dependency is a visible change to `architecture-rules.json` and the diagram, which needs the owner's OK.
 - `stories` is the busiest module; split `.story` sharing out if it grows. Move modules to pub workspace packages when
-  hard compile-time boundaries are worth the extra setup.
+  hard compile-time boundaries are worth the extra setup. *Note (2026-12-30): not for now,
+  [ADR-0041](0041-three-kinds-of-module-entry.md): the boundary check's compile-closure rule and the closure guards
+  give the safety at a fraction of the cost; revisit if a second app grows beyond the stage.*
 
 ## Note (2026-12-19, [ADR-0023](0023-theater-performs-stories-keep-formats.md))
 The module list and the arrows above are history. Since plan [theater-performance](../../plans/m4-story-writing-2-theater-performance.md) the modules are `ai_access`, `audio`, `drawings`,
 `resources`, `stories`, `theater` and the planned `editor`; `story_script` became the part `stories/script` and the
 theater depends on `stories` (not the other way round). `scripts/check_boundaries.py` checks domain purity over a
-`domain/` file's import closure, following `show` lists. The layout rules of this ADR (feature folders, barrels,
+`domain/` file's import closure, following `show` lists (since [ADR-0041](0041-three-kinds-of-module-entry.md): the
+compile closure, whatever `show` names). The layout rules of this ADR (feature folders, barrels,
 layers) stand.
 
 ## Amendment (2026-12-20): use cases per module, and `drawings → audio`
@@ -109,4 +112,6 @@ story":
 ## Amendment (2026-12-30, [ADR-0040](0040-the-stage-is-wired-through-ports.md)): model entries
 Beside its public entry a module may have a model entry `<module>_model.dart` (so far `stories` and `audio`), pure by
 its compile closure and checked by `scripts/check_boundaries.py`; other modules may import it instead of the barrel.
-The theater has a stage entry `theater_stage.dart` that only code outside the modules imports.
+The theater has a stage entry `theater_stage.dart` that only code outside the modules imports. Generalized by
+[ADR-0041](0041-three-kinds-of-module-entry.md) (2026-12-30): three kinds of module entry (model, barrel, wiring),
+model entries where needed in every module, domain purity on the compile closure.
