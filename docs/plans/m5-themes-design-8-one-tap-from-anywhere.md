@@ -329,6 +329,9 @@ AI spend (0 USD). VCS writes as the batch pipeline describes. Blocking questions
   pull request https://github.com/AlSherif/kritzel-theater/pull/292; runs CI 52704824302 and Platform 52704824259
   started. Not merged by this session: the coordinator watches the checks and merges. (This note is a local,
   unpushed commit: carried to the next plan's branch after the merge.)
+- Result: CI 52704824302 and Platform 52704824259 on `235547ec` green; merged by the coordinator as PR #292, merge
+  commit `9c5ac6af`; `feat/one-tap-from-anywhere` deleted remotely and locally.
+- Done: PR #292 merged on 2026-12-30 (`9c5ac6af`). Not to be resumed.
 
 ## Review
 Revision 2 (2026-12-26): the owner chose story format v7 (ADR-0035 accepted with option (a)); the "Owner
