@@ -783,6 +783,24 @@ void main() {
       });
     }
 
+    testWidgets(
+        'with "then", "Done" goes on to that screen in the pager\'s '
+        'place', (tester) async {
+      await h.fill(tester);
+      await analyse(tester);
+      await h.pump(
+          tester,
+          librarySizes.first.$1,
+          AiResultsPager(
+              drawings: [h.room],
+              then: (_) => const Scaffold(
+                  key: ValueKey('whatNextStandIn'), body: Text('next'))));
+      await h.tapKey(tester, 'aiResultsDone');
+      expect(find.byKey(const ValueKey('whatNextStandIn')), findsOneWidget);
+      expect(find.byKey(const ValueKey('aiResultsPages')), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a picture\'s field: undo, redo, undo', (tester) async {
       await h.fill(tester);
       await analyse(tester);

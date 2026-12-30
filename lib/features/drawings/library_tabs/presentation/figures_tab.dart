@@ -151,8 +151,12 @@ class FiguresTab extends ConsumerWidget {
     final picking = picked?.where(listed.contains).toList();
     final groups = applyQuery(contents.figures, fields, query);
     final shown = [for (final g in groups) ...g.items];
-    Widget tile(FigureListing facts) => _figureTile(
-        context, ref, facts, contents, plateNames[facts.figure.id], picking);
+    // Made in this app run and not opened yet: the "New" mark (Decision 8).
+    Widget tile(FigureListing facts) => NewMark(
+        item: ResourceRef(ResourceKind.figure, facts.figure.id.value),
+        createdAt: facts.figure.createdAt,
+        child: _figureTile(context, ref, facts, contents,
+            plateNames[facts.figure.id], picking));
     List<Widget> tiles(List<FigureListing> figures) => [
           for (final figure in figures) tile(figure),
         ];
@@ -548,6 +552,7 @@ Future<void> openFigureSheet(BuildContext context,
     T Function<T>(ProviderListenable<T>) read, Figure figure,
     {required List<TagCount> suggestions,
     List<ResourceUse> usedIn = const []}) async {
+  markOpened(context, ResourceRef(ResourceKind.figure, figure.id.value));
   final DrawingLibrary library = read(drawingLibraryProvider);
   // Read once, not at every rebuild of the page (the keyboard resizes it); the page handles a
   // failed read.

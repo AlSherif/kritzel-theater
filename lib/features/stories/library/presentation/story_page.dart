@@ -47,6 +47,7 @@ final class StoryDoors {
 /// for a draft, when [doors] has it, else [StoryPage]. Nothing when the story is gone.
 Future<void> openStory(BuildContext context, StoryId id,
     {StoryDoors doors = const StoryDoors()}) async {
+  markOpened(context, ResourceRef(ResourceKind.story, id.value));
   if (doors.onOpenDraft case final openDraft?) {
     final library = ProviderScope.containerOf(context, listen: false)
         .read(storyLibraryProvider);

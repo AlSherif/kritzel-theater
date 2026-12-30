@@ -14,15 +14,20 @@ import '../../playback/playback.dart';
 import '../domain/recording.dart';
 import '../domain/recording_catalog.dart';
 import 'item_links.dart';
+import 'new_marks.dart';
 import 'recording_providers.dart';
 import 'sounds_tab.dart' show askSoundName, askSoundTags;
 
 /// Opens the page of the sound [id] (ADR-0033: the one opener of a sound's page).
-Future<void> openSound(BuildContext context, RecordingId id) =>
-    Navigator.of(context).push(MaterialPageRoute<void>(
-        settings:
-            ItemLinks.routeOf(ResourceRef(ResourceKind.recording, id.value)),
-        builder: (_) => SoundPage(sound: id)));
+Future<void> openSound(BuildContext context, RecordingId id) {
+  ProviderScope.containerOf(context, listen: false)
+      .read(openedSoundsProvider.notifier)
+      .opened(id);
+  return Navigator.of(context).push(MaterialPageRoute<void>(
+      settings:
+          ItemLinks.routeOf(ResourceRef(ResourceKind.recording, id.value)),
+      builder: (_) => SoundPage(sound: id)));
+}
 
 /// A sound's page (plan item-pages-and-links), built on [ItemPage]. What it is: its name, its
 /// length and its tags. What it belongs to: "Used in", the stories a line of which it speaks

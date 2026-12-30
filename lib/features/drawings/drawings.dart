@@ -117,6 +117,8 @@ export 'library_tabs/presentation/images_tab.dart' show ImagesTab;
 export 'library_tabs/presentation/picture_page.dart'
     show PictureDoors, PicturePage, openPicture;
 export 'library/presentation/picture_preview.dart' show PicturePreview;
+export 'library/presentation/new_marks.dart'
+    show NewMark, markOpened, newSinceProvider, openedItemsProvider;
 export 'library/presentation/put_figure_back.dart' show putFigureBack;
 export 'library/presentation/library_widgets.dart'
     show

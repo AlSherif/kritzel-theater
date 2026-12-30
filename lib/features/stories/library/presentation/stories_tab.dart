@@ -468,7 +468,7 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
         applyQuery(items, storyFields, query), grouping, _names);
     final shown = [for (final g in groups) ...g.items];
     final grid = libraryGridOf(context, childAspectRatio: 0.9);
-    Widget card(StoryListing facts) {
+    Widget plainCard(StoryListing facts) {
       final story = facts.summary;
       final chain = byChain ? chainOf[story.id] : null;
       return _StoryCard(
@@ -502,6 +502,12 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
         onReport: story.problem == null ? () => _report(story) : null,
       );
     }
+
+    // Made in this app run and not opened yet: the "New" mark (Decision 8).
+    Widget card(StoryListing facts) => NewMark(
+        item: ResourceRef(ResourceKind.story, facts.summary.id.value),
+        createdAt: facts.summary.createdAt,
+        child: plainCard(facts));
 
     String headerOf(String? key) => switch (grouping) {
           StoryFind.byStageSet => key == null

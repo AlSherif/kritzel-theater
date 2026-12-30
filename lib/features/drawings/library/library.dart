@@ -91,6 +91,8 @@ export 'presentation/library_find.dart'
         showTagsNoRoom;
 export 'presentation/usage_names.dart' show useName;
 export 'presentation/picture_preview.dart' show PicturePreview;
+export 'presentation/new_marks.dart'
+    show NewMark, markOpened, newSinceProvider, openedItemsProvider;
 export 'presentation/put_figure_back.dart' show putFigureBack;
 export 'presentation/library_widgets.dart'
     show

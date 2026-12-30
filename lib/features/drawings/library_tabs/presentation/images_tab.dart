@@ -211,7 +211,7 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
         : selecting || query.isNarrowing || grouping != null
             ? 0
             : 1;
-    Widget tile(PictureListing facts) {
+    Widget plainTile(PictureListing facts) {
       final drawing = facts.drawing;
       final order = selection?.indexOf(drawing.id) ?? -1;
       return Semantics(
@@ -240,6 +240,12 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
         ),
       );
     }
+
+    // Made in this app run and not opened yet: the "New" mark (Decision 8).
+    Widget tile(PictureListing facts) => NewMark(
+        item: ResourceRef(ResourceKind.drawing, facts.drawing.id.value),
+        createdAt: facts.drawing.createdAt,
+        child: plainTile(facts));
 
     final scroll = CustomScrollView(
       key: const ValueKey('libraryImages'),

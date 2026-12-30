@@ -64,6 +64,7 @@ export 'recordings/presentation/recording_providers.dart'
         recordingPlaybackProvider,
         recordingTidierProvider,
         recordingUsageProvider;
+export 'recordings/presentation/new_marks.dart' show newSoundsSinceProvider;
 export 'recordings/presentation/sound_page.dart' show SoundPage, openSound;
 export 'recordings/presentation/sounds_tab.dart'
     show SoundsFindNotifier, SoundsTab, soundsFindProvider;

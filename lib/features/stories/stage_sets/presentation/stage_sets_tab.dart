@@ -259,7 +259,7 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
     _picked
         ?.removeWhere((id) => !contents.stageSets.any((s) => s.set.id == id));
     final picked = _picked;
-    Widget tile(StageSetListing facts) {
+    Widget plainTile(StageSetListing facts) {
       final set = facts.set;
       return _StageSetTile(
         key: ValueKey('stageSet-${set.id.value}'),
@@ -278,6 +278,12 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
             picked != null ? null : () => setState(() => _picked = [set.id]),
       );
     }
+
+    // Made in this app run and not opened yet: the "New" mark (Decision 8).
+    Widget tile(StageSetListing facts) => NewMark(
+        item: ResourceRef(ResourceKind.stageSet, facts.set.id.value),
+        createdAt: facts.set.createdAt,
+        child: plainTile(facts));
 
     final groups = applyQuery(contents.stageSets, fields, query);
     final shown = [for (final g in groups) ...g.items];

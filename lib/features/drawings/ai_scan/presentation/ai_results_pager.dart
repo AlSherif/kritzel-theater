@@ -43,7 +43,11 @@ const _roomForNote = 80.0;
 
 class AiResultsPager extends ConsumerStatefulWidget {
   const AiResultsPager(
-      {super.key, required this.drawings, this.onMakeStageSet});
+      {super.key, required this.drawings, this.onMakeStageSet, this.then});
+
+  /// Where "Done" goes, in the pager's place (the scan's "What next?", plan
+  /// item-pages-and-links); null: it closes. Back closes in every case.
+  final WidgetBuilder? then;
 
   /// The pictures to check, in order.
   final List<Drawing> drawings;
@@ -244,7 +248,11 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
             child: FilledButton.icon(
               key: const ValueKey('aiResultsDone'),
               style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
-              onPressed: () => Navigator.of(context).pop(),
+              onPressed: () => switch (widget.then) {
+                final then? => Navigator.of(context)
+                    .pushReplacement(MaterialPageRoute<void>(builder: then)),
+                null => Navigator.of(context).pop(),
+              },
               icon: const Icon(Icons.check),
               label: Text(l10n.scanDone),
             ),

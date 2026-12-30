@@ -17,6 +17,7 @@ import '../../playback/playback.dart';
 import '../domain/recording.dart';
 import '../domain/recording_catalog.dart';
 import '../domain/sound_fields.dart';
+import 'new_marks.dart';
 import 'recording_providers.dart';
 import 'sound_page.dart';
 
@@ -396,7 +397,9 @@ class _SoundsTabState extends ConsumerState<SoundsTab>
     final groups = applyQuery(rows, fields, query);
     final shown = [for (final g in groups) ...g.items];
     final grouping = fields.groupingOf(query)?.id;
-    Widget card(SoundListing row) => _card(context, row, picked);
+    // Made in this app run and not opened yet: the "New" mark (Decision 8).
+    Widget card(SoundListing row) =>
+        NewSoundMark(sound: row.recording, child: _card(context, row, picked));
     final scroll = CustomScrollView(
       key: const ValueKey('librarySounds'),
       slivers: [

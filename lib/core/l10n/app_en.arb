@@ -2616,5 +2616,19 @@
   "reviewRoleNoPicture": "{name} has no picture any more. The story keeps its lines; \"Write again\" writes it anew with the figures that are there.",
   "@reviewRoleNoPicture": {"description": "Story review, under the cast: the figure a role plays is gone (put back into its picture or deleted). The draft is kept as it is.", "placeholders": {"name": {"type": "String"}}},
   "reviewRoleOpenFigure": "Open the figure",
-  "@reviewRoleOpenFigure": {"description": "Story review, a tap on a role in the cast: opens the figure's page."}
+  "@reviewRoleOpenFigure": {"description": "Story review, a tap on a role in the cast: opens the figure's page."},
+  "newMark": "New",
+  "@newMark": {"description": "A small mark on a library tile: the thing was made since the app was started and was not opened yet."},
+  "whatNextTitle": "What next?",
+  "@whatNextTitle": {"description": "Title of the screen at the end of a scan: what was made, and what to do with it."},
+  "whatNextFigures": "{count, plural, =0{No figures were cut out.} =1{1 figure is ready. Tap it to see it.} other{{count} figures are ready. Tap one to see it.}}",
+  "@whatNextFigures": {"description": "What next, above the new figures.", "placeholders": {"count": {"type": "int"}}},
+  "whatNextPictures": "{count, plural, =1{Your picture} other{Your pictures}}",
+  "@whatNextPictures": {"description": "What next, heading of the scanned pictures.", "placeholders": {"count": {"type": "int"}}},
+  "whatNextMakeStageSet": "Make a stage set",
+  "@whatNextMakeStageSet": {"description": "What next: makes a stage set from the scanned pictures."},
+  "whatNextScanMore": "Scan more",
+  "@whatNextScanMore": {"description": "What next: starts another scan."},
+  "whatNextFigureUnnamed": "Figure",
+  "@whatNextFigureUnnamed": {"description": "What next: a new figure without a name."}
 }

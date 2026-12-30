@@ -8,6 +8,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/drawings/library/presentation/new_marks.dart'
+    show NewSince;
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -317,6 +319,36 @@ void main() {
     expect(find.byKey(const ValueKey('picturePage')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  // The "New" marks (plan item-pages-and-links, Decision 8).
+  testWidgets(
+      'a picture made in this app run has a "New" mark until it is opened',
+      (tester) async {
+    await h.fill(tester);
+    await h.pump(tester, librarySizes.first.$1, const ImagesTab(),
+        extra: [newSinceProvider.overrideWith(_SinceLongAgo.new)]);
+    final tile = find.byKey(ValueKey('openDrawing-${h.room.id.value}'));
+    Finder markOn(Finder tile) => find.descendant(
+        of: find.ancestor(of: tile, matching: find.byType(NewMark)).first,
+        matching: find.byKey(const ValueKey('newMark')));
+    expect(markOn(tile), findsOneWidget);
+    final before = tester.getSize(tile);
+    await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
+    expect(find.byKey(const ValueKey('picturePage')), findsOneWidget);
+    await h.closeSheet(tester);
+    expect(markOn(tile), findsNothing);
+    expect(tester.getSize(tile), before, reason: 'the mark takes no room');
+    // The other picture keeps its mark.
+    expect(markOn(find.byKey(ValueKey('openDrawing-${h.sheet.id.value}'))),
+        findsOneWidget);
+  });
+
+  testWidgets('things from before this app run have no "New" mark',
+      (tester) async {
+    await h.fill(tester);
+    await h.pump(tester, librarySizes.first.$1, const ImagesTab());
+    expect(find.byKey(const ValueKey('newMark')), findsNothing);
+  });
 }
 
 /// A usage whose answer is unknown (its owner can't be read).
@@ -334,4 +366,10 @@ final class _UnknownUsage implements ResourceUsage {
   Future<Map<ResourceRef, List<ResourceUse>>> allUses(
           ResourceKind kind) async =>
       throw const UsageUnknown();
+}
+
+/// Everything in the library counts as made in this app run.
+class _SinceLongAgo extends NewSince {
+  @override
+  DateTime build() => DateTime.utc(2020);
 }

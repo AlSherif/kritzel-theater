@@ -12,6 +12,7 @@ import '../../library/library.dart';
 import 'scanning_providers.dart';
 import '../../review/review.dart';
 import 'scan_session.dart';
+import 'what_next_screen.dart';
 
 /// The scan flow: take a photo or pick several, then one crop step per photo (drag the corners,
 /// turn, skip or save), and at the end the drawings saved in this session. The session's rules
@@ -298,7 +299,11 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                             drawings: saved,
                             // Analysed pictures go on to the AI's results.
                             checkAiResults: analysed,
-                            onMakeStageSet: widget.onMakeStageSet))),
+                            onMakeStageSet: widget.onMakeStageSet,
+                            // The scan ends on what it made.
+                            then: (_) => ScanWhatNextScreen(
+                                drawings: [for (final d in saved) d.id],
+                                onMakeStageSet: widget.onMakeStageSet)))),
               ),
           ],
         ),

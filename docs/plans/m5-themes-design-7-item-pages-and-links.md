@@ -302,6 +302,31 @@ AI and made-up drawings). VCS writes as the batch pipeline describes. Blocking q
   untouched, two figures of which one stays painted out, a failed repaint marked and redone by the backfill, the
   flat image's stamp changes), `ai_results_test.dart`, `stage_set_editor_test.dart`,
   `story_maker_screen_test.dart`, `review_screen_test.dart`: green; `flutter analyze` clean.
+- T5 done: flows end on what they made. Delivered and decided:
+  - the scan ends on "What next?" (`scanning/presentation/what_next_screen.dart`, `ScanWhatNextScreen`): the new
+    figures and the pictures as links to their pages (through `drawings`' door), "Make a stage set", "Scan more"
+    and "Done". "See the figures" is the row of figures on that screen itself, each a tap from its page. Reason:
+    `scanning` lies below `library_tabs` and cannot switch the library's tab, and the figures are what the family
+    wants to see. The review and the AI's results got `then` (a `WidgetBuilder`): finishing goes on to it in
+    their place, back leaves to where the flow began. "Done" on the scan screen without finding figures closes
+    as before (nothing but the pictures was made; they carry the "New" mark).
+  - "stage set from an image" ends on the saved stage set's page, opened through `stories`' door on top of where
+    the flow began, with the note "Stage set saved"; the note's "Open" is gone. The story maker's own way to a
+    stage set (`showPage: false`) goes on writing instead. Several stage sets at once ("one per photo") keep
+    their note and carry "New" marks.
+  - find parts, "Find the figures" and the maker already return to the screen they began on, which is now the
+    thing's page (the pages are routes): no change.
+  - "New" marks (Decision 8): a thing is new when it was made since the app started (`createdAt` against
+    `newSinceProvider`, which the shell reads at start and restarts after the sample pack's install, so the
+    samples are not new) and was not opened yet (`openedItemsProvider`, set by the pages' openers). Nothing is
+    stored. `drawings` owns the marks of pictures and figures and `stories` uses the same ones for stage sets and
+    stories (it already uses `drawings`' `ItemLinks`); `audio` has its own (`newSoundsSinceProvider`), since it
+    may not use `drawings`. Deviation from "a set of refs per owner": the set holds what was opened, not what was
+    made, so no flow has to remember to mark what it makes. The mark is `NewPill` in `lib/core/widgets`, laid
+    over the tile's corner without taking room; its look is plain (plan design-home-library restyles the tiles).
+  Checks: `what_next_test.dart` (four sizes, English and German, text scale 2.0), the "New" mark's tests in
+  `picture_page_test.dart`, `review_screen_test.dart` and `ai_results_test.dart` ("then"),
+  `stage_set_drafts_test.dart` and `stage_set_from_image_test.dart` adapted to the page: green.
 
 ## Review
 Revision 2 (2026-12-26): finding G9 of the architecture review of "Easy AI access & content safety" (merged as

@@ -47,11 +47,13 @@ final class StageSetDoors {
 
 /// Opens the page of the stage set [id] (ADR-0033: the one opener of a stage set's page).
 Future<void> openStageSet(BuildContext context, StageSetId id,
-        {StageSetDoors doors = const StageSetDoors()}) =>
-    Navigator.of(context).push(MaterialPageRoute<void>(
-        settings:
-            ItemLinks.routeOf(ResourceRef(ResourceKind.stageSet, id.value)),
-        builder: (_) => StageSetPage(stageSet: id, doors: doors)));
+    {StageSetDoors doors = const StageSetDoors()}) {
+  final item = ResourceRef(ResourceKind.stageSet, id.value);
+  markOpened(context, item);
+  return Navigator.of(context).push(MaterialPageRoute<void>(
+      settings: ItemLinks.routeOf(item),
+      builder: (_) => StageSetPage(stageSet: id, doors: doors)));
+}
 
 typedef _StageSet = ({
   StageSet set,

@@ -46,11 +46,13 @@ final class PictureDoors {
 
 /// Opens the page of the picture [picture] (ADR-0033: the one opener of a picture's page).
 Future<void> openPicture(BuildContext context, DrawingId picture,
-        {PictureDoors doors = const PictureDoors()}) =>
-    Navigator.of(context).push(MaterialPageRoute<void>(
-        settings:
-            ItemLinks.routeOf(ResourceRef(ResourceKind.drawing, picture.value)),
-        builder: (_) => PicturePage(picture: picture, doors: doors)));
+    {PictureDoors doors = const PictureDoors()}) {
+  final item = ResourceRef(ResourceKind.drawing, picture.value);
+  markOpened(context, item);
+  return Navigator.of(context).push(MaterialPageRoute<void>(
+      settings: ItemLinks.routeOf(item),
+      builder: (_) => PicturePage(picture: picture, doors: doors)));
+}
 
 typedef _Picture = ({
   Drawing drawing,
