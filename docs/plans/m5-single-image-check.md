@@ -478,3 +478,19 @@ explicit picture.
 
 Revision 1 — self-review (stranger test) and the architecture check in planning mode done; submitted for the owner's
 approval; approved on 2026-12-30 as recommended.
+
+## Execution notes (nonbinding)
+
+- Start 2026-12-30 (Opus, worktree `kritzel-theater-image`, branch `feat/image-check` from `origin/main` `11109aaa`;
+  the plan's baseline `5672425c`). Working tree clean before the first edit. Since the baseline: module model entries
+  (ADR-0040, `audio_model.dart`, `stories_model.dart`, the boundary check knows model entries) and plans only; nothing
+  the plan relies on changed. ADR-0040 is now taken, so T6 uses the next free number.
+- T1 done: lock `assets/image_check/image_check.lock.json` (pack `marqo-nsfw-384`: `model.onnx` with the spike's pin,
+  `LICENSE-APACHE-2.0.txt` 8243 B, `MODEL_NOTICES.md` 1149 B, both from the export at `8edc47ee…`), committed
+  `credits.txt`, `fetch_assets.py`, `.gitignore`, `pubspec.yaml`, the four cache steps in `platform.yml`,
+  `fdroid/README.md`; test `test/eval/image_check/image_check_pack_test.dart`; the asset list of
+  `developer_build_guard_test.dart` gets the two entries. Stop condition checked: both texts exist at the revision and
+  the licence is Apache-2.0; `MODEL_NOTICES.md` names the export's source as `KanariKanaru/nsfw-image-detection-384`
+  at `dcbee2f0…` (a copy of Marqo's card and weights, Apache-2.0), recorded as is. `fetch_assets.py` + `--check`: 23
+  files verified; `flutter test test/eval/image_check test/architecture/developer_build_guard_test.dart`: 14 passed, 1
+  skipped (the local eval).

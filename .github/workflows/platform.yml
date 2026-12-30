@@ -107,9 +107,10 @@ jobs:
           cache: true
       - name: Install dependencies (also generates l10n)
         run: flutter pub get
-      # The app's own voices (ADR-0021) and the cut-out model (ADR-0025) are not in git: fetched at build time at
-      # pinned revisions and checked by SHA-256 (scripts/fetch_assets.py). The cache, keyed by both lock files,
-      # bridges a Hugging Face or GitHub outage; a cache miss during one fails the build visibly.
+      # The app's own voices (ADR-0021), the cut-out model (ADR-0025) and the image check's model are not in git:
+      # fetched at build time at pinned revisions and checked by SHA-256 (scripts/fetch_assets.py). The cache, keyed
+      # by the three lock files, bridges a Hugging Face or GitHub outage; a cache miss during one fails the build
+      # visibly.
       - name: Restore the pinned asset files
         id: assets-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -117,7 +118,8 @@ jobs:
           path: |
             assets/voices
             assets/cut_out
-          key: pinned-assets-${{ runner.os }}-${{ hashFiles('assets/voices/voices.lock.json', 'assets/cut_out/cut_out.lock.json') }}
+            assets/image_check
+          key: pinned-assets-${{ runner.os }}-${{ hashFiles('assets/voices/voices.lock.json', 'assets/cut_out/cut_out.lock.json', 'assets/image_check/image_check.lock.json') }}
       - name: Fetch and check the pinned asset files
         run: |
           python3 scripts/fetch_assets.py
@@ -129,6 +131,7 @@ jobs:
           path: |
             assets/voices
             assets/cut_out
+            assets/image_check
           key: ${{ steps.assets-cache.outputs.cache-primary-key }}
       # OpenCV is built from source by the dartcv4 build hook (ADR-0008); its output under .dart_tool/hooks_runner
       # is cached per platform and dependency set, so only the first run after a dependency change builds it.
@@ -261,9 +264,10 @@ jobs:
           cache: true
       - name: Install dependencies (also generates l10n)
         run: flutter pub get
-      # The app's own voices (ADR-0021) and the cut-out model (ADR-0025) are not in git: fetched at build time at
-      # pinned revisions and checked by SHA-256 (scripts/fetch_assets.py). The cache, keyed by both lock files,
-      # bridges a Hugging Face or GitHub outage; a cache miss during one fails the build visibly.
+      # The app's own voices (ADR-0021), the cut-out model (ADR-0025) and the image check's model are not in git:
+      # fetched at build time at pinned revisions and checked by SHA-256 (scripts/fetch_assets.py). The cache, keyed
+      # by the three lock files, bridges a Hugging Face or GitHub outage; a cache miss during one fails the build
+      # visibly.
       - name: Restore the pinned asset files
         id: assets-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -271,7 +275,8 @@ jobs:
           path: |
             assets/voices
             assets/cut_out
-          key: pinned-assets-${{ runner.os }}-${{ hashFiles('assets/voices/voices.lock.json', 'assets/cut_out/cut_out.lock.json') }}
+            assets/image_check
+          key: pinned-assets-${{ runner.os }}-${{ hashFiles('assets/voices/voices.lock.json', 'assets/cut_out/cut_out.lock.json', 'assets/image_check/image_check.lock.json') }}
       - name: Fetch and check the pinned asset files
         run: |
           python3 scripts/fetch_assets.py
@@ -283,6 +288,7 @@ jobs:
           path: |
             assets/voices
             assets/cut_out
+            assets/image_check
           key: ${{ steps.assets-cache.outputs.cache-primary-key }}
       # Gradle's dependency cache, keyed by everything that decides the Android dependencies: the Gradle files, the
       # Flutter version and pubspec.lock (the plugins' Gradle files live in the pub cache). android-build saves it
@@ -433,9 +439,10 @@ jobs:
           cache: true
       - name: Install dependencies (also generates l10n)
         run: flutter pub get
-      # The app's own voices (ADR-0021) and the cut-out model (ADR-0025) are not in git: fetched at build time at
-      # pinned revisions and checked by SHA-256 (scripts/fetch_assets.py). The cache, keyed by both lock files,
-      # bridges a Hugging Face or GitHub outage; a cache miss during one fails the build visibly.
+      # The app's own voices (ADR-0021), the cut-out model (ADR-0025) and the image check's model are not in git:
+      # fetched at build time at pinned revisions and checked by SHA-256 (scripts/fetch_assets.py). The cache, keyed
+      # by the three lock files, bridges a Hugging Face or GitHub outage; a cache miss during one fails the build
+      # visibly.
       - name: Restore the pinned asset files
         id: assets-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -443,7 +450,8 @@ jobs:
           path: |
             assets/voices
             assets/cut_out
-          key: pinned-assets-${{ runner.os }}-${{ hashFiles('assets/voices/voices.lock.json', 'assets/cut_out/cut_out.lock.json') }}
+            assets/image_check
+          key: pinned-assets-${{ runner.os }}-${{ hashFiles('assets/voices/voices.lock.json', 'assets/cut_out/cut_out.lock.json', 'assets/image_check/image_check.lock.json') }}
       - name: Fetch and check the pinned asset files
         run: |
           python3 scripts/fetch_assets.py
@@ -455,6 +463,7 @@ jobs:
           path: |
             assets/voices
             assets/cut_out
+            assets/image_check
           key: ${{ steps.assets-cache.outputs.cache-primary-key }}
       # OpenCV is built from source by the dartcv4 build hook (ADR-0008); its output under .dart_tool/hooks_runner
       # is cached per platform and dependency set, so only the first run after a dependency change builds it.
@@ -524,9 +533,10 @@ jobs:
           cache: true
       - name: Install dependencies (also generates l10n)
         run: flutter pub get
-      # The app's own voices (ADR-0021) and the cut-out model (ADR-0025) are not in git: fetched at build time at
-      # pinned revisions and checked by SHA-256 (scripts/fetch_assets.py). The cache, keyed by both lock files,
-      # bridges a Hugging Face or GitHub outage; a cache miss during one fails the build visibly.
+      # The app's own voices (ADR-0021), the cut-out model (ADR-0025) and the image check's model are not in git:
+      # fetched at build time at pinned revisions and checked by SHA-256 (scripts/fetch_assets.py). The cache, keyed
+      # by the three lock files, bridges a Hugging Face or GitHub outage; a cache miss during one fails the build
+      # visibly.
       - name: Restore the pinned asset files
         id: assets-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -534,7 +544,8 @@ jobs:
           path: |
             assets/voices
             assets/cut_out
-          key: pinned-assets-${{ runner.os }}-${{ hashFiles('assets/voices/voices.lock.json', 'assets/cut_out/cut_out.lock.json') }}
+            assets/image_check
+          key: pinned-assets-${{ runner.os }}-${{ hashFiles('assets/voices/voices.lock.json', 'assets/cut_out/cut_out.lock.json', 'assets/image_check/image_check.lock.json') }}
       - name: Fetch and check the pinned asset files
         run: |
           python3 scripts/fetch_assets.py
@@ -546,6 +557,7 @@ jobs:
           path: |
             assets/voices
             assets/cut_out
+            assets/image_check
           key: ${{ steps.assets-cache.outputs.cache-primary-key }}
       # Gradle's dependency cache, keyed by everything that decides the Android dependencies: the Gradle files, the
       # Flutter version and pubspec.lock (the plugins' Gradle files live in the pub cache). android-build saves it
