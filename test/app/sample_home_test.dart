@@ -52,11 +52,18 @@ final class _Stage implements StoryStage {
   Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-/// The figures the library holds (only `figure` is asked).
+/// The figures the library holds (`figure` is asked; home's "Carry on" listens for changes
+/// and finds no picture).
 final class _Catalog implements FigureCatalog {
   _Catalog(this.ids);
 
   final Set<String> ids;
+
+  @override
+  Stream<void> get changes => const Stream.empty();
+
+  @override
+  Future<List<Drawing>> drawings() async => const [];
 
   @override
   Future<Figure?> figure(FigureId id) async =>

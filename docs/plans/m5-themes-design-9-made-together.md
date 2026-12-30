@@ -223,6 +223,16 @@ describes. Blocking questions: none.
   - **Size marks:** `lib/features/stories/stage_sets` is at 10,536 lines (mark 10,500); it was past its mark before
     this plan (10,515), which adds the door provider and the page's row (21 lines). `stories/writing` (9,363, mark
     9,000) is untouched. Next cut as named by review "Lights & stage" H8; no mark changed.
+- T3 done: "Carry on" on home (`_CarryOn` in `lib/app/app.dart`), 13 widget tests on in-memory libraries with the
+  app's own wiring (`test/app/carry_on_test.dart`: neither, an open picture, a draft; four sizes, English and German,
+  text scale 1.0 and 2.0; it comes and goes with the library). Decisions:
+  - **It sits in home's app bar, on the left** (the title slot, beside the hint and the settings): the main actions
+    below never move when it comes or goes, which the tests check. A tonal button, 56 high; at a large text size the
+    word shrinks to the room the bar leaves, the button stays finger-high.
+  - A draft opens through the things' doors (`openItem`: a draft's page is its review); a picture opens its "Made
+    together" page (`openMadeTogetherPage`).
+  - It listens to the three libraries' changes and reads again; a library that can't be read shows no button.
+  - Home tests without the family's libraries use `test/support/carry_on.dart` (`nothingToCarryOn`).
 
 ## Review
 Revision 1 (2026-12-25): written from usability round 5 and the owner's answers of the same day; self-review and

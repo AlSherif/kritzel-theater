@@ -31,6 +31,7 @@ import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../support/carry_on.dart';
 import '../support/real_io.dart';
 import '../support/parent_gate.dart';
 import '../support/stage_sound.dart';
@@ -57,6 +58,8 @@ void main() {
     await tester.pumpWidget(ProviderScope(overrides: [
       // The theater opened from the app: its sound as lib/main.dart wires it.
       ...stageSoundOverrides(),
+      // "Carry on" is tested with libraries in carry_on_test.dart.
+      ...nothingToCarryOn(),
       ...overrides,
     ], child: const KritzelTheaterApp()));
     await tester.pumpAndSettle();
