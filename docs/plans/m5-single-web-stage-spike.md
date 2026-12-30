@@ -555,3 +555,11 @@ check is the coordinator's; how the voices sound is the owner's ear.
   (3) The voice looks the browser's list up at every line (`BrowserVoice.live`) and Play waits up to 3 s for the
   list. (4) A speaking utterance is held until it ends, with a timeout from the text's length. (5) A failed pack
   fetch is not cached. (6) A bench run restores the sound switch when it ends.
+- T8 gates on the final state: `dart format` clean, `flutter analyze` no issues, root `flutter test` 5,964 passed,
+  175 skipped, 1 failed (the real-drawings guard on a real drawing's name in the refusal test, fixed with invented
+  names, then `test/architecture`, `test/eval/story_quality`, `test/eval/web_stage` 245 passed), boundary check 0
+  violations (and self-test), `check_spdx.py`, `check_licenses.sh`; in `webplayer/webstage`: `flutter analyze` no
+  issues, `flutter test` 24 passed, `very_good packages check licenses` (direct and transitive) within the
+  allowlist; `build_web_stage.py --check`; OKF validator conformant. `origin/main` (docs only, #287, #289) merged
+  in, `TASKS.md` conflict resolved (both sides kept). Publish site rebuilt: 118 files, 54.6 MiB. Intent: push
+  `spike/web-stage` to `origin` and open a PR to `main`; the coordinator makes the artifact, watches CI and merges.
