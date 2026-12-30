@@ -30,6 +30,7 @@ import 'support/quiet_hints.dart';
 import 'support/stage_orientation.dart';
 import 'support/start_app.dart';
 import 'support/parent_gate.dart';
+import 'support/item_pages.dart';
 import 'support/look_finders.dart';
 
 /// The sample stories on a real device (plan sample-stories): a fresh install (empty
@@ -87,9 +88,11 @@ void main() {
   Future<void> tapPlay(WidgetTester tester) async {
     await waitFor(tester, find.byKey(const ValueKey('playSampleShow')));
     // At the bottom of the home (plan one-tap-story): scrolled to on a phone in landscape.
-    await tester.ensureVisible(find.byKey(const ValueKey('playSampleShow')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('playSampleShow')));
+    final play = find.byKey(const ValueKey('playSampleShow'));
+    await bringIntoReach(tester, play);
+    expect(play.hitTestable(), findsOneWidget,
+        reason: 'the tap must reach "Play the sample show"');
+    await tester.tap(play);
     await tester.pump();
   }
 
