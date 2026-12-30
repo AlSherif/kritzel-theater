@@ -474,3 +474,6 @@ the third entry kind as named and undecided. Scope approved by the owner (follow
   52785359346, Platform 52785359370, CLA 52785359683 (passed). Handed back for CI and the merge (this line is a local
   commit only). After the merge: delete the branch and the worktree `../kritzel-theater-entries`, pull `main`, add
   the `Done` line.
+- PR B merged by the coordinator after CI went green: PR #300, merge commit `1fbf51a5`; branch deleted remotely and
+  locally, worktree removed.
+- Done: PRs #297 (`e09c8806`) and #300 (`1fbf51a5`) merged on 2026-12-30. Not to be resumed.
