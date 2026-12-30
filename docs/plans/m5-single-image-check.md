@@ -513,3 +513,12 @@ approval; approved on 2026-12-30 as recommended.
   `modelInput` for the 17 made-up photos, a sample-pack cut-out with alpha, a transparent and a grey picture; one
   pixel's floats; unreadable → null; the softmax; the pack without the model; the copy and its check; the licence
   entry. `flutter test test/features/drawings/image_check` 29 passed, `test/architecture` 72 passed, boundaries 0.
+- T4 code done: `integration_test/image_check_test.dart` (the provider's real `CheckPictures` through
+  `kritzelAppContainer()` on the six device photos plus the sample pack's pictures from the build, none flagged or
+  unchecked at 0.8, the highest score reported; `flagAt: 0` flags every photo; skipped with a message without the
+  model) and `tool/image_check_bench_main.dart`. Deviation: `integration_test/fixtures/test_photos.dart` holds six
+  photos, not 17, so the device set is those six plus the bundled sample pack (drawings, cut-outs, plates). Real set
+  locally (numbers only, output deleted): 251 pictures, highest 0.630 (a real cut-out), none at 0.8 with the pack's
+  file. Bench on simulators not run yet: booting the iPhone simulator alone took the disk from 15 to 11 GB (the rule
+  is 10 GB free), so an iOS or Android build on top was not safe; the CI Android device jobs report the per-picture
+  time of the made-up set in the job summary instead. Pending.
