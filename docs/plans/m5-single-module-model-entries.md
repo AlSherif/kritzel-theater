@@ -334,3 +334,25 @@ the third entry kind as named and undecided. Scope approved by the owner (follow
 - 2026-12-30: plan written (revision 1) on `517fafdf`; the review's counts reproduced with a walk over the
   checker's parser (59 of 235 domain files, 54 lines in 43 files, two impure model entries), the 36 remaining lines
   listed, the fix simulated (0 impure). The stage-ports PR is not merged yet.
+- 2026-12-30, executing (Opus) in `../kritzel-theater-entries`, branch `refactor/module-model-entries` from
+  `origin/main` `1c479121` (stage-ports PR #284, web stage PR #290, Themes plans 7–9, image check, writer size fix
+  merged since the plan was written); the branch carries one earlier docs commit (the web stage spike's Done line),
+  kept. Worktree clean at the start, no pending changes of others. Q1 keeps its default ("not here"; decided with
+  follow-up 3): nothing in the code forces otherwise, no domain file needs `ai_access`.
+- T1 done. A1 holds (#284 merged). A2 holds: `stories_model.dart`, `audio_model.dart`, `library_model.dart`,
+  `stage_sets_model.dart` exist and pass the module model entry walk. A3 holds: `playback_model.dart` and
+  `voices_model.dart` exist. A4 holds with differences: the stage parts' lines are moved, `effects_model.dart` and
+  `lighting_model.dart` are pure; the report finds **40 lines in 29 files** (not 36 in 27): the table's 36 plus
+  `stories/one_tap/domain/made_together_use_case.dart` (3 lines: `drawings.dart`, `library/library.dart`,
+  `stage_sets/stage_sets.dart`; Themes plan 9) and `stories/writing/domain/required_cast.dart` (1 line:
+  `stage_sets/stage_sets.dart` show `StageRole`). Impure only through those: `ai_access/gateway` `ai_connection`,
+  `ai_model`, `ai_ports`, `ai_problem`, `output_check`; `audio/recordings` `recording_tidier`, `sound_fields` (new);
+  `stories/library/story_fields` (new in the list, through `story_uses`); `playable_story`, `sample_stories`,
+  `story_library`, `story_versions`, `look_source` are already pure (the stage-ports PR). 37 files reported in all, no
+  model entry. Within the limit (45 files). A5 holds: `moduleModelEntry`, the closure walk for module model entries
+  and the key `modelEntryReaders` exist. A6 holds: ADR-0040 names ADR-0023's rejected alternative; ADR-0041 is still
+  free (ADR-0042 is the image check). A7 holds: `theater_stage.dart` exports `CaptionStyle`, `EffectsLook`,
+  `SpeakerCueStyle` (the docs fix in T7). A8: checked in T6. Checker: `model_entry_problems` now calls the shared
+  `closure_problems` (same behaviour), `closure_chain` (memoized, every named reader allowed) and
+  `--closure-report`; 6 self-test cases (barrel by `show`, model entry, part model entry impure as compiled, `data/`
+  file, named reader, `part` file). `--self-test` passes; the boundary check unchanged (0 violations).
