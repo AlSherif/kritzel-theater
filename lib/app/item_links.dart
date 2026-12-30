@@ -2,6 +2,7 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/audio/audio.dart' as audio;
@@ -76,15 +77,13 @@ final libraryDoorsProvider =
 
 /// Plays a show on a picture (the theater's try-on-stage screen).
 void tryOnStage(BuildContext context, drawings.DrawingId drawing) =>
-    Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) =>
-            theater.TryOnStageScreen(choice: theater.ImageShow(drawing))));
+    Navigator.of(context).push(themedRoute<void>(
+        (_) => theater.TryOnStageScreen(choice: theater.ImageShow(drawing))));
 
 /// Plays a show with a stage set (the theater's try-on-stage screen).
 void tryStageSet(BuildContext context, stories.StageSetId stageSet) =>
-    Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) =>
-            theater.TryOnStageScreen(choice: theater.StageSetShow(stageSet))));
+    Navigator.of(context).push(themedRoute<void>((_) =>
+        theater.TryOnStageScreen(choice: theater.StageSetShow(stageSet))));
 
 /// Makes a stage set from pictures (`stories`' "stage set from an image").
 void makeStageSet(BuildContext context, List<drawings.DrawingId> pictures) =>
@@ -169,7 +168,7 @@ Widget previewItem(ResourceRef item, {double size = 72}) {
         stories.StageSetPreview(stageSet: stories.StageSetId(page.id)),
       ResourceKind.story =>
         stories.StoryPreview(story: stories.StoryId(page.id)),
-      ResourceKind.recording => const Icon(Icons.mic),
+      ResourceKind.recording => const DrawnIcon(KIcons.mic, size: 32),
       _ => const SizedBox.shrink(),
     },
   );

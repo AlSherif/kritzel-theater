@@ -2,6 +2,7 @@
 
 import 'dart:math' as math;
 
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -58,7 +59,7 @@ class OrientationChoice extends StatelessWidget {
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: ChoiceTile(
+                child: LookChoiceTile(
                   key: ValueKey('view-${view.name}'),
                   icon: _viewIcon(view),
                   label: switch (view) {
@@ -82,13 +83,13 @@ class OrientationChoice extends StatelessWidget {
             segments: [
               ButtonSegment(
                 value: StageFacing.left,
-                icon: const Icon(Icons.arrow_back),
+                icon: const DrawnIcon(KIcons.back, size: 24),
                 label: Text(l10n.rolesFacingLeft,
                     key: const ValueKey('facing-left')),
               ),
               ButtonSegment(
                 value: StageFacing.right,
-                icon: const Icon(Icons.arrow_forward),
+                icon: const DrawnIcon(KIcons.forward, size: 24),
                 label: Text(l10n.rolesFacingRight,
                     key: const ValueKey('facing-right')),
               ),
@@ -113,11 +114,11 @@ class OrientationChoice extends StatelessWidget {
     );
   }
 
-  static IconData _viewIcon(FigureView view) => switch (view) {
-        FigureView.side => Icons.directions_walk,
-        FigureView.top => Icons.flight,
-        FigureView.front => Icons.accessibility_new,
-        FigureView.none => Icons.circle_outlined,
+  static IconId _viewIcon(FigureView view) => switch (view) {
+        FigureView.side => KIcons.viewSide,
+        FigureView.top => KIcons.viewTop,
+        FigureView.front => KIcons.viewFront,
+        FigureView.none => KIcons.none,
       };
 
   /// A 3 × 3 grid: the eight arrows around the thumbnail, each where it points.
@@ -128,7 +129,7 @@ class OrientationChoice extends StatelessWidget {
       final label = l10n.rolesDirection(_directionNames[heading ~/ 45]);
       final icon = Transform.rotate(
         angle: -heading * math.pi / 180,
-        child: const Icon(Icons.arrow_forward),
+        child: const DrawnIcon(KIcons.forward, size: 24),
       );
       final style = IconButton.styleFrom(minimumSize: const Size(56, 56));
       return heading == selected

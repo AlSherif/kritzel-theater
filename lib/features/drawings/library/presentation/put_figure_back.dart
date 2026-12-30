@@ -50,18 +50,14 @@ Future<bool> putFigureBack(
   }
   if (!context.mounted) return false;
   final used = usedInText(l10n, [for (final u in uses) useName(l10n, u)]);
-  const style = ButtonStyle(
-      minimumSize: WidgetStatePropertyAll(Size(96, 56)),
-      padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 24)));
-  final yes = await showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
+  final yes = await showPaperDialog<bool>(
+    context,
+    builder: (context) => PaperDialog(
       key: const ValueKey('notAFigureDialog'),
-      scrollable: true,
-      title: Text(found!.name == null
+      title: found!.name == null
           ? l10n.notAFigureQuestion
-          : l10n.notAFigureQuestionNamed(found.name!)),
-      content: Column(
+          : l10n.notAFigureQuestionNamed(found.name!),
+      body: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -74,17 +70,16 @@ Future<bool> putFigureBack(
         ],
       ),
       actions: [
-        OutlinedButton(
+        ActionSpec(
           key: const ValueKey('notAFigureNo'),
-          style: style,
+          label: l10n.notAFigureNo,
+          rank: ActionRank.secondary,
           onPressed: () => Navigator.of(context).pop(false),
-          child: Text(l10n.notAFigureNo),
         ),
-        FilledButton(
+        ActionSpec(
           key: const ValueKey('notAFigureYes'),
-          style: style,
+          label: l10n.notAFigureYes,
           onPressed: () => Navigator.of(context).pop(true),
-          child: Text(l10n.notAFigureYes),
         ),
       ],
     ),
@@ -94,8 +89,7 @@ Future<bool> putFigureBack(
     await deleter.putBackIntoBackground(found);
   } on Object {
     if (context.mounted) {
-      ScaffoldMessenger.maybeOf(context)
-          ?.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
+      showNote(context, l10n.actionFailed);
     }
     return false;
   }

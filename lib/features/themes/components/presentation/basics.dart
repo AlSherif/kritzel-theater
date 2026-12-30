@@ -8,6 +8,7 @@ import '../../definitions/definitions.dart';
 import '../../media/media.dart';
 import '../domain/icon_id.dart';
 import 'kritzel_theme_scope.dart';
+import 'look_sounds.dart';
 import 'parts.dart';
 import 'specs.dart';
 import 'visit_pace.dart';
@@ -122,6 +123,46 @@ class ScreenHeading extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A whole screen in the look (the conversion steps of the design plans): the paper ground,
+/// the written [title] with the back mark, and the [body] below it. [screenId] is what the
+/// screen's visits are counted by; it stays the same whatever the title says.
+class PaperScreen extends StatelessWidget {
+  const PaperScreen({
+    super.key,
+    required this.title,
+    required this.screenId,
+    required this.body,
+    this.pictures = false,
+    this.leading,
+    this.actions = const [],
+  });
+
+  final String title, screenId;
+  final bool pictures;
+  final Widget? leading;
+  final List<Widget> actions;
+  final Widget body;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: PaperGround(
+          child: SafeArea(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ScreenHeading(title,
+                    screenId: screenId,
+                    pictures: pictures,
+                    leading: leading,
+                    actions: actions),
+                Expanded(child: body),
+              ],
+            ),
+          ),
+        ),
+      );
 }
 
 /// The theme's action (design system section 3): a torn strip, a tab or a written neon label
@@ -294,6 +335,98 @@ class DrawnTile extends StatelessWidget {
       return Pressable(
           label: said, selected: selected, onPressed: onTap, child: shown);
     });
+  }
+}
+
+/// The look's card (design system section 9): a paper piece, a page or a neon panel around
+/// [child], for a grid's tile that carries more than a picture and a label (a figure with its
+/// delete mark, a story's card with its marks and actions). A tap and a long press are the
+/// card's; an action inside it stays its own, for a finger and for the screen reader. The
+/// card says what its texts say; [selected] says it is picked. It fills the place its grid
+/// gives it.
+class PaperCard extends StatefulWidget {
+  const PaperCard({
+    super.key,
+    required this.child,
+    this.onTap,
+    this.onLongPress,
+    this.selected,
+  });
+
+  final Widget child;
+  final VoidCallback? onTap, onLongPress;
+  final bool? selected;
+
+  @override
+  State<PaperCard> createState() => _PaperCardState();
+}
+
+class _PaperCardState extends State<PaperCard> {
+  var _down = false, _focused = false;
+
+  void _set(bool down) {
+    if (_down != down && mounted) setState(() => _down = down);
+  }
+
+  void _tap() {
+    final onTap = widget.onTap;
+    if (onTap == null) return;
+    playLookSound(context, LookEvent.tap);
+    onTap();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final look = KritzelThemeScope.of(context);
+    final card = LayoutBuilder(
+        builder: (context, box) => SizedBox(
+            width: box.maxWidth.isFinite ? box.maxWidth : null,
+            height: box.maxHeight.isFinite ? box.maxHeight : null,
+            child: look.shapes.surface(SurfaceKind.card, widget.child)));
+    final taps = widget.onTap != null;
+    if (!taps && widget.onLongPress == null) {
+      return Semantics(container: true, selected: widget.selected, child: card);
+    }
+    final ink = Theme.of(context).colorScheme.onSurface;
+    return Semantics(
+      container: true,
+      button: taps,
+      selected: widget.selected,
+      onTap: taps ? _tap : null,
+      onLongPress: widget.onLongPress,
+      child: FocusableActionDetector(
+        enabled: taps,
+        mouseCursor: SystemMouseCursors.click,
+        onShowFocusHighlight: (v) => setState(() => _focused = v),
+        actions: {
+          ActivateIntent:
+              CallbackAction<ActivateIntent>(onInvoke: (_) => _tap()),
+        },
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: taps ? _tap : null,
+          onLongPress: widget.onLongPress,
+          onTapDown: (_) => _set(true),
+          onTapUp: (_) => _set(false),
+          onTapCancel: () => _set(false),
+          child: DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                  color: _focused ? ink : const Color(0x00000000), width: 2),
+            ),
+            child: AnimatedOpacity(
+              opacity: _down ? 0.72 : 1,
+              duration: reducedMotionOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 90),
+              child: card,
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 

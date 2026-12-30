@@ -308,6 +308,7 @@ Widget _drawnGlyph(
           GlyphId.madeTogether => KIcons.madeTogether,
           GlyphId.speaker => KIcons.hints,
           GlyphId.speakerOff => KIcons.mute,
+          GlyphId.ai => KIcons.ai,
         },
         size: size,
         colour: colour?.toARGB32());

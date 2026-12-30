@@ -153,7 +153,7 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
   void _toggle(DrawingId id) {
     final selection = _selection!;
     // The limit's note goes with the next choice.
-    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    hideNote(context);
     if (selection.contains(id)) {
       setState(() => selection.remove(id));
       return;
@@ -162,9 +162,11 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
     if ((widget.onMakeStageSet != null || _picker) &&
         selection.length == widget.maxImagesPerStageSet + 1) {
       // Said once, when the stage set's door closes; more may still be picked to delete.
-      messenger.showSnackBar(SnackBar(
-          content: Text(AppLocalizations.of(context)
-              .imagesSelectLimit(widget.maxImagesPerStageSet))));
+      showNote(
+          context,
+          AppLocalizations.of(context)
+              .imagesSelectLimit(widget.maxImagesPerStageSet),
+          key: const ValueKey('imagesSelectLimit'));
     }
   }
 
@@ -245,30 +247,26 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
     Widget plainTile(PictureListing facts) {
       final drawing = facts.drawing;
       final order = selection?.indexOf(drawing.id) ?? -1;
-      return Semantics(
+      return PaperCard(
+        key: ValueKey('openDrawing-${drawing.id.value}'),
         selected: selecting ? order >= 0 : null,
-        child: InkWell(
-          key: ValueKey('openDrawing-${drawing.id.value}'),
-          borderRadius: BorderRadius.circular(12),
-          onTap: selecting
-              ? () => _toggle(drawing.id)
-              : () => _openPicture(context, drawing),
-          // A long press starts picking, with this picture.
-          onLongPress: selecting
-              ? null
-              : () => setState(() => _selection = [drawing.id]),
-          child: Stack(children: [
-            Positioned.fill(child: DrawingThumbnail(drawing: drawing)),
-            if (order >= 0)
-              Positioned(
-                top: 8,
-                right: 8,
-                child: _OrderBadge(
-                    key: ValueKey('imagesOrder-${drawing.id.value}'),
-                    number: order + 1),
-              ),
-          ]),
-        ),
+        onTap: selecting
+            ? () => _toggle(drawing.id)
+            : () => _openPicture(context, drawing),
+        // A long press starts picking, with this picture.
+        onLongPress:
+            selecting ? null : () => setState(() => _selection = [drawing.id]),
+        child: Stack(children: [
+          Positioned.fill(child: DrawingThumbnail(drawing: drawing)),
+          if (order >= 0)
+            Positioned(
+              top: 8,
+              right: 8,
+              child: _OrderBadge(
+                  key: ValueKey('imagesOrder-${drawing.id.value}'),
+                  number: order + 1),
+            ),
+        ]),
       );
     }
 
@@ -298,10 +296,8 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
                         label: l10n.scanDrawing,
                         icon: KIcons.scan,
                         onPressed: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                                builder: (_) => ScanScreen(
-                                    onMakeStageSet:
-                                        widget.onMakeStageSetDrafts)))),
+                            themedRoute<void>((_) => ScanScreen(
+                                onMakeStageSet: widget.onMakeStageSetDrafts)))),
                 extras: [
                   if (!selecting)
                     pickButton(context,
@@ -336,10 +332,10 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
                 libraryLabelHeader(
                     context,
                     grouping == PictureFind.byDay
-                        ? Icons.event
+                        ? KIcons.date
                         : key == null
-                            ? Icons.label_off
-                            : Icons.sell,
+                            ? KIcons.noTag
+                            : KIcons.tag,
                     key == null
                         ? l10n.libraryNoTag
                         : grouping == PictureFind.byDay
@@ -456,37 +452,13 @@ class _ScanTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final colors = Theme.of(context).colorScheme;
-    return Card(
+    // The look's tile: the scan mark over its words, as large as a picture's place.
+    return DrawnTile(
       key: const ValueKey('imagesScan'),
-      color: colors.primaryContainer,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-            builder: (_) => ScanScreen(onMakeStageSet: onMakeStageSet))),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.document_scanner,
-                  size: 56, color: colors.onPrimaryContainer),
-              const SizedBox(height: 12),
-              Text(
-                l10n.scanDrawing,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context)
-                    .textTheme
-                    .titleMedium
-                    ?.copyWith(color: colors.onPrimaryContainer),
-              ),
-            ],
-          ),
-        ),
-      ),
+      label: AppLocalizations.of(context).scanDrawing,
+      icon: KIcons.scan,
+      onTap: () => Navigator.of(context).push(
+          themedRoute<void>((_) => ScanScreen(onMakeStageSet: onMakeStageSet))),
     );
   }
 }

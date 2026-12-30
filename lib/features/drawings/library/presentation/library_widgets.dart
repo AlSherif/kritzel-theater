@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -131,6 +132,8 @@ List<Drawing> scannedDrawings(List<Drawing> drawings) => [
 Widget libraryEmpty(BuildContext context, String text, Key key) => Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
+        // The look's own empty result (`FindBar`'s `emptyResult`) covers a search without
+        // hits; this is a tab that has nothing yet.
         child: Text(text,
             key: key,
             textAlign: TextAlign.center,
@@ -140,13 +143,16 @@ Widget libraryEmpty(BuildContext context, String text, Key key) => Center(
 
 /// A big entry of an action sheet; tapping it closes the sheet with [key].
 Widget libraryActionTile(
-        BuildContext context, String key, IconData icon, String label) =>
-    ListTile(
-      key: ValueKey(key),
-      minTileHeight: 64,
-      leading: Icon(icon, size: 32),
-      title: Text(label, style: Theme.of(context).textTheme.titleMedium),
-      onTap: () => Navigator.of(context).pop(key),
+        BuildContext context, String key, IconId icon, String label) =>
+    Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: KritzelButton(
+        key: ValueKey(key),
+        label: label,
+        icon: icon,
+        rank: ActionRank.secondary,
+        onPressed: () => Navigator.of(context).pop(key),
+      ),
     );
 
 /// Short labels for chips that filter by drawing, as the library names them ("Picture from
@@ -204,10 +210,10 @@ Widget libraryDrawingHeader(BuildContext context, Drawing drawing) {
 }
 
 /// A section's header: an icon and a label.
-Widget libraryLabelHeader(BuildContext context, IconData icon, String label) =>
+Widget libraryLabelHeader(BuildContext context, IconId icon, String label) =>
     Row(
       children: [
-        Icon(icon, size: 28),
+        DrawnIcon(icon, size: 28),
         const SizedBox(width: 12),
         Expanded(
           child: Text(label, style: Theme.of(context).textTheme.titleMedium),
@@ -245,8 +251,7 @@ int typedNameLimit(String? current) =>
 /// [typedNameLimit] of [current]), starting from [current]; null if cancelled.
 Future<String?> askLibraryName(BuildContext context, String current,
         {required String label, int? maxLength}) =>
-    showDialog<String>(
-        context: context,
+    showPaperDialog<String>(context,
         builder: (_) => _NameDialog(
             current: current,
             label: label,
@@ -277,9 +282,9 @@ class _NameDialogState extends State<_NameDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AlertDialog(
-      title: Text(l10n.layoutRename),
-      content: TextField(
+    return PaperDialog(
+      title: l10n.layoutRename,
+      body: TextField(
         key: const ValueKey('layoutNameField'),
         controller: _controller,
         autofocus: true,
@@ -287,13 +292,15 @@ class _NameDialogState extends State<_NameDialog> {
         decoration: InputDecoration(labelText: widget.label),
       ),
       actions: [
-        TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(l10n.cancel)),
-        FilledButton(
+        ActionSpec(
+            key: const ValueKey('layoutNameCancel'),
+            label: l10n.cancel,
+            rank: ActionRank.secondary,
+            onPressed: () => Navigator.of(context).pop()),
+        ActionSpec(
             key: const ValueKey('layoutNameOk'),
-            onPressed: () => Navigator.of(context).pop(_controller.text),
-            child: Text(l10n.ok)),
+            label: l10n.ok,
+            onPressed: () => Navigator.of(context).pop(_controller.text)),
       ],
     );
   }

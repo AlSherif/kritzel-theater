@@ -2,6 +2,7 @@
 
 import 'package:flutter/services.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -149,7 +150,7 @@ class TagEditorState extends State<TagEditor> {
                   labelText: l10n.tagAddHint,
                   helperText:
                       _full ? l10n.tagsLimit(TagLimits.maxPerItem) : null,
-                  prefixIcon: const Icon(Icons.sell_outlined),
+                  prefixIcon: const _FieldMark(KIcons.tag),
                 ),
                 onSubmitted: (text) async {
                   await _add(text);
@@ -158,14 +159,14 @@ class TagEditorState extends State<TagEditor> {
               ),
             ),
             const SizedBox(width: 8),
-            IconButton.filledTonal(
+            IconAction(
               key: const ValueKey('tagAddButton'),
-              constraints: const BoxConstraints(minWidth: 56, minHeight: 56),
-              tooltip: l10n.tagAdd,
+              icon: KIcons.add,
+              label: l10n.tagAdd,
+              target: 56,
               onPressed: _full || normalizeTag(_controller.text) == null
                   ? null
                   : () => _add(_controller.text),
-              icon: const Icon(Icons.add),
             ),
           ],
         ),
@@ -180,7 +181,7 @@ class TagEditorState extends State<TagEditor> {
               for (final tag in suggested)
                 ActionChip(
                   key: ValueKey('tagSuggestion-$tag'),
-                  avatar: const Icon(Icons.add, size: 20),
+                  avatar: const DrawnIcon(KIcons.add, size: 20),
                   label: Text(tag, style: theme.textTheme.titleMedium),
                   padding:
                       const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
@@ -207,4 +208,15 @@ class _CodePointLimit extends TextInputFormatter {
               newValue.text.runes.length <= oldValue.text.runes.length
           ? newValue
           : oldValue;
+}
+
+/// A drawn icon at the front of a text field, in the 48-point place a field gives it.
+class _FieldMark extends StatelessWidget {
+  const _FieldMark(this.icon);
+
+  final IconId icon;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+      dimension: 48, child: Center(child: DrawnIcon(icon, size: 24)));
 }

@@ -15,6 +15,9 @@ enum GlyphId {
   madeTogether,
   speaker,
   speakerOff,
+
+  /// Looked at by the AI.
+  ai,
 }
 
 /// How the app's look draws the shared widgets' marks (plan design-home-library, Decision 3):
@@ -56,6 +59,7 @@ class Glyph extends StatelessWidget {
     GlyphId.madeTogether: Icons.account_tree_outlined,
     GlyphId.speaker: Icons.volume_up_rounded,
     GlyphId.speakerOff: Icons.volume_off_rounded,
+    GlyphId.ai: Icons.auto_awesome,
   };
 
   @override

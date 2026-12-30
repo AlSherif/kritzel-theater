@@ -50,9 +50,9 @@ Future<void> openPicture(BuildContext context, DrawingId picture,
     {PictureDoors doors = const PictureDoors()}) {
   final item = ResourceRef(ResourceKind.drawing, picture.value);
   markOpened(context, item);
-  return Navigator.of(context).push(MaterialPageRoute<void>(
+  return Navigator.of(context).push(themedRoute<void>(
       settings: ItemLinks.routeOf(item),
-      builder: (_) => PicturePage(picture: picture, doors: doors)));
+      (_) => PicturePage(picture: picture, doors: doors)));
 }
 
 typedef _Picture = ({
@@ -170,16 +170,15 @@ class _PicturePageState extends ConsumerState<PicturePage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final loaded = _loaded;
-    return Scaffold(
-      appBar: AppBar(
-          title: Text(loaded == null
-              ? l10n.picturePageTitle
-              : pictureNameOf(context, loaded.drawing, loaded.description))),
-      body: SafeArea(
-        child: loaded == null
-            ? const Center(child: CircularProgressIndicator())
-            : _page(context, loaded),
-      ),
+    return PaperScreen(
+      title: loaded == null
+          ? l10n.picturePageTitle
+          : pictureNameOf(context, loaded.drawing, loaded.description),
+      screenId: 'picturePage',
+      pictures: true,
+      body: loaded == null
+          ? const Center(child: CircularProgressIndicator())
+          : _page(context, loaded),
     );
   }
 
@@ -354,8 +353,8 @@ class _PicturePageState extends ConsumerState<PicturePage> {
     );
   }
 
-  Future<void> _push(Widget screen) => Navigator.of(context)
-      .push(MaterialPageRoute<void>(builder: (_) => screen));
+  Future<void> _push(Widget screen) =>
+      Navigator.of(context).push(themedRoute<void>((_) => screen));
 
   Future<void> _analyze() async {
     // The latest record: the page may be older than the picture's last analysis.
@@ -371,7 +370,6 @@ class _PicturePageState extends ConsumerState<PicturePage> {
   /// The picture's name is its description's title; the family's from then on.
   Future<void> _rename(_Picture p) async {
     final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     final old = p.description;
     final name = await askLibraryName(context, old?.title ?? '',
         label: l10n.pictureNameLabel);
@@ -391,7 +389,7 @@ class _PicturePageState extends ConsumerState<PicturePage> {
             unknown: old?.unknown ?? const {},
           ));
     } on Object {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
+      if (mounted) showNote(context, l10n.actionFailed);
     }
   }
 
@@ -438,24 +436,28 @@ class _PicturePageState extends ConsumerState<PicturePage> {
 
   Future<void> _cutOutActions(Figure figure) async {
     final l10n = AppLocalizations.of(context);
-    final action = await showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: true,
+    final action = await showPaperSheet<String>(
+      context,
       builder: (context) => SafeArea(
-        child: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SizedBox(height: 96, child: FigureSprite(figure: figure.id)),
+              SizedBox(
+                  height: 120,
+                  child: FigureSprite(figure: figure.id, framed: true)),
               Padding(
                 padding: const EdgeInsets.all(8),
                 child: Text(figure.name ?? roleLabel(l10n, figure.defaultRole),
+                    textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.titleMedium),
               ),
-              libraryActionTile(context, 'pictureCutOutOpen',
-                  Icons.emoji_people, l10n.pictureCutOutOpen),
+              libraryActionTile(context, 'pictureCutOutOpen', KIcons.figures,
+                  l10n.pictureCutOutOpen),
               libraryActionTile(context, 'pictureCutOutNotAFigure',
-                  Icons.wallpaper, l10n.notAFigure),
+                  KIcons.figureNotAFigure, l10n.notAFigure),
             ],
           ),
         ),
@@ -558,8 +560,7 @@ class _OutlinedPictureState extends ConsumerState<_OutlinedPicture> {
                   // Shown while it loads, when its file is missing or can't be read.
                   final empty = ColoredBox(
                       color: colors.surfaceContainerHighest,
-                      child: Icon(Icons.image_outlined,
-                          size: 40, color: colors.onSurfaceVariant));
+                      child: const DrawnIcon(KIcons.pictures, size: 40));
                   final bytes = snapshot.data;
                   if (bytes == null) return empty;
                   return Image.memory(bytes,

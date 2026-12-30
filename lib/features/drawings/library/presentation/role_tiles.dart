@@ -1,15 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../domain/figure.dart';
 
 /// The icon of a default role (library, figure sheet; the stage set editor uses the same).
-IconData roleIcon(DefaultRole role) => switch (role) {
-      DefaultRole.fixed => Icons.park,
-      DefaultRole.movable => Icons.toys,
-      DefaultRole.actor => Icons.emoji_people,
+IconId roleIcon(DefaultRole role) => switch (role) {
+      DefaultRole.fixed => KIcons.roleFixed,
+      DefaultRole.movable => KIcons.roleMovable,
+      DefaultRole.actor => KIcons.roleActor,
     };
 
 /// The label of a default role: the stage set editor's words (fixed, movable, actor).
@@ -42,7 +43,7 @@ class DefaultRoleTiles extends StatelessWidget {
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: ChoiceTile(
+              child: LookChoiceTile(
                 key: ValueKey('defaultRole-${value.name}'),
                 icon: roleIcon(value),
                 label: roleLabel(l10n, value),
@@ -57,8 +58,41 @@ class DefaultRoleTiles extends StatelessWidget {
   }
 }
 
-/// A big selectable tile with an icon over a label (role tiles, the view tiles of the figure
-/// panel, the stage set editor's role tiles).
+/// A big selectable tile in the look (plan design-home-library): the look's drawn icon over a
+/// label, as a `DrawnTile`; the chosen one carries the done mark and is announced as chosen.
+/// For the default roles and a figure's view on the figure's page.
+class LookChoiceTile extends StatelessWidget {
+  const LookChoiceTile({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.compact,
+    required this.onPressed,
+  });
+
+  final IconId icon;
+  final String label;
+  final bool selected;
+  final bool compact;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    // The look's tile, as high as its row needs: an icon over a label; the chosen one
+    // carries the done mark and is announced as chosen.
+    final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
+    return SizedBox(
+      height: (compact ? 64 : 92) * scale,
+      child: DrawnTile(
+          label: label, icon: icon, selected: selected, onTap: onPressed),
+    );
+  }
+}
+
+/// A big selectable tile with a Material icon over a label: the stage set editor's role
+/// tiles, the add-scene dialog and the way sheet, until their own plan gives them the look
+/// (the figure's page uses [LookChoiceTile]).
 class ChoiceTile extends StatelessWidget {
   const ChoiceTile({
     super.key,

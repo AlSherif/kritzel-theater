@@ -10,7 +10,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/parent_gate.dart';
-import '../../../../core/widgets/used_in.dart';
 import '../../../../core/widgets/close_route.dart';
 import '../../../../core/widgets/made_together_link.dart';
 import '../domain/stage_set.dart';
@@ -51,9 +50,9 @@ Future<void> openStageSet(BuildContext context, StageSetId id,
     {StageSetDoors doors = const StageSetDoors()}) {
   final item = ResourceRef(ResourceKind.stageSet, id.value);
   markOpened(context, item);
-  return Navigator.of(context).push(MaterialPageRoute<void>(
+  return Navigator.of(context).push(themedRoute<void>(
       settings: ItemLinks.routeOf(item),
-      builder: (_) => StageSetPage(stageSet: id, doors: doors)));
+      (_) => StageSetPage(stageSet: id, doors: doors)));
 }
 
 typedef _StageSet = ({
@@ -190,21 +189,21 @@ class _StageSetPageState extends ConsumerState<StageSetPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final loaded = _loaded;
-    return Scaffold(
-      appBar: AppBar(
-          title: Text(loaded?.set.title ?? l10n.stageSetPageTitle),
-          leading: IconButton(
-            key: const ValueKey('stageSetSheetClose'),
-            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            icon: const BackButtonIcon(),
-            onPressed: () => Navigator.of(context).maybePop(),
-          )),
-      body: SafeArea(
-        child: loaded == null
-            ? const Center(child: CircularProgressIndicator())
-            : _page(context, loaded),
+    return PaperScreen(
+      title: loaded?.set.title ?? l10n.stageSetPageTitle,
+      screenId: 'stageSetPage',
+      pictures: true,
+      leading: IconAction(
+        key: const ValueKey('stageSetSheetClose'),
+        icon: KIcons.back,
+        label: MaterialLocalizations.of(context).backButtonTooltip,
+        size: 34,
+        target: 56,
+        onPressed: () => Navigator.of(context).maybePop(),
       ),
+      body: loaded == null
+          ? const Center(child: CircularProgressIndicator())
+          : _page(context, loaded),
     );
   }
 
@@ -382,12 +381,11 @@ class _StageSetPageState extends ConsumerState<StageSetPage> {
   /// Plays the stage set through, with its own figures.
   Future<void> _play(_StageSet s) async {
     final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     try {
       await ref.read(showStageProvider).playStageSet(context, s.set,
           available: (f) => s.figures.containsKey(FigureId(f.id)));
     } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
+      if (mounted) showNote(context, l10n.actionFailed);
     }
   }
 
@@ -405,8 +403,8 @@ class _StageSetPageState extends ConsumerState<StageSetPage> {
   Future<void> _edit(StageSet set, {bool copy = false}) async {
     final current = await _current(set);
     if (!mounted) return;
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => StageSetEditorScreen(stageSet: current, copy: copy)));
+    await Navigator.of(context).push(themedRoute<void>(
+        (_) => StageSetEditorScreen(stageSet: current, copy: copy)));
   }
 
   Future<void> _describe(StageSet set) async {
@@ -414,9 +412,8 @@ class _StageSetPageState extends ConsumerState<StageSetPage> {
     if (!mounted) return;
     final described = await describeStageSetWithAi(context, ref, current);
     if (described == null || !described.check || !mounted) return;
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => StageSetEditorScreen(
-            stageSet: described.set, showDescription: true)));
+    await Navigator.of(context).push(themedRoute<void>((_) =>
+        StageSetEditorScreen(stageSet: described.set, showDescription: true)));
   }
 
   Future<void> _rename(StageSet set) async {

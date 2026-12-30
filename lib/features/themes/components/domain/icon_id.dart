@@ -429,6 +429,9 @@ abstract final class KIcons {
   /// What the search reads.
   static const searchTargets = IconId('search.targets');
 
+  /// A day: a group of things from one date.
+  static const date = IconId('date');
+
   /// Every id above, tier 1 first.
   static const all = <IconId>[
     storyPlay,
@@ -570,6 +573,7 @@ abstract final class KIcons {
     developer,
     download,
     searchTargets,
+    date,
   ];
 
   /// The ids of tier 1.

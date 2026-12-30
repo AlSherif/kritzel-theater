@@ -4,6 +4,7 @@ import 'package:kritzel_theater/features/ai_access/ai_access.dart'
     show aiTextLanguageOf;
 import 'package:kritzel_theater/features/drawings/drawings.dart'
     show DrawingId, FigureId, MakeStory, StoryInOneTap;
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -108,11 +109,8 @@ final class LibraryStoryDoors {
   }
 
   static void _added(BuildContext context) {
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    messenger?.hideCurrentSnackBar();
-    messenger?.showSnackBar(SnackBar(
-        key: const ValueKey('tripAdded'),
-        content: Text(AppLocalizations.of(context).tripAdded)));
+    showNote(context, AppLocalizations.of(context).tripAdded,
+        key: const ValueKey('tripAdded'));
   }
 }
 
@@ -121,11 +119,10 @@ final class LibraryStoryDoors {
 /// and shows that page again, instead of opening a second one.
 Future<void> openOneTap(BuildContext context, OneTapStart from,
         {bool returnsToChain = false}) =>
-    Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => OneTapScreen(
-            language: aiTextLanguageOf(context),
-            from: from,
-            returnsToChain: returnsToChain)));
+    Navigator.of(context).push(themedRoute<void>((_) => OneTapScreen(
+        language: aiTextLanguageOf(context),
+        from: from,
+        returnsToChain: returnsToChain)));
 
 /// "Story in one tap" from the saved [pictures] (1 to [StageSetLimits.maxScreens]; more are
 /// not offered by the doors).

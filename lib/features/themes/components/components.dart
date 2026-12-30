@@ -16,6 +16,8 @@ export 'presentation/basics.dart'
         ScreenHeading,
         KritzelButton,
         IconAction,
+        PaperCard,
+        PaperScreen,
         DrawnTile,
         DrawnTabs;
 export 'presentation/captions.dart'
@@ -56,7 +58,7 @@ export 'presentation/kritzel_theme_scope.dart'
 export 'presentation/preset_look_scope.dart' show PresetLookScope;
 export 'presentation/material_glyphs.dart'
     show materialGlyphFor, hasMaterialGlyph, unknownGlyph;
-export 'presentation/pages.dart' show ItemPage, RelationRow, StepRow;
+export 'presentation/pages.dart' show ItemPage, LinkTile, RelationRow, StepRow;
 export 'presentation/parts.dart' show ReadingLabel;
 export 'presentation/shapes/shape_language.dart' show ShapeLanguage;
 export 'presentation/specs.dart'

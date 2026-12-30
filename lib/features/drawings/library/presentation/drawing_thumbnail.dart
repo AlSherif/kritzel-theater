@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/widgets/glyph.dart';
 import '../domain/drawing.dart';
 import 'library_providers.dart';
 
@@ -46,9 +47,7 @@ class _DrawingThumbnailState extends ConsumerState<DrawingThumbnail> {
         builder: (context, snapshot) {
           final bytes = snapshot.hasError ? null : snapshot.data;
           if (bytes == null) {
-            return Center(
-                child: Icon(Icons.image_outlined,
-                    size: 40, color: colors.onSurfaceVariant));
+            return const Center(child: Glyph(GlyphId.picture, size: 40));
           }
           return Padding(
             padding: const EdgeInsets.all(6),
@@ -76,8 +75,7 @@ class _DrawingThumbnailState extends ConsumerState<DrawingThumbnail> {
                 shape: BoxShape.circle,
                 border: Border.all(color: colors.onSecondaryContainer),
               ),
-              child: Icon(Icons.auto_awesome,
-                  size: 18, color: colors.onSecondaryContainer),
+              child: const Glyph(GlyphId.ai, size: 18),
             ),
           ),
         ),
