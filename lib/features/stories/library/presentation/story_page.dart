@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/parent_gate.dart';
 import '../../../../core/widgets/used_in.dart';
+import '../../../../core/widgets/close_route.dart';
 import '../../stage_sets/stage_sets.dart'
     show stageSetLibraryProvider, storiesItemLinksProvider;
 import '../domain/story.dart';
@@ -123,7 +124,7 @@ class _StoryPageState extends ConsumerState<StoryPage> {
         // Deleted (here or elsewhere): the page has nothing to show.
         if (!_gone) {
           _gone = true;
-          Navigator.of(context).maybePop();
+          closeOwnRoute(context);
         }
         return;
       }

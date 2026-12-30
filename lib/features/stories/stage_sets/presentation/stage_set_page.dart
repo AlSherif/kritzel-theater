@@ -12,6 +12,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/parent_gate.dart';
 import '../../../../core/widgets/usage_unknown.dart';
 import '../../../../core/widgets/used_in.dart';
+import '../../../../core/widgets/close_route.dart';
 import '../domain/stage_set.dart';
 import '../domain/stage_set_library.dart';
 import 'item_links.dart';
@@ -125,7 +126,7 @@ class _StageSetPageState extends ConsumerState<StageSetPage> {
       // Deleted (here or elsewhere): the page has nothing to show.
       if (!_gone) {
         _gone = true;
-        Navigator.of(context).maybePop();
+        closeOwnRoute(context);
       }
       return;
     }

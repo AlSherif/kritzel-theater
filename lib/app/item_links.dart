@@ -19,6 +19,17 @@ class ItemRoutes extends NavigatorObserver {
   /// Whether a route named [name] is open.
   bool isOpen(String name) => _routes.any((r) => r.settings.name == name);
 
+  /// Whether the page named [name] is open with nothing but other things' pages (and their
+  /// dialogs, sheets and menus) above it: returning to it then closes pages only, never a
+  /// screen of a flow in between (the story maker, a library trip, an editor), whose input
+  /// would be lost unasked.
+  bool canReturnTo(String name) {
+    final at = _routes.lastIndexWhere((r) => r.settings.name == name);
+    return at >= 0 &&
+        _routes.skip(at + 1).every((r) =>
+            r is PopupRoute || drawings.ItemLinks.isItemRoute(r.settings));
+  }
+
   @override
   void didPush(Route<Object?> route, Route<Object?>? previousRoute) =>
       _routes.add(route);
@@ -111,14 +122,15 @@ ResourceRef pageOf(ResourceRef item) => switch (item.kind) {
     };
 
 /// Opens the page of [item] (ADR-0033, Decision 2): the one implementation behind every
-/// module's `ItemLinks.open`. A page that is already open below is returned to (everything
-/// above it closes); otherwise the owner's opener shows it. It maps a kind to its owner's
+/// module's `ItemLinks.open`. A page that is already open below, with only other pages above
+/// it, is returned to (those pages close); otherwise the owner's opener shows it. It maps a kind to its owner's
 /// opener and holds no rule of its own (`test/architecture/item_links_guard_test.dart`).
 Future<void> openItem(BuildContext context, ResourceRef item) async {
   final page = pageOf(item);
   final name = drawings.ItemLinks.routeName(page);
   final container = ProviderScope.containerOf(context, listen: false);
-  if (container.read(itemRoutesProvider).isOpen(name)) {
+  // Only across pages: with a flow in between, the page opens anew on top (code review).
+  if (container.read(itemRoutesProvider).canReturnTo(name)) {
     Navigator.of(context).popUntil((route) => route.settings.name == name);
     return;
   }

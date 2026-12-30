@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:kritzel_theater/features/resources/resources.dart';
@@ -7,6 +9,7 @@ import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/widgets/close_route.dart';
 import '../../../../core/widgets/parent_gate.dart';
 import '../../../../core/widgets/pick_back.dart';
 import '../../../../core/widgets/tile_label.dart';
@@ -586,73 +589,148 @@ Future<void> openFigureSheet(BuildContext context,
             : AppLocalizations.of(context).figurePageTitle),
       ),
       body: SafeArea(
-        child: Consumer(
-          builder: (context, ref, _) => FigureSheet(
-            figure: figure,
-            suggestions: suggestions,
-            onRename: (name) async {
-              try {
-                await library.updateFigure(figure.id, name: name);
-              } on ArgumentError {
-                // Deleted meanwhile: nothing to rename.
-              }
-            },
-            onTags: (tags) async =>
-                (await library.setFigureTags(figure.id, tags)).tags,
-            onDefaultRole: (role, makesSounds) async {
-              try {
-                await library.updateFigure(figure.id,
-                    defaultRole: role, makesSounds: makesSounds);
-              } on ArgumentError {
-                // Deleted meanwhile: nothing to change.
-              }
-            },
-            onOrientation: (orientation) async {
-              try {
-                await library.updateFigure(figure.id, orientation: orientation);
-              } on ArgumentError {
-                // Deleted meanwhile: nothing to change.
-              }
-            },
-            onDescription: (description) =>
-                library.setFigureDescription(figure.id, description),
-            metadata: metadata,
-            analysis: analysis,
-            parts: parts,
-            usedIn: usedIn,
-            assessment: assessment,
-            onFindParts: () async => (await findPartsWithAi(context,
-                figures: [figure],
-                analyzer: analyzer,
-                library: library))[figure.id],
-            onAskAgain: () async => (await askAgainWithAi(context,
-                figures: [figure],
-                analyzer: analyzer,
-                library: library))[figure.id],
-            onNotAFigure: figure.isPlate
-                ? null
-                : () async {
-                    final navigator = Navigator.of(context);
-                    if (await putFigureBack(context, ref, figure.id) &&
-                        navigator.mounted) {
-                      navigator.pop();
-                    }
-                  },
-            // The automatic plate goes only with its picture.
-            onDelete: figure.isAutomaticPlate
-                ? null
-                : () async {
-                    final navigator = Navigator.of(context);
-                    if (await deleteFigureByParent(context, ref.read, figure) &&
-                        navigator.mounted) {
-                      navigator.pop();
-                    }
-                  },
+        child: _ClosesWhenGone(
+          library: library,
+          figure: figure.id,
+          child: Consumer(
+            builder: (context, ref, _) => FigureSheet(
+              figure: figure,
+              suggestions: suggestions,
+              onRename: (name) async {
+                try {
+                  await library.updateFigure(figure.id, name: name);
+                } on ArgumentError {
+                  // Deleted meanwhile: nothing to rename.
+                }
+              },
+              onTags: (tags) async =>
+                  (await library.setFigureTags(figure.id, tags)).tags,
+              onDefaultRole: (role, makesSounds) async {
+                try {
+                  await library.updateFigure(figure.id,
+                      defaultRole: role, makesSounds: makesSounds);
+                } on ArgumentError {
+                  // Deleted meanwhile: nothing to change.
+                }
+              },
+              onOrientation: (orientation) async {
+                try {
+                  await library.updateFigure(figure.id,
+                      orientation: orientation);
+                } on ArgumentError {
+                  // Deleted meanwhile: nothing to change.
+                }
+              },
+              onDescription: (description) =>
+                  library.setFigureDescription(figure.id, description),
+              metadata: metadata,
+              analysis: analysis,
+              parts: parts,
+              usedIn: usedIn,
+              assessment: assessment,
+              // The figure as stored now: renamed on this page since it opened (also by
+              // "Rename the figure" after the language check), the run sends the new name.
+              onFindParts: () async {
+                final now = await _storedOr(library, figure);
+                if (!context.mounted) return null;
+                return (await findPartsWithAi(context,
+                    figures: [now],
+                    analyzer: analyzer,
+                    library: library))[figure.id];
+              },
+              onAskAgain: () async {
+                final now = await _storedOr(library, figure);
+                if (!context.mounted) return null;
+                return (await askAgainWithAi(context,
+                    figures: [now],
+                    analyzer: analyzer,
+                    library: library))[figure.id];
+              },
+              onNotAFigure: figure.isPlate
+                  ? null
+                  : () async {
+                      final navigator = Navigator.of(context);
+                      if (await putFigureBack(context, ref, figure.id) &&
+                          navigator.mounted) {
+                        navigator.pop();
+                      }
+                    },
+              // The automatic plate goes only with its picture.
+              onDelete: figure.isAutomaticPlate
+                  ? null
+                  : () async {
+                      final navigator = Navigator.of(context);
+                      if (await deleteFigureByParent(
+                              context, ref.read, figure) &&
+                          navigator.mounted) {
+                        navigator.pop();
+                      }
+                    },
+            ),
           ),
         ),
       ),
     ),
   ));
+}
+
+/// [figure] as the library holds it now, or as given when it can't be read.
+Future<Figure> _storedOr(DrawingLibrary library, Figure figure) async {
+  try {
+    return await library.figure(figure.id) ?? figure;
+  } on Object {
+    return figure;
+  }
+}
+
+/// Closes the figure's page once its figure is gone (put back or deleted from another page,
+/// e.g. its picture's, while this one lay below).
+class _ClosesWhenGone extends StatefulWidget {
+  const _ClosesWhenGone(
+      {required this.library, required this.figure, required this.child});
+
+  final DrawingLibrary library;
+  final FigureId figure;
+  final Widget child;
+
+  @override
+  State<_ClosesWhenGone> createState() => _ClosesWhenGoneState();
+}
+
+class _ClosesWhenGoneState extends State<_ClosesWhenGone> {
+  late final StreamSubscription<void> _changes =
+      widget.library.changes.listen((_) => _check());
+  bool _closed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _changes; // Listen from the start.
+  }
+
+  Future<void> _check() async {
+    final Figure? now;
+    try {
+      now = await widget.library.figure(widget.figure);
+    } on Object {
+      return;
+    }
+    if (now != null || !mounted || _closed) return;
+    final route = ModalRoute.of(context);
+    // On top, the action that removed the figure closes the page itself.
+    if (route == null || route.isCurrent) return;
+    _closed = true;
+    closeOwnRoute(context);
+  }
+
+  @override
+  void dispose() {
+    _changes.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// The figures picked for a story on the Figures tab; null while not picking. Gone with the

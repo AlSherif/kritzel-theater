@@ -152,14 +152,23 @@ final class BackgroundPlates {
   /// The runs of [forgetGone] per drawing, one after another.
   final _forgetting = <DrawingId, Future<void>>{};
 
+  /// Whether [plate] is one made on request whose recipe names a figure not in [cutOuts].
+  static bool namesGone(Figure plate, Set<FigureId> cutOuts) =>
+      switch (plate.plate) {
+        ChosenRemoved(:final removed) => !cutOuts.containsAll(removed),
+        _ => false,
+      };
+
   Future<List<Figure>> _forgetGone(DrawingId drawing) async {
-    final source = await _source(drawing);
-    if (source == null) return const [];
     final all = await _library.figures(drawing: drawing, withPlates: true);
     final cutOuts = {
       for (final figure in all)
         if (!figure.isPlate) figure.id,
     };
+    // Mostly nothing to do: the drawing is read only when a plate names a gone figure.
+    if (!all.any((f) => namesGone(f, cutOuts))) return const [];
+    final source = await _source(drawing);
+    if (source == null) return const [];
     final again = <Figure>[];
     for (final plate in all) {
       final recipe = plate.plate;

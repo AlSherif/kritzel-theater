@@ -321,6 +321,26 @@ void main() {
           isNot(before));
     });
 
+    test(
+        'a figure removed without a mark (the review\'s save, the app closed '
+        'before the repaint): the backfill repaints the plate (code review)',
+        () async {
+      final (drawing, figures, _) = await drawingWithPlate();
+      final chosen = (await plates.makePlate(drawing.id, {figures.first.id}))!;
+      // Gone behind the deleter's back: no mark, no repaint.
+      await library.deleteFigure(figures.first.id);
+      expect(await marked(), isEmpty);
+      final backfill = PlateBackfill(
+          library, BackgroundPlates(library, remover),
+          marks: library.plateRefreshMarks);
+      expect(await backfill.run(), greaterThanOrEqualTo(1));
+      expect((await library.figure(chosen.id))!.plate, ChosenRemoved(const {}));
+      // Nothing left to do at the next start.
+      final calls = remover.calls;
+      expect(await backfill.run(), 0);
+      expect(remover.calls, calls);
+    });
+
     test('forgetGone leaves plates alone while their figures are there',
         () async {
       final (drawing, figures, _) = await drawingWithPlate();

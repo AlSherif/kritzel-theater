@@ -33,6 +33,10 @@ final class ItemLinks {
   static String routeName(ResourceRef item) =>
       'item/${item.kind.name}/${item.id}';
 
+  /// Whether [settings] are those of a thing's page ([routeName]).
+  static bool isItemRoute(RouteSettings settings) =>
+      settings.name?.startsWith('item/') ?? false;
+
   /// The settings of [item]'s page route ([routeName]).
   static RouteSettings routeOf(ResourceRef item) =>
       RouteSettings(name: routeName(item));

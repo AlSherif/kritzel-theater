@@ -129,6 +129,33 @@ void main() {
     expect(find.text('home'), findsOneWidget);
   });
 
+  testWidgets(
+      'with a flow\'s screen in between, the page is not returned to: the '
+      'flow stays (code review)', (tester) async {
+    final routes = ItemRoutes();
+    await tester.pumpWidget(MaterialApp(
+        navigatorObservers: [routes],
+        home: const Scaffold(body: Text('home'))));
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    final name = drawings.ItemLinks.routeName(figure);
+    navigator.push(_page(figure, 'figure page'));
+    await tester.pumpAndSettle();
+    expect(routes.canReturnTo(name), isTrue);
+    navigator.push(_page(stageSet, 'stage set page'));
+    await tester.pumpAndSettle();
+    expect(routes.canReturnTo(name), isTrue, reason: 'only a page above');
+    // A flow (the story maker, an editor) opened from the stage set's page.
+    navigator.push(MaterialPageRoute<void>(
+        builder: (_) => const Scaffold(body: Text('maker'))));
+    await tester.pumpAndSettle();
+    navigator.push(_page(stageSet, 'second stage set page'));
+    await tester.pumpAndSettle();
+    expect(routes.isOpen(name), isTrue);
+    expect(routes.canReturnTo(name), isFalse);
+    expect(routes.canReturnTo(drawings.ItemLinks.routeName(stageSet)), isTrue,
+        reason: 'the upper one, with nothing above it');
+  });
+
   testWidgets('a replaced or removed route is forgotten', (tester) async {
     final routes = ItemRoutes();
     await tester.pumpWidget(MaterialApp(

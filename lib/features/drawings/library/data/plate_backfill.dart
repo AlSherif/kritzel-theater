@@ -36,17 +36,32 @@ class PlateBackfill {
     var done = 0;
     final List<Drawing> missing;
     final Set<DrawingId> marked;
+    final Set<DrawingId> stale;
     try {
+      final figures = await _library.figures(withPlates: true);
       final withPlate = {
-        for (final figure in await _library.figures(withPlates: true))
+        for (final figure in figures)
           if (figure.isAutomaticPlate) figure.drawing,
+      };
+      // Drawings with a plate made on request that still names a figure that is gone: a
+      // repaint that never ran or finished, whoever removed the figure (ADR-0034; the figure
+      // review's save sets no mark).
+      final cutOuts = {
+        for (final figure in figures)
+          if (!figure.isPlate) figure.id,
+      };
+      stale = {
+        for (final figure in figures)
+          if (BackgroundPlates.namesGone(figure, cutOuts)) figure.drawing,
       };
       final drawings = await _library.drawings();
       marked = await _marked({for (final drawing in drawings) drawing.id});
       missing = [
         for (final drawing in drawings.reversed)
           if (drawing.origin is Scanned &&
-              (!withPlate.contains(drawing.id) || marked.contains(drawing.id)))
+              (!withPlate.contains(drawing.id) ||
+                  marked.contains(drawing.id) ||
+                  stale.contains(drawing.id)))
             drawing,
       ];
     } on Object {
@@ -58,12 +73,10 @@ class PlateBackfill {
         // A review save may have made it meanwhile: refresh then just repaints it once.
         final painted = await _plates.refresh(drawing.id);
         if (painted != null) done++;
-        if (marked.contains(drawing.id)) {
-          // Marked after a delete: its plates made on request that still name the figure are
-          // painted again as well (ADR-0034), before the mark goes.
-          done += (await _plates.forgetGone(drawing.id)).length;
-          await _marks.clear(drawing.id);
-        }
+        // Its plates made on request that still name a gone figure are painted again as
+        // well (ADR-0034), before the mark goes.
+        done += (await _plates.forgetGone(drawing.id)).length;
+        if (marked.contains(drawing.id)) await _marks.clear(drawing.id);
       } on Object {
         // Unreadable files or a closed library: skipped, tried again on the next start.
       }

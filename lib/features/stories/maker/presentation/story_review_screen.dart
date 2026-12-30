@@ -57,7 +57,11 @@ Route<void> storyReviewRoute(BuildContext context, Story story) {
         language: story.language, sources: story.sources, marks: story.marks),
   );
   unawaited(controller.open(story));
+  // Named as the story's page (ADR-0033): a link to the draft returns to this review
+  // instead of opening a second one over it.
   return MaterialPageRoute<void>(
+      settings:
+          ItemLinks.routeOf(ResourceRef(ResourceKind.story, story.id.value)),
       builder: (_) => StoryReviewScreen(controller: controller));
 }
 

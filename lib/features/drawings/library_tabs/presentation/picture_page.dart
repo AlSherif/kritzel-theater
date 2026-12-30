@@ -13,6 +13,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/parent_gate.dart';
 import '../../../../core/widgets/usage_unknown.dart';
 import '../../../../core/widgets/used_in.dart';
+import '../../../../core/widgets/close_route.dart';
 import '../../ai_scan/ai_scan.dart';
 import '../../library/library.dart';
 import '../../review/review.dart';
@@ -121,7 +122,7 @@ class _PicturePageState extends ConsumerState<PicturePage> {
       // Deleted (here or elsewhere): the page has nothing to show.
       if (!_gone) {
         _gone = true;
-        Navigator.of(context).maybePop();
+        closeOwnRoute(context);
       }
       return;
     }
@@ -239,7 +240,7 @@ class _PicturePageState extends ConsumerState<PicturePage> {
                   key: ValueKey('pictureFigure-${f.id.value}'),
                   title: f.name ?? roleLabel(l10n, f.defaultRole),
                   picture: FigureSprite(figure: f.id),
-                  onOpen: () => openFigure(context, f.id),
+                  onOpen: () => _openFigure(f.id),
                 ),
             ],
           ),
@@ -401,6 +402,14 @@ class _PicturePageState extends ConsumerState<PicturePage> {
   }
 
   /// A tap on a cut-out in the picture: open the figure, or put it back ("Not a figure").
+  /// Opens a figure's page: through the door when the app wired it, so a page of that figure
+  /// that is open below is returned to, never opened twice (ADR-0033).
+  Future<void> _openFigure(FigureId id) async {
+    final open = ref.read(drawingsItemLinksProvider).open;
+    if (open == null) return openFigure(context, id);
+    await open(context, ResourceRef(ResourceKind.figure, id.value));
+  }
+
   Future<void> _cutOutActions(Figure figure) async {
     final l10n = AppLocalizations.of(context);
     final action = await showModalBottomSheet<String>(
@@ -429,7 +438,7 @@ class _PicturePageState extends ConsumerState<PicturePage> {
     if (!mounted) return;
     switch (action) {
       case 'pictureCutOutOpen':
-        await openFigure(context, figure.id);
+        await _openFigure(figure.id);
       case 'pictureCutOutNotAFigure':
         await putFigureBack(context, ref, figure.id);
     }
