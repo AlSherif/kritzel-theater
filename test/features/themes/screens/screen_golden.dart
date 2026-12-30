@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -47,6 +48,8 @@ Future<void> pumpScreen(
       preset: preset,
       media: media,
       memory: const LookMemory(firstStartAsked: true),
+      // The grown-ups' graphite is chosen "at random" per visit: the same every run.
+      visits: VisitLog(random: math.Random(7)),
       locale: locale,
       textScale: textScale,
       disableAnimations: still,
