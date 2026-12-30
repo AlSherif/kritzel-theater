@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../library/library.dart';
@@ -26,6 +27,5 @@ Future<void> _open(BuildContext context, DrawingId picture,
       .read(drawingLibraryProvider)
       .drawing(picture);
   if (drawing == null || !navigator.mounted) return;
-  await navigator
-      .push(MaterialPageRoute<void>(builder: (_) => screen(drawing)));
+  await navigator.push(themedRoute<void>((_) => screen(drawing)));
 }

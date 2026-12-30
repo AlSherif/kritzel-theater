@@ -7,12 +7,12 @@ import 'package:kritzel_theater/features/audio/audio.dart' show ScreenHint;
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/script/script.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/field_row.dart';
 import '../../../../core/widgets/roomy_title.dart';
-import '../../../../core/widgets/leave_dialog.dart';
 import '../domain/balance_screen_use_case.dart';
 import '../domain/stage_set.dart';
 import '../domain/stage_set_analysis.dart';

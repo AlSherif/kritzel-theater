@@ -2754,5 +2754,7 @@
   "chainPartsCount": "{count} of {total} figures",
   "@chainPartsCount": {"description": "Made together, mouths and parts: how many of the picture's acting figures have them.", "placeholders": {"count": {"type": "int"}, "total": {"type": "int"}}},
   "chainVoicesCount": "{count} of {total} lines",
-  "@chainVoicesCount": {"description": "Made together, own voices: how many spoken lines play a recording.", "placeholders": {"count": {"type": "int"}, "total": {"type": "int"}}}
+  "@chainVoicesCount": {"description": "Made together, own voices: how many spoken lines play a recording.", "placeholders": {"count": {"type": "int"}, "total": {"type": "int"}}},
+  "homeFigure": "One of your figures",
+  "@homeFigure": {"description": "Home: what the screen reader says for a figure of the decoration that has no name."}
 }

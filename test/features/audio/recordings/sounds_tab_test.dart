@@ -332,6 +332,12 @@ void main() {
       expect(key('soundsPickBar'), findsNothing);
 
       // "Pick", "All", then delete: one gate, the story named once.
+      // (On a phone held sideways the bar scrolls with the list: back up to it.)
+      await tester.scrollUntilVisible(key('soundsPick'), -60,
+          scrollable: find
+              .descendant(
+                  of: key('librarySounds'), matching: find.byType(Scrollable))
+              .first);
       await tap(tester, 'soundsPick');
       await tap(tester, 'pickBarAll');
       expect(actionLabel(tester, 'soundsPickDelete'), contains('(3)'));

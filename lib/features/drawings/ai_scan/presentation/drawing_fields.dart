@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:kritzel_theater/features/resources/resources.dart' show TagSet;
 
@@ -120,8 +121,7 @@ class _DrawingFieldsState extends State<DrawingFields> {
               });
       });
       _texts[field]?.show(_textOf(previous, field));
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).actionFailed)));
+      showNote(context, AppLocalizations.of(context).actionFailed);
     });
   }
 

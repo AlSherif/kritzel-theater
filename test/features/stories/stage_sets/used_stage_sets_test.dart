@@ -158,7 +158,7 @@ void main() {
     expect(find.byType(StageSetEditorScreen), findsOneWidget);
     await tapSave(tester);
     await h.tapKey(tester, 'stageSetSaveAsCopy');
-    await tester.tap(find.text('Cancel'));
+    await h.tapKey(tester, 'layoutNameCancel');
     await h.settle(tester);
     expect(find.byType(StageSetEditorScreen), findsOneWidget);
     final sets = await stored(tester);

@@ -13,7 +13,6 @@ import '../../../../core/widgets/close_route.dart';
 import '../../../../core/widgets/parent_gate.dart';
 import '../../../../core/widgets/pick_back.dart';
 import '../../../../core/widgets/tile_label.dart';
-import '../../../../core/widgets/usage_unknown.dart';
 import '../../../../core/widgets/used_in.dart';
 import '../../library/library.dart';
 import 'figure_find_labels.dart';
@@ -187,7 +186,7 @@ class FiguresTab extends ConsumerWidget {
                 switch (byDrawing[key]) {
                   final drawing? => libraryDrawingHeader(context, drawing),
                   null => libraryLabelHeader(
-                      context, Icons.help_outline, l10n.libraryOtherDrawing),
+                      context, KIcons.help, l10n.libraryOtherDrawing),
                 },
                 tiles(items),
                 libraryGridOf(context)),
@@ -197,7 +196,7 @@ class FiguresTab extends ConsumerWidget {
                     : 'figureSection-tag-${labels.choice(FigureFind.tags, key)}',
                 libraryLabelHeader(
                     context,
-                    key == null ? Icons.label_off : Icons.sell,
+                    key == null ? KIcons.noTag : KIcons.tag,
                     key == null
                         ? l10n.libraryNoTag
                         : labels.choice(FigureFind.tags, key)),
@@ -209,7 +208,7 @@ class FiguresTab extends ConsumerWidget {
                     : 'figureSection-story-$key',
                 libraryLabelHeader(
                     context,
-                    key == null ? Icons.do_not_disturb_on : Icons.auto_stories,
+                    key == null ? KIcons.none : KIcons.stories,
                     key == null
                         ? l10n.libraryNotInStory
                         : stories[key] == null
@@ -359,7 +358,10 @@ class FiguresTab extends ConsumerWidget {
           ],
           failOnUnknown: true);
     } on UsageUnknown {
-      if (context.mounted) showUsageUnknown(context);
+      if (context.mounted) {
+        showNote(context, AppLocalizations.of(context).usageUnknown,
+            key: const ValueKey('usageUnknown'));
+      }
       return;
     }
     if (!context.mounted) return;
@@ -377,116 +379,100 @@ class FiguresTab extends ConsumerWidget {
       _Contents contents, String? plateName, List<FigureId>? picking) {
     final figure = facts.figure;
     final l10n = AppLocalizations.of(context);
-    final colors = Theme.of(context).colorScheme;
     final picked = picking?.contains(figure.id) ?? false;
-    return Card(
+    return PaperCard(
       key: ValueKey('figure-${figure.id.value}'),
-      clipBehavior: Clip.antiAlias,
-      shape: picked
-          ? RoundedRectangleBorder(
-              side: BorderSide(color: colors.primary, width: 4),
-              borderRadius: BorderRadius.circular(12))
-          : null,
-      child: InkWell(
-        onTap: picking == null
-            ? () => _figureSheet(context, ref, facts, contents)
-            : figure.isPlate
-                ? null
-                : () => ref.read(_pickProvider.notifier).toggle(figure.id),
-        // A long press starts picking, with this figure.
-        onLongPress: picking != null || figure.isPlate
-            ? null
-            : () => ref.read(_pickProvider.notifier).set([figure.id]),
-        child: Column(
-          children: [
-            Expanded(
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: Padding(
-                      padding: const EdgeInsets.all(8),
-                      child: FigureSprite(figure: figure.id),
-                    ),
+      selected: picking == null ? null : picked,
+      onTap: picking == null
+          ? () => _figureSheet(context, ref, facts, contents)
+          : figure.isPlate
+              ? null
+              : () => ref.read(_pickProvider.notifier).toggle(figure.id),
+      // A long press starts picking, with this figure.
+      onLongPress: picking != null || figure.isPlate
+          ? null
+          : () => ref.read(_pickProvider.notifier).set([figure.id]),
+      child: Column(
+        children: [
+          Expanded(
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    // a cut-out on the paper; a background stays a plain picture
+                    child: FigureSprite(
+                        figure: figure.id, framed: !figure.isPlate),
                   ),
-                  // The kind only; the name is below (exploration U30).
-                  if (figure.isPlate)
-                    Positioned(
-                      left: 8,
-                      top: 8,
-                      child: Tooltip(
-                        key: ValueKey('plateBadge-${figure.id.value}'),
-                        message: l10n.figureBackgroundBadge,
-                        child: Material(
-                          shape: const CircleBorder(),
-                          color: Theme.of(context)
-                              .colorScheme
-                              .surfaceContainerHighest,
-                          child: const Padding(
-                            padding: EdgeInsets.all(6),
-                            child: Icon(Icons.wallpaper, size: 18),
-                          ),
-                        ),
+                ),
+                // The kind only; the name is below (exploration U30).
+                if (figure.isPlate)
+                  Positioned(
+                    left: 8,
+                    top: 8,
+                    child: Tooltip(
+                      key: ValueKey('plateBadge-${figure.id.value}'),
+                      message: l10n.figureBackgroundBadge,
+                      child: const Padding(
+                        padding: EdgeInsets.all(4),
+                        child: DrawnIcon(KIcons.background, size: 24),
                       ),
                     ),
-                  if (picked)
-                    Positioned(
-                      right: 6,
-                      top: 6,
-                      child: Icon(Icons.check_circle,
-                          key: ValueKey('figurePicked-${figure.id.value}'),
-                          color: colors.primary,
-                          size: 32),
-                    ),
-                ],
-              ),
-            ),
-            Row(
-              children: [
-                const SizedBox(width: 8),
-                Icon(
-                    figure.isPlate
-                        ? Icons.wallpaper
-                        : roleIcon(figure.defaultRole),
-                    size: 24),
-                const SizedBox(width: 6),
-                Expanded(
-                  // A single word (a role) shrinks rather than "Mova…" (U16); a plate's name
-                  // may take two lines.
-                  child: TileLabel(
-                      figure.name ??
-                          plateName ??
-                          (figure.isPlate
-                              ? l10n.figureBackgroundBadge
-                              : roleLabel(l10n, figure.defaultRole)),
-                      maxLines: figure.isPlate ? 2 : 1,
-                      textAlign: TextAlign.start),
-                ),
-                if (figure.isAutomaticPlate)
-                  // The automatic plate goes only with its drawing: say so instead.
-                  IconButton(
-                    key: ValueKey('plateInfo-${figure.id.value}'),
-                    constraints:
-                        const BoxConstraints(minWidth: 48, minHeight: 48),
-                    tooltip: l10n.plateGoesWithPicture,
-                    icon: const Icon(Icons.info_outline),
-                    onPressed: () => ScaffoldMessenger.of(context)
-                      ..hideCurrentSnackBar()
-                      ..showSnackBar(SnackBar(
-                          content: Text(l10n.plateGoesWithPictureDetail))),
-                  )
-                else
-                  IconButton(
-                    key: ValueKey('deleteFigure-${figure.id.value}'),
-                    constraints:
-                        const BoxConstraints(minWidth: 48, minHeight: 48),
-                    tooltip: l10n.delete,
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: () => _delete(context, ref, figure),
+                  ),
+                if (picked)
+                  Positioned(
+                    right: 6,
+                    top: 6,
+                    child: DrawnIcon(KIcons.doneCircle,
+                        key: ValueKey('figurePicked-${figure.id.value}'),
+                        size: 34),
                   ),
               ],
             ),
-          ],
-        ),
+          ),
+          Row(
+            children: [
+              const SizedBox(width: 8),
+              DrawnIcon(
+                  figure.isPlate
+                      ? KIcons.background
+                      : roleIcon(figure.defaultRole),
+                  size: 26),
+              const SizedBox(width: 6),
+              Expanded(
+                // A single word (a role) shrinks rather than "Mova…" (U16); a plate's name
+                // may take two lines.
+                child: TileLabel(
+                    figure.name ??
+                        plateName ??
+                        (figure.isPlate
+                            ? l10n.figureBackgroundBadge
+                            : roleLabel(l10n, figure.defaultRole)),
+                    maxLines: figure.isPlate ? 2 : 1,
+                    textAlign: TextAlign.start),
+              ),
+              if (figure.isAutomaticPlate)
+                // The automatic plate goes only with its drawing: say so instead.
+                IconAction(
+                  key: ValueKey('plateInfo-${figure.id.value}'),
+                  icon: KIcons.info,
+                  label: l10n.plateGoesWithPicture,
+                  size: 26,
+                  onPressed: () => showNote(
+                      context, l10n.plateGoesWithPictureDetail,
+                      key: const ValueKey('plateGoesWithPictureNote')),
+                )
+              else
+                IconAction(
+                  key: ValueKey('deleteFigure-${figure.id.value}'),
+                  icon: KIcons.delete,
+                  label: l10n.delete,
+                  size: 26,
+                  onPressed: () => _delete(context, ref, figure),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -520,7 +506,10 @@ Future<bool> deleteFigureByParent(BuildContext context,
         ],
         failOnUnknown: true);
   } on UsageUnknown {
-    if (context.mounted) showUsageUnknown(context);
+    if (context.mounted) {
+      showNote(context, AppLocalizations.of(context).usageUnknown,
+          key: const ValueKey('usageUnknown'));
+    }
     return false;
   }
   if (!context.mounted) return false;
@@ -572,23 +561,23 @@ Future<void> openFigureSheet(BuildContext context,
   analysis.ignore();
   parts.ignore();
   assessment.ignore();
-  await Navigator.of(context).push(MaterialPageRoute<void>(
+  await Navigator.of(context).push(themedRoute<void>(
     settings:
         ItemLinks.routeOf(ResourceRef(ResourceKind.figure, figure.id.value)),
-    builder: (context) => Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          key: const ValueKey('figureSheetClose'),
-          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-          icon: const BackButtonIcon(),
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
-        title: Text(figure.isPlate
-            ? AppLocalizations.of(context).figureBackgroundBadge
-            : AppLocalizations.of(context).figurePageTitle),
+    (context) => PaperScreen(
+      title: figure.isPlate
+          ? AppLocalizations.of(context).figureBackgroundBadge
+          : AppLocalizations.of(context).figurePageTitle,
+      screenId: 'figurePage',
+      leading: IconAction(
+        key: const ValueKey('figureSheetClose'),
+        icon: KIcons.back,
+        label: MaterialLocalizations.of(context).backButtonTooltip,
+        size: 34,
+        target: 56,
+        onPressed: () => Navigator.of(context).maybePop(),
       ),
-      body: SafeArea(
+      body: SizedBox(
         child: _ClosesWhenGone(
           library: library,
           figure: figure.id,

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -12,31 +13,26 @@ import '../../../../core/l10n/app_localizations.dart';
 Future<bool> askToLeaveUnreviewed(BuildContext context,
     {required int saved, int unsavedPhotos = 0}) async {
   final l10n = AppLocalizations.of(context);
-  const size = Size(120, 56);
-  final stop = await showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
+  final stop = await showPaperDialog<bool>(
+    context,
+    builder: (context) => PaperDialog(
       key: const ValueKey('leaveUnreviewedDialog'),
-      title: Text(l10n.leaveUnreviewedTitle),
-      content: SingleChildScrollView(
-        child: Text([
-          l10n.leaveUnreviewedMessage(saved),
-          if (unsavedPhotos > 0) l10n.leaveUnreviewedUnsaved(unsavedPhotos),
-        ].join(' ')),
-      ),
-      actionsOverflowButtonSpacing: 8,
+      title: l10n.leaveUnreviewedTitle,
+      body: Text([
+        l10n.leaveUnreviewedMessage(saved),
+        if (unsavedPhotos > 0) l10n.leaveUnreviewedUnsaved(unsavedPhotos),
+      ].join(' ')),
       actions: [
-        OutlinedButton(
+        ActionSpec(
           key: const ValueKey('leaveUnreviewedStop'),
+          label: l10n.leaveUnreviewedStop,
+          rank: ActionRank.secondary,
           onPressed: () => Navigator.of(context).pop(true),
-          style: OutlinedButton.styleFrom(minimumSize: size),
-          child: Text(l10n.leaveUnreviewedStop),
         ),
-        FilledButton(
+        ActionSpec(
           key: const ValueKey('leaveUnreviewedContinue'),
+          label: l10n.leaveUnreviewedContinue,
           onPressed: () => Navigator.of(context).pop(false),
-          style: FilledButton.styleFrom(minimumSize: size),
-          child: Text(l10n.leaveUnreviewedContinue),
         ),
       ],
     ),

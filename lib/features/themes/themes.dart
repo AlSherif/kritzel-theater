@@ -144,6 +144,10 @@ export 'components/components.dart'
         // actions, tiles, tabs, surfaces
         PaperGround,
         KritzelButton,
+        IconAction,
+        PaperCard,
+        LinkTile,
+        PaperScreen,
         ActionRank,
         ActionSpec,
         ActionsRowOrColumn,
@@ -155,6 +159,10 @@ export 'components/components.dart'
         showPaperDialog,
         PaperDialog,
         sheetIsSidePanel,
+        LeaveChoice,
+        askToLeave,
+        showNote,
+        hideNote,
         CutOutFrame,
         CutOutEdge,
         // finding and pages

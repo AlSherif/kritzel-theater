@@ -663,7 +663,7 @@ sprite with each part's box, attach point and a line to its parent (`PartsOverla
 chip highlights its part, its ✕ (a 48 × 48 target, `RemovableChip` in `lib/core/widgets`, also used by the AI's tag
 chips and the `TagEditor`) removes it (children move to its parent; a family edit) and shows "Part removed" with
 "Undo", which writes the parts back as they were (one level; plan [exploration-fixes](../plans/m4-single-exploration-fixes.md),
-U18 and U26). The figure sheet has its own snack bar host, so the note shows above the sheet. Undo (`StoredParts.canUndo`)
+U18 and U26). The note is the look's (`showNote`, at the top edge, above sheets too). Undo (`StoredParts.canUndo`)
 shows while the parts are still the AI's answer and differ from before, and writes the parts before as the family's;
 then a redo puts the answer back (`StoredParts.canRedo`/`redone`, as for the other fields).
 Parts are suggestions for M6 (animating a part, cutting it out and attaching it again); nothing uses them yet.
@@ -1040,6 +1040,13 @@ Plan [item-pages-and-links](../plans/m5-themes-design-7-item-pages-and-links.md)
 [ADR-0033](../architecture/adr/0033-item-pages-link-through-the-shell.md),
 [ADR-0034](../architecture/adr/0034-a-figure-put-back-plates-follow.md).
 
+- **The look** (plan [design-home-library](../plans/m5-themes-design-10-design-home-library.md)): the Figures and
+  Pictures tabs, both pages, "Find parts" and their sheets and dialogs are built from `themes`' components
+  (`PaperScreen`, `PaperCard`, `IconAction`, `KritzelButton`, `PaperDialog`, `showPaperSheet`, `showNote`); a figure
+  shows in a `CutOutFrame`; the role and view choosers use `LookChoiceTile` (the Material `ChoiceTile` stays for the
+  stage set editor, the add-scene dialog and the way sheet until plan design-stories-editor). A figure's colours are
+  swatches, one per distinct colour with its name once (`ColourSwatches`, usability U31). Chips, switches, check
+  boxes, text fields and popup menus stay Material, themed.
 - **Pages.** A picture and a figure each have one page, a route built on `themes`' `ItemPage` with three zones: what
   it is, what it belongs to, what you can do. `PicturePage` (`library_tabs/presentation/picture_page.dart`, opened
   only by `openPicture`): the picture with its cut-outs outlined (a tap on one offers "Open" and "Not a figure"), its

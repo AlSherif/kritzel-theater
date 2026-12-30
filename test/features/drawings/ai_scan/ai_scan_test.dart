@@ -302,7 +302,8 @@ void main() {
         expect(find.text('2 figures named, 1 more found'), findsOneWidget,
             reason: 'Mimi stays the family\'s');
         // The cat isn't cut out yet: the result offers it (plan ai-cut-assist).
-        expect(find.text('Cut out the figure the AI found'), findsOneWidget);
+        expect(find.bySemanticsLabel('Cut out the figure the AI found'),
+            findsOneWidget);
         await h.tapKey(tester, 'aiAnalyzeClose');
         expect(find.byKey(const ValueKey('aiAnalyzeProgress')), findsNothing);
 
@@ -333,12 +334,13 @@ void main() {
         final l10n = lookupAppLocalizations(Locale(locale));
         await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
         await h.tapKey(tester, 'drawingAnalyze');
-        expect(find.text(l10n.drawingAnalyzeAgainTitle), findsOneWidget);
+        expect(
+            find.bySemanticsLabel(l10n.drawingAnalyzeAgainTitle), findsWidgets);
         expect(
             find.text(l10n.drawingAnalyzedOn(
                 locale == 'en' ? 'Dec 14, 2026' : '14. Dez. 2026')),
             findsOneWidget);
-        expect(find.text(l10n.drawingAnalyzeAgain), findsOneWidget);
+        expect(find.bySemanticsLabel(l10n.drawingAnalyzeAgain), findsOneWidget);
         await h.tapKey(tester, 'aiAnalyzeCancel');
         expect(find.byKey(const ValueKey('aiAnalyzeQuestion')), findsNothing);
         expect(analyzer.sent, isEmpty);
@@ -370,7 +372,7 @@ void main() {
             reason: 'not analysed yet');
         await h.tapKey(tester, 'drawingAnalyze');
         await h.tapKey(tester, 'aiAnalyzeConfirm');
-        expect(find.text(l10n.drawingCutAiFound(2)), findsOneWidget,
+        expect(find.bySemanticsLabel(l10n.drawingCutAiFound(2)), findsOneWidget,
             reason: 'the finding without a box can\'t be cut');
         await h.tapKey(tester, 'aiAnalyzeCutFound');
         FigureReviewScreen review() =>

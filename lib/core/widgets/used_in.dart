@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'package:material_ui/material_ui.dart';
-
 import '../l10n/app_localizations.dart';
 
 /// How many users a "Used in" line names before it says "and N more".
@@ -24,60 +22,4 @@ String? usedInText(AppLocalizations l10n, List<String> names) {
   }
   final list = head.isEmpty ? last : l10n.usedInListAnd(head.join(', '), last);
   return l10n.usedInLine(list);
-}
-
-/// One thing in a row of links ("Made from", "Made into", "Used in"; ADR-0033): its small
-/// [picture] (or [icon] when it has none) over its [title]. With [onOpen] a tap opens the
-/// thing's page; without, it only names it. At least 48 px high and wide.
-class LinkTile extends StatelessWidget {
-  const LinkTile({
-    super.key,
-    required this.title,
-    this.picture,
-    this.icon = Icons.image_outlined,
-    this.onOpen,
-  });
-
-  final String title;
-  final Widget? picture;
-  final IconData icon;
-  final VoidCallback? onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context);
-    final body = Column(
-      children: [
-        Expanded(
-          child: Center(
-            child: picture ??
-                Icon(icon, size: 36, color: theme.colorScheme.onSurfaceVariant),
-          ),
-        ),
-        Text(title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodySmall),
-      ],
-    );
-    return Semantics(
-      button: onOpen != null,
-      label: onOpen == null ? title : l10n.linkOpen(title),
-      excludeSemantics: true,
-      child: Material(
-        color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(12),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onOpen,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            child: Padding(padding: const EdgeInsets.all(4), child: body),
-          ),
-        ),
-      ),
-    );
-  }
 }

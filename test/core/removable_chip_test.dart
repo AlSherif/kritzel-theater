@@ -9,6 +9,7 @@ import 'package:kritzel_theater/core/widgets/removable_chip.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/presentation/figure_fields.dart';
 import 'package:kritzel_theater/features/drawings/library/presentation/tag_editor.dart';
 import 'package:material_ui/material_ui.dart';
+import '../support/look_app.dart';
 import 'package:kritzel_theater/features/resources/resources.dart'
     show TagCategory, TagSet;
 
@@ -24,11 +25,11 @@ void main() {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(lookScoped(MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(body: Center(child: child)),
-    ));
+    )));
   }
 
   /// Checks the remove target of [removeKey] (inside [chipKey]) and that a tap on the chip

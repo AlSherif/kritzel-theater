@@ -3,6 +3,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/widgets/glyph.dart';
+
 import '../domain/drawing.dart';
 import '../domain/ids.dart';
 import 'drawing_thumbnail.dart';
@@ -42,9 +44,7 @@ class _PicturePreviewState extends ConsumerState<PicturePreview> {
         future: _drawing,
         builder: (context, snapshot) => switch (snapshot.data) {
           final drawing? => DrawingThumbnail(drawing: drawing),
-          null => Center(
-              child: Icon(Icons.image_outlined,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant)),
+          null => const Center(child: Glyph(GlyphId.picture)),
         },
       );
 }

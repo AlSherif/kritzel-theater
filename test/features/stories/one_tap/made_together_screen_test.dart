@@ -284,7 +284,7 @@ void main() {
         subject = pictureRef(drawing);
         await pumpHome(tester, size, locale: locale, textScale: textScale);
         expect(find.byKey(const ValueKey('madeTogetherPage')), findsOneWidget);
-        expect(find.text(l10n.madeTogether), findsOneWidget);
+        expect(find.bySemanticsLabel(l10n.madeTogether), findsOneWidget);
         expect(find.byKey(const ValueKey('hint-madeTogether')), findsOneWidget);
         expect(find.byKey(const ValueKey('madeTogetherName')), findsOneWidget);
         for (final step in ChainStep.values) {

@@ -10,6 +10,7 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/fake_usage.dart';
+import '../../support/look_app.dart';
 import '../audio/recordings/recording_fakes.dart';
 import 'editor_fakes.dart';
 
@@ -54,8 +55,10 @@ void main() {
         recordingUsageProvider.overrideWithValue(usage),
         ...storyStageOverrides(stage),
         ...storyEditingOverrides(const EditorStoryEditing()),
+        // the leave question is the look's dialog
+        ...lookOverrides(),
       ],
-      child: MaterialApp(
+      child: withLook(MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
@@ -70,7 +73,7 @@ void main() {
             ),
           ),
         ),
-      ),
+      )),
     ));
     await tester.tap(key('openEditor'));
     await tester.pumpAndSettle();

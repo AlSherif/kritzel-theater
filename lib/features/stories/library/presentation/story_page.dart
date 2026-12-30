@@ -11,7 +11,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/parent_gate.dart';
-import '../../../../core/widgets/used_in.dart';
 import '../../../../core/widgets/close_route.dart';
 import '../../../../core/widgets/made_together_link.dart';
 import '../../stage_sets/stage_sets.dart'
@@ -66,9 +65,9 @@ Future<void> openStory(BuildContext context, StoryId id,
     if (!context.mounted) return;
     if (draft) return openDraft(context, id);
   }
-  await Navigator.of(context).push(MaterialPageRoute<void>(
+  await Navigator.of(context).push(themedRoute<void>(
       settings: ItemLinks.routeOf(ResourceRef(ResourceKind.story, id.value)),
-      builder: (_) => StoryPage(story: id, doors: doors)));
+      (_) => StoryPage(story: id, doors: doors)));
 }
 
 /// A story's page (plan item-pages-and-links), built on [ItemPage]. What it is: its first
@@ -158,13 +157,13 @@ class _StoryPageState extends ConsumerState<StoryPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final loaded = _loaded;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.storyPageTitle)),
-      body: SafeArea(
-        child: loaded == null
-            ? const Center(child: CircularProgressIndicator())
-            : _page(context, loaded.summary, loaded.whole, loaded.basedOn),
-      ),
+    return PaperScreen(
+      title: l10n.storyPageTitle,
+      screenId: 'storyPage',
+      pictures: true,
+      body: loaded == null
+          ? const Center(child: CircularProgressIndicator())
+          : _page(context, loaded.summary, loaded.whole, loaded.basedOn),
     );
   }
 
@@ -212,11 +211,11 @@ class _StoryPageState extends ConsumerState<StoryPage> {
                   for (final mark in story.marks)
                     if (mark == SystemMark.draft)
                       Chip(
-                          avatar: const Icon(Icons.edit_note),
+                          avatar: const DrawnIcon(KIcons.draft, size: 22),
                           label: Text(l10n.markDraft))
                     else if (mark == SystemMark.sample)
                       Chip(
-                          avatar: const Icon(Icons.star_outline),
+                          avatar: const DrawnIcon(KIcons.sample, size: 22),
                           label: Text(l10n.markSample)),
                   if (problem != null)
                     Text(problem, key: const ValueKey('storyPageProblem'))
@@ -512,13 +511,10 @@ class _Paper extends StatelessWidget {
   const _Paper();
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => KeyedSubtree(
         key: const ValueKey('storyPaper'),
-        color: const Color(0xFFFFF8E7),
-        child: Center(
-          child: Icon(Icons.auto_stories,
-              size: 48, color: Theme.of(context).colorScheme.primary),
-        ),
+        child: KritzelThemeScope.of(context).shapes.surface(SurfaceKind.card,
+            const Center(child: DrawnIcon(KIcons.stories, size: 48))),
       );
 }
 

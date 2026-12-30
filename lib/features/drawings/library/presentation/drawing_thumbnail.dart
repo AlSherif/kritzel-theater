@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/widgets/glyph.dart';
 import '../domain/drawing.dart';
 import 'library_providers.dart';
 
@@ -37,23 +38,17 @@ class _DrawingThumbnailState extends ConsumerState<DrawingThumbnail> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final card = Card(
+    // The picture lies on whatever it is shown on (a card, a page): no frame of its own.
+    final card = SizedBox.expand(
       key: ValueKey('drawing-${widget.drawing.id.value}'),
-      clipBehavior: Clip.antiAlias,
-      color: colors.surfaceContainerHighest,
       child: FutureBuilder<Uint8List?>(
         future: _bytes,
         builder: (context, snapshot) {
           final bytes = snapshot.hasError ? null : snapshot.data;
           if (bytes == null) {
-            return Center(
-                child: Icon(Icons.image_outlined,
-                    size: 40, color: colors.onSurfaceVariant));
+            return const Center(child: Glyph(GlyphId.picture, size: 40));
           }
-          return Padding(
-            padding: const EdgeInsets.all(6),
-            child: Image.memory(bytes, fit: BoxFit.contain),
-          );
+          return Image.memory(bytes, fit: BoxFit.contain);
         },
       ),
     );
@@ -76,8 +71,7 @@ class _DrawingThumbnailState extends ConsumerState<DrawingThumbnail> {
                 shape: BoxShape.circle,
                 border: Border.all(color: colors.onSecondaryContainer),
               ),
-              child: Icon(Icons.auto_awesome,
-                  size: 18, color: colors.onSecondaryContainer),
+              child: const Glyph(GlyphId.ai, size: 18),
             ),
           ),
         ),

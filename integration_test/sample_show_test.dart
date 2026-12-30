@@ -62,7 +62,7 @@ void main() {
 
     await pumpKritzelApp(tester);
     await tester.pumpAndSettle();
-    final start = find.text(l10n.playSampleShow);
+    final start = find.byKey(const ValueKey('playSampleShow'));
     expect(start, findsOneWidget);
     await screenshot('start');
 
@@ -197,7 +197,7 @@ void main() {
     await waitFor('start screen', () => !shows(find.byType(TheaterScreen)),
         limit: const Duration(seconds: 10));
     await tester.pumpAndSettle();
-    expect(find.text(l10n.playSampleShow), findsOneWidget);
+    expect(find.byKey(const ValueKey('playSampleShow')), findsOneWidget);
     report('closed back to the start screen');
   });
 }

@@ -1042,7 +1042,8 @@ Plan [made-together](../plans/m5-themes-design-9-made-together.md) (2026-12-30; 
 [ADR-0033](../architecture/adr/0033-item-pages-link-through-the-shell.md), decisions 4 to 6). One page shows the way
 from a picture to its stories: what was made, and what could still be done, each open step with the one action that
 does it. Nothing is stored for it: the chain is read from the libraries every time, so it is right for a picture
-scanned long ago and after a delete.
+scanned long ago and after a delete. Since plan design-home-library the page is a `PaperScreen` with `LinkTile`s on
+the look's card and "Try again" as a `KritzelButton`.
 
 - **The reader** (`MadeTogether` in `one_tap/domain/made_together_use_case.dart`, `madeTogetherProvider`; ports in,
   rows out, no widgets): `chainOf(ResourceRef)` gives the rows of a picture or a story (`ChainRow`: `ChainDone` with
@@ -1478,7 +1479,7 @@ figure height (`StageFrame.figureHeightShare`), clamped to its role's range; wit
   allowed as backgrounds (owner, 2026-12-14); the role filter hides them. Notes for a missing figure or plate (they are dropped on save) and
   a hint when more than six distinct figures are live over all screens. "Play through" (app bar) plays the unsaved
   draft. Leaving with unsaved changes (back, system back; a new set from an image always counts as changed) asks
-  "Save", "Discard" or "Cancel" (`askToLeave` in `lib/core/widgets/leave_dialog.dart`, shared with the figure review).
+  "Save", "Discard" or "Cancel" (`askToLeave` in `themes`, the look's `PaperDialog`, shared with the figure review).
   "Save" stores the set and paints its flat images (every screen's, and the plate tiles'); the editor pops with
   the saved `StageSet` (keeping the tags stored meanwhile, e.g. from the tab's sheet). A copy gets a new id and new
   placed-figure ids. A stored stage set whose screens can't be read (a newer version) is left out of the lists.
@@ -1618,6 +1619,10 @@ flowchart LR
 ```
 
 ### The story's page
+In the look since plan [design-home-library](../plans/m5-themes-design-10-design-home-library.md), as are the Stories
+and Stage sets tabs and the stage set's page (`PaperScreen`, `PaperCard`, `IconAction`, notes at the top edge); the
+audience chip draws the look's icons until plan audience-icons-logos.
+
 Plan [item-pages-and-links](../plans/m5-themes-design-7-item-pages-and-links.md). A story's card opens `StoryPage`
 (`library/presentation/story_page.dart`, opened only by `openStory`; a draft's page is its review, reached through
 `StoryDoors.onOpenDraft`); the card's round button still plays at once. The page: the title, the language and what

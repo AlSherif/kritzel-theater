@@ -8,12 +8,10 @@ import 'package:kritzel_theater/features/drawings/drawings.dart'
     show DrawingId, cutFiguresOf, findPartsOf, storyInOneTapProvider;
 import 'package:kritzel_theater/features/resources/resources.dart'
     show ResourceKind, ResourceRef;
-import 'package:kritzel_theater/features/themes/themes.dart'
-    show ActionSpec, IconId, KIcons, StepRow, StepStatus;
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/widgets/used_in.dart' show LinkTile;
 import '../../library/library.dart' show StoryId, storyEditingProvider;
 import '../../maker/maker.dart' show writingColumn;
 import '../../stage_sets/stage_sets.dart'
@@ -34,9 +32,9 @@ String madeTogetherRouteName(ResourceRef subject) =>
     'item/madeTogether/${subject.kind.name}/${subject.id}';
 
 /// The route of "Made together" for [subject] (a picture or a story).
-Route<void> madeTogetherRoute(ResourceRef subject) => MaterialPageRoute<void>(
+Route<void> madeTogetherRoute(ResourceRef subject) => themedRoute<void>(
     settings: RouteSettings(name: madeTogetherRouteName(subject)),
-    builder: (_) => MadeTogetherScreen(subject: subject));
+    (_) => MadeTogetherScreen(subject: subject));
 
 /// Opens "Made together" for [subject] (a picture or a story).
 Future<void> openMadeTogether(BuildContext context, ResourceRef subject) =>
@@ -127,14 +125,11 @@ class _MadeTogetherScreenState extends ConsumerState<MadeTogetherScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final rows = _rows;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.madeTogether),
-        actions: [
-          ScreenHint(id: 'madeTogether', text: l10n.hintMadeTogether),
-        ],
-      ),
-      body: SafeArea(
+    return PaperScreen(
+      title: l10n.madeTogether,
+      screenId: 'madeTogether',
+      actions: [ScreenHint(id: 'madeTogether', text: l10n.hintMadeTogether)],
+      body: SizedBox(
         child: switch (rows) {
           null when _unread => writingColumn(Padding(
               padding: const EdgeInsets.all(24),
@@ -145,16 +140,15 @@ class _MadeTogetherScreenState extends ConsumerState<MadeTogetherScreen> {
                       key: const ValueKey('madeTogetherUnread'),
                       style: Theme.of(context).textTheme.titleMedium),
                   const SizedBox(height: 16),
-                  FilledButton.tonalIcon(
+                  KritzelButton(
                     key: const ValueKey('madeTogetherRetry'),
-                    style:
-                        FilledButton.styleFrom(minimumSize: const Size(0, 56)),
+                    label: l10n.reviewRetry,
+                    icon: KIcons.refresh,
+                    rank: ActionRank.secondary,
                     onPressed: () {
                       setState(() => _unread = false);
                       _reload();
                     },
-                    icon: const Icon(Icons.refresh),
-                    label: Text(l10n.reviewRetry),
                   ),
                 ],
               ),

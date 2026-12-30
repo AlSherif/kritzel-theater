@@ -4,6 +4,8 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'glyph.dart';
+
 import '../l10n/app_localizations.dart';
 
 /// A multiplication of two factors from 3 to 9, asked in words ("What is seven times eight?").
@@ -298,7 +300,7 @@ class _NumberPad extends StatelessWidget {
           tooltip: l10n.parentGateDelete,
           iconSize: 28,
           onPressed: onDelete,
-          icon: const Icon(Icons.backspace_outlined),
+          icon: const Glyph(GlyphId.backspace),
         )),
         digit(0),
         sized(FilledButton(

@@ -235,6 +235,29 @@ void main() {
     expect(SchedulerBinding.instance.transientCallbackCount, 0);
   });
 
+  testWidgets(
+      'a scope that goes away while a slow screen draws in tells nobody '
+      'afterwards', (tester) async {
+    final media = await loadTestMedia(tester);
+    setGoldenView(tester, goldenSizes['phone portrait']!);
+    // decides at the first screen's end: here the end is the screen going away
+    final rule = SlowDeviceRule(screens: 1, minFrames: 4);
+    await tester.pumpWidget(
+        mediaTestApp(media, slowDevices: rule, child: screen(DrawIn.first)));
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 48));
+    }
+    expect(SchedulerBinding.instance.transientCallbackCount, greaterThan(0),
+        reason: 'still drawing in');
+    expect(rule.decided, isFalse);
+    // the whole tree goes, the scope with it (an app that closes, a test's end): the
+    // elements end their drawing first, which finds the device slow, then the host goes
+    await tester.pumpWidget(const SizedBox());
+    expect(rule.finishedOnly, isTrue);
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a stuttering screen still ends at the limit on the clock',
       (tester) async {
     final media = await loadTestMedia(tester);

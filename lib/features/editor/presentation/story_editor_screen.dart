@@ -14,11 +14,11 @@ import 'package:kritzel_theater/features/audio/audio.dart'
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/theater.dart'
     show SceneStartView, theaterImagesProvider;
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/widgets/full_sheet.dart';
-import '../../../core/widgets/leave_dialog.dart';
 import 'figure_chooser_sheet.dart';
 import 'story_editor_controller.dart';
 

@@ -28,6 +28,7 @@ import 'support/item_pages.dart';
 import 'support/own_ai_account.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
+import 'support/look_finders.dart';
 
 /// "Find parts" on a real device with a fake AI (no key, no request leaves the device; plan
 /// figure-parts): a drawing with a fox and an owl (actors, 200 px) and a tree is in the
@@ -119,7 +120,7 @@ void main() {
       await tapKey(tester, 'openDrawing-${drawing.id.value}');
       await tapKey(tester, 'drawingFindParts');
       // Both actors are chosen at first, the tree not.
-      expect(find.text(l10n.findPartsButton(2)), findsOneWidget);
+      expect(saying(l10n.findPartsButton(2)), findsOneWidget);
       await binding.takeScreenshot('figure-parts-chooser-$locale');
       await tapKey(tester, 'findPartsStart');
       expect(find.byKey(const ValueKey('findPartsQuestion')), findsOneWidget);

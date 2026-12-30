@@ -333,3 +333,58 @@ class StepRow extends StatelessWidget {
     });
   }
 }
+
+/// One thing in a row of links ("Made from", "Made into", "Used in"; ADR-0033): its small
+/// [picture] (or [placeholder], the drawn icon of its kind, when it has none) over its
+/// [title], on the look's card. With [onOpen] a tap opens the thing's page; without, it only
+/// names it. At least 48 points high and wide.
+class LinkTile extends StatelessWidget {
+  const LinkTile({
+    super.key,
+    required this.title,
+    this.picture,
+    this.placeholder,
+    this.onOpen,
+  });
+
+  final String title;
+  final Widget? picture;
+
+  /// What stands for the thing without a [picture]; null: the mark of a picture.
+  final Widget? placeholder;
+  final VoidCallback? onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final card = ConstrainedBox(
+      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+      child: KritzelThemeScope.of(context).shapes.surface(
+          SurfaceKind.card,
+          Padding(
+            padding: const EdgeInsets.all(4),
+            child: Column(
+              children: [
+                Expanded(
+                  child: Center(
+                    child: picture ??
+                        placeholder ??
+                        const DrawnIcon(KIcons.pictures, size: 36),
+                  ),
+                ),
+                Text(title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodySmall),
+              ],
+            ),
+          )),
+    );
+    return onOpen == null
+        ? Semantics(label: title, excludeSemantics: true, child: card)
+        : Pressable(
+            label: l10n.linkOpen(title), onPressed: onOpen, child: card);
+  }
+}

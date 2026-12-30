@@ -42,6 +42,7 @@ import '../playwright/fake_playwright.dart';
 import '../writing/fake_find_figures.dart';
 import '../writing/fake_script_author.dart';
 import '../writing/look_vocabulary_fixture.dart';
+import '../../../support/finding.dart';
 
 class _Painter implements FlatPainter {
   @override
@@ -344,9 +345,9 @@ void main() {
       await openStoryFromChain(tester, h.settle);
       expect(find.byKey(const ValueKey('storyReview')), findsOneWidget);
       // Back from the review to "Made together", and from there to where the run started.
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(backMark());
       await h.settle(tester);
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(backMark());
       await h.settle(tester);
       final set = (await tester.runAsync(h.stageSets.stageSets))!.single;
       author.requests.clear();
@@ -361,7 +362,7 @@ void main() {
       await scrollTo(tester, 'oneTapStageSet');
       await h.tapKey(tester, 'oneTapStageSet');
       expect(opened.single, ResourceRef(ResourceKind.stageSet, set.id.value));
-      await tester.tap(find.byType(BackButton).last);
+      await tester.tap(backMark());
       await h.settle(tester);
       await scrollTo(tester, 'oneTapPlayers');
       for (final figure in mimi.take(2)) {
@@ -479,7 +480,7 @@ void main() {
         reason: 'nothing moves under the page');
     expect(find.byKey(const ValueKey('storyReview')), findsNothing);
 
-    await tester.tap(find.byType(BackButton).last);
+    await tester.tap(backMark());
     await h.settle(tester);
     expect(find.byKey(const ValueKey('oneTapProgress')), findsOneWidget);
     expect(find.text(l10n.oneTapDoneNote), findsOneWidget);
@@ -498,7 +499,7 @@ void main() {
     await h.settle(tester);
     final set = (await tester.runAsync(h.stageSets.stageSets))!.single;
     expect(opened.last, ResourceRef(ResourceKind.stageSet, set.id.value));
-    await tester.tap(find.byType(BackButton).last);
+    await tester.tap(backMark());
     await h.settle(tester);
     await h.tapKey(tester, 'oneTapOpenStory');
     await h.settle(tester);
@@ -559,7 +560,7 @@ void main() {
     await h.tapKey(tester, 'oneTapPicture-${a.id.value}');
     expect(find.byKey(const ValueKey('page-drawing')), findsOneWidget);
     await tester.runAsync(() => h.library.deleteDrawing(a.id));
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(backMark());
     await h.settle(tester);
     expect(
         find.text(AppLocalizationsEn().oneTapNothingToStart), findsOneWidget);

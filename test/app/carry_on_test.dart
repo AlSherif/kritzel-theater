@@ -33,6 +33,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../features/drawings/library_tabs/library_tab_harness.dart'
     show libraryTestJpeg, libraryTestPng, librarySizes;
+import '../support/finding.dart';
 import '../support/real_io.dart';
 
 void main() {
@@ -141,7 +142,7 @@ void main() {
         final drawing = await picture(tester);
         await settleRealIo(tester, quietRounds: 10);
         expect(carryOn, findsOneWidget);
-        expect(find.text(text), findsOneWidget);
+        expect(actionSaying(text), findsOneWidget);
         expect(mainActions(tester), before);
         final button = tester.getRect(carryOn);
         expect(button.height, greaterThanOrEqualTo(48));
@@ -178,6 +179,22 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets(
+      'on a narrow phone in German at text scale 2.0 it keeps a finger\'s '
+      'height and its place', (tester) async {
+    await picture(tester);
+    const size = Size(320, 640);
+    await pumpApp(tester, size, locale: 'de', textScale: 2);
+    final button = tester.getRect(carryOn);
+    expect(button.height, greaterThanOrEqualTo(48));
+    expect(button.left, greaterThanOrEqualTo(0));
+    expect(
+        button.right,
+        lessThanOrEqualTo(
+            tester.getRect(find.byKey(const ValueKey('settings'))).left));
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('it goes when the work is done or deleted', (tester) async {
     final draft = await story(tester, 's-draft', draft: true);

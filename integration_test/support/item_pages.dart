@@ -3,6 +3,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'look_finders.dart';
+
 /// Helpers for the things' pages (plan item-pages-and-links): a thing's tile opens its page, a
 /// page keeps its rarer actions under "more", and a flow started from a page returns to it.
 
@@ -20,12 +22,17 @@ Future<void> openMoreFor(WidgetTester tester, String key) async {
 }
 
 /// Scrolls [finder] to the middle of its page and takes a note ("… saved") away that lies
-/// over it: a note floats over the bottom edge of every screen, where a plain
-/// `ensureVisible` would leave the widget.
+/// over it: the look's note lies at the top edge of a screen in the look, a snack bar over
+/// the bottom edge of the others, where a plain `ensureVisible` would leave the widget.
 Future<void> bringIntoReach(WidgetTester tester, Finder finder) async {
   final element = finder.evaluate().first;
   await Scrollable.ensureVisible(element, alignment: 0.5);
   await tester.pumpAndSettle();
+  if (lookNote.evaluate().isNotEmpty &&
+      find.descendant(of: lookNote, matching: finder).evaluate().isEmpty &&
+      tester.getRect(lookNote.first).overlaps(tester.getRect(finder.first))) {
+    await dismissNote(tester);
+  }
   final note = find.byType(SnackBar);
   if (note.evaluate().isEmpty) return;
   if (find.descendant(of: note, matching: finder).evaluate().isNotEmpty) return;

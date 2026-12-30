@@ -90,14 +90,21 @@ final class MediaHost extends ChangeNotifier {
     final before = _rule.finishedOnly;
     _rule.spellEnded();
     if (_rule.finishedOnly != before) {
-      // told after the frame: the elements listening may be building
-      SchedulerBinding.instance.addPostFrameCallback((_) => notifyListeners());
+      // told after the frame: the elements listening may be building. The host may be gone
+      // by then: when the whole tree goes away, the elements end their drawing first and
+      // the scope disposes its host right after them, in the same frame.
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (!_disposed) notifyListeners();
+      });
       SchedulerBinding.instance.ensureVisualUpdate();
     }
   }
 
+  bool _disposed = false;
+
   @override
   void dispose() {
+    _disposed = true;
     cache.clear();
     super.dispose();
   }

@@ -62,13 +62,17 @@ Future<StageSet?> makeStageSetFromImages(
   var i = 0;
   while (i < run.length) {
     final previous = i < choices.length ? choices[i] : null;
+    // This step's own values: the route builds its page again while it leaves (after the
+    // loop has moved on), and must not read the loop's counter then.
+    final step = i;
+    final drawing = run[step];
     final choice = await navigator.push<PlateChoice>(MaterialPageRoute(
         builder: (_) => StageSetFromImageScreen(
-            drawing: run[i],
+            drawing: drawing,
             current: previous?.plate.plate,
-            preselected: hints[run[i]]?.takenOut,
+            preselected: hints[drawing]?.takenOut,
             progress: run.length > 1
-                ? l10n.fromImageProgress(i + 1, run.length)
+                ? l10n.fromImageProgress(step + 1, run.length)
                 : null)));
     if (!navigator.mounted) {
       await tidy([...choices, if (choice != null) choice]);

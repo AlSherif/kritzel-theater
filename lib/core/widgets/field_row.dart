@@ -5,6 +5,8 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'glyph.dart';
+
 import '../l10n/app_localizations.dart';
 
 /// One field of the shared figure, picture and stage set fields (plans ai-results-review,
@@ -55,7 +57,7 @@ class FieldRow extends StatelessWidget {
                   tooltip: AppLocalizations.of(context).aiFieldUndo,
                   constraints:
                       const BoxConstraints(minWidth: 48, minHeight: 48),
-                  icon: const Icon(Icons.undo),
+                  icon: const Glyph(GlyphId.undo),
                   onPressed: onUndo,
                 )
               else if (onRedo != null)
@@ -64,7 +66,7 @@ class FieldRow extends StatelessWidget {
                   tooltip: AppLocalizations.of(context).aiFieldRedo,
                   constraints:
                       const BoxConstraints(minWidth: 48, minHeight: 48),
-                  icon: const Icon(Icons.redo),
+                  icon: const Glyph(GlyphId.redo),
                   onPressed: onRedo,
                 ),
             ]),

@@ -44,6 +44,7 @@ class CutOutFrame extends StatefulWidget {
     required this.image,
     required this.cacheKey,
     this.height,
+    this.placeholder,
   });
 
   final ImageProvider image;
@@ -53,6 +54,9 @@ class CutOutFrame extends StatefulWidget {
 
   /// The figure's height in points; null: what the place allows.
   final double? height;
+
+  /// Shown in the figure's place when its picture can't be read; null: nothing.
+  final Widget? placeholder;
 
   /// How often an edge was made since the app started (for tests).
   static int debugEdgesMade = 0;
@@ -64,7 +68,10 @@ class CutOutFrame extends StatefulWidget {
 class _CutOutFrameState extends State<CutOutFrame> {
   ImageStream? _stream;
   late final ImageStreamListener _listener =
-      ImageStreamListener(_arrived, onError: (_, __) {});
+      ImageStreamListener(_arrived, onError: (_, __) {
+    if (mounted) setState(() => _failed = true);
+  });
+  var _failed = false;
   ui.Image? _source;
   ui.Image? _made;
   _CutOutKey? _madeFor;
@@ -86,6 +93,7 @@ class _CutOutFrameState extends State<CutOutFrame> {
     final stream = widget.image.resolve(createLocalImageConfiguration(context));
     if (stream.key == _stream?.key) return;
     _stream?.removeListener(_listener);
+    _failed = false;
     _stream = stream..addListener(_listener);
   }
 
@@ -137,6 +145,9 @@ class _CutOutFrameState extends State<CutOutFrame> {
     final host = PictureCacheScope.of(context);
     final ratio = MediaQuery.devicePixelRatioOf(context);
     final source = _source;
+    if (source == null && _failed && widget.placeholder != null) {
+      return widget.placeholder!;
+    }
     return ExcludeSemantics(
       child: LayoutBuilder(builder: (context, box) {
         if (source == null) {

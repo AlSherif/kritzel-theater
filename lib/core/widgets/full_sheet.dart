@@ -2,6 +2,8 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import 'glyph.dart';
+
 import '../l10n/app_localizations.dart';
 
 /// Shows a modal bottom sheet that can grow to the full height (plan exploration-fixes, U25):
@@ -75,7 +77,7 @@ class SheetTop extends StatelessWidget {
               key: ValueKey(closeKey),
               tooltip: AppLocalizations.of(context).sheetClose,
               constraints: const BoxConstraints.tightFor(width: 48, height: 48),
-              icon: const Icon(Icons.close),
+              icon: const Glyph(GlyphId.close),
               onPressed: () => Navigator.of(context).maybePop(),
             ),
           ),

@@ -11,7 +11,15 @@ export 'domain/icon_id.dart' show IconId, KIcons;
 export 'domain/icon_library.dart'
     show IconForm, IconLibrary, IconDrawing, LogoDefinition;
 export 'presentation/basics.dart'
-    show PaperGround, ScreenHeading, KritzelButton, DrawnTile, DrawnTabs;
+    show
+        PaperGround,
+        ScreenHeading,
+        KritzelButton,
+        IconAction,
+        PaperCard,
+        PaperScreen,
+        DrawnTile,
+        DrawnTabs;
 export 'presentation/captions.dart'
     show
         CaptionPlate,
@@ -36,6 +44,8 @@ export 'presentation/finding.dart'
         showSortDialog,
         PickBar;
 export 'presentation/kritzel_look.dart' show KritzelLook;
+export 'presentation/leave_dialog.dart' show LeaveChoice, askToLeave;
+export 'presentation/notes.dart' show showNote, hideNote;
 export 'presentation/kritzel_theme_scope.dart'
     show
         KritzelThemeScope,
@@ -48,7 +58,7 @@ export 'presentation/kritzel_theme_scope.dart'
 export 'presentation/preset_look_scope.dart' show PresetLookScope;
 export 'presentation/material_glyphs.dart'
     show materialGlyphFor, hasMaterialGlyph, unknownGlyph;
-export 'presentation/pages.dart' show ItemPage, RelationRow, StepRow;
+export 'presentation/pages.dart' show ItemPage, LinkTile, RelationRow, StepRow;
 export 'presentation/parts.dart' show ReadingLabel;
 export 'presentation/shapes/shape_language.dart' show ShapeLanguage;
 export 'presentation/specs.dart'
