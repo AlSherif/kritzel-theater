@@ -406,6 +406,9 @@ void main() {
       _effect('funkelnde Sterne'),
       _effect('a few faint stars'),
       _effect('light:star:shining starlight:no'),
+      _effect('a few shining stars'),
+      _effect('light:star few shining'),
+      _effect('wenige leuchtende Sterne'),
     ])).cast<StageEffectStep>();
     for (final s in steps) {
       expect(s.effect.id, startsWith('light:star'));
@@ -429,11 +432,22 @@ void main() {
     expect(word(6, 'shine'), 'twinkling');
     expect((word(7, 'stars'), word(7, 'shine')), ('many', 'twinkling'));
     expect(word(8, 'shine'), 'twinkling');
-    // "few" is a strength word: the strength picks the number on the stage.
-    expect(word(9, 'shine'), 'faint');
-    expect(steps[9].strength, lessThan(0.45));
+    // "few" and "many" name the number here, not a strength.
+    expect((word(9, 'stars'), word(9, 'shine')), ('few', 'faint'));
     // A named setting wins over the preset's.
     expect((word(10, 'shine'), word(10, 'starlight')), ('shining', 'no'));
+    // And a named number holds against a preset's, wherever it stands, in both languages.
+    for (final i in [11, 12, 13]) {
+      expect((
+        word(i, 'stars'),
+        word(i, 'shine'),
+        word(i, 'starlight')
+      ), (
+        'few',
+        'shining',
+        'yes'
+      ), reason: '$i');
+    }
   });
 
   test('a beam from a source onto a role is a directed light', () {

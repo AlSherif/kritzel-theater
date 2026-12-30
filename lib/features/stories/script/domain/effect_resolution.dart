@@ -124,8 +124,9 @@ const _sourceSetting = 'source';
 /// 5. when nothing below the category matched, a known word inside the unknown segment
 ///    (`sandstorm` → `storm`) or else the category's default plays.
 ///
-/// An explicit `name:value` wins over a plain word or a detail for the same setting. Returns
-/// null when nothing in [words] names an effect.
+/// An explicit `name:value` wins over a plain word or a detail for the same setting, and a
+/// setting's plain word over a detail's preset ("a few shining stars"). Returns null when
+/// nothing in [words] names an effect.
 ResolvedEffect? resolveEffect(String words, EffectVocabulary vocabulary) {
   // A camel-case id (`transition:nightToDay`) is kebab case before the words are lowercased.
   final kebab = words.replaceAllMapped(
@@ -380,10 +381,16 @@ _Read _readTail(EffectVocabulary vocabulary, EffectId node, List<String> tail,
   double? strength, speed;
   String? place;
 
-  void set(String name, Object value, {bool isExplicit = false}) {
+  // What holds against what, wherever it stands: `name:value` against a plain word, a plain
+  // word against a detail's preset.
+  final named = <String>{};
+  void set(String name, Object value,
+      {bool isExplicit = false, bool isNamed = false}) {
     if (explicit.contains(name) && !isExplicit) return;
+    if (named.contains(name) && !isExplicit && !isNamed) return;
     settings[name] = value;
     if (isExplicit) explicit.add(name);
+    if (isNamed) named.add(name);
   }
 
   // A declared setting's name written as a word before its value (`tint red`, `source lamp`)
@@ -440,7 +447,9 @@ _Read _readTail(EffectVocabulary vocabulary, EffectId node, List<String> tail,
           name: word,
     };
     if (byWord.length == 1) {
-      set(byWord.keys.single, byWord.values.single);
+      // Named, so it holds against a detail's preset wherever the detail stands ("a few
+      // shining stars": few, though `shining` brings many).
+      set(byWord.keys.single, byWord.values.single, isNamed: true);
       continue;
     }
     // name:value.
