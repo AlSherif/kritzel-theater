@@ -2291,6 +2291,25 @@ owner's requirements of the day and the answers to the round's ten questions:
 - **Order (2026-12-26):** the batch "Lights & stage" runs first, then "Themes & design", then plan B "Effect pieces
   and props"; the basic figure animation and the story-quality round come later, in an order still to be settled.
 
+### Props are roles that come and go; opening is a part animation (owner, 2026-12-30): **DECIDED, for plan B and the parts work**
+- **Decision (owner, 2026-12-30, verbatim):** "i think prop can just be another role, it's a role that comes in as
+  needed and is removed as needed without being explicitly added as a role or figure. And props should definetely be
+  able to move etc. Also all the four steps except for „ooen" should also be available for all figures no? Maybe not
+  scenery but u get the idea." Then: "the open step is basically just an animation with a part of the figure moving
+  no? Maybe we can fold that into parts and animation instead of defining an extra step. Basically the scan shows the
+  parts and possibly suggests the joints and one or more possible animations like gate part and castle -> gate opens;
+  lid part and chest -> chest opens etc."
+- **So:**
+  - A prop is a kind of role. A step that uses it brings it on stage; nobody adds it to the cast or the library by
+    hand.
+  - A prop takes every figure step (move, bounce, spin and the like).
+  - `show`, `appear` and `vanish` work for every figure; scenery the story shows or lets appear becomes a scene figure.
+  - There is no `open` step and no open states. Opening is a part animation: the scan names parts and suggests joints
+    and named animations ("gate opens", "chest opens"), which the writer calls as steps.
+  - Holding a prop and handing it over come with the parts work as well.
+- **Plan B's other answers (2026-12-30):** the new library tab is "Theater box" / "Theaterkiste"; "ours" means exactly
+  the figures marked for a piece; a mark the scan sets counts without a tap; the writer check stays within 1.00 USD.
+
 ### No migrations until the public release; outdated stories are thrown away (owner, 2026-12-30): **DECIDED**
 - **Decision (owner, 2026-12-30, verbatim):** "And again: backwards compatibility is irrelevant until release" (on
   the figure roles plan), then: "yes please. Dont waste work on migration etc. Outdated stories can also just be thrown
