@@ -452,3 +452,34 @@ check is the coordinator's; how the voices sound is the owner's ear.
   are unchanged. `check_boundaries.py`: 0 violations; self-test passed. The pre-existing `PAST MARK
   lib/features/stories/writing: 9,124 lines (mark 9,000)` is not this plan's (no file of `writing` changes).
   Commits: the checker first (green without the entries), then the `stories` and `audio` entries.
+- T3 done: the 42 other stage files import `stories_model.dart` / `audio_model.dart` (import lines only; the formatter
+  rewrapped a few `show` lists); `stage/presentation/stage_sound.dart` (`StageSound`: `voice`, `focus`, `playback`
+  returning a `StagePlayback` record `(player, release)`; `stageSoundProvider` throws `StateError` unwired);
+  `theater_screen.dart` reads the port at its three former defaults (constructor unchanged); `theater.dart` also
+  exports `StagePlayback`, `StageSound`, `stageSoundProvider` (no name lost; it does not re-export `theater_stage.dart`,
+  since the checker forbids a module's own entries to import its root entry); `theater_stage.dart` (the stage alone:
+  `TheaterScreen`, `TheaterProbe`, `TheaterImages` and value types, `TheaterClips`, the sound port, `ShowAudience`,
+  the four styles, `LookCatalog`, `StageDetail`); `lib/app/stage_wiring.dart` `stageSoundOverrides()` (inside
+  `stageOverrides()`, so `appOverrides()` and the marionette entry have it); `tool/story_player_main.dart` uses it.
+  Decision: the "shared test helper" is `test/support/stage_sound.dart`, which re-exports the app's
+  `stageSoundOverrides()`, so tests run the stage wired as the app wires it and their own overrides of
+  `deviceVoiceProvider` / `soundFocusProvider` still apply. Deviation from the plan's count: the plan expected the 9
+  test files that build a `TheaterScreen`; the first full `flutter test` showed 17 more failures (all
+  `stageSoundProvider is not wired`) in tests that open the theater through the app or a tab without `appOverrides()`:
+  `test/app/app_test.dart`, `sample_home_test.dart`, `theater/performance/try_on_stage_screen_test.dart` and, through
+  the shared `drawings/library_tabs/library_tab_harness.dart`, `play_draft_test`, `stories_tab_test` and
+  `wide_stage_sets_test`; fixed by adding the wiring there (13 test files and the helper). The plan's premise that all 9
+  integration tests building a `TheaterScreen` start through `appOverrides()` was wrong for 3 (`mouths_test`,
+  `lights_stage_test` one of three, `story_audience_test` build a bare `ProviderScope`): wired the same way (the
+  others use `kritzelAppContainer`, which has `appOverrides()`). Not a `lib/` change, so within the plan's limit.
+  `test/architecture/stage_closure_guard_test.dart` (Decision 13b, with four self-test cases on a planted tree; a
+  reverted import in `stage_cloud.dart` makes it fail). Sizes: `lib/` 44 files with import-only changes (limit 60),
+  3 existing files with other changes (`theater_screen.dart`, `theater.dart`, `stage_wiring.dart`; limit 10), 8 new
+  entry/port files; no `domain/` change beyond import lines, no barrel loses a name, `TheaterScreen`'s constructor and
+  `performance`, `drawings`, the editor untouched. Measured on 242db758 → now (compile closure, `show` ignored):
+  `theater_screen.dart` 682 → 181 files, foreign `data/` 155 → 7 (the named reader), native/IO libraries (`dart:ffi`,
+  `dart:io`, `dart:isolate`, drift, ONNX, OpenCV) → none; `theater_stage.dart` 182; `effects_model.dart` 585 → 71,
+  `lighting_model.dart` 589 → 75, the port `theater_images.dart` 590 → 76; `domain/` files impure by compile closure
+  61 → 35 of 239. The scratch app of T1, now on `theater_stage.dart`, **builds for the web**: dart2js in 37 s, `--wasm`
+  in 23 s. Checks: `dart format` clean, `flutter analyze` no issues, `flutter test` (first full run 17 failures, all
+  fixed; the affected files rerun: 146 passed), boundary check 0 violations and self-test, SPDX, licences.
