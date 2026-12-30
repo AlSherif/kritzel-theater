@@ -10,6 +10,7 @@ import 'package:kritzel_theater/features/stories/stories.dart'
 import 'package:material_ui/material_ui.dart';
 
 import 'support/library_story.dart';
+import 'support/made_together.dart';
 import 'support/quiet_hints.dart';
 import 'support/typing.dart';
 import 'support/parent_gate.dart';
@@ -39,7 +40,8 @@ void main() {
     await typeInto(tester, find.byKey(const ValueKey('oneTapPrompt')),
         'The owl gives a party');
     await w.tapKey(tester, 'oneTapGo');
-    await w.waitFor(tester, find.byKey(const ValueKey('storyReview')));
+    // The run ends on "Made together"; the story's row opens the review.
+    await reviewFromChain(tester);
     await w.settle(tester);
     expect(w.gateway.texts, isNotEmpty);
 
