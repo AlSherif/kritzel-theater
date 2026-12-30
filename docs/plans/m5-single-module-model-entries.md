@@ -398,3 +398,20 @@ the third entry kind as named and undecided. Scope approved by the owner (follow
   deleted remotely and locally. PR B: branch `refactor/domain-purity-by-closure` from `origin/main` `e09c8806`,
   PR A's notes commit cherry-picked. `--closure-report` on the new `main` prints 0 (figure lighting #285 added no
   impure line).
+- T5 done. `scripts/check_boundaries.py`: one purity rule (`purity_kind`, `closure_problems`) for every `domain/`
+  file, part model entry and module model entry: the compile closure may hold no `domainForbidden` library, no
+  `presentation/` file and no `data/` file but a named reader (any module's `modelEntryReaders`) and the files beside
+  it; the message names the shortest chain and ends "; import a model entry" (model entries: "it exports only files
+  whose whole closure is pure"). Removed: `forbidden_chain` (the `show` walk), `model_entry_problems`,
+  `closure_chain`, `--closure-report` and the docstring's `show` paragraph (rewritten as "Domain purity is a compile
+  closure"). Decisions: what a domain file imports itself stays with the direct rules, so its closure is reported
+  from the second file on (as the old walk did; the self-test "reported once, by the direct rule" keeps holding);
+  a module model entry now also accepts another module's named reader (one definition of pure; no module but
+  `stories` names one); one violation per file (the nearest), where the module model entry check listed every
+  problem. Self-tests: "a show list keeps the closure pure" is now a failure case; T1's report cases moved to the
+  rule (domain file through a model entry, part model entry impure as compiled, `data/` file through a data entry,
+  named reader, `part` file in `presentation/`, a `part` file in `domain/`). `architecture-rules.json` unchanged.
+  Checks: `--self-test` passes; the boundary check 0 violations, size marks unchanged (2 past); pointing
+  `editor_session.dart` back at `stories.dart` gives "domain/ file's compile closure holds
+  'lib/features/stories/library/presentation/stories_tab.dart' (through … -> lib/features/stories/stories.dart);
+  import a model entry", reverted. The check runs in 1.8 s.
