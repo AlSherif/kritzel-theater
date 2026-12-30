@@ -167,8 +167,8 @@ describes. Blocking questions: none.
   consent: phone and tablet in kids; the review: phone, tablet, phone sideways, with a brush, and in the three other
   presets; the paper step in the three other presets) and the `fits` cases (four sizes, English at 1.0 and German at
   2.0, no overflow, targets of 48 or more). All use the made-up picture `beach-day.jpg` and made-up figures. The
-  screens are in `tool/themes_gallery/bench_screens.dart`; the new components have a demo `overlay` in the gallery,
-  so every preset gets its component golden.
+  screens are in `tool/themes_gallery/bench_screens.dart`; the new components have a demo `overlay` in the gallery
+  and a golden board per preset (`comp_overlay_<preset>`).
 - Device tests (own Android emulators, API 34 `google_apis` arm64, profiles `pixel_7` and `pixel_tablet`, cold boot,
   animations off, the settle hook, `--flavor play`, the suite's one APK and one file at a time as CI drives it; the
   AVDs deleted afterwards): the 20 files that touch the converted screens (`scan_test`, `review_test`,

@@ -138,7 +138,7 @@ class OverlayMark extends StatelessWidget {
             weight: part.weight,
             keepLine: true),
     ], boxWidth: boxWidth, boxHeight: boxHeight);
-    final box = SizedBox.square(
+    Widget box = SizedBox.square(
       dimension: size,
       child: DrawnBox(
         drawable: drawable,
@@ -147,6 +147,18 @@ class OverlayMark extends StatelessWidget {
         drawIn: DrawIn.finished,
       ),
     );
+    if (look.mediumFor().renderer == MediumRenderer.neon) {
+      // A neon line's glow reaches past the mark's box, where it would end in a straight
+      // edge: it fades out toward the box's edge instead.
+      box = ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (bounds) => const RadialGradient(
+          colors: [Color(0xFFFFFFFF), Color(0xFFFFFFFF), Color(0x00FFFFFF)],
+          stops: [0, 0.8, 1],
+        ).createShader(bounds),
+        child: box,
+      );
+    }
     return IgnorePointer(
       child: semanticLabel == null
           ? ExcludeSemantics(child: box)
