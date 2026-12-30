@@ -74,7 +74,8 @@ jobs:
     # Runs even when key-service failed, and then fails itself (a skipped required check would count as passed).
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # The full unit and widget suite takes 39 to 44 minutes (2026-12-30); 60 leaves room until it is split.
+    timeout-minutes: 60
     steps:
       - name: The key service passed
         env:
