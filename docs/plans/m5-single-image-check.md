@@ -504,3 +504,12 @@ approval; approved on 2026-12-30 as recommended.
   (`committedScores` in `image_check_eval.dart`); 170 pictures, highest 0.627 (synthetic), none at 0.8; copied to
   `test/fixtures/drawings/image_check/`. Tests: 18 in `test/features/drawings/image_check` green, boundary check 0
   violations (the `stories/writing` size mark was already past at the baseline).
+- T3 done: `data/bundled_image_check_model.dart` (`file()`, `licence()`, `registerLicence()`),
+  `data/imaging/opencv_check_input.dart` (`checkRgbSync`, `checkInputSync`, `checkTensorOf`; the alpha blend reads
+  through `bytesOf`/`matFromBytes`, so the memory guard holds), `data/onnx_picture_scorer.dart` (`OnnxPictureScorer`,
+  `nsfwScore`; a build without the file scores every picture null instead of throwing), `presentation/
+  image_check_providers.dart` (`pictureCheckersProvider`, `checkPicturesProvider`), `image_check_model_licence.dart`;
+  `drawings.dart` exports, `run_kritzel_theater.dart` registers the licence. Tests: the parity with the spike's
+  `modelInput` for the 17 made-up photos, a sample-pack cut-out with alpha, a transparent and a grey picture; one
+  pixel's floats; unreadable → null; the softmax; the pack without the model; the copy and its check; the licence
+  entry. `flutter test test/features/drawings/image_check` 29 passed, `test/architecture` 72 passed, boundaries 0.

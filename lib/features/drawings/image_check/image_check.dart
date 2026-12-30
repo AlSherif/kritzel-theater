@@ -27,3 +27,5 @@ export 'domain/picture_check.dart'
         ScoreChecker,
         noPictureChecker;
 export 'domain/share_decision.dart' show ShareDecision, ShareWay, decideShare;
+export 'presentation/image_check_providers.dart'
+    show checkPicturesProvider, pictureCheckersProvider;
