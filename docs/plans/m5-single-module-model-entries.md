@@ -371,3 +371,21 @@ the third entry kind as named and undecided. Scope approved by the owner (follow
   entries' doc comments lose their "Left out until … (plan module-model-entries)" sentences, now void.
   `stories_model.dart` needed nothing here. The report lists no file of `drawings` or `stories` (4 left, all
   `theater`/`editor`); boundary check 0 violations; `flutter analyze` of both modules clean.
+- T4 done (code and checks). New `theater/stage/stage_model.dart` (`TheaterClips`); the 5 lines of
+  `performance/domain` and the line of `editor/domain/editor_session.dart` point at `stories_model.dart`,
+  `audio_model.dart` and `stage_model.dart` (`stories_model.dart` already showed every name they need, so it is not
+  extended). `--closure-report` prints **0**. `git diff origin/main -- lib`: 40 files (33 existing, import or export
+  lines and the doc comments of the four extended part entries only; 7 new entries); no main entry changed;
+  extended model entries: `audio_model.dart`, `drawings/library/library_model.dart`, `stories/library/library_model.dart`,
+  `stories/stage_sets/stage_sets_model.dart` (4 of at most 6). Consequence, recorded on the module pages: with the
+  picture-reading stage set names in `stage_sets_model.dart`, `stories_model.dart`'s compile closure grows from 54
+  to 104 files (it now holds `drawings_model.dart`'s pure 53), `decodeStory`'s from 46 to 93, `audio_model.dart`'s
+  from 9 to 22 (`resources.dart` through `recording.dart`), the stage entry's from 181 to 234 (the guard's range
+  100–300 holds); all pure, no adapter, and the web build tree-shakes what it does not use. Gates: `dart format`
+  (0 changed), `flutter analyze` (no issues), `flutter test` (all passed, 175 skipped), `check_boundaries.py`
+  (0 violations, size marks unchanged: 2 past as before) and `--self-test`, `check_spdx.py`. `document-with-okf`
+  impact check done by hand: the module pages `ai_access.md`, `audio.md`, `drawings.md`, `stories.md`, `theater.md`,
+  `editor.md` name the new entries and the new closure counts; OKF validator conformant (5 old warnings).
+  `/code-review` at medium on the branch: no important findings.
+- Intent: push `refactor/module-model-entries`, open PR A (not merged by this session; the coordinator watches CI
+  and merges).
