@@ -1029,6 +1029,13 @@ Plan [item-pages-and-links](../plans/m5-themes-design-7-item-pages-and-links.md)
 [ADR-0033](../architecture/adr/0033-item-pages-link-through-the-shell.md),
 [ADR-0034](../architecture/adr/0034-a-figure-put-back-plates-follow.md).
 
+- **The look** (plan [design-home-library](../plans/m5-themes-design-10-design-home-library.md)): the Figures and
+  Pictures tabs, both pages, "Find parts" and their sheets and dialogs are built from `themes`' components
+  (`PaperScreen`, `PaperCard`, `IconAction`, `KritzelButton`, `PaperDialog`, `showPaperSheet`, `showNote`); a figure
+  shows in a `CutOutFrame`; the role and view choosers use `LookChoiceTile` (the Material `ChoiceTile` stays for the
+  stage set editor, the add-scene dialog and the way sheet until plan design-stories-editor). A figure's colours are
+  swatches, one per distinct colour with its name once (`ColourSwatches`, usability U31). Chips, switches, check
+  boxes, text fields and popup menus stay Material, themed.
 - **Pages.** A picture and a figure each have one page, a route built on `themes`' `ItemPage` with three zones: what
   it is, what it belongs to, what you can do. `PicturePage` (`library_tabs/presentation/picture_page.dart`, opened
   only by `openPicture`): the picture with its cut-outs outlined (a tap on one offers "Open" and "Not a figure"), its

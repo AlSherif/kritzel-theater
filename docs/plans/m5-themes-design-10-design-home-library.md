@@ -205,6 +205,57 @@ format, no new dependency, no AI spend. VCS writes as the batch pipeline describ
     `test/core/widgets/glyph_test.dart`, the frame's tests adapted and the U13 test added; the story editor's test
     app got the look. Full suite after T2: 6,034 passed before these fixes, the 29 failures all from the changes
     above and fixed.
+- T3 done: the Figures and Pictures tabs, the figure's and the picture's page, "Find parts", their sheets and
+  dialogs (`drawings/library_tabs/presentation`, `drawings/library/presentation`, the fields of
+  `drawings/ai_scan/presentation`). Decisions and adjustments:
+  - **New in `themes`: `PaperScreen`** (the ground, the heading with its actions and the body in the safe area: what
+    a `Scaffold` with an `AppBar` becomes; step 1 and 2 of the conversion steps in one widget) and **`PaperCard`**
+    (the look's card surface with a tap and a long press, a chosen one marked: what a `Card` with an `InkWell`
+    becomes). The next design plans reuse both.
+  - **`LinkTile` moved from `lib/core/widgets/used_in.dart` into `themes`** (`pages.dart`): it is drawn on the
+    look's card; `used_in.dart` keeps only `usedInText`.
+  - **`LookChoiceTile`** (exported from `drawings`) is the role and view chooser's tile as a `DrawnTile`; the
+    Material `ChoiceTile` stays for the three screens of plan 12 that pass it an `IconData` (the add-scene dialog,
+    the stage set editor's figure panel, the way sheet) and goes with them.
+  - **U31:** a figure's colours are swatches (`ColourSwatches`), one blob in the look's medium per distinct colour
+    and each name once; no repeated labels.
+  - **A new icon id `KIcons.date`** with its common drawing (`assets/themes/icons/common.json`) and its fallback
+    glyph: the Pictures tab's "by date" view had only a Material glyph. 140 ids now.
+  - **`GlyphId.ai`** joins the shared widgets' marks (the AI badge of a field).
+  - **Notes instead of snack bars** also in `figure_fields.dart`, `drawing_fields.dart`, `put_figure_back.dart`
+    and the story doors: these widgets are shown on plan 11's and 12's screens too, which so get the top-edge note
+    for these messages ahead of their plans. A note's action goes under its words where a line has no room for
+    both (found by the parts' "Undo" on a phone: 58 points too wide).
+  - **Dialogs:** the name dialog, "Analyze again?", the analysis' progress and result, "Not a figure", the
+    tags-to-add and the leave-unreviewed question are `PaperDialog`s; their cancel actions got keys
+    (`layoutNameCancel`, `tagsToAddCancel`). The result dialog's actions read "Cut out the figures the AI found",
+    "Close", "Check", the primary one last.
+  - **Still Material, on purpose** (the theme gives them their colours and shapes): chips (`InputChip`,
+    `FilterChip`), popup menus, `CheckboxListTile`, `SwitchListTile`, `SegmentedButton`, text fields, the
+    orientation heading's round arrow buttons, the progress indicators. Their icons are drawn.
+  - The acceptance grep (`Icons.` and `AppBar` in converted files) is in the PR.
+- T4 done: the Stage sets, Stories and Sounds tabs, the stage set's, story's and sound's page, "Made together"
+  and the library's doors (`stories/stage_sets/presentation`, `stories/library/presentation`,
+  `stories/one_tap/presentation`, `stories/maker/presentation/story_doors.dart`, `audio/recordings/presentation`,
+  `lib/app/item_links.dart`). Decisions and adjustments:
+  - Every page is a `PaperScreen` with its own screen id (`stageSetPage`, `storyPage`, `soundPage`,
+    `madeTogether`, `figurePage`, `picturePage`, `findParts`); the routes that open them are `themedRoute`s.
+  - **A story's row:** the card opens the story's page (`playStory-<id>` as before); "play" is an `IconAction`
+    with its own key (`playStoryButton-<id>`) and a label that names the story.
+  - **The audience chip** draws the look's icons (`forLittle`, `forKids`, `audience`, `forGrown`) until plan 14
+    brings the audience icons.
+  - **"Made together"** (left by plan 9): the heading, the rows as `LinkTile`s on the look's card, "Try again" as
+    a `KritzelButton`; home's "Carry on" was done in T1.
+  - **Still Material, on purpose:** the stories' popup menu and the versions sheet's frame (`showFullSheet`, also
+    the maker's picture sheet, plan 12), the pick bars' `Material`.
+  - **The bench's screen list** (`tool/themes_gallery/bench_screens.dart`): the nine screens of this plan with
+    their sources, for plan 15's speed check to pump.
+  - Tests: finders follow the look (a written label is found by its semantics label, a drawn icon by
+    `drawnIcon(KIcons.x)`, an icon action by `actionSaying(label)`), shared widgets' tests get the look through
+    `lookScoped`; the library harness can seed recordings and real small pictures for the goldens
+    (`library_golden_test.dart`: the five tabs and seven pages in kids at phone and tablet, the Figures tab in the
+    other presets, per preset the filter sheet as bottom sheet and side panel, two filter marks, the empty result;
+    made-up drawings only).
 
 ## Review
 Revision 1: self-review. Submitted with the batch for the owner's approval.

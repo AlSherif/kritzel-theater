@@ -682,7 +682,10 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
   system's back gestures move it), a screen with a `ScreenHeading` counts its visits, and the look's sounds leave the
   module only through the `InterfaceSounds` port. An icon is an open id
   (`IconId`): the preset's form, else the common form, else a Material glyph. Every search field stays the one
-  `SearchField` of `lib/core`, which the filter bar gives the look's marks. Golden tests of the look use the bundled fonts and a
+  `SearchField` of `lib/core`, which the filter bar gives the look's marks. The shared widgets of `lib/core/widgets`
+  draw their marks as `Glyph`s, which the look fills through a `ThemeExtension` (`GlyphLook`), so `lib/core` still
+  imports no module; notes on converted screens are the look's `showNote` at the top edge, not snack bars (plan
+  design-home-library, which also sets the steps and checks for converting a screen: design system §10). Golden tests of the look use the bundled fonts and a
   tolerant comparator (`test/support/golden.dart`); Linux is their reference, because macOS rasterizes the fonts
   differently: only a Linux run (CI's `checks`) compares them, a macOS run skips the comparison with a note, and the
   workflow `goldens.yml` writes them (by hand, or on a pull request that changes them) as an artifact to commit.
