@@ -169,6 +169,37 @@ describes. Blocking questions: none.
   2.0, no overflow, targets of 48 or more). All use the made-up picture `beach-day.jpg` and made-up figures. The
   screens are in `tool/themes_gallery/bench_screens.dart`; the new components have a demo `overlay` in the gallery,
   so every preset gets its component golden.
+- Device tests (own Android emulators, API 34 `google_apis` arm64, profiles `pixel_7` and `pixel_tablet`, cold boot,
+  animations off, the settle hook, `--flavor play`, the suite's one APK and one file at a time as CI drives it; the
+  AVDs deleted afterwards): the 20 files that touch the converted screens (`scan_test`, `review_test`,
+  `ai_scan_test`, `figure_parts_test`, `segmentation_test`, `cut_out_model_test`, `manual_adjustment_test`,
+  `stage_set_drafts_test`, `ask_the_ai_again_test`, `ai_settings_test`, `kritzel_ai_test`,
+  `stage_sets_from_image_test`, `plates_test`, `item_pages_test`, `one_tap_story_test`,
+  `one_tap_from_library_test`, `made_together_test`, `wide_stage_sets_test`, `stage_preview_test`,
+  `image_check_test`) pass on the phone and on the tablet. Found and fixed on the way: the AI's results changed
+  their layout when the keyboard took height away (the heading in the look is higher than the app bar was), which
+  replaced the name field being typed into: the results and the review now choose their layout by the screen's
+  shape, not by the room left; the tests' own harness apps (`ai_settings_test`, `kritzel_ai_test`) get the look's
+  scope (`lookHarnessApp`); typed reads of `FilledButton` became `actionEnabled`. After the last fixes
+  `review_test`, `ai_scan_test` and `stage_set_drafts_test` ran again on the tablet (pass), `scan_test`,
+  `review_test`, `ai_scan_test`, `stage_set_drafts_test`, `ai_settings_test` and `kritzel_ai_test` on the phone
+  before them (pass); the other files ran on the build before those fixes. iOS: no native change, left to the
+  nightly run.
+- `/code-review` at medium on `557738ea..HEAD`: three findings, all confirmed and fixed. (1) The figure's sheet on a
+  phone had no padding for the keyboard (the name field was covered): padded and scrolling, and the review keeps a
+  smallest height under it. (2) The results' "Back / Next" bar stood above the keyboard and took the fields' room
+  on a phone held sideways: it hides while the keyboard shows. (3) The new goldens have no pictures yet: written by
+  `goldens.yml` on the branch after the push, looked at and committed before the pull request (as plan 10 did).
+  Both fixes are tested in the `fits` cases with the keyboard up. Not checked: the results at text scale 2.0 on a
+  phone held sideways with the keyboard up (the heading leaves no room there; before the change neither).
+- T5 done: `docs/modules/drawings.md` (scanning, canvas, name and look, the chooser), `docs/modules/themes.md`
+  (the new components), `docs/design-system.md` sections 9, 10 ("The scan and the review, as built") and 12 (U7,
+  U8, U33, U34 built), `TASKS.md` (the line ticked, the owner's checks and two decisions, the chooser's follow-up,
+  the note on "Cover the name"), `docs/log.md`. `document-with-okf` as an impact check: no architecture change (no
+  module, dependency, port or format), so the architecture document, the ADRs and the diagrams stay; the validator
+  reports the bundle conformant. Gates on the final state: `dart format`, `flutter analyze` (no issues), the full
+  `flutter test` (passes; goldens are compared on Linux only), `check_boundaries.py` (0 violations; the one `PAST
+  MARK`, `stories/writing`, is not this plan's), `check_spdx.py`.
 
 ## Review
 Revision 1: self-review. Submitted with the batch for the owner's approval.
