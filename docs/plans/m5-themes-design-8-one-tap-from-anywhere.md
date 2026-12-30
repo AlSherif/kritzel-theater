@@ -237,6 +237,22 @@ AI spend (0 USD). VCS writes as the batch pipeline describes. Blocking questions
   are all there); a stage set start is marked `made-from-picture` like every one-tap story from pictures (no new
   mark or way id); the parts budget is the bound times the pictures whose parts step runs. Checks:
   `one_tap_start_test.dart` (15 tests), `one_tap_story_test.dart` unchanged and green.
+- T4 (writer part) done: `requiredCast`, `beyondRequiredCast`, `castMissing`, `missingCast` in
+  `writing/domain/required_cast.dart`; the request text and the play's commission name who must play
+  (`CommissionFigure.mustPlay`, the cast sheet's paragraph); `WriteStory` asks once for a repair when a required
+  figure is on stage in no scene, and the review names who is still missing with "Write again"
+  (`reviewEveryoneMissing`, `WriteStory.missingIn`). Adjustments and decisions: `requiredCast` takes the
+  `StoryRequest` (it holds the brief, the figures in order and how they stand on the stage sets), not `(brief,
+  chosen)`; the sentence is part of the request's text (`story_request_text.dart`), so
+  `story_llm_instructions.dart` needed no change; with the writer pipeline the repair is a restaging of the same
+  play (no spoken word changes); the repaired story is taken only when fewer figures are missing, and it keeps the
+  first answer's title, outline, background figures, wishes and cost; a failed repair keeps the first story; the
+  cost estimate and the one-tap bound count the possible repair. **Stop condition checked, not met:** six pictures
+  with 4 figures each give a request of 7,727 characters with the required list (7,403 without), with 8 figures
+  each 11,759 (11,435 without), limit 12,000; the list adds 324 characters whatever the pictures hold (it names at
+  most six figures). Six pictures with 24 figures each were too much before this plan (27,821) and still end as
+  "too much" on the screen. Checks: `required_cast_test.dart` (13), the writer's repair in `write_story_test.dart`
+  (6) and `write_story_pipeline_test.dart` (1); all 241 writing tests green.
 
 ## Review
 Revision 2 (2026-12-26): the owner chose story format v7 (ADR-0035 accepted with option (a)); the "Owner

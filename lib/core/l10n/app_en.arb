@@ -2617,6 +2617,8 @@
   "@soundUsedNowhere": {"description": "The sound's page: no story uses it yet."},
   "reviewRoleNoPicture": "{name} has no picture any more. The story keeps its lines; \"Write again\" writes it anew with the figures that are there.",
   "@reviewRoleNoPicture": {"description": "Story review, under the cast: the figure a role plays is gone (put back into its picture or deleted). The draft is kept as it is.", "placeholders": {"name": {"type": "String"}}},
+  "reviewEveryoneMissing": "{name} is not in the story.",
+  "@reviewEveryoneMissing": {"description": "Story review, under the cast: a figure \"Everyone plays\" asked for is on stage in no scene. The story is kept as written; \"Write again\" beside it.", "placeholders": {"name": {"type": "String"}}},
   "reviewRoleOpenFigure": "Open the figure",
   "@reviewRoleOpenFigure": {"description": "Story review, a tap on a role in the cast: opens the figure's page."},
   "newMark": "New",

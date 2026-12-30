@@ -1307,6 +1307,7 @@
   "soundPageTitle": "Aufnahme",
   "soundUsedNowhere": "Noch in keiner Geschichte.",
   "reviewRoleNoPicture": "{name} hat kein Bild mehr. Die Geschichte behält ihre Zeilen; „Neu schreiben“ schreibt sie mit den Figuren neu, die da sind.",
+  "reviewEveryoneMissing": "{name} kommt in der Geschichte nicht vor.",
   "reviewRoleOpenFigure": "Figur öffnen",
   "newMark": "Neu",
   "whatNextTitle": "Wie geht es weiter?",

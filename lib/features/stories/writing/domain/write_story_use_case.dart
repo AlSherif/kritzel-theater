@@ -282,8 +282,34 @@ final class WriteStory {
       final receipt =
           pw.StepReceipt(costUsd: repaired.costUsd, sends: repaired.sends);
       if (!better) return authored.after(receipt);
-      return repaired.after(
-          pw.StepReceipt(costUsd: authored.costUsd, sends: authored.sends));
+      // The repaired staging with everything the first answer brought: its title and
+      // outline (a restaging returns none), the figures it took from the background, what
+      // its AI asked for, what it cost.
+      return AuthoredStory(
+        script: repaired.script,
+        title: authored.title,
+        language: authored.language,
+        outline: repaired.outline.isEmpty ? authored.outline : repaired.outline,
+        takenFromBackground: [
+          ...authored.takenFromBackground,
+          for (final taken in repaired.takenFromBackground)
+            if (!authored.takenFromBackground.contains(taken)) taken,
+        ],
+        answer: repaired.answer,
+        needs: {...authored.needs, ...repaired.needs},
+        asked: [
+          ...authored.asked,
+          for (final wish in repaired.asked)
+            if (!authored.asked.contains(wish)) wish,
+        ],
+        model: repaired.model ?? authored.model,
+        costUsd: authored.costUsd == null && repaired.costUsd == null
+            ? null
+            : (authored.costUsd ?? 0) + (repaired.costUsd ?? 0),
+        sends: authored.sends + repaired.sends,
+        audience: authored.audience,
+        extraRules: authored.extraRules || repaired.extraRules,
+      );
     } on AuthorProblem catch (problem) {
       final receipt =
           pw.StepReceipt(costUsd: problem.costUsd, sends: problem.sends);
