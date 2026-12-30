@@ -612,3 +612,6 @@ check is the coordinator's; how the voices sound is the owner's ear.
   boundary check 0 violations, `check_spdx.py`. Publish site rebuilt: 118 files, 54.2 MiB, 71 stories, all format 7;
   over the bundle no layer stands on its own plate copy (0 of 0 drawings), the start sizes as before (writer
   follow-up). Intent: push `spike/web-stage` again; the coordinator watches CI and merges.
+- Pushed `spike/web-stage` at f1f997bf (PR #290, mergeable). CI runs on that head: CI 52736828113, Platform
+  52736828073, CLA 52736820117 (done). Handed back to the coordinator with the rebuilt publish folder
+  (`build/web_stage/publish/site/`, `publish.json`); not merged. This note is committed locally only.
