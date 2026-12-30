@@ -430,3 +430,25 @@ check is the coordinator's; how the voices sound is the owner's ear.
     domain name they use is defined in `stories/script`, `stories/library/domain/story_audience.dart`,
     `audio/playback/domain` or `audio/voices/domain`; the presentation names are the three defaults of
     `theater_screen.dart`. No impure name: no S1.
+- T2 done: `stories_model.dart` (the script entry whole, `library/library_model.dart`, `stage_sets/stage_sets_model.dart`
+  and `decodeStory` with `StoryFormatException`, `StoryFormatProblem` from `library/data/story_storage_codec.dart`),
+  `audio_model.dart` (`playback/playback_model.dart`, `voices/voices_model.dart`: two part model entries in `audio`,
+  not four; the recordings, dictation and hints domain stay for `module-model-entries`). The model entries carry the
+  pure domain names their barrels export; the part model entries leave out what is still impure as compiled
+  (`story_fields.dart`, `picture_stage_sets.dart`, `stage_set_from_pictures_use_case.dart`, `start_size.dart`, all
+  through `drawings.dart`), named in their doc comments. Decision: the barrels `stories.dart` and `audio.dart` stay
+  byte-for-byte as they are (they do not re-export the model entries, so the barrel gains no name, `decodeStory`
+  included); the review's "barrel re-exports the model entry" is left to `module-model-entries`. The two import
+  lines of Decision 5 changed (`story.dart`, `story_format_reader.dart` → `stage_sets_model.dart`). Compile closures
+  (walk with `show` ignored): `stories_model.dart` **55 files**, 7 `data/` (the reader `story_storage_codec.dart` and
+  the six `story_format_*` files beside it), no `presentation/`, only `dart:collection`, `dart:convert`, `dart:math`,
+  `dart:typed_data`; `audio_model.dart` **9 files**, `dart:async` only; `decodeStory`'s codec 461 → **46**.
+  Checker: `moduleModelEntry`, `modelEntryReaders` (the one reader), `rootEntries` (`theater_stage.dart`) in
+  `architecture-rules.json`; `model_entry_problems` walks every directive whatever `show`/`hide` says and fails on a
+  `domainForbidden` library, a `presentation/` file or an unnamed `data/` file; other modules and the code outside
+  the modules may import a model entry, the module's own parts and its public entry may not; a root entry only from
+  outside `lib/features`. 11 new self-test cases (among them "pure by its show list but impure as compiled fails",
+  "a module imports another module's root entry fails"). The existing `show`-aware domain walk and part model entries
+  are unchanged. `check_boundaries.py`: 0 violations; self-test passed. The pre-existing `PAST MARK
+  lib/features/stories/writing: 9,124 lines (mark 9,000)` is not this plan's (no file of `writing` changes).
+  Commits: the checker first (green without the entries), then the `stories` and `audio` entries.
