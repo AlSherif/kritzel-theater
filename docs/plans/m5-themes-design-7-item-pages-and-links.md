@@ -327,6 +327,43 @@ AI and made-up drawings). VCS writes as the batch pipeline describes. Blocking q
   Checks: `what_next_test.dart` (four sizes, English and German, text scale 2.0), the "New" mark's tests in
   `picture_page_test.dart`, `review_screen_test.dart` and `ai_results_test.dart` ("then"),
   `stage_set_drafts_test.dart` and `stage_set_from_image_test.dart` adapted to the page: green.
+- T6, tests and docs: `integration_test/item_pages_test.dart` (picture → figure → "From this picture" → stage set
+  → story → back down the stack; a plate made on request, then "Not a figure" in the stage set editor: the
+  question names the stage set and the story, no gate, the plate is painted again under its id) and
+  `integration_test/support/item_pages.dart` (`reach`, `openMoreFor`, `leavePage`, `backToLibrary`). Adapted, not
+  run locally (they run in CI): `ai_scan`, `figure_parts`, `library_views`, `make_story`, `plates`,
+  `record_in_place`, `review`, `stage_preview`, `stage_set_drafts`, `stage_sets_from_image`, `stories`,
+  `story_trip` (through `library_story.dart`) and `wide_stage_sets`: a page's rarer actions are under "more", a
+  flow returns to its page, the scan ends on "What next?", a story's round button plays, and the way home uses the
+  system back. Docs: `docs/modules/{drawings,stories,audio}.md`, architecture §8, ADR-0033 and ADR-0034 built,
+  amendments in ADR-0013 and ADR-0015, the glossary, `TASKS.md` (the plan's line ticked, the owner's checks, three
+  follow-ups), `docs/log.md`; `document-with-okf` as an impact check found the three module pages' public
+  interface lines and one stale opener name, fixed. The design system's section 12 already names plan 7 for these
+  findings: no change.
+- T6, gates: `dart format` (0 changed), `flutter analyze` (no issues), `flutter test` (all green),
+  `check_boundaries.py` (0 violations, `architecture-rules.json` unchanged; `PAST MARK lib/features/stories/writing`
+  9,124 of 9,000 as before this plan, which did not touch it),
+  `check_spdx.py`, `check_licenses.sh`, `check_website.py`, `check_store_texts.py`, the docs validator
+  (conformant). No new dependency, no schema or format change, 0 USD. No new UI sound.
+- T6, `/code-review` at medium on the branch: six findings, all confirmed and fixed:
+  1. a run started from the figure's own page sent the figure as it was when the page opened: "Find parts" and
+     "Ask the AI again" read it again first;
+  2. a draft could open in two reviews: the review's route carries the story's page name, so a link returns to it;
+  3. a figure's page could stay open below for a figure that was put back from its picture's page: the picture's
+     page opens figures through the door, and the figure's page closes itself when its figure is gone;
+  4. a page whose thing was deleted popped the top route, not itself: `closeOwnRoute` (`lib/core/widgets`) removes
+     the page's own route;
+  5. the figure review's save set no mark, so a repaint that never finished was not redone: the plate backfill
+     now repaints every drawing with a plate that names a gone figure, marked or not;
+  6. a link to a page open far below closed a flow in between unasked (the story maker, a library trip): the
+     shell returns to an open page only across pages and their dialogs (`ItemRoutes.canReturnTo`), else it opens
+     the page anew on top.
+  Known limit after fix 6: "Rename the figure" from a run started on the figure's own page opens a second page
+  of that figure above the run; the lower page's name field shows the old name until it is opened again (its AI
+  runs send the stored name). Tests: `close_route_test.dart`, `item_links_test.dart` (a flow in between),
+  `figure_deleter_test.dart` (an unmarked gone figure). The full `flutter test` ran green again on this state.
+- T6, delivery: about to push `feat/item-pages-and-links` and open the pull request (2026-12-30); CI is watched
+  and the merge done by the coordinating session.
 
 ## Review
 Revision 2 (2026-12-26): finding G9 of the architecture review of "Easy AI access & content safety" (merged as

@@ -239,7 +239,8 @@ the drawing whose recipe names a figure that is no longer one of its cut-outs; t
 (none left: the plate shows the whole drawing). Runs for one drawing go one after another, each reading the figures
 anew. `FigureDeleter` calls it after the automatic plate's refresh, under the same mark (`PlateRefreshMarks`), so a
 failed or unfinished repaint is redone by `PlateBackfill` at the next start; the figure review's save calls it too,
-for a cut-out removed there. A stage set made from the picture shows the figure in its background again without any
+for a cut-out removed there, without a mark: the backfill also repaints every drawing that has a plate naming a
+figure that is gone (`BackgroundPlates.namesGone`), marked or not. A stage set made from the picture shows the figure in its background again without any
 change in `stories`: a flat image's stamp hashes the plate's picture. No schema change: `storePlate(…, replace: id)`
 replaces picture and recipe.
 
@@ -1019,7 +1020,11 @@ Plan [item-pages-and-links](../plans/m5-themes-design-7-item-pages-and-links.md)
 - **Doors.** A link to a thing is a `ResourceRef`; `ItemLinks` (`library/presentation/item_links.dart`,
   `drawingsItemLinksProvider`) holds the two doors `open` and `preview`, both null until the app shell fills them
   (`lib/app/item_links.dart`: `openItem`, `previewItem`). Every page's route is named `ItemLinks.routeName(ref)`, so
-  the shell returns to a page that is already open below instead of opening it twice. `ai_scan`'s "Rename the
+  the shell returns to a page that is already open below instead of opening it twice, when only other things'
+  pages (and their dialogs) lie above it; with a flow's screen in between (the story maker, a library trip, an
+  editor) it opens the page anew on top, so no flow closes unasked. The draft's review carries its story's route
+  name, so a link to a draft returns to its review. A page whose thing is gone closes its own route
+  (`closeOwnRoute` in `lib/core/widgets`), also from below another screen. `ai_scan`'s "Rename the
   figure" (review G9) opens the figure's page through the same door. `stories` re-exports this `ItemLinks` type for
   its own provider.
 - **"Not a figure"** is one function, `putFigureBack(context, ref, figure)` (`library/presentation/put_figure_back.dart`):

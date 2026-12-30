@@ -41,7 +41,8 @@ used" (`ResourceUsage`).
    (`openPicture`, `openFigure`, `openStageSet`, `openStory`, `openSound`; two exist since plan language-check).
 2. **`ItemLinks`: two doors per module, filled by the shell.** Each module with pages declares a provider of
    - `open(BuildContext, ResourceRef)`: opens that thing's page; opening one that is already on the stack returns to
-     it instead of stacking a second copy;
+     it instead of stacking a second copy (as built: only when nothing but other things' pages lies above it, so a
+     flow's screen in between, e.g. the story maker, is never closed unasked);
    - `preview(ResourceRef, {double size})`: a small picture of it, built by its owner.
    The shell's one implementation (`lib/app/item_links.dart`) switches on `ResourceKind` and calls the owners'
    openers and preview widgets. Default when unwired: the row shows the title without a picture and does not open
