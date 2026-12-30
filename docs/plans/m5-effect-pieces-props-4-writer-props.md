@@ -1,17 +1,17 @@
 ---
 type: Plan
 title: "M5 · Effect pieces and props · 4/4 · The writer's words for fire, dust, impacts, trails, pieces and props, their check and the batch close-out"
-description: "Fourth plan of the batch, story work on Fable: the new effects (fire, dust, smoke, sparks, impact and trail with a material), the props, prop sets, the four prop steps and an effect's piece are offered to the playwright and the stager; a live check with the story models, up to 1.00 USD on the eval key: use, the right moment and wrong uses on 48 cells that invite the effects, overuse on 24 that don't, blind pairs with and without the new words, a comparison page of every effect and 'Measure all' (at least 30 fps on the low-end tablet); then the final assess-and-adjust round, both story models on the real drawings (local, counts only), and the batch close-out."
+description: "Fourth plan of the batch, story work on Fable: the new effects (fire, dust, smoke, sparks, impact and trail with a material), the props (roles that are things, taking every figure step), prop sets, the steps show, appear and vanish for every figure and an effect's piece are offered to the playwright and the stager; a live check with the story models, up to 1.00 USD on the eval key: with the default story models at the time it runs: use, the right moment and wrong uses on 48 cells that invite the effects, overuse on 24 that don't, props that move and figures that are shown, appear or vanish counted, blind pairs with and without the new words, a comparison page of every effect and 'Measure all' (at least 30 fps on the low-end tablet); then the final assess-and-adjust round, both story models on the real drawings (local, counts only), and the batch close-out."
 tags: [plan, stories, writing, playwright, theater, effects, props, pieces, writer, prompt, eval, budget, close-out, m5]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-29T22:00:00Z }
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-30T18:00:00Z }
 contract_version: 3
 plan_id: writer-props
 milestone: M5
 batch: "Effect pieces and props"
-revision: 1
-approval: "pending (the owner approves the batch; the budget of up to 1.00 USD was approved on 2026-12-28)"
+revision: 2
+approval: "approved by the owner 2026-12-30 with the answers to revision 1's questions (quoted in \"The owner's answers\"); the scope is widened as plan 2's (a prop is a role, show, appear and vanish for every figure, no open step); the budget stays up to 1.00 USD"
 mode: detailed
-baseline: a5425480
+baseline: 242db758
 ---
 # M5 · Effect pieces and props · 4/4 · The writer's words for fire, dust, impacts, trails, pieces and props, their check and the batch close-out
 
@@ -32,6 +32,25 @@ Ticket: none. `TASKS.md`, M5, "Plan B 'Effect pieces and props'", line 4. Inputs
 - two open follow-ups this round takes in: the storm labels of the effect structure eval, with Haiku 5.5's states
   and changes (`TASKS.md`, plan effects-round-2, T12), and the shadow wishes (plan shadows, T9).
 
+**Revision 2 (2026-12-30)** against revision 1: the owner's answers are recorded; the stager's words follow
+plan 2's revision 2 (a prop is brought on by using it, takes every action a figure takes; `show`, `appear` and
+`vanish` for every figure; no `open`); the check uses the default story models at the time it runs and counts
+props that move, the new steps on figures, props given a line and wishes for something to open; the role words
+are the figure roles plan's; the baseline follows `main` at `242db758`.
+
+## The owner's answers to revision 1's questions (2026-12-30)
+1. Stay within 1.00 USD (pairs on 24 of the 72 cells, 12 stories on three real pictures): yes.
+2. On the models: the check uses the default story models at the time it runs (the owner may change the default
+   writer after the five-writer comparison), and it counts props that move and the new `show`, `appear` and
+   `vanish` uses on figures.
+3. From plan 2's answers (verbatim there): a prop "can just be another role, it‘s a role that comes in as needed
+   and is removed as needed without being explicitly added as a role or figure. And props should definetely be
+   able to move etc."; the steps but `open` "should also be available for all figures"; and, the same day, "the
+   open step is basically just an animation with a part of the figure moving no? Maybe we can fold that into
+   parts and animation instead of defining an extra step."
+4. On the default props (plan 3): "for now lets add more if writers ask for it": the check lists the kinds the
+   models invent.
+
 Mode **detailed**: the writer's request (a measured prompt), an LLM format change, paid requests, the batch's
 close-out.
 
@@ -46,30 +65,39 @@ batch's architecture review follows.
 - **Outcome:**
   - the **playwright** (plain text, no stage grammar) is told which things are at hand: the family's props first,
     then the app's, by name, in one capped line of the commission; its stage directions may name them and the
-    new effects in plain words ("the chest opens", "dust flies up");
-  - the **stager** gets the new effects in its menu (`offered: true`), the props and sets with their ids, the four
-    steps and an effect's `piece`; its format (LLM format 5, not stored) has them; it no longer asks for a
-    story's `style`;
+    new effects in plain words ("the pizza slides across the table", "dust flies up");
+  - the **stager** gets the new effects in its menu (`offered: true`), the things at hand with their ids, the
+    actions `show`, `appear` and `vanish` for every figure, and an effect's `piece`. A prop needs no entry in a
+    list: the stager uses a thing's id as `who` in any action a figure takes (move, bounce, spin, a figure
+    effect, a glow, a trail), and the thing is on stage from then on. Its format (the next LLM format version, 5
+    expected, not stored) has them; it no longer asks for a story's `style`;
   - the rules, two sentences in the instructions: an effect or a prop belongs to a moment of the story (a fall,
-    a race, a fight, a fire, a gift); most scenes need none;
+    a race, a fight, a fire, a gift); most scenes need none. No rule says what a prop may not do: it may move,
+    fly, vanish or be given a line if the story wants that ("Creativity must always be king");
   - a measured answer to: how often the models use each new word, whether at the right moment, what they misuse,
     whether stories without a reason get more effects than today, whether stories with the new words read as well
-    as without them, which props and pieces they pick, how often they invent a kind the app doesn't have, and
-    whether marking pieces and props helps against "only what is in the scene";
+    as without them, which props and pieces they pick, how often they invent a kind the app doesn't have (the
+    list for "add more if writers ask for it"), how often a prop moves or takes another figure step, how often
+    `show`, `appear` and `vanish` are used on figures instead of `enter` and `exit`, how often a prop is given a
+    line, how often a story wants something to open, to be held or to be handed over (the input for the figure
+    parts work), and whether marking pieces and props helps against "only what is in the scene";
   - wording, aliases and hints adjusted once from it and measured again; a word the models ignore gets a clearer
     hint or is taken out of the menu and reported;
   - every new effect is on the comparison page and in "Measure all";
   - the batch is closed: docs, `TASKS.md`, CLAUDE.md's batch paragraph, the close-out PR.
 - **Acceptance:**
   - unit tests: the menu, the props line and the instructions stay within their caps and the request within the
-    writer's and the stager's input limits; the mapper maps the four steps, a set (expanded to its props with
+    writer's and the stager's input limits; the mapper maps the three steps on a cast figure and on a prop, a
+    prop first named in any action (it lists it in the script's `props`), a set (expanded to its props with
     `layOutSet`), `piece`, and keeps an unknown prop kind as written (ADR-0026); the dry-run evals pass;
   - the check's thresholds on the default writer and stager, after the adjustment:
     - inviting cells: at least 60 % of the 48 stories use a fitting new effect or prop, and at least 80 % of the
       uses sit at the right moment (read by the session, blind to the arm);
     - other cells: effects a minute at most 1.25 times today's on the same cells; props in at most 2 of 24;
-    - wrong uses (fire where nothing burns, an impact without a hit, a prop nobody uses) in at most 10 % of all
-      stories;
+    - wrong uses (fire where nothing burns, an impact without a hit, a prop nobody uses, a figure that vanishes
+      or appears without a reason in the story) in at most 10 % of all stories;
+    - counted without a threshold: props that move or take another figure step, `show`, `appear` and `vanish`
+      on figures, props given a line, wishes for something to open, to be held or handed over;
     - blind pairs: the stories with the new words lose fewer than 60 % of the decided pairs;
     - valid stories no fewer than the last recorded rate minus one story;
   - a missed threshold is reported with the numbers and the options, not tuned away by another paid round;
@@ -77,7 +105,8 @@ batch's architecture review follows.
     tablet in CI;
   - the owner's low-end tablet run of "Measure all" shows at least 30 fps for every case (pending acceptance if
     the tablet run comes after the merge).
-- **Non-goals:** new effects or props (findings go to `TASKS.md`); the staging screen's extension and the new
+- **Non-goals:** new effects or props (findings go to `TASKS.md`); an action for opening, holding or handing
+  over (the figure parts work; the stager is not told of one); the staging screen's extension and the new
   demo and test stories ("Story quality" plan 11, which runs after this batch and the basic figure animation);
   sounds; a third paid round.
 
@@ -90,9 +119,13 @@ batch's architecture review follows.
   characters). `playwright` still knows no id or coordinate.
 - **The stager** (`stories/writing/data/llm/`: `story_llm_format.dart` to format 5, `staging_format.dart`,
   `staging_mapping.dart`, `effect_mapping.dart`, `story_llm_instructions.dart`; `stories/writing/domain/effect_menu_text.dart`
-  and a new `stage_things_text.dart`): actions `show`, `appear`, `vanish`, `open` with `who` (a prop id or, for
-  appear and vanish, a role), `x`, `y`, `amount` (size) and `text` (the look); a story's `props` list (id, kind,
-  name); `piece` as an effect setting word. The built-in `particles` texts `impact` and `smoke` leave the
+  and a new `stage_things_text.dart`): actions `show`, `appear` and `vanish` with `who` (any role: a cast
+  figure or a thing's id), `x`, `y`, `amount` (size) and `text` (the look); every existing action with a `who`
+  takes a thing's id too; no `props` list in the answer: the mapper (`staging_mapping.dart`) lists a thing in the
+  script's `props` when an action first names it, with the kind and name the things line gave, and keeps a `who`
+  that is neither cast nor at hand as a prop of that word (a placeholder on stage, the word kept); `piece` as an
+  effect setting word. The sheets use the figure roles plan's words (main actor, scene figure, scenery); a
+  scenery figure the stager shows or lets appear is raised like one it lets enter. The built-in `particles` texts `impact` and `smoke` leave the
   instructions (the ids replace them; the mapper still reads them).
 - **What the writer is told is what plays:** the props line and the stager's list come from
   `stories/stage_sets`' gatherer (plan 2), the same the stage uses.
@@ -129,16 +162,20 @@ each job's cast and things).
 
 | Step | What | Inputs | Stories | Estimate |
 | --- | --- | --- | --- | --- |
-| A. Use and overuse | The default writer and stager, new words offered | 48 inviting cells (falls, races, fights, fire and cooking, cleaning, gifts and picnics, chests and treasure), 24 others from the matrix; the made-up drawings (set M), half German, half English | 72 | 0.60 USD |
+| A. Use and overuse | The default writer and stager at the time the check runs, new words offered | 48 inviting cells (falls, races, fights, fire and cooking, cleaning, gifts and picnics, chests and treasure), 24 others from the matrix; the made-up drawings (set M), half German, half English | 72 | 0.60 USD |
 | B. Without the words | The same request with the menu and things of `main` before plan 1 | 24 of A's cells (16 inviting, 8 others), the same drawings and languages | 24 | 0.20 USD |
 | C. Blind pairs | A against B on those 24 cells: the harness's two screen judges, and the session reading the shuffled pairs page | – | – | 0.04 USD |
 | D. One adjustment | Hints, aliases, the menu; rerun of the cells that failed | at most 6 cells | 6 | 0.05 USD |
-| E. The real drawings | Both story models (Muse Ember 1.1 and Haiku 5.5, as in effects round 2), each as the stager behind the default writer, on the three real pictures of set R: once with marked pieces, props and sets, once with only what is in the scene; local, counts only | 3 drawings × 2 models × 2 arms | 12 | 0.10 USD |
+| E. The real drawings | The default stager at the time and the second story model of effects round 2 (Muse Ember 1.1 and Haiku 5.5 unless a default changed), each as the stager behind the default writer, on the three real pictures of set R: once with marked pieces, props and sets, once with only what is in the scene; local, counts only | 3 drawings × 2 models × 2 arms | 12 | 0.10 USD |
 | | | | **114** | **0.99 USD** |
 
 - E answers the merged spike's questions from its two arms: which pieces, props and tags the models choose, how
   often they invent one, which descriptions help. It also counts Haiku's states and changes again and the storm
   ids with the widened labels.
+- **The models.** The session reads the default writer and stager from the app's configuration when T3 starts
+  and names them on the page and in the notes; it does not pin today's. If the default writer changed after the
+  five-writer comparison, the estimate is redone with its measured price before the first send; if it no longer
+  fits 1.00 USD, D is cut, then E's second model, then B and C shrink to 16 cells, and the session says so.
 - The estimate uses the pipeline's measured 0.0083 USD a story. The ledger stops a run that would pass the cap;
   D is cut first, then E's second model.
 - Raw answers stay in `build/eval/` (git-ignored). Numbers go into
@@ -155,10 +192,18 @@ each job's cast and things).
   the editor know only single props. A family that adds a figure to the set later sees it in new stories, not in
   stored ones; accepted, because a stored scene's layout would otherwise change under the family's hands.
 
+- **Revision 2, R10 (low): one way to bring a prop on.** A `props` list in the stager's answer and a use in an
+  action would be two statements of one fact that can disagree. The action is the statement; the mapper derives
+  the list (plan 2, R6).
+- **Revision 2, R11 (low): the model's name is configuration.** The check reads the defaults when it runs
+  (CLAUDE.md: "Model names are config, not hard-coded") and records them with the numbers.
+
 ## Decisions
 | Decision | Choice | Why / alternative rejected | Source |
 | --- | --- | --- | --- |
-| 1. Budget | Up to **1.00 USD** on the eval key, with the sizes of "The check" (question 1 offers the full pairs for more) | Approved by the owner on 2026-12-28 | owner |
+| 1. Budget | Up to **1.00 USD** on the eval key, with the sizes of "The check" | Approved by the owner on 2026-12-28; answer 1 (2026-12-30): stay within it | owner |
+| 10. The models | The default story models at the time the check runs, read from the configuration and named on the page | Answer 2 | owner 2026-12-30 |
+| 11. No prop rules | The stager is told what is at hand and that a thing is used like a figure; no sentence forbids a use | "Creativity must always be king"; the owner's standing rule that writer defaults are permissive | owner |
 | 2. Pairs on 24 cells | Not on all 72 | 72 pairs would cost about 0.60 USD more; 24 cells show a clear difference or none | budget |
 | 3. Who reads the pairs | The harness's screen judges and the executing Fable session, blind to the arm; not the panel of three strong models | The panel would take most of the budget; reading stories is Fable's work in this project | CLAUDE.md |
 | 4. One adjustment | Assess, adjust once, measure the failed cells again; then report | Plan writer-lights' pattern | – |
@@ -170,13 +215,14 @@ each job's cast and things).
 
 ## Tasks
 ### T1 — Offer the words
-- The definitions, the texts, `PlayCommission.things`, the prompts, LLM format 5, the mapper, the set's expansion.
+- The definitions, the texts, `PlayCommission.things`, the prompts, the next LLM format version, the mapper (the
+  three steps, a prop by use), the set's expansion.
 - Check: `flutter test test/features/stories test/features/theater/looks`; the request's length tests; the
   dry-run evals.
 
 ### T2 — The check's harness
 - `props_effects_check.dart`, its dry run, the cells (a list beside `matrix.json`, each with why it invites or
-  doesn't), the counters, the blind page, the ledger line.
+  doesn't), the counters (the new ones of "Outcome" included), the blind page, the ledger line.
 - Check: `flutter test test/eval/story_quality`.
 
 ### T3 — Steps A to D
@@ -198,7 +244,8 @@ each job's cast and things).
 ### T6 — Docs and the close-out
 - `docs/effects-catalog.md` (what is offered, what was dropped), the evaluations, `docs/modules/stories.md`,
   `FIRST_DRAFT.md` (the round's result, dated), `TASKS.md` (the follow-ups, the ticked lines, the two folded
-  follow-ups), `docs/log.md`. The local gates, `/code-review` at medium effort, the PR, CI, the merge.
+  follow-ups; the invented prop kinds as candidates for more default props; the counts of opening, holding and
+  handing over under M6's figure parts lines), `docs/log.md`. The local gates, `/code-review` at medium effort, the PR, CI, the merge.
 - The close-out on `docs/close-effect-pieces-props`: CLAUDE.md's batch paragraph, the `Done` lines, the owner's
   device checks (each naming what to look at), the note that the batch's architecture review is next.
 
@@ -221,11 +268,9 @@ each job's cast and things).
 - **VCS:** branch `feat/writer-props`, then `docs/close-effect-pieces-props`; commits, push, PRs, merge commits,
   as the batch pipeline says.
 - **Stop and ask:** more budget; a story format change; anything in a task's "Stop if".
-- Blocking questions: none after the batch's approval.
+- Blocking questions: none (answered 2026-12-30).
 
-## Questions for the owner (with the recommended answer)
-1. **Stay within 1.00 USD with pairs on 24 of the 72 cells and 12 stories on three real pictures, or pairs on all
-   72 cells and all six real pictures for about 1.70 USD?** Recommended: stay within 1.00 USD; the session says
-   so if the first numbers call for more.
+## Questions for the owner
+None open. Revision 1's question is answered in "The owner's answers".
 
 ## Execution notes (nonbinding)
