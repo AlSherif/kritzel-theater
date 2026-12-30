@@ -362,6 +362,47 @@ class PickBarDemo extends StatelessWidget {
       );
 }
 
+/// What lies over a picture (plan design-scan): the marks in both overlay colours on a light
+/// and a dark ground, a note under a heading, and the sticker piece of the later "Cover the
+/// name" step.
+class OverlayDemo extends StatelessWidget {
+  const OverlayDemo({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    Widget ground(Color colour) => Container(
+          color: colour,
+          padding: const EdgeInsets.all(12),
+          child: Row(mainAxisSize: MainAxisSize.min, children: const [
+            OverlayMark.path(OverlayMark.ring, size: 44),
+            SizedBox(width: 12),
+            OverlayMark.icon(KIcons.up, second: true),
+            SizedBox(width: 12),
+            OverlayMark.icon(KIcons.figureCut),
+            SizedBox(width: 12),
+            OverlayMark.icon(KIcons.ai, second: true),
+          ]),
+        );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ground(const Color(0xFFFFFFFF)),
+        ground(const Color(0xFF7A7F8C)),
+        ground(const Color(0xFF16161C)),
+        const SizedBox(height: 12),
+        const PaperNote('Zieh die Punkte auf die Ecken des Papiers.'),
+        const SizedBox(height: 12),
+        const SizedBox(
+          width: 160,
+          height: 56,
+          child: StickerPiece(),
+        ),
+      ],
+    );
+  }
+}
+
 /// Every state of a step.
 class StepsDemo extends StatelessWidget {
   const StepsDemo({super.key, this.states = StepStatus.values});
@@ -662,6 +703,8 @@ List<ComponentDemo> componentDemos(ImageProvider? figure) => [
           'pick-bar', 'PickBar, CountBadge', (_) => const PickBarDemo()),
       ComponentDemo('item-page', 'ItemPage, RelationRow',
           (_) => const SizedBox(height: 520, child: ItemPageDemo())),
+      ComponentDemo('overlay', 'OverlayMark, PaperNote, StickerPiece',
+          (_) => const OverlayDemo()),
       ComponentDemo('steps', 'StepRow', (_) => const StepsDemo()),
       ComponentDemo('screen-change', 'Screen change (themedRoute)',
           (_) => const ScreenChangeDemo()),
