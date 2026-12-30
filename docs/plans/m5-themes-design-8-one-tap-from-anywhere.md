@@ -315,6 +315,16 @@ AI spend (0 USD). VCS writes as the batch pipeline describes. Blocking questions
   then fails or goes on with what it read; noted as a follow-up in `TASKS.md`), and the write callbacks stay fields
   of the one use case (one run at a time now). (4) A stage set's "Who plays" row follows the writer's rule
   (`requiredCast`: the library's role or how the figure stands), so the row and the request name the same figures.
+- Device run before the push (own emulator `kt_plan8_phone`, API 34 phone, cold boot, animations off, CI's settle
+  hook, `--flavor play`, the suite built once; the AVD is deleted again): the new `one_tap_from_library_test` and the
+  14 files that touch the changed screens or the story format (`one_tap_story`, `one_tap_idea`,
+  `stage_sets_from_image`, `plates`, `make_story`, `story_trip`, `screen_hints`, `ai_scan`, `ai_wishes`,
+  `language_check`, `item_pages`, `stories`, `sample_stories`, `app`) all pass. No tablet emulator run and no iOS
+  run (no native change): CI's tablet legs and the nightly run cover them.
+- `origin/main` moved while the plan ran (PR #291, the image check): merged into the branch (one conflict, the two
+  entries of `docs/log.md`, both kept); `drawings` now has seven parts, nothing of the plan changed by it.
+- Intent (2026-12-30): after the local gates on the merged branch, push `feat/one-tap-from-anywhere` and open the
+  pull request; no merge by this session.
 
 ## Review
 Revision 2 (2026-12-26): the owner chose story format v7 (ADR-0035 accepted with option (a)); the "Owner
