@@ -2,6 +2,7 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -88,8 +89,7 @@ Future<Map<FigureId, StoredParts>> findPartsWithAi(BuildContext context,
       library: library,
       language: aiTextLanguageOf(context));
   try {
-    final confirmed = await showDialog<bool>(
-        context: context,
+    final confirmed = await showPaperDialog<bool>(context,
         builder: (context) => _PartsQuestion(
             run: run, count: chosen.length, withParts: withParts));
     if (confirmed != true || !context.mounted) return const {};
@@ -99,8 +99,7 @@ Future<Map<FigureId, StoredParts>> findPartsWithAi(BuildContext context,
         !context.mounted) {
       return const {};
     }
-    await showDialog<void>(
-        context: context,
+    await showPaperDialog<void>(context,
         barrierDismissible: false,
         builder: (context) => _PartsProgressDialog(run: run));
     return {
@@ -123,43 +122,40 @@ class _PartsQuestion extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AlertDialog(
+    return PaperDialog(
       key: const ValueKey('findPartsQuestion'),
-      title: Text(l10n.findPartsQuestionTitle),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (withParts > 0) ...[
-              Text(l10n.findPartsReplace(withParts, count),
-                  key: const ValueKey('findPartsReplace')),
-              const SizedBox(height: 12),
-            ],
-            AiSendNotice.estimated(
-              pictures: count,
-              estimate: () async => switch (await run.estimate()) {
-                final cost? =>
-                  CostEstimate(minUsd: cost.minUsd, maxUsd: cost.maxUsd),
-                null => null,
-              },
-            ),
+      title: l10n.findPartsQuestionTitle,
+      body: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (withParts > 0) ...[
+            Text(l10n.findPartsReplace(withParts, count),
+                key: const ValueKey('findPartsReplace')),
+            const SizedBox(height: 12),
           ],
-        ),
+          AiSendNotice.estimated(
+            pictures: count,
+            estimate: () async => switch (await run.estimate()) {
+              final cost? =>
+                CostEstimate(minUsd: cost.minUsd, maxUsd: cost.maxUsd),
+              null => null,
+            },
+          ),
+        ],
       ),
       actions: [
-        TextButton(
+        ActionSpec(
           key: const ValueKey('findPartsCancel'),
-          style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+          label: l10n.cancel,
+          rank: ActionRank.secondary,
           onPressed: () => Navigator.of(context).pop(false),
-          child: Text(l10n.cancel),
         ),
-        FilledButton.icon(
+        ActionSpec(
           key: const ValueKey('findPartsConfirm'),
-          style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+          label: l10n.findPartsConfirm,
+          icon: KIcons.ai,
           onPressed: () => Navigator.of(context).pop(true),
-          icon: const Icon(Icons.auto_awesome),
-          label: Text(l10n.findPartsConfirm),
         ),
       ],
     );
@@ -194,24 +190,22 @@ class _PartsProgressDialogState extends State<_PartsProgressDialog> {
             widget.run.items.any((i) => i.status == PartsStatus.waiting);
         return PopScope(
           canPop: !running,
-          child: AlertDialog(
+          child: PaperDialog(
             key: const ValueKey('findPartsProgress'),
-            title: Text(l10n.findPartsRunning),
-            content: SingleChildScrollView(
-                child: FigurePartsProgress(run: widget.run)),
+            title: l10n.findPartsRunning,
+            body: FigurePartsProgress(run: widget.run),
             actions: [
               if (running && waiting)
-                TextButton(
+                ActionSpec(
                   key: const ValueKey('findPartsStop'),
-                  style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+                  label: l10n.aiScanStop,
+                  rank: ActionRank.secondary,
                   onPressed: widget.run.stop,
-                  child: Text(l10n.aiScanStop),
                 ),
-              FilledButton(
+              ActionSpec(
                 key: const ValueKey('findPartsClose'),
-                style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+                label: l10n.scanDone,
                 onPressed: running ? null : () => Navigator.of(context).pop(),
-                child: Text(l10n.scanDone),
               ),
             ],
           ),
@@ -288,8 +282,7 @@ class FigurePartsProgress extends StatelessWidget {
       case PartsStatus.done:
         final parts = item.result!.result.parts;
         return Row(key: key, children: [
-          Icon(Icons.check_circle,
-              color: Theme.of(context).colorScheme.primary),
+          const DrawnIcon(KIcons.doneCircle, size: 24),
           const SizedBox(width: 8),
           Flexible(
             child: Text(l10n.findPartsFound(
@@ -312,48 +305,52 @@ class FigurePartsProgress extends StatelessWidget {
                 key: ValueKey('findPartsError-$index'),
                 style: TextStyle(color: Theme.of(context).colorScheme.error)),
             const SizedBox(height: 4),
-            Wrap(spacing: 8, runSpacing: 8, children: [
-              // Trying again can't store it either.
-              if (failure is! AnalysisNotStored)
-                OutlinedButton.icon(
-                  key: ValueKey('findPartsRetry-$index'),
-                  style:
-                      OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
-                  onPressed: run.running
-                      ? null
-                      : () async {
-                          if (!await ensureAiSend(context,
-                              slot: AiModelSlot.vision,
-                              maxCostUsd: () async =>
-                                  (await run.estimate(only: index))?.maxUsd)) {
-                            return;
-                          }
-                          await run.retry(index);
-                        },
-                  icon: const Icon(Icons.refresh),
-                  label: Text(l10n.aiScanRetry),
-                ),
-              ...aiScanUnsuitableActions(context, failure,
-                  prefix: 'findParts',
-                  index: index,
-                  figureName: item.figure.name,
-                  figure: item.figure.id,
-                  afterRename: () => run.reread(
-                      index,
-                      ProviderScope.containerOf(context, listen: false)
-                          .read(drawingLibraryProvider)
-                          .figure),
-                  busy: run.running,
-                  onShowAnyway: () => run.showAnyway(index)),
-              if (aiScanFailureNeedsSettings(failure))
-                TextButton.icon(
-                  key: ValueKey('findPartsSettings-$index'),
-                  style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
-                  onPressed: () => openAiSettings(context),
-                  icon: const Icon(Icons.settings),
-                  label: Text(l10n.aiScanOpenSettings),
-                ),
-            ]),
+            Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  // Trying again can't store it either.
+                  if (failure is! AnalysisNotStored)
+                    KritzelButton(
+                      key: ValueKey('findPartsRetry-$index'),
+                      rank: ActionRank.secondary,
+                      onPressed: run.running
+                          ? null
+                          : () async {
+                              if (!await ensureAiSend(context,
+                                  slot: AiModelSlot.vision,
+                                  maxCostUsd: () async =>
+                                      (await run.estimate(only: index))
+                                          ?.maxUsd)) {
+                                return;
+                              }
+                              await run.retry(index);
+                            },
+                      icon: KIcons.refresh,
+                      label: l10n.aiScanRetry,
+                    ),
+                  ...aiScanUnsuitableActions(context, failure,
+                      prefix: 'findParts',
+                      index: index,
+                      figureName: item.figure.name,
+                      figure: item.figure.id,
+                      afterRename: () => run.reread(
+                          index,
+                          ProviderScope.containerOf(context, listen: false)
+                              .read(drawingLibraryProvider)
+                              .figure),
+                      busy: run.running,
+                      onShowAnyway: () => run.showAnyway(index)),
+                  if (aiScanFailureNeedsSettings(failure))
+                    KritzelButton(
+                      key: ValueKey('findPartsSettings-$index'),
+                      rank: ActionRank.secondary,
+                      onPressed: () => openAiSettings(context),
+                      icon: KIcons.settings,
+                      label: l10n.aiScanOpenSettings,
+                    ),
+                ]),
           ],
         );
     }

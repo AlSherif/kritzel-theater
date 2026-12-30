@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../library/library.dart' show drawingMatColourOf;
 import '../domain/review.dart';
-import 'review_canvas.dart';
 import 'review_controller.dart';
 
-/// The part of the drawing a review figure covers, framed in the figure's colour.
+/// The part of the drawing a review figure covers, on the neutral mat, with a line in the
+/// colour of the figure's outline on the canvas.
 class ReviewFigureThumb extends StatelessWidget {
   const ReviewFigureThumb(
       {super.key,
@@ -47,7 +49,7 @@ class ReviewFigureThumb extends StatelessWidget {
                       fit: BoxFit.fill,
                       gaplessPlayback: true,
                       errorBuilder: (_, __, ___) =>
-                          const ColoredBox(color: Colors.white)),
+                          ColoredBox(color: drawingMatColourOf(context))),
                 ),
               ),
             ),
@@ -55,14 +57,15 @@ class ReviewFigureThumb extends StatelessWidget {
         ),
       );
     }
+    final overlay = overlayColoursOf(context);
     return Container(
       width: size,
       height: size,
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: drawingMatColourOf(context),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: reviewColorOf(figure.key), width: 3),
+        border: Border.all(color: Color(overlay.colour(figure.key)), width: 3),
       ),
       child: content,
     );

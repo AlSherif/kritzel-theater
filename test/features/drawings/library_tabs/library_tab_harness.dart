@@ -20,6 +20,8 @@ import 'package:kritzel_theater/features/drawings/library/domain/actor_free.dart
 import 'package:kritzel_theater/features/drawings/library/domain/description_vocabulary.dart'
     show NormRect;
 import 'package:kritzel_theater/features/drawings/rendering/domain/flat_images.dart';
+import 'package:kritzel_theater/features/drawings/review/domain/review.dart'
+    show reviewLongSide;
 import 'package:kritzel_theater/features/drawings/review/domain/review_ports.dart';
 import 'package:kritzel_theater/features/drawings/library/presentation/library_providers.dart';
 import 'package:kritzel_theater/features/drawings/review/presentation/review_providers.dart';
@@ -106,10 +108,26 @@ class FakeRemover implements ActorRemover {
 class FakeCutter implements FigureCutter {
   int reads = 0;
 
+  /// The mask of a mask file, by its bytes; null (or a null answer): a full 4 × 8 mask.
+  Mask? Function(Uint8List png)? maskOf;
+
   @override
   Future<Mask> readMask(Uint8List png) async {
     reads++;
+    if (maskOf?.call(png) case final mask?) return mask;
     return Mask(4, 8, Uint8List(32)..fillRange(0, 32, 255));
+  }
+
+  /// The working size of a picture opened in the review (a golden of the review sets it);
+  /// null: the review isn't part of the test.
+  ({int width, int height})? workSize;
+
+  @override
+  Future<ReviewImage> prepare(Uint8List drawing,
+      {int maxLongSide = reviewLongSide}) async {
+    final size = workSize;
+    if (size == null) throw UnimplementedError('prepare');
+    return ReviewImage(width: size.width, height: size.height, bytes: drawing);
   }
 
   @override

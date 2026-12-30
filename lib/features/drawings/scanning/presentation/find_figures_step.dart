@@ -3,6 +3,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:kritzel_theater/features/audio/audio.dart' show ScreenHint;
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -158,7 +159,7 @@ class _FindFiguresStepState extends ConsumerState<FindFiguresStep> {
                   key: const ValueKey('findFiguresWithAi'),
                   value: withAi,
                   onChanged: _withAi == null ? null : _setWithAi,
-                  secondary: const Icon(Icons.auto_awesome),
+                  secondary: const DrawnIcon(KIcons.ai, size: 30),
                   title: Text(l10n.findFiguresWithAi),
                   subtitle: Text(l10n.findFiguresWithAiHint),
                 ),
@@ -183,25 +184,25 @@ class _FindFiguresStepState extends ConsumerState<FindFiguresStep> {
         const SizedBox(height: 32),
         Wrap(
           spacing: 16,
-          runSpacing: 16,
+          runSpacing: 12,
           alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             ...widget.leading,
             if (analysing)
-              OutlinedButton.icon(
+              KritzelButton(
                 key: const ValueKey('scanAnalyzeStop'),
                 onPressed: () => _run?.stop(),
-                icon: const Icon(Icons.stop),
-                label: Text(l10n.aiScanStop),
-                style: findFiguresButtonStyle,
+                icon: KIcons.stop,
+                label: l10n.aiScanStop,
+                rank: ActionRank.secondary,
               )
             else
-              FilledButton.icon(
+              KritzelButton(
                 key: const ValueKey('scanReviewFigures'),
                 onPressed: () => _find(useAi: useAi),
-                icon: Icon(useAi ? Icons.auto_awesome : Icons.auto_fix_high),
-                label: Text(l10n.scanReviewFigures),
-                style: findFiguresButtonStyle,
+                icon: useAi ? KIcons.ai : KIcons.figureCut,
+                label: l10n.scanReviewFigures,
               ),
           ],
         ),
@@ -209,12 +210,6 @@ class _FindFiguresStepState extends ConsumerState<FindFiguresStep> {
     );
   }
 }
-
-/// The scan's end buttons' style (at least 56 dp high).
-final findFiguresButtonStyle = ButtonStyle(
-  minimumSize: WidgetStateProperty.all(const Size(120, 56)),
-  padding: WidgetStateProperty.all(const EdgeInsets.symmetric(horizontal: 20)),
-);
 
 /// "Find the figures" in one picture without cut-outs (plan one-tap-story; "stage set from an
 /// image"): the picture and [FindFiguresStep], then the review of [drawing]; completes when the
@@ -229,8 +224,8 @@ Future<void> findFiguresIn(BuildContext context, DrawingId drawing) async {
     return;
   }
   if (found == null || !context.mounted) return;
-  await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => _FindFiguresScreen(drawing: found!)));
+  await Navigator.of(context)
+      .push(themedRoute<void>((_) => _FindFiguresScreen(drawing: found!)));
 }
 
 class _FindFiguresScreen extends StatelessWidget {
@@ -241,26 +236,29 @@ class _FindFiguresScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(
-          title: Text(l10n.findFiguresTitle),
-          actions: [ScreenHint(id: 'scan.done', text: l10n.hintScanDone)]),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: FindFiguresStep(
-              key: const ValueKey('findFiguresStep'),
-              drawings: [drawing],
-              preview: SizedBox.square(
-                  dimension: 200, child: DrawingThumbnail(drawing: drawing)),
-              onReview: ({required analysed}) async {
-                final navigator = Navigator.of(context);
-                await navigator.push(MaterialPageRoute<void>(
-                    builder: (_) => FigureReviewScreen(drawings: [drawing])));
-                if (navigator.mounted) navigator.pop();
-              },
-            ),
+    final k = componentScaleOf(context);
+    return PaperScreen(
+      title: l10n.findFiguresTitle,
+      screenId: 'findFigures',
+      pictures: true,
+      actions: [ScreenHint(id: 'scan.done', text: l10n.hintScanDone)],
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: FindFiguresStep(
+            key: const ValueKey('findFiguresStep'),
+            drawings: [drawing],
+            preview: SizedBox.square(
+                dimension: 200 * k,
+                child: DrawingMat(
+                    padding: const EdgeInsets.all(6),
+                    child: DrawingThumbnail(drawing: drawing))),
+            onReview: ({required analysed}) async {
+              final navigator = Navigator.of(context);
+              await navigator.push(themedRoute<void>(
+                  (_) => FigureReviewScreen(drawings: [drawing])));
+              if (navigator.mounted) navigator.pop();
+            },
           ),
         ),
       ),

@@ -22,6 +22,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_analyzer.dart';
 import '../library_tabs/library_tab_harness.dart';
+import '../../../support/finding.dart';
 
 /// The AI's new look at the knight: a dragon in German or English, with one field the app
 /// doesn't know.
@@ -224,18 +225,18 @@ void main() {
           await h.tapKey(tester, 'figureAskAgain');
           expect(
               find.byKey(const ValueKey('askAgainQuestion')), findsOneWidget);
-          expect(find.text(l10n.askAgainQuestionText(1)), findsOneWidget);
+          expect(saying(l10n.askAgainQuestionText(1)), findsOneWidget);
           expect(analyzer.assessmentsSent, isEmpty);
           await h.tapKey(tester, 'askAgainConfirm');
           expect(analyzer.assessmentsSent.single.name, 'Rex');
-          expect(find.text(l10n.askAgainDone(7)), findsOneWidget);
+          expect(saying(l10n.askAgainDone(7)), findsOneWidget);
           await h.tapKey(tester, 'askAgainClose');
 
           final summary = locale == 'de'
               ? 'Ein grüner Drache mit Flügeln.'
               : 'A green dragon with wings.';
-          expect(find.text(summary), findsOneWidget);
-          expect(find.text('Rex'), findsWidgets);
+          expect(saying(summary), findsOneWidget);
+          expect(saying('Rex'), findsWidgets);
           expect((await stored(tester, knight)).name, 'Rex');
           expect((await stored(tester, knight)).defaultRole, DefaultRole.actor);
           // The undo goes back to the value before the AI.
@@ -279,7 +280,7 @@ void main() {
       await h.tapKey(tester, 'askAgainRetry-0');
       expect(find.byKey(const ValueKey('askAgainError-0')), findsNothing);
       await h.tapKey(tester, 'askAgainClose');
-      expect(find.text('A green dragon with wings.'), findsOneWidget);
+      expect(saying('A green dragon with wings.'), findsOneWidget);
       expect((await stored(tester, knight)).name, 'Puff',
           reason: 'no name of the family\'s: the AI\'s is taken');
       expect(tester.takeException(), isNull);
@@ -318,8 +319,8 @@ void main() {
         await h.tapKey(tester, 'askAgainConfirm');
         expect(find.byKey(const ValueKey('askAgainError-0')), findsOneWidget);
         await h.tapKey(tester, 'askAgainShowWhere-0');
-        expect(find.text(l10n.unsuitablePlaceFigure('Rex')), findsOneWidget);
-        expect(find.text(l10n.unsuitableFixFigure), findsOneWidget);
+        expect(saying(l10n.unsuitablePlaceFigure('Rex')), findsOneWidget);
+        expect(saying(l10n.unsuitableFixFigure), findsOneWidget);
         await tester.runAsync(() async {
           await tester.tap(find.byKey(const ValueKey('unsuitableFix-0-0')));
           await Future<void>.delayed(const Duration(milliseconds: 50));
@@ -384,7 +385,7 @@ void main() {
         await h.tapKey(tester, 'askAgainConfirm');
         await h.tapKey(tester, 'askAgainClose');
         expect(analyzer.assessmentsSent.single.name, 'Ritter');
-        expect(find.text('A green dragon with wings.'), findsOneWidget);
+        expect(saying('A green dragon with wings.'), findsOneWidget);
         expect(find.byKey(const ValueKey('aiResultsUnknowns')), findsOneWidget);
         // The scan's name was the AI's: the new one replaces it; its undo goes back to none.
         expect((await stored(tester, knight)).name, 'Puff');

@@ -78,21 +78,21 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('scanPickPhotos')));
       await settle(tester);
-      expect(find.text(l10n.scanStep(1, 2)), findsOneWidget);
+      expect(saying(l10n.scanStep(1, 2)), findsOneWidget);
       await takeScreenshot(tester, 'scan-corners-${locale.languageCode}');
 
       await tester.tap(find.byKey(const ValueKey('scanSave')));
       await settle(tester);
-      expect(find.text(l10n.scanStep(2, 2)), findsOneWidget);
+      expect(saying(l10n.scanStep(2, 2)), findsOneWidget);
       // Back goes to the first photo (plan ai-review-fixes); saving it again replaces its
       // drawing.
       expect(photos.any((photo) => photo.discarded), isFalse);
-      await tester.tap(find.byType(BackButton));
+      await goBack(tester);
       await settle(tester);
-      expect(find.text(l10n.scanStep(1, 2)), findsOneWidget);
+      expect(saying(l10n.scanStep(1, 2)), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('scanSave')));
       await settle(tester);
-      expect(find.text(l10n.scanStep(2, 2)), findsOneWidget);
+      expect(saying(l10n.scanStep(2, 2)), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('scanSave')));
       await settle(tester);
       expect(find.text(l10n.scanSaved(2)), findsOneWidget);
@@ -108,7 +108,7 @@ void main() {
       }
 
       // Back with drawings saved asks first; "Continue" stays (plan exploration-fixes, U20).
-      await tester.tap(find.byType(BackButton));
+      await goBack(tester);
       await tester.pumpAndSettle();
       expect(
           find.byKey(const ValueKey('leaveUnreviewedDialog')), findsOneWidget);
@@ -120,14 +120,14 @@ void main() {
       // The review: on to picture 2, back to picture 1 (U17), back again asks, "Stop" leaves.
       await tester.tap(find.byKey(const ValueKey('scanReviewFigures')));
       await settle(tester);
-      expect(find.text(l10n.reviewStep(1, 2)), findsOneWidget);
+      expect(saying(l10n.reviewStep(1, 2)), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('reviewSave')));
       await settle(tester);
-      expect(find.text(l10n.reviewStep(2, 2)), findsOneWidget);
-      await tester.tap(find.byType(BackButton));
+      expect(saying(l10n.reviewStep(2, 2)), findsOneWidget);
+      await goBack(tester);
       await settle(tester);
-      expect(find.text(l10n.reviewStep(1, 2)), findsOneWidget);
-      await tester.tap(find.byType(BackButton));
+      expect(saying(l10n.reviewStep(1, 2)), findsOneWidget);
+      await goBack(tester);
       await tester.pumpAndSettle();
       expect(
           find.byKey(const ValueKey('leaveUnreviewedDialog')), findsOneWidget);

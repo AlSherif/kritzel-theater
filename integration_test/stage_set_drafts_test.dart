@@ -41,6 +41,7 @@ import 'support/item_pages.dart';
 import 'support/own_ai_account.dart';
 import 'support/quiet_hints.dart';
 import 'support/typing.dart';
+import 'support/look_finders.dart';
 import 'support/start_app.dart';
 
 /// Stage set drafts from the AI scan (plan stage-set-drafts) on a real device with the real
@@ -198,7 +199,7 @@ void main() {
       // One stage set (the switch is off): the chooser has the actors taken out already.
       expect(
           find.byKey(const ValueKey('aiResultsOnePerPhoto')), findsOneWidget);
-      expect(find.text(l10n.aiResultsMakeStageSet), findsOneWidget);
+      expect(saying(l10n.aiResultsMakeStageSet), findsOneWidget);
       Future<void> makeDraft() async {
         await tapKey(tester, 'aiResultsMakeStageSet');
         for (var image = 0; image < 2; image++) {

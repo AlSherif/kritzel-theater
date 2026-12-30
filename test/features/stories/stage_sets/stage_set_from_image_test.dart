@@ -19,6 +19,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../support/whole_title.dart';
 import '../../drawings/library_tabs/library_tab_harness.dart';
+import '../../../support/finding.dart';
 
 void main() {
   final h = LibraryTabHarness.install();
@@ -73,7 +74,7 @@ void main() {
 
   /// Leaves the top page with the app bar's back button, discarding unsaved changes if asked.
   Future<void> leave(WidgetTester tester) async {
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(backMark());
     await h.settle(tester);
     final discard = find.byKey(const ValueKey('stageSetLeaveDiscard'));
     if (discard.evaluate().isNotEmpty) {
@@ -115,7 +116,7 @@ void main() {
       expect(plate.plate,
           ChosenRemoved({h.figures['Mia']!.id, h.figures['Tree']!.id}));
       expect(find.byType(StageSetEditorScreen), findsOneWidget);
-      expect(find.text('New stage set'), findsOneWidget);
+      expect(saying('New stage set'), findsOneWidget);
       final screen = _screenOf(tester);
       expect((screen.base as PlateScreenBase).plate.id, plate.id.value);
       // The larger Tree behind Mia; the fixed Tree became movable.
@@ -212,7 +213,7 @@ void main() {
         (tester) async {
       await h.fill(tester);
       await run(tester, size, [h.sheet.id, h.room.id], locale: 'de');
-      expect(find.text('Bild 1 von 2'), findsOneWidget);
+      expect(saying('Bild 1 von 2'), findsOneWidget);
       expectWholeTitle(tester, 'Kulisse aus einem Bild');
     });
   }
@@ -228,7 +229,7 @@ void main() {
     final err = tester.takeException();
     expect(err, isNull, reason: 'no overflow');
     final row = tester.getRect(find.byType(AppBar));
-    expect(tester.getRect(find.text('Bild 1 von 2')).bottom,
+    expect(tester.getRect(saying('Bild 1 von 2')).bottom,
         lessThanOrEqualTo(row.bottom));
   });
 
@@ -238,7 +239,7 @@ void main() {
     final auto = (await tester.runAsync(
         () => BackgroundPlates(h.library, h.remover).refresh(h.room.id)))!;
     await run(tester, const Size(390, 844), [h.room.id], locale: 'de');
-    expect(find.text('Kulisse aus einem Bild'), findsOneWidget);
+    expect(saying('Kulisse aus einem Bild'), findsOneWidget);
     await h.tapKey(tester, 'fromImageTakeAll');
     await h.tapKey(tester, 'fromImageNext');
     final screen = _screenOf(tester);
@@ -318,14 +319,14 @@ void main() {
           ]);
       await h.tapKey(tester, 'openPage');
       final l10n = lookupAppLocalizations(Locale(locale));
-      expect(find.text(l10n.fromImageNoParts), findsOneWidget);
+      expect(saying(l10n.fromImageNoParts), findsOneWidget);
       final button = find.byKey(const ValueKey('fromImageFindFigures'));
       expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
       await h.tapKey(tester, 'fromImageFindFigures');
       // The same "Find figures" as at the end of a scan; without an account no switch.
       expect(find.byKey(const ValueKey('findFiguresStep')), findsOneWidget);
       expect(find.byKey(const ValueKey('hint-scan.done')), findsOneWidget);
-      expect(find.text(l10n.findFiguresTitle), findsWidgets);
+      expect(saying(l10n.findFiguresTitle), findsWidgets);
       expect(find.byKey(const ValueKey('scanReviewFigures')), findsOneWidget);
       expect(find.byKey(const ValueKey('findFiguresWithAi')), findsNothing);
       // Meanwhile the scan and the review found and cut a cat and a tree.
@@ -343,7 +344,7 @@ void main() {
           h.draft(DefaultRole.fixed, 'Tree', x: 80),
         ]);
       });
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(backMark());
       await h.settle(tester);
       final chooser = tester
           .widget<DrawingFigureChooser>(find.byType(DrawingFigureChooser));
@@ -363,11 +364,11 @@ void main() {
         '($label)', (tester) async {
       await h.fill(tester);
       await run(tester, size, [h.sheet.id, h.room.id]);
-      expect(find.text('Picture 1 of 2'), findsOneWidget);
+      expect(saying('Picture 1 of 2'), findsOneWidget);
       await toggle(tester, 'Ball');
       await h.tapKey(tester, 'fromImageNext');
       expect(find.byType(StageSetEditorScreen), findsNothing);
-      expect(find.text('Picture 2 of 2'), findsOneWidget);
+      expect(saying('Picture 2 of 2'), findsOneWidget);
       await toggle(tester, 'Mia');
       await h.tapKey(tester, 'fromImageNext');
       expect(find.byType(StageSetEditorScreen), findsOneWidget);
@@ -396,11 +397,11 @@ void main() {
     await run(tester, const Size(390, 844), [h.sheet.id, h.room.id]);
     await toggle(tester, 'Ball');
     await h.tapKey(tester, 'fromImageNext');
-    expect(find.text('Picture 2 of 2'), findsOneWidget);
+    expect(saying('Picture 2 of 2'), findsOneWidget);
     final [first] = await platesOf(tester, h.sheet.id);
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(backMark());
     await h.settle(tester);
-    expect(find.text('Picture 1 of 2'), findsOneWidget);
+    expect(saying('Picture 1 of 2'), findsOneWidget);
     expect(
         tester
             .widget<DrawingFigureChooser>(find.byType(DrawingFigureChooser))
@@ -410,7 +411,7 @@ void main() {
     await toggle(tester, 'Ball');
     await toggle(tester, 'Sun');
     await h.tapKey(tester, 'fromImageNext');
-    expect(find.text('Picture 2 of 2'), findsOneWidget);
+    expect(saying('Picture 2 of 2'), findsOneWidget);
     for (var i = 0; i < 10; i++) {
       await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 20)));
@@ -418,9 +419,9 @@ void main() {
     final [replaced] = await platesOf(tester, h.sheet.id);
     expect(replaced.id, isNot(first.id));
     // Back twice: the run is cancelled and its plate goes.
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(backMark());
     await h.settle(tester);
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(backMark());
     await h.settle(tester);
     for (var i = 0; i < 10; i++) {
       await tester.runAsync(
