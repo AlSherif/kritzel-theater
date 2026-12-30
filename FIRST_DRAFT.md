@@ -2309,6 +2309,7 @@ owner's requirements of the day and the answers to the round's ten questions:
   - Holding a prop and handing it over come with the parts work as well.
 - **Plan B's other answers (2026-12-30):** the new library tab is "Theater box" / "Theaterkiste"; "ours" means exactly
   the figures marked for a piece; a mark the scan sets counts without a tap; the writer check stays within 1.00 USD.
+
 ### The image check: option C, step 1 the local model (owner, 2026-12-30: "Image check as recommended"): **DECIDED, planned**
 - **Decision (owner, 2026-12-30, verbatim):** "Image check as recommended". That is option C of the image check
   spike ([image-check](docs/evaluations/image-check.md#recommendation)), in two steps.
