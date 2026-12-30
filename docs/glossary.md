@@ -46,7 +46,11 @@ current word.
 | Stage set from the AI's results | Kulisse daraus machen | "Make a stage set from these" on the last page of "Check the AI's results": the same "Make a stage set" screen per image, with the figures the AI didn't call fixed already taken out and the AI's stage set title and setting; "One stage set per picture" / "Eine Kulisse pro Bild" saves one stage set per image at once. | `makeStageSetDrafts` |
 | Start size | – | The height a figure placed from the editor's list starts at, from its size class (a mouse smaller than a house). Not shown as a word in the UI. | `StartSize`, `startScale` |
 | Let the AI describe this stage set | Kulisse von der KI beschreiben lassen | One request with all scenes as one picture and the figures' names: a description, tags, and a title and setting where the family left them empty; "Described by the AI" / "Von der KI beschrieben" marks the card; each field has an undo in the editor. | `describeStageSetWithAi`, `StageSetAnalysis` |
-| Existing figures, existing stage sets | Vorhandene Figuren, Vorhandene Kulissen | In an image's menu: the Figures or Stage sets tab, sorted by image, at this image. | `showFiguresOf`, `showStageSetsOf` |
+| Item page | – | The page of one thing (a picture, a figure, a stage set, a story, a sound): what it is, what it belongs to, what you can do. A tap on a tile opens it; links lead to the things it was made from or into. Not shown as a word in the UI. | `ItemPage`, `PicturePage`, `StageSetPage`, `StoryPage`, `SoundPage`, `ItemLinks` |
+| Made from, made into | Gemacht aus, Daraus gemacht | The rows of links on an item page: the things this one was made from, and what was made from it. Read from what is stored, never kept as a list. | `RelationRow`, `LinkTile`, `ResourceUsage` |
+| Not a figure | Keine Figur | Puts a wrongly cut figure back into its picture, wherever a cut-out shows: one question that names where it is used, no parent gate; the backgrounds that had painted it out show it again. | `putFigureBack`, `FigureDeleter`, `BackgroundPlates.forgetGone` |
+| What next? | Wie geht es weiter? | The screen a scan ends on: the new figures and pictures as links, "Make a stage set", "Scan more". | `ScanWhatNextScreen` |
+| New (mark) | Neu | A small mark on a library tile: made since the app was started and not opened yet. Not stored. | `NewMark`, `NewPill` |
 
 ## Theater and stories (`theater`, `stories`)
 | English | German | Meaning | Code |
