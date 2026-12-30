@@ -11,6 +11,7 @@ batch: single
 revision: 1
 mode: detailed
 baseline: 5672425c
+approval: 'approved by the owner 2026-12-30 ("image check plan: approved as recommended"), revision 1 with the defaults of Q1-Q4'
 ---
 # M5 · Single plan · The image check on export and upload (step 1: the local model)
 
@@ -25,6 +26,13 @@ Inputs:
   Apple's check on iOS; Android's check waits;
 - the owner, 2026-12-21: "scanning pictures: I think we can postpone it and only execute it when trying to upload or
   export."
+
+**Approval:** approved by the owner on 2026-12-30: "image check plan: approved as recommended". Revision 1 runs
+with the defaults of Q1 to Q4:
+- the unchanged 22.5 MB file is bundled, without int8;
+- if the pictures cannot be checked, the export goes on with a note at the parent gate and the upload is blocked;
+- the flagged pictures are shown only to a grown-up after the gate;
+- the check of an imported `.story` is left to the export and import plan.
 
 Mode detailed: a new part with a public interface, a privacy mechanism, a shipped model with a licence and a
 provenance risk.
@@ -469,4 +477,4 @@ explicit picture.
 ## Review
 
 Revision 1 — self-review (stranger test) and the architecture check in planning mode done; submitted for the owner's
-approval.
+approval; approved on 2026-12-30 as recommended.
