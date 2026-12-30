@@ -43,18 +43,18 @@ void main() {
   test('refuses a story on a drawing outside the made-up set', () {
     expect(
         () => checkedForPublish(
-            id, record(input: 'cat-by-tree-sideways'), fiveWay, madeUp),
+            id, record(input: 'a-drawing-not-made-up'), fiveWay, madeUp),
         throwsA(isA<PublishRefused>().having(
             (e) => e.reason, 'reason', contains('not a made-up drawing'))));
   });
 
   test('refuses a story whose figures are of another drawing', () {
     final moved = jsonDecode(jsonEncode(story)
-        .replaceAll('knights-and-dragon-sideways/3', 'family-on-meadow/1'));
+        .replaceAll('knights-and-dragon-sideways/3', 'another-drawing/1'));
     expect(
         () => checkedForPublish(id, record(withStory: moved), fiveWay, madeUp),
         throwsA(isA<PublishRefused>().having((e) => e.reason, 'reason',
-            contains('"family-on-meadow/1" is not of its drawing'))));
+            contains('"another-drawing/1" is not of its drawing'))));
   });
 
   test('refuses a story not on the five-way page, an invalid or broken one',

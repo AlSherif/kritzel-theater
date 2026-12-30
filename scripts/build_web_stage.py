@@ -268,11 +268,11 @@ def self_test():
         (bundle / "stories" / "a-b.json").write_text('{"title": "by Claude"}')
         assert any("names a writer (Claude)" in p for p in check_site(site, True, made_up))
         (bundle / "stories" / "a-b.json").write_text('{"title": "Fox"}')
-        (bundle / "packs" / "cat-by-tree-de.json").write_text("{}")
+        (bundle / "packs" / "other-drawing-de.json").write_text("{}")
         assert any("not a made-up drawing's pack" in p for p in check_site(site, True, made_up))
         # The local build may hold other drawings.
         assert check_site(site, False, made_up) == []
-        (bundle / "packs" / "cat-by-tree-de.json").unlink()
+        (bundle / "packs" / "other-drawing-de.json").unlink()
         (site / "index.html").write_text(with_search_meta("<html><head></head><body>writers-G</body></html>"))
         assert any("index.html: names a writer" in p for p in check_site(site, True, made_up))
         (site / "index.html").write_text("<html><head></head></html>")
