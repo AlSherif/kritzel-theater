@@ -602,3 +602,13 @@ check is the coordinator's; how the voices sound is the owner's ear.
   conformant (5 known warnings). The evaluation's screenshots 4 to 6 taken again on the fixed build; follow-ups for
   the writer's start sizes and the eval inputs' balancing in `TASKS.md`. Intent: push `spike/web-stage` (PR #290);
   the coordinator watches CI and merges.
+- Pushed 941f39dd; PR #290 then conflicted with `main` (only CLA ran): merged `origin/main` (`docs/log.md`, both
+  sides kept). `main` brought story format 7, which reads no older version, so the publish build would refuse every
+  run story (format 6) and the player every bundled one: the builder now rebuilds a run's format 6 story in format 7
+  (`asCurrentStoryFormat`: version 7 and, in a brief, `everyonePlays: false` and `leftOut: []`, the same rebuild
+  the committed fixtures had; tested, a format 5 story is still refused), the dry-run fixture and the player's test
+  story are format 7. Gates on the merge: `flutter analyze` (root and package) no issues, `flutter test
+  test/architecture test/features/theater test/eval/web_stage` 1,050 passed (1 skipped), package 24 passed, format,
+  boundary check 0 violations, `check_spdx.py`. Publish site rebuilt: 118 files, 54.2 MiB, 71 stories, all format 7;
+  over the bundle no layer stands on its own plate copy (0 of 0 drawings), the start sizes as before (writer
+  follow-up). Intent: push `spike/web-stage` again; the coordinator watches CI and merges.
