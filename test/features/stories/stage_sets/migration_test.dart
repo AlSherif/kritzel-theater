@@ -198,7 +198,8 @@ void main() {
             formatVersion: version);
     final withMarks = jsonEncode(good('every_feature_v3.json'));
     final plain = jsonEncode(good('minimal.json'));
-    final older = jsonEncode(good('minimal.json', version: 2));
+    final older = jsonEncode(
+        {...good('minimal.json') as Map<String, Object?>, 'version': 2});
     const damaged = '{"format": "kritzel-story", "story": ';
 
     test('fills the columns from the documents; keeps every story as it is',

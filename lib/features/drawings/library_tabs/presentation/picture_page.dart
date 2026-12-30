@@ -191,13 +191,25 @@ class _PicturePageState extends ConsumerState<PicturePage> {
     final date = MaterialLocalizations.of(context)
         .formatMediumDate(drawing.createdAt.toLocal());
     final makeStageSet = doors.onMakeStageSet;
+    final oneTap = ref.watch(storyInOneTapProvider);
+    final hasOneTap = oneTap != null;
     final cutMore = ActionSpec(
         key: const ValueKey('drawingCutMore'),
         label: l10n.drawingCutMore,
         icon: KIcons.figureCut,
-        rank: makeStageSet == null ? ActionRank.primary : ActionRank.secondary,
+        rank: makeStageSet == null && !hasOneTap
+            ? ActionRank.primary
+            : ActionRank.secondary,
         onPressed: () => _push(
             FigureReviewScreen(drawings: [drawing], mode: ReviewMode.more)));
+    final stageSet = makeStageSet == null
+        ? null
+        : ActionSpec(
+            key: const ValueKey('drawingMakeStageSet'),
+            label: l10n.drawingMakeStageSet,
+            icon: KIcons.stageSets,
+            rank: oneTap == null ? ActionRank.primary : ActionRank.secondary,
+            onPressed: () => makeStageSet(context, [drawing.id]));
     return ItemPage(
       key: const ValueKey('picturePage'),
       picture: _OutlinedPicture(
@@ -268,14 +280,19 @@ class _PicturePageState extends ConsumerState<PicturePage> {
             ],
           ),
       ],
-      primary: makeStageSet == null
-          ? cutMore
-          : ActionSpec(
-              key: const ValueKey('drawingMakeStageSet'),
-              label: l10n.drawingMakeStageSet,
-              icon: KIcons.stageSets,
-              onPressed: () => makeStageSet(context, [drawing.id])),
-      actions: [if (makeStageSet != null) cutMore],
+      // "Story in one tap" leads when the app wired it (plan one-tap-from-anywhere): the run
+      // skips what the picture already has.
+      primary: oneTap != null
+          ? ActionSpec(
+              key: const ValueKey('drawingStoryInOneTap'),
+              label: l10n.storyInOneTap,
+              icon: KIcons.storyFromPicture,
+              onPressed: () => oneTap(context, [drawing.id]))
+          : stageSet ?? cutMore,
+      actions: [
+        if (oneTap != null && stageSet != null) stageSet,
+        if (oneTap != null || stageSet != null) cutMore,
+      ],
       more: [
         ActionSpec(
             key: const ValueKey('drawingReview'),

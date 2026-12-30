@@ -172,6 +172,109 @@ void main() {
         ),
       );
 
+  group('"Everyone plays" (ADR-0035)', () {
+    // On the meadow the rabbit is the one figure the library knows that can act.
+    StoryToWrite everyone(
+            {bool everyonePlays = true, List<FigureRef> leftOut = const []}) =>
+        StoryToWrite.of(MakerInputs(
+          stageSets: const [StageSetId('set1')],
+          pictures: const [DrawingRef('picked')],
+          prompt: 'Hoppel sucht seinen Ball.',
+          language: 'de',
+          making: StoryMaking.picture,
+          everyonePlays: everyonePlays,
+          leftOut: leftOut,
+        ));
+    Future<List<String>> missing(Story story) async {
+      final build = await writer().request(story.brief!, language: 'de');
+      return [
+        for (final f in WriteStory.missingIn(
+            story, (build as StoryRequestReady).request))
+          f.ref.id,
+      ];
+    }
+
+    test('everyone is on stage: nothing more is sent', () async {
+      final end = await writer().write(everyone()) as Written;
+      expect(author.changes, isEmpty);
+      expect(end.authored.sends, 1);
+      expect(end.story.brief!.everyonePlays, isTrue);
+      expect(await missing(end.story), isEmpty);
+    });
+
+    test('a miss: the writer is asked once and the repaired story is kept',
+        () async {
+      author
+        ..castNobody = true
+        ..repairBrings = 1
+        ..asked = const [];
+      final end = await writer().write(everyone()) as Written;
+      expect(author.changes, hasLength(1));
+      final change = author.changes.single.single;
+      expect(change.scene, isNull);
+      expect(change.text, startsWith('Everyone plays:'));
+      expect(change.text, contains('Hoppel'));
+      expect(end.saved, isTrue);
+      expect(await missing(end.story), isEmpty);
+      final saved = (await stories.story(end.story.id))!;
+      final script = (saved.content as ScriptedStory).script;
+      expect(script.cast.map((m) => m.figure), [const FigureRef('rabbit')]);
+      // Nothing of the first answer is lost: its title, its outline, both costs and sends.
+      expect(saved.title, 'The lost ball');
+      expect(end.authored.outline, hasLength(2));
+      expect(end.authored.sends, 2);
+      expect(end.authored.costUsd, closeTo(0.003, 1e-12));
+    });
+
+    test(
+        'still missing after the repair: the first story is kept and the '
+        'review can name who is missing', () async {
+      author.castNobody = true; // and a repair that brings nobody
+      final end = await writer().write(everyone()) as Written;
+      expect(author.changes, hasLength(1), reason: 'asked once, never twice');
+      expect(end.saved, isTrue);
+      expect(await missing(end.story), ['rabbit']);
+      final script = (end.story.content as ScriptedStory).script;
+      expect(script.cast, isEmpty, reason: 'the story as first written');
+      expect(end.story.title, 'The lost ball');
+      expect(end.authored.sends, 2, reason: 'the repair was paid');
+      expect(end.authored.costUsd, closeTo(0.003, 1e-12));
+    });
+
+    test('a repair that fails: the first story is kept', () async {
+      author
+        ..castNobody = true
+        ..failNextChange = const AuthorAiFailed(AuthorAiProblem.offline);
+      final end = await writer().write(everyone()) as Written;
+      expect(end.saved, isTrue);
+      expect(await missing(end.story), ['rabbit']);
+    });
+
+    test('not asked, or the figure left out: no repair', () async {
+      author.castNobody = true;
+      final plain =
+          await writer().write(everyone(everyonePlays: false)) as Written;
+      expect(await missing(plain.story), isEmpty);
+      final left = await writer()
+          .write(everyone(leftOut: const [FigureRef('rabbit')])) as Written;
+      expect(left.story.brief!.leftOut, const [FigureRef('rabbit')]);
+      expect(await missing(left.story), isEmpty);
+      expect(author.changes, isEmpty);
+    });
+
+    test('the estimate counts the possible repair', () async {
+      final w = writer();
+      Future<double?> of(StoryToWrite story) async => w.estimateUsd(
+          ((await w.request(story.brief, language: 'de')) as StoryRequestReady)
+              .request);
+      expect(await of(everyone(everyonePlays: false)), closeTo(0.004, 1e-12));
+      expect(await of(everyone()), closeTo(0.008, 1e-12));
+      expect(await w.maxCostUsd('de'), closeTo(0.012, 1e-12));
+      expect(
+          await w.maxCostUsd('de', everyonePlays: true), closeTo(0.024, 1e-12));
+    });
+  });
+
   test('a written story is stored at once as a draft with its brief and marks',
       () async {
     final end = await writer().write(onMeadow());

@@ -122,6 +122,42 @@ void main() {
         length: length);
   }
 
+  test(
+      '"Everyone plays": the play\'s commission marks who must play, and a '
+      'miss is only restaged', () async {
+    author
+      ..castNobody = true
+      ..repairBrings = 1;
+    final inputs = MakerInputs(
+      stageSets: const [StageSetId('set1')],
+      prompt: 'Hoppel sucht seinen Ball.',
+      language: 'de',
+      everyonePlays: true,
+    );
+    final end = await writer().write(StoryToWrite(
+        brief: briefOf(inputs),
+        language: 'de',
+        making: inputs.making)) as Written;
+    expect(
+        playwright.commissions.last.figures
+            .where((f) => f.mustPlay)
+            .map((f) => f.name),
+        ['Hoppel']);
+    expect(author.restaged, hasLength(1),
+        reason: 'the repair restages the play: no spoken word changes');
+    final script = (end.story.content as ScriptedStory).script;
+    expect(script.cast.map((m) => m.figure), [const FigureRef('rabbit')]);
+    final spoken = [
+      for (final scene in script.scenes)
+        for (final step in scene.timeline)
+          if (step is SayStep) step.text,
+    ];
+    expect(spoken, [
+      for (final scene in author.staged.single.scenes)
+        for (final line in scene.whereType<PlayLine>()) line.text,
+    ]);
+  });
+
   List<String> names(List<WriteProgress> progress) => [
         for (final p in progress)
           switch (p) {

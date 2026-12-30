@@ -14,6 +14,11 @@ enum StoryRowProblem {
   /// played as far as understood, [StorySummary.madeByNewerVersion].)
   newerVersion,
 
+  /// Written in an older storage format, which this version doesn't read (owner, 2026-12-30:
+  /// no migrations until the public release): shown as outdated, never misread; the family
+  /// can delete it, and saving a story with its id replaces it.
+  outdated,
+
   /// The stored document is damaged.
   damaged,
 }

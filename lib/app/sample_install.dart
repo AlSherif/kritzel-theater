@@ -119,7 +119,9 @@ final class PreferencesSampleMemory implements SampleMemory {
   }
 }
 
-/// Installs the samples of [manifest] that were never installed ([SampleMemory.installed]):
+/// Installs the samples of [manifest] that were never installed ([SampleMemory.installed]),
+/// and with a newer pack replaces the installed sample stories this version can't read any
+/// more ([SampleStories.replaceOutdated]):
 /// `drawings`' part first (the stage sets and stories show its figures), then `stories`' part,
 /// each owner from its own folder of [files]. `stories`' part waits while a sample drawing of
 /// this run failed (its stage sets and stories would show without its figures): all of it is
@@ -139,10 +141,21 @@ Future<Set<String>> installSamples(
 }) async {
   final installed = await memory.installed();
   final open = manifest.ids.difference(installed);
+  // A newer pack: the samples installed before in an older storage format, which this version
+  // doesn't read, are replaced by the pack's (never one the family deleted). While one is
+  // left, the newer pack is not remembered, so the next start tries again.
+  final before = await memory.pack() ?? 0;
+  var pack = manifest.pack;
+  if (before < manifest.pack) {
+    final left =
+        await stories.replaceOutdated((path) => files('stories/$path'), [
+      for (final id in manifest.stories)
+        if (installed.contains(id)) id
+    ]);
+    if (left.isNotEmpty) pack = before;
+  }
   if (open.isEmpty) {
-    if ((await memory.pack() ?? 0) < manifest.pack) {
-      await memory.remember(manifest.pack, const {});
-    }
+    if (before < pack) await memory.remember(pack, const {});
     return const {};
   }
   List<String> pending(List<String> ids) => [
@@ -158,7 +171,7 @@ Future<Set<String>> installSamples(
         stageSets: pending(manifest.stageSets),
         stories: pending(manifest.stories)));
   }
-  await memory.remember(manifest.pack, done);
+  await memory.remember(pack, done);
   final stageSets = [
     for (final id in manifest.stageSets)
       if (done.contains(id)) id

@@ -99,6 +99,46 @@ void main() {
     });
   }
 
+  for (final (i, (size, label)) in librarySizes.indexed) {
+    final locale = i.isEven ? 'en' : 'de';
+    testWidgets(
+        '"Story in one tap" on a stage set\'s page, and the tab as the picker '
+        'of "From a stage set" ($label, $locale)', (tester) async {
+      await h.fill(tester);
+      await saveSet(tester, 'a', title: 'Garden');
+      await saveSet(tester, 'b', title: 'Forest');
+      final asked = <StageSetId>[];
+      void door(BuildContext context, StageSetId id) => asked.add(id);
+      await h.pump(tester, size, const StageSetsTab(),
+          locale: locale,
+          extra: [stageSetOneTapProvider.overrideWithValue(door)]);
+      await h.tapKey(tester, 'stageSet-a');
+      // The page's action (under "more" where the page is narrow).
+      await h.tapKey(tester, 'stageSetStoryInOneTap');
+      await h.settle(tester);
+      expect(asked, const [StageSetId('a')]);
+
+      // The picker: pick mode only, one stage set, nothing to delete or tag.
+      asked.clear();
+      await h.closeSheet(tester);
+      await h.pump(tester, size,
+          StageSetsTab(key: const ValueKey('picker'), pickForStory: door),
+          locale: locale,
+          extra: [stageSetOneTapProvider.overrideWithValue(door)]);
+      expect(find.byKey(const ValueKey('stageSetsPickBar')), findsOneWidget);
+      expect(find.byKey(const ValueKey('stageSetsPickDelete')), findsNothing);
+      expect(find.byKey(const ValueKey('stageSetsPickTag')), findsNothing);
+      expect(find.byKey(const ValueKey('newStageSet')), findsNothing);
+      await h.tapKey(tester, 'stageSet-a');
+      expect(find.byKey(const ValueKey('stageSetPage')), findsNothing);
+      // One at a time: the second pick takes the first one's place.
+      await h.tapKey(tester, 'stageSet-b');
+      await h.tapKey(tester, 'stageSetsStoryInOneTap');
+      expect(asked, const [StageSetId('b')]);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('empty: invites a new stage set (German)', (tester) async {
     await h.pump(tester, const Size(390, 844), const StageSetsTab(),
         locale: 'de');

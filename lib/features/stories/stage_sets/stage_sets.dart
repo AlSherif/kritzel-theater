@@ -51,7 +51,13 @@ export 'domain/stage_set_library.dart' show FlatId, StageSetLibrary;
 export 'domain/stage_set_show.dart' show ShowFigure;
 export 'domain/start_size.dart' show placedStartScale;
 export 'presentation/item_links.dart'
-    show ItemLinks, ItemPreview, OpenItem, storiesItemLinksProvider;
+    show
+        ItemLinks,
+        ItemPreview,
+        OpenItem,
+        StoryOnStageSetInOneTap,
+        stageSetOneTapProvider,
+        storiesItemLinksProvider;
 export 'presentation/show_stage.dart'
     show ShowStage, UnwiredShowStage, showStageProvider;
 export 'presentation/stage_set_canvas.dart' show StageSetCanvas;

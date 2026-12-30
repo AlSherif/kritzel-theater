@@ -386,6 +386,9 @@ AI and made-up drawings). VCS writes as the batch pipeline describes. Blocking q
   `plates`, `figure_parts`, `wide_stage_sets`, `library_views`, `record_in_place`, `story_trip`, and no tablet.
   Gates again: format, analyze, `test/architecture`, SPDX (only `integration_test/` and this plan changed since
   the full suite). About to push for the third time.
+- Result: run 52679532260 on `5f642f85` green; merged by the coordinator as PR #288, merge commit `0d77ef3c`; `feat/item-pages-and-links`
+  deleted remotely and locally.
+- Done: PR #288 merged on 2026-12-30 (`0d77ef3c`). Not to be resumed.
 
 ## Review
 Revision 2 (2026-12-26): finding G9 of the architecture review of "Easy AI access & content safety" (merged as

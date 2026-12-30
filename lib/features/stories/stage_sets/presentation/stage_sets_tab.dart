@@ -17,6 +17,7 @@ import '../domain/stage_set_fields.dart';
 import '../domain/stage_set_library.dart';
 import 'stage_set_canvas.dart';
 import 'stage_set_editor_screen.dart';
+import 'item_links.dart';
 import 'stage_set_page.dart';
 import 'stage_set_users.dart';
 import 'stage_sets_providers.dart';
@@ -129,7 +130,16 @@ SliverGridDelegate _grid(BuildContext context) =>
 /// stage sets or deletes them all behind one gate.
 class StageSetsTab extends ConsumerStatefulWidget {
   const StageSetsTab(
-      {super.key, this.onTry, this.onMakeStory, this.addToStory = false});
+      {super.key,
+      this.onTry,
+      this.onMakeStory,
+      this.addToStory = false,
+      this.pickForStory});
+
+  /// The picker form ("From a stage set", plan one-tap-from-anywhere): the tab stays in pick
+  /// mode, its pick bar has the one action "Story in one tap" (for exactly one stage set), and
+  /// "Done" and back leave the screen it is on. Null: the library's tab.
+  final StoryOnStageSetInOneTap? pickForStory;
 
   /// Null: no "try on stage" action.
   final TryStageSet? onTry;
@@ -150,8 +160,10 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
   late final FigureCatalog _library = ref.read(figureCatalogProvider);
   late final ResourceUsage _usage = ref.read(stageSetUsageProvider);
 
-  /// Null: not picking; else the picked stage sets.
-  List<StageSetId>? _picked;
+  /// Null: not picking; else the picked stage sets. The picker form always picks.
+  late List<StageSetId>? _picked = widget.pickForStory == null ? null : [];
+
+  bool get _picker => widget.pickForStory != null;
   final _subscriptions = <StreamSubscription<void>>[];
   var _generation = 0;
   _Contents? _contents;
@@ -270,9 +282,15 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
         picked: picked?.contains(set.id),
         onTap: picked == null
             ? () => _open(context, set)
-            : () => setState(() => picked.contains(set.id)
-                ? picked.remove(set.id)
-                : picked.add(set.id)),
+            : () => setState(() {
+                  if (picked.contains(set.id)) {
+                    picked.remove(set.id);
+                  } else {
+                    // A story plays on one stage set: the picker keeps the last one tapped.
+                    if (_picker) picked.clear();
+                    picked.add(set.id);
+                  }
+                }),
         // A long press starts picking, with this stage set.
         onLongPress:
             picked != null ? null : () => setState(() => _picked = [set.id]),
@@ -391,7 +409,7 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
     );
     // Back leaves the picking, not the library.
     return PickBack(
-        picking: picked != null,
+        picking: picked != null && !_picker,
         onLeave: () => setState(() => _picked = null),
         child: scroll);
   }
@@ -408,23 +426,38 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         child: PickBar(
           count: picked.length,
-          onAll: () => setState(() => picked.addAll([
-                for (final s in shown)
-                  if (!picked.contains(s.set.id)) s.set.id,
-              ])),
+          // A story plays on one stage set: the picker has no "all".
+          onAll: _picker
+              ? null
+              : () => setState(() => picked.addAll([
+                    for (final s in shown)
+                      if (!picked.contains(s.set.id)) s.set.id,
+                  ])),
           onNone: none ? null : () => setState(picked.clear),
-          onDone: () => setState(() => _picked = null),
+          onDone: _picker
+              ? () => Navigator.of(context).maybePop()
+              : () => setState(() => _picked = null),
           actions: [
-            ActionSpec(
-                key: const ValueKey('stageSetsPickTag'),
-                label: l10n.findPickTag,
-                icon: KIcons.tag,
-                onPressed: none ? null : () => _tagPicked(picked, contents)),
-            ActionSpec(
-                key: const ValueKey('stageSetsPickDelete'),
-                label: l10n.pickDelete(picked.length),
-                icon: KIcons.delete,
-                onPressed: none ? null : () => _deletePicked(picked)),
+            if (widget.pickForStory case final forStory?)
+              ActionSpec(
+                  key: const ValueKey('stageSetsStoryInOneTap'),
+                  label: l10n.storyInOneTap,
+                  icon: KIcons.storyFromPicture,
+                  onPressed: picked.length == 1
+                      ? () => forStory(context, picked.single)
+                      : null)
+            else ...[
+              ActionSpec(
+                  key: const ValueKey('stageSetsPickTag'),
+                  label: l10n.findPickTag,
+                  icon: KIcons.tag,
+                  onPressed: none ? null : () => _tagPicked(picked, contents)),
+              ActionSpec(
+                  key: const ValueKey('stageSetsPickDelete'),
+                  label: l10n.pickDelete(picked.length),
+                  icon: KIcons.delete,
+                  onPressed: none ? null : () => _deletePicked(picked)),
+            ],
           ],
         ),
       ),

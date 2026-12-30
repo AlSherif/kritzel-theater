@@ -31,7 +31,8 @@ export 'library/domain/drawing.dart'
     show BackdropImage, Drawing, DrawingOrigin, Scanned, WithoutActors;
 export 'library/domain/drawing_clouds.dart' show DrawingCloud;
 export 'library/domain/drawing_lights.dart' show DrawingLight;
-export 'library/domain/figure_catalog.dart' show FigureCatalog, FigureEntry;
+export 'library/domain/figure_catalog.dart'
+    show FigureCatalog, FigureEntry, PictureProgress;
 export 'rendering/domain/contact_sheets.dart' show ContactSheets;
 export 'rendering/domain/flat_images.dart'
     show FlatArea, FlatImageItem, FlatImages, containedInFlat;
@@ -136,7 +137,13 @@ export 'ai_scan/presentation/ai_labels.dart' show fixedTagWordLabels;
 export 'ai_scan/presentation/figure_fields.dart' show AiTagChips;
 export 'library/presentation/figure_sprite.dart' show FigureSprite;
 export 'library/presentation/item_links.dart'
-    show ItemLinks, ItemPreview, OpenItem, drawingsItemLinksProvider;
+    show
+        ItemLinks,
+        ItemPreview,
+        OpenItem,
+        StoryInOneTap,
+        drawingsItemLinksProvider,
+        storyInOneTapProvider;
 export 'library_tabs/presentation/figures_tab.dart' show FiguresTab, openFigure;
 export 'library_tabs/presentation/images_tab.dart' show ImagesTab;
 export 'library_tabs/presentation/picture_page.dart'

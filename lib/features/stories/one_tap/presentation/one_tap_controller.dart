@@ -5,12 +5,23 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show ChangeNotifier;
 import 'package:kritzel_theater/features/drawings/drawings.dart'
-    show Drawing, FindFigures, PaperCorners, StraightenOutcome;
+    show
+        Drawing,
+        DrawingId,
+        Figure,
+        FigureId,
+        FindFigures,
+        PaperCorners,
+        StraightenOutcome;
+
+import 'package:kritzel_theater/features/resources/resources.dart'
+    show ResourceKind, ResourceRef;
 
 import '../../library/library.dart' show StoryBrief;
 import '../../maker/maker.dart' show PlaybillBrief;
 import '../../playwright/playwright.dart' show WriteProgress;
-import '../../stage_sets/stage_sets.dart' show StageSetLimits;
+import '../../script/script.dart' show ScriptLimits;
+import '../../stage_sets/stage_sets.dart' show StageSet, StageSetLimits;
 import '../../writing/writing.dart'
     show StoryMaking, StoryRequest, maxMakerPromptLength;
 import '../domain/one_tap_session.dart';
@@ -35,6 +46,9 @@ enum OneTapPhase {
 /// picture, one tap" or "One idea, one tap", plan story-types-b-c), the family's [prompt] and
 /// the story's [language], the library switch ([withLibrary], pictures only), the [pictures]
 /// straightened so far (1 to [StageSetLimits.maxScreens]), the [run] and how it ended ([end]).
+/// Started from saved pictures or a stage set ([from]; plan one-tap-from-anywhere) it reads
+/// what is there ([material]): the tiles, the [players] the family may leave out
+/// ([toggleLeftOut]) and "Everyone plays" ([everyonePlays]).
 /// Only UI state: the rules are `writing/domain`'s ([OneTapStory], [OneTapSession]); the
 /// screen asks for consent and the cost gate before [start] and [writeAgain].
 class OneTapController extends ChangeNotifier {
@@ -43,14 +57,148 @@ class OneTapController extends ChangeNotifier {
       required FindFigures findFigures,
       required String language,
       this.making = StoryMaking.picture,
-      bool withLibrary = false})
+      bool withLibrary = false,
+      bool? everyonePlays,
+      OneTapStart? from})
       : _story = story,
         _find = findFigures,
         _language = language,
-        _withLibrary = withLibrary {
+        _withLibrary = withLibrary,
+        // On for a story from pictures or a stage set (owner, 2026-12-25); an idea has none.
+        _everyonePlays = everyonePlays ?? making == StoryMaking.picture,
+        _from = from {
     _story.onWriting = _onWriting;
     _story.onWriteProgress = _onWriteProgress;
+    if (from != null) unawaited(_load(from));
   }
+
+  // What the run starts from, when not from new photos.
+
+  OneTapStart? _from;
+
+  /// Saved pictures or a stage set the screen starts from; null: new photos (or an idea).
+  OneTapStart? get from => _from;
+
+  OneTapMaterial? _material;
+
+  /// What [from] was read as; null while it is read, when it is gone ([gone]) and for new
+  /// photos.
+  OneTapMaterial? get material => _material;
+
+  var _gone = false;
+
+  /// What [from] names is no longer there.
+  bool get gone => _gone;
+
+  /// Whether what [from] names is being read.
+  bool get loading => _from != null && _material == null && !_gone;
+
+  var _loads = 0;
+
+  Future<void> _load(OneTapStart from) async {
+    final mine = ++_loads;
+    _material = null;
+    _gone = false;
+    try {
+      final material = await _story.material(from);
+      if (_disposed || mine != _loads) return;
+      _material = material;
+      // Left out stays only for who is still there.
+      _leftOut.retainAll({for (final f in material.players) f.id});
+    } on Object {
+      if (_disposed || mine != _loads) return;
+      _gone = true;
+    }
+    _notify();
+  }
+
+  /// Reads again what the run starts from (a figure was renamed, put back or cut on its
+  /// page); nothing to do for new photos and while a run goes on.
+  Future<void> reload() async {
+    final from = _from;
+    if (from == null || _phase != OneTapPhase.choosing) return;
+    final mine = ++_loads;
+    try {
+      final material = await _story.material(from);
+      if (_disposed || mine != _loads) return;
+      _material = material;
+      _leftOut.retainAll({for (final f in material.players) f.id});
+    } on Object {
+      // Nothing is left to start from (deleted on its page): no run on what was read before.
+      if (_disposed || mine != _loads) return;
+      _material = null;
+      _gone = true;
+    }
+    _notify();
+  }
+
+  /// "From my pictures": the run starts from the saved [pictures] instead of new photos.
+  Future<void> usePictures(List<DrawingId> pictures) {
+    final from = FromPictures(pictures);
+    _from = from;
+    _pictures.clear();
+    _leftOut.clear();
+    final load = _load(from);
+    _notify();
+    return load;
+  }
+
+  /// The stage set the run plays on, for a stage set start.
+  StageSet? get stageSet => _material?.stageSet;
+
+  /// The figures that are there already and can act or move, in the row's order.
+  List<Figure> get players => _material?.players ?? const [];
+
+  final _leftOut = <FigureId>{};
+
+  /// The players the family left out.
+  Set<FigureId> get leftOut => Set.unmodifiable(_leftOut);
+
+  /// A tap on a player: left out, or taken back.
+  void toggleLeftOut(FigureId figure) {
+    if (!_leftOut.remove(figure)) _leftOut.add(figure);
+    _notify();
+  }
+
+  bool _everyonePlays;
+
+  /// "Everyone plays" (ADR-0035); never for an idea.
+  bool get everyonePlays => !fromIdea && _everyonePlays;
+
+  void setEveryonePlays(bool on) {
+    _everyonePlays = on;
+    _notify();
+  }
+
+  /// The players that are not left out, in the row's order.
+  List<Figure> get playing => [
+        for (final f in players)
+          if (!_leftOut.contains(f.id)) f,
+      ];
+
+  /// With "Everyone plays" and more players than a story can cast: the ones that get a role
+  /// (the first [ScriptLimits.maxCharacters] of [playing]); empty otherwise. The screen names
+  /// them before sending (Decision 6).
+  List<Figure> get castWhenTooMany {
+    final playing = this.playing;
+    return everyonePlays && playing.length > ScriptLimits.maxCharacters
+        ? playing.take(ScriptLimits.maxCharacters).toList()
+        : const [];
+  }
+
+  /// The pictures of the run: the saved ones, or the photos straightened so far.
+  List<Drawing> get startPictures => _material?.pictures ?? pictures;
+
+  /// What the run starts from, as the use case takes it; null when there is nothing yet.
+  OneTapMaterial? get _starting {
+    if (_from != null) return _material;
+    return _pictures.isEmpty ? null : OneTapMaterial.newPhotos(_pictures);
+  }
+
+  /// How many pictures a run sends to the AI before the writing (a look, or its actors'
+  /// crops for their parts): what the notice says and which consent the gate asks for.
+  int get picturesSent =>
+      _starting?.needs.where((n) => n.look || n.parts).length ?? 0;
 
   void _onWriting(StoryRequest request) {
     _writeSteps = const [];
@@ -199,9 +347,14 @@ class OneTapController extends ChangeNotifier {
     _notify();
   }
 
-  /// Takes the pictures away (they stay in the library) to start again.
+  /// Takes the pictures away (they stay in the library) to start again with new photos.
   void clearPictures() {
     _pictures.clear();
+    _loads++;
+    _from = null;
+    _material = null;
+    _gone = false;
+    _leftOut.clear();
     _end = null;
     _again = null;
     _phase = OneTapPhase.choosing;
@@ -221,10 +374,15 @@ class OneTapController extends ChangeNotifier {
         return null;
       }
     }
-    return _pictures.isEmpty
+    final material = _starting;
+    return material == null
         ? null
-        : _story.estimateUsd(_pictures, prompt: _prompt, language: _language);
+        : _story.estimate(material,
+            prompt: _prompt, language: _language, everyonePlays: everyonePlays);
   }
+
+  /// Whether "Make the story" can start: there is something to start from.
+  bool get canStart => fromIdea || _starting != null;
 
   /// Runs the one-tap story on the pictures (or the idea); completes with its end.
   Future<OneTapEnd> start({bool analyze = true}) async {
@@ -244,11 +402,13 @@ class OneTapController extends ChangeNotifier {
       if (_disposed) return const OneTapStopped();
       run = _run = _story.runIdea(idea, language: language);
     } else {
-      run = _run = _story.run(List.of(_pictures),
+      run = _run = _story.start(_starting!,
           prompt: _prompt,
           language: _language,
           analyze: analyze,
-          withLibrary: withLibrary);
+          withLibrary: withLibrary,
+          everyonePlays: everyonePlays,
+          leftOut: leftOut);
     }
     _end = null;
     _again = null;
@@ -300,12 +460,24 @@ class OneTapController extends ChangeNotifier {
         ? await _story.keep(end)
         : stageSet == null
             ? await _story.writeIdea(await _ideaBrief(), language: language)
-            : await _story.write(stageSet, List.of(_pictures),
-                prompt: _prompt, language: _language, withLibrary: withLibrary);
-    _again = _again?.withRow(OneTapStep.writing, null,
-        next is OneTapDone ? OneTapState.done : OneTapState.failed);
+            : await _story.write(stageSet, List.of(startPictures),
+                prompt: _prompt,
+                language: _language,
+                withLibrary: withLibrary,
+                everyonePlays: everyonePlays,
+                leftOut: leftOut);
+    _again = _wrote(_again, next);
     return _ended(next);
   }
+
+  /// [session]'s writing row as [end] leaves it: done with its story, or failed.
+  static OneTapSession? _wrote(OneTapSession? session, OneTapEnd end) =>
+      switch (end) {
+        OneTapDone(:final story) => session?.withRow(
+            OneTapStep.writing, null, OneTapState.done,
+            made: ResourceRef(ResourceKind.story, story.id.value)),
+        _ => session?.withRow(OneTapStep.writing, null, OneTapState.failed),
+      };
 
   /// "Show anyway" after the language check flagged the story (the screen asked the parent
   /// gate): the kept story is stored as a draft, no new request.
@@ -321,8 +493,7 @@ class OneTapController extends ChangeNotifier {
         _run?.session.withRow(OneTapStep.writing, null, OneTapState.running);
     _notify();
     final next = await _story.keepFlagged(end);
-    _again = _again?.withRow(OneTapStep.writing, null,
-        next is OneTapDone ? OneTapState.done : OneTapState.failed);
+    _again = _wrote(_again, next);
     return _ended(next);
   }
 

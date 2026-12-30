@@ -164,6 +164,32 @@ void main() {
           await tester.runAsync(
               () => CreateStoryChoices().withLibrary(StoryMaking.picks)),
           isTrue);
+
+      // "Everyone plays" (plan one-tap-from-anywhere): off in the builder, where the family
+      // picks; switched on, it is remembered for the builder and written with the story.
+      final everyone = find.byKey(const ValueKey('makerEveryonePlays'));
+      await tester.scrollUntilVisible(everyone, 100,
+          scrollable: find
+              .descendant(
+                  of: find.byKey(const ValueKey('storyMaker')),
+                  matching: find.byType(Scrollable))
+              .first);
+      expect(find.text(l10n.everyonePlays), findsOneWidget);
+      expect(tester.widget<SwitchListTile>(everyone).value, isFalse);
+      expect(tester.getSize(everyone).height, greaterThanOrEqualTo(48));
+      await tester.ensureVisible(everyone);
+      await tester.pumpAndSettle();
+      await tester.tap(everyone);
+      await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(everyone).value, isTrue);
+      expect(
+          await tester.runAsync(
+              () => CreateStoryChoices().everyonePlays(StoryMaking.picks)),
+          isTrue);
+      expect(
+          await tester.runAsync(
+              () => CreateStoryChoices().everyonePlays(StoryMaking.idea)),
+          isFalse);
       expect(tester.takeException(), isNull);
     });
 

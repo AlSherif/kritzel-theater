@@ -272,3 +272,18 @@ writes `child`), so the bump the plan held in reserve (its Decision 3) is not ne
    children's limits (gentle effect variants, softer flashes); `teen` and `adult` play as written.
 3. The audience a `.story` import may carry above the device's setting opens only behind the parent gate (decided
    2026-12-21; built with the import).
+
+## Amendment: format v7, what the family asked about the cast; no older readers (2026-12-30, plan [one-tap-from-anywhere](../../plans/m5-themes-design-8-one-tap-from-anywhere.md))
+Under [ADR-0035](0035-what-the-family-asked-everyone-plays.md).
+1. **The brief gains two keys:** `everyonePlays` (a boolean) and `leftOut` (figure ids, each once), written and
+   required like every key of the format. The script itself is unchanged.
+2. **No migration, no reader for older versions** (owner, 2026-12-30, for every persisted format until the public
+   release: "Dont waste work on migration etc. Outdated stories can also just be thrown away."). The migrations
+   v1 → v6 of this ADR and its amendments, the schemas v1 to v6 and the fixtures of v1 to v5 are removed; the strict
+   reading of versions 1 to 3 and the v4 compatibility test went with them. `decodeStory` rejects a document of
+   version 1 to 6 as `olderVersion`; the library lists it as outdated, never opens it and lets the family delete it
+   (a save with its id replaces it; an outdated sample is installed again).
+3. Schema `story.v7.schema.json`; fixtures `test/fixtures/stories/v7/` (`good` and `bad`, with `newer_version.json` and `newer_broken.json` as v8 documents).
+   What a version doesn't know is still kept (the amendment "v4"), and a newer document is still read as far as
+   understood.
+4. From the public release on a format change carries its migration again, as this ADR decided.

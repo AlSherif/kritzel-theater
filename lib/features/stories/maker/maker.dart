@@ -55,6 +55,7 @@ export 'presentation/writing_widgets.dart'
     show
         WritingProblemCard,
         openWritingAiSettings,
+        everyonePlaysSwitch,
         withLibrarySwitch,
         writingButtonHeight,
         writingColumn,

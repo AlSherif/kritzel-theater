@@ -172,6 +172,7 @@ class _StoryPageState extends ConsumerState<StoryPage> {
     final id = story.id;
     final problem = switch (story.problem) {
       StoryRowProblem.newerVersion => l10n.storyNeedsUpdate,
+      StoryRowProblem.outdated => l10n.storyOutdated,
       StoryRowProblem.damaged => l10n.storyDamaged,
       null => null,
     };

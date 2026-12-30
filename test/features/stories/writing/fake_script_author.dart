@@ -50,6 +50,16 @@ class FakeScriptAuthor implements ScriptAuthor {
   /// the writer chose; review E2's sources rule).
   bool castOptionalInWrite = false;
 
+  /// A story casts nobody (a narrator's story), whatever the request offers.
+  bool castNobody = false;
+
+  /// How many of the figures "Everyone plays" misses its repair round brings on stage (cast
+  /// and placed in the first scene); null: the repair changes nothing of the cast.
+  int? repairBrings;
+
+  /// The next change round throws this (the first write goes through).
+  AuthorProblem? failNextChange;
+
   /// Calls wait until [release].
   void hold() => _hold = Completer<void>();
   void release() {
@@ -71,9 +81,11 @@ class FakeScriptAuthor implements ScriptAuthor {
   Future<AuthoredStory> write(StoryRequest request) async {
     requests.add(request);
     await _wait();
-    final hero = castOptionalInWrite
-        ? request.figures.where((f) => f.optional).firstOrNull
-        : request.figures.firstOrNull;
+    final hero = castNobody
+        ? null
+        : castOptionalInWrite
+            ? request.figures.where((f) => f.optional).firstOrNull
+            : request.figures.firstOrNull;
     Backdrop placeOf(int i) => i < request.places.length
         ? ScreenBackdrop(request.places[i].ref)
         : Backdrop.paper;
@@ -134,9 +146,11 @@ class FakeScriptAuthor implements ScriptAuthor {
     requests.add(request);
     staged.add(play);
     await _wait();
-    final hero = castOptionalInWrite
-        ? request.figures.where((f) => f.optional).firstOrNull
-        : request.figures.firstOrNull;
+    final hero = castNobody
+        ? null
+        : castOptionalInWrite
+            ? request.figures.where((f) => f.optional).firstOrNull
+            : request.figures.firstOrNull;
     final script = StoryScript(
       cast: [
         if (hero != null)
@@ -212,6 +226,44 @@ class FakeScriptAuthor implements ScriptAuthor {
     requests.add(request);
     this.changes.add(changes);
     await _wait();
+    if (failNextChange case final fail?) {
+      failNextChange = null;
+      throw fail;
+    }
+    final everyone = changes
+        .any((c) => c.scene == null && c.text.startsWith('Everyone plays:'));
+    if (everyone && repairBrings != null) {
+      if (play != null) restaged.add(play);
+      final brought =
+          missingCast(request, current).take(repairBrings!).toList();
+      final first = current.scenes.first;
+      return AuthoredStory(
+        script: current.copyWith(cast: [
+          ...current.cast,
+          for (final (i, f) in brought.indexed)
+            CastMember(
+                id: RoleId('late${i + 1}'),
+                name: f.facts?.name ?? 'Late',
+                figure: f.ref),
+        ], scenes: [
+          first.copyWith(onStage: [
+            ...first.onStage,
+            for (final (i, _) in brought.indexed)
+              Placement(
+                  role: RoleId('late${i + 1}'),
+                  at: StagePoint(0.2 + 0.1 * i, 0.9)),
+          ]),
+          ...current.scenes.skip(1),
+        ]),
+        title: title ?? this.title,
+        language: request.language,
+        asked: this.asked,
+        answer: const {'fake': true},
+        costUsd: 0.001,
+        audience: audience,
+        extraRules: extraRules,
+      );
+    }
     if (play != null) {
       // A restaging: every line stays; a scene asked for (all of them for a change of the
       // whole story) gets the request as its stage wish.

@@ -320,6 +320,14 @@ class _StageSetPageState extends ConsumerState<StageSetPage> {
               }),
       actions: [
         if (makeStory != null) play,
+        // The whole story at once on this stage set (plan one-tap-from-anywhere).
+        if (ref.watch(stageSetOneTapProvider) case final oneTap?)
+          ActionSpec(
+              key: const ValueKey('stageSetStoryInOneTap'),
+              label: l10n.storyInOneTap,
+              icon: KIcons.storyFromPicture,
+              rank: ActionRank.secondary,
+              onPressed: () => oneTap(context, set.id)),
         if (doors.onTry case final tryIt?)
           ActionSpec(
               key: const ValueKey('stageSetTry'),

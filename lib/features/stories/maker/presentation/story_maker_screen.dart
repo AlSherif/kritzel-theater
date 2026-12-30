@@ -254,6 +254,13 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
         .rememberWithLibrary(_c.inputs.making, on));
   }
 
+  void _setEveryonePlays(bool on) {
+    _update(_c.inputs.copyWith(everyonePlays: on));
+    unawaited(ref
+        .read(createStoryChoicesProvider)
+        .rememberEveryonePlays(_c.inputs.making, on));
+  }
+
   /// "Get more from the library" (plan story-types-b-c, Decision 10): the library in its trip
   /// form; back here, what was added joins the picks, the library is read again and what was
   /// made meanwhile is marked new. Everything typed and picked stays.
@@ -478,6 +485,12 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
             value: inputs.withLibrary,
             onChanged: _setWithLibrary),
       ],
+      // "Everyone plays" (ADR-0035): every picked figure that can act or move must be on
+      // stage; off in the builder unless the family left it on.
+      everyonePlaysSwitch(context,
+          key: 'makerEveryonePlays',
+          value: inputs.everyonePlays,
+          onChanged: _setEveryonePlays),
     ];
   }
 

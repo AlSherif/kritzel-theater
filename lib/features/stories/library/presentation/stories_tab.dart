@@ -687,6 +687,7 @@ class _StoryCard extends StatelessWidget {
     final id = story.id.value;
     final problem = switch (story.problem) {
       StoryRowProblem.newerVersion => l10n.storyNeedsUpdate,
+      StoryRowProblem.outdated => l10n.storyOutdated,
       StoryRowProblem.damaged => l10n.storyDamaged,
       null => null,
     };

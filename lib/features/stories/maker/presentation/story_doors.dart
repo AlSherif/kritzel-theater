@@ -45,6 +45,7 @@ Future<void> openStoryMaker(BuildContext context,
     if (!sets.contains(set)) sets.add(set);
   }
   final library = withLibrary ?? await choices.withLibrary(StoryMaking.picks);
+  final everyone = await choices.everyonePlays(StoryMaking.picks);
   await navigator.push(MaterialPageRoute<void>(
     builder: (_) => StoryMakerScreen(
       inputs: MakerInputs(
@@ -54,6 +55,7 @@ Future<void> openStoryMaker(BuildContext context,
         prompt: prompt,
         language: language,
         withLibrary: library,
+        everyonePlays: everyone,
       ),
     ),
   ));

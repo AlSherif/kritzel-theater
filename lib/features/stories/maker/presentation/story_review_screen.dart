@@ -576,6 +576,44 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
                             ],
                           ),
                         ),
+                    // "Everyone plays" (ADR-0035): the story is kept as written; a figure
+                    // the family asked for that is in no scene is named, with the way to a
+                    // new try.
+                    if (_request case final request?)
+                      for (final figure in WriteStory.missingIn(story, request))
+                        Padding(
+                          key: ValueKey(
+                              'reviewEveryoneMissing-${figure.ref.id}'),
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Wrap(
+                            spacing: 12,
+                            runSpacing: 4,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Row(mainAxisSize: MainAxisSize.min, children: [
+                                SizedBox.square(
+                                    dimension: 28,
+                                    child: FigureSprite(
+                                        figure: FigureId(figure.ref.id))),
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(l10n.reviewEveryoneMissing(
+                                      figure.facts?.name ??
+                                          l10n.reviewBackgroundUnnamed)),
+                                ),
+                              ]),
+                              OutlinedButton.icon(
+                                key: ValueKey(
+                                    'reviewEveryoneWriteAgain-${figure.ref.id}'),
+                                style: OutlinedButton.styleFrom(
+                                    minimumSize: const Size(0, 48)),
+                                onPressed: _c.busy ? null : _writeAgain,
+                                icon: const Icon(Icons.refresh),
+                                label: Text(l10n.reviewWriteAgain),
+                              ),
+                            ],
+                          ),
+                        ),
                   ],
                   // What it was made from, as links to those things' pages (plan
                   // item-pages-and-links): the review is a draft's page.

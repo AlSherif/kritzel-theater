@@ -443,7 +443,7 @@ flowchart LR
 - **Samples** (plan [sample-stories](../plans/m4-story-writing-11-sample-stories.md)): the app ships a versioned
   sample pack in `assets/samples/` (a manifest with each file's size and SHA-256; per owner its own files in its own
   format: `drawings/` the drawings, figures and plates, `stories/` the stage sets and stories). It is made offline by
-  `tool/sample_stories/` from eight of the made-up photos in `test/fixtures/drawings/photos/` (pack 3, its sizes
+  `tool/sample_stories/` from eight of the made-up photos in `test/fixtures/drawings/photos/` (pack 4: the stories in storage format v7, plan one-tap-from-anywhere; pack 3, its sizes
   balanced once by plan [figure-balancing](../plans/m5-lights-stage-7-figure-balancing.md); pack 2 from plan
   [replace-real-drawings](../plans/m5-single-replace-real-drawings.md): no real child's drawing is committed) with the app's own code: the
   recorded scan answers, the cut assist, the writer (paid once, on the owner's key; the answers are kept outside the
@@ -551,7 +551,10 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
   (`lib/app/item_links.dart`); a page that is already open below with only other pages above it is returned to,
   not opened twice (a flow's screen in between stays: the page then opens on top). What a thing was made from or
   into is read through `ResourceUsage`, never stored. Things made since the app started carry a "New"
-  mark in their tab until opened (kept for the app run only).
+  mark in their tab until opened (kept for the app run only). "Story in one tap" starts from a picture's or a stage
+  set's page, the Pictures tab's pick bar and the end of a scan through doors of the same kind
+  (`lib/app/one_tap_wiring.dart`), and the run does only what the picture lacks (plan
+  [one-tap-from-anywhere](../plans/m5-themes-design-8-one-tap-from-anywhere.md)).
 - **Parent gate:** settings, OpenRouter connection, costs (paid AI sends over the opt-in daily limit), sharing and
   deleting sit behind the parent gate from `lib/core`; a delete's dialog names the users of what goes
   (`confirmByParent(detail:)` with `usedInText`, [ADR-0020](adr/0020-resources-share-a-vocabulary.md)).
@@ -579,6 +582,12 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
   A deleted screen plays paper. Saving a stage set whose used screens change asks "Overwrite" or "Save as a new copy";
   deleting one names the stories behind the parent gate (plan story-store).
 - **State:** Riverpod providers in each module's `presentation/`, overridden in tests; the container in `runKritzelTheater` (`lib/app/run_kritzel_theater.dart`), started by both entry points.
+- **Format changes before the public release (owner, 2026-12-30):** a change to a persisted format (stories,
+  `.story` files, databases, stage sets, scan records, sample packs) bumps its version and updates its schema and
+  fixtures, but carries no migration and no reader for old versions; a reader meets an older version cleanly (it
+  skips or resets that data and reports it, never crashes or misreads it). First applied by story format v7 (plan
+  [one-tap-from-anywhere](../plans/m5-themes-design-8-one-tap-from-anywhere.md)): an older story is listed as
+  outdated and can only be deleted. From the public release on every format change carries its migration again.
 - **Database migrations:** a module's drift schema change raises `schemaVersion`, adds a `stepByStep` migration step and
   runs `dart run drift_dev make-migrations` (configured per database in `build.yaml`): schema dumps in
   `drift_schemas/<database>/`, generated test helpers, and a migration test that upgrades data from every old version
@@ -708,7 +717,7 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
 - [ADR-0032](adr/0032-one-query-shape-for-the-library.md): one query shape for finding things (`ResourceQuery` in `resources`), fields per owner (accepted 2026-12-26, batch "Themes & design"; built by plan library-filter-sort, 2026-12-29: the find bar, the filter sheet, sorting, grouping and one pick mode on the five library tabs, search and sort in the choosers).
 - [ADR-0033](adr/0033-item-pages-link-through-the-shell.md): item pages link across modules through doors the shell fills; the chain is read, not stored (accepted 2026-12-26, batch "Themes & design"; not built yet).
 - [ADR-0034](adr/0034-a-figure-put-back-plates-follow.md): a figure put back into its picture: the plates that hid it are painted again (accepted 2026-12-26, batch "Themes & design"; not built yet).
-- [ADR-0035](adr/0035-what-the-family-asked-everyone-plays.md): "Everyone plays" and figures left out are part of what the family asked, story format v7 (accepted 2026-12-26, batch "Themes & design"; not built yet).
+- [ADR-0035](adr/0035-what-the-family-asked-everyone-plays.md): "Everyone plays" and figures left out are part of what the family asked, story format v7 (accepted 2026-12-26, batch "Themes & design"; built 2026-12-30 by plan one-tap-from-anywhere, without a migration by the owner's rule of that day).
 - [ADR-0036](adr/0036-the-stages-light-is-one-rig.md): the stage's light is one rig (accepted 2026-12-26, batch "Lights & stage"): an ambient pair, one key on the sun's arc, an edge glow and practical lights multiply the drawing in the grade's pass; times and weathers as rig definitions (looks version 2); no story format change.
 - [ADR-0037](adr/0037-stage-detail-by-measured-speed.md): the stage adapts its detail to the measured device speed (accepted 2026-12-26, batch "Lights & stage"): three levels chosen from the stage's raster times, kept per device, never part of a story.
 - [ADR-0038](adr/0038-a-story-is-a-play-first.md): a story is written as a play first, then staged (accepted 2026-12-26, batch "Story quality"; the part `playwright` with the craft cards built by plan craft-cards, decision 5 (plain-text answers, the slot `writer`) by plan writer-slot, the pipeline (decisions 1 to 4, as round 1 confirmed them: plan and play as one text, then the stager, lines by number) by plan writer-pipeline on 2026-12-28; the playbill and the stored plan not built): craft cards as definition files in a new part `stories/playwright`, plan → play → edit as plain text on the slot `writer`, staging by reference on the slot `story`; built only as far as round 1 of the story-quality evaluation confirms it.
@@ -983,7 +992,7 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
 | System mark | A word the app sets on a resource (it acts on `draft` and `sample` and keeps any other well-formed one, ADR-0026), kept apart from the family's tags: never typed, renamed or sent to the AI (`SystemMark`, `resources`, ADR-0020). |
 | Based on | The story a story was made from ("Make a new story from this"); a story's version is derived from this chain, and deleting a story rebases the stories based on it onto its own base (`Story.basedOn`, `versionOf`, `rebaseAfterDelete`, `stories`). |
 | Attachment | A media file on a step or scene, e.g. a recorded line or a rendered scene video; not a story kind. |
-| Storage format | The versioned JSON of a story in the database and in `.story` files, with migrations (`stories`). |
+| Storage format | The versioned JSON of a story in the database and in `.story` files (`stories`); migrations from the public release on. |
 | Line | One `say` step: text spoken by a cast member or the narrator. |
 | Stage | The theater's Flame canvas on which a script is performed, with its runner, captions and voices (the theater's part `stage`). |
 | Performance | A show the family starts: Play (a stored story), Try on stage, Play through (a stage set); the theater loads the script, the stage sets, the figures and the voices and plays them (the theater's part `performance`, ADR-0023). |

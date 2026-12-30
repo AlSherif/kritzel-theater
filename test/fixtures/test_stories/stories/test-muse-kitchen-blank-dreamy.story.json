@@ -1,6 +1,6 @@
 {
  "format": "kritzel-theater.story",
- "version": 5,
+ "version": 7,
  "story": {
   "id": "test-muse-kitchen-blank-dreamy",
   "title": "[Muse] Der schwebende Kuchentraum",
@@ -26,7 +26,9 @@
    "stageSets": [
     "sample-set-kitchen"
    ],
-   "figures": []
+   "figures": [],
+   "everyonePlays": false,
+   "leftOut": []
   },
   "content": {
    "type": "scripted",
@@ -171,14 +173,16 @@
        },
        {
         "type": "stageEffect",
-        "kind": "sparkle",
         "target": "kuchen",
-        "intensity": 0.6,
         "colour": null,
         "at": null,
         "direction": null,
         "durationMs": null,
-        "variant": null
+        "variant": null,
+        "effect": "magic:sparkle",
+        "strength": 0.6,
+        "source": null,
+        "settings": {}
        },
        {
         "type": "wait",
@@ -287,7 +291,9 @@
            "x": 0.5,
            "y": 0.9
           },
-          "durationMs": 2000
+          "durationMs": 2000,
+          "arc": 0.0,
+          "roll": false
          },
          {
           "type": "move",
@@ -296,7 +302,9 @@
            "x": 0.58,
            "y": 0.89
           },
-          "durationMs": 2000
+          "durationMs": 2000,
+          "arc": 0.0,
+          "roll": false
          }
         ]
        },
@@ -325,7 +333,9 @@
          "x": 0.43,
          "y": 0.66
         },
-        "durationMs": 2000
+        "durationMs": 2000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "bounce",
@@ -484,7 +494,9 @@
          "x": 0.43,
          "y": 0.73
         },
-        "durationMs": 2000
+        "durationMs": 2000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "say",

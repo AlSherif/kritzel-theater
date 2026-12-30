@@ -1,6 +1,6 @@
 {
  "format": "kritzel-theater.story",
- "version": 5,
+ "version": 7,
  "story": {
   "id": "test-muse-knights-storm",
   "title": "[Muse] Picknick der Ritter im Gewitter",
@@ -26,7 +26,9 @@
    "stageSets": [
     "sample-set-knights"
    ],
-   "figures": []
+   "figures": [],
+   "everyonePlays": false,
+   "leftOut": []
   },
   "content": {
    "type": "scripted",
@@ -262,14 +264,16 @@
       "timeline": [
        {
         "type": "stageEffect",
-        "kind": "clouds",
         "target": null,
-        "intensity": 0.6,
         "colour": null,
         "at": null,
         "direction": null,
         "durationMs": null,
-        "variant": null
+        "variant": null,
+        "effect": "weather:clouds",
+        "strength": 0.6,
+        "source": null,
+        "settings": {}
        },
        {
         "type": "say",
@@ -281,14 +285,16 @@
        },
        {
         "type": "stageEffect",
-        "kind": "thunder",
         "target": null,
-        "intensity": 0.6,
         "colour": null,
         "at": null,
         "direction": null,
         "durationMs": null,
-        "variant": null
+        "variant": null,
+        "effect": "weather:thunder",
+        "strength": 0.6,
+        "source": null,
+        "settings": {}
        },
        {
         "type": "say",
@@ -301,14 +307,16 @@
        },
        {
         "type": "stageEffect",
-        "kind": "rain",
         "target": null,
-        "intensity": 0.6,
         "colour": null,
         "at": null,
         "direction": null,
         "durationMs": null,
-        "variant": null
+        "variant": null,
+        "effect": "weather:rain",
+        "strength": 0.6,
+        "source": null,
+        "settings": {}
        },
        {
         "type": "say",
@@ -415,11 +423,13 @@
       "timeline": [
        {
         "type": "stageEffectEnd",
-        "kind": "rain"
+        "effect": "weather:rain",
+        "category": null
        },
        {
         "type": "stageEffectEnd",
-        "kind": "clouds"
+        "effect": "weather:clouds",
+        "category": null
        },
        {
         "type": "say",
@@ -431,25 +441,29 @@
        },
        {
         "type": "stageEffect",
-        "kind": "day",
         "target": null,
-        "intensity": 0.6,
         "colour": null,
         "at": null,
         "direction": null,
         "durationMs": null,
-        "variant": null
+        "variant": null,
+        "effect": "transition:night-to-day",
+        "strength": 0.6,
+        "source": null,
+        "settings": {}
        },
        {
         "type": "stageEffect",
-        "kind": "rainbow",
         "target": null,
-        "intensity": 0.6,
         "colour": null,
         "at": null,
         "direction": null,
         "durationMs": null,
-        "variant": null
+        "variant": null,
+        "effect": "weather:rainbow",
+        "strength": 0.6,
+        "source": null,
+        "settings": {}
        },
        {
         "type": "bounce",

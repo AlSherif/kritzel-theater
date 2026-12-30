@@ -7,7 +7,8 @@ import '../../writing/writing.dart' show StoryMaking;
 /// The way of creating a story the family chose last on this device (`shared_preferences`, key
 /// `stories.createStory.last`; plan one-tap-story, Decision 13): "Create a story" marks it and
 /// gives it the focus; and per way the last state of its library switch (plan
-/// story-types-b-c). Choices made while creating, never settings.
+/// story-types-b-c) and of "Everyone plays" (plan one-tap-from-anywhere). Choices made while
+/// creating, never settings.
 ///
 /// Reads never fail: a missing or unknown value or an unavailable store means none. Writes fail
 /// quietly.
@@ -33,6 +34,51 @@ class CreateStoryChoices {
       await (await _store()).setString(lastKey, making.name);
     } on Object {
       // Not remembered: the chooser marks nothing next time.
+    }
+  }
+
+  static const lastWayKey = 'stories.createStory.lastWay';
+
+  /// The chooser's card the family took last (its key; plan one-tap-from-anywhere: two cards
+  /// make a story the same way, from pictures and from a stage set); null when none is stored.
+  Future<String?> lastWay() async {
+    try {
+      return (await _store()).getString(lastWayKey);
+    } on Object {
+      return null;
+    }
+  }
+
+  Future<void> rememberWay(String key) async {
+    try {
+      await (await _store()).setString(lastWayKey, key);
+    } on Object {
+      // Not remembered: the chooser marks the way's first card next time.
+    }
+  }
+
+  /// The key of [making]'s switch "Everyone plays":
+  /// `stories.createStory.everyonePlays.<way>`.
+  static String everyonePlaysKey(StoryMaking making) =>
+      'stories.createStory.everyonePlays.${making.name}';
+
+  /// The last state of [making]'s switch "Everyone plays" on this device (ADR-0035); when
+  /// never set or unreadable: on for a one-tap story from pictures or a stage set, off in the
+  /// builder (owner, 2026-12-25).
+  Future<bool> everyonePlays(StoryMaking making) async {
+    final byDefault = making == StoryMaking.picture;
+    try {
+      return (await _store()).getBool(everyonePlaysKey(making)) ?? byDefault;
+    } on Object {
+      return byDefault;
+    }
+  }
+
+  Future<void> rememberEveryonePlays(StoryMaking making, bool on) async {
+    try {
+      await (await _store()).setBool(everyonePlaysKey(making), on);
+    } on Object {
+      // Not remembered: the switch starts at its default next time.
     }
   }
 

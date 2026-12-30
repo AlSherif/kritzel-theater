@@ -13,7 +13,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../maker/maker.dart'
     show createStoryChoicesProvider, openStoryMaker, writingColumn;
+import '../../stage_sets/stage_sets.dart' show stageSetLibraryProvider;
 import '../../writing/writing.dart' show StoryMaking;
+import 'library_doors.dart' show openOneTapOnStageSet;
+import 'one_tap_providers.dart';
 import 'one_tap_screen.dart';
 
 /// One way to create a story in the chooser: its icon, title, line and what it opens. The list
@@ -27,6 +30,7 @@ final class CreateStoryWay {
     required this.line,
     required this.open,
     this.needsFigures = false,
+    this.needsStageSets = false,
   });
 
   final StoryMaking making;
@@ -38,6 +42,16 @@ final class CreateStoryWay {
   /// Shown disabled, with "Scan a picture first", while the library has no cut-out figure
   /// ("One idea, one tap", plan story-types-b-c, Decision 9).
   final bool needsFigures;
+
+  /// Shown disabled, with "Make a stage set first", while the library has no stage set, and
+  /// left out while the app has not wired the way into the library ("From a stage set", plan
+  /// one-tap-from-anywhere).
+  final bool needsStageSets;
+
+  /// Why the way can't be chosen while it is disabled.
+  String disabledLine(AppLocalizations l10n) => needsStageSets
+      ? l10n.createFromStageSetNeedsOne
+      : l10n.createFromIdeaNeedsFigures;
 
   /// Opens the way in place of the chooser.
   final Future<void> Function(BuildContext context) open;
@@ -73,6 +87,22 @@ final List<CreateStoryWay> createStoryWays = [
     line: (l10n) => l10n.createFromLibraryLine,
     open: (context) => openStoryMaker(context),
   ),
+  CreateStoryWay(
+    making: StoryMaking.picture,
+    key: 'createFromStageSet',
+    icon: Icons.landscape,
+    title: (l10n) => l10n.createFromStageSet,
+    line: (l10n) => l10n.createFromStageSetLine,
+    needsStageSets: true,
+    open: (context) async {
+      final pick = ProviderScope.containerOf(context, listen: false)
+          .read(pickForOneTapProvider);
+      final stageSet = await pick?.stageSet(context);
+      if (stageSet != null && context.mounted) {
+        openOneTapOnStageSet(context, stageSet);
+      }
+    },
+  ),
 ];
 
 /// "Create a story" (plan one-tap-story, Decision 13): the home's and the Stories tab's button.
@@ -90,8 +120,10 @@ class CreateStoryScreen extends ConsumerStatefulWidget {
 }
 
 class _CreateStoryScreenState extends ConsumerState<CreateStoryScreen> {
-  StoryMaking? _last;
+  /// The key of the card to mark "Last time".
+  String? _last;
   var _hasFigures = false;
+  var _hasStageSets = false;
   var _loaded = false;
 
   @override
@@ -101,7 +133,19 @@ class _CreateStoryScreenState extends ConsumerState<CreateStoryScreen> {
   }
 
   Future<void> _load() async {
-    final last = await ref.read(createStoryChoicesProvider).last();
+    final choices = ref.read(createStoryChoicesProvider);
+    // The card taken last; from a version that stored only the way, the way's first card.
+    final making = await choices.last();
+    final last = await choices.lastWay() ??
+        createStoryWays.where((w) => w.making == making).firstOrNull?.key;
+    bool hasStageSets;
+    try {
+      hasStageSets =
+          (await ref.read(stageSetLibraryProvider).stageSets()).isNotEmpty;
+    } on Object {
+      // Offered anyway: the picker shows what is there.
+      hasStageSets = true;
+    }
     bool hasFigures;
     try {
       hasFigures = (await ref.read(figureCatalogProvider).figures()).isNotEmpty;
@@ -113,12 +157,15 @@ class _CreateStoryScreenState extends ConsumerState<CreateStoryScreen> {
     setState(() {
       _last = last;
       _hasFigures = hasFigures;
+      _hasStageSets = hasStageSets;
       _loaded = true;
     });
   }
 
   Future<void> _choose(CreateStoryWay way) async {
-    unawaited(ref.read(createStoryChoicesProvider).remember(way.making));
+    final choices = ref.read(createStoryChoicesProvider);
+    unawaited(choices.remember(way.making));
+    unawaited(choices.rememberWay(way.key));
     final navigator = Navigator.of(context);
     // The way replaces the chooser: back from it returns to where the family came from.
     navigator.pop();
@@ -128,6 +175,7 @@ class _CreateStoryScreenState extends ConsumerState<CreateStoryScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final canPick = ref.watch(pickForOneTapProvider) != null;
     return Scaffold(
       appBar: AppBar(
           title: Text(l10n.createStory),
@@ -140,16 +188,18 @@ class _CreateStoryScreenState extends ConsumerState<CreateStoryScreen> {
                 padding: const EdgeInsets.all(16),
                 children: [
                   for (final way in createStoryWays)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
-                      child: _WayCard(
-                        way: way,
-                        last: way.making == _last,
-                        onTap: way.needsFigures && !_hasFigures
-                            ? null
-                            : () => _choose(way),
+                    if (!way.needsStageSets || canPick)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: _WayCard(
+                          way: way,
+                          last: way.key == _last,
+                          onTap: (way.needsFigures && !_hasFigures) ||
+                                  (way.needsStageSets && !_hasStageSets)
+                              ? null
+                              : () => _choose(way),
+                        ),
                       ),
-                    ),
                 ],
               )),
       ),
@@ -211,7 +261,7 @@ class _WayCard extends StatelessWidget {
                             color: enabled ? null : theme.disabledColor)),
                     if (!enabled) ...[
                       const SizedBox(height: 4),
-                      Text(l10n.createFromIdeaNeedsFigures,
+                      Text(way.disabledLine(l10n),
                           key: ValueKey('${way.key}-disabled'),
                           style: theme.textTheme.bodyMedium
                               ?.copyWith(color: colors.error)),

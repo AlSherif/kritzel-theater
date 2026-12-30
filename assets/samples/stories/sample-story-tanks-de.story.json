@@ -1,6 +1,6 @@
 {
  "format": "kritzel-theater.story",
- "version": 6,
+ "version": 7,
  "story": {
   "id": "sample-story-tanks-de",
   "title": "Der rote Krebs und das dunkle Aquarium",
@@ -26,7 +26,9 @@
    "stageSets": [
     "sample-set-tanks"
    ],
-   "figures": []
+   "figures": [],
+   "everyonePlays": false,
+   "leftOut": []
   },
   "content": {
    "type": "scripted",

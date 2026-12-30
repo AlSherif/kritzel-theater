@@ -412,7 +412,7 @@
  },
  "script": {
   "format": "kritzel-theater.story",
-  "version": 5,
+  "version": 7,
   "story": {
    "id": "test-muse-dog-ball",
    "title": "Der kleine Hund und sein Ball",
@@ -507,7 +507,9 @@
           "x": 0.25,
           "y": 0.82
          },
-         "durationMs": 2000
+         "durationMs": 2000,
+         "arc": 0.0,
+         "roll": false
         },
         {
          "type": "flip",
@@ -529,7 +531,9 @@
           "x": 0.75,
           "y": 0.82
          },
-         "durationMs": 2000
+         "durationMs": 2000,
+         "arc": 0.0,
+         "roll": false
         },
         {
          "type": "say",
@@ -601,7 +605,9 @@
           "x": 0.82,
           "y": 0.85
          },
-         "durationMs": 1500
+         "durationMs": 1500,
+         "arc": 0.0,
+         "roll": false
         },
         {
          "type": "wiggle",
@@ -624,7 +630,9 @@
           "x": 0.3,
           "y": 0.7
          },
-         "durationMs": 2500
+         "durationMs": 2500,
+         "arc": 0.0,
+         "roll": false
         },
         {
          "type": "say",
@@ -698,7 +706,8 @@
          },
          "from": "down",
          "scale": 0.1,
-         "durationMs": 1500
+         "durationMs": 1500,
+         "peek": false
         },
         {
          "type": "move",
@@ -707,7 +716,9 @@
           "x": 0.62,
           "y": 0.8
          },
-         "durationMs": 2000
+         "durationMs": 2000,
+         "arc": 0.0,
+         "roll": false
         },
         {
          "type": "say",
@@ -726,14 +737,16 @@
         },
         {
          "type": "stageEffect",
-         "kind": "sparkle",
          "target": "hund",
-         "intensity": 0.6,
          "colour": null,
          "at": null,
          "direction": null,
          "durationMs": null,
-         "variant": null
+         "variant": null,
+         "effect": "magic:sparkle",
+         "strength": 0.6,
+         "source": null,
+         "settings": {}
         },
         {
          "type": "say",

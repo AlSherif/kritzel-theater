@@ -365,8 +365,8 @@ From usability round 5 (2026-12-25; the owner's decisions in [FIRST_DRAFT.md](..
 | R5-03, R5-10, R5-12, R5-15, R5-17, R5-18: no tab can be searched or sorted, narrowing and picking differ per tab, the tab order follows no use | one bar, one filter sheet, one sort control and one pick mode on every tab; the order Stories, Pictures, Figures, Stage sets, Sounds; everything kept for the app run (built: `FindBar`, `NothingFound`, `PickBar`) | 6 |
 | R5-04, R5-08, R5-09, R5-13, U24, U28: the picture has no page, links run one way, flows end somewhere unrelated | one page per kind of thing, "Made from" and "Made into", flows end on what they made with "What next" | 7 |
 | R5-05: removing a wrong figure has three forms and two gate rules | "Not a figure" wherever a cut-out shows, one wording, a question without the parent gate; the plates that hid it are painted again | 7 |
-| R5-01, R5-11: one tap starts only from new photos | one tap from saved pictures or a stage set, skipping what is there | 8 |
-| R5-06, R5-14: the family cannot say that every figure must play | "Everyone plays", single figures left out by a tap, a note above six | 8 |
+| R5-01, R5-11: one tap starts only from new photos | one tap from saved pictures or a stage set, skipping what is there (built: "Story in one tap" on a picture's and a stage set's page, the pick bar and "What next?", "From my pictures" and "From a stage set" in the chooser; every step a `StepRow`, ticked "already there" when skipped, a done row opens what it made) | 8 |
+| R5-06, R5-14: the family cannot say that every figure must play | "Everyone plays", single figures left out by a tap, a note above six (built: the switch, the row "Who plays" with struck-through names, "6 can have a role; the others stay in the picture" with the six named, "… is not in the story" with "Write again" in the review) | 8 |
 | R5-02, R5-16: a run leaves no trace, home has no way back into unfinished work | "Made together" read from what is stored; "Carry on" on home | 9 |
 | R5-07: the library switch is on by default | off by default | a small fix before the batch |
 
