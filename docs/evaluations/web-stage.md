@@ -36,7 +36,9 @@ Module page: [theater](../modules/theater.md); the package: `webplayer/webstage/
 - **The ratings page** (`index.html`): the owner's five-way page with a play button beside every bundled story; it
   opens the player in a layer over the page (an iframe of `player/index.html#story-<id>`), with "open in its own
   tab" and a close button, so the picks and the scroll place stay. Blind: a story is `<input>-<letter>`, and
-  neither the index nor any story file names a writer (the build script checks).
+  neither the index, a story file, a pack nor the ratings page names a writer (the build script checks). The
+  owner's page carries a hidden reveal (the writers, the judge's readings, the overall table); the published copy
+  is made without it (`withoutReveal`), and only the local build with `--writers` keeps it.
 - **The scripts:** `scripts/build_web_stage.py --publish|--local [--writers] [--wasm]` (`--check` for its
   self-test) and `scripts/serve_web_stage.py [--local]` (127.0.0.1 only; `POST /result` stores a bench result).
 
