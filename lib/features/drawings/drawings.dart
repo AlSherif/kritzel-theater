@@ -112,7 +112,13 @@ export 'ai_scan/presentation/ai_labels.dart' show fixedTagWordLabels;
 export 'ai_scan/presentation/figure_fields.dart' show AiTagChips;
 export 'library/presentation/figure_sprite.dart' show FigureSprite;
 export 'library/presentation/item_links.dart'
-    show ItemLinks, ItemPreview, OpenItem, drawingsItemLinksProvider;
+    show
+        ItemLinks,
+        ItemPreview,
+        OpenItem,
+        StoryInOneTap,
+        drawingsItemLinksProvider,
+        storyInOneTapProvider;
 export 'library_tabs/presentation/figures_tab.dart' show FiguresTab, openFigure;
 export 'library_tabs/presentation/images_tab.dart' show ImagesTab;
 export 'library_tabs/presentation/picture_page.dart'

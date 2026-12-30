@@ -28,7 +28,12 @@ typedef _Contents = ({List<Drawing> scanned, List<PictureListing> pictures});
 ///
 /// Pick mode (a long press or "Pick"): taps pick, numbered in tap order, and the one pick bar
 /// makes a stage set from up to [maxImagesPerStageSet] of them (the scenes' order; plan
-/// add-scene-dialog) or deletes them all behind one gate.
+/// add-scene-dialog), starts "Story in one tap" from 1 to that many (when the app wired
+/// [storyInOneTapProvider]; plan one-tap-from-anywhere) or deletes them all behind one gate.
+///
+/// With [pickForStory] the tab is the picker of a one-tap story's pictures ("From my
+/// pictures"): it stays in pick mode, its pick bar has the one action "Story in one tap", and
+/// "Done" and back leave the screen it is on.
 class ImagesTab extends ConsumerStatefulWidget {
   const ImagesTab(
       {super.key,
@@ -36,7 +41,12 @@ class ImagesTab extends ConsumerStatefulWidget {
       this.onMakeStageSet,
       this.onMakeStageSetDrafts,
       this.onMakeStory,
+      this.pickForStory,
       this.maxImagesPerStageSet = 6});
+
+  /// The picker form: the picked pictures (1 to [maxImagesPerStageSet], in tap order) go
+  /// here. Null: the library's tab.
+  final StoryInOneTap? pickForStory;
 
   /// Null: no "try on stage" actions.
   final TryOnStage? onTryOnStage;
@@ -59,8 +69,27 @@ class ImagesTab extends ConsumerStatefulWidget {
 }
 
 class _ImagesTabState extends ConsumerState<ImagesTab> {
-  /// Null: not picking; else the picked images in tap order.
-  List<DrawingId>? _selection;
+  /// Null: not picking; else the picked images in tap order. The picker form always picks.
+  late List<DrawingId>? _selection = widget.pickForStory == null ? null : [];
+
+  bool get _picker => widget.pickForStory != null;
+
+  /// Leaves pick mode; the picker form leaves its screen instead.
+  void _leavePicking() {
+    if (_picker) {
+      Navigator.of(context).maybePop();
+    } else {
+      setState(() => _selection = null);
+    }
+  }
+
+  /// "Story in one tap" from the picked pictures.
+  void _storyInOneTap(StoryInOneTap door) {
+    final chosen = [...?_selection];
+    if (chosen.isEmpty) return;
+    if (!_picker) setState(() => _selection = null);
+    door(context, chosen);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -131,7 +160,7 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
       return;
     }
     setState(() => selection.add(id));
-    if (widget.onMakeStageSet != null &&
+    if ((widget.onMakeStageSet != null || _picker) &&
         selection.length == widget.maxImagesPerStageSet + 1) {
       // Said once, when the stage set's door closes; more may still be picked to delete.
       messenger.showSnackBar(SnackBar(
@@ -323,9 +352,9 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
           ),
       ],
     );
-    // Back leaves the picking, not the library.
+    // Back leaves the picking, not the library; the picker form's back leaves its screen.
     return PickBack(
-        picking: selecting,
+        picking: selecting && !_picker,
         onLeave: () => setState(() => _selection = null),
         child: scroll);
   }
@@ -335,6 +364,9 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
       List<PictureListing> shown) {
     final l10n = AppLocalizations.of(context);
     final none = selection.isEmpty;
+    final oneTap = widget.pickForStory ?? ref.watch(storyInOneTapProvider);
+    // One screen per picture, as many as a stage set takes.
+    final fits = !none && selection.length <= widget.maxImagesPerStageSet;
     return Material(
       key: const ValueKey('imagesPickBar'),
       color: Theme.of(context).colorScheme.surface,
@@ -347,9 +379,15 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
                   if (!selection.contains(p.drawing.id)) p.drawing.id,
               ])),
           onNone: none ? null : () => setState(selection.clear),
-          onDone: () => setState(() => _selection = null),
+          onDone: _leavePicking,
           actions: [
-            if (widget.onMakeStageSet != null)
+            if (oneTap != null)
+              ActionSpec(
+                  key: const ValueKey('imagesStoryInOneTap'),
+                  label: l10n.storyInOneTapCount(selection.length),
+                  icon: KIcons.storyFromPicture,
+                  onPressed: fits ? () => _storyInOneTap(oneTap) : null),
+            if (widget.onMakeStageSet != null && !_picker)
               ActionSpec(
                   key: const ValueKey('imagesMakeStageSet'),
                   label: l10n.imagesMakeStageSet(selection.length),
@@ -359,11 +397,12 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
                       none || selection.length > widget.maxImagesPerStageSet
                           ? null
                           : _make),
-            ActionSpec(
-                key: const ValueKey('imagesPickDelete'),
-                label: l10n.pickDelete(selection.length),
-                icon: KIcons.delete,
-                onPressed: none ? null : _deletePicked),
+            if (!_picker)
+              ActionSpec(
+                  key: const ValueKey('imagesPickDelete'),
+                  label: l10n.pickDelete(selection.length),
+                  icon: KIcons.delete,
+                  onPressed: none ? null : _deletePicked),
           ],
         ),
       ),

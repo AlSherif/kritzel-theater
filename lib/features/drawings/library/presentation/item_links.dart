@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../domain/ids.dart' show DrawingId;
+
 /// Opens the page of [item], whoever owns it (ADR-0033).
 typedef OpenItem = Future<void> Function(
     BuildContext context, ResourceRef item);
@@ -46,3 +48,13 @@ final class ItemLinks {
 /// (`lib/app/app_overrides.dart`).
 final drawingsItemLinksProvider =
     Provider<ItemLinks>((ref) => const ItemLinks.unwired());
+
+/// "Story in one tap" from saved [pictures] (plan one-tap-from-anywhere): the stories module's
+/// one-tap screen, which skips what each picture already has.
+typedef StoryInOneTap = void Function(
+    BuildContext context, List<DrawingId> pictures);
+
+/// The door to "Story in one tap" from a picture's page, the Pictures tab's pick bar and the
+/// end of a scan; the app shell wires it (`lib/app/app_overrides.dart`). Null: not offered
+/// (unwired, or on a trip from the story maker, which starts no other story).
+final storyInOneTapProvider = Provider<StoryInOneTap?>((ref) => null);

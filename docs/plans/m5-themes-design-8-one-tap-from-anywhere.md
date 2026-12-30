@@ -253,6 +253,50 @@ AI spend (0 USD). VCS writes as the batch pipeline describes. Blocking questions
   most six figures). Six pictures with 24 figures each were too much before this plan (27,821) and still end as
   "too much" on the screen. Checks: `required_cast_test.dart` (13), the writer's repair in `write_story_test.dart`
   (6) and `write_story_pipeline_test.dart` (1); all 241 writing tests green.
+- T3 done: the one-tap screen takes `from` (`OneTapScreen(from:)`, `openOneTap(context, OneTapStart)`), shows the
+  tiles of what it starts from, the row "Who plays" (a tap leaves a figure out, struck through, named for a screen
+  reader), the switch "Everyone plays", the note above six with the six named, and every step as the look's
+  `StepRow`; a row that is done or was there opens what it made through `storiesItemLinksProvider` while the run
+  goes on, and the rows stay after the run, "Stop" and a failure. Doors: `drawingStoryInOneTap` (a picture's primary
+  action; "Make a stage set" and "Cut out more" follow), `imagesStoryInOneTap` (pick bar, 1 to 6),
+  `whatNextStoryInOneTap`, `stageSetStoryInOneTap`, "From my pictures" on the one-tap screen and the fourth way
+  `createFromStageSet`. Decisions and adjustments, each with its reason:
+  - **The doors are providers the shell fills** (`drawings`' `storyInOneTapProvider`, `stage_sets`'
+    `stageSetOneTapProvider`, `one_tap`'s `pickForOneTapProvider`; `lib/app/one_tap_wiring.dart` in
+    `appOverrides()`), following `libraryDoorsProvider`, so none shows on a trip from the story maker: the pages
+    open through links from anywhere, a callback handed down the tabs would not reach them; no new module
+    dependency.
+  - **The pickers are the library's own tabs** in a picker form (`ImagesTab(pickForStory:)`,
+    `StageSetsTab(pickForStory:)`: pick mode only, one action, no delete, no scan), hosted by the shell on a plain
+    screen with their own search state (Decision 9: no second picker).
+  - **"Last time" is kept by card** (`CreateStoryChoices.lastWay`), because the fourth way shares
+    `StoryMaking.picture` with "One picture, one tap"; the way itself is still remembered for the switches.
+  - **The end of a run:** the review still takes the screen's place when the one-tap screen is on top (plan 9 turns
+    that into "Made together"); when the family is on a page a row opened, nothing moves under it, and back on the
+    screen the rows show "The story is written." with "Open the story". While the story is written the playbill
+    lies over the rows, as before.
+  - **"Everyone plays" is on for new photos too** (the plan: on for a start from a picture or a stage set); the
+    figures are then the ones the run cuts. Not shown for "One idea, one tap"; off in the builder; remembered per way.
+  - **The note above six** names the first six of the row "Who plays" without those left out
+    (`OneTapController.castWhenTooMany`); the writer's `requiredCast` takes the same figures in the request's order.
+  - **The progress list builds every row and follows the running one** (found by the widget tests at text scale
+    2.0 on a phone: the running step was below the fold): a `SingleChildScrollView` with at most twenty rows, and
+    the running row is scrolled into view.
+  - Wording: a failed step that the run passes reads "Failed · Going on without it", a step not reached after
+    "Stop" "Open · Stopped before this step" (the `StepRow` names the state itself).
+  - No new UI sound. No new icon id: the screen's own controls stay Material until plan 12.
+  Tests: `one_tap_from_screen_test.dart` (16: from two pictures at four sizes × text scale 1.0 and 2.0 in English
+  and German, from a stage set at four sizes, above six, a row opens its item and the run goes on, the review's
+  note, a start that is gone), `story_in_one_tap_doors_test.dart` (18: the page, the pick bar, the picker form,
+  "What next?"), the chooser's fourth way and "From my pictures" in `one_tap_screen_test.dart` (5), the stage set's
+  page and picker in `stage_sets_tab_test.dart` (4), the builder's switch in `story_types_screen_test.dart`, the
+  shell's pickers in `test/app/one_tap_wiring_test.dart` (4), `app_overrides_test.dart`, `create_story_choices_test.dart`
+  (+2). Adapted: `one_tap_screen_test.dart` (the fake writer casts one figure, so "Everyone plays" asks once more;
+  the step's detail is part of the row's text), `app_test.dart` (the chooser reads the stage sets).
+  Size marks: `lib/features/stories/writing` 9,363 lines (mark 9,000; 9,124 before this plan, + 239 for
+  `required_cast.dart` and the repair), next cut as named: the part `translation`; `lib/features/stories/stage_sets`
+  10,515 by the check's count (mark 10,500; + 61 for the tab's picker form and the page's action), next cut as
+  named: the stage set editor's screens. Both recorded in `TASKS.md`.
 
 ## Review
 Revision 2 (2026-12-26): the owner chose story format v7 (ADR-0035 accepted with option (a)); the "Owner

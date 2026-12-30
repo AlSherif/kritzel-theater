@@ -114,7 +114,13 @@ export 'stage_sets/domain/stage_set_flats.dart' show PictureArea;
 export 'stage_sets/domain/stage_set_show.dart'
     show ShowFigure, StageSetCasting, stageSetCasting;
 export 'stage_sets/presentation/item_links.dart'
-    show ItemLinks, ItemPreview, OpenItem, storiesItemLinksProvider;
+    show
+        ItemLinks,
+        ItemPreview,
+        OpenItem,
+        StoryOnStageSetInOneTap,
+        stageSetOneTapProvider,
+        storiesItemLinksProvider;
 export 'stage_sets/presentation/show_stage.dart' show ShowStage;
 export 'stage_sets/presentation/stage_set_editor_screen.dart'
     show editStageSetDescription;
@@ -139,6 +145,8 @@ export 'stage_sets/presentation/stage_sets_tab.dart'
     show StageSetsTab, stageSetsFindProvider;
 export 'one_tap/presentation/create_story_screen.dart' show openCreateStory;
 export 'one_tap/presentation/library_doors.dart' show LibraryStoryDoors;
+export 'one_tap/presentation/one_tap_providers.dart'
+    show PickForOneTap, pickForOneTapOverrides, pickForOneTapProvider;
 export 'maker/presentation/library_trip.dart'
     show
         LibraryTrip,

@@ -12,7 +12,9 @@ import 'scan_screen.dart';
 /// "What next?": where a scan ends (plan item-pages-and-links: a flow ends on what it made).
 /// It shows the figures cut out of the scanned [drawings] and the pictures themselves, each
 /// opening its page through `drawings`' door (ADR-0033), and offers what a family does next:
-/// "Make a stage set" from the pictures (when the app wired [onMakeStageSet]), "Scan more"
+/// "Story in one tap" from the pictures (when the app wired [storyInOneTapProvider]; plan
+/// one-tap-from-anywhere: the run skips the look and the cut the scan just did), "Make a stage
+/// set" from the pictures (when the app wired [onMakeStageSet]), "Scan more"
 /// (another scan in this screen's place) and "Done". A picture or figure deleted meanwhile
 /// drops out when the screen is seen again.
 class ScanWhatNextScreen extends ConsumerStatefulWidget {
@@ -30,6 +32,10 @@ class ScanWhatNextScreen extends ConsumerStatefulWidget {
 }
 
 typedef _Made = ({List<Drawing> pictures, List<Figure> figures});
+
+/// How many pictures one tap takes (one screen each; the stage set's limit, which `stories`
+/// checks again).
+const maxOneTapPictures = 6;
 
 class _ScanWhatNextState extends ConsumerState<ScanWhatNextScreen> {
   _Made? _made;
@@ -72,6 +78,11 @@ class _ScanWhatNextState extends ConsumerState<ScanWhatNextScreen> {
     final made = _made;
     final wired = ref.watch(drawingsItemLinksProvider).open != null;
     final make = widget.onMakeStageSet;
+    final oneTap = ref.watch(storyInOneTapProvider);
+    final showOneTap = oneTap != null &&
+        made != null &&
+        made.pictures.isNotEmpty &&
+        made.pictures.length <= maxOneTapPictures;
     const big = Size(0, 56);
     return Scaffold(
       key: const ValueKey('scanWhatNext'),
@@ -133,16 +144,44 @@ class _ScanWhatNextState extends ConsumerState<ScanWhatNextScreen> {
                         ]),
                       ],
                       const SizedBox(height: 32),
-                      if (make != null && made.pictures.isNotEmpty) ...[
+                      if (oneTap != null && showOneTap) ...[
                         FilledButton.icon(
-                          key: const ValueKey('whatNextMakeStageSet'),
+                          key: const ValueKey('whatNextStoryInOneTap'),
                           style: FilledButton.styleFrom(minimumSize: big),
-                          onPressed: () => make(
-                              context, [for (final p in made.pictures) p.id],
-                              onePerPhoto: false),
-                          icon: const Icon(Icons.theaters),
-                          label: Text(l10n.whatNextMakeStageSet),
+                          // In this screen's place: the scan is done, the story's review
+                          // (or the run's rows) is where the family goes on.
+                          onPressed: () => oneTap(
+                              context, [for (final p in made.pictures) p.id]),
+                          icon: const Icon(Icons.auto_stories),
+                          label: Text(l10n.storyInOneTap),
                         ),
+                        const SizedBox(height: 12),
+                      ],
+                      if (make != null && made.pictures.isNotEmpty) ...[
+                        () {
+                          void onPressed() => make(
+                              context, [for (final p in made.pictures) p.id],
+                              onePerPhoto: false);
+                          const key = ValueKey('whatNextMakeStageSet');
+                          const icon = Icon(Icons.theaters);
+                          final label = Text(l10n.whatNextMakeStageSet);
+                          // One filled button leads the screen.
+                          return showOneTap
+                              ? OutlinedButton.icon(
+                                  key: key,
+                                  style: OutlinedButton.styleFrom(
+                                      minimumSize: big),
+                                  onPressed: onPressed,
+                                  icon: icon,
+                                  label: label)
+                              : FilledButton.icon(
+                                  key: key,
+                                  style:
+                                      FilledButton.styleFrom(minimumSize: big),
+                                  onPressed: onPressed,
+                                  icon: icon,
+                                  label: label);
+                        }(),
                         const SizedBox(height: 12),
                       ],
                       OutlinedButton.icon(

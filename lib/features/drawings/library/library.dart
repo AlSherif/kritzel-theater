@@ -68,7 +68,13 @@ export 'domain/stored_analysis.dart'
 export 'presentation/drawing_thumbnail.dart' show DrawingThumbnail;
 export 'presentation/figure_sprite.dart' show FigureSprite;
 export 'presentation/item_links.dart'
-    show ItemLinks, ItemPreview, OpenItem, drawingsItemLinksProvider;
+    show
+        ItemLinks,
+        ItemPreview,
+        OpenItem,
+        StoryInOneTap,
+        drawingsItemLinksProvider,
+        storyInOneTapProvider;
 export 'presentation/library_providers.dart'
     show
         backgroundPlatesProvider,

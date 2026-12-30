@@ -32,6 +32,16 @@ export 'domain/one_tap_story_use_case.dart'
         OneTapWriteFailure;
 export 'presentation/create_story_screen.dart'
     show CreateStoryScreen, CreateStoryWay, createStoryWays, openCreateStory;
-export 'presentation/library_doors.dart' show LibraryStoryDoors;
+export 'presentation/library_doors.dart'
+    show
+        LibraryStoryDoors,
+        openOneTap,
+        openOneTapFromPictures,
+        openOneTapOnStageSet;
 export 'presentation/one_tap_screen.dart' show OneTapScreen;
-export 'presentation/one_tap_providers.dart' show oneTapStoryProvider;
+export 'presentation/one_tap_providers.dart'
+    show
+        PickForOneTap,
+        oneTapStoryProvider,
+        pickForOneTapOverrides,
+        pickForOneTapProvider;
