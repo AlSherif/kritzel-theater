@@ -310,6 +310,11 @@ python3 scripts/check_release_texts.py [--strict]            # placeholders in t
 python3 scripts/write_impressum_local.py                     # the owner's private Impressum details from IMPRESSUM_* into the git-ignored
                                                              #   assets/legal/impressum.local.json (store builds, website; never commit it)
 python3 scripts/build_website.py                             # the website into build/website (python3 -m http.server -d build/website)
+python3 scripts/build_web_stage.py --publish|--local [--writers] [--wasm]   # the web stage (player + ratings page) into
+                                                             #   build/web_stage/<mode>/site; --publish: made-up drawings only, writes publish.json;
+                                                             #   --local may add KRITZEL_REAL_DRAWINGS (never committed or published); --check: self-test
+python3 scripts/serve_web_stage.py [--local]                 # serves it on 127.0.0.1:8642/s/webstage/, stores #bench-<id> results
+(cd webplayer/webstage && flutter analyze && flutter test)     # the web stage's own checks (not in CI yet)
 flutter run --flavor play                                    # Android device or emulator: the Play flavour
 flutter run                                                  # iOS device or simulator: one build, no flavour
 python3 scripts/dev_build.py run|apk|ios [--mode release] [-d <device>]   # developer build (KRITZEL_DEV), never for store builds
@@ -432,6 +437,10 @@ integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/R
 - **Domain code:** `domain/` inside a module (pure Dart: no Flutter, plugins, drift, HTTP or `lib/core`, checked over the whole import closure: a domain file names what it takes from a barrel that also exports widgets (`show`), or uses a part's model entry `<part>/<part>_model.dart`; ADR-0023); `data/` is private; `presentation/` holds widgets and Riverpod providers.
 - **Use cases (owner, 2026-12-20; ADR-0002 amendment):** a process (scan a photo, cut figures, make a stage set, write a story) is a use case in the owning module's (or part's) `domain/` (`…_use_case.dart`, ports in, results or a progress stream out, no `BuildContext`, `Navigator`, widgets or `Ref`); screens and controllers call it and keep only UI state; a cross-module task's orchestrator lives in the module that owns the task; applied from the first plan of "One-tap story" on and by every plan that touches a process, no refactor of the whole app at once.
 - **Outside the modules:** `lib/main.dart`, `lib/main_fdroid.dart` + `lib/app/` = composition root (shell, settings hub, wiring; a router later); `lib/core/` = technical helpers without business rules, imports no module.
+  `webplayer/webstage/` = the web stage, a second composition root in its own Flutter package (`kritzel_web_stage`,
+  path dependency on the app; plan web-stage-spike, ADR-0040): it wires the stage's ports for a browser, imports the
+  app only through `theater_stage.dart`, the model entries and `core/l10n` (guard
+  `test/architecture/stage_closure_guard_test.dart`), and is analyzed and tested in its own folder; no CI build yet.
 - **Data:** each module owns its own drift database and file folder; other modules refer to its data by id (ADR-0004).
 - **API contracts:** the key service's HTTP API (ADR-0027): `services/key_service/openapi.json`, generated from the service's routes (`npm run spec`), committed and checked in CI; the app's client is generated from it (plan kritzel-ai-provider). OpenRouter is consumed through a hand-written client in `ai_access/gateway/data` (`OpenAiCompatibleProvider`, for every provider definition of its kind; ADR-0005, deviation approved by the owner). Story formats are serializers in the `data/` of `stories`' parts: the versioned storage/`.story` format (JSON Schema per version, migrations) and the LLM format (ADR-0003).
 - **Boundary check:** `python3 scripts/check_boundaries.py` (config `architecture-rules.json`; also compares the level-1 diagram and the modules' level-2 diagrams with the code).
@@ -440,6 +449,6 @@ integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/R
   marked path past its mark records it in its execution notes and PR with the named next cut; setting or raising a
   mark is the owner's decision (review "Lights & stage" H8).
 - **Tests:** `flutter test` (unit, widget, network guard); format and analyze as in "Build & test".
-- **Commit scopes:** the module names (`resources`, `audio`, `editor` and `themes` included) plus `key_service` (the service), `app`, `core`, `docs`, `ci`, `deps`.
+- **Commit scopes:** the module names (`resources`, `audio`, `editor` and `themes` included) plus `key_service` (the service), `webstage` (the web stage), `app`, `core`, `docs`, `ci`, `deps`.
 - **Non-negotiables:** only `ai_access` sends data off the device (consent + `data_collection: deny` enforced there; to the key service only the install id, attestation, an invite code and purchase receipts, ADR-0027), except the platform speech recognition, only when a parent switched it on (owner, 2026-12-19); the theater plays only scripts validated by `stories/script`; domains reach AI only through their own ports.
 <!-- /arch:project-specifics -->

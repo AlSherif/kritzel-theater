@@ -64,31 +64,36 @@ Set<FigureRef> roleFiguresOf(Iterable<FigureRef> cast, List<Scene> scenes) {
 
 /// Decodes the image [bytes] gives, at most [maxSide] pixels on its longer side; null for a
 /// missing or broken image (the stage shows the placeholder, or plain paper).
+///
+/// The size goes through [ui.instantiateImageCodecWithSize], which every engine answers: the
+/// web engine's `ImageDescriptor.encoded` knows no width or height (it throws), so reading them
+/// left every drawing on the web stage as plain paper (plan web-stage-spike, the owner's check
+/// of story C).
 Future<Sprite?> decodeSprite(Future<Uint8List?> Function() bytes,
     {int? maxSide}) async {
-  ui.ImageDescriptor? descriptor;
   ui.Codec? codec;
   try {
     final data = await bytes();
     if (data == null) return null;
     if (maxSide == null) return Sprite(await decodeImageFromList(data));
     final buffer = await ui.ImmutableBuffer.fromUint8List(data);
-    try {
-      descriptor = await ui.ImageDescriptor.encoded(buffer);
-    } finally {
-      buffer.dispose();
-    }
-    final factor =
-        math.min(1.0, maxSide / math.max(descriptor.width, descriptor.height));
-    codec = await descriptor.instantiateCodec(
-      targetWidth: math.max(1, (descriptor.width * factor).round()),
-      targetHeight: math.max(1, (descriptor.height * factor).round()),
-    );
+    // Takes over the buffer: the engine disposes it.
+    codec = await ui.instantiateImageCodecWithSize(buffer,
+        getTargetSize: (width, height) => fittedSize(width, height, maxSide));
     return Sprite((await codec.getNextFrame()).image);
   } on Object {
     return null;
   } finally {
     codec?.dispose();
-    descriptor?.dispose();
   }
+}
+
+/// The size an image of [width] × [height] pixels is decoded at so its longer side is at most
+/// [maxSide] (never enlarged).
+ui.TargetImageSize fittedSize(int width, int height, int maxSide) {
+  final factor = math.min(1.0, maxSide / math.max(1, math.max(width, height)));
+  return ui.TargetImageSize(
+    width: math.max(1, (width * factor).round()),
+    height: math.max(1, (height * factor).round()),
+  );
 }

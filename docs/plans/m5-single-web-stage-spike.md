@@ -495,3 +495,123 @@ check is the coordinator's; how the voices sound is the owner's ear.
   `origin/main` moved to 5672425c meanwhile (docs only: CLAUDE.md's no-migrations rule, plan
   `figure-light-owned-by-lighting`); the branch merges cleanly, so no merge. Intent: push `refactor/stage-ports` to
   `origin` (GitHub AlSherif/kritzel-theater) and open a PR to `main`; the coordinator watches CI and merges.
+- Pushed `refactor/stage-ports` at 9c1a3f6a; PR #284 (https://github.com/AlSherif/kritzel-theater/pull/284), body
+  from `pr-summary`. CI runs on that head: Platform 52658671626, CI 52658671650, CLA 52658671742. Handed back to the
+  coordinator (it watches CI and merges); this note is committed locally only, not pushed (a push would rerun CI).
+  PR 2 (`spike/web-stage`) is the next run's, from `main` after #284 merges.
+- PR 1 result: CI green on `9c1a3f6a`; merged by the coordinator as PR #284, merge commit `db46938c` (2026-12-30).
+  `refactor/stage-ports` deleted remotely and locally; PR 2 continues on `spike/web-stage` from `db46938c`.
+- T5 done (PR 2): the package `webplayer/webstage` (`kritzel_web_stage`; `flutter pub get` there resolved to the
+  root lockfile's versions, nothing new: S3 clear) and the bundle builder `test/eval/web_stage/` (dry run on the
+  committed made-up fixture `knights-dry-run.story.json` and the refusal test in `flutter test`; the full build
+  opt-in). Decisions: the drawings are cut per **story language** (the de and en scan answers of a photo differ in
+  boxes and sometimes counts, and each story names the findings of its own language's answer), so one pack per
+  drawing and language (12 packs); the cut-out model's recorded masks are matched to a scan's boxes by box overlap
+  (IoU ≥ 0.5 with the German finding they were recorded on), and mouths (parts answers) only for the German
+  findings; each story is pre-resolved on the host by the app's own `PlayableStories` (`resolveScreens` is not in
+  a model entry, and the stage plays a `ScreenBackdrop` as paper), so the bundle holds the stories as the stage
+  plays them; the pictures come from the app's own `StageTheaterImages`. **Finding (read the inputs):** the
+  five-way page's run files of writers-A and writers-G are gone (they lived in a `build/eval/story-quality/
+  eval-inputs` folder that no longer exists; only the five-way page itself keeps their texts), and writers-H2's
+  `teen-pair-unbearablyBoring-rhyme` was never written there; so 71 of the 120 stories are bundled (writers-S 24,
+  writers-C 24, writers-H2 23), every one valid, none refused, no picture missing. Publish bundle: 35 MB of packs,
+  544 KB of stories, 5 minutes. The ratings page is the owner's existing `five-inputs.html` with the play buttons
+  added by `withPlayButtons` (the same function `fivePage(..., play:)` uses), because the page cannot be made again
+  without the A and G texts.
+- T6 done: the player (list grouped by input with search, `#story-<id>` and `#bench-<id>`, Play after a click,
+  Detail, voice picker, sound switch), `scripts/build_web_stage.py` (with `--check`) and `scripts/serve_web_stage.py`,
+  the play buttons and layer on the five-way page (`withPlayButtons`, tests in `pairs_page_test.dart`), 22 package
+  tests, and the guard's part (c) in `stage_closure_guard_test.dart`. Found and fixed on the way: Flutter's hash URL
+  strategy rewrote `#story-<id>` to `#/` (now `setUrlStrategy(null)`, `flutter_web_plugins` from the SDK, already in
+  the lockfile); Chrome lists its network voices first and the Mac's own a moment later, and Safari marks every
+  voice as the default and both name the novelty voices in German ("Glocken"), so the choice now goes by `voiceURI`
+  and names in both languages and the voice list follows `voiceschanged`. Publish site: 118 files, 54.7 MiB (the
+  text-cluster CanvasKit, debug symbols, the other renderers and the app package's own assets pruned). **Checked by
+  hand:** the screen is locked tonight, so a visible Chrome or Safari window draws no frames; the checks ran in
+  headless Chrome driven over the DevTools protocol (a stdlib script in the scratchpad, nothing installed): list,
+  search, `#story-` opening, Play, the stage with lights and weather, the ratings page's play button opening the
+  layer on the right story (`player/index.html#story-little-tone-funny-e`), its tab link and close; Safari only for
+  its voice list (71 local voices, none network). Safari playing and listening are the owner's (pending).
+- T7 done: measured in headless Chrome 160 (the screen was locked, so visible windows drew no frames): three
+  stories twice each (lightest `little-idea-01-e`, middle `little-genre-rhyme-b`, heaviest
+  `adult-pair-sadhopeful-ballad-e`), mean frame interval 16.7 to 17.1 ms, second runs within 2 %; `--wasm` once
+  (works, 10.1 to 12.4 MB first load, but the site grows to 69.7 MiB, over the artifact limit). Voices listed in
+  Safari (71 local) and Chrome (180 local, 19 network); no Premium or Enhanced voice on this Mac. Own neural voices:
+  desk check only. `docs/evaluations/web-stage.md` with six screenshots (made-up drawings only, each read before
+  committing), the evaluations index, ADR-0040's result, architecture §5 and §7, CLAUDE.md (outside the modules,
+  build and test, scope `webstage`), `TASKS.md` (ticked, two follow-ups: writers A and G again, the CI job),
+  `docs/log.md`. OKF validator conformant (5 known warnings), boundary check 0 violations (the known `PAST MARK
+  stories/writing`). Pending for the owner: Safari playing, the voices by ear.
+- Local build: `KRITZEL_REAL_DRAWINGS=…/samples/demo_pack python3 scripts/build_web_stage.py --local --writers`
+  builds (118 files, 54.7 MiB, writers shown) but holds no real-drawing story: the local pack is sample drawing
+  format 1 and the app reads format 2 (no migrations before the release), so it does not install; the builder now
+  counts what it skips in its report (1,760 files: 1,432 older story formats, 328 figures not in a library).
+  Recorded in the evaluation and as a `TASKS.md` follow-up (make the local pack again); not fixed here.
+- `/code-review` at medium on the branch: six findings, all fixed. (1) The publish build now also drops
+  `KRITZEL_PHOTOS_DIR`, and the builder refuses publish mode off the committed photos. (2) The publish check also
+  scans the ratings page and the packs for writer names; it found that the owner's `five-inputs.html` carries a
+  hidden reveal (writers, the judge's readings, the overall table), so the published page is made with
+  `withoutReveal` (tested: equal to a page made without a reveal); the local build with `--writers` keeps it.
+  (3) The voice looks the browser's list up at every line (`BrowserVoice.live`) and Play waits up to 3 s for the
+  list. (4) A speaking utterance is held until it ends, with a timeout from the text's length. (5) A failed pack
+  fetch is not cached. (6) A bench run restores the sound switch when it ends.
+- T8 gates on the final state: `dart format` clean, `flutter analyze` no issues, root `flutter test` 5,964 passed,
+  175 skipped, 1 failed (the real-drawings guard on a real drawing's name in the refusal test, fixed with invented
+  names, then `test/architecture`, `test/eval/story_quality`, `test/eval/web_stage` 245 passed), boundary check 0
+  violations (and self-test), `check_spdx.py`, `check_licenses.sh`; in `webplayer/webstage`: `flutter analyze` no
+  issues, `flutter test` 24 passed, `very_good packages check licenses` (direct and transitive) within the
+  allowlist; `build_web_stage.py --check`; OKF validator conformant. `origin/main` (docs only, #287, #289) merged
+  in, `TASKS.md` conflict resolved (both sides kept). Publish site rebuilt: 118 files, 54.6 MiB. Intent: push
+  `spike/web-stage` to `origin` and open a PR to `main`; the coordinator makes the artifact, watches CI and merges.
+- Pushed `spike/web-stage` at 2e055d50; PR #290 (https://github.com/AlSherif/kritzel-theater/pull/290), body from
+  `pr-summary`. CI runs on that head: CI 52676324446, Platform 52676324544, CLA 52676324578 (done). Handed back to
+  the coordinator with the publish folder (`build/web_stage/publish/site/`, `publish.json`) for the artifact; not
+  merged. This note is committed locally only (a push would rerun CI).
+- Owner's check of story C ("Die Fahne ganz oben", `little-tone-funny-c`): no background, huge figures, an added sun.
+  Reproduced in headless Chrome on the publish build (`build/web_stage/shots/c-before-9s.png`: plain paper, the
+  figures up to 88 % of the stage height, the cut-out sun with its glow alone in the sky). (1) No background, web
+  only: the stage's `decodeSprite` sized a drawing through `ImageDescriptor.encoded(...).width`, which the web
+  engine doesn't know (it throws), and the catch made every drawing plain paper; now
+  `instantiateImageCodecWithSize`, which every engine answers (a small fix inside the stage; native behaviour
+  unchanged). Tests: `fittedSize` in `scenery_test.dart`, a guard in `stage_closure_guard_test.dart` (no
+  `ImageDescriptor.encoded(` in the stage entry's closure), and `webplayer/webstage/test/web_decode_test.dart`
+  (`@TestOn('browser')`, run by hand with `--platform chrome`: the old decoder gives null there, the new one a
+  2048-pixel sprite). Background shows (`build/web_stage/shots/c-decode-9s.png`).
+- (3) The added sun, bundle only: the builder stood the screen on the plate with only the live cut-outs painted out,
+  but placed every cut-out on it (the harness shows the fixed ones to the writer where they were drawn). The app's
+  screen rule (`stories/stage_sets/domain/screen_lights.dart`, plate lights from `LibraryLightLookup.plateLights`,
+  which keeps the lights a chosen plate didn't paint out) takes a placed figure as gone from its plate: a fixed
+  light plays as a layer, a fixed cloud too, the rest is painted back by the flat image. So the sun stood twice
+  (painted and lit as a plate light, and as the layer), as did the lamps, stars, moon and clouds: 18 pack drawings,
+  every one of the 71 stories. The app's own "make a stage set" places only what its plate painted out, so the app
+  shows one sun. Fixed: the screen stands on the plate with every cut-out painted out (one plate per drawing now);
+  the dry run checks the knights' sun is one layer and no plate light (it fails on the old builder). (2) Huge
+  figures, app (writer), not fixed here: the request shows a placed figure as `size <its scale>`
+  (`stories/writing/domain/story_request_text.dart`, `placedText`), the instructions say size 1 is the usual size,
+  and the mapping multiplies the answer's size by the usual scale (`usualScale` in `story_llm_mapping.dart`); the
+  writers copied the shown number, so a start size is the usual scale squared (story C: 1.59 → 2.52). 348 of 495
+  start placements, 62 of 71 stories; the eval inputs (`test/eval/story_inputs.dart`) also skip the app's figure
+  balancing, so 46 stories have a figure over the balancing's height limit. The app's stage (widget test on the same
+  story and pack files, `build/web_stage/shots/app-little-tone-funny-c-9s.png`) shows the same sizes. Publish site
+  rebuilt: 118 files, 54.2 MiB; story C and five more render with their backgrounds and one sun
+  (`build/web_stage/shots/c-after-9s.png`, `after-*-9s.png`).
+- Gates after the owner's-check fixes: `dart format` clean, `flutter analyze` no issues (root and
+  `webplayer/webstage`), `flutter test test/architecture test/features/theater test/eval/web_stage` 1,030 passed
+  (1 skipped: the by-hand bundle), `webplayer/webstage` 24 passed (`web_decode_test.dart` runs only with
+  `--platform chrome`: passed), boundary check 0 violations (the known `PAST MARK`), `check_spdx.py`, OKF validator
+  conformant (5 known warnings). The evaluation's screenshots 4 to 6 taken again on the fixed build; follow-ups for
+  the writer's start sizes and the eval inputs' balancing in `TASKS.md`. Intent: push `spike/web-stage` (PR #290);
+  the coordinator watches CI and merges.
+- Pushed 941f39dd; PR #290 then conflicted with `main` (only CLA ran): merged `origin/main` (`docs/log.md`, both
+  sides kept). `main` brought story format 7, which reads no older version, so the publish build would refuse every
+  run story (format 6) and the player every bundled one: the builder now rebuilds a run's format 6 story in format 7
+  (`asCurrentStoryFormat`: version 7 and, in a brief, `everyonePlays: false` and `leftOut: []`, the same rebuild
+  the committed fixtures had; tested, a format 5 story is still refused), the dry-run fixture and the player's test
+  story are format 7. Gates on the merge: `flutter analyze` (root and package) no issues, `flutter test
+  test/architecture test/features/theater test/eval/web_stage` 1,050 passed (1 skipped), package 24 passed, format,
+  boundary check 0 violations, `check_spdx.py`. Publish site rebuilt: 118 files, 54.2 MiB, 71 stories, all format 7;
+  over the bundle no layer stands on its own plate copy (0 of 0 drawings), the start sizes as before (writer
+  follow-up). Intent: push `spike/web-stage` again; the coordinator watches CI and merges.
+- Pushed `spike/web-stage` at f1f997bf (PR #290, mergeable). CI runs on that head: CI 52736828113, Platform
+  52736828073, CLA 52736820117 (done). Handed back to the coordinator with the rebuilt publish folder
+  (`build/web_stage/publish/site/`, `publish.json`); not merged. This note is committed locally only.

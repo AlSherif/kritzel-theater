@@ -1,0 +1,7 @@
+# The web stage (plan web-stage-spike): the app's lints.
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - web/**

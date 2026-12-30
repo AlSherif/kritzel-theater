@@ -6,6 +6,7 @@ import 'dart:ui';
 import 'package:flame/components.dart';
 
 import '../../effects/effects.dart';
+import 'sprite_light.dart' show SpriteArt, SpriteLight;
 
 /// How a figure glows now (plan lights-and-toolkit, Decisions 4 and 7): a light figure's own
 /// glow by its kind ([source]: its colour, reach and strength), or a magic glow a glow step or
@@ -17,14 +18,14 @@ typedef FigureGlow = ({GlowLook? source, MagicGlowLook? magic});
 /// shape (the mask glow of the lighting spike, Decision 3: a cut-out's alpha is its filled
 /// silhouette), plus a soft oval halo for a magic glow. It sits in the figure's turn layer under
 /// the art, the speaker's glow and the mouth layer, so a talking figure keeps it (plan
-/// mouths); `FigureComponent` only holds it. The strength eases in and out over
-/// [fadeSeconds]; a magic glow's colours cycle and it breathes slowly, nothing moves under
+/// mouths): the layer behind the art of a figure's [SpriteLight]. The strength eases in and
+/// out over [fadeSeconds]; a magic glow's colours cycle and it breathes slowly, nothing moves under
 /// [reduceMotion].
 class FigureLightGlow extends PositionComponent {
-  FigureLightGlow(this._art, Vector2 size)
-      : super(size: size.clone(), anchor: Anchor.center, priority: -2);
+  FigureLightGlow(this._art)
+      : super(size: _art.size.clone(), anchor: Anchor.center, priority: -2);
 
-  final PositionComponent _art;
+  final SpriteArt _art;
 
   /// Seconds the glow takes to come and go.
   static const double fadeSeconds = 0.8;
@@ -139,7 +140,7 @@ class FigureLightGlow extends PositionComponent {
       ..translate(size.x / 2, size.y / 2)
       ..scale(1 + 2 * radius / size.x, 1 + 2 * radius / size.y)
       ..translate(-size.x / 2, -size.y / 2);
-    _art.render(canvas);
+    _art.paint(canvas);
     canvas
       ..restore()
       ..restore();

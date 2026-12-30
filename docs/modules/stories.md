@@ -630,7 +630,11 @@ stay, ADR-0026); a together's part carries no `to` or `strength`, so a change ro
 step of its own before the group. A toolkit entry is a preset or its own settings (a preset's values play). The mapping plays
 what the format can't hold the nearest valid way (counted as needs; an unknown effect becomes a stage wish), maps sizes
 over the figure's usual size (its placement, else its start size), a missing look to paper, and lets the tone's mood
-win; an unknown place or figure is a problem. Flow (since plan
+win. The usual size is the one unit of every size the writer reads or writes (`usualScale` in
+`writing/domain/story_request_text.dart`): the request shows a placed figure's size over it (`sizeOverUsual`: 1 where
+it stands at its usual size, never its stage scale), the instructions call it size 1, and a start, entering or grow
+size is multiplied by it (fix of 2026-12-30: the request showed the stage scale, and a writer that copied it played
+the figure at its scale squared; `test/features/stories/writing/figure_size_test.dart`); an unknown place or figure is a problem. Flow (since plan
 [provider-port](../plans/m5-easy-ai-access-content-safety-1-provider-port.md) the loop is `ai_access`'s gateway's: the
 writer passes its check and its repair request): one answer, the gateway's one repair (the same request once more
 for an answer cut off at the token cap or unreadable; the repair round with the problem list when the script breaks a

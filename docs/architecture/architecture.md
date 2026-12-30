@@ -226,6 +226,11 @@ only through its barrel file (or a model entry) too, checked since review "Light
 code (§8). The theater's **stage entry** `theater_stage.dart` (the stage alone, without `performance`, with its sound
 port `StageSound` that the composition root fills in `stage_wiring.dart`; ADR-0040) is imported only from outside
 `lib/features` (`rootEntries`); its compile closure is guarded by `test/architecture/stage_closure_guard_test.dart`.
+A **second composition root** outside `lib/` is the web stage (`webplayer/webstage/`, its own Flutter package
+`kritzel_web_stage` depending on the app by path; plan [web-stage-spike](../plans/m5-single-web-stage-spike.md)): it
+wires the stage's ports for a browser (pictures from a bundle, the operating system's voices through
+`speechSynthesis`, a silent player) and owns no business rule; it imports the app only through `theater_stage.dart`,
+the model entries and the generated strings (the same guard), and the app never imports it.
 A module may have **parts** (`drawings` since plan
 [drawings-inner-parts](../plans/m4-story-spike-1-drawings-inner-parts.md), `stories` since plan
 [stories-parts](../plans/m4-story-foundations-2-stories-parts.md), `audio` since plan
@@ -409,6 +414,7 @@ flowchart LR
 | Device | the app (Flutter); Android flavours `play` (Kritzel AI) and `fdroid` (own key, own endpoint), one iOS build | the stores, F-Droid; CI builds debug builds only |
 | Cloudflare Workers + D1 | the key service, its secrets in Cloudflare's secret store | the owner with `wrangler deploy` (never CI); CI runs its tests, spec and licence checks |
 | OpenRouter | the models; the project's organisation account with a prepaid balance and a guardrail | a vendor |
+| A browser on the owner's computer (or a private artifact page) | the web stage (`webplayer/webstage`): the stage and a story player, static files, no server logic | `scripts/build_web_stage.py`, by hand; no CI build and no deployment (plan web-stage-spike; [evaluation](../evaluations/web-stage.md)) |
 
 ## 8. Crosscutting concepts
 - **Privacy and logging:** no logging, crash reporting or analytics of images, prompts, names or story text in any module.
@@ -896,6 +902,11 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
   stage effects player, read by `lighting` and `stage`; both `effects` entries trimmed to what the other parts use
   (181 → 138 and 108 → 50 names, guard `test/architecture/theater_entries_test.dart`). Measured after it: `theater`
   28,626 (`effects` 9,070, `weather` 3,168, `stage` 7,824, `lighting` 4,977, `looks` 2,116, `performance` 1,422).
+  Review H5 ("the `LitSprite` port runs both ways") was fixed on 2026-12-30 by plan
+  [figure-light-owned-by-lighting](../plans/m6-single-figure-light-owned-by-lighting.md): the port is read-only (11
+  members, the art reference `SpriteArt` and the hook `SpriteLight`), a figure's light is `lighting`'s object, which the
+  figure builds and mounts and only `lighting` writes (guard `test/architecture/sprite_light_writes_test.dart`), and
+  seven exact stage goldens guard how a figure is lit. Measured after it: `stage` 7,733, `lighting` 5,145.
 - **`ai_access` holds both ways to the AI** (ADR-0016, ADR-0027): 9,677 hand-written lines in five enforced parts
   (`gateway` 4,755, `kritzel_ai` 1,736, `settings` 1,582, `purchases` 803, `safety` 697; measured 2026-12-26), plus
   the key service client generated from `services/key_service/openapi.json` (`kritzel_ai/data/key_service_api/`, 29

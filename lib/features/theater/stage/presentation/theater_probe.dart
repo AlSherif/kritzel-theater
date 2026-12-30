@@ -227,11 +227,11 @@ class _GameProbe implements TheaterProbe {
   Map<RoleId, ({String side, double strength, bool mapped})> get figureLights =>
       {
         for (final MapEntry(key: role, value: figure) in _game.figures.entries)
-          if (figure.light case final light?)
+          if (figure.light.key case final light?)
             role: (
               side: light.side,
               strength: light.strength,
-              mapped: figure.lightMapped,
+              mapped: figure.light.mapped,
             ),
       };
 
@@ -267,7 +267,7 @@ class _GameProbe implements TheaterProbe {
   @override
   Map<RoleId, double> get contourGlows => {
         for (final MapEntry(:key, :value) in _game.figures.entries)
-          if (value.contourGlow case final glow?) key: glow,
+          if (value.light.contourGlow case final glow?) key: glow,
       };
 
   @override

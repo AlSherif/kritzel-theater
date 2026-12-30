@@ -15,13 +15,15 @@ import 'package:kritzel_theater/features/theater/lighting/lighting.dart';
 const fox = RoleId('fox');
 const lamp = RoleId('lamp');
 
-/// A figure as the lights see it: a box standing with its foot at [foot].
+/// A figure as the lights see it: a box standing with its foot at [foot]. The port's 11
+/// read-only members, no setter (plan figure-light-owned-by-lighting).
 class _Figure implements LitSprite {
   _Figure(this.role, this.foot)
-      : artComponent = RectangleComponent(
-            size: Vector2(80, 160), paint: ui.Paint()..color = _ink),
-        artSize = Vector2(80, 160) {
-    lightGlow = FigureLightGlow(artComponent, artSize);
+      : art = SpriteArt(
+            RectangleComponent(
+                size: Vector2(80, 160), paint: ui.Paint()..color = _ink),
+            Vector2(80, 160)) {
+    light = SpriteLight(art, mirror: () => mirror);
   }
 
   static const _ink = ui.Color(0xFF333333);
@@ -32,32 +34,10 @@ class _Figure implements LitSprite {
   final RoleId role;
 
   @override
-  final PositionComponent artComponent;
+  final SpriteArt art;
 
   @override
-  final Vector2 artSize;
-
-  @override
-  late final FigureLightGlow lightGlow;
-
-  @override
-  double visibility = 1;
-
-  @override
-  FigureLight? light;
-
-  FigureLightDetail detail = FigureLightDetail.edgeAndHalves;
-
-  @override
-  set lightDetail(FigureLightDetail value) => detail = value;
-
-  double brighter = 1;
-
-  @override
-  set nightLift(double value) => brighter = value;
-
-  @override
-  double? contourGlow;
+  late final SpriteLight light;
 
   @override
   bool get isMounted => true;
@@ -66,14 +46,14 @@ class _Figure implements LitSprite {
   Vector2 get absolutePosition => foot;
 
   @override
-  ui.Rect get stageBounds => ui.Rect.fromLTRB(foot.x - artSize.x / 2,
-      foot.y - artSize.y, foot.x + artSize.x / 2, foot.y);
+  ui.Rect get stageBounds => ui.Rect.fromLTRB(foot.x - art.size.x / 2,
+      foot.y - art.size.y, foot.x + art.size.x / 2, foot.y);
 
   @override
-  double get currentWidth => artSize.x;
+  double get currentWidth => art.size.x;
 
   @override
-  double get currentHeight => artSize.y;
+  double get currentHeight => art.size.y;
 
   @override
   double get lift => 0;
@@ -106,9 +86,9 @@ void main() {
     );
     lights.speaker((role: fox, cue: ShadeCue.spotlight));
     lights.update(1 / 60);
-    expect(figures[lamp]!.lightGlow.glow, isNotNull,
+    expect(figures[lamp]!.light.glow, isNotNull,
         reason: 'a lamp glows by its light word');
-    expect(figures[fox]!.lightGlow.glow, isNull);
+    expect(figures[fox]!.light.glow, isNull);
     final shade = grade.shadeTarget;
     expect(shade, isNotNull, reason: 'the spotlight darkens around the fox');
     expect(shade!.contains(figures[fox]!.stageBounds.center), isTrue);

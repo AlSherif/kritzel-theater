@@ -490,8 +490,64 @@ void main() {
         expect(html, contains(text), reason: text);
       }
       expect(html, isNot(contains('{{')));
+      // Without its reveal the page is the page made without one (web stage, Decision 8).
+      expect(withoutReveal(html), five().html);
+      expect(withoutReveal(html), isNot(contains('Writer &lt;')));
       expect(five().html, isNot(contains('class="reveal"')));
       expect(five().html, isNot(contains('{{')));
+    });
+
+    test(
+        'play buttons (web stage): only with the option, only for bundled '
+        'stories, blind', () {
+      final plain = five().html;
+      expect(plain, isNot(contains('data-play')));
+      expect(plain, isNot(contains('stage-layer')));
+      final texts = [
+        for (final w in ['w1', 'w2', 'w3', 'w4', 'w5'])
+          fakeTexts(TextGroup.story, 2, writer: w, words: 40),
+      ];
+      TrioPage withPlay(Set<String>? play) => fivePage(
+            round: 'inputs5',
+            sets: [
+              for (var i = 0; i < 2; i++)
+                (input: 'Job-$i', texts: [for (final t in texts) t[i]]),
+            ],
+            inputs: [
+              for (var i = 0; i < 2; i++) PairInput([('Drawing', 'd$i')]),
+            ],
+            differs: 'the writer',
+            play: play,
+          );
+      // Without the option the page is the page it always was.
+      expect(withPlay(null).html, plain);
+      final html = withPlay({'job-0-a', 'job-0-e', 'job-1-c'}).html;
+      expect('class="play"'.allMatches(html), hasLength(3));
+      for (final id in ['job-0-a', 'job-0-e', 'job-1-c']) {
+        expect(html, contains('data-play="$id"'));
+      }
+      expect(html, isNot(contains('data-play="job-1-a"')));
+      expect(
+          html,
+          contains('data-side="E" aria-pressed="false"><span data-t="pick">'
+              '</span> E</button><button type="button" class="play" '
+              'data-play="job-0-e">'));
+      expect('id="stage-layer" hidden'.allMatches(html), hasLength(1));
+      expect(html, contains("var PLAYER = 'player/index.html';"));
+      expect(
+          html, contains("PLAYER + '#story-' + el.getAttribute('data-play')"));
+      expect(html, contains('target="_blank"'));
+      expect(html, contains('id="stage-close"'));
+      for (final writer in ['w1', 'w2', 'w3', 'w4', 'w5']) {
+        expect(html, isNot(contains(writer)));
+      }
+      expect(html, isNot(contains('http')));
+      // The rest of the page is untouched: the picks and the key are the same.
+      expect('class="pick"'.allMatches(html), hasLength(10));
+      expect(withPlay({'job-0-a'}).key.toJson(), withPlay(null).key.toJson());
+      expect(() => withPlay({'other-a'}), throwsArgumentError);
+      expect(playId('teen-pair-unbearablyBoring-rhyme', 'E'),
+          'teen-pair-unbearablyboring-rhyme-e');
     });
 
     test('the code round-trips with its own prefix', () {

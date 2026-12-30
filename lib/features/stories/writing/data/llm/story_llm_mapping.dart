@@ -14,7 +14,8 @@ import 'story_llm_format.dart';
 // staging part through `staging_mapping.dart`, plan writer-looks), and a
 // script back to the format for a change round. A role keeps one cast member and plays another
 // figure in a scene as its placement's figure; start sizes are placement scales over the
-// figure's usual size (its placement in the stage set, else its size class); a role enters at
+// figure's usual size (its placement in the stage set, else its size class; `usualScale`, the
+// unit the request shows a placed figure's size in); a role enters at
 // its size and up or down where the answer says so; together groups, effects, end steps and
 // transformations are steps; a journey's travellers are the roles that start the scene; the
 // stage wish is kept. What the format can't hold is played the nearest valid way and counted
@@ -650,27 +651,12 @@ Scene _mapScene(
   );
 }
 
-/// The usual size of [figure] in a scene on [place]: its placement there, else its first
-/// placement in the request's stage sets, else its size class's start size, else 1.
 /// The format's word for [voice]: `deep`, `normal` or `high`, by its pitch.
 String voiceWordOf(Voice voice) => voice.pitch < 1
     ? 'deep'
     : voice.pitch > 1
         ? 'high'
         : 'normal';
-
-double usualScale(FigureRef figure, StoryRequest request, StoryPlace? place) {
-  final here = place?.screen.figures.where((p) => p.figure == figure);
-  if (here != null && here.isNotEmpty) return here.first.scale;
-  for (final p in request.places) {
-    for (final placed in p.screen.figures) {
-      if (placed.figure == figure) return placed.scale;
-    }
-  }
-  final facts =
-      request.figures.where((f) => f.ref == figure).firstOrNull?.facts;
-  return facts?.startScale ?? 1.0;
-}
 
 // ---------------------------------------------------------------------------------------------
 // A script back in the format (a change round sends the current story).
