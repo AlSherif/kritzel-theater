@@ -522,3 +522,15 @@ approval; approved on 2026-12-30 as recommended.
   file. Bench on simulators not run yet: booting the iPhone simulator alone took the disk from 15 to 11 GB (the rule
   is 10 GB free), so an iOS or Android build on top was not safe; the CI Android device jobs report the per-picture
   time of the made-up set in the job summary instead. Pending.
+- T5 done: `presentation/share_pictures_flow.dart` (`sharePicturesAfterCheck`, `ShareAfterCheck`, and the result type
+  `ShareCheckResult` with `gateNote` for the unchecked export, the executor's choice the plan left open; an optional
+  `check` stand-in for the developer row), `lib/app/developer/image_check_row.dart` on the developer screen, the
+  strings in both ARB files; widget tests at four sizes, two languages and 320 × 568 German, and the developer row's
+  test. Decision: an upload whose pictures could not be checked shows a short note with one "Close" (no gate, no
+  picture: nothing is revealed), since the child's warning would be untrue there. Fable subagent: final wording
+  (warning without any hint of what is wrong, "A grown-up is here", page title "Flagged pictures" / "Auffällige
+  Bilder", note title "This stays on the device"), drawn icons beside the dialog texts, the note surface and white
+  picture cards on the grown-ups' page, a screen-reader label per picture (`imageCheckPictureLabel`), and
+  `developerImageCheck` = "Picture check" (the English word check forbids "image"). Reviewed: keys, getters and
+  rules kept, no sound, no new asset; 73 tests green. Note: the subagent ran `git stash`/`stash pop` once in this
+  worktree; nothing of the executor's was lost (checked: committed and untracked files intact).

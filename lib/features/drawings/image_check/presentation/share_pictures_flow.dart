@@ -150,7 +150,35 @@ Future<PictureCheckOutcome?> _checkWithWait(BuildContext context,
   }
 }
 
-/// The wait while the pictures are looked at, with "Stop".
+/// The body of the flow's dialogs: a drawn [icon] beside the [text], so a child who does not
+/// read yet sees what it is about (a grown-up, "not online").
+class _IconAndText extends StatelessWidget {
+  const _IconAndText({required this.icon, required this.text});
+
+  final IconId icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = componentScaleOf(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: EdgeInsets.only(top: 2 * k),
+          child: DrawnIcon(icon, size: 44 * k),
+        ),
+        SizedBox(width: 12 * k),
+        Expanded(
+          child: Text(text, style: Theme.of(context).textTheme.bodyLarge),
+        ),
+      ],
+    );
+  }
+}
+
+/// The wait while the pictures are looked at, with "Stop". With reduced motion the drawn
+/// waiting mark stands still in the spinner's place (as in the design system's `StepRow`).
 class ImageCheckWait extends StatelessWidget {
   const ImageCheckWait({super.key, required this.onStop});
 
@@ -159,19 +187,30 @@ class ImageCheckWait extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final k = componentScaleOf(context);
     return PopScope(
       canPop: false,
       child: PaperDialog(
         key: const ValueKey('imageCheckWait'),
         title: l10n.imageCheckWait,
-        body: const Padding(
-          padding: EdgeInsets.symmetric(vertical: 12),
-          child: Center(child: CircularProgressIndicator()),
+        body: Padding(
+          padding: EdgeInsets.symmetric(vertical: 8 * k),
+          child: Center(
+            child: SizedBox.square(
+              dimension: 44 * k,
+              child: MediaQuery.disableAnimationsOf(context)
+                  ? DrawnIcon(KIcons.waiting, size: 44 * k)
+                  : Padding(
+                      padding: EdgeInsets.all(4 * k),
+                      child: const CircularProgressIndicator(strokeWidth: 3)),
+            ),
+          ),
         ),
         actions: [
           ActionSpec(
               key: const ValueKey('imageCheckStop'),
               label: l10n.imageCheckStop,
+              icon: KIcons.stop,
               rank: ActionRank.secondary,
               onPressed: onStop),
         ],
@@ -180,8 +219,9 @@ class ImageCheckWait extends StatelessWidget {
   }
 }
 
-/// The warning for a child: no picture, no reason; "A grown-up takes a look" pops true,
-/// "Don't share" false.
+/// The warning for a child: no picture, no reason, the drawn grown-up beside a calm line that
+/// asks for one. "A grown-up is here" pops true, "Don't share" false. The safe choice is the
+/// primary action and comes last (design system section 9, `PaperDialog`).
 class ImageCheckWarning extends StatelessWidget {
   const ImageCheckWarning({super.key});
 
@@ -191,8 +231,8 @@ class ImageCheckWarning extends StatelessWidget {
     return PaperDialog(
       key: const ValueKey('imageCheckWarning'),
       title: l10n.imageCheckWarningTitle,
-      body: Text(l10n.imageCheckWarningText,
-          style: Theme.of(context).textTheme.bodyLarge),
+      body:
+          _IconAndText(icon: KIcons.forGrown, text: l10n.imageCheckWarningText),
       actions: [
         ActionSpec(
             key: const ValueKey('imageCheckGrownUpLooks'),
@@ -218,8 +258,9 @@ class ImageCheckNotCheckedNote extends StatelessWidget {
     return PaperDialog(
       key: const ValueKey('imageCheckNotCheckedNote'),
       title: l10n.imageCheckNotCheckedTitle,
-      body: Text('${l10n.imageCheckNotChecked} ${l10n.imageCheckUploadBlocked}',
-          style: Theme.of(context).textTheme.bodyLarge),
+      body: _IconAndText(
+          icon: KIcons.cloudOff,
+          text: '${l10n.imageCheckNotChecked} ${l10n.imageCheckUploadBlocked}'),
       actions: [
         ActionSpec(
             key: const ValueKey('imageCheckClose'),
@@ -230,9 +271,11 @@ class ImageCheckNotCheckedNote extends StatelessWidget {
   }
 }
 
-/// The grown-ups' page (behind the parent gate, in the parent area's look): the flagged
-/// [pictures], what the check thinks, that it can be wrong and that nothing leaves the device.
-/// For an export "Share anyway" pops true and "Don't share" false; for an upload only "Close".
+/// The grown-ups' page (behind the parent gate, in the parent area's look): what the check
+/// thinks, that it can be wrong and that nothing leaves the device, as a note; then the flagged
+/// [pictures], each on a white card so a transparent cut-out shows. The choice sits in the
+/// bottom bar, in reach however many pictures there are, the safe one last. For an export
+/// "Share anyway" pops true and "Don't share" false; for an upload only "Close".
 class FlaggedPicturesPage extends StatelessWidget {
   const FlaggedPicturesPage(
       {super.key, required this.pictures, required this.way});
@@ -240,10 +283,16 @@ class FlaggedPicturesPage extends StatelessWidget {
   final List<PictureToCheck> pictures;
   final ShareWay way;
 
+  /// The widest the page's content gets (as the settings pages).
+  static const _maxWidth = 960.0;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final text = theme.textTheme;
+    final k = componentScaleOf(context);
+    final shapes = KritzelThemeScope.of(context).shapes;
     final actions = switch (way) {
       ShareWay.export => [
           ActionSpec(
@@ -267,56 +316,88 @@ class FlaggedPicturesPage extends StatelessWidget {
       key: const ValueKey('imageCheckPage'),
       appBar: AppBar(title: Text(l10n.imageCheckPageTitle)),
       // the choice stays in reach, however many pictures there are
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-          child: Align(
-            alignment: Alignment.centerRight,
-            heightFactor: 1,
-            child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 960),
-                child: ActionsRowOrColumn(actions: actions)),
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+            border: Border(
+                top: BorderSide(color: theme.colorScheme.outlineVariant))),
+        child: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(16, 10 * k, 16, 12 * k),
+            child: Align(
+              alignment: Alignment.center,
+              heightFactor: 1,
+              child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: _maxWidth),
+                  child: ActionsRowOrColumn(actions: actions)),
+            ),
           ),
         ),
       ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 960),
+            constraints: const BoxConstraints(maxWidth: _maxWidth),
             child: CustomScrollView(
               slivers: [
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                  padding: EdgeInsets.fromLTRB(16, 12 * k, 16, 0),
                   sliver: SliverList.list(children: [
-                    Text(l10n.imageCheckPageText, style: text.bodyLarge),
+                    shapes.surface(
+                      SurfaceKind.note,
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          DrawnIcon(KIcons.info, size: 28 * k),
+                          SizedBox(width: 10 * k),
+                          Expanded(
+                            child: Text(l10n.imageCheckPageText,
+                                style: text.bodyLarge),
+                          ),
+                        ],
+                      ),
+                    ),
                     if (way == ShareWay.upload) ...[
-                      const SizedBox(height: 12),
-                      Text(l10n.imageCheckUploadBlocked,
-                          key: const ValueKey('imageCheckUploadBlocked'),
-                          style: text.titleMedium),
+                      SizedBox(height: 12 * k),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          DrawnIcon(KIcons.cloudOff, size: 28 * k),
+                          SizedBox(width: 10 * k),
+                          Expanded(
+                            child: Text(l10n.imageCheckUploadBlocked,
+                                key: const ValueKey('imageCheckUploadBlocked'),
+                                style: text.titleMedium),
+                          ),
+                        ],
+                      ),
                     ],
                   ]),
                 ),
                 SliverPadding(
-                  padding: const EdgeInsets.all(16),
+                  padding: EdgeInsets.fromLTRB(16, 16 * k, 16, 16 * k),
                   sliver: SliverGrid.builder(
-                    gridDelegate:
-                        const SliverGridDelegateWithMaxCrossAxisExtent(
-                            maxCrossAxisExtent: 240,
-                            mainAxisSpacing: 12,
-                            crossAxisSpacing: 12),
+                    gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                        maxCrossAxisExtent: 220 * k,
+                        mainAxisSpacing: 12 * k,
+                        crossAxisSpacing: 12 * k),
                     itemCount: pictures.length,
                     itemBuilder: (context, i) => DecoratedBox(
                       key: ValueKey('imageCheckPicture-${pictures[i].id}'),
+                      // white, whatever the look: a transparent cut-out must show
                       decoration: BoxDecoration(
-                          border: Border.all(
-                              color: Theme.of(context).colorScheme.outline),
-                          color: Colors.white),
-                      child: Image.memory(pictures[i].bytes,
-                          fit: BoxFit.contain,
-                          gaplessPlayback: true,
-                          errorBuilder: (_, __, ___) =>
-                              const Icon(Icons.broken_image_outlined)),
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(6 * k),
+                          border: Border.all(color: theme.colorScheme.outline)),
+                      child: Padding(
+                        padding: EdgeInsets.all(8 * k),
+                        child: Image.memory(pictures[i].bytes,
+                            fit: BoxFit.contain,
+                            gaplessPlayback: true,
+                            semanticLabel: l10n.imageCheckPictureLabel(
+                                i + 1, pictures.length),
+                            errorBuilder: (_, __, ___) => Center(
+                                child: DrawnIcon(KIcons.error, size: 36 * k))),
+                      ),
                     ),
                   ),
                 ),
