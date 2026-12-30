@@ -345,6 +345,11 @@ format, no new dependency, no AI spend. VCS writes as the batch pipeline describ
     animations off, play flavour): `look_motion_test`, `voice_settings_test`, `sample_stories_test`,
     `sample_show_test`, `story_audience_test`, `speaker_cues_test` and `app_test` pass, no tap missed. Emulator
     stopped, AVD deleted. Not rerun on a phone emulator (the phone's only real failure was the disposed host).
+- Gates on the fixes: format, analyze, boundary check (0 violations; `stories/stage_sets` still past its mark,
+  unchanged), SPDX and the docs validator pass; `flutter test`: 6,136 passed, 231 skipped, 0 failed. Pushed
+  `999931e1`; the pull request is mergeable, its description names the fixes. Runs on that head: CI 52788732719,
+  Platform 52788732789, Goldens 52788732639. Handed back to the coordinator; this note is not pushed. Not merged
+  by this session.
 
 ## Review
 Revision 1: self-review. Submitted with the batch for the owner's approval.
