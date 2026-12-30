@@ -652,7 +652,7 @@ sprite with each part's box, attach point and a line to its parent (`PartsOverla
 chip highlights its part, its ✕ (a 48 × 48 target, `RemovableChip` in `lib/core/widgets`, also used by the AI's tag
 chips and the `TagEditor`) removes it (children move to its parent; a family edit) and shows "Part removed" with
 "Undo", which writes the parts back as they were (one level; plan [exploration-fixes](../plans/m4-single-exploration-fixes.md),
-U18 and U26). The figure sheet has its own snack bar host, so the note shows above the sheet. Undo (`StoredParts.canUndo`)
+U18 and U26). The note is the look's (`showNote`, at the top edge, above sheets too). Undo (`StoredParts.canUndo`)
 shows while the parts are still the AI's answer and differ from before, and writes the parts before as the family's;
 then a redo puts the answer back (`StoredParts.canRedo`/`redone`, as for the other fields).
 Parts are suggestions for M6 (animating a part, cutting it out and attaching it again); nothing uses them yet.
