@@ -260,7 +260,12 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
       ],
       body: Column(children: [
         Expanded(child: _body(l10n)),
-        if (pages != null && pages.isNotEmpty) _bar(l10n, pages.length),
+        // While the keyboard shows, the bar makes room for the field being typed into
+        // (a phone held sideways has none to spare).
+        if (pages != null &&
+            pages.isNotEmpty &&
+            MediaQuery.viewInsetsOf(context).bottom == 0)
+          _bar(l10n, pages.length),
       ]),
     );
   }

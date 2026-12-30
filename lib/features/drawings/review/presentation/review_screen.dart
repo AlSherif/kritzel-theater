@@ -273,21 +273,27 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
   void _openFigure() {
     showPaperSheet<void>(
       context,
-      builder: (context) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: IconAction(
-              key: const ValueKey('figurePanelClose'),
-              icon: KIcons.close,
-              label: AppLocalizations.of(context).sheetClose,
-              onPressed: () => Navigator.of(context).pop(),
+      // Above the keyboard: the name field stays in view while it is typed into.
+      builder: (context) => Padding(
+        padding:
+            EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+        child: SingleChildScrollView(
+            child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: IconAction(
+                key: const ValueKey('figurePanelClose'),
+                icon: KIcons.close,
+                label: AppLocalizations.of(context).sheetClose,
+                onPressed: () => Navigator.of(context).pop(),
+              ),
             ),
-          ),
-          FigurePanel(controller: _controller, scrolls: false),
-        ],
+            FigurePanel(controller: _controller, scrolls: false),
+          ],
+        )),
       ),
     );
   }
@@ -473,7 +479,7 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
           ],
         );
       }
-      return Column(
+      final upright = Column(
         children: [
           // The canvas takes the whole width, on a tablet too (usability U34).
           Expanded(child: canvas),
@@ -496,6 +502,15 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
             child: _ToolBar(controller: controller, axis: Axis.horizontal),
           ),
         ],
+      );
+      // Under the figure's sheet with the keyboard up there is less height than the hint,
+      // the row and the tools need: the screen keeps its smallest height and is cut off
+      // below (the sheet covers it) rather than squeezed.
+      const least = 420.0;
+      if (constraints.maxHeight >= least) return upright;
+      return SingleChildScrollView(
+        physics: const NeverScrollableScrollPhysics(),
+        child: SizedBox(height: least, child: upright),
       );
     });
   }

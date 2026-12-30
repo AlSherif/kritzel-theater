@@ -346,6 +346,19 @@ void main() {
           expect(button.top, greaterThanOrEqualTo(row.top));
           expect(button.bottom, lessThanOrEqualTo(row.bottom));
           expect(button.right, lessThanOrEqualTo(size.width));
+          // Its sheet stands above the keyboard, the name field in view.
+          await tester.tap(open);
+          await tester.pumpAndSettle();
+          tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+          addTearDown(tester.view.resetViewInsets);
+          await tester.pumpAndSettle();
+          await tester.ensureVisible(find.byKey(const ValueKey('figureName')));
+          await tester.pumpAndSettle();
+          final field =
+              tester.getRect(find.byKey(const ValueKey('figureName')));
+          expect(field.bottom, lessThanOrEqualTo(size.height - 300));
+          expect(field.top, greaterThanOrEqualTo(0));
+          expect(tester.takeException(), isNull, reason: 'the keyboard up');
         }
       });
 
@@ -384,6 +397,17 @@ void main() {
         expect(target.width >= 48 && target.height >= 48, isTrue,
             reason: '"Not a figure" is $target');
         expect(tester.takeException(), isNull, reason: 'a figure');
+        // The keyboard up: the bar makes room, and the page keeps its layout.
+        // (At text scale 2.0 a phone held sideways has no room left under its heading.)
+        if (scale > 1 && size.height < 400) return;
+        tester.view.viewInsets = const FakeViewPadding(bottom: 200);
+        addTearDown(tester.view.resetViewInsets);
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('aiResultsBar')), findsNothing);
+        expect(tester.takeException(), isNull, reason: 'the keyboard up');
+        tester.view.resetViewInsets();
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('aiResultsBar')), findsOneWidget);
       });
 
       testWidgets('the consent fits ($name)', (tester) async {
