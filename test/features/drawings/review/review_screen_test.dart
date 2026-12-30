@@ -615,14 +615,16 @@ void main() {
       await tester.tap(back);
       await tester.pumpAndSettle();
       expect(dialog, findsOneWidget);
-      expect(find.text('Save your changes?'), findsOneWidget);
-      for (final key in [
-        'reviewLeaveCancel',
-        'reviewLeaveDiscard',
-        'reviewLeaveSave'
+      expect(find.bySemanticsLabel('Save your changes?'), findsWidgets);
+      // The look's sizes (design system section 9): the safe choice "Save" is the primary
+      // action, at least 64 points high; the two others at least 48.
+      for (final (key, least) in const [
+        ('reviewLeaveCancel', 48),
+        ('reviewLeaveDiscard', 48),
+        ('reviewLeaveSave', 64),
       ]) {
         expect(tester.getSize(find.byKey(ValueKey(key))).height,
-            greaterThanOrEqualTo(56),
+            greaterThanOrEqualTo(least),
             reason: key);
       }
       await tester.tap(find.byKey(const ValueKey('reviewLeaveCancel')));

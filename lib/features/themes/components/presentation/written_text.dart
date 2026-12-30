@@ -114,9 +114,14 @@ class DrawnIcon extends StatelessWidget {
       picture = Icon(materialGlyphFor(id),
           size: size * 0.86, color: Color(colour ?? look.preset.ink));
     }
-    final box = SizedBox.square(
-        dimension: size,
-        child: found == null ? Center(child: picture) : picture);
+    // The icon says its size itself, without asking its picture: the picture is laid out by
+    // a layout builder, which can't answer the intrinsic and dry layout questions of a
+    // dialog, a menu or a list tile it may stand in.
+    final box = SizedOverflowBox(
+        size: Size.square(size),
+        child: SizedBox.square(
+            dimension: size,
+            child: found == null ? Center(child: picture) : picture));
     return semanticLabel == null
         ? ExcludeSemantics(child: box)
         : Semantics(

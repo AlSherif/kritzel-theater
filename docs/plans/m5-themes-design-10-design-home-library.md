@@ -168,6 +168,43 @@ format, no new dependency, no AI spend. VCS writes as the batch pipeline describ
     other presets, U13, the tablet, the wave), goldens `screen_home_*` (kids at phone, sideways phone and tablet;
     the other presets at phone size; three made-up figures) in `test/features/themes/screens/`, whose harness
     `screen_golden.dart` the next screens reuse. `app_test.dart` follows the new order.
+- T2 done: the library's frame (`lib/app/library_home_screen.dart`) on `PaperGround`, `ScreenHeading` (screen id
+  `library`, `pictures: true`) and `DrawnTabs`; the shared widgets; notes at the top edge; the leave dialog.
+  Decisions and adjustments:
+  - **The side rail** (`libraryTabsAtSide`): where the screen is wider than high and lower than 600 points (a phone
+    held sideways) the tabs stand at the side, beside the heading and the tab's body; a tablet keeps the row on top
+    both ways round. Measured in `library_home_screen_test.dart`: under the find bar the grid keeps at least 60 % of
+    a 390-point height, and the filter sheet opens as a full-height side panel (U13). The tab bar no longer scrolls:
+    every tab has an equal share and its label takes two lines before it shrinks (the old `_labelsFit` is gone).
+  - **Notes at the top edge are a new component, `showNote`** (`themes/components/presentation/notes.dart`): the
+    look's paper note in the app's top overlay, above sheets and dialogs too. Material's snack bar can only sit at
+    the foot of a `Scaffold`, so it could not be moved by the theme. On a phone the note leaves 56 points free at
+    each side (the back mark and a heading's action stay reachable); a tap takes it away, it goes after 4 s (7 s
+    with an action), a new note replaces the one on screen, and the screen reader is told it. **No sound.** The
+    screens this plan converts use it; the screens of plans 11 to 13 keep their snack bars until their turn.
+  - **`lib/core/widgets/usage_unknown.dart` is gone** (Decision 3, "the widget shrinks or goes"): its seven callers
+    show the note themselves (key `usageUnknown` kept).
+  - **`askToLeave` moved into `themes`** (`leave_dialog.dart`, with `LeaveChoice`; the core file is gone): a
+    `PaperDialog` can't be built in `lib/core`. Its four users (the review, the scan, the stage set editor, the
+    story editor) get the look's dialog now, ahead of their own plans; keys unchanged.
+  - **Deviation for the owner: the leave dialog's button sizes.** The old dialog had three 56-point buttons on a
+    phone. In the look "Save" is the primary action (at least 64 points) and "Cancel" and "Discard" are secondary
+    ones (at least 48), as design system section 9 sets it; `review_screen_test.dart` asserts those sizes now.
+    Raising them would mean changing the secondary action's size everywhere.
+  - **`PaperDialog` scrolls as a whole** when its actions in a column are higher than the screen (found here: a
+    phone held sideways at text scale 2.0 overflowed by 210 points).
+  - **`DrawnIcon` answers intrinsic and dry layout itself** (a `SizedOverflowBox` of its size): its picture is laid
+    out by a layout builder, which broke the parent gate's `AlertDialog` as soon as its erase mark was drawn. Every
+    drawn icon is now safe inside dialogs, menus and list tiles.
+  - **`LinkTile` takes a `placeholder` widget** instead of an `IconData`; the shared widgets' own marks are `Glyph`s.
+  - **The parent gate (Decision 4):** stays in `lib/core`, themed through Material; `test/core/parent_gate_test.dart`
+    (all 49 questions at every size, keys of at least 48) passes with the drawn erase mark; no spacing change needed.
+  - `test/architecture/search_field_guard_test.dart` knows the search mark in its three forms (`Icons`, `GlyphId`,
+    `KIcons`).
+  - Tests: `notes_test.dart` (the note and the leave dialog at four sizes, four presets, text scale 2.0),
+    `test/core/widgets/glyph_test.dart`, the frame's tests adapted and the U13 test added; the story editor's test
+    app got the look. Full suite after T2: 6,034 passed before these fixes, the 29 failures all from the changes
+    above and fixed.
 
 ## Review
 Revision 1: self-review. Submitted with the batch for the owner's approval.
