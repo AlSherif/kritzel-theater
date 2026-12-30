@@ -115,6 +115,8 @@ export 'image_check/presentation/image_check_model_licence.dart'
     show registerImageCheckModelLicence;
 export 'image_check/presentation/image_check_providers.dart'
     show checkPicturesProvider, pictureCheckersProvider;
+export 'image_check/presentation/share_pictures_flow.dart'
+    show ShareAfterCheck, ShareCheckResult, sharePicturesAfterCheck;
 export 'library/presentation/library_providers.dart'
     show
         backdropHandoverProvider,
