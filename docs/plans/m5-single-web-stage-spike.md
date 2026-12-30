@@ -567,3 +567,13 @@ check is the coordinator's; how the voices sound is the owner's ear.
   `pr-summary`. CI runs on that head: CI 52676324446, Platform 52676324544, CLA 52676324578 (done). Handed back to
   the coordinator with the publish folder (`build/web_stage/publish/site/`, `publish.json`) for the artifact; not
   merged. This note is committed locally only (a push would rerun CI).
+- Owner's check of story C ("Die Fahne ganz oben", `little-tone-funny-c`): no background, huge figures, an added sun.
+  Reproduced in headless Chrome on the publish build (`build/web_stage/shots/c-before-9s.png`: plain paper, the
+  figures up to 88 % of the stage height, the cut-out sun with its glow alone in the sky). (1) No background, web
+  only: the stage's `decodeSprite` sized a drawing through `ImageDescriptor.encoded(...).width`, which the web
+  engine doesn't know (it throws), and the catch made every drawing plain paper; now
+  `instantiateImageCodecWithSize`, which every engine answers (a small fix inside the stage; native behaviour
+  unchanged). Tests: `fittedSize` in `scenery_test.dart`, a guard in `stage_closure_guard_test.dart` (no
+  `ImageDescriptor.encoded(` in the stage entry's closure), and `webplayer/webstage/test/web_decode_test.dart`
+  (`@TestOn('browser')`, run by hand with `--platform chrome`: the old decoder gives null there, the new one a
+  2048-pixel sprite). Background shows (`build/web_stage/shots/c-decode-9s.png`).

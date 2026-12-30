@@ -114,6 +114,16 @@ const _forbiddenDart = {'dart:io', 'dart:ffi', 'dart:isolate', 'dart:html'};
   return (offenders: offenders..sort(), files: closure.files.length);
 }
 
+/// The files of [files] (paths below [lib]) that make an `ImageDescriptor` from encoded bytes,
+/// whose size the web engine can't tell, as `lib/<path>`.
+List<String> encodedSizeReaders(Uri lib, Iterable<String> files) => [
+      for (final name in files.toList()..sort())
+        if (File.fromUri(lib.resolve(name))
+            .readAsStringSync()
+            .contains('ImageDescriptor.encoded('))
+          'lib/$name',
+    ];
+
 /// What the web stage's code may import of the app (Decision 13c): the stage entry, the
 /// model entries and the generated strings.
 const webStageAppImports = [
@@ -197,6 +207,29 @@ void main() {
     // The walk follows the stage: its parts, the script model and audio's ports (182 files when
     // the guard was written; the stage entry alone, without performance).
     expect(result.files, inInclusiveRange(100, 300));
+  });
+
+  test('the stage asks no encoded image for its size before decoding it', () {
+    // The web engine's `ImageDescriptor.encoded` knows no width or height (it throws), which
+    // left every drawing on the web stage as plain paper (plan web-stage-spike, the owner's
+    // check of story C); `instantiateImageCodecWithSize` sizes an image on every engine.
+    final lib = Directory('lib').absolute.uri;
+    final closure = compileClosure(lib, 'features/theater/theater_stage.dart',
+        ownPackage: 'kritzel_theater');
+    expect(encodedSizeReaders(lib, closure.files), isEmpty);
+  });
+
+  test('the size guard finds an encoded image descriptor', () {
+    final root = Directory.systemTemp.createTempSync('stage');
+    addTearDown(() => root.deleteSync(recursive: true));
+    File('${root.path}/lib/a.dart')
+      ..createSync(recursive: true)
+      ..writeAsStringSync('final d = ui.ImageDescriptor.encoded(buffer);\n');
+    File('${root.path}/lib/b.dart').writeAsStringSync('// ImageDescriptor\n');
+    expect(
+        encodedSizeReaders(
+            Directory('${root.path}/lib').absolute.uri, {'a.dart', 'b.dart'}),
+        ['lib/a.dart']);
   });
 
   group('the guard finds', () {
