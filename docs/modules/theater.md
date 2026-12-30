@@ -605,16 +605,17 @@ The drawn lights and the lighting steps of format v5 (plan
     `star`, an `optional` one too), about 12 faint stars that give no light. The weather's star factor
     (`AirLook.stars`) scales their number (a clear night 19, clouds 4, rain and storm none), the time's `stars` value
     their brightness (dusk 0.8). None in a room, with `lightSources: off` or `skyBodies: asDrawn`.
-  - **Asked for** (`askedStarSky`; a `light:star` step or a scene's `stars` variant, the fullest sky wins): three
+  - **Asked for** (`askedStarSky`; a `light:star` step or a scene's `stars` variant; the step asked last wins over the variant, being the later, named wish): three
     settings, each by itself: `stars` few, some, many (12, 30, 80; without it the step's strength picks: under 0.45
     few, from 0.8 many), `shine` faint, twinkling, shining, and `starlight` yes or no (a cold, faint lift of the
     ambient through `StageLights.starlight`, which `LightingSteps` multiplies into the grade's lifts, at most 0.3).
     The presets are the definition's details: `faint`, `twinkling`, `starry` (many, twinkling) and `shining` (many,
-    shining, starlight yes), with German words beside them. A tint word or the step's colour colours them. They
+    shining, starlight yes), with German words beside them; a number named beside a preset holds ("a few shining
+    stars"). No alias of the stars holds a time's word: "starry night" turns the scene to night, which brings its own stars. A tint word or the step's colour colours them. They
     play beside drawn stars and with the light sources off, at night only (`skyBodyShown`), dimmed by the weather's
     and the time's star factors.
   - They stand behind the figures (a star inside a figure's box is not drawn) and off a canvas picture's items; one
-    sky fades out while the next fades in (1.5 s). Reduced motion: no twinkle, no fade. The detail level (ADR-0037)
+    sky fades out while the next fades in (1.5 s, its starlight with it; a cut takes the old sky along at once), and none of the night's own while the view is detached (a travel's strip). Reduced motion: no twinkle, no fade. The detail level (ADR-0037)
     scales their number by its particle factor (1, 0.6, 0.35) and drops the halos at `minimal`.
 - **Rooms.** `TheaterImages.setting(drawing)` (`lighting`'s port `StageSettingReader`; `StageLighting` reads it before the show and decides the room in `begin`) gives a drawing's setting words (`StageTheaterImages`: a whole drawing's own
   description's setting, or none; a stage set's flat image or preview the setting the caller passes: the story's one
