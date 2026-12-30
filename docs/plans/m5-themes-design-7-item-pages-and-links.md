@@ -369,6 +369,23 @@ AI and made-up drawings). VCS writes as the batch pipeline describes. Blocking q
   into the branch, two docs conflicts resolved keeping both sides (`docs/log.md`, the public interface line of
   `docs/modules/stories.md`); analyze, format, boundaries, SPDX, the docs validator and the full `flutter test`
   run again on the merge before the second push. No CI run started on the conflicting head.
+- T6, resumed after CI (2026-12-30): second push bac1df4a; Platform run 52670770281 failed in the device tests
+  (phone 2/3, phone 3/3, tablet 2/3), all in the tests, none in the app:
+  - a note ("… saved") floats over the bottom edge of every screen, exactly where `ensureVisible` left the page's
+    "more" button or "Edit" (`ai_scan`, `review`, `stage_set_drafts`): `bringIntoReach` in
+    `integration_test/support/item_pages.dart` centres the widget and takes a covering note away; every adapted tap
+    uses it;
+  - `item_pages_test`: the room had the fox as its only cut-out, so "all but the fox" was rightly the automatic
+    plate (`makePlate`'s rule), not one made on request: the room gets a second cut-out, the hare. "Not a figure"
+    was not at fault;
+  - `stage_preview`: a wait for the stage set's page stood after saving a new stage set from the tab, which ends
+    on the tab (my edit had landed twice): removed.
+  Checked on an emulator of my own (API 34, Pixel 7 profile, cold boot, animations off, `--flavor play`; created
+  for this and deleted afterwards): `item_pages`, `review`, `ai_scan`, `stage_set_drafts`, `stage_preview`,
+  `stage_sets_from_image`, `stories` and `make_story` pass. Not run locally (the disk neared its 10 GB floor):
+  `plates`, `figure_parts`, `wide_stage_sets`, `library_views`, `record_in_place`, `story_trip`, and no tablet.
+  Gates again: format, analyze, `test/architecture`, SPDX (only `integration_test/` and this plan changed since
+  the full suite). About to push for the third time.
 
 ## Review
 Revision 2 (2026-12-26): finding G9 of the architecture review of "Easy AI access & content safety" (merged as
