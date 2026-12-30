@@ -22,6 +22,8 @@ import 'package:kritzel_theater/features/ai_access/settings/presentation/audienc
 import 'package:kritzel_theater/features/ai_access/settings/presentation/free_models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../support/finding.dart';
+import '../../support/look_app.dart';
 
 const _info = KeyInfo(
     label: 'Kritzel-Theater', limitUsd: 5, usageUsd: 0.75, remainingUsd: 4.25);
@@ -135,6 +137,7 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       key: UniqueKey(),
       overrides: [
+        ...lookOverrides(),
         aiConnectionProvider.overrideWith(() => _FakeConnection(state, calls,
             failure: failure, connectsAtOnce: connectsAtOnce)),
         aiModelsProvider.overrideWith(
@@ -146,12 +149,12 @@ void main() {
         aiAllowsFreeModelsProvider
             .overrideWith((ref) async => allowsFreeModels),
       ],
-      child: MaterialApp(
+      child: withLook(MaterialApp(
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: const AiSettingsScreen(),
-      ),
+      )),
     ));
     await settle(tester);
   }
@@ -169,7 +172,7 @@ void main() {
       testWidgets('not connected: connect and paste a key ($name)',
           (tester) async {
         await pump(tester, const AiDisconnected(), size: size, locale: locale);
-        expect(find.text(l10n.aiNotConnected), findsOneWidget);
+        expect(saying(l10n.aiNotConnected), findsOneWidget);
         for (final key in ['aiConnect', 'aiPasteKey']) {
           final button = find.byKey(ValueKey(key));
           expect(tester.getSize(button).height, greaterThanOrEqualTo(64));
@@ -181,7 +184,7 @@ void main() {
       testWidgets('waiting for OpenRouter: cancel ($name)', (tester) async {
         await pump(tester, const AiWaitingForLogin(),
             size: size, locale: locale);
-        expect(find.text(l10n.aiWaiting), findsOneWidget);
+        expect(saying(l10n.aiWaiting), findsOneWidget);
         final cancel = find.byKey(const ValueKey('aiCancelLogin'));
         await tester.ensureVisible(cancel);
         await tester.pump();
@@ -197,48 +200,46 @@ void main() {
         await pump(tester, const AiConnected(_info),
             size: size, locale: locale);
         final language = locale.toLanguageTag();
-        expect(find.text(l10n.aiConnected), findsOneWidget);
-        expect(find.text(l10n.aiKeyLabel('Kritzel-Theater')), findsOneWidget);
-        expect(find.text(l10n.aiLimit(formatUsd(5, language))), findsOneWidget);
-        expect(
-            find.text(l10n.aiUsed(formatUsd(0.75, language))), findsOneWidget);
+        expect(saying(l10n.aiConnected), findsOneWidget);
+        expect(saying(l10n.aiKeyLabel('Kritzel-Theater')), findsOneWidget);
+        expect(saying(l10n.aiLimit(formatUsd(5, language))), findsOneWidget);
+        expect(saying(l10n.aiUsed(formatUsd(0.75, language))), findsOneWidget);
         Finder inSlot(String slot, Finder finder) => find.descendant(
             of: find.byKey(ValueKey('aiSlot-$slot')), matching: finder);
         await tester.ensureVisible(find.byKey(const ValueKey('aiSlot-vision')));
-        expect(inSlot('vision', find.text('Google: Gemini 3.1 Flash Lite')),
+        expect(inSlot('vision', saying('Google: Gemini 3.1 Flash Lite')),
             findsOneWidget);
-        expect(
-            inSlot('vision', find.text(l10n.aiModelDefault)), findsOneWidget);
+        expect(inSlot('vision', saying(l10n.aiModelDefault)), findsOneWidget);
         final price = estimateCost(typicalVisionRequest, _models.first).maxUsd;
         expect(
             inSlot('vision',
-                find.text(l10n.aiPricePerPicture(formatUsd(price, language)))),
+                saying(l10n.aiPricePerPicture(formatUsd(price, language)))),
             findsOneWidget);
         // The story slot (plan script-author): its model and the price per story.
         await tester.ensureVisible(find.byKey(const ValueKey('aiSlot-story')));
-        expect(inSlot('story', find.text(l10n.aiSlotStory)), findsOneWidget);
-        expect(inSlot('story', find.text('Google: Gemini 3.1 Flash Lite')),
+        expect(inSlot('story', saying(l10n.aiSlotStory)), findsOneWidget);
+        expect(inSlot('story', saying('Google: Gemini 3.1 Flash Lite')),
             findsOneWidget);
         final perStory =
             estimateCost(typicalStoryRequest, _models.first).maxUsd;
         expect(
             inSlot('story',
-                find.text(l10n.aiPricePerStory(formatUsd(perStory, language)))),
+                saying(l10n.aiPricePerStory(formatUsd(perStory, language)))),
             findsOneWidget);
         expect(tester.takeException(), isNull);
       });
 
       testWidgets('key no longer valid: reconnect ($name)', (tester) async {
         await pump(tester, const AiKeyRejected(), size: size, locale: locale);
-        expect(find.text(l10n.aiKeyRejected), findsOneWidget);
-        expect(find.text(l10n.aiReconnect), findsOneWidget);
+        expect(saying(l10n.aiKeyRejected), findsOneWidget);
+        expect(saying(l10n.aiReconnect), findsOneWidget);
         final connect = find.byKey(const ValueKey('aiConnect'));
         await tester.ensureVisible(connect);
         await tester.pump();
         await tester.tap(connect);
         await settle(tester);
         expect(calls, ['login']);
-        expect(find.text(l10n.aiWaiting), findsOneWidget);
+        expect(saying(l10n.aiWaiting), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     }
@@ -246,15 +247,14 @@ void main() {
 
   testWidgets('connected but unchecked (offline)', (tester) async {
     await pump(tester, const AiConnected(null), offline: true);
-    expect(
-        find.text('The key couldn\'t be checked right now.'), findsOneWidget);
+    expect(saying('The key couldn\'t be checked right now.'), findsOneWidget);
     await tester.ensureVisible(find.byKey(const ValueKey('aiSlot-vision')));
     Finder inVision(Finder finder) => find.descendant(
         of: find.byKey(const ValueKey('aiSlot-vision')), matching: finder);
     // The stored choice stays, shown by its id, with the offline note.
-    expect(inVision(find.text('google/gemini-3.1-flash-lite')), findsOneWidget);
+    expect(inVision(saying('google/gemini-3.1-flash-lite')), findsOneWidget);
     expect(
-        inVision(find.text(
+        inVision(saying(
             'The model list can\'t be loaded right now. The current choice stays.')),
         findsOneWidget);
   });
@@ -270,7 +270,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('aiPasteKeyConfirm')));
     await tester.pumpAndSettle();
     expect(calls, ['paste sk-or-v1-test']);
-    expect(find.text('Connected'), findsOneWidget);
+    expect(saying('Connected'), findsOneWidget);
     // Right after connecting: the consent.
     expect(find.byKey(const ValueKey('aiConsentDialog')), findsOneWidget);
     await tester.ensureVisible(find.byKey(const ValueKey('aiConsentAgree')));
@@ -308,7 +308,7 @@ void main() {
     await pump(tester, const AiDisconnected());
     await tester.tap(find.byKey(const ValueKey('aiPasteKey')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Cancel'));
+    await tester.tap(saying('Cancel'));
     await tester.pumpAndSettle();
     expect(calls, isEmpty);
     expect(find.byKey(const ValueKey('aiConsentDialog')), findsNothing);
@@ -322,8 +322,8 @@ void main() {
         find.byKey(const ValueKey('aiPasteKeyField')), 'sk-bad');
     await tester.tap(find.byKey(const ValueKey('aiPasteKeyConfirm')));
     await tester.pumpAndSettle();
-    expect(find.text('OpenRouter doesn\'t accept this key.'), findsOneWidget);
-    expect(find.text('Not connected'), findsOneWidget);
+    expect(saying('OpenRouter doesn\'t accept this key.'), findsOneWidget);
+    expect(saying('Not connected'), findsOneWidget);
   });
 
   testWidgets('a failed login shows why', (tester) async {
@@ -331,7 +331,7 @@ void main() {
         failure: const LoginFailure(LoginError.timedOut));
     await tester.tap(find.byKey(const ValueKey('aiConnect')));
     await tester.pumpAndSettle();
-    expect(find.text('No answer from OpenRouter in time. Try again.'),
+    expect(saying('No answer from OpenRouter in time. Try again.'),
         findsOneWidget);
   });
 
@@ -345,7 +345,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('aiDisconnectConfirm')));
     await tester.pumpAndSettle();
     expect(calls, ['disconnect']);
-    expect(find.text('Not connected'), findsOneWidget);
+    expect(saying('Not connected'), findsOneWidget);
   });
 
   for (final (size, label) in const [
@@ -370,13 +370,13 @@ void main() {
       expect(
           tester.getTopLeft(qwen).dy, lessThan(tester.getTopLeft(gemini).dy));
       expect(tester.getSize(qwen).height, greaterThanOrEqualTo(72));
-      expect(find.descendant(of: gemini, matching: find.text('Default')),
+      expect(find.descendant(of: gemini, matching: saying('Default')),
           findsOneWidget);
 
       await tester.enterText(
           find.byKey(const ValueKey('aiModelSearch')), 'zzz');
       await tester.pumpAndSettle();
-      expect(find.text('No model matches.'), findsOneWidget);
+      expect(saying('No model matches.'), findsOneWidget);
       await tester.enterText(
           find.byKey(const ValueKey('aiModelSearch')), 'qwen');
       await tester.pumpAndSettle();
@@ -384,7 +384,7 @@ void main() {
       await tester.tap(qwen);
       await tester.pumpAndSettle();
 
-      expect(find.text('Qwen: Qwen3 VL 8B Instruct'), findsOneWidget);
+      expect(saying('Qwen: Qwen3 VL 8B Instruct'), findsOneWidget);
       expect(
           (await SharedPreferences.getInstance())
               .getString('ai_access.model.vision'),
@@ -460,9 +460,9 @@ void main() {
         await tester.ensureVisible(find.byKey(const ValueKey('aiSlot-vision')));
         Finder inVision(Finder finder) => find.descendant(
             of: find.byKey(const ValueKey('aiSlot-vision')), matching: finder);
-        expect(inVision(find.text('Meta: Muse Ember 1.1')), findsOneWidget);
-        expect(inVision(find.text(priceOf('meta/muse-ember-1.1'))),
-            findsOneWidget);
+        expect(inVision(saying('Meta: Muse Ember 1.1')), findsOneWidget);
+        expect(
+            inVision(saying(priceOf('meta/muse-ember-1.1'))), findsOneWidget);
 
         final choose = find.byKey(const ValueKey('aiChooseModel-vision'));
         await tester.ensureVisible(choose);
@@ -490,18 +490,17 @@ void main() {
           expect(tester.getSize(tile(id)).height, greaterThanOrEqualTo(72));
           switch (id) {
             case 'meta/muse-ember-1.1:free':
-              expect(inTile(id, find.text(l10n.aiModelRecommended)),
-                  findsOneWidget);
+              expect(
+                  inTile(id, saying(l10n.aiModelRecommended)), findsOneWidget);
               expect(inTile(id, find.textContaining(l10n.aiPriceFree)),
                   findsOneWidget);
             case 'meta/muse-ember-1.1':
-              expect(
-                  inTile(id, find.text(l10n.aiModelDefault)), findsOneWidget);
+              expect(inTile(id, saying(l10n.aiModelDefault)), findsOneWidget);
               expect(
                   inTile(id, find.textContaining(priceOf(id))), findsOneWidget);
             case 'anthropic/claude-haiku-5.5':
-              expect(inTile(id, find.text(l10n.aiModelRecommended)),
-                  findsOneWidget);
+              expect(
+                  inTile(id, saying(l10n.aiModelRecommended)), findsOneWidget);
               expect(
                   inTile(id, find.textContaining(priceOf(id))), findsOneWidget);
           }
@@ -552,19 +551,18 @@ void main() {
 
         await tester.ensureVisible(row('writer'));
         await tester.pumpAndSettle();
-        expect(inRow('writer', find.text(l10n.aiSlotWriter)), findsOneWidget);
-        expect(
-            inRow('writer', find.text(l10n.aiSlotWriterHint)), findsOneWidget);
-        expect(inRow('writer', find.text('Text Writer')), findsOneWidget);
-        expect(inRow('writer', find.text(l10n.aiModelDefault)), findsOneWidget);
+        expect(inRow('writer', saying(l10n.aiSlotWriter)), findsOneWidget);
+        expect(inRow('writer', saying(l10n.aiSlotWriterHint)), findsOneWidget);
+        expect(inRow('writer', saying('Text Writer')), findsOneWidget);
+        expect(inRow('writer', saying(l10n.aiModelDefault)), findsOneWidget);
         final perStory = formatUsd(
             estimateCost(typicalWriterRequest, textWriter).maxUsd, language);
-        expect(inRow('writer', find.text(l10n.aiPricePerStory(perStory))),
+        expect(inRow('writer', saying(l10n.aiPricePerStory(perStory))),
             findsOneWidget);
         await tester.ensureVisible(row('story'));
         await tester.pumpAndSettle();
-        expect(inRow('story', find.text(l10n.aiSlotStory)), findsOneWidget);
-        expect(inRow('story', find.text(l10n.aiSlotStoryHint)), findsOneWidget);
+        expect(inRow('story', saying(l10n.aiSlotStory)), findsOneWidget);
+        expect(inRow('story', saying(l10n.aiSlotStoryHint)), findsOneWidget);
         // In the order they run: pictures, the writing, the staging.
         double top(String slot) => tester.getTopLeft(row(slot)).dy;
         expect(top('vision'), lessThan(top('writer')));
@@ -585,7 +583,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.ensureVisible(row('writer'));
         await tester.pumpAndSettle();
-        expect(inRow('writer', find.text('Google: Gemini 3.1 Flash Lite')),
+        expect(inRow('writer', saying('Google: Gemini 3.1 Flash Lite')),
             findsOneWidget);
         final prefs = await SharedPreferences.getInstance();
         expect(prefs.getString('ai_access.model.writer'),
@@ -625,10 +623,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(
         find.descendant(
-            of: writer, matching: find.text('Qwen: Qwen3 VL 8B Instruct')),
+            of: writer, matching: saying('Qwen: Qwen3 VL 8B Instruct')),
         findsOneWidget);
-    expect(
-        find.descendant(of: writer, matching: find.text(l10n.aiModelDefault)),
+    expect(find.descendant(of: writer, matching: saying(l10n.aiModelDefault)),
         findsNothing);
   });
 
@@ -658,7 +655,7 @@ void main() {
           find.byKey(const ValueKey('aiModel-anthropic/claude-haiku-5.5'));
       expect(paid, findsOneWidget);
       expect(tester.getTopLeft(paid).dy, lessThan(tester.getTopLeft(haiku).dy));
-      expect(find.descendant(of: paid, matching: find.text('Default')),
+      expect(find.descendant(of: paid, matching: saying('Default')),
           findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -725,8 +722,8 @@ void main() {
             defaults: recommendedDefaults);
         final toggle = find.byKey(const ValueKey('aiShowUnmeasuredFree'));
         await tester.ensureVisible(toggle);
-        expect(find.text(l10n.aiShowUnmeasuredFree), findsOneWidget);
-        expect(find.text(l10n.aiShowUnmeasuredFreeHint), findsOneWidget);
+        expect(saying(l10n.aiShowUnmeasuredFree), findsOneWidget);
+        expect(saying(l10n.aiShowUnmeasuredFreeHint), findsOneWidget);
         expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
         await openPicker(tester, AiModelSlot.vision);
         expect(tile('meta/muse-ember-1.1'), findsOneWidget);
@@ -766,13 +763,13 @@ void main() {
             matching: find.byType(Scrollable));
         final warning = find.byKey(const ValueKey('aiUnmeasuredWarning'));
         await tester.scrollUntilVisible(warning, 80, scrollable: scrollable);
-        expect(find.text(l10n.aiUnmeasuredWarning), findsOneWidget);
+        expect(saying(l10n.aiUnmeasuredWarning), findsOneWidget);
         final gemma = tile('google/gemma-4-31b-it:free');
         await tester.scrollUntilVisible(gemma, 80, scrollable: scrollable);
         await tester.pumpAndSettle();
         expect(
             find.descendant(
-                of: gemma, matching: find.text(l10n.aiModelUnmeasured)),
+                of: gemma, matching: saying(l10n.aiModelUnmeasured)),
             findsOneWidget);
         expect(tester.getTopLeft(gemma).dy,
             greaterThan(tester.getTopLeft(warning).dy));
@@ -863,7 +860,7 @@ void main() {
         await pump(tester, const AiDisconnected(), size: size, locale: locale);
         final card = find.byKey(const ValueKey('aiAudience'));
         await tester.ensureVisible(card);
-        expect(find.text(l10n.aiAudienceHeading), findsOneWidget);
+        expect(saying(l10n.aiAudienceHeading), findsOneWidget);
         expect([
           for (final tile in tester.widgetList<RadioListTile<String>>(
               find.byType(RadioListTile<String>)))
@@ -881,9 +878,9 @@ void main() {
           ('adult', l10n.audienceAdult, l10n.audienceAdultHint),
         ]) {
           final tile = find.byKey(ValueKey('aiAudience-$key'));
-          expect(find.descendant(of: tile, matching: find.text(title)),
+          expect(find.descendant(of: tile, matching: saying(title)),
               findsOneWidget);
-          expect(find.descendant(of: tile, matching: find.text(hint)),
+          expect(find.descendant(of: tile, matching: saying(hint)),
               findsOneWidget);
           expect(tester.getSize(tile).height, greaterThanOrEqualTo(72));
         }
@@ -916,7 +913,7 @@ void main() {
             (await SharedPreferences.getInstance())
                 .getString('ai_access.audience.extraRules'),
             'No spiders, please.');
-        expect(find.text(l10n.aiExtraRulesHint), findsOneWidget);
+        expect(saying(l10n.aiExtraRulesHint), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     }
@@ -961,7 +958,7 @@ void main() {
           await tester.pump();
           final (title, hint) = audienceTexts(l10n, audience);
           for (final text in [title, hint]) {
-            final shown = find.descendant(of: tile, matching: find.text(text));
+            final shown = find.descendant(of: tile, matching: saying(text));
             expect(shown, findsOneWidget);
             // Whole inside its tile: nothing cut off or drawn over its neighbour.
             final box = tester.getRect(shown);
@@ -995,7 +992,7 @@ void main() {
             .widget<RadioGroup<String>>(find.byType(RadioGroup<String>))
             .groupValue,
         'adult');
-    expect(find.text('Only rhymes.'), findsOneWidget);
+    expect(saying('Only rhymes.'), findsOneWidget);
     final child = find.byKey(const ValueKey('aiAudience-child'));
     await tester.ensureVisible(child);
     await tester.tap(child);
