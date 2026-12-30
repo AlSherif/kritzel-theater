@@ -452,3 +452,17 @@ the third entry kind as named and undecided. Scope approved by the owner (follow
   `docs/log.md`. Left as it is (outside the plan's `lib/` limit): the doc comment of
   `drawings/library/library_model.dart` still says "import closure (ADR-0023)". OKF validator conformant (5 old
   warnings); the boundary check (diagrams) 0 violations.
+- T8, `/code-review` at medium on PR B's branch: three findings, all confirmed and fixed in `check_boundaries.py`:
+  (1) a reader's permission leaked on: every file reached after a named reader inherited it, so a `data/` file
+  beside the reader reached through a `domain/` file passed; now only `data/` files in the crossed reader's folder,
+  reached from it through such files, are accepted; (2) a domain file's direct `export`/`part` of a `data/` or
+  `presentation/` file was left to the direct rules only; now only a technical library it imports itself is left to
+  the direct rule, everything else its closure holds is reported; (3) T5's "any module's reader" widened the module
+  model entry rule: now a named reader counts only where a file of its own module imports it (its model entry), for
+  every kind, which keeps `audio_model.dart` from reaching `stories`' reader except through `stories_model.dart`;
+  model entries list every problem again (domain files the nearest). A first try with "own module's readers only"
+  failed on `effects_model.dart`, `lighting_model.dart` and `stage_model.dart`, which reach `stories`' reader
+  legitimately through `stories_model.dart`. Three new self-test cases (the leak, a reader imported by another
+  module, a domain file exporting a `data/` file). `--self-test` passes; the boundary check 0 violations; pointing
+  `editor_session.dart` back at `stories.dart` still fails (reverted at once; it briefly overlapped the running
+  `flutter test`, harmless: both imports compile the same code).

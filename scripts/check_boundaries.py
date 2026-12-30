@@ -28,9 +28,10 @@ entry and every module model entry, the checker follows every import, export and
 reaches, whatever `show` or `hide` says (what the compiler loads), and every URI of a conditional import. The closure
 may hold no "domainForbidden" library, no presentation/ file and no file in a private layer (data/) of any module,
 except a reader named in "modelEntryReaders" together with the data/ files beside it that it reaches. The violation
-names the shortest chain. What a domain file imports itself is judged by the direct rules (a technical library, an
-outer layer, another part's internals …), so its closure is reported only from the second file on. So domain code
-reaches another part or module through a model entry, or through an entry that is pure as a whole.
+names the shortest chain (for a domain file the nearest problem; a technical library it imports itself is left to
+the direct rule). A named reader counts only where a file of its own module imports it (its model entry), so other
+code reaches it only through that module's model entry. So domain code reaches another part or module through a model entry, or
+through an entry that is pure as a whole.
 
 Store-only code (optional): "storeEntry": "{module}_store.dart" is a module's second entry, for the store
 builds only, and "storeWiring": "lib/app/store_wiring.dart" the one file that may import it (the F-Droid build never
@@ -274,21 +275,24 @@ class Checker:
             return "domain"
         return None
 
-    def all_readers(self):
+    def readers(self):
         """Every named pure reader ("modelEntryReaders") of every module, as paths from the root."""
         return {Path(*self.mroot, m, *r) for m, rs in self.model_readers.items() for r in rs}
 
     def closure_problems(self, f, readers):
         """[(file or library, chain)] of what [f]'s compile closure inside lib/ must not hold: a
         "domainForbidden" library, a presentation/ file, or a file in a private layer (data/) other
-        than one of [readers] and the private files beside a reader that the reader reaches. Every
+        than one of [readers] imported by a file of the reader's own module (its model entry), and
+        the private files in a reader's folder reached from that reader
+        through such files only (a file of another layer reached after a reader carries no
+        permission on). Every
         import, export and part is followed, whatever `show` or `hide` says (what the compiler
         loads), and every URI of a conditional import. Breadth first, so each chain is the shortest
         from [f] and the first problem is the nearest."""
         problems, seen = [], {f.relative_to(self.root)}
-        queue = [(f, [], False)]
+        queue = [(f, [], None)]  # (file, chain, the folder of the reader whose files it may reach)
         while queue:
-            path, chain, via_reader = queue.pop(0)
+            path, chain, reader_dir = queue.pop(0)
             for d in self.dart_directives(path):
                 target, raw = self.resolve_dart(path, d)
                 if target is None:
@@ -302,12 +306,16 @@ class Checker:
                 nxt_chain = chain + [path.relative_to(self.root).as_posix()]
                 loc = self.locate(target.parts)
                 layer = self.layer_of(loc)
-                reader = target in readers
-                beside = via_reader and any(target.parent == r.parent for r in readers)
+                src_loc = self.locate(path.relative_to(self.root).parts)
+                # a named reader counts only where its own module imports it (its model entry)
+                reader = (target in readers and src_loc is not None and loc is not None
+                          and src_loc["key"] == loc["key"])
+                beside = reader_dir is not None and layer in self.private and target.parent == reader_dir
                 if layer == "presentation" or (layer in self.private and not reader and not beside):
                     problems.append((target.as_posix(), nxt_chain))
                     continue
-                queue.append((self.root / target, nxt_chain, via_reader or reader))
+                queue.append((self.root / target, nxt_chain,
+                              target.parent if reader else (reader_dir if beside else None)))
         return problems
 
     def is_wiring(self, name):
@@ -464,17 +472,16 @@ class Checker:
                 self.check_edge(where, node, src, tgt, src_layer, src_module_entry, src_group_facade, exports, comp)
         kind = self.purity_kind(src, src_layer) if self.lang == "dart" else None
         if kind:
-            problems = self.closure_problems(f, self.all_readers())
-            if kind == "domain":  # what it imports itself is judged by the direct rules above
-                problems = [p for p in problems if len(p[1]) > 1]
-            if problems:
-                what, chain = problems[0]
-                if kind == "domain":
+            problems = self.closure_problems(f, self.readers())
+            if kind == "domain":
+                # A technical library it imports itself is reported once, by the direct rule above.
+                problems = [p for p in problems if len(p[1]) > 1 or p[0].startswith("lib/")]
+                for what, chain in problems[:1]:
                     self.report(rel, f"{self.inner}/ file's compile closure holds '{what}' (through "
                                      f"{' -> '.join(chain)}); import a model entry")
-                else:
-                    self.report(rel, f"{kind}'s compile closure holds '{what}' (through {' -> '.join(chain)}); "
-                                     f"it exports only files whose whole closure is pure")
+            for what, chain in (problems if kind != "domain" else []):
+                self.report(rel, f"{kind}'s compile closure holds '{what}' (through {' -> '.join(chain)}); "
+                                 f"it exports only files whose whole closure is pure")
 
     def count_harness(self, f, rel):
         """Counts [f]'s imports of module internals for its harness path; no rule applies to it."""
@@ -1014,6 +1021,21 @@ def _self_test():
                 "lib/features/m/b/domain/u.dart": "part '../presentation/v.dart';\nclass U {}\n",
                 "lib/features/m/b/presentation/v.dart": "part of '../domain/u.dart';\n"}),
            "lib/features/m/b/domain/v.dart: domain/ file's compile closure holds 'lib/features/m/b/presentation/v.dart'")
+    leak_cfg = dict(model_cfg, modelEntryReaders={"m": ["a/data/r.dart"]})
+    expect("a reader passes no permission on through a domain file it imports",
+           run({"lib/features/m/m_model.dart": "export 'a/data/r.dart' show r;\n",
+                "lib/features/m/a/data/r.dart": "import '../domain/common.dart';\nint r() => 1;\n",
+                "lib/features/m/a/domain/common.dart": "import '../data/store.dart';\nclass C {}\n",
+                "lib/features/m/a/data/store.dart": "class Store {}\n",
+                "lib/features/n/domain/x.dart": "import '../../m/m_model.dart';\nclass X {}\n"}, cfg_changes=leak_cfg),
+           "lib/features/n/domain/x.dart: domain/ file's compile closure holds 'lib/features/m/a/data/store.dart'")
+    expect("a named reader counts only where its own module imports it",
+           run({"lib/features/m/a/data/r.dart": "int r() => 1;\n",
+                "lib/features/n/domain/y.dart": "import '../../m/a/data/r.dart';\nclass Y {}\n"}, cfg_changes=leak_cfg),
+           "lib/features/n/domain/y.dart: domain/ file's compile closure holds 'lib/features/m/a/data/r.dart'")
+    expect("a domain file that exports a data file itself",
+           run({"lib/features/m/a/domain/t.dart": "export '../data/d.dart';\nclass T {}\n"}),
+           "lib/features/m/a/domain/t.dart: domain/ file's compile closure holds 'lib/features/m/a/data/d.dart'")
     clean = run({"lib/features/m/a/domain/t.dart": "part 'p.dart';\nclass T {}\n",
                  "lib/features/m/a/domain/p.dart": "part of 't.dart';\n"})
     expect("a part file in domain/ counts with its library", clean)
