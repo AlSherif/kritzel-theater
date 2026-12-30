@@ -200,6 +200,21 @@ schema, fixtures and the v6 → v7 migration (the owner's decision of 2026-12-26
 AI spend (0 USD). VCS writes as the batch pipeline describes. Blocking questions: none (the format is decided).
 
 ## Execution notes (nonbinding)
+- Start (2026-12-30): branch `feat/one-tap-from-anywhere` from `origin/main` `0d77ef3c` (the plan's baseline was
+  `06016929`); no uncommitted work in the planned paths; `storyFormatVersion` on `main` is still 6, so the bump is v7.
+  Executed on Fable (the plan holds writer and layout tasks).
+- Deviation, the owner's rule of 2026-12-30 (`CLAUDE.md`, hard rules; "Dont waste work on migration etc. Outdated
+  stories can also just be thrown away."): format v7 gets its version, schema and fixtures, but **no v6 → v7
+  migration and no reader for older versions**; an older story is skipped and reported, never misread. The
+  acceptance lines "the v6 → v7 migration", "every v1 to v6 fixture still loads" and T4's migration tests are
+  dropped; the fixtures used only by migration tests go away.
+- T1 done: `FigureCatalog.progress` → `PictureProgress` (`aiLooked`, `figures`, `actorsWithoutParts`), implemented
+  by `DriftDrawingLibrary`; the rule "whose parts are asked for" is one function, `isPartsActor`, in `library`
+  (`FindParts.actorsOf` uses it). Adjustment: the chain needed two small additions the plan's diagram calls
+  "unchanged": `FindFigures.run(look: false)` (the cut and the parts without a second AI look, for a picture that
+  was looked at but not cut) and `FindFigures.findParts` (only the parts of a saved picture's actors that have
+  none, `FindParts.actorsWithoutParts`); reason: skipping needs a way to run the later steps alone, and the rule
+  belongs to `drawings`. Tests: `picture_progress_test.dart` (6), `find_figures_use_case_test.dart` (+3).
 
 ## Review
 Revision 2 (2026-12-26): the owner chose story format v7 (ADR-0035 accepted with option (a)); the "Owner

@@ -143,12 +143,20 @@ final class FindParts {
 
   /// The actors among [figures] whose parts the one-tap chain asks for, as stored now (the AI
   /// scan's roles are applied after the save): taken out of the plate (default role not
-  /// fixed) and big enough ([canFindParts]).
+  /// fixed) and big enough ([isPartsActor]).
   Future<List<Figure>> actorsOf(List<Figure> figures) async => [
         for (final saved in figures)
           if (await _library.figure(saved.id) case final figure?
-              when figure.defaultRole != DefaultRole.fixed &&
-                  canFindParts(figure))
+              when isPartsActor(figure))
+            figure,
+      ];
+
+  /// The actors of [drawing]'s saved figures ([actorsOf]) that have no parts record yet (plan
+  /// one-tap-from-anywhere: a one-tap run on a saved picture asks only for these).
+  Future<List<Figure>> actorsWithoutParts(DrawingId drawing) async => [
+        for (final figure in await _library.figures(drawing: drawing))
+          if (isPartsActor(figure) &&
+              await _library.partsRecord(figure.id) == null)
             figure,
       ];
 
