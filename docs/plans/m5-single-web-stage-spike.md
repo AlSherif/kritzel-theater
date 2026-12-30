@@ -563,3 +563,7 @@ check is the coordinator's; how the voices sound is the owner's ear.
   allowlist; `build_web_stage.py --check`; OKF validator conformant. `origin/main` (docs only, #287, #289) merged
   in, `TASKS.md` conflict resolved (both sides kept). Publish site rebuilt: 118 files, 54.6 MiB. Intent: push
   `spike/web-stage` to `origin` and open a PR to `main`; the coordinator makes the artifact, watches CI and merges.
+- Pushed `spike/web-stage` at 2e055d50; PR #290 (https://github.com/AlSherif/kritzel-theater/pull/290), body from
+  `pr-summary`. CI runs on that head: CI 52676324446, Platform 52676324544, CLA 52676324578 (done). Handed back to
+  the coordinator with the publish folder (`build/web_stage/publish/site/`, `publish.json`) for the artifact; not
+  merged. This note is committed locally only (a push would rerun CI).
