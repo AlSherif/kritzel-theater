@@ -103,8 +103,7 @@ void main() {
       await tester.pumpAndSettle();
       await waitFor(tester, finder);
     }
-    await tester.ensureVisible(finder);
-    await tester.pumpAndSettle();
+    await bringIntoReach(tester, finder);
     await tester.tap(finder);
     await settle(tester);
   }
@@ -325,10 +324,6 @@ void main() {
     }
     await takeScreenshot(tester, 'stage-set-editor-en');
     await tapKey(tester, 'stageSetSave');
-    // Saved: back on the stage set's page, where the copy was started; the tab is below.
-    await waitFor(tester, find.byKey(const ValueKey('stageSetPage')),
-        limit: const Duration(seconds: 30));
-    await backToLibrary(tester);
     await waitFor(tester, find.byKey(const ValueKey('newStageSet')),
         limit: const Duration(seconds: 30));
     await settle(tester);

@@ -95,7 +95,7 @@ void main() {
     final clock = Stopwatch()..start();
     final free = find.byKey(ValueKey(key)).hitTestable();
     while (true) {
-      await tester.ensureVisible(find.byKey(ValueKey(key)).first);
+      await bringIntoReach(tester, find.byKey(ValueKey(key)).first);
       await tester.pumpAndSettle();
       if (shows(free)) break;
       expect(clock.elapsed, lessThan(const Duration(seconds: 30)),

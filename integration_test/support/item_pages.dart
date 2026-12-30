@@ -14,9 +14,25 @@ Future<void> openMoreFor(WidgetTester tester, String key) async {
   if (_shown(key)) return;
   final more = find.byKey(const ValueKey('itemPageMore'));
   if (more.evaluate().isEmpty) return;
-  await tester.ensureVisible(more.last);
-  await tester.pumpAndSettle();
+  await bringIntoReach(tester, more.last);
   await tester.tap(more.last);
+  await tester.pumpAndSettle();
+}
+
+/// Scrolls [finder] to the middle of its page and takes a note ("… saved") away that lies
+/// over it: a note floats over the bottom edge of every screen, where a plain
+/// `ensureVisible` would leave the widget.
+Future<void> bringIntoReach(WidgetTester tester, Finder finder) async {
+  final element = finder.evaluate().first;
+  await Scrollable.ensureVisible(element, alignment: 0.5);
+  await tester.pumpAndSettle();
+  final note = find.byType(SnackBar);
+  if (note.evaluate().isEmpty) return;
+  if (find.descendant(of: note, matching: finder).evaluate().isNotEmpty) return;
+  final covered =
+      tester.getRect(note.first).overlaps(tester.getRect(finder.first));
+  if (!covered) return;
+  ScaffoldMessenger.of(note.evaluate().first).removeCurrentSnackBar();
   await tester.pumpAndSettle();
 }
 

@@ -58,7 +58,7 @@ void main() {
     // A page's rarer actions are under "more"; a tile of the library is below the pages.
     await reach(tester, key);
     final finder = find.byKey(ValueKey(key));
-    await tester.ensureVisible(finder);
+    await bringIntoReach(tester, finder);
     await tester.pumpAndSettle();
     await tester.tap(finder);
     await tester.pumpAndSettle();

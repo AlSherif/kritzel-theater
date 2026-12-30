@@ -95,7 +95,7 @@ void main() {
     await reach(tester, key);
     // The library tabs and the pager's pages stay alive offscreen: the first match on screen.
     await waitFor(tester, find.byKey(ValueKey(key)));
-    await tester.ensureVisible(find.byKey(ValueKey(key)).first);
+    await bringIntoReach(tester, find.byKey(ValueKey(key)).first);
     await tester.pumpAndSettle();
     final onScreen = find.byKey(ValueKey(key)).hitTestable();
     await tester.tap(

@@ -40,6 +40,9 @@ class LibraryStoryWorld {
   late DriftStoryLibrary stories;
   late Drawing room, sheet;
   late Figure fox, owl;
+
+  /// A cut-out to add to a seeded drawing (the fox's picture, at the fox's place).
+  late FigureDraft Function(String name) draftOf;
   final gateway = LibraryStoryGateway();
 
   bool shows(Finder finder) => finder.evaluate().isNotEmpty;
@@ -71,6 +74,7 @@ class LibraryStoryWorld {
             defaultRole: DefaultRole.actor,
             name: name,
           );
+      draftOf = draft;
       room = await library.addDrawing(sheets[0].jpeg);
       sheet = await library.addDrawing(sheets[1].jpeg);
       fox = (await library.saveFigures(room.id, [draft('Fox')])).single;
@@ -159,8 +163,7 @@ class LibraryStoryWorld {
     }
     final free = finder.hitTestable();
     while (true) {
-      await tester.ensureVisible(finder.first);
-      await tester.pumpAndSettle();
+      await bringIntoReach(tester, finder.first);
       if (shows(free)) break;
       expect(clock.elapsed, lessThan(const Duration(seconds: 30)),
           reason: '$key never took a tap');

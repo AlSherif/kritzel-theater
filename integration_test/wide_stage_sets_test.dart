@@ -82,7 +82,7 @@ void main() {
     // The library tabs stay alive offscreen: the first match is the one on screen.
     await waitFor(tester, find.byKey(ValueKey(key)));
     final finder = find.byKey(ValueKey(key)).first;
-    await tester.ensureVisible(finder);
+    await bringIntoReach(tester, finder);
     await tester.pumpAndSettle();
     await tester.tap(finder);
     await settle(tester);

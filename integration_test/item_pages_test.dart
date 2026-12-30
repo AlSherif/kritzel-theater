@@ -59,7 +59,7 @@ void main() {
     /// Taps the widget with [key] on the screen on top (a page scrolls as a whole).
     Future<void> tap(String name) async {
       await w.waitFor(tester, key(name));
-      await tester.ensureVisible(key(name).first);
+      await bringIntoReach(tester, key(name).first);
       await tester.pumpAndSettle();
       await tester.tap(key(name).first);
       await w.settle(tester);
@@ -105,6 +105,12 @@ void main() {
     expect(key('libraryImages'), findsOneWidget);
 
     // A plate made on request that paints the fox out, as "stage set from an image" makes.
+    // The room has a second cut-out, the hare: with the fox alone, "all but the fox" would
+    // be the automatic plate.
+    final hare = (await tester.runAsync(
+            () => w.library.addFigures(w.room.id, [w.draftOf('Hare')])))!
+        .single;
+    await w.settle(tester);
     final container =
         ProviderScope.containerOf(tester.element(key('libraryImages')));
     final plate = (await tester.runAsync(() => container
@@ -147,7 +153,7 @@ void main() {
     }
 
     // Leave the editor (its change is the removed figure: discard), then the library: the
-    // fox is gone from the Figures tab, and the room's page has no figure left.
+    // fox is gone from the Figures tab, and the room's page shows the hare only.
     await tester.binding.handlePopRoute();
     await w.settle(tester);
     if (key('stageSetLeaveDiscard').evaluate().isNotEmpty) {
@@ -158,7 +164,7 @@ void main() {
     expect(key('figure-$fox'), findsNothing);
     await tap('libraryTab-images');
     await tap('openDrawing-$room');
-    await w.waitFor(tester, key('pictureNoFigures'));
+    await w.waitFor(tester, key('pictureFigure-${hare.id.value}'));
     expect(key('pictureFigure-$fox'), findsNothing);
     expect(tester.takeException(), isNull);
   });
