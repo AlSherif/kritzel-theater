@@ -364,6 +364,11 @@ AI and made-up drawings). VCS writes as the batch pipeline describes. Blocking q
   `figure_deleter_test.dart` (an unmarked gone figure). The full `flutter test` ran green again on this state.
 - T6, delivery: about to push `feat/item-pages-and-links` and open the pull request (2026-12-30); CI is watched
   and the merge done by the coordinating session.
+- T6, delivery: pushed at bae38c92, PR #288 (https://github.com/AlSherif/kritzel-theater/pull/288). It conflicted
+  with `main` (PRs #280 to #286 merged meanwhile: the stage ports and model entries): `origin/main` 9d4f0e3f merged
+  into the branch, two docs conflicts resolved keeping both sides (`docs/log.md`, the public interface line of
+  `docs/modules/stories.md`); analyze, format, boundaries, SPDX, the docs validator and the full `flutter test`
+  run again on the merge before the second push. No CI run started on the conflicting head.
 
 ## Review
 Revision 2 (2026-12-26): finding G9 of the architecture review of "Easy AI access & content safety" (merged as
