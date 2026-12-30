@@ -220,7 +220,13 @@ preference). An iPad with multitasking ignores the landscape lock, so in portrai
 the device for a big stage." (`turnDevice`, usability review U15); requiring full screen in `Info.plist` would lock it
 but turns off Split View for the whole app, so it stays a hint. It creates a `TheaterGame` and a `TimelineRunner(stage: game, voice: voice ?? the sound port's voice,
 language)`, starts `play` once the game has loaded, shows a replay button when `play` completes (a new runner from
-scene 0) and cancels the runner on close and on dispose.
+scene 0) and cancels the runner on close and on dispose. Beside "Play again" the end of a show offers the ways on it
+was given (`TheaterScreen.endActions`, `ShowEndAction`: an id, a label, an icon and what a tap does; the row `showEnd`
+wraps and scrolls on a low stage at a large text size). The stage knows none itself: `performance` gives a **stored
+story's** show "Edit" (`showEndEdit`) and "Made together" (`showEndMadeTogether`) from the doors the shell fills
+(`ShowEndDoors`, `showEndDoorsProvider` in `performance/presentation/show_end_doors.dart`; unwired, and for a draft
+played from its review or a stage set tried on stage, "Play again" stands alone); each closes the theater and opens
+its screen where the show was started (plan [made-together](../plans/m5-themes-design-9-made-together.md)).
 
 `TheaterGame` is a `FlameGame` with a fixed-resolution camera (1600 × 900, origin top-left). It decodes the images from
 `TheaterImages` as described under "Image lifecycle" (drawings scaled down to at most 2048 pixels on the longer side); a

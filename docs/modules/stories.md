@@ -10,7 +10,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T06:00:00Z }
 # stories
 **Responsibility:** writes, keeps and shares the family's stories and keeps their formats: the script model and its validation (the part `script`, [ADR-0023](../architecture/adr/0023-theater-performs-stories-keep-formats.md)), `Story` with metadata for every kind (title, dates, language, cast figures, tags for search) plus a sealed `StoryContent`, in v1 only `ScriptedStory` ([ADR-0003](../architecture/adr/0003-story-model-first.md)), and the storage and LLM formats; keeps the stage sets the stories play in ([ADR-0015](../architecture/adr/0015-role-free-figures-and-stage-sets.md)). Playing belongs to the theater, which reads what it needs from here; this module's screens open it through the `StoryStage` port.
 **Owns data:** `stories.sqlite` (drift, schema v4 since plan prompt-screen: stage sets, their tags, their flat images' index and the AI's descriptions of them; the stories in the storage format with what each uses, their system marks and "based on" as columns) and `<app documents>/stories/` (the stage sets' flat images under `flats/`; later attachments such as recorded lines) ([ADR-0004](../architecture/adr/0004-data-ownership.md)).
-**Public interface:** `lib/features/stories/stories.dart`: the script model whole ([Script (part)](#script-part)); the Story model `Story`, `StoryId`, `StoryContent`, `ScriptedStory`; the stage set model the theater plays (`StageSet`, `StageSetId`, `StageScreen`, `ScreenId`, `PlacedFigure`, `StageRole`, `ScreenWay`, `ScreenDirection`, the screen bases, `StageSetLimits`); the library's tab bodies `StageSetsTab` (with `TryStageSet` and `MakeStoryOnStageSet` callbacks) and `StoriesTab` (the stored stories: make, filter, list, play, open a draft, make a new story from one, delete; `OpenStory` callbacks), the things' pages (`StageSetPage` with `StageSetDoors` and `openStageSet`, `StoryPage` with `StoryDoors`, `openStory` and `StoryMadeFrom`, the previews `StageSetPreview` and `StoryPreview`, and `storiesItemLinksProvider`; plan item-pages-and-links; the doors of "Story in one tap" the shell fills: `stageSetOneTapProvider` (`StoryOnStageSetInOneTap`) and the library pickers' `pickForOneTapProvider` (`PickForOneTap`, `pickForOneTapOverrides`), plan one-tap-from-anywhere), hosted by the shell's `LibraryHomeScreen`; the writer's doors `openStoryMaker`, `openStoryDraft`, `makeNewStoryFrom` with `StoryMakerScreen` and `scriptAuthorProvider` ([Make a story](#make-a-story-and-the-review)), which the shell passes to the tabs; `StageSetFromImageScreen`, `makeStageSetFromImages`, `makeStageSetDrafts`; the port its screens open shows on (`StoryStage` with `ShowStage`, `UnwiredStoryStage`, `storyStageProvider`, `storyStageOverrides`; [Playing through the theater](#playing-through-the-theater)); what the theater reads (`playableStoriesProvider` with `PlayableStories` and `PlayableStory`, `stageSetCatalogProvider` with `StageSetCatalog` and `StageSetShowImages`, `stageSetCasting` with `StageSetCasting` and `ShowFigure`, `StageSetCanvas` and `ScreenCountBadge` for the Try on stage chooser); the editor's background chooser `showScreenChooser`; "where is this used" for the composition root (`storiesResourceUsageProvider`, `storiesUsageOverrides`; [Story store](#story-store)); the story store (`StoryLibrary`, `storyLibraryProvider`, `StoryNotSaved`, `StoryUnreadable`) and the port that opens the story editor (`StoryEditing`, `UnwiredStoryEditing`, `storyEditingProvider`, `storyEditingOverrides`; [Editing](#editing-through-the-editor)); the sample install's ports (`SampleStories`, `sampleStoriesProvider`, `SampleStageSets`, `sampleStageSetsProvider`; [Samples](#story-store)), with the developer entry's two narrow operations on `SampleStories` (`removeMarked`, `castOnDevice`; ADR-0029; the stage set write port `StageSetLibrary` stays inside the module since review "Lighting & looks" F4); "What the AI asked for" for the settings hub (`AiWishesScreen`, [AI wishes](#ai-wishes-part)); the looks the writer may name (`LookVocabulary` with `lookVocabularyProvider`, `UnwiredLookVocabulary` and `lookVocabularyOverrides` with `lookVocabularyOverridesFrom` in `writing/presentation/look_vocabulary_provider.dart`; the theater's `TheaterLookVocabulary.of` behind it, on the theater's look catalog provider, wired by the shell in `appOverrides()`; plan scene-looks, review "Lighting & looks" F5). The storage codecs and the database in the parts' `data/` are private.
+**Public interface:** `lib/features/stories/stories.dart`: the script model whole ([Script (part)](#script-part)); the Story model `Story`, `StoryId`, `StoryContent`, `ScriptedStory`; the stage set model the theater plays (`StageSet`, `StageSetId`, `StageScreen`, `ScreenId`, `PlacedFigure`, `StageRole`, `ScreenWay`, `ScreenDirection`, the screen bases, `StageSetLimits`); the library's tab bodies `StageSetsTab` (with `TryStageSet` and `MakeStoryOnStageSet` callbacks) and `StoriesTab` (the stored stories: make, filter, list, play, open a draft, make a new story from one, delete; `OpenStory` callbacks), the things' pages (`StageSetPage` with `StageSetDoors` and `openStageSet`, `StoryPage` with `StoryDoors`, `openStory` and `StoryMadeFrom`, the previews `StageSetPreview` and `StoryPreview`, and `storiesItemLinksProvider`; plan item-pages-and-links; the doors of "Story in one tap" the shell fills: `stageSetOneTapProvider` (`StoryOnStageSetInOneTap`) and the library pickers' `pickForOneTapProvider` (`PickForOneTap`, `pickForOneTapOverrides`), plan one-tap-from-anywhere; "Made together": the page `MadeTogetherScreen` with `openMadeTogether`, `madeTogetherRoute` and `madeTogetherRouteName`, the chain's reader `MadeTogether` with `madeTogetherProvider` (the shell's "Carry on" asks it), and the door of the row on a stage set's and a story's page, `storiesMadeTogetherProvider`; [Made together](#made-together), plan made-together), hosted by the shell's `LibraryHomeScreen`; the writer's doors `openStoryMaker`, `openStoryDraft`, `makeNewStoryFrom` with `StoryMakerScreen` and `scriptAuthorProvider` ([Make a story](#make-a-story-and-the-review)), which the shell passes to the tabs; `StageSetFromImageScreen`, `makeStageSetFromImages`, `makeStageSetDrafts`; the port its screens open shows on (`StoryStage` with `ShowStage`, `UnwiredStoryStage`, `storyStageProvider`, `storyStageOverrides`; [Playing through the theater](#playing-through-the-theater)); what the theater reads (`playableStoriesProvider` with `PlayableStories` and `PlayableStory`, `stageSetCatalogProvider` with `StageSetCatalog` and `StageSetShowImages`, `stageSetCasting` with `StageSetCasting` and `ShowFigure`, `StageSetCanvas` and `ScreenCountBadge` for the Try on stage chooser); the editor's background chooser `showScreenChooser`; "where is this used" for the composition root (`storiesResourceUsageProvider`, `storiesUsageOverrides`; [Story store](#story-store)); the story store (`StoryLibrary`, `storyLibraryProvider`, `StoryNotSaved`, `StoryUnreadable`) and the port that opens the story editor (`StoryEditing`, `UnwiredStoryEditing`, `storyEditingProvider`, `storyEditingOverrides`; [Editing](#editing-through-the-editor)); the sample install's ports (`SampleStories`, `sampleStoriesProvider`, `SampleStageSets`, `sampleStageSetsProvider`; [Samples](#story-store)), with the developer entry's two narrow operations on `SampleStories` (`removeMarked`, `castOnDevice`; ADR-0029; the stage set write port `StageSetLibrary` stays inside the module since review "Lighting & looks" F4); "What the AI asked for" for the settings hub (`AiWishesScreen`, [AI wishes](#ai-wishes-part)); the looks the writer may name (`LookVocabulary` with `lookVocabularyProvider`, `UnwiredLookVocabulary` and `lookVocabularyOverrides` with `lookVocabularyOverridesFrom` in `writing/presentation/look_vocabulary_provider.dart`; the theater's `TheaterLookVocabulary.of` behind it, on the theater's look catalog provider, wired by the shell in `appOverrides()`; plan scene-looks, review "Lighting & looks" F5). The storage codecs and the database in the parts' `data/` are private.
 **Model entry (ADR-0040):** `lib/features/stories/stories_model.dart`, for code that needs the model but not the
 module's screens (the theater's stage parts, the web stage): the script model whole, the Story model (`Story`,
 `StoryId`, `StoryContent`, `ScriptedStory`, `StoryBrief`, `StoryAudience`, `PlayableStory`, `StoryLibrary`, …; through
@@ -58,7 +58,8 @@ text's rendering in its `part` file `story_request_text.dart`, review "Easy AI a
   (`translate_story_screen.dart`: `TranslateStoryScreen`, `openTranslateStory`, `translateStoryFrom`), and
   `createStoryChoicesProvider` (`maker_providers.dart`).
 - `one_tap/` ([One tap (part)](#one-tap-part), review E1): `domain/` `OneTapSession`, the starts `OneTapStart` with `OneTapMaterial` ([one tap from anywhere](#one-tap-from-anywhere)) and the use case `OneTapStory`
-  (`one_tap_story_use_case.dart`, writing through `writing`'s `WriteStory`); `presentation/` (on `maker`'s widgets, problems, doors and trip) the "Create a story"
+  (`one_tap_story_use_case.dart`, writing through `writing`'s `WriteStory`), and the chain's reader `MadeTogether`
+  (`made_together_use_case.dart`, [Made together](#made-together)); `presentation/` (on `maker`'s widgets, problems, doors and trip) the "Create a story"
   chooser (`create_story_screen.dart`), `OneTapController`, `OneTapScreen`, `oneTapStoryProvider` and the library
   pickers' door `pickForOneTapProvider` (`one_tap_providers.dart`) and the library tabs' story doors
   `LibraryStoryDoors` with `openOneTap` (`library_doors.dart`, from the home or on the trip).
@@ -93,7 +94,7 @@ flowchart LR
     playwright["playwright<br/>CraftCard, CraftDeck, dealCards (pure), ToneLooks<br/>PlayCommission, StoryPlan, Play, Playwright port, writePlay, WriteProgress<br/>data/: the card file's codec and loader (assets/stories/playwright/cards.json), OpenRouterPlaywright, the play's text and prompts<br/>craftDeckProvider, playwrightProvider"]
     writing["writing<br/>ScriptAuthor port, StoryRequest builder, own lines, change merge<br/>WriteStory (use case), maker session rules, TranslateStory, StoryTranslator port<br/>data/: OpenRouterScriptAuthor, OpenRouterStoryTranslator, LLM formats (schema, instructions, parser, mapping)<br/>no screens"]
     maker["maker<br/>StoryMakerScreen, StoryReviewScreen, StoryMakerController, Maker problems<br/>writing widgets, doors, the library trip<br/>TranslateStoryScreen, CreateStoryChoices"]
-    one_tap["one_tap<br/>Create a story chooser, OneTapStory (use case), OneTapSession<br/>OneTapController, OneTapScreen, LibraryStoryDoors"]
+    one_tap["one_tap<br/>Create a story chooser, OneTapStory (use case), OneTapSession<br/>OneTapController, OneTapScreen, LibraryStoryDoors<br/>MadeTogether (use case), MadeTogetherScreen"]
     sharing["sharing (later)<br/>.story export and import"]
   end
   one_tap -- "the maker and review doors, problems, widgets, the trip, the remembered choice" --> maker
@@ -102,7 +103,7 @@ flowchart LR
   one_tap -- "StageSetFromPictures, limits" --> stage_sets
   one_tap -- "DrawingRef" --> script
   one_tap -- "CraftDeck, surpriseIdea" --> playwright
-  one_tap -- "FindFigures, FigureCatalog" --> drawings
+  one_tap -- "FindFigures, FigureCatalog, the cut and find-parts openers" --> drawings
   library -- "screens to resolve, stage sets' uses, shared database, ShowStage" --> stage_sets
   library -- "script model, validate" --> script
   stage_sets -- "FigureRef, Fill, Facing" --> script
@@ -962,7 +963,8 @@ story" asks once (`ensureAiSend` with the slots `vision` and `story`, the scans'
 the cut with the AI's boxes, the figures saved), then one stage set from all pictures (`StageSetFromPictures`: the
 figures whose default role isn't `fixed` taken out, the rest painted; title and setting from the scan; a plate that
 can't be made falls back to the picture as it is), then the writer through `writing`'s `WriteStory` (`MakerInputs` with
-`StoryMaking.picture`, the brief) and the draft stored with the mark `made-from-picture`; the review opens.
+`StoryMaking.picture`, the brief) and the draft stored with the mark `made-from-picture`; the run ends on
+["Made together"](#made-together), where the story's row opens the review.
 The screen shows one row per step and picture (waiting, running, done, failed, stopped). Failures fall back: a failed
 scan cuts without the AI; no figure leaves the stage set with the picture as its plate and the writer writes a
 narrator story; a writer failure keeps the figures and the stage set and offers "Try again" (writes again, asking
@@ -1002,7 +1004,7 @@ starts from whatever the family already has, and does only what is missing.
   was there opens what it made through the item links (`storiesItemLinksProvider`) while the run goes on below; the
   rows stay after the run, after "Stop" and after a failure. When the story is written while the family is on such a
   page, nothing moves under it: back on the screen the rows show "The story is written." and "Open the story";
-  otherwise the review takes the screen's place as before (plan made-together turns the end into "Made together").
+  otherwise ["Made together"](#made-together) takes the screen's place.
   While a run goes on (`oneTapRunningProvider`, counted by the screens), the shell's doors offer no second "Story in
   one tap" on those pages (`lib/app/one_tap_wiring.dart`): two runs on one picture would look and cut twice.
 - **"Everyone plays"** is a switch of every story from pictures or a stage set: on by default there, off in the
@@ -1026,6 +1028,60 @@ starts from whatever the family already has, and does only what is missing.
     `StageSetsTab(pickForStory:)`: pick mode only, one action, nothing to delete), which the shell hosts on a plain
     screen behind `pickForOneTapProvider` (`PickForOneTap`; unwired, neither is offered). "Last time" marks the card
     used last (`CreateStoryChoices.lastWay`, key `stories.createStory.lastWay`), since two cards now share a way.
+
+### Made together
+Plan [made-together](../plans/m5-themes-design-9-made-together.md) (2026-12-30; usability round 5, R5-02 and R5-16;
+[ADR-0033](../architecture/adr/0033-item-pages-link-through-the-shell.md), decisions 4 to 6). One page shows the way
+from a picture to its stories: what was made, and what could still be done, each open step with the one action that
+does it. Nothing is stored for it: the chain is read from the libraries every time, so it is right for a picture
+scanned long ago and after a delete.
+
+- **The reader** (`MadeTogether` in `one_tap/domain/made_together_use_case.dart`, `madeTogetherProvider`; ports in,
+  rows out, no widgets): `chainOf(ResourceRef)` gives the rows of a picture or a story (`ChainRow`: `ChainDone` with
+  what was made as `ChainThing`s (ref, own name, a picture's day), `partly` with `count` of `total` and the `action`
+  that does the rest; `ChainOpen` with its `ChainAction`, the thing to start `on`, and `ready` false while an earlier
+  step comes first). Anything else, or a thing that is gone, gives no rows.
+  - **A picture's chain**, always six rows (`ChainStep`): the picture; its figures (open: "Cut figures"); mouths and
+    parts (how many of its actors have them, `drawings`' `PictureProgress.actorsWithoutParts` and `isPartsActor`;
+    partly or open: "Find mouths and parts"; a picture without an actor is done with nothing to find); the stage sets
+    that show it (`stageSetsShowing`; open: "Make a stage set"); the stories that use it, something cut from it or
+    one of those stage sets (`StoryLibrary.allUses`; open: "Story in one tap", on its stage set when it has one, so
+    no second stage set is made, else on the picture); recorded voices (how many of those stories' spoken lines
+    carry a recording, counted from the scripts' `SayStep.recording`, so `audio` is not asked; "Record voices" opens
+    the first of those stories that has a line without one).
+  - **A story's chain**, upwards: its pictures (its `sources` and the pictures its figures were cut from), its
+    figures, its stage sets (a row is left out when the story has nothing of that kind left), the story, its voices.
+  - **`carryOn()`** for home: the newest readable draft; else the newest of the last 20 scanned pictures
+    (`carryOnPictures`) whose figures, stage set or story step is open and ready; else nothing. Parts and voices
+    don't count: nearly every picture lacks them, the button would never leave home.
+  - `changes` merges the three libraries' change streams; a page and home read again on each.
+- **The page** (`MadeTogetherScreen(subject:)`, `openMadeTogether`; route `item/madeTogether/<kind>/<id>`, named like
+  a thing's page so the shell returns to one that is open): the subject's small picture and name, then one `StepRow`
+  per row (`chainRow-<step>`: done, partly, open, waiting). A done row shows its things as small tiles
+  (`chainThing-<kind>-<id>`), each opening its page through the item links; a row with one thing opens it by a tap on
+  the row. An open or partly done row carries its action (`chainAction-<action>`), which runs the existing flow and
+  comes back here: the figure review and the find-parts screen (`drawings`' `cutFiguresOf`, `findPartsOf`), "Make a
+  stage set" (`makeStageSetFromImages(showPage: false)`), "Story in one tap" (`openOneTap(returnsToChain: true)`,
+  only where the shell's one-tap doors offer it: not on a trip from the story maker, not while a run goes on),
+  "Record voices" (the story editor through `StoryEditing`). The page offers; it never runs a step by itself. A
+  subject that is gone shows "This isn't in the library any more." (`madeTogetherGone`). Every row is built (at most six).
+- **The ways in**, all through doors the shell fills in `lib/app/made_together_wiring.dart` (`openMadeTogetherPage`,
+  part of `appOverrides()`; unwired, none shows):
+  - the row "Made together" (`madeTogetherLink`, `lib/core/widgets/made_together_link.dart`) on a picture's and a
+    figure's page (`drawings`' `drawingsMadeTogetherProvider`; a figure opens its picture's chain) and on a stage
+    set's and a story's page (`stage_sets`' `storiesMadeTogetherProvider`; a stage set opens the chain of the first
+    story that plays on it, without one that of its first picture, and has no row when it has neither);
+  - **the end of a one-tap run**: after done, "Stop" and a stage set that couldn't be made, `OneTapScreen` is
+    replaced by the page of the run's first picture (a run from an idea or on a stage set: of the story it wrote);
+    a stopped or failed run says so in a note on the way (`oneTapEndNote`). After a writing problem the screen stays
+    (only it offers "Try again" on the same stage set, "Show where" and "Show anyway") and has a "Made together"
+    button (`oneTapToChain`) beside "Done". A run started from the page returns to it;
+  - **the end of a show** of a stored story: "Edit" and "Made together" beside "Play again"
+    ([theater](theater.md), `showEndDoorsProvider`);
+  - **"Carry on" on home** (`homeCarryOn`, `_CarryOn` in `lib/app/app.dart`): one button in home's app bar while
+    `carryOn()` names something; a draft opens in its review (the things' door), a picture on its page here.
+- **Not built** (owner, 2026-12-25: "maybe plan for later"): stored session records (which pictures were scanned in
+  one go, a run's cost and failed steps); `TASKS.md` holds the outline.
 
 ## AI wishes (part)
 Plan [ai-wishes-and-test-stories](../plans/m4-single-ai-wishes-and-test-stories.md) (2026-12-22),
