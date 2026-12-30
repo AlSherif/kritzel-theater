@@ -74,6 +74,8 @@ a writer, a review that plays a draft, and a story editor that edits lines and r
   below); a part whose entry exports widgets gets a pure model entry `<part>/<part>_model.dart` for other parts'
   domain code (so far `drawings/library/library_model.dart`; `stories`' domain names what it takes from `stage_sets`).
   `TagSet` and `TagCategory` (identical for drawing and stage set descriptions) moved into `resources`.
+  *Superseded by [ADR-0041](0041-three-kinds-of-module-entry.md) (2026-12-30): domain purity is the compile closure
+  (every import and export, whatever `show` names); domain code reaches another part or module through a model entry.*
 
 ## Alternatives
 - *Keep `story_script` a module:* it existed only to break the cycle the new direction removes; two owners of the
@@ -86,7 +88,8 @@ a writer, a review that plays a draft, and a story editor that edits lines and r
   closure of domain code pure (and let it run under plain `dart test`), but breaks "one public entry per module" (the
   rejected second entry of the script). The checker follows `show` lists instead; revisit if domain code must run
   under plain `dart test`. *Taken up for `stories` and `audio` by [ADR-0040](0040-the-stage-is-wired-through-ports.md)
-  (2026-12-30): the web compile of the stage was the trigger.*
+  (2026-12-30): the web compile of the stage was the trigger; for every module by
+  [ADR-0041](0041-three-kinds-of-module-entry.md) (2026-12-30), with purity on the compile closure.*
 - *An editor registry now:* no second editor exists. Rejected until one does.
 
 ## Consequences

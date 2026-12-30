@@ -437,3 +437,18 @@ the third entry kind as named and undecided. Scope approved by the owner (follow
   `StoryFormatException` and `StoryFormatProblem`, which `stories.dart` does not (named exceptions, the
   stage-ports PR's reader). Both guards with failure cases (7 and 5). `flutter test test/architecture`: 98 passed;
   `flutter analyze test/architecture`: no issues.
+- T7 done. `docs/architecture/adr/0041-three-kinds-of-module-entry.md` (the kinds, the entry-kinds diagram, the five
+  rules with what enforces each now: 1, 2 for `domain/` code, 4 (ADR-0040) and 5 enforced; 2 for `data/` code open
+  (Q1), 3 not built) and the ADR index; `architecture.md` §4 (three kinds of entry instead of "one barrel file"), §5
+  (who imports which entry, purity as the compile closure, the guards; the module table's interface column names the
+  model entries of `drawings`, `stories`, `audio`; the parts' paragraph), §9 (the ADR's line); ADR-0023: notes at
+  "Domain purity covers the import closure" and at its rejected alternative; ADR-0002: notes at the pub workspace
+  sentence, at the 2026-12-19 note's purity sentence and at the 2026-12-30 amendment. `theater.dart`'s doc comment
+  already named the six parts (the stage-ports PR), so it is unchanged; `docs/modules/theater.md`: the style types
+  of `TheaterScreen` come from `theater_stage.dart` (A7); `docs/modules/drawings.md`: the purity sentence.
+  `CLAUDE.md`, "Project specifics": "Model entries" (the three kinds, who imports which), "Domain code" (pure as
+  compiled, the `show` clause gone), "Boundary check" (the closure rule, the two guards). `TASKS.md`: the line
+  ticked with PR #297 and PR B, a sub-line for follow-up 3 (`wiring-entries`) and the Q1 sub-line tied to it.
+  `docs/log.md`. Left as it is (outside the plan's `lib/` limit): the doc comment of
+  `drawings/library/library_model.dart` still says "import closure (ADR-0023)". OKF validator conformant (5 old
+  warnings); the boundary check (diagrams) 0 violations.
