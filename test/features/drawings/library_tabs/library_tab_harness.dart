@@ -35,6 +35,7 @@ import '../../audio/recordings/recording_fakes.dart';
 
 import '../../../support/look_app.dart';
 import '../../../support/real_io.dart';
+import '../../../support/stage_sound.dart';
 import '../../../support/parent_gate.dart';
 
 /// Shared setup of the library tab tests (`figures_tab_test.dart`, `images_tab_test.dart`,
@@ -258,6 +259,8 @@ class LibraryTabHarness {
         ...recordingOverrides(FakeRecordingLibrary()),
         // The find bar and the pick bar are the look's components.
         ...lookOverrides(),
+        // A story or a stage set played from a tab: the stage's sound as the app wires it.
+        ...stageSoundOverrides(),
       ];
 
   /// Pumps [tab] (a tab body) inside a minimal Scaffold at [size]. The usage

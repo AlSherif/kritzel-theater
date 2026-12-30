@@ -26,6 +26,16 @@ above. The owner answered the plan's six questions the same day: "w2. can you ad
 something that fits the content? the rest as recommended". Revision 2 records that: questions 1 and 3 to 6 are decided
 as recommended, and the clip gets music (Decision 7, Design 8 and 9, T5); see "The owner's answers".
 
+**Addition (owner, 2026-12-30), if the web stage spike works:** "if the webplayer works, plan its integration into the
+website with the best 6 stories into our next web page work. That should be the design/theme update right?" So, once
+the spike ([web-stage-spike](m5-single-web-stage-spike.md)) reports that the stage plays entirely in the browser, this
+plan takes up a page section with the web stage and six demo stories (made-up drawings only). Before it runs, it is
+revised for that, and that revision goes to the owner, because it changes what the site is today (plain HTML and CSS, no scripts):
+scripts and WebAssembly on the site, the site's privacy text (local voices only, nothing sent), the CI web build the
+owner tied to a deployed site, and which six stories (story-quality plan 11's T0 demo stories if they exist by then,
+otherwise the best six made-up-set stories of the evaluation runs, swapped later). If the spike fails, this addition
+falls away.
+
 **Mock-up (private, never shared):** <https://claude.ai/artifact/Rzzpxd4LvsVBUZkzVC1TKg>, the new home page in
 German, light (drawing block) and dark (night marker) by the viewer's setting. It shows only cut-outs of the made-up
 sample pack (`assets/samples/drawings/`: two knights, the dragon, the octopus, the sailing boat, the elephant and a

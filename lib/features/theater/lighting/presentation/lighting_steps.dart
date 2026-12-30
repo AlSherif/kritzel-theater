@@ -4,9 +4,9 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flame/components.dart';
-import 'package:kritzel_theater/features/stories/stories.dart' as script
+import 'package:kritzel_theater/features/stories/stories_model.dart' as script
     show ParticleSpec, WashSpec;
-import 'package:kritzel_theater/features/stories/stories.dart'
+import 'package:kritzel_theater/features/stories/stories_model.dart'
     show
         FigureRef,
         FocusStep,

@@ -14,6 +14,7 @@ import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../support/stage_sound.dart';
 import '../effects/stage_geometry_test.dart' show screens;
 import 'theater_fakes.dart';
 import 'theater_game_test.dart' show pngBytes;
@@ -139,32 +140,33 @@ void main() {
     addTearDown(() => tester.binding.defaultBinaryMessenger
         .setMockMethodCallHandler(SystemChannels.platform, null));
     await tester.pumpWidget(ProviderScope(
+        overrides: stageSoundOverrides(),
         child: MaterialApp(
-      locale: locale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: Builder(
-        builder: (context) => Scaffold(
-          body: Center(
-            child: TextButton(
-              onPressed: () =>
-                  Navigator.of(context).push(MaterialPageRoute<void>(
-                builder: (_) => TheaterScreen(
-                  script: shortShow(style: style, second: second),
-                  language: 'en-US',
-                  images: const NoImages(),
-                  voice: voice,
-                  cueStyle: cueStyle,
-                  effectsLook: effectsLook,
-                  onProbe: probes.add,
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: TextButton(
+                  onPressed: () =>
+                      Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => TheaterScreen(
+                      script: shortShow(style: style, second: second),
+                      language: 'en-US',
+                      images: const NoImages(),
+                      voice: voice,
+                      cueStyle: cueStyle,
+                      effectsLook: effectsLook,
+                      onProbe: probes.add,
+                    ),
+                  )),
+                  child: const Text('open'),
                 ),
-              )),
-              child: const Text('open'),
+              ),
             ),
           ),
-        ),
-      ),
-    )));
+        )));
   }
 
   /// Opens the theater and pumps game frames past the opening (1.1 s).
@@ -322,16 +324,17 @@ void main() {
     addTearDown(() => tester.binding.defaultBinaryMessenger
         .setMockMethodCallHandler(SystemChannels.platform, null));
     await tester.pumpWidget(ProviderScope(
+        overrides: stageSoundOverrides(),
         child: MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: TheaterScreen(
-        script: shortShow(),
-        language: 'en-US',
-        images: const NoImages(),
-        voice: voice,
-      ),
-    )));
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: TheaterScreen(
+            script: shortShow(),
+            language: 'en-US',
+            images: const NoImages(),
+            voice: voice,
+          ),
+        )));
     await tester.pump(const Duration(milliseconds: 200));
     await tester.tap(find.byKey(const ValueKey('close')));
     await tester.pump();
@@ -563,15 +566,16 @@ void main() {
       addTearDown(() => tester.binding.defaultBinaryMessenger
           .setMockMethodCallHandler(SystemChannels.platform, null));
       await tester.pumpWidget(ProviderScope(
+          overrides: stageSoundOverrides(),
           child: MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: TheaterScreen(
-            script: plateShow(),
-            language: 'en-US',
-            images: images,
-            voice: voice),
-      )));
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: TheaterScreen(
+                script: plateShow(),
+                language: 'en-US',
+                images: images,
+                voice: voice),
+          )));
       await tester.pump();
       final game = tester
           .widget<GameWidget<TheaterGame>>(find.byType(GameWidget<TheaterGame>))

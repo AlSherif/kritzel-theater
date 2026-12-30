@@ -6,8 +6,8 @@ import 'package:flame/game.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
-import 'package:kritzel_theater/features/audio/audio.dart';
-import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/audio/audio_model.dart';
+import 'package:kritzel_theater/features/stories/stories_model.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../effects/effects.dart';
@@ -20,6 +20,7 @@ import '../domain/timeline_runner.dart';
 import 'caption_overlay.dart';
 import 'figure_component.dart' show TalkMotion;
 import 'show_audience.dart';
+import 'stage_sound.dart';
 import 'stage_pace.dart';
 import 'stage_readouts.dart';
 import 'theater_game.dart';
@@ -59,16 +60,17 @@ class TheaterScreen extends ConsumerStatefulWidget {
 
   final TheaterImages images;
 
-  /// Speaks the lines; null = the voice of a show on this device (`audio`'s
-  /// [deviceVoiceProvider]: the app's own voice or the device's text-to-speech, as the family
-  /// chose).
+  /// Speaks the lines; null = the voice of a show that the composition root wired
+  /// ([stageSoundProvider]; in the app `audio`'s voice of a show: the app's own voice or the
+  /// device's text-to-speech, as the family chose).
   final VoiceSource? voice;
 
   /// The recorded lines' clips; null = none (every line is spoken by the voice).
   final TheaterClips? clips;
 
-  /// Plays the recorded lines' clips; null = the player of this device (`audio`'s
-  /// [DevicePlayback], made only when there are [clips]; tests pass a fake).
+  /// Plays the recorded lines' clips; null = the player the composition root wired
+  /// ([stageSoundProvider]; in the app `audio`'s device player), made only when there are
+  /// [clips]; tests pass a fake.
   final AudioPlayback? playback;
 
   /// The speaker cue style; null = the stage settings' (tests).
@@ -132,19 +134,22 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
     opening: widget.script.script.opening,
   );
   late final VoiceSource _voice =
-      widget.voice ?? ref.read(deviceVoiceProvider)();
+      widget.voice ?? ref.read(stageSoundProvider).voice();
 
   /// Plays recorded lines; only made when the show has clips.
   late final AudioPlayback? _playback = widget.clips == null
       ? null
-      : widget.playback ?? (_devicePlayback = DevicePlayback());
-  DevicePlayback? _devicePlayback;
+      : widget.playback ??
+          (_madePlayback = ref.read(stageSoundProvider).playback()).player;
+
+  /// The player this screen made (and frees when it closes); null when the caller passed one.
+  StagePlayback? _madePlayback;
   CaptionStyle _captionStyle = StagePreferences.defaultCaptionStyle;
   TimelineRunner? _runner;
 
   /// The show holds the sound focus while the theater is open, so no spoken screen hint talks
   /// over it (`audio`, plan screen-hints).
-  late final SoundFocus _focus = ref.read(soundFocusProvider);
+  late final SoundFocus _focus = ref.read(stageSoundProvider).focus;
   SoundClaim? _claim;
   var _finished = false;
   var _closed = false;
@@ -315,7 +320,7 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
     _closed = true;
     _claim?.release();
     _runner?.cancel();
-    unawaited(_devicePlayback?.dispose());
+    unawaited(_madePlayback?.release());
     _game.caption.dispose();
     _game.speakerHead.dispose();
     // Flutter can't read the previous preferences; the app sets none, so restore Flutter's

@@ -3,7 +3,8 @@
 import 'dart:ui' as ui;
 
 import 'package:flame/components.dart';
-import 'package:kritzel_theater/features/stories/stories.dart' show Backdrop;
+import 'package:kritzel_theater/features/stories/stories_model.dart'
+    show Backdrop;
 
 import '../domain/stage_light_source.dart';
 

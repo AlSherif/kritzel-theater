@@ -76,6 +76,9 @@
     "themes": "docs/modules/themes.md"
   },
   "shared": [{ "path": "lib/core" }],
+  "moduleModelEntry": "{module}_model.dart",
+  "modelEntryReaders": { "stories": ["library/data/story_storage_codec.dart"] },
+  "rootEntries": { "theater": ["theater_stage.dart"] },
   "storeEntry": "{module}_store.dart",
   "storeWiring": "lib/app/store_wiring.dart",
   "storeParts": { "ai_access": ["kritzel_ai", "purchases"] },

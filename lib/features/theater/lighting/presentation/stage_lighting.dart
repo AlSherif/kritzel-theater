@@ -2,7 +2,7 @@
 
 import 'dart:ui' as ui;
 
-import 'package:kritzel_theater/features/stories/stories.dart'
+import 'package:kritzel_theater/features/stories/stories_model.dart'
     show
         Backdrop,
         DrawingRef,

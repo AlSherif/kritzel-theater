@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kritzel_theater/features/stories/stories.dart'
+import 'package:kritzel_theater/features/stories/stories_model.dart'
     show StoryAudience;
 
 /// Whom a show without a story plays for (the owner, 2026-12-27; ADR-0039, "As built"): a stage

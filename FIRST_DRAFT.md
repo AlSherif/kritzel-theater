@@ -2291,6 +2291,19 @@ owner's requirements of the day and the answers to the round's ten questions:
 - **Order (2026-12-26):** the batch "Lights & stage" runs first, then "Themes & design", then plan B "Effect pieces
   and props"; the basic figure animation and the story-quality round come later, in an order still to be settled.
 
+### No migrations until the public release; outdated stories are thrown away (owner, 2026-12-30): **DECIDED**
+- **Decision (owner, 2026-12-30, verbatim):** "And again: backwards compatibility is irrelevant until release" (on
+  the figure roles plan), then: "yes please. Dont waste work on migration etc. Outdated stories can also just be thrown
+  away. Thats why i would suggest trying to reach advanced beta format before creating too many new stories outside
+  for what is needed."
+- **So:** until the public release, a change to a saved format bumps its version and updates its schema and fixtures,
+  but needs no migration; data in an older format is skipped or reset, never misread (`CLAUDE.md`, hard rules). The
+  formats in reach (story format v7 in "Themes & design" plan 8, v8 in "Story quality" plan 10, the figure roles, plan
+  B) run without migrations.
+- **Stories:** keep new stories to what is needed (tests, evaluations, the owner's checks) until the formats are close
+  to their beta shape; the demo and developer test stories (plan 11's first task) come after v7 and v8, as already
+  ordered. Stories in an outdated format are written again or dropped, not converted.
+
 ### Details the scan sees become parts, and parts may come off (owner, 2026-12-30): **DECIDED, for the figure parts work**
 - **Why:** stories used things drawn on a figure as if they were separate (the red flag on the knights' castle tower
   taken down, or ending up stuck on a knight), but the stage moves only whole cut-outs.

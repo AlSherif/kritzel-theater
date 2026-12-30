@@ -11,6 +11,7 @@ import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../support/stage_sound.dart';
 import '../effects/stage_geometry_test.dart' show screens;
 import 'package:kritzel_theater/features/theater/effects/effects_model.dart'
     show AudienceLimits, NightStrength;
@@ -89,6 +90,7 @@ void main() {
     addTearDown(tester.view.reset);
     TheaterProbe? probe;
     await tester.pumpWidget(ProviderScope(
+      overrides: stageSoundOverrides(),
       // A fresh theater for every show of a test.
       key: UniqueKey(),
       child: MaterialApp(
@@ -178,6 +180,7 @@ void main() {
     };
     TheaterProbe? probe;
     await tester.pumpWidget(ProviderScope(
+      overrides: stageSoundOverrides(),
       child: MaterialApp(
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -304,6 +307,7 @@ void main() {
       TheaterProbe? probe;
       await tester.pumpWidget(ProviderScope(
         overrides: [
+          ...stageSoundOverrides(),
           if (answer != null) showAudienceProvider.overrideWithValue(answer),
         ],
         child: MaterialApp(
@@ -355,6 +359,7 @@ void main() {
     TheaterProbe? probe;
     await tester.pumpWidget(ProviderScope(
       overrides: [
+        ...stageSoundOverrides(),
         lookCatalogProvider
             .overrideWith((ref) => Future.error(StateError('unreadable'))),
       ],

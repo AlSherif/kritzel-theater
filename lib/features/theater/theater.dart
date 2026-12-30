@@ -10,8 +10,13 @@
 /// (weathers, seasons, times of day, mood looks, effect variants; ADR-0028) reach the writer as
 /// `stories`' `LookVocabulary` through [TheaterLookVocabulary], which the app shell wires.
 ///
-/// Public entry point of the module: other modules import only this file. Inside, the parts
-/// `performance`, `stage`, `looks` and `effects`; see docs/modules/theater.md, "Structure (level 2)".
+/// What the stage needs from the device to make sound comes through its port [StageSound]
+/// ([stageSoundProvider]), which the composition root wires (ADR-0040).
+///
+/// Public entry point of the module: other modules import only this file; a composition root
+/// that needs the stage alone imports `theater_stage.dart` (ADR-0040). Inside, the parts
+/// `performance`, `stage`, `lighting`, `looks`, `weather` and `effects`; see docs/modules/theater.md,
+/// "Structure (level 2)".
 library;
 
 export 'looks/presentation/theater_look_vocabulary.dart'
@@ -37,6 +42,8 @@ export 'stage/presentation/figure_component.dart' show TalkMotion;
 export 'stage/presentation/theater_game.dart' show StageActivity;
 export 'stage/presentation/show_audience.dart'
     show ShowAudience, showAudienceProvider;
+export 'stage/presentation/stage_sound.dart'
+    show StagePlayback, StageSound, stageSoundProvider;
 export 'stage/presentation/theater_screen.dart'
     show TheaterProbe, TheaterScreen;
 export 'performance/presentation/stage_theater_images.dart'

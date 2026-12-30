@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'package:kritzel_theater/features/stories/stories.dart' as script
+import 'package:kritzel_theater/features/stories/stories_model.dart' as script
     show
         FocusKind,
         ParticleShape,

@@ -3,7 +3,8 @@
 import 'dart:ui' as ui;
 
 import 'package:flame/components.dart';
-import 'package:kritzel_theater/features/stories/stories.dart' show RoleId;
+import 'package:kritzel_theater/features/stories/stories_model.dart'
+    show RoleId;
 
 import '../../effects/effects.dart'
     show ContourGlow, DetailBudget, LightRig, StageDetail, StageGeometry;

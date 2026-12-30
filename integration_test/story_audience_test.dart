@@ -12,6 +12,7 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../test/support/stage_sound.dart';
 import 'support/parent_gate.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
@@ -213,6 +214,7 @@ void main() {
         StoryAudience audience) async {
       TheaterProbe? probe;
       await tester.pumpWidget(ProviderScope(
+        overrides: stageSoundOverrides(),
         // A fresh theater for each show.
         key: UniqueKey(),
         child: MaterialApp(

@@ -41,7 +41,7 @@ or a per-install Kritzel AI key.
   - **stops and waits for the owner only for:** a dependency licence outside the allowlist or any change to the hard
     rules (privacy, AGPL, F-Droid, CLA); anything that costs money or touches accounts, secrets, repo settings or app
     stores; a new top-level module or moved data ownership. Everything else (allowlisted dependencies, interfaces,
-    format version bumps with migration, ADRs) it decides and documents;
+    format version bumps (with a migration only from the public release on), ADRs) it decides and documents;
   - before merging: all local gates pass, `/code-review` at medium effort on the branch with confirmed findings fixed
     (unfixed ones listed in the PR), CI green; then merges with a merge commit, deletes the branch locally and pulls `main`.
     Once the head is green it pushes no notes-only commits (each push reruns the ~35-minute platform run): after the
@@ -246,6 +246,13 @@ or a per-install Kritzel AI key.
 - **The story model is the central contract** between LLM, player and editor (ADR-0003): Dart types in `stories` (the part
   `script` and `Story` with its sealed StoryContent; ADR-0023); JSON formats are serializers. Any change to the persisted storage
   format: bump its version, update its JSON Schema and fixtures, add a migration so old stories and `.story` files still load.
+  **Until the public release, no migrations (owner, 2026-12-30: "Dont waste work on migration etc. Outdated stories can
+  also just be thrown away."):** a change to any persisted format (stories, `.story` files, databases, stage sets, scan
+  records, sample packs) still bumps its version and updates its schema and fixtures, but carries no migration and no
+  reader for old versions. A reader meets an older version cleanly: it skips or resets that data, reports it, and never
+  crashes or misreads it. Fixtures and sample packs are rebuilt in the new format. Plans written before this rule drop
+  their migrations when they run, and record that in their execution notes. The migration rule above applies again from
+  the public release on.
 
 ## Targets
 - Android + iOS, **phones and tablets**. Check every UI change on a phone size *and* a tablet size (portrait + landscape).
@@ -375,6 +382,17 @@ integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/R
 - **Architecture:** designed and accepted 2026-12-07 (ADR-0001 to ADR-0005): [docs/architecture/architecture.md](docs/architecture/architecture.md). Modular monolith: one Flutter app; outside it one minimal key service (`services/key_service/`, TypeScript on Cloudflare Workers with D1, AGPL, ADR-0027; built by plan key-service, not yet deployed; page `docs/services/key-service.md`).
 - **Stack:** Flutter 3.50 (Dart 3.14) with `material_ui` + Flame, Riverpod, drift, opencv_dart, flutter_tts + `audioplayers` + `record` (`audio`; `record` for the recordings), `flutter_onnxruntime` (`audio`: the own voices; `drawings`: the cut-out model), `http` + `flutter_secure_storage` + `url_launcher` (`ai_access`), `in_app_purchase` (`ai_access/purchases`, store builds only); on-device speech-to-text through own channels in `audio` (ADR-0024); planned: go_router (when deep links or many routes need it); Android + iOS, phones and tablets. The key service (`services/key_service`): TypeScript on Cloudflare Workers, routes with Hono and `@hono/zod-openapi`, D1.
 - **Modules:** `lib/features/<module>/`, public entry `lib/features/<module>/<module>.dart` (barrel, exports with `show`): `ai_access`, `audio`, `drawings`, `editor`, `resources`, `stories`, `theater`, `themes`.
+- **Model entries and the stage entry (ADR-0040):** a module may also have a model entry
+  `lib/features/<module>/<module>_model.dart` (so far `stories_model.dart`: the script, Story and stage set model and
+  the format reader `decodeStory`; `audio_model.dart`: the voice, playback and sound focus ports; `resources.dart` is
+  pure itself), which other modules may import instead of the barrel; it is pure by its compile closure (every import
+  and export, whatever `show` names; only the reader named in `modelEntryReaders` may be a `data/` file), checked by
+  the boundary check. The theater's stage parts (`stage`, `lighting`, `effects`, `looks`, `weather`) import other
+  modules only through model entries; what the stage needs from the device to make sound comes through its port
+  `StageSound` (`stageSoundProvider`, unwired it throws), filled by `stageSoundOverrides()` in
+  `lib/app/stage_wiring.dart` (tests that build a stage themselves: `test/support/stage_sound.dart`). The stage entry
+  `lib/features/theater/theater_stage.dart` (the stage alone, without `performance`) is imported only from outside
+  `lib/features` (`rootEntries`); `test/architecture/stage_closure_guard_test.dart` guards its compile closure.
 - **Allowed module dependencies:** `drawings → ai_access, audio, resources` (`audio` only for the spoken screen hints and later a figure's sounds; ADR-0002 amendment, plan screen-hints); `stories → drawings, audio, ai_access, resources`; `theater → stories, drawings, audio, resources`; `editor → theater, stories, drawings, audio, resources` (ADR-0023; `stories` reaches the theater and the editor only through the `StoryStage` and `StoryEditing` ports the app shell wires); `audio → resources` (ADR-0019; it knows no stories, scripts, theater or AI); `resources` uses none (pure Dart, only what is identical for two kinds of resources, ADR-0020); `ai_access`, `audio`,
   `drawings`, `stories`, `theater`, `editor` → `themes`, from their `presentation/` code only (ADR-0031; guard
   `test/architecture/themes_use_guard_test.dart`; drawn on level 1 as a foundation block, `foundationModules`);

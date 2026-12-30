@@ -3,7 +3,7 @@
 import 'dart:typed_data';
 
 import 'package:kritzel_theater/features/resources/resources.dart' show SkyKind;
-import 'package:kritzel_theater/features/stories/stories.dart'
+import 'package:kritzel_theater/features/stories/stories_model.dart'
     show DrawingRef, FigureRef;
 
 import '../../effects/effects_model.dart' show SpriteBox, SpriteView;
