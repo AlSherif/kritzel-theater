@@ -26,7 +26,11 @@ import 'package:kritzel_theater/features/stories/playwright/playwright.dart'
     show playwrightProvider;
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_flats.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart'
-    show ItemLinks, stageSetFlatsProvider, storiesItemLinksProvider;
+    show
+        ItemLinks,
+        StageSetLibrary,
+        stageSetFlatsProvider,
+        storiesItemLinksProvider;
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:material_ui/material_ui.dart';
@@ -578,6 +582,36 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets(
+      'a library that can\'t be read: the page says so instead of waiting, '
+      'and reads again on "Try again"', (tester) async {
+    final (drawing, _) = await cut(tester, ['Mimi']);
+    subject = pictureRef(drawing);
+    final sets = _UnreadStageSets(h.stageSets)..fail = true;
+    await pumpHome(tester, phone, doors: [
+      ...oneTapDoors,
+      madeTogetherProvider.overrideWithValue(MadeTogether(
+          figures: h.library, stageSets: sets, stories: h.stories)),
+    ]);
+    expect(find.text(en.madeTogetherUnread), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byKey(const ValueKey('madeTogetherPage')), findsNothing);
+    // Still unreadable: it says so again.
+    await h.tapKey(tester, 'madeTogetherRetry');
+    expect(find.text(en.madeTogetherUnread), findsOneWidget);
+    sets.fail = false;
+    await h.tapKey(tester, 'madeTogetherRetry');
+    expect(find.byKey(const ValueKey('madeTogetherPage')), findsOneWidget);
+    expect(find.text(en.madeTogetherUnread), findsNothing);
+    // A later read that fails keeps the rows as they were.
+    sets.fail = true;
+    await cutOut(tester, drawing, ['Fox']);
+    await h.settle(tester);
+    expect(find.byKey(const ValueKey('madeTogetherPage')), findsOneWidget);
+    expect(find.text(en.madeTogetherUnread), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a thing that is gone: the page says so', (tester) async {
     subject = const ResourceRef(ResourceKind.drawing, 'gone');
     await pumpHome(tester, phone);
@@ -596,4 +630,22 @@ Future<void> _parts(LibraryTabHarness h, Iterable<Figure> figures) async {
             language: 'de',
             parts: const []));
   }
+}
+
+/// The stage sets of [_inner], unreadable while [fail] is set.
+final class _UnreadStageSets implements StageSetLibrary {
+  _UnreadStageSets(this._inner);
+
+  final StageSetLibrary _inner;
+  var fail = false;
+
+  @override
+  Stream<void> get changes => _inner.changes;
+
+  @override
+  Future<List<StageSet>> stageSets() =>
+      fail ? Future.error(StateError('unreadable')) : _inner.stageSets();
+
+  @override
+  Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

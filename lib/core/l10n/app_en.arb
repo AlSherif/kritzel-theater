@@ -2724,6 +2724,8 @@
   "madeTogetherLine": "What was made with it, and what is still open",
   "@madeTogetherLine": {"description": "Second line of the row \"Made together\" on a thing's page."},
   "madeTogetherGone": "This isn't in the library any more.",
+  "madeTogetherUnread": "The library can't be read right now.",
+  "@madeTogetherUnread": {"description": "Made together: the libraries could not be read when the page opened; a 'Try again' button follows."},
   "@madeTogetherGone": {"description": "Made together: the picture or story was deleted."},
   "carryOn": "Carry on",
   "@carryOn": {"description": "Home: leads back to unfinished work (the newest draft story, else a picture with an open step)."},

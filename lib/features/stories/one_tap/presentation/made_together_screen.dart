@@ -69,6 +69,10 @@ class _MadeTogetherScreenState extends ConsumerState<MadeTogetherScreen> {
   List<ChainRow>? _rows;
   var _generation = 0;
 
+  /// The first read failed: the page says so and offers to read again (later failures keep
+  /// the rows as they were).
+  var _unread = false;
+
   /// One flow at a time: a double tap starts one.
   var _busy = false;
 
@@ -91,10 +95,18 @@ class _MadeTogetherScreenState extends ConsumerState<MadeTogetherScreen> {
     try {
       rows = await _chain.chainOf(widget.subject);
     } on Object {
-      return; // Kept as it was; the next change reads again.
+      // Rows that are shown are kept as they were; the next change reads again. Without
+      // rows the page says that it couldn't read, instead of waiting for ever.
+      if (mounted && generation == _generation && _rows == null) {
+        setState(() => _unread = true);
+      }
+      return;
     }
     if (!mounted || generation != _generation) return;
-    setState(() => _rows = rows);
+    setState(() {
+      _rows = rows;
+      _unread = false;
+    });
   }
 
   /// Runs the flow of an open step, then reads the chain again.
@@ -124,6 +136,29 @@ class _MadeTogetherScreenState extends ConsumerState<MadeTogetherScreen> {
       ),
       body: SafeArea(
         child: switch (rows) {
+          null when _unread => writingColumn(Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.madeTogetherUnread,
+                      key: const ValueKey('madeTogetherUnread'),
+                      style: Theme.of(context).textTheme.titleMedium),
+                  const SizedBox(height: 16),
+                  FilledButton.tonalIcon(
+                    key: const ValueKey('madeTogetherRetry'),
+                    style:
+                        FilledButton.styleFrom(minimumSize: const Size(0, 56)),
+                    onPressed: () {
+                      setState(() => _unread = false);
+                      _reload();
+                    },
+                    icon: const Icon(Icons.refresh),
+                    label: Text(l10n.reviewRetry),
+                  ),
+                ],
+              ),
+            )),
           null => const Center(child: CircularProgressIndicator()),
           [] => writingColumn(Padding(
               padding: const EdgeInsets.all(24),

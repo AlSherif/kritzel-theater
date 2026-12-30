@@ -17,7 +17,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../library/library.dart' show Story;
 import '../../script/script.dart' show ScriptLimits;
 import '../../stage_sets/stage_sets.dart'
-    show StageSetLimits, storiesItemLinksProvider;
+    show StageSetLimits, storiesItemLinksProvider, storiesMadeTogetherProvider;
 import '../../maker/maker.dart'
     show
         MakerFailed,
@@ -366,8 +366,14 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.maybeOf(context);
     final navigator = Navigator.of(context);
+    final door = ref.read(storiesMadeTogetherProvider);
     if (widget.returnsToChain) {
       navigator.pop();
+    } else if (door != null) {
+      // Through the app's door, from the screen below: a "Made together" page of this
+      // subject that is already open there is returned to, not opened a second time.
+      navigator.pop();
+      unawaited(door(navigator.context, subject));
     } else {
       unawaited(navigator.pushReplacement(madeTogetherRoute(subject)));
     }

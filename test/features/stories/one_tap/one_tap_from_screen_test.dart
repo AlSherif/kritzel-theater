@@ -11,6 +11,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations_de.dart';
@@ -104,7 +105,9 @@ void main() {
   }
 
   Future<void> pumpHome(WidgetTester tester, Size size,
-      {String locale = 'en', double textScale = 1}) async {
+      {String locale = 'en',
+      double textScale = 1,
+      List<Override> extra = const []}) async {
     await h.pump(
         tester,
         size,
@@ -130,6 +133,7 @@ void main() {
               open: open,
               preview: (item, {double size = 72}) => SizedBox.square(
                   dimension: size, child: const Placeholder()))),
+          ...extra,
         ]);
   }
 
@@ -297,6 +301,33 @@ void main() {
     final locale = i.isEven ? 'de' : 'en';
     final AppLocalizations l10n =
         locale == 'en' ? AppLocalizationsEn() : AppLocalizationsDe();
+
+    testWidgets(
+        'with the app\'s door the run ends through it, from the screen below: '
+        'a "Made together" page that is open is not opened twice '
+        '($label, $locale)', (tester) async {
+      final (a, _) = await cut(tester, ['Mimi', 'Fox'], withParts: true);
+      from = FromPictures([a.id]);
+      final asked = <(ResourceRef, bool)>[];
+      await pumpHome(tester, size, locale: locale, extra: [
+        storiesMadeTogetherProvider.overrideWithValue((context, subject) async {
+          // Asked with the navigator's context, not the run's screen (which is leaving).
+          asked.add((
+            subject,
+            context.findAncestorWidgetOfExactType<OneTapScreen>() == null
+          ));
+        }),
+      ]);
+      await h.tapKey(tester, 'openFrom');
+      await h.settle(tester);
+      await tapBelow(tester, 'oneTapGo');
+      await h.settle(tester);
+      expect(asked, [(ResourceRef(ResourceKind.drawing, a.id.value), true)]);
+      expect(find.byType(OneTapScreen), findsNothing);
+      // The door opens the page (here it opens nothing): the screen itself pushed none.
+      expect(find.byType(MadeTogetherScreen), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets(
         'from a stage set: its tile, its figures, only the story is written '
