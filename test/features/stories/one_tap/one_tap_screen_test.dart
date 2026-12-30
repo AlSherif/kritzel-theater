@@ -21,6 +21,7 @@ import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_fla
 import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart'
     show stageSetFlatsProvider;
 import 'package:kritzel_theater/features/stories/maker/presentation/playbill_text.dart';
+import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/one_tap/one_tap.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/maker/data/create_story_choices.dart';
@@ -28,6 +29,7 @@ import 'package:kritzel_theater/features/stories/writing/writing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../support/made_together.dart';
 import '../../../support/real_io.dart';
 import '../../drawings/ai_scan/fake_analyzer.dart' show aiTestConsent;
 import '../../drawings/library_tabs/library_tab_harness.dart';
@@ -145,6 +147,7 @@ void main() {
           stageSetFlatsProvider
               .overrideWithValue(StageSetFlats(h.stageSets, _Painter())),
           aiAccountConnectedProvider.overrideWith((ref) async => connected),
+          ...storyOpensInReview(),
           ...extra,
         ]);
   }
@@ -237,6 +240,8 @@ void main() {
       await tapBelow(tester, 'oneTapPickPhotos');
       await h.settle(tester);
       expect(source.limit, StageSetLimits.maxScreens);
+      // The run ends on "Made together"; the review is one tap away.
+      await openStoryFromChain(tester, h.settle);
       expect(find.byKey(const ValueKey('storyReview')), findsOneWidget);
       expect(find.byKey(const ValueKey('hint-storyReview')), findsOneWidget);
       expect(chain.hints, ['Die Katze heißt Mimi', 'Die Katze heißt Mimi']);
@@ -268,6 +273,8 @@ void main() {
       await h.settle(tester);
       expect(chain.corners, hasLength(2));
       expect(chain.corners.last, isNotNull);
+      // The run ends on "Made together"; the review is one tap away.
+      await openStoryFromChain(tester, h.settle);
       expect(find.byKey(const ValueKey('storyReview')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -311,7 +318,12 @@ void main() {
       ];
       await tapBelow(tester, 'oneTapPickPhotos');
       await h.settle(tester);
+      // The run ends on "Made together"; the review is one tap away.
+      await openStoryFromChain(tester, h.settle);
       expect(find.byKey(const ValueKey('storyReview')), findsOneWidget);
+      // Back from the review to "Made together", and from there to where the run started.
+      await tester.tap(find.byType(BackButton));
+      await h.settle(tester);
       await tester.tap(find.byType(BackButton));
       await h.settle(tester);
 
@@ -437,9 +449,52 @@ void main() {
     expect(find.byKey(const ValueKey('oneTapToMaker')), findsOneWidget);
     await h.tapKey(tester, 'writingRetry');
     await h.settle(tester);
+    // The run ends on "Made together"; the review is one tap away.
+    await openStoryFromChain(tester, h.settle);
     expect(find.byKey(const ValueKey('storyReview')), findsOneWidget);
     expect(author.requests, hasLength(2));
     expect((await tester.runAsync(h.stageSets.stageSets))!, hasLength(1));
+  });
+
+  testWidgets(
+      'the writer fails: the screen stays with its ways out; "Made together" '
+      'shows what the run kept, without a note', (tester) async {
+    await pumpHome(tester, librarySizes[0].$1);
+    await openOneTap(tester);
+    author.failNext = const AuthorAiFailed(AuthorAiProblem.offline);
+    source.next = [
+      _Photo(Uint8List.fromList([1, 2, 3]))
+    ];
+    await tapBelow(tester, 'oneTapPickPhotos');
+    await h.settle(tester);
+    // Not replaced: only this screen offers "try again" on the same stage set.
+    expect(find.byType(OneTapScreen), findsOneWidget);
+    expect(find.byType(MadeTogetherScreen), findsNothing);
+    expect(find.byKey(const ValueKey('writingProblem')), findsOneWidget);
+    final toChain = find.byKey(const ValueKey('oneTapToChain'));
+    await tester.ensureVisible(toChain);
+    await h.settle(tester);
+    expect(tester.getSize(toChain).height, greaterThanOrEqualTo(48));
+    await tester.tap(toChain);
+    await h.settle(tester);
+    expect(find.byType(OneTapScreen), findsNothing);
+    final page =
+        tester.widget<MadeTogetherScreen>(find.byType(MadeTogetherScreen));
+    expect(page.subject.kind, ResourceKind.drawing);
+    // The screen said what happened: no note on the way.
+    expect(find.byKey(const ValueKey('oneTapEndNote')), findsNothing);
+    // The stage set is made, the story still open.
+    expect(
+        find.descendant(
+            of: find.byKey(const ValueKey('chainRow-stageSet')),
+            matching: find.byKey(const ValueKey('stepRowOpen'))),
+        findsOneWidget);
+    expect(
+        find.descendant(
+            of: find.byKey(const ValueKey('chainRow-story')),
+            matching: find.byKey(const ValueKey('stepRowOpen'))),
+        findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets(
@@ -511,6 +566,8 @@ void main() {
         findsOneWidget);
     author.release();
     await h.settle(tester);
+    // The run ends on "Made together"; the review is one tap away.
+    await openStoryFromChain(tester, h.settle);
     expect(find.byKey(const ValueKey('storyReview')), findsOneWidget);
   });
 
@@ -533,13 +590,29 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('oneTapStop')));
     await tester.pump();
     expect(find.byKey(const ValueKey('oneTapStopped')), findsOneWidget);
+    // A stopped run leaves for "Made together" of its picture and says so on the way.
+    expect(find.byKey(const ValueKey('oneTapEndNote')), findsOneWidget);
     expect((await tester.runAsync(h.stageSets.stageSets))!, hasLength(1));
     author.release();
     await h.settle(tester);
     final stored = (await tester.runAsync(h.stories.stories))!;
     expect(stored.single.isDraft, isTrue);
-    await h.tapKey(tester, 'oneTapClose');
     expect(find.byType(OneTapScreen), findsNothing);
+    // The page shows what was kept: the stage set, and the late story once it is there.
+    final page =
+        tester.widget<MadeTogetherScreen>(find.byType(MadeTogetherScreen));
+    expect(page.subject.kind, ResourceKind.drawing);
+    for (final step in const ['stageSet', 'story']) {
+      expect(
+          find.descendant(
+              of: find.byKey(ValueKey('chainRow-$step')),
+              matching: find.byKey(const ValueKey('stepRowOpen'))),
+          findsOneWidget,
+          reason: step);
+    }
+    await tester.tap(find.byType(BackButton));
+    await h.settle(tester);
+    expect(find.byKey(const ValueKey('openCreate')), findsOneWidget);
   });
 
   for (final (size, label) in librarySizes) {
@@ -583,6 +656,8 @@ void main() {
       author.release();
       await h.settle(tester);
       expect(find.byKey(const ValueKey('writingBusy')), findsNothing);
+      // The run ends on "Made together"; the review is one tap away.
+      await openStoryFromChain(tester, h.settle);
       expect(find.byKey(const ValueKey('storyReview')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

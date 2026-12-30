@@ -6,6 +6,7 @@ import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/widgets/made_together_link.dart';
 import '../../../../core/widgets/used_in.dart';
 import '../../library/library.dart';
 import '../../ai_scan/ai_scan.dart';
@@ -163,6 +164,7 @@ class _FigureSheetState extends ConsumerState<FigureSheet> {
         belongsTo: [
           _FromPicture(figure.drawing),
           _UsedIn(widget.usedIn),
+          _MadeTogether(figure.drawing),
           TagEditor(
             tags: figure.tags,
             suggestions: widget.suggestions,
@@ -187,6 +189,23 @@ class _FigureSheetState extends ConsumerState<FigureSheet> {
         ],
       ),
     );
+  }
+}
+
+/// "Made together" (plan made-together): the chain of the figure's picture, when the app
+/// wired the door.
+class _MadeTogether extends ConsumerWidget {
+  const _MadeTogether(this.picture);
+
+  final DrawingId picture;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final together = ref.watch(drawingsMadeTogetherProvider);
+    if (together == null) return const SizedBox.shrink();
+    return MadeTogetherLink(
+        onOpen: () => together(
+            context, ResourceRef(ResourceKind.drawing, picture.value)));
   }
 }
 

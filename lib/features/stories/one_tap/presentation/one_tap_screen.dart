@@ -17,7 +17,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../library/library.dart' show Story;
 import '../../script/script.dart' show ScriptLimits;
 import '../../stage_sets/stage_sets.dart'
-    show StageSetLimits, storiesItemLinksProvider;
+    show StageSetLimits, storiesItemLinksProvider, storiesMadeTogetherProvider;
 import '../../maker/maker.dart'
     show
         MakerFailed,
@@ -44,6 +44,7 @@ import '../../writing/writing.dart'
     show StoryMaking, maxMakerPromptLength, writeStoryProvider;
 import '../domain/one_tap_session.dart';
 import '../domain/one_tap_story_use_case.dart';
+import 'made_together_screen.dart';
 import 'one_tap_controller.dart';
 import 'one_tap_providers.dart';
 
@@ -51,8 +52,7 @@ import 'one_tap_providers.dart';
 /// the figures and their roles), the story's language, and "Take a photo" / "Choose photos"
 /// (1 to [StageSetLimits.maxScreens], one screen each). Each photo is straightened at once (the
 /// crop step only when its paper isn't found); then one consent and cost question for every
-/// send, and the run shows one row per step and picture with "Stop". At the end the story's
-/// review replaces this screen. Without a connected AI account it says so and offers the AI
+/// send, and the run shows one row per step and picture with "Stop". Without a connected AI account it says so and offers the AI
 /// settings (behind the parent gate).
 ///
 /// With [making] [StoryMaking.idea] it is "One idea, one tap" (plan story-types-b-c): the idea
@@ -69,12 +69,23 @@ import 'one_tap_providers.dart';
 /// cast the screen names who plays before sending. Every step is a [StepRow]; a row that is
 /// done or was there already opens what it made while the run goes on, and the rows stay
 /// after the run, after "Stop" and after a failure.
+///
+/// The run's end is "Made together" (plan made-together): the page of the run's first picture
+/// (for a run on a stage set or from an idea: of the story it wrote) takes this screen's
+/// place after done, "Stop" and a failed stage set; the review is one tap away there. A
+/// writing problem keeps this screen, whose card has the ways out, with "Made together"
+/// beside them.
 class OneTapScreen extends ConsumerStatefulWidget {
   const OneTapScreen(
       {super.key,
       required this.language,
       this.making = StoryMaking.picture,
-      this.from});
+      this.from,
+      this.returnsToChain = false});
+
+  /// Opened from "Made together" of what the run starts from: the run's end closes this
+  /// screen and shows that page again, instead of opening a second one.
+  final bool returnsToChain;
 
   /// Saved pictures or a stage set to start from; null: new photos (or an idea).
   final OneTapStart? from;
@@ -324,12 +335,56 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
     }
   }
 
+  /// The run's end (plan made-together): "Made together" takes this screen's place, for the
+  /// run's first picture, else for the story it wrote; the review is one tap away there (the
+  /// story's row). Not after a writing problem: its card has the ways out, which only this
+  /// screen offers. When the family is on a page a row opened, nothing moves under it: back
+  /// here the rows show what was made and the ways on.
   void _done(OneTapEnd end) {
-    if (!mounted) return;
+    if (!mounted || end is OneTapWriteFailed) return;
+    if (ModalRoute.of(context)?.isCurrent ?? true) _toChain(end);
+  }
+
+  /// The picture or story whose chain shows what the run [end]ed with: its first picture;
+  /// for a run on a stage set or from an idea the story it wrote; null when there is neither.
+  ResourceRef? _chainSubject(OneTapEnd? end) {
+    if (_c.startPictures.firstOrNull case final first?) {
+      return ResourceRef(ResourceKind.drawing, first.id.value);
+    }
     if (end case OneTapDone(:final story)) {
-      // The review takes this screen's place, as before. When the family is on a page a row
-      // opened, nothing moves under it: back here the rows show the story and its way in.
-      if (ModalRoute.of(context)?.isCurrent ?? true) _openReview(story);
+      return ResourceRef(ResourceKind.story, story.id.value);
+    }
+    return null;
+  }
+
+  /// Leaves for "Made together" of what the run made; a stopped or failed run says so on
+  /// the way (the page itself knows nothing of a run). Nothing happens when the run has
+  /// neither a picture nor a story: the rows and "Done" stay. Not [say]: the screen said it.
+  void _toChain(OneTapEnd? end, {bool say = true}) {
+    final subject = _chainSubject(end);
+    if (subject == null) return;
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final navigator = Navigator.of(context);
+    final door = ref.read(storiesMadeTogetherProvider);
+    if (widget.returnsToChain) {
+      navigator.pop();
+    } else if (door != null) {
+      // Through the app's door, from the screen below: a "Made together" page of this
+      // subject that is already open there is returned to, not opened a second time.
+      navigator.pop();
+      unawaited(door(navigator.context, subject));
+    } else {
+      unawaited(navigator.pushReplacement(madeTogetherRoute(subject)));
+    }
+    final note = switch (end) {
+      OneTapStopped() when say => l10n.oneTapStoppedNote,
+      OneTapFailed() when say => l10n.oneTapFailedNote,
+      _ => null,
+    };
+    if (note != null) {
+      messenger?.showSnackBar(
+          SnackBar(key: const ValueKey('oneTapEndNote'), content: Text(note)));
     }
   }
 
@@ -847,17 +902,17 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
               Text(l10n.oneTapStoppedNote,
                   key: const ValueKey('oneTapStopped')),
               const SizedBox(height: 12),
-              _close(context),
+              _ways(context, end, const []),
             ],
           OneTapFailed() => [
               Text(l10n.oneTapFailedNote, key: const ValueKey('oneTapFailed')),
               const SizedBox(height: 12),
-              _close(context),
+              _ways(context, end, const []),
             ],
           final OneTapWriteFailed failed => [
               _writeFailedCard(failed),
               const SizedBox(height: 12),
-              Wrap(spacing: 12, runSpacing: 12, children: [
+              _ways(context, end, [
                 OutlinedButton.icon(
                   key: const ValueKey('oneTapToMaker'),
                   style: OutlinedButton.styleFrom(
@@ -866,14 +921,13 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
                   icon: const Icon(Icons.edit_note),
                   label: Text(l10n.createFromLibrary),
                 ),
-                _close(context),
               ]),
             ],
           // Written while the family looked at what a row had made.
           OneTapDone(:final story) => [
               Text(l10n.oneTapDoneNote, key: const ValueKey('oneTapDone')),
               const SizedBox(height: 12),
-              Wrap(spacing: 12, runSpacing: 12, children: [
+              _ways(context, end, [
                 FilledButton.icon(
                   key: const ValueKey('oneTapOpenStory'),
                   style: FilledButton.styleFrom(
@@ -882,7 +936,6 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
                   icon: const Icon(Icons.auto_stories),
                   label: Text(l10n.oneTapOpenStory),
                 ),
-                _close(context),
               ]),
             ],
           null => const [],
@@ -911,6 +964,23 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
           : null,
     );
   }
+
+  /// The ways on after a run that ended while this screen stayed: [first], then "Made
+  /// together" when the run has a picture or a story, then "Done".
+  Widget _ways(BuildContext context, OneTapEnd? end, List<Widget> first) =>
+      Wrap(spacing: 12, runSpacing: 12, children: [
+        ...first,
+        if (_chainSubject(end) != null)
+          OutlinedButton.icon(
+            key: const ValueKey('oneTapToChain'),
+            style: OutlinedButton.styleFrom(
+                minimumSize: const Size(0, writingButtonHeight)),
+            onPressed: () => _toChain(end, say: false),
+            icon: const Icon(Icons.account_tree_outlined),
+            label: Text(AppLocalizations.of(context).madeTogether),
+          ),
+        _close(context),
+      ]);
 
   Widget _close(BuildContext context) => Align(
         alignment: Alignment.centerLeft,

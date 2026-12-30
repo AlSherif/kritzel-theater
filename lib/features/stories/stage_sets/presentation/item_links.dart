@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kritzel_theater/features/drawings/drawings.dart' show ItemLinks;
+import 'package:kritzel_theater/features/drawings/drawings.dart'
+    show ItemLinks, OpenItem;
 import 'package:material_ui/material_ui.dart' show BuildContext;
 
 import '../domain/stage_set.dart' show StageSetId;
@@ -29,3 +30,9 @@ typedef StoryOnStageSetInOneTap = void Function(
 /// (unwired, or on a trip from the story maker, which starts no other story).
 final stageSetOneTapProvider =
     Provider<StoryOnStageSetInOneTap?>((ref) => null);
+
+/// The door to "Made together" from a stage set's and a story's page (ADR-0033, decision 5;
+/// plan made-together): the chain of a picture or a story. The page is the part `one_tap`'s,
+/// above the parts these pages live in; the app shell wires this door
+/// (`lib/app/made_together_wiring.dart`). Null: unwired, the pages show no such row.
+final storiesMadeTogetherProvider = Provider<OpenItem?>((ref) => null);

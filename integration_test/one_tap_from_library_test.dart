@@ -28,6 +28,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixtures/test_photos.dart';
 import 'support/item_pages.dart';
+import 'support/made_together.dart';
 import 'support/one_tap_gateway.dart';
 import 'support/own_ai_account.dart';
 import 'support/quiet_hints.dart';
@@ -220,8 +221,8 @@ void main() {
     }
     gateway.holdWrites!.complete();
     gateway.holdWrites = null;
-    await waitFor(tester, find.byKey(const ValueKey('storyReview')),
-        limit: const Duration(seconds: 240));
+    // The run ends on "Made together"; the story's row opens the review.
+    await reviewFromChain(tester);
     await settle(tester);
     expect(gateway.scans, scans, reason: 'the picture was not looked at again');
     expect((await library.figures(drawing: picture.id)).length,
@@ -263,8 +264,8 @@ void main() {
     await binding.takeScreenshot('one-tap-from-stage-set-en');
     final parts = gateway.parts;
     await tapKey(tester, 'oneTapGo', settled: false);
-    await waitFor(tester, find.byKey(const ValueKey('storyReview')),
-        limit: const Duration(seconds: 240));
+    // A run on a stage set ends on "Made together" of the story it wrote.
+    await reviewFromChain(tester);
     await settle(tester);
     expect(gateway.scans, scans);
     expect(gateway.parts, parts);

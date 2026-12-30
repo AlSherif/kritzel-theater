@@ -57,7 +57,8 @@ export 'presentation/item_links.dart'
         OpenItem,
         StoryOnStageSetInOneTap,
         stageSetOneTapProvider,
-        storiesItemLinksProvider;
+        storiesItemLinksProvider,
+        storiesMadeTogetherProvider;
 export 'presentation/show_stage.dart'
     show ShowStage, UnwiredShowStage, showStageProvider;
 export 'presentation/stage_set_canvas.dart' show StageSetCanvas;

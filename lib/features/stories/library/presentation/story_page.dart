@@ -13,8 +13,12 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/parent_gate.dart';
 import '../../../../core/widgets/used_in.dart';
 import '../../../../core/widgets/close_route.dart';
+import '../../../../core/widgets/made_together_link.dart';
 import '../../stage_sets/stage_sets.dart'
-    show stageSetLibraryProvider, storiesItemLinksProvider;
+    show
+        stageSetLibraryProvider,
+        storiesItemLinksProvider,
+        storiesMadeTogetherProvider;
 import '../domain/story.dart';
 import '../domain/story_fields.dart';
 import '../domain/story_library.dart';
@@ -226,6 +230,11 @@ class _StoryPageState extends ConsumerState<StoryPage> {
         if (whole != null)
           StoryMadeFrom(
               key: ValueKey('storyMadeFrom-${story.updatedAt}'), story: whole),
+        // The chain from its pictures to its voices (plan made-together).
+        if (ref.watch(storiesMadeTogetherProvider) case final together?)
+          MadeTogetherLink(
+              onOpen: () =>
+                  together(context, ResourceRef(ResourceKind.story, id.value))),
       ],
       primary: ActionSpec(
           key: const ValueKey('storyPagePlay'),

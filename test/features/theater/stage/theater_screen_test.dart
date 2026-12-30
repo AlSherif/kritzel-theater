@@ -122,7 +122,9 @@ void main() {
       StoryStyle style = StoryStyle.paper,
       SceneTransition second = const Cut(),
       bool reduceMotion = false,
-      EffectsLook? effectsLook}) async {
+      EffectsLook? effectsLook,
+      double textScale = 1,
+      List<ShowEndAction> endActions = const []}) async {
     tester.view.physicalSize = size;
     if (reduceMotion) {
       tester.platformDispatcher.accessibilityFeaturesTestValue =
@@ -145,6 +147,12 @@ void main() {
           locale: locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
+          builder: textScale == 1
+              ? null
+              : (context, child) => MediaQuery(
+                  data: MediaQuery.of(context)
+                      .copyWith(textScaler: TextScaler.linear(textScale)),
+                  child: child!),
           home: Builder(
             builder: (context) => Scaffold(
               body: Center(
@@ -158,6 +166,7 @@ void main() {
                       voice: voice,
                       cueStyle: cueStyle,
                       effectsLook: effectsLook,
+                      endActions: endActions,
                       onProbe: probes.add,
                     ),
                   )),
@@ -251,6 +260,68 @@ void main() {
     expect(find.byKey(const ValueKey('replay')), findsNothing);
     await pumpUntil(tester, find.byKey(const ValueKey('replay')));
     expect(voice.lines, hasLength(4));
+  });
+
+  for (final MapEntry(key: name, value: size) in screens.entries) {
+    for (final textScale in const [1.0, 2.0]) {
+      final german = (textScale == 1.0) == (size.width > size.height);
+      testWidgets(
+          'at the end the ways on stand beside "Play again" on a $name '
+          '(${german ? 'de' : 'en'}, text scale $textScale)', (tester) async {
+        final pressed = <String>[];
+        await pumpHome(tester,
+            size: size,
+            locale: Locale(german ? 'de' : 'en'),
+            textScale: textScale,
+            endActions: [
+              ShowEndAction(
+                  id: 'showEndEdit',
+                  label: (l10n) => l10n.editStory,
+                  icon: Icons.edit,
+                  onPressed: (_) => pressed.add('edit')),
+              ShowEndAction(
+                  id: 'showEndMadeTogether',
+                  label: (l10n) => l10n.madeTogether,
+                  icon: Icons.account_tree_outlined,
+                  onPressed: (_) => pressed.add('together')),
+            ]);
+        await openTheater(tester);
+        // None while the show plays.
+        expect(find.byKey(const ValueKey('showEndEdit')), findsNothing);
+        await pumpUntil(tester, find.byKey(const ValueKey('replay')));
+        expect(find.text(german ? 'Nochmal abspielen' : 'Play again'),
+            findsOneWidget);
+        expect(find.text(german ? 'Bearbeiten' : 'Edit'), findsOneWidget);
+        expect(find.text(german ? 'Zusammen entstanden' : 'Made together'),
+            findsOneWidget);
+        final stage = tester.getRect(find.byKey(const ValueKey('stage')));
+        for (final key in const ['showEndEdit', 'showEndMadeTogether']) {
+          final button = find.byKey(ValueKey(key));
+          // On a low stage at a large text size the ways on scroll.
+          await tester.ensureVisible(button);
+          await tester.pump();
+          final rect = tester.getRect(button);
+          expect(rect.shortestSide, greaterThanOrEqualTo(48), reason: key);
+          expect(stage.contains(rect.center), isTrue, reason: key);
+          await tester.tap(button);
+          await tester.pump();
+        }
+        expect(pressed, ['edit', 'together']);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+
+  testWidgets('a show without ways on ends with "Play again" alone',
+      (tester) async {
+    await pumpHome(tester);
+    await openTheater(tester);
+    await pumpUntil(tester, find.byKey(const ValueKey('replay')));
+    expect(
+        find.descendant(
+            of: find.byKey(const ValueKey('showEnd')),
+            matching: find.byType(FilledButton)),
+        findsOneWidget);
   });
 
   testWidgets('without a voice the captions are timed and the show still ends',

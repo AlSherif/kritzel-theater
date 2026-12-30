@@ -13,5 +13,7 @@ library;
 
 export 'presentation/show_choice.dart'
     show ImageShow, PaperShow, ShowChoice, StageSetShow;
+export 'presentation/show_end_doors.dart'
+    show ShowEndDoors, showEndDoorsProvider;
 export 'presentation/theater_story_stage.dart' show TheaterStoryStage;
 export 'presentation/try_on_stage_screen.dart' show TryOnStageScreen;
