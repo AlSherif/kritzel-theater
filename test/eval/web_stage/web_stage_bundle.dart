@@ -67,6 +67,30 @@ Set<String> madeUpDrawings() => {
           dir.uri.pathSegments.where((s) => s.isNotEmpty).last,
     };
 
+/// A run's story document [json] in the current story format: the clean-inputs runs wrote
+/// format 6, and format 7 only adds the brief's `everyonePlays` and `leftOut` (a brief without
+/// them keeps every figure in: `false` and none), so a format 6 document is rebuilt in format 7
+/// as the committed fixtures were (no migrations before the release; the app itself reads no
+/// older format). Anything else is returned as it is.
+Object? asCurrentStoryFormat(Object? json) {
+  if (json is! Map<String, Object?> ||
+      json['format'] != 'kritzel-theater.story' ||
+      json['version'] != 6) {
+    return json;
+  }
+  final story = json['story'];
+  return {
+    ...json,
+    'version': 7,
+    if (story is Map<String, Object?>)
+      'story': {
+        ...story,
+        if (story['brief'] case final Map<String, Object?> brief)
+          'brief': {'everyonePlays': false, 'leftOut': <String>[], ...brief},
+      },
+  };
+}
+
 /// A story the publish build refuses (Decision 9), with the reason.
 final class PublishRefused implements Exception {
   const PublishRefused(this.story, this.reason);
@@ -108,7 +132,7 @@ Story checkedForPublish(String id, Map<String, Object?> record,
   }
   final Story story;
   try {
-    story = decodeStory(record['story']);
+    story = decodeStory(asCurrentStoryFormat(record['story']));
   } on Object catch (e) {
     throw PublishRefused(id, 'it does not decode ($e)');
   }

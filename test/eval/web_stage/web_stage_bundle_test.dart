@@ -283,9 +283,10 @@ Future<void> _addRealDrawings(Directory pack, String evaldata,
     Story story;
     try {
       final json = jsonDecode(file.readAsStringSync());
-      story = decodeStory(json is Map && json['format'] == null
-          ? (json['script'] ?? json['story'])
-          : json);
+      story = decodeStory(asCurrentStoryFormat(
+          json is Map && json['format'] == null
+              ? (json['script'] ?? json['story'])
+              : json));
     } on Object {
       skip('not a story of the current format');
       continue;

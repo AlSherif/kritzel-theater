@@ -4,6 +4,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/stories/library/data/story_format_json.dart'
+    show storyFormatVersion;
 
 import 'web_stage_bundle.dart';
 
@@ -38,6 +40,34 @@ void main() {
   test('takes a valid story of the five-way page on a made-up drawing', () {
     expect(checkedForPublish(id, record(), fiveWay, madeUp).id.value,
         'web-stage-dry-run');
+  });
+
+  test('reads a run\'s format 6 story as format 7, and no older one', () {
+    // `asCurrentStoryFormat` knows only the step from 6 to 7.
+    expect(storyFormatVersion, 7);
+    final old = {
+      ...story,
+      'version': 6,
+      'story': {
+        ...(story['story']! as Map<String, Object?>),
+        'brief': {'figures': <String>[]},
+      },
+    };
+    final read = asCurrentStoryFormat(old)! as Map<String, Object?>;
+    expect(read['version'], 7);
+    expect((read['story']! as Map)['brief'],
+        {'everyonePlays': false, 'leftOut': <String>[], 'figures': <String>[]});
+    expect(
+        checkedForPublish(id, record(withStory: {...story, 'version': 6}),
+                fiveWay, madeUp)
+            .id
+            .value,
+        'web-stage-dry-run');
+    final older = {...story, 'version': 5};
+    expect(asCurrentStoryFormat(older), same(older));
+    expect(
+        () => checkedForPublish(id, record(withStory: older), fiveWay, madeUp),
+        throwsA(isA<PublishRefused>()));
   });
 
   test('refuses a story on a drawing outside the made-up set', () {

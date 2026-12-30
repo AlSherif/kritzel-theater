@@ -120,7 +120,7 @@ Map<String, Object?> indexOf(
 /// A small valid story on paper: one narrator line.
 Map<String, Object?> paperStory(String id, String title) => {
       'format': 'kritzel-theater.story',
-      'version': 6,
+      'version': 7,
       'story': {
         'id': id,
         'title': title,
