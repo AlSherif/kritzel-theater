@@ -2309,6 +2309,26 @@ owner's requirements of the day and the answers to the round's ten questions:
   - Holding a prop and handing it over come with the parts work as well.
 - **Plan B's other answers (2026-12-30):** the new library tab is "Theater box" / "Theaterkiste"; "ours" means exactly
   the figures marked for a piece; a mark the scan sets counts without a tap; the writer check stays within 1.00 USD.
+### The image check: option C, step 1 the local model (owner, 2026-12-30: "Image check as recommended"): **DECIDED, planned**
+- **Decision (owner, 2026-12-30, verbatim):** "Image check as recommended". That is option C of the image check
+  spike ([image-check](docs/evaluations/image-check.md#recommendation)), in two steps.
+- **Step 1, the local model** (plan [image-check](docs/plans/m5-single-image-check.md)): Marqo's
+  `nsfw-image-detection-384` (ViT-Tiny, Apache-2.0, 22.5 MB) in `drawings`, in both Android flavours and on iOS, run
+  on every picture of a `.story` export and of a later online upload.
+- **What blocks and what warns:** the threshold is 0.8 for every audience.
+  - A flagged picture **blocks** an online upload.
+  - A flagged picture **warns** on an export; a grown-up may "share anyway" behind the parent gate.
+- **Privacy:** the result never leaves the device, is not stored and is not logged. The check never runs before an AI
+  send, at scan time or in the background.
+- **What it catches and misses:** it catches photographed or drawn explicit nudity (published recall about 0.95 at
+  0.8). It misses graphic violence and a child's crude drawing of a naked figure. The model's training data is
+  proprietary and unpublished, a provenance risk recorded with the model, as with SA-1B and Places.
+- **Step 2, later:** Apple's SensitiveContentAnalysis on iOS, once the owner has enabled the entitlement in the paid
+  developer account. Step 1 does not wait for it.
+- **Waits:** Android's ContentSafetyManager, until Android 17 QPR2 is common and the role holder is clear.
+- **Open in the plan, with recommendations (Q1–Q4):** the unchanged 22.5 MB file bundled now; an export whose
+  pictures could not be checked goes on with a note at the parent gate, an upload is blocked; the flagged pictures
+  are shown only to a grown-up after the gate; whether imported stories are checked is decided with the export plan.
 
 ### No migrations until the public release; outdated stories are thrown away (owner, 2026-12-30): **DECIDED**
 - **Decision (owner, 2026-12-30, verbatim):** "And again: backwards compatibility is irrelevant until release" (on
