@@ -361,3 +361,13 @@ the third entry kind as named and undecided. Scope approved by the owner (follow
   doc comment names them). The 3 lines of `gateway/domain` and the 4 of `hints/domain` and `recordings/domain` point
   at the part model entries (`playback_model.dart`, `voices_model.dart` existed). The report lists no file of
   `ai_access` or `audio` (24 left); boundary check 0 violations; `flutter analyze` of both modules clean.
+- T3 done. `drawings`: new `rendering/rendering_model.dart` (`containedInFlat`), `scanning/scanning_model.dart` (the
+  12 find-figures names) and `drawings_model.dart` (28 names, all shown by `drawings.dart`); `library_model.dart`
+  extended by `ChosenRemoved`, `Scanned`, `FigureCatalog`, `SetupFigure`, `originalPlaces`. `stories`: 27 lines in
+  19 files point at model entries (the table's 23 plus `made_together_use_case.dart`'s 3 and `required_cast.dart`'s
+  1); new `writing/writing_model.dart` (16 names; the plan said 17, the import shows 16); `library_model.dart`
+  extended by `StoryListing` (`story_fields.dart`, made pure by `story_uses.dart`'s line), `stage_sets_model.dart`
+  by `stageSetsShowing`, `DraftHint`, `draftHintOf`, `PlateChoice`, `PlateNotMade`, `StageSetFromPictures`; the two
+  entries' doc comments lose their "Left out until … (plan module-model-entries)" sentences, now void.
+  `stories_model.dart` needed nothing here. The report lists no file of `drawings` or `stories` (4 left, all
+  `theater`/`editor`); boundary check 0 violations; `flutter analyze` of both modules clean.

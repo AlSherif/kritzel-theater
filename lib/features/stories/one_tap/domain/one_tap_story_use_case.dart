@@ -3,7 +3,7 @@
 import 'dart:async';
 import 'dart:math' show Random;
 
-import 'package:kritzel_theater/features/drawings/drawings.dart'
+import 'package:kritzel_theater/features/drawings/drawings_model.dart'
     show
         AnalysisFailed,
         Analysed,
@@ -27,11 +27,11 @@ import 'package:kritzel_theater/features/drawings/drawings.dart'
 import 'package:kritzel_theater/features/resources/resources.dart'
     show ResourceKind, ResourceRef;
 
-import '../../library/library.dart' show Story, StoryBrief;
+import '../../library/library_model.dart' show Story, StoryBrief;
 import '../../playwright/playwright_model.dart'
     show CraftDeck, WriteProgress, surpriseIdea;
 import '../../script/script.dart' show DrawingRef, FigureRef;
-import '../../stage_sets/stage_sets.dart'
+import '../../stage_sets/stage_sets_model.dart'
     show
         DraftHint,
         PlateChoice,
@@ -43,7 +43,7 @@ import '../../stage_sets/stage_sets.dart'
         StageSetLimits,
         StageRole,
         draftHintOf;
-import '../../writing/writing.dart'
+import '../../writing/writing_model.dart'
     show
         AuthorProblem,
         AuthorUnsuitableAnswer,

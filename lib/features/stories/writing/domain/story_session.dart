@@ -2,7 +2,7 @@
 
 import 'package:kritzel_theater/features/resources/resources.dart';
 
-import '../../library/library.dart'
+import '../../library/library_model.dart'
     show
         ScriptedStory,
         Story,
@@ -12,7 +12,7 @@ import '../../library/library.dart'
         StoryId,
         StoryMarks;
 import '../../script/script.dart';
-import '../../stage_sets/stage_sets.dart'
+import '../../stage_sets/stage_sets_model.dart'
     show PlacedFigureId, ScreenId, StageRole, StageSet, StageSetId;
 import 'script_author.dart';
 import 'story_making.dart';

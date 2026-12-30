@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import '../../script/script.dart' show DrawingRef, FigureRef;
-import '../../stage_sets/stage_sets.dart' show StageSet, StageSetId;
+import '../../stage_sets/stage_sets_model.dart' show StageSet, StageSetId;
 import 'story_request.dart' show FigureFacts;
 
 /// The local pre-selection of "more from the library" (plan story-types-b-c, Decision 2): the
