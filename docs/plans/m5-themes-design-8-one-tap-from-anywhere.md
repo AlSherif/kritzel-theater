@@ -325,6 +325,10 @@ AI spend (0 USD). VCS writes as the batch pipeline describes. Blocking questions
   entries of `docs/log.md`, both kept); `drawings` now has seven parts, nothing of the plan changed by it.
 - Intent (2026-12-30): after the local gates on the merged branch, push `feat/one-tap-from-anywhere` and open the
   pull request; no merge by this session.
+- Result (2026-12-30): local gates green on the merged branch (`flutter test` 5,902 passed); pushed head `235547ec`;
+  pull request https://github.com/AlSherif/kritzel-theater/pull/292; runs CI 52704824302 and Platform 52704824259
+  started. Not merged by this session: the coordinator watches the checks and merges. (This note is a local,
+  unpushed commit: carried to the next plan's branch after the merge.)
 
 ## Review
 Revision 2 (2026-12-26): the owner chose story format v7 (ADR-0035 accepted with option (a)); the "Owner
