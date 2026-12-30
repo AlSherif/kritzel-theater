@@ -23,6 +23,8 @@ const _assets = [
   'assets/voices/en-hifi-tts-92-medium/',
   'assets/cut_out/cut_out.lock.json',
   'assets/cut_out/efficientsam-s/',
+  'assets/image_check/image_check.lock.json',
+  'assets/image_check/marqo-nsfw-384/',
   'assets/samples/',
   'assets/samples/drawings/',
   'assets/samples/stories/',

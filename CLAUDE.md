@@ -237,7 +237,7 @@ or a per-install Kritzel AI key.
   `test/architecture/no_real_drawings_guard_test.dart`.
 - **Kids' privacy:** drawings stay on device. Only the cropped paper area goes to OpenRouter, only after parent consent,
   never in the background, always with `provider.data_collection: "deny"`. No analytics, no personal accounts (an
-  anonymous random install id for Kritzel AI is allowed, ADR-0027), no logging of images, prompts or story text. The key
+  anonymous random install id for Kritzel AI is allowed, ADR-0027), no logging of images, prompts or story text. The image check (ADR-0042) runs on the device only when the family exports or uploads, and its result stays on the device: never sent, stored or logged. The key
   service never receives drawings, prompts or story text and keeps no request bodies or IP addresses (ADR-0027). Speech is recognized on the device; exception: the platform speech recognition,
   which may send the voice to Apple or Google, only when a parent switched it on (owner, 2026-12-19).
 - **No secrets in code.** The OpenRouter key and the per-install Kritzel AI key live only in `flutter_secure_storage`;
@@ -397,7 +397,7 @@ integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/R
   `drawings`, `stories`, `theater`, `editor` → `themes`, from their `presentation/` code only (ADR-0031; guard
   `test/architecture/themes_use_guard_test.dart`; drawn on level 1 as a foundation block, `foundationModules`);
   `themes` uses none; nothing else, no cycles.
-- **Parts inside a module:** `drawings` has enforced parts (`library`, `rendering`, `ai_scan`, `review`, `scanning`, `library_tabs`): folders `lib/features/drawings/<part>/` with their own layers, used by the other parts only through `<part>/<part>.dart` (and, from `data/`, `library/library_data.dart`) along `parts.drawings` in `architecture-rules.json`; see `docs/modules/drawings.md`, "Structure (level 2)". `stories` has enforced parts
+- **Parts inside a module:** `drawings` has enforced parts (`library`, `rendering`, `ai_scan`, `review`, `scanning`, `library_tabs`, `image_check` → `library`: the image check on export and upload, ADR-0042): folders `lib/features/drawings/<part>/` with their own layers, used by the other parts only through `<part>/<part>.dart` (and, from `data/`, `library/library_data.dart`) along `parts.drawings` in `architecture-rules.json`; see `docs/modules/drawings.md`, "Structure (level 2)". `stories` has enforced parts
   too (`script`, the bottom part: the script model and its validation, domain only; `ai_wishes`, a bottom part beside it:
   what the writer's AI asked for, ADR-0029; `playwright` → `script`: the craft cards (tones, genres, story ideas) as
   data in `assets/stories/playwright/cards.json` and the pure deal, ADR-0038; `stage_sets` → `script`, with the one database and its data entry `stage_sets/stage_sets_data.dart`; `library` → `script`, `stage_sets`;

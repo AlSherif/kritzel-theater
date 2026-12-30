@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "about": "The image check's on-device model (plan image-check, the ADR 'Pictures are checked on the device before sharing'): Marqo nsfw-image-detection-384 (ViT-Tiny/16, 384 px), fp32, KanariKanaru's ONNX export at revision 8edc47eedf74b30fd379673bc202fe3b754b1538 on Hugging Face, used unchanged (the hash equals the public export's). scripts/fetch_assets.py downloads it into assets/image_check/<pack>/ (not committed); the app reads the check as not available when its files are not in the build.",
+  "packs": {
+    "marqo-nsfw-384": {
+      "files": [
+        {
+          "path": "model.onnx",
+          "url": "https://huggingface.co/KanariKanaru/nsfw-image-detection-384-onnx/resolve/8edc47eedf74b30fd379673bc202fe3b754b1538/model.onnx",
+          "sha256": "e9350e576608afe4b57a089ffeb0ebafa1389cdcea4882dd61df28c45f1c24d2",
+          "size": 22450633,
+          "license": "Apache-2.0 (Marqo nsfw-image-detection-384, huggingface.co/Marqo/nsfw-image-detection-384); training data proprietary and unpublished (see credits.txt)"
+        },
+        {
+          "path": "LICENSE-APACHE-2.0.txt",
+          "url": "https://huggingface.co/KanariKanaru/nsfw-image-detection-384-onnx/resolve/8edc47eedf74b30fd379673bc202fe3b754b1538/LICENSE-APACHE-2.0.txt",
+          "sha256": "b4123048cb9e96f48ec9ab9e0ec5fe34b6c5a2eb648e88550cc7a630763134c3",
+          "size": 8243,
+          "license": "Apache-2.0 (the licence text shipped with the export)"
+        },
+        {
+          "path": "MODEL_NOTICES.md",
+          "url": "https://huggingface.co/KanariKanaru/nsfw-image-detection-384-onnx/resolve/8edc47eedf74b30fd379673bc202fe3b754b1538/MODEL_NOTICES.md",
+          "sha256": "265c7254d699ce034c215fb1c10d0e45a2b7fd5572b4f0786cff8af3bc1fc908",
+          "size": 1149,
+          "license": "Apache-2.0 (the export's notices: source model, revision, conversion check)"
+        }
+      ]
+    }
+  }
+}

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/app_localizations.dart';
+import 'image_check_row.dart';
 import 'test_pack_install.dart';
 
 /// The developer entry of the settings hub, shown only in a developer build (`if (kritzelDev)`
@@ -41,7 +42,7 @@ class DeveloperEntry extends StatelessWidget {
 /// `scripts/push_test_pack.py` into the library ([loadTestPack]), "Load demo pack" the demo pack
 /// pushed with its `--demo` ([loadDemoPack]; plan replace-real-drawings, Decision 18); each says
 /// what it did, and the folders they read are shown, so the developer sees where a push must
-/// land.
+/// land. "Image check" ([ImageCheckRow], plan image-check) tries the image check on the library.
 class DeveloperScreen extends ConsumerStatefulWidget {
   const DeveloperScreen(
       {super.key, this.folders, this.load, this.demoFolders, this.loadDemo});
@@ -182,6 +183,8 @@ class _DeveloperScreenState extends ConsumerState<DeveloperScreen> {
                   _Folders(
                       textKey: const ValueKey('developerDemoPackFolders'),
                       folders: _demoFolders),
+                  const SizedBox(height: 32),
+                  const ImageCheckRow(),
                 ],
               ),
             ),

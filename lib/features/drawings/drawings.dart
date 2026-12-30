@@ -11,7 +11,7 @@
 /// `FigureRef`/`DrawingRef` with the same string). The family's tag rules come from `resources`.
 ///
 /// Inside, the module has parts (`library`, `rendering`, `ai_scan`, `review`, `scanning`,
-/// `library_tabs`), each a folder with its own layers and an entry `<part>/<part>.dart` that the
+/// `library_tabs`, `image_check`), each a folder with its own layers and an entry `<part>/<part>.dart` that the
 /// other parts use; `scripts/check_boundaries.py` enforces them. See docs/modules/drawings.md,
 /// "Structure (level 2)".
 library;
@@ -92,6 +92,31 @@ export 'scanning/domain/straighten_photo_use_case.dart'
 export 'review/domain/segmenter.dart' show Segmenter, maxCandidates;
 export 'review/presentation/cut_out_model_licence.dart'
     show registerCutOutModelLicence;
+export 'image_check/domain/check_pictures_use_case.dart'
+    show
+        CheckPictures,
+        CheckPicturesCancelled,
+        PictureCheckOutcome,
+        PicturesClear,
+        PicturesFlagged,
+        PicturesNotChecked;
+export 'image_check/domain/picture_check.dart'
+    show
+        ImageCheckRules,
+        PictureChecker,
+        PictureFinding,
+        PictureScorer,
+        PictureToCheck,
+        ScoreChecker,
+        noPictureChecker;
+export 'image_check/domain/share_decision.dart'
+    show ShareDecision, ShareWay, decideShare;
+export 'image_check/presentation/image_check_model_licence.dart'
+    show registerImageCheckModelLicence;
+export 'image_check/presentation/image_check_providers.dart'
+    show checkPicturesProvider, pictureCheckersProvider;
+export 'image_check/presentation/share_pictures_flow.dart'
+    show ShareAfterCheck, ShareCheckResult, sharePicturesAfterCheck;
 export 'library/presentation/library_providers.dart'
     show
         backdropHandoverProvider,
